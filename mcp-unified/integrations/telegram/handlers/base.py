@@ -1,0 +1,55 @@
+"""
+Base Handler Class
+
+Abstract base class untuk semua Telegram handlers.
+Menyediakan common functionality dan interface standard.
+"""
+
+import logging
+from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..bot import TelegramBot
+
+logger = logging.getLogger(__name__)
+
+
+class BaseHandler(ABC):
+***REMOVED***
+    Base class untuk semua handlers.
+    
+    Features:
+    - Access ke bot instance dan services
+    - Common error handling
+    - Logging integration
+***REMOVED***
+    
+    def __init__(self, bot: "TelegramBot"):
+        self.bot = bot
+        self.config = bot.config
+        self.mcp = bot.mcp
+        self.ai_manager = bot.ai_manager
+        self.memory_service = bot.memory_service
+        self.messaging_service = bot.messaging_service
+    
+    def is_user_allowed(self, user_id: int) -> bool:
+    ***REMOVED***Check if user is allowed."""
+        return self.config.is_user_allowed(user_id)
+    
+    def is_admin(self, user_id: int) -> bool:
+    ***REMOVED***Check if user is admin."""
+        return self.config.is_admin(user_id)
+    
+    async def send_message(self, chat_id: int, text: str, **kwargs):
+    ***REMOVED***Helper untuk send message."""
+        return await self.bot.application.bot.send_message(
+            chat_id=chat_id,
+            text=text,
+            **kwargs
+        )
+    
+    @abstractmethod
+    def register(self):
+    ***REMOVED***Register handlers ke application."""
+        pass
