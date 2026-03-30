@@ -4,13 +4,17 @@ Get Chat ID from bot updates
 """
 
 import asyncio
+import os
 from telegram import Bot
 
-BOT_TOKEN = 'REMOVED_SECRET'
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 
 async def get_chat_id():
 ***REMOVED***Get chat ID from recent bot updates"""
     try:
+        if not BOT_TOKEN:
+            print("❌ Set TELEGRAM_BOT_TOKEN terlebih dahulu.")
+            return None
         bot = Bot(token=BOT_TOKEN)
         updates = await bot.get_updates()
         
