@@ -1,0 +1,55 @@
+# 04-operations — Panduan Operasional
+
+> Pusat instruksi untuk menjalankan, mengamankan, dan memelihara sistem MCP Unified di lingkungan produksi.
+
+---
+
+## 📋 Konten Utama (Operational Core)
+
+| File | Deskripsi |
+|------|-----------|
+| [`01-production-runbook.md`](./01-production-runbook.md) | Panduan harian cara menjalankan, memantau, dan restart layanan. |
+| [`02-security-hardening.md`](./02-security-hardening.md) | Standar pengamanan secret, manajemen API keys, dan perlindungan sistem. |
+| [`03-disaster-recovery.md`](./03-disaster-recovery.md) | Prosedur backup data dan pemulihan sistem saat terjadi kegagalan fatal. |
+| [`04-wsl-server-hosting.md`](./04-wsl-server-hosting.md) | Konfigurasi khusus untuk menjalankan server pada lingkungan WSL (Always-on). |
+| [`05-persistent-service.md`](./05-persistent-service.md) | Konfigurasi systemd dan persistensi layanan latar belakang. |
+
+---
+
+## 🗂️ Sub-Direktori Tematik
+
+### 🛡️ [Security](./security/)
+Dokumentasi audit keamanan tingkat dalam:
+- Security Audit Reports
+- Dependency Vulnerability Reports
+
+### ⚡ [Performance](./performance/)
+Analisis kecepatan dan skalabilitas sistem:
+- Load Testing Plans & Reports
+- Benchmarks & Profiling Results
+- Optimization Strategies
+
+### 🚀 [Deployment](./deployment/)
+Panduan untuk rilis dan migrasi:
+- Production Readiness Checklist
+- Migration Guides
+- Launch Execution Plans
+- API Documentation
+
+### 📊 [Reports](./reports/)
+Arsip laporan historis dan audit aktivasi:
+- Storage Cleanup Reports
+- Activation Audits
+- Session Workflows
+
+---
+
+## 🛠️ On-Call Workflow
+
+1.  **Sistem Down?** ➔ Cek [`01-production-runbook.md`](./01-production-runbook.md) untuk langkah restart.
+2.  **Kecurigaan Keamanan?** ➔ Tinjau [`02-security-hardening.md`](./02-security-hardening.md).
+3.  **Data Hilang?** ➔ Segera buka [`03-disaster-recovery.md`](./03-disaster-recovery.md).
+
+---
+
+*Terakhir Diperbarui: 2026-04-21*

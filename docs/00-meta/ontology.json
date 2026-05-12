@@ -1,0 +1,388 @@
+{
+  "version": "1.0.0",
+  "namespace": "mcp-unified",
+  "last_updated": "2026-05-04",
+  "ontology": {
+    "concepts": {
+      "MCP_Server": {
+        "definition": "The core coordination engine that bridges agents, tools, and memory.",
+        "attributes": [
+          "host",
+          "port",
+          "services"
+        ]
+      },
+      "LTM": {
+        "definition": "Long Term Memory storage for dense semantic retrieval.",
+        "storage": "PostgreSQL pgvector"
+      },
+      "STM": {
+        "definition": "Short Term Memory consisting of the current active context window."
+      }
+    },
+    "patterns": {
+      "FixDatabaseConstraint": {
+        "symptom": "SQL Error: check constraint failure",
+        "solution": "Identify offending value, update DB schema or validate input at Skill layer."
+      },
+      "VisionOCRPipeline": {
+        "symptom": "Inaccurate OCR result",
+        "solution": "Use Google Vision Spatial OCR followed by LLM-based layout reconstruction."
+      },
+      "API Rate Limit & LLM Model Switching Strategy": {
+        "description": "Recurring issues with hitting API rate limits on LLM services (e.g., Gemini 3 Flash's 429 Error), necessitating rapid migration to alternative models or versions (e.g., Gemini 2.5 Flash) to maintain service availability.",
+        "solution": "Proactively monitor LLM API usage, implement fallbacks to different model versions, and standardize configuration for flexible model switching."
+      },
+      "Hardcoded Secrets & Transient State File Exposure": {
+        "description": "Repeated discovery of sensitive information (API keys, test tokens, dynamic chat logs, agent memory states in directories like `.serena/`) being unintentionally committed to version control, posing security and repository hygiene risks.",
+        "solution": "Implement automated security scanners to detect and remediate hardcoded secrets (replacing with `os.getenv`), and automatically untrack/gitignore transient state files and directories."
+      },
+      "LLM Factual Hallucination & Tooling Misapplication": {
+        "description": "LLM agents either hallucinating data (e.g., 'SKL-001') when real database access is not tightly integrated, or attempting direct, unvalidated database operations instead of using predefined, safer tools.",
+        "solution": "Provide clear tool definitions and strict system prompts to guide LLMs towards using validated tools for data interaction, and implement mechanisms to verify LLM-generated data against actual data sources."
+      },
+      "Comprehensive System Observability & Automated Readiness Checks": {
+        "description": "A consistent need for broad monitoring of all system components (local, cloud, external projects, databases, bots) and the automation of full health checks during service startup to ensure operational readiness.",
+        "solution": "Develop expanded status reports, integrate them into startup scripts (e.g., 'Full Power Check'), and centralize monitoring data via interfaces like chatbots."
+      },
+      "Environment Variable Contamination & Priority": {
+        "description": "Conflicts arising from environment variables inherited from the development environment (e.g., IDEs) overriding explicit project-level configurations defined in `.env` files, leading to incorrect service behavior (e.g., database connection failures).",
+        "solution": "Configure environment loading mechanisms to explicitly prioritize and override system-inherited variables with those specified in the project's `.env` files."
+      },
+      "Asynchronous Service Concurrency & Blocking I/O Management": {
+        "description": "Issues related to multiple instances of a single service running concurrently ('Double Bot' conflict) or blocking I/O operations in asynchronous contexts (e.g., long-running database calls) causing service unresponsiveness or crashes.",
+        "solution": "Implement robust single-instance enforcement mechanisms (e.g., systemd guards, process checks) and use `asyncio.to_thread` to offload synchronous/blocking operations in asynchronous services."
+      },
+      "API Rate Limiting & Quota Management": {
+        "description": "Encountering rate limits (e.g., Gemini 3 Flash) on external APIs, requiring adaptive strategies.",
+        "solution": "Implement dynamic model switching, fallback mechanisms to lower-tier models, and robust API rate limit handling."
+      },
+      "External Tool Output Noise": {
+        "description": "Third-party CLIs or libraries often output non-standard text (logs, warnings) to stdout, corrupting structured communication channels (e.g., JSON-RPC).",
+        "solution": "Implement a robust stream cleaner that filters output based on strict patterns (e.g., 'jsonrpc\":\"2.0\"') and redirects all other diagnostic output to stderr."
+      },
+      "UI/Dashboard Robustness": {
+        "description": "Dashboards are prone to crashes or incorrect displays due to incomplete/malformed data, UI rendering issues (e.g., Jinja2 variable mismatches, null values), or backend logic errors (e.g., ValueError during unpacking).",
+        "solution": "Implement robust error handling (e.g., default values for None, type checks), ensure UI variable names strictly match backend data keys, and perform thorough debugging (curl, mock scripts, server logs)."
+      },
+      "Workflow Bottleneck Identification": {
+        "description": "Tracking documents or tasks through multiple stages requires active monitoring to identify items stuck in a particular phase.",
+        "solution": "Implement an 'aging system' with tiered labeling (e.g., color-coding for 1, 2-4, 5+ days) and real-time statistics to highlight long-running or anomalous items."
+      },
+      "Service Redundancy/Conflict": {
+        "description": "Running multiple instances of the same stateful service (e.g., Telegram bots) can lead to conflicts and erratic behavior if not properly managed (e.g., manual startup vs. systemd service).",
+        "solution": "Use a robust system like 'systemd' for managing long-running services and implement guards (e.g., 'systemctl is-active') to prevent duplicate manual startups. Consolidate and centralize service management."
+      },
+      "Environment Variable Overrides": {
+        "description": "IDEs or parent processes can inject environment variables that override project-specific '.env' settings, leading to unexpected application behavior or connection failures (e.g., database connection strings).",
+        "solution": "Explicitly set 'override=True' for '.env' loading functions (e.g., 'load_dotenv') to ensure project-specific configurations take precedence."
+      },
+      "Database Access Credential Mismatches": {
+        "description": "Direct database access attempts (e.g., via 'psycopg.connect()' from a shell script) often fail because they default to the OS user, which may not have a corresponding role in the database.",
+        "solution": "Configure database roles and permissions explicitly. For development convenience, create a matching database role for the OS user (e.g., 'aseps' with 'SUPERUSER' privileges on a dev DB) or ensure credentials are explicitly provided in scripts."
+      },
+      "LLM Hallucination for Factual Data": {
+        "description": "LLMs may generate plausible but fictitious data when asked for specific details, even when equipped with tools, if they lack direct, real-time access to authoritative data sources or sufficiently strong grounding instructions.",
+        "solution": "Provide LLM agents with native, direct access to data sources (e.g., database query tools) and a clear, explicit persona/instruction in the system prompt to *always* fetch real data and avoid hallucination. Debug by directly querying the data source."
+      },
+      "Outdated Configuration Files": {
+        "description": "Old configuration entries (e.g., shell aliases in '.bashrc', Git untracked directories in '.gitignore') can lead to broken tool execution or unintended Git tracking.",
+        "solution": "Regularly audit and update shell configuration files for broken aliases/paths. Implement automated processes to maintain '.gitignore' and remove outdated entries."
+      },
+      "Dynamic State/Log File Tracking": {
+        "description": "Files that frequently change, contain sensitive data, or are ephemeral (e.g., agent memory directories like '.serena/', chat logs like 'telegram_messages.json') are often mistakenly tracked by Git, leading to privacy risks and repository clutter.",
+        "solution": "Implement automated detection and untracking of such files from Git using 'git rm --cached', and add their patterns to '.gitignore' as a standard auto-remediation procedure."
+      },
+      "Agent Code Quality": {
+        "description": "AI agents, if not properly constrained or monitored, can produce low-quality, non-functional code with syntax errors, logical flaws, architectural anti-patterns (e.g., blocking I/O in async contexts), or incorrect API usage.",
+        "solution": "Implement rigorous manual audit and aggressive refactoring of agent-generated code. Use static analysis tools (linters) and enforce strict type checking. Prioritize non-blocking I/O in asynchronous applications."
+      },
+      "Data Inconsistency Between Sources": {
+        "description": "Discrepancies between different data sources (e.g., JSON master files) and central database records are common.",
+        "solution": "Implement and regularly execute dedicated synchronization scripts (e.g., JSON to DB) to maintain data consistency. Restart dependent services after major data updates to ensure they operate with the latest information."
+      },
+      "API Rate Limiting & Model Selection": {
+        "description": "Encountering 'Error 429' due to hitting API quotas on specific LLM models (e.g., Gemini 3 Flash).",
+        "solution": "Migrating to alternative models with higher quotas (e.g., Gemini 2.5 Flash) or implementing rate-limiting strategies/fallbacks."
+      },
+      "Interfering Console Output in RPC": {
+        "description": "Non-JSON logs or debug messages appearing on 'stdout' when a process is expected to output strictly machine-readable JSON (e.g., JSON-RPC), leading to client parsing errors.",
+        "solution": "Implementing a robust stream cleaner that strictly filters output, allowing only protocol-compliant JSON to 'stdout' and redirecting all other output (logs, debug) to 'stderr'."
+      },
+      "Environment Variable Contamination": {
+        "description": "External environment variables (from IDEs, system shell) inadvertently overriding project-specific configurations defined in '.env' files, leading to incorrect service behavior or database connectivity issues.",
+        "solution": "Configuring '.env' loaders (e.g., `load_dotenv`) to explicitly 'override' existing environment variables, ensuring project-specific settings take precedence."
+      },
+      "AI Agent Hallucination (Data)": {
+        "description": "LLM agents generating fictional or placeholder data in responses when asked for specific database information, indicating a lack of real-time data access or proper tool usage.",
+        "solution": "Ensuring native, direct access to factual data sources (e.g., via dedicated database tools), defining a strong agent persona that prioritizes real data, and verifying tool call execution."
+      },
+      "Automated Security Over-Remediation": {
+        "description": "Automated security agents (e.g., Health Agent) making overly broad or incorrect fixes (e.g., changing non-secret strings to environment variables) that disrupt application functionality.",
+        "solution": "Refining auto-remediation rules to be highly precise, requiring manual review for sensitive changes, and ensuring automated tools understand context (e.g., distinguishing callback strings from secrets)."
+      },
+      "Git Repository Hygiene for State Files": {
+        "description": "Temporary files, log files, or AI agent state directories (e.g., '.serena/', '*_messages.json') being tracked by Git, leading to repo bloat, frequent irrelevant commits, or potential leakage of sensitive local data.",
+        "solution": "Implementing automated untracking mechanisms (`git rm --cached`) for common state file patterns and adding them to '.gitignore' as a standard auto-remediation step."
+      },
+      "Blocking I/O in Asynchronous Contexts": {
+        "description": "Synchronous database calls (`sqlite3.connect`) or other blocking I/O operations occurring directly within asynchronous functions, causing event loop blocking and overall application performance degradation or unresponsiveness.",
+        "solution": "Wrapping all blocking I/O operations with `asyncio.to_thread` (or similar mechanisms) to offload them to a separate thread pool, preventing the main event loop from blocking."
+      },
+      "Data Inconsistency & Backfilling": {
+        "description": "New features or modules requiring historical data that is either missing or incorrectly formatted in the production database, leading to empty UI displays or incorrect calculations.",
+        "solution": "Developing and executing specific backfill scripts to programmatically populate or correct historical data in the database, ensuring data consistency for new features."
+      },
+      "Dynamic Status Mapping": {
+        "description": "The need to translate raw, often informal or inconsistent status strings (e.g., from external spreadsheets or OCR output) into standardized, structured, and user-friendly statuses for UI display, analytics, and SLA tracking.",
+        "solution": "Implementing dedicated mapping functions (e.g., `determine_refined_status`) that define clear rules for converting raw input into a consistent set of refined statuses."
+      },
+      "CLI Configuration & Path Issues": {
+        "description": "Command-line interface (CLI) tools failing to execute or behaving unexpectedly due to outdated shell aliases or incorrect script paths.",
+        "solution": "Regularly verifying and updating shell configuration files (e.g., `.bashrc`) to ensure CLI aliases point to the correct, up-to-date script locations."
+      },
+      "AI Summary Quality Control": {
+        "description": "AI-generated summaries frequently contain boilerplate, noise, or miscontextualized information, requiring post-processing and validation.",
+        "solution": "Implement aggressive cleaning and contextual validation for AI summaries. Design frontend UIs to support pre-formatted summary text."
+      },
+      "ETL Robustness & Data Integrity": {
+        "description": "ETL processes are prone to crashes due to malformed input data (e.g., date strings) and require precise logic for status updates to prevent inconsistencies.",
+        "solution": "Incorporate robust error handling for malformed data. Ensure critical timestamps (e.g., 'processed_at') are updated only upon definitive final status changes."
+      },
+      "LLM Quota Management": {
+        "description": "Encountering rate limits (HTTP 429) with specific LLM models (e.g., Gemini Flash) is a recurring operational challenge.",
+        "solution": "Implement strategies for dynamic LLM model switching or fallback mechanisms when API quotas are reached."
+      },
+      "CLI Output Cleanliness for RPC": {
+        "description": "CLI tools interacting with LLMs or RPC interfaces often output extraneous log messages (including raw JSON logs) to stdout, corrupting the expected protocol messages.",
+        "solution": "Strictly filter RPC communication, redirecting all non-protocol-compliant output (logs, debug info) to stderr to maintain stdout integrity."
+      },
+      "Telegram Bot Deployment Conflicts": {
+        "description": "Running multiple instances of the same Telegram bot (e.g., manual startup vs. systemd service) leads to API 'Conflict 409' errors and unstable operation.",
+        "solution": "Enforce single-instance operation using systemd. Implement guard clauses in startup scripts to prevent manual execution if a systemd service is active, ensuring proper bot management."
+      },
+      "Comprehensive System Observability": {
+        "description": "Monitoring individual components in isolation is insufficient; a holistic view of the entire ecosystem (local services, Docker, external projects, cloud services) is needed for system health.",
+        "solution": "Develop an expanded status report covering all components. Automate a 'Full Power Check' at system startup to verify readiness and report the overall system health."
+      },
+      "Dynamic Workflow & SLA Monitoring": {
+        "description": "Managing complex workflows (e.g., correspondence lifecycle) requires dynamic status mapping, detailed event timelines, and active monitoring of Service Level Agreements (SLA).",
+        "solution": "Implement database-driven dynamic status mapping. Integrate comprehensive event timelines and SLA indicators (e.g., color-coded, duration freeze on completion) directly into monitoring dashboards."
+      },
+      "Git Hygiene for Ephemeral Files": {
+        "description": "Ephemeral state/log files (e.g., `.serena/` directories, `*_messages.json` files) are often accidentally tracked in Git, leading to repository clutter, size bloat, and potential sensitive data exposure.",
+        "solution": "Automate Git hygiene: implement a security agent that proactively untracks such files and automatically adds their patterns to `.gitignore`."
+      },
+      "Asynchronous Programming Blocking I/O": {
+        "description": "Blocking I/O operations (e.g., database calls, file operations) within asynchronous event loops (e.g., `asyncio`) lead to performance bottlenecks and application unresponsiveness.",
+        "solution": "Utilize `asyncio.to_thread` for all blocking I/O operations to offload them from the event loop, ensuring the main application remains responsive."
+      },
+      "Null Safety & Input Validation for Robustness": {
+        "description": "Accessing attributes of potentially `None` objects or comparing `None` values is a frequent source of `NoneType` errors and crashes in Python applications.",
+        "solution": "Implement comprehensive null/None checks, provide default fallback values (e.g., `value or default`), and enforce strict input validation for all critical data attributes."
+      },
+      "AI Factual Accuracy & Hallucinations": {
+        "description": "AI agents, even with tool access, may generate plausible but fictitious data (hallucinations) if not explicitly guided to prioritize real database queries.",
+        "solution": "Configure AI agents with a 'Database Expert' persona. Enforce mandatory tool usage for data retrieval/updates, preventing direct manipulation or hallucination for critical data operations."
+      },
+      "LTM Namespace & Tool Invocation Clarity": {
+        "description": "Agents or users often fail to retrieve relevant information from Long-Term Memory (LTM) due to incorrect tool names (e.g., `knowledge_search` vs `memory_search`) or unspecified/incorrect namespaces.",
+        "solution": "Enforce explicit specification of LTM `namespace` during searches. Ensure agents are aware of and use the correct, registered tool names for LTM interaction."
+      },
+      "ETL & Data Migration Robustness": {
+        "description": "Repeated issues and fixes for ETL processes, especially `finalize_to_unified_db.py`, to handle malformed date strings, ensure data integrity, and update records based on strict status changes.",
+        "solution": "Implement comprehensive error handling for data parsing (e.g., date strings), enforce conditional updates based on specific data states, and ensure consistent data schema across systems."
+      },
+      "AI/LLM Output Quality & Cleaning": {
+        "description": "Recurring need to clean AI-generated summaries from extraneous 'boilerplate noise' (often from OCR), and observed LLM hallucination when fetching specific data.",
+        "solution": "Implement aggressive post-processing and cleaning routines for AI summaries. Design LLM tools and personas to prioritize factual data retrieval via dedicated tools over generating placeholder content."
+      },
+      "Bot Service Process Management & Conflicts": {
+        "description": "Frequent problems with multiple instances of Telegram bots running concurrently (leading to 'Conflict 409' errors), and general instability requiring robust restart mechanisms.",
+        "solution": "Centralize bot service management under `systemd` or similar process managers. Implement 'guard clauses' in startup scripts (`restart_bots.sh`, `run.sh`) using `systemctl is-active` checks to prevent duplicate processes. Ensure graceful restarts and proper environment loading."
+      },
+      "Environment Variable & Credential Handling": {
+        "description": "Persistent issues with hardcoded secrets, conflicts between IDE-inherited environment variables and project-specific `.env` files, and challenges in dynamically loading Google Workspace credentials.",
+        "solution": "Never hardcode sensitive information. Configure `.env` loaders (`load_dotenv`) to `override=True` by default, ensuring project variables take precedence. Implement dynamic credential loading mechanisms that search standard paths and prioritize valid configurations."
+      },
+      "Frontend Dashboard UI/UX Refinements": {
+        "description": "Recurring tasks focused on improving the user interface and experience of web dashboards, including layout adjustments, contrast fixes, and integrating new data visualization features (SLA, timelines, AI insights).",
+        "solution": "Prioritize clear, readable UI design (e.g., high contrast, responsive layouts). Implement visual indicators (color-coding, badges) for critical data points like SLAs. Use on-demand loading or microservices for performance-intensive features (like AI summarization) to prevent UI lag."
+      },
+      "Automated Git Hygiene & State File Management": {
+        "description": "Need to remove temporary, stateful, or log files (e.g., `telegram_messages.json`, `.serena/` agent state) from Git tracking and add them to `.gitignore`, often after manual intervention.",
+        "solution": "Integrate automated 'untracking' of specified state/log files into the `Health Agent`'s `auto_remediation` process. This includes recursively removing them from Git cache and adding them to `.gitignore`."
+      },
+      "AI Agent Code Quality & Asynchronous Best Practices": {
+        "description": "Discovery of significant syntax errors, `NoneType` issues, type mismatches, and improper blocking I/O in `async` contexts within agent-generated code, necessitating manual audits and fixes.",
+        "solution": "Implement strict static analysis (linting, type checking) for agent-generated code. Mandate the use of `asyncio.to_thread` for any blocking operations within asynchronous functions to prevent event loop blocking. Conduct thorough human audits of critical agent-produced code."
+      },
+      "AI Summary Refinement Needs": {
+        "description": "AI-generated summaries frequently contain noise (OCR boilerplate, irrelevant text) that requires aggressive post-processing.",
+        "solution": "Implement explicit cleaning steps for AI-generated text, such as removing OCR artifacts and irrelevant phrasing."
+      },
+      "ETL/Data Synchronization Robustness": {
+        "description": "ETL processes and data synchronization scripts often encounter malformed data (e.g., date strings, missing fields) or require explicit execution to maintain data consistency between source files and databases.",
+        "solution": "Incorporate robust error handling for data parsing and ensure synchronization scripts are regularly executed and cover all relevant data sources."
+      },
+      "LLM Tooling & Persona Refinement": {
+        "description": "Integrating LLMs involves iterative development and debugging of tool calling logic, preventing hallucinations, assigning clear personas, and ensuring agents use correct tools/data paths.",
+        "solution": "Focus on explicit tool registration, clear persona definition, and rigorous testing of tool calling mechanisms to ensure factual, tool-driven responses."
+      },
+      "System Observability & Conflict Resolution": {
+        "description": "Continuous effort to expand monitoring coverage, automate readiness checks, and resolve process conflicts (e.g., 'double bot' instances) or misconfigured services (e.g., namespace mismatches, credential issues).",
+        "solution": "Implement comprehensive, automated health checks during startup, integrate status reporting into accessible interfaces (like bots), and introduce process guards to prevent conflicts."
+      },
+      "Frontend UI/UX Enhancements": {
+        "description": "Ongoing refinement of web application interfaces for better aesthetics, clarity, and user experience, often involving adjustments to layout, contrast, and responsive data display.",
+        "solution": "Prioritize user feedback for UI/UX improvements, iterate on layout and styling, and ensure data presentation is clear and visually appealing."
+      },
+      "Security Hardening & Code Hygiene": {
+        "description": "Repeated need to prevent hardcoded secrets, automatically untrack ephemeral/sensitive files from Git, and fix environment variable contamination issues. This also involves improving the precision of automated security tools.",
+        "solution": "Automate security scanning and remediation, enforce environment variable usage for secrets, implement auto-untracking for state files, and ensure `.env` takes precedence over inherited environment variables."
+      },
+      "Robust Error Handling & Type Safety": {
+        "description": "Recurring fixes for '500 Internal Server Errors', `NoneType` attribute access, and incorrect type handling in Python code, especially in dynamic or asynchronous contexts.",
+        "solution": "Adopt strict linting and type checking, implement explicit `None` checks, provide default values for potentially null data, and ensure proper asynchronous programming practices."
+      },
+      "LLM Hallucination for Data Retrieval": {
+        "description": "LLMs tend to generate plausible but false information when real data is unavailable or access is misconfigured, especially in database queries.",
+        "solution": "Enforce strong prioritization of factual data retrieval via dedicated tools and rigorous verification of LLM-generated data against actual data sources."
+      },
+      "Documentation Discrepancy": {
+        "description": "Documentation often does not reflect the actual, current state and capabilities of the codebase, leading to misleading information (e.g., 'Production Ready' for broken code).",
+        "solution": "Implement a process to regularly update documentation to accurately mirror the current code, features, and readiness status, and transparently label incomplete features (e.g., 'mock/placeholder')."
+      },
+      "Data Inconsistency & Overwriting": {
+        "description": "Manual human corrections or higher-fidelity data (e.g., PDF) are overwritten by automated ETL processes, or duplicated records exist due to different processing stages/hashes. Automated processes often lack checks for human input or canonical records.",
+        "solution": "Implement `is_human_corrected` flags in database schemas, utilize `COALESCE` in SQL queries to prioritize existing values, standardize on a stable unique identifier (like `source_url` or `unique_id`) over `file_hash` for deduplication, and employ robust UPSERT logic that defers to human-corrected data or master records."
+      },
+      "System/Service Instability & Configuration Drift": {
+        "description": "Services (e.g., web server, bots) crash due to misconfigured paths (`PYTHONPATH`), resource exhaustion (full swap memory), multiple instances running concurrently ('double bot'), or stale infrastructure configurations (systemd files, symlinks).",
+        "solution": "Standardize `systemd` service files with explicit environment variables (e.g., `PYTHONPATH`), implement resource management (e.g., clearing swap memory), add guard clauses and process checks (`systemctl is-active`, `lsof -i:PORT`) to prevent multiple service instances, and integrate 'Workspace Hygiene' audits into routine health checks."
+      },
+      "OCR Metadata Extraction & Refinement Challenges": {
+        "description": "Extracting structured metadata (Nomor, Hal, Tanggal, Signer) from diverse scanned documents is prone to noise, 'body-text bleeding', and variations in layout (e.g., Nota Dinas vs. Surat Dinas), leading to inaccuracies in the database.",
+        "solution": "Leverage Google Vision API for spatial data, implement dual-profile parsing (e.g., Nota Dinas vs. Surat Dinas) with semantic stop phrases, use gap detection for multiline fields, apply aggressive regex for character refinement and noise removal, integrate hybrid AI+OpenCV logic, and develop specialized audit scripts for mass corrections and signer extraction."
+      },
+      "Gemini CLI/Agent Robustness & Integration Issues": {
+        "description": "The Gemini CLI and integrated agents experience instability or incorrect behavior due to tool naming conflicts, broken conversation history in API calls, output noise (non-JSON logs to stdout), or authentication complexities.",
+        "solution": "Implement tool name sanitization, ensure robust conversation history persistence (e.g., stateless `generate_content` with manual history management), establish multi-provider configuration (e.g., Vertex AI as priority), utilize stream cleaning wrappers (`mcp_server_clean.py`) to filter `stdout`, and provide clear troubleshooting for API errors and environment variables."
+      },
+      "Repository Management & Architectural Evolution": {
+        "description": "Managing a monolithic repository (`MCP Unified`) becomes complex, leading to lack of modularity, difficulty in documentation, and challenges in isolating risks. Sensitive data often leaks into git history during evolution.",
+        "solution": "Decompose monoliths into a Hub-and-Submodule architecture (`mcp-hub`) for modularity and isolation. Use `git-filter-repo` for aggressive history scrubbing of sensitive data. Standardize submodule management scripts (`manage_repos.sh`) and global agent rules (`AGENT_RULES.md`) for consistent multi-repository operations. Always use standard URLs for submodules and avoid embedding tokens."
+      }
+    },
+    "rules": {
+      "R1_Blackbox": "All agents must follow the Blackbox protocol: Audit -> Plan -> Stepwise Execution -> Validate.",
+      "R2_RootCleanliness": "No residual files allowed in root. Use specific folders like scripts/ or docs/.",
+      "R3_MemorySave": "Successful complex tasks must be saved to LTM via memory_save.",
+      "R4_Generated": "**LLM Quota-Awareness**: Always configure LLM-powered services with an understanding of API quotas and implement failover or model-switching strategies to ensure continuous operation.",
+      "R5_Generated": "**Strict `stdout` for Protocols**: Reserve `stdout` exclusively for structured protocol output (e.g., JSON-RPC). Redirect all other logging, warnings, or debug information to `stderr`, employing stream cleaning wrappers for verbose third-party tools.",
+      "R6_Generated": "**Automated Hardcoded Secret & State File Untracking**: Incorporate automated security agents to proactively scan for and remediate hardcoded secrets (replacing them with `os.getenv`), and to untrack/add to `.gitignore` dynamic state files or directories that should not be version controlled (e.g., `_messages.json`, agent memory directories).",
+      "R7_Generated": "**Comprehensive Startup Readiness Checks**: Implement a 'Full Power Check' report that runs automatically during service startup, verifying the operational status of all critical dependencies (databases, APIs, local/cloud services) before full system operation.",
+      "R8_Generated": "**Environment Variable Override Priority**: Configure `.env` loading mechanisms to explicitly `override` any inherited system or IDE environment variables with those defined in the project's `.env` file, ensuring consistent configuration.",
+      "R9_Generated": "**Explicit LLM Tool Guardrails for Data Operations**: When LLMs interact with databases or sensitive systems, they must be strictly guided by predefined, validated tools for all operations (especially modifications), rather than generating direct SQL or unvalidated commands. LLMs should be trained to prioritize factual data retrieval through these tools.",
+      "R10_Generated": "**Verify LLM-Generated Data for Factual Accuracy**: Establish processes to cross-reference LLM-generated data or responses with authoritative data sources (e.g., direct database queries) to detect and correct hallucinations, ensuring factual accuracy.",
+      "R11_Generated": "**Robust UI Error Handling for Data Anomalies**: Design web application backends and UIs to gracefully handle data anomalies, such as `None` values or unexpected data types, by providing default values or informative messages to prevent `500 Internal Server Errors` and maintain a stable user experience.",
+      "R12_Generated": "**Standardized High-Fidelity Document Processing Pipeline**: For accurate and layout-preserving conversion of scanned documents, adopt a multi-stage pipeline: robust spatial OCR (e.g., Google Vision), conversion to a structured intermediate format (e.g., Markdown), and a high-fidelity rendering step (e.g., `md_to_docx_perfect.py`).",
+      "R13_Generated": "**Single Service Instance Enforcement**: For critical services, especially chat bots, implement robust control mechanisms (e.g., `systemd` service definitions with `Type=forking`, process ID checks in startup scripts) to ensure only a single instance runs concurrently, preventing conflicts and API errors.",
+      "R14_Generated": "**Continuous Documentation Synchronization**: Regularly audit and update project documentation (e.g., `docs/telegram_bot.md`) to accurately reflect the current state, features, and limitations of the code, especially for AI agent capabilities, to avoid misleading information.",
+      "R15_Generated": "**Standardize Prompt Context Injection**: Inject relevant, dynamic context (e.g., local timezone like WIB, current date) into LLM system prompts to improve response accuracy and relevance.",
+      "R16_Generated": "API Rate Limit Handling: Always implement robust API rate limit handling, including dynamic model switching or fallback mechanisms to lower-tier models, and log forceful restarts when applying configuration changes.",
+      "R17_Generated": "CLI Output Stream Cleaning: For structured API communication (e.g., JSON-RPC), ensure stdout is exclusively for valid protocol messages; redirect all other diagnostic or non-standard output to stderr using strict pattern matching and unbuffered processing.",
+      "R18_Generated": "Comprehensive UI Error Handling: Implement robust error handling (e.g., default values for None, type checks) to prevent UI crashes and provide informative messages; ensure UI variable names strictly match backend data keys.",
+      "R19_Generated": "Actionable Dashboard Design: Prioritize displaying actionable insights (e.g., anomalies, aging items, color-coded SLAs) in dashboards with clear, high-contrast layouts, responsive design (e.g., fixed table layouts, scrollable content), and relevant summary statistics.",
+      "R20_Generated": "Centralized Service Management: Use a robust system like 'systemd' to manage long-running services and implement guards (e.g., 'systemctl is-active') in startup scripts to prevent duplicate manual launches, ensuring only a single, stable instance runs.",
+      "R21_Generated": "Automated Health Checks: Integrate comprehensive observability reports covering all integrated services (local, Docker, external projects, cloud services) and automate these health checks during system startup to ensure full operational readiness.",
+      "R22_Generated": "Meticulous Gitignore: Configure '.gitignore' meticulously to explicitly exclude sensitive (e.env), ephemeral (venv, logs, large binaries like libpaddle.so), and dynamically generated state files (e.g., agent memory directories, chat logs) from version control. Ensure Git history is clean of large, untracked files.",
+      "R23_Generated": "No Hardcoded Secrets: Never hardcode API tokens, passwords, or sensitive configurations; always retrieve them from environment variables (os.getenv). Integrate automated scanning (regex, AST) and remediation tools to enforce this, with careful manual validation for specificity.",
+      "R24_Generated": "Clear LLM Factual Grounding: When an LLM agent needs to provide factual data, equip it with tools for direct data retrieval and explicitly instruct it in its system prompt to prioritize real data over generation, rigorously verifying responses against actual sources.",
+      "R25_Generated": "LTM Namespace & Idempotency: Utilize LTM namespaces to categorize and isolate different types of memories (e.g., 'mcp_knowledge_base', 'agent_conversations') and employ idempotent storage mechanisms (e.g., UUID-based upserts) to prevent data redundancy during synchronization.",
+      "R26_Generated": "Environment Variable Precedence: Explicitly set 'override=True' for '.env' loading functions (e.g., 'load_dotenv') to ensure project-specific environment variables take precedence over potentially conflicting variables inherited from the execution environment (e.g., IDEs).",
+      "R27_Generated": "Database Role Alignment: Ensure database access roles are properly defined and aligned with expected connection methods, creating matching roles for OS users (e.g., 'aseps') in development environments for direct scripting convenience.",
+      "R28_Generated": "Structured Tool Use for LLMs: For critical data operations, encapsulate complex logic in well-tested scripts and expose them as specific, fine-grained tools to the LLM agent, explicitly mandating their use and prohibiting direct, unconstrained manipulation (e.g., direct SQL updates).",
+      "R29_Generated": "Documentation Synchronization: Keep all documentation (especially feature status, TODOs, architectural overviews, installation/troubleshooting guides) synchronized with the actual, verified state of the codebase and its deployed features.",
+      "R30_Generated": "Robust None/Null Handling: Implement strict type checking and handle potential 'None' values returned by external APIs gracefully, either by providing default values, explicit checks before attribute access, or informative error messages.",
+      "R31_Generated": "Post-Refactoring Security Audit: Run a full security audit using a Health Agent after significant repository changes or refactoring to catch newly introduced or overlooked vulnerabilities.",
+      "R32_Generated": "Automated State File Untracking: Enhance auto-remediation to proactively identify and untrack dynamic state/log files (e.g., '.serena/' directories, '*_messages.json' files) from Git, and automatically add their patterns to '.gitignore'.",
+      "R33_Generated": "Continuous Data Synchronization: Implement and regularly execute synchronization scripts to maintain data consistency between diverse external sources (e.g., JSON files, Google Sheets) and the central PostgreSQL database. Always verify data counts and specific entries post-sync.",
+      "R34_Generated": "Thorough Agent Code Audit: Conduct rigorous manual audits and aggressive refactoring of agent-generated code, never trusting 'production ready' claims without deep verification, especially concerning syntax, asynchronous blocking, and API integration.",
+      "R35_Generated": "AI-generated content must undergo aggressive post-processing to remove boilerplate, noise, or unintended artifacts before storage or display.",
+      "R36_Generated": "ETL processes must include comprehensive error handling for malformed data and ensure state updates are conditional (e.g., `processed_at` only on `FINAL` status changes).",
+      "R37_Generated": "LLM-powered interfaces (CLI, bots) must seamlessly integrate with backend tools and be provided with deep, relevant context (LTM, knowledge bases) to enhance capability and reduce hallucination.",
+      "R38_Generated": "Implement comprehensive system observability (e.g., 'Full Power Checks') at startup and provide secure, remote control mechanisms (e.g., admin-only bot commands) for critical services.",
+      "R39_Generated": "Design services to prevent multiple instances from running concurrently (e.g., using `systemctl is-active` checks and guard clauses in startup scripts).",
+      "R40_Generated": "Use Git submodules for logically separate, reusable components to improve modularity and manage large repositories. Regularly audit and clean Git history of large, unnecessary files.",
+      "R41_Generated": "Never hardcode API tokens or sensitive information; always retrieve them from environment variables. Automated security tools should proactively enforce this.",
+      "R42_Generated": "For machine-readable interfaces (e.g., JSON-RPC over stdio), `stdout` must be reserved strictly for protocol messages; all other output (logs, debug) should be redirected to `stderr`.",
+      "R43_Generated": "Implement rigorous type checking (`Optional` types, explicit conversions) and null-value handling (`obj or default_value`, `if obj is None:`) to enhance code robustness and prevent runtime errors.",
+      "R44_Generated": "Maintain accurate and up-to-date documentation (e.g., `README.md`, `TODO.md`) that reflects the current status, limitations, and future plans of features, especially AI integrations.",
+      "R45_Generated": "Design dashboards to prioritize critical information, clearly display anomalies, and provide visual SLA indicators that freeze when a task is completed.",
+      "R46_Generated": "Implement automated Git hygiene to prevent temporary files, state files, and logs (especially from AI agents) from being committed or tracked in the repository.",
+      "R47_Generated": "Actively mitigate AI hallucination by ensuring direct access to factual data sources and through strong prompt engineering that defines explicit agent roles and priorities.",
+      "R48_Generated": "Configure all necessary environment variables for features (e.g., `TELEGRAM_ADMIN_USERS` for notifications) to ensure features operate as intended.",
+      "R49_Generated": "Utilize the application's established database connection pool/abstraction layer for all database interactions, rather than direct `sqlite3.connect` or raw psycopg calls without proper credentials.",
+      "R50_Generated": "AI-generated summaries must undergo aggressive cleaning to remove OCR boilerplate noise and be validated for contextual accuracy before display or storage.",
+      "R51_Generated": "Frontend UI components displaying dynamic content, especially AI-generated summaries, should accommodate pre-line formatting and be designed for readability.",
+      "R52_Generated": "ETL processes must implement robust error handling for malformed data inputs (e.g., date strings) to prevent system crashes.",
+      "R53_Generated": "Critical timestamp updates in ETL processes (e.g., `processed_at`) should only occur when an item reaches a definitive final status (e.g., `FINAL`).",
+      "R54_Generated": "LLM API integrations must include a strategy for managing quotas, such as dynamically switching to alternative models or implementing fallbacks when rate limits are encountered.",
+      "R55_Generated": "CLI tools that interact with RPC services or LLMs must ensure all non-protocol-compliant output (logs, debug messages) is redirected to `stderr` to prevent corrupting `stdout` communication.",
+      "R56_Generated": "Telegram bots should be configured for single-instance operation, preferably managed by `systemd`, with startup scripts containing `systemctl is-active` checks to prevent duplicate manual launches.",
+      "R57_Generated": "All AI agents should have dynamic, real-time control capabilities for their background tasks and operational parameters via a dedicated service control center or dashboard.",
+      "R58_Generated": "Implement comprehensive system observability that monitors all components \u2013 core services, databases, messaging bots, internal/external tools, and cloud services \u2013 with an automated 'Full Power Check' at startup.",
+      "R59_Generated": "Repository management should utilize Git Submodules for independent components and enforce strict `.gitignore` rules to exclude sensitive or ephemeral files (e.g., `.env`, `venv`, logs, agent state files like `.serena/`).",
+      "R60_Generated": "Domain-specific user interfaces should be developed for specialized data management (e.g., 'Proses PUU' for legislative documents) to optimize user experience and data handling.",
+      "R61_Generated": "**Never hardcode sensitive information (secrets, tokens, passwords)**; always retrieve them dynamically from environment variables using `os.getenv()` or a secure secret management system.",
+      "R62_Generated": "Automated security agents should proactively scan for hardcoded secrets and automatically untrack ephemeral state/log files from Git, adding their patterns to `.gitignore` to maintain repository cleanliness.",
+      "R63_Generated": "In asynchronous Python applications, all blocking I/O operations (database queries, file reads/writes, CPU-bound tasks) must be offloaded to a separate thread pool using `asyncio.to_thread`.",
+      "R64_Generated": "Implement comprehensive null/None checks and provide sensible default values for potentially missing data attributes to prevent `NoneType` runtime errors.",
+      "R65_Generated": "AI agents configured for data retrieval or modification must be explicitly instructed to prioritize factual data from verified sources and utilize predefined, validated tools/scripts for any data updates, rather than attempting direct, unvalidated database operations.",
+      "R66_Generated": "When querying Long-Term Memory (LTM), agents and users must explicitly specify the correct `namespace` (e.g., `mcp_knowledge_base`, `agent_conversations`) and use the exact, registered tool names (e.g., `memory_search`).",
+      "R67_Generated": "R1: All critical environment variables (e.g., `PG_HOST`, `PG_PORT`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_USERS`) must be defined in the `.env` file and correctly loaded with a mechanism that ensures project settings override system-inherited variables.",
+      "R68_Generated": "R2: Implement comprehensive, automated 'Full Power Checks' on system startup to verify the health and readiness of all core services, databases, internal tools, and external integrations.",
+      "R69_Generated": "R3: All LLM outputs, especially those based on OCR or database queries, must undergo aggressive cleaning to remove boilerplate/noise and be validated against factual data sources to mitigate hallucinations.",
+      "R70_Generated": "R4: Telegram bots and similar services must be managed by `systemd` or a robust process manager. Startup scripts must include checks to prevent multiple instances and ensure proper environment loading and graceful restarts.",
+      "R71_Generated": "R5: Never hardcode sensitive information (API keys, passwords, test secrets) in source code. Use `os.getenv()` or a secure secrets management system.",
+      "R72_Generated": "R6: UI components for complex data (e.g., document status, timelines) must use clear visual indicators (color-coding, badges) and provide interactive tools (tagging, notes) for user collaboration and insight.",
+      "R73_Generated": "R7: Any blocking I/O operations within asynchronous Python codebases must explicitly use `asyncio.to_thread()` to prevent blocking the event loop and ensure application responsiveness.",
+      "R74_Generated": "R8: Implement automated Git hygiene: all temporary files, state files (e.g., `*.json` logs, agent workspace directories like `.serena/`), and large binaries must be untracked from Git and added to `.gitignore`.",
+      "R75_Generated": "Always use environment variables (`os.getenv`) for sensitive information (API keys, tokens, passwords) and configure `load_dotenv` with `override=True` to ensure project's `.env` takes precedence over inherited environment variables.",
+      "R76_Generated": "Implement robust error handling for malformed data inputs in ETL processes and ensure continuous synchronization of critical datasets from authoritative source files (e.g., master JSON) to the database.",
+      "R77_Generated": "Develop and register dedicated tools for AI agents to perform specific data manipulation or synchronization tasks, and implement guardrails in agent prompts to enforce the use of these controlled pathways.",
+      "R78_Generated": "Design AI agent personas to prioritize factual data retrieval via tools over hallucination, and require explicit configuration for using correct Long Term Memory (LTM) namespaces for queries.",
+      "R79_Generated": "Implement comprehensive observability for all system components, automate system readiness checks during startup ('Full Power Check'), and expose critical system status via secure bot commands.",
+      "R80_Generated": "Implement robust process management (e.g., single instance, correct virtual environment) and process guards (`systemctl is-active` checks) to prevent multiple service instances from causing conflicts.",
+      "R81_Generated": "For `stdio`-based inter-process communication, implement a robust stream cleaner that strictly filters for protocol-compliant messages and redirects all other output to `stderr`.",
+      "R82_Generated": "Maintain a clean Git repository by tracking only essential project files and explicitly ignoring generated, temporary, stateful, or sensitive files (e.g., logs, caches, ephemeral AI agent memory files) via `.gitignore`.",
+      "R83_Generated": "Automated security remediation tools should be capable of auto-untracking state and log files from Git, in addition to fixing hardcoded secrets, and must be precise to avoid over-zealous replacements.",
+      "R84_Generated": "Adopt strict linting and type checking (e.g., using `Optional` for `None` defaults) for code quality and to prevent runtime errors like `NoneType` attribute access; implement explicit `None` checks and provide default values.",
+      "R85_Generated": "Avoid blocking I/O operations within `asyncio` event loops; use `asyncio.to_thread` for synchronous calls, and always use a proper database connection pool instead of direct, ad-hoc database connections.",
+      "R86_Generated": "Always implement a 'Human-in-the-loop' protection flag (`is_human_corrected`) for database records that can be updated by both automated AI processes and human users. Automated syncs must defer to human-validated data via robust UPSERT logic.",
+      "R87_Generated": "Never rely solely on `file_hash` as a unique document identifier if documents undergo processing (conversion, splitting). `source_url` or a stable `unique_id` from the origin is more reliable for deduplication and record linkage across the pipeline.",
+      "R88_Generated": "Never rely on `TEXT` columns for chronological sorting in the database. Always implement and populate a normalized `DATE` or `TIMESTAMP` column (e.g., `tanggal_iso`), with automated parsing and conversion integrated into the ingestion pipeline.",
+      "R89_Generated": "Never hardcode tokens, API keys, or passwords as string literals in code. Always use environment variables (`os.getenv()`) for secrets management and ensure `git history` is aggressively scrubbed of sensitive information, especially for public repositories. Submodule URLs must not contain authentication tokens.",
+      "R90_Generated": "When performing `JOIN` operations on database tables with similar column names, always use unique aliases (e.g., `u.confidence_score` as `ai_conf_display`) to prevent name collisions and ensure correct data retrieval. Implement `COALESCE` for critical data from multi-layer pipelines and explicitly cast data types (e.g., `CAST(... AS FLOAT)`) for frontend compatibility.",
+      "R91_Generated": "Deprecate fragmented OCR solutions. Standardize on Google Vision API as the primary 'Gold Standard' and DocTR as the local alternative, removing redundant tools like PaddleOCR to avoid confusion and maintain consistency in the vision pipeline.",
+      "R92_Generated": "Routinely use `scripts/mcp_health_check.sh` (which includes 'Workspace Hygiene' audits) and check for file residue after system changes. Implement self-healing mechanisms for detected administrative errors (e.g., broken symlinks, stale configurations).",
+      "R93_Generated": "For command-line interfaces intended for programmatic use (like AI agents), `stdout` must be reserved strictly for the expected output (e.g., JSON-RPC messages). All logs, warnings, or non-protocol messages must be redirected to `stderr` to prevent client parser breakage. Employ stream cleaning wrappers if necessary.",
+      "R94_Generated": "Agents must always execute `./manage_repos.sh pull` in the root directory of a hub-and-submodule repository before commencing work to ensure all submodules are synchronized with the latest changes."
+    },
+    "relations": [
+      {
+        "subject": "QuantizeLayer1",
+        "predicate": "transforms",
+        "object": "STM",
+        "target": "LTM"
+      },
+      {
+        "subject": "QuantizeLayer2",
+        "predicate": "transforms",
+        "object": "LTM",
+        "target": "Knowledge"
+      }
+    ]
+  }
+}

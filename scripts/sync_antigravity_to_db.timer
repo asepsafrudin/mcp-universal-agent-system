@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Antigravity Knowledge Sync every hour
+Requires=sync_antigravity_to_db.service
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

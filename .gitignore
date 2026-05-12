@@ -108,3 +108,5 @@ mcp-unified/integrations/telegram/telegram_messages.json
 # Agent State Directories
 .serena/
 mcp-unified/.serena/
+# Auto-remediated state files
+*_messages.json

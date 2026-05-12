@@ -1,0 +1,79 @@
+# BLACKBOXAI POLICY v1.0 (Integrated from MCP/docs)
+*Source: /home/aseps/MCP/docs/00-meta/* | Updated: 2026-04-22*
+
+## 🛡️ 1. CORE OPERATIONAL RULES
+**Mandatory untuk semua AI Agent di repositori MCP Unified.**
+
+### Protokol Blackbox Steps:
+1. Pahami Tugas → Audit Lingkungan (`docs/`, `00-meta`, `02-architecture`).
+2. DELEGASI & ALAT WAJIB (PRIORITAS TERTINGGI):
+   - WAJIB gunakan `semantic_analyze_file` atau `find_references` (Serena Tools) untuk file kode besar (>100 baris) sebelum mengedit. DILARANG menggunakan `read_file`/`view_file` secara penuh tanpa batas baris pada file berukuran besar.
+   - Tugas coding kompleks **WAJIB** didelegasikan ke OpenHands (`run_coding_task`).
+3. Buat Implementation Plan & konfirmasi user.
+4. Eksekusi Bertahap (`edit_file` bukan mass changes).
+5. Validasi (linting) & report teknis.
+
+### Kebersihan Root:
+- **DILARANG** file residu di `/home/aseps/MCP/`.
+- Gunakan `docs/`, `scripts/`, `mcp-unified/` dll.
+
+### Arsitektur 4-Layer:
+`Agents` ➔ `Skills` ➔ `Tools` ➔ `Core`.
+
+### Memory Management:
+- `memory_save(namespace='project_folder')` untuk experiences.
+- `docs/` sebagai Source of Truth.
+
+## 🚫 2. FORBIDDEN ACTIONS
+- Hapus komentar/docstring existing.
+- Placeholder \"TBD\".
+- Backward compatibility breaks tanpa warning.
+- Ignore linting errors.
+- **Membaca file besar (>100 baris) secara buta via `view_file`**. Selalu panggil `semantic_analyze_file` untuk memahami AST terlebih dahulu.
+
+## 🛠️ 3. TOOL PRIORITY GUIDE
+### Priority Services:
+1. **Semantic Code Analysis**: `semantic_analyze_file(filepath)` → Wajib sebelum edit file besar.
+2. **Scheduler**: `scheduler_get_status()` → `scheduler_list_jobs()`.
+3. **Knowledge RAG**: `knowledge_search(query, namespace='korespondensi')`.
+4. **Komunikasi**: `tool_sync_communications()` → WhatsApp/Gmail.
+5. **OpenHands**: `run_coding_task(task, expected)` → Primary Coding Standard.
+6. **OCR**: `ocr/extract_text(mode='structured')`.
+
+### Tool Chaining Patterns:
+```
+semantic_analyze_file() ➔ get_code_context() ➔ edit_file()
+create_plan() ➔ [memory_search + knowledge_search] ➔ memory_save()
+```
+
+**Aturan**: Namespace WAJIB. Parallel execution jika no deps.
+
+## 👥 4. HUMAN INTERACTION PROTOCOL (T-7/Deploy)
+### HARUS ✅:
+- Set `export MCP_ENV=production` & verify.
+- Backup DB sebelum init.
+- Smoke test manual (lihat output sendiri).
+- Catat metrics/time.
+
+### JANGAN ❌:
+- Skip checkpoints.
+- Trust agent 100% tanpa verify.
+- Canary error >1%.
+- Parallel critical steps.
+
+**Prinsip**: Human = final decision maker.
+
+## 📂 5. PROJECT CONVENTIONS
+### Naming:
+- Files: `kebab-case.md` / `snake_case.py`.
+- Classes: `PascalCase`. Functions: `snake_case`.
+
+### Standards:
+- **Security**: Input validation, path sanitization, tool whitelist.
+- **Quality**: Linting (Ruff), Google docstrings, structured logging.
+- **Env**: `.env` only, no hardcode secrets.
+
+---
+
+*Policy ini menggantikan/ringkas docs/00-meta/*. Non-duplikat, actionable.*
+

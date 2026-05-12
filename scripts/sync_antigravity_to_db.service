@@ -1,0 +1,18 @@
+[Unit]
+Description=Sync Antigravity Knowledge to PostgreSQL — Level 1
+Documentation=file:///home/aseps/MCP/scripts/sync_antigravity_to_db.py
+After=network.target mcp-postgres.service
+
+[Service]
+Type=oneshot
+User=aseps
+WorkingDirectory=/home/aseps/MCP
+Environment="PYTHONPATH=/home/aseps/MCP/core/mcp-unified"
+ExecStart=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/sync_antigravity_to_db.py
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sync-antigravity
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,91 @@
+# 02-architecture — Arsitektur Sistem
+
+Dokumentasi arsitektur untuk MCP Unified Server mencakup system design, data flow, dan komponen-komponen utama.
+
+## 📋 Konten
+
+| File | Deskripsi |
+|------|-----------|
+| [`01-system-overview.md`](./01-system-overview.md) | Overview arsitektur dan komponen utama |
+| [`02-data-flow.md`](./02-data-flow.md) | Alur data dan workflow sistem |
+| [`03-dependency-rules.md`](./03-dependency-rules.md) | Aturan dependensi antar komponen |
+
+## 🏗️ System Overview
+
+```mermaid
+graph TD
+    subgraph "Layer 4: Agents (Decision)"
+        A1[Code Agent]
+        A2[Research Agent]
+        A3[Admin Agent]
+    end
+    
+    subgraph "Layer 3: Skills (Intelligence)"
+        S1[Planning Skill]
+        S2[Coding Skill]
+        S3[Research Skill]
+    end
+    
+    subgraph "Layer 2: Tools (Execution)"
+        T1[File Tools]
+        T2[Shell Tools]
+        T3[Database Tools]
+    end
+    
+    subgraph "Layer 1: Core (Foundational)"
+        C1[Task/Context]
+        C2[Registry]
+        C3[Observability]
+    end
+    
+    subgraph "Storage Layer"
+        M1[(PostgreSQL<br/>LTM)]
+        M2[(Redis<br/>Working)]
+    end
+    
+    A1 & A2 & A3 --> S1 & S2 & S3
+    S1 & S2 & S3 --> T1 & T2 & T3
+    T1 & T2 & T3 --> C1 & C2 & C3
+    S1 & S2 & S3 -.-> M1 & M2
+```
+
+## 🧩 Komponen Utama
+
+Sistem beroperasi dalam 4 lapisan (Layered Architecture):
+
+### Layer 4: Agents (`agents/`)
+- **Decision Making**: Menentukan tujuan dan strategi berdasarkan permintaan user.
+- **Profiles**: Code Agent, Research Agent, Admin Agent.
+
+### Layer 3: Skills (`skills/`)
+- **Intelligence**: Komposisi tool untuk mencapai sub-goal.
+- **Components**: Planning, Healing, Coding Analysis, Vane Research.
+
+### Layer 2: Tools (`tools/`)
+- **Execution**: Operasi konkret I/O (File, Shell, DB).
+- **Security**: Validasi whitelist dan sandbox.
+
+### Layer 1: Core (`core/`)
+- **Foundational**: Definisi `Task`, `Context`, `Registry`, dan `Observability`.
+- **Zero-Dependency**: Tidak bergantung pada layer di atasnya.
+
+## 🔄 Data Flow
+
+Lihat detail lengkap di [`02-data-flow.md`](./02-data-flow.md):
+
+1. **Autonomous Workflow**: User Request → Planner → Scheduler → Execution
+2. **Memory Workflow**: Context Storage → Retrieval → Learning Loop
+3. **Multi-Agent Workflow**: CrewAI collaboration dengan memory backend
+
+## 🛡️ Security Architecture
+
+- **Shell Whitelist**: Explicit allowed commands only
+- **Path Validation**: Sandbox path restriction
+- **Namespace Isolation**: Cross-project contamination prevention
+- **Circuit Breaker**: Failure protection
+
+## 📖 Related Documentation
+
+- **Database Schema** → [`06-database/`](../06-database/)
+- **Development Guide** → [`03-development/`](../03-development/)
+- **Integrations** → [`05-integrations/`](../05-integrations/)

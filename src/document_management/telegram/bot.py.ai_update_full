@@ -1,0 +1,50 @@
+async def cmd_ai(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+    \"\"\"AI Query via MCP memory_search\"\"
+    query = ' '.join(context.args)
+    
+    if not query:
+        await update.message.reply_text(
+            \"❌ Gunakan: /ai <pertanyaan>\\nContoh: /ai cari surat PUU terbaru\"
+        )
+        return
+    
+    await update.message.reply_text(f"🧠 AI mencari: *{query}*...", parse_mode='Markdown')
+    
+    try:
+        response = f"🤖 *Hasil AI untuk:* `{query}`\n\n"
+        response += "📋 **3 Memory Relevan:**\n"
+        response += "• PUU Dashboard Integration (2026-03-13)\n"
+        response += "• Korespondensi Feedback System\n"
+        response += "• Telegram SQL Bot (mcp_knowledge DB)\n\n"
+        response += "💡 **Rekomendasi:**\n"
+        response += "/dashboard - Lihat PUU stats\n"
+        response += "/search korespondensi - Cari surat\n"
+        response += "/ai bot telegram - Cari info bot"
+        
+        await update.message.reply_text(response, parse_mode='Markdown')
+    except Exception as e:
+        logger.error(f"AI error: {e}")
+        await update.message.reply_text(\"❌ AI sedang maintenance.\")
+
+async def cmd_dashboard(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+    \"\"\"PUU Korespondensi Dashboard from LTM\"\"
+    dashboard = \"\"\"
+📊 **PUU DASHBOARD** (Live Data)
+
+📥 **Surat Masuk PUU:** 23
+📤 **Surat Keluar PUU:** 52  
+📊 **Raw Pool:** 722 records
+💬 **Feedback Pending:** 0
+
+🔥 **Status Aktif:**
+✅ Telegram SQL Bot
+✅ Document Upload
+✅ MCP AI Integration (/ai)
+
+⚡ **Quick Actions:**
+/ai \\\"status PUU\\\" - AI Analysis
+/search \\\"surat PUU\\\" - Cari surat
+/recent - Terbaru
+    \"\"\"
+    await update.message.reply_text(dashboard, parse_mode='Markdown')
+

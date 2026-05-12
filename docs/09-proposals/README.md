@@ -1,0 +1,18 @@
+# 09-proposals — Proposal Fitur & Perubahan
+
+Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perubahan arsitektur besar dalam ekosistem MCP Unified.
+
+## 📋 Konten Utama
+
+- **[01-executive-summary.md](./01-executive-summary.md)**: Ringkasan eksekutif seluruh sistem.
+- **[09-roadmap.md](./09-roadmap.md)**: Peta jalan pengembangan.
+- **[11-autonomous-task-scheduler.md](./11-autonomous-task-scheduler.md)**: Proposal scheduler tugas otonom.
+- **[12-legal-agent-enhancement.md](./12-legal-agent-enhancement.md)**: Peningkatan agent hukum/legal.
+- **[openhands_integration.md](./openhands_integration.md)**: Integrasi dengan OpenHands.
+- **[korespondensi-ai-injection.md](./korespondensi-ai-injection.md)**: Proposal injeksi AI pada sistem korespondensi.
+- **[spatial-ocr-intelligence-roadmap.md](./spatial-ocr-intelligence-roadmap.md)**: Roadmap kecerdasan OCR spasial & hubungan referensi.
+
+## 📖 Related Documentation
+
+- **Arsitektur** → [`../02-architecture/`](../02-architecture/)
+- **Development** → [`../03-development/`](../03-development/)
