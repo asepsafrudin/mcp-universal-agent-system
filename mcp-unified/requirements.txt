@@ -49,6 +49,9 @@ bcrypt>=4.1.0
 Pillow>=10.0.0
 pymupdf>=1.23.0
 google-cloud-vision>=3.4.0
+python-doctr>=0.8.0
+torch
+torchvision
 
 # Office Document Processing (Opsional)
 python-docx>=1.0.0
@@ -66,5 +69,3 @@ ruff>=0.1.0
 rope>=0.20.0
 jedi>=0.18.0
 networkx>=3.0
-paddlepaddle
-paddleocr

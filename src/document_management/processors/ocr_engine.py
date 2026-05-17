@@ -1,15 +1,14 @@
-#!/usr/bin/env python3
 """
 Document Management System - OCR Engine
 =======================================
-OCR processor menggunakan PaddleOCR untuk PDF dan gambar.
+OCR processor menggunakan Mindee docTR untuk PDF dan gambar.
 """
 
 import io
+import time
 from pathlib import Path
 from typing import Dict, Optional, List
 from dataclasses import dataclass
-import time
 
 
 @dataclass
@@ -39,15 +38,18 @@ class OCREngine:
 ***REMOVED***
             # Menggunakan adapter universal dari core/mcp-unified
             import sys
-            sys.path.append('/home/aseps/MCP/core/mcp-unified')
+            mcp_unified_path = str(Path(__file__).parent.parent.parent.parent / "core" / "mcp-unified")
+            if mcp_unified_path not in sys.path:
+                sys.path.append(mcp_unified_path)
+                
             from services.ocr.doctr_engine import DoctrUniversalAdapter
             
             self.adapter = DoctrUniversalAdapter()
             self._initialized = True
             print(f"✅ docTR Universal Adapter initialized")
             
-        except ImportError:
-            print("❌ DoctrUniversalAdapter not found. Ensure core/mcp-unified is in PYTHONPATH")
+        except ImportError as e:
+            print(f"❌ DoctrUniversalAdapter not found: {e}")
             raise
     
     def process_image(self, image_path: Path) -> Optional[OCRResult]:
@@ -59,10 +61,6 @@ class OCREngine:
 ***REMOVED***
             # Menggunakan mode layout untuk mempertahankan struktur paragraf
             full_text = self.adapter.extract_layout_blocks(str(image_path))
-            
-            # Estimate confidence (docTR doesn't give a single page confidence easily in the high-level export)
-            # but we can assume high confidence for now or parse the detailed export if needed.
-            # For simplicity, we use 0.95 as a default for success.
             
             processing_time = time.time() - start_time
             
@@ -86,11 +84,13 @@ class OCREngine:
         start_time = time.time()
         
 ***REMOVED***
-            # docTR's DocumentFile.from_pdf handles PDFs natively
-            # We use the same extract_layout_blocks which handles multi-page docs
+            # docTR's extract_layout_blocks handles PDFs natively in the new adapter
             full_text = self.adapter.extract_layout_blocks(str(pdf_path))
             
             processing_time = time.time() - start_time
+            
+            # Count page breaks if any
+            page_count = full_text.count('--- Page Break ---') + 1
             
             return OCRResult(
                 text=full_text,
@@ -98,7 +98,7 @@ class OCREngine:
                 language=self.lang,
                 engine='doctr',
                 processing_time=round(processing_time, 2),
-                page_count=full_text.count('Page') or 1 # Rough estimate
+                page_count=page_count
             )
             
         except Exception as e:

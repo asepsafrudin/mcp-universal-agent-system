@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Test Suite untuk OCR Implementations
-Menguji PaddleOCR Optimized dan Vision OCR Local
+Menguji Mindee docTR dan Vision OCR Local
 """
 
 import os
@@ -365,7 +365,7 @@ def check_dependencies():
     
     if not all_ok:
         print("\n⚠️  Some dependencies missing. Install with:")
-        print("   pip install Pillow paddleocr paddlepaddle psutil PyMuPDF numpy opencv-python")
+        print("   pip install Pillow python-doctr psutil PyMuPDF numpy opencv-python")
     
     return all_ok
 
