@@ -29,7 +29,7 @@ echo -e "${YELLOW}📋 Menyalin unit file ke systemd...${NC}"
 cp "$SRC_DIR/korespondensi-server/korespondensi-server.service" /etc/systemd/system/
 cp "$SRC_DIR/korespondensi-server/living-archive.service" /etc/systemd/system/
 cp "$SRC_DIR/services/vane/vane-ai.service" /etc/systemd/system/
-cp "$SRC_DIR/mcp-unified/integrations/telegram/mcp-telegram-bot.service" /etc/systemd/system/
+cp "$SRC_DIR/core/mcp-unified/integrations/telegram/mcp-telegram-bot.service" /etc/systemd/system/
 echo -e "  ${GREEN}✓${NC} korespondensi-server.service"
 echo -e "  ${GREEN}✓${NC} living-archive.service"
 echo -e "  ${GREEN}✓${NC} vane-ai.service"

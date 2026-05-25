@@ -11,6 +11,7 @@ Scripts PowerShell untuk setup WSL auto-start dan monitoring dari sisi Windows.
 | `.wslconfig` | Konfigurasi global WSL (copy ke `C:\Users\<user>\.wslconfig`) |
 | `start-wsl.ps1` | Keep-alive script yang dijalankan oleh Task Scheduler |
 | `setup-task-scheduler.ps1` | Auto-setup Task Scheduler (recommended) |
+| `setup-wsl-firewall.ps1` | Mengonfigurasi port firewall Windows Host & Hyper-V VM secara otomatis |
 | `setup-manual-steps.md` | Panduan manual jika script otomatis gagal |
 
 ---

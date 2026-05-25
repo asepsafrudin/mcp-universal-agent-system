@@ -32,9 +32,9 @@ File konfigurasi berada di: [`antigravity-mcp-config.json`](file:///home/aseps/M
   "mcpServers": {
     "mcp-unified": {
       "command": "python3",
-      "args": ["/home/aseps/MCP/mcp-unified/mcp_server.py"],
+      "args": ["/home/aseps/MCP/core/mcp-unified/mcp_server.py"],
       "env": {
-        "PYTHONPATH": "/home/aseps/MCP/mcp-unified",
+        "PYTHONPATH": "/home/aseps/MCP/core/mcp-unified",
         "DATABASE_URL": "postgresql://aseps:password@localhost:5432/mcp"
       },
       "description": "Unified MCP Server dengan Long-term Memory & Intelligence Layer",
@@ -68,14 +68,14 @@ docker run -d --name mcp-pg \
   pgvector/pgvector:pg16
 
 # Initialize database
-docker exec -i mcp-pg psql -U aseps -d mcp < /home/aseps/MCP/mcp-unified/database/init_db.sql
+docker exec -i mcp-pg psql -U aseps -d mcp < /home/aseps/MCP/core/mcp-unified/database/init_db.sql
 ```
 
 ### 2. Test MCP Server
 
 ```bash
 # Test manual
-cd /home/aseps/MCP/mcp-unified
+cd /home/aseps/MCP/core/mcp-unified
 bash docker-run.sh
 
 # Dalam terminal lain, test dengan curl:
@@ -152,18 +152,18 @@ Jika Anda ingin membatasi tools yang tersedia:
   "mcpServers": {
     "mcp-minimal": {
       "command": "python3",
-      "args": ["/home/aseps/MCP/mcp-unified/mcp_server.py"],
+      "args": ["/home/aseps/MCP/core/mcp-unified/mcp_server.py"],
       "tools": ["read_file", "memory_save", "memory_search"]
     },
     "mcp-full": {
       "command": "python3",
-      "args": ["/home/aseps/MCP/mcp-unified/mcp_server.py"],
+      "args": ["/home/aseps/MCP/core/mcp-unified/mcp_server.py"],
       "tools": ["*"]
     }
   },
   "defaultServer": "mcp-minimal",
   "env": {
-    "PYTHONPATH": "/home/aseps/MCP/mcp-unified",
+    "PYTHONPATH": "/home/aseps/MCP/core/mcp-unified",
     "MCP_LOG_LEVEL": "INFO",
     "MCP_MEMORY_STRATEGY": "hybrid"
   }

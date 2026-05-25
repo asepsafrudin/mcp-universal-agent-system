@@ -51,7 +51,7 @@ sudo systemctl start postgresql
 
 ### MCP Server SSE Tidak Berjalan
 ```bash
-cd /home/aseps/MCP/mcp-unified
+cd /home/aseps/MCP/core/mcp-unified
 nohup python3 mcp_server_sse.py > /tmp/mcp_server.log 2>&1 &
 ```
 
@@ -72,6 +72,6 @@ sudo systemctl start redis-server
 
 ## Referensi
 
-- MCP Server: `/home/aseps/MCP/mcp-unified/`
+- MCP Server: `/home/aseps/MCP/core/mcp-unified/`
 - Log MCP: `/tmp/mcp_server.log`
 - Konfigurasi: `/home/aseps/MCP/.env`

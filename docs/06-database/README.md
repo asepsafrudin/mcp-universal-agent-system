@@ -13,6 +13,8 @@
 | [`03-debugging-checklist.md`](./03-debugging-checklist.md) | Langkah-langkah pengecekan jika terjadi masalah koneksi atau error DB. |
 | [`04-startup-matrix.md`](./04-startup-matrix.md) | Matriks kesiapan layanan database saat startup sistem. |
 | [`05-knowledge-rag-deep-dive.md`](./05-knowledge-rag-deep-dive.md) | Detail teknis integrasi RAG (Retrieval-Augmented Generation) dan LTM. |
+| [`06-ula-surat-luar-relation-fix.md`](./06-ula-surat-luar-relation-fix.md) | Solusi pemulihan mandiri (self-healing) untuk relasi disposisi eksternal ULA & lampiran Drive. |
+| [`07-ocr-maturity-audit.md`](./07-ocr-maturity-audit.md) | Analisis kuantitatif kedewasaan, akurasi, tingkat koreksi, dan keandalan data docTR vs Google Vision. |
 
 ---
 
@@ -36,4 +38,4 @@ Hasil audit dan investigasi database historis:
 
 ---
 
-*Terakhir Diperbarui: 2026-04-21*
+*Terakhir Diperbarui: 2026-05-18*

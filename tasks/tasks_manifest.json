@@ -15,12 +15,6 @@
             "progress": "0%"
         },
         {
-            "id": "TASK-038",
-            "title": "OpenHands Admin UI Integration — Service Webserver Setup",
-            "file": "tasks/01_active/TASK-038-openhands-admin-ui-integration.md",
-            "progress": "0%"
-        },
-        {
             "id": "TASK-039",
             "title": "OpenHands Runtime Context Snapshot",
             "file": "tasks/active/TASK-039-openhands-runtime-context.md",

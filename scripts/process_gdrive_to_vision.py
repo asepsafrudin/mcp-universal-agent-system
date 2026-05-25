@@ -36,6 +36,8 @@ class GDriveVisionIngestor:
         self.days = days
         self.ai_provider = ai_provider
         self.config = get_config()
+        # Set Google Vision Credentials Environment Variable
+        os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = SERVICE_ACCOUNT_FILE
         self.creds = service_account.Credentials.from_service_account_file(
             SERVICE_ACCOUNT_FILE,
             scopes=["https://www.googleapis.com/auth/drive.readonly"]
@@ -203,7 +205,7 @@ class GDriveVisionIngestor:
             mime_type=mime_type,
             extracted_text=text,
             confidence_score=confidence,
-            processing_method="google_vision_spatial_v2",
+            processing_method="vision",
             model_used="shared_skill/ocr_processor",
             processing_time_ms=0,
             document_type=doc_type,

@@ -35,7 +35,7 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 1. Root workspace: `/home/aseps/MCP`
 2. Python environment default: `/home/aseps/MCP/.venv`
 3. MCP server baseline:
-   - `mcp-unified` via `mcp-unified/mcp_server.py`
+   - `mcp-unified` via `core/mcp-unified/mcp_server.py`
    - `serena` MCP aktif
    - `rust-mcp-filesystem` aktif
 4. Untuk scope `korespondensi-server`, referensi tambahan boleh memakai entry di `.cursor/mcp.json`.

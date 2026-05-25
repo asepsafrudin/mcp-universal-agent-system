@@ -31,6 +31,7 @@ Implementasi ekstraksi dokumen:
 Konektor khusus untuk workflow tertentu:
 - **DMS**: Document Management System integration.
 - **LAN Distributed**: Arsitektur server terdistribusi.
+- **Tailscale Access**: [Tailscale Access Setup Guide](./specialized/tailscale-access-setup.md).
 - **Audits**: Hasil audit integrasi Gemini dan Telegram.
 
 ---

@@ -14,7 +14,11 @@ SHORTCUTS = {
     "cron-list": "crontab -l",
     "service-audit": "cat /etc/systemd/system/living-archive.service",
     "mem-report": "/usr/bin/python3 /home/aseps/MCP/scripts/report_memory_status.py",
-    "serena-audit": "/home/aseps/MCP/services/serena/.venv/bin/python /home/aseps/MCP/scripts/serena_audit.py",
+    "serena-audit": "/home/aseps/MCP/scripts/serena_manager.sh audit",
+    "serena-status": "/home/aseps/MCP/scripts/serena_manager.sh status",
+    "serena-start": "/home/aseps/MCP/scripts/serena_manager.sh start",
+    "serena-stop": "/home/aseps/MCP/scripts/serena_manager.sh stop",
+    "serena-log": "/home/aseps/MCP/scripts/serena_manager.sh log",
     "audit-tools": "python3 /home/aseps/MCP/scripts/audit_tool_frequency.py",
     "db-etl": "python3 /home/aseps/MCP/scripts/etl_surat_luar_2026.py"
 }

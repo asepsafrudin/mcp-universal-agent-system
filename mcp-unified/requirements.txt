@@ -56,6 +56,9 @@ torchvision
 # Office Document Processing (Opsional)
 python-docx>=1.0.0
 openpyxl>=3.1.0
+mammoth>=1.8.0
+lxml>=5.0.0
+docxtpl>=0.20.2
 
 # Google Drive Integration (Opsional)
 google-auth>=2.22.0

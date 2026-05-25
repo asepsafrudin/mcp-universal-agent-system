@@ -10,15 +10,15 @@
 
 Jika starlette belum terinstall:
 ```bash
-cd /home/aseps/MCP/mcp-unified
+cd /home/aseps/MCP/core/mcp-unified
 pip install starlette>=0.36.0
 ```
 
-## Instalasi Service
+## Service Installation
 
 ### Step 1: Copy service file
 ```bash
-sudo cp /home/aseps/MCP/mcp-unified/mcp-unified.service \
+sudo cp /home/aseps/MCP/core/mcp-unified/mcp-unified.service \
         /etc/systemd/system/mcp-unified.service
 ```
 
@@ -106,17 +106,21 @@ docker ps | grep mcp-pg
 docker start mcp-pg  # jika stopped
 ```
 
-### Python module not found
-Pastikan PYTHONPATH sudah di-set dengan benar:
-```bash
-export PYTHONPATH=/home/aseps/MCP/mcp-unified
-```
+### Python module/plugin not found & Path Shadowing
+Jika Anda mendapati `ModuleNotFoundError` saat plugin discovery (seperti `No module named 'services.correspondence_dashboard'` atau `orchestration.antigravity_ledger`), pastikan langkah berikut:
+1. **Sikronisasi Path**: PYTHONPATH dalam unit `/etc/systemd/system/mcp-unified.service` harus mengarah ke `/home/aseps/MCP/core/mcp-unified`.
+2. **Eviksi Path Shadowing**: Editable installation lama (`/home/aseps/MCP/mcp-unified`) di `site-packages` terkadang mendominasi pencarian import. Lakukan pembersihan path di `sys.path` di awal modul entri (`mcp_server_sse.py`) untuk memprioritaskan `/home/aseps/MCP/core/mcp-unified`.
+3. **Validasi Package Init**: Pastikan folder sub-package krusial (seperti `plugins/tools/`, `integrations/korespondensi/`, `skills/monitoring/`) memiliki berkas `__init__.py` yang valid agar dikenali sebagai modul Python resmi.
+4. **Pembersihan Cache**: Jalankan penghapusan cache Python lama jika file-file `.pyc` lawas masih membayangi:
+   ```bash
+   find /home/aseps/MCP/core/mcp-unified -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null
+   ```
 
 ## Vision Tools Setup
 
 ### Install dependencies
 ```bash
-cd /home/aseps/MCP/mcp-unified
+cd /home/aseps/MCP/core/mcp-unified
 pip install Pillow pymupdf --break-system-packages
 ```
 

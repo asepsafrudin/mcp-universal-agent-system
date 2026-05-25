@@ -57,9 +57,9 @@ Agen IDE Anda (seperti Roo Code atau Cline) dapat langsung dihubungkan ke `mcp_s
   "mcpServers": {
     "mcp-unified": {
       "command": "python3",
-      "args": ["/home/aseps/MCP/mcp-unified/mcp_server.py"],
+      "args": ["/home/aseps/MCP/core/mcp-unified/mcp_server.py"],
       "env": {
-        "PYTHONPATH": "/home/aseps/MCP/mcp-unified"
+        "PYTHONPATH": "/home/aseps/MCP/core/mcp-unified"
       }
     }
   }

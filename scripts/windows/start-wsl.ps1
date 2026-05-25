@@ -97,7 +97,7 @@ try {
         Write-Log "MCP service not active. Starting..." "WARN"
         
         # Start MCP service
-        wsl -d $WSL_DISTRO -- sudo systemctl start $MCP_SERVICE 2>&1 | Out-Null
+        wsl -u root -d $WSL_DISTRO -- systemctl start $MCP_SERVICE 2>&1 | Out-Null
         Start-Sleep -Seconds 3
         
         # Verify service started
@@ -119,8 +119,35 @@ try {
     } else {
         Write-Log "Health check: FAILED - MCP server may not be responding" "WARN"
         # Attempt restart
-        wsl -d $WSL_DISTRO -- sudo systemctl restart $MCP_SERVICE 2>&1 | Out-Null
+        wsl -u root -d $WSL_DISTRO -- systemctl restart $MCP_SERVICE 2>&1 | Out-Null
         Write-Log "Attempted MCP service restart"
+    }
+
+    # ============================================
+    # Port Forwarding (WSL to Host/Tailscale)
+    # ============================================
+    $ports = @(8082, 8501)
+    $wslIp = (wsl.exe -d $WSL_DISTRO hostname -I).Trim().Split(' ') | Where-Object { $_ -match '^\d+\.\d+\.\d+\.\d+$' -and $_ -notlike '127.0.0.1' -and $_ -notlike '100.*' } | Select-Object -First 1
+
+    if ($wslIp) {
+        Write-Log "Current WSL IP detected: $wslIp"
+        foreach ($port in $ports) {
+            # Add/Update netsh interface portproxy rule
+            netsh interface portproxy add v4tov4 listenport=$port listenaddress=0.0.0.0 connectport=$port connectaddress=$wslIp
+            Write-Log "Updated netsh port proxy: 0.0.0.0:$port -> $wslIp`:$port"
+            
+            # Ensure firewall rule exists and is enabled
+            $ruleName = "Allow WSL Port $port"
+            $fwRule = Get-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue
+            if (-not $fwRule) {
+                New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Inbound -LocalPort $port -Protocol TCP -Action Allow | Out-Null
+                Write-Log "Created Windows Firewall rule: $ruleName"
+            } else {
+                Set-NetFirewallRule -Name $ruleName -Enabled True | Out-Null
+            }
+        }
+    } else {
+        Write-Log "Failed to detect WSL IP for port forwarding" "WARN"
     }
     
 } catch {

@@ -484,6 +484,7 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
 
     with conn.cursor() as cur:
         for row_num, row in enumerate(rows, start=2):
+            agenda_ses = None
             if source_tab == "Dispo Ses":
                 # Dispo Ses: B=index 1 = No Agenda Dirjen, C=index 2 = No Agenda Ses
                 agenda_dirjen = get_pos(row, 1)   # Column B: No Agenda Dirjen (matches agenda_ula)
@@ -492,6 +493,7 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
                 arahan = get_pos(row, 4)          # Column E: Arahan Ses
                 kepada = get_pos(row, 5)          # Column F: Diteruskan kepada
                 catatan = get_pos(row, 6)         # Column G: Catatan
+                unggahan = get_pos(row, 7)         # Column H: Unggahan
                 
                 nomor_disposisi = f"{agenda_dirjen}"
                 tanggal_disposisi = parse_date(tgl_str)
@@ -510,6 +512,7 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
                 tgl_str = get_pos(row, 3)          # Column D: Tgl Disposisi
                 kepada = get_pos(row, 4)           # Column E: Diteruskan Kepada
                 arahan = get_pos(row, 5)           # Column F: Arahan
+                unggahan = get_pos(row, 6)         # Column G: Unggahan
                 
                 nomor_disposisi = f"{no_agenda}"
                 tanggal_disposisi = parse_date(tgl_str)
@@ -536,8 +539,9 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
                     isi_disposisi,
                     batas_waktu,
                     source_tab,
-                    source_row
-                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                    source_row,
+                    unggahan
+                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT (unique_id) DO UPDATE SET
                     nomor_disposisi  = EXCLUDED.nomor_disposisi,
                     no_agenda_ses    = EXCLUDED.no_agenda_ses,
@@ -547,6 +551,7 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
                     isi_disposisi    = EXCLUDED.isi_disposisi,
                     batas_waktu      = EXCLUDED.batas_waktu,
                     source_row       = EXCLUDED.source_row,
+                    unggahan         = EXCLUDED.unggahan,
                     updated_at       = NOW()
                 RETURNING id, (xmax = 0) AS is_insert
             ***REMOVED***,
@@ -560,7 +565,8 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
                     isi_disposisi,
                     batas_waktu.isoformat() if batas_waktu else None,
                     source_tab,
-                    row_num
+                    row_num,
+                    unggahan if (unggahan and unggahan.strip()) else None
                 )
             )
             row_result = cur.fetchone()
@@ -640,6 +646,17 @@ def run_etl() -> None:
                 updated_at = NOW()
     ***REMOVED***)
         log.info("Substansi PUU priority table updated successfully.")
+
+        # 6. Post-process: Link orphaned disposisi distributions to their parent surat_dari_luar_bangda
+        log.info("Linking disposisi distributions to their parent letters...")
+        cur.execute("""
+            UPDATE disposisi_distributions d
+            SET surat_keluar_id = s.id
+            FROM surat_dari_luar_bangda s
+            WHERE d.nomor_disposisi = s.agenda_ula
+              AND d.surat_keluar_id IS NULL
+    ***REMOVED***)
+        log.info("Disposisi distributions linked successfully.")
 
         # Commit all changes
         conn.commit()
