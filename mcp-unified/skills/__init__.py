@@ -81,3 +81,12 @@ __all__.extend([
     "PracticalSelfHealing",
     "APPROVED_AUTO_INSTALL_PACKAGES",
 ])
+
+# Import media skills
+from .media import (
+    create_canva_presentation_pipeline,
+)
+
+__all__.extend([
+    "create_canva_presentation_pipeline",
+])

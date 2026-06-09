@@ -12,6 +12,8 @@
 | [`02-telegram-communication.md`](./02-telegram-communication.md) | Panduan bot Telegram, notifikasi otomatis, dan interaksi jarak jauh. |
 | [`03-vision-ocr-processing.md`](./03-vision-ocr-processing.md) | Pemanfaatan model Vision (Qwen/MiniCPM) dan ekstraksi teks (OCR). |
 | [`04-network-discovery.md`](./04-network-discovery.md) | Mekanisme penemuan layanan di LAN, portabilitas sistem, dan akses MeshCentral. |
+| [`05-google-drive-integration.md`](./05-google-drive-integration.md) | Standar operasional OAuth2 Desktop Flow untuk interaksi Google Drive personal. |
+| [`06-canva-connect-api.md`](./06-canva-connect-api.md) | Integrasi Canva Connect API untuk pembuatan presentasi dan manajemen aset desain. |
 
 ---
 
@@ -45,4 +47,4 @@ Konektor khusus untuk workflow tertentu:
 
 ---
 
-*Terakhir Diperbarui: 2026-04-21*
+*Terakhir Diperbarui: 2026-06-09*
