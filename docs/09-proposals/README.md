@@ -6,6 +6,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 
 - **[01-executive-summary.md](./01-executive-summary.md)**: Ringkasan eksekutif seluruh sistem.
 - **[02-semantic-office-self-healing-roadmap.md](./02-semantic-office-self-healing-roadmap.md)**: Proposal & Roadmap Sistem Dokumen Semantik & Self-Healing.
+- **[03-hybrid-browser-orchestration.md](./03-hybrid-browser-orchestration.md)**: Proposal & Arsitektur Hybrid Browser Orchestration (Playwright + agent-browser).
 - **[09-roadmap.md](./09-roadmap.md)**: Peta jalan pengembangan.
 - **[11-autonomous-task-scheduler.md](./11-autonomous-task-scheduler.md)**: Proposal scheduler tugas otonom.
 - **[12-legal-agent-enhancement.md](./12-legal-agent-enhancement.md)**: Peningkatan agent hukum/legal.

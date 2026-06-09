@@ -24,6 +24,16 @@ echo ""
 
 SRC_DIR="/home/aseps/MCP"
 
+# --- 0. Install External Dependencies ---
+echo -e "${YELLOW}📦 Menginstal dependensi eksternal (agent-browser)...${NC}"
+if ! command -v agent-browser &> /dev/null; then
+    echo -e "  Menginstal agent-browser via npm (atau cargo)..."
+    # Menggunakan npm sebagai fallback jika ada package JS, atau sesuaikan dengan sumber asli
+    npm install -g agent-browser || cargo install agent-browser || echo -e "${RED}Gagal menginstal agent-browser. Pastikan npm atau Rust/Cargo terinstal.${NC}"
+else
+    echo -e "  ${GREEN}✓${NC} agent-browser sudah terinstal"
+fi
+
 # --- 1. Copy service files ke /etc/systemd/system/ ---
 echo -e "${YELLOW}📋 Menyalin unit file ke systemd...${NC}"
 cp "$SRC_DIR/korespondensi-server/korespondensi-server.service" /etc/systemd/system/

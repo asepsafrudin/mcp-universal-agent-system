@@ -1,0 +1,10 @@
+[Unit]
+Description=Timer for MCP Knowledge Database Online Backup
+
+[Timer]
+# Run every day at 02:00 AM
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

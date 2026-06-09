@@ -1,3 +1,14 @@
+# Task Claim: Verifikasi, Konsolidasi & Migrasi Database Relasional UU 23/2014 (Batang Tubuh & Lampiran)
+- **Agent**: Antigravity
+- **Task**: 
+  1. Verifikasi dan koreksi basis data hukum `UU_23_2014_lampiran.json` menggunakan dokumen teks mentah hasil scan OCR.
+  2. Menggabungkan Batang Tubuh dan Lampiran UU 23/2014 menjadi berkas tunggal *Single Source of Truth* JSON terpadu lengkap dengan referensi silang dinamis.
+  3. Mendesain skema SQL relasional PostgreSQL dan memigrasikan seluruh struktur data hukum (Bab, Pasal, Ayat, Butir, Bidang, Sub-Urusan, Kolom Kewenangan) agar dapat di-query secara dinamis via SQL.
+- **Status**: ✅ COMPLETED
+- **Timestamp**: 2026-06-02 17:47 (Local)
+
+---
+
 # Task Claim: Google Colab docTR Ingestion & Local Database Sync
 - **Agent**: Antigravity (Audited & Hardened)
 - **Task**: Membangun pipeline hibrida untuk docTR GPU-Accelerated Google Colab dengan database lokal, menghubungkan folder sumber PUU (`1nOSdCYDqn2YD3D3tuMbgAtrE6f0_E064`) dan folder keluaran (`1CpdDercXS32DTf_owm2wAi4tlmgzaPQf`) untuk memperbarui `http://localhost:8082/arsip/puu`.

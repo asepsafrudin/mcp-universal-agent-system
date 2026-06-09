@@ -74,7 +74,28 @@ async def synthesize_knowledge(ltm_list):
         return json.loads(clean_json)
     except Exception as e:
         print(f"Synthesis Error: {e}")
-        return None
+        print("Attempting fallback using AGY CLI...")
+        import subprocess
+***REMOVED***
+            # Panggil AGY (Antigravity CLI) sebagai fallback
+            result = subprocess.run(
+                ['/home/aseps/.local/bin/agy', '--print', prompt],
+                capture_output=True, text=True, timeout=180
+            )
+            if result.returncode == 0 and result.stdout:
+                clean_json = result.stdout.strip().replace("```json", "").replace("```", "").strip()
+                # Kadang CLI melempar output tambahan, kita cari blok json
+                if "{" in clean_json and "}" in clean_json:
+                    start_idx = clean_json.find("{")
+                    end_idx = clean_json.rfind("}") + 1
+                    clean_json = clean_json[start_idx:end_idx]
+                return json.loads(clean_json)
+            else:
+                print(f"AGY Fallback Error: {result.stderr}")
+                return None
+        except Exception as fallback_err:
+            print(f"AGY Fallback Exception: {fallback_err}")
+            return None
 
 def update_ontology(new_knowledge):
     path = "/home/aseps/MCP/docs/00-meta/ontology.json"

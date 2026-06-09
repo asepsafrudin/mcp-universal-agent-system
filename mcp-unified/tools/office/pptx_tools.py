@@ -102,12 +102,19 @@ def write_pptx(
     try:
         from pptx import Presentation
         from pptx.util import Inches, Pt
+        from pptx.dml.color import RGBColor
+        from pptx.enum.shapes import MSO_SHAPE
+        import os
         
         prs = Presentation()
         
         # Set metadata
         if title:
             prs.core_properties.title = title
+            
+        def hex_to_rgb(hex_str: str) -> RGBColor:
+            hex_str = hex_str.lstrip('#')
+            return RGBColor(int(hex_str[0:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
         
         for slide_data in slides:
             # Get layout (default to Title and Content)
@@ -118,15 +125,29 @@ def write_pptx(
             slide_layout = prs.slide_layouts[layout_idx]
             slide = prs.slides.add_slide(slide_layout)
             
-            # Set title
+            # --- Background Color ---
+            if 'bg_color' in slide_data:
+                bg = slide.background
+                fill = bg.fill
+                fill.solid()
+                fill.fore_color.rgb = hex_to_rgb(slide_data['bg_color'])
+            
+            font_color_rgb = None
+            if 'font_color' in slide_data:
+                font_color_rgb = hex_to_rgb(slide_data['font_color'])
+            
+            # --- Set Title ---
             if 'title' in slide_data:
                 title_shape = slide.shapes.title
                 if title_shape:
                     title_shape.text = slide_data['title']
+                    if font_color_rgb:
+                        for p in title_shape.text_frame.paragraphs:
+                            for run in p.runs:
+                                run.font.color.rgb = font_color_rgb
             
-            # Add content
+            # --- Add Content ---
             if 'content' in slide_data:
-                # Find content placeholder
                 content_placeholder = None
                 for shape in slide.placeholders:
                     if shape.placeholder_format.type == 1:  # Body placeholder
@@ -143,8 +164,55 @@ def write_pptx(
                         else:
                             p = tf.add_paragraph()
                         
-                        p.text = content_item
+                        run = p.add_run()
+                        run.text = content_item
                         p.level = 0
+                        
+                        if font_color_rgb:
+                            run.font.color.rgb = font_color_rgb
+
+            # --- Add Image ---
+            if 'image_path' in slide_data and os.path.exists(slide_data['image_path']):
+                img_path = slide_data['image_path']
+                pos = slide_data.get('image_position', 'center')
+                
+                # Default presentation size is usually 10 x 7.5 inches
+                slide_w = prs.slide_width
+                slide_h = prs.slide_height
+                
+                if isinstance(pos, dict):
+                    # Absolute positioning
+                    left = pos.get('left', 0)
+                    top = pos.get('top', 0)
+                    width = pos.get('width', Inches(3))
+                    slide.shapes.add_picture(img_path, left, top, width=width)
+                elif pos == 'background':
+                    # Cover whole slide
+                    slide.shapes.add_picture(img_path, 0, 0, width=slide_w, height=slide_h)
+                elif pos == 'right':
+                    # Right half
+                    left = int(slide_w / 2)
+                    top = Inches(1.5)
+                    width = int((slide_w / 2) - Inches(0.5))
+                    slide.shapes.add_picture(img_path, left, top, width=width)
+                elif pos == 'left':
+                    # Left half
+                    left = Inches(0.5)
+                    top = Inches(1.5)
+                    width = int((slide_w / 2) - Inches(0.5))
+                    slide.shapes.add_picture(img_path, left, top, width=width)
+                elif pos == 'icon_top_right':
+                    # Small icon top right
+                    width = Inches(1)
+                    left = slide_w - width - Inches(0.5)
+                    top = Inches(0.5)
+                    slide.shapes.add_picture(img_path, left, top, width=width)
+                else:
+                    # Center default
+                    width = Inches(4)
+                    left = int((slide_w - width) / 2)
+                    top = Inches(2)
+                    slide.shapes.add_picture(img_path, left, top, width=width)
         
         # Save presentation
         prs.save(file_path)

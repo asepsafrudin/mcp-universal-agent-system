@@ -49,6 +49,12 @@
             "title": "Agent-Friendly APIs",
             "file": "tasks/active/TASK-044-agent-friendly-apis.md",
             "progress": "0%"
+        },
+        {
+            "id": "TASK-046",
+            "title": "Verify Supabase Connection & yolo_datasets Table",
+            "file": "tasks/active/TASK-046-verify-supabase-yolo-datasets.md",
+            "progress": "100%"
         }
     ],
     "directories": {
