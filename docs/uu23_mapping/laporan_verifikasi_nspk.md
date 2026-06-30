@@ -1,0 +1,47 @@
+# Laporan Verifikasi Data NSPK vs Lampiran UU 23/2014
+
+Hasil pengecekan antara `Kompilasi NSPK.xlsx` dan JSON `UU_23_2014_lampiran.json`:
+
+- [-] Urusan di NSPK tidak ditemukan persis di Lampiran UU: **Pemberdayaan Perempuan dan Perlindungan Anak**
+- [-] Urusan di NSPK tidak ditemukan persis di Lampiran UU: **Energi dan Sumber Daya Alam dan Mineral**
+- [!] Urusan **Kesehatan** (Match UU: *KESEHATAN*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `sediaan farmasi, alat  kesehatan, dan  makanan minuman`
+- [!] Urusan **Sosial** (Match UU: *SOSIAL*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `penanganan warga  negara migran korban  tindak kekerasan`
+  - `sertifikasi dan  akreditasi`
+  - `perlindungan dan  jaminan sosial`
+  - `perlindungan dan   jaminan sosial`
+  - `taman makam  pahlawan.`
+- [-] Urusan di NSPK tidak ditemukan persis di Lampiran UU: **Kepemudaan dan Olah Raga**
+- [!] Urusan **Pertanian** (Match UU: *PERTANIAN*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `pengendalian	dan penanggulangan bencana pertanian`
+- [!] Urusan **Perdagangan** (Match UU: *PERDAGANGAN*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `sarana distribusi   perdagangan`
+  - `perizinan dan   pendaftaran   perusahaan`
+  - `stabilisasi harga   barang kebutuhan   pokok dan barang   penting`
+- [!] Urusan **Lingkungan Hidup** (Match UU: *LINGKUNGAN HIDUP*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `pembinaan dan pengawasan terhadap izin lingkungan dan pengelolaan lingkungan hidup (pplh)`
+- [-] Urusan di NSPK tidak ditemukan persis di Lampiran UU: **Admindukcapil**
+- [!] Urusan **Kelautan dan Perikanan** (Match UU: *KELAUTAN DAN PERIKANAN*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `pengembangan sdm masyarakat kelautan dan  perikanan`
+- [!] Urusan **Pekerjaan Umum dan Penataan Ruang** (Match UU: *PEKERJAAN UMUM DAN PENATAAN RUANG*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `6. kawasan`
+  - `b. pengelolaan dan pengembangan spam lintas daerah provinsi, dan spam untuk kepentingan strategis nasional.`
+  - `b. pengembangan dan pengelolaan sistem irigasi primer dan sekunder pada daerah irigasi yang luasnya lebih dari 3000 ha, daerah irigasi lintas daerah provinsi, daerah irigasi lintas negara, dan daerah irigasi strategis`
+  - `e. pengembangan pasar dan kerja sama konstruksi luar negeri.`
+  - `a. penyelenggaraan pelatihan tenaga kerja konstruksi percontohan.`
+  - `a. pengelolaan sda dan bangunan pengaman pantai pada wilayah sungai lintas daerah provinsi, wilayah sungai lintas negara, dan wilayah sungai strategis nasional.`
+- [-] Urusan di NSPK tidak ditemukan persis di Lampiran UU: **ESDM**
+- [!] Urusan **Koperasi, Usaha Kecil, dan Menengah** (Match UU: *KOPERASI, USAHA KECIL, DAN MENENGAH*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `pendidikan dan latihan  perkoperasian`
+  - `penilaian kesehatan   ksp/usp koperasi`
+  - `izin usaha simpan  pinjam`
+  - `pengawasan dan  pemeriksaan`
+- [!] Urusan **Perumahan dan Kawasan Permukiman** (Match UU: *PERUMAHAN DAN KAWASAN PERMUKIMAN*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `prasarana, sarana, dan  utilitas umum (psu)`
+- [!] Urusan **Penanaman Modal** (Match UU: *PENANAMAN MODAL*) memiliki Sub Urusan di tabel NSPK yang **TIDAK ADA** di matriks Lampiran UU 23:
+  - `data dan sistem informasi  penanaman modal`
+  - `kerja sama penanaman  modal`
+  - `promosi penanaman  modal`
+- [-] Urusan di NSPK tidak ditemukan persis di Lampiran UU: **Ketenterama dan Ketertiban Umum Serta Perlindungan Masyarakat**
+- [-] Urusan di NSPK tidak ditemukan persis di Lampiran UU: **Pemberdayaan Masyarakat Pedesaan**
