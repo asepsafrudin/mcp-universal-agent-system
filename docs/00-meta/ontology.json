@@ -586,8 +586,8 @@
         "solution": "Develop dedicated audit scripts (e.g., `workspace_hygiene_audit.py`, `security/scanner.py`), integrate them into the main `mcp_health_check.sh` script, and empower self-healing agents to automatically correct detected deviations."
       },
       "LTM Fragmentation and Consolidation": {
-        "description": "Knowledge items and long-term memories were being stored in multiple, disconnected locations (e.g., Git submodules, local Gemini IDE caches), leading to fragmentation and incomplete information access.",
-        "solution": "Implement a centralized LTM consolidation mechanism (`sync_antigravity_to_db.py`) to systematically unify all knowledge into a single PostgreSQL database (`memories` table), scheduled via systemd timers for automatic updates."
+        "description": "Knowledge items are stored in multiple, disconnected locations (e.g., Git submodule `memory/`, Gemini IDE internal knowledge base), leading to stale, incomplete, or undiscoverable information.",
+        "solution": "Develop and automate a consolidation script (`sync_antigravity_to_db.py`) to gather all knowledge from various sources and centralize it into a single, accessible database (e.g., PostgreSQL `memories` table), making LTM globally discoverable by all agents and tools via a `systemd` timer."
       },
       "Robust OCR and Document Processing Pipelines": {
         "description": "The need for sophisticated, multi-stage pipelines to accurately analyze documents, extract metadata, handle complex layouts (e.g., 'layout shift'), and generate formatted content. This requires integrating multiple vision technologies and semantic understanding.",
@@ -620,6 +620,130 @@
       "Distributed Git Repository Management (Hub-and-Submodule)": {
         "description": "Managing a distributed repository structure (e.g., Hub with submodules) introduces complexities in maintaining synchronization across all components, performing mass Git operations (pull, push, status), and rigorously scrubbing sensitive information (like API keys) from commit history before pushing to public/shared repositories.",
         "solution": "Implementation of a central management script (e.g., manage_repos.sh) for mass Git operations across submodules, strict use of git-filter-repo for aggressive secret scrubbing, enforcement of global AGENT_RULES.md for agent compliance, and reliance on standard Git credential helpers rather than embedding tokens in submodule URLs."
+      },
+      "Path and Configuration Drift Post-Refactoring": {
+        "description": "Frequent occurrences of outdated paths in configuration files (editor, systemd, scripts) and broken symlinks after major architectural changes, especially transitions to submodule-based structures. This leads to `ModuleNotFoundError`, service startup failures, and incorrect resource loading.",
+        "solution": "Implement aggressive path consolidation, manual symlink reconstruction (`ln -snf`), and integrate automated audit scripts (e.g., `workspace_hygiene_audit.py`, `mcp_health_check.sh`) to verify paths and symlinks. Explicitly use the full virtual environment path (e.g., `/home/aseps/MCP/.venv/bin/python3`) in systemd services and diagnostic scripts."
+      },
+      "Systemd Service & Python Environment Conflicts": {
+        "description": "Recurring issues with `systemd` services stemming from incorrect `PYTHONPATH`, `ModuleNotFoundError` due to misconfigured virtual environment paths or `pip-editable` shadowing, and conflicts arising from multiple instances of the same service (e.g., Telegram bot) running concurrently.",
+        "solution": "Ensure `ExecStart` in systemd services uses the absolute path to the virtual environment's Python interpreter. Verify `__init__.py` files are present in all relevant directories for proper Python package structure. Implement active checks (e.g., `systemctl is-active`) in startup scripts to prevent duplicate service instances."
+      },
+      "OCR Data Integrity and Human-in-the-Loop Protection": {
+        "description": "Challenges in maintaining data fidelity during OCR (spatial extraction, layout shifts, body-text bleeding, noise), especially when manual corrections are involved. Automated sync processes frequently overwrite human-verified data.",
+        "solution": "Centralize all OCR logic within a dedicated, robust `OCRProcessor` skill supporting advanced features (dual-profile parsing, semantic stops, spatial PDF-to-image conversion, anti-bleeding, object detection). Implement a `is_human_corrected` flag in database records and an UPSERT logic that prioritizes human-validated data over automated inputs during sync operations."
+      },
+      "Workspace Hygiene & Hardcoded Secret Exposure": {
+        "description": "Agents often leave behind temporary/redundant files, hardcode sensitive information (API keys, tokens) directly in code, or fail to update task manifests. Git history scrubbing is frequently required to prevent exposure of secrets.",
+        "solution": "Enforce a strict 'Workspace Hygiene' protocol with automated audit scripts. Mandate the use of environment variables (`os.getenv`) for all secrets. Utilize `git-filter-repo` for aggressive scrubbing of sensitive data from Git history before pushing to any shared or public repository."
+      },
+      "Post-Refactoring System Stabilization": {
+        "description": "Repeated efforts to stabilize services and configurations (e.g., broken symlinks, outdated paths in systemd/crontab/scripts, ModuleNotFoundError, network conflicts) following major architectural changes like repository decomposition or path consolidation.",
+        "solution": "Implement robust, automated validation checks (e.g., comprehensive health checks, workspace hygiene audits) and systematic updates of all configuration files and service definitions as an integral part of any major refactoring. Document new structures and troubleshooting procedures thoroughly."
+      },
+      "High-Fidelity Document Intelligence Pipeline": {
+        "description": "The continuous development and hardening of multi-stage pipelines for high-precision metadata extraction and content understanding from complex, often visually challenging, documents. This involves sophisticated OCR (spatial, semantic), handling layout shifts, pre-processing, post-processing, and ensuring data integrity against automated overwrites.",
+        "solution": "Employ advanced OCR (e.g., DocTR, Google Vision API) for spatial data capture. Implement hybrid spatial-semantic parsing algorithms to address dynamic layout shifts and prevent text bleeding. Use multi-stage pipelines with intermediate structured formats (like Markdown) and protect human-corrected data from automated regression."
+      },
+      "Automated Observability & Self-Healing (AOSH)": {
+        "description": "A consistent pattern of implementing comprehensive system monitoring, automated diagnostics, and self-healing mechanisms across the entire infrastructure. This ensures proactive detection of issues, automated task execution, and integrated security auditing, with real-time reporting via communication channels.",
+        "solution": "Implement multi-faceted health checks covering OS, services, APIs, databases, AI models, and workspace hygiene. Automate security audits and integrate them into health checks with self-remediation capabilities. Use systemd for robust task scheduling and expand observability to all interconnected services for real-time status reporting."
+      },
+      "Workspace Structural Integrity & Cleanup": {
+        "description": "The system frequently encounters issues with inconsistent file paths, redundant files (e.g., old virtual environments, backups, temporary files), broken symbolic links, and code committed to incorrect repository locations (root vs. submodule).",
+        "solution": "Automated scripts (`workspace_hygiene_audit.py`, `consolidate_scripts.py`) are implemented for regular cleanup. This includes deleting redundant virtual environments, consistent path updates across configurations and systemd services, strategic use of symbolic links (`ln -snf`), and strict `.gitignore` rules. Local configuration files are moved to a designated `config/local` directory with symlinks to maintain a clean root."
+      },
+      "System Robustness & Observability": {
+        "description": "Services often exhibit instability, conflicts (e.g., 'double bot' instances), limited diagnostic capabilities, and corrupted communication streams due to uncontrolled logging. Network connectivity and external tool statuses require continuous monitoring.",
+        "solution": "A comprehensive, multi-stage `wsl-status.sh` diagnostic script is used, providing automated status reports (including WhatsApp notifications). A dedicated stream cleaner (`mcp_server_clean.py`) filters `stdout` for JSON-RPC messages only, redirecting other output to `stderr`. Robust service management (`systemctl is-active` checks) enforces single instance execution, complemented by SQL error handling and network hardening for external access (e.g., Tailscale, Supabase)."
+      },
+      "Knowledge Base & LTM Centralization": {
+        "description": "The system initially developed with fragmented or dual Long Term Memory (LTM) sources, leading to stale or inconsistent knowledge across different agents and tools.",
+        "solution": "All knowledge from disparate sources (e.g., Gemini IDE's local knowledge, Antigravity knowledge) is consolidated into a single PostgreSQL `memories` table. This is achieved via automated hourly synchronization scripts (`sync_antigravity_to_db.py`), establishing a unified 'Source of Truth' accessible by all agents."
+      },
+      "Security Hardening & Automated Remediation": {
+        "description": "The system faces persistent security vulnerabilities, particularly related to hardcoded secrets, potential code injection, and path traversal exploits.",
+        "solution": "Proactive measures include a security scanner (regex/AST) and an auto-remediator that wraps secrets with `os.getenv()`. Automated secret scrubbing from Git history, strict path validation (`validate_path`), and integration of security checks directly into the `HealthCheckService` with self-healing capabilities are enforced."
+      },
+      "Advanced Document Processing & AI/ML Integration": {
+        "description": "Complex challenges arise in extracting high-fidelity metadata from diverse document formats (PDFs, Word documents) due to layout shifts, character noise, and the need for generative templates. OCR capabilities require continuous improvement and integration.",
+        "solution": "Migration from PaddleOCR to the more efficient and structured Mindee docTR, fine-tuning object detection models (YOLO11) for specific document elements, and developing sophisticated semantic weighted alignment algorithms to handle layout variability in tables (e.g., for DIM RUU Daerah Kepulauan). Recursive resolution for 'mutatis mutandis' references in legal texts, and implementation of generative templating using `docxtpl` for dynamic document creation. OCR logic is centralized into a `skills/ocr/processor.py` for reusability."
+      },
+      "Service & Infrastructure Management (Post-Refactoring)": {
+        "description": "Recurring issues stemming from major project refactoring (e.g., decomposition into submodules), leading to broken paths, symlinks, PYTHONPATH conflicts, and stale configurations for systemd services, cron jobs, and virtual environments.",
+        "solution": "Systematic path updates across all configurations (IDE, CLI, systemd), symlink reconstruction, `__init__.py` restoration for proper Python namespace, dedicated `wsl -u root` execution for passwordless sudo, and robust automated health checks with immediate remediation."
+      },
+      "Workspace Hygiene & Cleanup": {
+        "description": "Accumulation of redundant files (old `.venv`, backups, temporary files, old logs), broken symlinks, and misplaced configuration files (hardcoded secrets, root residue) over time, often exacerbated by agent activities.",
+        "solution": "Automated `Workspace Hygiene Audit` scripts integrated into the `Health Check` process, a `Self-Healing Agent` for routine cleanup, regular auditing for hardcoded secrets (with Git history scrubbing), and strict adherence to 'No Residue' protocols using `symlinks` for configuration files."
+      },
+      "Automated Data Extraction & Processing (Complex Documents)": {
+        "description": "Extracting structured data from highly variable, semi-structured documents (e.g., large Word tables, PDFs) that often exhibit layout shifts, OCR noise, and recursive textual references ('mutatis mutandis').",
+        "solution": "High-fidelity spatial OCR (e.g., `docTR`, `Google Vision API`) with anti-bleeding logic, robust algorithms for `semantic weighted matching` to handle layout shifts, `recursive resolution` for 'mutatis mutandis' references, and extensive quantitative integrity verification for extracted data."
+      },
+      "AI/LLM Integration & Orchestration": {
+        "description": "Integrating various AI models (Gemini, YOLO, docTR, Ollama) with the MCP ecosystem, enabling automatic function calling, multi-modality, and leveraging contextual memory (LTM), while ensuring stable communication.",
+        "solution": "Standardization of AI tools and skills (`OCRProcessor` as a Source of Truth), `Hybrid Browser Orchestration` for intelligent routing, a `Robust Stream Cleaner` for stable JSON-RPC communication, and `systemd` timers for automated AI-driven tasks (e.g., WhatsApp briefings)."
+      },
+      "LTM Management & Consolidation": {
+        "description": "Multiple local knowledge sources (e.g., Gemini's internal knowledge, `memory/` Git submodule) becoming out of sync or redundant, leading to incomplete or inconsistent access to long-term memory.",
+        "solution": "Implementing a `Level 1 Sync` script to consolidate disparate LTM entries into a single 'Source of Truth' database (PostgreSQL `memories` table), scheduled via a `systemd timer` for hourly synchronization."
+      },
+      "Monitoring & Observability": {
+        "description": "The continuous need for comprehensive real-time status visibility across all core services, databases, messaging bots, and internal/external agents, especially after deployments or recovery procedures.",
+        "solution": "Developing multi-stage `WSL Status Diagnostics` scripts, integrating status reports into user-facing bots (e.g., Telegram's `/status` command), implementing 'aging systems' for stalled processes, and logging critical activities to the database for historical observability."
+      },
+      "Repository Refactoring & Submodule Management Challenges": {
+        "description": "Frequent project restructuring into Git submodules (e.g., korespondensi_server, core/mcp-unified) leads to broken file paths, symlinks, PYTHON_PATH issues, configuration drift across multiple settings/services, and Git history problems (large files, force-pushes).",
+        "solution": "Implement systematic updates for all configuration files, systemd service definitions, and symlinks. Perform Git history cleanup (e.g., git filter-branch, git rm --cached) for large files before force-pushing. Explicitly manage submodule pushes before the parent repository."
+      },
+      "Service Stability, Conflicts & Observability": {
+        "description": "Critical services (e.g., Telegram bots, WAHA, MCP core) suffer from startup failures, conflicting instances (e.g., 'Double Bot' Conflict 409), inconsistent virtual environment usage, and inadequate real-time system status monitoring.",
+        "solution": "Utilize systemd for robust service management, ensuring single instances with guard clauses in startup scripts. Implement comprehensive diagnostic tools (e.g., wsl-status.sh) covering all components (DBs, APIs, containers, AI models). Automate status reporting to designated channels (e.g., WhatsApp, Telegram)."
+      },
+      "Workspace Hygiene & Development Workflow Inefficiencies": {
+        "description": "Accumulation of redundant files (old virtual environments, backups, temporary files), obsolete scripts, hardcoded secrets in code/history, unstandardized code for common functionalities, and root directory clutter (e.g., service files, configs).",
+        "solution": "Automate cleanup processes for redundant files and virtual environments. Enforce '.gitignore' for sensitive/large files. Mandate environment variables (os.getenv) for secrets. Centralize common logic into shared 'skills'. Implement automated workspace hygiene audits as part of health checks, enforcing a 'No Residue' protocol."
+      },
+      "Complex Document Data Extraction & OCR Challenges": {
+        "description": "Extracting accurate information from varied and often inconsistent document layouts (e.g., Word tables with layout shifts, PDFs with 'body-text bleeding') and handling OCR noise or API limitations (e.g., 'Bad image data' with raw PDFs).",
+        "solution": "Develop advanced parsing algorithms (e.g., Proximity & Semantic Weighted Matching, recursive reference resolution) for dynamic layout alignment. Employ high-fidelity spatial OCR techniques (PDF-to-image conversion, coordinate-based limits, deduplication) and robust error handling for API interactions. Standardize OCR engine (e.g., DocTR, YOLO) and provide hybrid fallbacks."
+      },
+      "Infrastructure & Connectivity Issues in Hybrid Environments": {
+        "description": "Challenges with network access (e.g., WSL2 mirrored networking conflicts, firewall blocks), database connectivity (e.g., IPv6-only endpoints, WSL compatibility), and ML pipeline setup (e.g., rclone credential issues, Colab dataset access).",
+        "solution": "Proactively configure network settings (e.g., delete conflicting port proxy rules, automate firewall rules). Use connection poolers or specific connection strategies for database compatibility. Standardize and document end-to-end ML training pipelines, including credential management (e.g., OAuth for rclone)."
+      },
+      "Repository Management & Refactoring Challenges": {
+        "description": "Recurring issues stemming from Git submodule management, project decomposition, path changes after refactoring, and synchronization across multiple repositories/submodules, leading to broken symlinks, outdated configurations, and version drift.",
+        "solution": "Meticulous path updating across all configurations (editor, systemd), extensive use of symlinks for compatibility, regular Git submodule synchronization, and automated workspace hygiene checks."
+      },
+      "Virtual Environment & Python Path Inconsistency": {
+        "description": "Frequent ModuleNotFoundError or unexpected behavior due to incorrect virtual environment usage, PYTHONPATH issues in systemd services, or pip-editable path poisoning.",
+        "solution": "Strict enforcement of using the designated root virtual environment path (e.g., /home/aseps/MCP/.venv/bin/python3), ensuring __init__.py files are present for proper package structure, and avoiding sys.path.insert side-effects."
+      },
+      "Security & Hardcoded Secrets Management": {
+        "description": "Repeated identification of hardcoded API keys, tokens, and passwords, as well as potential code injection vulnerabilities.",
+        "solution": "Automated scanning and remediation, strict policy of using environment variables (os.getenv), and avoiding unsafe execution functions (exec(), eval()) on unvalidated input."
+      },
+      "Workspace Hygiene & Redundancy Cleanup": {
+        "description": "Persistent issues with redundant files (e.g., duplicate .venv, legacy backups, temporary files), configuration files left in root directories, and stale/broken symlinks, leading to storage waste and operational confusion.",
+        "solution": "Implementation of automated 'Workspace Hygiene Audit' scripts, mass cleanup and archiving procedures, integration of hygiene checks into the 'Health Check' process, and enforcement of a 'No Residue Protocol'."
+      },
+      "Comprehensive Monitoring & Diagnostics Evolution": {
+        "description": "The continuous need for evolving and comprehensive system monitoring to cover new services, databases, and architectural changes, alongside reliable diagnostic tools for quick issue identification.",
+        "solution": "Development of expanded, multi-stage diagnostic scripts (e.g., wsl-status.sh), automated 'Full Power Checks' on system startup, and structured notification reports for critical statuses."
+      },
+      "Complex Document Data Extraction Robustness": {
+        "description": "Challenges in accurately extracting and mapping data from complex, inconsistent documents (e.g., Word tables with dynamic layout shifts, recursive textual references, and OCR noise), often causing data anomalies.",
+        "solution": "Implementation of advanced algorithms like 'Proximity & Semantic Weighted Matching' and 'Recursive Mutatis Mutandis Resolution,' combined with hybrid AI+CV OCR and spatial analysis for high-fidelity extraction."
+      },
+      "Long Term Memory (LTM) Duality & Consolidation": {
+        "description": "Multiple disparate sources of Long Term Memory (e.g., Git submodule, local IDE agent knowledge) leading to inconsistencies, redundancy, and the lack of a single, authoritative source of truth for agent knowledge.",
+        "solution": "Implementation of a 'Level 1 Sync' script to consolidate all knowledge into a central PostgreSQL database, automated via systemd timer for continuous synchronization."
+      },
+      "Output Stream Purity for JSON-RPC Communication": {
+        "description": "Third-party libraries or internal logging often print unwanted 'noise' (non-JSON or non-RPC JSON) to stdout, disrupting JSON-RPC communication between MCP components and clients.",
+        "solution": "Implementing a 'Robust Stream Cleaner' wrapper that strictly filters stdout for valid JSON-RPC messages and redirects all other non-standard output (logs, warnings) to stderr, ensuring stable inter-process communication."
       }
     },
     "rules": {
@@ -866,7 +990,64 @@
       "R241_Generated": "Standardized Document Hashing: Use SHA256 as the universal hashing algorithm for document identification across all systems (ingestion, processing, database storage) to ensure consistency and prevent duplicate records due to hashing mismatches.",
       "R242_Generated": "Centralized Skill Adoption: For common functionalities like OCR, develop and use a centralized skill (e.g., 'OCRProcessor') as the 'Source of Truth.' All new scripts requiring this functionality must import and utilize the standardized skill rather than reimplementing logic.",
       "R243_Generated": "Comprehensive Service Observability: Implement comprehensive status reporting covering all core services, databases, messaging bots, internal/external tools, and cloud connections. Automate status checks on system startup and integrate real-time status reporting into monitoring interfaces (e.g., Telegram bot /status command). Implement protective measures to prevent multiple instances of the same service or bot from running simultaneously.",
-      "R244_Generated": "Submodule Synchronization Protocol: Before starting any development work in a Hub-and-Submodule architecture, always run './manage_repos.sh pull' in the root directory to ensure all submodules are synchronized with their respective remotes. Perform 'git status' checks on both parent and submodules before pushing."
+      "R244_Generated": "Submodule Synchronization Protocol: Before starting any development work in a Hub-and-Submodule architecture, always run './manage_repos.sh pull' in the root directory to ensure all submodules are synchronized with their respective remotes. Perform 'git status' checks on both parent and submodules before pushing.",
+      "R245_Generated": "Rule: All new and refactored scripts requiring a common functionality (e.g., OCR) must adopt the established 'Source of Truth' skill (e.g., `/home/aseps/MCP/core/mcp-unified/skills/ocr/processor.py`) rather than implementing custom or ad-hoc logic.",
+      "R246_Generated": "Rule: Before initiating work on any submodule-based project, always execute `./manage_repos.sh pull` from the root directory to ensure all submodules are synchronized to their latest state.",
+      "R247_Generated": "Rule: Never hardcode API keys, tokens, or passwords as literal strings in code. Always use environment variables (`os.getenv`) and scrub sensitive data from Git history (using `git-filter-repo` if necessary) before pushing to public or shared repositories. Static analysis tools must enforce this.",
+      "R248_Generated": "Rule: When configuring `systemd` services for Python applications, always specify the absolute path to the virtual environment's Python interpreter (e.g., `/home/aseps/MCP/.venv/bin/python3`) in `ExecStart` and ensure proper Python package structure (`__init__.py` files) to prevent `ModuleNotFoundError` and path poisoning.",
+      "R249_Generated": "Rule: Standardize on SHA256 hashing for unique document identification across all systems (e.g., between Google Drive records and database entries) to ensure consistency and prevent duplicate records caused by differing hashing algorithms.",
+      "R250_Generated": "Rule: If a `ModuleNotFoundError` occurs when a systemd service starts, the first diagnostic step should be to verify the absolute path to the Python virtual environment in `ExecStart` and confirm the presence of `__init__.py` files in all relevant package directories.",
+      "R251_Generated": "After any major architectural refactoring (e.g., repository decomposition, path consolidation), conduct a comprehensive audit and update of *all* configuration files, symlinks, script paths, and systemd/crontab service definitions, followed by a full system health check to ensure stable operation.",
+      "R252_Generated": "Implement a 'human-in-the-loop' protection flag (e.g., `is_human_corrected`) in database schemas and `UPSERT` logic. This flag must ensure that manually validated data is prioritized and not overwritten by subsequent automated sync or processing scripts, preventing data regression.",
+      "R253_Generated": "Automate workspace hygiene checks (e.g., no temporary file residue, no broken symlinks) and security audits (e.g., hardcoded secrets, injection vulnerabilities) and integrate them into the continuous health monitoring system. Employ auto-remediation mechanisms where feasible to enforce protocol compliance (Blackbox Protocol).",
+      "R254_Generated": "When integrating with external services (APIs, databases, browser engines), implement comprehensive connection verification, explicit error handling (e.g., checking for specific error keys in API responses), and fallback mechanisms to ensure resilience and graceful degradation. Be aware of environment-specific network configurations (e.g., IPv6-only in WSL).",
+      "R255_Generated": "Consolidate fragmented Long Term Memory (LTM) sources into a single, authoritative source (e.g., a PostgreSQL database) to ensure all agents and services access consistent knowledge. Automate this synchronization with reliable schedulers (e.g., systemd timers).",
+      "R256_Generated": "All initialization logs and non-JSON-RPC output must be directed to `stderr`; `stdout` is reserved exclusively for JSON-RPC messages to ensure client parsing stability.",
+      "R257_Generated": "Never hardcode sensitive information (e.g., API keys, passwords); always retrieve them from environment variables using `os.getenv()`.",
+      "R258_Generated": "Ensure that only a single instance of any critical service or bot is running at any given time, using system-level checks (e.g., `systemctl is-active`) to prevent conflicts and resource wastage.",
+      "R259_Generated": "After any major repository refactoring or structural change (e.g., submodule integration), conduct a full audit to update all affected file paths, configurations, and systemd service definitions consistently.",
+      "R260_Generated": "All shared functional logic, especially for core capabilities like OCR, must be centralized into standardized 'skills' modules (e.g., `skills/ocr/processor.py`) to promote reusability, maintainability, and consistent quality.",
+      "R261_Generated": "Maintain strict 'Workspace Hygiene' by regularly auditing and cleaning up redundant files (old `.venv`, backups, temporary files), resolving broken symbolic links, and enforcing that feature development occurs in the correct submodule paths, adhering to the 'No Residue' protocol.",
+      "R262_Generated": "Long Term Memory (LTM) must be consolidated into a single, canonical source of truth (e.g., PostgreSQL database) with automated synchronization mechanisms to ensure consistency, prevent staleness, and enable global accessibility for all agents.",
+      "R263_Generated": "Implement robust security measures including secret scrubbing from Git history, strict path traversal validation for all file operations, and integrate automated security checks directly into the `HealthCheckService`.",
+      "R264_Generated": "Always update all paths (IDE configs, CLI settings, workflows, systemd services, Python imports) after major refactoring or submodule changes. Use symlinks for compatibility where direct path changes are not feasible.",
+      "R265_Generated": "Ensure all Python packages, especially in submodules and plugins, have proper `__init__.py` files to establish correct namespace package structure.",
+      "R266_Generated": "Execute Python modules from the correct virtual environment and regularly audit/clean redundant `.venv` directories.",
+      "R267_Generated": "Never hardcode tokens or passwords; always use environment variables (`os.getenv`). Perform `git secret scrubbing` (reset & squash) before pushing to public repositories.",
+      "R268_Generated": "Avoid `exec()` and `eval()` on unvalidated user input to prevent code injection. Implement robust `path traversal security checks` for file operations.",
+      "R269_Generated": "Implement robust error handling (e.g., for failed SQL queries, API errors) to prevent system crashes and provide informative messages.",
+      "R270_Generated": "Ensure only one instance of a critical service (e.g., Telegram bot) is running, using `systemctl is-active` checks and guard clauses in startup scripts.",
+      "R271_Generated": "For JSON-RPC communication, `stdout` is exclusively reserved for JSON-RPC messages; all other logs and non-RPC output must be redirected to `stderr` using strict pattern matching.",
+      "R272_Generated": "Centralize all operational data and knowledge (LTM, correspondence status) in a PostgreSQL database and integrate ETL scripts for data synchronization.",
+      "R273_Generated": "Implement 'aging systems' and SLA indicators with visual cues (color coding) to monitor and prioritize stalled processes.",
+      "R274_Generated": "Regularly run automated scripts to audit root directory cleanliness, detect broken symlinks, and validate task claims. Integrate these checks into the `Health Check` process.",
+      "R275_Generated": "Follow the Git submodule workflow: push submodule changes before parent repository changes. Use `force-push` judiciously (e.g., after history cleanup) and always perform `git status` checks.",
+      "R276_Generated": "Maintain a comprehensive `.gitignore` in both parent and submodule repositories to exclude local development files (`.env`, `venv`, logs, `dataset/`, `scratch/`) and large binaries.",
+      "R277_Generated": "Convert PDF pages to images (e.g., using `PyMuPDF`) before sending to spatial OCR APIs to prevent 'Bad image data' errors.",
+      "R278_Generated": "Use spatial constraints (vertical limits, deduplication) and `anti-bleeding logic` for high-fidelity metadata extraction in OCR processes.",
+      "R279_Generated": "Standardize dataset formats (e.g., YOLO annotations) and verify structural accuracy for ML fine-tuning.",
+      "R280_Generated": "Integrate trained ML models (e.g., YOLO) into existing processors with hybrid logic (e.g., YOLO + OpenCV heuristics) and provide fallback mechanisms.",
+      "R281_Generated": "Refactor automated scripts to use passwordless execution for `sudo` commands (e.g., `wsl -u root -- systemctl`) to avoid hanging.",
+      "R282_Generated": "All sensitive information (API keys, passwords, tokens) must be stored in environment variables (e.g., in '.env' files) and accessed via 'os.getenv()', never hardcoded in code or committed to Git history.",
+      "R283_Generated": "Ensure 'stdout' is reserved exclusively for JSON-RPC messages in a JSON-RPC-based system; all other logging, warnings, or non-protocol output must be redirected to 'stderr'.",
+      "R284_Generated": "Implement strict path validation for all file I/O operations to prevent path traversal vulnerabilities, restricting writes to designated safe directories (e.g., workspace, /tmp).",
+      "R285_Generated": "Maintain proper Python package structure by ensuring '__init__.py' files exist in all subdirectories that constitute a package, especially for services deployed via systemd.",
+      "R286_Generated": "After any major repository refactoring (e.g., to submodules), perform a comprehensive audit and update of all service definitions (systemd), environment variables (PYTHONPATH), symlinks, and configuration files across the entire system.",
+      "R287_Generated": "Implement automated workspace hygiene checks as part of the system's health checks, enforcing policies like 'No Residue' in the root directory and regular cleanup of redundant files (e.g., old virtual environments, backups).",
+      "R288_Generated": "Centralize common functionalities (e.g., OCR, database interaction) into shared 'skills' or libraries to promote reusability, maintainability, and consistent quality across different agents and services.",
+      "R289_Generated": "For critical automated tasks (e.g., daily briefings, LTM synchronization), utilize systemd services and timers for reliable scheduling and execution, ensuring they run within the correct virtual environment.",
+      "R290_Generated": "Consolidate all sources of Long Term Memory (LTM) into a single, persistent database (e.g., PostgreSQL) as the authoritative 'source of truth', implementing automated, periodic synchronization mechanisms.",
+      "R291_Generated": "For complex data extraction from documents, design resilient algorithms that can dynamically handle layout inconsistencies and recursive references, ensuring data integrity and accuracy.",
+      "R292_Generated": "When integrating external APIs or services, implement robust error handling (e.g., explicit checking for error keys in API responses) and necessary input pre-processing (e.g., PDF-to-image conversion for spatial OCR).",
+      "R293_Generated": "Never store tokens or passwords as string literals. Always use `os.getenv('KEY', 'default')` for sensitive information. All new API tokens must use environment variables.",
+      "R294_Generated": "`stdout` is sacred for JSON-RPC messages; no non-JSON or non-RPC JSON output should ever go to `stdout`. All logs, warnings, and non-RPC messages must be redirected to `stderr`.",
+      "R295_Generated": "The root directory must adhere to the `No Residue Protocol`: no redundant files (`.log`, `.service`, etc.), all configuration files must reside in `config/local/` and be symlinked from the root if necessary. Broken symlinks are forbidden. Automated `Workspace Hygiene Audit` is a mandatory step in the `Health Check`.",
+      "R296_Generated": "After any major refactoring (especially involving submodules), meticulously update all paths in editor configurations, scripts, crontab, and systemd service files (`WorkingDirectory`, `PYTHONPATH`, `ExecStart`). Verify service stability after reloads.",
+      "R297_Generated": "All Python services and diagnostic scripts must explicitly use the designated root virtual environment (`/home/aseps/MCP/.venv/bin/python3`) to ensure module consistency and avoid `ModuleNotFoundError`. Ensure `__init__.py` files are present in all subdirectories intended as Python packages.",
+      "R298_Generated": "Implement comprehensive, multi-stage diagnostics (`Full Power Check`) on system startup and integrate them into regular `Health Checks` to cover all core services, databases, Docker containers, AI models, and cloud connections. Automate structured status notifications.",
+      "R299_Generated": "All agent knowledge and Long Term Memory (LTM) entries must be consolidated into a single, canonical PostgreSQL database (`memories` table). Automated hourly synchronization from disparate local knowledge sources is mandatory via `systemd` timers.",
+      "R300_Generated": "For parsing complex, visually inconsistent documents (e.g., Word tables with layout shifts, recursive references), implement dynamic algorithms (e.g., Proximity & Semantic Weighted Matching, Recursive Mutatis Mutandis Resolution) to ensure accurate data extraction and standardization.",
+      "R301_Generated": "Develop and integrate `Self-Healing Agents` that autonomously run remediation tasks if the system's security status becomes 'VULNERABLE' or workspace hygiene protocols are violated."
     },
     "relations": [
       {

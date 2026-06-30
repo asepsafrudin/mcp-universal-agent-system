@@ -187,7 +187,7 @@ class GDriveVisionIngestor:
             "Keluarkan HANYA nama lengkap pejabat tersebut tanpa gelar jabatan. "
             f"Teks:\n\n{text[-2000:]}"
         )
-        signer = generate_document_summary(signer_prompt, "formal", args.ai_provider)
+        signer = generate_document_summary(signer_prompt, "formal", self.ai_provider)
         
         # 7. Analyze & Save
         confidence = self.calculate_confidence(text, mime_type)

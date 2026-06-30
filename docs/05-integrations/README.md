@@ -26,7 +26,7 @@ Hasil pengujian mendalam model vision:
 
 ### 📄 [OCR Technical](./ocr-technical/)
 Implementasi ekstraksi dokumen:
-- Panduan deployment PaddleOCR.
+- Panduan deployment Mindee docTR.
 - Riset Hybrid OCR untuk dokumen kompleks (tabel, surat resmi).
 
 ### ⚙️ [Specialized Services](./specialized/)

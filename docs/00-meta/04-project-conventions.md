@@ -8,11 +8,17 @@
 
 Seluruh komponen utama harus mengikuti struktur berikut:
 
-- `mcp-unified/`: Core logic dan server.
+- `core/mcp-unified/`: Core logic, server, integrations, skills, tools, dan RAG/LTM. Ini adalah direktori fisik utama.
+- `core/shared/`: Modul pustaka bersama (shared utilities).
+- `mcp-unified`: Symlink (tautan simbolis) menunjuk ke `core/mcp-unified` untuk menjaga kompatibilitas mundur.
+- `shared`: Symlink (tautan simbolis) menunjuk ke `core/shared` untuk menjaga kompatibilitas mundur.
 - `docs/`: Dokumentasi sistem (Source of Truth).
 - `scripts/`: Skrip otomasi, audit, dan maintenance.
-- `integrations/`: Konektor layanan pihak ketiga.
-- `knowledge/`: Repositori memori jangka panjang (LTM).
+
+> [!IMPORTANT]
+> **Kebijakan Virtual Environment Terpusat:**
+> Ekosistem ini menggunakan satu virtual environment utama yang berlokasi di `/home/aseps/MCP/.venv/`.
+> **DILARANG KERAS** membuat folder `.venv` lokal baru di sub-direktori manapun (seperti `korespondensi-server/`, `core/mcp-unified/`, dll) untuk menghindari pemborosan ruang penyimpanan (storage). Semua dependency harus diinstal di venv terpusat ini.
 
 ---
 

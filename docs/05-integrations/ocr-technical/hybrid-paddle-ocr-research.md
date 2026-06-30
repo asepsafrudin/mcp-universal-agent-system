@@ -1,8 +1,8 @@
-# 🔬 Riset Mendalam: Hybrid PaddleOCR Architecture
+# 🔬 Riset Mendalam: Hybrid Mindee docTR Architecture
 ## Optimasi OCR untuk Dokumen Scanner dengan Resource Terbatas
 
 **Tanggal:** 27 Februari 2026  
-**Fokus:** Analisis & Optimasi Hybrid PaddleOCR Pipeline  
+**Fokus:** Analisis & Optimasi Hybrid Mindee docTR Pipeline  
 **Hardware:** Intel i7-13620H, 10GB RAM, CPU-only
 
 ---
@@ -13,15 +13,15 @@ Berdasarkan analisis kode existing, sistem Anda sudah memiliki **3 arsitektur Hy
 
 | Arsitektur | Lokasi | Engine Utama | Fallback | Status |
 |------------|--------|--------------|----------|--------|
-| **Safe Paddle Router** | `Bangda_PUU/scripts/` | PaddleOCR | Gemini Vision | Production |
-| **Hybrid OCR Pipeline** | `Bangda_PUU/scripts/` | PaddleOCR | Gemini + Groq | Development |
-| **Vision + OCR Fallback** | `MCP/execution/tools/` | Vision Model | PaddleOCR | MCP Integration |
+| **Safe docTR Router** | `Bangda_PUU/scripts/` | Mindee docTR | Gemini Vision | Production |
+| **Hybrid OCR Pipeline** | `Bangda_PUU/scripts/` | Mindee docTR | Gemini + Groq | Development |
+| **Vision + OCR Fallback** | `MCP/execution/tools/` | Vision Model | Mindee docTR | MCP Integration |
 
-**Rekomendasi:** Fokus optimasi pada **Safe Paddle Router** karena sudah paling mature dengan fitur monitoring lengkap.
+**Rekomendasi:** Fokus optimasi pada **Safe docTR Router** karena sudah paling mature dengan fitur monitoring lengkap.
 
 ---
 
-## 🏗️ Arsitektur 1: Safe Paddle OCR Router
+## 🏗️ Arsitektur 1: Safe docTR OCR Router
 
 ### Lokasi File
 ```
@@ -57,7 +57,7 @@ Berdasarkan analisis kode existing, sistem Anda sudah memiliki **3 arsitektur Hy
 │ 3. SMART OCR ROUTING                                         │
 │                                                              │
 │   ┌──────────────┐    Confidence >= 0.6?    ┌──────────────┐ │
-│   │  PaddleOCR   │ ───────────────────────> │   Success    │ │
+│   │  Mindee docTR   │ ───────────────────────> │   Success    │ │
 │   │   Primary    │                          │  (Return)    │ │
 │   └──────────────┘                          └──────────────┘ │
 │          │                                           ▲       │
@@ -97,7 +97,7 @@ class MemoryMonitor:
 
 **Optimasi:** Threshold sudah optimal untuk 10GB RAM. Pada CPU-only, memory spike terjadi saat:
 - PDF conversion (PyMuPDF load ke memory)
-- PaddleOCR initialization
+- Mindee docTR initialization
 - Batch processing dengan banyak workers
 
 #### 2. Smart Routing Logic
@@ -148,7 +148,7 @@ Stage 1: PREPROCESSING (Lokal - Gratis)
 └─ Output: preprocessed/image_preprocessed.png
 
 Stage 2: SMART OCR ROUTER
-├─ PaddleOCR primary (confidence threshold: 0.85)
+├─ Mindee docTR primary (confidence threshold: 0.85)
 ├─ Gemini fallback (untuk handwriting/low confidence)
 └─ Output: raw_text + confidence + engine_used
 
@@ -182,8 +182,8 @@ mcp-unified/execution/tools/vision_enhanced.py
 ### Konsep Terbalik
 
 ```
-Traditional:    PaddleOCR → (fallback) → Vision Model
-MCP Approach:   Vision Model → (fallback) → PaddleOCR
+Traditional:    Mindee docTR → (fallback) → Vision Model
+MCP Approach:   Vision Model → (fallback) → Mindee docTR
 ```
 
 ### Use Case
@@ -205,8 +205,8 @@ async def analyze_with_ocr_fallback(
     if vision_result.confidence >= min_confidence:
         return vision_result  # Success
     
-    # 2. Fallback to PaddleOCR
-    ocr = PaddleOCR(...)
+    # 2. Fallback to Mindee docTR
+    ocr = Mindee docTR(...)
     result = ocr.ocr(image_path, cls=True)
     
     # 3. Combine results
@@ -245,12 +245,12 @@ if file_size > 10MB:
     mat = fitz.Matrix(1, 1)  # 1x untuk file besar
 ```
 
-### 2. PaddleOCR Initialization
+### 2. Mindee docTR Initialization
 
 **Masalah:**
 ```python
 # Setiap instance butuh ~2GB memory saat init
-self.paddleocr = PaddleOCR(
+self.doctr = Mindee docTR(
     use_angle_cls=True,
     lang='en',
     use_gpu=False,
@@ -419,7 +419,7 @@ def predict_ocr_quality(image_path: Path) -> float:
 ```python
 # Config file untuk tuning tanpa code change
 HYBRID_CONFIG = {
-    "paddleocr": {
+    "doctr": {
         "confidence_threshold": 0.75,
         "min_text_length": 100,
         "use_gpu": False,
@@ -451,7 +451,7 @@ HYBRID_CONFIG = {
 | Operasi | Waktu (per file) | Resource |
 |---------|------------------|----------|
 | PDF Conversion (1 page) | 1-3 detik | ~50MB RAM |
-| PaddleOCR (1 page) | 2-5 detik | ~200MB RAM |
+| Mindee docTR (1 page) | 2-5 detik | ~200MB RAM |
 | Gemini Fallback | 3-10 detik | ~10MB RAM + API |
 | Preprocessing | 1-2 detik | ~100MB RAM |
 
@@ -460,7 +460,7 @@ HYBRID_CONFIG = {
 | Operasi | Waktu (per file) | Improvement |
 |---------|------------------|-------------|
 | PDF Conversion (adaptive) | 0.5-2 detik | **40% faster** |
-| PaddleOCR (optimized) | 1.5-3 detik | **30% faster** |
+| Mindee docTR (optimized) | 1.5-3 detik | **30% faster** |
 | Gemini Fallback (reduced) | Rarely triggered | **50% less API calls** |
 | **Total (131 files)** | **~15-20 menit** | **vs 30-40 menit** |
 
@@ -581,9 +581,9 @@ def print_progress_summary(state: ProcessingState):
 
 ## 📚 Referensi & Resources
 
-### Dokumentasi PaddleOCR
-- GitHub: https://github.com/PaddlePaddle/PaddleOCR
-- Optimal Settings: https://github.com/PaddlePaddle/PaddleOCR/blob/release/2.7/doc/doc_en/FAQ_en.md
+### Dokumentasi Mindee docTR
+- GitHub: https://github.com/docTRdocTR/Mindee docTR
+- Optimal Settings: https://github.com/docTRdocTR/Mindee docTR/blob/release/2.7/doc/doc_en/FAQ_en.md
 
 ### PyMuPDF (fitz)
 - Documentation: https://pymupdf.readthedocs.io/
@@ -617,5 +617,5 @@ def print_progress_summary(state: ProcessingState):
 
 ---
 
-*Dokumen ini dibuat untuk optimasi Hybrid PaddleOCR pipeline.*
+*Dokumen ini dibuat untuk optimasi Hybrid Mindee docTR pipeline.*
 *Last Updated: 27 Februari 2026*

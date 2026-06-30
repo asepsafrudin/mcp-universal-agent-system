@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Patch tanggal_surat yang NULL di korespondensi_raw_pool dan surat_masuk_puu.
+Patch tanggal_surat yang NULL di korespondensi_raw_pool dan v_surat_masuk_puu (via surat_masuk_puu_internal).
 
 Cara kerja:
   1. Re-fetch data dari Google Sheets
   2. Parse tanggal dengan format baru (strip timestamp '02/01/2026 11.44.02' → '02/01/2026')
   3. UPDATE korespondensi_raw_pool SET tanggal = parsed WHERE nomor_nd = ... AND tanggal IS NULL
-  4. UPDATE surat_masuk_puu SET tanggal_surat = ... WHERE nomor_nd = ... AND tanggal_surat IS NULL
+  4. UPDATE surat_masuk_puu_internal SET tanggal_surat = ... WHERE nomor_nd = ... AND tanggal_surat IS NULL
 
 Jalankan:
   DATABASE_URL='postgresql://...' python3 scripts/patch_tanggal_surat.py
@@ -165,10 +165,10 @@ def run_patch():
                 ***REMOVED***, (tanggal.isoformat(), nomor_nd))
                     updated_raw += cur.rowcount
 
-                # Update surat_masuk_puu
+                # Update surat_masuk_puu_internal (base table; v_surat_masuk_puu adalah VIEW-nya)
                 with conn.cursor() as cur:
                     cur.execute("""
-                        UPDATE surat_masuk_puu
+                        UPDATE surat_masuk_puu_internal
                         SET tanggal_surat = %s, updated_at = NOW()
                         WHERE nomor_nd = %s AND tanggal_surat IS NULL
                 ***REMOVED***, (tanggal.isoformat(), nomor_nd))
@@ -195,15 +195,15 @@ def run_patch():
                     COUNT(*) as total,
                     COUNT(tanggal_surat) as has_tanggal,
                     COUNT(*) - COUNT(tanggal_surat) as still_null
-                FROM surat_masuk_puu
+                FROM surat_masuk_puu_internal
         ***REMOVED***)
             r = cur.fetchone()
-            log.info("surat_masuk_puu: total=%d, has_tanggal=%d, still_null=%d", *r)
+            log.info("surat_masuk_puu_internal: total=%d, has_tanggal=%d, still_null=%d", *r)
 
     print(json.dumps({
         "ok": True,
         "updated_raw_pool": updated_raw,
-        "updated_surat_masuk_puu": updated_surat,
+        "updated_surat_masuk_puu_internal": updated_surat,
     }, indent=2))
 
 

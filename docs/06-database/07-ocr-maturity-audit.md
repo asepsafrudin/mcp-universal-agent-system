@@ -13,7 +13,7 @@ Audit ini dilakukan secara dinamis terhadap dua tabel utama pada database `mcp_k
 ### Temuan Utama:
 *   **Google Vision (Cloud Gold Standard)** menunjukkan kedewasaan luar biasa dengan **100% data berada di tier High Confidence (>=85%)** dan tingkat kelengkapan metadata mencapai **100% (0% missing fields)**. Namun, pada sampel riwayat integrasi awal, tercatat tingkat koreksi manual yang tinggi (50%) karena variasi format lampiran surat yang kompleks.
 *   **Local OCR / Tesseract (`ocr`)** memiliki volume data terbesar (64 surat terunifikasi) dengan rata-rata tingkat kepercayaan tinggi (**94.7%**). Namun, ia memiliki variabilitas yang tinggi (Std Dev: **7.69%**) dan **32.8% data memerlukan koreksi manusia** akibat kegagalan membaca tata letak kementerian yang padat (seperti font *Bookman Old Style 9pt* pada kertas F4).
-*   **Mindee docTR** yang diintegrasikan melalui `DoctrUniversalAdapter` merupakan pilar utama local engine yang menggantikan legacy PaddleOCR. docTR terbukti stabil, thread-safe, dan memiliki pemahaman spasial yang jauh melampaui Tesseract biasa, khususnya untuk mengekstrak tabel dan blok teks berkolom.
+*   **Mindee docTR** yang diintegrasikan melalui `DoctrUniversalAdapter` merupakan pilar utama local engine yang menggantikan legacy Mindee docTR. docTR terbukti stabil, thread-safe, dan memiliki pemahaman spasial yang jauh melampaui Tesseract biasa, khususnya untuk mengekstrak tabel dan blok teks berkolom.
 
 ---
 
@@ -89,7 +89,7 @@ Berdasarkan arsitektur yang diterapkan di folder `core/mcp-unified/services/ocr/
 ### 2. Mindee docTR (Local Powerhouse)
 *   **Kedewasaan Algoritma**: **Matang & Optimal untuk Skala Lokal (Grade A)**
 *   **Kelebihan**:
-    *   Merupakan migrasi sukses dari **PaddleOCR** yang tidak ramah memori dan sulit dideploy di Linux WSL2. docTR berjalan di atas PyTorch dengan konsumsi resource yang jauh lebih ringan.
+    *   Merupakan migrasi sukses dari **Mindee docTR** yang tidak ramah memori dan sulit dideploy di Linux WSL2. docTR berjalan di atas PyTorch dengan konsumsi resource yang jauh lebih ringan.
     *   **Layout-Aware**: Dengan `DoctrUniversalAdapter`, docTR mampu mengenali urutan membaca (reading order) dan mengelompokkan teks ke dalam blok paragraf terstruktur secara offline.
     *   Kemampuan deteksi tabel yang sangat baik (digunakan dalam `doctr_ocr_tables.py` untuk memproses lampiran keuangan/SPTJB).
 *   **Kekurangan**:

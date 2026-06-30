@@ -1,75 +1,130 @@
-# SQL MCP Server
+# SQL MCP Server v0.2.0
 
-**sql-mcp-server** - Model Context Protocol server untuk Postgres SQL operations.
+**sql-mcp-server** — Model Context Protocol server untuk operasi database PostgreSQL yang komprehensif.
 
-## Features
+## Tools (15)
 
-### Tools
-| Tool | Deskripsi | Example |
-|------|-----------|---------|
-| `query_db` | Execute SQL SELECT query (params supported) | `{query: 'SELECT * FROM documents LIMIT $1', params: [5]}` |
-| `list_tables` | List tables in public schema | `{}` |
-| `describe_table` | Table schema (columns, types) | `{table: 'documents'}` |
-| `count_rows` | Count rows in table | `{table: 'documents'}` |
+### Read Tools
 
-Returns JSON rows atau text summary.
+| Tool | Deskripsi | Contoh Input |
+|------|-----------|-------------|
+| `query_db` | Jalankan SELECT query (params aman) | `{query: 'SELECT * FROM t WHERE id=$1', params:[1]}` |
+| `list_tables` | List semua tabel & view di schema public | `{}` |
+| `describe_table` | Schema kolom (nama, tipe, nullable, default) | `{table: 'documents'}` |
+| `count_rows` | Hitung total baris dalam tabel | `{table: 'memories'}` |
+| `search_table_data` | ILIKE search pada kolom teks | `{table: 't', column: 'name', keyword: 'laporan', limit: 10}` |
+| `explain_query` | EXPLAIN ANALYZE untuk query plan & cost | `{query: 'SELECT * FROM t WHERE id=$1', params:[1]}` |
+
+### Write / DML Tools
+
+| Tool | Deskripsi | Contoh Input |
+|------|-----------|-------------|
+| `execute_sql` | INSERT / UPDATE / DELETE (requires `confirm: true`) | `{sql: 'INSERT INTO t(name) VALUES($1)', params:['x'], confirm:true}` |
+| `execute_transaction` | Multi-statement atomik BEGIN..COMMIT (requires `confirm: true`) | `{statements:[{sql:'INSERT...'}, {sql:'UPDATE...'}], confirm:true}` |
+
+### DDL Tools
+
+| Tool | Deskripsi | Contoh Input |
+|------|-----------|-------------|
+| `create_table` | CREATE TABLE statement (requires `confirm: true`) | `{sql: 'CREATE TABLE IF NOT EXISTS t (id SERIAL PRIMARY KEY)', confirm:true}` |
+| `alter_table` | ALTER TABLE statement (requires `confirm: true`) | `{sql: 'ALTER TABLE t ADD COLUMN age INTEGER', confirm:true}` |
+
+### Introspection Tools
+
+| Tool | Deskripsi | Contoh Input |
+|------|-----------|-------------|
+| `get_table_stats` | Ukuran tabel, live/dead rows, last vacuum & analyze | `{table: 'memories'}` |
+| `get_table_indexes` | List semua index (nama, kolom, tipe, unique/PK) | `{table: 'memories'}` |
+| `get_table_constraints` | List PK, FK, UNIQUE, CHECK constraints | `{table: 'memories'}` |
+| `list_views` | List semua views di schema public + definisinya | `{}` |
+| `get_database_list` | List semua database di server + ukurannya | `{}` |
+
+---
 
 ## Setup
 
-1. Env vars (wajib untuk MCP config):
-   ```
-   PG_HOST=localhost
-   PG_PORT=5432
-   PG_DB=rag_knowledge  # atau DB kamu
-   PG_USER=postgres
-   PG_PASS=your_password
-   ```
+### Environment Variables
 
-2. Build:
-   ```
-   npm run build
-   ```
+```env
+PG_HOST=localhost
+PG_PORT=5432
+PG_DB=mcp            # nama database yang digunakan
+PG_USER=your_user
+PG_PASS=your_password
+```
 
-## MCP Config
+### Build
 
-Tambah ke `blackbox_mcp_settings.json`:
+```bash
+cd /home/aseps/MCP/sql-server
+npm run build
+```
+
+---
+
+## MCP Config (`blackbox_mcp_settings.json`)
 
 ```json
 {
-  \"mcpServers\": {
-    \"sql-mcp-server\": {
-      \"command\": \"node\",
-      \"args\": [\"/home/aseps/MCP/sql-server/build/index.js\"],
-      \"env\": {
-        \"PG_HOST\": \"localhost\",
-        \"PG_PORT\": \"5432\",
-        \"PG_DB\": \"rag_knowledge\",
-        \"PG_USER\": \"postgres\",
-        \"PG_PASS\": \"your_pass\"
-      }
+  "mcpServers": {
+    "sql-mcp-server": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/home/aseps/MCP/sql-server/build/index.js"],
+      "env": {
+        "PG_HOST": "localhost",
+        "PG_PORT": "5432",
+        "PG_DB": "mcp",
+        "PG_USER": "aseps",
+        "PG_PASS": "your_password"
+      },
+      "workingDirectory": "/home/aseps/MCP/sql-server"
     }
   }
 }
 ```
 
-## Testing
-
-1. Build success.
-2. Restart VSCode/Claude agar MCP server load.
-3. Use tool: `use_mcp_tool server_name=\"sql-mcp-server\" tool_name=\"list_tables\"`
-
-## Development
-
-```
-npm run watch  # auto rebuild
-npm run inspector  # debug
-```
+---
 
 ## Security
 
-- Prepared statements for params.
-- No INSERT/UPDATE/DELETE (SELECT only for safety).
-- Connection pool dengan timeout.
-- Error logging.
+### Safeguard `confirm: true`
+Semua write operations (DML & DDL) memerlukan `confirm: true` sebagai parameter wajib.
+Tanpa parameter ini, tool akan throw error sebelum menyentuh database.
 
-DB connection test on start: console.error if fail.
+### Identifier Sanitization
+`safeIdentifier()` digunakan untuk table/column names — hanya mengizinkan karakter alphanumerik
+dan underscore. Karakter lain akan throw error, mencegah SQL injection via identifier.
+
+### Prepared Statements
+Semua query dengan user input menggunakan parameterized queries (`$1, $2, ...`).
+
+### DML Validation
+`execute_sql` hanya menerima statement yang diawali `INSERT`, `UPDATE`, atau `DELETE`.
+SELECT harus menggunakan `query_db`.
+
+### DDL Whitelist
+`create_table` dan `alter_table` memvalidasi prefix statement sebelum eksekusi.
+
+---
+
+## Development
+
+```bash
+npm run watch     # auto rebuild saat file berubah
+npm run inspector # debug dengan MCP Inspector
+```
+
+---
+
+## Changelog
+
+### v0.2.0 (2026-06-18)
+- **NEW**: 11 tools baru (DML, DDL, introspection, transaction)
+- **FIX**: Bug `count_rows` — table name tidak bisa dipakai sebagai `$1` di PostgreSQL
+- **IMPROVED**: `list_tables` sekarang juga menampilkan table type (BASE TABLE / VIEW)
+- **SECURITY**: Tambah `safeIdentifier()` untuk mencegah SQL injection via identifier
+- **SECURITY**: Validasi prefix untuk `execute_sql`, `create_table`, `alter_table`
+
+### v0.1.0
+- Initial release: `query_db`, `list_tables`, `describe_table`, `count_rows`

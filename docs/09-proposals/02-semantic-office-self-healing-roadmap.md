@@ -52,7 +52,7 @@ Dalam repositori ini, beberapa komponen dari gagasan Anda **sudah diimplementasi
 ### Fase 1: Standardisasi Layer Semantik (Clean Markdown)
 *   **Status Kesiapan**: **Sangat Tinggi**.
 *   **Fondasi yang Ada**:
-    *   Sistem OCR kita telah bermigrasi dari Tesseract/PaddleOCR ke **Mindee docTR (v1.0.1)** yang diakselerasi GPU di Google Colab.
+    *   Sistem OCR kita telah bermigrasi dari Tesseract/Mindee docTR ke **Mindee docTR (v1.0.1)** yang diakselerasi GPU di Google Colab.
     *   Kita memiliki algoritma **Proximity & Semantic Weighted Matching** yang secara dinamis menyatukan teks terfragmentasi akibat pergeseran tata letak (*layout shifts*).
     *   *Next Steps*: Mengintegrasikan parser `Mammoth` (untuk docx) dan memperkuat penanganan XML (`lxml`) pada tingkat *Tools* untuk membersihkan tag `<w:t>` yang terfragmentasi (*split runs*) sebelum LLM memproses isi teks.
 

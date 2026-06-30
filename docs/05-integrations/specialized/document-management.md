@@ -11,7 +11,7 @@
 Sistem ini telah digeser paradigmanya dari **manajemen korespondensi** menjadi **Sistem Arsip Cerdas** berbasis standar nasional, dengan kemampuan:
 
 1. **Indeksasi Dokumen** — dari OneDrive, Google Drive, dan upload Telegram
-2. **Ekstraksi Teks** — via native text parser atau OCR (PaddleOCR)
+2. **Ekstraksi Teks** — via native text parser atau OCR (Mindee docTR)
 3. **Auto-Labeling** — klasifikasi jenis dokumen, instansi, tahun dengan regex
 4. **🆕 AI Summarizer** — ringkasan poin-poin + kode arsip via Gemini LLM
 5. **Antarmuka Telegram** — query, upload, dan akses ringkasan arsip
@@ -27,7 +27,7 @@ src/document_management/
 │   ├── schema.sql          # Schema SQLite (diperbarui: +ai_summary, +archive_code)
 │   └── database.py         # DatabaseManager: CRUD, save_ai_summary(), get_ai_summary()
 ├── processors/
-│   ├── ocr_engine.py       # OCREngine (PaddleOCR), TextExtractor, process_document()
+│   ├── ocr_engine.py       # OCREngine (Mindee docTR), TextExtractor, process_document()
 │   ├── classifier.py       # DocumentClassifier: auto-label jenis, instansi, tahun, nomor
 │   └── ai_summarizer.py    # 🆕 AISummarizer: ringkasan + kode arsip via Gemini API
 ├── connectors/
@@ -243,7 +243,7 @@ ARCHIVE_CODE_REFERENCE = {
 |-------|--------|--------|
 | Quota Gemini free-tier habis | AI Summarizer gagal, bot tetap berjalan | Aktifkan billing atau ganti ke `gemini-1.5-flash` |
 | `_find_with_filters()` menggunakan `?` (SQLite) bukan `%s` (PostgreSQL) | Error jika DB migrasi ke PostgreSQL | Ubah placeholder query saat migrasi |
-| OCR PaddleOCR berat di memori | Proses lambat untuk PDF banyak halaman | Jalankan di background thread (sudah `asyncio.to_thread`) |
+| OCR Mindee docTR berat di memori | Proses lambat untuk PDF banyak halaman | Jalankan di background thread (sudah `asyncio.to_thread`) |
 
 ---
 
@@ -269,6 +269,6 @@ ARCHIVE_CODE_REFERENCE = {
 - **Standar Klasifikasi Arsip**: Permendagri No 83 Tahun 2022
 - **Gemini API**: https://ai.google.dev/gemini-api/docs
 - **python-telegram-bot**: https://docs.python-telegram-bot.org/
-- **PaddleOCR**: https://github.com/PaddlePaddle/PaddleOCR
+- **Mindee docTR**: https://github.com/docTRdocTR/Mindee docTR
 - **Schema DB aktif**: `/home/aseps/MCP/src/document_management/core/schema.sql`
 - **Database aktif**: `/home/aseps/MCP/data/document_management/unified_index.db`

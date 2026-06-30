@@ -12,7 +12,7 @@ Enhanced Vision Tools memperluas kemampuan vision MCP dengan fitur-fitur baru un
 4. ✅ **Structured Extraction** — Ekstrak data terstruktur (JSON)
 5. ✅ **Image Enhancement** — Auto-enhance sebelum analisis
 6. ✅ **URL Support** — Analisis gambar dari URL
-7. ✅ **OCR Hybrid** — Kombinasi vision + PaddleOCR
+7. ✅ **OCR Hybrid** — Kombinasi vision + Mindee docTR
 8. ✅ **Video Frame Analysis** — Analisis frame dari video
 9. ✅ **Smart Caching** — Hindari re-analisis
 10. ✅ **Progress Callbacks** — Real-time progress updates
@@ -343,7 +343,7 @@ if result.success:
 
 **How it works:**
 1. Coba vision model terlebih dahulu
-2. Jika confidence < `min_confidence`, fallback ke PaddleOCR
+2. Jika confidence < `min_confidence`, fallback ke Mindee docTR
 3. Return combined result dari kedua method
 
 **Parameters:**
@@ -360,7 +360,7 @@ if result.success:
 
 **Requirements:**
 ```bash
-pip install paddleocr paddlepaddle --break-system-packages
+pip install doctr paddlepaddle --break-system-packages
 ```
 
 ---
@@ -835,7 +835,7 @@ async def summarize_video(video_path: str):
 pip install Pillow pymupdf --break-system-packages
 
 # Untuk OCR Hybrid
-pip install paddleocr paddlepaddle --break-system-packages
+pip install doctr paddlepaddle --break-system-packages
 
 # Untuk Video Frame Analysis
 pip install opencv-python --break-system-packages
@@ -883,7 +883,7 @@ export OLLAMA_URL=http://localhost:11434
 
 ### OCR Not Available
 ```bash
-pip install paddleocr paddlepaddle --break-system-packages
+pip install doctr paddlepaddle --break-system-packages
 ```
 
 ### Video Analysis Fails

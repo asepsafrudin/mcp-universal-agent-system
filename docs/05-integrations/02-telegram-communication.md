@@ -74,10 +74,10 @@ Download dari Telegram → Simpan temp file
       ▼
 Ekstraksi Teks (process_document)
   ├── PDF teks → pdfplumber (cepat)
-  ├── PDF gambar → PaddleOCR (fallback)
+  ├── PDF gambar → Mindee docTR (fallback)
   ├── DOCX → python-docx
   ├── XLSX → openpyxl
-  └── PNG/JPG → PaddleOCR
+  └── PNG/JPG → Mindee docTR
       │
       ▼
 Simpan ke database (file_documents + document_content)

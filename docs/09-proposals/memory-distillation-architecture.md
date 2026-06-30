@@ -39,7 +39,18 @@ Arsitektur ini bertujuan untuk mengubah tumpukan data mentah (raw tokens) menjad
   - `raw_content`: Teks asli (opsional).
   - `dense_content`: Hasil Quantize 1.
   - `entities`: JSON array untuk filtering cepat.
-  - `embedding`: Vektor dari `dense_content`.
+  - `embedding`: Vektor dari `dense_content` (FLOAT32).
+
+### Phase 2.5: Vector Quantization & Indexing (HNSW)
+*Tujuan: Menghemat penggunaan RAM (hingga 50%) dan mempercepat pencarian (bypass 99% data).*
+- **Action**: Membuat HNSW Index dengan *Halfvec Quantization* di PostgreSQL.
+- **Teknis**: Tipe data `embedding` dibiarkan 32-bit (tingkat presisi tinggi). Namun, indeks pencarian dikonversi menjadi 16-bit: `CREATE INDEX ON knowledge_documents USING hnsw ((embedding::halfvec(768)) halfvec_cosine_ops);`
+- **Hybrid Search**: Implementasi pre-filter metadata di tingkat query SQL sebelum proses kalkulasi vektor.
+
+### Phase 2.6: Semantic Caching (Redis)
+*Tujuan: Mem-bypass penuh pemrosesan SQL untuk kueri yang identik atau sangat mirip secara semantik.*
+- **Action**: Simpan hasil pencarian vektor (`embedding` dari kueri) ke dalam Redis.
+- **Workflow**: Jika kueri masuk memiliki nilai semantik yang menyamai *cache* yang valid, sistem mengembalikan hasil dari Redis dalam <5 milidetik, tanpa menyentuh PostgreSQL atau model Embedding.
 
 ### Phase 3: Quantize Layer 2 (Knowledge Abstractor)
 *Tujuan: Menghindari redundansi dan membangun pola (Patterns).*

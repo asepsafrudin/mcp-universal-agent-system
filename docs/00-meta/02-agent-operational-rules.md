@@ -21,9 +21,12 @@ Seluruh AI Agent yang bekerja di repositori ini **WAJIB** mengikuti protokol Bla
 
 ## 🏗️ Aturan Integritas Repositori
 
-### 1. Kebersihan Root
+### 1. Kebersihan Root & Struktur Symlink
 - **DILARANG** membuat file residu di root directory `/home/aseps/MCP/`.
-- Setiap file baru harus ditempatkan pada folder yang sesuai (`docs/`, `scripts/`, `mcp-unified/`, dll).
+- Folder `mcp-unified` dan `shared` di root adalah **symlink** ke `core/mcp-unified` dan `core/shared`. 
+- Setiap penulisan/modifikasi file di root `mcp-unified` secara otomatis tertulis ke folder fisik asli di `core/mcp-unified`.
+- Selalu gunakan path fisik asli (`core/mcp-unified/` atau `core/shared/`) saat mereferensikan modul internal secara eksplisit atau melakukan operasi repositori (Git).
+- **DILARANG KERAS** membuat virtual environment lokal (`.venv`) baru di sub-direktori manapun. Semua agent wajib menggunakan virtual environment terpusat `/home/aseps/MCP/.venv/`.
 
 ### 2. Standar Dokumentasi
 - Gunakan `kebab-case.md` untuk file baru.

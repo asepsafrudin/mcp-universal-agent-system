@@ -2,8 +2,8 @@
 
 ## ⚠️ Environment Compatibility Notice
 
-**PaddleOCR** tidak kompatibel dengan Python versi terbaru di MCP environment.  
-**Solusi:** Jalankan implementasi di environment **Bangda_PUU** yang sudah terkonfigurasi dengan PaddleOCR.
+**Mindee docTR** tidak kompatibel dengan Python versi terbaru di MCP environment.  
+**Solusi:** Jalankan implementasi di environment **Bangda_PUU** yang sudah terkonfigurasi dengan Mindee docTR.
 
 ---
 
@@ -12,9 +12,9 @@
 | Komponen | MCP Environment | Bangda_PUU Environment |
 |----------|-----------------|------------------------|
 | **Python Version** | 3.12 (latest) | 3.9/3.10 (stable) |
-| **PaddleOCR** | ❌ Not supported | ✅ Available |
+| **Mindee docTR** | ❌ Not supported | ✅ Available |
 | **Vision Model (Ollama)** | ✅ Available | ✅ Available |
-| **Recommended Use** | Vision OCR Local | PaddleOCR Optimized |
+| **Recommended Use** | Vision OCR Local | Mindee docTR Optimized |
 
 ---
 
@@ -52,15 +52,15 @@ python scripts/vision_ocr_local.py -i input_dir -o output_dir -m llava
 
 ## 📋 Pre-Deployment Checklist
 
-### Untuk PaddleOCR Optimized (Bangda_PUU)
+### Untuk Mindee docTR Optimized (Bangda_PUU)
 
 ```bash
 # 1. Verifikasi environment
 cd /home/aseps/Bangda_PUU/Dokumentasi_scanner
 python --version  # Should be 3.9 or 3.10
 
-# 2. Cek PaddleOCR tersedia
-python -c "from paddleocr import PaddleOCR; print('✅ PaddleOCR OK')"
+# 2. Cek Mindee docTR tersedia
+python -c "from doctr import Mindee docTR; print('✅ Mindee docTR OK')"
 
 # 3. Cek dependencies lain
 python -c "import cv2; import fitz; import psutil; print('✅ All deps OK')"
@@ -88,7 +88,7 @@ python scripts/vision_ocr_local.py -i test_input -o test_output
 
 ## 🔧 Konfigurasi per Environment
 
-### Bangda_PUU (PaddleOCR Optimized)
+### Bangda_PUU (Mindee docTR Optimized)
 
 **File:** `scripts/paddle_ocr_optimized.py`
 
@@ -162,7 +162,7 @@ Untuk hasil terbaik, gunakan kedua environment:
 
 ### Step 1: High-Volume Processing (Bangda_PUU)
 ```bash
-# Process 100+ files dengan PaddleOCR (cepat)
+# Process 100+ files dengan Mindee docTR (cepat)
 cd /home/aseps/Bangda_PUU/Dokumentasi_scanner
 python scripts/paddle_ocr_optimized.py \
     -i batch_input \
@@ -184,7 +184,7 @@ python scripts/vision_ocr_local.py \
 
 ## ⚡ Performance Expectations
 
-### Bangda_PUU (PaddleOCR)
+### Bangda_PUU (Mindee docTR)
 - **Speed:** ~2-5 detik/halaman
 - **Throughput:** ~500-1000 halaman/jam
 - **Resource:** CPU intensive, low memory
@@ -200,7 +200,7 @@ python scripts/vision_ocr_local.py \
 
 ## 🐛 Troubleshooting
 
-### Issue: "PaddleOCR not initialized"
+### Issue: "Mindee docTR not initialized"
 **Cause:** Running di MCP environment  
 **Solution:** Copy ke Bangda_PUU dan jalankan dari sana
 
@@ -284,7 +284,7 @@ ls output/*.md | wc -l
 
 ## ✅ Deployment Checklist
 
-- [ ] Copy files ke Bangda_PUU (jika pakai PaddleOCR)
+- [ ] Copy files ke Bangda_PUU (jika pakai Mindee docTR)
 - [ ] Verifikasi Python version compatible
 - [ ] Test dengan 1-2 sample files
 - [ ] Monitor memory dan CPU
@@ -294,4 +294,4 @@ ls output/*.md | wc -l
 ---
 
 *Last Updated: 27 Februari 2026*  
-*Note: PaddleOCR requires Python 3.9/3.10, use Bangda_PUU environment*
+*Note: Mindee docTR requires Python 3.9/3.10, use Bangda_PUU environment*

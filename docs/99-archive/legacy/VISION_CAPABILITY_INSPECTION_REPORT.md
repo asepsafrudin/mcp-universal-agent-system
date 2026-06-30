@@ -13,7 +13,7 @@ Sistem Agent Vision saat ini memiliki **arsitektur hybrid yang kuat** dengan 4 l
 | Layer | Teknologi | Use Case |
 |-------|-----------|----------|
 | **Primary** | Vision Model (Ollama) | Analisis visual kompleks, deskripsi, pemahaman konteks |
-| **Fallback 1** | Local PaddleOCR | Ekstraksi teks akurat |
+| **Fallback 1** | Local Mindee docTR | Ekstraksi teks akurat |
 | **Fallback 2** | Image Enhancement | Preprocessing untuk kualitas buruk |
 | **Optimization** | Smart Caching | Hindari re-processing |
 
@@ -60,7 +60,7 @@ MAX_PDF_PAGES = 50
 | 3 | **Structured Extraction** | JSON output dari images dengan schema | ✅ Ready |
 | 4 | **Image Enhancement** | Auto-enhance: contrast, sharpness, denoise | ✅ Ready |
 | 5 | **URL Support** | Download & analyze images from URLs | ✅ Ready |
-| 6 | **OCR Hybrid** | PaddleOCR fallback jika vision confidence rendah | ✅ Ready |
+| 6 | **OCR Hybrid** | Mindee docTR fallback jika vision confidence rendah | ✅ Ready |
 | 7 | **Confidence Scoring** | Reliability metrics per analysis | ✅ Ready |
 | 8 | **Template Matching** | Pattern detection | ✅ Ready |
 | 9 | **Video Frame Analysis** | Extract & analyze frames dari video | ✅ Ready |
@@ -78,7 +78,7 @@ ENHANCED_MODELS = {
 
 ---
 
-### 3. Optimized PaddleOCR (`paddle_ocr_optimized.py`)
+### 3. Optimized Mindee docTR (`paddle_ocr_optimized.py`)
 
 **Lokasi:** `scripts/paddle_ocr_optimized.py`
 
@@ -106,7 +106,7 @@ MEMORY_WARNING = 70%         # Konservatif
 
 #### Routing Logic:
 1. **Primary:** Vision Model (Ollama)
-2. **Fallback:** Local PaddleOCR
+2. **Fallback:** Local Mindee docTR
 3. **Hybrid:** Gabungkan keduanya jika diperlukan
 
 #### Features:
@@ -127,7 +127,7 @@ MEMORY_WARNING = 70%         # Konservatif
 | `test_vision_tools.py` | Unit tests untuk vision_tools |
 | `test_vision_enhanced.py` | Unit tests untuk enhanced features |
 | `ocr_comprehensive_test.py` | Test scenario & document types |
-| `test_ocr_implementations.py` | Integration test PaddleOCR + Vision |
+| `test_ocr_implementations.py` | Integration test Mindee docTR + Vision |
 | `benchmark_vision_models.py` | Benchmark performa model |
 
 ### Test Coverage:
@@ -142,7 +142,7 @@ MEMORY_WARNING = 70%         # Konservatif
 
 ### Benchmark Results (Expected):
 
-| Metric | Vision Model | PaddleOCR | Hybrid |
+| Metric | Vision Model | Mindee docTR | Hybrid |
 |--------|--------------|-----------|--------|
 | **Avg Processing Time** | 5-15s | 2-5s | 10-20s |
 | **Text Accuracy** | 75-85% | 90-95% | 92-97% |
@@ -277,7 +277,7 @@ result = await analyze_video_frames(
 pip install Pillow PyMuPDF numpy
 
 # OCR
-pip install paddleocr paddlepaddle
+pip install doctr paddlepaddle
 
 # Vision Enhancement  
 pip install opencv-python
@@ -373,7 +373,7 @@ python -c "from execution.tools.vision_enhanced import get_vision_stats; print(a
 |----------|--------|-------|
 | Vision Tools (Base) | ✅ Complete | `vision_tools.py` |
 | Enhanced Vision | ✅ Complete | `vision_enhanced.py` |
-| PaddleOCR Optimized | ✅ Complete | `paddle_ocr_optimized.py` |
+| Mindee docTR Optimized | ✅ Complete | `paddle_ocr_optimized.py` |
 | Vision OCR Local | ✅ Complete | `vision_ocr_local.py` |
 | Test Suite | ✅ Complete | 4 test files |
 | Benchmark Tools | ✅ Complete | `benchmark_vision_models.py` |

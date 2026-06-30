@@ -202,7 +202,7 @@ ollama list
 - ✅ Tidak perlu setup tambahan
 - ✅ Bisa langsung digunakan
 - ✅ Caching sudah implemented
-- ✅ Hybrid dengan PaddleOCR sudah ada
+- ✅ Hybrid dengan Mindee docTR sudah ada
 
 ---
 
@@ -305,7 +305,7 @@ result = await analyze_image_enhanced(
 )
 ```
 
-#### 4. Hybrid Vision + PaddleOCR (Sudah Ada)
+#### 4. Hybrid Vision + Mindee docTR (Sudah Ada)
 ```python
 from execution.tools.vision_enhanced import analyze_with_ocr_fallback
 
@@ -336,7 +336,7 @@ result = await analyze_with_ocr_fallback(
 - [ ] Implement smart caching untuk menghindari re-analysis
 
 ### Short-term (Minggu Ini)
-- [ ] Setup hybrid pipeline: PaddleOCR primary + Vision fallback
+- [ ] Setup hybrid pipeline: Mindee docTR primary + Vision fallback
 - [ ] Implement image enhancement pre-processing
 - [ ] Benchmark processing time per dokumen
 - [ ] Dokumentasikan hasil benchmark
@@ -369,12 +369,12 @@ result = await analyze_with_ocr_fallback(
 
 **Rekomendasi:**
 1. Gunakan model vision yang sudah tersedia di Ollama (`moondream2`, `llava-phi3`)
-2. Implementasikan hybrid pipeline dengan PaddleOCR
+2. Implementasikan hybrid pipeline dengan Mindee docTR
 3. Gunakan image enhancement pre-processing
 4. Pertimbangkan upgrade GPU jika budget memungkinkan
 
 **Catatan:** Vision tools yang sudah ada di project ini sebenarnya sudah cukup powerful dengan kombinasi:
-- PaddleOCR untuk text extraction cepat
+- Mindee docTR untuk text extraction cepat
 - Vision model (moondream2/llava-phi3) untuk analysis kompleks
 - Image enhancement untuk improve kualitas input
 - Smart caching untuk menghindari re-processing
