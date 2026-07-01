@@ -105,7 +105,7 @@ Pilihan arsitektural telah ditetapkan pada **Opsi 2: Migrasi ke React & Full-Sta
 - **Prioritas Selanjutnya:** Mengembangkan *script* migrasi (ETL) otomatis untuk menarik data lama (dari file `.csv` sistem *legacy*) ke dalam database SQLite baru tanpa input manual.
 
 ## 5. Rencana Iterasi Mendatang (Future Work)
+- **Data Ingestion/Migrasi CSV (DITUNDA):** Proses ETL dari CSV Sikerja lama ditunda pelaksanaannya untuk 1 minggu ke depan (berdasarkan keputusan pada awal Juli 2026).
 - **Integrasi Penuh Bank Paparan:** Saat ini Bank Paparan berfungsi sebagai repositori mandiri. Pada iterasi mendatang, fitur *"Pilih dari Bank Paparan"* akan diintegrasikan langsung ke dalam Form Kegiatan dan Form Agenda. Dengan begitu, *file* presentasi yang sudah ada di Bank Paparan dapat ditautkan (via tabel `relasi_paparan`) ke berbagai kegiatan tanpa harus diunggah ulang secara berlebihan.
-- **Data Ingestion/Migrasi CSV:** Memasukkan ribuan data surat dari format Excel/CSV ke dalam database SQLite menggunakan _script_ ETL.
 
 *(Dokumentasi ini telah diperbarui oleh AI Agent pada Juli 2026 sebagai basis pengetahuan proyek di MCP Environment)*
