@@ -1,7 +1,9 @@
 # Workspace Management
 logs/
 workspace/
-quality__pycache__/
+
+# Storage Isolation — Data & Artifacts (never commit to Git)
+storage/
 *.env
 .env
 .env.local
