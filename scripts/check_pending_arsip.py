@@ -1,9 +1,23 @@
+#!/usr/bin/env python3
 import os
+import sys
 import psycopg
-from dotenv import load_dotenv
 import re
 
-load_dotenv("/home/aseps/MCP/.env")
+# ── 1. Redirect stdout to stderr defensively during imports ──────
+_orig_stdout = sys.stdout
+sys.stdout = sys.stderr
+
+# ── 2. Dynamic Path Resolution ─────────────────────────────────────
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(PROJECT_ROOT, '.env'))
+finally:
+    # Restore stdout
+    sys.stdout = _orig_stdout
 
 DB_HOST = os.getenv("PG_HOST", "localhost")
 DB_PORT = os.getenv("PG_PORT", "5433")

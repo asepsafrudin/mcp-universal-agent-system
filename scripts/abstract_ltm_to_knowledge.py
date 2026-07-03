@@ -98,7 +98,7 @@ async def synthesize_knowledge(ltm_list):
             return None
 
 def update_ontology(new_knowledge):
-    path = "/home/aseps/MCP/docs/00-meta/ontology.json"
+    path = "/home/aseps/MCP/storage/admin_data/ontology/ontology.json"
     if not os.path.exists(path):
         print("Ontology file not found.")
         return

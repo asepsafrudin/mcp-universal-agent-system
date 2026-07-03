@@ -12,16 +12,18 @@
 /home/aseps/MCP/
 ├── tasks/
 │   ├── README.md              # Dokumen ini
-│   ├── active/                # Task yang sedang dikerjakan
+│   ├── 01_active/             # Task yang sedang dikerjakan
 │   │   ├── TASK-012-new-feature.md
 │   │   └── TASK-013-bug-fix.md
-│   ├── backlog/               # Task yang belum dimulai
-│   │   └── TASK-014-future-idea.md
-│   ├── completed/             # Task yang sudah selesai
+│   ├── 02_completed/          # Task yang sudah selesai
 │   │   └── TASK-001-security-hardening.md
-│   └── status/                # Status dinamis tiap task
-│       ├── TASK-012-status.md
-│       └── TASK-013-status.md
+│   ├── 03_archive/            # Arsip task historis
+│   ├── 04_backlog/            # Task yang belum dimulai
+│   │   └── TASK-014-future-idea.md
+│   ├── 05_status_reports/     # Status dinamis tiap task
+│   │   ├── TASK-012-status.md
+│   │   └── TASK-013-status.md
+│   └── workspace/             # Workspace spesifik per task
 ├── docs/
 │   └── reviews/               # Review reports (read-only setelah selesai)
 │       └── YYYY-MM-DD/
@@ -135,7 +137,7 @@ BACKLOG → ACTIVE → COMPLETED
 ```markdown
 # TASK-{NNN} Status
 
-**Task:** [{Judul}](../active/TASK-{NNN}-{desc}.md)  
+**Task:** [{Judul}](../01_active/TASK-{NNN}-{desc}.md)  
 **Last Updated:** YYYY-MM-DD HH:MM  
 **Updated By:** {agent name}
 
@@ -170,7 +172,7 @@ BACKLOG → ACTIVE → COMPLETED
 
 ```bash
 # 1. Copy template
-cp tasks/template.md tasks/backlog/TASK-015-{deskripsi}.md
+cp tasks/template.md tasks/04_backlog/TASK-015-{deskripsi}.md
 
 # 2. Edit isi task
 # ... edit file ...
@@ -179,7 +181,7 @@ cp tasks/template.md tasks/backlog/TASK-015-{deskripsi}.md
 python3 scripts/task-manager.py create-status 015
 
 # 4. Pindahkan ke active saat mulai mengerjakan
-mv tasks/backlog/TASK-015-{desc}.md tasks/active/
+mv tasks/04_backlog/TASK-015-{desc}.md tasks/01_active/
 ```
 
 ### 2. Update Progress
@@ -189,7 +191,7 @@ mv tasks/backlog/TASK-015-{desc}.md tasks/active/
 python3 scripts/task-manager.py update-status 015 --status ACTIVE
 
 # Atau edit manual
-vim tasks/status/TASK-015-status.md
+vim tasks/05_status_reports/TASK-015-status.md
 ```
 
 ### 3. Menyelesaikan Task
@@ -202,7 +204,7 @@ python3 scripts/task-manager.py verify 015
 python3 scripts/task-manager.py create-review 015
 
 # 3. Pindahkan ke completed
-mv tasks/active/TASK-015-{desc}.md tasks/completed/
+mv tasks/01_active/TASK-015-{desc}.md tasks/02_completed/
 
 # 4. Update status
 python3 scripts/task-manager.py update-status 015 --status COMPLETED
@@ -235,7 +237,7 @@ python3 scripts/task-manager.py report
 
 ## ⚠️ Aturan Penting
 
-1. **Jangan edit file di `completed/`** — Read only
+1. **Jangan edit file di `02_completed/`** — Read only
 2. **Status file diupdate setelah setiap sesi kerja**
 3. **Review docs dibuat saat task COMPLETED**
 4. **Gunakan `scripts/task-manager.py` untuk consistency**

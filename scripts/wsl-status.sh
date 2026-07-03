@@ -11,13 +11,26 @@
 
 set -eo pipefail
 
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-CYAN='\033[0;36m'
-NC='\033[0m' # No Color
+# ── 1. Dynamic Path Resolution ───────────────────────────────────────────
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+# ── 2. Colors Configuration (TTY Dependent) ──────────────────────────────
+if [ -t 1 ]; then
+    RED='\033[0;31m'
+    GREEN='\033[0;32m'
+    YELLOW='\033[1;33m'
+    BLUE='\033[0;34m'
+    CYAN='\033[0;36m'
+    NC='\033[0m' # No Color
+else
+    RED=''
+    GREEN=''
+    YELLOW=''
+    BLUE=''
+    CYAN=''
+    NC=''
+fi
 
 # Recipient info
 WA_RECIPIENT="6285717223889"
@@ -106,6 +119,7 @@ echo ""
 echo -e "${BLUE}[3/9] Memeriksa Responsivitas HTTP API...${NC}"
 
 HTTP_HUB="🔴 DOWN"
+HTTP_SERENA="🔴 DOWN"
 HTTP_DASHBOARD="🔴 DOWN"
 
 # Check MCP Hub (Port 8000)
@@ -118,6 +132,15 @@ if curl -s http://localhost:8000/health &>/dev/null; then
 else
     echo -e "  ${RED}✗ MCP Unified Server TIDAK MERESPON di port 8000${NC}"
     echo -e "    ${YELLOW}💡 Solusi: sudo systemctl restart mcp-unified${NC}"
+fi
+
+# Check Serena Server (Port 8009)
+if curl -s http://localhost:8009/ &>/dev/null || ( [ -f "$PROJECT_ROOT/scripts/serena_manager.sh" ] && bash "$PROJECT_ROOT/scripts/serena_manager.sh" status 2>/dev/null | grep -q "RUNNING" ); then
+    echo -e "  ${GREEN}✓ Serena MCP Server merespon di port 8009${NC}"
+    HTTP_SERENA="🟢 OK"
+else
+    echo -e "  ${RED}✗ Serena MCP Server TIDAK MERESPON di port 8009${NC}"
+    echo -e "    ${YELLOW}💡 Solusi: bash "$PROJECT_ROOT/scripts/serena_manager.sh" start${NC}"
 fi
 
 # Check Korespondensi Web Server (Port 8082)
@@ -208,15 +231,15 @@ echo ""
 # ------------------------------------------------------------------------------
 echo -e "${BLUE}[6/9] Memeriksa Sesi WhatsApp Gateway (WAHA)...${NC}"
 WAHA_SESSION="🔴 STOPPED"
-if [ -f "/home/aseps/MCP/scripts/waha_manager.py" ]; then
+if [ -f "$PROJECT_ROOT/scripts/waha_manager.py" ]; then
     # Run waha_manager.py status
-    if /home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/waha_manager.py status 2>&1 | grep -q "● WORKING"; then
+    if "$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/scripts/waha_manager.py" status 2>&1 | grep -q "● WORKING"; then
         echo -e "  ${GREEN}✓ WAHA WhatsApp Session: CONNECTED & WORKING${NC}"
-        /home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/waha_manager.py status 2>/dev/null | grep -E "(Sesi default|Profil HP)" | sed 's/^/    /' || true
+        "$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/scripts/waha_manager.py" status 2>/dev/null | grep -E "(Sesi default|Profil HP)" | sed 's/^/    /' || true
         WAHA_SESSION="🟢 CONNECTED (WORKING)"
     else
         echo -e "  ${RED}✗ WAHA WhatsApp Session: NOT CONNECTED / STOPPED${NC}"
-        echo -e "    ${YELLOW}💡 Solusi: /home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/waha_manager.py restart${NC}"
+        echo -e "    ${YELLOW}💡 Solusi: "$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/scripts/waha_manager.py" restart${NC}"
     fi
 else
     echo -e "  ${RED}✗ scripts/waha_manager.py tidak ditemukan${NC}"
@@ -242,8 +265,8 @@ else
 fi
 
 # docTR Ready Test
-if [ -f "/home/aseps/MCP/scripts/test_doctr_ready.py" ]; then
-    if /home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/test_doctr_ready.py &>/dev/null; then
+if [ -f "$PROJECT_ROOT/scripts/test_doctr_ready.py" ]; then
+    if "$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/scripts/test_doctr_ready.py" &>/dev/null; then
         echo -e "  ${GREEN}✓ Mindee docTR OCR Engine - 100% READY (Thread-Safe & GPU configured)${NC}"
         DOCTR_STATUS="🟢 READY"
     else
@@ -261,13 +284,13 @@ echo -e "${BLUE}[8/9] Memeriksa Kepatuhan Workspace Hygiene (Blackbox Protocol).
 
 HYGIENE_STATUS="🔴 FAILED"
 
-if [ -f "/home/aseps/MCP/scripts/workspace_hygiene_audit.py" ]; then
-    if /home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/workspace_hygiene_audit.py &>/dev/null; then
+if [ -f "$PROJECT_ROOT/scripts/workspace_hygiene_audit.py" ]; then
+    if "$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/scripts/workspace_hygiene_audit.py" &>/dev/null; then
         echo -e "  ${GREEN}✓ Workspace Hygiene - PASSED (Root clean, symlinks intact)${NC}"
         HYGIENE_STATUS="🟢 PASSED"
     else
         echo -e "  ${RED}✗ Workspace Hygiene - FAILED (Ditemukan residu file root atau broken symlinks!)${NC}"
-        echo -e "    ${YELLOW}💡 Jalankan manual untuk audit: /home/aseps/MCP/.venv/bin/python3 scripts/workspace_hygiene_audit.py${NC}"
+        echo -e "    ${YELLOW}💡 Jalankan manual untuk audit: "$PROJECT_ROOT/.venv/bin/python3" scripts/workspace_hygiene_audit.py${NC}"
     fi
 else
     echo -e "  ${YELLOW}⚠ scripts/workspace_hygiene_audit.py tidak ditemukan${NC}"
@@ -286,9 +309,9 @@ RAM_FREE=$(free -h | grep Mem | awk '{print $4" / "$2}')
 RAM_AVAIL=$(free -h | grep Mem | awk '{print $7}')
 
 # Disk
-echo -e "  ${CYAN}Penyimpanan SSD (/home/aseps/MCP):${NC}"
-df -h /home/aseps/MCP | tail -1 | sed 's/^/    /'
-DISK_USAGE=$(df -h /home/aseps/MCP | tail -1 | awk '{print $5" ("$3" used of "$2")"}')
+echo -e "  ${CYAN}Penyimpanan SSD ($PROJECT_ROOT):${NC}"
+df -h "$PROJECT_ROOT" | tail -1 | sed 's/^/    /'
+DISK_USAGE=$(df -h "$PROJECT_ROOT" | tail -1 | awk '{print $5" ("$3" used of "$2")"}')
 echo ""
 
 # ------------------------------------------------------------------------------
@@ -315,6 +338,7 @@ if [ "$SEND_WA" = true ]; then
 
 🌐 *3. HTTP API RESPONSIVENESS*
 • Port 8000 (Hub API): $HTTP_HUB
+• Port 8009 (Serena LSP): $HTTP_SERENA
 • Port 8082 (Web Dashboard): $HTTP_DASHBOARD
 
 🐳 *4. DOCKER CONTAINERS*
@@ -342,7 +366,7 @@ if [ "$SEND_WA" = true ]; then
         echo -e "${BLUE}📨 Mengirim laporan status ke WhatsApp Pak Asep...${NC}"
         
         # Dispatch via waha_manager.py send command
-        if /home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/waha_manager.py send "$WA_RECIPIENT" "$WA_MESSAGE" &>/dev/null; then
+        if "$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/scripts/waha_manager.py" send "$WA_RECIPIENT" "$WA_MESSAGE" &>/dev/null; then
             echo -e "  ${GREEN}✓ Laporan status berhasil dikirim via WhatsApp!${NC}"
         else
             echo -e "  ${RED}✗ Gagal mengirim pesan ke API WhatsApp (Kesalahan HTTP/WAHA)${NC}"

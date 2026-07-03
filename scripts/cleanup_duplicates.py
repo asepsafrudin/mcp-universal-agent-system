@@ -5,7 +5,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 # Tambahkan root ke path
-sys.path.insert(0, '/home/aseps/MCP/korespondensi-server')
+sys.path.insert(0, '/home/aseps/MCP/workspace/korespondensi-server')
 
 from src.database import get_db_connection
 

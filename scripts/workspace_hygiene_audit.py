@@ -10,13 +10,16 @@ import json
 import time
 from pathlib import Path
 
-ROOT = Path("/home/aseps/MCP")
+# ── 1. Dynamic Path Resolution ─────────────────────────────────────
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = Path(os.path.dirname(SCRIPT_DIR))
+
 ALLOWED_ROOT_FILES = {
     "README.md", "TODO.md", "CLAIMED_BY_AGENT.md", "AGENT_RULES.md",
     ".gitignore", ".gitmodules", ".env", ".env.example", ".python-version",
     "manage_repos.sh", "pyrefly.toml", "pyrightconfig.json",
     "blackbox_mcp_settings.json", "cline_config.json", ".qualityrc",
-    "mcp-telegram-bot.service", "mcp-unified.service", # Temporarily allowed if version controlled
+    "mcp-telegram-bot.service", "mcp-unified.service", "zones.json", # Temporarily allowed if version controlled
 }
 
 FORBIDDEN_EXTENSIONS = {".log", ".tmp", ".bak", ".swp", ".service"} # .service should be in submodules
@@ -45,10 +48,22 @@ def audit_root_residue():
 
 def audit_broken_symlinks():
     issues = []
-    for item in ROOT.rglob("*"):
-        if item.is_symlink():
-            if not item.exists():
-                issues.append(f"Broken Symlink: {item.relative_to(ROOT)} -> {os.readlink(item)}")
+    # Prune heavy folders to optimize search and avoid checking virtual environment internals
+    exclude_dirs = {'.git', '.venv', 'node_modules', '.pytest_cache', '__pycache__', '.gemini'}
+    
+    for root, dirs, files in os.walk(ROOT, followlinks=False):
+        # In-place directory pruning for os.walk
+        dirs[:] = [d for d in dirs if d not in exclude_dirs]
+        
+        for name in dirs + files:
+            item = Path(root) / name
+            if item.is_symlink():
+                if not item.exists():
+            ***REMOVED***
+                        target = os.readlink(item)
+                    except Exception:
+                        target = "unknown"
+                    issues.append(f"Broken Symlink: {item.relative_to(ROOT)} -> {target}")
     return issues
 
 def audit_task_claim():

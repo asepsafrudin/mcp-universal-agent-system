@@ -15,12 +15,13 @@ import argparse
 import sys
 import os
 import re
+import json
 from pathlib import Path
 from datetime import datetime
 
 BASE_DIR = Path("/home/aseps/MCP")
 TASKS_DIR = BASE_DIR / "tasks"
-STATUS_DIR = TASKS_DIR / "status"
+STATUS_DIR = TASKS_DIR / "05_status_reports"
 DOCS_DIR = BASE_DIR / "docs"
 
 
@@ -29,7 +30,7 @@ def get_task_file(task_num: int) -> Path:
     pattern = f"TASK-{task_num:03d}-*.md"
     
     # Search in active, backlog, completed
-    for subdir in ["active", "backlog", "completed"]:
+    for subdir in ["01_active", "04_backlog", "02_completed"]:
         dir_path = TASKS_DIR / subdir
         if dir_path.exists():
             matches = list(dir_path.glob(pattern))
@@ -43,29 +44,38 @@ def get_status_file(task_num: int) -> Path:
     return STATUS_DIR / f"TASK-{task_num:03d}-status.md"
 
 
-def list_tasks():
+def list_tasks(json_output: bool = False):
 ***REMOVED***List all tasks with their status."""
-    print("=" * 60)
-    print("TASK LIST")
-    print("=" * 60)
+    if not json_output:
+        print("=" * 60)
+        print("TASK LIST")
+        print("=" * 60)
     
-    for subdir, label in [("backlog", "📋 BACKLOG"), 
-                          ("active", "🔨 ACTIVE"), 
-                          ("completed", "✅ COMPLETED")]:
+    result = {"BACKLOG": [], "ACTIVE": [], "COMPLETED": []}
+    
+    for subdir, label, key in [("04_backlog", "📋 BACKLOG", "BACKLOG"), 
+                          ("01_active", "🔨 ACTIVE", "ACTIVE"), 
+                          ("02_completed", "✅ COMPLETED", "COMPLETED")]:
         dir_path = TASKS_DIR / subdir
         if not dir_path.exists():
             continue
             
         files = sorted(dir_path.glob("TASK-*.md"))
         if files:
-            print(f"\n{label}:")
+            if not json_output:
+                print(f"\n{label}:")
             for f in files:
                 # Extract task number and name
                 match = re.match(r"TASK-(\d+)-(.+)\.md", f.name)
                 if match:
                     num, name = match.groups()
                     name = name.replace("-", " ")
-                    print(f"  TASK-{num}: {name}")
+                    if not json_output:
+                        print(f"  TASK-{num}: {name}")
+                    result[key].append({"id": f"TASK-{num}", "name": name, "file": str(f.name)})
+
+    if json_output:
+        print(json.dumps(result, indent=2))
 
 
 def show_status(task_num: int):
@@ -132,7 +142,7 @@ def create_status_file(task_num: int):
     
     status_content = f"""# TASK-{task_num:03d} Status
 
-**Task:** [{title}](../active/{task_file.name})  
+**Task:** [{title}](../01_active/{task_file.name})  
 **Last Updated:** {now}  
 **Updated By:** agent
 
@@ -156,7 +166,7 @@ def create_status_file(task_num: int):
 None.
 
 ## Next Steps
-1. Pindahkan task ke folder `active/`
+1. Pindahkan task ke folder `01_active/`
 2. Update status ke ACTIVE
 3. Mulai implementasi
 """
@@ -221,16 +231,17 @@ def sync_ltm(full_sync: bool = False):
         print("\n❌ LTM sync failed")
 
 
-def audit_tasks():
+def audit_tasks(json_output: bool = False):
 ***REMOVED***Audit all tasks for inconsistencies."""
-    print("=" * 60)
-    print("TASK AUDIT REPORT")
-    print("=" * 60)
+    if not json_output:
+        print("=" * 60)
+        print("TASK AUDIT REPORT")
+        print("=" * 60)
     
     issues = []
     
     # Check all task files
-    for subdir in ["backlog", "active", "completed"]:
+    for subdir in ["04_backlog", "01_active", "02_completed"]:
         dir_path = TASKS_DIR / subdir
         if not dir_path.exists():
             continue
@@ -250,7 +261,7 @@ def audit_tasks():
             # Check if status file exists
             status_file = get_status_file(task_num)
             if not status_file.exists():
-                issues.append(f"TASK-{task_num:03d}: Missing status file")
+                issues.append({"task": f"TASK-{task_num:03d}", "issue": "Missing status file"})
                 continue
             
             # Check status file content
@@ -260,17 +271,25 @@ def audit_tasks():
             
             # Compare
             if declared_status.upper() != current_status.upper():
-                issues.append(
-                    f"TASK-{task_num:03d}: Status mismatch "
-                    f"(task: {declared_status}, status: {current_status})"
-                )
+                issues.append({
+                    "task": f"TASK-{task_num:03d}",
+                    "issue": "Status mismatch",
+                    "declared": declared_status,
+                    "current": current_status
+                })
     
-    if issues:
-        print("\n⚠️  Issues found:")
-        for issue in issues:
-            print(f"  - {issue}")
+    if json_output:
+        print(json.dumps({"issues": issues, "count": len(issues)}, indent=2))
     else:
-        print("\n✅ No issues found. All tasks are consistent.")
+        if issues:
+            print("\n⚠️  Issues found:")
+            for issue in issues:
+                if "declared" in issue:
+                    print(f"  - {issue['task']}: {issue['issue']} (task: {issue['declared']}, status: {issue['current']})")
+                else:
+                    print(f"  - {issue['task']}: {issue['issue']}")
+        else:
+            print("\n✅ No issues found. All tasks are consistent.")
 
 
 def main():
@@ -278,7 +297,8 @@ def main():
     subparsers = parser.add_subparsers(dest="command", help="Commands")
     
     # list command
-    subparsers.add_parser("list", help="List all tasks")
+    list_parser = subparsers.add_parser("list", help="List all tasks")
+    list_parser.add_argument("--json", action="store_true", help="Output in JSON format")
     
     # status command
     status_parser = subparsers.add_parser("status", help="Show task status")
@@ -296,7 +316,8 @@ def main():
                               help="New status")
     
     # audit command
-    subparsers.add_parser("audit", help="Audit tasks for inconsistencies")
+    audit_parser = subparsers.add_parser("audit", help="Audit tasks for inconsistencies")
+    audit_parser.add_argument("--json", action="store_true", help="Output in JSON format")
     
     # sync-ltm command
     sync_parser = subparsers.add_parser("sync-ltm", help="Sync tasks to LTM database")
@@ -305,7 +326,7 @@ def main():
     args = parser.parse_args()
     
     if args.command == "list":
-        list_tasks()
+        list_tasks(json_output=args.json)
     elif args.command == "status":
         show_status(args.task_num)
     elif args.command == "create-status":
@@ -313,7 +334,7 @@ def main():
     elif args.command == "update-status":
         update_status(args.task_num, args.status)
     elif args.command == "audit":
-        audit_tasks()
+        audit_tasks(json_output=args.json)
     elif args.command == "sync-ltm":
         sync_ltm(full_sync=args.full)
     else:

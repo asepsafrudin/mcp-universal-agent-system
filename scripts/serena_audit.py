@@ -2,7 +2,7 @@ import sys
 import os
 
 # Add serena src to path
-sys.path.insert(0, "/home/aseps/MCP/connectors/services/serena/src")
+sys.path.insert(0, "/home/aseps/MCP/deployments/services/serena/src")
 
 from serena.agent import SerenaAgent, SerenaConfig
 from serena.tools.efficiency_tools import AnalyzeProcessBottlenecksTool

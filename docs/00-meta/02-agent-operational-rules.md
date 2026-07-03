@@ -62,10 +62,11 @@ Seluruh AI Agent yang bekerja di repositori ini **WAJIB** mengikuti protokol Bla
 
 Bagi agent yang baru pertama kali beroperasi, ikuti alur teknis berikut:
 
-### 1. Konteks Runtime & Task Flow
-- **Identifikasi Tugas**: Periksa daftar tugas di `/home/aseps/MCP/TODO.md` atau folder `tasks/`.
-- **Klaim Tugas**: Tandai tugas yang dikerjakan dengan membuat file `CLAIMED_BY_AGENT.md` di workspace terkait.
-- **Update Status**: Perbarui progres secara berkala pada file task masing-masing hingga berstatus `✅ COMPLETED`.
+### 1. Konteks Runtime & Task Flow (Source of Truth Pekerjaan)
+- **Folder `tasks/` adalah Pusat Kontrol Utama**: Seluruh agentic **WAJIB** memahami folder `tasks/` (dengan struktur v2.0: `01_active`, `02_completed`, dll) sebagai kontrol penuh atas semua pekerjaan. Jangan menginisiasi tugas mandiri di luar apa yang terdaftar atau diinstruksikan dalam struktur folder `tasks/`.
+- **Identifikasi Tugas**: Prioritaskan pemeriksaan daftar tugas di dalam folder `tasks/01_active/` atau `tasks/04_backlog/`.
+- **Klaim Tugas**: Tandai tugas yang dikerjakan dengan membuat file `CLAIMED_BY_AGENT.md` di workspace terkait (dalam `tasks/workspace/{TASK_ID}`).
+- **Update Status**: Perbarui progres secara berkala pada file task masing-masing, dan pindahkan ke `02_completed/` jika berstatus `✅ COMPLETED`.
 
 ### 2. Observabilitas & Debugging
 Gunakan resource dinamis untuk memantau kesehatan task:

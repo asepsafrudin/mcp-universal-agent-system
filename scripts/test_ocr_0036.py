@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, "/home/aseps/MCP")
 sys.path.insert(0, "/home/aseps/MCP/core/mcp-unified")
-sys.path.insert(0, "/home/aseps/MCP/korespondensi-server")
+sys.path.insert(0, "/home/aseps/MCP/workspace/korespondensi-server")
 
 load_dotenv("/home/aseps/MCP/.env")
 

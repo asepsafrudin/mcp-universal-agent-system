@@ -1,0 +1,9 @@
+[Unit]
+Description=Run MCP Docs & LTM Maintainer Agent weekly on Sunday at 02:00 AM
+
+[Timer]
+OnCalendar=Sun *-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

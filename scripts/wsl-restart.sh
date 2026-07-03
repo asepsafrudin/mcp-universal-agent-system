@@ -11,12 +11,22 @@
 
 set -e
 
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
+# Colors configuration (TTY Dependent)
+if [ -t 1 ]; then
+    RED='\033[0;31m'
+    GREEN='\033[0;32m'
+    YELLOW='\033[1;33m'
+    BLUE='\033[0;34m'
+    CYAN='\033[0;36m'
+    NC='\033[0m'
+else
+    RED=''
+    GREEN=''
+    YELLOW=''
+    BLUE=''
+    CYAN=''
+    NC=''
+fi
 
 FULL_RESTART=false
 
@@ -52,6 +62,14 @@ if [ "$FULL_RESTART" = true ]; then
     
     echo -e "${GREEN}✓ WSL restarted. Please re-run this script without --full to start services.${NC}"
     exit 0
+fi
+
+# Preflight check: Check if sudo can be run passwordless
+if ! sudo -n true 2>/dev/null; then
+    echo -e "${RED}✗ Sudo requires a password. Auto-restart cannot proceed without user interaction.${NC}"
+    echo -e "Silakan jalankan perintah ini secara manual di terminal Anda untuk merestart layanan:"
+    echo -e "  ${CYAN}sudo systemctl restart mcp-unified${NC}"
+    exit 1
 fi
 
 # Normal restart - just services

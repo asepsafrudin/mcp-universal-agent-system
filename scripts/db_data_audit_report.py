@@ -12,16 +12,28 @@ import os
 import sys
 import psycopg
 from datetime import datetime
+
+# ── 1. Redirect stdout to stderr defensively during imports ──────
+_orig_stdout = sys.stdout
+sys.stdout = sys.stderr
+
+# ── 2. Dynamic Path Resolution ─────────────────────────────────────
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+sys.path.insert(0, os.path.join(PROJECT_ROOT, 'core', 'mcp-unified'))
+
+try:
+    from core.secrets import load_runtime_secrets
+    load_runtime_secrets()
+finally:
+    # Restore stdout
+    sys.stdout = _orig_stdout
+
+# Import visual elements from Rich after restoring stdout
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
 
-# Add mcp-unified to path
-PROJECT_ROOT = "/home/aseps/MCP/mcp-unified"
-sys.path.insert(0, PROJECT_ROOT)
-from core.secrets import load_runtime_secrets
-
-load_runtime_secrets()
 console = Console()
 
 def get_db_url():

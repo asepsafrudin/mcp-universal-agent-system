@@ -4,7 +4,7 @@ from pathlib import Path
 import os
 
 # Systemd PYTHONPATH simulation
-os.environ["PYTHONPATH"] = ".:/home/aseps/MCP/services/serena/src:/home/aseps/MCP:/home/aseps/MCP/korespondensi-server:/home/aseps/MCP/core/mcp-unified"
+os.environ["PYTHONPATH"] = ".:/home/aseps/MCP/services/serena/src:/home/aseps/MCP:/home/aseps/MCP/workspace/korespondensi-server:/home/aseps/MCP/core/mcp-unified"
 
 # sys.path mimicking what mcp_server_sse.py does implicitly
 sys.path.insert(0, '/home/aseps/MCP/core/mcp-unified')

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 # Base paths
 BASE_DIR = Path("/home/aseps/MCP")
 SRC_DIR = BASE_DIR / "src" / "document_management"
-DATA_DIR = BASE_DIR / "data" / "document_management"
+DATA_DIR = BASE_DIR / "storage" / "document_management"
 LOG_DIR = BASE_DIR / "logs" / "document_management"
 
 # Database paths

@@ -9,7 +9,7 @@ Project ini telah berevolusi menjadi **MCP Unified System**, sebuah infrastruktu
 1. **MCP Unified Server** (`mcp-unified/`) - Server utama yang mengelola Tool Registry, Intelligence Layer, dan Memory Interface.
 2. **Knowledge Base** (`knowledge/` & PostgreSQL) - Lapisan memori jangka panjang berbasis vektor untuk pemahaman konteks lintas-proyek.
 3. **Autonomous Task System** (`tasks/` & OpenHands) - Sistem untuk eksekusi tugas mandiri dengan pelacakan status yang ketat.
-4. **Service Integration Layer** (`services/` & `integrations/`) - Konektor ke layanan pihak ketiga seperti Telegram, WhatsApp, dan SQL Server.
+4. **Service Integration Layer** (`deployments/` & `mcp-unified/integrations/`) - Hosting layanan eksternal (deployments) dan skrip konektor MCP ke layanan pihak ketiga (integrations).
 
 ## Struktur Direktori Utama
 
@@ -22,12 +22,13 @@ Project ini telah berevolusi menjadi **MCP Unified System**, sebuah infrastruktu
 │   ├── core/               # Layer 1: Foundational (Task, Registry)
 │   ├── execution/          # (Implementasi konkret untuk tools)
 │   ├── memory/             # Vector memory interface
+│   ├── integrations/       # Third-party connectors (Telegram, WA, dll)
 │   └── mcp_server.py       # Entry point (SSE/Stdio)
 │
 ├── knowledge/               # LTM (Long Term Memory) repository
 ├── korespondensi-server/    # Service khusus administrasi surat
 ├── sql-server/              # MCP Server untuk akses database SQL
-├── integrations/            # Third-party connectors (Telegram, WA, etc.)
+├── deployments/             # External services deployment (Vane, Database, WAHA, dll)
 ├── tasks/                   # Task tracking & workspace (Active/Completed)
 ├── workspace/               # Area kerja sementara untuk sub-agent
 ├── logs/                    # Log sistem terpusat

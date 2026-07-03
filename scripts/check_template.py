@@ -1,7 +1,7 @@
 from jinja2 import Environment, FileSystemLoader
 import sys
 
-env = Environment(loader=FileSystemLoader('/home/aseps/MCP/korespondensi-server/templates'))
+env = Environment(loader=FileSystemLoader('/home/aseps/MCP/workspace/korespondensi-server/templates'))
 
 try:
     template = env.get_template('internal.html')

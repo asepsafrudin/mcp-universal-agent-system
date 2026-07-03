@@ -621,8 +621,8 @@ def run_etl() -> None:
 
     # Optional workflow audit: capture POSISI mapping health after ETL.
     try:
-        audit_script = os.path.join("/home/aseps/MCP/korespondensi-server", "scripts", "report_puu_posisi_mapping.py")
-        audit_json = os.path.join("/home/aseps/MCP/korespondensi-server", "storage", "admin_data", "korespondensi", "puu_posisi_mapping_audit.json")
+        audit_script = os.path.join("/home/aseps/MCP/workspace/korespondensi-server", "scripts", "report_puu_posisi_mapping.py")
+        audit_json = os.path.join("/home/aseps/MCP/workspace/korespondensi-server", "storage", "admin_data", "korespondensi", "puu_posisi_mapping_audit.json")
         os.makedirs(os.path.dirname(audit_json), exist_ok=True)
         subprocess.run(
             [sys.executable, audit_script, "--limit", "50", "--json-out", audit_json],

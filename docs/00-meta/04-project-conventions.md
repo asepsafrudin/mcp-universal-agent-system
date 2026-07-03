@@ -14,6 +14,12 @@ Seluruh komponen utama harus mengikuti struktur berikut:
 - `shared`: Symlink (tautan simbolis) menunjuk ke `core/shared` untuk menjaga kompatibilitas mundur.
 - `docs/`: Dokumentasi sistem (Source of Truth).
 - `scripts/`: Skrip otomasi, audit, dan maintenance.
+- `storage/`: Penyimpanan terisolasi untuk data (laporan, dokumen biner/image, dataset ML, state JSON statis).
+
+> [!IMPORTANT]
+> **Kebijakan Isolasi Data (Code vs Data):**
+> File output agen berupa laporan (`.md`, `.jsonl`), file biner gambar/PDF, dataset, atau file state/konfigurasi statis **WAJIB** disimpan ke dalam taksonomi direktori `storage/` (contoh: `storage/reports/`, `storage/admin_data/`).
+> **DILARANG KERAS** menyimpan atau membiarkan *artifact* data tersebut berserakan di dalam `core/`, `scripts/`, atau akar proyek.
 
 > [!IMPORTANT]
 > **Kebijakan Virtual Environment Terpusat:**

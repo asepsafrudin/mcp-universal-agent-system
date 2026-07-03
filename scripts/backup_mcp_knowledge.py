@@ -17,40 +17,40 @@ import requests
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
 
-# Konfigurasi logging
+# ── 1. Logger Setup to stderr ──────────────────────────────────────
 logging.basicConfig(
     level=logging.INFO, 
     format="%(asctime)s [%(levelname)s] %(message)s",
     handlers=[
-        logging.StreamHandler(sys.stdout)
+        logging.StreamHandler(sys.stderr)
     ]
 )
 log = logging.getLogger("mcp_db_backup")
 
-# Load environment variables
-PROJECT_ROOT = "/home/aseps/MCP"
+# ── 2. Dynamic Path Resolution ─────────────────────────────────────
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
-# Konfigurasi Database
+# Database Configuration
 PG_HOST = os.getenv("POSTGRES_HOST", "localhost")
 PG_PORT = os.getenv("POSTGRES_PORT", "5433")
 PG_DB = os.getenv("POSTGRES_DB", "mcp_knowledge")
 PG_USER = os.getenv("POSTGRES_USER", "mcp_user")
 PG_PASSWORD = os.getenv("POSTGRES_PASSWORD", "REMOVED_SECRET")
 
-# Konfigurasi Google Drive
+# Google Drive Configuration
 GDRIVE_FOLDER_ID = os.getenv("GDRIVE_FOLDER_ID")
-CREDENTIALS_DIR = "/home/aseps/MCP/config/credentials/google/puubangda"
+CREDENTIALS_DIR = os.path.join(PROJECT_ROOT, "config", "credentials", "google", "puubangda")
 CLIENT_SECRET_FILE = os.path.join(CREDENTIALS_DIR, "client_secret.json")
 TOKEN_FILE = os.path.join(CREDENTIALS_DIR, "token.json")
 
-# Konfigurasi Supabase
+# Supabase Configuration
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 SUPABASE_BUCKET = "database-backups"
 
 RETENTION_DAYS = 30
-
 
 def get_drive_service():
 ***REMOVED***Buat Drive service menggunakan OAuth2 user credentials (puubangda)."""
@@ -88,7 +88,6 @@ def get_drive_service():
 
     return build("drive", "v3", credentials=creds, cache_discovery=False)
 
-
 def perform_pg_dump() -> str:
 ***REMOVED***Melakukan dump database lokal dan return path file."""
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -119,7 +118,6 @@ def perform_pg_dump() -> str:
     
     return backup_path
 
-
 def upload_to_gdrive(drive_svc, filepath: str, folder_id: str) -> str:
     from googleapiclient.http import MediaFileUpload
     
@@ -141,7 +139,6 @@ def upload_to_gdrive(drive_svc, filepath: str, folder_id: str) -> str:
     log.info(f"Berhasil diunggah ke GDrive. URL: {f.get('webViewLink')}")
     return f.get("id")
 
-
 def cleanup_gdrive_old_backups(drive_svc, folder_id: str):
 ***REMOVED***Menghapus file backup lama (lebih dari RETENTION_DAYS) di Google Drive"""
     log.info("Membersihkan file backup lama di Google Drive...")
@@ -162,7 +159,6 @@ def cleanup_gdrive_old_backups(drive_svc, folder_id: str):
             
     except Exception as e:
         log.error(f"Gagal membersihkan GDrive: {e}")
-
 
 def upload_to_supabase(filepath: str):
 ***REMOVED***Mengunggah file ke Supabase Storage (menggunakan REST API)."""
@@ -202,7 +198,6 @@ def upload_to_supabase(filepath: str):
         log.info(f"Berhasil diunggah ke Supabase Storage.")
     else:
         log.error(f"Gagal unggah ke Supabase: {r_upload.status_code} - {r_upload.text}")
-
 
 def cleanup_supabase_old_backups():
 ***REMOVED***Menghapus file backup lama di Supabase Storage."""
@@ -259,21 +254,25 @@ def cleanup_supabase_old_backups():
     except Exception as e:
         log.error(f"Exception cleanup Supabase: {e}")
 
-
 def main():
     log.info("=== Memulai Database Backup ===")
     
     if not GDRIVE_FOLDER_ID:
         log.error("GDRIVE_FOLDER_ID tidak ditemukan di .env")
+        print(json.dumps({"ok": False, "error": "GDRIVE_FOLDER_ID tidak ditemukan di .env", "timestamp": datetime.now().isoformat()}))
         sys.exit(1)
         
     try:
         drive_svc = get_drive_service()
     except Exception as e:
         log.error(f"Gagal inisialisasi GDrive Service: {e}")
+        print(json.dumps({"ok": False, "error": f"Gagal inisialisasi GDrive Service: {e}", "timestamp": datetime.now().isoformat()}))
         sys.exit(1)
         
     backup_path = None
+    success = False
+    error_msg = ""
+    
     try:
         # 1. Dump DB
         backup_path = perform_pg_dump()
@@ -290,14 +289,31 @@ def main():
         # 5. Cleanup Supabase
         cleanup_supabase_old_backups()
         
+        success = True
     except Exception as e:
         log.error(f"Terjadi error saat backup: {e}")
+        error_msg = str(e)
     finally:
         if backup_path and os.path.exists(backup_path):
             log.info(f"Menghapus file lokal sementara {backup_path}")
             os.remove(backup_path)
             
     log.info("=== Backup Selesai ===")
+    
+    if success:
+        print(json.dumps({
+            "ok": True, 
+            "message": "Database backup completed successfully to Google Drive & Supabase.", 
+            "timestamp": datetime.now().isoformat()
+        }))
+        sys.exit(0)
+    else:
+        print(json.dumps({
+            "ok": False, 
+            "error": error_msg, 
+            "timestamp": datetime.now().isoformat()
+        }))
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

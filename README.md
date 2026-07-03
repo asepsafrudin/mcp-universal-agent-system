@@ -10,7 +10,7 @@
 Sistem ini menggunakan arsitektur **Hub & Submodule** untuk manajemen repositori yang efisien dan modular:
 
 - **`core/mcp-unified/`**: Inti dari layanan MCP Server (SSE & Stdio).
-- **`connectors/`**: Gerbang komunikasi (Telegram, WhatsApp, Google Drive).
+- **`deployments/`**: Tempat hosting infrastruktur & layanan eksternal (Vane, WAHA, Serena, Database).
 - **`suite/`**: Paket aplikasi administratif dan pengolahan dokumen.
 - **`memory/`**: Basis pengetahuan dan pipeline distilasi memori.
 - **`scripts/`**: Kumpulan alat operasional dan pemeliharaan.

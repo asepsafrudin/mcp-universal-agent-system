@@ -27,13 +27,21 @@ try:
 except ImportError:
     HAS_INTEGRATIONS = False
 
-# Colors
-GREEN = "\033[0;32m"
-RED = "\033[0;31m"
-YELLOW = "\033[1;33m"
-CYAN = "\033[0;36m"
-NC = "\033[0m"
-BOLD = "\033[1m"
+# Colors (disabled dynamically if stdout is not a TTY)
+if sys.stdout.isatty():
+    GREEN = "\033[0;32m"
+    RED = "\033[0;31m"
+    YELLOW = "\033[1;33m"
+    CYAN = "\033[0;36m"
+    NC = "\033[0m"
+    BOLD = "\033[1m"
+else:
+    GREEN = ""
+    RED = ""
+    YELLOW = ""
+    CYAN = ""
+    NC = ""
+    BOLD = ""
 
 def print_banner():
     banner = f"""
@@ -180,7 +188,10 @@ async def download_qr():
             import base64
             qr_bytes = base64.b64decode(qr_info["raw_base64"])
             
-            output_path = project_root / "waha_qr.png"
+            output_path = project_root / "storage" / "waha_qr.png"
+            # Pastikan direktori storage ada
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            
             with open(output_path, "wb") as f:
                 f.write(qr_bytes)
             print(f"✅ {GREEN}QR Code Aktif berhasil disimpan!{NC}")
@@ -245,18 +256,16 @@ def main():
         parser.print_help()
         sys.exit(0)
         
-    loop = asyncio.get_event_loop()
-    
     if args.command == "status":
-        loop.run_until_complete(show_status())
+        asyncio.run(show_status())
     elif args.command == "restart":
-        loop.run_until_complete(restart_session())
+        asyncio.run(restart_session())
     elif args.command == "pair":
-        loop.run_until_complete(request_pairing(args.phone))
+        asyncio.run(request_pairing(args.phone))
     elif args.command == "qr":
-        loop.run_until_complete(download_qr())
+        asyncio.run(download_qr())
     elif args.command == "send":
-        loop.run_until_complete(send_test_message(args.phone, args.message))
+        asyncio.run(send_test_message(args.phone, args.message))
         
     print(f"\n{CYAN}======================================================================{NC}")
 

@@ -209,7 +209,7 @@ Output:
 ### Sync History
 ```bash
 # Via database query
-sqlite3 data/document_management/unified_index.db "SELECT * FROM sync_log ORDER BY started_at DESC LIMIT 5;"
+sqlite3 storage/document_management/unified_index.db "SELECT * FROM sync_log ORDER BY started_at DESC LIMIT 5;"
 ```
 
 ## 🔧 Maintenance
@@ -221,7 +221,7 @@ python3 indexer.py --reset
 
 ### Backup Database
 ```bash
-cp data/document_management/unified_index.db backup/$(date +%Y%m%d)_unified_index.db
+cp storage/document_management/unified_index.db backup/$(date +%Y%m%d)_unified_index.db
 ```
 
 ## 🛠️ Development

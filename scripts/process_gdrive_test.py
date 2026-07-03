@@ -14,7 +14,7 @@ import io
 PROJECT_ROOT = "/home/aseps/MCP"
 sys.path.insert(0, os.path.join(PROJECT_ROOT, "mcp-unified"))
 sys.path.insert(0, os.path.join(PROJECT_ROOT, "korespondensi-server"))
-sys.path.insert(0, "/home/aseps/MCP/korespondensi-server/src")
+sys.path.insert(0, "/home/aseps/MCP/workspace/korespondensi-server/src")
 
 from ollama_service import generate_document_summary
 from parser_nomor_nd import NomorNDParser

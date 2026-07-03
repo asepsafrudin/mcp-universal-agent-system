@@ -32,8 +32,8 @@ async def startup_event():
     device = torch.device("cpu") # Paksa CPU untuk kompatibilitas
     
     # Path ke model weights (akan dimigrasi dari Bangda_PUU)
-    det_model_path = "/home/aseps/MCP/mcp-data/models/doctr/detection/db_resnet50.pt"
-    reco_model_path = "/home/aseps/MCP/mcp-data/models/doctr/recognition/crnn_vgg16_bn.pt"
+    det_model_path = "/home/aseps/MCP/storage/models/doctr/detection/db_resnet50.pt"
+    reco_model_path = "/home/aseps/MCP/storage/models/doctr/recognition/crnn_vgg16_bn.pt"
     
     if False: # os.path.exists(det_model_path) and os.path.exists(reco_model_path):
         print(f"Loading custom weights from local disk...")

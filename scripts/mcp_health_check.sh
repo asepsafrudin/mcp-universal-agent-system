@@ -1,144 +1,271 @@
 #!/bin/bash
-#
-# MCP-UNIFIED Health Check Script
-# Script ini WAJIB dijalankan di awal setiap tugas untuk memastikan
-# MCP-UNIFIED dan service yang dibutuhkan berjalan dengan baik.
-#
-# Penggunaan: ./mcp_health_check.sh
-# Exit code: 0 = semua OK, 1 = ada masalah
-#
+# ==========================================
+# MCP-UNIFIED Health Check Script v2.0
+# ==========================================
+# Memeriksa kesehatan seluruh ekosistem MCP.
+# Mengambil konfigurasi dari .env secara dinamis.
+# ==========================================
 
+# ── 1. Dynamic Directory Resolution ──────────────────────────────
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Exit immediately if a command exits with a non-zero status
 set -e
 
 echo "=========================================="
-echo "MCP-UNIFIED Health Check"
+echo "🛡️  MCP-UNIFIED Health Check v2.0"
 echo "=========================================="
+echo "[*] Project Root: $PROJECT_ROOT"
 echo ""
 
 ERRORS=0
+WARNINGS=0
 
-# 1. Cek PostgreSQL
-echo "[1/5] Memeriksa PostgreSQL..."
-if pg_isready -h localhost -p 5432 > /dev/null 2>&1; then
-    echo "  ✅ PostgreSQL (port 5432) - accepting connections"
-else
-    echo "  ❌ PostgreSQL (port 5432) - TIDAK DAPAT DIHUBUNGI"
-    ERRORS=$((ERRORS + 1))
-fi
+# ── 2. Load Environment Variables ────────────────────────────────
+load_env() {
+    local env_file="$PROJECT_ROOT/.env"
+    if [ -f "$env_file" ]; then
+        echo "[*] Loading configuration from .env..."
+        while IFS= read -r line || [ -n "$line" ]; do
+            [[ "$line" =~ ^#.*$ ]] && continue
+            [[ -z "$line" ]] && continue
+            if [[ "$line" =~ ^([^=]+)=(.*)$ ]]; then
+                local key="${BASH_REMATCH[1]}"
+                local val="${BASH_REMATCH[2]}"
+                val="${val%\"}"
+                val="${val#\"}"
+                val="${val%\'}"
+                val="${val#\'}"
+                export "$key"="$val"
+            fi
+        done < "$env_file"
+    else
+        echo "⚠️  .env file not found at $env_file, using default values."
+        WARNINGS=$((WARNINGS + 1))
+    fi
+}
 
-if pg_isready -h localhost -p 5433 > /dev/null 2>&1; then
-    echo "  ✅ PostgreSQL (port 5433) - accepting connections"
-else
-    echo "  ❌ PostgreSQL (port 5433) - TIDAK DAPAT DIHUBUNGI"
-    ERRORS=$((ERRORS + 1))
-fi
+load_env
 
-# 2. Cek Redis
+# ── 3. Database Check Configuration ─────────────────────────────
+# DB 1: System DB (Default: port 5432, user aseps, db mcp)
+SYS_DB_HOST="${SYS_DB_HOST:-localhost}"
+SYS_DB_PORT="${SYS_DB_PORT:-5432}"
+SYS_DB_USER="${SYS_DB_USER:-aseps}"
+SYS_DB_PASS="${SYS_DB_PASS:-REMOVED_SECRET}"
+SYS_DB_NAME="${SYS_DB_NAME:-mcp}"
+
+# DB 2: Knowledge DB (Default: port 5433, user mcp_user, db mcp_knowledge)
+# If POSTGRES_PORT is set in env, use it as primary RAG database config
+RAG_DB_HOST="${POSTGRES_HOST:-${POSTGRES_SERVER:-localhost}}"
+RAG_DB_PORT="${POSTGRES_PORT:-5433}"
+RAG_DB_USER="${POSTGRES_USER:-mcp_user}"
+RAG_DB_PASS="${POSTGRES_PASSWORD:-REMOVED_SECRET}"
+RAG_DB_NAME="${POSTGRES_DB:-mcp_knowledge}"
+
+# ── 4. Pengecekan PostgreSQL ──────────────────────────────────────
 echo ""
-echo "[2/5] Memeriksa Redis..."
+echo "[1/9] Memeriksa PostgreSQL Port..."
+
+# Check System DB Port
+if pg_isready -h "$SYS_DB_HOST" -p "$SYS_DB_PORT" > /dev/null 2>&1; then
+    echo "  ✅ System PostgreSQL (port $SYS_DB_PORT) - accepting connections"
+else
+    echo "  ❌ System PostgreSQL (port $SYS_DB_PORT) - TIDAK DAPAT DIHUBUNGI"
+    ERRORS=$((ERRORS + 1))
+fi
+
+# Check RAG DB Port
+if pg_isready -h "$RAG_DB_HOST" -p "$RAG_DB_PORT" > /dev/null 2>&1; then
+    echo "  ✅ RAG PostgreSQL (port $RAG_DB_PORT) - accepting connections"
+else
+    echo "  ❌ RAG PostgreSQL (port $RAG_DB_PORT) - TIDAK DAPAT DIHUBUNGI"
+    ERRORS=$((ERRORS + 1))
+fi
+
+# ── 5. Cek Redis ─────────────────────────────────────────────────
+echo ""
+echo "[2/9] Memeriksa Redis..."
 if redis-cli ping > /dev/null 2>&1; then
     echo "  ✅ Redis - responding"
 else
     echo "  ⚠️  Redis - TIDAK DAPAT DIHUBUNGI (opsional)"
+    WARNINGS=$((WARNINGS + 1))
 fi
 
-# 3. Cek MCP Server SSE
+# ── 6. Cek MCP Server SSE ─────────────────────────────────────────
 echo ""
-echo "[3/5] Memeriksa MCP Server SSE..."
-if HEALTH=$(curl -s http://localhost:8000/health 2>/dev/null); then
+echo "[3/9] Memeriksa MCP Server SSE..."
+HEALTH=""
+# Disable fail-on-error temporarily for curl
+set +e
+HEALTH=$(curl -s --max-time 5 http://localhost:8000/health 2>/dev/null)
+CURL_STATUS=$?
+set -e
+
+if [ $CURL_STATUS -eq 0 ] && [ -n "$HEALTH" ]; then
     echo "  ✅ MCP Server SSE - running"
     echo "  📊 Status: $HEALTH"
 else
     echo "  ❌ MCP Server SSE - TIDAK BERJALAN"
-    echo "  💡 Jalankan: cd /home/aseps/MCP/mcp-unified && nohup python3 mcp_server_sse.py > /tmp/mcp_server.log 2>&1 &"
+    echo "  💡 Jalankan: cd $PROJECT_ROOT/core/mcp-unified && ./run.sh atau systemctl restart mcp-unified"
     ERRORS=$((ERRORS + 1))
 fi
 
-# 4. Cek Database Connection
+# ── 7. Cek Database Connection ────────────────────────────────────
 echo ""
-echo "[4/5] Memeriksa koneksi database..."
-if PGPASSWORD=REMOVED_SECRET psql -h localhost -p 5432 -U aseps -d mcp -c "SELECT 1;" > /dev/null 2>&1; then
-    echo "  ✅ Database 'mcp' - connected"
+echo "[4/9] Memeriksa Koneksi Database..."
+
+# Connect System DB
+set +e
+PGPASSWORD="$SYS_DB_PASS" psql -h "$SYS_DB_HOST" -p "$SYS_DB_PORT" -U "$SYS_DB_USER" -d "$SYS_DB_NAME" -c "SELECT 1;" > /dev/null 2>&1
+SYS_CONN_STATUS=$?
+set -e
+
+if [ $SYS_CONN_STATUS -eq 0 ]; then
+    echo "  ✅ Database '$SYS_DB_NAME' - connected"
 else
-    echo "  ❌ Database 'mcp' - GAGAL TERHUBUNG"
+    echo "  ❌ Database '$SYS_DB_NAME' - GAGAL TERHUBUNG (user: $SYS_DB_USER, port: $SYS_DB_PORT)"
     ERRORS=$((ERRORS + 1))
 fi
 
-if PGPASSWORD=REMOVED_SECRET psql -h localhost -p 5433 -U mcp_user -d mcp_knowledge -c "SELECT 1;" > /dev/null 2>&1; then
-    echo "  ✅ Database 'mcp_knowledge' - connected"
+# Connect RAG DB
+set +e
+PGPASSWORD="$RAG_DB_PASS" psql -h "$RAG_DB_HOST" -p "$RAG_DB_PORT" -U "$RAG_DB_USER" -d "$RAG_DB_NAME" -c "SELECT 1;" > /dev/null 2>&1
+RAG_CONN_STATUS=$?
+set -e
+
+if [ $RAG_CONN_STATUS -eq 0 ]; then
+    echo "  ✅ Database '$RAG_DB_NAME' - connected"
 else
-    echo "  ❌ Database 'mcp_knowledge' - GAGAL TERHUBUNG"
+    echo "  ❌ Database '$RAG_DB_NAME' - GAGAL TERHUBUNG (user: $RAG_DB_USER, port: $RAG_DB_PORT)"
     ERRORS=$((ERRORS + 1))
 fi
 
-# 5. Cek MCP Tools
+# ── 8. Cek MCP Tools ──────────────────────────────────────────────
 echo ""
-echo "[5/5] Memeriksa MCP Tools..."
-TOOLS_COUNT=$(echo "$HEALTH" | grep -o '"tools_available":[0-9]*' | cut -d: -f2)
-if [ ! -z "$TOOLS_COUNT" ]; then
-    echo "  ✅ Tools tersedia: $TOOLS_COUNT"
+echo "[5/9] Memeriksa MCP Tools..."
+if [ -n "$HEALTH" ]; then
+    # Use awk or safer pattern matching to prevent grep returning 1
+    TOOLS_COUNT=$(echo "$HEALTH" | grep -o '"tools_available":[0-9]*' | cut -d: -f2 || echo "")
+    if [ -n "$TOOLS_COUNT" ]; then
+        echo "  ✅ Tools tersedia: $TOOLS_COUNT"
+    else
+        echo "  ⚠️  Tidak dapat membaca jumlah tools dari response"
+        WARNINGS=$((WARNINGS + 1))
+    fi
 else
-    echo "  ⚠️  Tidak dapat membaca jumlah tools"
+    echo "  ⚠️  MCP Server down, tidak bisa memverifikasi tools"
+    WARNINGS=$((WARNINGS + 1))
 fi
 
-# 6. Cek Document Management System
+# ── 9. Cek Document Management System ──────────────────────────────
 echo ""
-echo "[6/8] Memeriksa Document Management System..."
-if [ -f "/home/aseps/MCP/data/document_management/unified_index.db" ]; then
+echo "[6/9] Memeriksa Document Management System..."
+DMS_INDEX="$PROJECT_ROOT/storage/document_management/unified_index.db"
+if [ -f "$DMS_INDEX" ]; then
     echo "  ✅ Database SQLite (unified_index.db) - tersedia"
 else
-    echo "  ❌ Database SQLite (unified_index.db) - TIDAK DITEMUKAN"
+    echo "  ❌ Database SQLite (unified_index.db) - TIDAK DITEMUKAN ($DMS_INDEX)"
     ERRORS=$((ERRORS + 1))
 fi
 
-if crontab -l 2>/dev/null | grep -q "document_management.*indexer.py"; then
+# Check cron indexing
+set +e
+CRON_INDEX_CHECK=$(crontab -l 2>/dev/null | grep "document_management.*indexer.py")
+set -e
+if [ -n "$CRON_INDEX_CHECK" ]; then
     echo "  ✅ Auto-Sync Cron Job - aktif"
 else
     echo "  ⚠️  Auto-Sync Cron Job - TIDAK AKTIF (opsional)"
+    WARNINGS=$((WARNINGS + 1))
 fi
 
-# 7. Cek Memory Distillation System
+# ── 10. Cek Memory Distillation System ──────────────────────────────
 echo ""
-echo "[7/8] Memeriksa Memory Distillation System..."
-if [ -f "/home/aseps/MCP/docs/00-meta/ontology.json" ]; then
+echo "[7/9] Memeriksa Memory Distillation System..."
+ONTOLOGY="$PROJECT_ROOT/storage/admin_data/ontology/ontology.json"
+if [ -f "$ONTOLOGY" ]; then
     echo "  ✅ Ontology Base (ontology.json) - tersedia"
 else
-    echo "  ❌ Ontology Base (ontology.json) - TIDAK DITEMUKAN"
+    echo "  ❌ Ontology Base (ontology.json) - TIDAK DITEMUKAN ($ONTOLOGY)"
     ERRORS=$((ERRORS + 1))
 fi
 
-if [ -f "/home/aseps/MCP/scripts/quantize_stm_to_ltm.py" ] && [ -f "/home/aseps/MCP/scripts/abstract_ltm_to_knowledge.py" ]; then
+# Distillation check - check if files exist, fallback to archive check
+LTM_MIGRATE="$PROJECT_ROOT/scripts/sync_ltm_to_postgres.py"
+KNOWLEDGE_ABST="$PROJECT_ROOT/scripts/abstract_ltm_to_knowledge.py"
+
+if [ -f "$LTM_MIGRATE" ] && [ -f "$KNOWLEDGE_ABST" ]; then
     echo "  ✅ Distillation Scripts - tersedia"
 else
     echo "  ❌ Distillation Scripts - TIDAK LENGKAP"
+    [ ! -f "$LTM_MIGRATE" ] && echo "     - Missing: $LTM_MIGRATE"
+    [ ! -f "$KNOWLEDGE_ABST" ] && echo "     - Missing: $KNOWLEDGE_ABST"
     ERRORS=$((ERRORS + 1))
 fi
 
-if crontab -l 2>/dev/null | grep -q "abstract_ltm_to_knowledge.py"; then
+set +e
+CRON_ABST_CHECK=$(crontab -l 2>/dev/null | grep "abstract_ltm_to_knowledge.py")
+set -e
+if [ -n "$CRON_ABST_CHECK" ]; then
     echo "  ✅ Knowledge Abstraction Cron - aktif"
 else
     echo "  ⚠️  Knowledge Abstraction Cron - TIDAK AKTIF (opsional)"
+    WARNINGS=$((WARNINGS + 1))
 fi
 
-# 8. Cek Workspace Hygiene (Protokol Blackbox)
+# ── 11. Cek Workspace Hygiene (Protokol Blackbox) ───────────────────
 echo ""
-echo "[8/8] Memeriksa Workspace Hygiene..."
-if python3 /home/aseps/MCP/scripts/workspace_hygiene_audit.py; then
-    echo "  ✅ Workspace Hygiene - PASSED"
+echo "[8/9] Memeriksa Workspace Hygiene..."
+HYGIENE_AUDIT="$PROJECT_ROOT/scripts/workspace_hygiene_audit.py"
+if [ -f "$HYGIENE_AUDIT" ]; then
+    set +e
+    python3 "$HYGIENE_AUDIT" > /dev/null 2>&1
+    HYGIENE_STATUS=$?
+    set -e
+    
+    if [ $HYGIENE_STATUS -eq 0 ]; then
+        echo "  ✅ Workspace Hygiene - PASSED"
+    else
+        echo "  ❌ Workspace Hygiene - FAILED (Terdapat residu atau file terlarang)"
+        ERRORS=$((ERRORS + 1))
+    fi
 else
-    echo "  ❌ Workspace Hygiene - FAILED (Residu atau Pelanggaran Protokol)"
-    # ERRORS=$((ERRORS + 1)) # Kita buat opsional atau warning untuk sementara?
-    # User ingin improve, jadi kita masukkan ke ERRORS agar terdeteksi serius.
-    ERRORS=$((ERRORS + 1))
+    echo "  ⚠️  workspace_hygiene_audit.py tidak ditemukan. Skip hygiene audit."
+    WARNINGS=$((WARNINGS + 1))
 fi
 
-# Summary
+# ── 12. Cek Serena MCP Server ──────────────────────────────────────
+echo ""
+echo "[9/9] Memeriksa Serena MCP Server..."
+SERENA_STATUS_CMD="$PROJECT_ROOT/scripts/serena_manager.sh"
+if [ -f "$SERENA_STATUS_CMD" ]; then
+    set +e
+    SERENA_INFO=$(bash "$SERENA_STATUS_CMD" status 2>/dev/null | tr -d '\0')
+    echo "$SERENA_INFO" | grep -q "RUNNING"
+    SERENA_ACTIVE=$?
+    set -e
+    
+    if [ $SERENA_ACTIVE -eq 0 ]; then
+        echo "  ✅ Serena MCP Server - RUNNING (Port 8009)"
+    else
+        echo "  ⚠️  Serena MCP Server - STOPPED (Opsional)"
+        WARNINGS=$((WARNINGS + 1))
+    fi
+else
+    echo "  ⚠️  serena_manager.sh tidak ditemukan. Skip Serena audit."
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+# ── 13. Summary ───────────────────────────────────────────────────
 echo ""
 echo "=========================================="
 if [ $ERRORS -eq 0 ]; then
-    echo "✅ SEMUA CHECK LULUS - Sistem siap digunakan"
+    echo "✅ SEMUA CHECK LULUS - Sistem siap digunakan ($WARNINGS warning)"
     exit 0
 else
-    echo "❌ DITEMUKAN $ERRORS MASALAH - Periksa log di atas"
+    echo "❌ DITEMUKAN $ERRORS MASALAH, $WARNINGS WARNING - Periksa log di atas"
     exit 1
 fi

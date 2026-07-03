@@ -5,6 +5,7 @@
   "pythonPlatform": "Linux",
   "typeCheckingMode": "basic",
   "extraPaths": [
-    "/home/aseps/MCP/services/serena/src"
+    "/home/aseps/MCP/services/serena/src",
+    "/home/aseps/MCP/core/mcp-unified"
   ]
 }

@@ -57,7 +57,7 @@ src/document_management/
 ```bash
 python3 -c "
 import sqlite3
-conn = sqlite3.connect('/home/aseps/MCP/data/document_management/unified_index.db')
+conn = sqlite3.connect('/home/aseps/MCP/storage/databases/document_management/unified_index.db')
 cur = conn.cursor()
 cur.execute('PRAGMA table_info(document_content)')
 print([r[1] for r in cur.fetchall()])
@@ -271,4 +271,4 @@ ARCHIVE_CODE_REFERENCE = {
 - **python-telegram-bot**: https://docs.python-telegram-bot.org/
 - **Mindee docTR**: https://github.com/docTRdocTR/Mindee docTR
 - **Schema DB aktif**: `/home/aseps/MCP/src/document_management/core/schema.sql`
-- **Database aktif**: `/home/aseps/MCP/data/document_management/unified_index.db`
+- **Database aktif**: `/home/aseps/MCP/storage/databases/document_management/unified_index.db`

@@ -5,55 +5,55 @@
         {
             "id": "TASK-034",
             "title": "NSPK Inventory UU 23/2014 (2014-2025)",
-            "file": "tasks/active/TASK-034-nspk-inventory-uu23.md",
-"progress":"100%"
+            "file": "tasks/01_active/TASK-034-nspk-inventory-uu23.md",
+            "progress": "100%"
         },
         {
             "id": "PLAN-MCP-ENHANCEMENT",
             "title": "Implementasi Peningkatan Tools MCP Berdasarkan Proyek Serena",
-            "file": "tasks/active/implement_mcp_enhancement_plan.md",
-            "progress": "0%"
+            "file": "tasks/02_completed/implement_mcp_enhancement_plan.md",
+            "progress": "100%"
         },
         {
             "id": "TASK-039",
             "title": "OpenHands Runtime Context Snapshot",
-            "file": "tasks/active/TASK-039-openhands-runtime-context.md",
-            "progress": "0%"
+            "file": "tasks/02_completed/TASK-039-openhands-runtime-context.md",
+            "progress": "100%"
         },
         {
             "id": "TASK-040",
             "title": "OpenHands Service Registry",
-            "file": "tasks/active/TASK-040-openhands-service-registry.md",
-            "progress": "0%"
+            "file": "tasks/02_completed/TASK-040-openhands-service-registry.md",
+            "progress": "100%"
         },
         {
             "id": "TASK-041",
             "title": "OpenHands Task Bridge",
-            "file": "tasks/active/TASK-041-openhands-task-bridge.md",
-            "progress": "0%"
+            "file": "tasks/02_completed/TASK-041-openhands-task-bridge.md",
+            "progress": "100%"
         },
         {
             "id": "TASK-042",
             "title": "OpenHands Observability Resources",
-            "file": "tasks/active/TASK-042-openhands-observability-resources.md",
-            "progress": "0%"
+            "file": "tasks/02_completed/TASK-042-openhands-observability-resources.md",
+            "progress": "100%"
         },
         {
             "id": "TASK-043",
             "title": "WhatsApp Auth Unification",
-            "file": "tasks/active/TASK-043-whatsapp-auth-unification.md",
-            "progress": "0%"
+            "file": "tasks/02_completed/TASK-043-whatsapp-auth-unification.md",
+            "progress": "100%"
         },
         {
             "id": "TASK-044",
             "title": "Agent-Friendly APIs",
-            "file": "tasks/active/TASK-044-agent-friendly-apis.md",
-            "progress": "0%"
+            "file": "tasks/02_completed/TASK-044-agent-friendly-apis.md",
+            "progress": "100%"
         },
         {
             "id": "TASK-046",
             "title": "Verify Supabase Connection & yolo_datasets Table",
-            "file": "tasks/active/TASK-046-verify-supabase-yolo-datasets.md",
+            "file": "tasks/02_completed/TASK-046-verify-supabase-yolo-datasets.md",
             "progress": "100%"
         }
     ],

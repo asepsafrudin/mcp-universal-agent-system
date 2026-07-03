@@ -81,7 +81,7 @@ def map_dari(dari: str) -> str:
 # --- Konfigurasi ---
 TEMPLATE_ID     = "1ixgD-8ISGkyaD018sNfEPznCFvxCOFC5xbGE5GfQVoQ"
 FOLDER_ID       = "1s1WyweDstV0vYgP1SIfQk4rWwDGO0OYw"
-LOCAL_DOCS_DIR  = "/home/aseps/MCP/data/storage/disposisi_docs"
+LOCAL_DOCS_DIR  = "/home/aseps/MCP/storage/raw_documents/disposisi_docs"
 SA_KEY_FILE     = "/home/aseps/MCP/config/credentials/google/mcp-gmail-482015-682b788ee191.json"
 SA_SCOPES       = ["https://www.googleapis.com/auth/drive.readonly"]
 

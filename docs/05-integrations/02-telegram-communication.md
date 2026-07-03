@@ -178,4 +178,4 @@ TELEGRAM_CONFIG = {
 | `src/document_management/processors/ocr_engine.py` | OCR & text extraction |
 | `src/document_management/core/database.py` | Database manager |
 | `src/document_management/core/config.py` | Konfigurasi sentral |
-| `data/document_management/unified_index.db` | Database SQLite aktif |
+| `storage/document_management/unified_index.db` | Database SQLite aktif |

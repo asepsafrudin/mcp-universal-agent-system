@@ -26,7 +26,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("sync_ula_disposisi")
 
 # Configuration
-LOCAL_DOCS_DIR = "/home/aseps/MCP/data/storage/disposisi_docs_ula"
+LOCAL_DOCS_DIR = "/home/aseps/MCP/storage/raw_documents/disposisi_docs_ula"
 
 # Google Drive folder for ULA disposisi (same as mailmerge)
 FOLDER_ID = "1v5OjzdXBc9xX95FcRBopT6seze_p0H8Q"

@@ -35,7 +35,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("generate_ula_disposisi")
 
 # Configuration
-LOCAL_DOCS_DIR = "/home/aseps/MCP/data/storage/disposisi_docs_ula"
+LOCAL_DOCS_DIR = "/home/aseps/MCP/storage/raw_documents/disposisi_docs_ula"
 os.makedirs(LOCAL_DOCS_DIR, exist_ok=True)
 
 
