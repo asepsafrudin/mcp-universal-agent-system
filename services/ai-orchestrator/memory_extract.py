@@ -24,7 +24,12 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 # Konfigurasi
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
+# Penting: durable memory butuh embedding 384-dim (cocok dengan kolom
+# whatsapp_bot.memories.embedding vector(384)). Default Ollama model:
+#   - nomic-embed-text  → 768-dim (dipakai untuk RAG di main.py, BUKAN ini)
+#   - all-minilm        → 384-dim (cocok untuk LTM/durable memory)
+# Lihat README § Architecture: "nomic-embed-text (RAG)" vs "all-minilm (LTM 384-dim)".
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "all-minilm")
 EMBEDDING_DIM = 384
 GROQ_API_KEY = os.getenv("GROQ_API_KEY") or os.getenv("GROQ_API_KEY_BOT_WHATSAPP")
 
@@ -195,15 +200,16 @@ def _parse_llm_json(raw: str) -> List[Dict[str, Any]]:
 
 async def generate_embedding_for_text(text: str) -> List[float]:
 ***REMOVED***
-    Panggil Ollama (nomic-embed-text) untuk embed text jadi 384-dim vector.
+    Panggil Ollama (default: all-minilm, 384-dim) untuk embed text.
     Falls back ke deterministic pseudo-embedding (hash-based) jika Ollama
-    tidak tersedia (supaya pipeline tidak crash).
+    tidak tersedia atau dimensi embedding tidak sesuai (supaya pipeline
+    tidak crash).
 
 ***REMOVED***
         text: input text (akan di-truncate ke 2000 char untuk efficiency)
 
     Returns:
-        list of 384 floats
+        list of 384 floats (atau fallback hash-based 384-dim jika Ollama error)
 ***REMOVED***
     if not text:
         return _fallback_embedding("")
