@@ -1,11 +1,151 @@
 {
-    "last_updated": "2026-04-09T10:00:00Z",
+    "last_updated": "2026-07-09T18:10:00+07:00",
     "structure_version": "2.0",
     "active_tasks": [
         {
             "id": "TASK-034",
             "title": "NSPK Inventory UU 23/2014 (2014-2025)",
             "file": "tasks/01_active/TASK-034-nspk-inventory-uu23.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-059",
+            "title": "Cross-Repo Cleanup & Consistency",
+            "file": "tasks/01_active/TASK-059-cross-repo-cleanup/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-060",
+            "title": "Remove Suite Submodule",
+            "file": "tasks/01_active/TASK-060-remove-suite-submodule/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-061",
+            "title": "Investigate Submodule Modified State",
+            "file": "tasks/01_active/TASK-061-investigate-submodule-modified/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-062",
+            "title": "Commit Task Manifest Final",
+            "file": "tasks/01_active/TASK-062-commit-task-manifest-final/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-063",
+            "title": "Restart AI Orchestrator",
+            "file": "tasks/01_active/TASK-063-restart-ai-orchestrator/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-064",
+            "title": "Keyword Detection Tool Trigger",
+            "file": "tasks/01_active/TASK-064-keyword-detection-tool-trigger/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-065",
+            "title": "KB PUU Monitoring",
+            "file": "tasks/01_active/TASK-065-kb-puu-monitoring/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-066",
+            "title": "Pasal 343 Retrieval Fix",
+            "file": "tasks/01_active/TASK-066-pasal-343-retrieval-fix/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-067",
+            "title": "Chat Trigger Ingest",
+            "file": "tasks/01_active/TASK-067-chat-trigger-ingest/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-068",
+            "title": "Cross-Repo README Setup",
+            "file": "tasks/01_active/TASK-068-cross-repo-readme-setup/README.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-ENV-MIGRATION-2026-07-07",
+            "title": "Environment Migration 2026-07-07",
+            "file": "tasks/01_active/TASK-ENV-MIGRATION-2026-07-07/README.md",
+            "progress": "0%"
+        }
+    ],
+    "completed_tasks": [
+        {
+            "id": "TASK-047",
+            "title": "WhatsApp Bot Memory — Fase 1a (Persist Recent Conversation)",
+            "file": "tasks/01_active/TASK-047-wa-bot-memory-fase1a/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-048",
+            "title": "WhatsApp Bot Memory — Fase 1b (Grup Chat + Assistant Response)",
+            "file": "tasks/01_active/TASK-048-wa-bot-memory-fase1b/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-049",
+            "title": "Schema Hardening — Idempotency, Constraint, Truncation",
+            "file": "tasks/01_active/TASK-049-wa-bot-schema-hardening/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-050",
+            "title": "Emoji-safe Truncation + Assistant Idempotency + Audit",
+            "file": "tasks/01_active/TASK-050-wa-bot-memory-fase1d/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-051",
+            "title": "Service Activation & Webhook Secret Fix",
+            "file": "tasks/01_active/TASK-051-service-fix-webhook-secret/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-052",
+            "title": "Contacts Consolidation — Unified DB + Auto-Sync",
+            "file": "tasks/01_active/TASK-052-contacts-consolidation/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-053",
+            "title": "Contacts Enhancements — DB Integration End-to-End",
+            "file": "tasks/01_active/TASK-053-contacts-enhancements/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-054",
+            "title": "Explicit & Profile Memory (Fase 5) — !ingat / !lupa / !profile",
+            "file": "tasks/01_active/TASK-054-explicit-profile-memory/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-055",
+            "title": "WhatsApp Bot Memory — Fase 2 (ConsolidationJob & Memory Extract)",
+            "file": "tasks/01_active/TASK-055-wa-bot-fase2-consolidation/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-056",
+            "title": "WhatsApp Bot Memory — Fase 6 (Admin CLI/UI)",
+            "file": "tasks/01_active/TASK-056-admin-cli-memory-fase6/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-057",
+            "title": "WhatsApp Bot Memory — Fase 3 (Implicit Memory)",
+            "file": "tasks/01_active/TASK-057-implicit-memory-fase3/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-058",
+            "title": "WhatsApp Bot — Fase 4 (KB PUU Integration)",
+            "file": "tasks/01_active/TASK-058-kb-puu-fase4/README.md",
             "progress": "100%"
         },
         {

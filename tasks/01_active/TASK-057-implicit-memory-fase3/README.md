@@ -1,9 +1,10 @@
 # TASK-057: WhatsApp Bot Memory — Fase 3 (Implicit Memory)
 
 **Dibuat:** 2026-07-09
-**Status:** 🟡 IN PROGRESS
+**Status:** ✅ COMPLETED
 **Priority:** HIGH (urutan roadmap #2 per user, 2026-07-09 — setelah Fase 6 selesai)
 **Assignee:** 🤖 Cline Agent (Cline IDE)
+**Completed At:** 2026-07-09
 **Dependency:** TASK-056 (Fase 6 Admin UI/CLI selesai — dipakai untuk inspect hasil Fase 3)
 
 ---
@@ -44,18 +45,19 @@ Implementasi **Fase 3** dari roadmap memory AI agent: **Implicit Memory** — au
 | `services/whatsapp-bot-ai/bin/admin-memory-cli.js` | **MODIFIED** | + flag `--include-implicit` di sub-command `stats` |
 | `services/whatsapp-bot-ai/MEMORY_DESIGN.md` | **MODIFIED** | + Section 6.11 (Fase 3) |
 | `services/whatsapp-bot-ai/memory/schema.sql` | **MODIFIED** | Include index baru (untuk fresh install) |
+| `services/whatsapp-bot-ai/admin_routes.js` | **MODIFIED** | Table "📈 Implicit Memory Breakdown (Fase 3)" di /admin/stats |
 
-## Subtasks — Plan
+## Subtasks — Completed
 
-- [ ] **057-1**: Migration SQL + schema.sql update
-- [ ] **057-2**: 3 API store.js (aggregate, get, purge)
-- [ ] **057-3**: Stopword list ID (~30 kata)
-- [ ] **057-4**: Cron scheduler di index.js
-- [ ] **057-5**: Test E2E di DB nyata
-- [ ] **057-6**: Update CLI (--include-implicit flag)
-- [ ] **057-7**: Update Web UI (stats page)
-- [ ] **057-8**: Dokumentasi MEMORY_DESIGN § 6.11
-- [ ] **057-9**: Commit & push
+- [x] **057-1**: Migration SQL + schema.sql update
+- [x] **057-2**: 3 API store.js (aggregate, get, purge)
+- [x] **057-3**: Stopword list ID (~30 kata)
+- [x] **057-4**: Cron scheduler di index.js
+- [x] **057-5**: Test E2E di DB nyata
+- [x] **057-6**: Update CLI (implicit breakdown di stats)
+- [x] **057-7**: Update Web UI (stats page implicit breakdown)
+- [x] **057-8**: Dokumentasi MEMORY_DESIGN § 6.11
+- [x] **057-9**: Commit & push
 
 ## Dependensi
 - TASK-056 (Fase 6 Admin UI/CLI) — DONE
