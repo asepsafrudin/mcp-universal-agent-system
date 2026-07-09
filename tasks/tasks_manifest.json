@@ -1,78 +1,12 @@
 {
-    "last_updated": "2026-07-09T18:10:00+07:00",
+    "last_updated": "2026-07-09T19:34:11.105683+07:00",
     "structure_version": "2.0",
     "active_tasks": [
         {
             "id": "TASK-034",
             "title": "NSPK Inventory UU 23/2014 (2014-2025)",
-            "file": "tasks/01_active/TASK-034-nspk-inventory-uu23.md",
+            "file": "tasks/04_backlog/TASK-034-nspk-inventory-uu23.md",
             "progress": "100%"
-        },
-        {
-            "id": "TASK-059",
-            "title": "Cross-Repo Cleanup & Consistency",
-            "file": "tasks/01_active/TASK-059-cross-repo-cleanup/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-060",
-            "title": "Remove Suite Submodule",
-            "file": "tasks/01_active/TASK-060-remove-suite-submodule/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-061",
-            "title": "Investigate Submodule Modified State",
-            "file": "tasks/01_active/TASK-061-investigate-submodule-modified/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-062",
-            "title": "Commit Task Manifest Final",
-            "file": "tasks/01_active/TASK-062-commit-task-manifest-final/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-063",
-            "title": "Restart AI Orchestrator",
-            "file": "tasks/01_active/TASK-063-restart-ai-orchestrator/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-064",
-            "title": "Keyword Detection Tool Trigger",
-            "file": "tasks/01_active/TASK-064-keyword-detection-tool-trigger/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-065",
-            "title": "KB PUU Monitoring",
-            "file": "tasks/01_active/TASK-065-kb-puu-monitoring/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-066",
-            "title": "Pasal 343 Retrieval Fix",
-            "file": "tasks/01_active/TASK-066-pasal-343-retrieval-fix/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-067",
-            "title": "Chat Trigger Ingest",
-            "file": "tasks/01_active/TASK-067-chat-trigger-ingest/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-068",
-            "title": "Cross-Repo README Setup",
-            "file": "tasks/01_active/TASK-068-cross-repo-readme-setup/README.md",
-            "progress": "0%"
-        },
-        {
-            "id": "TASK-ENV-MIGRATION-2026-07-07",
-            "title": "Environment Migration 2026-07-07",
-            "file": "tasks/01_active/TASK-ENV-MIGRATION-2026-07-07/README.md",
-            "progress": "0%"
         }
     ],
     "completed_tasks": [
@@ -194,6 +128,72 @@
             "id": "TASK-046",
             "title": "Verify Supabase Connection & yolo_datasets Table",
             "file": "tasks/02_completed/TASK-046-verify-supabase-yolo-datasets.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-059",
+            "title": "Cross-Repo Cleanup & Consistency",
+            "file": "tasks/02_completed/TASK-059-cross-repo-cleanup/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-060",
+            "title": "Remove Suite Submodule",
+            "file": "tasks/02_completed/TASK-060-remove-suite-submodule/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-061",
+            "title": "Investigate Submodule Modified State",
+            "file": "tasks/02_completed/TASK-061-investigate-submodule-modified/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-062",
+            "title": "Commit Task Manifest Final",
+            "file": "tasks/02_completed/TASK-062-commit-task-manifest-final/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-063",
+            "title": "Restart AI Orchestrator",
+            "file": "tasks/02_completed/TASK-063-restart-ai-orchestrator/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-064",
+            "title": "Keyword Detection Tool Trigger",
+            "file": "tasks/02_completed/TASK-064-keyword-detection-tool-trigger/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-065",
+            "title": "KB PUU Monitoring",
+            "file": "tasks/02_completed/TASK-065-kb-puu-monitoring/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-066",
+            "title": "Pasal 343 Retrieval Fix",
+            "file": "tasks/02_completed/TASK-066-pasal-343-retrieval-fix/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-067",
+            "title": "Chat Trigger Ingest",
+            "file": "tasks/02_completed/TASK-067-chat-trigger-ingest/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-068",
+            "title": "Cross-Repo README Setup",
+            "file": "tasks/02_completed/TASK-068-cross-repo-readme-setup/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-ENV-MIGRATION-2026-07-07",
+            "title": "Environment Migration 2026-07-07",
+            "file": "tasks/02_completed/TASK-ENV-MIGRATION-2026-07-07/README.md",
             "progress": "100%"
         }
     ],
