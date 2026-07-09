@@ -1,15 +1,9 @@
-[submodule "korespondensi-server"]
-	path = korespondensi-server
-	url = https://github.com/asepsafrudin/pusat-korespondensi.git
 [submodule "core"]
 	path = core
 	url = https://github.com/asepsafrudin/mcp-core-unified.git
-[submodule "connectors"]
-	path = connectors
+[submodule "deployments"]
+	path = deployments
 	url = https://github.com/asepsafrudin/mcp-service-connectors.git
 [submodule "suite"]
 	path = suite
 	url = https://github.com/asepsafrudin/mcp-korespondensi-suite.git
-[submodule "memory"]
-	path = memory
-	url = https://github.com/asepsafrudin/mcp-knowledge-base.git
