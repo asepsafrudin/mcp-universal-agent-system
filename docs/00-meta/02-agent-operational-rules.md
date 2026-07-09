@@ -28,6 +28,12 @@ Seluruh AI Agent yang bekerja di repositori ini **WAJIB** mengikuti protokol Bla
 - Selalu gunakan path fisik asli (`core/mcp-unified/` atau `core/shared/`) saat mereferensikan modul internal secara eksplisit atau melakukan operasi repositori (Git).
 - **DILARANG KERAS** membuat virtual environment lokal (`.venv`) baru di sub-direktori manapun. Semua agent wajib menggunakan virtual environment terpusat `/home/aseps/MCP/.venv/`.
 
+### 1.5. Storage Isolation (Code vs Data)
+- **WAJIB**: Semua output agent berupa laporan (`.md`, `.jsonl`), file biner gambar/PDF, dataset, atau file state **WAJIB** disimpan ke `storage/` (mis. `storage/reports/`, `storage/admin_data/`, `storage/datasets/`).
+- **DILARANG KERAS**: Menyimpan atau membiarkan *artifact* data tersebut berserakan di `core/`, `scripts/`, atau akar proyek.
+- **Detail lengkap**: lihat [`04-project-conventions.md` § Struktur Direktori](./04-project-conventions.md).
+
+
 ### 2. Standar Dokumentasi
 - Gunakan `kebab-case.md` untuk file baru.
 - Gunakan numerical prefix (misal: `04-ops.md`) jika berada di folder yang sudah menggunakan prefix.
@@ -63,10 +69,19 @@ Seluruh AI Agent yang bekerja di repositori ini **WAJIB** mengikuti protokol Bla
 Bagi agent yang baru pertama kali beroperasi, ikuti alur teknis berikut:
 
 ### 1. Konteks Runtime & Task Flow (Source of Truth Pekerjaan)
-- **Folder `tasks/` adalah Pusat Kontrol Utama**: Seluruh agentic **WAJIB** memahami folder `tasks/` (dengan struktur v2.0: `01_active`, `02_completed`, dll) sebagai kontrol penuh atas semua pekerjaan. Jangan menginisiasi tugas mandiri di luar apa yang terdaftar atau diinstruksikan dalam struktur folder `tasks/`.
+- **Folder `tasks/` adalah Pusat Kontrol Utama**: Seluruh agentic **WAJIB** memahami folder `tasks/` (struktur v2.0, **sumber kebenaran: `tasks_manifest.json`**) sebagai kontrol penuh atas semua pekerjaan. Jangan menginisiasi tugas mandiri di luar apa yang terdaftar atau diinstruksikan dalam struktur folder `tasks/`.
+- **Struktur Folder `tasks/` v2.0 (WAJIB sinkron dengan `tasks_manifest.json`)**:
+  - `tasks/01_active/` — Tugas yang sedang dalam pengerjaan
+  - `tasks/02_completed/` — Tugas yang selesai dalam sprint/versi ini
+  - `tasks/03_archive/` — Arsip tugas historis (TANPA akhiran "d")
+  - `tasks/04_backlog/` — Daftar rencana tugas mendatang
+  - `tasks/05_status_reports/` — Laporan status berkala (eksekusi Supervisor Agent)
 - **Identifikasi Tugas**: Prioritaskan pemeriksaan daftar tugas di dalam folder `tasks/01_active/` atau `tasks/04_backlog/`.
 - **Klaim Tugas**: Tandai tugas yang dikerjakan dengan membuat file `CLAIMED_BY_AGENT.md` di workspace terkait (dalam `tasks/workspace/{TASK_ID}`).
+  - **Format `task_id` standar**: `TASK-NNN` (3 digit zero-padded, mis. `TASK-001`, `TASK-042`). Lihat juga `03-openhands-work-standard.md` dan `04-supervisor-agent-persona.md` yang menggunakan format sama.
+
 - **Update Status**: Perbarui progres secara berkala pada file task masing-masing, dan pindahkan ke `02_completed/` jika berstatus `✅ COMPLETED`.
+- **Tugas Selesai Lama**: Pindahkan tugas yang sudah lama selesai (>30 hari) dari `02_completed/` ke `03_archive/`.
 
 ### 2. Observabilitas & Debugging
 Gunakan resource dinamis untuk memantau kesehatan task:
@@ -76,4 +91,109 @@ Gunakan resource dinamis untuk memantau kesehatan task:
 
 ---
 
-*Versi: 2.3 | Terakhir Diperbarui: 2026-04-28*
+## 👥 Definisi Agent Persona (Source of Truth: 2026-07-07)
+
+Repositori MCP Unified memiliki **3 persona agent** dengan scope yang **berbeda** dan **tidak saling overlap**. Setiap agent **WAJIB** mengidentifikasi persona-nya di awal sesi dan mentaati batasan yang ditetapkan.
+
+### 1. 🤖 Cline IDE Agent (User-Facing, Interactive)
+- **Implementasi**: Cline IDE extension di VS Code
+- **Sumber Aturan**: [`.clinerules`](../../../.clinerules) (auto-load) + file di `docs/00-meta/`
+- **Sifat**: Interactive (sinkron dengan user), full-power
+- **Scope Tulis** (BOLEH):
+  - `core/` — Modifikasi source code aplikasi (dengan delegasi ke OpenHands untuk task kompleks)
+  - `docs/` — Update dokumentasi (dengan mengikuti `01-documentation-standards.md`)
+  - `scripts/` — Buat/update skrip operasional
+  - `config/` — Konfigurasi (dengan path sanitization)
+  - `tasks/` — Klaim & update task (bukan pindahkan folder)
+  - `storage/` — Simpan output data (laporan, dataset, file biner)
+- **DILARANG**:
+  - Menulis `.venv` baru (gunakan `/home/aseps/MCP/.venv/`)
+  - Membaca file >100 baris tanpa `semantic_analyze_file` (Serena) dulu
+  - Menggunakan placeholder "TBD" / "Coming soon"
+
+### 2. 🛡️ Supervisor Agent (Background, Async via OpenHands)
+- **Implementasi**: `scripts/run_supervisor.py` (dipanggil oleh systemd `mcp-supervisor.service`)
+- **Persona Source**: [`04-supervisor-agent-persona.md`](./04-supervisor-agent-persona.md) (di-load runtime via `PERSONA_PATH`)
+- **Sifat**: Asynchronous, periodik (via systemd timer), read-mostly
+- **Scope Tulis** (SANGAT TERBATAS):
+  - `tasks/01_active/` (read), `tasks/02_completed/` (write), `tasks/03_archive/` (write), `tasks/04_backlog/` (read)
+  - `tasks/05_status_reports/` (write — laporan eksekutif)
+  - `tasks_manifest.json` (write — sinkronisasi)
+- **DILARANG KERAS**:
+  - Memodifikasi source code aplikasi (di folder `core/`, `scripts/` utama)
+  - Menghapus file tugas (hanya boleh pindahkan ke `02_completed/` atau `03_archive/`)
+  - Menulis ke `docs/`, `storage/`, atau `core/`
+  - Menjalankan perintah `DROP` / `DELETE` / `TRUNCATE` database
+- **Delegasi**: Boleh menggunakan OpenHands (Docker headless) untuk eksekusi SOP kompleks
+
+### 3. 📚 Docs Maintainer Agent (Background, Mingguan)
+- **Implementasi**: Skrip mingguan (cron: Minggu dini hari) yang menjalankan `python3 scripts/sync_ltm_tasks.py --full-sync --verify`
+- **Persona Source**: [`05-docs-maintainer-persona.md`](./05-docs-maintainer-persona.md)
+- **Sifat**: Asynchronous, mingguan, READ-SOURCE / WRITE-DOCS
+- **Scope Tulis** (SANGAT TERBATAS):
+  - `docs/02-architecture/` (write — dokumentasi arsitektur)
+  - `docs/00-meta/` (write — hanya jika ada perubahan struktur folder)
+  - `storage/reports/DOCS_SYNC_REPORT.md` (write — laporan sinkronisasi)
+- **DILARANG KERAS**:
+  - Memodifikasi, menghapus, atau membuat file baru di `core/`, `scripts/`, `suite/`, `mcp-unified/`
+  - Menghapus file dokumentasi yang sudah ada (tandai `[DEPRECATED]` saja)
+  - Menjalankan `DROP` / `DELETE` / `TRUNCATE` database
+  - Mengakses file `.env`
+  - Melebihi 15 langkah per sesi (`MAX_ITERATIONS=15`)
+
+### 📊 Matriks Ownership (Ringkasan)
+
+| Path | Cline IDE | Supervisor | Docs Maintainer |
+|------|:---------:|:----------:|:---------------:|
+| `core/` | ✅ RW | ❌ | ❌ |
+| `docs/00-meta/` | ✅ RW | ❌ | ✅ RW (rare) |
+| `docs/02-architecture/` | ✅ RW | ❌ | ✅ RW |
+| `scripts/` | ✅ RW | ❌ | ❌ |
+| `storage/` | ✅ RW | ❌ | ✅ RW (hanya `storage/reports/`) |
+| `tasks/01_active/`, `04_backlog/` | ✅ RW (claim) | ✅ R | ❌ |
+| `tasks/02_completed/`, `03_archive/`, `05_status_reports/` | ✅ R | ✅ RW | ❌ |
+| `tasks_manifest.json` | ✅ R | ✅ RW | ❌ |
+| `.env` | ❌ R (untuk env) | ❌ | ❌ |
+
+> **Prinsip**: Setiap persona **hanya** boleh menyentuh path yang menjadi scope-nya. Konflik scope diselesaikan dengan **protokol escalation** ke user, bukan dengan saling overwrite.
+
+---
+
+## 🔺 Tiered Source of Truth (PENTING!)
+
+Untuk menghindari konflik antar sumber aturan, **WAJIB** mentaati urutan prioritas berikut (dari tertinggi ke terendah):
+
+| Tier | Sumber | Lokasi | Kapan Menang |
+|:----:|--------|--------|--------------|
+| **🔺 1** | **Antigravity Knowledge** (jika tersedia) | `~/.gemini/antigravity/knowledge/<topic>/` + LTM namespace `antigravity` | Selalu menang jika ada — berbasis operasional nyata |
+| **🟢 2** | **`docs/00-meta/`** (Source of Truth) | `docs/00-meta/*.md` | Menang jika Tier 1 tidak ada |
+| **🟡 3** | **`.clinerules`** | `/home/aseps/MCP/.clinerules` | Cline-specific (kompilasi dari Tier 1-2) |
+| **🟠 4** | **`AGENT_RULES.md`** | symlink ke `core/mcp-unified/AGENT_RULES.md` | Hard rules namespace (WAHA, dll) |
+| **🔴 5** | **`.blackboxrules`** (legacy) | `/home/aseps/MCP/.blackboxrules` | Fallback saja — subordinate dari Tier 1-4 |
+
+**Cara akses Tier 1 (Antigravity)**:
+- **Filesystem**: `ls ~/.gemini/antigravity/knowledge/` (17+ topic folders)
+- **LTM Database**: `memory_search(query, namespace="antigravity", strategy="hybrid")`
+- **Auto-sync**: `scripts/sync_antigravity_to_db.timer` (hourly)
+- **MCP Config**: `core/antigravity-mcp-config.json`
+
+**Pola Chaining yang direkomendasikan**:
+```
+pertanyaan_aturan ➔ [knowledge_search(namespace="antigravity")]
+                 ➔ [memory_search(namespace="antigravity")]
+                 ➔ docs/00-meta/*.md
+                 ➔ .clinerules (file ini)
+```
+
+**Contoh Konflik dan Resolusi**:
+- Jika Antigravity (Tier 1) bilang "Gunakan `requests==2.31.0`" tapi `docs/` (Tier 2) bilang "Gunakan `httpx==0.27.0`" → **Tier 1 menang** (lebih baru, berbasis operasional nyata).
+- Jika tidak ada Antigravity, Tier 2 (`docs/00-meta/`) jadi rujukan utama.
+- Jika ada kontradiksi dalam 1 file yang sama (misal line 29 vs 41), gunakan versi **lebih baru** dan **koreksi file tsb**.
+
+---
+
+*Versi: 2.7 | Terakhir Diperbarui: 2026-07-07 (tambah format task_id standar TASK-NNN + amend Tiered Source of Truth)*
+
+
+
+

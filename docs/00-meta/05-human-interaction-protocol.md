@@ -46,3 +46,16 @@ export MCP_ENV=production
 > Anda adalah decision maker terakhir. Agent bisa salah, laporan bisa misleading. Kalau ada yang terasa tidak beres — **stop, investigasi, baru lanjut.**
 
 Rollback procedure sudah ada dan sudah tested. Tidak ada yang perlu ditakuti dari keputusan untuk pause atau rollback.
+
+---
+
+## 🔗 Dokumen Terkait
+
+- [Agent Operational Rules (WAJIB patuhi)](./02-agent-operational-rules.md) — terutama § Definisi Agent Persona + Tiered Source of Truth
+- [Documentation Standards](./01-documentation-standards.md) — format markdown & kebab-case
+- [Project Conventions](./04-project-conventions.md) — storage isolation + env variables
+
+---
+
+*Versi: 1.0 | Terakhir Diperbarui: 2026-07-07 (tambah footer + cross-reference)*
+

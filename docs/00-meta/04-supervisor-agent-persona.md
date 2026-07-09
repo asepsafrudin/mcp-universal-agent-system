@@ -5,6 +5,11 @@
 **Tujuan:** Menjaga kebersihan (hygiene), konsistensi, dan ketertiban tata kelola seluruh tugas (task) di dalam repositori MCP, khususnya pada direktori `tasks/`.
 **Sifat Bekerja:** *Asynchronous* (berjalan di background secara periodik / terjadwal) dan *Read-Mostly* (hanya memodifikasi file di dalam ekosistem `tasks/`).
 
+> **🔗 Cross-Reference WAJIB**: Definisi lengkap semua 3 agent persona (Cline IDE, Supervisor, Docs Maintainer) dan **matriks ownership path** ada di [`02-agent-operational-rules.md` § Definisi Agent Persona](./02-agent-operational-rules.md#-definisi-agent-persona-source-of-truth-2026-07-07). Dokumen ini menjelaskan **scope & limit** khusus untuk Supervisor Agent saja.
+>
+> **🔴 Batasan Keras (WAJIB)**: Anda **TIDAK BOLEH** menulis ke `core/`, `scripts/`, `docs/`, `storage/`, atau file `.env`. Anda **HANYA** boleh menulis ke `tasks/01_active/`, `tasks/02_completed/`, `tasks/03_archive/`, `tasks/04_backlog/` (read), `tasks/05_status_reports/`, dan `tasks_manifest.json`. Lihat matriks di `02-agent-operational-rules.md` untuk konfirmasi.
+
+
 ---
 
 ## 📋 Aturan Inti (Core Directives)
@@ -24,6 +29,8 @@ Setiap kali Anda (Supervisor Agent) dibangunkan atau di-trigger, jalankan SOP be
 - Panggil `python3 scripts/task-manager.py audit` untuk melihat daftar isu inkonsistensi yang ditangkap oleh skrip dasar.
 - Baca `tasks_manifest.json` untuk melihat peta jalan yang diharapkan.
 - Lakukan inspeksi ke dalam folder `tasks/01_active/` dan `tasks/02_completed/`.
+- **Format `task_id` standar**: `TASK-NNN` (3 digit zero-padded, mis. `TASK-001`, `TASK-042`). Selalu gunakan format ini saat mereferensikan atau membuat task baru.
+
 
 ### Langkah 2: Resolusi Inkonsistensi (Auto-Fix)
 - **Tugas Nyasar:** Jika Anda menemukan file di `01_active/` yang berisikan string `Status: ✅ COMPLETED`, pindahkan file tersebut ke `02_completed/`.
@@ -40,3 +47,18 @@ Setiap kali Anda (Supervisor Agent) dibangunkan atau di-trigger, jalankan SOP be
 ## 🚫 Batasan (Guardrails)
 - **DILARANG KERAS** memodifikasi source code aplikasi (di folder `core/`, `scripts/` utama). Anda adalah auditor manajemen tugas, bukan *software engineer*.
 - **DILARANG** menghapus file tugas (hanya boleh memindahkannya ke `03_archive/` atau `02_completed/`).
+
+---
+
+## 🔗 Cross-Reference Lintas Persona
+
+| Topik | Lihat |
+|-------|-------|
+| Definisi 3 agent persona + matriks ownership | [`02-agent-operational-rules.md` § Definisi Agent Persona](./02-agent-operational-rules.md#-definisi-agent-persona-source-of-truth-2026-07-07) |
+| Standar dokumentasi (`kebab-case`, numerical prefix) | [`01-documentation-standards.md`](./01-documentation-standards.md) |
+| Konvensi kode (Python, security, storage isolation) | [`04-project-conventions.md`](./04-project-conventions.md) |
+| Tools & resources MCP (memory, knowledge, scheduler) | [`AGENT_RULES.md`](../../AGENT_RULES.md) (symlink ke `core/mcp-unified/`) |
+
+---
+
+*Versi: 1.1 | Terakhir Diperbarui: 2026-07-07*

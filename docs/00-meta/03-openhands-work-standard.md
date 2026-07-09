@@ -36,7 +36,8 @@ Gunakan tool `run_coding_task` dengan menyertakan context yang cukup:
 {
   "instruction": "Implementasi fitur X sesuai plan...",
   "workspace_path": "/home/aseps/MCP/target-project",
-  "task_id": "TASK-XXX"
+  "task_id": "TASK-NNN (3 digit zero-padded, mis. TASK-001, TASK-042)"
+
 }
 ```
 

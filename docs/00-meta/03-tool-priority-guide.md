@@ -67,3 +67,17 @@ semantic_analyze_file(filepath) ➔ get_code_context(filepath, line) ➔ replace
 1.  **Namespace**: WAJIB digunakan pada `memory_*`, `knowledge_*`, dan `scheduler_*`. Gunakan nama folder proyek sebagai namespace.
 2.  **Parallel Execution**: Selalu pertimbangkan pemanggilan tool secara paralel (jika tidak ada dependensi data) untuk efisiensi maksimum.
 3.  **LTM Integration**: Simpan hasil penting ke `memory_save` agar agent di masa depan memiliki konteks.
+
+---
+
+## 🔗 Dokumen Terkait
+
+- [Agent Operational Rules (WAJIB patuhi)](./02-agent-operational-rules.md) — terutama § Definisi Agent Persona + Tiered Source of Truth
+- [Documentation Standards](./01-documentation-standards.md) — format markdown & kebab-case
+- [Project Conventions](./04-project-conventions.md) — storage isolation + env variables
+- [OpenHands Work Standard](./03-openhands-work-standard.md) — delegasi ke OpenHands
+
+---
+
+*Versi: 1.0 | Terakhir Diperbarui: 2026-07-07 (tambah footer + Dokumen Terkait)*
+

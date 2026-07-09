@@ -2,7 +2,10 @@
 
 > Panduan penulisan dan organisasi dokumentasi dalam proyek MCP Unified.
 
+> **🔗 Cross-Reference**: Dokumen ini fokus pada **format & penulisan markdown**. Untuk aturan **struktur direktori, nama file kode (Python/shell), environment variables, dan storage isolation**, lihat [`04-project-conventions.md`](./04-project-conventions.md).
+
 ---
+
 
 ## 🏗️ Struktur Numerik Prefix
 

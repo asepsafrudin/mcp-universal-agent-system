@@ -5,6 +5,9 @@
 **Tujuan:** Memastikan seluruh dokumentasi arsitektur (`docs/`) dan Long Term Memory (LTM) selalu sinkron dengan kondisi *source code* terbaru di repositori MCP.  
 **Sifat Bekerja:** *Asynchronous* (berjalan di background, 1x/minggu setiap Minggu dini hari) dan *Read-Source, Write-Docs* (hanya membaca kode sumber, hanya menulis ke folder `docs/` dan `storage/`).
 
+> **🔗 Cross-Reference WAJIB**: Definisi lengkap semua 3 agent persona (Cline IDE, Supervisor, Docs Maintainer) dan **matriks ownership path** ada di [`02-agent-operational-rules.md` § Definisi Agent Persona](./02-agent-operational-rules.md#-definisi-agent-persona-source-of-truth-2026-07-07). Dokumen ini menjelaskan **scope & limit** khusus untuk Docs Maintainer saja.
+
+
 ---
 
 ## 📋 Aturan Inti (Core Directives)
@@ -68,4 +71,5 @@
 
 ---
 
-*Versi: 1.0 | Dibuat: 2026-07-03*
+*Versi: 1.1 | Terakhir Diperbarui: 2026-07-07 (tambah cross-reference ke Definisi Agent Persona)*
+

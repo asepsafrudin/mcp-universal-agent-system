@@ -75,5 +75,6 @@ create_plan() ➔ [memory_search + knowledge_search] ➔ memory_save()
 
 ---
 
-*Policy ini menggantikan/ringkas docs/00-meta/*. Non-duplikat, actionable.*
+*Policy ini **meringkas sebagian** docs/00-meta/* (subordinate — lihat `.clinerules` Tier 5 & `02-agent-operational-rules.md` § Tiered Source of Truth untuk hierarki lengkap). Untuk Tier 1 (Antigravity) atau Tier 2 (docs/00-meta/) yang authoritative, gunakan sumber tsb. Non-duplikat, actionable.*
+
 

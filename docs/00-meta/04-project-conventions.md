@@ -2,7 +2,10 @@
 
 > Aturan teknis dan konvensi penamaan dalam ekosistem MCP Unified.
 
+> **🔗 Cross-Reference**: Dokumen ini fokus pada **struktur direktori, penamaan kode (Python/shell), env variables, dan storage isolation**. Untuk standar **format markdown, kebab-case untuk dokumentasi, dan numerical prefix folder**, lihat [`01-documentation-standards.md`](./01-documentation-standards.md).
+
 ---
+
 
 ## 📂 Struktur Direktori
 
