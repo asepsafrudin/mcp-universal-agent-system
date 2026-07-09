@@ -13,7 +13,7 @@ from google import genai
 # Load .env
 try:
     from dotenv import load_dotenv
-from scripts.load_env import load_env
+    from scripts.load_env import load_env
     load_env()
 except ImportError:
     pass

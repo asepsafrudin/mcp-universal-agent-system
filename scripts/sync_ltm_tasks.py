@@ -27,6 +27,16 @@ from typing import Dict, List, Optional, Any
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+# Load .env dari root project
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+if ENV_PATH.exists():
+    with open(ENV_PATH) as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
 # Database connection
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -55,9 +65,15 @@ class TaskParser:
         content = filepath.read_text(encoding='utf-8')
         
         # Extract task ID dan nama
-        task_id_match = re.search(r'TASK-(\d+)', filepath.name)
-        task_id = f"TASK-{task_id_match.group(1)}" if task_id_match else filepath.stem
+        name_to_search = filepath.parent.name if filepath.name.lower() == 'readme.md' else filepath.name
+        task_id_match = re.search(r'TASK-([A-Za-z0-9_-]+)', name_to_search, re.IGNORECASE)
+        task_id = task_id_match.group(0).upper() if task_id_match else filepath.stem
         
+        # Get category
+        category = filepath.parent.name
+        if category.startswith("TASK-"):
+            category = filepath.parent.parent.name
+            
         # Parse header metadata
         metadata = {
             "id": task_id,
@@ -70,16 +86,21 @@ class TaskParser:
             "created": None,
             "updated": None,
             "assignee": None,
-            "category": filepath.parent.name  # active, completed, backlog
+            "category": category
         }
         
-        # Extract status
-        status_match = re.search(r'\*\*Status:\*\*\s*(\w+)', content, re.IGNORECASE)
+        # Extract status (handle emoji and trailing info)
+        status_match = re.search(r'\*\*Status:\*\*\s*([^\n]+)', content, re.IGNORECASE)
         if status_match:
-            metadata["status"] = status_match.group(1).upper()
+            # Strip emojis, whitespace, and brackets
+            status_text = status_match.group(1)
+            status_text = re.sub(r'[\U0001F000-\U0001FFFF✅❌☑️✔️🟢🔴🟡🔵⚪⚫🟣🟠🟤⬛⬜🟥🟧🟨🟩🟦🟪🟫]', '', status_text)
+            words = re.findall(r'[A-Za-z0-9_-]+', status_text)
+            if words:
+                metadata["status"] = words[0].upper()
         
         # Extract priority
-        priority_match = re.search(r'\*\*Priority\*\*:\s*(\w+)', content, re.IGNORECASE)
+        priority_match = re.search(r'\*\*Priority\*\*:\s*([A-Za-z]+)', content, re.IGNORECASE)
         if priority_match:
             metadata["priority"] = priority_match.group(1).upper()
         
@@ -115,8 +136,8 @@ class TaskParser:
             metadata["assignee"] = assignee_match.group(1).strip()
         
         # Count subtasks
-        total_subtasks = len(re.findall(r'- \[([ x])\]', content))
-        completed_subtasks = len(re.findall(r'- \[x\]', content))
+        total_subtasks = len(re.findall(r'- \[[xX ]\]', content))
+        completed_subtasks = len(re.findall(r'- \[[xX]\]', content))
         if total_subtasks > 0:
             metadata["progress"] = int((completed_subtasks / total_subtasks) * 100)
             metadata["subtasks_total"] = total_subtasks
@@ -133,13 +154,35 @@ class TaskParser:
             "backlog": []
         }
         
-        for category in tasks.keys():
-            category_dir = TASKS_DIR / category
+        categories = {
+            "active": "01_active",
+            "completed": "02_completed",
+            "backlog": "04_backlog"
+        }
+        
+        for key, dir_name in categories.items():
+            category_dir = TASKS_DIR / dir_name
             if category_dir.exists():
-                for task_file in sorted(category_dir.glob("TASK-*.md")):
+                # Glob .md files directly under the category directory
+                for task_file in category_dir.glob("TASK-*.md"):
                     task_data = TaskParser.parse_task_file(task_file)
                     if task_data:
-                        tasks[category].append(task_data)
+                        tasks[key].append(task_data)
+                
+                # Check for folders starting with TASK- containing README.md
+                for task_sub_dir in category_dir.iterdir():
+                    if task_sub_dir.is_dir() and task_sub_dir.name.upper().startswith("TASK-"):
+                        readme_file = task_sub_dir / "README.md"
+                        if readme_file.exists():
+                            task_data = TaskParser.parse_task_file(readme_file)
+                            if task_data:
+                                tasks[key].append(task_data)
+                        else:
+                            # Also check for TASK-*.md files inside the sub-directory
+                            for task_file in task_sub_dir.glob("TASK-*.md"):
+                                task_data = TaskParser.parse_task_file(task_file)
+                                if task_data:
+                                    tasks[key].append(task_data)
         
         return tasks
 
@@ -155,6 +198,17 @@ class LTMSync:
     ***REMOVED***Connect ke database."""
         self.conn = psycopg2.connect(**DB_CONFIG)
         self.cursor = self.conn.cursor(cursor_factory=RealDictCursor)
+        
+        # Ensure project_memories table exists
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS project_memories (
+                project_name TEXT PRIMARY KEY,
+                memory_type TEXT,
+                content TEXT,
+                updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+            );
+    ***REMOVED***)
+        self.conn.commit()
     
     def disconnect(self):
     ***REMOVED***Disconnect dari database."""

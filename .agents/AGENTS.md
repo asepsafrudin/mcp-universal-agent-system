@@ -96,3 +96,10 @@ Sebelum menyimpan memori Short Term (percakapan aktif atau log pengerjaan yang p
 ---
 
 *Versi Aturan: 2.0 | Diperbarui Sejak: 2026-07-03*
+
+## 🔗 6. Protokol Integrasi MCP & Tiered Source of Truth (Wajib)
+
+Pada setiap awal sesi atau saat mengerjakan task kompleks, Anda (Agent) WAJIB melakukan inisialisasi berikut:
+1. Baca file `/home/aseps/MCP/cline_config.json` dan `/home/aseps/MCP/.clinerules` menggunakan tool `view_file`.
+2. Patuhi hierarki kebenaran (Tiered Source of Truth) yang didefinisikan di dalam file tersebut, di mana memori Antigravity (Tier 1) dan direktori `docs/00-meta/` (Tier 2) memiliki prioritas referensi tertinggi.
+3. Konfirmasi bahwa pengaturan seperti `ENFORCE_BLACKBOX_PROTOCOL` dan `ENFORCE_NAMESPACE` bernilai `true` dan harus selalu diterapkan di sesi ini.
