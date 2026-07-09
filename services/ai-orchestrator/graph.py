@@ -12,6 +12,51 @@ from langchain_core.tools import tool
 import datetime
 import sqlite3
 from rbac import get_persona_for_user, USER_SEGMENTS
+
+# =============================================================================
+# TASK-064 (Fase 4 Quality-of-Life): Keyword detection untuk regulasi
+# =============================================================================
+# Karena LLM (llama-3.3-70b) tidak otomatis trigger search_mcp_knowledge untuk
+# pertanyaan regulasi (TASK-063 Test 2 gagal: "UU 23 Pasal 343" return "tidak
+# ditemukan"), kita inject instruksi di level kode.
+#
+# Prinsip: pemicu deterministik di kode (bukan diharapkan dari LLM),
+# recency bias — instruksi disisipkan SETELAH pesan user di state['messages']
+# (di posisi terakhir) supaya LLM paling memperhatikan.
+# =============================================================================
+import re as _re_module
+REGULATION_KEYWORDS = [
+    r"\buu\b", r"\bundang[-\s]?undang\b", r"\bperda\b",
+    r"peraturan\s+daerah", r"\bpermen\b", r"peraturan\s+menter[i]?",
+    r"\bpemprov\b", r"\bpermkab\b", r"\bpermkot\b",
+    r"\bpasal\b", r"\b ayat\b", r"\bbumd\b", r"\bbumdes?\b",
+    r"\bapbd\b", r"\bapbn\b", r"\bregulasi\b", r"\bperaturan\b",
+    r"\b Perda \b", r"\b PP \b", r"\b Permen \b",
+    r"\b Perda ", r"\b perda ", r"\b uu ", r"\b uu.", r"\buu\b",
+    r"\bpuu\b", r"\bperundang[-\s]?undangan\b", r"\bregulation\b",
+    r"\bperpres\b", r"\binpres\b", r"\braperda\b", r"\bRaperda\b",
+    r"\bRUU\b", r"\bRUU ", r"\bKeppres\b", r"\bInpres\b",
+    r"\bPergub\b", r"\bPerbup\b", r"\bPerwali\b",
+]
+_REGULATION_PATTERN = _re_module.compile("|".join(REGULATION_KEYWORDS), _re_module.IGNORECASE)
+
+
+def detect_regulation_keywords(text):
+    if not text or not isinstance(text, str):
+        return False
+    return bool(_REGULATION_PATTERN.search(text))
+
+
+def build_regulation_injection():
+    return (
+        "[SYSTEM OVERRIDE — RECENCY INJECTION] Pertanyaan user terdeteksi "
+        "mengandung kata kunci regulasi/UU/Perda/Pasal/dll. "
+        "WAJIB panggil tool `search_mcp_knowledge` dengan namespace yang sesuai "
+        "SEBELUM menjawab. JANGAN menjawab dari training knowledge saja — "
+        "tool sudah terisi dengan dokumen PUU Kemdagri (knowledge_documents) "
+        "yang lebih otoritatif. Setelah dapat hasil dari tool, synthesize jawaban "
+        "dan WAJIB sertakan sitasi (Judul, Pasal, Tahun) yang dikembalikan tool."
+    )
 from mcp_tools import (
     search_mcp_knowledge,
     sync_google_contacts,
@@ -261,8 +306,16 @@ Examples:
 </tool_usage_constraints>
 """
             sys_msg = SystemMessage(content=f"{persona}\n{group_context}\n{tool_instructions}")
-            
-            result = agent.invoke({"messages": [sys_msg] + state['messages']})
+
+            # ============ TASK-064: Recency injection untuk regulasi ============
+            messages_for_agent = [sys_msg] + list(state['messages'])
+            last_user_msg = state['messages'][-1].content if state['messages'] else ""
+            if detect_regulation_keywords(last_user_msg):
+                print(f"[Agent] Regulation keyword detected in: '{last_user_msg[:80]}...' — injecting recency instruction")
+                messages_for_agent.append(HumanMessage(content=build_regulation_injection()))
+            # =====================================================================
+
+            result = agent.invoke({"messages": messages_for_agent})
             response = result["messages"][-1].content
         except Exception as e:
             response = f"(Error pada model Agentic: {e})"
