@@ -26,14 +26,33 @@ def generate_embedding(text: str) -> List[float]:
         return []
 
 @tool
-def search_mcp_knowledge(query: str) -> str:
+def search_mcp_knowledge(query: str, namespace: str = "") -> str:
 ***REMOVED***
     Mencari dokumen, aturan (PUU), arsip, dan SOP dari dalam database MCP Knowledge Base.
-    Gunakan alat ini setiap kali pengguna bertanya tentang kebijakan, aturan, dokumen, atau SOP spesifik.
+
+    Gunakan alat ini setiap kali pengguna bertanya tentang:
+    - Kebijakan, aturan, regulasi, atau perundang-undangan (UU, Peraturan Pemerintah, Perda, dll)
+    - Dokumen hukum tertentu (mis. "UU 23 Tahun 2014", "Pasal 1 ayat 2")
+    - Prosedur administrasi desa/pemda
+    - Surat masuk / arsip / disposisi PUU
+    - SOP internal
+    - Aturan/pedoman dari Kementerian/Lembaga
+
 ***REMOVED***
-    print(f"[RAG Tool] Mencari di database untuk query: '{query}'")
+        query: Pertanyaan atau kata kunci pencarian (mis. "kewenangan desa", "UU 23 2014 Pasal 1")
+        namespace: Opsional. Filter ke namespace spesifik. Pilih salah satu:
+            - "legal_regulations" → UU 23/2014 (Pemerintahan Daerah), pasal-demi-pasal
+            - "arsip_knowledge" → Arsip surat masuk PUU 2025 (kode surat, no surat, tanggal)
+            - "docs_rag" → Dokumentasi internal MCP/operasional
+            - "" (kosong) → Cari di SELURUH knowledge_documents (default, semua 9 namespace)
+
+    Returns:
+        String berisi daftar dokumen relevan dengan sitasi lengkap (judul, tahun, pasal, sumber file).
+        Limit 5 dokumen, similarity threshold 0.6.
+***REMOVED***
+    print(f"[RAG Tool] Mencari di database untuk query: '{query}' (namespace='{namespace or 'ALL'}')")
     
-    # 1. Ubah query menjadi vektor
+    # 1. Ubah query menjadi vektor (768-dim via Ollama nomic-embed-text)
     embedding = generate_embedding(query)
     if not embedding:
         return "Gagal menghubungi mesin embedding (Ollama). Pencarian dibatalkan."
@@ -43,41 +62,77 @@ def search_mcp_knowledge(query: str) -> str:
     
     # 3. Cari di PostgreSQL
     try:
-        # Gunakan psycopg (versi 3)
         with psycopg.connect(DATABASE_URL) as conn:
             with conn.cursor() as cur:
-                # Cari 3 dokumen teratas (Cosine distance < 0.4 setara dengan similarity > 0.6)
-                cur.execute("""
-                    SELECT 
-                        content, 
-                        metadata,
-                        namespace
-                    FROM knowledge_documents
-                    WHERE 1 - (embedding <=> %s::vector) >= 0.6
-                    ORDER BY embedding <=> %s::vector
-                    LIMIT 3
-            ***REMOVED***, (embedding_str, embedding_str))
+                # Bangun SQL dengan/s tanpa filter namespace
+                # Limit dinaikkan dari 3 → 5 untuk pertanyaan regulasi (Fase 4 / TASK-058)
+                if namespace and namespace.strip():
+                    cur.execute("""
+                        SELECT 
+                            content, 
+                            metadata,
+                            namespace
+                        FROM knowledge_documents
+                        WHERE 1 - (embedding <=> %s::vector) >= 0.6
+                          AND namespace = %s
+                        ORDER BY embedding <=> %s::vector
+                        LIMIT 5
+                ***REMOVED***, (embedding_str, namespace, embedding_str))
+                else:
+                    cur.execute("""
+                        SELECT 
+                            content, 
+                            metadata,
+                            namespace
+                        FROM knowledge_documents
+                        WHERE 1 - (embedding <=> %s::vector) >= 0.6
+                        ORDER BY embedding <=> %s::vector
+                        LIMIT 5
+                ***REMOVED***, (embedding_str, embedding_str))
                 
                 rows = cur.fetchall()
                 
                 if not rows:
-                    return "Tidak ditemukan dokumen yang relevan di dalam database."
+                    ns_label = f"namespace '{namespace}'" if namespace else "knowledge base"
+                    return f"Tidak ditemukan dokumen yang relevan di {ns_label} untuk query '{query}'."
                 
-                result_text = "Ditemukan beberapa referensi di Database MCP:\n\n"
+                result_text = f"Ditemukan {len(rows)} referensi di Knowledge Base"
+                if namespace:
+                    result_text += f" (namespace: {namespace})"
+                result_text += ":\n\n"
+                
                 for i, row in enumerate(rows, 1):
                     content = row[0]
                     metadata = row[1] or {}
-                    namespace = row[2]
+                    ns = row[2]
                     
-                    # Coba ambil source file jika ada
-                    source = metadata.get("source_file", "Unknown")
+                    # ============ SITASI LENGKAP (Fase 4 / TASK-058) ============
+                    title = metadata.get("title", "")
+                    year = metadata.get("year", "")
+                    pasal = metadata.get("pasal", "")
+                    regulation_type = metadata.get("regulation_type", "")
+                    source_file = metadata.get("source_file", "Unknown")
                     
-                    # Potong jika terlalu panjang agar LLM tidak kelebihan konteks
-                    if len(content) > 500:
-                        content = content[:500] + "..."
+                    citation_parts = []
+                    if title:
+                        citation_parts.append(f"Judul: {title}")
+                    if pasal:
+                        citation_parts.append(f"Pasal: {pasal}")
+                    if regulation_type:
+                        citation_parts.append(f"Jenis: {regulation_type}")
+                    if year:
+                        citation_parts.append(f"Tahun: {year}")
+                    if ns and ns != "default":
+                        citation_parts.append(f"Namespace: {ns}")
+                    citation_parts.append(f"File: {source_file}")
+                    citation = " | ".join(citation_parts) if citation_parts else f"Namespace: {ns}"
+                    
+                    # Dinaikkan dari 500 → 800 char (Fase 4)
+                    if len(content) > 800:
+                        content = content[:800] + "..."
                         
                     result_text += f"--- Dokumen {i} ---\n"
-                    result_text += f"Sumber: {source} (Namespace: {namespace})\n"
+                    result_text += f"Sitasi: {citation}\n"
                     result_text += f"Isi: {content}\n\n"
                     
                 return result_text
