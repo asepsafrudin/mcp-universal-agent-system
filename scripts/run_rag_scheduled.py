@@ -8,7 +8,7 @@ import requests
 def send_telegram_report(success, error, skipped, status="Progress"):
     try:
         from dotenv import load_dotenv
-        load_dotenv("/home/aseps/MCP/.env")
+        load_env()
         bot_token = os.getenv("TELEGRAM_BOT_TOKEN")
         chat_id = os.getenv("TELEGRAM_CHAT_ID")
         if bot_token and chat_id:
@@ -45,6 +45,7 @@ async def main():
     import psycopg
     from agents.profiles.legal.connectors.agent_knowledge_bridge import get_knowledge_bridge
     from scripts.generate_arsip_vectors import extract_drive_id
+from scripts.load_env import load_env
     
     DB_HOST = os.getenv("PG_HOST", "localhost")
     DB_PORT = os.getenv("PG_PORT", "5433")

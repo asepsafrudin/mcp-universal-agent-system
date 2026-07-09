@@ -12,7 +12,8 @@ from googleapiclient.discovery import build
 
 sys.path.insert(0, "/home/aseps/MCP")
 from dotenv import load_dotenv
-load_dotenv("/home/aseps/MCP/.env")
+from scripts.load_env import load_env
+load_env()
 
 SPREADSHEET_ID = '1Urs7J-2wJobuRXB-MG5syDKuYGhE4V-rT8XejO3Ublw'
 CREDS_PATH = "/home/aseps/MCP/config/credentials/google/mcp-gmail-482015-682b788ee191.json"

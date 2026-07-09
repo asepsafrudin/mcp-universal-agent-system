@@ -2,8 +2,9 @@ import psycopg
 import os
 import re
 from dotenv import load_dotenv
+from scripts.load_env import load_env
 
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 DB_HOST = os.getenv("PG_HOST", "localhost")
 DB_PORT = os.getenv("PG_PORT", "5433")
 DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")

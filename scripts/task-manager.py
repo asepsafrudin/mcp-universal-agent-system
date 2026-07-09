@@ -268,9 +268,11 @@ def audit_tasks(json_output: bool = False):
             status_content = status_file.read_text()
             status_match = re.search(r"## Current Status:\s*(.+)", status_content)
             current_status = status_match.group(1).strip() if status_match else "UNKNOWN"
-            
-            # Compare
-            if declared_status.upper() != current_status.upper():
+
+            # Normalize: strip emoji (✅, ❌, dll) untuk perbandingan
+            _emoji_pat = r'[\U0001F000-\U0001FFFF✅❌☑️✔️🟢🟡🔴⚪⚫🟣🔵🟠🟤⬛⬜🟥🟧🟨🟩🟦🟪🟫]'
+            _norm = lambda s: re.sub(_emoji_pat, '', s).strip().upper()
+            if _norm(declared_status) != _norm(current_status):
                 issues.append({
                     "task": f"TASK-{task_num:03d}",
                     "issue": "Status mismatch",

@@ -24,7 +24,7 @@ from typing import List, Dict, Any
 
 # Load environment variables (same as other ETL scripts)
 from dotenv import load_dotenv
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 
 # Google Drive client imports – safe packages already used elsewhere
 from google.oauth2 import service_account
@@ -32,6 +32,7 @@ from googleapiclient.discovery import build
 
 # PostgreSQL client – same as import_gsheet_arsip.py
 import psycopg
+from scripts.load_env import load_env
 
 # ---------------------------------------------------------------------------
 # Configuration (service‑account path, DB connection)

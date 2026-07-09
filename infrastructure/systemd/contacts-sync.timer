@@ -1,0 +1,14 @@
+[Unit]
+Description=TASK-052 Contacts Sync Timer (Mingguan, Senin 03:00 WIB)
+Documentation=TASK-052 Contacts Consolidation
+
+[Timer]
+# Sync kontak setiap Senin 03:00 WIB (Asia/Jakarta)
+OnCalendar=Mon *-*-* 03:00:00
+# Auto-restart jika missed (misal server down)
+Persistent=true
+# Randomized delay 0-15 menit untuk hindari thundering herd
+RandomizedDelaySec=900
+
+[Install]
+WantedBy=timers.target

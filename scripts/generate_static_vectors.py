@@ -22,11 +22,12 @@ sys.path.insert(0, "/home/aseps/MCP/core/mcp-unified")
 sys.path.insert(0, "/home/aseps/MCP")
 
 from dotenv import load_dotenv
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 
 from core.static_cache import static_cache
 from agents.profiles.legal.connectors.agent_knowledge_bridge import get_knowledge_bridge
 from observability.logger import logger
+from scripts.load_env import load_env
 
 async def main():
     print("=== Memulai Vektorisasi Data Statis (UU 23/2014) ===")

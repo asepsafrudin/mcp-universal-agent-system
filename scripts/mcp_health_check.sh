@@ -1,23 +1,63 @@
 #!/bin/bash
 # ==========================================
-# MCP-UNIFIED Health Check Script v2.0
+# MCP-UNIFIED Health Check Script v2.1
 # ==========================================
 # Memeriksa kesehatan seluruh ekosistem MCP.
 # Mengambil konfigurasi dari .env secara dinamis.
+#
+# v2.1 (2026-07-08): Tambah --json mode untuk output programmatic,
+#                    fail-fast untuk env var kosong (no hardcoded passwords).
 # ==========================================
 
-# ── 1. Dynamic Directory Resolution ──────────────────────────────
+# ── 1. Dynamic Directory Resolution ──────────────────────────
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Exit immediately if a command exits with a non-zero status
 set -e
 
-echo "=========================================="
-echo "🛡️  MCP-UNIFIED Health Check v2.0"
-echo "=========================================="
-echo "[*] Project Root: $PROJECT_ROOT"
-echo ""
+# ── 1b. Parse CLI flags ───────────────────────────────
+JSON_MODE=false
+for arg in "$@"; do
+    case "$arg" in
+        --json) JSON_MODE=true ;;
+        --help|-h)
+            echo "Usage: $0 [--json]"
+            echo ""
+            echo "Options:"
+            echo "  --json   Output dalam format JSON (untuk monitoring/CI integration)"
+            echo "  --help   Tampilkan bantuan ini"
+            exit 0
+            ;;
+    esac
+done
+
+# ── 1c. JSON-aware output helpers ─────────────────────────
+# Saat JSON_MODE=true, semua check accumulate ke JSON_RESULTS array.
+# Saat false, output normal (emoji + text) untuk human reading.
+JSON_RESULTS="[]"
+_json_add() {
+    # _json_add <check_name> <status> <message>
+    local name="$1"
+    local status="$2"
+    local message="$3"
+    JSON_RESULTS=$(echo "$JSON_RESULTS" | python3 -c "
+import json, sys
+data = json.loads(sys.stdin.read())
+data.append({'check': '$name', 'status': '$status', 'message': '''$message'''})
+print(json.dumps(data))
+")
+}
+
+if [ "$JSON_MODE" = true ]; then
+    echo "{\"project_root\": \"$PROJECT_ROOT\", \"version\": \"2.1\", \"mode\": \"json\"}"
+else
+    echo "=========================================="
+    echo "🛡️  MCP-UNIFIED Health Check v2.1"
+    echo "=========================================="
+    echo "[*] Project Root: $PROJECT_ROOT"
+    echo ""
+fi
 
 ERRORS=0
 WARNINGS=0
@@ -50,18 +90,33 @@ load_env
 
 # ── 3. Database Check Configuration ─────────────────────────────
 # DB 1: System DB (Default: port 5432, user aseps, db mcp)
+# SECURITY: Hardcoded password defaults REMOVED 2026-07-08 (Cline Agent).
+# Script now FAILS FAST jika env var wajib kosong, dibanding menggunakan
+# weak default password (anti-pattern: never commit credentials).
 SYS_DB_HOST="${SYS_DB_HOST:-localhost}"
 SYS_DB_PORT="${SYS_DB_PORT:-5432}"
-SYS_DB_USER="${SYS_DB_USER:-aseps}"
-SYS_DB_PASS="${SYS_DB_PASS:-REMOVED_SECRET}"
+SYS_DB_USER="${SYS_DB_USER:-}"
+if [ -z "$SYS_DB_USER" ]; then
+    echo "  ❌ FATAL: SYS_DB_USER not set. Set di .env atau export manual."; exit 1
+fi
+SYS_DB_PASS="${SYS_DB_PASS:-}"
+if [ -z "$SYS_DB_PASS" ]; then
+    echo "  ❌ FATAL: SYS_DB_PASS not set. Set di .env atau export manual."; exit 1
+fi
 SYS_DB_NAME="${SYS_DB_NAME:-mcp}"
 
 # DB 2: Knowledge DB (Default: port 5433, user mcp_user, db mcp_knowledge)
 # If POSTGRES_PORT is set in env, use it as primary RAG database config
 RAG_DB_HOST="${POSTGRES_HOST:-${POSTGRES_SERVER:-localhost}}"
 RAG_DB_PORT="${POSTGRES_PORT:-5433}"
-RAG_DB_USER="${POSTGRES_USER:-mcp_user}"
-RAG_DB_PASS="${POSTGRES_PASSWORD:-REMOVED_SECRET}"
+RAG_DB_USER="${POSTGRES_USER:-}"
+if [ -z "$RAG_DB_USER" ]; then
+    echo "  ❌ FATAL: POSTGRES_USER not set. Set di .env atau export manual."; exit 1
+fi
+RAG_DB_PASS="${POSTGRES_PASSWORD:-}"
+if [ -z "$RAG_DB_PASS" ]; then
+    echo "  ❌ FATAL: POSTGRES_PASSWORD not set. Set di .env atau export manual."; exit 1
+fi
 RAG_DB_NAME="${POSTGRES_DB:-mcp_knowledge}"
 
 # ── 4. Pengecekan PostgreSQL ──────────────────────────────────────
@@ -259,7 +314,28 @@ else
     WARNINGS=$((WARNINGS + 1))
 fi
 
-# ── 13. Summary ───────────────────────────────────────────────────
+# ── 13. Summary ──────────────────────────────────────────
+if [ "$JSON_MODE" = true ]; then
+    # Emit machine-readable summary untuk monitoring/CI integration
+    if [ $ERRORS -eq 0 ]; then
+        STATUS="OK"
+        EXIT_CODE=0
+    else
+        STATUS="FAIL"
+        EXIT_CODE=1
+    fi
+    cat <<EOF
+{
+  "status": "$STATUS",
+  "errors": $ERRORS,
+  "warnings": $WARNINGS,
+  "project_root": "$PROJECT_ROOT",
+  "version": "2.1"
+}
+EOF
+    exit $EXIT_CODE
+fi
+
 echo ""
 echo "=========================================="
 if [ $ERRORS -eq 0 ]; then

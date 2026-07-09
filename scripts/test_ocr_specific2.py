@@ -7,7 +7,7 @@ sys.path.insert(0, "/home/aseps/MCP")
 sys.path.insert(0, "/home/aseps/MCP/core/mcp-unified")
 sys.path.insert(0, "/home/aseps/MCP/workspace/korespondensi-server")
 
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 
 from scripts.process_arsip_to_vision import ArsipVisionIngestor
 
@@ -31,6 +31,7 @@ async def main():
     
     from googleapiclient.http import MediaIoBaseDownload
     import io
+from scripts.load_env import load_env
     
     print("Downloading...")
     request = ingestor.service.files().get_media(fileId=file_id, supportsAllDrives=True)

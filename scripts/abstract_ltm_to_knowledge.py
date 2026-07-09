@@ -11,7 +11,7 @@ import psycopg
 from google import genai
 from dotenv import load_dotenv
 
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 
 DB_PARAMS = {
     'host': '/var/run/postgresql',
@@ -76,6 +76,7 @@ async def synthesize_knowledge(ltm_list):
         print(f"Synthesis Error: {e}")
         print("Attempting fallback using AGY CLI...")
         import subprocess
+from scripts.load_env import load_env
 ***REMOVED***
             # Panggil AGY (Antigravity CLI) sebagai fallback
             result = subprocess.run(

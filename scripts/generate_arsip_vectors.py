@@ -23,9 +23,10 @@ sys.path.insert(0, "/home/aseps/MCP")
 sys.path.insert(0, "/home/aseps/MCP/core/mcp-unified")
 
 from dotenv import load_dotenv
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 
 from agents.profiles.legal.connectors.agent_knowledge_bridge import get_knowledge_bridge
+from scripts.load_env import load_env
 
 DB_HOST = os.getenv("PG_HOST", "localhost")
 DB_PORT = os.getenv("PG_PORT", "5433")

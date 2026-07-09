@@ -7,9 +7,10 @@ sys.path.insert(0, "/home/aseps/MCP")
 sys.path.insert(0, "/home/aseps/MCP/core/mcp-unified")
 sys.path.insert(0, "/home/aseps/MCP/workspace/korespondensi-server")
 
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 
 from scripts.process_arsip_to_vision import ArsipVisionIngestor
+from scripts.load_env import load_env
 
 async def main():
     ingestor = ArsipVisionIngestor()

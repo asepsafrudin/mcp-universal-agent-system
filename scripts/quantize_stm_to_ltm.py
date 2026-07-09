@@ -13,7 +13,8 @@ from google import genai
 # Load .env
 try:
     from dotenv import load_dotenv
-    load_dotenv("/home/aseps/MCP/.env")
+from scripts.load_env import load_env
+    load_env()
 except ImportError:
     pass
 

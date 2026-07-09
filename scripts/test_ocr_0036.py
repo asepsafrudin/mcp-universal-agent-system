@@ -14,7 +14,7 @@ sys.path.insert(0, "/home/aseps/MCP")
 sys.path.insert(0, "/home/aseps/MCP/core/mcp-unified")
 sys.path.insert(0, "/home/aseps/MCP/workspace/korespondensi-server")
 
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 
 from scripts.process_arsip_to_vision import ArsipVisionIngestor
 
@@ -88,6 +88,7 @@ async def main():
     
     print("Generating AI Summary...")
     from src.ollama_service import generate_document_summary
+from scripts.load_env import load_env
     summary = generate_document_summary(text, "formal", ingestor.ai_provider)
     
     print("Extracting Signer...")
