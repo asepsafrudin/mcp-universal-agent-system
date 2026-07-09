@@ -1,6 +1,6 @@
 # TASK-034: NSPK Inventory UU 23/2014 (2014-2025)
 
-**Status:** ACTIVE
+**Status:** BACKLOG
 **Priority**: HIGH
 **Assignee**: Legal Agent + Research Agent
 **Created**: 2026-03-25

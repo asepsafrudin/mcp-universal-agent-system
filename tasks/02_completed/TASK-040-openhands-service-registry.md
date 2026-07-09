@@ -1,7 +1,7 @@
 # TASK-040: OpenHands Service Registry
 
 **Dibuat:** 2026-04-09  
-**Status:** ✅ COMPLETED  
+**Status:** COMPLETED ✅  
 **Priority:** HIGH  
 **Assignee:** TBD
 
