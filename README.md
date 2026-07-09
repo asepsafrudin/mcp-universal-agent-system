@@ -1,35 +1,58 @@
 # 🌌 MCP Unified Hub
 
 > **The Universal Intelligence Orchestrator**
-> Sebuah infrastruktur AI Agent terpusat yang mengintegrasikan Memori Jangka Panjang (LTM), Otomatisasi Alur Kerja, dan Layanan MCP dalam satu ekosistem yang kohesif.
+> Infrastruktur AI Agent terpusat yang mengintegrasikan Memori Jangka Panjang (LTM), Knowledge Base PUU, Otomatisasi Alur Kerja, dan Layanan MCP dalam satu ekosistem monorepo.
 
 ---
 
 ## 🏗️ Arsitektur Hub & Submodule
 
-Sistem ini menggunakan arsitektur **Hub & Submodule** untuk manajemen repositori yang efisien dan modular:
+```
+mcp-universal-agent-system (hub)
+├── core/                    → submodule: mcp-core-unified
+│   ├── mcp-unified/         → MCP server, knowledge/RAG, agents, tools
+│   └── shared/
+├── deployments/             → submodule: mcp-service-connectors
+│   └── services/            → Vane, WAHA, Serena, DB infra
+├── services/                → in-hub application services
+│   ├── ai-orchestrator/     → LangGraph orchestrator (KB PUU, LTM, contacts)
+│   ├── whatsapp-bot-ai/     → Baileys WhatsApp bot + memory
+│   ├── telegram-bot/
+│   ├── doctr-worker/
+│   └── xlsx-gdrive-workflow/
+├── scripts/                 → ops scripts
+├── docs/                    → Source of Truth dokumentasi
+├── tasks/                   → task control center
+└── .gitmodules
+```
 
-- **`core/mcp-unified/`**: Inti dari layanan MCP Server (SSE & Stdio).
-- **`deployments/`**: Tempat hosting infrastruktur & layanan eksternal (Vane, WAHA, Serena, Database).
-- **`suite/`**: Paket aplikasi administratif dan pengolahan dokumen.
-- **`memory/`**: Basis pengetahuan dan pipeline distilasi memori.
-- **`scripts/`**: Kumpulan alat operasional dan pemeliharaan.
+### Submodules
+
+| Path | Remote Repo |
+|------|-------------|
+| `core` | [mcp-core-unified](https://github.com/asepsafrudin/mcp-core-unified) |
+| `deployments` | [mcp-service-connectors](https://github.com/asepsafrudin/mcp-service-connectors) |
 
 ---
 
-## 🚀 Perintah Cepat (Quick Start)
-
-Gunakan script `./manage_repos.sh` untuk mengelola seluruh ekosistem:
+## 🚀 Quick Start
 
 ```bash
+# Clone hub + submodules
+git clone --recurse-submodules https://github.com/asepsafrudin/mcp-universal-agent-system.git
+cd mcp-universal-agent-system
+
+# Atau jika sudah clone tanpa --recurse-submodules:
+git submodule update --init --recursive
+
+# Verifikasi setup monorepo (TASK-068)
+bash scripts/setup_monorepo.sh
+
 # Sinkronisasi seluruh repositori
-./manage_repos.sh pull
+bash scripts/manage_repos.sh pull
 
 # Cek kesehatan sistem
 bash scripts/mcp_health_check.sh
-
-# Jalankan audit kebersihan workspace
-python3 scripts/workspace_hygiene_audit.py
 ```
 
 ---
@@ -49,5 +72,11 @@ Setiap AI Agent yang bekerja di repositori ini **WAJIB** mengikuti:
 
 Seluruh panduan teknis, arsitektur, dan SOP tersedia di folder **[`docs/`](./docs/README.md)**.
 
+### Services Utama
+- **AI Orchestrator** (`services/ai-orchestrator/`) — LangGraph + Groq + KB PUU RAG
+- **WhatsApp Bot** (`services/whatsapp-bot-ai/`) — Baileys + durable/recent memory
+- **MCP Unified** (`core/mcp-unified/`) — MCP server, knowledge store, agents
+
 ---
-*Versi: 2.5 | Terakhir Diperbarui: 2026-05-11*
+
+*Versi: 2.6 | Terakhir Diperbarui: 2026-07-09 (TASK-068 monorepo docs)*

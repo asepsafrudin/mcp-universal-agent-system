@@ -1,8 +1,11 @@
 import os
+import re
+import time
+import threading
 import requests
 import psycopg
 import subprocess
-from typing import List
+from typing import List, Optional
 from langchain_core.tools import tool
 from rbac import reload_rbac_data
 
@@ -10,6 +13,110 @@ from rbac import reload_rbac_data
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://mcp_user:REMOVED_SECRET@localhost:5433/mcp_knowledge")
+
+# =============================================================================
+# TASK-065: KB PUU observability helpers
+# =============================================================================
+# Context thread-local untuk menyimpan metadata request (user_id, platform,
+# raw_user_message, keyword_detected) agar search_mcp_knowledge bisa log tanpa
+# mengubah signature tool.
+# =============================================================================
+_kb_query_context = threading.local()
+
+
+def set_kb_query_context(
+    user_id: str = "",
+    platform: str = "",
+    raw_user_message: str = "",
+    keyword_detected: bool = False,
+):
+***REMOVED***Dipanggil dari graph.py sebelum agent.invoke() untuk menyediakan konteks log."""
+    _kb_query_context.user_id = user_id
+    _kb_query_context.platform = platform
+    _kb_query_context.raw_user_message = raw_user_message
+    _kb_query_context.keyword_detected = keyword_detected
+
+
+def _log_kb_query(
+    query: str,
+    namespace: str,
+    tool_called: bool,
+    result_count: int,
+    top_pasal: str,
+    top_similarity: Optional[float],
+    response_time_ms: int,
+    fallback_reason: str = "",
+):
+***REMOVED***Menyimpan log query KB PUU ke PostgreSQL (best-effort, tidak mengganggu flow)."""
+    try:
+        ctx = _kb_query_context
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    INSERT INTO kb_puu_query_logs
+                        (user_id, platform, query, namespace, keyword_detected,
+                         tool_called, result_count, top_pasal, top_similarity,
+                         fallback_reason, response_time_ms, raw_user_message)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ***REMOVED***, (
+                    getattr(ctx, "user_id", None),
+                    getattr(ctx, "platform", None),
+                    query,
+                    namespace,
+                    getattr(ctx, "keyword_detected", False),
+                    tool_called,
+                    result_count,
+                    top_pasal,
+                    top_similarity,
+                    fallback_reason,
+                    response_time_ms,
+                    getattr(ctx, "raw_user_message", None),
+                ))
+                conn.commit()
+    except Exception as e:
+        print(f"[KB Observability] Gagal log query: {e}")
+
+
+# =============================================================================
+# TASK-066: Pasal-aware retrieval helpers
+# =============================================================================
+_PASAL_PATTERN = re.compile(r"\b[Pp]asal\s+(\d+(?:\s*[A-Za-z])?)\b")
+
+
+def _extract_pasal_numbers(text: str) -> List[str]:
+***REMOVED***Ekstrak nomor pasal dari query user, mis. 'Pasal 343' -> ['343']."""
+    if not text:
+        return []
+    return [m.group(1).strip().replace(" ", "").upper() for m in _PASAL_PATTERN.finditer(text)]
+
+
+def _format_pasal_for_metadata(pasal: str) -> str:
+***REMOVED***Metadata pasal disimpan sebagai string angka, kadang dengan huruf (343A)."""
+    return pasal.strip().upper().replace(" ", "")
+
+
+def _boost_pasal_matches(rows: List[tuple], pasal_numbers: List[str], boost_top_n: int = 5) -> List[tuple]:
+***REMOVED***
+    Jika query user menyebut nomor pasal spesifik, naikkan dokumen dengan pasal
+    yang cocok ke posisi teratas (re-ranking deterministik), selama masih di
+    dalam hasil similarity threshold. Ini mengatasi query drift seperti
+    'UU 23 Pasal 343 tentang BUMD' yang sebelumnya tidak mengembalikan Pasal 343.
+***REMOVED***
+    if not pasal_numbers:
+        return rows
+
+    boosted = []
+    rest = []
+    for row in rows:
+        metadata = row[1] or {}
+        row_pasal = _format_pasal_for_metadata(str(metadata.get("pasal", "")))
+        if row_pasal and row_pasal in pasal_numbers:
+            boosted.append(row)
+        else:
+            rest.append(row)
+
+    # Batasi boost agar tidak menghasilkan hasil yang tidak relevan secara semantik
+    return boosted[:boost_top_n] + rest
 
 def generate_embedding(text: str) -> List[float]:
 ***REMOVED***Menggunakan Ollama untuk mengubah teks menjadi vector (embedding)."""
@@ -50,16 +157,28 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
         String berisi daftar dokumen relevan dengan sitasi lengkap (judul, tahun, pasal, sumber file).
         Limit 5 dokumen, similarity threshold 0.6.
 ***REMOVED***
+    start_time = time.time()
     print(f"[RAG Tool] Mencari di database untuk query: '{query}' (namespace='{namespace or 'ALL'}')")
-    
+
+    # TASK-066: Deteksi pasal spesifik di query untuk re-ranking deterministik
+    pasal_numbers = _extract_pasal_numbers(query)
+    if pasal_numbers:
+        print(f"[RAG Tool] Pasal spesifik terdeteksi: {pasal_numbers}")
+
     # 1. Ubah query menjadi vektor (768-dim via Ollama nomic-embed-text)
     embedding = generate_embedding(query)
     if not embedding:
+        _log_kb_query(
+            query=query, namespace=namespace, tool_called=True, result_count=0,
+            top_pasal="", top_similarity=None,
+            response_time_ms=int((time.time() - start_time) * 1000),
+            fallback_reason="embedding_failed"
+        )
         return "Gagal menghubungi mesin embedding (Ollama). Pencarian dibatalkan."
-    
+
     # 2. Format embedding menjadi string pgvector
     embedding_str = "[" + ",".join(str(f) for f in embedding) + "]"
-    
+
     # 3. Cari di PostgreSQL
     try:
         with psycopg.connect(DATABASE_URL) as conn:
@@ -68,51 +187,73 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
                 # Limit dinaikkan dari 3 → 5 untuk pertanyaan regulasi (Fase 4 / TASK-058)
                 if namespace and namespace.strip():
                     cur.execute("""
-                        SELECT 
-                            content, 
+                        SELECT
+                            content,
                             metadata,
-                            namespace
+                            namespace,
+                            1 - (embedding <=> %s::vector) AS similarity
                         FROM knowledge_documents
                         WHERE 1 - (embedding <=> %s::vector) >= 0.6
                           AND namespace = %s
                         ORDER BY embedding <=> %s::vector
-                        LIMIT 5
-                ***REMOVED***, (embedding_str, namespace, embedding_str))
+                        LIMIT 50
+                ***REMOVED***, (embedding_str, embedding_str, namespace, embedding_str))
                 else:
                     cur.execute("""
-                        SELECT 
-                            content, 
+                        SELECT
+                            content,
                             metadata,
-                            namespace
+                            namespace,
+                            1 - (embedding <=> %s::vector) AS similarity
                         FROM knowledge_documents
                         WHERE 1 - (embedding <=> %s::vector) >= 0.6
                         ORDER BY embedding <=> %s::vector
-                        LIMIT 5
-                ***REMOVED***, (embedding_str, embedding_str))
-                
+                        LIMIT 50
+                ***REMOVED***, (embedding_str, embedding_str, embedding_str))
+
                 rows = cur.fetchall()
-                
+
+                # TASK-066: Boost dokumen dengan pasal yang cocok ke posisi teratas
+                rows = _boost_pasal_matches(rows, pasal_numbers, boost_top_n=5)
+                # Ambil top 5 setelah re-ranking
+                rows = rows[:5]
+
+                response_time_ms = int((time.time() - start_time) * 1000)
+
                 if not rows:
+                    _log_kb_query(
+                        query=query, namespace=namespace, tool_called=True, result_count=0,
+                        top_pasal="", top_similarity=None,
+                        response_time_ms=response_time_ms, fallback_reason="no_results_above_threshold"
+                    )
                     ns_label = f"namespace '{namespace}'" if namespace else "knowledge base"
                     return f"Tidak ditemukan dokumen yang relevan di {ns_label} untuk query '{query}'."
-                
+
                 result_text = f"Ditemukan {len(rows)} referensi di Knowledge Base"
                 if namespace:
                     result_text += f" (namespace: {namespace})"
                 result_text += ":\n\n"
-                
+
+                top_pasal = ""
+                top_similarity = None
+
                 for i, row in enumerate(rows, 1):
                     content = row[0]
                     metadata = row[1] or {}
                     ns = row[2]
-                    
+                    similarity = row[3]
+
                     # ============ SITASI LENGKAP (Fase 4 / TASK-058) ============
                     title = metadata.get("title", "")
                     year = metadata.get("year", "")
                     pasal = metadata.get("pasal", "")
                     regulation_type = metadata.get("regulation_type", "")
                     source_file = metadata.get("source_file", "Unknown")
-                    
+
+                    if i == 1:
+                        top_pasal = str(pasal)
+                        top_similarity = float(similarity) if similarity is not None else None
+
                     citation_parts = []
                     if title:
                         citation_parts.append(f"Judul: {title}")
@@ -126,18 +267,31 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
                         citation_parts.append(f"Namespace: {ns}")
                     citation_parts.append(f"File: {source_file}")
                     citation = " | ".join(citation_parts) if citation_parts else f"Namespace: {ns}"
-                    
+
                     # Dinaikkan dari 500 → 800 char (Fase 4)
                     if len(content) > 800:
                         content = content[:800] + "..."
-                        
+
                     result_text += f"--- Dokumen {i} ---\n"
                     result_text += f"Sitasi: {citation}\n"
                     result_text += f"Isi: {content}\n\n"
-                    
+
+                # TASK-065: Log observability
+                _log_kb_query(
+                    query=query, namespace=namespace, tool_called=True, result_count=len(rows),
+                    top_pasal=top_pasal, top_similarity=top_similarity,
+                    response_time_ms=response_time_ms, fallback_reason=""
+                )
+
                 return result_text
     except Exception as e:
         print(f"Error querying postgres: {e}")
+        _log_kb_query(
+            query=query, namespace=namespace, tool_called=True, result_count=0,
+            top_pasal="", top_similarity=None,
+            response_time_ms=int((time.time() - start_time) * 1000),
+            fallback_reason=f"db_error: {e}"
+        )
         return f"Terjadi kesalahan saat membaca database: {e}"
 
 @tool
@@ -844,3 +998,182 @@ def list_durable_memory(scope_type: str = "personal", user_id: str = "", limit: 
                 return result
     except Exception as e:
         return f"Error query durable memory: {e}"
+
+
+# =============================================================================
+# TASK-067: Chat-triggered Knowledge Ingestion (superadmin only)
+# =============================================================================
+# Memungkinkan superadmin men-trigger ingest dokumen ke knowledge_documents
+# via chat (WhatsApp/Telegram), tanpa perlu SSH/CLI manual.
+# Embedding: nomic-embed-text 768-dim via Ollama (konsisten dengan search).
+# =============================================================================
+
+_ALLOWED_INGEST_NAMESPACES = frozenset({
+    "legal_regulations",
+    "arsip_knowledge",
+    "docs_rag",
+    "archive_2025",
+    "mcp-format-standard",
+    "surat_masuk",
+    "default",
+})
+
+
+@tool
+def ingest_knowledge(
+    content: str,
+    namespace: str = "legal_regulations",
+    doc_id: str = "",
+    title: str = "",
+    pasal: str = "",
+    regulation_type: str = "",
+    year: str = "",
+    source_file: str = "",
+) -> str:
+***REMOVED***
+    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
+    Ingest (upsert) satu dokumen ke Knowledge Base MCP (public.knowledge_documents)
+    dengan embedding nomic-embed-text 768-dim via Ollama.
+
+    Gunakan tool ini jika superadmin meminta:
+    - "ingest pasal ini ke KB"
+    - "tambahkan dokumen ke knowledge base"
+    - "update pasal X di legal_regulations"
+    - "simpan teks ini ke arsip_knowledge"
+
+***REMOVED***
+        content: Isi dokumen yang akan di-embed (wajib, min 20 karakter).
+        namespace: Target namespace. Pilihan aman:
+            - "legal_regulations" (default) → UU/Perda/pasal
+            - "arsip_knowledge" → arsip surat
+            - "docs_rag" → dokumentasi internal
+            - "archive_2025" → arsip 2025
+            - "default" → umum
+        doc_id: ID unik dokumen. Jika kosong, di-generate otomatis dari namespace+hash.
+        title: Judul dokumen (disimpan di metadata).
+        pasal: Nomor pasal (mis. "343") — penting untuk re-ranking retrieval.
+        regulation_type: Jenis regulasi (uu, perpres, permen, perda, dll).
+        year: Tahun regulasi (mis. "2014").
+        source_file: Nama/path file sumber (opsional).
+
+    Returns:
+        String status sukses/gagal + doc_id + namespace + dimensi embedding.
+***REMOVED***
+    import hashlib
+    import json as _json
+    from datetime import datetime as _dt
+
+    print(f"[Ingest Tool] namespace={namespace} doc_id={doc_id or '(auto)'} content_len={len(content or '')}")
+
+    if not content or not isinstance(content, str) or len(content.strip()) < 20:
+        return "Error: content wajib diisi minimal 20 karakter."
+
+    ns = (namespace or "legal_regulations").strip()
+    if ns not in _ALLOWED_INGEST_NAMESPACES:
+        return (
+            f"Error: namespace '{ns}' tidak diizinkan. "
+            f"Pilih salah satu: {', '.join(sorted(_ALLOWED_INGEST_NAMESPACES))}"
+        )
+
+    # Generate doc_id jika kosong
+    if not doc_id or not doc_id.strip():
+        content_hash = hashlib.md5(content.strip().encode("utf-8")).hexdigest()[:12]
+        if pasal:
+            doc_id = f"{ns}_pasal_{pasal.strip()}_{content_hash}"
+        else:
+            doc_id = f"{ns}_{content_hash}"
+    doc_id = doc_id.strip()
+
+    # Generate embedding (nomic-embed-text 768-dim — sama dengan search_mcp_knowledge)
+    embedding = generate_embedding(content.strip())
+    if not embedding:
+        return "Error: gagal generate embedding via Ollama (nomic-embed-text). Pastikan Ollama running."
+    if len(embedding) != 768:
+        return f"Error: dimensi embedding tidak valid ({len(embedding)}), diharapkan 768."
+
+    embedding_str = "[" + ",".join(str(f) for f in embedding) + "]"
+
+    metadata = {
+        "type": "regulation" if ns == "legal_regulations" else "document",
+        "ingested_via": "chat_tool_task067",
+        "ingested_at": _dt.now().isoformat(),
+    }
+    if title:
+        metadata["title"] = title
+    if pasal:
+        metadata["pasal"] = str(pasal).strip()
+    if regulation_type:
+        metadata["regulation_type"] = regulation_type
+    if year:
+***REMOVED***
+            metadata["year"] = int(year)
+        except (TypeError, ValueError):
+            metadata["year"] = year
+    if source_file:
+        metadata["source_file"] = source_file
+
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    INSERT INTO knowledge_documents (id, content, embedding, metadata, namespace)
+                    VALUES (%s, %s, %s::vector, %s::jsonb, %s)
+                    ON CONFLICT (id) DO UPDATE SET
+                        content = EXCLUDED.content,
+                        embedding = EXCLUDED.embedding,
+                        metadata = EXCLUDED.metadata,
+                        namespace = EXCLUDED.namespace
+            ***REMOVED***, (doc_id, content.strip(), embedding_str, _json.dumps(metadata), ns))
+                conn.commit()
+
+                # Verifikasi
+                cur.execute(
+                    "SELECT id, namespace, metadata->>'pasal' AS pasal, vector_dims(embedding) AS dims "
+                    "FROM knowledge_documents WHERE id = %s",
+                    (doc_id,),
+                )
+                row = cur.fetchone()
+
+        return (
+            f"✅ Ingest berhasil!\n"
+            f"- doc_id: {row[0]}\n"
+            f"- namespace: {row[1]}\n"
+            f"- pasal: {row[2] or '-'}\n"
+            f"- embedding_dims: {row[3]}\n"
+            f"- content_chars: {len(content.strip())}\n"
+            f"- mode: UPSERT (insert or update)\n"
+            f"Dokumen siap dicari via search_mcp_knowledge."
+        )
+    except Exception as e:
+        print(f"[Ingest Tool] Error: {e}")
+        return f"Error saat ingest ke database: {e}"
+
+
+@tool
+def list_knowledge_namespaces() -> str:
+***REMOVED***
+    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
+    Tampilkan daftar namespace di knowledge_documents beserta jumlah dokumen.
+    Berguna sebelum ingest untuk memastikan target namespace benar.
+***REMOVED***
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    SELECT namespace, COUNT(*) AS cnt
+                    FROM knowledge_documents
+                    GROUP BY namespace
+                    ORDER BY cnt DESC
+            ***REMOVED***)
+                rows = cur.fetchall()
+        if not rows:
+            return "Knowledge base kosong (tidak ada namespace)."
+        result = "📚 Namespace Knowledge Base:\n"
+        total = 0
+        for ns, cnt in rows:
+            result += f"- {ns}: {cnt} dokumen\n"
+            total += cnt
+        result += f"\nTotal: {total} dokumen"
+        return result
+    except Exception as e:
+        return f"Error query namespaces: {e}"

@@ -76,6 +76,10 @@ from mcp_tools import (
     get_backend_status,
     extract_durable_memory,   # TASK-055 Fase 2
     list_durable_memory,      # TASK-055 Fase 2
+    set_kb_query_context,     # TASK-065
+    _log_kb_query,            # TASK-065
+    ingest_knowledge,         # TASK-067
+    list_knowledge_namespaces,  # TASK-067
 )
 
 # --- Tools ---
@@ -268,7 +272,13 @@ Jawab dengan informasi waktu yang akurat ini.
             # --- ROLE-BASED TOOLS (SUPERADMIN ONLY) ---
             user_segment = USER_SEGMENTS.get(state['user_id'], "default")
             if user_segment == "superadmin":
-                tools.extend([sync_google_contacts, list_synced_contacts, save_ltm_memory, search_ltm_memory, sync_whatsapp_contacts, sync_all_contacts, sync_contacts, extract_durable_memory, list_durable_memory])
+                tools.extend([
+                    sync_google_contacts, list_synced_contacts,
+                    save_ltm_memory, search_ltm_memory,
+                    sync_whatsapp_contacts, sync_all_contacts, sync_contacts,
+                    extract_durable_memory, list_durable_memory,
+                    ingest_knowledge, list_knowledge_namespaces,  # TASK-067
+                ])
                  
             agent = create_react_agent(llm, tools=tools)
             
@@ -310,13 +320,36 @@ Examples:
             # ============ TASK-064: Recency injection untuk regulasi ============
             messages_for_agent = [sys_msg] + list(state['messages'])
             last_user_msg = state['messages'][-1].content if state['messages'] else ""
-            if detect_regulation_keywords(last_user_msg):
+            keyword_detected = detect_regulation_keywords(last_user_msg)
+            if keyword_detected:
                 print(f"[Agent] Regulation keyword detected in: '{last_user_msg[:80]}...' — injecting recency instruction")
                 messages_for_agent.append(HumanMessage(content=build_regulation_injection()))
             # =====================================================================
 
+            # TASK-065: Set konteks observability untuk search_mcp_knowledge
+            set_kb_query_context(
+                user_id=state.get('user_id'),
+                platform=state.get('platform'),
+                raw_user_message=last_user_msg,
+                keyword_detected=keyword_detected,
+            )
+
             result = agent.invoke({"messages": messages_for_agent})
             response = result["messages"][-1].content
+
+            # TASK-065: Deteksi fallback — LLM tidak panggil tool meski keyword regulasi terdeteksi
+            if keyword_detected and "<function=search_mcp_knowledge>" not in response:
+                print(f"[KB Observability] FALLBACK detected: keyword match but no search_mcp_knowledge tool call")
+                _log_kb_query(
+                    query=last_user_msg,
+                    namespace="",
+                    tool_called=False,
+                    result_count=0,
+                    top_pasal="",
+                    top_similarity=None,
+                    response_time_ms=0,
+                    fallback_reason="llm_did_not_call_search_mcp_knowledge"
+                )
         except Exception as e:
             response = f"(Error pada model Agentic: {e})"
     else:
