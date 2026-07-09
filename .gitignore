@@ -112,3 +112,16 @@ mcp-unified/integrations/telegram/telegram_messages.json
 mcp-unified/.serena/
 # Auto-remediated state files
 *_messages.json
+
+# Self-contained sub-repositories (managed independently with their own .git)
+services/whatsapp-bot-ai/
+
+# Local brain database & ad-hoc testing scripts (not part of repo)
+brain/*.sqlite
+test_*.py
+!tests/
+scratch_ltm*.py
+scratch_ltm*.json
+scratch_update_sync.py
+# Cline IDE auto-generated rules file
+.clinerules
