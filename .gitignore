@@ -132,4 +132,5 @@ scratch/
 *.db
 *.pid.stale
 playwright_state.json
-services/ai-orchestrator/rbac_contacts.json
+services/ai-orchestrator/rbac_contacts.json*
+blackbox_mcp_settings.json
