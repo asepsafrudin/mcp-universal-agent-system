@@ -1,5 +1,5 @@
 {
-    "last_updated": "2026-07-09T19:34:11.105683+07:00",
+    "last_updated": "2026-07-17T17:21:00+07:00",
     "structure_version": "2.0",
     "active_tasks": [
         {
@@ -7,6 +7,54 @@
             "title": "NSPK Inventory UU 23/2014 (2014-2025)",
             "file": "tasks/04_backlog/TASK-034-nspk-inventory-uu23.md",
             "progress": "100%"
+        },
+        {
+            "id": "TASK-090",
+            "title": "RAG & Retrieval Hardening — Epic",
+            "file": "tasks/04_backlog/TASK-090-rag-retrieval-hardening-epic.md",
+            "progress": "Wave 1 selesai (091, 092, 096)"
+        },
+        {
+            "id": "TASK-097",
+            "title": "Invalidasi SemanticQueryCache saat write",
+            "file": "tasks/04_backlog/TASK-097-semantic-cache-invalidation.md",
+            "progress": "0% (Wave 2 menunggu)"
+        },
+        {
+            "id": "TASK-098",
+            "title": "Pindahkan two_way_contacts_sync ke repo",
+            "file": "tasks/04_backlog/TASK-098-pindahkan-two-way-sync-script.md",
+            "progress": "0% (Wave 2 menunggu)"
+        },
+        {
+            "id": "TASK-099",
+            "title": "Unified Retrieval Module (konsolidasi 4 implementasi + hybrid tsvector/RRF)",
+            "file": "tasks/04_backlog/TASK-099-unified-retrieval-module.md",
+            "progress": "0% (Wave 3 menunggu)"
+        },
+        {
+            "id": "TASK-100",
+            "title": "Routing deterministik pasal (ghs_ad_art + UU23 static)",
+            "file": "tasks/04_backlog/TASK-100-deterministic-pasal-routing.md",
+            "progress": "0% (Wave 3 menunggu)"
+        },
+        {
+            "id": "TASK-101",
+            "title": "Reranker multilingual + golden-set eval + kalibrasi threshold",
+            "file": "tasks/04_backlog/TASK-101-reranker-golden-set-eval.md",
+            "progress": "0% (Wave 4 menunggu)"
+        },
+        {
+            "id": "TASK-102",
+            "title": "Migrasi embedding multilingual (bge-m3) + unifikasi dimensi",
+            "file": "tasks/04_backlog/TASK-102-migrasi-embedding-multilingual.md",
+            "progress": "0% (Wave 4 menunggu)"
+        },
+        {
+            "id": "TASK-103",
+            "title": "Chunking & ingestion improvements (sentence-aware, arsip tail, incremental)",
+            "file": "tasks/04_backlog/TASK-103-chunking-ingestion-improvements.md",
+            "progress": "0% (Wave 4 menunggu)"
         }
     ],
     "completed_tasks": [
@@ -194,6 +242,24 @@
             "id": "TASK-ENV-MIGRATION-2026-07-07",
             "title": "Environment Migration 2026-07-07",
             "file": "tasks/02_completed/TASK-ENV-MIGRATION-2026-07-07/README.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-091",
+            "title": "Purge Secrets & Repo Hygiene (Keamanan)",
+            "file": "tasks/01_active/TASK-091-secrets-purge-repo-hygiene.md",
+            "progress": "100% (091-A/B/C/D selesai; 091-E manual user)"
+        },
+        {
+            "id": "TASK-092",
+            "title": "Fix Filter Namespace di knowledge_service Telegram",
+            "file": "tasks/04_backlog/TASK-092-fix-namespace-filter-telegram.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-096",
+            "title": "Authz Admin GHS Berbasis Segment (Bukan Substring Nama)",
+            "file": "tasks/04_backlog/TASK-096-authz-admin-ghs-segment.md",
             "progress": "100%"
         }
     ],
