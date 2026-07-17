@@ -37,7 +37,7 @@ PG_HOST = os.getenv("POSTGRES_HOST", "localhost")
 PG_PORT = os.getenv("POSTGRES_PORT", "5433")
 PG_DB = os.getenv("POSTGRES_DB", "mcp_knowledge")
 PG_USER = os.getenv("POSTGRES_USER", "mcp_user")
-PG_PASSWORD = os.getenv("POSTGRES_PASSWORD", "REMOVED_SECRET")
+PG_PASSWORD = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 
 # Google Drive Configuration
 GDRIVE_FOLDER_ID = os.getenv("GDRIVE_FOLDER_ID")

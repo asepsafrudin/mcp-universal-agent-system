@@ -40,7 +40,7 @@ def get_db_url():
     url = os.getenv("DATABASE_URL")
     if not url:
         # Fallback to default
-        return "postgresql://mcp_user:REMOVED_SECRET@localhost:5433/mcp_knowledge"
+        return f"postgresql://mcp_user:{os.getenv('PG_PASSWORD') or os.getenv('POSTGRES_PASSWORD')}@localhost:5433/mcp_knowledge"
     return url
 
 def run_audit():

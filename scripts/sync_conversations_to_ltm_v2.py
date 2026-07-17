@@ -45,7 +45,7 @@ DB_CONFIG = {
     "host": "localhost",
     "port": 5433,
     "user": "mcp_user",
-    "password": "REMOVED_SECRET",
+    "password": (os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")),
     "dbname": "mcp_knowledge",
 }
 

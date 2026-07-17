@@ -10,7 +10,7 @@ DB_CONFIG = {
     "port": int(os.getenv("PG_PORT", "5433")),
     "dbname": os.getenv("PG_DATABASE", "mcp_knowledge"),
     "user": os.getenv("PG_USER", "mcp_user"),
-    "password": os.getenv("PG_PASSWORD", "REMOVED_SECRET"),
+    "password": os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD"),
 }
 
 conn_str = " ".join([f"{k}={v}" for k, v in DB_CONFIG.items()])

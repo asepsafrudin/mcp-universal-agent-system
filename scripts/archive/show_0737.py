@@ -6,7 +6,7 @@ from scripts.load_env import load_env
 load_env()
 conn = psycopg.connect(
     host=os.getenv("PG_HOST", "localhost"), port=int(os.getenv("PG_PORT", "5433")),
-    dbname=os.getenv("PG_DATABASE", "mcp_knowledge"), user=os.getenv("PG_USER", "mcp_user"), password=os.getenv("PG_PASSWORD", "REMOVED_SECRET")
+    dbname=os.getenv("PG_DATABASE", "mcp_knowledge"), user=os.getenv("PG_USER", "mcp_user"), password=os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 )
 cur = conn.cursor()
 cur.execute("SELECT file_name, extracted_text FROM public.vision_results WHERE id = '468b7edb-0fed-436e-88be-741341435707'")

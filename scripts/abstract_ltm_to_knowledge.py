@@ -18,7 +18,7 @@ DB_PARAMS = {
     'port': os.environ.get("POSTGRES_PORT", 5433),
     'dbname': os.environ.get("POSTGRES_DB", "mcp_knowledge"),
     'user': os.environ.get("POSTGRES_USER", "mcp_user"),
-    'password': os.environ.get("POSTGRES_PASSWORD", "REMOVED_SECRET")
+    'password': os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 }
 
 def get_vertex_client():

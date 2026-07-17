@@ -51,7 +51,7 @@ from scripts.load_env import load_env
     DB_PORT = os.getenv("PG_PORT", "5433")
     DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
     DB_USER = os.getenv("PG_USER", "mcp_user")
-    DB_PASSWORD = os.getenv("PG_PASSWORD", "REMOVED_SECRET")
+    DB_PASSWORD = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
     
     conn = psycopg.connect(
         host=DB_HOST, port=int(DB_PORT),

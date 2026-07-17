@@ -16,7 +16,7 @@ db_host = os.getenv("PG_HOST", "localhost")
 db_port = os.getenv("PG_PORT", "5433")
 db_name = os.getenv("PG_DATABASE", "mcp_knowledge")
 db_user = os.getenv("PG_USER", "mcp_user")
-db_password = os.getenv("PG_PASSWORD", "REMOVED_SECRET")
+db_password = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 
 def main():
     print("=== Memulai Optimasi RAG (HNSW + Quantization) ===")

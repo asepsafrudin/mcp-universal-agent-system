@@ -125,3 +125,11 @@ scratch_ltm*.json
 scratch_update_sync.py
 # Cline IDE auto-generated rules file
 .clinerules
+
+# Security - TASK-091 secrets purge
+config/local/
+scratch/
+*.db
+*.pid.stale
+playwright_state.json
+services/ai-orchestrator/rbac_contacts.json

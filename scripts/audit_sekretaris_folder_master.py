@@ -1,8 +1,9 @@
+import os
 import psycopg2
 import re
 import json
 
-DB_CONFIG = "postgresql://mcp_user:REMOVED_SECRET@localhost:5433/mcp_knowledge"
+DB_CONFIG = f"postgresql://mcp_user:{os.getenv('PG_PASSWORD') or os.getenv('POSTGRES_PASSWORD')}@localhost:5433/mcp_knowledge"
 
 def clean_ocr_text(text):
     # Remove trailing + and spaces from psql-like output

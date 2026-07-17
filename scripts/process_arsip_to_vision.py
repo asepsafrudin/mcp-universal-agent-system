@@ -37,7 +37,7 @@ DB_HOST = os.getenv("PG_HOST", "localhost")
 DB_PORT = os.getenv("PG_PORT", "5433")
 DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
 DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASSWORD = os.getenv("PG_PASSWORD", "REMOVED_SECRET")
+DB_PASSWORD = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 
 TOKEN_FILE = "/home/aseps/MCP/config/credentials/google/token_user.json"
 CLIENT_SECRET_FILE = "/home/aseps/MCP/config/credentials/google/client_secret_501243520118-u0oressl06tm82ai5m9ukpbtsosr4s0v.apps.googleusercontent.com.json"

@@ -22,7 +22,7 @@ DB_CONFIG = {
     "port": os.getenv("POSTGRES_PORT", "5433"),
     "database": os.getenv("POSTGRES_DB", "mcp_knowledge"),
     "user": os.getenv("POSTGRES_USER", "mcp_user"),
-    "password": os.getenv("POSTGRES_PASSWORD", "REMOVED_SECRET"),
+    "password": os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD"),
 }
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")

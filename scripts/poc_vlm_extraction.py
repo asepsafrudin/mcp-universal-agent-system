@@ -21,7 +21,7 @@ DB_HOST = os.getenv("PG_HOST", "localhost")
 DB_PORT = os.getenv("PG_PORT", "5433")
 DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
 DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASSWORD = os.getenv("PG_PASSWORD", "REMOVED_SECRET")
+DB_PASSWORD = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "llava:latest"

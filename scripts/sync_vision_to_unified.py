@@ -10,7 +10,7 @@ from datetime import datetime
 sys.path.append("/home/aseps/MCP")
 sys.path.append("/home/aseps/MCP/core/mcp-unified")
 
-DB_CONFIG = "postgresql://mcp_user:REMOVED_SECRET@localhost:5433/mcp_knowledge"
+DB_CONFIG = f"postgresql://mcp_user:{os.getenv('PG_PASSWORD') or os.getenv('POSTGRES_PASSWORD')}@localhost:5433/mcp_knowledge"
 
 def sync_vision_to_unified():
     print("🔄 Starting Sync: Vision Results -> Unified Correspondence...")

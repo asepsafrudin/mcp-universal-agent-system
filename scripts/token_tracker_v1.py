@@ -36,7 +36,7 @@ DB_CONFIG = {
     "host": os.getenv("POSTGRES_HOST", "localhost"),
     "port": int(os.getenv("POSTGRES_PORT", "5433")),
     "user": os.getenv("POSTGRES_USER", "mcp_user"),
-    "password": os.getenv("POSTGRES_PASSWORD", "REMOVED_SECRET"),
+    "password": os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD"),
     "dbname": os.getenv("POSTGRES_DB", "mcp_knowledge"),
 }
 

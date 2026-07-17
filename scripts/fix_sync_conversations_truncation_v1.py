@@ -56,7 +56,7 @@ PATCHED_REPLACEMENT = '''        # PATCHED (v2 chunked strategy) - 2026-07-07
                 import psycopg as _psy
                 _conn = _psy.connect(**{
                     "host": "localhost", "port": 5433,
-                    "user": "mcp_user", "password": "REMOVED_SECRET",
+                    "user": "mcp_user", "password": (os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")),
                     "dbname": "mcp_knowledge"
                 })
                 parent_key = f"antigravity_conv_{conv_id}_v2"

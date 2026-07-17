@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """
+import os
 [Quick-Win #2] Verify Conversation Log Completeness
 Tanggal: 7 Juli 2026
 Trigger: docs/ltm-token-efficiency-audit-2026-07-07.md (Quick-Win #2)
@@ -22,7 +23,7 @@ DB_CONFIG = {
     "host": "localhost",
     "port": 5433,
     "user": "mcp_user",
-    "password": "REMOVED_SECRET",
+    "password": (os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")),
     "dbname": "mcp_knowledge",
 }
 

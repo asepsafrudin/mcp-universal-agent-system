@@ -17,7 +17,7 @@ DB_HOST = os.getenv("PG_HOST", "localhost")
 DB_PORT = os.getenv("PG_PORT", "5433")
 DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
 DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASSWORD = os.getenv("PG_PASSWORD", "REMOVED_SECRET")
+DB_PASSWORD = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 
 ROOT_DIR = "/mnt/c/Users/aseps/OneDrive/PUU BANGDA/PUU 2025/Dokumentasi"
 

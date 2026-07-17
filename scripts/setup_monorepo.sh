@@ -93,7 +93,7 @@ done
 
 info "9. Cek PostgreSQL mcp_knowledge (port 5433)..."
 if command -v psql >/dev/null 2>&1; then
-  if PGPASSWORD=REMOVED_SECRET psql -h localhost -p 5433 -U mcp_user -d mcp_knowledge -c "SELECT 1" >/dev/null 2>&1; then
+  if PGPASSWORD=${PG_PASSWORD:-${POSTGRES_PASSWORD}} psql -h localhost -p 5433 -U mcp_user -d mcp_knowledge -c "SELECT 1" >/dev/null 2>&1; then
     ok "  PostgreSQL mcp_knowledge: connected"
   else
     warn "  PostgreSQL mcp_knowledge: tidak bisa connect"
