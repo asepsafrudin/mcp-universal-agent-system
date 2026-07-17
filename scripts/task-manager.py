@@ -26,7 +26,7 @@ DOCS_DIR = BASE_DIR / "docs"
 
 
 def get_task_file(task_num: int) -> Path:
-***REMOVED***Find task file by number."""
+    """Find task file by number."""
     pattern = f"TASK-{task_num:03d}-*.md"
     
     # Search in active, backlog, completed
@@ -40,12 +40,12 @@ def get_task_file(task_num: int) -> Path:
 
 
 def get_status_file(task_num: int) -> Path:
-***REMOVED***Get status file path."""
+    """Get status file path."""
     return STATUS_DIR / f"TASK-{task_num:03d}-status.md"
 
 
 def list_tasks(json_output: bool = False):
-***REMOVED***List all tasks with their status."""
+    """List all tasks with their status."""
     if not json_output:
         print("=" * 60)
         print("TASK LIST")
@@ -79,7 +79,7 @@ def list_tasks(json_output: bool = False):
 
 
 def show_status(task_num: int):
-***REMOVED***Show detailed status of a task."""
+    """Show detailed status of a task."""
     task_file = get_task_file(task_num)
     status_file = get_status_file(task_num)
     
@@ -123,7 +123,7 @@ def show_status(task_num: int):
 
 
 def create_status_file(task_num: int):
-***REMOVED***Create a new status file for a task."""
+    """Create a new status file for a task."""
     task_file = get_task_file(task_num)
     if not task_file:
         print(f"❌ Task file TASK-{task_num:03d} not found")
@@ -176,7 +176,7 @@ None.
 
 
 def update_status(task_num: int, new_status: str, sync_ltm: bool = True):
-***REMOVED***Update task status dengan optional LTM sync."""
+    """Update task status dengan optional LTM sync."""
     status_file = get_status_file(task_num)
     
     if not status_file.exists():
@@ -212,7 +212,7 @@ def update_status(task_num: int, new_status: str, sync_ltm: bool = True):
 
 
 def sync_ltm(full_sync: bool = False):
-***REMOVED***Sync tasks to LTM database."""
+    """Sync tasks to LTM database."""
     print("=" * 60)
     print("LTM SYNC")
     print("=" * 60)
@@ -232,7 +232,7 @@ def sync_ltm(full_sync: bool = False):
 
 
 def audit_tasks(json_output: bool = False):
-***REMOVED***Audit all tasks for inconsistencies."""
+    """Audit all tasks for inconsistencies."""
     if not json_output:
         print("=" * 60)
         print("TASK AUDIT REPORT")
