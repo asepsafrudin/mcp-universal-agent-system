@@ -123,6 +123,7 @@ def find_incomplete_conversations(conn) -> List[Dict]:
             SELECT key, content, LENGTH(content) as size, created_at
             FROM memories
             WHERE namespace = 'agent_conversations'
+              AND (metadata->>'type' IS NULL OR metadata->>'type' = 'conversation_summary')
             ORDER BY created_at DESC;
     ***REMOVED***)
         for key, content, size, created_at in cur.fetchall():

@@ -147,7 +147,7 @@ Script untuk sinkronisasi berkala antara file LTM dan PostgreSQL:
 ```
 
 Proses sync:
-1. `sync_ltm_to_postgres.py` — File `.ltm_memory.json` → PostgreSQL tabel `ltm_memory`
+1. `sync_ltm_to_postgres.py` — Semua file JSON di `storage/admin_data/ltm_snapshots/` → PostgreSQL tabel `ltm_memory`
 2. `insert_telegram_ltm.py` — Data Telegram bot → PostgreSQL
 
 ### 4.2 Manual Sync

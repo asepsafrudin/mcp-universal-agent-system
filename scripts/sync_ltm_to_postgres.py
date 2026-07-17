@@ -21,84 +21,81 @@ DB_CONFIG = {
     "password": os.getenv("POSTGRES_PASSWORD", "")
 }
 
-LTM_FILE = Path("/home/aseps/MCP/.ltm_memory.json")
+LTM_DIR = Path("/home/aseps/MCP/storage/admin_data/ltm_snapshots")
 
 
 def sync_ltm_to_postgres():
 ***REMOVED***Sync LTM data to PostgreSQL"""
-    if not LTM_FILE.exists():
-        print(f"❌ LTM file not found: {LTM_FILE}")
+    if not LTM_DIR.exists():
+        print(f"❌ LTM directory not found: {LTM_DIR}")
         return False
     
-    # Read LTM file
-    with open(LTM_FILE, 'r') as f:
-        ltm_data = json.load(f)
+    json_files = list(LTM_DIR.glob("*.json"))
+    if not json_files:
+        print(f"⚠️ No JSON files found in {LTM_DIR}")
+        return True
     
     # Connect to database
     conn = psycopg2.connect(**DB_CONFIG)
     cursor = conn.cursor()
     
+    success_count = 0
     try:
-        # Extract main session data
-        session_id = ltm_data.get('session_id', 'default_session')
-        project = ltm_data.get('project', 'MCP Unified')
-        status = ltm_data.get('status', 'ACTIVE')
-        timestamp = ltm_data.get('timestamp', datetime.now().isoformat())
-        
-        # Prepare data for insert
-        data = {
-            'session_id': session_id,
-            'project': project,
-            'status': status,
-            'timestamp': timestamp,
-            'data': ltm_data
-        }
-        
-        # Insert or update
-        cursor.execute("""
-            INSERT INTO ltm_memory (session_id, project, status, timestamp, data)
-            VALUES (%s, %s, %s, %s, %s)
-            ON CONFLICT (session_id) DO UPDATE SET
-                project = EXCLUDED.project,
-                status = EXCLUDED.status,
-                timestamp = EXCLUDED.timestamp,
-                data = EXCLUDED.data,
-                updated_at = CURRENT_TIMESTAMP
-    ***REMOVED***, (session_id, project, status, timestamp, Json(ltm_data)))
-        
+        for file_path in json_files:
+    ***REMOVED***
+                with open(file_path, 'r') as f:
+                    ltm_data = json.load(f)
+                
+                # Extract main session data
+                session_id = ltm_data.get('session_id', 'default_session')
+                project = ltm_data.get('project', 'MCP Unified')
+                status = ltm_data.get('status', 'ACTIVE')
+                timestamp = ltm_data.get('timestamp', datetime.now().isoformat())
+                
+                # Insert or update
+                cursor.execute("""
+                    INSERT INTO ltm_memory (session_id, project, status, timestamp, data)
+                    VALUES (%s, %s, %s, %s, %s)
+                    ON CONFLICT (session_id) DO UPDATE SET
+                        project = EXCLUDED.project,
+                        status = EXCLUDED.status,
+                        timestamp = EXCLUDED.timestamp,
+                        data = EXCLUDED.data,
+                        updated_at = CURRENT_TIMESTAMP
+            ***REMOVED***, (session_id, project, status, timestamp, Json(ltm_data)))
+                
+                print(f"✅ Synced: {file_path.name} (Session: {session_id})")
+                
+                # Also insert telegram bot activation as separate entry
+                if 'telegram_bot_activation_2026_03_03' in ltm_data:
+                    telegram_data = ltm_data['telegram_bot_activation_2026_03_03']
+                    cursor.execute("""
+                        INSERT INTO ltm_memory (session_id, project, status, timestamp, data)
+                        VALUES (%s, %s, %s, %s, %s)
+                        ON CONFLICT (session_id) DO UPDATE SET
+                            project = EXCLUDED.project,
+                            status = EXCLUDED.status,
+                            timestamp = EXCLUDED.timestamp,
+                            data = EXCLUDED.data,
+                            updated_at = CURRENT_TIMESTAMP
+                ***REMOVED***, (
+                        'telegram_bot_activation_2026_03_03',
+                        'Telegram Bot MCP',
+                        telegram_data.get('status', 'ACTIVE'),
+                        telegram_data.get('timestamp', datetime.now().isoformat()),
+                        Json(telegram_data)
+                    ))
+                    print(f"✅ Telegram bot activation synced separately for {file_path.name}")
+                    
+                success_count += 1
+            except Exception as fe:
+                print(f"❌ Error processing file {file_path.name}: {fe}")
+                
         conn.commit()
-        print(f"✅ LTM data synced to PostgreSQL")
-        print(f"   Session: {session_id}")
-        print(f"   Project: {project}")
-        print(f"   Status: {status}")
-        print(f"   Timestamp: {timestamp}")
-        
-        # Also insert telegram bot activation as separate entry
-        if 'telegram_bot_activation_2026_03_03' in ltm_data:
-            telegram_data = ltm_data['telegram_bot_activation_2026_03_03']
-            cursor.execute("""
-                INSERT INTO ltm_memory (session_id, project, status, timestamp, data)
-                VALUES (%s, %s, %s, %s, %s)
-                ON CONFLICT (session_id) DO UPDATE SET
-                    project = EXCLUDED.project,
-                    status = EXCLUDED.status,
-                    timestamp = EXCLUDED.timestamp,
-                    data = EXCLUDED.data,
-                    updated_at = CURRENT_TIMESTAMP
-        ***REMOVED***, (
-                'telegram_bot_activation_2026_03_03',
-                'Telegram Bot MCP',
-                telegram_data.get('status', 'ACTIVE'),
-                telegram_data.get('timestamp', datetime.now().isoformat()),
-                Json(telegram_data)
-            ))
-            conn.commit()
-            print(f"✅ Telegram bot activation synced separately")
-        
-        return True
+        return success_count > 0
         
     except Exception as e:
-        print(f"❌ Error syncing LTM: {e}")
+        print(f"❌ Database Error syncing LTM: {e}")
         conn.rollback()
         return False
     finally:

@@ -295,6 +295,123 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
         return f"Terjadi kesalahan saat membaca database: {e}"
 
 @tool
+def search_ghs_rules(query: str) -> str:
+***REMOVED***
+    Mencari aturan perumahan, tata tertib, sanksi, denda, jadwal ronda, hak, dan kewajiban warga 
+    dari dokumen AD/ART Perumahan Griya Hasanah Sukaasih (GHS).
+
+    Gunakan alat ini setiap kali warga GHS bertanya tentang:
+    - Aturan, tata tertib, denda, iuran bulanan, ronda, atau sanksi di perumahan GHS.
+    - Hak dan kewajiban warga perumahan.
+    - Struktur organisasi paguyuban GHS.
+    - Prosedur atau kesepakatan warga lainnya yang tertuang di AD/ART GHS.
+
+***REMOVED***
+        query: Pertanyaan atau kata kunci pencarian (mis. "berapa denda terlambat ronda", "aturan iuran bulanan")
+
+    Returns:
+        String berisi pasal-pasal AD/ART GHS yang paling relevan dengan pertanyaan beserta sitasinya.
+***REMOVED***
+    start_time = time.time()
+    print(f"[GHS Rules Tool] Mencari aturan GHS untuk query: '{query}'")
+
+    # 1. Ubah query menjadi vektor (768-dim via Ollama nomic-embed-text)
+    embedding = generate_embedding(query)
+    if not embedding:
+        return "Gagal menghubungi mesin embedding (Ollama). Pencarian dibatalkan."
+
+    # 2. Format embedding menjadi string pgvector
+    embedding_str = "[" + ",".join(str(f) for f in embedding) + "]"
+
+    # 3. Cari di PostgreSQL dengan namespace = 'ghs_rbac'
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    SELECT
+                        content,
+                        metadata,
+                        1 - (embedding <=> %s::vector) AS similarity
+                    FROM knowledge_documents
+                    WHERE 1 - (embedding <=> %s::vector) >= 0.55
+                      AND namespace = 'ghs_rbac'
+                    ORDER BY embedding <=> %s::vector
+                    LIMIT 3
+            ***REMOVED***, (embedding_str, embedding_str, embedding_str))
+
+                rows = cur.fetchall()
+
+                # Fallback 1: Lower similarity threshold to 0.40
+                if not rows:
+                    print(f"[GHS Rules Tool] No results for threshold 0.55. Lowering threshold to 0.40...")
+                    cur.execute("""
+                        SELECT
+                            content,
+                            metadata,
+                            1 - (embedding <=> %s::vector) AS similarity
+                        FROM knowledge_documents
+                        WHERE 1 - (embedding <=> %s::vector) >= 0.40
+                          AND namespace = 'ghs_rbac'
+                        ORDER BY embedding <=> %s::vector
+                        LIMIT 3
+                ***REMOVED***, (embedding_str, embedding_str, embedding_str))
+                    rows = cur.fetchall()
+
+                # Fallback 2: Keyword search (ILIKE)
+                if not rows:
+                    print(f"[GHS Rules Tool] No results for threshold 0.40. Trying keyword ILIKE search...")
+                    ignore_words = {'apakah', 'kamu', 'memiliki', 'data', 'aturan', 'ghs', 'ad', 'art', 'ad/art', 'ad-art', 'dan', 'atau', 'yang', 'ada', 'di', 'dalam'}
+                    keywords = [k.strip() for k in query.lower().split() if len(k.strip()) > 2 and k.strip() not in ignore_words]
+                    if not keywords:
+                        keywords = [k.strip() for k in query.lower().split() if len(k.strip()) > 1]
+                    
+                    if keywords:
+                        like_clauses = " AND ".join("content ILIKE %s" for _ in keywords)
+                        like_params = [f"%{k}%" for k in keywords]
+                        cur.execute(f"""
+                            SELECT
+                                content,
+                                metadata,
+                                0.50 AS similarity
+                            FROM knowledge_documents
+                            WHERE namespace = 'ghs_rbac'
+                              AND {like_clauses}
+                            LIMIT 3
+                    ***REMOVED***, like_params)
+                        rows = cur.fetchall()
+
+                if not rows:
+                    return f"Tidak ditemukan aturan atau pasal AD/ART GHS yang relevan untuk query '{query}'."
+
+                result_text = f"Ditemukan {len(rows)} pasal AD/ART GHS yang relevan:\n\n"
+
+                for i, row in enumerate(rows, 1):
+                    content = row[0]
+                    metadata = row[1] or {}
+                    similarity = row[2]
+
+                    category = metadata.get("category", "")
+                    bab_num = metadata.get("bab_num", "")
+                    bab_title = metadata.get("bab_title", "")
+                    pasal = metadata.get("pasal", "")
+                    title = metadata.get("title", "")
+
+                    doc_type = "Anggaran Dasar (AD)" if category == "AD" else "Anggaran Rumah Tangga (ART)"
+                    
+                    result_text += f"[{i}] {doc_type} - {pasal}"
+                    if title and title != pasal:
+                        result_text += f" ({title})"
+                    if bab_num and bab_num != "MUKADIMAH" and bab_num is not None:
+                        result_text += f" | {bab_num} - {bab_title}"
+                    result_text += f"\nIsi:\n{content}\n"
+                    result_text += f"(Relevansi: {similarity:.2f})\n\n"
+
+                return result_text
+    except Exception as e:
+        print(f"Error querying GHS rules: {e}")
+        return f"Terjadi kesalahan saat mencari aturan GHS: {e}"
+
+@tool
 def sync_google_contacts() -> str:
 ***REMOVED***
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
@@ -491,7 +608,7 @@ def get_group_members(group_id: str) -> str:
 ***REMOVED***
     print(f"[Group Tool] Fetching members for group: {group_id}")
     try:
-        webhook_port = os.getenv("WEBHOOK_PORT", "3005")
+        webhook_port = os.getenv("WEBHOOK_PORT", "3001")
         response = requests.get(f"http://localhost:{webhook_port}/api/group/{group_id}/members", timeout=10)
         response.raise_for_status()
         data = response.json()
@@ -545,7 +662,7 @@ def sync_whatsapp_contacts() -> str:
 ***REMOVED***
     print("[Sync Tool] Menyinkronkan buku telepon langsung dari WhatsApp...")
     try:
-        webhook_port = os.getenv("WEBHOOK_PORT", "3005")
+        webhook_port = os.getenv("WEBHOOK_PORT", "3001")
         response = requests.get(f"http://localhost:{webhook_port}/api/contacts", timeout=15)
         response.raise_for_status()
         wa_contacts = response.json()
@@ -681,7 +798,7 @@ def get_recent_messages(group_id: str, limit: int = 20) -> str:
     print(f"[Chat Tool] Fetching recent messages for {group_id} (limit: {limit})")
     try:
         import requests
-        webhook_port = os.getenv("WEBHOOK_PORT", "3005")
+        webhook_port = os.getenv("WEBHOOK_PORT", "3001")
         response = requests.get(f"http://localhost:{webhook_port}/api/group/{group_id}/messages?limit={limit}", timeout=10)
         response.raise_for_status()
         
@@ -768,9 +885,10 @@ def get_backend_status() -> str:
     fastapi_running = "8001" in fastapi_check.stdout
     result_parts.append(f"📡 FastAPI Backend (port 8001): {'✅ AKTIF' if fastapi_running else '❌ TIDAK AKTIF'}")
     
-    # 2. Cek Proses Node.js WhatsApp Bot (port 3005)
-    wa_running = "3005" in fastapi_check.stdout
-    result_parts.append(f"📱 WhatsApp Bot Webhook (port 3005): {'✅ AKTIF' if wa_running else '❌ TIDAK AKTIF'}")
+    # 2. Cek Proses Node.js WhatsApp Bot (port 3001)
+    webhook_port = os.getenv("WEBHOOK_PORT", "3001")
+    wa_running = webhook_port in fastapi_check.stdout
+    result_parts.append(f"📱 WhatsApp Bot Webhook (port {webhook_port}): {'✅ AKTIF' if wa_running else '❌ TIDAK AKTIF'}")
     
     # 3. Model AI yang digunakan
     result_parts.append("")
@@ -886,6 +1004,54 @@ def sync_contacts(use_existing_json: bool = False) -> str:
             "stderr_tail": result.stderr[-500:] if result.stderr else "",
             "log_path": log_path,
             "used_existing_json": use_existing_json,
+        })
+    except subprocess.TimeoutExpired:
+        return _json.dumps({"error": "Sync timeout (>120s)"})
+    except Exception as e:
+        return _json.dumps({"error": str(e)})
+
+# =============================================================================
+# TASK-088: sync_contacts_two_way Tool — on-demand trigger dari agent (Two-way)
+# =============================================================================
+@tool
+def sync_contacts_two_way() -> str:
+***REMOVED***TASK-088: Sinkronisasi data kontak DUA ARAH dari PostgreSQL (WhatsApp) ke Google Contacts.
+
+    Berbeda dengan sync_contacts biasa yang hanya menarik data, tool ini juga
+    mendorong (push/create) kontak baru yang ada di database lokal kembali ke akun Google Contacts Anda.
+
+    Returns:
+        String summary JSON dengan jumlah kontak yang berhasil dibuat/diupdate di Google.
+***REMOVED***
+    import json as _json
+    import os as _os
+    import subprocess
+    
+    SCRIPT = "/home/aseps/.gemini/antigravity-ide/brain/65e6d448-eeb4-45cb-a6ea-0634379b536f/scratch/two_way_contacts_sync.py"
+    if not _os.path.exists(SCRIPT):
+        return _json.dumps({"error": f"Skrip two_way_contacts_sync tidak ditemukan di {SCRIPT}"})
+    
+    cmd = ["python3", SCRIPT]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        
+        # Ekstrak JSON terakhir dari output stdout jika memungkinkan
+        output_lines = result.stdout.strip().split('\n')
+        json_result = {}
+        for line in reversed(output_lines):
+            if line.startswith("{") and line.endswith("}"):
+        ***REMOVED***
+                    json_result = _json.loads(line)
+                    break
+                except:
+                    pass
+                    
+        return _json.dumps({
+            "success": result.returncode == 0,
+            "returncode": result.returncode,
+            "stdout_tail": result.stdout[-500:] if result.stdout else "",
+            "stderr_tail": result.stderr[-500:] if result.stderr else "",
+            "parsed_result": json_result
         })
     except subprocess.TimeoutExpired:
         return _json.dumps({"error": "Sync timeout (>120s)"})
@@ -1177,3 +1343,567 @@ def list_knowledge_namespaces() -> str:
         return result
     except Exception as e:
         return f"Error query namespaces: {e}"
+
+
+# =============================================================================
+# ROLE-BASED TOOLS (GHS, KELUARGA, KANTOR)
+# =============================================================================
+
+@tool
+def sync_ghs_document() -> str:
+***REMOVED***
+    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
+    Sinkronisasi berkas mentah ghs_doc.txt (Google Doc export) ke ghs_info.json menggunakan AI Parser.
+***REMOVED***
+    import subprocess
+    import sys
+    try:
+        script_path = "/home/aseps/MCP/services/ai-orchestrator/sync_ghs_doc.py"
+        res = subprocess.run([sys.executable, script_path], capture_output=True, text=True)
+        if res.returncode == 0:
+            return f"✅ Sync GHS Document sukses:\n{res.stdout}"
+        else:
+            return f"❌ Sync GHS Document gagal (exit code {res.returncode}):\n{res.stderr}"
+    except Exception as e:
+        return f"❌ Error executing sync script: {e}"
+
+
+@tool
+def get_ghs_dues(user_id: str = "", month: str = "") -> str:
+***REMOVED***
+    [Khusus Peran GHS/Superadmin] Mendapatkan status iuran warga GHS.
+    Jika user_id diberikan, tampilkan status iuran khusus warga tersebut.
+    Jika month diberikan (contoh: "juli_2026", "juni_2026"), tampilkan status untuk bulan tersebut.
+    Jika kosong, tampilkan ringkasan bulan berjalan.
+***REMOVED***
+    import json
+    import os
+    import urllib.request
+    import urllib.parse
+    from pathlib import Path
+    from datetime import datetime
+    
+    # 1. Load data lokal
+    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
+    if not path.exists():
+        return "⚠️ Data iuran GHS belum tersedia. Hubungi Superadmin untuk sinkronisasi awal."
+        
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+        dues = data.get("dues", {})
+    except Exception as e:
+        return f"❌ Error membaca data iuran lokal: {e}"
+        
+    # Bersihkan input month
+    month_clean = month.lower().strip() if month else ""
+    
+    # Jika meminta bulan yang tidak ada di data lokal 2026-2027 (seperti juni_2026 atau periode 2025), kita query Supabase langsung!
+    if month_clean:
+        # Cek apakah bulan ada di sejarah bulanan salah satu warga lokal
+        has_local_month = False
+        if dues:
+            first_warga = next(iter(dues.values()))
+            if month_clean in first_warga.get("monthly_history", {}):
+                has_local_month = True
+                
+        if not has_local_month:
+            # Cari tahu tabel Supabase mana yang harus diquery
+            parts = month_clean.split("_")
+            if len(parts) == 2 and parts[1].isdigit():
+                year = int(parts[1])
+                # Tentukan tabel
+                # Periode 2025-2026: Juli 2025 - Juni 2026
+                # Periode 2026-2027: Juli 2026 - Juni 2027
+                if (parts[0] in ("juli", "agustus", "september", "oktober", "november", "desember") and year == 2025) or \
+                   (parts[0] in ("januari", "februari", "maret", "april", "mei", "juni") and year == 2026):
+                    table_name = "Arsip Kas 2025-2026"
+                else:
+                    table_name = f"Arsip Kas {year}-{year+1}" if parts[0] in ("juli", "agustus", "september", "oktober", "november", "desember") else f"Arsip Kas {year-1}-{year}"
+                
+                print(f"[get_ghs_dues] Querying Supabase table '{table_name}' for month '{month_clean}'...")
+                
+                # Tarik data dari Supabase
+                SUPABASE_URL = os.getenv("SUPABASE_URL")
+                SUPABASE_KEY = os.getenv("SUPABASE_SECRET_KEY")
+                if SUPABASE_URL and SUPABASE_KEY:
+            ***REMOVED***
+                        url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/{urllib.parse.quote(table_name)}?select=warga,{month_clean}"
+                        req = urllib.request.Request(url, headers={'apikey': SUPABASE_KEY, 'Authorization': f'Bearer {SUPABASE_KEY}'})
+                        with urllib.request.urlopen(req) as response:
+                            sb_rows = json.loads(response.read().decode('utf-8'))
+                            
+                        # Format hasil
+                        lunas = []
+                        belum = []
+                        for r in sb_rows:
+                            w_name = r.get("warga", "")
+                            pay_val = r.get(month_clean, "")
+                            if pay_val and pay_val.strip():
+                                lunas.append(f"- {w_name}")
+                            else:
+                                belum.append(f"- {w_name}")
+                                
+                        MAX_LIST = 20
+                        res = f"💵 *Laporan Iuran GHS Periode {month_clean.upper()} (Sumber: Supabase):*\n"
+                        lunas_str = "\n".join(lunas[:MAX_LIST]) if lunas else "-"
+                        if len(lunas) > MAX_LIST:
+                            lunas_str += f"\n... (dan {len(lunas) - MAX_LIST} warga lainnya)"
+                        res += f"\n✅ *LUNAS ({len(lunas)} Warga):*\n" + lunas_str
+                        
+                        belum_str = "\n".join(belum[:MAX_LIST]) if belum else "-"
+                        if len(belum) > MAX_LIST:
+                            belum_str += f"\n... (dan {len(belum) - MAX_LIST} warga lainnya)"
+                        res += f"\n\n⚠️ *BELUM BAYAR ({len(belum)} Warga):*\n" + belum_str
+                        return res
+                    except Exception as e:
+                        return f"❌ Gagal memuat data histori dari Supabase untuk {month_clean}: {e}"
+            return f"⚠️ Periode '{month}' tidak valid atau tidak ditemukan di database."
+
+    # Pemrosesan Lokal (jika bulan ada secara lokal atau kosong)
+    clean_user = user_id.split("@")[0] if user_id else ""
+    
+    # Target month untuk summary (default bulan berjalan)
+    target_month = month_clean
+    if not target_month:
+        month_translation = {
+            "january": "januari", "february": "februari", "march": "maret", "april": "april",
+            "may": "mei", "june": "juni", "july": "juli", "august": "agustus", "september": "september",
+            "october": "oktober", "november": "november", "december": "desember"
+        }
+        eng_month = datetime.now().strftime("%B").lower()
+        year = datetime.now().strftime("%Y")
+        target_month = f"{month_translation.get(eng_month, eng_month)}_{year}"
+
+    if clean_user:
+        warga = dues.get(clean_user)
+        if not warga:
+            for k, v in dues.items():
+                if clean_user.lower() in v["name"].lower() or clean_user in k:
+                    warga = v
+                    break
+        if warga:
+            status = warga["monthly_history"].get(target_month, "")
+            status_str = "LUNAS" if status and status.strip() else "BELUM BAYAR"
+            amount = int(status.strip()) if status and status.strip().isdigit() else warga["amount"]
+            return f"💵 Status Iuran Perumahan GHS untuk {warga['name']} (Blok {warga['block']}) periode {target_month.upper()}:\n" \
+                   f"- Status: *{status_str}*\n" \
+                   f"- Jumlah: Rp {amount:,}"
+        return f"⚠️ Data iuran untuk '{user_id}' tidak ditemukan."
+        
+    res = f"💵 Ringkasan Status Iuran Perumahan GHS periode {target_month.upper()}:\n"
+    lunas = []
+    belum = []
+    for k, v in dues.items():
+        hist = v.get("monthly_history", {})
+        status = hist.get(target_month, "")
+        if status and status.strip():
+            lunas.append(f"- {v['name']} (Blok {v['block']})")
+        else:
+            belum.append(f"- {v['name']} (Blok {v['block']}) - Rp {v['amount']:,}")
+            
+    MAX_LIST = 20
+    lunas_str = "\n".join(lunas[:MAX_LIST]) if lunas else "-"
+    if len(lunas) > MAX_LIST:
+        lunas_str += f"\n... (dan {len(lunas) - MAX_LIST} warga lainnya)"
+    res += f"\n✅ *LUNAS ({len(lunas)} Warga):*\n" + lunas_str
+
+    belum_str = "\n".join(belum[:MAX_LIST]) if belum else "-"
+    if len(belum) > MAX_LIST:
+        belum_str += f"\n... (dan {len(belum) - MAX_LIST} warga lainnya)"
+    res += f"\n\n⚠️ *BELUM BAYAR ({len(belum)} Warga):*\n" + belum_str
+    return res
+
+
+@tool
+def update_ghs_dues(phone_or_block: str, status: str, amount: int = None) -> str:
+***REMOVED***
+    [Khusus Admin GHS/Superadmin] Memperbarui status pembayaran iuran warga GHS berdasarkan nomor WA, nama, atau blok.
+    Contoh status: LUNAS, BELUM BAYAR.
+***REMOVED***
+    import json
+    from pathlib import Path
+    from datetime import datetime
+    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
+    if not path.exists():
+        return "❌ Error: Data GHS belum terinisialisasi. Jalankan sync terlebih dahulu."
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+        dues = data.get("dues", {})
+        
+        target_key = None
+        phone_clean = phone_or_block.split("@")[0]
+        
+        # 1. Match by phone key
+        if phone_clean in dues:
+            target_key = phone_clean
+        else:
+            # 2. Match by block or name
+            for k, v in dues.items():
+                if phone_or_block.lower() == v["block"].lower() or phone_or_block.lower() in v["name"].lower():
+                    target_key = k
+                    break
+        
+        if not target_key:
+            return f"❌ Warga dengan identitas '{phone_or_block}' tidak ditemukan."
+            
+        # Update
+        status_upper = status.upper()
+        dues[target_key]["status"] = status_upper
+        if status_upper == "LUNAS":
+            dues[target_key]["last_paid"] = datetime.now().strftime("%Y-%m-%d")
+        else:
+            dues[target_key]["last_paid"] = None
+            
+        if amount is not None:
+            dues[target_key]["amount"] = amount
+            
+        data["dues"] = dues
+        with open(path, "w") as f:
+            json.dump(data, f, indent=2)
+            
+        warga = dues[target_key]
+        return f"✅ Berhasil memperbarui iuran GHS:\n" \
+               f"- Nama: {warga['name']} (Blok {warga['block']})\n" \
+               f"- Status Baru: *{warga['status']}*\n" \
+               f"- Tanggal Bayar: {warga['last_paid'] or '-'}\n" \
+               f"- Jumlah: Rp {warga['amount']:,}"
+    except Exception as e:
+        return f"❌ Error memperbarui iuran: {e}"
+
+
+@tool
+def get_ronda_schedule() -> str:
+***REMOVED***
+    [Khusus Peran GHS/Superadmin] Mendapatkan jadwal ronda malam komplek GHS terbaru.
+***REMOVED***
+    import json
+    from pathlib import Path
+    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
+    if not path.exists():
+        return "⚠️ Data ronda GHS belum tersedia."
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+        schedule = data.get("ronda_schedule", {})
+        
+        res = "🌙 Jadwal Ronda Malam Perumahan GHS:\n"
+        for day, members in schedule.items():
+            members_str = ", ".join(members) if members else "(Tidak ada jadwal)"
+            res += f"- *{day}:* {members_str}\n"
+        return res
+    except Exception as e:
+        return f"❌ Error membaca jadwal ronda: {e}"
+
+
+@tool
+def update_ghs_ronda(day: str, name_to_add: str = None, name_to_remove: str = None) -> str:
+***REMOVED***
+    [Khusus Admin GHS/Superadmin] Memperbarui petugas ronda pada hari tertentu (Senin - Minggu).
+    Bisa menambahkan atau menghapus nama petugas.
+***REMOVED***
+    import json
+    from pathlib import Path
+    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
+    if not path.exists():
+        return "❌ Error: Data GHS belum terinisialisasi."
+        
+    day_capitalized = day.capitalize()
+    valid_days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+    if day_capitalized not in valid_days:
+        return f"❌ Error: Hari '{day}' tidak valid. Gunakan salah satu dari {valid_days}."
+        
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+        ronda = data.get("ronda_schedule", {})
+        if day_capitalized not in ronda:
+            ronda[day_capitalized] = []
+            
+        current = ronda[day_capitalized]
+        actions = []
+        
+        if name_to_add:
+            if name_to_add not in current:
+                current.append(name_to_add)
+                actions.append(f"menambahkan {name_to_add}")
+            else:
+                actions.append(f"{name_to_add} sudah ada di jadwal")
+                
+        if name_to_remove:
+            if name_to_remove in current:
+                current.remove(name_to_remove)
+                actions.append(f"menghapus {name_to_remove}")
+            else:
+                actions.append(f"{name_to_remove} tidak ditemukan di jadwal")
+                
+        if not name_to_add and not name_to_remove:
+            return "⚠️ Tidak ada tindakan penambahan/penghapusan nama yang diberikan."
+            
+        ronda[day_capitalized] = current
+        data["ronda_schedule"] = ronda
+        with open(path, "w") as f:
+            json.dump(data, f, indent=2)
+            
+        return f"✅ Berhasil memperbarui jadwal ronda hari {day_capitalized}:\n" \
+               f"- Tindakan: {', '.join(actions)}\n" \
+               f"- Anggota Ronda Sekarang: {', '.join(current) if current else '(Kosong)'}"
+    except Exception as e:
+        return f"❌ Error memperbarui ronda: {e}"
+
+
+@tool
+def get_ghs_announcements() -> str:
+***REMOVED***
+    [Khusus Peran GHS/Superadmin] Mendapatkan daftar pengumuman perumahan dan kontak darurat komplek GHS.
+***REMOVED***
+    import json
+    from pathlib import Path
+    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
+    if not path.exists():
+        return "⚠️ Informasi GHS belum tersedia."
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+        anns = data.get("announcements", [])
+        contacts = data.get("emergency_contacts", {})
+        
+        res = "📢 *PENGUMUMAN PERUMAHAN GHS:*\n"
+        if anns:
+            for idx, a in enumerate(anns[:5], 1):
+                res += f"{idx}. *[{a.get('date', '-')}] {a.get('title', 'Tanpa Judul')}*\n   {a.get('content', '')}\n"
+        else:
+            res += "- Belum ada pengumuman baru.\n"
+            
+        res += "\n🚨 *KONTAK DARURAT GHS:*\n"
+        if contacts:
+            for k, v in contacts.items():
+                res += f"- {k}: {v}\n"
+        else:
+            res += "- Belum ada kontak darurat terdaftar.\n"
+            
+        return res
+    except Exception as e:
+        return f"❌ Error membaca pengumuman GHS: {e}"
+
+
+@tool
+def add_ghs_announcement(title: str, content: str) -> str:
+***REMOVED***
+    [Khusus Admin GHS/Superadmin] Menambahkan pengumuman komplek GHS baru yang dapat dibaca oleh warga.
+***REMOVED***
+    import json
+    from pathlib import Path
+    from datetime import datetime
+    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
+    if not path.exists():
+        return "❌ Error: Data GHS belum terinisialisasi."
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+        anns = data.get("announcements", [])
+        
+        new_ann = {
+            "date": datetime.now().strftime("%Y-%m-%d"),
+            "title": title,
+            "content": content
+        }
+        anns.insert(0, new_ann) # Taruh paling atas
+        data["announcements"] = anns
+        
+        with open(path, "w") as f:
+            json.dump(data, f, indent=2)
+            
+        return f"✅ Pengumuman GHS berhasil ditambahkan:\n" \
+               f"- Tanggal: {new_ann['date']}\n" \
+               f"- Judul: *{new_ann['title']}*\n" \
+               f"- Isi: {new_ann['content']}"
+    except Exception as e:
+        return f"❌ Error menambahkan pengumuman: {e}"
+
+
+@tool
+def get_meeting_agenda() -> str:
+***REMOVED***
+    [Khusus Peran Kantor/Superadmin] Mendapatkan daftar rapat dan agenda kedinasan Ditjen Bangda terdekat.
+***REMOVED***
+    import json
+    from pathlib import Path
+    path = Path("/home/aseps/MCP/storage/admin_data/office_info.json")
+    if not path.exists():
+        return "⚠️ Agenda kedinasan belum di-setup."
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+        agendas = data.get("agendas", [])
+        
+        res = "📅 *AGENDA RAPAT KEDINASAN DITJEN BANGDA:*\n"
+        if agendas:
+            for idx, a in enumerate(agendas, 1):
+                res += f"{idx}. *{a['title']}*\n" \
+                       f"   - Tanggal: {a['date']}\n" \
+                       f"   - Waktu: {a['time']} WIB\n" \
+                       f"   - Lokasi: {a['room']}\n"
+        else:
+            res += "- Tidak ada rapat terjadwal terdekat."
+        return res
+    except Exception as e:
+        return f"❌ Error membaca agenda rapat: {e}"
+
+
+@tool
+def get_disposisi_status(nomor_surat: str) -> str:
+***REMOVED***
+    [Khusus Peran Kantor/Superadmin] Melacak disposisi atau status surat dinas di Ditjen Bangda berdasarkan Nomor Surat atau Nomor ND.
+***REMOVED***
+    import os
+    import psycopg
+    from core.secrets import load_runtime_secrets
+    load_runtime_secrets()
+    DATABASE_URL = os.getenv("DATABASE_URL")
+    if not DATABASE_URL:
+        return "❌ Error: DATABASE_URL tidak terkonfigurasi."
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                # Cari di surat_dari_luar_bangda atau surat_masuk
+                cur.execute("""
+                    SELECT agenda_ula, nomor_surat, surat_dari, perihal, arahan, status_mailmerge
+                    FROM surat_dari_luar_bangda
+                    WHERE nomor_surat ILIKE %s OR agenda_ula ILIKE %s
+                    LIMIT 1
+            ***REMOVED***, (f"%{nomor_surat}%", f"%{nomor_surat}%"))
+                row = cur.fetchone()
+                
+        if not row:
+            return f"🔍 Surat dengan nomor/agenda '{nomor_surat}' tidak ditemukan di database korespondensi."
+            
+        agenda, no_surat, dari, perihal, arahan, status = row
+        return f"📄 *STATUS DISPOSISI SURAT DITJEN BANGDA:*\n" \
+               f"- Agenda ULA: {agenda or '-'}\n" \
+               f"- Nomor Surat: {no_surat or '-'}\n" \
+               f"- Dari: {dari or '-'}\n" \
+               f"- Perihal: {perihal or '-'}\n" \
+               f"- Arahan/Disposisi: {arahan or '-'}\n" \
+               f"- Status Mailmerge: {status or '-'}"
+    except Exception as e:
+        return f"❌ Error melacak status disposisi: {e}"
+
+
+@tool
+def manage_family_reminders(action: str, item: str = None) -> str:
+***REMOVED***
+    [Khusus Peran Keluarga/Superadmin] Mengelola pengingat tagihan bulanan atau catatan belanja rumah tangga keluarga Pak Asep.
+    Action: 'list' (tampilkan semua belanja & tagihan), 'add_shopping' (tambah catatan belanja), 'remove_shopping' (hapus catatan belanja).
+***REMOVED***
+    import json
+    from pathlib import Path
+    from datetime import datetime
+    path = Path("/home/aseps/MCP/storage/admin_data/family_info.json")
+    if not path.exists():
+        return "⚠️ Data keluarga belum terinisialisasi."
+        
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+            
+        shopping = data.get("shopping_list", [])
+        bills = data.get("bills", [])
+        
+        action_lower = action.lower()
+        
+        if action_lower == "list":
+            res = "🏠 *INFORMASI DOMESTIK KELUARGA:*\n\n🛒 *Catatan Belanja:* \n"
+            if shopping:
+                for idx, s in enumerate(shopping, 1):
+                    res += f"{idx}. {s['item']} (oleh {s['added_by']} @ {s['date']})\n"
+            else:
+                res += "- Keranjang belanja kosong.\n"
+                
+            res += "\n💳 *Status Tagihan Bulanan:* \n"
+            if bills:
+                for b in bills:
+                    res += f"- {b['name']}: Rp {b['amount']:,} (Jatuh Tempo: {b['due_date']}) -> *{b['status']}*\n"
+            else:
+                res += "- Tidak ada data tagihan.\n"
+            return res
+            
+        elif action_lower == "add_shopping":
+            if not item:
+                return "❌ Error: Sebutkan barang belanjaan yang ingin ditambahkan."
+            new_item = {
+                "item": item,
+                "added_by": "Anggota Keluarga",
+                "date": datetime.now().strftime("%Y-%m-%d")
+            }
+            shopping.append(new_item)
+            data["shopping_list"] = shopping
+            with open(path, "w") as f:
+                json.dump(data, f, indent=2)
+            return f"✅ Berhasil menambahkan '{item}' ke catatan belanja keluarga."
+            
+        elif action_lower == "remove_shopping":
+            if not item:
+                return "❌ Error: Sebutkan nama barang belanjaan yang ingin dihapus."
+            original_len = len(shopping)
+            shopping = [s for s in shopping if item.lower() not in s["item"].lower()]
+            if len(shopping) == original_len:
+                return f"⚠️ Barang '{item}' tidak ditemukan di catatan belanja."
+            data["shopping_list"] = shopping
+            with open(path, "w") as f:
+                json.dump(data, f, indent=2)
+            return f"✅ Berhasil menghapus '{item}' dari catatan belanja keluarga."
+            
+        else:
+            return f"❌ Action '{action}' tidak dikenal. Gunakan 'list', 'add_shopping', atau 'remove_shopping'."
+    except Exception as e:
+        return f"❌ Error mengelola data keluarga: {e}"
+
+
+@tool
+def get_family_location(member_name: str = "") -> str:
+***REMOVED***
+    [Khusus Peran Keluarga/Superadmin] Mendapatkan lokasi terkini anggota keluarga Pak Asep (Ibu, Anak, Bapak).
+***REMOVED***
+    import json
+    from pathlib import Path
+    path = Path("/home/aseps/MCP/storage/admin_data/family_info.json")
+    if not path.exists():
+        return "⚠️ Data lokasi keluarga belum tersedia."
+    try:
+        with open(path, "r") as f:
+            data = json.load(f)
+        locations = data.get("locations", {})
+        
+        if member_name:
+            for k, v in locations.items():
+                if member_name.lower() in k.lower():
+                    return f"📍 Lokasi terkini *{k}*: {v}"
+            return f"⚠️ Anggota keluarga bernama '{member_name}' tidak ditemukan."
+            
+        res = "📍 *LOKASI TERKINI ANGGOTA KELUARGA Pak Asep:*\n"
+        for k, v in locations.items():
+            res += f"- {k}: {v}\n"
+        return res
+    except Exception as e:
+        return f"❌ Error membaca lokasi keluarga: {e}"
+
+
+@tool
+def sync_supabase_to_ghs() -> str:
+***REMOVED***
+    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN ATAU ADMIN GHS.
+    Sinkronisasi seluruh data warga dan iuran bulanan dari Supabase Cloud DB ke lokal (ghs_info.json & PostgreSQL member_profiles).
+***REMOVED***
+    import subprocess
+    import sys
+    try:
+        script_path = "/home/aseps/MCP/services/ai-orchestrator/sync_supabase_to_ghs.py"
+        res = subprocess.run([sys.executable, script_path], capture_output=True, text=True)
+        if res.returncode == 0:
+            return f"✅ Sinkronisasi Supabase sukses:\n{res.stdout}"
+        else:
+            return f"❌ Sinkronisasi Supabase gagal (exit code {res.returncode}):\n{res.stderr}"
+    except Exception as e:
+        return f"❌ Error executing Supabase sync script: {e}"

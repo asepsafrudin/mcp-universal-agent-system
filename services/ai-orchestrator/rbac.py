@@ -131,26 +131,32 @@ SEGMENT_PERSONAS = {
     )
 }
 
-def get_persona_for_user(user_id: str, platform: str) -> str:
+def get_persona_for_user(user_id: str, platform: str, sender_name: str = None) -> str:
 ***REMOVED***
     Mengembalikan system prompt (persona) berdasarkan user_id.
 ***REMOVED***
     user_data = USER_SEGMENTS.get(user_id, "default")
     
     # Deteksi jika data berupa dictionary (dari Google Contacts) atau string statis
+    # Deteksi jika data berupa dictionary (dari Google Contacts) atau string statis
     if isinstance(user_data, dict):
         segment = user_data.get("segment", "default")
-        name = user_data.get("name", "")
+        db_name = user_data.get("name", "")
     else:
         segment = user_data
-        name = ""
+        db_name = ""
         
     base_persona = SEGMENT_PERSONAS.get(segment, SEGMENT_PERSONAS["default"])
     
     # Tambahan konteks platform agar AI sadar sedang chatting di mana
     platform_context = f"\n(Catatan: Anda sedang berinteraksi melalui platform {platform.upper()})."
     platform_context += f"\nID Sistem Pengguna (User ID) Anda saat ini adalah: {user_id}"
-    if name:
-        platform_context += f"\nAnda sedang berbicara dengan: {name}."
     
+    if db_name:
+        platform_context += f"\nAnda sedang berbicara dengan: {db_name}."
+        if sender_name and sender_name.lower() not in db_name.lower():
+             platform_context += f" (Nama profil WhatsApp: {sender_name})"
+    elif sender_name:
+        platform_context += f"\nAnda sedang berbicara dengan: {sender_name}."
+        
     return base_persona + platform_context

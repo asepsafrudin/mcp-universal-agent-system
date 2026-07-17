@@ -88,6 +88,7 @@ def main():
             SELECT key, content, created_at, LENGTH(content) as size
             FROM memories
             WHERE namespace = 'agent_conversations'
+              AND (metadata->>'type' IS NULL OR metadata->>'type' = 'conversation_summary')
             ORDER BY created_at DESC;
     ***REMOVED***)
         rows = cur.fetchall()

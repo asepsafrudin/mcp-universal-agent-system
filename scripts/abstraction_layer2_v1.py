@@ -33,7 +33,7 @@ from datetime import datetime
 # Load .env
 try:
     from dotenv import load_dotenv
-    load_env()
+    load_dotenv()
 except ImportError:
     pass
 
@@ -166,7 +166,6 @@ def save_abstractions(conn, entry: Dict, abstractions: Dict) -> int:
     dan 'metadata' jsonb untuk track source. doc_type disimpan di metadata.
 ***REMOVED***
     import uuid
-from scripts.load_env import load_env
     saved = 0
     with conn.cursor() as cur:
         for ab_type in ["patterns", "generalizations", "entity_relationships", "action_templates"]:

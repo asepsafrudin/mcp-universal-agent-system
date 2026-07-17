@@ -57,6 +57,34 @@ def build_regulation_injection():
         "yang lebih otoritatif. Setelah dapat hasil dari tool, synthesize jawaban "
         "dan WAJIB sertakan sitasi (Judul, Pasal, Tahun) yang dikembalikan tool."
     )
+
+
+GHS_RULES_KEYWORDS = [
+    r"\bad\b", r"\bart\b", r"\bad/art\b", r"\bad-art\b",
+    r"\banggaran\s+dasar\b", r"\banggaran\s+rumah\s+tangga\b",
+    r"\baturan\b", r"\btata\s+tertib\b", r"\bdenda\b",
+    r"\bronda\b", r"\bsanksi\b", r"\biuran\b", r"\bpaguyuban\b",
+    r"\bwarga\b", r"\btata\s+kelola\b"
+]
+_GHS_RULES_PATTERN = _re_module.compile("|".join(GHS_RULES_KEYWORDS), _re_module.IGNORECASE)
+
+
+def detect_ghs_rules_keywords(text):
+    if not text or not isinstance(text, str):
+        return False
+    return bool(_GHS_RULES_PATTERN.search(text))
+
+
+def build_ghs_rules_injection():
+    return (
+        "[SYSTEM OVERRIDE — GHS RULES INJECTION] Pertanyaan Anda terdeteksi "
+        "berkaitan dengan tata tertib/aturan/denda/ronda/AD-ART perumahan GHS. "
+        "WAJIB panggil tool `search_ghs_rules` untuk mencari pasal aturan yang relevan "
+        "SEBELUM menjawab. JANGAN menjawab hanya menggunakan pengetahuan umum Anda. "
+        "Setelah mendapat hasil dari tool, jelaskan aturan tersebut secara ramah dan sertakan sitasi pasal/bab terkait."
+    )
+
+
 from mcp_tools import (
     search_mcp_knowledge,
     sync_google_contacts,
@@ -73,6 +101,7 @@ from mcp_tools import (
     set_reminder,
     sync_all_contacts,
     sync_contacts,
+    sync_contacts_two_way,
     get_backend_status,
     extract_durable_memory,   # TASK-055 Fase 2
     list_durable_memory,      # TASK-055 Fase 2
@@ -80,7 +109,22 @@ from mcp_tools import (
     _log_kb_query,            # TASK-065
     ingest_knowledge,         # TASK-067
     list_knowledge_namespaces,  # TASK-067
+    # ROLE-BASED TOOLS
+    sync_ghs_document,
+    get_ghs_dues,
+    update_ghs_dues,
+    get_ronda_schedule,
+    update_ghs_ronda,
+    get_ghs_announcements,
+    add_ghs_announcement,
+    get_meeting_agenda,
+    get_disposisi_status,
+    manage_family_reminders,
+    get_family_location,
+    sync_supabase_to_ghs,
+    search_ghs_rules,
 )
+from mcp_bridge import get_dynamic_mcp_tools
 
 # --- Tools ---
 @tool
@@ -102,7 +146,7 @@ class AgentState(TypedDict):
 # --- LLM Initialization (Dynamic per Role & Platform) ---
 def get_llm(role: str, platform: str):
 ***REMOVED***Mendapatkan LLM berdasarkan peran node dan platform (untuk API Key khusus)."""
-    # Ambil API key sesuai platform (fallback ke general)
+    # Gunakan Groq Fallback dengan model kompatibel
     api_key = os.getenv("GROQ_API_KEY")
     if platform == "telegram" and os.getenv("GROQ_API_KEY_BOT_TELEGRAM"):
         api_key = os.getenv("GROQ_API_KEY_BOT_TELEGRAM")
@@ -114,13 +158,10 @@ def get_llm(role: str, platform: str):
 
     # Tentukan Model berdasarkan Role
     if role == "router":
-        # Cepat, ringan, murah untuk klasifikasi (<=300ms)
-        return ChatGroq(api_key=api_key, model="llama-3.1-8b-instant", temperature=0)
+        return ChatGroq(api_key=api_key, model="openai/gpt-oss-20b", temperature=0)
     elif role == "complex":
-        # Logika berat, tool-calling rumit
-        return ChatGroq(api_key=api_key, model="llama-3.3-70b-versatile", temperature=0)
+        return ChatGroq(api_key=api_key, model="openai/gpt-oss-120b", temperature=0)
     else: # "chat"
-        # Empati tinggi, obrolan natural, serbaguna
         return ChatGroq(api_key=api_key, model="llama-3.3-70b-versatile", temperature=0.7)
 
 # --- Nodes ---
@@ -180,7 +221,7 @@ def general_chat_node(state: AgentState) -> AgentState:
             # Dynamic persona from RBAC
             # Jika di dalam grup, gunakan sender_id untuk menentukan persona
             effective_user_id = state.get('sender_id') if state.get('group_name') and state.get('sender_id') else state['user_id']
-            persona = get_persona_for_user(effective_user_id, state['platform'])
+            persona = get_persona_for_user(effective_user_id, state['platform'], sender_name=state.get('sender_name'))
                 
             sys_msg = SystemMessage(content=persona)
             res = llm.invoke([sys_msg] + state['messages'])
@@ -212,10 +253,17 @@ def complex_task_node(state: AgentState) -> AgentState:
                                "service health", "laporan status", "cek server", "aktif", 
                                "berjalan", "service", "laporan sistem", "cek backend"]
             if any(kw in last_message for kw in status_keywords):
-                print("[Agent] Pre-fetching backend status...")
-                is_status_query = True
-                status_data = get_backend_status.invoke({})
-                pre_fetched_context += f"\n[REAL_TIME_BACKEND_STATUS]\n{status_data}\n[/REAL_TIME_BACKEND_STATUS]\n"
+                effective_user_id = state.get('sender_id') if state.get('group_name') and state.get('sender_id') else state['user_id']
+                user_segment = USER_SEGMENTS.get(effective_user_id, "default")
+                if user_segment == "superadmin":
+                    print("[Agent] Pre-fetching backend status for superadmin...")
+                    is_status_query = True
+                    status_data = get_backend_status.invoke({})
+                    pre_fetched_context += f"\n[REAL_TIME_BACKEND_STATUS]\n{status_data}\n[/REAL_TIME_BACKEND_STATUS]\n"
+                else:
+                    print(f"[Agent] Rejecting status query from unauthorized user: {effective_user_id} (segment: {user_segment})")
+                    response = "Maaf, Anda tidak memiliki akses (role: superadmin) untuk melihat informasi status sistem backend."
+                    return {"messages": [AIMessage(content=response)], "final_response": response}
             
             # Deteksi pertanyaan tentang waktu
             time_keywords = ["jam berapa", "hari apa", "tanggal berapa", "sekarang", "waktu", "date", "time"]
@@ -230,7 +278,8 @@ def complex_task_node(state: AgentState) -> AgentState:
             if is_status_query:
                 persona = get_persona_for_user(
                     state.get('sender_id') if state.get('group_name') and state.get('sender_id') else state['user_id'],
-                    state['platform']
+                    state['platform'],
+                    sender_name=state.get('sender_name')
                 )
                 prompt = f"""{persona}
 
@@ -252,7 +301,8 @@ Jika ada komponen yang error atau tidak terhubung, sampaikan dengan jujur.
             if is_time_query:
                 persona = get_persona_for_user(
                     state.get('sender_id') if state.get('group_name') and state.get('sender_id') else state['user_id'],
-                    state['platform']
+                    state['platform'],
+                    sender_name=state.get('sender_name')
                 )
                 prompt = f"""{persona}
 
@@ -266,55 +316,71 @@ Jawab dengan informasi waktu yang akurat ini.
                 response = res.content
                 return {"messages": [AIMessage(content=response)], "final_response": response}
             
-            # Untuk query lain, gunakan create_react_agent dengan tool
-            tools = [get_current_time, search_mcp_knowledge, search_whatsapp_memory, get_group_members, find_contact_by_name, search_web, summarize_url, get_recent_messages, set_reminder, get_backend_status]
-            
-            # --- ROLE-BASED TOOLS (SUPERADMIN ONLY) ---
+            # --- ROLE-BASED TOOLS GATING ---
             user_segment = USER_SEGMENTS.get(state['user_id'], "default")
+            
+            # Base/Public tools (accessible by everyone)
+            tools = [get_current_time, search_web, summarize_url, set_reminder]
+            
+            # Tambahkan tools dinamis dari mcp-unified
+    ***REMOVED***
+                dynamic_tools = get_dynamic_mcp_tools()
+                tools.extend(dynamic_tools)
+                print(f"[Agent] Loaded {len(dynamic_tools)} dynamic MCP tools.")
+            except Exception as e:
+                print(f"[Agent] Error loading dynamic tools: {e}")
+            
             if user_segment == "superadmin":
                 tools.extend([
                     sync_google_contacts, list_synced_contacts,
                     save_ltm_memory, search_ltm_memory,
-                    sync_whatsapp_contacts, sync_all_contacts, sync_contacts,
+                    sync_whatsapp_contacts, sync_all_contacts, sync_contacts, sync_contacts_two_way,
                     extract_durable_memory, list_durable_memory,
-                    ingest_knowledge, list_knowledge_namespaces,  # TASK-067
+                    ingest_knowledge, list_knowledge_namespaces,
+                    get_backend_status,
+                    search_mcp_knowledge, search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,
+                    # GHS Tools
+                    sync_ghs_document, get_ghs_dues, update_ghs_dues, get_ronda_schedule, update_ghs_ronda, get_ghs_announcements, add_ghs_announcement, sync_supabase_to_ghs,
+                    search_ghs_rules,
+                    # Kantor Tools
+                    get_meeting_agenda, get_disposisi_status,
+                    # Keluarga Tools
+                    manage_family_reminders, get_family_location
                 ])
+            elif user_segment == "kantor":
+                tools.extend([
+                    search_mcp_knowledge, find_contact_by_name, get_recent_messages,
+                    get_meeting_agenda, get_disposisi_status
+                ])
+            elif user_segment == "keluarga":
+                tools.extend([
+                    search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,
+                    manage_family_reminders, get_family_location
+                ])
+            elif user_segment == "ghs":
+                is_ghs_admin = "rt" in (state.get('sender_name') or '').lower() or "628999999999" in state['user_id']
+                tools.extend([
+                    get_group_members, get_recent_messages,
+                    get_ghs_dues, get_ronda_schedule, get_ghs_announcements,
+                    search_ghs_rules
+                ])
+                if is_ghs_admin:
+                    tools.extend([
+                        update_ghs_dues, update_ghs_ronda, add_ghs_announcement, sync_supabase_to_ghs
+                    ])
                  
             agent = create_react_agent(llm, tools=tools)
             
             # Jika di dalam grup, gunakan sender_id untuk menentukan persona (agar Superadmin tetap dikenali)
             effective_user_id = state.get('sender_id') if state.get('group_name') and state.get('sender_id') else state['user_id']
-            persona = get_persona_for_user(effective_user_id, state['platform'])
+            persona = get_persona_for_user(effective_user_id, state['platform'], sender_name=state.get('sender_name'))
             
             group_context = ""
             if state.get('group_name'):
                 group_id_str = state['user_id']
                 group_context = f"\n<group_info>\nSaat ini kamu sedang merespons di dalam Grup WhatsApp bernama: '{state['group_name']}' (ID Grup: {group_id_str}).\nPesan ini dikirim oleh: {state.get('sender_name') or 'Seseorang'} (ID Pengirim: {state.get('sender_id')}).\n</group_info>\n"
             
-            tool_instructions = """
-<tool_usage_constraints>
-If you need to use ANY tool, you MUST use the following EXACT format for native Llama-3 tool calling.
-Do NOT forget the closing angle bracket `>` after the function name! This applies to ALL tools!
-
-Correct Format:
-<function=tool_name>{"arg_name": "value"}</function>
-
-Examples:
-<function=get_group_members>{"group_id": "120363426109888899@g.us"}</function>
-<function=search_whatsapp_memory>{"query": "keyword"}</function>
-<function=sync_whatsapp_contacts>{}</function>
-<function=sync_contacts>{"use_existing_json": false}</function>
-<function=find_contact_by_name>{"name_query": "ria"}</function>
-<function=search_web>{"query": "berita hari ini"}</function>
-<function=get_recent_messages>{"group_id": "123@g.us", "limit": 20}</function>
-<function=get_backend_status>{}</function>
-<function=get_current_time>{}</function>
-
-- If the user asks about groups, contacts, or memories, USE THE API TOOLS FIRST using the format above.
-- Do not explain that you are using a tool, just output the exact XML tag.
-- Do NOT make up fake data. Use the tools to get real information.
-</tool_usage_constraints>
-"""
+            tool_instructions = ""
             sys_msg = SystemMessage(content=f"{persona}\n{group_context}\n{tool_instructions}")
 
             # ============ TASK-064: Recency injection untuk regulasi ============
@@ -324,6 +390,15 @@ Examples:
             if keyword_detected:
                 print(f"[Agent] Regulation keyword detected in: '{last_user_msg[:80]}...' — injecting recency instruction")
                 messages_for_agent.append(HumanMessage(content=build_regulation_injection()))
+            
+            # ============ GHS Rules Injection ============
+            ghs_rules_detected = False
+            if user_segment in ["ghs", "superadmin"]:
+                ghs_rules_detected = detect_ghs_rules_keywords(last_user_msg)
+                if ghs_rules_detected:
+                    print(f"[Agent] GHS rules keyword detected in: '{last_user_msg[:80]}...' — injecting GHS recency instruction")
+                    messages_for_agent.append(HumanMessage(content=build_ghs_rules_injection()))
+            # =============================================
             # =====================================================================
 
             # TASK-065: Set konteks observability untuk search_mcp_knowledge
@@ -366,31 +441,34 @@ def route_intent(state: AgentState) -> str:
 
 
 # --- Briefing Generator (Standalone) ---
-async def generate_briefing() -> str:
+async def generate_briefing(context: str = None) -> str:
 ***REMOVED***
-    Menghasilkan konten briefing pagi yang memotivasi & menghibur.
+    Menghasilkan konten briefing pagi yang memotivasi & menghibur berdasarkan karakteristik grup.
     Dijalankan sebagai fungsi standalone (tidak melalui graph percakapan).
 ***REMOVED***
-    print("[Briefing] Meminta konten briefing ke LLM...")
+    print(f"[Briefing] Meminta konten briefing ke LLM (context={context})...")
+    
+    char_instruction = f"Karakteristik spesifik untuk grup ini: {context}\nPastikan kamu menyesuaikan topik, tone bahasa, dan jokes dengan karakteristik tersebut." if context else "Gunakan bahasa santai, hangat, dan memotivasi."
     
     prompt = (
-        "Buatkan pesan briefing pagi hari kerja yang seru, hangat, dan memotivasi untuk tim software engineering & data di unit 'Bagian PUU'. "
-        "Pesan ini ditujukan untuk dikirim via WhatsApp Group, jadi buat formatnya rapi dengan emoji, poin-poin (bullet), dan cetak tebal (bold/bintang) khas WhatsApp.\n\n"
+        "Buatkan pesan briefing pagi yang seru, hangat, dan memotivasi untuk warga/anggota grup WhatsApp. "
+        "Format pesan rapi dengan emoji, poin-poin, dan cetak tebal (bintang) khas WhatsApp.\n\n"
+        f"{char_instruction}\n\n"
         "Struktur pesan WAJIB mengandung elemen berikut:\n"
-        "1. Sapaan pagi yang ceria dan menyemangati (misal: 'Selamat pagi tim Bagian PUU! 🌹').\n"
-        "2. Satu jokes garing/ringan penyemangat pagi (bertema pemrograman, bug, AI, database, atau dinamika kehidupan kantor). Buat sesantai dan se-lucu mungkin agar tim tersenyum.\n"
-        "3. Satu ide brainstorming ringan atau 'fun tech thought of the day' (misalnya konsep AI absurd, ide fitur konyol tapi berguna, atau pertanyaan diskusi seru/unik untuk memicu kreativitas pagi).\n"
-        "4. Kalimat motivasi singkat yang asyik agar tim berenergi memulai hari.\n\n"
-        "Gunakan gaya bahasa santai/casual (menggunakan panggilan 'teman-teman' atau 'tim'), jangan terlalu formal, tetapi tetap sopan. Hindari placeholder seperti [Nama] atau [Tanggal]. "
+        "1. Sapaan pagi yang ceria dan menyemangati.\n"
+        "2. Satu lelucon/jokes ringan penyemangat pagi (sesuaikan dengan karakteristik grup di atas). Buat sesantai dan se-lucu mungkin agar tim tersenyum.\n"
+        "3. Topik utama atau nasihat/pesan hari ini sesuai dengan karakteristik grup.\n"
+        "4. Kalimat penutup yang memotivasi agar berenergi memulai hari.\n\n"
+        "Hindari placeholder seperti [Nama] atau [Tanggal] atau variabel kurung siku lainnya. "
         "Panjang total pesan antara 120-250 kata agar nyaman dibaca di layar HP."
     )
     
-    # Gunakan API key & model WhatsApp Bot khusus untuk briefing
+    # Gunakan API key Groq untuk briefing
     api_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP") or os.getenv("GROQ_API_KEY")
     if not api_key:
         raise ValueError("LLM tidak tersedia. Pastikan GROQ_API_KEY_BOT_WHATSAPP atau GROQ_API_KEY di .env.")
     
-    llm = ChatGroq(api_key=api_key, model="llama-3.1-8b-instant", temperature=0.7)
+    llm = ChatGroq(api_key=api_key, model="llama-3.3-70b-versatile", temperature=0.7)
     
     try:
         res = llm.invoke([HumanMessage(content=prompt)])
@@ -472,7 +550,11 @@ async def run_orchestrator(
     # Gunakan in-memory SQLite untuk memory checkpointing
     db_path = "/home/aseps/MCP/services/ai-orchestrator/memory.sqlite"
 
-    config = {"configurable": {"thread_id": user_id}}
+    import uuid
+    # Gunakan UUID unik agar SqliteSaver tidak me-load ulang riwayat lama
+    # (karena history sudah dikelola dan di-passing oleh backend Node.js)
+    unique_thread_id = f"{user_id}_{uuid.uuid4().hex}"
+    config = {"configurable": {"thread_id": unique_thread_id}}
 
     with sqlite3.connect(db_path, check_same_thread=False) as conn:
         memory = SqliteSaver(conn)

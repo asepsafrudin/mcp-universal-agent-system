@@ -23,6 +23,21 @@ def _webhook_secret():
 
 app = FastAPI(title="Unified AI Backend (MCP)")
 
+@app.on_event("startup")
+async def startup_event():
+    import sys
+    import logging
+    mcp_unified_path = "/home/aseps/MCP/core/mcp-unified"
+    if mcp_unified_path not in sys.path:
+        sys.path.insert(0, mcp_unified_path)
+    print("[MCP Unified] Initializing ALL MCP tools inside AI Orchestrator...")
+    try:
+        from core.bootstrap import initialize_all_components
+        await initialize_all_components()
+        print("[MCP Unified] MCP tools initialized!")
+    except Exception as e:
+        print(f"[MCP Unified] Error initializing tools: {e}")
+
 from typing import Optional
 
 class ChatRequest(BaseModel):
@@ -41,6 +56,7 @@ class ChatRequest(BaseModel):
     # Bot generate saat terima pesan user, echo ini di response webhook agar bot bisa
     # gunakan sebagai externalMessageId untuk saveAssistantResponse (dedup jika retry).
     request_id: Optional[str] = None
+    context: Optional[str] = None
 
 from graph import run_orchestrator, generate_briefing
 
@@ -106,6 +122,8 @@ async def process_ai_task(req: ChatRequest):
                 }
                 if req.request_id:
                     webhook_payload["request_id"] = req.request_id
+                if req.sender_id:
+                    webhook_payload["sender_id"] = req.sender_id
                 res = await client.post(req.webhook_url, json=webhook_payload, headers={"X-Webhook-Secret": _webhook_secret()}, timeout=10.0)
                 print(f"[WHATSAPP] Webhook sent, status: {res.status_code} (request_id={req.request_id})")
     except Exception as e:
@@ -150,7 +168,7 @@ async def process_briefing_task(req: ChatRequest):
 
     try:
         # Generate konten briefing dari ai-orchestrator
-        response_text = await generate_briefing()
+        response_text = await generate_briefing(context=req.context)
         print(f"[BRIEFING] Konten generated: {response_text[:200]}...")
 
         # Kirim balasan ke WhatsApp via webhook Node.js

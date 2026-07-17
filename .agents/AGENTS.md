@@ -93,9 +93,16 @@ Sebelum menyimpan memori Short Term (percakapan aktif atau log pengerjaan yang p
   ```
 - **Robust Sanitization:** Sebelum mengirim data teks ke endpoint `/api/embed` Ollama, pastikan teks di-sanitize (hanya karakter alfanumerik & tanda baca dasar) dan dipotong maksimal **1000–2000 karakter** untuk mencegah error HTTP 400 Bad Request di Ollama.
 
+### 4. Lokasi Penyimpanan File LTM (Wajib)
+Setelah data memori dipadatkan menjadi format JSON, file JSON tersebut **WAJIB** disimpan di dalam satu-satunya lokasi yang diizinkan, yaitu:
+📂 `/home/aseps/MCP/storage/admin_data/ltm_snapshots/`
+
+- Gunakan format penamaan file: `{namespace}_{timestamp}.json` (misalnya: `dashtu_supd_ii_2026_07_16.json`).
+- **DILARANG KERAS** menyimpan atau meninggalkan file LTM sementara di dalam *root directory* (seperti `/home/aseps/MCP/.ltm_memory.json`) maupun di folder `scratch/`. Semua harus tersentralisasi di dalam `ltm_snapshots/` agar dapat dibaca oleh cron *sync*.
+
 ---
 
-*Versi Aturan: 2.0 | Diperbarui Sejak: 2026-07-03*
+*Versi Aturan: 2.1 | Diperbarui Sejak: 2026-07-16*
 
 ## 🔗 6. Protokol Integrasi MCP & Tiered Source of Truth (Wajib)
 
