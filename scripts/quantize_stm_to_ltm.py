@@ -66,7 +66,7 @@ async def quantize_stm_async(text):
         "facts": ["fact 1", "fact 2"],
         "outcome": "success|fail|in_progress"
     }}
-***REMOVED***
+    """
 
     try:
         response = await client.aio.models.generate_content(

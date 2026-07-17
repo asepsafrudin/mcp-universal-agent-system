@@ -62,7 +62,7 @@ DEFAULT_ENV_FILES: List[str] = [
 
 
 def _resolve_env_dir(env_dir: Optional[Path] = None) -> Path:
-***REMOVED***Tentukan direktori env yang digunakan."""
+    """Tentukan direktori env yang digunakan."""
     if env_dir is not None:
         return env_dir
     override = os.getenv("MCP_ENV_DIR")
@@ -72,7 +72,7 @@ def _resolve_env_dir(env_dir: Optional[Path] = None) -> Path:
 
 
 def _resolve_file_list(env_dir: Path) -> List[Path]:
-***REMOVED***Tentukan daftar file env yang akan di-load."""
+    """Tentukan daftar file env yang akan di-load."""
     custom = os.getenv("MCP_ENV_FILES")
     if custom:
         names = [n.strip() for n in custom.split(",") if n.strip()]
@@ -89,7 +89,7 @@ def _resolve_file_list(env_dir: Path) -> List[Path]:
 
 
 def _try_load_with_dotenv(path: Path) -> bool:
-***REMOVED***Load file dengan python-dotenv jika tersedia."""
+    """Load file dengan python-dotenv jika tersedia."""
     if _load_dotenv is None:
         return False
     if not path.exists():
@@ -100,11 +100,11 @@ def _try_load_with_dotenv(path: Path) -> bool:
 
 
 def _try_load_with_builtin(path: Path) -> int:
-***REMOVED***Fallback loader minimal tanpa python-dotenv.
+    """Fallback loader minimal tanpa python-dotenv.
 
     Hanya mendukung format KEY=VALUE (tanpa export, tanpa multiline).
     Mengembalikan jumlah variabel yang berhasil di-load.
-***REMOVED***
+    """
     if not path.exists():
         return 0
 
@@ -135,9 +135,9 @@ def load_env(
     load_root_dotenv: bool = True,
     verbose: bool = False,
 ) -> List[Path]:
-***REMOVED***Load environment files secara hierarkis.
+    """Load environment files secara hierarkis.
 
-***REMOVED***
+    Args:
         env_dir: Direktori berisi file .env.* (default: <repo>/config/env)
         extra_files: File tambahan untuk di-load (prioritas paling tinggi)
         load_root_dotenv: Jika True, load juga <repo>/.env di akhir (override)
@@ -145,7 +145,7 @@ def load_env(
 
     Returns:
         List file yang berhasil di-load (exists & readable)
-***REMOVED***
+    """
     env_dir = _resolve_env_dir(env_dir)
     files = _resolve_file_list(env_dir)
 
@@ -195,14 +195,14 @@ def load_env(
 
 
 def check_loaded(required: Optional[List[str]] = None) -> bool:
-***REMOVED***Verifikasi bahwa variabel penting sudah ter-load.
+    """Verifikasi bahwa variabel penting sudah ter-load.
 
-***REMOVED***
+    Args:
         required: Daftar nama variabel yang WAJIB ada. Default: subset core.
 
     Returns:
         True jika semua required tersedia, False jika ada yang missing.
-***REMOVED***
+    """
     if required is None:
         required = [
             "POSTGRES_HOST",
