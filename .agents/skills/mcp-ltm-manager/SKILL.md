@@ -109,7 +109,7 @@ Referensi lengkap: lihat `docs/06-database/05-knowledge-rag-deep-dive.md`
 ```python
 import re
 def sanitize_namespace(namespace: str) -> str:
-***REMOVED***Hanya izinkan alfanumerik, hyphen, dan underscore."""
+    """Hanya izinkan alfanumerik, hyphen, dan underscore."""
     return re.sub(r'[^a-zA-Z0-9_-]', '', namespace)
 ```
 
