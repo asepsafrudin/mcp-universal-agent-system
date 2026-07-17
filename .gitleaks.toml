@@ -1,0 +1,6 @@
+[allowlist]
+paths = [
+    '''(?i)archive/''',
+    '''(?i)docs/04-operations/api-documentation.md''',
+    '''(?i)tests/'''
+]
