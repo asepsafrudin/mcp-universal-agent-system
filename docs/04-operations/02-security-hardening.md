@@ -20,7 +20,7 @@ Dokumen ini menjadi acuan hardening secret untuk workspace MCP yang melibatkan:
 Risiko yang ditemukan di workspace ini:
 - Secret provider AI pernah tersimpan literal di helper VANE dan connector riset.
 - Token Telegram pernah muncul literal di script test/utilitas.
-- Sebagian modul masih memakai fallback password default seperti `REMOVED_SECRET` atau `REMOVED_SECRET`.
+- Sebagian modul masih memakai fallback password default (seperti kata sandi database default).
 - Telegram dan `mcp-unified` memuat `.env` dari lokasi berbeda sehingga secret yang sama aktif di lebih dari satu file.
 - VANE dapat mempersist environment-derived provider config ke `data/config.json`, yang memperpanjang umur secret di storage aplikasi.
 

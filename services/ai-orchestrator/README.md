@@ -122,7 +122,7 @@ GROQ_API_KEY_BOT_WHATSAPP=gsk_xxx...   # opsional: dedicated key untuk WhatsApp
 MCP_WEBHOOK_SECRET=rahasia-bersama-dengan-bot
 
 # === Database ===
-DATABASE_URL=postgresql://mcp_user:REMOVED_SECRET@localhost:5433/mcp_knowledge
+DATABASE_URL=postgresql://mcp_user:<db_password>@localhost:5433/mcp_knowledge
 
 # === Ollama ===
 OLLAMA_URL=http://localhost:11434

@@ -17,8 +17,8 @@ Untuk `korespondensi-server`:
 - `PG_PORT=5433`
 - `PG_DATABASE=mcp_knowledge`
 - `PG_USER=mcp_user`
-- `PG_PASSWORD=REMOVED_SECRET`
-- `DATABASE_URL=postgresql://mcp_user:REMOVED_SECRET@localhost:5433/mcp_knowledge`
+- `PG_PASSWORD=<db_password>`
+- `DATABASE_URL=postgresql://mcp_user:<db_password>@localhost:5433/mcp_knowledge`
 
 Catatan runtime:
 - `korespondensi-server/src/server.py` sekarang memuat `.env` dari root project dan `mcp-unified/.env` sebelum fallback ke env lokal
