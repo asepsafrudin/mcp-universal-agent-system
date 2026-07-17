@@ -1,5 +1,5 @@
 {
-    "last_updated": "2026-07-17T17:21:00+07:00",
+    "last_updated": "2026-07-17T19:30:00+07:00",
     "structure_version": "2.0",
     "active_tasks": [
         {
@@ -55,6 +55,12 @@
             "title": "Chunking & ingestion improvements (sentence-aware, arsip tail, incremental)",
             "file": "tasks/04_backlog/TASK-103-chunking-ingestion-improvements.md",
             "progress": "0% (Wave 4 menunggu)"
+        },
+        {
+            "id": "TASK-104",
+            "title": "Integrasi ECC (Everything Claude Code) — Skills, Rules & Agent Personas",
+            "file": "tasks/04_backlog/TASK-104-integrasi-ecc.md",
+            "progress": "0%"
         }
     ],
     "completed_tasks": [
