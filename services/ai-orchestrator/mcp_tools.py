@@ -30,7 +30,7 @@ def set_kb_query_context(
     raw_user_message: str = "",
     keyword_detected: bool = False,
 ):
-***REMOVED***Dipanggil dari graph.py sebelum agent.invoke() untuk menyediakan konteks log."""
+    """Dipanggil dari graph.py sebelum agent.invoke() untuk menyediakan konteks log."""
     _kb_query_context.user_id = user_id
     _kb_query_context.platform = platform
     _kb_query_context.raw_user_message = raw_user_message
@@ -47,7 +47,7 @@ def _log_kb_query(
     response_time_ms: int,
     fallback_reason: str = "",
 ):
-***REMOVED***Menyimpan log query KB PUU ke PostgreSQL (best-effort, tidak mengganggu flow)."""
+    """Menyimpan log query KB PUU ke PostgreSQL (best-effort, tidak mengganggu flow)."""
     try:
         ctx = _kb_query_context
         with psycopg.connect(DATABASE_URL) as conn:
@@ -58,7 +58,7 @@ def _log_kb_query(
                          tool_called, result_count, top_pasal, top_similarity,
                          fallback_reason, response_time_ms, raw_user_message)
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            ***REMOVED***, (
+            """, (
                     getattr(ctx, "user_id", None),
                     getattr(ctx, "platform", None),
                     query,
@@ -84,24 +84,24 @@ _PASAL_PATTERN = re.compile(r"\b[Pp]asal\s+(\d+(?:\s*[A-Za-z])?)\b")
 
 
 def _extract_pasal_numbers(text: str) -> List[str]:
-***REMOVED***Ekstrak nomor pasal dari query user, mis. 'Pasal 343' -> ['343']."""
+    """Ekstrak nomor pasal dari query user, mis. 'Pasal 343' -> ['343']."""
     if not text:
         return []
     return [m.group(1).strip().replace(" ", "").upper() for m in _PASAL_PATTERN.finditer(text)]
 
 
 def _format_pasal_for_metadata(pasal: str) -> str:
-***REMOVED***Metadata pasal disimpan sebagai string angka, kadang dengan huruf (343A)."""
+    """Metadata pasal disimpan sebagai string angka, kadang dengan huruf (343A)."""
     return pasal.strip().upper().replace(" ", "")
 
 
 def _boost_pasal_matches(rows: List[tuple], pasal_numbers: List[str], boost_top_n: int = 5) -> List[tuple]:
-***REMOVED***
+    """
     Jika query user menyebut nomor pasal spesifik, naikkan dokumen dengan pasal
     yang cocok ke posisi teratas (re-ranking deterministik), selama masih di
     dalam hasil similarity threshold. Ini mengatasi query drift seperti
     'UU 23 Pasal 343 tentang BUMD' yang sebelumnya tidak mengembalikan Pasal 343.
-***REMOVED***
+    """
     if not pasal_numbers:
         return rows
 
@@ -119,7 +119,7 @@ def _boost_pasal_matches(rows: List[tuple], pasal_numbers: List[str], boost_top_
     return boosted[:boost_top_n] + rest
 
 def generate_embedding(text: str) -> List[float]:
-***REMOVED***Menggunakan Ollama untuk mengubah teks menjadi vector (embedding)."""
+    """Menggunakan Ollama untuk mengubah teks menjadi vector (embedding)."""
     try:
         response = requests.post(
             f"{OLLAMA_URL}/api/embeddings",
@@ -134,7 +134,7 @@ def generate_embedding(text: str) -> List[float]:
 
 @tool
 def search_mcp_knowledge(query: str, namespace: str = "") -> str:
-***REMOVED***
+    """
     Mencari dokumen, aturan (PUU), arsip, dan SOP dari dalam database MCP Knowledge Base.
 
     Gunakan alat ini setiap kali pengguna bertanya tentang:
@@ -145,7 +145,7 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
     - SOP internal
     - Aturan/pedoman dari Kementerian/Lembaga
 
-***REMOVED***
+Args:
         query: Pertanyaan atau kata kunci pencarian (mis. "kewenangan desa", "UU 23 2014 Pasal 1")
         namespace: Opsional. Filter ke namespace spesifik. Pilih salah satu:
             - "legal_regulations" → UU 23/2014 (Pemerintahan Daerah), pasal-demi-pasal
@@ -156,7 +156,7 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
     Returns:
         String berisi daftar dokumen relevan dengan sitasi lengkap (judul, tahun, pasal, sumber file).
         Limit 5 dokumen, similarity threshold 0.6.
-***REMOVED***
+    """
     start_time = time.time()
     print(f"[RAG Tool] Mencari di database untuk query: '{query}' (namespace='{namespace or 'ALL'}')")
 
@@ -197,7 +197,7 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
                           AND namespace = %s
                         ORDER BY embedding <=> %s::vector
                         LIMIT 50
-                ***REMOVED***, (embedding_str, embedding_str, namespace, embedding_str))
+                """, (embedding_str, embedding_str, namespace, embedding_str))
                 else:
                     cur.execute("""
                         SELECT
@@ -209,7 +209,7 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
                         WHERE 1 - (embedding <=> %s::vector) >= 0.6
                         ORDER BY embedding <=> %s::vector
                         LIMIT 50
-                ***REMOVED***, (embedding_str, embedding_str, embedding_str))
+                """, (embedding_str, embedding_str, embedding_str))
 
                 rows = cur.fetchall()
 
@@ -296,7 +296,7 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
 
 @tool
 def search_ghs_rules(query: str) -> str:
-***REMOVED***
+    """
     Mencari aturan perumahan, tata tertib, sanksi, denda, jadwal ronda, hak, dan kewajiban warga 
     dari dokumen AD/ART Perumahan Griya Hasanah Sukaasih (GHS).
 
@@ -306,12 +306,12 @@ def search_ghs_rules(query: str) -> str:
     - Struktur organisasi paguyuban GHS.
     - Prosedur atau kesepakatan warga lainnya yang tertuang di AD/ART GHS.
 
-***REMOVED***
+Args:
         query: Pertanyaan atau kata kunci pencarian (mis. "berapa denda terlambat ronda", "aturan iuran bulanan")
 
     Returns:
         String berisi pasal-pasal AD/ART GHS yang paling relevan dengan pertanyaan beserta sitasinya.
-***REMOVED***
+    """
     start_time = time.time()
     print(f"[GHS Rules Tool] Mencari aturan GHS untuk query: '{query}'")
 
@@ -337,7 +337,7 @@ def search_ghs_rules(query: str) -> str:
                       AND namespace = 'ghs_rbac'
                     ORDER BY embedding <=> %s::vector
                     LIMIT 3
-            ***REMOVED***, (embedding_str, embedding_str, embedding_str))
+            """, (embedding_str, embedding_str, embedding_str))
 
                 rows = cur.fetchall()
 
@@ -354,7 +354,7 @@ def search_ghs_rules(query: str) -> str:
                           AND namespace = 'ghs_rbac'
                         ORDER BY embedding <=> %s::vector
                         LIMIT 3
-                ***REMOVED***, (embedding_str, embedding_str, embedding_str))
+                """, (embedding_str, embedding_str, embedding_str))
                     rows = cur.fetchall()
 
                 # Fallback 2: Keyword search (ILIKE)
@@ -377,7 +377,7 @@ def search_ghs_rules(query: str) -> str:
                             WHERE namespace = 'ghs_rbac'
                               AND {like_clauses}
                             LIMIT 3
-                    ***REMOVED***, like_params)
+                    """, like_params)
                         rows = cur.fetchall()
 
                 if not rows:
@@ -412,48 +412,12 @@ def search_ghs_rules(query: str) -> str:
         return f"Terjadi kesalahan saat mencari aturan GHS: {e}"
 
 @tool
-def sync_google_contacts() -> str:
-***REMOVED***
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Alat ini digunakan untuk mensinkronisasi Google Contacts ke dalam sistem RBAC secara otomatis dan memuat ulang memori (hot-reload).
-    Jalankan ini ketika pengguna meminta "Tolong sync kontak google" atau sejenisnya.
-***REMOVED***
-    print("[RAG Tool] Mengeksekusi sinkronisasi Google Contacts...")
-    try:
-        # Jalankan skrip sinkronisasi sebagai proses latar belakang
-        result = subprocess.run(
-            ["/home/aseps/MCP/.venv/bin/python", "/home/aseps/MCP/services/ai-orchestrator/sync_contacts.py"],
-            capture_output=True,
-            text=True,
-            check=True
-        )
-        
-        # Ekstrak pesan sukses (misal: "27 nomor WhatsApp telah disinkronisasi")
-        output = result.stdout
-        
-        # Panggil fungsi hot-reload agar memory diupdate saat ini juga
-        reload_success = reload_rbac_data()
-        
-        if reload_success:
-            return f"Sinkronisasi Berhasil!\n\nLog:\n{output}\nStatus: Memori RBAC telah di-reload (Hot-Reload Sukses)."
-        else:
-            return f"Sinkronisasi Berhasil, tetapi terjadi kesalahan saat melakukan Hot-Reload memori.\n\nLog:\n{output}"
-            
-    except subprocess.CalledProcessError as e:
-        error_msg = e.stderr or e.stdout
-        print(f"Gagal mensinkronisasi kontak: {error_msg}")
-        return f"Terjadi kesalahan saat mengeksekusi skrip sinkronisasi: {error_msg}"
-    except Exception as e:
-        print(f"Error eksekusi subprocess: {e}")
-        return f"Error sistem saat mencoba sync: {e}"
-
-@tool
 def list_synced_contacts() -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
     Membaca dan menampilkan daftar lengkap kontak WhatsApp yang telah disinkronisasi (RBAC).
     Gunakan alat ini jika pengguna bertanya "tampilkan kontak", "siapa saja yang ada di kontak", atau semacamnya.
-***REMOVED***
+    """
     try:
         import json
         with open("/home/aseps/MCP/services/ai-orchestrator/rbac_contacts.json", "r") as f:
@@ -477,7 +441,7 @@ def list_synced_contacts() -> str:
 LTM_EMBEDDING_MODEL = "all-minilm"
 
 def generate_ltm_embedding(text: str) -> List[float]:
-***REMOVED***Menggunakan Ollama (all-minilm) untuk mengubah teks menjadi vector (embedding) khusus untuk LTM (384 dimensi)."""
+    """Menggunakan Ollama (all-minilm) untuk mengubah teks menjadi vector (embedding) khusus untuk LTM (384 dimensi)."""
     try:
         response = requests.post(
             f"{OLLAMA_URL}/api/embeddings",
@@ -492,7 +456,7 @@ def generate_ltm_embedding(text: str) -> List[float]:
 
 @tool
 def save_ltm_memory(key: str, dense_content: str, entities: str, facts: str, outcome: str) -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
     Menyimpan memori jangka panjang (LTM) ke dalam database secara permanen.
     
@@ -502,7 +466,7 @@ def save_ltm_memory(key: str, dense_content: str, entities: str, facts: str, out
     - entities: Daftar entitas utama yang terlibat, pisahkan dengan koma.
     - facts: Fakta-fakta utama yang ditemukan, pisahkan dengan titik koma.
     - outcome: Hasil dari percakapan/memori (contoh: "success", "in_progress", atau "fail").
-***REMOVED***
+    """
     print(f"[LTM Tool] Menyimpan memori baru: {key}")
     import json
     
@@ -539,7 +503,7 @@ def save_ltm_memory(key: str, dense_content: str, entities: str, facts: str, out
                         content = EXCLUDED.content,
                         metadata = EXCLUDED.metadata,
                         embedding = EXCLUDED.embedding
-            ***REMOVED***, (namespace, key, dense_content, json.dumps(metadata_json), embedding_str))
+            """, (namespace, key, dense_content, json.dumps(metadata_json), embedding_str))
                 conn.commit()
                 return f"Memori LTM berhasil disimpan secara permanen di namespace '{namespace}' dengan key '{key}'."
     except Exception as e:
@@ -547,11 +511,11 @@ def save_ltm_memory(key: str, dense_content: str, entities: str, facts: str, out
 
 @tool
 def search_ltm_memory(query: str, namespace: str = "whatsapp_agent") -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
     Mencari memori historis yang pernah disimpan di Long Term Memory (LTM).
     Sebagai Superadmin, Anda dapat menspesifikasikan namespace lain (seperti "shared_general" atau "korespondensi") jika ingin mencari memori lintas agen.
-***REMOVED***
+    """
     print(f"[LTM Tool] Mencari memori LTM untuk query: '{query}' di namespace: '{namespace}'")
     
     embedding = generate_ltm_embedding(query)
@@ -570,7 +534,7 @@ def search_ltm_memory(query: str, namespace: str = "whatsapp_agent") -> str:
                     WHERE namespace = %s AND 1 - (embedding <=> %s::vector) >= 0.5
                     ORDER BY embedding <=> %s::vector
                     LIMIT 3
-            ***REMOVED***, (namespace, embedding_str, embedding_str))
+            """, (namespace, embedding_str, embedding_str))
                 
                 rows = cur.fetchall()
                 if not rows:
@@ -592,20 +556,20 @@ def search_ltm_memory(query: str, namespace: str = "whatsapp_agent") -> str:
 
 @tool
 def search_whatsapp_memory(query: str) -> str:
-***REMOVED***
+    """
     Mencari jejak percakapan historis pengguna dari Long Term Memory (LTM).
     Alat ini KHUSUS digunakan untuk pencarian pada namespace 'whatsapp_agent'.
-***REMOVED***
+    """
     return search_ltm_memory.invoke({"query": query, "namespace": "whatsapp_agent"})
 
 @tool
 def get_group_members(group_id: str) -> str:
-***REMOVED***
+    """
     Mendapatkan daftar lengkap anggota dari sebuah grup WhatsApp.
     Gunakan alat ini HANYA jika pengguna di dalam grup menanyakan "siapa saja anggota grup ini" atau semacamnya.
     Argumen:
     - group_id: ID grup (berakhiran @g.us) yang bisa kamu dapatkan dari sistem prompt.
-***REMOVED***
+    """
     print(f"[Group Tool] Fetching members for group: {group_id}")
     try:
         webhook_port = os.getenv("WEBHOOK_PORT", "3001")
@@ -620,7 +584,7 @@ def get_group_members(group_id: str) -> str:
             return f"Grup '{subject}' tidak memiliki anggota atau gagal diakses."
             
         # Coba cocokkan dengan rbac_contacts
-***REMOVED***
+        try:
             import json
             with open("/home/aseps/MCP/services/ai-orchestrator/rbac_contacts.json", "r") as f:
                 rbac_data = json.load(f)
@@ -655,67 +619,11 @@ def get_group_members(group_id: str) -> str:
         return f"Gagal mengambil daftar anggota grup. Pastikan bot terhubung. Error: {e} - Coba gunakan sync_whatsapp_contacts terlebih dahulu."
 
 @tool
-def sync_whatsapp_contacts() -> str:
-***REMOVED***
-    Menarik seluruh daftar kontak langsung dari memori WhatsApp (via bot Node.js) dan menyatukannya dengan database rbac_contacts.
-    Gunakan alat ini HANYA jika diminta mensinkronisasi atau memperbarui daftar kontak dari WhatsApp secara langsung (superadmin only).
-***REMOVED***
-    print("[Sync Tool] Menyinkronkan buku telepon langsung dari WhatsApp...")
-    try:
-        webhook_port = os.getenv("WEBHOOK_PORT", "3001")
-        response = requests.get(f"http://localhost:{webhook_port}/api/contacts", timeout=15)
-        response.raise_for_status()
-        wa_contacts = response.json()
-        
-        if not wa_contacts:
-            return "Sinkronisasi selesai. Tapi tidak ada kontak yang ditarik dari memori WhatsApp. Pastikan bot sudah menyala cukup lama agar bisa membaca buku telepon."
-            
-        import json
-        rbac_file = "/home/aseps/MCP/services/ai-orchestrator/rbac_contacts.json"
-        
-        # Baca yang lama
-        if os.path.exists(rbac_file):
-            with open(rbac_file, "r") as f:
-                rbac_data = json.load(f)
-        else:
-            rbac_data = {}
-            
-        added = 0
-        updated = 0
-        for w_id, c in wa_contacts.items():
-            name = c.get("name") or c.get("notify") or c.get("short")
-            if not name:
-                continue
-                
-            if w_id in rbac_data:
-                # Update nama jika kosong
-                if not rbac_data[w_id].get("name"):
-                    rbac_data[w_id]["name"] = name
-                    updated += 1
-            else:
-                # Tambah baru
-                rbac_data[w_id] = {
-                    "name": name,
-                    "segment": "WA_SYNC",
-                    "permissions": []
-                }
-                added += 1
-                
-        # Simpan kembali
-        with open(rbac_file, "w") as f:
-            json.dump(rbac_data, f, indent=4)
-            
-        return f"Sinkronisasi WhatsApp selesai! {added} kontak baru ditambahkan, {updated} kontak diperbarui. Total kontak di database sekarang: {len(rbac_data)}."
-        
-    except Exception as e:
-        return f"Gagal menyinkronkan kontak dari WhatsApp. Error: {e}"
-
-@tool
 def find_contact_by_name(name_query: str) -> str:
-***REMOVED***
+    """
     Mencari ID WhatsApp (nomor telepon) dari sebuah kontak berdasarkan namanya.
     Gunakan alat ini jika kamu perlu menyebut/mention seseorang atau mencari nomornya tapi kamu hanya tahu nama panggilannya.
-***REMOVED***
+    """
     print(f"[Contact Tool] Mencari kontak dengan nama: {name_query}")
     try:
         import json
@@ -740,10 +648,10 @@ def find_contact_by_name(name_query: str) -> str:
 
 @tool
 def search_web(query: str) -> str:
-***REMOVED***
+    """
     Mencari informasi real-time di internet (via DuckDuckGo).
     Gunakan alat ini jika pengguna menanyakan berita terbaru, cuaca, atau fakta yang memerlukan koneksi internet live.
-***REMOVED***
+    """
     print(f"[Web Tool] Mencari di internet: {query}")
     try:
         from duckduckgo_search import DDGS
@@ -762,10 +670,10 @@ def search_web(query: str) -> str:
 
 @tool
 def summarize_url(url: str) -> str:
-***REMOVED***
+    """
     Mengambil dan merangkum teks dari sebuah tautan/URL (artikel, berita, dll).
     Gunakan alat ini jika pengguna memberikan link dan memintamu untuk membacanya.
-***REMOVED***
+    """
     print(f"[URL Tool] Membaca URL: {url}")
     try:
         import requests
@@ -791,10 +699,10 @@ def summarize_url(url: str) -> str:
 
 @tool
 def get_recent_messages(group_id: str, limit: int = 20) -> str:
-***REMOVED***
+    """
     Mengambil riwayat percakapan terbaru dari sebuah grup.
     Gunakan alat ini jika pengguna menanyakan "tadi bahas apa" atau "ada yang tertinggal gak".
-***REMOVED***
+    """
     print(f"[Chat Tool] Fetching recent messages for {group_id} (limit: {limit})")
     try:
         import requests
@@ -809,7 +717,7 @@ def get_recent_messages(group_id: str, limit: int = 20) -> str:
             return "Belum ada riwayat pesan yang terekam sejak bot terakhir kali direstart."
             
         import json
-***REMOVED***
+        try:
             with open("/home/aseps/MCP/services/ai-orchestrator/rbac_contacts.json", "r") as f:
                 rbac_data = json.load(f)
         except:
@@ -832,43 +740,13 @@ def get_recent_messages(group_id: str, limit: int = 20) -> str:
         return f"Gagal mengambil riwayat pesan: {e}"
 
 @tool
-def set_reminder(message: str, time_str: str, target_id: str) -> str:
-***REMOVED***
-    Menyetel pengingat (reminder) otomatis. 
-    WAKTU saat ini ada di <current_time> pada sistem prompt.
-    Tugas Anda adalah membalas pengguna dengan konfirmasi bahwa pengingat telah disetel.
-    (Catatan: Untuk saat ini, fungsi backend scheduling sedang dalam pengembangan, jadi alat ini hanya mencatat di memori).
-***REMOVED***
-    print(f"[Reminder Tool] Setting reminder for {target_id} at {time_str}: {message}")
-    # TODO: Implement actual celery/cron/apscheduler task
-    # For now, just pretend it's scheduled successfully
-    return f"Pengingat berhasil disetel untuk {target_id} pada pukul {time_str} dengan pesan: '{message}'"
-
-@tool
-def sync_all_contacts() -> str:
-***REMOVED***
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Alat Utama/Master untuk melakukan Sinkronisasi Kontak secara utuh.
-    Ini akan menjalankan sinkronisasi WhatsApp memori terlebih dahulu,
-    lalu menimpanya dengan sinkronisasi Google Contacts.
-    Gunakan alat ini jika user meminta "update contacts", "sinkronisasi kontak", atau "perbarui buku telepon".
-***REMOVED***
-    print("[Sync Master] Menjalankan sinkronisasi WhatsApp...")
-    wa_result = sync_whatsapp_contacts.invoke({})
-    
-    print("[Sync Master] Menjalankan sinkronisasi Google Contacts...")
-    google_result = sync_google_contacts.invoke({})
-    
-    return f"🚀 SINKRONISASI HYBRID SELESAI!\n\n-- Laporan WA Sync --\n{wa_result}\n\n-- Laporan Google Sync --\n{google_result}"
-
-@tool
 def get_backend_status() -> str:
-***REMOVED***
+    """
     Mendapatkan laporan lengkap status backend AI WhatsApp Bot secara real-time.
     Meliputi: model AI yang aktif, port service, koneksi database, koneksi Ollama, dan status proses.
     Gunakan alat ini jika pengguna bertanya "cek status backend", "model apa yang aktif", 
     "apakah server berjalan", atau "laporan status sistem".
-***REMOVED***
+    """
     import subprocess
     import socket
     import datetime
@@ -970,17 +848,17 @@ def get_backend_status() -> str:
 # =============================================================================
 @tool
 def sync_contacts(use_existing_json: bool = False) -> str:
-***REMOVED***TASK-053: Sinkronisasi data kontak dari Google + WhatsApp ke PostgreSQL public.member_profiles.
+    """TASK-053: Sinkronisasi data kontak dari Google + WhatsApp ke PostgreSQL public.member_profiles.
 
     Bisa dipanggil kapan saja oleh agent (superadmin only). Berbeda dengan systemd timer
     yang jalan mingguan, tool ini untuk sinkronisasi on-demand.
 
-***REMOVED***
+Args:
         use_existing_json: Jika True, skip Google API dan pakai rbac_contacts.json existing.
 
     Returns:
         String summary JSON dengan success, returncode, log_path, dll.
-***REMOVED***
+    """
     import json as _json
     import os as _os
     from datetime import datetime as _dt
@@ -1014,74 +892,21 @@ def sync_contacts(use_existing_json: bool = False) -> str:
 # TASK-088: sync_contacts_two_way Tool — on-demand trigger dari agent (Two-way)
 # =============================================================================
 @tool
-def sync_contacts_two_way() -> str:
-***REMOVED***TASK-088: Sinkronisasi data kontak DUA ARAH dari PostgreSQL (WhatsApp) ke Google Contacts.
-
-    Berbeda dengan sync_contacts biasa yang hanya menarik data, tool ini juga
-    mendorong (push/create) kontak baru yang ada di database lokal kembali ke akun Google Contacts Anda.
-
-    Returns:
-        String summary JSON dengan jumlah kontak yang berhasil dibuat/diupdate di Google.
-***REMOVED***
-    import json as _json
-    import os as _os
-    import subprocess
-    
-    SCRIPT = "/home/aseps/.gemini/antigravity-ide/brain/65e6d448-eeb4-45cb-a6ea-0634379b536f/scratch/two_way_contacts_sync.py"
-    if not _os.path.exists(SCRIPT):
-        return _json.dumps({"error": f"Skrip two_way_contacts_sync tidak ditemukan di {SCRIPT}"})
-    
-    cmd = ["python3", SCRIPT]
-    try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-        
-        # Ekstrak JSON terakhir dari output stdout jika memungkinkan
-        output_lines = result.stdout.strip().split('\n')
-        json_result = {}
-        for line in reversed(output_lines):
-            if line.startswith("{") and line.endswith("}"):
-        ***REMOVED***
-                    json_result = _json.loads(line)
-                    break
-                except:
-                    pass
-                    
-        return _json.dumps({
-            "success": result.returncode == 0,
-            "returncode": result.returncode,
-            "stdout_tail": result.stdout[-500:] if result.stdout else "",
-            "stderr_tail": result.stderr[-500:] if result.stderr else "",
-            "parsed_result": json_result
-        })
-    except subprocess.TimeoutExpired:
-        return _json.dumps({"error": "Sync timeout (>120s)"})
-    except Exception as e:
-        return _json.dumps({"error": str(e)})
-
-
-# =============================================================================
-# TASK-055 (Fase 2): Durable Memory Tools
-# =============================================================================
-# Tool untuk superadmin agar bisa trigger Memory Extract + lihat durable memory
-# via chat assistant.
-# =============================================================================
-
-@tool
 def extract_durable_memory(scope_type: str = "personal", user_id: str = "", history: list = None) -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
     Ekstrak durable facts dari chat history user menggunakan LLM (Groq).
     Facts yang ter-ekstrak akan disimpan ke PostgreSQL dengan memory_type='durable'
     + embedding vector untuk semantic search.
 
-***REMOVED***
+Args:
         scope_type: 'personal' atau 'group'
         user_id: JID user (contoh: '628123456789@s.whatsapp.net')
         history: list of {role, content} (max 20 turns)
 
     Returns:
         String summary hasil extract + jumlah facts yang disimpan.
-***REMOVED***
+    """
     if not user_id:
         return "Error: user_id wajib diisi."
     if not history or not isinstance(history, list) or len(history) == 0:
@@ -1126,18 +951,18 @@ def extract_durable_memory(scope_type: str = "personal", user_id: str = "", hist
 
 @tool
 def list_durable_memory(scope_type: str = "personal", user_id: str = "", limit: int = 20) -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
     Tampilkan durable memory yang tersimpan untuk user tertentu.
 
-***REMOVED***
+Args:
         scope_type: 'personal' atau 'group'
         user_id: JID user
         limit: max jumlah item (default 20)
 
     Returns:
         String list durable memory user.
-***REMOVED***
+    """
     if not user_id:
         return "Error: user_id wajib diisi."
 
@@ -1152,7 +977,7 @@ def list_durable_memory(scope_type: str = "personal", user_id: str = "", limit: 
                     WHERE scope_type = %s AND scope_id = %s AND memory_type = 'durable'
                       AND (expires_at IS NULL OR expires_at > NOW())
                     ORDER BY created_at DESC LIMIT %s
-            ***REMOVED***, (scope_type, user_id, limit))
+            """, (scope_type, user_id, limit))
                 rows = cur.fetchall()
                 if not rows:
                     return f"Tidak ada durable memory untuk {scope_type}:{user_id}."
@@ -1196,7 +1021,7 @@ def ingest_knowledge(
     year: str = "",
     source_file: str = "",
 ) -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
     Ingest (upsert) satu dokumen ke Knowledge Base MCP (public.knowledge_documents)
     dengan embedding nomic-embed-text 768-dim via Ollama.
@@ -1207,7 +1032,7 @@ def ingest_knowledge(
     - "update pasal X di legal_regulations"
     - "simpan teks ini ke arsip_knowledge"
 
-***REMOVED***
+Args:
         content: Isi dokumen yang akan di-embed (wajib, min 20 karakter).
         namespace: Target namespace. Pilihan aman:
             - "legal_regulations" (default) → UU/Perda/pasal
@@ -1224,7 +1049,7 @@ def ingest_knowledge(
 
     Returns:
         String status sukses/gagal + doc_id + namespace + dimensi embedding.
-***REMOVED***
+    """
     import hashlib
     import json as _json
     from datetime import datetime as _dt
@@ -1271,7 +1096,7 @@ def ingest_knowledge(
     if regulation_type:
         metadata["regulation_type"] = regulation_type
     if year:
-***REMOVED***
+        try:
             metadata["year"] = int(year)
         except (TypeError, ValueError):
             metadata["year"] = year
@@ -1289,7 +1114,7 @@ def ingest_knowledge(
                         embedding = EXCLUDED.embedding,
                         metadata = EXCLUDED.metadata,
                         namespace = EXCLUDED.namespace
-            ***REMOVED***, (doc_id, content.strip(), embedding_str, _json.dumps(metadata), ns))
+            """, (doc_id, content.strip(), embedding_str, _json.dumps(metadata), ns))
                 conn.commit()
 
                 # Verifikasi
@@ -1317,11 +1142,11 @@ def ingest_knowledge(
 
 @tool
 def list_knowledge_namespaces() -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
     Tampilkan daftar namespace di knowledge_documents beserta jumlah dokumen.
     Berguna sebelum ingest untuk memastikan target namespace benar.
-***REMOVED***
+    """
     try:
         with psycopg.connect(DATABASE_URL) as conn:
             with conn.cursor() as cur:
@@ -1330,7 +1155,7 @@ def list_knowledge_namespaces() -> str:
                     FROM knowledge_documents
                     GROUP BY namespace
                     ORDER BY cnt DESC
-            ***REMOVED***)
+            """)
                 rows = cur.fetchall()
         if not rows:
             return "Knowledge base kosong (tidak ada namespace)."
@@ -1351,10 +1176,10 @@ def list_knowledge_namespaces() -> str:
 
 @tool
 def sync_ghs_document() -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
     Sinkronisasi berkas mentah ghs_doc.txt (Google Doc export) ke ghs_info.json menggunakan AI Parser.
-***REMOVED***
+    """
     import subprocess
     import sys
     try:
@@ -1370,12 +1195,12 @@ def sync_ghs_document() -> str:
 
 @tool
 def get_ghs_dues(user_id: str = "", month: str = "") -> str:
-***REMOVED***
+    """
     [Khusus Peran GHS/Superadmin] Mendapatkan status iuran warga GHS.
     Jika user_id diberikan, tampilkan status iuran khusus warga tersebut.
     Jika month diberikan (contoh: "juli_2026", "juni_2026"), tampilkan status untuk bulan tersebut.
     Jika kosong, tampilkan ringkasan bulan berjalan.
-***REMOVED***
+    """
     import json
     import os
     import urllib.request
@@ -1427,7 +1252,7 @@ def get_ghs_dues(user_id: str = "", month: str = "") -> str:
                 SUPABASE_URL = os.getenv("SUPABASE_URL")
                 SUPABASE_KEY = os.getenv("SUPABASE_SECRET_KEY")
                 if SUPABASE_URL and SUPABASE_KEY:
-            ***REMOVED***
+                    try:
                         url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/{urllib.parse.quote(table_name)}?select=warga,{month_clean}"
                         req = urllib.request.Request(url, headers={'apikey': SUPABASE_KEY, 'Authorization': f'Bearer {SUPABASE_KEY}'})
                         with urllib.request.urlopen(req) as response:
@@ -1517,10 +1342,10 @@ def get_ghs_dues(user_id: str = "", month: str = "") -> str:
 
 @tool
 def update_ghs_dues(phone_or_block: str, status: str, amount: int = None) -> str:
-***REMOVED***
+    """
     [Khusus Admin GHS/Superadmin] Memperbarui status pembayaran iuran warga GHS berdasarkan nomor WA, nama, atau blok.
     Contoh status: LUNAS, BELUM BAYAR.
-***REMOVED***
+    """
     import json
     from pathlib import Path
     from datetime import datetime
@@ -1575,9 +1400,9 @@ def update_ghs_dues(phone_or_block: str, status: str, amount: int = None) -> str
 
 @tool
 def get_ronda_schedule() -> str:
-***REMOVED***
+    """
     [Khusus Peran GHS/Superadmin] Mendapatkan jadwal ronda malam komplek GHS terbaru.
-***REMOVED***
+    """
     import json
     from pathlib import Path
     path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
@@ -1599,10 +1424,10 @@ def get_ronda_schedule() -> str:
 
 @tool
 def update_ghs_ronda(day: str, name_to_add: str = None, name_to_remove: str = None) -> str:
-***REMOVED***
+    """
     [Khusus Admin GHS/Superadmin] Memperbarui petugas ronda pada hari tertentu (Senin - Minggu).
     Bisa menambahkan atau menghapus nama petugas.
-***REMOVED***
+    """
     import json
     from pathlib import Path
     path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
@@ -1655,9 +1480,9 @@ def update_ghs_ronda(day: str, name_to_add: str = None, name_to_remove: str = No
 
 @tool
 def get_ghs_announcements() -> str:
-***REMOVED***
+    """
     [Khusus Peran GHS/Superadmin] Mendapatkan daftar pengumuman perumahan dan kontak darurat komplek GHS.
-***REMOVED***
+    """
     import json
     from pathlib import Path
     path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
@@ -1690,9 +1515,9 @@ def get_ghs_announcements() -> str:
 
 @tool
 def add_ghs_announcement(title: str, content: str) -> str:
-***REMOVED***
+    """
     [Khusus Admin GHS/Superadmin] Menambahkan pengumuman komplek GHS baru yang dapat dibaca oleh warga.
-***REMOVED***
+    """
     import json
     from pathlib import Path
     from datetime import datetime
@@ -1725,9 +1550,9 @@ def add_ghs_announcement(title: str, content: str) -> str:
 
 @tool
 def get_meeting_agenda() -> str:
-***REMOVED***
+    """
     [Khusus Peran Kantor/Superadmin] Mendapatkan daftar rapat dan agenda kedinasan Ditjen Bangda terdekat.
-***REMOVED***
+    """
     import json
     from pathlib import Path
     path = Path("/home/aseps/MCP/storage/admin_data/office_info.json")
@@ -1754,9 +1579,9 @@ def get_meeting_agenda() -> str:
 
 @tool
 def get_disposisi_status(nomor_surat: str) -> str:
-***REMOVED***
+    """
     [Khusus Peran Kantor/Superadmin] Melacak disposisi atau status surat dinas di Ditjen Bangda berdasarkan Nomor Surat atau Nomor ND.
-***REMOVED***
+    """
     import os
     import psycopg
     from core.secrets import load_runtime_secrets
@@ -1773,7 +1598,7 @@ def get_disposisi_status(nomor_surat: str) -> str:
                     FROM surat_dari_luar_bangda
                     WHERE nomor_surat ILIKE %s OR agenda_ula ILIKE %s
                     LIMIT 1
-            ***REMOVED***, (f"%{nomor_surat}%", f"%{nomor_surat}%"))
+            """, (f"%{nomor_surat}%", f"%{nomor_surat}%"))
                 row = cur.fetchone()
                 
         if not row:
@@ -1793,10 +1618,10 @@ def get_disposisi_status(nomor_surat: str) -> str:
 
 @tool
 def manage_family_reminders(action: str, item: str = None) -> str:
-***REMOVED***
+    """
     [Khusus Peran Keluarga/Superadmin] Mengelola pengingat tagihan bulanan atau catatan belanja rumah tangga keluarga Pak Asep.
     Action: 'list' (tampilkan semua belanja & tagihan), 'add_shopping' (tambah catatan belanja), 'remove_shopping' (hapus catatan belanja).
-***REMOVED***
+    """
     import json
     from pathlib import Path
     from datetime import datetime
@@ -1863,9 +1688,9 @@ def manage_family_reminders(action: str, item: str = None) -> str:
 
 @tool
 def get_family_location(member_name: str = "") -> str:
-***REMOVED***
+    """
     [Khusus Peran Keluarga/Superadmin] Mendapatkan lokasi terkini anggota keluarga Pak Asep (Ibu, Anak, Bapak).
-***REMOVED***
+    """
     import json
     from pathlib import Path
     path = Path("/home/aseps/MCP/storage/admin_data/family_info.json")
@@ -1892,10 +1717,10 @@ def get_family_location(member_name: str = "") -> str:
 
 @tool
 def sync_supabase_to_ghs() -> str:
-***REMOVED***
+    """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN ATAU ADMIN GHS.
     Sinkronisasi seluruh data warga dan iuran bulanan dari Supabase Cloud DB ke lokal (ghs_info.json & PostgreSQL member_profiles).
-***REMOVED***
+    """
     import subprocess
     import sys
     try:
