@@ -137,25 +137,12 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
     """
     Mencari dokumen, aturan (PUU), arsip, dan SOP dari dalam database MCP Knowledge Base.
 
-    Gunakan alat ini setiap kali pengguna bertanya tentang:
-    - Kebijakan, aturan, regulasi, atau perundang-undangan (UU, Peraturan Pemerintah, Perda, dll)
-    - Dokumen hukum tertentu (mis. "UU 23 Tahun 2014", "Pasal 1 ayat 2")
-    - Prosedur administrasi desa/pemda
-    - Surat masuk / arsip / disposisi PUU
-    - SOP internal
-    - Aturan/pedoman dari Kementerian/Lembaga
-
 Args:
-        query: Pertanyaan atau kata kunci pencarian (mis. "kewenangan desa", "UU 23 2014 Pasal 1")
-        namespace: Opsional. Filter ke namespace spesifik. Pilih salah satu:
-            - "legal_regulations" → UU 23/2014 (Pemerintahan Daerah), pasal-demi-pasal
-            - "arsip_knowledge" → Arsip surat masuk PUU 2025 (kode surat, no surat, tanggal)
-            - "docs_rag" → Dokumentasi internal MCP/operasional
-            - "" (kosong) → Cari di SELURUH knowledge_documents (default, semua 9 namespace)
+        query: Pertanyaan atau kata kunci pencarian.
+        namespace: Opsional. Filter ke namespace ("legal_regulations", "arsip_knowledge", dll).
 
     Returns:
-        String berisi daftar dokumen relevan dengan sitasi lengkap (judul, tahun, pasal, sumber file).
-        Limit 5 dokumen, similarity threshold 0.6.
+        String berisi daftar dokumen relevan dengan sitasi lengkap.
     """
     start_time = time.time()
     print(f"[RAG Tool] Mencari di database untuk query: '{query}' (namespace='{namespace or 'ALL'}')")
@@ -403,7 +390,7 @@ Args:
                         result_text += f" ({title})"
                     if bab_num and bab_num != "MUKADIMAH" and bab_num is not None:
                         result_text += f" | {bab_num} - {bab_title}"
-                    result_text += f"\nIsi:\n{content}\n"
+                    result_text += f"\nIsi:\n{content[:800]}{'...' if len(content) > 800 else ''}\n"
                     result_text += f"(Relevansi: {similarity:.2f})\n\n"
 
                 return result_text
@@ -772,10 +759,10 @@ def get_backend_status() -> str:
     result_parts.append("")
     result_parts.append("🧠 MODEL AI YANG AKTIF:")
     result_parts.append("   Provider: Groq (via GROQ_API_KEY)")
-    result_parts.append("   ┌─ Router (Klasifikasi Intent): llama-3.1-8b-instant (temp=0)")
+    result_parts.append("   ┌─ Router (Klasifikasi Intent): gpt-oss-20b (temp=0)")
     result_parts.append("   ├─ General Chat (Obrolan Biasa): llama-3.3-70b-versatile (temp=0.7)")
-    result_parts.append("   └─ Complex Task (Tugas Kompleks): llama-3.3-70b-versatile (temp=0)")
-    result_parts.append("   Framework: LangGraph (LangChain) + SqliteSaver Checkpointer")
+    result_parts.append("   └─ Complex Task (Tugas Kompleks): gpt-oss-120b (temp=0)")
+    result_parts.append("   Framework: LangGraph (LangChain)")
     
     # 4. Cek koneksi Ollama (Embedding)
     result_parts.append("")
@@ -1023,32 +1010,20 @@ def ingest_knowledge(
 ) -> str:
     """
     HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Ingest (upsert) satu dokumen ke Knowledge Base MCP (public.knowledge_documents)
-    dengan embedding nomic-embed-text 768-dim via Ollama.
-
-    Gunakan tool ini jika superadmin meminta:
-    - "ingest pasal ini ke KB"
-    - "tambahkan dokumen ke knowledge base"
-    - "update pasal X di legal_regulations"
-    - "simpan teks ini ke arsip_knowledge"
+    Ingest (upsert) dokumen ke Knowledge Base MCP (public.knowledge_documents) via Ollama nomic-embed-text 768-dim.
 
 Args:
-        content: Isi dokumen yang akan di-embed (wajib, min 20 karakter).
-        namespace: Target namespace. Pilihan aman:
-            - "legal_regulations" (default) → UU/Perda/pasal
-            - "arsip_knowledge" → arsip surat
-            - "docs_rag" → dokumentasi internal
-            - "archive_2025" → arsip 2025
-            - "default" → umum
-        doc_id: ID unik dokumen. Jika kosong, di-generate otomatis dari namespace+hash.
-        title: Judul dokumen (disimpan di metadata).
-        pasal: Nomor pasal (mis. "343") — penting untuk re-ranking retrieval.
-        regulation_type: Jenis regulasi (uu, perpres, permen, perda, dll).
-        year: Tahun regulasi (mis. "2014").
-        source_file: Nama/path file sumber (opsional).
+        content: Isi dokumen (wajib).
+        namespace: Target namespace (default: "legal_regulations").
+        doc_id: ID unik dokumen.
+        title: Judul dokumen.
+        pasal: Nomor pasal.
+        regulation_type: Jenis regulasi.
+        year: Tahun regulasi.
+        source_file: Path file sumber.
 
     Returns:
-        String status sukses/gagal + doc_id + namespace + dimensi embedding.
+        String status eksekusi.
     """
     import hashlib
     import json as _json

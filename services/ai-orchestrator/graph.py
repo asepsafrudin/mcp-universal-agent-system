@@ -1,11 +1,12 @@
 import os
 import sys
-mcp_memory_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../core/mcp-unified/memory'))
-if mcp_memory_path not in sys.path:
-    sys.path.append(mcp_memory_path)
-from token_manager import SmartTokenManager
-
-token_manager = SmartTokenManager()
+try:
+    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../core/mcp-unified')))
+    from memory.token_manager import token_manager
+except Exception:
+    class _FallbackTM:
+        def count_tokens(self, text): return max(1, len(text or "") // 4)
+    token_manager = _FallbackTM()
 import json
 from typing import TypedDict, Annotated, Sequence
 import operator
@@ -229,14 +230,7 @@ Return ONLY the exact string: GENERAL_CHAT or COMPLEX_TASK.
 
 _agent_cache = {}
 
-def get_or_create_agent(user_segment, is_ghs_admin, llm):
-    cache_key = f"{user_segment}_{is_ghs_admin}"
-    if cache_key in _agent_cache:
-        return _agent_cache[cache_key]
-        
-    agent = create_react_agent(llm, tools=tools)
-    _agent_cache[cache_key] = agent
-    return agent
+
 
 def general_chat_node(state: AgentState) -> AgentState:
     """Handles general conversational queries quickly."""
