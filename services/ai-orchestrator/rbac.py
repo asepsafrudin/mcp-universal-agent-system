@@ -29,13 +29,13 @@ USER_SEGMENTS = {
 RBAC_FILE = "/home/aseps/MCP/services/ai-orchestrator/rbac_contacts.json"
 
 def load_from_postgres():
-***REMOVED***TASK-053: Load segments dari PostgreSQL public.member_profiles."""
+    """TASK-053: Load segments dari PostgreSQL public.member_profiles."""
     if not PG_AVAILABLE:
         return {}
     try:
         conn = psycopg2.connect(
             dbname="mcp_knowledge", user="mcp_user",
-            password="REMOVED_SECRET", host="localhost", port="5433"
+            password=os.getenv("POSTGRES_PASSWORD", ""), host=os.getenv("PG_HOST", "localhost"), port=os.getenv("PG_PORT", "5433")
         )
         with conn:
             with conn.cursor(cursor_factory=RealDictCursor) as cur:
@@ -48,7 +48,7 @@ def load_from_postgres():
 
 
 def reload_rbac_data():
-***REMOVED***TASK-053: Hot-reload segments. Prioritas: PostgreSQL → rbac_contacts.json."""
+    """TASK-053: Hot-reload segments. Prioritas: PostgreSQL → rbac_contacts.json."""
     global USER_SEGMENTS
     pg_data = load_from_postgres()
     if pg_data:
@@ -132,9 +132,9 @@ SEGMENT_PERSONAS = {
 }
 
 def get_persona_for_user(user_id: str, platform: str, sender_name: str = None) -> str:
-***REMOVED***
+    """
     Mengembalikan system prompt (persona) berdasarkan user_id.
-***REMOVED***
+    """
     user_data = USER_SEGMENTS.get(user_id, "default")
     
     # Deteksi jika data berupa dictionary (dari Google Contacts) atau string statis

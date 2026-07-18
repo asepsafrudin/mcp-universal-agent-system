@@ -28,7 +28,7 @@ def sync_vision_to_unified():
         WHERE namespace = 'GDRIVE_ARSIP_AUDIT'
           AND status = 'success'
           AND file_hash NOT IN (SELECT file_hash FROM mcp_korespondensi_unified)
-***REMOVED***)
+""")
     
     records = cur.fetchall()
     if not records:
@@ -55,7 +55,7 @@ def sync_vision_to_unified():
         # Basic Date Parsing for tanggal_iso
         tanggal_iso = None
         if tanggal:
-    ***REMOVED***
+            try:
                 import re
                 months = {
                     "januari": "01", "februari": "02", "maret": "03", "april": "04",
@@ -73,7 +73,7 @@ def sync_vision_to_unified():
                 pass
                 
         # Insert into mcp_korespondensi_unified
-***REMOVED***
+        try:
             cur.execute("""
                 INSERT INTO mcp_korespondensi_unified (
                     doc_id, status, jenis_naskah, nomor_surat, tanggal, hal, 
@@ -87,7 +87,7 @@ def sync_vision_to_unified():
                     hal = EXCLUDED.hal,
                     metadata_detail = EXCLUDED.metadata_detail,
                     confidence_score = EXCLUDED.confidence_score
-        ***REMOVED***, (
+        """, (
                 doc_id, "FINAL", jenis, nomor, tanggal, hal, 
                 signer, json.dumps(entities), gdrive_url, f_hash,
                 float(confidence) if confidence else 0.0, method, processed_at, tanggal_iso

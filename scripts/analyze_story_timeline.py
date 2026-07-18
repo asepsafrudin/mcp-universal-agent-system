@@ -9,13 +9,13 @@ PROJECT_ROOT = "/home/aseps/MCP"
 POOLING_JSON = os.path.join(PROJECT_ROOT, "storage/admin_data/korespondensi/korespondensi_internal_pooling_data.json")
 
 def parse_full_timeline(posisi_str: str) -> List[Dict[str, Any]]:
-***REMOVED***
+    """
     Parses a complex position string into a list of timeline events.
     Example: 'SES 2/1 KOREKSI 5/1 TTD 7/1'
     -> [ {'unit': 'SES', 'date': '2/1', 'action': 'ENTER'}, 
          {'unit': 'SES', 'date': '5/1', 'action': 'KOREKSI'},
          {'unit': 'SES', 'date': '7/1', 'action': 'TTD'} ]
-***REMOVED***
+    """
     if not posisi_str or str(posisi_str).lower() == 'null':
         return []
 

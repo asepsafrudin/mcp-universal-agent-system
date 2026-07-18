@@ -59,7 +59,7 @@ def parse_date(val: Any) -> Optional[date]:
     clean = re.sub(r"/+", "/", clean).strip("/")
     
     for fmt in ("%d/%m/%Y", "%d/%m/%y", "%Y/%m/%d"):
-***REMOVED***
+        try:
             dt = datetime.strptime(clean, fmt)
             if dt.year < 100: dt = dt.replace(year=dt.year + 2000)
             return dt.date()
@@ -147,7 +147,7 @@ def run_etl():
                         status_mailmerge = EXCLUDED.status_mailmerge,
                         source_row = EXCLUDED.source_row,
                         updated_at = NOW()
-            ***REMOVED***, (
+            """, (
                     unique_id, surat_dari, nomor_surat, tgl_surat, tgl_diterima,
                     perihal, arahan_menteri, arahan_sekjen, arahan, agenda_ula, status_mailmerge,
                     SHEET_NAME, row_num
@@ -163,7 +163,7 @@ def run_etl():
                 UPDATE korespondensi_source_config 
                 SET is_active = FALSE, notes = 'Deactivated - Moved to dedicated ULA ETL'
                 WHERE spreadsheet_id = %s AND sheet_name = %s
-        ***REMOVED***, (SPREADSHEET_ID, SHEET_NAME))
+        """, (SPREADSHEET_ID, SHEET_NAME))
             if cur.rowcount > 0:
                 log.info("Disabled MASTER_BANGDA_2026 in general korespondensi_source_config")
         conn.commit()

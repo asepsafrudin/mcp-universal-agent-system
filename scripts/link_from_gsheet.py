@@ -66,7 +66,7 @@ def get_link(row, index, default=""):
     return default
 
 def extract_hyperlinks_from_row(row):
-***REMOVED***Mencari hyperlink pertama yang valid di seluruh kolom dalam baris."""
+    """Mencari hyperlink pertama yang valid di seluruh kolom dalam baris."""
     for i in range(len(row)):
         link = get_link(row, i)
         if link and 'drive.google.com' in link:
@@ -146,7 +146,7 @@ def main():
             autocommit=False
         )
         cur = conn.cursor()
-***REMOVED***
+        try:
             update_data = [(link, kode) for kode, link in extracted_links.items()]
             cur.executemany(
                 "UPDATE arsip.surat_masuk SET file_link = %s WHERE kode_surat = %s",

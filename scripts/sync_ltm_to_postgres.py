@@ -25,7 +25,7 @@ LTM_DIR = Path("/home/aseps/MCP/storage/admin_data/ltm_snapshots")
 
 
 def sync_ltm_to_postgres():
-***REMOVED***Sync LTM data to PostgreSQL"""
+    """Sync LTM data to PostgreSQL"""
     if not LTM_DIR.exists():
         print(f"❌ LTM directory not found: {LTM_DIR}")
         return False
@@ -42,7 +42,7 @@ def sync_ltm_to_postgres():
     success_count = 0
     try:
         for file_path in json_files:
-    ***REMOVED***
+            try:
                 with open(file_path, 'r') as f:
                     ltm_data = json.load(f)
                 
@@ -62,7 +62,7 @@ def sync_ltm_to_postgres():
                         timestamp = EXCLUDED.timestamp,
                         data = EXCLUDED.data,
                         updated_at = CURRENT_TIMESTAMP
-            ***REMOVED***, (session_id, project, status, timestamp, Json(ltm_data)))
+            """, (session_id, project, status, timestamp, Json(ltm_data)))
                 
                 print(f"✅ Synced: {file_path.name} (Session: {session_id})")
                 
@@ -78,7 +78,7 @@ def sync_ltm_to_postgres():
                             timestamp = EXCLUDED.timestamp,
                             data = EXCLUDED.data,
                             updated_at = CURRENT_TIMESTAMP
-                ***REMOVED***, (
+                """, (
                         'telegram_bot_activation_2026_03_03',
                         'Telegram Bot MCP',
                         telegram_data.get('status', 'ACTIVE'),
@@ -104,7 +104,7 @@ def sync_ltm_to_postgres():
 
 
 def verify_sync():
-***REMOVED***Verify LTM data in database"""
+    """Verify LTM data in database"""
     conn = psycopg2.connect(**DB_CONFIG)
     cursor = conn.cursor()
     
@@ -114,7 +114,7 @@ def verify_sync():
             FROM ltm_memory
             ORDER BY timestamp DESC
             LIMIT 5
-    ***REMOVED***)
+    """)
         
         rows = cursor.fetchall()
         print("\n📊 LTM Database Contents:")

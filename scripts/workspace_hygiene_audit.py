@@ -59,7 +59,7 @@ def audit_broken_symlinks():
             item = Path(root) / name
             if item.is_symlink():
                 if not item.exists():
-            ***REMOVED***
+                    try:
                         target = os.readlink(item)
                     except Exception:
                         target = "unknown"
@@ -86,7 +86,7 @@ def audit_service_sync():
         system_svc = Path(f"/etc/systemd/system/{svc}")
         
         if root_svc.exists() and system_svc.exists():
-    ***REMOVED***
+            try:
                 if root_svc.read_text() != system_svc.read_text():
                     issues.append(f"Sync: {svc} di root TIDAK SAMA dengan di /etc/systemd/system/")
             except Exception as e:

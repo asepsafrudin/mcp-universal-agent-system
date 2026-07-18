@@ -7,13 +7,13 @@ from typing import Final
 
 
 class TelegramMode(str, Enum):
-***REMOVED***Bot operation modes."""
+    """Bot operation modes."""
     POLLING = "polling"
     WEBHOOK = "webhook"
 
 
 class AIProvider(str, Enum):
-***REMOVED***Supported AI providers."""
+    """Supported AI providers."""
     GROQ = "groq"
     GEMINI = "gemini"
     OPENAI = "openai"
@@ -21,7 +21,7 @@ class AIProvider(str, Enum):
 
 
 class MessageType(str, Enum):
-***REMOVED***Types of messages that can be processed."""
+    """Types of messages that can be processed."""
     TEXT = "text"
     PHOTO = "photo"
     DOCUMENT = "document"
@@ -32,7 +32,7 @@ class MessageType(str, Enum):
 
 
 class UserRole(str, Enum):
-***REMOVED***User roles for access control."""
+    """User roles for access control."""
     ADMIN = "admin"
     USER = "user"
     GUEST = "guest"

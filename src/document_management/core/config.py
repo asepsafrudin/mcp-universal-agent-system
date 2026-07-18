@@ -159,7 +159,7 @@ INSTANSI_PATTERNS = {
 
 @dataclass
 class SourceConfig:
-***REMOVED***Configuration for a document source"""
+    """Configuration for a document source"""
     source_type: str  # 'onedrive', 'googledrive', 'local'
     source_name: str
     enabled: bool = True
@@ -169,7 +169,7 @@ class SourceConfig:
 
 @dataclass
 class ProcessingConfig:
-***REMOVED***Configuration for document processing"""
+    """Configuration for document processing"""
     enable_ocr: bool = True
     enable_extraction: bool = True
     enable_classification: bool = True
@@ -180,7 +180,7 @@ class ProcessingConfig:
 
 @dataclass
 class SearchConfig:
-***REMOVED***Configuration for search functionality"""
+    """Configuration for search functionality"""
     enable_fulltext: bool = True
     enable_fuzzy: bool = True
     max_results: int = 50
@@ -188,7 +188,7 @@ class SearchConfig:
 
 # Initialize directories
 def setup_directories():
-***REMOVED***Create necessary directories"""
+    """Create necessary directories"""
     for dir_path in [DATA_DIR, LOG_DIR, EXTRACTED_DIR, THUMBNAILS_DIR, CACHE_DIR]:
         dir_path.mkdir(parents=True, exist_ok=True)
     return True

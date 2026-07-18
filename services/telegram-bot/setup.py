@@ -11,7 +11,7 @@ import subprocess
 
 
 def check_python_version():
-***REMOVED***Check if Python version is compatible."""
+    """Check if Python version is compatible."""
     if sys.version_info < (3, 8):
         print("❌ Python 3.8 or higher is required")
         sys.exit(1)
@@ -19,7 +19,7 @@ def check_python_version():
 
 
 def install_dependencies():
-***REMOVED***Install required packages."""
+    """Install required packages."""
     packages = [
         "python-telegram-bot>=20.0",
         "aiohttp>=3.8.0",
@@ -28,7 +28,7 @@ def install_dependencies():
     print("\n📦 Installing dependencies...")
     for package in packages:
         print(f"  Installing {package}...")
-***REMOVED***
+        try:
             subprocess.run(
                 [sys.executable, "-m", "pip", "install", package, "--break-system-packages"],
                 check=True,
@@ -44,7 +44,7 @@ def install_dependencies():
 
 
 def setup_env_file():
-***REMOVED***Setup environment file."""
+    """Setup environment file."""
     env_path = ".env"
     env_example = ".env.example"
     
@@ -71,7 +71,7 @@ def setup_env_file():
 
 
 def print_next_steps():
-***REMOVED***Print next steps."""
+    """Print next steps."""
     print("\n" + "="*50)
     print("🚀 Setup Complete!")
     print("="*50)
@@ -89,7 +89,7 @@ def print_next_steps():
 
 
 def main():
-***REMOVED***Main setup function."""
+    """Main setup function."""
     print("="*50)
     print("🤖 Telegram Bot Integration Setup")
     print("="*50)

@@ -53,7 +53,7 @@ SUPABASE_BUCKET = "database-backups"
 RETENTION_DAYS = 30
 
 def get_drive_service():
-***REMOVED***Buat Drive service menggunakan OAuth2 user credentials (puubangda)."""
+    """Buat Drive service menggunakan OAuth2 user credentials (puubangda)."""
     from google.oauth2.credentials import Credentials
     from google.auth.transport.requests import Request
     from googleapiclient.discovery import build
@@ -89,7 +89,7 @@ def get_drive_service():
     return build("drive", "v3", credentials=creds, cache_discovery=False)
 
 def perform_pg_dump() -> str:
-***REMOVED***Melakukan dump database lokal dan return path file."""
+    """Melakukan dump database lokal dan return path file."""
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     backup_filename = f"mcp_knowledge_backup_{timestamp}.sql.gz"
     backup_path = f"/tmp/{backup_filename}"
@@ -140,7 +140,7 @@ def upload_to_gdrive(drive_svc, filepath: str, folder_id: str) -> str:
     return f.get("id")
 
 def cleanup_gdrive_old_backups(drive_svc, folder_id: str):
-***REMOVED***Menghapus file backup lama (lebih dari RETENTION_DAYS) di Google Drive"""
+    """Menghapus file backup lama (lebih dari RETENTION_DAYS) di Google Drive"""
     log.info("Membersihkan file backup lama di Google Drive...")
     cutoff_date = (datetime.utcnow() - timedelta(days=RETENTION_DAYS)).isoformat() + 'Z'
     query = f"'{folder_id}' in parents and name contains 'mcp_knowledge_backup_' and createdTime < '{cutoff_date}' and trashed = false"
@@ -161,7 +161,7 @@ def cleanup_gdrive_old_backups(drive_svc, folder_id: str):
         log.error(f"Gagal membersihkan GDrive: {e}")
 
 def upload_to_supabase(filepath: str):
-***REMOVED***Mengunggah file ke Supabase Storage (menggunakan REST API)."""
+    """Mengunggah file ke Supabase Storage (menggunakan REST API)."""
     if not SUPABASE_URL or not SUPABASE_KEY:
         log.warning("Supabase URL atau Key tidak dikonfigurasi. Skip upload ke Supabase.")
         return
@@ -200,7 +200,7 @@ def upload_to_supabase(filepath: str):
         log.error(f"Gagal unggah ke Supabase: {r_upload.status_code} - {r_upload.text}")
 
 def cleanup_supabase_old_backups():
-***REMOVED***Menghapus file backup lama di Supabase Storage."""
+    """Menghapus file backup lama di Supabase Storage."""
     if not SUPABASE_URL or not SUPABASE_KEY:
         return
         
@@ -234,7 +234,7 @@ def cleanup_supabase_old_backups():
                 continue
                 
             # Parse created_at e.g. 2026-06-03T01:20:00.000Z
-    ***REMOVED***
+            try:
                 # hapus Z dan parse
                 parsed_time = datetime.fromisoformat(created_at_str.replace('Z', '+00:00')).replace(tzinfo=None)
                 if parsed_time < cutoff_date:

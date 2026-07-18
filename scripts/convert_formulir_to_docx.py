@@ -38,7 +38,7 @@ import xml.dom.minidom as minidom
 
 
 def load_ocr_json(json_path: Path) -> dict:
-***REMOVED***Read the OCR JSON file and return the parsed dictionary."""
+    """Read the OCR JSON file and return the parsed dictionary."""
     if not json_path.is_file():
         raise FileNotFoundError(f"JSON file not found: {json_path}")
     with json_path.open("r", encoding="utf-8") as f:
@@ -46,10 +46,10 @@ def load_ocr_json(json_path: Path) -> dict:
 
 
 def extract_key_values(combined_text: str) -> dict:
-***REMOVED***
+    """
     Very simple heuristic: treat any line that contains a colon (``:``)
     as a ``key: value`` pair.  Whitespace around the key/value is stripped.
-***REMOVED***
+    """
     data = {}
     for line in combined_text.splitlines():
         if ":" in line:
@@ -62,7 +62,7 @@ def extract_key_values(combined_text: str) -> dict:
 
 
 def build_docx(data: dict, output_path: Path):
-***REMOVED***Create a .docx file with a heading, a two‑column table, and embedded XML."""
+    """Create a .docx file with a heading, a two‑column table, and embedded XML."""
     doc = Document()
 
     # Title – you can adjust this to match the exact form title you need.

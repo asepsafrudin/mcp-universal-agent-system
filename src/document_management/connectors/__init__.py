@@ -30,14 +30,14 @@ CONNECTOR_REGISTRY = {
 import json
 
 def get_connector(source_type: str, source_id: int, source_name: str, config: dict):
-***REMOVED***Get connector instance by type"""
+    """Get connector instance by type"""
     connector_class = CONNECTOR_REGISTRY.get(source_type)
     if not connector_class:
         raise ValueError(f"Unknown connector type: {source_type}")
     
     # Parse config_json if it's a string
     if isinstance(config, str):
-***REMOVED***
+        try:
             config = json.loads(config) if config else {}
         except json.JSONDecodeError:
             config = {}

@@ -9,10 +9,10 @@ from ..core.protocol import MCPResponse, MCPContext
 
 
 class TestMCPResponse:
-***REMOVED***Test cases untuk MCPResponse."""
+    """Test cases untuk MCPResponse."""
     
     def test_success_response(self):
-    ***REMOVED***Test success response factory."""
+        """Test success response factory."""
         response = MCPResponse.success(data={"result": "ok"})
         
         assert response.success is True
@@ -20,7 +20,7 @@ class TestMCPResponse:
         assert response.error is None
     
     def test_failure_response(self):
-    ***REMOVED***Test failure response factory."""
+        """Test failure response factory."""
         response = MCPResponse.failure(
             error="Something went wrong",
             error_code="TEST_ERROR"
@@ -32,10 +32,10 @@ class TestMCPResponse:
 
 
 class TestMCPContext:
-***REMOVED***Test cases untuk MCPContext."""
+    """Test cases untuk MCPContext."""
     
     def test_to_dict(self):
-    ***REMOVED***Test context conversion ke dict."""
+        """Test context conversion ke dict."""
         context = MCPContext(
             user_id=123456,
             chat_id=789012,

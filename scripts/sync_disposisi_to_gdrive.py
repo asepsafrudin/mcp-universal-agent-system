@@ -39,7 +39,7 @@ SCOPES = [
 
 
 def get_drive_service():
-***REMOVED***Buat Drive service menggunakan OAuth2 user credentials (puubangda)."""
+    """Buat Drive service menggunakan OAuth2 user credentials (puubangda)."""
     import json
     from google.oauth2.credentials import Credentials
     from google.auth.transport.requests import Request
@@ -80,10 +80,10 @@ def get_drive_service():
 
 
 def upload_docx(drive_svc, local_path: str, folder_id: str, display_name: str, force: bool = False) -> dict:
-***REMOVED***
+    """
     Upload DOCX ke Drive.
     Jika force=True, hapus file lama dan upload ulang (untuk update konten).
-***REMOVED***
+    """
     from googleapiclient.http import MediaFileUpload
 
     # Cek apakah sudah ada di folder
@@ -141,7 +141,7 @@ def run_sync(dry_run: bool = False, force: bool = False) -> None:
                   AND sync_status IN ('pending', 'error')
                   AND local_file_path IS NOT NULL
                 ORDER BY id
-        ***REMOVED***)
+        """)
             rows = cur.fetchall()
             cols = [d.name for d in cur.description]
 
@@ -181,7 +181,7 @@ def run_sync(dry_run: bool = False, force: bool = False) -> None:
                 failed += 1
                 continue
 
-    ***REMOVED***
+            try:
                 result = upload_docx(drive_svc, local_path, folder_id, display_name, force=force)
                 doc_url = result["url"]
 
@@ -193,7 +193,7 @@ def run_sync(dry_run: bool = False, force: bool = False) -> None:
                             sync_status = 'synced',
                             synced_at   = NOW()
                         WHERE id = %s
-                ***REMOVED***, (result["id"], doc_url, doc_db_id))
+                """, (result["id"], doc_url, doc_db_id))
                 conn.commit()
 
                 if result.get("skipped"):
@@ -210,7 +210,7 @@ def run_sync(dry_run: bool = False, force: bool = False) -> None:
                         UPDATE disposisi_documents
                         SET sync_status='error', error_message=%s
                         WHERE id=%s
-                ***REMOVED***, (str(e)[:500], doc_db_id))
+                """, (str(e)[:500], doc_db_id))
                 conn.commit()
                 failed += 1
 

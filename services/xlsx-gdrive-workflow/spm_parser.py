@@ -43,19 +43,19 @@ KNOWN_CORRECTIONS = {
 
 
 def apply_known_corrections(text: str) -> str:
-***REMOVED***Apply known OCR typo corrections."""
+    """Apply known OCR typo corrections."""
     for wrong, right in KNOWN_CORRECTIONS.items():
         text = text.replace(wrong, right)
     return text
 
 
 def fix_rupiah_amount(value: str) -> str:
-***REMOVED***Fix common OCR errors: 11:026.000 -> 11.026.000"""
+    """Fix common OCR errors: 11:026.000 -> 11.026.000"""
     return re.sub(r'(\d):(\d{3})', r'\g<1>.\2', value)
 
 
 def to_int_rupiah(value: str) -> int:
-***REMOVED***Convert string like '5.513.000' to int 5513000."""
+    """Convert string like '5.513.000' to int 5513000."""
     if not value:
         return 0
     fixed = fix_rupiah_amount(value.strip())
@@ -71,7 +71,7 @@ def to_int_rupiah(value: str) -> int:
 # ============================================================
 
 def extract_after_label(text: str, label: str) -> str:
-***REMOVED***Extract value after label, supporting both same-line and next-line ':'."""
+    """Extract value after label, supporting both same-line and next-line ':'."""
     # Try next-line pattern: "Label\n: value"
     p = re.compile(label + r'\s*\n\s*:\s*(.+?)(?:\n|$)', re.IGNORECASE)
     m = p.search(text)
@@ -86,7 +86,7 @@ def extract_after_label(text: str, label: str) -> str:
 
 
 def extract_header(text: str) -> dict:
-***REMOVED***Parse document header fields."""
+    """Parse document header fields."""
     # Nomor surat
     no_surat = ""
     m = re.search(r'Nomor\s*:\s*(.+)', text)
@@ -137,11 +137,11 @@ def extract_header(text: str) -> dict:
 
 
 def find_entry_boundaries(lines: list) -> list:
-***REMOVED***
+    """
     Find boundaries of payment entries.
     Each entry starts with:  seq_no (alone) -> akun (6 digits)
     Returns list of (seq_no, start_line_idx, end_line_idx)
-***REMOVED***
+    """
     boundaries = []
     i = 0
     while i < len(lines):
@@ -175,10 +175,10 @@ def find_entry_boundaries(lines: list) -> list:
 
 
 def extract_rincian(text: str) -> tuple:
-***REMOVED***
+    """
     Extract payment entries from table section.
     Returns (rincian_list, after_entries_text).
-***REMOVED***
+    """
     lines = text.split('\n')
 
     # Find table start (after column headers)
@@ -222,7 +222,7 @@ def extract_rincian(text: str) -> tuple:
 
 
 def parse_single_entry(seq_no: int, lines: list) -> dict:
-***REMOVED***Parse a single payment entry."""
+    """Parse a single payment entry."""
     akun = ""
     nama_penerima = ""  # Extract from first line after akun
 
@@ -323,17 +323,17 @@ def parse_single_entry(seq_no: int, lines: list) -> dict:
 
 
 def extract_total(rincian: list) -> int:
-***REMOVED***Calculate total from rincian entries."""
+    """Calculate total from rincian entries."""
     return sum(e["jumlah_rp"] for e in rincian)
 
 
 def extract_total_potongan(rincian: list) -> int:
-***REMOVED***Calculate total potongan from rincian entries."""
+    """Calculate total potongan from rincian entries."""
     return sum(e["potongan_kehadiran_rp"] + e["potongan_pph_rp"] for e in rincian)
 
 
 def extract_keterangan(text: str) -> str:
-***REMOVED***Extract 'keterangan' paragraph (starts with 'Bukti-bukti pengeluaran...')."""
+    """Extract 'keterangan' paragraph (starts with 'Bukti-bukti pengeluaran...')."""
     m = re.search(r'(Bukti-bukti\s+pengeluaran\s+anggaran.+?)\s*\n\s*Demikian', text, re.DOTALL | re.IGNORECASE)
     if m:
         return m.group(1).strip().replace('\n', ' ')
@@ -341,7 +341,7 @@ def extract_keterangan(text: str) -> str:
 
 
 def extract_tempat_tanggal(text: str) -> str:
-***REMOVED***Extract place and date: 'Jakarta, 3 Maret 2025'."""
+    """Extract place and date: 'Jakarta, 3 Maret 2025'."""
     m = re.search(r'((\w+),\s*(\d+\s+\w+\s+\d{4}))', text)
     if m:
         result = m.group(1).strip()
@@ -352,7 +352,7 @@ def extract_tempat_tanggal(text: str) -> str:
 
 
 def extract_penandatangan(text: str) -> dict:
-***REMOVED***Extract signatory info."""
+    """Extract signatory info."""
     jabatan = ""
     nama = ""
     nip = ""
@@ -407,7 +407,7 @@ def extract_penandatangan(text: str) -> dict:
 # ============================================================
 
 def parse_spm_document(text: str) -> dict:
-***REMOVED***Parse Surat Pernyataan Tanggung Jawab Belanja document."""
+    """Parse Surat Pernyataan Tanggung Jawab Belanja document."""
     text = apply_known_corrections(text)
 
     header = extract_header(text)
@@ -434,7 +434,7 @@ def parse_spm_document(text: str) -> dict:
 
 
 def extract_full_text_from_md(md_path: str) -> str:
-***REMOVED***Extract OCR text from markdown file."""
+    """Extract OCR text from markdown file."""
     with open(md_path, 'r', encoding='utf-8') as f:
         content = f.read()
     match = re.search(r'```text\n([\s\S]*?)\n```', content)

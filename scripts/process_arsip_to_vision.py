@@ -67,7 +67,7 @@ class ArsipVisionIngestor:
             
         if not self.creds or not self.creds.valid:
             if self.creds and self.creds.expired and self.creds.refresh_token:
-        ***REMOVED***
+                try:
                     self.creds.refresh(Request())
                 except Exception:
                     flow = InstalledAppFlow.from_client_secrets_file(CLIENT_SECRET_FILE, SCOPES)
@@ -121,7 +121,7 @@ class ArsipVisionIngestor:
         print(f"🔄 Processing [{kode_surat}]: ID {file_id}...")
 
         # Get file metadata from Google Drive
-***REMOVED***
+        try:
             drive_meta = self.service.files().get(fileId=file_id, fields="id, name, mimeType, md5Checksum, size", supportsAllDrives=True).execute()
         except Exception as e:
             print(f"   ❌ Gagal mendapatkan metadata GDrive: {e}")
@@ -152,7 +152,7 @@ class ArsipVisionIngestor:
         fh = io.BytesIO()
         downloader = MediaIoBaseDownload(fh, request)
         done = False
-***REMOVED***
+        try:
             while not done:
                 status, done = downloader.next_chunk()
         except Exception as e:
@@ -164,7 +164,7 @@ class ArsipVisionIngestor:
         file_hash = gdrive_md5 if gdrive_md5 else self.ocr.get_file_hash(file_content)
 
         print(f"   📷 Extracting text...")
-***REMOVED***
+        try:
             text, page_count = await self.ocr.extract_text(file_content, mime_type, file_name)
         except Exception as e:
             print(f"   ❌ Extraction Error: {e}")
@@ -178,7 +178,7 @@ class ArsipVisionIngestor:
 
         # Visual Analysis
         viz_res = {"has_signature": False, "has_stamp": False}
-***REMOVED***
+        try:
             import fitz
             if mime_type == 'application/pdf':
                 doc = fitz.open(stream=file_content, filetype="pdf")
@@ -191,7 +191,7 @@ class ArsipVisionIngestor:
 
         # AI Summary
         summary = ""
-***REMOVED***
+        try:
             summary = generate_document_summary(text, "formal", self.ai_provider)
         except Exception as e:
             summary = "AI Summary unavailable."
@@ -249,7 +249,7 @@ class ArsipVisionIngestor:
         print(f"📊 Menemukan {len(pending_files)} antrean arsip untuk di-OCR.")
         
         for f in pending_files:
-    ***REMOVED***
+            try:
                 await self.process_file(f)
             except Exception as e:
                 print(f"   💥 Fatal error processing {f['kode_surat']}: {e}")

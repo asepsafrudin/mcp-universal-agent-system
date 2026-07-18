@@ -69,7 +69,7 @@ class HighFidelityIngestor:
             file_content = fh.getvalue()
             
             # High Fidelity Extraction (One-Shot)
-    ***REMOVED***
+            try:
                 # 1. Get Vision Response
                 print(f"   📷 Vision API Call (Spatial)...")
                 vision_res = await self.ocr.extract_text_vision(file_content)

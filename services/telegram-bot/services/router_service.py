@@ -4,11 +4,11 @@ from typing import Dict, Any
 logger = logging.getLogger(__name__)
 
 class RouterService:
-***REMOVED***
+    """
     Super-fast Intent Router untuk mendeteksi intensi percakapan.
     Ini memisahkan pesan menjadi kategori agar tool yang dikirim ke LLM 
     tidak terlalu banyak (mencegah context bloat).
-***REMOVED***
+    """
     def __init__(self, ai_manager):
         self.ai_manager = ai_manager
         
@@ -32,7 +32,7 @@ Aturan mutlak:
 - Jangan berikan penjelasan apa pun.
 - Jangan gunakan formatting (tanpa bold/italic)."""
 
-***REMOVED***
+        try:
             # Gunakan limit memori/token yang kecil jika API mendukungnya, tapi kita cukup pakai default
             response = await provider.generate_response(
                 user_id=user_id,

@@ -31,7 +31,7 @@ BATCH_SIZE = 5  # Small batches to avoid overloading Ollama
 
 
 def get_embedding(text: str) -> list[float] | None:
-***REMOVED***Generate embedding via Ollama API."""
+    """Generate embedding via Ollama API."""
     try:
         # Sanitize text: keep only alphanumeric, basic punctuation, and spaces
         # This prevents any strange unicode or control characters from breaking Ollama's parser.
@@ -104,7 +104,7 @@ def main():
             FROM memories 
             WHERE embedding IS NULL
             ORDER BY namespace, created_at
-    ***REMOVED***)
+    """)
         rows = cur.fetchall()
         
         total = len(rows)
@@ -134,7 +134,7 @@ def main():
                 continue
             
             # Update database
-    ***REMOVED***
+            try:
                 vec_str = "[" + ",".join(str(v) for v in vec) + "]"
                 cur.execute(
                     "UPDATE memories SET embedding = %s::vector WHERE id = %s",
@@ -162,7 +162,7 @@ def main():
                     COUNT(*) as total,
                     COUNT(CASE WHEN embedding IS NOT NULL THEN 1 END) as with_emb
                 FROM memories
-        ***REMOVED***)
+        """)
             total_all, with_emb = cur.fetchone()
             pct = round(100.0 * with_emb / total_all, 1) if total_all > 0 else 0
             print(f"\n✅ Final coverage: {with_emb}/{total_all} ({pct}%)")

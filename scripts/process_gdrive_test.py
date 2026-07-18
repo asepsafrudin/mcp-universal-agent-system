@@ -115,7 +115,7 @@ class GDriveVisionIngestor:
 
         print(f"🔄 Processing: {display_path}...")
 
-***REMOVED***
+        try:
             request = self.service.files().get_media(fileId=file_id)
             fh = io.BytesIO()
             downloader = MediaIoBaseDownload(fh, request)
@@ -145,7 +145,7 @@ class GDriveVisionIngestor:
             
             if len(text.strip()) < 100 and OCR_AVAILABLE and tmp_path.exists():
                 print(f"   📷 OCR lightweight...")
-        ***REMOVED***
+                try:
                     images = convert_from_path(str(tmp_path), first_page=1, last_page=1, dpi=150)
                     if images:
                         text += "\n" + pytesseract.image_to_string(images[0], config='--psm 6')
@@ -157,7 +157,7 @@ class GDriveVisionIngestor:
             paddle_handwriting = False
             if PADDLE_AVAILABLE and self.paddle_ocr and len(text.strip()) < 500:  # Low text → potential handwriting
                 print(f"   ✍️ PaddleOCR handwriting detection...")
-        ***REMOVED***
+                try:
                     images = convert_from_path(str(tmp_path), first_page=1, last_page=2, dpi=200)
                     paddle_text = ""
                     for i, img in enumerate(images):

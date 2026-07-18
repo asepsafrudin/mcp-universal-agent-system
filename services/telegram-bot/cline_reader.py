@@ -13,7 +13,7 @@ from file_storage import storage
 
 
 def display_messages():
-***REMOVED***Display pending messages for Cline."""
+    """Display pending messages for Cline."""
     messages = storage.get_pending_messages()
     
     if not messages:
@@ -39,7 +39,7 @@ def display_messages():
 
 
 def main():
-***REMOVED***Main entry point."""
+    """Main entry point."""
     has_messages = display_messages()
     return 0 if has_messages else 1
 

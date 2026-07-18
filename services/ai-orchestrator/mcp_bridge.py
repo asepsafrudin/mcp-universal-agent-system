@@ -7,6 +7,7 @@ import inspect
 from typing import List, Any
 from langchain_core.tools import StructuredTool, ToolException
 from pydantic import create_model
+from functools import lru_cache
 
 mcp_unified_path = "/home/aseps/MCP/core/mcp-unified"
 if mcp_unified_path not in sys.path:
@@ -19,7 +20,7 @@ except ImportError:
     print("[MCP Bridge] Warning: Could not import registry from mcp-unified")
 
 def _create_safe_args_schema(func: Any, model_name: str):
-***REMOVED***Creates a Pydantic model with primitive types to avoid JSON Schema generation errors."""
+    """Creates a Pydantic model with primitive types to avoid JSON Schema generation errors."""
     sig = inspect.signature(func)
     fields = {}
     for param_name, param in sig.parameters.items():
@@ -43,8 +44,9 @@ def _create_safe_args_schema(func: Any, model_name: str):
             
     return create_model(model_name, **fields)
 
+@lru_cache(maxsize=1)
 def get_dynamic_mcp_tools() -> List[StructuredTool]:
-***REMOVED***Mengambil semua tools dari MCP Unified Registry, disaring agar tidak lebih dari 128 tools limit LLM."""
+    """Mengambil semua tools dari MCP Unified Registry, disaring agar tidak lebih dari 128 tools limit LLM."""
     if not registry:
         return []
         
@@ -81,10 +83,10 @@ def get_dynamic_mcp_tools() -> List[StructuredTool]:
         
         tool_func = registry.get_tool(tool_name)
         if tool_func:
-    ***REMOVED***
+            try:
                 def create_sync_wrapper(name=tool_name):
                     def sync_wrapper(*args, **kwargs) -> Any:
-                ***REMOVED***
+                        try:
                             loop = asyncio.get_event_loop()
                             if loop.is_running():
                                 import threading
@@ -93,7 +95,7 @@ def get_dynamic_mcp_tools() -> List[StructuredTool]:
                                 def run_in_thread():
                                     new_loop = asyncio.new_event_loop()
                                     asyncio.set_event_loop(new_loop)
-                            ***REMOVED***
+                                    try:
                                         result[0] = new_loop.run_until_complete(registry.execute(name, kwargs))
                                     except Exception as e:
                                         err[0] = e

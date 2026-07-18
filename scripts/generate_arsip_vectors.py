@@ -62,7 +62,7 @@ async def main():
         SELECT kode_surat, no_surat, tgl_surat, pengirim, perihal, disposisi_awal, file_link 
         FROM arsip.surat_masuk 
         WHERE file_link IS NOT NULL AND file_link != ''
-***REMOVED***)
+""")
     arsip_rows = cur.fetchall()
     
     # Mengambil semua vision_results yg sukses
@@ -70,7 +70,7 @@ async def main():
         SELECT gdrive_url, extracted_text, summary_ai, signer_name, confidence_score 
         FROM vision_results 
         WHERE status = 'success' AND confidence_score >= 0.85
-***REMOVED***)
+""")
     vision_rows = cur.fetchall()
     
     # Buat lookup untuk vision results berdasarkan Drive ID
@@ -138,7 +138,7 @@ async def main():
         
         doc_id = f"arsip_2025_{kode_surat.replace('/', '_')}"
         
-***REMOVED***
+        try:
             # Gunakan add_document atau add_regulation (karena kita pakai bridge UU, add_regulation lebih robust)
             ok = await bridge.add_regulation(
                 regulation_id="arsip_masuk_2025",

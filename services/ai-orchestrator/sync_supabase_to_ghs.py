@@ -128,7 +128,7 @@ def main():
     # Update PostgreSQL segments
     updated_count = 0
     if updates_pg and DATABASE_URL:
-***REMOVED***
+        try:
             with psycopg.connect(DATABASE_URL) as conn:
                 with conn.cursor() as cur:
                     for whatsapp_id, block in updates_pg:

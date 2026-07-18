@@ -24,7 +24,7 @@ if not API_KEY:
 
 
 def gcv_ocr(image_path: str) -> str:
-***REMOVED***Google Cloud Vision DOCUMENT_TEXT_DETECTION."""
+    """Google Cloud Vision DOCUMENT_TEXT_DETECTION."""
     with Image.open(image_path) as img:
         img.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
         buffer = io.BytesIO()
@@ -58,7 +58,7 @@ def gcv_ocr(image_path: str) -> str:
 
 
 def parse_sptjb_from_gcv(text: str) -> Dict:
-***REMOVED***Parse SPTJB dari hasil GCV OCR - line-by-line approach for accuracy."""
+    """Parse SPTJB dari hasil GCV OCR - line-by-line approach for accuracy."""
     lines = text.split('\n')
     
     result = {
@@ -189,13 +189,13 @@ def parse_sptjb_from_gcv(text: str) -> Dict:
                 if jumlah_match_groups:
                     clean = jumlah_match_groups[0].replace('.', '').replace(',', '')
                     if len(clean) > 3:
-                ***REMOVED***
+                        try:
                             item['jumlah_rp'] = int(clean)
                         except:
                             pass
             else:
                 clean = jumlah_match.group(1).replace('.', '').replace(',', '')
-        ***REMOVED***
+                try:
                     item['jumlah_rp'] = int(clean)
                 except:
                     pass
@@ -207,7 +207,7 @@ def parse_sptjb_from_gcv(text: str) -> Dict:
             for n in all_numbers:
                 clean_n = n.replace('.', '').replace(',', '')
                 if clean_n and len(clean_n) > 1:
-            ***REMOVED***
+                    try:
                         val = int(clean_n)
                         if val > 999:
                             all_clean.append(val)
@@ -262,7 +262,7 @@ def parse_sptjb_from_gcv(text: str) -> Dict:
 
 
 def process_all():
-***REMOVED***Process semua gambar."""
+    """Process semua gambar."""
     scan_dir = Path("/home/aseps/MCP/storage/arsip-data/scan")
     extracted_dir = Path("/home/aseps/MCP/storage/arsip-data/extracted")
     extracted_dir.mkdir(exist_ok=True)

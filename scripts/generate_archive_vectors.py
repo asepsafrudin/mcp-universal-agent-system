@@ -30,7 +30,7 @@ async def main():
         SELECT kode_surat, pengirim, no_surat, tgl_surat, perihal, file_link, 
                disposisi_awal, catatan_dirjen, disposisi_tupim, disposisi_ses 
         FROM arsip.v_korespondensi_utuh;
-***REMOVED***)
+""")
     rows = cur.fetchall()
     print(f"Total data arsip untuk divektorisasi: {len(rows)} baris")
     
@@ -64,7 +64,7 @@ async def main():
         full_teks = "\n".join([str(p) for p in teks_parts if p and str(p) != 'None'])
         
         # Masukkan ke pgvector
-***REMOVED***
+        try:
             ok = await bridge.add_regulation(
                 regulation_id=f"arsip_2025_{str(kode_surat).replace('/', '_')}",
                 title=f"Arsip Surat 2025 - {pengirim}",

@@ -77,12 +77,12 @@ def main():
             if existing:
                 if existing[1] != file_hash:
                     # Update jika isi file berubah (hash berubah)
-            ***REMOVED***
+                    try:
                         cur.execute("""
                             UPDATE arsip.dokumentasi_bagian_puu 
                             SET file_size_bytes = %s, file_hash = %s, last_indexed_at = CURRENT_TIMESTAMP
                             WHERE id = %s
-                    ***REMOVED***, (file_size, file_hash, existing[0]))
+                    """, (file_size, file_hash, existing[0]))
                         conn.commit()
                         stats['updated'] += 1
                         print(f"   🔄 Updated: {file} ({parent_folder})")
@@ -95,12 +95,12 @@ def main():
                     pass
             else:
                 # Insert data baru
-        ***REMOVED***
+                try:
                     cur.execute("""
                         INSERT INTO arsip.dokumentasi_bagian_puu 
                         (file_name, parent_folder, file_path, file_size_bytes, file_type, file_hash)
                         VALUES (%s, %s, %s, %s, %s, %s)
-                ***REMOVED***, (file, parent_folder, file_path, file_size, 'pdf', file_hash))
+                """, (file, parent_folder, file_path, file_size, 'pdf', file_hash))
                     conn.commit()
                     stats['inserted'] += 1
                     print(f"   ✅ Inserted: {file} ({parent_folder})")

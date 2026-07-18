@@ -23,7 +23,7 @@ VISION_TIMEOUT = 120  # 2 menit untuk OCR yang lebih lama
 
 
 def image_to_base64(image_path: str, max_size: int = 2048) -> Optional[str]:
-***REMOVED***Load image, resize, convert ke base64."""
+    """Load image, resize, convert ke base64."""
     try:
         with Image.open(image_path) as img:
             if img.mode not in ('RGB', 'L'):
@@ -41,7 +41,7 @@ def image_to_base64(image_path: str, max_size: int = 2048) -> Optional[str]:
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "REMOVED_SECRET")
 
 def call_gcloud_vision(image_base64: str) -> Optional[str]:
-***REMOVED***Fallback: Google Cloud Vision DOCUMENT_TEXT_DETECTION for OCR."""
+    """Fallback: Google Cloud Vision DOCUMENT_TEXT_DETECTION for OCR."""
     import requests
     print("  🔄 Fallback ke Google Cloud Vision API...")
     
@@ -80,7 +80,7 @@ def call_gcloud_vision(image_base64: str) -> Optional[str]:
 
 
 def call_ollama_vision(image_base64: str, prompt: str, model: str = VISION_MODEL) -> Optional[str]:
-***REMOVED***Panggil Ollama vision model via Python requests, fallback ke GCV."""
+    """Panggil Ollama vision model via Python requests, fallback ke GCV."""
     import requests
     
     # Coba Ollama dulu
@@ -160,7 +160,7 @@ Return valid JSON only.
 
 
 def parse_ollama_response(response: str) -> Dict:
-***REMOVED***Parse JSON response dari Ollama."""
+    """Parse JSON response dari Ollama."""
     try:
         # Coba langsung parse
         return json.loads(response)
@@ -168,7 +168,7 @@ def parse_ollama_response(response: str) -> Dict:
         # Coba extract JSON dari response yang mungkin punya text lain
         json_match = re.search(r'\{[\s\S]*\}', response)
         if json_match:
-    ***REMOVED***
+            try:
                 return json.loads(json_match.group())
             except:
                 pass
@@ -176,7 +176,7 @@ def parse_ollama_response(response: str) -> Dict:
 
 
 def process_image_ollama(image_path: str, output_json: str) -> Dict:
-***REMOVED***Process single image dengan Ollama Llava."""
+    """Process single image dengan Ollama Llava."""
     print(f"\n🔍 Ollama OCR: {Path(image_path).name}")
     
     # Convert image to base64
@@ -299,7 +299,7 @@ def process_image_ollama(image_path: str, output_json: str) -> Dict:
 
 
 def main():
-***REMOVED***Process semua gambar di arsip-2025/scan/"""
+    """Process semua gambar di arsip-2025/scan/"""
     scan_dir = Path("/home/aseps/MCP/storage/arsip-data/scan")
     extracted_dir = Path("/home/aseps/MCP/storage/arsip-data/extracted")
     extracted_dir.mkdir(exist_ok=True)
@@ -333,7 +333,7 @@ def main():
     success = 0
     for png_file in png_files:
         output_json = extracted_dir / f"{png_file.stem}_structured.json"
-***REMOVED***
+        try:
             if process_image_ollama(png_file, output_json):
                 success += 1
         except Exception as e:

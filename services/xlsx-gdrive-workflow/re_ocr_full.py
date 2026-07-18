@@ -11,7 +11,7 @@ from datetime import datetime
 
 
 def ocr_image(image_path: str) -> str:
-***REMOVED***Tesseract OCR - full text without limit."""
+    """Tesseract OCR - full text without limit."""
     result = subprocess.run([
         "tesseract", image_path, "stdout", 
         "-l", "ind+eng", "--psm", "6"
@@ -20,7 +20,7 @@ def ocr_image(image_path: str) -> str:
 
 
 def extract_uraian(ocr_text: str) -> str:
-***REMOVED***Ekstrak uraian/judul dari OCR text."""
+    """Ekstrak uraian/judul dari OCR text."""
     lines = [l.strip().lstrip('|').strip() for l in ocr_text.split('\n') if l.strip()]
     
     judul_patterns = [
@@ -44,13 +44,13 @@ def extract_uraian(ocr_text: str) -> str:
 
 
 def extract_klasifikasi(ocr_text: str) -> str:
-***REMOVED***Ekstrak kode klasifikasi dari OCR."""
+    """Ekstrak kode klasifikasi dari OCR."""
     match = re.search(r'Klasifikasi Belanja[\s\:]+([A-Z0-9/]+)', ocr_text)
     return match.group(1) if match else ""
 
 
 def extract_nomor_surat(ocr_text: str) -> str:
-***REMOVED***Ekstrak nomor surat dari OCR."""
+    """Ekstrak nomor surat dari OCR."""
     # Pattern: "Nomor : 002/F.2/LS/11172025" atau "Nomor: 003/F.2/LS/IN2025"
     match = re.search(r'Nomor\s*[:\|]?\s*([A-Z0-9][A-Z0-9/\.]+)', ocr_text)
     if match:
@@ -61,7 +61,7 @@ def extract_nomor_surat(ocr_text: str) -> str:
 
 
 def extract_satker(ocr_text: str) -> str:
-***REMOVED***Ekstrak nama satker dari OCR."""
+    """Ekstrak nama satker dari OCR."""
     match = re.search(r'Nama Satuan Kerja[\s\:\.\+]+([^\n]+)', ocr_text)
     if match:
         return match.group(1).strip().lstrip('|').strip()
@@ -70,7 +70,7 @@ def extract_satker(ocr_text: str) -> str:
 
 
 def extract_doc_type(ocr_text: str) -> str:
-***REMOVED***Detect doc type dari OCR."""
+    """Detect doc type dari OCR."""
     if "SURAT PERMINTAAN PEMBAYARAN" in ocr_text or "SPP" in ocr_text:
         return "SPP"
     elif "SURAT PERNYATAAN TANGGUNG JAWAB" in ocr_text or "SPTJB" in ocr_text:
@@ -79,7 +79,7 @@ def extract_doc_type(ocr_text: str) -> str:
 
 
 def extract_items(ocr_text: str) -> list:
-***REMOVED***Ekstrak baris yang mengandung nilai uang (Rp)."""
+    """Ekstrak baris yang mengandung nilai uang (Rp)."""
     items = []
     for line in ocr_text.split('\n'):
         if re.search(r'Rp[\s\.]*[0-9,.]+', line) or re.search(r'[0-9]+\.[0-9]{3},[0-9]+', line):
@@ -88,7 +88,7 @@ def extract_items(ocr_text: str) -> list:
 
 
 def process_file(png_path: Path, json_path: Path) -> bool:
-***REMOVED***Re-OCR single file dan update JSON."""
+    """Re-OCR single file dan update JSON."""
     print(f"\n🔍 OCR: {png_path.name}")
     
     # Full OCR
@@ -157,7 +157,7 @@ def main():
     success = 0
     for png_file in png_files:
         json_path = extracted_dir / f"{png_file.stem}_structured.json"
-***REMOVED***
+        try:
             if process_file(png_file, json_path):
                 success += 1
         except Exception as e:

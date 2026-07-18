@@ -20,7 +20,7 @@ def get_providers():
         return {}
 
 def setup_ollama():
-***REMOVED***Tambahkan Ollama provider ke Vane."""
+    """Tambahkan Ollama provider ke Vane."""
     print("=== Step 1: Fetching current config ===")
     resp = requests.get(f"{VANE_URL}/api/config", timeout=10)
     config = resp.json()
@@ -58,7 +58,7 @@ def setup_ollama():
     return None, None
 
 def test_search(provider_id, model_key, embed_provider_id, embed_key):
-***REMOVED***Test search dengan timeout pendek."""
+    """Test search dengan timeout pendek."""
     print(f"\n=== Step 5: Testing search ===")
     print(f"  Chat: {model_key} @ provider {provider_id}")
     print(f"  Embed: {embed_key} @ provider {embed_provider_id}")

@@ -38,17 +38,15 @@ class SQLResult:
 
 
 class KnowledgeService:
-***REMOVED***
     Service untuk integrasi knowledge base dengan bot.
     
     Features:
         - Semantic search menggunakan RAG
         - SQL query ke PostgreSQL
         - Auto-context untuk AI responses
-***REMOVED***
     
     def __init__(self):
-        self.rag_engine = None
+    """self.rag_engine = None"""
         self.db_pool = None
         self._initialized = False
         
@@ -76,7 +74,6 @@ class KnowledgeService:
     
     async def initialize(self) -> bool:
     ***REMOVED***Initialize knowledge service."""
-***REMOVED***
             # Build connection string
             if self.pg_password:
                 dsn = f"postgresql://{self.pg_user}:{self.pg_password}@{self.pg_host}:{self.pg_port}/{self.pg_database}"
@@ -90,7 +87,6 @@ class KnowledgeService:
             await self._init_rag_table()
             
             # Test Ollama connection
-    ***REMOVED***
                 await self._test_ollama()
                 logger.info("✅ Ollama embeddings available")
             except Exception as e:
@@ -103,10 +99,9 @@ class KnowledgeService:
         except Exception as e:
             logger.error(f"❌ Knowledge Service init failed: {e}")
             self._initialized = False
-***REMOVED***
     
     async def _init_rag_table(self):
-    ***REMOVED***Initialize RAG table in database."""
+    """***REMOVED***Initialize RAG table in database.""""""
         async with self.db_pool.acquire() as conn:
             await conn.execute("""
                 CREATE TABLE IF NOT EXISTS knowledge_documents (
@@ -122,7 +117,6 @@ class KnowledgeService:
                 CREATE INDEX IF NOT EXISTS idx_knowledge_namespace 
                 ON knowledge_documents(namespace)
         ***REMOVED***)
-    ***REMOVED***
                 await conn.execute("""
                     CREATE INDEX IF NOT EXISTS idx_knowledge_embedding 
                     ON knowledge_documents 
@@ -132,7 +126,7 @@ class KnowledgeService:
                 pass  # Index might already exist
     
     async def _test_ollama(self):
-    ***REMOVED***Test Ollama connection."""
+    """***REMOVED***Test Ollama connection.""""""
         import aiohttp
         async with aiohttp.ClientSession() as session:
             async with session.get(f"{self.ollama_url}/api/tags") as resp:
@@ -144,7 +138,6 @@ class KnowledgeService:
         import aiohttp
         import json
         
-***REMOVED***
             async with aiohttp.ClientSession() as session:
                 async with session.post(
                     f"{self.ollama_url}/api/embeddings",
@@ -164,23 +157,18 @@ class KnowledgeService:
         top_k: int = 5,
         min_similarity: float = 0.7
     ) -> List[SearchResult]:
-    ***REMOVED***
         Semantic search menggunakan RAG dengan Ollama embeddings.
         
-    ***REMOVED***
             query: Query text
             namespace: Namespace untuk search
             top_k: Jumlah hasil
             min_similarity: Threshold similarity
             
-***REMOVED***
             List of SearchResult
-    ***REMOVED***
         if not self.db_pool:
             logger.warning("Database not available")
             return []
         
-***REMOVED***
             ns = namespace or self.default_namespace
             
             # Generate embedding for query
@@ -209,7 +197,6 @@ class KnowledgeService:
                 for row in rows:
                     raw_metadata = row['metadata']
                     if isinstance(raw_metadata, str):
-                ***REMOVED***
                             metadata = json.loads(raw_metadata)
                         except:
                             metadata = {}
@@ -238,19 +225,14 @@ class KnowledgeService:
         metadata: Dict[str, Any] = None,
         namespace: str = "default"
     ) -> bool:
-    ***REMOVED***
         Add a document to the knowledge database (used for long-term memory).
-    ***REMOVED***
         if not self.db_pool:
             logger.warning("Database not available for add_document")
-***REMOVED***
             
-***REMOVED***
             # Generate embedding
             embedding = await self._generate_embedding(content)
             if not embedding:
                 logger.warning(f"Failed to generate embedding for doc_id {doc_id}")
-    ***REMOVED***
                 
             async with self.db_pool.acquire() as conn:
                 import json
@@ -273,19 +255,13 @@ class KnowledgeService:
                 
         except Exception as e:
             logger.error(f"add_document failed: {e}")
-***REMOVED***
     
     async def sql_query(self, query: str) -> Optional[SQLResult]:
-    ***REMOVED***
         Execute SQL query ke knowledge database menggunakan MCP SQL tools.
         
-    ***REMOVED***
             query: SQL query (SELECT only untuk keamanan)
             
-***REMOVED***
             SQLResult atau None jika error
-    ***REMOVED***
-***REMOVED***
             from execution import registry
             result = await registry.execute("query_db", {"query": query})
             
@@ -328,17 +304,12 @@ class KnowledgeService:
             )
     
     async def get_context_for_query(self, query: str, namespace: str = None) -> str:
-    ***REMOVED***
         Get context dari knowledge base untuk augmentasi query.
         
-    ***REMOVED***
             query: User query
             namespace: Namespace untuk search
             
-***REMOVED***
             Context string untuk ditambahkan ke system prompt
-    ***REMOVED***
-***REMOVED***
             # Use semantic_search to get relevant documents
             results = await self.semantic_search(query, namespace, top_k=3, min_similarity=0.7)
             
@@ -364,7 +335,6 @@ class KnowledgeService:
         if not self.db_pool:
             return []
         
-***REMOVED***
             async with self.db_pool.acquire() as conn:
                 rows = await conn.fetch("""
                     SELECT DISTINCT namespace, COUNT(*) as doc_count
@@ -389,7 +359,6 @@ class KnowledgeService:
         if not self.db_pool:
             return {"error": "Database not connected"}
         
-***REMOVED***
             async with self.db_pool.acquire() as conn:
                 # Total documents
                 doc_count = await conn.fetchval("SELECT COUNT(*) FROM knowledge_documents")
@@ -414,7 +383,7 @@ class KnowledgeService:
             return {"error": str(e)}
     
     async def close(self):
-    ***REMOVED***Close database connections."""
+    """***REMOVED***Close database connections.""""""
         if self.rag_engine:
             await self.rag_engine.close()
         if self.db_pool:

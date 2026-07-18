@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 @dataclass
 class OCRResult:
-***REMOVED***OCR processing result"""
+    """OCR processing result"""
     text: str
     confidence: float
     language: str
@@ -23,7 +23,7 @@ class OCRResult:
 
 
 class OCREngine:
-***REMOVED***OCR engine using Mindee docTR (Unified Adapter)"""
+    """OCR engine using Mindee docTR (Unified Adapter)"""
     
     def __init__(self, lang: str = 'id'):
         self.lang = lang
@@ -31,11 +31,11 @@ class OCREngine:
         self.adapter = None
     
     def _init_engine(self):
-    ***REMOVED***Initialize docTR engine via Universal Adapter"""
+        """Initialize docTR engine via Universal Adapter"""
         if self._initialized:
             return
         
-***REMOVED***
+        try:
             # Menggunakan adapter universal dari core/mcp-unified
             import sys
             mcp_unified_path = str(Path(__file__).parent.parent.parent.parent / "core" / "mcp-unified")
@@ -53,12 +53,12 @@ class OCREngine:
             raise
     
     def process_image(self, image_path: Path) -> Optional[OCRResult]:
-    ***REMOVED***Process single image file using docTR layout mode"""
+        """Process single image file using docTR layout mode"""
         self._init_engine()
         
         start_time = time.time()
         
-***REMOVED***
+        try:
             # Menggunakan mode layout untuk mempertahankan struktur paragraf
             full_text = self.adapter.extract_layout_blocks(str(image_path))
             
@@ -78,12 +78,12 @@ class OCREngine:
             return None
     
     def process_pdf(self, pdf_path: Path, dpi: int = 300) -> Optional[OCRResult]:
-    ***REMOVED***Process PDF file using docTR (native PDF support)"""
+        """Process PDF file using docTR (native PDF support)"""
         self._init_engine()
         
         start_time = time.time()
         
-***REMOVED***
+        try:
             # docTR's extract_layout_blocks handles PDFs natively in the new adapter
             full_text = self.adapter.extract_layout_blocks(str(pdf_path))
             
@@ -106,14 +106,14 @@ class OCREngine:
             return None
     
     def process_bytes(self, file_bytes: bytes, file_ext: str) -> Optional[OCRResult]:
-    ***REMOVED***Process file from bytes"""
+        """Process file from bytes"""
         import tempfile
         
         with tempfile.NamedTemporaryFile(suffix=file_ext, delete=False) as tmp:
             tmp.write(file_bytes)
             tmp_path = Path(tmp.name)
         
-***REMOVED***
+        try:
             if file_ext.lower() in ['.pdf']:
                 result = self.process_pdf(tmp_path)
             elif file_ext.lower() in ['.png', '.jpg', '.jpeg', '.tiff', '.bmp', '.webp']:
@@ -127,12 +127,12 @@ class OCREngine:
 
 
 class TextExtractor:
-***REMOVED***Extract text from various document formats"""
+    """Extract text from various document formats"""
     
     @staticmethod
     def extract_pdf_text(pdf_path: Path) -> Optional[str]:
-    ***REMOVED***Extract text from PDF using pdfplumber (faster than OCR for text PDFs)"""
-***REMOVED***
+        """Extract text from PDF using pdfplumber (faster than OCR for text PDFs)"""
+        try:
             import pdfplumber
             
             texts = []
@@ -153,8 +153,8 @@ class TextExtractor:
     
     @staticmethod
     def extract_docx_text(docx_path: Path) -> Optional[str]:
-    ***REMOVED***Extract text from DOCX"""
-***REMOVED***
+        """Extract text from DOCX"""
+        try:
             from docx import Document
             
             doc = Document(str(docx_path))
@@ -171,8 +171,8 @@ class TextExtractor:
     
     @staticmethod
     def extract_xlsx_text(xlsx_path: Path) -> Optional[str]:
-    ***REMOVED***Extract text from XLSX"""
-***REMOVED***
+        """Extract text from XLSX"""
+        try:
             import openpyxl
             
             wb = openpyxl.load_workbook(str(xlsx_path))
@@ -198,8 +198,8 @@ class TextExtractor:
     
     @staticmethod
     def extract_txt_text(txt_path: Path) -> Optional[str]:
-    ***REMOVED***Extract text from TXT"""
-***REMOVED***
+        """Extract text from TXT"""
+        try:
             with open(txt_path, 'r', encoding='utf-8', errors='ignore') as f:
                 return f.read()
         except Exception as e:
@@ -208,11 +208,11 @@ class TextExtractor:
 
 
 def process_document(file_path: Path, use_ocr: bool = True) -> Optional[OCRResult]:
-***REMOVED***
+    """
     Process document with smart extraction:
     1. Try native text extraction first (faster)
     2. Fall back to OCR if needed or if image-based
-***REMOVED***
+    """
     ext = file_path.suffix.lower()
     extractor = TextExtractor()
     
@@ -266,7 +266,7 @@ def process_document(file_path: Path, use_ocr: bool = True) -> Optional[OCRResul
 
 
 def main():
-***REMOVED***Test OCR engine"""
+    """Test OCR engine"""
     import sys
     
     if len(sys.argv) < 2:

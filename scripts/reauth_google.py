@@ -26,7 +26,7 @@ def main():
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
             print("Refreshing existing token...")
-    ***REMOVED***
+            try:
                 creds.refresh(Request())
             except Exception as e:
                 print(f"Refresh failed: {e}. Starting full re-auth...")

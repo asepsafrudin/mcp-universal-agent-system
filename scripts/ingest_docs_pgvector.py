@@ -32,10 +32,10 @@ EXCLUDE_DIRS = ["00-meta"] # Seluruh direktori 00-meta dikecualikan karena beris
 EXCLUDE_FILES = ["02-agent-operational-rules.md"]
 
 def chunk_markdown(text: str, max_chunk_size: int = 1500) -> list[str]:
-***REMOVED***
+    """
     Memecah teks markdown berdasarkan header (##) atau paragraf ganda,
     melakukan memory distillation sederhana.
-***REMOVED***
+    """
     chunks = []
     current_chunk = []
     current_len = 0
@@ -106,7 +106,7 @@ async def main():
             filepath = Path(root) / file
             rel_path = filepath.relative_to(DOCS_DIR)
             
-    ***REMOVED***
+            try:
                 content = filepath.read_text(encoding="utf-8")
                 chunks = chunk_markdown(content)
                 

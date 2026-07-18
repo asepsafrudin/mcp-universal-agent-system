@@ -65,7 +65,7 @@ ANALYZE token_usage;
 """
 
 def verify_indexes(conn):
-***REMOVED***Verify all 4 indexes are created."""
+    """Verify all 4 indexes are created."""
     expected = [
         "token_usage_task_created_idx",
         "token_usage_agent_created_idx",
@@ -79,20 +79,20 @@ def verify_indexes(conn):
             WHERE tablename = 'token_usage'
               AND indexname = ANY(%s)
             ORDER BY indexname;
-    ***REMOVED***, (expected,))
+        """, (expected,))
         found = [r[0] for r in cur.fetchall()]
     missing = set(expected) - set(found)
     return found, missing
 
 def explain_query(conn):
-***REMOVED***Run EXPLAIN ANALYZE to verify index is used."""
+    """Run EXPLAIN ANALYZE to verify index is used."""
     query = """
         EXPLAIN ANALYZE
         SELECT * FROM token_usage
         WHERE task_id = 'test-task-123'
         ORDER BY created_at DESC
         LIMIT 10;
-***REMOVED***
+        """
     with conn.cursor() as cur:
         cur.execute(query)
         plan = cur.fetchall()

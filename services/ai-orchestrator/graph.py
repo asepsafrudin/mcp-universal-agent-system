@@ -1,4 +1,11 @@
 import os
+import sys
+mcp_memory_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../core/mcp-unified/memory'))
+if mcp_memory_path not in sys.path:
+    sys.path.append(mcp_memory_path)
+from token_manager import SmartTokenManager
+
+token_manager = SmartTokenManager()
 import json
 from typing import TypedDict, Annotated, Sequence
 import operator
@@ -227,7 +234,7 @@ def get_or_create_agent(user_segment, is_ghs_admin, llm):
     if cache_key in _agent_cache:
         return _agent_cache[cache_key]
         
-    agent = get_or_create_agent(user_segment, is_ghs_admin, llm)
+    agent = create_react_agent(llm, tools=tools)
     _agent_cache[cache_key] = agent
     return agent
 
@@ -599,7 +606,7 @@ async def run_orchestrator(
             initial_messages,
             max_tokens=4000, 
             strategy="last",
-            token_counter=len, # Menggunakan karakter sementara
+            token_counter=lambda msgs: sum(token_manager.count_tokens(m.content or "") for m in msgs),
             include_system=True,
             start_on="human"
         )

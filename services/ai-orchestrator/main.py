@@ -17,9 +17,9 @@ load_env()
 
 
 def _webhook_secret():
-***REMOVED***TASK-051: WEBHOOK_SECRET bisa didefine sebagai MCP_WEBHOOK_SECRET (konvensi baru)
+    """TASK-051: WEBHOOK_SECRET bisa didefine sebagai MCP_WEBHOOK_SECRET (konvensi baru)
     atau WEBHOOK_SECRET (legacy). Kode ini handle keduanya."""
-    return os.getenv("MCP_WEBHOOK_SECRET") or _webhook_secret()
+    return os.getenv("MCP_WEBHOOK_SECRET") or os.getenv("WEBHOOK_SECRET")
 
 app = FastAPI(title="Unified AI Backend (MCP)")
 
@@ -65,7 +65,7 @@ from memory_extract import extract_facts_from_history, generate_embedding_for_te
 
 
 class ExtractRequest(BaseModel):
-***REMOVED***TASK-055 (Fase 2): Payload untuk /api/v1/memory/extract.
+    """TASK-055 (Fase 2): Payload untuk /api/v1/memory/extract.
     Bot (whatsapp-bot-ai) panggil endpoint ini dengan chat history user.
     Orchestrator extract durable facts via LLM, embed via Ollama, simpan ke
     whatsapp_bot.memories (memory_type='durable')."""
@@ -77,10 +77,10 @@ class ExtractRequest(BaseModel):
 
 
 async def process_ai_task(req: ChatRequest):
-***REMOVED***
+    """
     Background task: LangGraph Orchestrator
     This acts as the main kitchen/brain for processing requests asynchronously.
-***REMOVED***
+    """
     print(f"[{req.platform.upper()}] Processing message from {req.user_id}: {req.message}")
     history_len = len(req.history) if req.history else 0
     print(f"[{req.platform.upper()}] TASK-047: history length = {history_len} turns")
@@ -131,10 +131,10 @@ async def process_ai_task(req: ChatRequest):
 
 @app.post("/api/v1/chat")
 async def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks, x_webhook_secret: str = Header(None)):
-***REMOVED***
+    """
     Entrypoint for all platforms (Telegram/WhatsApp)
     Returns instantly, processing happens in background.
-***REMOVED***
+    """
     if x_webhook_secret != _webhook_secret():
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
 
@@ -148,10 +148,10 @@ def health_check():
 
 @app.post("/api/v1/briefing")
 async def briefing_endpoint(req: ChatRequest, background_tasks: BackgroundTasks, x_webhook_secret: str = Header(None)):
-***REMOVED***
+    """
     Endpoint khusus untuk generate & mengirim briefing pagi.
     Menerima payload dengan webhook_url, lalu mengirim hasil ke Node.js webhook.
-***REMOVED***
+    """
     if x_webhook_secret != _webhook_secret():
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
 
@@ -160,10 +160,10 @@ async def briefing_endpoint(req: ChatRequest, background_tasks: BackgroundTasks,
 
 
 async def process_briefing_task(req: ChatRequest):
-***REMOVED***
+    """
     Background task: generate konten briefing via LangGraph Orchestrator,
     lalu kirim kembali ke Node.js webhook.
-***REMOVED***
+    """
     print(f"[BRIEFING] Processing briefing for group: {req.user_id}")
 
     try:
@@ -194,7 +194,7 @@ async def process_briefing_task(req: ChatRequest):
 
 @app.post("/api/v1/memory/extract")
 async def memory_extract_endpoint(req: ExtractRequest, x_webhook_secret: str = Header(None)):
-***REMOVED***TASK-055 (Fase 2): Ekstrak durable facts dari chat history.
+    """TASK-055 (Fase 2): Ekstrak durable facts dari chat history.
 
     Dipanggil oleh whatsapp-bot-ai via cron / on-demand setelah chat selesai.
     LLM (Groq) extract fakta → embed via Ollama → simpan ke whatsapp_bot.memories
@@ -202,7 +202,7 @@ async def memory_extract_endpoint(req: ExtractRequest, x_webhook_secret: str = H
 
     Returns:
         {status, extracted_count, saved_count, facts: [...]}
-***REMOVED***
+    """
     if x_webhook_secret != _webhook_secret():
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
     if not req.history:
@@ -230,7 +230,7 @@ async def memory_extract_endpoint(req: ExtractRequest, x_webhook_secret: str = H
         #  akses DB schema whatsapp_bot.memories — sudah ada HTTP boundary)
         WHATSAPP_BOT_URL = os.getenv("WHATSAPP_BOT_URL", "http://localhost:3001")
         for fact in facts:
-    ***REMOVED***
+            try:
                 # Generate embedding via Ollama (atau fallback ke simple hash)
                 embedding = await generate_embedding_for_text(fact["content"])
                 # POST ke bot endpoint /memory/save_durable

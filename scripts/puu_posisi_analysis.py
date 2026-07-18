@@ -50,7 +50,7 @@ def get_db_url() -> str:
     return url
 
 def parse_indonesian_date(date_str: str, base_year: int = 2026) -> datetime:
-***REMOVED***Parse Indonesian date format with fallback to base_year"""
+    """Parse Indonesian date format with fallback to base_year"""
     if not date_str:
         return datetime(1900, 1, 1)
     
@@ -72,7 +72,7 @@ def parse_indonesian_date(date_str: str, base_year: int = 2026) -> datetime:
         
         # Try common formats
         for fmt in ("%d/%m/%Y", "%d/%m/%y", "%m/%d/%Y", "%d/%m", "%m/%d"):
-    ***REMOVED***
+            try:
                 dt = datetime.strptime(clean, fmt)
                 if dt.year == 1900:  # No year
                     dt = dt.replace(year=base_year)
@@ -86,7 +86,7 @@ def parse_indonesian_date(date_str: str, base_year: int = 2026) -> datetime:
     return datetime(1900, 1, 1)
 
 def extract_puu_info(pos_str: str) -> Dict[str, Any]:
-***REMOVED***Enhanced PUU extraction: all dates after PUU, latest date, full context"""
+    """Enhanced PUU extraction: all dates after PUU, latest date, full context"""
     if not pos_str:
         return {
             'puu_codes': [],
@@ -115,7 +115,7 @@ def extract_puu_info(pos_str: str) -> Dict[str, Any]:
     }
 
 def analyze_delays(puu_data: List[Dict]) -> Dict[str, Any]:
-***REMOVED***Calculate processing delays and stats"""
+    """Calculate processing delays and stats"""
     delays = []
     
     for row in puu_data:
@@ -156,7 +156,7 @@ def main(args):
                     SELECT unique_id, no_agenda, tanggal, nomor_nd, dari, hal, posisi, disposisi
                     FROM korespondensi_raw_pool
                     WHERE posisi ILIKE '%PUU%'
-            ***REMOVED***)
+            """)
                 db_rows = cur.fetchall()
     except Exception as e:
         print(f"❌ Database error: {e}")

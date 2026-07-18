@@ -61,7 +61,7 @@ def run_audit():
                 UNION ALL SELECT 'internal_puu', count(*) FROM surat_masuk_puu_internal
                 UNION ALL SELECT 'bangda_ula', count(*) FROM surat_dari_luar_bangda
                 UNION ALL SELECT 'unified_ai', count(*) FROM mcp_korespondensi_unified
-        ***REMOVED***)
+        """)
             for row in cur.fetchall():
                 note = {
                     "raw_pool": "Staging Mentah (All Units)",
@@ -85,7 +85,7 @@ def run_audit():
                 WHERE length(nomor_nd) < 5 AND nomor_nd != '-' 
                    OR nomor_nd ~* '^[a-z]+$'
                 LIMIT 5
-        ***REMOVED***)
+        """)
             for row in cur.fetchall():
                 garbage_table.add_row(row[0], row[1], str(row[2])[:50] + "...")
             console.print(garbage_table)
@@ -104,7 +104,7 @@ def run_audit():
                 FROM korespondensi_raw_pool 
                 WHERE nomor_nd IN (SELECT nomor_nd FROM top_dups)
                 ORDER BY nomor_nd, ingested_at DESC
-        ***REMOVED***)
+        """)
             
             dup_table = Table(show_header=True, header_style="bold yellow")
             dup_table.add_column("Nomor ND")
@@ -127,7 +127,7 @@ def run_audit():
                 (SELECT 'Hanya Lokasi', posisi FROM korespondensi_raw_pool WHERE posisi !~ '[0-9]' AND length(posisi) > 2 LIMIT 2)
                 UNION ALL 
                 (SELECT 'Hanya Tanggal', posisi FROM korespondensi_raw_pool WHERE posisi ~ '^[0-9./-]+$' LIMIT 2)
-        ***REMOVED***)
+        """)
             for row in cur.fetchall():
                 pos_table.add_row(row[0], row[1])
             console.print(pos_table)
@@ -149,7 +149,7 @@ def run_audit():
                   AND sk.id IS NULL
                   AND rp.ingested_at > NOW() - INTERVAL '60 days'
                 LIMIT 5
-        ***REMOVED***)
+        """)
             for row in cur.fetchall():
                 gap_table.add_row(row[0], row[1], "[red]Tertahan di Raw Pool[/red]")
             

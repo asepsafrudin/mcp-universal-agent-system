@@ -53,7 +53,7 @@ def parse_date(val: Any) -> Optional[date]:
     clean = re.sub(r"[^0-9]", "/", up)
     clean = re.sub(r"/+", "/", clean).strip("/")
     for fmt in ("%d/%m/%Y", "%d/%m/%y", "%Y/%m/%d", "%m/%d/%Y"):
-***REMOVED***
+        try:
             dt = datetime.strptime(clean, fmt)
             if dt.year < 100:
                 dt = dt.replace(year=dt.year + 2000)
@@ -124,7 +124,7 @@ def run_patch():
 
         for unit_name, spreadsheet_id, sheet_name in sources:
             log.info("Processing %s / %s", unit_name, sheet_name)
-    ***REMOVED***
+            try:
                 values = fetch_sheet(spreadsheet_id, sheet_name)
             except Exception as e:
                 log.error("Gagal fetch %s: %s", unit_name, e)
@@ -162,7 +162,7 @@ def run_patch():
                         UPDATE korespondensi_raw_pool
                         SET tanggal = %s, updated_at = NOW()
                         WHERE nomor_nd = %s AND tanggal IS NULL
-                ***REMOVED***, (tanggal.isoformat(), nomor_nd))
+                """, (tanggal.isoformat(), nomor_nd))
                     updated_raw += cur.rowcount
 
                 # Update surat_masuk_puu_internal (base table; v_surat_masuk_puu adalah VIEW-nya)
@@ -171,7 +171,7 @@ def run_patch():
                         UPDATE surat_masuk_puu_internal
                         SET tanggal_surat = %s, updated_at = NOW()
                         WHERE nomor_nd = %s AND tanggal_surat IS NULL
-                ***REMOVED***, (tanggal.isoformat(), nomor_nd))
+                """, (tanggal.isoformat(), nomor_nd))
                     updated_surat += cur.rowcount
 
             conn.commit()
@@ -186,7 +186,7 @@ def run_patch():
                     COUNT(tanggal) as has_tanggal,
                     COUNT(*) - COUNT(tanggal) as still_null
                 FROM korespondensi_raw_pool
-        ***REMOVED***)
+        """)
             r = cur.fetchone()
             log.info("raw_pool: total=%d, has_tanggal=%d, still_null=%d", *r)
 
@@ -196,7 +196,7 @@ def run_patch():
                     COUNT(tanggal_surat) as has_tanggal,
                     COUNT(*) - COUNT(tanggal_surat) as still_null
                 FROM surat_masuk_puu_internal
-        ***REMOVED***)
+        """)
             r = cur.fetchone()
             log.info("surat_masuk_puu_internal: total=%d, has_tanggal=%d, still_null=%d", *r)
 

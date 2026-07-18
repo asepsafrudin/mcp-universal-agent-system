@@ -8,7 +8,7 @@ SQL_PATTERN = re.compile(r"\b(SELECT|INSERT|UPDATE|DELETE|TRUNCATE)\b", re.IGNOR
 def find_sql_scripts():
     scripts = []
     for py in ROOT.rglob("*.py"):
-***REMOVED***
+        try:
             text = py.read_text(encoding="utf-8")
             if SQL_PATTERN.search(text):
                 scripts.append(str(py))

@@ -28,7 +28,7 @@ async def main():
             async with stdio_server() as (read_stdio, write_stdio):
                 
                 async def forward(reader, writer):
-            ***REMOVED***
+                    try:
                         async for message in reader:
                             await writer.send(message)
                     except Exception as e:

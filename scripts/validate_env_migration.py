@@ -97,7 +97,7 @@ SELF_REF_FILES = {
 # ============================================
 
 def should_skip(path: Path) -> bool:
-***REMOVED***Tentukan apakah path harus di-skip."""
+    """Tentukan apakah path harus di-skip."""
     rel = str(path.relative_to(REPO_ROOT))
     for skip in SKIP_DIRS:
         if rel.startswith(skip):
@@ -110,7 +110,7 @@ def should_skip(path: Path) -> bool:
 
 
 def scan_file(path: Path) -> List[Dict]:
-***REMOVED***Scan satu file untuk referensi .env root."""
+    """Scan satu file untuk referensi .env root."""
     matches: List[Dict] = []
     try:
         content = path.read_text(encoding="utf-8", errors="ignore")
@@ -138,7 +138,7 @@ def scan_file(path: Path) -> List[Dict]:
 
 
 def determine_domain(path: Path) -> str:
-***REMOVED***Tentukan domain .env yang relevan berdasarkan path service."""
+    """Tentukan domain .env yang relevan berdasarkan path service."""
     rel = str(path.relative_to(REPO_ROOT))
 
     if "ai-orchestrator" in rel or "/mcp-unified" in rel or "mcp-unified" in rel:
@@ -155,7 +155,7 @@ def determine_domain(path: Path) -> str:
 
 
 def scan_all() -> Tuple[List[Dict], int]:
-***REMOVED***Scan semua file di repo, kembalikan (findings, total_files_scanned)."""
+    """Scan semua file di repo, kembalikan (findings, total_files_scanned)."""
     findings: List[Dict] = []
     total_files = 0
 
@@ -184,7 +184,7 @@ def scan_all() -> Tuple[List[Dict], int]:
 # ============================================
 
 def generate_markdown(findings: List[Dict], total_files: int) -> str:
-***REMOVED***Generate Markdown report."""
+    """Generate Markdown report."""
     md_lines: List[str] = []
     md_lines.append("# Environment Migration Audit Report")
     md_lines.append("")
@@ -248,7 +248,7 @@ def generate_markdown(findings: List[Dict], total_files: int) -> str:
 
 
 def generate_json(findings: List[Dict], total_files: int) -> str:
-***REMOVED***Generate JSON report."""
+    """Generate JSON report."""
     return json.dumps({
         "timestamp": datetime.now().isoformat(),
         "total_files_scanned": total_files,

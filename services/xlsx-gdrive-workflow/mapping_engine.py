@@ -11,15 +11,15 @@ from typing import Dict, List, Any, Optional
 
 
 class MappingEngine:
-***REMOVED***Engine untuk mapping data arsip ke kolom spreadsheet."""
+    """Engine untuk mapping data arsip ke kolom spreadsheet."""
     
     def __init__(self, config_path: str = None):
-    ***REMOVED***
+        """
         Inisialisasi mapping engine dengan konfigurasi.
         
-    ***REMOVED***
+        try:
             config_path: Path ke file JSON konfigurasi mapping
-    ***REMOVED***
+        """
         if config_path is None:
             config_path = Path(__file__).parent / "column_mapping.json"
         
@@ -28,7 +28,7 @@ class MappingEngine:
         self.available_fields = self.config["available_fields"]
     
     def _load_config(self, config_path: Path) -> Dict:
-    ***REMOVED***Load konfigurasi mapping dari file JSON."""
+        """Load konfigurasi mapping dari file JSON."""
         if not config_path.exists():
             raise FileNotFoundError(f"Config file not found: {config_path}")
         
@@ -36,16 +36,16 @@ class MappingEngine:
             return json.load(f)
     
     def transform_value(self, column_mapping: Dict, data: Dict) -> str:
-    ***REMOVED***
+        """
         Terapkan transformasi sesuai konfigurasi kolom.
         
-    ***REMOVED***
+        try:
             column_mapping: Konfigurasi mapping untuk satu kolom
             data: Data ekstraksi arsip (structured JSON)
             
-***REMOVED***
+        try:
             String value untuk sel spreadsheet
-    ***REMOVED***
+        """
         transform = column_mapping.get("transform", "direct")
         
         if transform == "direct":
@@ -81,12 +81,12 @@ class MappingEngine:
             raise ValueError(f"Unknown transform type: {transform}")
     
     def _transform_direct(self, field_name: str, data: Dict) -> str:
-    ***REMOVED***Ambil nilai field langsung tanpa perubahan."""
+        """Ambil nilai field langsung tanpa perubahan."""
         value = data.get(field_name, "")
         return str(value) if value is not None else ""
     
     def _transform_urian(self, data: Dict) -> str:
-    ***REMOVED***Extract uraian: prioritas dari sptjb.rincian_pembayaran, lalu fallback ke field uraian."""
+        """Extract uraian: prioritas dari sptjb.rincian_pembayaran, lalu fallback ke field uraian."""
         # Cek apakah ada sptjb data
         sptjb = data.get('sptjb', {})
         rincian = sptjb.get('rincian_pembayaran', [])
@@ -111,24 +111,24 @@ class MappingEngine:
         return ""
     
     def _transform_truncate(self, field_name: str, max_length: int, data: Dict) -> str:
-    ***REMOVED***Potong string ke panjang maksimum."""
+        """Potong string ke panjang maksimum."""
         value = data.get(field_name, "")
         return str(value)[:max_length] if value else ""
     
     def _transform_date_format(self, field_name: str, date_format: str, data: Dict) -> str:
-    ***REMOVED***Format tanggal sesuai pattern."""
+        """Format tanggal sesuai pattern."""
         value = data.get(field_name, "")
         if not value:
             return ""
         
-***REMOVED***
+        try:
             dt = datetime.fromisoformat(value)
             return dt.strftime(date_format)
         except (ValueError, TypeError):
             return str(value)[:7]  # Fallback: ambil 7 karakter pertama (YYYY-MM)
     
     def _transform_extract(self, field_name: str, regex_pattern: str, data: Dict) -> str:
-    ***REMOVED***Ekstrak informasi menggunakan regex pattern."""
+        """Ekstrak informasi menggunakan regex pattern."""
         value = data.get(field_name, "")
         if not value or not regex_pattern:
             return ""
@@ -139,16 +139,16 @@ class MappingEngine:
         return ""
     
     def transform_row(self, data: Dict, columns: List[str] = None) -> List[str]:
-    ***REMOVED***
+        """
         Transform seluruh baris data arsip ke list value spreadsheet.
         
-    ***REMOVED***
+        try:
             data: Data ekstraksi arsip (structured JSON)
             columns: Daftar kolom yang ingin diproses (default: semua dari A-O)
             
-***REMOVED***
+        try:
             List of string values (satu untuk setiap kolom)
-    ***REMOVED***
+        """
         if columns is None:
             columns = sorted(self.column_mapping.keys())
         
@@ -165,12 +165,12 @@ class MappingEngine:
         return row
     
     def get_column_headers(self, columns: List[str] = None) -> Dict[str, str]:
-    ***REMOVED***
+        """
         Dapatkan header kolom sesuai konfigurasi.
         
-***REMOVED***
+        try:
             Dict mapping column letter -> header name
-    ***REMOVED***
+        """
         headers = {}
         cols = columns or sorted(self.column_mapping.keys())
         
@@ -182,16 +182,16 @@ class MappingEngine:
         return headers
     
     def get_full_row_with_headers(self, data: Dict, columns: List[str] = None) -> Dict[str, Any]:
-    ***REMOVED***
+        """
         Dapatkan baris lengkap dengan header sebagai key.
         
-    ***REMOVED***
+        try:
             data: Data ekstraksi arsip
             columns: Daftar kolom
             
-***REMOVED***
+        try:
             Dict dengan column header sebagai key
-    ***REMOVED***
+        """
         headers = self.get_column_headers(columns)
         values = self.transform_row(data, columns)
         
@@ -202,12 +202,12 @@ class MappingEngine:
         return result
     
     def validate_data(self, data: Dict) -> List[str]:
-    ***REMOVED***
+        """
         Validasi data arsip terhadap konfigurasi mapping.
         
-***REMOVED***
+        try:
             List of validation error messages (empty jika valid)
-    ***REMOVED***
+        """
         errors = []
         
         for col_letter, col_config in self.column_mapping.items():
@@ -237,20 +237,20 @@ class MappingEngine:
 
 
 class ArsipDataLoader:
-***REMOVED***Loader untuk data arsip dari file JSON terstruktur."""
+    """Loader untuk data arsip dari file JSON terstruktur."""
     
     def __init__(self, extracted_dir: str = "/home/aseps/MCP/storage/arsip-data/extracted"):
         self.extracted_dir = Path(extracted_dir)
     
     def load_all(self) -> List[Dict]:
-    ***REMOVED***Load semua file *_structured.json dari direktori ekstraksi."""
+        """Load semua file *_structured.json dari direktori ekstraksi."""
         if not self.extracted_dir.exists():
             print(f"⚠️ Extracted directory not found: {self.extracted_dir}")
             return []
         
         data_list = []
         for json_file in self.extracted_dir.glob("*_structured.json"):
-    ***REMOVED***
+            try:
                 with open(json_file, "r", encoding="utf-8") as f:
                     data = json.load(f)
                     content = data.get("content", {})
@@ -262,12 +262,12 @@ class ArsipDataLoader:
         return data_list
     
     def load_single(self, doc_id: str) -> Optional[Dict]:
-    ***REMOVED***Load satu file structured JSON berdasarkan doc_id."""
+        """Load satu file structured JSON berdasarkan doc_id."""
         json_file = self.extracted_dir / f"{doc_id}_structured.json"
         if not json_file.exists():
             return None
         
-***REMOVED***
+        try:
             with open(json_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 return data.get("content", {})
@@ -275,14 +275,14 @@ class ArsipDataLoader:
             return None
     
     def count(self) -> int:
-    ***REMOVED***Count jumlah file structured JSON."""
+        """Count jumlah file structured JSON."""
         if not self.extracted_dir.exists():
             return 0
         return len(list(self.extracted_dir.glob("*_structured.json")))
 
 
 def main():
-***REMOVED***Test dan demo mapping engine."""
+    """Test dan demo mapping engine."""
     print("=" * 60)
     print("ARSIP MAPPING ENGINE DEMO")
     print("=" * 60)

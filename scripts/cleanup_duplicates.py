@@ -20,7 +20,7 @@ def cleanup_duplicates():
                 FROM surat_masuk_puu_internal 
                 GROUP BY nomor_nd 
                 HAVING count(*) > 1
-        ***REMOVED***)
+        """)
             duplicates = cur.fetchall()
             print(f"🔍 Ditemukan {len(duplicates)} nomor ND yang terduplikasi.")
             
@@ -32,7 +32,7 @@ def cleanup_duplicates():
                     FROM surat_masuk_puu_internal 
                     WHERE nomor_nd = %s
                     ORDER BY id DESC
-            ***REMOVED***, [nd])
+            """, [nd])
                 rows = cur.fetchall()
                 
                 # Identifikasi "Master" (biasanya yang ID-nya baru bukan format INT-)

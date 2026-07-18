@@ -51,7 +51,7 @@ async def get_stats():
     # 2. Check Ontology file
     ontology_path = os.path.join(PROJECT_ROOT, 'storage', 'admin_data', 'ontology', 'ontology.json')
     if os.path.exists(ontology_path):
-***REMOVED***
+        try:
             with open(ontology_path, 'r') as f:
                 onto = json.load(f)
                 stats['ontology'] = {
@@ -68,7 +68,7 @@ async def get_stats():
     # 3. Check Abstraction log status
     log_path = os.path.join(PROJECT_ROOT, 'logs', 'knowledge_abstraction.log')
     if os.path.exists(log_path):
-***REMOVED***
+        try:
             with open(log_path, 'r') as f:
                 lines = f.readlines()
                 last_lines = "".join(lines[-5:])

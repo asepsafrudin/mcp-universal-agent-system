@@ -120,7 +120,7 @@ async def main():
         doc_id = f"uu_23_2014_pasal_{pasal_nomor}"
         
         # Kirim ke pgvector
-***REMOVED***
+        try:
             ok = await bridge.add_regulation(
                 regulation_id="uu_23_2014",
                 title="Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah",

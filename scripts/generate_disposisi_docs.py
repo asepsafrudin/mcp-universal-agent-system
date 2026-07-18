@@ -71,7 +71,7 @@ for _k, _v in _DARI_RAW.items():
 
 
 def map_dari(dari: str) -> str:
-***REMOVED***Kembalikan nama lengkap dari kode DARI, fallback ke nilai asli."""
+    """Kembalikan nama lengkap dari kode DARI, fallback ke nilai asli."""
     if not dari:
         return ""
     norm = re.sub(r'[\s\.]+', ' ', dari.strip().upper()).strip()
@@ -119,7 +119,7 @@ def get_template_bytes() -> bytes:
 
 # --- Ganti placeholder dalam DOCX ---
 def replace_in_runs(paragraph, replacements: Dict[str, str]) -> None:
-***REMOVED***Ganti <<KEY>> dalam teks paragraph, aman meski key terpecah antar runs."""
+    """Ganti <<KEY>> dalam teks paragraph, aman meski key terpecah antar runs."""
     full_text = "".join(run.text for run in paragraph.runs)
     new_text = full_text
     for key, val in replacements.items():
@@ -134,7 +134,7 @@ def replace_in_runs(paragraph, replacements: Dict[str, str]) -> None:
 
 
 def fill_docx(template_bytes: bytes, replacements: Dict[str, str]) -> bytes:
-***REMOVED***Isi placeholder dalam DOCX template, return bytes hasil."""
+    """Isi placeholder dalam DOCX template, return bytes hasil."""
     doc = Document(io.BytesIO(template_bytes))
 
     # Proses semua paragraf (termasuk di dalam tabel)
@@ -181,7 +181,7 @@ def run_generate(dry_run: bool = False) -> None:
                        OR dd.generation_status IN ('failed','pending')
                        OR dd.local_file_path IS NULL)
                 ORDER BY ld.id
-        ***REMOVED***)
+        """)
             rows = cur.fetchall()
             cols = [d.name for d in cur.description]
 
@@ -229,7 +229,7 @@ def run_generate(dry_run: bool = False) -> None:
                 "AGENDA_PUU":    agenda_puu,
             }
 
-    ***REMOVED***
+            try:
                 # Generate DOCX lokal
                 docx_bytes = fill_docx(template_bytes, replacements)
                 with open(local_path, "wb") as f:
@@ -248,7 +248,7 @@ def run_generate(dry_run: bool = False) -> None:
                             generated_at      = NOW(),
                             generation_status = 'success',
                             sync_status       = 'pending'
-                ***REMOVED***, (ld_id, agenda_puu, file_name, FOLDER_ID, TEMPLATE_ID, local_path))
+                """, (ld_id, agenda_puu, file_name, FOLDER_ID, TEMPLATE_ID, local_path))
                 conn.commit()
 
                 log.info("OK: %s → %s", agenda_puu, local_path)
@@ -266,7 +266,7 @@ def run_generate(dry_run: bool = False) -> None:
                         ON CONFLICT (lembar_disposisi_id) DO UPDATE SET
                             generation_status = 'failed',
                             error_message     = EXCLUDED.error_message
-                ***REMOVED***, (ld_id, agenda_puu, file_name, FOLDER_ID, TEMPLATE_ID, str(e)))
+                """, (ld_id, agenda_puu, file_name, FOLDER_ID, TEMPLATE_ID, str(e)))
                 conn.commit()
                 failed += 1
 

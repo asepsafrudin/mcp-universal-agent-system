@@ -43,7 +43,7 @@ def process_results():
     logger.info(f"Found {len(txt_files)} OCR text files to refine.")
     
     for txt_file in tqdm(txt_files, desc="Context Refining Progress"):
-***REMOVED***
+        try:
             with open(txt_file, 'r', encoding='utf-8') as f:
                 extracted_text = f.read()
                 

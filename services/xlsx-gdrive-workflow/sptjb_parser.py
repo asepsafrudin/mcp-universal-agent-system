@@ -20,7 +20,7 @@ MONTH_ID_LOWER = {k.lower(): v for k, v in MONTH_ID.items()}
 
 
 def parse_sptjb(ocr_text: str) -> Dict:
-***REMOVED***Parse dokumen SPTJB dari OCR text ke struktur JSON lengkap."""
+    """Parse dokumen SPTJB dari OCR text ke struktur JSON lengkap."""
     lines = ocr_text.split('\n')
     full_text = ocr_text
     
@@ -55,7 +55,7 @@ def parse_sptjb(ocr_text: str) -> Dict:
 
 
 def extract_nomor(text: str) -> str:
-***REMOVED***Extract nomor surat."""
+    """Extract nomor surat."""
     match = re.search(r'Nomor\s*[:|]?\s*([A-Z0-9][A-Z0-9/\.]+)', text)
     if match:
         return match.group(1).strip().lstrip('|').strip()
@@ -63,7 +63,7 @@ def extract_nomor(text: str) -> str:
 
 
 def extract_satuan_kerja(text: str) -> Dict:
-***REMOVED***Extract satuan kerja (kode dan nama)."""
+    """Extract satuan kerja (kode dan nama)."""
     kode = ""
     nama = ""
     
@@ -86,7 +86,7 @@ def extract_satuan_kerja(text: str) -> Dict:
 
 
 def extract_dipa(text: str) -> Dict:
-***REMOVED***Extract DIPA (tanggal, nomor, revisi_ke)."""
+    """Extract DIPA (tanggal, nomor, revisi_ke)."""
     tanggal = ""
     nomor = ""
     revisi_ke = ""
@@ -125,7 +125,7 @@ def extract_dipa(text: str) -> Dict:
 
 
 def extract_klasifikasi(text: str) -> str:
-***REMOVED***Extract kode klasifikasi belanja."""
+    """Extract kode klasifikasi belanja."""
     match = re.search(r'Klasifikasi\s+Belanja\s*[:|]?\s*([A-Z0-9/]+)', text, re.IGNORECASE)
     if match:
         return match.group(1).strip()
@@ -133,11 +133,11 @@ def extract_klasifikasi(text: str) -> str:
 
 
 def extract_rincian_pembayaran(text: str) -> List[Dict]:
-***REMOVED***
+    """
     Extract rincian pembayaran dari tabel dalam dokumen SPTJB.
     Pattern yang diharapkan:
     No | Akun | Penerima | Uraian | Jumlah | Potongan Kehadiran | Potongan PEH
-***REMOVED***
+    """
     rincian = []
     lines = text.split('\n')
     
@@ -230,7 +230,7 @@ def extract_rincian_pembayaran(text: str) -> List[Dict]:
 
 
 def _parse_table_row(rest: str, item: Dict):
-***REMOVED***Parse satu baris tabel."""
+    """Parse satu baris tabel."""
     # Pisahkan berdasarkan pipe
     parts = [p.strip() for p in rest.split('|') if p.strip()]
     
@@ -248,7 +248,7 @@ def _parse_table_row(rest: str, item: Dict):
         for m in amount_matches:
             # Convert to number
             clean = m.replace('.', '').replace(',', '')
-    ***REMOVED***
+            try:
                 amounts.append(int(clean))
             except:
                 pass
@@ -266,7 +266,7 @@ def _parse_table_row(rest: str, item: Dict):
 
 
 def extract_keterangan(text: str) -> str:
-***REMOVED***Extract keterangan dari dokumen."""
+    """Extract keterangan dari dokumen."""
     # Cari paragraf tentang bukti pengeluaran
     match = re.search(
         r'(Bukti[- ]?\s*bukti\s+pengeluaran.+?fungsional[.])',
@@ -284,7 +284,7 @@ def extract_keterangan(text: str) -> str:
 
 
 def extract_tempat_tanggal(text: str) -> str:
-***REMOVED***Extract tempat dan tanggal penandatangan."""
+    """Extract tempat dan tanggal penandatangan."""
     # Pattern: "Jakarta, 3 Maret 2025"
     match = re.search(
         r'([A-Z][a-z]+),\s*(\d{1,2}\s+(?:Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+\d{4})',
@@ -302,7 +302,7 @@ def extract_tempat_tanggal(text: str) -> str:
 
 
 def extract_penandatangan(text: str) -> Dict:
-***REMOVED***Extract penandatangan."""
+    """Extract penandatangan."""
     jabatan = ""
     nama = ""
     
@@ -325,7 +325,7 @@ def extract_penandatangan(text: str) -> Dict:
 
 
 def process_all_files(json_dir: Path = Path("/home/aseps/MCP/storage/arsip-data/extracted")):
-***REMOVED***Process semua file dan update dengan struktur baru."""
+    """Process semua file dan update dengan struktur baru."""
     for json_file in sorted(json_dir.glob("*_structured.json")):
         with open(json_file, 'r', encoding='utf-8') as f:
             data = json.load(f)

@@ -9,7 +9,7 @@ from datetime import datetime
 
 @pytest.fixture
 def mock_config():
-***REMOVED***Fixture untuk mock TelegramConfig."""
+    """Fixture untuk mock TelegramConfig."""
     from ..config import TelegramConfig, SecurityConfig, AIConfig, WebhookConfig, WorkerConfig, LoggingConfig
     
     return TelegramConfig(
@@ -24,7 +24,7 @@ def mock_config():
 
 @pytest.fixture
 def mock_mcp_client():
-***REMOVED***Fixture untuk mock MCP client."""
+    """Fixture untuk mock MCP client."""
     from ..core.protocol import MCPProtocol, MCPResponse
     
     class MockMCP(MCPProtocol):

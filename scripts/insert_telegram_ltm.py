@@ -24,7 +24,7 @@ LTM_FILE = Path("/home/aseps/MCP/.ltm_memory.json")
 
 
 def insert_telegram_ltm():
-***REMOVED***Insert Telegram Bot LTM data"""
+    """Insert Telegram Bot LTM data"""
     if not LTM_FILE.exists():
         print(f"❌ LTM file not found: {LTM_FILE}")
         return False
@@ -67,7 +67,7 @@ def insert_telegram_ltm():
                 timestamp = EXCLUDED.timestamp,
                 data = EXCLUDED.data,
                 updated_at = CURRENT_TIMESTAMP
-    ***REMOVED***, (
+    """, (
             'telegram_bot_activation_2026_03_03',
             'Telegram Bot MCP AI Assistant',
             data_to_insert.get('status', 'COMPLETE - BOT RUNNING'),
@@ -93,7 +93,7 @@ def insert_telegram_ltm():
 
 
 def verify_telegram_ltm():
-***REMOVED***Verify Telegram LTM data"""
+    """Verify Telegram LTM data"""
     conn = psycopg2.connect(**DB_CONFIG)
     cursor = conn.cursor()
     
@@ -103,7 +103,7 @@ def verify_telegram_ltm():
             FROM ltm_memory
             WHERE session_id LIKE '%telegram%'
             ORDER BY timestamp DESC
-    ***REMOVED***)
+    """)
         
         rows = cursor.fetchall()
         print("\n📊 Telegram Bot LTM in Database:")

@@ -124,7 +124,7 @@ class GDriveVisionIngestor:
 
         # 3. Extract Text via Shared Skill
         print(f"   📷 Extracting text...")
-***REMOVED***
+        try:
             text, page_count = await self.ocr.extract_text(file_content, mime_type, file_name)
             print(f"   ✨ Extraction complete: {len(text)} chars, {page_count} pages")
         except Exception as e:
@@ -143,7 +143,7 @@ class GDriveVisionIngestor:
         # Note: extract_text needs to return the raw response for spatial to work, or we re-call.
         # Since extract_text in OCRProcessor usually returns text, we call a more specialized method.
         spatial_metadata = {}
-***REMOVED***
+        try:
             # We re-run vision with spatial return
             spatial_res = await self.ocr.extract_text_vision(file_content)
             spatial_metadata = self.ocr.extract_metadata_spatially(spatial_res)
@@ -156,7 +156,7 @@ class GDriveVisionIngestor:
         # 4. Visual Analysis via Shared Skill
         print(f"   👁️  Analyzing Visuals (Signature/Stamp)...")
         viz_res = {"has_signature": False, "has_stamp": False}
-***REMOVED***
+        try:
             # We use first page for visual analysis
             import fitz
             if mime_type == 'application/pdf':
@@ -173,7 +173,7 @@ class GDriveVisionIngestor:
         # 3. AI Summary (Optional/Non-blocking)
         summary = ""
         if self.ai_provider != "none":
-    ***REMOVED***
+            try:
                 summary = generate_document_summary(text, "formal", self.ai_provider)
             except Exception as e:
                 print(f"   ⚠️ AI Summary failed (skipping): {e}")
@@ -246,7 +246,7 @@ class GDriveVisionIngestor:
         print(f"📊 Found {len(files)} files to process.")
         
         for f in files:
-    ***REMOVED***
+            try:
                 await self.process_file(f)
             except Exception as e:
                 print(f"   💥 Fatal error processing {f['name']}: {e}")

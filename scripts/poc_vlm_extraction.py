@@ -103,7 +103,7 @@ def main():
         }
         
         t_start_llm = time.time()
-***REMOVED***
+        try:
             res = requests.post(OLLAMA_URL, json=payload, timeout=300)
             t_llm = time.time() - t_start_llm
             total_time += t_llm

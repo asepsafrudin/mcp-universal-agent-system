@@ -60,7 +60,7 @@ def run():
                 FROM surat_untuk_substansi_puu sp
                 JOIN surat_dari_luar_bangda sdlb ON sdlb.id = sp.surat_id
                 ORDER BY sp.id
-        ***REMOVED***)
+        """)
             rows = cur.fetchall()
     
     headers = ["NO", "AGENDA ULA", "AGENDA PUU", "NO AGENDA SES", "SURAT DARI", 

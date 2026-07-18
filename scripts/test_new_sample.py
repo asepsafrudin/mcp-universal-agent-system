@@ -26,7 +26,7 @@ async def main():
         file_id = f['id']
         kode_surat = f['kode_surat']
         print(f"Mencoba {kode_surat} (ID: {file_id})...")
-***REMOVED***
+        try:
             drive_meta = ingestor.service.files().get(fileId=file_id, fields="id, name, mimeType", supportsAllDrives=True).execute()
             print(f"✅ Ditemukan! Nama file: {drive_meta.get('name')}")
             success_file = f

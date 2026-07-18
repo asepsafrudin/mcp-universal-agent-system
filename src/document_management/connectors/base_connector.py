@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 @dataclass
 class FileInfo:
-***REMOVED***File information dataclass"""
+    """File information dataclass"""
     file_name: str
     file_path: str  # Relative path or URL
     file_hash: Optional[str] = None
@@ -30,7 +30,7 @@ class FileInfo:
 
 
 class BaseConnector(ABC):
-***REMOVED***Abstract base class for document source connectors"""
+    """Abstract base class for document source connectors"""
     
     def __init__(self, source_id: int, source_name: str, config: Dict):
         self.source_id = source_id
@@ -40,46 +40,46 @@ class BaseConnector(ABC):
     
     @abstractmethod
     def connect(self) -> bool:
-    ***REMOVED***Connect to source and validate access"""
+        """Connect to source and validate access"""
         pass
     
     @abstractmethod
     def disconnect(self):
-    ***REMOVED***Disconnect from source"""
+        """Disconnect from source"""
         pass
     
     @abstractmethod
     def list_files(self, path: str = None, recursive: bool = True) -> Generator[FileInfo, None, None]:
-    ***REMOVED***List all files from source"""
+        """List all files from source"""
         pass
     
     @abstractmethod
     def get_file(self, file_path: str) -> Optional[bytes]:
-    ***REMOVED***Get file content as bytes"""
+        """Get file content as bytes"""
         pass
     
     @abstractmethod
     def file_exists(self, file_path: str) -> bool:
-    ***REMOVED***Check if file exists"""
+        """Check if file exists"""
         pass
     
     @abstractmethod
     def get_file_hash(self, file_path: str) -> Optional[str]:
-    ***REMOVED***Calculate file hash"""
+        """Calculate file hash"""
         pass
     
     def is_connected(self) -> bool:
-    ***REMOVED***Check if connector is connected"""
+        """Check if connector is connected"""
         return self._connected
     
     def sync(self, db_manager, incremental: bool = True) -> Dict:
-    ***REMOVED***Sync files to database"""
+        """Sync files to database"""
         stats = {'total': 0, 'new': 0, 'updated': 0, 'skipped': 0, 'errors': 0}
         
         if not self.connect():
             return {**stats, 'success': False, 'error': 'Connection failed'}
         
-***REMOVED***
+        try:
             # Start sync log
             log_id = db_manager.start_sync_log(self.source_id, 
                                                'incremental' if incremental else 'full')
@@ -88,7 +88,7 @@ class BaseConnector(ABC):
             for file_info in self.list_files():
                 stats['total'] += 1
                 
-        ***REMOVED***
+                try:
                     # Check if exists
                     existing = db_manager.get_document_by_path(
                         self.source_id, file_info.file_path
@@ -157,13 +157,13 @@ class BaseConnector(ABC):
     
     @staticmethod
     def calculate_hash(content: bytes) -> str:
-    ***REMOVED***Calculate MD5 hash of content"""
+        """Calculate MD5 hash of content"""
         return hashlib.md5(content).hexdigest()
     
     @staticmethod
     def calculate_hash_from_file(file_path: Path) -> Optional[str]:
-    ***REMOVED***Calculate MD5 hash from file"""
-***REMOVED***
+        """Calculate MD5 hash from file"""
+        try:
             hash_md5 = hashlib.md5()
             with open(file_path, "rb") as f:
                 for chunk in iter(lambda: f.read(8192), b""):

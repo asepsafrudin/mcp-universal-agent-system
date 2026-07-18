@@ -40,13 +40,13 @@ os.makedirs(LOCAL_DOCS_DIR, exist_ok=True)
 
 
 def fmt_date(d: Any) -> str:
-***REMOVED***Format tanggal Indonesia."""
+    """Format tanggal Indonesia."""
     BULAN = {1: "Januari", 2: "Februari", 3: "Maret", 4: "April", 5: "Mei", 6: "Juni",
              7: "Juli", 8: "Agustus", 9: "September", 10: "Oktober", 11: "November", 12: "Desember"}
     if isinstance(d, (datetime, date)):
         return f"{d.day:02d} {BULAN.get(d.month, '')} {d.year}"
     if isinstance(d, str):
-***REMOVED***
+        try:
             dt = datetime.fromisoformat(d.replace('Z', '+00:00'))
             return fmt_date(dt)
         except (ValueError, TypeError):
@@ -55,7 +55,7 @@ def fmt_date(d: Any) -> str:
 
 
 def create_disposisi_document(data: Dict[str, Any]) -> bytes:
-***REMOVED***Create a simple disposisi DOCX document."""
+    """Create a simple disposisi DOCX document."""
     doc = Document()
     
     # Set margins
@@ -85,7 +85,7 @@ def create_disposisi_document(data: Dict[str, Any]) -> bytes:
     
     # Data table
     def add_row(label: str, value: str, bold_label: bool = True):
-    ***REMOVED***Add a row of data."""
+        """Add a row of data."""
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(4)
         if bold_label:
@@ -161,7 +161,7 @@ def run_generate(dry_run: bool = False, limit: int = 0) -> None:
                     ON l.nomor_disposisi = s.agenda_ula
                 WHERE s.agenda_ula IS NOT NULL
                 ORDER BY s.id
-        ***REMOVED***
+        """
             if limit > 0:
                 query += f" LIMIT {limit}"
             
@@ -216,7 +216,7 @@ def run_generate(dry_run: bool = False, limit: int = 0) -> None:
                 "disposisi_content": disposisi_content
             }
 
-    ***REMOVED***
+            try:
                 docx_bytes = create_disposisi_document(data)
                 with open(local_path, "wb") as f:
                     f.write(docx_bytes)
@@ -228,7 +228,7 @@ def run_generate(dry_run: bool = False, limit: int = 0) -> None:
                         SET status_mailmerge = 'generated',
                             updated_at = NOW()
                         WHERE id = %s
-                ***REMOVED***, (row['id'],))
+                """, (row['id'],))
                 conn.commit()
 
                 log.info("OK: %s → %s", row.get("agenda_ula", "-"), file_name)

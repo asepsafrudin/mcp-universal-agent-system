@@ -14,6 +14,7 @@ tidak ada model final response.
 Usage:
     python3 scripts/verify_conversation_log_completeness_v1.py
 """
+import os
 import json
 import psycopg
 from collections import Counter
@@ -33,13 +34,13 @@ MIN_STEPS = 3
 
 
 def parse_jsonl(content: str) -> list:
-***REMOVED***Parse konten yang mungkin JSONL (line-delimited JSON) atau single JSON.
+    """Parse konten yang mungkin JSONL (line-delimited JSON) atau single JSON.
 
     Robust terhadap:
     - Leading '...[TRUNCATED]...' prefix
     - Mixed valid/invalid lines
     - Single JSON object fallback
-***REMOVED***
+    """
     steps = []
     # Skip leading truncation marker
     content_stripped = content.lstrip()
@@ -56,14 +57,14 @@ def parse_jsonl(content: str) -> list:
         # Hanya proses baris yang dimulai dengan '{' (JSON object)
         if not line.startswith('{'):
             continue
-***REMOVED***
+        try:
             steps.append(json.loads(line))
         except json.JSONDecodeError:
             continue
 
     # Fallback: try parse as single JSON
     if not steps:
-***REMOVED***
+        try:
             obj = json.loads(content)
             if isinstance(obj, list):
                 return obj
@@ -91,7 +92,7 @@ def main():
             WHERE namespace = 'agent_conversations'
               AND (metadata->>'type' IS NULL OR metadata->>'type' = 'conversation_summary')
             ORDER BY created_at DESC;
-    ***REMOVED***)
+    """)
         rows = cur.fetchall()
 
     print(f"\n📊 Found {len(rows)} conversation logs in agent_conversations\n")
@@ -181,7 +182,7 @@ Generated: {datetime.now().isoformat()}
                 content = EXCLUDED.content,
                 metadata = EXCLUDED.metadata
             RETURNING id;
-    ***REMOVED***, ("mcp-unified", "conversation_log_completeness_2026_07_07",
+    """, ("mcp-unified", "conversation_log_completeness_2026_07_07",
               report_content, json.dumps(report_metadata)))
         report_id = cur.fetchone()[0]
         conn.commit()

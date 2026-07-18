@@ -22,7 +22,7 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 class AISummarizer:
-***REMOVED***AI Summarizer using Google GenAI (Gemini)"""
+    """AI Summarizer using Google GenAI (Gemini)"""
     
     def __init__(self, model_name: str = "gemini-2.0-flash"):
         self.model_name = model_name
@@ -38,7 +38,7 @@ class AISummarizer:
             logger.warning("GEMINI_API_KEY tidak ditemukan. AI Summarizer dinonaktifkan.")
             return
             
-***REMOVED***
+        try:
             from google import genai
             self.client = genai.Client(api_key=self.api_key)
             self._initialized = True
@@ -49,10 +49,10 @@ class AISummarizer:
             logger.error(f"❌ Error initializing AI client: {e}")
 
     def summarize_and_classify(self, text: str, filename: str = "") -> Optional[Dict]:
-    ***REMOVED***
+        """
         Membuat ringkasan poin-poin dan mengklasifikasikan kode arsip.
         Mengembalikan dictionary berisi 'summary' dan 'archive_classification'.
-    ***REMOVED***
+        """
         self._init_client()
         if not self.client:
             return None
@@ -80,11 +80,11 @@ class AISummarizer:
         }
         
         Pastikan output hanya berupa JSON murni tanpa ada formatting markdown ```json tambahan, agar bisa langsung di-parse oleh sistem.
-    ***REMOVED***
+        """
         
         user_prompt = f"Nama File: {filename}\n\nIsi Dokumen:\n{text_to_process}"
         
-***REMOVED***
+        try:
             # Gunakan response_mime_type="application/json" jika didukung, atau parsing secara manual
             config = {
                 "system_instruction": system_prompt,
@@ -124,7 +124,7 @@ class AISummarizer:
             return None
 
 def main():
-***REMOVED***Test the Summarizer"""
+    """Test the Summarizer"""
     summarizer = AISummarizer()
     test_text = "UNDANG-UNDANG REPUBLIK INDONESIA NOMOR 12 TAHUN 2023 TENTANG KEPOLISIAN. Undang-undang ini mengatur mengenai struktur dan fungsi Kepolisian Republik Indonesia dalam menjaga keamanan dan ketertiban masyarakat."
     

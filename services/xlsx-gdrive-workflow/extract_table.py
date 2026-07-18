@@ -12,10 +12,10 @@ from typing import List, Dict
 
 
 def parse_table_from_ocr(ocr_text: str) -> List[Dict]:
-***REMOVED***
+    """
     Parse tabel dari OCR text.
     Mengembalikan list of dict dengan keys: no, akun, penerima, uraian, jumlah, bukti
-***REMOVED***
+    """
     items = []
     lines = ocr_text.split('\n')
     
@@ -99,7 +99,7 @@ def parse_table_from_ocr(ocr_text: str) -> List[Dict]:
 
 
 def parse_amount(amount_str: str) -> float:
-***REMOVED***Parse jumlah ke float."""
+    """Parse jumlah ke float."""
     if not amount_str:
         return 0
     # Remove everything except digits, comma, dot
@@ -122,7 +122,7 @@ def parse_amount(amount_str: str) -> float:
 
 
 def format_amount(amount_str: str) -> str:
-***REMOVED***Format amount ke format angka yang konsisten."""
+    """Format amount ke format angka yang konsisten."""
     if not amount_str:
         return "0"
     # Extract all digits
@@ -135,7 +135,7 @@ def format_amount(amount_str: str) -> str:
 
 
 def extract_all_tables(json_dir: Path) -> Dict[str, List[Dict]]:
-***REMOVED***Extract tabel dari semua JSON files."""
+    """Extract tabel dari semua JSON files."""
     results = {}
     
     for json_file in json_dir.glob("*_structured.json"):

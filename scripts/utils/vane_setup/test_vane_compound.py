@@ -21,7 +21,7 @@ CANDIDATE_MODELS = [
 ]
 
 def find_provider_for_model(model_key):
-***REMOVED***Cari provider_id yang punya model ini."""
+    """Cari provider_id yang punya model ini."""
     resp = requests.get(f"{VANE_URL}/api/providers", timeout=10)
     providers = resp.json().get('providers', [])
     for p in providers:

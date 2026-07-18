@@ -60,7 +60,7 @@ SOURCE_NAMESPACES = [
 
 
 def call_groq_api(messages: List[Dict], max_tokens: int = 1024, temperature: float = 0.3) -> Optional[str]:
-***REMOVED***Call Groq API with messages. Returns content string or None on error."""
+    """Call Groq API with messages. Returns content string or None on error."""
     if not GROQ_API_KEY:
         return None
 
@@ -87,13 +87,13 @@ def call_groq_api(messages: List[Dict], max_tokens: int = 1024, temperature: flo
 
 
 def get_unprocessed_entries(conn, batch_size: int, since_days: int) -> List[Dict]:
-***REMOVED***Ambil LTM entries yang belum ter-abstraksi.
+    """Ambil LTM entries yang belum ter-abstraksi.
 
     Note: knowledge_documents table sudah ada dengan schema:
     - id (text), content (text), embedding (vector 768), metadata (jsonb),
       namespace (text), created_at (timestamp)
     Source tracking dilakukan via metadata.source_key dan metadata.source_namespace.
-***REMOVED***
+    """
     with conn.cursor() as cur:
         # Ambil entries yang belum ada di knowledge_documents
         # Cek di metadata JSON apakah sudah ter-abstraksi
@@ -110,7 +110,7 @@ def get_unprocessed_entries(conn, batch_size: int, since_days: int) -> List[Dict
               )
             ORDER BY m.created_at DESC
             LIMIT %s;
-    ***REMOVED***, (SOURCE_NAMESPACES, str(since_days), batch_size))
+    """, (SOURCE_NAMESPACES, str(since_days), batch_size))
         return [
             {"id": str(r[0]), "namespace": r[1], "key": r[2], "content": r[3], "created_at": r[4]}
             for r in cur.fetchall()
@@ -118,7 +118,7 @@ def get_unprocessed_entries(conn, batch_size: int, since_days: int) -> List[Dict
 
 
 def build_prompt(entries: List[Dict]) -> List[Dict]:
-***REMOVED***Build prompt messages untuk Groq API."""
+    """Build prompt messages untuk Groq API."""
     entries_text = []
     for e in entries[:10]:  # Limit 10 entries per batch
         snippet = e["content"][:800] if len(e["content"]) > 800 else e["content"]
@@ -160,11 +160,11 @@ Return valid JSON only."""
 
 
 def save_abstractions(conn, entry: Dict, abstractions: Dict) -> int:
-***REMOVED***Save abstractions to knowledge_documents. Returns count saved.
+    """Save abstractions to knowledge_documents. Returns count saved.
 
     Note: Schema existing menggunakan kolom 'namespace' (bukan source_namespace)
     dan 'metadata' jsonb untuk track source. doc_type disimpan di metadata.
-***REMOVED***
+    """
     import uuid
     saved = 0
     with conn.cursor() as cur:
@@ -185,7 +185,7 @@ def save_abstractions(conn, entry: Dict, abstractions: Dict) -> int:
                     INSERT INTO knowledge_documents
                       (id, content, namespace, metadata)
                     VALUES (%s, %s, %s, %s::jsonb)
-            ***REMOVED***, (
+            """, (
                     kd_id,
                     json.dumps(item, ensure_ascii=False),
                     f"abstraction/{entry['namespace']}",  # Group by source namespace
@@ -254,7 +254,7 @@ def main():
             continue
 
         # Parse JSON
-***REMOVED***
+        try:
             abstractions = json.loads(response_text)
         except json.JSONDecodeError as e:
             print(f"   ⚠️ JSON parse error: {e}")
@@ -264,6 +264,14 @@ def main():
 
         # Save
         saved = save_abstractions(conn, entry, abstractions)
+        
+        # QW #3: Delete the original layer1 file to reclaim tokens
+        if saved > 0:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM memories WHERE key = %s AND namespace = %s", (entry["key"], entry["namespace"]))
+            conn.commit()
+            print(f"   🗑️  Deleted original entry {entry['key']} to reclaim tokens")
+            
         elapsed = time.time() - start
         total_saved += saved
         total_time += elapsed
@@ -292,7 +300,7 @@ def main():
             ON CONFLICT (namespace, key) DO UPDATE SET
                 content = EXCLUDED.content,
                 metadata = EXCLUDED.metadata;
-    ***REMOVED***, (
+        """, (
             "mcp-unified",
             "abstraction_layer2_last_run",
             json.dumps({

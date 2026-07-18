@@ -56,13 +56,13 @@ SUMMARY_HEAD_TAIL = 500  # chars from start + end for summary
 
 
 def parse_jsonl_steps(content: str) -> List[Dict]:
-***REMOVED***Parse JSONL content menjadi list of step dicts. Returns [] on failure.
+    """Parse JSONL content menjadi list of step dicts. Returns [] on failure.
 
     Robust terhadap:
     - Leading '...[TRUNCATED]...' prefix (skip baris-baris sampai JSON valid pertama)
     - Embedded newlines dalam string values
     - Mixed valid/invalid lines
-***REMOVED***
+    """
     steps = []
     # Skip leading truncation marker
     content = content.lstrip()
@@ -80,7 +80,7 @@ def parse_jsonl_steps(content: str) -> List[Dict]:
         # Hanya proses baris yang dimulai dengan '{' (JSON object)
         if not line.startswith('{'):
             continue
-***REMOVED***
+        try:
             step = json.loads(line)
             if isinstance(step, dict):
                 steps.append(step)
@@ -90,7 +90,7 @@ def parse_jsonl_steps(content: str) -> List[Dict]:
 
 
 def chunk_content(content: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> List[str]:
-***REMOVED***Split content into chunks with overlap."""
+    """Split content into chunks with overlap."""
     if len(content) <= chunk_size:
         return [content]
     chunks = []
@@ -103,7 +103,7 @@ def chunk_content(content: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHU
 
 
 def generate_summary(content: str) -> str:
-***REMOVED***Generate short summary dari head + tail content."""
+    """Generate short summary dari head + tail content."""
     if len(content) <= SUMMARY_HEAD_TAIL * 2:
         return content
     return (
@@ -116,7 +116,7 @@ def generate_summary(content: str) -> str:
 
 
 def find_incomplete_conversations(conn) -> List[Dict]:
-***REMOVED***Find conversation logs in LTM that are incomplete (0 or <3 steps)."""
+    """Find conversation logs in LTM that are incomplete (0 or <3 steps)."""
     incomplete = []
     with conn.cursor() as cur:
         cur.execute("""
@@ -125,7 +125,7 @@ def find_incomplete_conversations(conn) -> List[Dict]:
             WHERE namespace = 'agent_conversations'
               AND (metadata->>'type' IS NULL OR metadata->>'type' = 'conversation_summary')
             ORDER BY created_at DESC;
-    ***REMOVED***)
+    """)
         for key, content, size, created_at in cur.fetchall():
             steps = parse_jsonl_steps(content)
             types = set(s.get('type', '') for s in steps)
@@ -147,7 +147,7 @@ def find_incomplete_conversations(conn) -> List[Dict]:
 
 
 def save_memory(conn, *, key: str, content: str, metadata: dict):
-***REMOVED***Save or update a memory entry (idempotent)."""
+    """Save or update a memory entry (idempotent)."""
     with conn.cursor() as cur:
         cur.execute("""
             INSERT INTO memories (namespace, key, content, metadata)
@@ -156,17 +156,17 @@ def save_memory(conn, *, key: str, content: str, metadata: dict):
                 content = EXCLUDED.content,
                 metadata = EXCLUDED.metadata
             RETURNING id;
-    ***REMOVED***, ("agent_conversations", key, content, json.dumps(metadata)))
+        """, ("agent_conversations", key, content, json.dumps(metadata)))
         new_id = cur.fetchone()[0]
         conn.commit()
         return str(new_id)
 
 
 def resync_from_brain(conv_id: str, dry_run: bool = False) -> Dict:
-***REMOVED***Re-sync satu conversation log dari brain dengan chunked strategy.
-
+    """Re-sync satu conversation log dari brain dengan chunked strategy.
+    
     Returns dict dengan status: synced, chunks_count, steps_count, total_size.
-***REMOVED***
+    """
     conv_path = os.path.join(BRAIN_DIR, conv_id)
     if not os.path.isdir(conv_path):
         return {"status": "error", "message": f"Brain dir not found: {conv_path}"}
@@ -273,6 +273,7 @@ def main():
     parser.add_argument("--conv-id", type=str, help="Sync specific conv_id")
     parser.add_argument("--dry-run", action="store_true", help="Dry run, don't save to DB")
     parser.add_argument("--list-incomplete", action="store_true", help="List incomplete convs only")
+    parser.add_argument("--days", type=int, help="Only sync conversations modified in the last N days")
     args = parser.parse_args()
 
     print("=" * 70)
@@ -329,7 +330,18 @@ def main():
             if not os.path.isdir(BRAIN_DIR):
                 print(f"❌ Brain dir not found: {BRAIN_DIR}")
                 return 1
-            conv_ids = [d for d in os.listdir(BRAIN_DIR) if os.path.isdir(os.path.join(BRAIN_DIR, d))]
+            
+            import time
+            current_time = time.time()
+            conv_ids = []
+            for d in os.listdir(BRAIN_DIR):
+                full_path = os.path.join(BRAIN_DIR, d)
+                if os.path.isdir(full_path):
+                    if args.days:
+                        mtime = os.path.getmtime(full_path)
+                        if (current_time - mtime) > (args.days * 86400):
+                            continue
+                    conv_ids.append(d)
 
         print(f"\n🔄 Syncing {len(conv_ids)} conversations from brain...")
         success = 0

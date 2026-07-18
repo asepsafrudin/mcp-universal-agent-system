@@ -27,7 +27,7 @@ import xml.dom.minidom as minidom
 
 
 def load_ocr_json(json_path: Path) -> dict:
-***REMOVED***Read the OCR JSON file and return the parsed dictionary."""
+    """Read the OCR JSON file and return the parsed dictionary."""
     if not json_path.is_file():
         raise FileNotFoundError(f"JSON file not found: {json_path}")
     with json_path.open("r", encoding="utf-8") as f:
@@ -35,10 +35,10 @@ def load_ocr_json(json_path: Path) -> dict:
 
 
 def extract_key_values(combined_text: str) -> dict:
-***REMOVED***
+    """
     Very simple heuristic: treat any line that contains a colon (``:``)
     as a ``key: value`` pair. Whitespace around the key/value is stripped.
-***REMOVED***
+    """
     data = {}
     for line in combined_text.splitlines():
         if ":" in line:
@@ -51,7 +51,7 @@ def extract_key_values(combined_text: str) -> dict:
 
 
 def build_xml(data: dict) -> ET.Element:
-***REMOVED***Create an XML ElementTree with a root <Formulir>."""
+    """Create an XML ElementTree with a root <Formulir>."""
     root = ET.Element("Formulir")
     for key, value in data.items():
         field_el = ET.SubElement(root, "Field", name=key)
@@ -60,7 +60,7 @@ def build_xml(data: dict) -> ET.Element:
 
 
 def pretty_xml(element: ET.Element) -> str:
-***REMOVED***Return a pretty‑printed XML string (UTF‑8)."""
+    """Return a pretty‑printed XML string (UTF‑8)."""
     rough_string = ET.tostring(element, "utf-8")
     reparsed = minidom.parseString(rough_string)
     return reparsed.toprettyxml(indent="  ")

@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 def run_tests(verbose=False, coverage=False):
-***REMOVED***Run test suite."""
+    """Run test suite."""
     import pytest
     
     args = ["-xvs" if verbose else "-v", str(Path(__file__).parent)]
@@ -28,7 +28,7 @@ def run_tests(verbose=False, coverage=False):
 
 
 def run_syntax_check():
-***REMOVED***Check syntax dari semua Python files."""
+    """Check syntax dari semua Python files."""
     import py_compile
     import os
     
@@ -38,7 +38,7 @@ def run_syntax_check():
     for py_file in base_dir.rglob("*.py"):
         if py_file.name.startswith("test_"):
             continue
-***REMOVED***
+        try:
             py_compile.compile(str(py_file), doraise=True)
             print(f"✅ {py_file.relative_to(base_dir)}")
         except py_compile.PyCompileError as e:

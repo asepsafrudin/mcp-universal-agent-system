@@ -11,10 +11,10 @@ from ..config import TelegramConfig, AIConfig, TelegramMode, AIProvider
 
 
 class TestTelegramConfig:
-***REMOVED***Test cases untuk TelegramConfig."""
+    """Test cases untuk TelegramConfig."""
     
     def test_config_from_env_success(self, monkeypatch):
-    ***REMOVED***Test loading config dari environment variables."""
+        """Test loading config dari environment variables."""
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11")
         monkeypatch.setenv("TELEGRAM_MODE", "polling")
         monkeypatch.setenv("GROQ_API_KEY", "test-groq-key")
@@ -26,7 +26,7 @@ class TestTelegramConfig:
         assert config.ai.groq_api_key == "test-groq-key"
     
     def test_config_missing_token(self, monkeypatch):
-    ***REMOVED***Test error ketika token missing."""
+        """Test error ketika token missing."""
         # Skip test jika ada .env file (akan auto-load token)
         env_file = Path(__file__).parent.parent / ".env"
         if env_file.exists():
@@ -41,12 +41,12 @@ class TestTelegramConfig:
             TelegramConfig.from_env()
     
     def test_config_invalid_token(self):
-    ***REMOVED***Test error ketika token invalid."""
+        """Test error ketika token invalid."""
         with pytest.raises(ValueError, match="Invalid bot token"):
             TelegramConfig(bot_token=os.getenv("BOT_TOKEN", "invalid-token" if not os.getenv("CI") else "DUMMY"))
     
     def test_is_user_allowed_empty_whitelist(self):
-    ***REMOVED***Test user allowed ketika whitelist kosong."""
+        """Test user allowed ketika whitelist kosong."""
         from ..config.settings import SecurityConfig
         
         config = TelegramConfig(
@@ -57,7 +57,7 @@ class TestTelegramConfig:
         assert config.is_user_allowed(123456) is True
     
     def test_is_user_allowed_with_whitelist(self):
-    ***REMOVED***Test user allowed dengan whitelist."""
+        """Test user allowed dengan whitelist."""
         from ..config.settings import SecurityConfig
         
         config = TelegramConfig(
@@ -70,14 +70,14 @@ class TestTelegramConfig:
 
 
 class TestAIConfig:
-***REMOVED***Test cases untuk AIConfig."""
+    """Test cases untuk AIConfig."""
     
     def test_default_provider(self):
-    ***REMOVED***Test default AI provider."""
+        """Test default AI provider."""
         config = AIConfig()
         assert config.provider == AIProvider.GROQ
     
     def test_custom_provider(self):
-    ***REMOVED***Test custom AI provider."""
+        """Test custom AI provider."""
         config = AIConfig(provider=AIProvider.GEMINI)
         assert config.provider == AIProvider.GEMINI

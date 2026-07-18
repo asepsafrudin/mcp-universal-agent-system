@@ -61,7 +61,7 @@ REQUIRED_IMPORT = "from scripts.load_env import load_env"
 
 
 def backup_file(path: Path) -> None:
-***REMOVED***Backup file ke BACKUP_DIR dengan struktur yang sama."""
+    """Backup file ke BACKUP_DIR dengan struktur yang sama."""
     rel = path.relative_to(REPO_ROOT)
     dest = BACKUP_DIR / rel
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -69,7 +69,7 @@ def backup_file(path: Path) -> None:
 
 
 def migrate_file(path: Path, dry_run: bool = True) -> Tuple[bool, List[str]]:
-***REMOVED***Migrate satu file. Kembalikan (changed, changes_summary)."""
+    """Migrate satu file. Kembalikan (changed, changes_summary)."""
     try:
         content = path.read_text(encoding="utf-8", errors="ignore")
     except Exception as e:
@@ -117,7 +117,7 @@ def migrate_file(path: Path, dry_run: bool = True) -> Tuple[bool, List[str]]:
 
 
 def get_target_files() -> List[Path]:
-***REMOVED***Ambil daftar file Python yang punya referensi .env root."""
+    """Ambil daftar file Python yang punya referensi .env root."""
     # Import dari validate_env_migration
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     from validate_env_migration import scan_all

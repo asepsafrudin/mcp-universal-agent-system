@@ -207,7 +207,7 @@ def main():
         cur.executemany("""
             INSERT INTO arsip.surat_masuk (kode_surat, pengirim, no_surat, tgl_surat, tgl_terima, perihal, file_link, disposisi_awal)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (kode_surat) DO NOTHING;
-    ***REMOVED***, sm_final)
+    """, sm_final)
         print(f"✅ Inserted {len(sm_final)} records ke arsip.surat_masuk")
 
         cur.execute("TRUNCATE TABLE arsip.dispo_dirjen RESTART IDENTITY CASCADE;")

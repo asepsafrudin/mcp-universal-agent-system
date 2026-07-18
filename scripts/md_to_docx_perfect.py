@@ -22,10 +22,10 @@ from docx.shared import Pt, Inches, Cm, RGBColor
 from docx.enum.text import WD_PARAGRAPH_ALIGNMENT
 
 def process_inline_elements(docx_paragraph, html_element, is_bold=False, is_italic=False, is_link=False):
-***REMOVED***
+    """
     Secara rekursif memproses elemen HTML untuk mempertahankan
     format teks (bold, italic, dsb.) saat menambahkannya ke paragraf docx.
-***REMOVED***
+    """
     from bs4 import NavigableString
     
     for child in html_element.children:

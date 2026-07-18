@@ -33,7 +33,7 @@ with psycopg.connect(dsn) as conn:
         cur.execute("""
             ALTER TABLE surat_dari_luar_bangda 
             ADD COLUMN IF NOT EXISTS arahan TEXT
-    ***REMOVED***)
+    """)
         conn.commit()
         
         # Merge arahan_menteri + arahan_sekjen
@@ -50,7 +50,7 @@ with psycopg.connect(dsn) as conn:
                 ELSE NULL
             END
             WHERE arahan IS NULL OR arahan = ''
-    ***REMOVED***)
+    """)
         conn.commit()
         print(f"  Updated {cur.rowcount} rows with merged arahan")
 
@@ -66,7 +66,7 @@ with psycopg.connect(dsn) as conn:
             FROM surat_dari_luar_bangda sdlb
             WHERE ldb.nomor_disposisi = sdlb.agenda_ula
               AND ldb.surat_keluar_id IS NULL
-    ***REMOVED***)
+    """)
         conn.commit()
         print(f"  Linked {cur.rowcount} lembar_disposisi rows to surat")
         
@@ -87,7 +87,7 @@ with psycopg.connect(dsn) as conn:
             FROM surat_dari_luar_bangda sdlb
             WHERE dd.unique_id LIKE '%' || sdlb.agenda_ula || '%'
               AND dd.surat_keluar_id IS NULL
-    ***REMOVED***)
+    """)
         conn.commit()
         print(f"  Linked {cur.rowcount} disposisi rows to surat (via unique_id pattern)")
         
@@ -108,7 +108,7 @@ with psycopg.connect(dsn) as conn:
             ADD COLUMN IF NOT EXISTS dispo_tanggal DATE,
             ADD COLUMN IF NOT EXISTS dispo_dari TEXT,
             ADD COLUMN IF NOT EXISTS dispo_perihal TEXT
-    ***REMOVED***)
+    """)
         conn.commit()
         print("  Added dispo_* columns")
         
@@ -122,7 +122,7 @@ with psycopg.connect(dsn) as conn:
                 dispo_perihal = ldb.perihal_disposisi
             FROM lembar_disposisi_bangda ldb
             WHERE sdlb.id = ldb.surat_keluar_id
-    ***REMOVED***)
+    """)
         conn.commit()
         print(f"  Populated dispo fields for {cur.rowcount} rows")
 

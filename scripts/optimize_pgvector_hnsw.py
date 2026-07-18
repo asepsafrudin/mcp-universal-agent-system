@@ -49,7 +49,7 @@ def main():
             ON knowledge_documents 
             USING hnsw (embedding vector_cosine_ops)
             WITH (m = 16, ef_construction = 64);
-    ***REMOVED***)
+    """)
         print("✅ HNSW Index berhasil diterapkan di tabel 'knowledge_documents'!")
         
         # 4. Tambahkan B-Tree Index untuk metadata jika belum ada (untuk performa Hybrid Search)

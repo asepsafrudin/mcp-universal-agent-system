@@ -39,7 +39,7 @@ TOKEN_FILE = os.path.join(CREDENTIALS_DIR, "token.json")
 
 
 def get_drive_service():
-***REMOVED***Get Google Drive service using OAuth2 credentials."""
+    """Get Google Drive service using OAuth2 credentials."""
     from google.oauth2.credentials import Credentials
     from google.auth.transport.requests import Request
     from googleapiclient.discovery import build
@@ -68,7 +68,7 @@ def get_drive_service():
 
 
 def upload_file(drive_svc, local_path: str, folder_id: str, file_name: str, force: bool = False) -> dict:
-***REMOVED***Upload DOCX to Google Drive."""
+    """Upload DOCX to Google Drive."""
     from googleapiclient.http import MediaFileUpload
 
     media = MediaFileUpload(local_path, mimetyp="application/vnd.openxmlformats-officedocument.wordprocessingml.document", resumable=False)
@@ -79,7 +79,7 @@ def upload_file(drive_svc, local_path: str, folder_id: str, file_name: str, forc
 
 
 def sync_files(dry_run: bool = False, force: bool = False) -> None:
-***REMOVED***Sync all DOCX files from local directory to Google Drive."""
+    """Sync all DOCX files from local directory to Google Drive."""
     if not os.path.exists(LOCAL_DOCS_DIR):
         log.error("Directory not found: %s", LOCAL_DOCS_DIR)
         return
@@ -102,7 +102,7 @@ def sync_files(dry_run: bool = False, force: bool = False) -> None:
     synced = skipped = failed = 0
 
     for f in docx_files:
-***REMOVED***
+        try:
             result = upload_file(drive_svc, str(f), GDRIVE_FOLDER_ID, f.name, force=force)
             if result.get("skipped"):
                 skipped += 1

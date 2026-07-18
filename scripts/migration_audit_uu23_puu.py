@@ -86,7 +86,7 @@ with conn.cursor() as cur:
     print("\n--- Phase 1.4: Constraint & Index di uu23_butir ---")
 
     run_step(cur, conn, "Add CHECK constraint: butir harus punya pasal_id atau ayat_id",
-    ***REMOVED***ALTER TABLE uu23_butir 
+    """ALTER TABLE uu23_butir 
            ADD CONSTRAINT chk_butir_has_parent 
            CHECK (pasal_id IS NOT NULL OR ayat_id IS NOT NULL);""")
 
@@ -101,7 +101,7 @@ with conn.cursor() as cur:
     # -------------------------------------------------------
     print("\n--- Phase 1.5: Index di uu23_lampiran_kewenangan_butir ---")
     run_step(cur, conn, "Add index idx_kewenangan_butir_kid",
-    ***REMOVED***CREATE INDEX IF NOT EXISTS idx_kewenangan_butir_kid 
+    """CREATE INDEX IF NOT EXISTS idx_kewenangan_butir_kid 
            ON uu23_lampiran_kewenangan_butir(kewenangan_id);""")
 
     # -------------------------------------------------------
@@ -109,15 +109,15 @@ with conn.cursor() as cur:
     # -------------------------------------------------------
     print("\n--- Phase 1.6: Tambah COMMENT di uu23_lampiran_bidang ---")
     run_step(cur, conn, "Add COMMENT on referensi_pasal",
-    ***REMOVED***COMMENT ON COLUMN uu23_lampiran_bidang.referensi_pasal IS 
+    """COMMENT ON COLUMN uu23_lampiran_bidang.referensi_pasal IS 
            'Nomor pasal UU 23/2014 yang menjadi dasar hukum bidang urusan ini (referensi ke uu23_pasal.nomor)';""")
 
     run_step(cur, conn, "Add COMMENT on referensi_ayat",
-    ***REMOVED***COMMENT ON COLUMN uu23_lampiran_bidang.referensi_ayat IS 
+    """COMMENT ON COLUMN uu23_lampiran_bidang.referensi_ayat IS 
            'Nomor ayat dalam pasal yang menjadi dasar hukum (referensi ke uu23_ayat.nomor)';""")
 
     run_step(cur, conn, "Add COMMENT on referensi_huruf",
-    ***REMOVED***COMMENT ON COLUMN uu23_lampiran_bidang.referensi_huruf IS 
+    """COMMENT ON COLUMN uu23_lampiran_bidang.referensi_huruf IS 
            'Huruf butir dalam ayat/pasal yang menjadi dasar hukum (referensi ke uu23_butir.huruf)';""")
 
     # -------------------------------------------------------
@@ -129,7 +129,7 @@ with conn.cursor() as cur:
     cur.execute("""
         SELECT table_type FROM information_schema.tables 
         WHERE table_schema = 'public' AND table_name = 'surat_masuk_puu';
-***REMOVED***)
+""")
     result = cur.fetchone()
     if result:
         table_type = result[0]

@@ -27,7 +27,7 @@ def audit_tools():
         with open(overview_path, 'r') as f:
             for line in f:
                 total_steps += 1
-        ***REMOVED***
+                try:
                     data = json.loads(line)
                     if "tool_calls" in data and data["tool_calls"]:
                         for call in data["tool_calls"]:

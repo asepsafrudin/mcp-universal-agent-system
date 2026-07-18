@@ -14,7 +14,7 @@ def main():
     creds = Credentials.from_authorized_user_file(TOKEN_PATH, scopes=['https://www.googleapis.com/auth/drive'])
     
     if creds.expired and creds.refresh_token:
-***REMOVED***
+        try:
             creds.refresh(Request())
             print("Token berhasil di-refresh!")
         except Exception as e:

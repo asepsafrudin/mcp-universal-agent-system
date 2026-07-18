@@ -36,7 +36,7 @@ SHEET_NAME = "Dispo PUU"
 # Column ?: Tgl Diterima PUU (will be detected by header)
 
 def get_services():
-***REMOVED***Get Sheets and Drive services."""
+    """Get Sheets and Drive services."""
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from google.auth.transport.requests import Request
@@ -64,7 +64,7 @@ def get_services():
     return build("sheets", "v4", credentials=creds), build("drive", "v3", credentials=creds)
 
 def get_sheets_data():
-***REMOVED***Get data from Dispo PUU sheet."""
+    """Get data from Dispo PUU sheet."""
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from google.auth.transport.requests import Request
@@ -100,7 +100,7 @@ def get_sheets_data():
 BULAN = {"jan":1,"feb":2,"mar":3,"apr":4,"mei":5,"jun":6,"jul":7,"agu":8,"sep":9,"okt":10,"nov":11,"des":12}
 
 def parse_date(val):
-***REMOVED***Parse date from spreadsheet - handle DD/MM/YYYY and DD-Mon-YYYY formats."""
+    """Parse date from spreadsheet - handle DD/MM/YYYY and DD-Mon-YYYY formats."""
     if not val or val == "":
         return None
     s = str(val).strip()
@@ -108,7 +108,7 @@ def parse_date(val):
     if "/" in s:
         parts = s.split("/")
         if len(parts) == 3:
-    ***REMOVED***
+            try:
                 day, month, year = int(parts[0]), int(parts[1]), int(parts[2])
                 return date(year + 2000 if year < 100 else year, month, day)
             except:
@@ -119,7 +119,7 @@ def parse_date(val):
         if sep in s:
             parts = s.split(sep)
             if len(parts) >= 3:
-        ***REMOVED***
+                try:
                     day = int(parts[0])
                     month_str = parts[1].lower()[:3]
                     month = BULAN.get(month_str, 1)
@@ -130,7 +130,7 @@ def parse_date(val):
     return None
 
 def run(dry_run=False):
-***REMOVED***Main update function."""
+    """Main update function."""
     # Get sheet data
     log.info(f"Fetching data from sheet '{SHEET_NAME}'...")
     values = get_sheets_data()
@@ -213,7 +213,7 @@ def run(dry_run=False):
                   AND sdlb.nomor_surat = %s
                   AND (sp.tanggal_diterima IS NULL OR sp.tanggal_diterima != %s::date)
                 RETURNING sp.id
-        ***REMOVED***, (u["tgl_diterima"], u["nomor_surat"], u["tgl_diterima"]))
+        """, (u["tgl_diterima"], u["nomor_surat"], u["tgl_diterima"]))
             
             if cur.fetchone():
                 log.info(f"Updated: nomor_surat={u['nomor_surat']}, tgl={u['tgl_diterima']}")

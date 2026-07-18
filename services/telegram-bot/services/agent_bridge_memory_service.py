@@ -9,5 +9,5 @@ from integrations.telegram.services.memory_service import MemoryService
 
 
 class AgentBridgeMemoryService(MemoryService):
-***REMOVED***Memory service khusus bridge ke agent dan MCP."""
+    """Memory service khusus bridge ke agent dan MCP."""
 

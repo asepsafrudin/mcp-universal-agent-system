@@ -21,7 +21,7 @@ SCOPES = [
 ]
 
 def get_google_credentials():
-***REMOVED***Get Google credentials from service account file or environment."""
+    """Get Google credentials from service account file or environment."""
     # Try to get credentials from environment variable
     credentials_json = os.getenv('GOOGLE_SERVICE_ACCOUNT_JSON')
     if credentials_json:
@@ -36,7 +36,7 @@ def get_google_credentials():
     raise Exception("Google credentials not found. Please set GOOGLE_SERVICE_ACCOUNT_JSON environment variable or create service_account.json file.")
 
 def convert_sheet_to_json(sheet, output_dir):
-***REMOVED***Convert a single sheet to JSON format."""
+    """Convert a single sheet to JSON format."""
     sheet_name = sheet.title
     print(f"Processing sheet: {sheet_name}")
     
@@ -99,7 +99,7 @@ def convert_sheet_to_json(sheet, output_dir):
     return filepath
 
 def main():
-***REMOVED***Main function to convert all sheets to JSON."""
+    """Main function to convert all sheets to JSON."""
     print("Starting Google Sheets to JSON conversion...")
     
     # Ensure output directory exists
@@ -122,7 +122,7 @@ def main():
         # Process each sheet
         processed_files = []
         for worksheet in worksheets:
-    ***REMOVED***
+            try:
                 filepath = convert_sheet_to_json(worksheet, OUTPUT_DIR)
                 if filepath:
                     processed_files.append(filepath)

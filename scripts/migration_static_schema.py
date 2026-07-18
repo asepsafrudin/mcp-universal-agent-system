@@ -72,7 +72,7 @@ with conn.cursor() as cur:
         cur.execute("""
             SELECT table_schema FROM information_schema.tables
             WHERE table_name = %s AND table_schema = 'public' AND table_type = 'BASE TABLE';
-    ***REMOVED***, (table,))
+    """, (table,))
         result = cur.fetchone()
         if result:
             run(cur, conn, f"Move {table} → static.{table}",
@@ -82,7 +82,7 @@ with conn.cursor() as cur:
             cur.execute("""
                 SELECT table_schema FROM information_schema.tables
                 WHERE table_name = %s AND table_schema = 'static';
-        ***REMOVED***, (table,))
+        """, (table,))
             if cur.fetchone():
                 print(f"  ⏭️  {table}: sudah di schema 'static', skip")
             else:
@@ -112,7 +112,7 @@ with conn.cursor() as cur:
         FROM information_schema.tables
         WHERE table_name = ANY(%s)
         ORDER BY table_schema, table_name;
-***REMOVED***, (STATIC_TABLES,))
+""", (STATIC_TABLES,))
     rows = cur.fetchall()
     print(f"  Ditemukan {len(rows)} entri:")
     for r in rows:

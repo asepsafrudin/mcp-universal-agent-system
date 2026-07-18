@@ -10,10 +10,10 @@ from ..services.memory_service import MemoryService, MemoryEntry
 
 
 class TestMessagingService:
-***REMOVED***Test cases untuk MessagingService."""
+    """Test cases untuk MessagingService."""
     
     def test_chunk_message_short(self):
-    ***REMOVED***Test chunking untuk pesan pendek."""
+        """Test chunking untuk pesan pendek."""
         service = MessagingService(chunk_size=100)
         chunks = service.chunk_message("Short message")
         
@@ -22,7 +22,7 @@ class TestMessagingService:
         assert chunks[0].is_last is True
     
     def test_chunk_message_long(self):
-    ***REMOVED***Test chunking untuk pesan panjang."""
+        """Test chunking untuk pesan panjang."""
         service = MessagingService(chunk_size=50)
         # Text dengan sentence boundaries agar chunking berhasil
         long_text = "Hello world. " * 20  # Banyak kalimat pendek
@@ -33,7 +33,7 @@ class TestMessagingService:
         assert all(chunk.total == len(chunks) for chunk in chunks)
     
     def test_truncate_message(self):
-    ***REMOVED***Test message truncation."""
+        """Test message truncation."""
         service = MessagingService()
         long_text = "A" * 5000
         truncated = service.truncate_message(long_text, max_length=100)
@@ -42,7 +42,7 @@ class TestMessagingService:
         assert "truncated" in truncated
     
     def test_format_list(self):
-    ***REMOVED***Test list formatting."""
+        """Test list formatting."""
         service = MessagingService()
         items = ["Item 1", "Item 2", "Item 3"]
         
@@ -54,10 +54,10 @@ class TestMessagingService:
 
 
 class TestMemoryEntry:
-***REMOVED***Test cases untuk MemoryEntry."""
+    """Test cases untuk MemoryEntry."""
     
     def test_to_dict(self):
-    ***REMOVED***Test conversion ke dictionary."""
+        """Test conversion ke dictionary."""
         entry = MemoryEntry(
             key="test_key",
             content="test content",

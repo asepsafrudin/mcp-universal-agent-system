@@ -62,7 +62,7 @@ def retrieve_standard_format(conn, ocr_number):
             WHERE namespace = 'mcp-format-standard'
             ORDER BY embedding <-> %s::vector 
             LIMIT 3
-    ***REMOVED***, (emb,))
+    """, (emb,))
         return [row[0] for row in cur.fetchall()]
     except Exception as e:
         print(f"⚠️ Gagal mencari format di pgvector: {e}")
@@ -96,11 +96,11 @@ def seed_formatting_rules(conn):
             cur.execute("""
                 INSERT INTO public.knowledge_documents (id, content, embedding, metadata, namespace)
                 VALUES (%s, %s, %s::vector, %s, 'mcp-format-standard')
-        ***REMOVED***, (doc_id, rule, emb, json.dumps({"source": "system_standard"})))
+        """, (doc_id, rule, emb, json.dumps({"source": "system_standard"})))
     conn.commit()
 
 def get_vision_call_count(conn):
-***REMOVED***Mendapatkan jumlah halaman yang sudah diproses Vision API bulan ini"""
+    """Mendapatkan jumlah halaman yang sudah diproses Vision API bulan ini"""
     cur = conn.cursor()
     # Asumsikan kita menyimpan tracking di tabel yang sama atau kita buat tabel tracking
     cur.execute("""
@@ -109,7 +109,7 @@ def get_vision_call_count(conn):
             call_count INT DEFAULT 0,
             last_reset TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-***REMOVED***)
+""")
     conn.commit()
     
     cur.execute("SELECT call_count, last_reset FROM api_metrics WHERE metric_name = 'vision_api_monthly'")
@@ -135,10 +135,10 @@ def increment_vision_call(conn):
     conn.commit()
 
 def extract_via_vision_api(file_path):
-***REMOVED***
+    """
     Fallback ekstraksi teks + bounding box via Google Cloud Vision menggunakan Service Account mcp-gmail-482015.
     Mengembalikan teks utuh dan struktur BBox yang dimapping ke format yang mirip dengan Doctr.
-***REMOVED***
+    """
     from google.oauth2 import service_account
     from google.auth.transport.requests import Request
     
@@ -303,7 +303,7 @@ async def process_document(dok_id, file_path, conn):
         prompt_cat = f"Berdasarkan teks berikut, klasifikasikan dokumen ini ke dalam satu kategori utama saja (misal: NOTA_DINAS, SURAT_KEPUTUSAN, SURAT_UNDANGAN, atau LAINNYA). Jawab HANYA DENGAN NAMA KATEGORI.\\n\\nTeks: {extracted_text[:1000]}"
         prompt_sum = f"Buatlah ringkasan singkat dalam 2-3 kalimat mengenai dokumen berikut.\\n\\nTeks: {extracted_text[:2000]}"
         
-***REMOVED***
+        try:
             # Gunakan ollama_service (berjalan sinkronus/blocking API)
             kategori_raw = generate_document_summary(prompt_cat, "formal", "ollama")
             if kategori_raw:
@@ -332,7 +332,7 @@ async def process_document(dok_id, file_path, conn):
             # Ekstrak Metadata (Nomor & Tanggal) dan Auto-Koreksi dengan pgvector
             prompt_metadata = f"Ekstrak 'Nomor' surat dan 'Tanggal' surat dari teks berikut. Format jawaban harus murni JSON: {{\"nomor\": \"<nomor>\", \"tanggal\": \"<tanggal>\"}}. Jika tidak ada, isi dengan null.\n\nTeks: {extracted_text[:1500]}"
             metadata_raw = generate_document_summary(prompt_metadata, "formal", "ollama")
-    ***REMOVED***
+            try:
                 import json, re
                 # Ambil JSON saja
                 match = re.search(r'\{.*\}', metadata_raw.replace('\n', ''), re.DOTALL)
@@ -374,7 +374,7 @@ async def process_document(dok_id, file_path, conn):
             INSERT INTO arsip.data_ekstraksi_puu 
             (dokumentasi_id, kategori_utama, entitas_spesifik, summary_text, confidence_score)
             VALUES (%s, %s, %s, %s, %s)
-    ***REMOVED***, (
+    """, (
             dok_id,
             kategori,
             json.dumps(entitas_spesifik),
@@ -413,7 +413,7 @@ async def main():
         );
         CREATE INDEX IF NOT EXISTS idx_data_ekstraksi_puu_dokid ON arsip.data_ekstraksi_puu(dokumentasi_id);
         CREATE INDEX IF NOT EXISTS idx_data_ekstraksi_puu_jsonb ON arsip.data_ekstraksi_puu USING GIN (entitas_spesifik);
-***REMOVED***)
+""")
     conn.commit()
     
     # Ambil antrian dari arsip.dokumentasi_bagian_puu yang BUKAN URL gdrive dan belum diekstrak
@@ -426,7 +426,7 @@ async def main():
           AND d.file_path NOT LIKE 'http%'
         ORDER BY d.id DESC
         LIMIT 5  -- Uji coba 5 file dulu
-***REMOVED***)
+""")
     rows = cur.fetchall()
     
     if not rows:

@@ -44,7 +44,7 @@ BUGGY_LINE = (
 # Replacement strategy: call v2 chunked logic
 PATCHED_REPLACEMENT = '''        # PATCHED (v2 chunked strategy) - 2026-07-07
         # Instead of truncating, save in chunks via v2 module
-***REMOVED***
+        try:
             import sys as _sys
             _sys.path.insert(0, "/home/aseps/MCP/scripts")
             from sync_conversations_to_ltm_v2 import (
@@ -66,7 +66,7 @@ PATCHED_REPLACEMENT = '''        # PATCHED (v2 chunked strategy) - 2026-07-07
                         INSERT INTO memories (namespace, key, content, metadata)
                         VALUES (%s, %s, %s, %s::jsonb)
                         ON CONFLICT (namespace, key) DO UPDATE SET content = EXCLUDED.content
-                ***REMOVED***, ("agent_conversations", parent_key, summary,
+                """, ("agent_conversations", parent_key, summary,
                           '{"sync_version": "v2_patched", "type": "summary"}'))
                     for idx, chunk in enumerate(chunk_content(content)):
                         chunk_key = f"antigravity_conv_chunk_{conv_id}_v2_{idx:03d}"
@@ -74,7 +74,7 @@ PATCHED_REPLACEMENT = '''        # PATCHED (v2 chunked strategy) - 2026-07-07
                             INSERT INTO memories (namespace, key, content, metadata)
                             VALUES (%s, %s, %s, %s::jsonb)
                             ON CONFLICT (namespace, key) DO UPDATE SET content = EXCLUDED.content
-                    ***REMOVED***, ("agent_conversations", chunk_key, chunk,
+                    """, ("agent_conversations", chunk_key, chunk,
                               f'{{"sync_version": "v2_patched", "chunk_index": {idx}}}'))
                     _conn.commit()
                 _conn.close()
@@ -87,7 +87,7 @@ PATCHED_REPLACEMENT = '''        # PATCHED (v2 chunked strategy) - 2026-07-07
 
 
 def show_diff():
-***REMOVED***Show the diff that will be applied."""
+    """Show the diff that will be applied."""
     print("=" * 70)
     print("🔧 Rekomendasi #3: Fix sync_conversations_to_ltm.py Truncation")
     print("=" * 70)
@@ -114,7 +114,7 @@ def show_diff():
 
 
 def generate_patch():
-***REMOVED***Generate patched version in /tmp."""
+    """Generate patched version in /tmp."""
     print("=" * 70)
     print("🔧 Generating Patched Version")
     print("=" * 70)

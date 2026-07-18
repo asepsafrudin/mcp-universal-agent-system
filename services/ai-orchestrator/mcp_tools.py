@@ -12,7 +12,7 @@ from rbac import reload_rbac_data
 # Configuration
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://mcp_user:REMOVED_SECRET@localhost:5433/mcp_knowledge")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 # =============================================================================
 # TASK-065: KB PUU observability helpers
@@ -968,7 +968,7 @@ Args:
 
     try:
         import psycopg as _psycopg
-        db_url = os.getenv("DATABASE_URL", "postgresql://mcp_user:REMOVED_SECRET@localhost:5433/mcp_knowledge")
+        db_url = os.getenv("DATABASE_URL")
         with _psycopg.connect(db_url) as conn:
             with conn.cursor() as cur:
                 cur.execute("""

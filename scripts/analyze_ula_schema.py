@@ -41,7 +41,7 @@ with psycopg.connect(dsn) as conn:
             UNION ALL SELECT 'arahan_sekjen', count(arahan_sekjen), count(*) FROM surat_dari_luar_bangda
             UNION ALL SELECT 'agenda_ula', count(agenda_ula), count(*) FROM surat_dari_luar_bangda
             UNION ALL SELECT 'status_mailmerge', count(status_mailmerge), count(*) FROM surat_dari_luar_bangda;
-    ***REMOVED***)
+    """)
         for row in cur.fetchall():
             col, non_null, total = row
             null_pct = ((total - non_null) / total * 100) if total > 0 else 0
@@ -59,7 +59,7 @@ with psycopg.connect(dsn) as conn:
                 (SELECT count(DISTINCT unique_id) FROM lembar_disposisi_bangda) as linked_ld,
                 (SELECT count(DISTINCT unique_id) FROM disposisi_distributions) as linked_dd
             FROM surat_dari_luar_bangda;
-    ***REMOVED***)
+    """)
         for row in cur.fetchall():
             print(f"  Main: {row[0]} ({row[1]} rows)")
             print(f"  Linked to lembar_disposisi: {row[2]} unique_ids")
@@ -82,7 +82,7 @@ with psycopg.connect(dsn) as conn:
             SELECT agenda_ula, nomor_surat, surat_dari
             FROM surat_dari_luar_bangda 
             LIMIT 3
-    ***REMOVED***)
+    """)
         print("surat_dari_luar_bangda sample:")
         for row in cur.fetchall():
             print(f"  agenda={row[0]}, no={row[1]}, dari={row[2]}")
@@ -91,7 +91,7 @@ with psycopg.connect(dsn) as conn:
             SELECT nomor_disposisi, dari_disposisi, perihal_disposisi
             FROM lembar_disposisi_bangda 
             LIMIT 3
-    ***REMOVED***)
+    """)
         print("lembar_disposisi_bangda sample:")
         for row in cur.fetchall():
             print(f"  dispo_no={row[0]}, dari={row[1]}, perihal={row[2]}")
@@ -100,7 +100,7 @@ with psycopg.connect(dsn) as conn:
             SELECT source_tab, nomor_disposisi, kepada, isi_disposisi
             FROM disposisi_distributions 
             LIMIT 3
-    ***REMOVED***)
+    """)
         print("disposisi_distributions sample:")
         for row in cur.fetchall():
             print(f"  tab={row[0]}, dispo_no={row[1]}, kepada={row[2]}")
