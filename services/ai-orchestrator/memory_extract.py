@@ -83,18 +83,18 @@ async def extract_facts_from_history(
     min_confidence: float = 0.6,
     max_facts: int = 10,
 ) -> List[Dict[str, Any]]:
-***REMOVED***
+    """
     Panggil LLM (Groq llama-3.3-70b-versatile) untuk extract durable facts
     dari chat history.
 
-***REMOVED***
+    Args:
         history: list of {role, content} dicts (max 20 turns recommended)
         min_confidence: filter out facts dengan confidence < threshold
         max_facts: max jumlah facts yang di-return
 
     Returns:
         list of {content, confidence, category, source_turns} dicts
-***REMOVED***
+    """
     if not history or not isinstance(history, list):
         return []
 
@@ -144,13 +144,13 @@ async def extract_facts_from_history(
 
 
 def _parse_llm_json(raw: str) -> List[Dict[str, Any]]:
-***REMOVED***Parse JSON array dari LLM output. Tolerant terhadap:
+    """Parse JSON array dari LLM output. Tolerant terhadap:
     - ```json markdown wrapper
     - Newline antara [ dan { (LLM sering beautify)
     - Missing comma antar object (LLM kadang lupa)
     - Trailing comma
     - Extra text setelah JSON ditutup
-***REMOVED***
+    """
     if not raw:
         return []
     s = raw.strip()
@@ -176,14 +176,13 @@ def _parse_llm_json(raw: str) -> List[Dict[str, Any]]:
             # Insert comma jika perlu (sebelum } atau ] jika pattern "abc"  { atau ])
             candidate = re.sub(r'("[^"]*")\s*\}\s*\}', r'\1}, \2', candidate)
             candidate = re.sub(r'("source_turns"\s*:\s*\[[^\]]*\])\s*\n\s*("confidence"|"content"|"category")', r'\1,\n    \2', candidate, flags=re.IGNORECASE)
-    ***REMOVED***
+            try:
                 data = json.loads(candidate)
                 print(f"[memory_extract] ⚠️ Repaired JSON (inserted missing comma)")
                 return data if isinstance(data, list) else []
             except json.JSONDecodeError as e2:
                 # Strategi 3: ambil hanya object pertama yang valid
-        ***REMOVED***
-                    # Cari } pertama + tambah ]
+                try:
                     first_close = candidate.find("}")
                     if first_close > 0:
                         repaired = "[" + candidate[:first_close+1] + "]"
@@ -199,18 +198,18 @@ def _parse_llm_json(raw: str) -> List[Dict[str, Any]]:
 
 
 async def generate_embedding_for_text(text: str) -> List[float]:
-***REMOVED***
+    """
     Panggil Ollama (default: all-minilm, 384-dim) untuk embed text.
     Falls back ke deterministic pseudo-embedding (hash-based) jika Ollama
     tidak tersedia atau dimensi embedding tidak sesuai (supaya pipeline
     tidak crash).
 
-***REMOVED***
+    Args:
         text: input text (akan di-truncate ke 2000 char untuk efficiency)
 
     Returns:
         list of 384 floats (atau fallback hash-based 384-dim jika Ollama error)
-***REMOVED***
+    """
     if not text:
         return _fallback_embedding("")
 
@@ -237,14 +236,14 @@ async def generate_embedding_for_text(text: str) -> List[float]:
 
 
 def _fallback_embedding(text: str) -> List[float]:
-***REMOVED***
+    """
     Deterministic pseudo-embedding berbasis SHA-256 hash.
     Bukan semantically meaningful, tapi cukup untuk:
     1. Pipeline tidak crash jika Ollama down.
-    2. Identical text → identical embedding (sehingga findSimilarDurable
+    2. Identical text -> identical embedding (sehingga findSimilarDurable
        bisa detect duplicates via exact match).
-    3. Berbeda text → different embedding.
-***REMOVED***
+    3. Berbeda text -> different embedding.
+    """
     if not text:
         return [0.0] * EMBEDDING_DIM
     # Hash text → bytes

@@ -138,6 +138,7 @@ class AgentState(TypedDict):
     sender_id: str
     sender_name: str
     group_name: str
+    conversation_id: str
 
 # --- LLM Initialization (Dynamic per Role & Platform) ---
 def get_llm(role: str, platform: str):
