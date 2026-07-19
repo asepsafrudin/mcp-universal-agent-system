@@ -205,7 +205,7 @@ async def generate_embedding_for_text(text: str) -> List[float]:
     tidak crash).
 
     Args:
-        text: input text (akan di-truncate ke 2000 char untuk efficiency)
+        text: input text (akan di-truncate ke 1200 char untuk efficiency)
 
     Returns:
         list of 384 floats (atau fallback hash-based 384-dim jika Ollama error)
@@ -213,7 +213,7 @@ async def generate_embedding_for_text(text: str) -> List[float]:
     if not text:
         return _fallback_embedding("")
 
-    text = text[:2000]  # truncate
+    text = text[:1200]  # truncate
 
     try:
         async with httpx.AsyncClient() as client:
