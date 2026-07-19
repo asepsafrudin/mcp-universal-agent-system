@@ -104,6 +104,7 @@ from mcp_tools import (
     _log_kb_query,            # TASK-065
     ingest_knowledge,         # TASK-067
     list_knowledge_namespaces,  # TASK-067
+    re_embed_null_memories,   # Ronde-4: repair NULL embeddings
     # ROLE-BASED TOOLS
     sync_ghs_document,
     get_ghs_dues,
@@ -359,6 +360,7 @@ def complex_task_node(state: AgentState) -> AgentState:
                     save_ltm_memory, search_ltm_memory,
                     extract_durable_memory, list_durable_memory,
                     ingest_knowledge, list_knowledge_namespaces,
+                    re_embed_null_memories,
                     get_backend_status,
                     search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,
                     # Kantor Tools
@@ -565,6 +567,7 @@ async def run_orchestrator(
     sender_name: str = None,
     group_name: str = None,
     history: list = None,  # TASK-047: list of {role, content} dari Recent Conversation Memory
+    conversation_id: str = None,  # TASK-050 / token observability
 ) -> str:
     """Fungsi utama untuk memproses pesan melalui LangGraph.
 
@@ -616,6 +619,7 @@ async def run_orchestrator(
         "sender_id": sender_id,
         "sender_name": sender_name,
         "group_name": group_name,
+        "conversation_id": conversation_id,
         "intent": "",
         "final_response": ""
     }

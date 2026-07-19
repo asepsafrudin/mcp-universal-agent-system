@@ -862,7 +862,7 @@ Args:
     except Exception as e:
         return _json.dumps({"error": str(e)})
 
-# =============================================================================# =============================================================================
+# =============================================================================
 @tool
 def extract_durable_memory(scope_type: str = "personal", user_id: str = "", history: list = None) -> str:
     """
@@ -1671,6 +1671,19 @@ def get_family_location(member_name: str = "") -> str:
     except Exception as e:
         return f"❌ Error membaca lokasi keluarga: {e}"
 
+
+@tool
+def re_embed_null_memories(namespace: str = "") -> str:
+    """
+    Superadmin-only background job: re-embed memories with NULL embedding.
+    """
+    try:
+        import asyncio
+        from core.mcp_unified.memory.longterm import re_embed_null_entries
+        result = asyncio.run(re_embed_null_entries(namespace or None))
+        return f"Re-embed complete: {result} memories updated."
+    except Exception as e:
+        return f"Error: {e}"
 
 @tool
 def sync_supabase_to_ghs() -> str:

@@ -13,15 +13,15 @@
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| 🧠 **LangGraph Router** | Intent router (`GENERAL_CHAT` vs `COMPLEX_TASK`) menggunakan `llama-3.1-8b-instant` (<300ms). |
+| 🧠 **LangGraph Router** | Intent router (`GENERAL_CHAT` vs `COMPLEX_TASK`) menggunakan `openai/gpt-oss-20b` router + cache agent. |
 | 💬 **Dynamic Persona (RBAC)** | Persona AI berubah otomatis per-segment (superadmin / kantor / ghs / keluarga / default). |
-| 🛠️ **Agentic Tool-Use (ReAct)** | 15+ tool: web search, URL summary, RAG knowledge, LTM memory, kontak, group, reminder, backend status, durable memory. |
+| 🛠️ **Agentic Tool-Use (ReAct)** | Tool publik (time/web/URL/RAG/contacts) + tool superadmin (LTM/knowledge/backend/durable memory). |
 | 🗄️ **RAG (PostgreSQL + pgvector)** | Semantic search dokumen/PUU/arsip/SOP via `nomic-embed-text` (Ollama) + cosine distance. |
 | 🧬 **Durable Memory Extraction** | Auto-ekstrak fakta jangka panjang dari chat history (Groq LLM + Ollama embedding). |
 | 📨 **Multi-Platform Webhook** | Terima request dari Telegram (`editMessageText`) & WhatsApp (`webhook POST balik`). |
 | 🔐 **Webhook Secret Guard** | Semua endpoint `/api/v1/*` dilindungi `X-Webhook-Secret` (MCP_WEBHOOK_SECRET / WEBHOOK_SECRET). |
 | ☀️ **Daily Briefing Generator** | Endpoint khusus untuk generate briefing pagi (motivasi + jokes + fun fact) via Groq. |
-| 💾 **SQLite Checkpointer** | LangGraph stateful checkpoint per `user_id` (conversation memory). |
+| 💾 **Durable Memory** | Extract fakta jangka panjang dari history + simpan ke PostgreSQL `whatsapp_bot.memories`. |
 
 ---
 
@@ -36,19 +36,19 @@
                               │  ┌────────────────┐  │
                               │  │  LangGraph     │  │         ┌──────────────────┐
                               │  │  ┌─Router────┐ │  │         │  Ollama          │
-                              │  │  │ 8b-instant│ │  │────────▶│  nomic-embed-text│
+                              │  │  │ oai-20b   │ │  │────────▶│  nomic-embed-text│
                               │  │  └────┬──────┘ │  │         │  all-minilm      │
                               │  │       ▼         │  │         └──────────────────┘
                               │  │  ┌─General────┐│  │
                               │  │  │ Chat 70B   ││  │         ┌──────────────────┐
                               │  │  ├─Complex────┤│  │────────▶│  PostgreSQL      │
-                              │  │  │ ReAct 70B ││  │         │  pgvector        │
-                              │  │  │ + 15 tools││  │         │  :5433           │
+                              │  │  │ oai-120b  ││  │         │  pgvector        │
+                              │  │  │ + tools   ││  │         │  :5433           │
                               │  │  └────────────┘│  │         └──────────────────┘
                               │  └────────────────┘  │
                               │  + RBAC Persona      │         ┌──────────────────┐
-                              │  + Sqlite Checkpoint │────────▶│  Groq API        │
-                              │  + Briefing Gen      │         │  (8b/70b)        │
+                              │  + Durable Memory    │────────▶│  Groq API        │
+                              │  + Briefing Gen      │         │  (llama/oai)     │
                               └──────────────────────┘         └──────────────────┘
 ```
 
@@ -59,7 +59,7 @@
 3. **Background worker** panggil `run_orchestrator()`:
    - Build `initial_messages` (history + pesan baru).
    - **Router node** klasifikasi intent (GENERAL_CHAT / COMPLEX_TASK).
-   - **General Chat** → langsung invoke LLM 70B dengan persona RBAC.
+   - **General Chat** → langsung invoke LLM dengan persona RBAC.
    - **Complex Task** → invoke ReAct agent + tools (RBAC-gated untuk superadmin).
 4. **Response** di-`POST` balik ke webhook bot (Telegram `editMessageText` / WhatsApp custom webhook dengan `request_id` untuk idempotency).
 
@@ -71,7 +71,7 @@
 ai-orchestrator/
 ├── main.py                   # FastAPI app: /api/v1/chat, /briefing, /memory/extract, /health
 ├── graph.py                  # LangGraph StateGraph: router → general_chat | complex_task
-├── mcp_tools.py              # 15+ LangChain tools (RAG, web, kontak, memory, durable, dll)
+├── mcp_tools.py              # Tools (RAG, web, kontak, memory, durable, dll)
 ├── rbac.py                   # Segment → Persona mapping (PostgreSQL-backed, hot-reload)
 ├── memory_extract.py         # Durable fact extraction (Groq LLM → Ollama embed)
 ├── auth_contacts.py          # Google Contacts OAuth helper (superadmin sync)
@@ -246,14 +246,10 @@ Bot (whatsapp-bot-ai) memanggil endpoint ini via cron atau on-demand untuk menge
 | `search_web` | 🌐 publik | DuckDuckGo search |
 | `summarize_url` | 🌐 publik | Scrape + summarize URL |
 | `get_recent_messages` | 🌐 publik | History pesan grup terakhir |
-| `set_reminder` | 🌐 publik | (stub) Catat reminder |
 | `get_backend_status` | 🌐 publik | Real-time system status (model, port, DB, Ollama) |
-| `sync_google_contacts` | 🔒 superadmin | Sync Google Contacts → RBAC |
 | `list_synced_contacts` | 🔒 superadmin | List semua kontak RBAC |
 | `save_ltm_memory` | 🔒 superadmin | Simpan memori permanen ke `memories` table |
 | `search_ltm_memory` | 🔒 superadmin | Cari memori di namespace tertentu |
-| `sync_whatsapp_contacts` | 🔒 superadmin | Sync kontak dari memori WA bot |
-| `sync_all_contacts` | 🔒 superadmin | Hybrid sync (WA + Google) |
 | `sync_contacts` | 🔒 superadmin | On-demand sync ke `public.member_profiles` |
 | `extract_durable_memory` | 🔒 superadmin | Trigger durable fact extraction |
 | `list_durable_memory` | 🔒 superadmin | List durable memory per user |
@@ -325,15 +321,15 @@ python3 test_graph.py
 | `Akses Ditolak: Webhook Secret Tidak Valid` | Bandingkan `MCP_WEBHOOK_SECRET` antara orchestrator & bot client. |
 | Tools superadmin tidak muncul | Pastikan `user_segment == "superadmin"` di `rbac.py:USER_SEGMENTS` atau `public.member_profiles`. |
 | `memory.sqlite` membengkak | Aman dihapus saat service mati (akan auto-recreate). Checkpoint per-user. |
-| Response lambat (>10s) | Cek Groq API quota, atau tune ke `llama-3.1-8b-instant` untuk semua role. |
+| Response lambat (>10s) | Cek Groq API quota. |
 
 ---
 
 ## 🛣️ Roadmap
 
+- [x] Durable memory extraction via PostgreSQL `whatsapp_bot.memories`
 - [ ] Migrate checkpoint dari SQLite ke PostgreSQL (shared dengan bot)
 - [ ] Add streaming response (SSE) untuk chat real-time
-- [ ] Implement actual `set_reminder` via Celery/APS scheduler
 - [ ] Add OpenTelemetry tracing end-to-end (bot → orchestrator → LLM)
 - [ ] Multi-tenant namespace isolation di durable memory
 

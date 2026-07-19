@@ -94,6 +94,7 @@ async def process_ai_task(req: ChatRequest):
         sender_name=req.sender_name,
         group_name=req.group_name,
         history=req.history,  # TASK-047: pass history dari whatsapp-bot-ai memory
+        conversation_id=req.request_id,  # TASK-050: gunakan request_id sebagai conversation_id untuk token observability
     )
     print(f"[DEBUG RESPONSE] Isi balasan AI: {response_text[:200]}...")
 

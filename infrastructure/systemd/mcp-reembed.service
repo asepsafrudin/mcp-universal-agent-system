@@ -1,0 +1,14 @@
+[Unit]
+Description=MCP Re-embed NULL Memories Job
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+User=aseps
+WorkingDirectory=/home/aseps/MCP
+EnvironmentFile=/home/aseps/MCP/config/env/.env.core
+EnvironmentFile=/home/aseps/MCP/config/env/.env.ai
+ExecStart=/home/aseps/MCP/.venv/bin/python -c "import asyncio; from core.mcp_unified.memory.longterm import re_embed_null_entries; import asyncio; asyncio.run(re_embed_null_entries())"
+StandardOutput=journal
+StandardError=journal
