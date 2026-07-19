@@ -61,6 +61,12 @@
             "title": "Integrasi ECC (Everything Claude Code) — Skills, Rules & Agent Personas",
             "file": "tasks/04_backlog/TASK-104-integrasi-ecc.md",
             "progress": "0%"
+        },
+        {
+            "id": "TASK-106",
+            "title": "Refaktor MCP Unified Registry & Discovery (Fix F-08)",
+            "file": "tasks/04_backlog/TASK-106-refactor-mcp-unified-registry.md",
+            "progress": "0%"
         }
     ],
     "completed_tasks": [
@@ -266,6 +272,12 @@
             "id": "TASK-096",
             "title": "Authz Admin GHS Berbasis Segment (Bukan Substring Nama)",
             "file": "tasks/04_backlog/TASK-096-authz-admin-ghs-segment.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-105",
+            "title": "Context Bloat & Memory Efficiency Optimization",
+            "file": "tasks/01_active/TASK-105-tuntaskan-context-memory-optimization.md",
             "progress": "100%"
         }
     ],

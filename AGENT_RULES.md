@@ -1,1 +1,1 @@
-/home/aseps/MCP/core/mcp-unified/AGENT_RULES.md
+.agents/AGENTS.md

@@ -134,16 +134,7 @@ def generate_embedding(text: str) -> List[float]:
 
 @tool
 def search_mcp_knowledge(query: str, namespace: str = "") -> str:
-    """
-    Mencari dokumen, aturan (PUU), arsip, dan SOP dari dalam database MCP Knowledge Base.
-
-Args:
-        query: Pertanyaan atau kata kunci pencarian.
-        namespace: Opsional. Filter ke namespace ("legal_regulations", "arsip_knowledge", dll).
-
-    Returns:
-        String berisi daftar dokumen relevan dengan sitasi lengkap.
-    """
+    """Mencari dokumen, aturan (PUU), arsip, dan SOP di MCP Knowledge Base berdasarkan query. Gunakan namespace opsional untuk filter."""
     start_time = time.time()
     print(f"[RAG Tool] Mencari di database untuk query: '{query}' (namespace='{namespace or 'ALL'}')")
 
@@ -283,15 +274,7 @@ Args:
 
 @tool
 def search_ghs_rules(query: str) -> str:
-    """
-    Mencari aturan, tata tertib, sanksi, denda, jadwal ronda, hak, dan kewajiban warga dari dokumen AD/ART Perumahan GHS.
-
-Args:
-        query: Pertanyaan atau kata kunci pencarian.
-
-    Returns:
-        String berisi pasal-pasal AD/ART GHS yang relevan beserta sitasinya.
-    """
+    """Mencari aturan, sanksi, jadwal ronda, hak/kewajiban dari AD/ART Perumahan GHS berdasarkan query."""
     start_time = time.time()
     print(f"[GHS Rules Tool] Mencari aturan GHS untuk query: '{query}'")
 
@@ -393,11 +376,7 @@ Args:
 
 @tool
 def list_synced_contacts() -> str:
-    """
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Membaca dan menampilkan daftar lengkap kontak WhatsApp yang telah disinkronisasi (RBAC).
-    Gunakan alat ini jika pengguna bertanya "tampilkan kontak", "siapa saja yang ada di kontak", atau semacamnya.
-    """
+    """(SUPERADMIN) Menampilkan daftar lengkap kontak WhatsApp tersinkronisasi (RBAC)."""
     try:
         import json
         with open("/home/aseps/MCP/services/ai-orchestrator/rbac_contacts.json", "r") as f:
@@ -406,12 +385,17 @@ def list_synced_contacts() -> str:
         if not data:
             return "Daftar kontak kosong."
             
-        result = "Daftar Kontak Tersinkronisasi (Asli dari Database):\n"
-        for i, (wa_id, data_obj) in enumerate(data.items(), 1):
+        items = list(data.items())
+        MAX_ITEMS = 30
+        result = f"Daftar Kontak Tersinkronisasi (Total: {len(items)}):\n"
+        for i, (wa_id, data_obj) in enumerate(items[:MAX_ITEMS], 1):
             if isinstance(data_obj, dict):
                 result += f"{i}. Nama: {data_obj.get('name')} | ID: {wa_id} | Segmen: {data_obj.get('segment').upper()}\n"
             else:
                 result += f"{i}. ID: {wa_id} | Segmen: {str(data_obj).upper()}\n"
+            
+        if len(items) > MAX_ITEMS:
+            result += f"... dan {len(items) - MAX_ITEMS} kontak lainnya.\n"
             
         return result
     except Exception as e:
@@ -490,11 +474,7 @@ def save_ltm_memory(key: str, dense_content: str, entities: str, facts: str, out
 
 @tool
 def search_ltm_memory(query: str, namespace: str = "whatsapp_agent") -> str:
-    """
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Mencari memori historis yang pernah disimpan di Long Term Memory (LTM).
-    Sebagai Superadmin, Anda dapat menspesifikasikan namespace lain (seperti "shared_general" atau "korespondensi") jika ingin mencari memori lintas agen.
-    """
+    """(SUPERADMIN) Mencari memori historis di LTM berdasarkan query dan namespace spesifik."""
     print(f"[LTM Tool] Mencari memori LTM untuk query: '{query}' di namespace: '{namespace}'")
     
     embedding = generate_ltm_embedding(query)
@@ -543,12 +523,7 @@ def search_whatsapp_memory(query: str) -> str:
 
 @tool
 def get_group_members(group_id: str) -> str:
-    """
-    Mendapatkan daftar lengkap anggota dari sebuah grup WhatsApp.
-    Gunakan alat ini HANYA jika pengguna di dalam grup menanyakan "siapa saja anggota grup ini" atau semacamnya.
-    Argumen:
-    - group_id: ID grup (berakhiran @g.us) yang bisa kamu dapatkan dari sistem prompt.
-    """
+    """Mendapatkan daftar lengkap anggota dari sebuah grup WhatsApp berdasarkan group_id."""
     print(f"[Group Tool] Fetching members for group: {group_id}")
     try:
         webhook_port = os.getenv("WEBHOOK_PORT", "3001")
@@ -570,8 +545,9 @@ def get_group_members(group_id: str) -> str:
         except Exception:
             rbac_data = {}
             
+        MAX_MEMBERS = 30
         result = f"Daftar Anggota Grup '{subject}' (Total: {len(participants)} orang):\n"
-        for i, p_info in enumerate(participants, 1):
+        for i, p_info in enumerate(participants[:MAX_MEMBERS], 1):
             # p_info is now an object, we want 'jid' for actual number, fallback to 'id'
             p_id = p_info.get("id") if isinstance(p_info, dict) else p_info
             p_jid = p_info.get("jid") if isinstance(p_info, dict) else p_id
@@ -592,6 +568,9 @@ def get_group_members(group_id: str) -> str:
                 result += f"{i}. {name}{admin_status} (Segmen: {segmen}) - {lookup_id}\n"
             else:
                 result += f"{i}. {lookup_id}{admin_status}\n"
+        
+        if len(participants) > MAX_MEMBERS:
+            result += f"... dan {len(participants) - MAX_MEMBERS} anggota lainnya.\n"
             
         return result
     except Exception as e:
@@ -712,7 +691,14 @@ def get_recent_messages(group_id: str, limit: int = 20) -> str:
             sender_name = contact.get("name") if isinstance(contact, dict) else None
             display_name = sender_name if sender_name else sender_id
             
+            if text and len(text) > 300:
+                text = text[:300] + "... [DIPOTONG]"
+            
             result += f"[{display_name}]: {text}\n"
+            
+        # Ensure total result length doesn't blow up context
+        if len(result) > 2000:
+            result = result[:2000] + "\n... [RIWAYAT DIPOTONG KARENA TERLALU PANJANG]"
             
         return result
     except Exception as e:
@@ -865,17 +851,7 @@ Args:
 # =============================================================================
 @tool
 def extract_durable_memory(scope_type: str = "personal", user_id: str = "", history: list = None) -> str:
-    """
-    Ekstrak durable facts dari chat history user (SUPERADMIN ONLY).
-    
-Args:
-        scope_type: 'personal' atau 'group'
-        user_id: JID user
-        history: history percakapan
-
-    Returns:
-        String summary hasil extract.
-    """
+    """(SUPERADMIN) Mengekstrak fakta persisten/durable dari history obrolan (personal/group)."""
     if not user_id:
         return "Error: user_id wajib diisi."
     if not history or not isinstance(history, list) or len(history) == 0:
@@ -920,18 +896,7 @@ Args:
 
 @tool
 def list_durable_memory(scope_type: str = "personal", user_id: str = "", limit: int = 20) -> str:
-    """
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Tampilkan durable memory yang tersimpan untuk user tertentu.
-
-Args:
-        scope_type: 'personal' atau 'group'
-        user_id: JID user
-        limit: max jumlah item (default 20)
-
-    Returns:
-        String list durable memory user.
-    """
+    """(SUPERADMIN) Menampilkan daftar durable memory yang tersimpan untuk user/grup tertentu."""
     if not user_id:
         return "Error: user_id wajib diisi."
 
@@ -990,23 +955,7 @@ def ingest_knowledge(
     year: str = "",
     source_file: str = "",
 ) -> str:
-    """
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Ingest (upsert) dokumen ke Knowledge Base MCP (public.knowledge_documents) via Ollama nomic-embed-text 768-dim.
-
-Args:
-        content: Isi dokumen (wajib).
-        namespace: Target namespace (default: "legal_regulations").
-        doc_id: ID unik dokumen.
-        title: Judul dokumen.
-        pasal: Nomor pasal.
-        regulation_type: Jenis regulasi.
-        year: Tahun regulasi.
-        source_file: Path file sumber.
-
-    Returns:
-        String status eksekusi.
-    """
+    """(SUPERADMIN) Menyimpan dokumen ke Knowledge Base MCP. Parameter wajib: content."""
     import hashlib
     import json as _json
     from datetime import datetime as _dt
@@ -1152,12 +1101,7 @@ def sync_ghs_document() -> str:
 
 @tool
 def get_ghs_dues(user_id: str = "", month: str = "") -> str:
-    """
-    [Khusus Peran GHS/Superadmin] Mendapatkan status iuran warga GHS.
-    Jika user_id diberikan, tampilkan status iuran khusus warga tersebut.
-    Jika month diberikan (contoh: "juli_2026", "juni_2026"), tampilkan status untuk bulan tersebut.
-    Jika kosong, tampilkan ringkasan bulan berjalan.
-    """
+    """[GHS/Superadmin] Mendapatkan status iuran warga GHS berdasar user_id/bulan."""
     import json
     import os
     import urllib.request
@@ -1575,10 +1519,7 @@ def get_disposisi_status(nomor_surat: str) -> str:
 
 @tool
 def manage_family_reminders(action: str, item: str = None) -> str:
-    """
-    [Khusus Peran Keluarga/Superadmin] Mengelola pengingat tagihan bulanan atau catatan belanja rumah tangga keluarga Pak Asep.
-    Action: 'list' (tampilkan semua belanja & tagihan), 'add_shopping' (tambah catatan belanja), 'remove_shopping' (hapus catatan belanja).
-    """
+    """[Keluarga/Superadmin] Mengelola tagihan/belanja keluarga via action (list, add_shopping, remove_shopping)."""
     import json
     from pathlib import Path
     from datetime import datetime

@@ -84,6 +84,37 @@ def build_ghs_rules_injection():
         "`search_ghs_rules` terlebih dahulu dan sertakan sitasi pasal/bab."
     )
 
+MEMORY_KEYWORDS = [
+    r"\bingat\b", r"\bmemori\b", r"\bmemory\b", r"\bltm\b", r"\bcari memori\b", r"\bsimpan\b",
+    r"\blupa\b", r"\briwayat\b", r"\bchat\b", r"\bpesan\b", r"\bwhatsapp\b", r"\bwa\b"
+]
+_MEMORY_PATTERN = _re_module.compile("|".join(MEMORY_KEYWORDS), _re_module.IGNORECASE)
+def detect_memory_keywords(text): return bool(_MEMORY_PATTERN.search(text)) if text else False
+
+KNOWLEDGE_KEYWORDS = [
+    r"\bingest\b", r"\bknowledge\b", r"\bnamespace\b", r"\bbelajar\b", r"\bpengetahuan\b"
+]
+_KNOWLEDGE_PATTERN = _re_module.compile("|".join(KNOWLEDGE_KEYWORDS), _re_module.IGNORECASE)
+def detect_knowledge_keywords(text): return bool(_KNOWLEDGE_PATTERN.search(text)) if text else False
+
+KANTOR_KEYWORDS = [
+    r"\bkantor\b", r"\bmeeting\b", r"\brapat\b", r"\bagenda\b", r"\bdisposisi\b", r"\btugas\b", r"\bsurat\b"
+]
+_KANTOR_PATTERN = _re_module.compile("|".join(KANTOR_KEYWORDS), _re_module.IGNORECASE)
+def detect_kantor_keywords(text): return bool(_KANTOR_PATTERN.search(text)) if text else False
+
+KELUARGA_KEYWORDS = [
+    r"\bkeluarga\b", r"\breminder\b", r"\blokasi\b", r"\bdimana\b", r"\bistri\b", r"\banak\b"
+]
+_KELUARGA_PATTERN = _re_module.compile("|".join(KELUARGA_KEYWORDS), _re_module.IGNORECASE)
+def detect_keluarga_keywords(text): return bool(_KELUARGA_PATTERN.search(text)) if text else False
+
+CONTACT_KEYWORDS = [
+    r"\bkontak\b", r"\bsync\b", r"\bgrup\b", r"\banggota\b", r"\bmember\b", r"\bnomor\b"
+]
+_CONTACT_PATTERN = _re_module.compile("|".join(CONTACT_KEYWORDS), _re_module.IGNORECASE)
+def detect_contact_keywords(text): return bool(_CONTACT_PATTERN.search(text)) if text else False
+
 
 from mcp_tools import (
     search_mcp_knowledge,
@@ -168,15 +199,36 @@ def is_simple_greeting(text: str) -> bool:
     normalized = text.strip().lower()
     if not normalized:
         return True
+    
+    # Heuristik 105-D: Pesan pendek (<= 5 kata) yang bukan query kompleks.
+    words = normalized.split()
+    
     greeting_phrases = {
         "hai", "halo", "hi", "pagi", "siang", "malam", "assalamualaikum",
         "assalamu'alaikum", "selamat pagi", "selamat siang", "selamat malam",
-        "terima kasih", "makasih", "ok", "oke", "mantap", "sip"
+        "terima kasih", "makasih", "ok", "oke", "mantap", "sip", "baik"
     }
+    
+    # Exact match sapaan
     if normalized in greeting_phrases:
         return True
+    
+    # Punctuation only
     if len(normalized) <= 4 and all(not ch.isalnum() for ch in normalized):
         return True
+        
+    # Heuristik panjang
+    if len(words) <= 5:
+        # Pengecualian kata-kata yang menandakan complex query (status, waktu, regulasi, kontak)
+        complex_indicators = [
+            "jam", "hari", "tanggal", "sekarang", "waktu", "date", "time", 
+            "status", "backend", "cek", "cari", "buat", "update", "hapus", "sync",
+            "apa", "siapa", "bagaimana", "dimana", "kapan", "kenapa", "mengapa",
+            "uu", "pasal", "perda", "aturan", "kontak", "memori", "ltm", "ingest"
+        ]
+        if not any(ci in normalized for ci in complex_indicators):
+            return True
+            
     return False
 
 # --- Nodes ---
@@ -338,13 +390,27 @@ def complex_task_node(state: AgentState) -> AgentState:
             # --- ROLE-BASED TOOLS GATING ---
             last_user_msg = state['messages'][-1].content if state['messages'] else ""
             keyword_detected = detect_regulation_keywords(last_user_msg)
-            ghs_rules_detected = False
+            
             user_segment = USER_SEGMENTS.get(state['user_id'], "default")
+            
+            ghs_rules_detected = False
+            memory_detected = False
+            knowledge_detected = False
+            kantor_detected = False
+            keluarga_detected = False
+            contact_detected = False
+            
             if user_segment in ["ghs", "superadmin"]:
                 ghs_rules_detected = detect_ghs_rules_keywords(last_user_msg)
+            if user_segment == "superadmin":
+                memory_detected = detect_memory_keywords(last_user_msg)
+                knowledge_detected = detect_knowledge_keywords(last_user_msg)
+                kantor_detected = detect_kantor_keywords(last_user_msg)
+                keluarga_detected = detect_keluarga_keywords(last_user_msg)
+                contact_detected = detect_contact_keywords(last_user_msg)
             
             # Base/Public tools (accessible by everyone)
-            tools = [get_current_time, search_web, summarize_url]
+            tools = [get_current_time, search_web, summarize_url, get_backend_status]
             
             # Tambahkan tools dinamis dari mcp-unified
             try:
@@ -356,19 +422,16 @@ def complex_task_node(state: AgentState) -> AgentState:
                 print(f"[Agent] Error loading dynamic tools: {e}")
             
             if user_segment == "superadmin":
-                tools.extend([
-                    sync_contacts, list_synced_contacts,
-                    save_ltm_memory, search_ltm_memory,
-                    extract_durable_memory, list_durable_memory,
-                    ingest_knowledge, list_knowledge_namespaces,
-                    re_embed_null_memories,
-                    get_backend_status,
-                    search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,
-                    # Kantor Tools
-                    get_meeting_agenda, get_disposisi_status,
-                    # Keluarga Tools
-                    manage_family_reminders, get_family_location
-                ])
+                if contact_detected:
+                    tools.extend([sync_contacts, list_synced_contacts, get_group_members, find_contact_by_name, get_recent_messages])
+                if memory_detected:
+                    tools.extend([save_ltm_memory, search_ltm_memory, extract_durable_memory, list_durable_memory, search_whatsapp_memory])
+                if knowledge_detected:
+                    tools.extend([ingest_knowledge, list_knowledge_namespaces, re_embed_null_memories])
+                if kantor_detected:
+                    tools.extend([get_meeting_agenda, get_disposisi_status])
+                if keluarga_detected:
+                    tools.extend([manage_family_reminders, get_family_location])
                 if keyword_detected:
                     tools.append(search_mcp_knowledge)
                 if ghs_rules_detected:
@@ -402,7 +465,7 @@ def complex_task_node(state: AgentState) -> AgentState:
                     tools.append(search_ghs_rules)
                  
             # Agent Caching
-            cache_key = f"{user_segment}_{keyword_detected}_{ghs_rules_detected}"
+            cache_key = f"{user_segment}_{hash((keyword_detected, ghs_rules_detected, memory_detected, knowledge_detected, kantor_detected, keluarga_detected, contact_detected))}"
             if cache_key in _agent_cache:
                 agent = _agent_cache[cache_key]
             else:

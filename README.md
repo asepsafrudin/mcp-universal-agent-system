@@ -79,4 +79,4 @@ Seluruh panduan teknis, arsitektur, dan SOP tersedia di folder **[`docs/`](./doc
 
 ---
 
-*Versi: 2.6 | Terakhir Diperbarui: 2026-07-09 (TASK-068 monorepo docs)*
+*Versi: 2.7 | Terakhir Diperbarui: 2026-07-19 (TASK-105 context bloat & memory efficiency)*
