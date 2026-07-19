@@ -284,20 +284,13 @@ Args:
 @tool
 def search_ghs_rules(query: str) -> str:
     """
-    Mencari aturan perumahan, tata tertib, sanksi, denda, jadwal ronda, hak, dan kewajiban warga 
-    dari dokumen AD/ART Perumahan Griya Hasanah Sukaasih (GHS).
-
-    Gunakan alat ini setiap kali warga GHS bertanya tentang:
-    - Aturan, tata tertib, denda, iuran bulanan, ronda, atau sanksi di perumahan GHS.
-    - Hak dan kewajiban warga perumahan.
-    - Struktur organisasi paguyuban GHS.
-    - Prosedur atau kesepakatan warga lainnya yang tertuang di AD/ART GHS.
+    Mencari aturan, tata tertib, sanksi, denda, jadwal ronda, hak, dan kewajiban warga dari dokumen AD/ART Perumahan GHS.
 
 Args:
-        query: Pertanyaan atau kata kunci pencarian (mis. "berapa denda terlambat ronda", "aturan iuran bulanan")
+        query: Pertanyaan atau kata kunci pencarian.
 
     Returns:
-        String berisi pasal-pasal AD/ART GHS yang paling relevan dengan pertanyaan beserta sitasinya.
+        String berisi pasal-pasal AD/ART GHS yang relevan beserta sitasinya.
     """
     start_time = time.time()
     print(f"[GHS Rules Tool] Mencari aturan GHS untuk query: '{query}'")
@@ -444,15 +437,14 @@ def generate_ltm_embedding(text: str) -> List[float]:
 @tool
 def save_ltm_memory(key: str, dense_content: str, entities: str, facts: str, outcome: str) -> str:
     """
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Menyimpan memori jangka panjang (LTM) ke dalam database secara permanen.
+    Menyimpan memori jangka panjang (LTM) ke dalam database secara permanen. (SUPERADMIN ONLY)
     
     Argumen:
-    - key: Kata kunci singkat (misal: "proyek_saat_ini").
-    - dense_content: Ringkasan padat tentang apa yang terjadi atau dipelajari.
-    - entities: Daftar entitas utama yang terlibat, pisahkan dengan koma.
-    - facts: Fakta-fakta utama yang ditemukan, pisahkan dengan titik koma.
-    - outcome: Hasil dari percakapan/memori (contoh: "success", "in_progress", atau "fail").
+    - key: Kata kunci.
+    - dense_content: Ringkasan padat.
+    - entities: Daftar entitas (koma).
+    - facts: Fakta (titik koma).
+    - outcome: Hasil.
     """
     print(f"[LTM Tool] Menyimpan memori baru: {key}")
     import json
@@ -603,7 +595,7 @@ def get_group_members(group_id: str) -> str:
             
         return result
     except Exception as e:
-        return f"Gagal mengambil daftar anggota grup. Pastikan bot terhubung. Error: {e} - Coba gunakan sync_whatsapp_contacts terlebih dahulu."
+        return f"Gagal mengambil daftar anggota grup. Pastikan bot terhubung. Error: {e} - Coba gunakan sync_contacts terlebih dahulu."
 
 @tool
 def find_contact_by_name(name_query: str) -> str:
@@ -730,9 +722,6 @@ def get_recent_messages(group_id: str, limit: int = 20) -> str:
 def get_backend_status() -> str:
     """
     Mendapatkan laporan lengkap status backend AI WhatsApp Bot secara real-time.
-    Meliputi: model AI yang aktif, port service, koneksi database, koneksi Ollama, dan status proses.
-    Gunakan alat ini jika pengguna bertanya "cek status backend", "model apa yang aktif", 
-    "apakah server berjalan", atau "laporan status sistem".
     """
     import subprocess
     import socket
@@ -835,16 +824,14 @@ def get_backend_status() -> str:
 # =============================================================================
 @tool
 def sync_contacts(use_existing_json: bool = False) -> str:
-    """TASK-053: Sinkronisasi data kontak dari Google + WhatsApp ke PostgreSQL public.member_profiles.
-
-    Bisa dipanggil kapan saja oleh agent (superadmin only). Berbeda dengan systemd timer
-    yang jalan mingguan, tool ini untuk sinkronisasi on-demand.
+    """
+    Sinkronisasi kontak dari Google/WhatsApp ke PostgreSQL. (SUPERADMIN ONLY)
 
 Args:
-        use_existing_json: Jika True, skip Google API dan pakai rbac_contacts.json existing.
+        use_existing_json: Jika True, skip Google API.
 
     Returns:
-        String summary JSON dengan success, returncode, log_path, dll.
+        String summary JSON.
     """
     import json as _json
     import os as _os
@@ -875,24 +862,19 @@ Args:
     except Exception as e:
         return _json.dumps({"error": str(e)})
 
-# =============================================================================
-# TASK-088: sync_contacts_two_way Tool — on-demand trigger dari agent (Two-way)
-# =============================================================================
+# =============================================================================# =============================================================================
 @tool
 def extract_durable_memory(scope_type: str = "personal", user_id: str = "", history: list = None) -> str:
     """
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Ekstrak durable facts dari chat history user menggunakan LLM (Groq).
-    Facts yang ter-ekstrak akan disimpan ke PostgreSQL dengan memory_type='durable'
-    + embedding vector untuk semantic search.
-
+    Ekstrak durable facts dari chat history user (SUPERADMIN ONLY).
+    
 Args:
         scope_type: 'personal' atau 'group'
-        user_id: JID user (contoh: '628123456789@s.whatsapp.net')
-        history: list of {role, content} (max 20 turns)
+        user_id: JID user
+        history: history percakapan
 
     Returns:
-        String summary hasil extract + jumlah facts yang disimpan.
+        String summary hasil extract.
     """
     if not user_id:
         return "Error: user_id wajib diisi."
