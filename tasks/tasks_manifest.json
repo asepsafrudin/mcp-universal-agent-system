@@ -1,5 +1,5 @@
 {
-    "last_updated": "2026-07-17T19:30:00+07:00",
+    "last_updated": "2026-07-19T12:00:00+07:00",
     "structure_version": "2.0",
     "active_tasks": [
         {
@@ -66,6 +66,30 @@
             "id": "TASK-106",
             "title": "Refaktor MCP Unified Registry & Discovery (Fix F-08)",
             "file": "tasks/04_backlog/TASK-106-refactor-mcp-unified-registry.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-107",
+            "title": "Anti-Ban Hygiene — Send Queue Rate-Limit & Jitter (Baileys)",
+            "file": "tasks/01_active/TASK-107-antiban-send-queue.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-108",
+            "title": "Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)",
+            "file": "tasks/01_active/TASK-108-waha-to-baileys-migration.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-109",
+            "title": "Deaktivasi WAHA + Monitoring isLatest Baileys",
+            "file": "tasks/01_active/TASK-109-deaktivasi-waha-monitoring-islatest.md",
+            "progress": "0%"
+        },
+        {
+            "id": "TASK-110",
+            "title": "Upgrade Terkontrol Baileys 6.7.9 → 7.x",
+            "file": "tasks/01_active/TASK-110-upgrade-baileys-7.md",
             "progress": "0%"
         }
     ],
