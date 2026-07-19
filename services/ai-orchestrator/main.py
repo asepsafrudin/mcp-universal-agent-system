@@ -1,6 +1,7 @@
 import os
 import asyncio
 import sys
+import uuid
 from pathlib import Path
 from fastapi import FastAPI, Request, BackgroundTasks, HTTPException, Header
 from pydantic import BaseModel
@@ -138,6 +139,12 @@ async def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks, x_w
     """
     if x_webhook_secret != _webhook_secret():
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
+
+    # TASK-050 + verifikasi Ronde-4: pastikan conversation_id selalu terisi
+    # agar token_usage.task_id memiliki nilai yang bermakna untuk observability.
+    if not req.request_id:
+        req.request_id = str(uuid.uuid4())
+        print(f"[MAIN] Generated request_id={req.request_id} untuk {req.platform}/{req.user_id}")
 
     background_tasks.add_task(process_ai_task, req)
     return {"status": "queued", "message": "Pesan diterima, sedang diproses di dapur AI."}
