@@ -14,9 +14,10 @@ if mcp_unified_path not in sys.path:
     sys.path.insert(0, mcp_unified_path)
 
 try:
-    from execution.registry import registry
+    from execution.registry import registry, ALLOWED_CATEGORIES
 except ImportError:
     registry = None
+    ALLOWED_CATEGORIES = []
     print("[MCP Bridge] Warning: Could not import registry from mcp-unified")
 
 def _create_safe_args_schema(func: Any, model_name: str):
@@ -53,30 +54,16 @@ def get_dynamic_mcp_tools() -> List[StructuredTool]:
     mcp_tools = []
     registered_tools = registry.list_tools()
     
-    # Gunakan Whitelist (Hanya izinkan kategori tertentu) untuk menghemat limit & konteks
-    ALLOWED_PREFIXES = [
-        # Database SQL Tools
-        "query_db", "list_tables", "describe_table", "count_rows",
-        
-        # RAG / Knowledge Base Tools
-        "knowledge_", 
-        
-        # Filesystem & Shell (Produktivitas & Temp Scripts)
-        "read_file", "write_file", "create_text_file", "list_dir", 
-        "execute_shell_command", "run_shell",
-        
-        # Scheduler / Automations
-        "scheduler_",
-        
-        # LTM (Memory System)
-        "memory_"
-    ]
-    
+    # Gunakan Whitelist dari registry core (Single Source of Truth)
     for t in registered_tools:
+        if len(mcp_tools) >= 128:
+            print("[MCP Bridge] Limit maksimum 128 tools tercapai, mengabaikan tool sisanya.")
+            break
+            
         tool_name = t["name"]
         
         # Cek apakah tool masuk dalam daftar whitelist
-        if not any(tool_name.startswith(p) for p in ALLOWED_PREFIXES):
+        if not any(tool_name.startswith(p) for p in ALLOWED_CATEGORIES):
             continue
             
         tool_desc = t.get("description", "MCP Tool")
