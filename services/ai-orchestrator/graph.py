@@ -185,12 +185,15 @@ def get_llm(role: str, platform: str):
         return None
 
     # Tentukan Model berdasarkan Role
+    # PATCH STABILITAS P1: timeout + max_retries agar koneksi Groq yang hang
+    # tidak menggantung task (dan event loop) tanpa batas.
+    _common = dict(api_key=api_key, timeout=30, max_retries=2)
     if role == "router":
-        return ChatGroq(api_key=api_key, model="openai/gpt-oss-20b", temperature=0)
+        return ChatGroq(**_common, model="openai/gpt-oss-20b", temperature=0)
     elif role == "complex":
-        return ChatGroq(api_key=api_key, model="openai/gpt-oss-120b", temperature=0)
+        return ChatGroq(**_common, model="openai/gpt-oss-120b", temperature=0)
     else: # "chat"
-        return ChatGroq(api_key=api_key, model="llama-3.3-70b-versatile", temperature=0.7)
+        return ChatGroq(**_common, model="llama-3.3-70b-versatile", temperature=0.7)
 
 
 def is_simple_greeting(text: str) -> bool:
@@ -515,7 +518,10 @@ def complex_task_node(state: AgentState) -> AgentState:
             )
 
             cb = TokenTrackerCallback(task_id=state.get('conversation_id', 'unknown'), agent_id=effective_user_id, model_name=getattr(llm, 'model_name', 'unknown'))
-            result = agent.invoke({"messages": messages_for_agent}, config={"callbacks": [cb]})
+            # PATCH STABILITAS P1: recursion_limit membatasi iterasi tool-call
+            # ReAct agent agar tidak looping tanpa batas (default 25 terlalu lama
+            # untuk konteks chat; 12 cukup untuk search + jawab).
+            result = agent.invoke({"messages": messages_for_agent}, config={"callbacks": [cb], "recursion_limit": 12})
             response = result["messages"][-1].content
 
             # TASK-065: Deteksi fallback — LLM tidak panggil tool meski keyword regulasi terdeteksi
@@ -584,10 +590,12 @@ async def generate_briefing(context: str = None) -> str:
     if not api_key:
         raise ValueError("LLM tidak tersedia. Pastikan GROQ_API_KEY_BOT_WHATSAPP atau GROQ_API_KEY di .env.")
     
-    llm = ChatGroq(api_key=api_key, model="llama-3.3-70b-versatile", temperature=0.7)
+    # PATCH STABILITAS P1: timeout agar briefing tidak hang jika Groq lambat
+    llm = ChatGroq(api_key=api_key, model="llama-3.3-70b-versatile", temperature=0.7, timeout=30, max_retries=2)
     
     try:
-        res = llm.invoke([HumanMessage(content=prompt)])
+        # PATCH STABILITAS P1: ainvoke agar tidak block event loop FastAPI
+        res = await llm.ainvoke([HumanMessage(content=prompt)])
         return res.content.strip()
     except Exception as e:
         print(f"[Briefing] Gagal generate konten: {e}")
@@ -689,5 +697,10 @@ async def run_orchestrator(
     }
 
     # Eksekusi graph (compiled once at module load)
-    result = compiled_app.invoke(initial_state)
+    # PATCH STABILITAS P1: ainvoke (bukan invoke) — node sinkron dijalankan
+    # LangGraph di thread pool, sehingga event loop FastAPI TIDAK terblokir
+    # selama pipeline LLM berjalan. Ini perbaikan utama untuk respons yang
+    # "macet total" saat ada request berat / user paralel.
+    # Catatan: butuh langgraph versi modern (>=0.2). Cek: pip show langgraph
+    result = await compiled_app.ainvoke(initial_state)
     return result["final_response"]

@@ -4,6 +4,7 @@ import sys
 import uuid
 from pathlib import Path
 from fastapi import FastAPI, Request, BackgroundTasks, HTTPException, Header
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 import httpx
@@ -22,10 +23,22 @@ def _webhook_secret():
     atau WEBHOOK_SECRET (legacy). Kode ini handle keduanya."""
     return os.getenv("MCP_WEBHOOK_SECRET") or os.getenv("WEBHOOK_SECRET")
 
+# =============================================================================
+# PATCH STABILITAS P1 (2026-07-19):
+# - ORCHESTRATOR_TIMEOUT_SEC: batas waktu maksimal pipeline LangGraph per pesan.
+# - WEBHOOK_MAX_RETRY: jumlah percobaan kirim balasan ke webhook bot.
+# - MCP_INIT_OK / MCP_INIT_ERROR: status init MCP untuk deep /health.
+# =============================================================================
+ORCHESTRATOR_TIMEOUT_SEC = float(os.getenv("ORCHESTRATOR_TIMEOUT_SEC", "90"))
+WEBHOOK_MAX_RETRY = int(os.getenv("WEBHOOK_MAX_RETRY", "3"))
+MCP_INIT_OK = False
+MCP_INIT_ERROR = None
+
 app = FastAPI(title="Unified AI Backend (MCP)")
 
 @app.on_event("startup")
 async def startup_event():
+    global MCP_INIT_OK, MCP_INIT_ERROR
     import sys
     import logging
     mcp_unified_path = "/home/aseps/MCP/core/mcp-unified"
@@ -35,8 +48,10 @@ async def startup_event():
     try:
         from core.bootstrap import initialize_all_components
         await initialize_all_components()
+        MCP_INIT_OK = True
         print("[MCP Unified] MCP tools initialized!")
     except Exception as e:
+        MCP_INIT_ERROR = str(e)
         print(f"[MCP Unified] Error initializing tools: {e}")
 
 from typing import Optional
@@ -81,55 +96,104 @@ async def process_ai_task(req: ChatRequest):
     """
     Background task: LangGraph Orchestrator
     This acts as the main kitchen/brain for processing requests asynchronously.
+
+    PATCH STABILITAS P1:
+    - run_orchestrator dibatasi asyncio.wait_for (ORCHESTRATOR_TIMEOUT_SEC).
+    - SEMUA exception ditangkap dan SELALU menghasilkan balasan ke user
+      (tidak ada lagi kegagalan diam-diam: ack "Sedang memproses..." menggantung).
     """
     print(f"[{req.platform.upper()}] Processing message from {req.user_id}: {req.message}")
     history_len = len(req.history) if req.history else 0
     print(f"[{req.platform.upper()}] TASK-047: history length = {history_len} turns")
 
-    # 2. Execute LangGraph
-    response_text = await run_orchestrator(
-        req.user_id,
-        req.platform,
-        req.message,
-        sender_id=req.sender_id,
-        sender_name=req.sender_name,
-        group_name=req.group_name,
-        history=req.history,  # TASK-047: pass history dari whatsapp-bot-ai memory
-        conversation_id=req.request_id,  # TASK-050: gunakan request_id sebagai conversation_id untuk token observability
-    )
+    # 2. Execute LangGraph — dengan timeout + error containment
+    try:
+        response_text = await asyncio.wait_for(
+            run_orchestrator(
+                req.user_id,
+                req.platform,
+                req.message,
+                sender_id=req.sender_id,
+                sender_name=req.sender_name,
+                group_name=req.group_name,
+                history=req.history,  # TASK-047: pass history dari whatsapp-bot-ai memory
+                conversation_id=req.request_id,  # TASK-050: request_id sebagai conversation_id
+            ),
+            timeout=ORCHESTRATOR_TIMEOUT_SEC,
+        )
+    except asyncio.TimeoutError:
+        print(f"[{req.platform.upper()}] ⏱️ Orchestrator TIMEOUT {ORCHESTRATOR_TIMEOUT_SEC}s (request_id={req.request_id})")
+        response_text = "⚠️ Maaf, permintaan Anda memakan waktu terlalu lama. Coba lagi dengan pertanyaan yang lebih singkat."
+    except Exception as e:
+        print(f"[{req.platform.upper()}] ❌ Orchestrator error (request_id={req.request_id}): {e!r}")
+        response_text = "⚠️ Maaf, terjadi gangguan saat memproses pesan Anda. Silakan coba lagi."
+
+    if not response_text:
+        response_text = "⚠️ Maaf, saya tidak mendapatkan jawaban. Silakan coba lagi."
+
     print(f"[DEBUG RESPONSE] Isi balasan AI: {response_text[:200]}...")
 
-    # 3. Send back to Client
-    try:
-        async with httpx.AsyncClient() as client:
-            if req.platform == "telegram":
-                # req.webhook_url contains the message_id to edit
-                TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-                tg_url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/editMessageText"
-                tg_payload = {
-                    "chat_id": req.user_id,
-                    "message_id": int(req.webhook_url),
-                    "text": response_text,
-                    "parse_mode": "HTML"
-                }
-                res = await client.post(tg_url, json=tg_payload, timeout=10.0)
-                print(f"[TELEGRAM] Response sent, status: {res.status_code}")
+    # 3. Send back to Client (dengan retry)
+    await _deliver_response_with_retry(req, response_text)
 
-            elif req.platform == "whatsapp":
-                # Normal webhook — TASK-050: echo request_id untuk idempotency
-                webhook_payload = {
-                    "user_id": req.user_id,
-                    "response": response_text,
-                    "status": "success",
-                }
-                if req.request_id:
-                    webhook_payload["request_id"] = req.request_id
-                if req.sender_id:
-                    webhook_payload["sender_id"] = req.sender_id
-                res = await client.post(req.webhook_url, json=webhook_payload, headers={"X-Webhook-Secret": _webhook_secret()}, timeout=10.0)
-                print(f"[WHATSAPP] Webhook sent, status: {res.status_code} (request_id={req.request_id})")
-    except Exception as e:
-        print(f"[{req.platform.upper()}] Failed to send response: {e}")
+
+async def _deliver_response_with_retry(req: ChatRequest, response_text: str):
+    """Kirim balasan ke platform dengan retry + exponential backoff.
+
+    PATCH STABILITAS P1: sebelumnya hanya 1x percobaan — jika bot webhook sedang
+    restart/reconnect, balasan hilang permanen dan user tidak menerima apa pun.
+    """
+    last_err = None
+    for attempt in range(1, WEBHOOK_MAX_RETRY + 1):
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                if req.platform == "telegram":
+                    # req.webhook_url contains the message_id to edit
+                    TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+                    tg_url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/editMessageText"
+                    tg_payload = {
+                        "chat_id": req.user_id,
+                        "message_id": int(req.webhook_url),
+                        "text": response_text,
+                        "parse_mode": "HTML"
+                    }
+                    res = await client.post(tg_url, json=tg_payload)
+                    res.raise_for_status()
+                    print(f"[TELEGRAM] Response sent, status: {res.status_code}")
+                    return
+
+                elif req.platform == "whatsapp":
+                    # Normal webhook — TASK-050: echo request_id untuk idempotency
+                    webhook_payload = {
+                        "user_id": req.user_id,
+                        "response": response_text,
+                        "status": "success",
+                    }
+                    if req.request_id:
+                        webhook_payload["request_id"] = req.request_id
+                    if req.sender_id:
+                        webhook_payload["sender_id"] = req.sender_id
+                    res = await client.post(
+                        req.webhook_url,
+                        json=webhook_payload,
+                        headers={"X-Webhook-Secret": _webhook_secret()},
+                    )
+                    res.raise_for_status()
+                    print(f"[WHATSAPP] Webhook sent, status: {res.status_code} (request_id={req.request_id})")
+                    return
+                else:
+                    print(f"[{req.platform.upper()}] Platform tidak dikenal, skip delivery.")
+                    return
+        except Exception as e:
+            last_err = e
+            print(f"[{req.platform.upper()}] ⚠️ Delivery attempt {attempt}/{WEBHOOK_MAX_RETRY} gagal: {e}")
+            if attempt < WEBHOOK_MAX_RETRY:
+                await asyncio.sleep(2 ** attempt)  # backoff: 2s, 4s, ...
+
+    # Semua percobaan gagal — log keras agar mudah dideteksi di journal
+    print(f"[{req.platform.upper()}] ❌ DELIVERY FAILED TOTAL ke {req.webhook_url} "
+          f"(request_id={req.request_id}, user={req.user_id}): {last_err!r}")
+
 
 @app.post("/api/v1/chat")
 async def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks, x_webhook_secret: str = Header(None)):
@@ -150,8 +214,28 @@ async def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks, x_w
     return {"status": "queued", "message": "Pesan diterima, sedang diproses di dapur AI."}
 
 @app.get("/health")
-def health_check():
-    return {"status": "ok", "service": "Unified AI Orchestrator"}
+async def health_check():
+    """PATCH STABILITAS P1: deep health check.
+
+    Sebelumnya selalu return ok — service terlihat hidup padahal tidak mampu
+    merespons (API key kosong / init MCP gagal). Kini return 503 saat degraded
+    agar monitoring (dan start-whatsapp-bot.sh) bisa mendeteksi.
+    """
+    groq_ok = bool(
+        os.getenv("GROQ_API_KEY")
+        or os.getenv("GROQ_API_KEY_BOT_WHATSAPP")
+        or os.getenv("GROQ_API_KEY_BOT_TELEGRAM")
+    )
+    checks = {
+        "groq_api_key": groq_ok,
+        "mcp_init": MCP_INIT_OK,
+        "webhook_secret_set": bool(_webhook_secret()),
+    }
+    healthy = all(checks.values())
+    payload = {"status": "ok" if healthy else "degraded", "service": "Unified AI Orchestrator", "checks": checks}
+    if MCP_INIT_ERROR:
+        payload["mcp_init_error"] = MCP_INIT_ERROR
+    return JSONResponse(status_code=200 if healthy else 503, content=payload)
 
 
 @app.post("/api/v1/briefing")
@@ -175,29 +259,20 @@ async def process_briefing_task(req: ChatRequest):
     print(f"[BRIEFING] Processing briefing for group: {req.user_id}")
 
     try:
-        # Generate konten briefing dari ai-orchestrator
-        response_text = await generate_briefing(context=req.context)
+        # Generate konten briefing dari ai-orchestrator (dengan timeout)
+        response_text = await asyncio.wait_for(
+            generate_briefing(context=req.context),
+            timeout=ORCHESTRATOR_TIMEOUT_SEC,
+        )
         print(f"[BRIEFING] Konten generated: {response_text[:200]}...")
 
-        # Kirim balasan ke WhatsApp via webhook Node.js
-        async with httpx.AsyncClient() as client:
-            webhook_payload = {
-                "user_id": req.user_id,
-                "response": response_text,
-                "status": "success"
-            }
-            res = await client.post(
-                req.webhook_url,
-                json=webhook_payload,
-                headers={"X-Webhook-Secret": _webhook_secret()},
-                timeout=10.0
-            )
-            print(f"[BRIEFING] Webhook sent, status: {res.status_code}")
+        # Kirim balasan ke WhatsApp via webhook Node.js (dengan retry)
+        await _deliver_response_with_retry(req, response_text)
 
+    except asyncio.TimeoutError:
+        print(f"[BRIEFING] ⏱️ Generate briefing TIMEOUT {ORCHESTRATOR_TIMEOUT_SEC}s")
     except Exception as e:
         print(f"[BRIEFING] Failed to process briefing: {e}")
-
-
 
 
 @app.post("/api/v1/memory/extract")
@@ -207,6 +282,9 @@ async def memory_extract_endpoint(req: ExtractRequest, x_webhook_secret: str = H
     Dipanggil oleh whatsapp-bot-ai via cron / on-demand setelah chat selesai.
     LLM (Groq) extract fakta → embed via Ollama → simpan ke whatsapp_bot.memories
     dengan memory_type='durable'.
+
+    PATCH STABILITAS P1: httpx sinkron di dalam endpoint async diganti
+    AsyncClient (sebelumnya mem-block event loop per fakta yang disimpan).
 
     Returns:
         {status, extracted_count, saved_count, facts: [...]}
@@ -237,34 +315,34 @@ async def memory_extract_endpoint(req: ExtractRequest, x_webhook_secret: str = H
         # (supaya consistency: ID & schema tetap di sisi bot; orchestrator tidak langsung
         #  akses DB schema whatsapp_bot.memories — sudah ada HTTP boundary)
         WHATSAPP_BOT_URL = os.getenv("WHATSAPP_BOT_URL", "http://localhost:3001")
-        for fact in facts:
-            try:
-                # Generate embedding via Ollama (atau fallback ke simple hash)
-                embedding = await generate_embedding_for_text(fact["content"])
-                # POST ke bot endpoint /memory/save_durable
-                resp = httpx.post(
-                    f"{WHATSAPP_BOT_URL}/memory/save_durable",
-                    json={
-                        "scope_type": req.scope_type,
-                        "scope_id": req.scope_id,
-                        "content": fact["content"],
-                        "embedding": embedding,
-                        "source_memory_ids": fact.get("source_turns", []),
-                        "metadata": {
-                            "extraction_method": "llm_groq",
-                            "extraction_confidence": fact.get("confidence", 0.0),
-                            "category": fact.get("category", "general"),
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            for fact in facts:
+                try:
+                    # Generate embedding via Ollama (atau fallback ke simple hash)
+                    embedding = await generate_embedding_for_text(fact["content"])
+                    # POST ke bot endpoint /memory/save_durable
+                    resp = await client.post(
+                        f"{WHATSAPP_BOT_URL}/memory/save_durable",
+                        json={
+                            "scope_type": req.scope_type,
+                            "scope_id": req.scope_id,
+                            "content": fact["content"],
+                            "embedding": embedding,
+                            "source_memory_ids": fact.get("source_turns", []),
+                            "metadata": {
+                                "extraction_method": "llm_groq",
+                                "extraction_confidence": fact.get("confidence", 0.0),
+                                "category": fact.get("category", "general"),
+                            },
                         },
-                    },
-                    headers={"X-Webhook-Secret": _webhook_secret()},
-                    timeout=10.0,
-                )
-                if resp.status_code == 200:
-                    saved_count += 1
-                else:
-                    print(f"[memory/extract] save_durable HTTP {resp.status_code}: {resp.text[:200]}")
-            except Exception as e:
-                print(f"[memory/extract] ❌ save_durable error: {e}")
+                        headers={"X-Webhook-Secret": _webhook_secret()},
+                    )
+                    if resp.status_code == 200:
+                        saved_count += 1
+                    else:
+                        print(f"[memory/extract] save_durable HTTP {resp.status_code}: {resp.text[:200]}")
+                except Exception as e:
+                    print(f"[memory/extract] ❌ save_durable error: {e}")
 
         return {
             "status": "ok",
