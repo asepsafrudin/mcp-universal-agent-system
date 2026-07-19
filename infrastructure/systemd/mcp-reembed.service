@@ -9,6 +9,7 @@ User=aseps
 WorkingDirectory=/home/aseps/MCP
 EnvironmentFile=/home/aseps/MCP/config/env/.env.core
 EnvironmentFile=/home/aseps/MCP/config/env/.env.ai
-ExecStart=/home/aseps/MCP/.venv/bin/python -c "import asyncio; from core.mcp_unified.memory.longterm import re_embed_null_entries; import asyncio; asyncio.run(re_embed_null_entries())"
+Environment="PYTHONPATH=/home/aseps/MCP/core/mcp-unified"
+ExecStart=/home/aseps/MCP/.venv/bin/python -c "import asyncio; from memory.longterm import re_embed_null_entries; asyncio.run(re_embed_null_entries())"
 StandardOutput=journal
 StandardError=journal

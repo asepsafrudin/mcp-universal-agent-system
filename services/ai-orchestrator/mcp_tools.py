@@ -1679,7 +1679,10 @@ def re_embed_null_memories(namespace: str = "") -> str:
     """
     try:
         import asyncio
-        from core.mcp_unified.memory.longterm import re_embed_null_entries
+        import sys
+        import os
+        sys.path.append(os.path.join(os.path.dirname(__file__), '../../core/mcp-unified'))
+        from memory.longterm import re_embed_null_entries
         result = asyncio.run(re_embed_null_entries(namespace or None))
         return f"Re-embed complete: {result} memories updated."
     except Exception as e:
