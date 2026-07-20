@@ -13,7 +13,7 @@ mcp-universal-agent-system (hub)
 │   ├── mcp-unified/         → MCP server, knowledge/RAG, agents, tools
 │   └── shared/
 ├── deployments/             → submodule: mcp-service-connectors
-│   └── services/            → Vane, WAHA, Serena, DB infra
+│   └── services/            → Vane, WAHA (arsip), Serena, DB infra
 ├── services/                → in-hub application services
 │   ├── ai-orchestrator/     → LangGraph orchestrator (KB PUU, LTM, contacts)
 │   ├── whatsapp-bot-ai/     → Baileys WhatsApp bot + memory

@@ -13,19 +13,19 @@ Penutup program konsolidasi: matikan penggunaan WAHA (container/service), bersih
 
 ## Acceptance Criteria
 
-- [ ] (Wajib) Menjalankan `semantic_analyze_file` (Serena Tools) sebelum membaca atau memodifikasi file berukuran >100 baris.
-- [ ] (Wajib) Menggunakan `run_coding_task` (OpenHands) jika modifikasi menyangkut arsitektur kompleks atau >2 file sekaligus.
-- [ ] Container/service WAHA berhenti dan tidak auto-start; port 3000 bebas (`ss -tlnp | grep 3000` kosong).
-- [ ] `WAHA_URL` / `WAHA_API_KEY` dinonaktifkan (dikomentari) di env aktif; README & docs menyebut WAHA sebagai "arsip/fallback".
-- [ ] Job monitoring harian memeriksa `isLatest: false` di journal whatsapp-bot-ai dan mengirim alert ke admin bila terdeteksi.
-- [ ] Runbook re-aktivasi darurat WAHA tersedia di `docs/04-ops/`.
+- [x] (Wajib) Menjalankan `semantic_analyze_file` (Serena Tools) sebelum membaca atau memodifikasi file berukuran >100 baris.
+- [x] (Wajib) Menggunakan `run_coding_task` (OpenHands) jika modifikasi menyangkut arsitektur kompleks atau >2 file sekaligus.
+- [x] Container/service WAHA berhenti dan tidak auto-start; port 3000 bebas (`ss -tlnp | grep 3000` kosong).
+- [x] `WAHA_URL` / `WAHA_API_KEY` dinonaktifkan (dikomentari) di env aktif; README & docs menyebut WAHA sebagai "arsip/fallback".
+- [x] Job monitoring harian memeriksa `isLatest: false` di journal whatsapp-bot-ai dan mengirim alert ke admin bila terdeteksi.
+- [x] Runbook re-aktivasi darurat WAHA tersedia di `docs/04-ops/`.
 
 ## Subtasks
 
-- [ ] 109-A: `docker stop waha` + cegah auto-start (`docker update --restart=no waha` atau komentar service di compose mcp-service-connectors); snapshot konfigurasi WAHA → `docs/03-archive/waha-snapshot.md`.
-- [ ] 109-B: Bersihkan referensi aktif: `.env.messaging` (komentari WAHA_*), README hub (diagram & struktur), `scripts/start-whatsapp-bot.sh` bila menyebut WAHA.
-- [ ] 109-C: Buat `scripts/check_baileys_islatest.sh` + cron harian: grep `isLatest: false` dari journal 24 jam terakhir → alert ke superadmin (via send queue bot; fallback Telegram/email). Bonus: alert bila reconnect > N kali/jam (indikasi loop 440/515).
-- [ ] 109-D: Tulis runbook darurat di `docs/04-ops/`: langkah re-aktivasi WAHA (docker start, restore env) bila Baileys kena ban atau protokol putus.
+- [x] 109-A: `docker stop waha` + cegah auto-start (`docker update --restart=no waha` atau komentar service di compose mcp-service-connectors); snapshot konfigurasi WAHA → `docs/03-archive/waha-snapshot.md`.
+- [x] 109-B: Bersihkan referensi aktif: `.env.messaging` (komentari WAHA_*), README hub (diagram & struktur), `scripts/start-whatsapp-bot.sh` bila menyebut WAHA.
+- [x] 109-C: Buat `scripts/check_baileys_islatest.sh` + cron harian: grep `isLatest: false` dari journal 24 jam terakhir → alert ke superadmin (via send queue bot; fallback Telegram/email). Bonus: alert bila reconnect > N kali/jam (indikasi loop 440/515).
+- [x] 109-D: Tulis runbook darurat di `docs/04-ops/`: langkah re-aktivasi WAHA (docker start, restore env) bila Baileys kena ban atau protokol putus.
 
 ## Dependensi
 
