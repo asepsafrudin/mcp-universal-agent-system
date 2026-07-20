@@ -1,7 +1,7 @@
 # TASK-109: Deaktivasi WAHA + Monitoring isLatest Baileys
 
 **Dibuat:** 2026-07-19  
-**Status:** REVIEW (menunggu verifikasi cron harian berjalan di server)  
+**Status:** ✅ COMPLETED  
 **Priority:** MEDIUM  
 **Assignee:** TBD
 
@@ -17,7 +17,7 @@ Penutup program konsolidasi: matikan penggunaan WAHA (container/service), bersih
 - [x] (Wajib) Menggunakan `run_coding_task` (OpenHands) jika modifikasi menyangkut arsitektur kompleks atau >2 file sekaligus.
 - [x] Container/service WAHA berhenti dan tidak auto-start; port 3000 bebas (`ss -tlnp | grep 3000` kosong).
 - [x] `WAHA_URL` / `WAHA_API_KEY` dinonaktifkan (dikomentari) di env aktif; README & docs menyebut WAHA sebagai "arsip/fallback".
-- [x] Job monitoring harian memeriksa `isLatest: false` di journal whatsapp-bot-ai dan mengirim alert ke admin bila terdeteksi. *(script ada; verifikasi entry cron aktif di server)*
+- [x] Job monitoring harian memeriksa `isLatest: false` di journal whatsapp-bot-ai dan mengirim alert ke admin bila terdeteksi. *(terverifikasi owner 2026-07-20: entry cron `0 9 * * * /home/aseps/MCP/scripts/check_baileys_islatest.sh` aktif di crontab server)*
 - [x] Runbook re-aktivasi darurat WAHA tersedia di `docs/04-ops/`.
 
 ## Subtasks
@@ -51,7 +51,7 @@ Review atas commit `b2e212c`: implementasi disetujui dengan 2 perbaikan fungsion
 
 ## Catatan
 
-Monitoring `isLatest: false` adalah trigger objektif untuk menaikkan prioritas TASK-110 (upgrade Baileys 7.x). Jangan menonaktifkan WAHA sebelum 108-E hijau 3 hari.
+Monitoring `isLatest: false` adalah trigger objektif untuk menaikkan prioritas TASK-110 (upgrade Baileys 7.x). Monitoring ini kini juga mengawasi Baileys v7 pasca-upgrade (TASK-110) — termasuk deteksi reconnect berlebih selama masa soak.
 
 ---
 
@@ -62,3 +62,4 @@ Monitoring `isLatest: false` adalah trigger objektif untuk menaikkan prioritas T
 | 2026-07-19 | BACKLOG | agent | Task dibuat — program konsolidasi WAHA→Baileys |
 | 2026-07-20 | IN_PROGRESS | agent-ide | Implementasi 109-A..D (commit `b2e212c`): snapshot WAHA, runbook reaktivasi, script monitoring + alert Telegram, README "WAHA (arsip)" |
 | 2026-07-20 | REVIEW | reviewer | Disetujui dgn perbaikan: pola grep reconnect disesuaikan log aktual pasca-P1; runbook pkill → systemctl stop; curl --max-time 10. Menunggu verifikasi cron harian aktif di server |
+| 2026-07-20 | ✅ COMPLETED | owner | Verifikasi `crontab -l`: entry `0 9 * * * check_baileys_islatest.sh` aktif — monitoring harian 09:00 berjalan. Task ditutup |
