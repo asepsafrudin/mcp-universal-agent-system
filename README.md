@@ -79,4 +79,4 @@ Seluruh panduan teknis, arsitektur, dan SOP tersedia di folder **[`docs/`](./doc
 
 ---
 
-*Versi: 2.8 | Terakhir Diperbarui: 2026-07-20 (TASK-111 Meta-Tool Discovery mode untuk SSE)*
+*Versi: 2.8 | Terakhir Diperbarui: 2026-07-20 (TASK-112 Sanitasi Agents Config)*

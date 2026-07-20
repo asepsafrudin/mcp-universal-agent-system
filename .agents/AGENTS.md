@@ -1,6 +1,6 @@
 # Workspace-Scoped Agent Rules — SQL Database & Safeguard Protocols
 
-Dokumen ini berisi pedoman operasional wajib bagi seluruh AI Agent saat berinteraksi dengan database relasional (PostgreSQL) di workspace `/home/aseps/MCP` menggunakan perkakas dari `sql-mcp-server`.
+Dokumen ini berisi pedoman operasional wajib bagi seluruh AI Agent saat berinteraksi dengan database relasional (PostgreSQL) di workspace saat ini menggunakan perkakas dari `sql-mcp-server`.
 
 ---
 
@@ -81,7 +81,7 @@ Penyimpanan memori terbagi menjadi 2 standar model embedding:
 
 ### 3. Skema Memory Quantization (Penyaringan Noise)
 Sebelum menyimpan memori Short Term (percakapan aktif atau log pengerjaan yang panjang) ke dalam tabel `memories`, jalankan modul kompresi semantik terlebih dahulu:
-- Gunakan model AI `gemini-2.0-flash` atau script [quantize_stm_to_ltm.py](file:///home/aseps/MCP/scripts/quantize_stm_to_ltm.py) untuk menyaring teks mentah.
+- Gunakan model AI `gemini-2.0-flash` atau script `scripts/quantize_stm_to_ltm.py` untuk menyaring teks mentah.
 - Format penyimpanan memori diwajibkan berupa JSON padat:
   ```json
   {
@@ -95,10 +95,10 @@ Sebelum menyimpan memori Short Term (percakapan aktif atau log pengerjaan yang p
 
 ### 4. Lokasi Penyimpanan File LTM (Wajib)
 Setelah data memori dipadatkan menjadi format JSON, file JSON tersebut **WAJIB** disimpan di dalam satu-satunya lokasi yang diizinkan, yaitu:
-📂 `/home/aseps/MCP/storage/admin_data/ltm_snapshots/`
+📂 `storage/admin_data/ltm_snapshots/`
 
 - Gunakan format penamaan file: `{namespace}_{timestamp}.json` (misalnya: `dashtu_supd_ii_2026_07_16.json`).
-- **DILARANG KERAS** menyimpan atau meninggalkan file LTM sementara di dalam *root directory* (seperti `/home/aseps/MCP/.ltm_memory.json`) maupun di folder `scratch/`. Semua harus tersentralisasi di dalam `ltm_snapshots/` agar dapat dibaca oleh cron *sync*.
+- **DILARANG KERAS** menyimpan atau meninggalkan file LTM sementara di dalam *root directory* (seperti `.ltm_memory.json`) maupun di folder `scratch/`. Semua harus tersentralisasi di dalam `ltm_snapshots/` agar dapat dibaca oleh cron *sync*.
 
 ---
 
@@ -107,6 +107,6 @@ Setelah data memori dipadatkan menjadi format JSON, file JSON tersebut **WAJIB**
 ## 🔗 6. Protokol Integrasi MCP & Tiered Source of Truth (Wajib)
 
 Pada setiap awal sesi atau saat mengerjakan task kompleks, Anda (Agent) WAJIB melakukan inisialisasi berikut:
-1. Baca file `/home/aseps/MCP/cline_config.json` dan `/home/aseps/MCP/.clinerules` menggunakan tool `view_file`.
-2. Patuhi hierarki kebenaran (Tiered Source of Truth) yang didefinisikan di dalam file tersebut, di mana memori Antigravity (Tier 1) dan direktori `docs/00-meta/` (Tier 2) memiliki prioritas referensi tertinggi.
+1. Baca file `cline_config.json` dan `.clinerules` (opsional — jika file tidak ada, lanjutkan tanpa keduanya, jangan anggap gagal sebagai blocker diam-diam) menggunakan tool `view_file`.
+2. Patuhi hierarki kebenaran (Tiered Source of Truth) yang didefinisikan di dalam file tersebut (jika ada), di mana memori Antigravity (Tier 1) dan direktori `docs/00-meta/` (Tier 2) memiliki prioritas referensi tertinggi.
 3. Konfirmasi bahwa pengaturan seperti `ENFORCE_BLACKBOX_PROTOCOL` dan `ENFORCE_NAMESPACE` bernilai `true` dan harus selalu diterapkan di sesi ini.

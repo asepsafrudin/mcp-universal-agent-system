@@ -77,6 +77,12 @@
     ],
     "completed_tasks": [
         {
+            "id": "TASK-112",
+            "title": "Sanitasi .agents/ — Protokol Verifikasi & Config",
+            "file": "tasks/02_completed/TASK-112-sanitasi-agents-config.md",
+            "progress": "100%"
+        },
+        {
             "id": "TASK-110",
             "title": "Upgrade Terkontrol Baileys 6.7.9 → 7.x",
             "file": "tasks/02_completed/TASK-110-upgrade-baileys-7.md",

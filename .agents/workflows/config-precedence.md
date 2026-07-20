@@ -4,7 +4,7 @@ description: CONFIG_PRECEDENCE_MAP — Multi-Agent Config Baseline
 
 # CONFIG_PRECEDENCE_MAP — Multi-Agent Config Baseline
 
-Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/home/aseps/MCP`, agar perilaku agent konsisten lintas tool (Codex, Cursor, Gemini, Serena).
+Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace, agar perilaku agent konsisten lintas tool (Codex, Cursor, Gemini, Serena).
 
 ## Tujuan
 
@@ -32,8 +32,8 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 
 ## Baseline yang Harus Dipatuhi
 
-1. Root workspace: `/home/aseps/MCP`
-2. Python environment default: `/home/aseps/MCP/.venv`
+1. Root workspace: (direktori saat ini)
+2. Python environment default: `.venv`
 3. MCP server baseline:
    - `mcp-unified` via `core/mcp-unified/mcp_server.py`
    - `serena` MCP aktif
@@ -50,12 +50,12 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 3. Jika ada perubahan endpoint/credential penting:
    - Update minimal di `.vscode/*` dan satu config fallback (`.cursor` atau `.gemini`) agar tidak drift jauh.
 
-## Checklist Awal Sesi
+## Checklist Opsional (Hanya untuk Task Kompleks / Troubleshooting)
 
 1. Jalankan health check:
-   - `/home/aseps/MCP/scripts/mcp_health_check.sh`
+   - `scripts/mcp_health_check.sh`
 2. Pastikan env Python:
-   - `/home/aseps/MCP/.venv/bin/python3 --version`
+   - `.venv/bin/python3 --version`
 3. Validasi config MCP utama:
    - `.vscode/mcp.json`
 4. Bandingkan cepat fallback:
