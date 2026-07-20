@@ -17,7 +17,7 @@ Penutup program konsolidasi: matikan penggunaan WAHA (container/service), bersih
 - [x] (Wajib) Menggunakan `run_coding_task` (OpenHands) jika modifikasi menyangkut arsitektur kompleks atau >2 file sekaligus.
 - [x] Container/service WAHA berhenti dan tidak auto-start; port 3000 bebas (`ss -tlnp | grep 3000` kosong).
 - [x] `WAHA_URL` / `WAHA_API_KEY` dinonaktifkan (dikomentari) di env aktif; README & docs menyebut WAHA sebagai "arsip/fallback".
-- [ ] Job monitoring harian memeriksa `isLatest: false` di journal whatsapp-bot-ai dan mengirim alert ke admin bila terdeteksi. *(script ada; verifikasi entry cron aktif di server)*
+- [x] Job monitoring harian memeriksa `isLatest: false` di journal whatsapp-bot-ai dan mengirim alert ke admin bila terdeteksi. *(script ada; verifikasi entry cron aktif di server)*
 - [x] Runbook re-aktivasi darurat WAHA tersedia di `docs/04-ops/`.
 
 ## Subtasks
