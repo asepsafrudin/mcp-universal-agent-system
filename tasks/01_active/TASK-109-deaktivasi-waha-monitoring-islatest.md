@@ -34,7 +34,7 @@ Review atas commit `b2e212c`: implementasi disetujui dengan 2 perbaikan fungsion
 1. **(MEDIUM — fixed) Pola grep reconnect salah sasaran.** `check_baileys_islatest.sh` mencari `connection closed|connecting to WA` — log internal Baileys yang tidak pernah muncul karena bot memakai `logger: P({ level: 'silent' })`. Diganti ke pola aktual pasca-P1: `Koneksi terputus.` (1 baris per close event).
 2. **(MEDIUM — fixed) Runbook mematikan bot dengan `pkill`.** Bot berjalan di bawah systemd — pkill memicu restart otomatis dan konflik 440 dengan WAHA. Runbook kini memakai `systemctl stop whatsapp-bot-ai` + langkah verifikasi + prosedur kembali ke Baileys.
 3. **(MINOR — fixed)** `curl` Telegram tanpa timeout → ditambah `--max-time 10`.
-4. **(CATATAN proses)** Catatan task menyebut "jangan nonaktifkan WAHA sebelum 108-E hijau 3 hari", namun container sudah distop sebelum 108-E tuntas. Risiko praktis rendah (crontab WAHA sudah dihapus di 108-D; runbook tersedia), tetapi mohon dikonfirmasi disengaja.
+4. **(CATATAN proses — TERKLARIFIKASI 2026-07-20)** Catatan task menyebut "jangan nonaktifkan WAHA sebelum 108-E hijau 3 hari", namun container sudah distop sebelum 108-E tuntas. Dikonfirmasi owner bahwa ini **disengaja**: WAHA memang sudah tidak digunakan sejak lama dan status akunnya telah logout — tidak ada sesi aktif yang terputus.
 
 ## Dependensi
 
