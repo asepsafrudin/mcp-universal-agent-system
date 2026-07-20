@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # ==============================================================================
-# MCP WhatsApp Fun Morning Briefing Script
+# [DEPRECATED] MCP WhatsApp Fun Morning Briefing Script
 # ==============================================================================
 # Lokasi: /home/aseps/MCP/scripts/whatsapp_briefing.py
-# Deskripsi: Menghasilkan briefing pagi yang memotivasi dan menghibur menggunakan
-#            Gemini API, kemudian mengirimkannya ke grup WhatsApp via WAHA.
+# PERINGATAN: SCRIPT INI SUDAH DEPRECATED (TASK-108).
+# Semua tugas rutin briefing kini ditangani oleh orchestrator (Baileys) via
+# services/whatsapp-bot-ai/index.js (cron-node) dan briefing.js.
 # ==============================================================================
 
 import os

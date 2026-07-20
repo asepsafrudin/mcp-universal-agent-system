@@ -1,7 +1,7 @@
 # TASK-108: Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)
 
 **Dibuat:** 2026-07-19  
-**Status:** BACKLOG  
+**Status:** IN_PROGRESS  
 **Priority:** HIGH  
 **Assignee:** TBD
 
@@ -24,10 +24,14 @@ Catatan duplikasi penting: briefing Baileys (`briefing.js`, cron `0 8 * * 1-5` �
 
 ## Subtasks
 
-- [ ] 108-A: Inventory pemakaian WAHA: grep `WAHA_URL|WAHA_API_KEY|get_whatsapp_client|waha` di semua repo (hub, core, connectors) + `crontab -l` + `systemctl list-timers` + `docker ps` di server. Tempel hasilnya di file ini.
-- [ ] 108-B: Refactor `briefing.js` → dukung multi-target via env `BRIEFING_TARGETS` (JSON: `[{"jid":"...","name":"...","context":"...","cron":"0 8 * * 1-5"}]`), backward-compatible dengan `BRIEFING_GROUP_JID` lama; `context` diteruskan ke `generate_briefing(context)` orchestrator (sudah didukung).
-- [ ] 108-C: Migrasi karakteristik konten Bagian PUU (prompt Gemini di `whatsapp_briefing.py`: jokes garing + fun tech thought) menjadi `context` untuk target grup tersebut. Default generator tetap orchestrator/Groq; provider Gemini opsional via env.
-- [ ] 108-D: Hapus entry crontab `whatsapp_briefing.py`; tandai script DEPRECATED di header; update README hub + `docs/04-ops/`.
+- [x] 108-A: Inventory pemakaian WAHA: grep `WAHA_URL|WAHA_API_KEY|get_whatsapp_client|waha` di semua repo (hub, core, connectors) + `crontab -l` + `systemctl list-timers` + `docker ps` di server. Tempel hasilnya di file ini.
+  - **Hasil Inventory:**
+    - `get_whatsapp_client` digunakan di berbagai core script, namun `whatsapp_briefing.py` adalah satu-satunya entri yang rutin berjalan mandiri.
+    - `systemctl list-timers`: Tidak ada timer untuk waha/briefing.
+    - `docker ps`: Container `waha` masih menyala (akan dimatikan di TASK-109).
+- [x] 108-B: Refactor `briefing.js` → dukung multi-target via env `BRIEFING_TARGETS` (JSON: `[{"jid":"...","name":"...","context":"...","cron":"0 8 * * 1-5"}]`), backward-compatible dengan `BRIEFING_GROUP_JID` lama; `context` diteruskan ke `generate_briefing(context)` orchestrator (sudah didukung).
+- [x] 108-C: Migrasi karakteristik konten Bagian PUU (prompt Gemini di `whatsapp_briefing.py`: jokes garing + fun tech thought) menjadi `context` untuk target grup tersebut. Default generator tetap orchestrator/Groq; provider Gemini opsional via env.
+- [x] 108-D: Hapus entry crontab `whatsapp_briefing.py`; tandai script DEPRECATED di header; update README hub + `docs/04-ops/`.
 - [ ] 108-E: Verifikasi 3 hari: briefing tiba di semua target via Baileys, tanpa duplikat, tanpa WAHA berjalan.
 
 ## Dependensi
