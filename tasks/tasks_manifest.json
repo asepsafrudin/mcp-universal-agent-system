@@ -1,5 +1,5 @@
 {
-    "last_updated": "2026-07-20T11:00:00+07:00",
+    "last_updated": "2026-07-20T13:00:00+07:00",
     "structure_version": "2.0",
     "active_tasks": [
         {
@@ -69,31 +69,31 @@
             "progress": "0%"
         },
         {
-            "id": "TASK-107",
-            "title": "Anti-Ban Hygiene — Send Queue Rate-Limit & Jitter (Baileys)",
-            "file": "tasks/01_active/TASK-107-antiban-send-queue.md",
-            "progress": "100% (termasuk review-fix 107-E)"
-        },
-        {
             "id": "TASK-108",
             "title": "Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)",
             "file": "tasks/01_active/TASK-108-waha-to-baileys-migration.md",
             "progress": "108-A..D selesai + review-fix + DB wiring (opsi A); 108-E verifikasi 3 hari berjalan"
+        }
+    ],
+    "completed_tasks": [
+        {
+            "id": "TASK-110",
+            "title": "Upgrade Terkontrol Baileys 6.7.9 → 7.x",
+            "file": "tasks/02_completed/TASK-110-upgrade-baileys-7.md",
+            "progress": "100% (soak 3 hari monitoring post-deploy berjalan)"
         },
         {
             "id": "TASK-109",
             "title": "Deaktivasi WAHA + Monitoring isLatest Baileys",
-            "file": "tasks/01_active/TASK-109-deaktivasi-waha-monitoring-islatest.md",
-            "progress": "109-A..D selesai + review-fix; verifikasi cron harian di server"
+            "file": "tasks/02_completed/TASK-109-deaktivasi-waha-monitoring-islatest.md",
+            "progress": "109-A..D selesai + review-fix; verifikasi cron harian menyusul"
         },
         {
-            "id": "TASK-110",
-            "title": "Upgrade Terkontrol Baileys 6.7.9 → 7.x",
-            "file": "tasks/01_active/TASK-110-upgrade-baileys-7.md",
-            "progress": "0%"
-        }
-    ],
-    "completed_tasks": [
+            "id": "TASK-107",
+            "title": "Anti-Ban Hygiene — Send Queue Rate-Limit & Jitter (Baileys)",
+            "file": "tasks/02_completed/TASK-107-antiban-send-queue.md",
+            "progress": "100% (termasuk review-fix 107-E)"
+        },
         {
             "id": "TASK-111",
             "title": "Pola Meta-Tool Discovery untuk SSE Server",
@@ -289,7 +289,7 @@
         {
             "id": "TASK-091",
             "title": "Purge Secrets & Repo Hygiene (Keamanan)",
-            "file": "tasks/01_active/TASK-091-secrets-purge-repo-hygiene.md",
+            "file": "tasks/02_completed/TASK-091-secrets-purge-repo-hygiene.md",
             "progress": "100% (091-A/B/C/D selesai; 091-E manual user)"
         },
         {
