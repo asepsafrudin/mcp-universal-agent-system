@@ -95,6 +95,12 @@
     ],
     "completed_tasks": [
         {
+            "id": "TASK-111",
+            "title": "Pola Meta-Tool Discovery untuk SSE Server",
+            "file": "tasks/01_active/TASK-111-meta-tool-discovery-sse-server.md",
+            "progress": "100%"
+        },
+        {
             "id": "TASK-047",
             "title": "WhatsApp Bot Memory — Fase 1a (Persist Recent Conversation)",
             "file": "tasks/01_active/TASK-047-wa-bot-memory-fase1a/README.md",
