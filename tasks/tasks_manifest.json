@@ -1,5 +1,5 @@
 {
-    "last_updated": "2026-07-19T12:00:00+07:00",
+    "last_updated": "2026-07-19T16:00:00+07:00",
     "structure_version": "2.0",
     "active_tasks": [
         {
@@ -72,13 +72,13 @@
             "id": "TASK-107",
             "title": "Anti-Ban Hygiene — Send Queue Rate-Limit & Jitter (Baileys)",
             "file": "tasks/01_active/TASK-107-antiban-send-queue.md",
-            "progress": "0%"
+            "progress": "100% (termasuk review-fix 107-E)"
         },
         {
             "id": "TASK-108",
             "title": "Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)",
             "file": "tasks/01_active/TASK-108-waha-to-baileys-migration.md",
-            "progress": "0%"
+            "progress": "108-A..D selesai + review-fix; 108-E verifikasi 3 hari berjalan"
         },
         {
             "id": "TASK-109",
