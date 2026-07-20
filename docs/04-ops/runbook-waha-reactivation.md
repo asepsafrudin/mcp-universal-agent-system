@@ -7,9 +7,19 @@ WAHA dipertahankan sebagai *fallback* karena isolasi *browser-based* dan kestabi
 ## 1. Hentikan Layanan Baileys (WhatsApp Bot AI)
 Sebelum mengaktifkan WAHA, pastikan Baileys dimatikan agar tidak terjadi konflik koneksi WhatsApp (Multi-Device conflict).
 
+Bot berjalan di bawah **systemd** — JANGAN gunakan `pkill`/`kill` biasa: systemd akan
+langsung membangkitkan prosesnya kembali dan bot ikut *reconnect* bersamaan dengan
+WAHA (konflik 440). Gunakan:
+
 ```bash
-cd /home/aseps/MCP/services/whatsapp-bot-ai
-pkill -f "node index.js" 
+sudo systemctl stop whatsapp-bot-ai
+# Opsional, sampai masalah teratasi (mencegah start otomatis saat reboot):
+# sudo systemctl disable whatsapp-bot-ai
+```
+
+Verifikasi proses benar-benar berhenti:
+```bash
+systemctl is-active whatsapp-bot-ai   # harus: inactive
 ```
 
 ## 2. Kembalikan Konfigurasi Environment (`.env.messaging`)
@@ -59,3 +69,13 @@ python3 /home/aseps/MCP/scripts/waha_manager.py qr
 ```
 
 Setelah berhasil terhubung dan memindai QR (atau *pairing code*), sistem *messaging* Anda akan kembali menggunakan WAHA.
+
+## 6. Kembali ke Baileys (setelah masalah teratasi)
+Saat Baileys sudah layak dipakai lagi, balikkan prosedur ini:
+```bash
+docker stop waha
+docker update --restart=no waha
+# Komentari kembali variabel WAHA_* di .env.messaging
+sudo systemctl enable --now whatsapp-bot-ai
+journalctl -u whatsapp-bot-ai -f   # pastikan "Bot terhubung ke WhatsApp!"
+```

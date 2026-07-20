@@ -1,7 +1,7 @@
 # TASK-109: Deaktivasi WAHA + Monitoring isLatest Baileys
 
 **Dibuat:** 2026-07-19  
-**Status:** BACKLOG  
+**Status:** REVIEW (menunggu verifikasi cron harian berjalan di server)  
 **Priority:** MEDIUM  
 **Assignee:** TBD
 
@@ -17,15 +17,24 @@ Penutup program konsolidasi: matikan penggunaan WAHA (container/service), bersih
 - [x] (Wajib) Menggunakan `run_coding_task` (OpenHands) jika modifikasi menyangkut arsitektur kompleks atau >2 file sekaligus.
 - [x] Container/service WAHA berhenti dan tidak auto-start; port 3000 bebas (`ss -tlnp | grep 3000` kosong).
 - [x] `WAHA_URL` / `WAHA_API_KEY` dinonaktifkan (dikomentari) di env aktif; README & docs menyebut WAHA sebagai "arsip/fallback".
-- [x] Job monitoring harian memeriksa `isLatest: false` di journal whatsapp-bot-ai dan mengirim alert ke admin bila terdeteksi.
+- [ ] Job monitoring harian memeriksa `isLatest: false` di journal whatsapp-bot-ai dan mengirim alert ke admin bila terdeteksi. *(script ada; verifikasi entry cron aktif di server)*
 - [x] Runbook re-aktivasi darurat WAHA tersedia di `docs/04-ops/`.
 
 ## Subtasks
 
 - [x] 109-A: `docker stop waha` + cegah auto-start (`docker update --restart=no waha` atau komentar service di compose mcp-service-connectors); snapshot konfigurasi WAHA → `docs/03-archive/waha-snapshot.md`.
-- [x] 109-B: Bersihkan referensi aktif: `.env.messaging` (komentari WAHA_*), README hub (diagram & struktur), `scripts/start-whatsapp-bot.sh` bila menyebut WAHA.
-- [x] 109-C: Buat `scripts/check_baileys_islatest.sh` + cron harian: grep `isLatest: false` dari journal 24 jam terakhir → alert ke superadmin (via send queue bot; fallback Telegram/email). Bonus: alert bila reconnect > N kali/jam (indikasi loop 440/515).
+- [x] 109-B: Bersihkan referensi aktif: `.env.messaging` (komentari WAHA_*), README hub (diagram & struktur), `scripts/start-whatsapp-bot.sh` bila menyebut WAHA. *(start-whatsapp-bot.sh terverifikasi tidak menyebut WAHA)*
+- [x] 109-C: Buat `scripts/check_baileys_islatest.sh` + cron harian: grep `isLatest: false` dari journal 24 jam terakhir → alert ke superadmin (via Telegram langsung — lebih tahan terhadap kondisi bot down). Bonus: alert bila reconnect > 5 kali/jam (indikasi loop 440/515).
 - [x] 109-D: Tulis runbook darurat di `docs/04-ops/`: langkah re-aktivasi WAHA (docker start, restore env) bila Baileys kena ban atau protokol putus.
+
+## Catatan Review (2026-07-20)
+
+Review atas commit `b2e212c`: implementasi disetujui dengan 2 perbaikan fungsional (terpush dalam commit review-fix):
+
+1. **(MEDIUM — fixed) Pola grep reconnect salah sasaran.** `check_baileys_islatest.sh` mencari `connection closed|connecting to WA` — log internal Baileys yang tidak pernah muncul karena bot memakai `logger: P({ level: 'silent' })`. Diganti ke pola aktual pasca-P1: `Koneksi terputus.` (1 baris per close event).
+2. **(MEDIUM — fixed) Runbook mematikan bot dengan `pkill`.** Bot berjalan di bawah systemd — pkill memicu restart otomatis dan konflik 440 dengan WAHA. Runbook kini memakai `systemctl stop whatsapp-bot-ai` + langkah verifikasi + prosedur kembali ke Baileys.
+3. **(MINOR — fixed)** `curl` Telegram tanpa timeout → ditambah `--max-time 10`.
+4. **(CATATAN proses)** Catatan task menyebut "jangan nonaktifkan WAHA sebelum 108-E hijau 3 hari", namun container sudah distop sebelum 108-E tuntas. Risiko praktis rendah (crontab WAHA sudah dihapus di 108-D; runbook tersedia), tetapi mohon dikonfirmasi disengaja.
 
 ## Dependensi
 
@@ -37,7 +46,7 @@ Penutup program konsolidasi: matikan penggunaan WAHA (container/service), bersih
 | Risiko | Mitigasi |
 |--------|----------|
 | WAHA dibutuhkan lagi mendadak | Runbook 109-D + image tetap tersimpan di host |
-| Alert isLatest tidak sampai karena bot sedang down | Channel fallback kedua (Telegram/email) di script 109-C |
+| Alert isLatest tidak sampai karena bot sedang down | Alert via Telegram langsung (tidak lewat bot) |
 | Referensi WAHA tersembunyi terlewat | Verifikasi grep ulang setelah cleanup sebagai bagian dari 109-B |
 
 ## Catatan
@@ -51,3 +60,5 @@ Monitoring `isLatest: false` adalah trigger objektif untuk menaikkan prioritas T
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-07-19 | BACKLOG | agent | Task dibuat — program konsolidasi WAHA→Baileys |
+| 2026-07-20 | IN_PROGRESS | agent-ide | Implementasi 109-A..D (commit `b2e212c`): snapshot WAHA, runbook reaktivasi, script monitoring + alert Telegram, README "WAHA (arsip)" |
+| 2026-07-20 | REVIEW | reviewer | Disetujui dgn perbaikan: pola grep reconnect disesuaikan log aktual pasca-P1; runbook pkill → systemctl stop; curl --max-time 10. Menunggu verifikasi cron harian aktif di server |

@@ -21,7 +21,9 @@ CHAT_ID="${TG_CHAT_ID:-$TELEGRAM_CHAT_ID}"
 send_alert() {
     local message="$1"
     if [ -n "$TOKEN" ] && [ -n "$CHAT_ID" ]; then
-        curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+        # REVIEW-FIX TASK-109: --max-time agar jaringan lambat tidak
+        # menggantung cron job.
+        curl -s --max-time 10 -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
             -d chat_id="${CHAT_ID}" \
             -d text="${message}" \
             -d parse_mode="Markdown" > /dev/null
@@ -38,8 +40,11 @@ if [ "$IS_LATEST_COUNT" -gt 0 ]; then
 fi
 
 # 2. Cek reconnect berlebihan (loop 440/515) dalam 1 jam terakhir
-# Pesan reconnect Baileys biasanya mengandung "connecting to WA" atau "Connection closed"
-RECONNECT_COUNT=$(journalctl -u whatsapp-bot-ai --since "1 hour ago" | grep -ic -E "connection closed|connecting to WA")
+# REVIEW-FIX TASK-109: pola lama ("connection closed|connecting to WA") mengincar
+# log internal Baileys — tetapi bot memakai logger pino level 'silent', sehingga
+# pola itu TIDAK PERNAH muncul di journal. Pasca PATCH STABILITAS P1, reconnect
+# tercatat sebagai "Koneksi terputus." (1x per close event) dan "[Reconnect]".
+RECONNECT_COUNT=$(journalctl -u whatsapp-bot-ai --since "1 hour ago" | grep -c "Koneksi terputus.")
 
 if [ "$RECONNECT_COUNT" -gt 5 ]; then
     send_alert "⚠️ *Baileys Warning:* Terjadi reconnect sebanyak ${RECONNECT_COUNT} kali dalam 1 jam terakhir. Periksa apakah bot terkena ban, logged out, atau error jaringan."
