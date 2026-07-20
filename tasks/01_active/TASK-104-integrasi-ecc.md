@@ -1,7 +1,7 @@
 # TASK-104: Integrasi ECC (Everything Claude Code) — Skills, Rules & Agent Personas
 
 **Dibuat:** 2026-07-17
-**Status:** BACKLOG
+**Status:** ACTIVE
 **Priority:** MEDIUM
 **Assignee:** TBD
 

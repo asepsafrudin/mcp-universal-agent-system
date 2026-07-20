@@ -18,6 +18,19 @@ from langgraph.prebuilt import create_react_agent
 from langchain_core.tools import tool
 import datetime
 from rbac import get_persona_for_user, USER_SEGMENTS
+
+def apply_ecc_persona(base_persona: str, ecc_persona_name: str) -> str:
+    if not ecc_persona_name:
+        return base_persona
+    persona_path = os.path.join(os.path.dirname(__file__), 'personas', f"{ecc_persona_name}.md")
+    if os.path.exists(persona_path):
+        try:
+            with open(persona_path, 'r', encoding='utf-8') as f:
+                return f.read() + "\n\n" + base_persona
+        except Exception as e:
+            print(f"Error loading ECC persona: {e}")
+    return base_persona
+
 from langchain_core.messages import trim_messages
 from token_callback import TokenTrackerCallback
 # TASK-064 (Fase 4 Quality-of-Life): Keyword detection untuk regulasi
@@ -170,6 +183,7 @@ class AgentState(TypedDict):
     sender_name: str
     group_name: str
     conversation_id: str
+    ecc_persona: str
 
 # --- LLM Initialization (Dynamic per Role & Platform) ---
 def get_llm(role: str, platform: str):
@@ -300,6 +314,7 @@ def general_chat_node(state: AgentState) -> AgentState:
             # Jika di dalam grup, gunakan sender_id untuk menentukan persona
             effective_user_id = state.get('sender_id') if state.get('group_name') and state.get('sender_id') else state['user_id']
             persona = get_persona_for_user(effective_user_id, state['platform'], sender_name=state.get('sender_name'))
+            persona = apply_ecc_persona(persona, state.get('ecc_persona'))
                 
             sys_msg = SystemMessage(content=persona)
             cb = TokenTrackerCallback(task_id=state.get('conversation_id', 'unknown'), agent_id=effective_user_id, model_name=getattr(llm, 'model_name', 'unknown'))
@@ -360,6 +375,7 @@ def complex_task_node(state: AgentState) -> AgentState:
                     state['platform'],
                     sender_name=state.get('sender_name')
                 )
+                persona = apply_ecc_persona(persona, state.get('ecc_persona'))
                 prompt = (
                     f"{persona}\n\n"
                     f"Pertanyaan pengguna: {state['messages'][-1].content}\n\n"
@@ -380,6 +396,7 @@ def complex_task_node(state: AgentState) -> AgentState:
                     state['platform'],
                     sender_name=state.get('sender_name')
                 )
+                persona = apply_ecc_persona(persona, state.get('ecc_persona'))
                 prompt = (
                     f"{persona}\n\n"
                     f"Pertanyaan pengguna: {state['messages'][-1].content}\n\n"
@@ -478,6 +495,7 @@ def complex_task_node(state: AgentState) -> AgentState:
             # Jika di dalam grup, gunakan sender_id untuk menentukan persona (agar Superadmin tetap dikenali)
             effective_user_id = state.get('sender_id') if state.get('group_name') and state.get('sender_id') else state['user_id']
             persona = get_persona_for_user(effective_user_id, state['platform'], sender_name=state.get('sender_name'))
+            persona = apply_ecc_persona(persona, state.get('ecc_persona'))
             
             group_context = ""
             if state.get('group_name'):
@@ -640,6 +658,7 @@ async def run_orchestrator(
     group_name: str = None,
     history: list = None,  # TASK-047: list of {role, content} dari Recent Conversation Memory
     conversation_id: str = None,  # TASK-050 / token observability
+    persona: str = None,  # TASK-104 ECC Persona
 ) -> str:
     """Fungsi utama untuk memproses pesan melalui LangGraph.
 
@@ -692,6 +711,7 @@ async def run_orchestrator(
         "sender_name": sender_name,
         "group_name": group_name,
         "conversation_id": conversation_id,
+        "ecc_persona": persona,
         "intent": "",
         "final_response": ""
     }
