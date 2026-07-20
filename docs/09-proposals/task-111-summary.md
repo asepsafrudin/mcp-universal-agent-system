@@ -20,7 +20,7 @@ Pengujian dilakukan dengan mock tools. Meskipun di environment test saat ini jum
 
 ## Trade-off yang Terverifikasi
 - **Validasi Skema**: Telah diimplementasikan menggunakan `pydantic.create_model` secara dinamis dari `inspect.signature`. Argumen klien akan ditolak secara elegan jika skema tidak sesuai (bukan Python traceback).
-- **Latensi**: Terdapat penambahan latensi mikrosekon karena overhead 2x pemanggilan (`search_tools` diikuti `call_tool`). Ini sepadan dengan penghematan token konteks LLM dan sepenuhnya *opt-in*. Klien lama (`mcp_bridge.py`) tidak terpengaruh sama sekali.
+- **Latensi (PENTING)**: Angka 0.20 ms yang diukur di atas **hanya mewakili overhead eksekusi sisi server** (waktu pemrosesan di dalam `mcp_server_sse.py`). Pada kasus nyata, klien LLM harus menunggu 2x round-trip inferensi model (1 untuk `search_tools`, membaca hasil, lalu inferensi ke-2 untuk `call_tool`). Ini berarti biaya latensi sesungguhnya bisa mencapai hitungan detik karena melibatkan waktu LLM berpikir (*LLM inference overhead*). Penghematan token payload dicapai dengan mengorbankan waktu inferensi LLM, sebuah kompromi yang sepenuhnya bersifat *opt-in*. Klien lama (`mcp_bridge.py`) tidak terpengaruh sama sekali.
 
 ## Kesimpulan
 Implementasi berhasil dan dapat digunakan oleh client eksternal dengan menambahkan parameter `?meta=true` pada URL SSE.
