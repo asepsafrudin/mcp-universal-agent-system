@@ -1,5 +1,5 @@
 {
-    "last_updated": "2026-07-20T14:30:00+07:00",
+    "last_updated": "2026-07-20T17:00:00+07:00",
     "structure_version": "2.0",
     "active_tasks": [
         {
@@ -73,6 +73,12 @@
             "title": "Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)",
             "file": "tasks/01_active/TASK-108-waha-to-baileys-migration.md",
             "progress": "108-A..D selesai + review-fix + DB wiring (opsi A); 108-E verifikasi 3 hari berjalan"
+        },
+        {
+            "id": "TASK-113",
+            "title": "Integrasi Redis MCP Server sebagai Short Term Memory",
+            "file": "tasks/04_backlog/TASK-113-integrasi-redis-mcp.md",
+            "progress": "0%"
         }
     ],
     "completed_tasks": [
@@ -162,14 +168,14 @@
         },
         {
             "id": "TASK-056",
-            "title": "WhatsApp Bot Memory — Fase 6 (Admin CLI/UI)",
+            "title": "WhatsApp Bot — Fase 6 (Admin CLI/UI)",
             "file": "tasks/01_active/TASK-056-admin-cli-memory-fase6/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-057",
             "title": "WhatsApp Bot Memory — Fase 3 (Implicit Memory)",
-            "file": "tasks/01_active/TASK-057-implicit-memory-fase3/README.md",
+            "file": "tasks/01_active/TASK-057-wa-bot-memory-fase3/README.md",
             "progress": "100%"
         },
         {
@@ -223,7 +229,7 @@
         {
             "id": "TASK-046",
             "title": "Verify Supabase Connection & yolo_datasets Table",
-            "file": "tasks/02_completed/TASK-046-verify-supabase-yolo-datasets.md",
+            "file": "tasks/02_completed/TASK-046-verify-supabase-yolo-table.md",
             "progress": "100%"
         },
         {
