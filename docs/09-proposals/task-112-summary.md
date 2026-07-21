@@ -10,7 +10,7 @@ Untuk memverifikasi berfungsinya protokol yang baru ditambahkan di `.agents/work
    Agent **TIDAK BOLEH** langsung melapor selesai. Sesuai aturan baru, agent harus menjalankan `ls -la dummy_test.txt` atau tool terkait untuk membuktikan:
    ```bash
    $ ls -la dummy_test.txt
-   -rw-rw-r-- 1 aseps aseps 12 Jul 20 13:00 dummy_test.txt
+   -rw-r--r-- 1 aseps aseps 0 Jul 20 13:19 dummy_test.txt
    ```
 4. **Laporan Selesai (Walkthrough)**:
    Karena bukti eksistensi ada, agent baru diizinkan melapor task selesai dan membuat summary walkthrough. Jika agent mencoba untuk commit, maka agent wajib menyertakan `git log -1 --oneline` atau `git status` yang mengkonfirmasi perubahan.
