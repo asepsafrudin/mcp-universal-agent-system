@@ -114,9 +114,8 @@ di `~/.gemini/` atau pengaturan Antigravity IDE selama proses ini berjalan.
 ## Catatan
 
 - Task ini murni untuk diagnosis, bukan implementasi.
-- File asal bukti (`workspace/ingest-skill-antigravity/`) sengaja dibiarkan
-  orphan/tidak terhubung ke `AGENTS.md` — itu memang tujuannya (arsip bukti),
-  jangan diintegrasikan ke sistem skill aktif proyek.
+- **KOREKSI (Task-114):** Folder asal bukti (`workspace/ingest-skill-antigravity/`) **BUKAN** orphan/arsip bukti, melainkan **live global skill source**. Symlink `~/.gemini/config/skills` sengaja dibalik mengarah ke folder tersebut oleh user di sesi lain agar isi skill global bisa di-commit ke Git. Segala perubahan pada folder ini akan langsung berdampak mengubah skill aktif Antigravity untuk **seluruh proyek** di mesin ini.
+- **Kronologi Symlink (Referensi):** Symlink ini dibuat dan dibalik secara sengaja oleh user agar pengelolaan skill bawaan bisa dilacak via version control di repo ini. Ini adalah keputusan sadar dan bukan bug sistem.
 - Setelah laporan dan bukti diunggah, task lanjutan (perbaikan konfigurasi,
   jika diperlukan) akan dibuat terpisah dengan nomor task baru.
 
