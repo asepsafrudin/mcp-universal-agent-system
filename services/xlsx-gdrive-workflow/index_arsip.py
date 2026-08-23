@@ -41,16 +41,16 @@ EXTRACTED_DIR.mkdir(exist_ok=True)
 # OCR ENGINE
 # ============================================================
 def ocr_image(image_path: str, language: str = "ind+eng") -> str:
-***REMOVED***
+    """
     Perform OCR using Tesseract.
     
-***REMOVED***
+    Args:
         image_path: Path to image file
         language: Language hint (default: ind+eng for Indonesian + English)
     
     Returns:
         Extracted text string
-***REMOVED***
+    """
     if not Path(image_path).exists():
         raise FileNotFoundError(f"Image not found: {image_path}")
     
@@ -72,10 +72,10 @@ def ocr_image(image_path: str, language: str = "ind+eng") -> str:
 
 
 def gcv_ocr(image_path: str, api_key: str = None) -> str:
-***REMOVED***
+    """
     Perform OCR using Google Cloud Vision API (more accurate for tables).
     Requires: pip install requests Pillow
-***REMOVED***
+    """
     try:
         import base64
         import io
@@ -128,7 +128,7 @@ def gcv_ocr(image_path: str, api_key: str = None) -> str:
 # PARSER ENGINE
 # ============================================================
 def detect_doc_type(ocr_text: str) -> str:
-***REMOVED***Detect document type from OCR text."""
+    """Detect document type from OCR text."""
     text_upper = ocr_text.upper()
     
     if "SURAT PERNYATAAN TANGGUNG JAWAB BELANJA" in text_upper or "SPTJB" in text_upper:
@@ -148,7 +148,7 @@ def detect_doc_type(ocr_text: str) -> str:
 
 
 def extract_nomor_surat(ocr_text: str, doc_type: str) -> str:
-***REMOVED***Extract nomor surat from OCR text."""
+    """Extract nomor surat from OCR text."""
     # Try multiple patterns
     patterns = [
         r'Nomor\s*:\s*([A-Z0-9][A-Z0-9/\.]+)',
@@ -166,7 +166,7 @@ def extract_nomor_surat(ocr_text: str, doc_type: str) -> str:
 
 
 def extract_satker(ocr_text: str) -> str:
-***REMOVED***Extract nama satuan kerja."""
+    """Extract nama satuan kerja."""
     patterns = [
         r'Nama\s+Satuan\s+Kerja\s*:\s*(.+?)(?:\n|$)',
         r'(DITJEN\s+[A-Z\s]+?)(?:\n|TGL|\d{1,2}\s+\w+\s+\d{4})',
@@ -182,7 +182,7 @@ def extract_satker(ocr_text: str) -> str:
 
 
 def extract_klasifikasi(ocr_text: str) -> str:
-***REMOVED***Extract klasifikasi belanja."""
+    """Extract klasifikasi belanja."""
     patterns = [
         r'(0[0-9]{1}/[0-9]{2}/[0-9]{2,4}/[A-Z0-9]+/[0-9]{5,7})',
         r'(0[0-9]{1}/[0-9]{2}/[0-9]{2}/[A-Z0-9]+/[0-9]{5})',
@@ -197,10 +197,10 @@ def extract_klasifikasi(ocr_text: str) -> str:
 
 
 def extract_table_items(ocr_text: str, doc_type: str) -> list:
-***REMOVED***
+    """
     Extract table items from the document.
     Returns list of dicts with: no, akun, penerima, uraian, jumlah, etc.
-***REMOVED***
+    """
     items = []
     lines = ocr_text.split('\n')
     
@@ -279,7 +279,7 @@ def extract_table_items(ocr_text: str, doc_type: str) -> list:
 
 
 def _parse_sptjb_item(item: dict, raw: str):
-***REMOVED***Parse a single SPTJB table row from raw text."""
+    """Parse a single SPTJB table row from raw text."""
     # Clean up OCR artifacts first
     clean_raw = re.sub(r'[|\'"\\#£$%&*]', ' ', raw)
     clean_raw = re.sub(r'\s+', ' ', clean_raw)
@@ -334,7 +334,7 @@ def _parse_sptjb_item(item: dict, raw: str):
     for m in money_matches:
         clean_m = m.replace('.', '').replace(',', '')
         if len(clean_m) >= 4:
-    ***REMOVED***
+            try:
                 val = int(clean_m)
                 if val > 50000:  # Filter: only amounts > 50k
                     jumlah_candidates.append(val)
@@ -345,7 +345,7 @@ def _parse_sptjb_item(item: dict, raw: str):
     jumlah_line_match = re.search(r'[Jj]umlah\s+([\d][\d.,]+)', raw, re.IGNORECASE)
     if jumlah_line_match:
         clean_j = jumlah_line_match.group(1).replace('.', '').replace(',', '')
-***REMOVED***
+        try:
             val = int(clean_j)
             if val > 1000:
                 # Use the Jumlah line value (most reliable)
@@ -392,7 +392,7 @@ def _parse_sptjb_item(item: dict, raw: str):
 
 
 def extract_penandatangan(ocr_text: str) -> dict:
-***REMOVED***Extract penandatangan info."""
+    """Extract penandatangan info."""
     result = {
         "jabatan": "",
         "nama": "",
@@ -419,16 +419,16 @@ def extract_penandatangan(ocr_text: str) -> dict:
 
 
 def parse_structured(ocr_text: str, filename: str) -> dict:
-***REMOVED***
+    """
     Main parser function. Converts OCR text to structured JSON.
     
-***REMOVED***
+    Args:
         ocr_text: Raw OCR text
         filename: Original filename
     
     Returns:
         Structured data dictionary
-***REMOVED***
+    """
     doc_id = Path(filename).stem
     doc_type = detect_doc_type(ocr_text)
     
@@ -485,7 +485,7 @@ def parse_structured(ocr_text: str, filename: str) -> dict:
 # STORAGE
 # ============================================================
 async def save_to_memory(key: str, content: dict, namespace: str = NAMESPACE):
-***REMOVED***Save structured data to memory (with file backup)."""
+    """Save structured data to memory (with file backup)."""
     print(f"  💾 Saving to memory: {key}")
     
     # Backup to file (in case memory is not available)
@@ -499,7 +499,7 @@ async def save_to_memory(key: str, content: dict, namespace: str = NAMESPACE):
 
 
 async def save_as_markdown(doc_id: str, ocr_text: str, structured: dict) -> Path:
-***REMOVED***Save OCR result as markdown file."""
+    """Save OCR result as markdown file."""
     md_path = EXTRACTED_DIR / f"{doc_id}_md.md"
     
     with open(md_path, "w", encoding="utf-8") as f:
@@ -530,17 +530,17 @@ async def save_as_markdown(doc_id: str, ocr_text: str, structured: dict) -> Path
 # ============================================================
 async def process_single_file(png_path: Path, use_gcv: bool = False, 
                               dry_run: bool = False) -> dict:
-***REMOVED***
+    """
     Process a single PNG file through the full pipeline.
     
-***REMOVED***
+    Args:
         png_path: Path to PNG file
         use_gcv: Use Google Cloud Vision instead of Tesseract
         dry_run: Only preview, don't save
     
     Returns:
         Structured data dictionary
-***REMOVED***
+    """
     print(f"\n{'='*60}")
     print(f"🔍 Processing: {png_path.name}")
     print(f"{'='*60}")
@@ -593,10 +593,10 @@ async def process_single_file(png_path: Path, use_gcv: bool = False,
 
 async def index_folder(scan_dir: Path = SCAN_DIR, use_gcv: bool = False,
                        max_files: int = 0, dry_run: bool = False) -> list:
-***REMOVED***
+    """
     Process all PNG files in scan directory.
     
-***REMOVED***
+    Args:
         scan_dir: Directory to scan
         use_gcv: Use Google Cloud Vision
         max_files: Max files to process (0 = all)
@@ -604,7 +604,7 @@ async def index_folder(scan_dir: Path = SCAN_DIR, use_gcv: bool = False,
     
     Returns:
         List of structured data dictionaries
-***REMOVED***
+    """
     if not scan_dir.exists():
         raise FileNotFoundError(f"Scan directory not found: {scan_dir}")
     
@@ -631,7 +631,7 @@ async def index_folder(scan_dir: Path = SCAN_DIR, use_gcv: bool = False,
     failed = 0
     
     for png_file in png_files:
-***REMOVED***
+        try:
             result = await process_single_file(png_file, use_gcv=use_gcv, 
                                                dry_run=dry_run)
             if result:

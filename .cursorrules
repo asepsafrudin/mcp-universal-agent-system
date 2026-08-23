@@ -1,0 +1,90 @@
+# 🤖 CURSOR IDE RULES — MCP Unified Workspace
+Version: 1.0 | Date: 2026-08-21
+
+> **Catatan:** File ini adalah kustomisasi Cursor IDE untuk workspace `/home/aseps/MCP`.
+> Aturan perilaku lengkap untuk Cline/Kimi ada di `/.clinerules`. Cursor IDE WAJIB mengikuti file ini terlebih dahulu, dan merujuk ke `.clinerules` jika ada konflik.
+
+---
+
+## 🎯 CORE PRINCIPLES
+
+1. **Source of Truth**: `docs/00-meta/` adalah sumber kebenaran utama. Baca sebelum perubahan besar.
+2. **No Sudo**: DILARANG menjalankan `sudo` untuk operasi apa pun di dalam `/home/aseps/MCP`.
+3. **Centralized Venv**: Gunakan `/home/aseps/MCP/.venv/` untuk semua kebutuhan Python. DILARANG membuat `.venv` baru.
+4. **Namespace Discipline**: SELALU gunakan `namespace` untuk `memory_*`, `knowledge_*`, `scheduler_*`, dan `create_plan`.
+5. **No Root Residue**: DILARANG membuat file residu di root. Tempatkan script di `scripts/`, config di `config/`, data di `storage/`.
+
+---
+
+## 🛠️ MCP TOOLS HIERARCHY
+
+Gunakan tools dari `mcp-unified` terlebih dahulu sebelum external commands:
+
+1. **Core Tools**: `read_file`, `write_file`, `search_file`, `execute_shell_command`
+2. **Knowledge**: `knowledge_search(query, namespace=...)`
+3. **Memory**: `memory_search`, `memory_save` (namespace required)
+4. **Scheduler**: `scheduler_get_status`, `scheduler_list_jobs`, `scheduler_create_job`
+5. **SQL**: `query_db`, `list_tables`, `describe_table`, `count_rows`
+6. **OCR**: `ocr/extract_text`, `ocr/parse_document`
+7. **Communication**: `whatsapp_*`, `gmail_*`, `gdrive_*`
+
+---
+
+## 🧠 IDE HYBRID ROUTER (Second-Brain)
+
+For multi-step tasks, complex coding, RAG/memory/web queries, or ambiguous requests, **delegate first to `run_ide_agent`** (LangGraph Hybrid Router in `core/mcp-unified`).
+
+### Trigger Conditions
+- Task requires >3 sequential steps.
+- Needs knowledge/RAG, long-term memory, web search, contacts, or external integrations (WhatsApp/Gmail/GDrive).
+- Complex coding: refactor, scaffolding, multi-file changes.
+- Task is ambiguous and needs classification before execution.
+
+### Tool Call Pattern
+```python
+run_ide_agent(
+    task="<full user request with all relevant details>",
+    context="<active file, error log, code snippet, brief history>",
+    user_id="ide-agent",
+    conversation_id="<session-uuid>"
+)
+```
+
+### Response Handling
+Response follows `IDEResponse` schema:
+```json
+{
+  "status": "ok",
+  "mode": "local_tools | orchestrator | general_chat | error",
+  "answer": "<final answer>",
+  "tool_calls": [...],
+  "request_id": "<uuid>",
+  "error": ""
+}
+```
+
+- If `status == "ok"` → deliver `answer` to user. Avoid double delegation.
+- If `status == "error"` → report error and ask user whether to retry or execute manually.
+- If `mode == "local_tools"` → router already ran local MCP tools; answer is final.
+- If `mode == "orchestrator"` → router already delegated to `services/ai-orchestrator`; answer is final.
+
+> Full guide: `docs/00-meta/14-ide-second-brain-prompt.md`
+
+---
+
+## 🧑‍💻 WORKFLOW RULES
+
+1. **Before big changes**: read `docs/00-meta/02-agent-operational-rules.md` and `docs/00-meta/04-project-conventions.md`.
+2. **Before editing files >100 lines**: use semantic analysis (Serena MCP) first.
+3. **Complex coding**: delegate to OpenHands via `run_coding_task` instead of massive direct edits.
+4. **After task completion**: save experience to LTM via `memory_save(namespace="...")`.
+5. **Secrets**: never hardcode secrets. Load from `config/env/` via wrapper scripts.
+6. **Tests**: run relevant tests after code changes.
+
+---
+
+## 📂 REFERENCE
+
+- Full Cline/Kimi rules: `/.clinerules`
+- Second-brain prompt template: `docs/00-meta/14-ide-second-brain-prompt.md`
+- Architecture: `docs/02-architecture/05-ide-langgraph-agent.md`

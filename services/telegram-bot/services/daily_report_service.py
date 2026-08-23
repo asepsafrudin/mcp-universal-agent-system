@@ -24,7 +24,7 @@ import asyncio
 
 # Load .env from parent directory
 def load_env():
-***REMOVED***Load environment variables from .env file."""
+    """Load environment variables from .env file."""
     env_path = Path(__file__).parent.parent / ".env"
     if env_path.exists():
         with open(env_path) as f:
@@ -38,7 +38,7 @@ load_env()
 
 
 class JobReport:
-***REMOVED***Represents a single job report."""
+    """Represents a single job report."""
     
     def __init__(self, job_id: str, name: str, schedule: str):
         self.job_id = job_id
@@ -52,7 +52,7 @@ class JobReport:
 
 
 class DailyReportService:
-***REMOVED***Service untuk laporan harian job rutin."""
+    """Service untuk laporan harian job rutin."""
     
     # Log directories
     LOG_DIRS = {
@@ -113,21 +113,21 @@ class DailyReportService:
         self.report_dir.mkdir(parents=True, exist_ok=True)
     
     def get_today_datetime(self) -> datetime:
-    ***REMOVED***Get today's datetime at midnight."""
+        """Get today's datetime at midnight."""
         return datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     
     def parse_log_timestamp(self, line: str, pattern: str) -> Optional[datetime]:
-    ***REMOVED***Extract timestamp from log line."""
+        """Extract timestamp from log line."""
         match = re.search(pattern, line)
         if match:
-    ***REMOVED***
+            try:
                 return datetime.strptime(match.group(1), "%Y-%m-%d %H:%M:%S")
             except:
                 pass
         return None
     
     def analyze_job_log(self, job_config: Dict) -> JobReport:
-    ***REMOVED***Analyze log file for a specific job."""
+        """Analyze log file for a specific job."""
         report = JobReport(
             job_id="",
             name=job_config["name"],
@@ -159,7 +159,7 @@ class DailyReportService:
         tomorrow = today + timedelta(days=1)
         
         for log_file in log_files[:3]:
-    ***REMOVED***
+            try:
                 # Check file modification time as fallback
                 mtime = datetime.fromtimestamp(log_file.stat().st_mtime)
                 file_is_today = today <= mtime < tomorrow
@@ -206,8 +206,8 @@ class DailyReportService:
         return report
     
     async def get_ltm_tasks(self) -> str:
-    ***REMOVED***Fetch active tasks from LTM database."""
-***REMOVED***
+        """Fetch active tasks from LTM database."""
+        try:
             import psycopg
             from psycopg.rows import dict_row
             
@@ -223,18 +223,18 @@ class DailyReportService:
             with psycopg.connect(conn_str, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     # 1. Try project_memories first
-            ***REMOVED***
+                    try:
                         cur.execute("""
                             SELECT content
                             FROM project_memories
                             WHERE project_name = 'MCP Unified Tasks'
-                    ***REMOVED***)
+                        """)
                         project_row = cast(Any, cur.fetchone())
 
                         if project_row and project_row.get("content"):
                             content = project_row["content"]
                             if isinstance(content, str):
-                        ***REMOVED***
+                                try:
                                     content = json.loads(content)
                                 except:
                                     pass
@@ -262,7 +262,7 @@ class DailyReportService:
                         WHERE namespace = 'mcp_tasks'
                         ORDER BY created_at DESC
                         LIMIT 3
-                ***REMOVED***)
+        """)
                     rows = cur.fetchall()
                     
                     if not rows:
@@ -280,8 +280,8 @@ class DailyReportService:
             return f"   (Gagal mengambil data LTM: {e})"
 
     async def generate_report(self) -> Tuple[str, List[JobReport]]:
-    ***REMOVED***Generate the daily report — menggunakan output /dashboard."""
-***REMOVED***
+        """Generate the daily report — menggunakan output /dashboard."""
+        try:
             import sys as _sys
             from pathlib import Path
             _unified_root = str(Path(__file__).resolve().parents[3])
@@ -300,7 +300,7 @@ class DailyReportService:
             return message, []
 
     async def _generate_report_legacy(self) -> Tuple[str, List[JobReport]]:
-    ***REMOVED***(Legacy) Job cron status report — tidak digunakan lagi."""
+        """(Legacy) Job cron status report — tidak digunakan lagi."""
         now = datetime.now()
         date_str = now.strftime("%d %B %Y")
 
@@ -349,16 +349,16 @@ _• Waktu dalam format WIB (UTC+7)_
         return message, reports
     
     async def send_telegram_message(self, message: str) -> bool:
-    ***REMOVED***Send message to Telegram."""
+        """Send message to Telegram."""
         if not self.bot_token or not self.chat_id:
             print("⚠️  ***REMOVED_TOKEN***atau TELEGRAM_CHAT_ID tidak diset")
             print("📝 Pesan yang akan dikirim:")
             print("=" * 50)
             print(message)
             print("=" * 50)
-***REMOVED***
+        return True
         
-***REMOVED***
+        try:
             import aiohttp
             import sys as _sys
             from pathlib import Path as _Path
@@ -399,7 +399,7 @@ _• Waktu dalam format WIB (UTC+7)_
         return False
     
     def save_report_json(self, reports: List[JobReport]):
-    ***REMOVED***Save report to JSON file for history."""
+        """Save report to JSON file for history."""
         today = datetime.now().strftime("%Y%m%d")
         report_file = self.report_dir / f"report_{today}.json"
         
@@ -426,7 +426,7 @@ _• Waktu dalam format WIB (UTC+7)_
         print(f"💾 Laporan disimpan ke: {report_file}")
     
     async def send_daily_report(self) -> bool:
-    ***REMOVED***Generate and send daily dashboard report ke Telegram."""
+        """Generate and send daily dashboard report ke Telegram."""
         print("📊 Daily Dashboard Report")
         print("=" * 50)
         print(f"Waktu: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
@@ -445,7 +445,7 @@ _• Waktu dalam format WIB (UTC+7)_
 
 
 async def main():
-***REMOVED***Main function for CLI usage."""
+    """Main function for CLI usage."""
     service = DailyReportService()
     success = await service.send_daily_report()
     return 0 if success else 1

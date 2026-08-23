@@ -9,53 +9,53 @@ from typing import List, Dict, Any, Optional
 
 
 class MessageFormatter:
-***REMOVED***Formatter untuk Telegram messages."""
+    """Formatter untuk Telegram messages."""
     
     @staticmethod
     def bold(text: str) -> str:
-    ***REMOVED***Bold text."""
+        """Bold text."""
         return f"*{text}*"
     
     @staticmethod
     def italic(text: str) -> str:
-    ***REMOVED***Italic text."""
+        """Italic text."""
         return f"_{text}_"
     
     @staticmethod
     def code(text: str, language: Optional[str] = None) -> str:
-    ***REMOVED***Code block."""
+        """Code block."""
         lang = language or ""
         return f"```{lang}\n{text}\n```"
     
     @staticmethod
     def inline_code(text: str) -> str:
-    ***REMOVED***Inline code."""
+        """Inline code."""
         return f"`{text}`"
     
     @staticmethod
     def link(text: str, url: str) -> str:
-    ***REMOVED***Link."""
+        """Link."""
         return f"[{text}]({url})"
     
     @staticmethod
     def bullet_list(items: List[str]) -> str:
-    ***REMOVED***Bullet list."""
+        """Bullet list."""
         return "\n".join(f"— {item}" for item in items)
     
     @staticmethod
     def numbered_list(items: List[str]) -> str:
-    ***REMOVED***Numbered list."""
+        """Numbered list."""
         return "\n".join(f"{i+1}. {item}" for i, item in enumerate(items))
     
     @staticmethod
     def quote(text: str) -> str:
-    ***REMOVED***Quote text."""
+        """Quote text."""
         lines = text.split('\n')
         return "\n".join(f"> {line}" for line in lines)
     
     @staticmethod
     def status_emoji(status: str) -> str:
-    ***REMOVED***Get status emoji."""
+        """Get status emoji."""
         emojis = {
             "success": "✅",
             "error": "❌",
@@ -68,22 +68,22 @@ class MessageFormatter:
         }
         return emojis.get(status.lower(), "•")
     
-***REMOVED***
+        return False
     def format_status(
         cls,
         title: str,
         items: Dict[str, Any]
     ) -> str:
-    ***REMOVED***
+        """
         Format status message.
         
-    ***REMOVED***
+        Args:
             title: Status title
             items: Status items dict
             
-***REMOVED***
+        Returns:
             Formatted message
-    ***REMOVED***
+        """
         lines = [f"*{title}*", ""]
         
         for key, value in items.items():
@@ -94,10 +94,10 @@ class MessageFormatter:
 
     @staticmethod
     def markdown_to_telegram_html(text: str) -> str:
-    ***REMOVED***
+        """
         Mengonversi format Markdown (bold, italic, code, link, table) 
         menjadi format HTML yang aman untuk Telegram API.
-    ***REMOVED***
+        """
         if not text:
             return ""
 

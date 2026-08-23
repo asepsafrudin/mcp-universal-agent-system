@@ -33,9 +33,8 @@ def test_ocr_service_integration():
         if ocr_instance and isinstance(ocr_instance, DoctrUniversalAdapter):
             print("✅ OCREngine is correctly using DoctrUniversalAdapter")
             return True
-        else:
             print("❌ OCREngine is NOT using docTR")
-***REMOVED***
+            return False
     except Exception as e:
         print(f"❌ OCREngine test failed: {e}")
         return False

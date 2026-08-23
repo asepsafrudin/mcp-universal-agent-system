@@ -14,6 +14,7 @@
 | [`04-network-discovery.md`](./04-network-discovery.md) | Mekanisme penemuan layanan di LAN, portabilitas sistem, dan akses MeshCentral. |
 | [`05-google-drive-integration.md`](./05-google-drive-integration.md) | Standar operasional OAuth2 Desktop Flow untuk interaksi Google Drive personal. |
 | [`06-canva-connect-api.md`](./06-canva-connect-api.md) | Integrasi Canva Connect API untuk pembuatan presentasi dan manajemen aset desain. |
+| [`07-document-ai-integration.md`](./07-document-ai-integration.md) | Generic Multi-PDF Table Extraction via Google Cloud Document AI (dual-runtime: Colab + MCP). |
 
 ---
 
@@ -47,4 +48,4 @@ Konektor khusus untuk workflow tertentu:
 
 ---
 
-*Terakhir Diperbarui: 2026-06-09*
+*Terakhir Diperbarui: 2026-08-04*

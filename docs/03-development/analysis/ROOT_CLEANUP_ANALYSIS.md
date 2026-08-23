@@ -175,16 +175,16 @@ User tidak tahu harus:
 
 ## ✅ CHECKLIST PEMBERSIHAN
 
-- [ ] Hapus `antigravity_agent`
-- [ ] Hapus `server.log`
-- [ ] Hapus `docker_output.txt`
-- [ ] Pindahkan `meshcentral-backup-*.tar.gz` ke `backups/`
-- [ ] Hapus direktori `.mcp-hub/`
-- [ ] Perbaiki path di `init_session.sh`
-- [ ] Fix atau hapus referensi `test_agent_compliance.py`
-- [ ] Tambahkan `.env.secret` ke `.gitignore`
-- [ ] Buat `start_dependencies.sh` (atau dokumentasikan optional)
-- [ ] Update `README.md` dengan cara menjalankan yang benar
+- [x] Hapus `antigravity_agent`
+- [x] Hapus `server.log`
+- [x] Hapus `docker_output.txt`
+- [x] Pindahkan `meshcentral-backup-*.tar.gz` ke `backups/`
+- [x] Hapus direktori `.mcp-hub/`
+- [x] Perbaiki path di `init_session.sh`
+- [x] Fix atau hapus referensi `test_agent_compliance.py`
+- [x] Tambahkan `.env.secret` ke `.gitignore`
+- [x] Buat `start_dependencies.sh` (atau dokumentasikan optional)
+- [x] Update `README.md` dengan cara menjalankan yang benar
 
 ---
 

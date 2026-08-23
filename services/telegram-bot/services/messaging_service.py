@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class MessageChunk:
-***REMOVED***Represents a chunk of a message."""
+    """Represents a chunk of a message."""
     content: str
     index: int
     total: int
@@ -24,7 +24,7 @@ class MessageChunk:
 
 
 class MessagingService:
-***REMOVED***
+    """
     Service untuk message processing dan formatting.
     
     Features:
@@ -32,7 +32,7 @@ class MessagingService:
     - Progressive loading
     - Format validation
     - Escape characters handling
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -47,16 +47,16 @@ class MessagingService:
         message: str,
         chunk_size: Optional[int] = None
     ) -> List[MessageChunk]:
-    ***REMOVED***
+        """
         Split long message into chunks.
         
-    ***REMOVED***
+        Args:
             message: Message text
             chunk_size: Max characters per chunk (default: CHUNK_SIZE)
             
-***REMOVED***
+        Returns:
             List of MessageChunk objects
-    ***REMOVED***
+        """
         size = chunk_size or self.chunk_size
         
         if len(message) <= size:
@@ -123,16 +123,16 @@ class MessagingService:
         message: str,
         delay: float = 0.5
     ) -> AsyncGenerator[MessageChunk, None]:
-    ***REMOVED***
+        """
         Stream message chunks dengan delay (progressive loading).
         
-    ***REMOVED***
+        Args:
             message: Message text
             delay: Delay between chunks in seconds
             
         Yields:
             MessageChunk objects
-    ***REMOVED***
+        """
         import asyncio
         
         chunks = self.chunk_message(message)
@@ -143,16 +143,16 @@ class MessagingService:
                 await asyncio.sleep(delay)
     
     def format_telegram_markdown(self, text: str) -> str:
-    ***REMOVED***
+        """
         Format text untuk Telegram Markdown parse mode.
         Escape characters yang tidak valid.
         
-    ***REMOVED***
+        Args:
             text: Raw text
             
-***REMOVED***
+        Returns:
             Formatted text safe for Telegram
-    ***REMOVED***
+        """
         # Characters yang harus di-escape di MarkdownV2
         escape_chars = ['_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!']
         
@@ -163,15 +163,15 @@ class MessagingService:
         return result
     
     def format_html(self, text: str) -> str:
-    ***REMOVED***
+        """
         Escape HTML characters.
         
-    ***REMOVED***
+        Args:
             text: Raw text
             
-***REMOVED***
+        Returns:
             HTML-escaped text
-    ***REMOVED***
+        """
         html_escapes = {
             '&': '&',
             '<': '<',
@@ -192,17 +192,17 @@ class MessagingService:
         max_length: int = MAX_MESSAGE_LENGTH,
         suffix: str = "\n\n...(message truncated)"
     ) -> str:
-    ***REMOVED***
+        """
         Truncate message jika terlalu panjang.
         
-    ***REMOVED***
+        Args:
             message: Message text
             max_length: Maximum length
             suffix: Suffix to add if truncated
             
-***REMOVED***
+        Returns:
             Truncated message
-    ***REMOVED***
+        """
         if len(message) <= max_length:
             return message
         
@@ -215,17 +215,17 @@ class MessagingService:
         total: int,
         prefix: str = "Processing"
     ) -> str:
-    ***REMOVED***
+        """
         Create progress indicator message.
         
-    ***REMOVED***
+        Args:
             current: Current progress
             total: Total items
             prefix: Prefix text
             
-***REMOVED***
+        Returns:
             Progress message
-    ***REMOVED***
+        """
         percentage = (current / total) * 100 if total > 0 else 0
         filled = int(percentage / 10)
         bar = '█' * filled + '░' * (10 - filled)
@@ -237,33 +237,33 @@ class MessagingService:
         code: str,
         language: Optional[str] = None
     ) -> str:
-    ***REMOVED***
+        """
         Format code untuk Telegram.
         
-    ***REMOVED***
+        Args:
             code: Code text
             language: Programming language
             
-***REMOVED***
+        Returns:
             Formatted code block
-    ***REMOVED***
+        """
         lang = language or ""
         return f"```{lang}\n{code}\n```"
     
     def format_inline_code(self, text: str) -> str:
-    ***REMOVED***Format inline code."""
+        """Format inline code."""
         return f"`{text}`"
     
     def format_bold(self, text: str) -> str:
-    ***REMOVED***Format bold text."""
+        """Format bold text."""
         return f"*{text}*"
     
     def format_italic(self, text: str) -> str:
-    ***REMOVED***Format italic text."""
+        """Format italic text."""
         return f"_{text}_"
     
     def format_link(self, text: str, url: str) -> str:
-    ***REMOVED***Format link."""
+        """Format link."""
         return f"[{text}]({url})"
     
     def format_list(
@@ -271,16 +271,16 @@ class MessagingService:
         items: List[str],
         ordered: bool = False
     ) -> str:
-    ***REMOVED***
+        """
         Format list of items.
         
-    ***REMOVED***
+        Args:
             items: List items
             ordered: Whether to use numbered list
             
-***REMOVED***
+        Returns:
             Formatted list
-    ***REMOVED***
+        """
         if ordered:
             return "\n".join(f"{i+1}. {item}" for i, item in enumerate(items))
         else:

@@ -50,10 +50,10 @@ print(json.dumps(data))
 }
 
 if [ "$JSON_MODE" = true ]; then
-    echo "{\"project_root\": \"$PROJECT_ROOT\", \"version\": \"2.1\", \"mode\": \"json\"}"
+    echo "{\"project_root\": \"$PROJECT_ROOT\", \"version\": \"2.3\", \"mode\": \"json\"}"
 else
     echo "=========================================="
-    echo "🛡️  MCP-UNIFIED Health Check v2.1"
+    echo "🛡️  MCP-UNIFIED Health Check v2.3"
     echo "=========================================="
     echo "[*] Project Root: $PROJECT_ROOT"
     echo ""
@@ -121,7 +121,7 @@ RAG_DB_NAME="${POSTGRES_DB:-mcp_knowledge}"
 
 # ── 4. Pengecekan PostgreSQL ──────────────────────────────────────
 echo ""
-echo "[1/9] Memeriksa PostgreSQL Port..."
+echo "[1/12] Memeriksa PostgreSQL Port..."
 
 # Check System DB Port
 if pg_isready -h "$SYS_DB_HOST" -p "$SYS_DB_PORT" > /dev/null 2>&1; then
@@ -141,7 +141,7 @@ fi
 
 # ── 5. Cek Redis ─────────────────────────────────────────────────
 echo ""
-echo "[2/9] Memeriksa Redis..."
+echo "[2/12] Memeriksa Redis..."
 if redis-cli ping > /dev/null 2>&1; then
     echo "  ✅ Redis - responding"
 else
@@ -151,7 +151,7 @@ fi
 
 # ── 6. Cek MCP Server SSE ─────────────────────────────────────────
 echo ""
-echo "[3/9] Memeriksa MCP Server SSE..."
+echo "[3/12] Memeriksa MCP Server SSE..."
 HEALTH=""
 # Disable fail-on-error temporarily for curl
 set +e
@@ -170,7 +170,7 @@ fi
 
 # ── 7. Cek Database Connection ────────────────────────────────────
 echo ""
-echo "[4/9] Memeriksa Koneksi Database..."
+echo "[4/12] Memeriksa Koneksi Database..."
 
 # Connect System DB
 set +e
@@ -200,7 +200,7 @@ fi
 
 # ── 8. Cek MCP Tools ──────────────────────────────────────────────
 echo ""
-echo "[5/9] Memeriksa MCP Tools..."
+echo "[5/12] Memeriksa MCP Tools..."
 if [ -n "$HEALTH" ]; then
     # Use awk or safer pattern matching to prevent grep returning 1
     TOOLS_COUNT=$(echo "$HEALTH" | grep -o '"tools_available":[0-9]*' | cut -d: -f2 || echo "")
@@ -217,7 +217,7 @@ fi
 
 # ── 9. Cek Document Management System ──────────────────────────────
 echo ""
-echo "[6/9] Memeriksa Document Management System..."
+echo "[6/12] Memeriksa Document Management System..."
 DMS_INDEX="$PROJECT_ROOT/storage/document_management/unified_index.db"
 if [ -f "$DMS_INDEX" ]; then
     echo "  ✅ Database SQLite (unified_index.db) - tersedia"
@@ -239,13 +239,35 @@ fi
 
 # ── 10. Cek Memory Distillation System ──────────────────────────────
 echo ""
-echo "[7/9] Memeriksa Memory Distillation System..."
+echo "[7/12] Memeriksa Memory Distillation System..."
 ONTOLOGY="$PROJECT_ROOT/storage/admin_data/ontology/ontology.json"
 if [ -f "$ONTOLOGY" ]; then
     echo "  ✅ Ontology Base (ontology.json) - tersedia"
 else
     echo "  ❌ Ontology Base (ontology.json) - TIDAK DITEMUKAN ($ONTOLOGY)"
     ERRORS=$((ERRORS + 1))
+fi
+
+# Run LTM Health Check script to check PostgreSQL RAG, memories, sync, and Ollama status
+LTM_HEALTH="$PROJECT_ROOT/.agents/skills/mcp-ltm-manager/scripts/ltm_health_check.sh"
+if [ -f "$LTM_HEALTH" ]; then
+    set +e
+    LTM_REPORT=$(bash "$LTM_HEALTH" 2>&1)
+    LTM_STATUS=$?
+    set -e
+    
+    if [ $LTM_STATUS -eq 0 ]; then
+        echo "  ✅ LTM & pgvector - HEALTHY"
+        # Print namespace record statistics
+        echo "$LTM_REPORT" | grep -A 8 "NAMESPACE.*RECORDS" | sed 's/^/     /'
+    else
+        echo "  ❌ LTM & pgvector - ISSUES DETECTED"
+        echo "$LTM_REPORT" | grep -E '❌|⚠️' | sed 's/^/     /'
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  ⚠️  ltm_health_check.sh tidak ditemukan. Skip RAG/pgvector audit."
+    WARNINGS=$((WARNINGS + 1))
 fi
 
 # Distillation check - check if files exist, fallback to archive check
@@ -271,9 +293,10 @@ else
     WARNINGS=$((WARNINGS + 1))
 fi
 
+
 # ── 11. Cek Workspace Hygiene (Protokol Blackbox) ───────────────────
 echo ""
-echo "[8/9] Memeriksa Workspace Hygiene..."
+echo "[8/12] Memeriksa Workspace Hygiene..."
 HYGIENE_AUDIT="$PROJECT_ROOT/scripts/workspace_hygiene_audit.py"
 if [ -f "$HYGIENE_AUDIT" ]; then
     set +e
@@ -294,7 +317,7 @@ fi
 
 # ── 12. Cek Serena MCP Server ──────────────────────────────────────
 echo ""
-echo "[9/9] Memeriksa Serena MCP Server..."
+echo "[9/12] Memeriksa Serena MCP Server..."
 SERENA_STATUS_CMD="$PROJECT_ROOT/scripts/serena_manager.sh"
 if [ -f "$SERENA_STATUS_CMD" ]; then
     set +e
@@ -314,6 +337,80 @@ else
     WARNINGS=$((WARNINGS + 1))
 fi
 
+# ── 12b. Cek Port Registry ──────────────────────────────────────────
+echo ""
+echo "[10/12] Memeriksa Port Registry..."
+PORT_AUDIT="$PROJECT_ROOT/scripts/port_registry_audit.py"
+if [ -f "$PORT_AUDIT" ]; then
+    set +e
+    PORT_REPORT=$(python3 "$PORT_AUDIT" 2>&1)
+    PORT_STATUS=$?
+    set -e
+    
+    if [ $PORT_STATUS -eq 0 ]; then
+        echo "  ✅ Port Registry - ALL PORT ALIGNMENTS PASSED"
+    else
+        echo "  ❌ Port Registry - CONFLICTS OR UNREGISTERED PORTS DETECTED"
+        echo "$PORT_REPORT" | grep -E '^  [0-9]+|^  \*|^  \[\!\]' | sed 's/^/     /'
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  ⚠️  port_registry_audit.py tidak ditemukan. Skip Port Registry audit."
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+# ── 12c. Cek Cron Job Registry ──────────────────────────────────────
+echo ""
+echo "[11/12] Memeriksa Cron Job Registry..."
+CRON_AUDIT="$PROJECT_ROOT/scripts/cron_registry_audit.py"
+if [ -f "$CRON_AUDIT" ]; then
+    set +e
+    CRON_REPORT=$(python3 "$CRON_AUDIT" 2>&1)
+    CRON_STATUS=$?
+    set -e
+    
+    if [ $CRON_STATUS -eq 0 ]; then
+        echo "  ✅ Cron Job Registry - ALL SCHEDULE ALIGNMENTS PASSED"
+    else
+        echo "  ❌ Cron Job Registry - UNREGISTERED CRON JOBS DETECTED"
+        echo "$CRON_REPORT" | grep -E '^  [0-9]+|^  \*|^  \[\!\]' | sed 's/^/     /'
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  ⚠️  cron_registry_audit.py tidak ditemukan. Skip Cron Job Registry audit."
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+# ── 12d. Cek Integrasi Skills ──────────────────────────────────────
+echo ""
+echo "[12/12] Memeriksa Integrasi Agent Skills..."
+SKILLS_DIR="$PROJECT_ROOT/.agents/skills"
+if [ -d "$SKILLS_DIR" ]; then
+    # Count skills
+    SKILL_COUNT=$(find "$SKILLS_DIR" -maxdepth 1 -mindepth 1 -type d | wc -l)
+    
+    # Find skills missing SKILL.md or README.md
+    MISSING_MD=0
+    for d in "$SKILLS_DIR"/*; do
+        if [ -d "$d" ]; then
+            if [ ! -f "$d/SKILL.md" ] && [ ! -f "$d/README.md" ]; then
+                echo "  ❌ Skill missing SKILL.md/README.md: $(basename "$d")"
+                MISSING_MD=$((MISSING_MD + 1))
+            fi
+        fi
+    done
+    
+    if [ $MISSING_MD -eq 0 ]; then
+        echo "  ✅ Agent Skills - $SKILL_COUNT skills verified (all have SKILL.md/README.md)"
+    else
+        echo "  ❌ Agent Skills - $MISSING_MD skills are missing documentation!"
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  ❌ Direktori .agents/skills tidak ditemukan!"
+    ERRORS=$((ERRORS + 1))
+fi
+
 # ── 13. Summary ──────────────────────────────────────────
 if [ "$JSON_MODE" = true ]; then
     # Emit machine-readable summary untuk monitoring/CI integration
@@ -330,7 +427,7 @@ if [ "$JSON_MODE" = true ]; then
   "errors": $ERRORS,
   "warnings": $WARNINGS,
   "project_root": "$PROJECT_ROOT",
-  "version": "2.1"
+  "version": "2.3"
 }
 EOF
     exit $EXIT_CODE

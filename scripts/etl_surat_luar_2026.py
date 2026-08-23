@@ -69,7 +69,7 @@ BULAN_MAP = {
 
 
 def parse_date(val: Any) -> Optional[date]:
-***REMOVED***Parse tanggal multi-format termasuk bahasa Indonesia dan datetime dengan timestamp."""
+    """Parse tanggal multi-format termasuk bahasa Indonesia dan datetime dengan timestamp."""
     if val is None:
         return None
     if isinstance(val, (datetime, date)):
@@ -92,7 +92,7 @@ def parse_date(val: Any) -> Optional[date]:
     clean = re.sub(r"[^0-9]", "/", up)
     clean = re.sub(r"/+", "/", clean).strip("/")
     for fmt in ("%d/%m/%Y", "%d/%m/%y", "%Y/%m/%d", "%m/%d/%Y"):
-***REMOVED***
+        try:
             dt = datetime.strptime(clean, fmt)
             if dt.year < 100:
                 dt = dt.replace(year=dt.year + 2000)
@@ -103,7 +103,7 @@ def parse_date(val: Any) -> Optional[date]:
 
 
 def parse_datetime(val: Any) -> Optional[datetime]:
-***REMOVED***Parse timestamp lengkap (DD/MM/YYYY HH:MM:SS)."""
+    """Parse timestamp lengkap (DD/MM/YYYY HH:MM:SS)."""
     if val is None:
         return None
     if isinstance(val, datetime):
@@ -116,7 +116,7 @@ def parse_datetime(val: Any) -> Optional[datetime]:
     # Try DD/MM/YYYY HH:MM:SS or DD/MM/YYYY HH.MM.SS
     s = s.replace(".", ":")
     for fmt in ("%d/%m/%Y %H:%M:%S", "%d/%m/%y %H:%M:%S", "%Y/%m/%d %H:%M:%S"):
-***REMOVED***
+        try:
             return datetime.strptime(s, fmt)
         except ValueError:
             continue
@@ -129,7 +129,7 @@ def parse_datetime(val: Any) -> Optional[datetime]:
 
 
 def make_unique_id(prefix: str, nomor_surat: str, surat_dari: str, row: int) -> str:
-***REMOVED***Buat ID stabil dari prefix + nomor_surat + pengirim + baris."""
+    """Buat ID stabil dari prefix + nomor_surat + pengirim + baris."""
     nomor = str(nomor_surat).strip().lower() if nomor_surat else "nonomor"
     dari = str(surat_dari).strip().lower() if surat_dari else "nodari"
     raw = f"{prefix}_{nomor}_{dari}_{row}"
@@ -142,7 +142,7 @@ def make_unique_id(prefix: str, nomor_surat: str, surat_dari: str, row: int) -> 
 _ula_client = None
 
 def get_client():
-***REMOVED***Get Google Sheets client with ULA credentials - direct OAuth2 loading."""
+    """Get Google Sheets client with ULA credentials - direct OAuth2 loading."""
     global _ula_client
     if _ula_client is not None:
         return _ula_client
@@ -189,7 +189,7 @@ def get_client():
 
 
 def fetch_sheet_data(sheet_name: str, range_str: str = "A1:Z5000") -> List[List[Any]]:
-***REMOVED***Fetch raw data dari Google Sheets tab tertentu."""
+    """Fetch raw data dari Google Sheets tab tertentu."""
     svc = get_client()  # Direct sheets API client
     rng = f"'{sheet_name}'!{range_str}"
     result = svc.spreadsheets().values().get(
@@ -200,7 +200,7 @@ def fetch_sheet_data(sheet_name: str, range_str: str = "A1:Z5000") -> List[List[
 
 
 def get_cell(row: List[Any], idx: int) -> str:
-***REMOVED***Get cell value dari row, return empty string jika out of bounds."""
+    """Get cell value dari row, return empty string jika out of bounds."""
     if idx < 0 or idx >= len(row):
         return ""
     v = row[idx]
@@ -224,7 +224,7 @@ def get_cell(row: List[Any], idx: int) -> str:
 #   J: Status Mailmerge
 
 def process_surat_masuk(conn) -> Dict[str, int]:
-***REMOVED***Process tab 'Surat Masuk' → surat_dari_luar_bangda."""
+    """Process tab 'Surat Masuk' → surat_dari_luar_bangda."""
     stats = {"total": 0, "inserted": 0, "updated": 0, "skipped": 0}
 
     log.info("Fetching tab '%s'...", SHEET_SURAT_MASUK)
@@ -269,7 +269,7 @@ def process_surat_masuk(conn) -> Dict[str, int]:
 
             # UPSERT ke surat_dari_luar_bangda
             cur.execute(
-            ***REMOVED***
+    Returns:
                 INSERT INTO surat_dari_luar_bangda (
                     unique_id,
                     surat_dari,
@@ -299,7 +299,7 @@ def process_surat_masuk(conn) -> Dict[str, int]:
                     source_row       = EXCLUDED.source_row,
                     updated_at       = NOW()
                 RETURNING id, (xmax = 0) AS is_insert
-            ***REMOVED***,
+    """,
                 (
                     unique_id,
                     surat_dari,
@@ -334,7 +334,7 @@ def process_surat_masuk(conn) -> Dict[str, int]:
 
 # ── Proses tab "Lembar Disposisi Dirjen" ────────────────────────────────────
 def process_lembar_disposisi(conn) -> Dict[str, int]:
-***REMOVED***Process tab 'Lembar Disposisi Dirjen' → lembar_disposisi_bangda."""
+    """Process tab 'Lembar Disposisi Dirjen' → lembar_disposisi_bangda."""
     stats = {"total": 0, "inserted": 0, "updated": 0, "skipped": 0}
 
     log.info("Fetching tab '%s'...", SHEET_LEMBAR_DISPOSISI)
@@ -373,7 +373,7 @@ def process_lembar_disposisi(conn) -> Dict[str, int]:
                 if 'NOMOR' in h_upper and 'DISPO' in h_upper:
                     nomor_disposisi = val
                 elif 'TANGGAL' in h_upper or 'TGL' in h_upper:
-            ***REMOVED***
+                    try:
                         tanggal_disposisi = parse_date(val)
                     except:
                         pass
@@ -395,7 +395,7 @@ def process_lembar_disposisi(conn) -> Dict[str, int]:
             unique_id = make_unique_id("LDULA", nomor_disposisi, dari_disposisi, row_num)
 
             cur.execute(
-            ***REMOVED***
+    Returns:
                 INSERT INTO lembar_disposisi_bangda (
                     unique_id,
                     nomor_disposisi,
@@ -413,7 +413,7 @@ def process_lembar_disposisi(conn) -> Dict[str, int]:
                     source_row        = EXCLUDED.source_row,
                     updated_at        = NOW()
                 RETURNING id, (xmax = 0) AS is_insert
-            ***REMOVED***,
+    """,
                 (
                     unique_id,
                     nomor_disposisi,
@@ -442,7 +442,7 @@ def process_lembar_disposisi(conn) -> Dict[str, int]:
 
 # ── Proses tab "Dispo DJ/TU Pim" dan "Dispo Ses" ───────────────────────────
 def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> Dict[str, int]:
-***REMOVED***Process distribusi disposisi dari tab tertentu."""
+    """Process distribusi disposisi dari tab tertentu."""
     stats = {"total": 0, "inserted": 0, "updated": 0, "skipped": 0}
 
     log.info("Fetching tab '%s'...", sheet_name)
@@ -528,7 +528,7 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
                 continue
 
             cur.execute(
-            ***REMOVED***
+        """
                 INSERT INTO disposisi_distributions (
                     unique_id,
                     nomor_disposisi,
@@ -554,7 +554,7 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
                     unggahan         = EXCLUDED.unggahan,
                     updated_at       = NOW()
                 RETURNING id, (xmax = 0) AS is_insert
-            ***REMOVED***,
+        """,
                 (
                     unique_id,
                     nomor_disposisi,
@@ -587,7 +587,7 @@ def process_disposisi_distributions(conn, sheet_name: str, source_tab: str) -> D
 
 # ── Run ETL ──────────────────────────────────────────────────────────────────
 def run_etl() -> None:
-***REMOVED***Main ETL entry point."""
+    """Main ETL entry point."""
     dsn = os.getenv("DATABASE_URL")
     if not dsn:
         raise RuntimeError(" ***REMOVED_DB_URL***belum diset")
@@ -644,7 +644,7 @@ def run_etl() -> None:
                 isi_disposisi = EXCLUDED.isi_disposisi,
                 disposisi_kepada = EXCLUDED.disposisi_kepada,
                 updated_at = NOW()
-    ***REMOVED***)
+    Returns:
         log.info("Substansi PUU priority table updated successfully.")
 
         # 6. Post-process: Link orphaned disposisi distributions to their parent surat_dari_luar_bangda
@@ -655,7 +655,7 @@ def run_etl() -> None:
             FROM surat_dari_luar_bangda s
             WHERE d.nomor_disposisi = s.agenda_ula
               AND d.surat_keluar_id IS NULL
-    ***REMOVED***)
+    """)
         log.info("Disposisi distributions linked successfully.")
 
         # Commit all changes

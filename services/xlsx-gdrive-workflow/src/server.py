@@ -208,7 +208,7 @@ async def handle_call_tool(name: str, arguments: Dict[str, Any]) -> list[TextCon
         return [TextContent(type="text", text=f"💥 Error: {str(e)}")]
 
 def ocr_extract_text(image_path: str, use_llm: bool = True) -> Dict:
-***REMOVED***Ekstrak teks dari gambar menggunakan PaddleOCR."""
+    """Ekstrak teks dari gambar menggunakan PaddleOCR."""
     if not OCR_AVAILABLE:
         return {"error": "OCR module tidak tersedia. Pastikan core/mcp-unified/services/ocr tersedia."}
     
@@ -229,7 +229,7 @@ def ocr_extract_text(image_path: str, use_llm: bool = True) -> Dict:
         return {"error": f"OCR extraction failed: {str(e)}"}
 
 def nlp_process_text(text: str, track_changes: bool = False) -> Dict:
-***REMOVED***Proses teks OCR dengan NLP."""
+    """Proses teks OCR dengan NLP."""
     if not OCR_AVAILABLE:
         return {"error": "NLP module tidak tersedia."}
     
@@ -261,7 +261,7 @@ def nlp_process_text(text: str, track_changes: bool = False) -> Dict:
         return {"error": f"NLP processing failed: {str(e)}"}
 
 def extract_spm_document(ocr_text: str, use_llm: bool = True) -> Dict:
-***REMOVED***Ekstraksi dokumen SPM menggunakan LLM dengan konteks khusus."""
+    """Ekstraksi dokumen SPM menggunakan LLM dengan konteks khusus."""
     if not OCR_AVAILABLE:
         return {"error": "Context refiner module tidak tersedia."}
     
@@ -282,7 +282,7 @@ def extract_spm_document(ocr_text: str, use_llm: bool = True) -> Dict:
         return {"error": f"SPM extraction failed: {str(e)}"}
 
 def extract_document_context(text: str, use_llm: bool = True) -> Dict:
-***REMOVED***Ekstrak konteks dokumen: jenis dokumen, instansi, periode, tujuan, bahasa formalitas."""
+    """Ekstrak konteks dokumen: jenis dokumen, instansi, periode, tujuan, bahasa formalitas."""
     if not OCR_AVAILABLE:
         return {"error": "Context refiner module tidak tersedia."}
     
@@ -305,7 +305,7 @@ def extract_document_context(text: str, use_llm: bool = True) -> Dict:
         return {"error": f"Context extraction failed: {str(e)}"}
 
 def validate_document_field(field_name: str, value: str) -> Dict:
-***REMOVED***Validasi field dokumen menggunakan LLM."""
+    """Validasi field dokumen menggunakan LLM."""
     if not OCR_AVAILABLE:
         return {"error": "Context refiner module tidak tersedia."}
     
@@ -325,7 +325,7 @@ def validate_document_field(field_name: str, value: str) -> Dict:
         return {"error": f"Field validation failed: {str(e)}"}
 
 async def process_folder(folder_id: str, output_format: str = "json") -> Dict:
-***REMOVED***[TODO] Full workflow: list XLSX → process each → upload result"""
+    """[TODO] Full workflow: list XLSX → process each → upload result"""
     # Placeholder - integrate gdrive tools
     return {
         "status": "stub",
@@ -335,7 +335,7 @@ async def process_folder(folder_id: str, output_format: str = "json") -> Dict:
     }
 
 def extract_xlsx_to_json(file_id: str) -> Dict:
-***REMOVED***[TODO] Download XLSX → pandas.read_excel → to_json"""
+    """[TODO] Download XLSX → pandas.read_excel → to_json"""
     # Placeholder logic
     return {
         "status": "stub",

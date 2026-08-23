@@ -9,13 +9,13 @@ load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"))
 api_key = os.getenv("GOOGLE_VISION_API_KEY")
 
 def ocr_to_json(pdf_path: str, output_json: str):
-***REMOVED***
+    """
     Extract text from a PDF using pdfminer.six and save it to a JSON file.
 
-***REMOVED***
+    Returns:
         pdf_path (str): Path to the input PDF file.
         output_json (str): Path where the JSON output will be saved.
-***REMOVED***
+    """
     # Extract raw text from the PDF
     try:
         full_text = extract_text(pdf_path)

@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class MCPContext:
-***REMOVED***Context data structure for MCP operations."""
+    """Context data structure for MCP operations."""
     user_id: int
     chat_id: int
     session_id: str
@@ -41,24 +41,24 @@ class MCPContext:
 
 @dataclass  
 class MCPResponse:
-***REMOVED***Standardized response from MCP operations."""
+    """Standardized response from MCP operations."""
     success: bool
     data: Optional[Any] = None
     error: Optional[str] = None
     error_code: Optional[str] = None
     context: Optional[Dict[str, Any]] = None
     
-***REMOVED***
+    @classmethod
     def success(cls, data: Any = None, context: Dict[str, Any] = None) -> "MCPResponse":
         return cls(success=True, data=data, context=context)
     
-***REMOVED***
+    @classmethod
     def failure(cls, error: str, error_code: str = None, context: Dict[str, Any] = None) -> "MCPResponse":
         return cls(success=False, error=error, error_code=error_code, context=context)
 
 
 class MCPProtocol(ABC):
-***REMOVED***
+    """
     Abstract base class untuk MCP Protocol Interface.
     
     Semua interaksi dengan MCP Server harus melalui interface ini,
@@ -73,7 +73,7 @@ class MCPProtocol(ABC):
         ... )
         >>> if response.success:
         ...     print(response.data)
-***REMOVED***
+    """
     
     def __init__(self, server_url: str = "http://localhost:8000"):
         self.server_url = server_url
@@ -86,22 +86,22 @@ class MCPProtocol(ABC):
     
     @property
     def is_available(self) -> bool:
-    ***REMOVED***Check if MCP server is available."""
+        """Check if MCP server is available."""
         return self._available
     
     @abstractmethod
     async def initialize(self) -> bool:
-    ***REMOVED***
+        """
         Initialize connection to MCP server.
         
-***REMOVED***
+        Returns:
             True if connection successful
-    ***REMOVED***
+        """
         pass
     
     @abstractmethod
     async def shutdown(self) -> None:
-    ***REMOVED***Cleanup and close MCP connection."""
+        """Cleanup and close MCP connection."""
         pass
     
     @abstractmethod
@@ -112,18 +112,18 @@ class MCPProtocol(ABC):
         context: Dict[str, Any],
         session_data: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***
+        """
         Process user message through MCP.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             message: Message text
             context: Additional context (chat history, etc)
             session_data: Session-specific data
             
-***REMOVED***
+        Returns:
             MCPResponse dengan hasil pemrosesan
-    ***REMOVED***
+        """
         pass
     
     @abstractmethod
@@ -133,17 +133,17 @@ class MCPProtocol(ABC):
         content: str,
         metadata: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***
+        """
         Save context to MCP memory.
         
-    ***REMOVED***
+        Args:
             key: Unique key untuk context
             content: Content to save
             metadata: Additional metadata
             
-***REMOVED***
+        Returns:
             MCPResponse dengan status operasi
-    ***REMOVED***
+        """
         pass
     
     @abstractmethod
@@ -153,17 +153,17 @@ class MCPProtocol(ABC):
         limit: int = 5,
         filters: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***
+        """
         Search context from MCP memory.
         
-    ***REMOVED***
+        Args:
             query: Search query
             limit: Maximum results
             filters: Optional filters
             
-***REMOVED***
+        Returns:
             MCPResponse dengan list of context items
-    ***REMOVED***
+        """
         pass
     
     @abstractmethod
@@ -172,16 +172,16 @@ class MCPProtocol(ABC):
         tool_name: str,
         **kwargs
     ) -> MCPResponse:
-    ***REMOVED***
+        """
         Call MCP tool.
         
-    ***REMOVED***
+        Args:
             tool_name: Name of tool to call
             **kwargs: Tool parameters
             
-***REMOVED***
+        Returns:
             MCPResponse dengan tool result
-    ***REMOVED***
+        """
         pass
     
     @abstractmethod
@@ -192,18 +192,18 @@ class MCPProtocol(ABC):
         prompt: str,
         context: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***
+        """
         Process image through MCP vision tools.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             image_data: Binary image data
             prompt: Analysis prompt
             context: Additional context
             
-***REMOVED***
+        Returns:
             MCPResponse dengan hasil analisis
-    ***REMOVED***
+        """
         pass
     
     @abstractmethod
@@ -214,35 +214,35 @@ class MCPProtocol(ABC):
         document_type: str,
         context: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***
+        """
         Process document through MCP.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             document_path: Path to document
             document_type: MIME type atau extension
             context: Additional context
             
-***REMOVED***
+        Returns:
             MCPResponse dengan hasil pemrosesan
-    ***REMOVED***
+        """
         pass
     
     # Hook system untuk extensibility
     def register_hook(self, event: str, callback: Callable) -> None:
-    ***REMOVED***Register hook callback untuk event tertentu."""
+        """Register hook callback untuk event tertentu."""
         if event in self._hooks:
             self._hooks[event].append(callback)
     
     def unregister_hook(self, event: str, callback: Callable) -> None:
-    ***REMOVED***Unregister hook callback."""
+        """Unregister hook callback."""
         if event in self._hooks and callback in self._hooks[event]:
             self._hooks[event].remove(callback)
     
     async def _trigger_hooks(self, event: str, data: Any) -> Any:
-    ***REMOVED***Trigger all hooks untuk event."""
+        """Trigger all hooks untuk event."""
         for hook in self._hooks.get(event, []):
-    ***REMOVED***
+            try:
                 if asyncio.iscoroutinefunction(hook):
                     data = await hook(data)
                 else:

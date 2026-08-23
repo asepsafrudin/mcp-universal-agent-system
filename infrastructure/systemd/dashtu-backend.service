@@ -1,0 +1,18 @@
+[Unit]
+Description=DASHTU SUPD II - FastAPI Backend (port 8003)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=aseps
+WorkingDirectory=/home/aseps/MCP/workspace/DASHTU-SUPD-II
+ExecStart=/home/aseps/MCP/workspace/DASHTU-SUPD-II/.venv/bin/python -m uvicorn api.main:app --host 0.0.0.0 --port 8003
+Restart=always
+RestartSec=5
+EnvironmentFile=/home/aseps/MCP/workspace/DASHTU-SUPD-II/.env
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

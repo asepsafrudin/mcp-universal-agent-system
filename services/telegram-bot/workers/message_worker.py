@@ -14,14 +14,14 @@ logger = logging.getLogger(__name__)
 
 
 class MessageWorker(BaseWorker):
-***REMOVED***
+    """
     Worker untuk message processing.
     
     Handles:
     - Long message chunking
     - Progressive loading
     - AI processing dengan streaming
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -35,14 +35,14 @@ class MessageWorker(BaseWorker):
         self.messaging_service = messaging_service
     
     async def execute(self, task: WorkerTask) -> Any:
-    ***REMOVED***
+        """
         Execute message processing task.
         
         Task types:
         - "process_message": Process text message dengan AI
         - "send_chunked": Send long message in chunks
         - "stream_response": Stream AI response
-    ***REMOVED***
+        """
         task_type = task.type
         payload = task.payload
         
@@ -56,7 +56,7 @@ class MessageWorker(BaseWorker):
             raise ValueError(f"Unknown task type: {task_type}")
     
     async def _process_message(self, payload: dict) -> dict:
-    ***REMOVED***Process message dengan AI."""
+        """Process message dengan AI."""
         user_id = payload["user_id"]
         message = payload["message"]
         context = payload.get("context", "")
@@ -79,7 +79,7 @@ class MessageWorker(BaseWorker):
         }
     
     async def _send_chunked(self, payload: dict) -> dict:
-    ***REMOVED***Send long message in chunks."""
+        """Send long message in chunks."""
         chat_id = payload["chat_id"]
         text = payload["text"]
         send_func = payload["send_func"]
@@ -97,7 +97,7 @@ class MessageWorker(BaseWorker):
         }
     
     async def _stream_response(self, payload: dict) -> dict:
-    ***REMOVED***Stream AI response dengan progress updates."""
+        """Stream AI response dengan progress updates."""
         user_id = payload["user_id"]
         message = payload["message"]
         context = payload.get("context", "")

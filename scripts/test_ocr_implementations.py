@@ -15,7 +15,7 @@ from datetime import datetime
 sys.path.insert(0, str(Path(__file__).parent))
 
 def create_test_image() -> str:
-***REMOVED***Create test image dengan text"""
+    """Create test image dengan text"""
     try:
         from PIL import Image, ImageDraw, ImageFont
         
@@ -24,7 +24,7 @@ def create_test_image() -> str:
         draw = ImageDraw.Draw(img)
         
         # Try to load font
-***REMOVED***
+        try:
             font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 24)
             font_bold = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
         except:
@@ -67,7 +67,7 @@ Phone: 021-1234567"""
 
 
 def test_doctr_ocr():
-***REMOVED***Test DocTR OCR"""
+    """Test DocTR OCR"""
     print("\n" + "="*70)
     print("🧪 TESTING: DocTR OCR")
     print("="*70)
@@ -80,7 +80,7 @@ def test_doctr_ocr():
         test_image = create_test_image()
         if not test_image:
             print("❌ Cannot run test without test image")
-***REMOVED***
+    try:
         
         # Initialize model
         print("⏳ Loading DocTR model...")
@@ -141,7 +141,7 @@ def test_doctr_ocr():
 
 
 async def test_vision_ocr_local():
-***REMOVED***Test Vision OCR Local"""
+    """Test Vision OCR Local"""
     print("\n" + "="*70)
     print("🧪 TESTING: Vision OCR Local")
     print("="*70)
@@ -153,7 +153,7 @@ async def test_vision_ocr_local():
         test_image = create_test_image()
         if not test_image:
             print("❌ Cannot run test without test image")
-***REMOVED***
+    """
         
         # Setup test environment
         test_input = Path("/tmp/test_vision_input")
@@ -168,7 +168,7 @@ async def test_vision_ocr_local():
         # Check Ollama availability
         print("\n🔍 Checking Ollama availability...")
         import subprocess
-***REMOVED***
+        try:
             result = subprocess.run(
                 ['curl', '-s', 'http://localhost:11434/api/tags'],
                 capture_output=True,
@@ -209,7 +209,7 @@ async def test_vision_ocr_local():
         # Verify results
         if not results:
             print("❌ No results returned")
-***REMOVED***
+    try:
         
         result = results[0]
         print(f"\n✅ Test completed in {elapsed:.2f}s")
@@ -262,7 +262,7 @@ async def test_vision_ocr_local():
         traceback.print_exc()
         return False
 async def test_shared_ocr_skill():
-***REMOVED***Test Shared OCR Skill (OCRProcessor)"""
+    """Test Shared OCR Skill (OCRProcessor)"""
     print("\n" + "="*70)
     print("🧪 TESTING: Shared OCR Skill (OCRProcessor)")
     print("="*70)
@@ -274,7 +274,7 @@ async def test_shared_ocr_skill():
         # Create test image
         test_image = create_test_image()
         if not test_image:
-***REMOVED***
+    try:
             
         with open(test_image, "rb") as f:
             content = f.read()
@@ -304,7 +304,7 @@ async def test_shared_ocr_skill():
 
 
 def check_dependencies():
-***REMOVED***Check required dependencies"""
+    """Check required dependencies"""
     print("="*70)
     print("📦 CHECKING DEPENDENCIES")
     print("="*70)
@@ -371,7 +371,7 @@ def check_dependencies():
 
 
 async def main():
-***REMOVED***Main test runner"""
+    """Main test runner"""
     print("\n" + "="*70)
     print("🧪 OCR IMPLEMENTATION TEST SUITE")
     print("="*70)

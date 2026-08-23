@@ -46,7 +46,7 @@ RECIPIENT_JID = os.getenv("WHATSAPP_BRIEFING_RECIPIENT", "6281343733332-16068116
 SESSION_NAME = os.getenv("WHATSAPP_SESSION", "default")
 
 async def generate_briefing_content() -> str:
-***REMOVED***Menghasilkan briefing humor & brainstorming harian menggunakan Gemini."""
+    """Menghasilkan briefing humor & brainstorming harian menggunakan Gemini."""
     logger.info("Menghubungi Gemini untuk menghasilkan briefing...")
     
     if not API_KEY:

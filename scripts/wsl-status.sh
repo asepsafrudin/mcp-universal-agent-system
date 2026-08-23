@@ -51,7 +51,7 @@ echo ""
 # ------------------------------------------------------------------------------
 # 1. WSL Version & OS Kernel
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[1/9] Memeriksa Versi WSL & Kernel OS...${NC}"
+echo -e "${BLUE}[1/10] Memeriksa Versi WSL & Kernel OS...${NC}"
 if command -v wsl.exe &>/dev/null || wsl.exe --version &>/dev/null; then
     wsl.exe --version 2>/dev/null | tr -d '\0' | sed 's/^/  /' || echo "  WSL detected, but unable to query version"
 else
@@ -72,7 +72,7 @@ echo ""
 # ------------------------------------------------------------------------------
 # 2. Systemd Services Status
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[2/9] Memeriksa Layanan Sistem (Systemd Services)...${NC}"
+echo -e "${BLUE}[2/10] Memeriksa Layanan Sistem (Systemd Services)...${NC}"
 
 declare -A SERVICES=(
     ["mcp-unified"]="MCP Unified Hub"
@@ -116,7 +116,7 @@ echo ""
 # ------------------------------------------------------------------------------
 # 3. HTTP Endpoints Response & Tools Count
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[3/9] Memeriksa Responsivitas HTTP API...${NC}"
+echo -e "${BLUE}[3/10] Memeriksa Responsivitas HTTP API...${NC}"
 
 HTTP_HUB="🔴 DOWN"
 HTTP_SERENA="🔴 DOWN"
@@ -156,7 +156,7 @@ echo ""
 # ------------------------------------------------------------------------------
 # 4. Docker Containers Status
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[4/9] Memeriksa Kontainer Docker...${NC}"
+echo -e "${BLUE}[4/10] Memeriksa Kontainer Docker...${NC}"
 
 CONTAINERS=("mcp-postgres" "mcp-redis" "vane" "waha")
 
@@ -184,7 +184,7 @@ echo ""
 # ------------------------------------------------------------------------------
 # 5. Database & Cache Connectivity Check
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[5/9] Memeriksa Konektivitas Database & Cache...${NC}"
+echo -e "${BLUE}[5/10] Memeriksa Konektivitas Database & Cache...${NC}"
 
 DB_DOCKER="🔴 DOWN"
 DB_NATIVE="🔴 DOWN"
@@ -229,7 +229,7 @@ echo ""
 # ------------------------------------------------------------------------------
 # 6. WhatsApp Gateway (WAHA CLI Client Session)
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[6/9] Memeriksa Sesi WhatsApp Gateway (WAHA)...${NC}"
+echo -e "${BLUE}[6/10] Memeriksa Sesi WhatsApp Gateway (WAHA)...${NC}"
 WAHA_SESSION="🔴 STOPPED"
 if [ -f "$PROJECT_ROOT/scripts/waha_manager.py" ]; then
     # Run waha_manager.py status
@@ -249,7 +249,7 @@ echo ""
 # ------------------------------------------------------------------------------
 # 7. AI Ollama Engine & docTR Ready Check
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[7/9] Memeriksa Kapabilitas AI & OCR (Ollama & docTR)...${NC}"
+echo -e "${BLUE}[7/10] Memeriksa Kapabilitas AI & OCR (Ollama & docTR)...${NC}"
 
 OLLAMA_STATUS="🔴 DOWN"
 DOCTR_STATUS="🔴 FAILED"
@@ -280,7 +280,7 @@ echo ""
 # ------------------------------------------------------------------------------
 # 8. Workspace Hygiene Audit (Compliance check)
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[8/9] Memeriksa Kepatuhan Workspace Hygiene (Blackbox Protocol)...${NC}"
+echo -e "${BLUE}[8/10] Memeriksa Kepatuhan Workspace Hygiene (Blackbox Protocol)...${NC}"
 
 HYGIENE_STATUS="🔴 FAILED"
 
@@ -298,9 +298,46 @@ fi
 echo ""
 
 # ------------------------------------------------------------------------------
-# 9. Hardware Resource Utilization & WhatsApp Dispatch
+# 9. Konektivitas Jaringan & Terowongan (Tailscale, Cloudflare, SSH)
 # ------------------------------------------------------------------------------
-echo -e "${BLUE}[9/9] Penggunaan Sumber Daya Sistem (Resources)...${NC}"
+echo -e "${BLUE}[9/10] Memeriksa Konektivitas Jaringan & Terowongan...${NC}"
+
+NET_TAILSCALE="🔴 DOWN"
+NET_CLOUDFLARE="🔴 DOWN"
+NET_SSH_8022="🔴 DOWN"
+
+if [ -f "$PROJECT_ROOT/scripts/network_manager.py" ]; then
+    # Run network manager json status
+    NET_JSON=$("$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/scripts/network_manager.py" json 2>/dev/null || echo "{}")
+    
+    # Run readable report for terminal print
+    "$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/scripts/network_manager.py" | sed 's/^/  /' || true
+    
+    # Parse status from JSON
+    TS_ACTIVE=$("$PROJECT_ROOT/.venv/bin/python3" -c "import json, sys; d=json.load(sys.stdin); print(d['tailscale']['active'])" <<< "$NET_JSON" 2>/dev/null || echo "false")
+    TS_IP=$("$PROJECT_ROOT/.venv/bin/python3" -c "import json, sys; d=json.load(sys.stdin); print(d['tailscale']['ip'])" <<< "$NET_JSON" 2>/dev/null || echo "N/A")
+    CF_ACTIVE=$("$PROJECT_ROOT/.venv/bin/python3" -c "import json, sys; d=json.load(sys.stdin); print(d['cloudflare_tunnel']['active'])" <<< "$NET_JSON" 2>/dev/null || echo "false")
+    CF_COUNT=$("$PROJECT_ROOT/.venv/bin/python3" -c "import json, sys; d=json.load(sys.stdin); print(d['cloudflare_tunnel']['tunnels_count'])" <<< "$NET_JSON" 2>/dev/null || echo "0")
+    SSH_ACTIVE=$("$PROJECT_ROOT/.venv/bin/python3" -c "import json, sys; d=json.load(sys.stdin); print(d['ssh_services']['port_8022_antigravity']['active'])" <<< "$NET_JSON" 2>/dev/null || echo "false")
+    
+    if [ "$TS_ACTIVE" = "True" ] || [ "$TS_ACTIVE" = "true" ]; then
+        NET_TAILSCALE="🟢 ACTIVE ($TS_IP)"
+    fi
+    if [ "$CF_ACTIVE" = "True" ] || [ "$CF_ACTIVE" = "true" ]; then
+        NET_CLOUDFLARE="🟢 ACTIVE ($CF_COUNT tunnels)"
+    fi
+    if [ "$SSH_ACTIVE" = "True" ] || [ "$SSH_ACTIVE" = "true" ]; then
+        NET_SSH_8022="🟢 LISTEN"
+    fi
+else
+    echo -e "  ${RED}✗ scripts/network_manager.py tidak ditemukan${NC}"
+fi
+echo ""
+
+# ------------------------------------------------------------------------------
+# 10. Hardware Resource Utilization & WhatsApp Dispatch
+# ------------------------------------------------------------------------------
+echo -e "${BLUE}[10/10] Penggunaan Sumber Daya Sistem (Resources)...${NC}"
 
 # RAM
 echo -e "  ${CYAN}Memori RAM:${NC}"
@@ -359,6 +396,11 @@ if [ "$SEND_WA" = true ]; then
 🧹 *7. COMPLIANCE & TELEMETRY*
 • Workspace Hygiene: $HYGIENE_STATUS
 • WhatsApp Gateway Session: $WAHA_SESSION
+
+🕸️ *8. KONEKTIVITAS & TUNNELING*
+• VPN Tailscale: $NET_TAILSCALE
+• Cloudflare Tunnel: $NET_CLOUDFLARE
+• Antigravity SSH (8022): $NET_SSH_8022
 ====================================
 🟢 _Sistem MCP Unified Hub berjalan normal dan sehat!_"
 
@@ -372,7 +414,54 @@ if [ "$SEND_WA" = true ]; then
             echo -e "  ${RED}✗ Gagal mengirim pesan ke API WhatsApp (Kesalahan HTTP/WAHA)${NC}"
         fi
     else
-        echo -e "  ${YELLOW}⚠ Sesi WhatsApp Gateway tidak aktif (bukan WORKING), melewati pengiriman pesan.${NC}"
+        echo -e "  ${YELLOW}⚠ Sesi WhatsApp Gateway tidak aktif (bukan WORKING), melewati pengiriman WhatsApp.${NC}"
+    fi
+    echo ""
+
+    # ── Dispatch via Telegram Bot ─────────────────────────────────────────────
+    # Load TG_BOT_TOKEN and TG_CHAT_ID from .env.messaging if not already set
+    if [ -z "${TG_BOT_TOKEN:-}" ] || [ -z "${TG_CHAT_ID:-}" ]; then
+        ENV_MSG="$PROJECT_ROOT/config/env/.env.messaging"
+        if [ -f "$ENV_MSG" ]; then
+            # Clean values by stripping whitespaces and potential trailing comments
+            TG_BOT_TOKEN=$(grep -E "^TG_BOT_TOKEN=" "$ENV_MSG" | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+            TG_CHAT_ID=$(grep -E "^TG_CHAT_ID=" "$ENV_MSG" | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+        fi
+    fi
+
+    if [ -n "$TG_BOT_TOKEN" ] && [ -n "$TG_CHAT_ID" ]; then
+        echo -e "${BLUE}📨 Mengirim laporan status ke Telegram...${NC}"
+        
+        # Safe HTML escaping and conversion using python to prevent parsing errors
+        HTML_MESSAGE=$(python3 -c "
+import html, re, sys
+text = sys.stdin.read()
+escaped = html.escape(text)
+escaped = re.sub(r'\*([^*]+)\*', r'<b>\1</b>', escaped)
+escaped = re.sub(r'_([^_]+)_', r'<i>\1</i>', escaped)
+print(escaped)
+" <<EOF
+$WA_MESSAGE
+EOF
+)
+        echo "$HTML_MESSAGE" > /home/aseps/.gemini/antigravity-ide/brain/a93e7954-5639-456d-aeae-449af5675d9f/scratch/html_message.txt
+        
+        set +e
+        TG_SEND_RES=$(curl -s -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TG_CHAT_ID}" \
+            -d parse_mode="HTML" \
+            --data-urlencode "text=${HTML_MESSAGE}")
+        TG_CURL_STATUS=$?
+        set -e
+        
+        if [ $TG_CURL_STATUS -eq 0 ] && echo "$TG_SEND_RES" | grep -q '"ok":true'; then
+            echo -e "  ${GREEN}✓ Laporan status berhasil dikirim via Telegram!${NC}"
+        else
+            echo -e "  ${RED}✗ Gagal mengirim pesan ke Telegram (Kesalahan API/Curl)${NC}"
+            echo "    Response: $TG_SEND_RES"
+        fi
+    else
+        echo -e "  ${YELLOW}⚠ Telegram Bot Token atau Chat ID tidak terkonfigurasi, melewati pengiriman Telegram.${NC}"
     fi
     echo ""
 fi

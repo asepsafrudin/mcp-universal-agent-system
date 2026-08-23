@@ -23,7 +23,7 @@ CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
 
 async def send_test_notification():
-***REMOVED***Kirim notifikasi test ke Telegram."""
+    """Kirim notifikasi test ke Telegram."""
     if not BOT_TOKEN or not CHAT_ID:
         print("❌ Set  ***REMOVED_TOKEN***dan TELEGRAM_CHAT_ID terlebih dahulu")
         return False

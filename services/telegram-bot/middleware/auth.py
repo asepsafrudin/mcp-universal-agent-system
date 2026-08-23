@@ -13,12 +13,12 @@ logger = logging.getLogger(__name__)
 
 
 class AuthMiddleware:
-***REMOVED***
+    """
     Middleware untuk otentikasi user.
     
     Memastikan hanya user yang diizinkan yang dapat
     mengakses bot functionality.
-***REMOVED***
+    """
     
     def __init__(self, config):
         self.config = config
@@ -30,17 +30,17 @@ class AuthMiddleware:
         update: Update,
         context: ContextTypes.DEFAULT_TYPE
     ) -> Any:
-    ***REMOVED***
+        """
         Process incoming update melalui middleware.
         
-    ***REMOVED***
+        Args:
             handler: Handler function to call
             update: Telegram update
             context: Handler context
             
-***REMOVED***
+        Returns:
             Handler result atau None jika unauthorized
-    ***REMOVED***
+        """
         user = update.effective_user
         
         if not user:
@@ -67,11 +67,11 @@ class AuthMiddleware:
         return await handler(update, context)
     
     def block_user(self, user_id: int) -> None:
-    ***REMOVED***Block user dari mengakses bot."""
+        """Block user dari mengakses bot."""
         self._blocked_users.add(user_id)
         logger.info(f"User {user_id} blocked")
     
     def unblock_user(self, user_id: int) -> None:
-    ***REMOVED***Unblock user."""
+        """Unblock user."""
         self._blocked_users.discard(user_id)
         logger.info(f"User {user_id} unblocked")

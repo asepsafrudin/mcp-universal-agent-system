@@ -9,7 +9,10 @@ import json
 import asyncio
 import psycopg
 from google import genai
-from dotenv import load_dotenv
+
+# Pastikan root repo ada di sys.path agar `scripts.load_env` bisa di-import
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from scripts.load_env import load_env
 
 load_env()
 
@@ -64,7 +67,7 @@ async def synthesize_knowledge(ltm_list):
         "new_rules": ["Rule text"],
         "concepts_to_update": [{{ "name": "...", "update": "..." }}]
     }}
-***REMOVED***
+    """
     
     try:
         response = await client.aio.models.generate_content(model=model_name, contents=prompt)
@@ -76,8 +79,7 @@ async def synthesize_knowledge(ltm_list):
         print(f"Synthesis Error: {e}")
         print("Attempting fallback using AGY CLI...")
         import subprocess
-from scripts.load_env import load_env
-***REMOVED***
+        try:
             # Panggil AGY (Antigravity CLI) sebagai fallback
             result = subprocess.run(
                 ['/home/aseps/.local/bin/agy', '--print', prompt],

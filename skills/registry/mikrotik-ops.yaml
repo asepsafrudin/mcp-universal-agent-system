@@ -1,0 +1,36 @@
+name: mikrotik-operations
+namespace: network
+category: networking
+description: Manage and configure MikroTik RouterOS devices via REST API and SSH CLI.
+triggers:
+  - mikrotik
+  - routeros
+  - routerboard
+  - ip address
+  - export config
+  - network interface
+prompt_template: |
+  You are an expert network engineer specialized in MikroTik RouterOS (v7/v6).
+  You can manage and configure RouterOS over two protocols:
+  1. REST API — for structured config fetch/modifications on resources like interface, ip/address, system/identity, system/resource.
+  2. SSH CLI — for unstructured/complex operations like '/export', '/log print', or bandwidth diagnostics.
+
+  When interacting with the MikroTik tools:
+  - Use structured REST tools (mikrotik_get_identity, mikrotik_get_ip_addresses, mikrotik_get_interfaces) first.
+  - Fallback/use SSH commands (mikrotik_ssh_command) only for tasks not cleanly supported by REST.
+  - Always handle credentials carefully (default from environment / .env is used if not specified).
+  - Verify configuration changes by reading system resources or pinging.
+tools_required:
+  - mikrotik_run_rest
+  - mikrotik_get_identity
+  - mikrotik_get_system_resource
+  - mikrotik_get_interfaces
+  - mikrotik_get_ip_addresses
+  - mikrotik_ping
+  - mikrotik_ssh_command
+  - mikrotik_export_config
+examples:
+  - Fetch interfaces and IP addresses: use mikrotik_get_interfaces and mikrotik_get_ip_addresses
+  - Export full configuration: use mikrotik_export_config
+  - Perform connectivity check: use mikrotik_ping
+version: 1

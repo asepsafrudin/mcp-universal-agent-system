@@ -7,5 +7,33 @@
   "extraPaths": [
     "/home/aseps/MCP/services/serena/src",
     "/home/aseps/MCP/core/mcp-unified"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    "**/.venv",
+    "**/.git",
+    "**/brain/**",
+    "**/docs/**",
+    "**/storage/**",
+    "**/infrastructure/**",
+    "**/deployments/**",
+    "**/workspace/**",
+    "**/scratch/**",
+    "**/logs/**",
+    "**/sql-server/**",
+    "**/config/**",
+    "**/tasks/**",
+    "**/core/mcp_unified/**",
+    "**/core/logs/**"
+  ],
+  "executionEnvironments": [
+    {
+      "root": "/home/aseps/MCP",
+      "extraPaths": [
+        "/home/aseps/MCP/services/serena/src",
+        "/home/aseps/MCP/core/mcp-unified"
+      ]
+    }
   ]
 }

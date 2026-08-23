@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class ClineBridge:
-***REMOVED***
+    """
     Bridge untuk Cline merespons pesan Telegram.
     
     Workflow:
@@ -23,7 +23,7 @@ class ClineBridge:
     3. Cline membaca pesan dari MCP
     4. Cline kirim respons via bridge
     5. Respons dikirim ke user Telegram
-***REMOVED***
+    """
     
     def __init__(self, mcp_client, bot_token: Optional[str] = None):
         self.mcp = mcp_client
@@ -32,24 +32,24 @@ class ClineBridge:
         
         # Initialize bot jika token tersedia
         if self.bot_token:
-    ***REMOVED***
+            try:
                 from telegram import Bot
                 self._bot = Bot(token=self.bot_token)
             except ImportError:
                 logger.warning("python-telegram-bot not installed")
     
     async def get_pending_messages(self) -> List[Dict[str, Any]]:
-    ***REMOVED***
+        """
         Ambil semua pesan yang menunggu respon dari Cline.
         
-***REMOVED***
+        Returns:
             List pesan pending
-    ***REMOVED***
+        """
         if not self.mcp or not self.mcp.is_available:
             logger.error("MCP not available")
             return []
         
-***REMOVED***
+        try:
             result = await self.mcp.search_context(
                 query="telegram_bridge_to_cline pending needs_human_response",
                 limit=10
@@ -92,21 +92,21 @@ class ClineBridge:
             return []
     
     async def send_response(self, user_id: int, response: str) -> bool:
-    ***REMOVED***
+        """
         Kirim respon Cline ke user Telegram.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             response: Pesan respon
             
-***REMOVED***
+        Returns:
             True jika berhasil
-    ***REMOVED***
+        """
         if not self._bot:
             logger.error("Bot not available")
-***REMOVED***
+            return False
         
-***REMOVED***
+        try:
             await self._bot.send_message(
                 chat_id=user_id,
                 text=f"👤 *Respon dari Cline:*\n\n{response}",
@@ -117,23 +117,23 @@ class ClineBridge:
             
         except Exception as e:
             logger.error(f"Failed to send response: {e}")
-***REMOVED***
+            return False
     
     async def mark_responded(self, key: str, response: str) -> bool:
-    ***REMOVED***
+        """
         Tandai pesan sebagai sudah direspon.
         
-    ***REMOVED***
+        Args:
             key: Key pesan asli
             response: Respon yang diberikan
             
-***REMOVED***
+        Returns:
             True jika berhasil
-    ***REMOVED***
+        """
         if not self.mcp or not self.mcp.is_available:
-***REMOVED***
+            return False
         
-***REMOVED***
+        try:
             # Save response
             await self.mcp.save_context(
                 key=f"{key}_response",
@@ -162,4 +162,4 @@ class ClineBridge:
             
         except Exception as e:
             logger.error(f"Failed to mark as responded: {e}")
-***REMOVED***
+            return False

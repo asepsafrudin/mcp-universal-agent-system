@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class TextToSQLResult:
-***REMOVED***Hasil konversi text-to-SQL."""
+    """Hasil konversi text-to-SQL."""
     sql: str
     explanation: str
     is_valid: bool
@@ -30,12 +30,12 @@ class TextToSQLResult:
 
 
 class TextToSQLService:
-***REMOVED***
+    """
     Service untuk konversi text natural ke SQL query.
     
     Menggunakan AI untuk generate SQL dari pertanyaan user,
     dengan validasi dan sanitasi keamanan.
-***REMOVED***
+    """
     
     # Schema database untuk context - Auto-detected dari database
     DATABASE_SCHEMA = """
@@ -200,17 +200,17 @@ Audit log atau riwayat pergerakan (event) untuk setiap surat masuk/keluar.
     ]
     
     def __init__(self, ai_service=None):
-    ***REMOVED***
+        """
         Initialize TextToSQL service.
         
-    ***REMOVED***
+        Args:
             ai_service: Instance AIService untuk generate SQL
-    ***REMOVED***
+        """
         self.ai_service = ai_service
         self._schema_cache: Optional[str] = None
     
     def _build_system_prompt(self) -> str:
-    ***REMOVED***Build system prompt untuk SQL generation."""
+        """Build system prompt untuk SQL generation."""
         return f"""Kamu adalah SQL expert untuk PostgreSQL database.
 
 {self.DATABASE_SCHEMA}
@@ -246,47 +246,47 @@ Output: {{
 """
     
     def _validate_sql(self, sql: str) -> Tuple[bool, Optional[str]]:
-    ***REMOVED***
+        """
         Validasi SQL query untuk keamanan menggunakan AST parsing (sqlglot).
         Hanya mengizinkan SELECT statement.
         
-***REMOVED***
+        Returns:
             (is_valid, error_message)
-    ***REMOVED***
+        """
         if not SQLGLOT_AVAILABLE:
             # Fallback ke regex lama jika sqlglot belum ada
             sql_upper = sql.strip().upper()
             if not sql_upper.startswith('SELECT'):
-    ***REMOVED***, "Query harus dimulai dengan SELECT"
+                return False, "Query harus dimulai dengan SELECT"
             for pattern in self.FORBIDDEN_PATTERNS:
                 if re.search(pattern, sql, re.IGNORECASE):
-        ***REMOVED***, f"Query mengandung pattern yang tidak diizinkan"
+                    return False, f"Query mengandung pattern yang tidak diizinkan"
             return True, None
 
-***REMOVED***
+        try:
             parsed_statements = sqlglot.parse(sql, dialect="postgres")
             if not parsed_statements or parsed_statements[0] is None:
-    ***REMOVED***, "Query SQL kosong atau tidak valid"
+                return False, "Query SQL kosong atau tidak valid"
                 
             for statement in parsed_statements:
                 # Blokir semua operasi selain SELECT
                 if not isinstance(statement, exp.Select):
-        ***REMOVED***, f"Hanya operasi SELECT yang diizinkan (mendeteksi: {type(statement).__name__})"
+                    return False, f"Hanya operasi SELECT yang diizinkan (mendeteksi: {type(statement).__name__})"
                     
             return True, None
         except Exception as e:
-***REMOVED***, f"SQL Parsing Error: {str(e)}"
+            return False, f"SQL Parsing Error: {str(e)}"
     
     def _sanitize_sql(self, sql: str) -> str:
-    ***REMOVED***
+        """
         Sanitasi SQL query tambahan.
         
-    ***REMOVED***
+        Args:
             sql: Raw SQL dari AI
             
-***REMOVED***
+        Returns:
             Clean SQL
-    ***REMOVED***
+        """
         # Remove markdown code blocks if present
         sql = re.sub(r'```sql\s*', '', sql, flags=re.IGNORECASE)
         sql = re.sub(r'```\s*$', '', sql)
@@ -300,7 +300,7 @@ Output: {{
                 sql = sql.rstrip(';') + ' LIMIT 50'
             return sql
 
-***REMOVED***
+        try:
             # Parse statement dengan sqlglot
             expression = sqlglot.parse_one(sql, dialect="postgres")
             if isinstance(expression, exp.Select):
@@ -318,21 +318,21 @@ Output: {{
             return sql # Fallback jika parsing gagal
     
     def _extract_json_from_response(self, text: str) -> Dict[str, Any]:
-    ***REMOVED***
+        """
         Extract JSON dari response AI.
         
-    ***REMOVED***
+        Args:
             text: Response text dari AI
             
-***REMOVED***
+        Returns:
             Dictionary dengan sql dan explanation
-    ***REMOVED***
+        """
         import json
         
         # Try to find JSON in response
         json_match = re.search(r'\{[\s\S]*?\}', text)
         if json_match:
-    ***REMOVED***
+            try:
                 return json.loads(json_match.group())
             except json.JSONDecodeError:
                 pass
@@ -347,18 +347,18 @@ Output: {{
         }
     
     async def convert_to_sql(self, question: str, user_id: int = 0) -> TextToSQLResult:
-    ***REMOVED***
+        """
         Konversi pertanyaan bahasa natural ke SQL.
         
         Supports both legacy AI service and new HybridSQLProvider.
         
-    ***REMOVED***
+        Args:
             question: Pertanyaan user dalam bahasa natural
             user_id: User ID untuk tracking
             
-***REMOVED***
+        Returns:
             TextToSQLResult dengan SQL query dan metadata
-    ***REMOVED***
+        """
         if not self.ai_service:
             logger.error("AI service not available")
             return TextToSQLResult(
@@ -368,7 +368,7 @@ Output: {{
                 error="AI service tidak tersedia"
             )
         
-***REMOVED***
+        try:
             # Check if using HybridSQLProvider (new)
             provider = "legacy"  # default, diupdate jika hybrid
             if hasattr(self.ai_service, 'generate_sql'):
@@ -445,12 +445,12 @@ Output: {{
             )
     
     def get_hybrid_stats(self) -> Dict[str, Any]:
-    ***REMOVED***
+        """
         Get hybrid provider statistics if available.
         
-***REMOVED***
+        Returns:
             Dictionary dengan statistik atau empty dict
-    ***REMOVED***
+        """
         if hasattr(self.ai_service, 'get_stats'):
             return self.ai_service.get_stats()
         return {}
@@ -460,16 +460,16 @@ Output: {{
         question: str, 
         knowledge_service
     ) -> Dict[str, Any]:
-    ***REMOVED***
+        """
         Execute query dari pertanyaan bahasa natural.
         
-    ***REMOVED***
+        Args:
             question: Pertanyaan user
             knowledge_service: Instance KnowledgeService untuk eksekusi SQL
             
-***REMOVED***
+        Returns:
             Dictionary dengan hasil query
-    ***REMOVED***
+        """
         # Convert to SQL
         sql_result = await self.convert_to_sql(question)
         
@@ -482,7 +482,7 @@ Output: {{
             }
         
         # Execute SQL
-***REMOVED***
+        try:
             result = await knowledge_service.sql_query(sql_result.sql)
             
             return {
@@ -505,15 +505,15 @@ Output: {{
             }
     
     def format_result_as_text(self, result: Dict[str, Any]) -> str:
-    ***REMOVED***
+        """
         Format hasil query menjadi text untuk Telegram.
         
-    ***REMOVED***
+        Args:
             result: Dictionary hasil dari execute_natural_query
             
-***REMOVED***
+        Returns:
             Formatted text
-    ***REMOVED***
+        """
         if not result["success"]:
             return (
                 f"❌ *Query Gagal*\n\n"

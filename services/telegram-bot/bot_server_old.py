@@ -59,12 +59,12 @@ except ImportError:
         error_code: str = None
         message: str = None
         
-    ***REMOVED***
-        def success_result(cls, task_id: str, data: Any = None, message: str = None):
-            return cls(task_id=task_id, success=True, data=data, message=message)
-        
-    ***REMOVED***
-        def failure_result(cls, task_id: str, error: str, error_code: str = None):
+    @classmethod
+    def success_result(cls, task_id: str, data: Any = None, message: str = None):
+        return cls(task_id=task_id, success=True, data=data, message=message)
+    
+    @classmethod
+    def failure_result(cls, task_id: str, error: str, error_code: str = None):
             return cls(task_id=task_id, success=False, error=error, error_code=error_code)
 
 # Configure logging
@@ -109,7 +109,6 @@ except ImportError:
 
 @dataclass
 class TelegramConfig:
-***REMOVED***Configuration for Telegram Bot."""
     bot_token: str
     allowed_users: List[int]
     mode: str = "polling"  # "polling" or "webhook"
@@ -122,9 +121,9 @@ class TelegramConfig:
     groq_model: str = "llama-3.1-8b-instant"
     ai_provider: str = "groq"  # "gemini" or "groq"
     
-***REMOVED***
+    @classmethod
     def from_env(cls) -> "TelegramConfig":
-    ***REMOVED***Load configuration from environment variables."""
+        """Load configuration from environment variables."""
         bot_token = os.getenv("TELEGRAM_BOT_TOKEN")
         if not bot_token:
             raise ValueError(" ***REMOVED_TOKEN***environment variable is required")
@@ -133,7 +132,7 @@ class TelegramConfig:
         allowed_users_str = os.getenv("TELEGRAM_ALLOWED_USERS", "")
         allowed_users = []
         if allowed_users_str:
-    ***REMOVED***
+            try:
                 allowed_users = [int(uid.strip()) for uid in allowed_users_str.split(",") if uid.strip()]
             except ValueError:
                 logger.warning("Invalid TELEGRAM_ALLOWED_USERS format. Expected comma-separated integers.")
@@ -154,7 +153,7 @@ class TelegramConfig:
 
 
 class GeminiAI:
-***REMOVED***Gemini AI Client wrapper with streaming support."""
+    """Gemini AI Client wrapper with streaming support."""
     
     def __init__(self, api_key: str, model: str = "gemini-1.5-flash"):
         if not GEMINI_AVAILABLE:
@@ -165,19 +164,19 @@ class GeminiAI:
         self.chat_sessions: Dict[int, Any] = {}
     
     def get_chat(self, user_id: int):
-    ***REMOVED***Get or create chat session for user."""
+        """Get or create chat session for user."""
         if user_id not in self.chat_sessions:
             self.chat_sessions[user_id] = self.model.start_chat(history=[])
         return self.chat_sessions[user_id]
     
     async def generate_response(self, user_id: int, message: str) -> str:
-    ***REMOVED***Generate AI response."""
+        """Generate AI response."""
         chat = self.get_chat(user_id)
         response = await chat.send_message_async(message)
         return response.text
     
     async def generate_response_stream(self, user_id: int, message: str):
-    ***REMOVED***Generate AI response with streaming (yields chunks)."""
+        """Generate AI response with streaming (yields chunks)."""
         chat = self.get_chat(user_id)
         response = await chat.send_message_async(message, stream=True)
         async for chunk in response:
@@ -185,7 +184,7 @@ class GeminiAI:
                 yield chunk.text
     
     async def generate_image_response(self, user_id: int, image_path: str, prompt: str) -> str:
-    ***REMOVED***Generate response with image."""
+        """Generate response with image."""
         with open(image_path, 'rb') as f:
             image_data = f.read()
         
@@ -198,13 +197,13 @@ class GeminiAI:
         return response.text
     
     def reset_chat(self, user_id: int):
-    ***REMOVED***Reset chat session."""
+        """Reset chat session."""
         if user_id in self.chat_sessions:
             del self.chat_sessions[user_id]
 
 
 class GroqAI:
-***REMOVED***Groq AI Client wrapper with streaming support."""
+    """Groq AI Client wrapper with streaming support."""
     
     def __init__(self, api_key: str, model: str = "llama-3.1-8b-instant"):
         if not GROQ_AVAILABLE:
@@ -215,13 +214,13 @@ class GroqAI:
         self.chat_history: Dict[int, List[Dict[str, str]]] = {}
     
     def get_chat_history(self, user_id: int) -> List[Dict[str, str]]:
-    ***REMOVED***Get or create chat history for user."""
+        """Get or create chat history for user."""
         if user_id not in self.chat_history:
             self.chat_history[user_id] = []
         return self.chat_history[user_id]
     
     async def generate_response(self, user_id: int, message: str) -> str:
-    ***REMOVED***Generate AI response."""
+        """Generate AI response."""
         history = self.get_chat_history(user_id)
         history.append({"role": "user", "content": message})
         
@@ -237,7 +236,7 @@ class GroqAI:
         return assistant_message
     
     async def generate_response_stream(self, user_id: int, message: str, mcp_context: str = "", ltm_context: str = "", knowledge_context: str = ""):
-    ***REMOVED***Generate AI response with streaming (yields chunks)."""
+        """Generate AI response with streaming (yields chunks)."""
         history = self.get_chat_history(user_id)
         
         # Build context with MCP knowledge if available
@@ -320,17 +319,17 @@ Kamu terhubung ke:
         history.append({"role": "assistant", "content": full_response})
     
     def reset_chat(self, user_id: int):
-    ***REMOVED***Reset chat session."""
+        """Reset chat session."""
         if user_id in self.chat_history:
             del self.chat_history[user_id]
 
 
 class MCPIntegration:
-***REMOVED***MCP Server integration wrapper."""
+    """MCP Server integration wrapper."""
     
     def __init__(self):
         self.client = None
-***REMOVED***
+        try:
             sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
             from shared.mcp_client import MCPClient
             self.client = MCPClient()
@@ -339,17 +338,17 @@ class MCPIntegration:
             logger.warning(f"MCP Client not available: {e}")
     
     async def call_tool(self, tool_name: str, **kwargs) -> Dict[str, Any]:
-    ***REMOVED***Call MCP tool."""
+        """Call MCP tool."""
         if not self.client or not self.client.is_available:
             return {"success": False, "error": "MCP not available"}
         return await self.client.call(tool_name, **kwargs)
     
     async def save_to_memory(self, user_id: int, message: str, response: str):
-    ***REMOVED***Save conversation to MCP memory."""
+        """Save conversation to MCP memory."""
         if not self.client or not self.client.is_available:
             return
         
-***REMOVED***
+        try:
             key = f"telegram_chat_{user_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             content = f"User: {message}\nAI: {response}"
             await self.client.save_context(
@@ -366,14 +365,14 @@ class MCPIntegration:
 
 
 class TelegramBotServer:
-***REMOVED***
+    """
     Telegram Bot Server dengan MCP Integration & Streaming.
     
     Menerima pesan dari Telegram user dan:
     - Memproses dengan AI (Gemini atau Groq)
     - Menyimpan ke MCP Memory
     - Menggunakan MCP Tools jika tersedia
-***REMOVED***
+    """
     
     def __init__(self, config: TelegramConfig):
         self.config = config
@@ -385,14 +384,14 @@ class TelegramBotServer:
         
         # Initialize AI based on provider
         if config.ai_provider == "groq" and GROQ_AVAILABLE and config.groq_api_key:
-    ***REMOVED***
+            try:
                 self.ai = GroqAI(config.groq_api_key, config.groq_model)
                 self.ai_type = "groq"
                 logger.info(f"Groq AI initialized with model: {config.groq_model}")
             except Exception as e:
                 logger.error(f"Failed to initialize Groq AI: {e}")
         elif config.ai_provider == "gemini" and GEMINI_AVAILABLE and config.gemini_api_key:
-    ***REMOVED***
+            try:
                 self.ai = GeminiAI(config.gemini_api_key, config.gemini_model)
                 self.ai_type = "gemini"
                 logger.info(f"Gemini AI initialized with model: {config.gemini_model}")
@@ -400,19 +399,19 @@ class TelegramBotServer:
                 logger.error(f"Failed to initialize Gemini AI: {e}")
         
         # Initialize MCP Client
-***REMOVED***
+        try:
             self.mcp = MCPIntegration()
         except Exception as e:
             logger.warning(f"MCP integration not available: {e}")
         
     def is_user_allowed(self, user_id: int) -> bool:
-    ***REMOVED***Check if user is in allowed list."""
+        """Check if user is in allowed list."""
         if not self.config.allowed_users:
             return True  # Allow all if no whitelist
         return user_id in self.config.allowed_users
     
     async def start_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /start command - Modern UI."""
+        """Handle /start command - Modern UI."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -471,7 +470,7 @@ class TelegramBotServer:
         )
     
     async def help_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /help command."""
+        """Handle /help command."""
         help_message = (
             "📖 *Panduan Penggunaan Aria*\n\n"
             "*Cara Penggunaan:*\n"
@@ -498,7 +497,7 @@ class TelegramBotServer:
         await update.message.reply_text(help_message, parse_mode="Markdown")
     
     async def status_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /status command."""
+        """Handle /status command."""
         user = update.effective_user
         import platform
         
@@ -530,7 +529,7 @@ class TelegramBotServer:
         await update.message.reply_text(status_message, parse_mode="Markdown")
     
     async def clear_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /clear command - reset conversation context."""
+        """Handle /clear command - reset conversation context."""
         user = update.effective_user
         
         # Reset chat history but keep session
@@ -544,7 +543,7 @@ class TelegramBotServer:
         )
     
     async def reset_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /reset command - full reset."""
+        """Handle /reset command - full reset."""
         user = update.effective_user
         
         # Remove user session
@@ -564,7 +563,7 @@ class TelegramBotServer:
         )
     
     async def switch_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /switch command - switch AI provider."""
+        """Handle /switch command - switch AI provider."""
         user = update.effective_user
         
         # Get current provider
@@ -608,7 +607,7 @@ class TelegramBotServer:
                 await update.message.reply_text("❌ Groq API key tidak ditemukan di .env")
                 return
             
-    ***REMOVED***
+            try:
                 self.ai = GroqAI(self.config.groq_api_key, self.config.groq_model)
                 self.ai_type = "groq"
                 logger.info(f"Switched to Groq AI: {self.config.groq_model}")
@@ -630,7 +629,7 @@ class TelegramBotServer:
                 await update.message.reply_text("❌ Gemini API key tidak ditemukan di .env")
                 return
             
-    ***REMOVED***
+            try:
                 self.ai = GeminiAI(self.config.gemini_api_key, self.config.gemini_model)
                 self.ai_type = "gemini"
                 logger.info(f"Switched to Gemini AI: {self.config.gemini_model}")
@@ -651,7 +650,7 @@ class TelegramBotServer:
             )
     
     async def cline_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /cline command - send message to Cline."""
+        """Handle /cline command - send message to Cline."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -672,7 +671,7 @@ class TelegramBotServer:
         await self.handle_human_bridge_message(update, message_text)
     
     async def cline_status_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /cline_status command - check pending messages."""
+        """Handle /cline_status command - check pending messages."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -682,7 +681,7 @@ class TelegramBotServer:
             await update.message.reply_text("⚠️ MCP tidak tersedia")
             return
         
-***REMOVED***
+        try:
             result = await self.mcp.client.call("memory_search",
                 query=f"telegram_bridge_{user.id}",
                 limit=10
@@ -707,7 +706,7 @@ class TelegramBotServer:
             await update.message.reply_text("❌ Error cek status")
     
     async def handle_text_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle incoming text messages with streaming response."""
+        """Handle incoming text messages with streaming response."""
         user = update.effective_user
         message_text = update.message.text
         
@@ -749,7 +748,7 @@ class TelegramBotServer:
         knowledge_context = ""
         
         if self.mcp and self.mcp.client and self.mcp.client.is_available:
-    ***REMOVED***
+            try:
                 # Search relevant memories from MCP
                 memories = await self.mcp.client.search_context(message_text, limit=3)
                 if memories:
@@ -768,7 +767,7 @@ class TelegramBotServer:
             except Exception as e:
                 logger.warning(f"Failed to retrieve context: {e}")
         
-***REMOVED***
+        try:
             # Process message with streaming
             full_response = ""
             last_update = ""
@@ -781,7 +780,7 @@ class TelegramBotServer:
                 # Update message every 5 chunks or when sentence ends
                 if update_counter >= 5 or chunk.endswith((".", "!", "?", "\n")):
                     if full_response != last_update and len(full_response) > len(last_update):
-                ***REMOVED***
+                        try:
                             await thinking_message.edit_text(full_response[:4096])  # Telegram limit
                             last_update = full_response
                             update_counter = 0
@@ -791,7 +790,7 @@ class TelegramBotServer:
             
             # Final update with complete response
             if full_response != last_update:
-        ***REMOVED***
+                try:
                     await thinking_message.edit_text(full_response[:4096])
                 except Exception:
                     # If edit fails, send as new message
@@ -803,7 +802,7 @@ class TelegramBotServer:
             
         except Exception as e:
             logger.error(f"Error processing message: {e}")
-    ***REMOVED***
+            try:
                 await thinking_message.edit_text(
                     "❌ Maaf, terjadi kesalahan saat memproses pesan Anda.\n"
                     "Silakan coba lagi nanti."
@@ -815,7 +814,7 @@ class TelegramBotServer:
                 )
     
     async def handle_human_bridge_message(self, update: Update, message_text: str):
-    ***REMOVED***Handle message for Human-in-the-Loop (Cline) bridge."""
+        """Handle message for Human-in-the-Loop (Cline) bridge."""
         user = update.effective_user
         
         # Send confirmation to user
@@ -829,7 +828,7 @@ class TelegramBotServer:
         
         # Save to MCP with human response flag
         if self.mcp and self.mcp.client and self.mcp.client.is_available:
-    ***REMOVED***
+            try:
                 key = f"telegram_bridge_{user.id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
                 await self.mcp.client.save_context(
                     key=key,
@@ -853,7 +852,7 @@ class TelegramBotServer:
                 )
     
     async def handle_photo(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle incoming photos."""
+        """Handle incoming photos."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -865,7 +864,7 @@ class TelegramBotServer:
             action="upload_photo"
         )
         
-***REMOVED***
+        try:
             # Get the largest photo
             photo = update.message.photo[-1]
             caption = update.message.caption or "Analisis gambar ini"
@@ -879,7 +878,7 @@ class TelegramBotServer:
                 await file.download_to_drive(tmp.name)
                 temp_path = tmp.name
             
-    ***REMOVED***
+            try:
                 # Process image through MCP Vision Tool
                 response = await self.process_image(user.id, temp_path, caption)
                 await update.message.reply_text(response)
@@ -895,7 +894,7 @@ class TelegramBotServer:
             )
     
     async def handle_document(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle incoming documents."""
+        """Handle incoming documents."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -906,7 +905,7 @@ class TelegramBotServer:
             action="upload_document"
         )
         
-***REMOVED***
+        try:
             document = update.message.document
             caption = update.message.caption or "Proses dokumen ini"
             
@@ -926,7 +925,7 @@ class TelegramBotServer:
                 await file.download_to_drive(tmp.name)
                 temp_path = tmp.name
             
-    ***REMOVED***
+            try:
                 # Process document
                 response = await self.process_document(
                     user.id, 
@@ -946,16 +945,16 @@ class TelegramBotServer:
             )
     
     async def process_message(self, user_id: int, message: str) -> str:
-    ***REMOVED***
+        """
         Process text message through Gemini AI.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             message: User message text
             
-***REMOVED***
+        Returns:
             AI response text
-    ***REMOVED***
+        """
         if not self.ai:
             return (
                 "⚠️ *AI Not Configured*\n\n"
@@ -964,7 +963,7 @@ class TelegramBotServer:
                 "Dapatkan API key gratis di: https://ai.google.dev/"
             )
         
-***REMOVED***
+        try:
             # Generate AI response
             response = await self.ai.generate_response(user_id, message)
             return response
@@ -978,7 +977,7 @@ class TelegramBotServer:
             )
     
     async def process_image(self, user_id: int, image_path: str, caption: str) -> str:
-    ***REMOVED***Process image through Gemini AI Vision."""
+        """Process image through Gemini AI Vision."""
         if not self.ai:
             return (
                 "⚠️ *AI Not Configured*\n\n"
@@ -986,7 +985,7 @@ class TelegramBotServer:
                 "Silakan tambahkan GEMINI_API_KEY di file .env"
             )
         
-***REMOVED***
+        try:
             # Generate AI response with image
             response = await self.ai.generate_image_response(user_id, image_path, caption)
             return response
@@ -1000,7 +999,7 @@ class TelegramBotServer:
             )
     
     async def process_document(self, user_id: int, doc_path: str, filename: str, caption: str) -> str:
-    ***REMOVED***Process document through MCP."""
+        """Process document through MCP."""
         # TODO: Integrate with document processing
         return (
             f"📄 *Document Processing*\n\n"
@@ -1011,16 +1010,16 @@ class TelegramBotServer:
         )
     
     async def get_ltm_context(self, query: str) -> str:
-    ***REMOVED***
+        """
         Retrieve context from LTM (Long-Term Memory) file.
         
-    ***REMOVED***
+        Args:
             query: Search query
             
-***REMOVED***
+        Returns:
             Relevant LTM content or empty string
-    ***REMOVED***
-***REMOVED***
+        """
+        try:
             # Path to LTM file
             ltm_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), '.ltm_memory.json')
             
@@ -1056,16 +1055,16 @@ class TelegramBotServer:
             return ""
     
     async def get_knowledge_context(self, query: str) -> str:
-    ***REMOVED***
+        """
         Retrieve context from Knowledge Base.
         
-    ***REMOVED***
+        Args:
             query: Search query
             
-***REMOVED***
+        Returns:
             Relevant knowledge content or empty string
-    ***REMOVED***
-***REMOVED***
+        """
+        try:
             # Search knowledge base using MCP
             if self.mcp and self.mcp.client and self.mcp.client.is_available:
                 result = await self.mcp.client.call("knowledge_search", query=query, limit=3)
@@ -1081,7 +1080,7 @@ class TelegramBotServer:
             return ""
     
     async def error_handler(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle errors."""
+        """Handle errors."""
         logger.error(f"Update {update} caused error {context.error}")
         
         if update and update.effective_message:
@@ -1091,7 +1090,7 @@ class TelegramBotServer:
             )
     
     async def menu_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle menu callbacks for modern UI."""
+        """Handle menu callbacks for modern UI."""
         query = update.callback_query
         await query.answer()
         
@@ -1225,13 +1224,13 @@ class TelegramBotServer:
             await query.edit_message_text("❌ Menu tidak ditemukan.", reply_markup=InlineKeyboardMarkup(back_keyboard))
     
     async def back_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle back navigation."""
+        """Handle back navigation."""
         query = update.callback_query
         await query.answer()
         await self.start_command(update, context)
     
     def setup_handlers(self):
-    ***REMOVED***Setup command and message handlers."""
+        """Setup command and message handlers."""
         self.application = Application.builder().token(self.config.bot_token).build()
         
         # Command handlers
@@ -1257,7 +1256,7 @@ class TelegramBotServer:
         self.application.add_error_handler(self.error_handler)
     
     async def run_polling(self):
-    ***REMOVED***Run bot in polling mode."""
+        """Run bot in polling mode."""
         logger.info("Starting Telegram Bot in polling mode...")
         self.setup_handlers()
         
@@ -1268,7 +1267,7 @@ class TelegramBotServer:
         await self.application.updater.start_polling(drop_pending_updates=True)
         
         # Keep running
-***REMOVED***
+        try:
             while True:
                 await asyncio.sleep(1)
         except KeyboardInterrupt:
@@ -1279,7 +1278,7 @@ class TelegramBotServer:
             await self.application.shutdown()
     
     async def run_webhook(self):
-    ***REMOVED***Run bot in webhook mode."""
+        """Run bot in webhook mode."""
         if not self.config.webhook_url:
             raise ValueError("WEBHOOK_URL required for webhook mode")
         
@@ -1304,7 +1303,7 @@ class TelegramBotServer:
         
         logger.info(f"Webhook server running on port {self.config.webhook_port}")
         
-***REMOVED***
+        try:
             while True:
                 await asyncio.sleep(1)
         except KeyboardInterrupt:
@@ -1316,7 +1315,7 @@ class TelegramBotServer:
             await self.application.shutdown()
     
     async def run(self):
-    ***REMOVED***Run bot based on configuration."""
+        """Run bot based on configuration."""
         if not TELEGRAM_AVAILABLE:
             logger.error("python-telegram-bot not installed!")
             logger.error("Install with: pip install python-telegram-bot")
@@ -1329,7 +1328,7 @@ class TelegramBotServer:
 
 
 async def main():
-***REMOVED***Main entry point."""
+    """Main entry point."""
     try:
         config = TelegramConfig.from_env()
         bot = TelegramBotServer(config)

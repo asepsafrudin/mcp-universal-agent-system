@@ -17,10 +17,10 @@ logger = logging.getLogger(__name__)
 
 
 class UIHandlers(BaseHandler):
-***REMOVED***Handlers untuk UI modern dengan menu card-based."""
+    """Handlers untuk UI modern dengan menu card-based."""
     
     def register(self):
-    ***REMOVED***Register UI handlers."""
+        """Register UI handlers."""
         handlers = [
             CommandHandler("start", self.start_command),
             CommandHandler("menu", self.menu_command),
@@ -41,7 +41,7 @@ class UIHandlers(BaseHandler):
     # ═══════════════════════════════════════════════════════════════
     
     async def start_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /start command - Main Menu."""
+        """Handle /start command - Main Menu."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -80,7 +80,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def menu_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /menu command - Show main menu."""
+        """Handle /menu command - Show main menu."""
         menu_text = (
             "══════════════════════════════════\n"
             "⚡ *PILIH FITUR*\n"
@@ -96,7 +96,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def help_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /help command."""
+        """Handle /help command."""
         help_text = (
             "══════════════════════════════════\n"
             "❓ *BANTUAN PENGGUNAAN*\n"
@@ -132,7 +132,7 @@ class UIHandlers(BaseHandler):
     # ═══════════════════════════════════════════════════════════════
     
     def _get_main_menu_keyboard(self) -> InlineKeyboardMarkup:
-    ***REMOVED***Get main menu keyboard."""
+        """Get main menu keyboard."""
         keyboard = [
             [
                 InlineKeyboardButton("🔍 Knowledge", callback_data='menu_knowledge'),
@@ -154,7 +154,7 @@ class UIHandlers(BaseHandler):
         return InlineKeyboardMarkup(keyboard)
     
     def _get_back_keyboard(self, back_to: str = "home") -> InlineKeyboardMarkup:
-    ***REMOVED***Get back button keyboard."""
+        """Get back button keyboard."""
         keyboard = [[
             InlineKeyboardButton("⬅️ Back", callback_data=f'back_{back_to}'),
             InlineKeyboardButton("🏠 Home", callback_data='menu_home'),
@@ -167,7 +167,7 @@ class UIHandlers(BaseHandler):
     # ═══════════════════════════════════════════════════════════════
     
     async def menu_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle menu callbacks."""
+        """Handle menu callbacks."""
         query = update.callback_query
         await query.answer()
         
@@ -196,7 +196,7 @@ class UIHandlers(BaseHandler):
             )
     
     async def _show_home_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show home menu."""
+        """Show home menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -212,7 +212,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_knowledge_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show Knowledge Base menu."""
+        """Show Knowledge Base menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -244,7 +244,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_vision_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show Vision Analysis menu."""
+        """Show Vision Analysis menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -274,7 +274,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_office_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show Office Tools menu."""
+        """Show Office Tools menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -304,7 +304,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_code_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show Code Analyzer menu."""
+        """Show Code Analyzer menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -337,7 +337,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_notify_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show Notification menu."""
+        """Show Notification menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -368,7 +368,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_system_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show System & MCP Status menu."""
+        """Show System & MCP Status menu."""
         query = update.callback_query
         
         # Get AI status
@@ -414,7 +414,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_chat_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show Chat Bebas menu."""
+        """Show Chat Bebas menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -446,7 +446,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_cline_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show Cline Bridge menu."""
+        """Show Cline Bridge menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -476,7 +476,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def _show_help_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show help menu."""
+        """Show help menu."""
         query = update.callback_query
         text = (
             "══════════════════════════════════\n"
@@ -509,7 +509,7 @@ class UIHandlers(BaseHandler):
     # ═══════════════════════════════════════════════════════════════
     
     async def action_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle action callbacks."""
+        """Handle action callbacks."""
         query = update.callback_query
         await query.answer("🔄 Memproses...")
         
@@ -525,7 +525,7 @@ class UIHandlers(BaseHandler):
         )
     
     async def back_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle back navigation."""
+        """Handle back navigation."""
         query = update.callback_query
         await query.answer()
         
@@ -537,7 +537,7 @@ class UIHandlers(BaseHandler):
             await self._show_home_menu(update, context)
 
     async def dash_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle dashboard button callbacks."""
+        """Handle dashboard button callbacks."""
         query = update.callback_query
         await query.answer()
         
@@ -576,7 +576,7 @@ class UIHandlers(BaseHandler):
 # ═══════════════════════════════════════════════════════════════════
 
 def get_reply_keyboard() -> ReplyKeyboardMarkup:
-***REMOVED***Get permanent reply keyboard."""
+    """Get permanent reply keyboard."""
     keyboard = [
         ["🔍 Knowledge", "🖼️ Vision", "📄 Office"],
         ["💻 Code", "💬 Chat", "⚙️ Menu"]

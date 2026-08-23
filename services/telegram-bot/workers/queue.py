@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass(order=True)
 class PriorityTask:
-***REMOVED***Task dengan priority untuk priority queue."""
+    """Task dengan priority untuk priority queue."""
     priority: int
     created_at: datetime = field(compare=False)
     task_id: str = field(compare=False)
@@ -27,7 +27,7 @@ class PriorityTask:
 
 
 class TaskQueue:
-***REMOVED***
+    """
     Priority task queue dengan scheduling support.
     
     Features:
@@ -35,7 +35,7 @@ class TaskQueue:
     - Scheduled/delayed tasks
     - Task cancellation
     - Queue statistics
-***REMOVED***
+    """
     
     def __init__(self, maxsize: int = 1000):
         self._queue: asyncio.PriorityQueue = asyncio.PriorityQueue(maxsize=maxsize)
@@ -45,7 +45,7 @@ class TaskQueue:
         self._processor: Optional[asyncio.Task] = None
     
     async def start(self, processor_func: Callable) -> None:
-    ***REMOVED***Start queue processor."""
+        """Start queue processor."""
         if self._running:
             return
         
@@ -56,12 +56,12 @@ class TaskQueue:
         logger.info("Task queue started")
     
     async def stop(self) -> None:
-    ***REMOVED***Stop queue processor."""
+        """Stop queue processor."""
         self._running = False
         
         if self._processor:
             self._processor.cancel()
-    ***REMOVED***
+            try:
                 await self._processor
             except asyncio.CancelledError:
                 pass
@@ -80,20 +80,20 @@ class TaskQueue:
         priority: int = 5,
         callback: Optional[Callable] = None
     ) -> bool:
-    ***REMOVED***
+        """
         Submit task ke queue.
         
-    ***REMOVED***
+        Args:
             task_id: Unique task ID
             task_type: Type of task
             payload: Task data
             priority: Priority (1-10, lower = higher priority)
             callback: Optional completion callback
             
-***REMOVED***
+        Returns:
             True jika task submitted
-    ***REMOVED***
-***REMOVED***
+        """
+        try:
             task = PriorityTask(
                 priority=priority,
                 created_at=datetime.now(),
@@ -109,7 +109,7 @@ class TaskQueue:
             
         except asyncio.QueueFull:
             logger.error(f"Queue full, task {task_id} rejected")
-***REMOVED***
+            return False
     
     async def schedule(
         self,
@@ -120,10 +120,10 @@ class TaskQueue:
         priority: int = 5,
         callback: Optional[Callable] = None
     ) -> bool:
-    ***REMOVED***
+        """
         Schedule task untuk eksekusi delayed.
         
-    ***REMOVED***
+        Args:
             task_id: Unique task ID
             task_type: Type of task
             payload: Task data
@@ -131,9 +131,9 @@ class TaskQueue:
             priority: Task priority
             callback: Optional completion callback
             
-***REMOVED***
+        Returns:
             True jika task scheduled
-    ***REMOVED***
+        """
         async def delayed_submit():
             await asyncio.sleep(delay_seconds)
             await self.submit(task_id, task_type, payload, priority, callback)
@@ -144,9 +144,9 @@ class TaskQueue:
         return True
     
     async def _process_loop(self, processor_func: Callable) -> None:
-    ***REMOVED***Main processing loop."""
+        """Main processing loop."""
         while self._running:
-    ***REMOVED***
+            try:
                 # Get task dari queue
                 task = await asyncio.wait_for(
                     self._queue.get(),
@@ -154,7 +154,7 @@ class TaskQueue:
                 )
                 
                 # Process task
-        ***REMOVED***
+                try:
                     result = await processor_func(task)
                     self._results[task.task_id] = result
                     
@@ -172,11 +172,11 @@ class TaskQueue:
                 break
     
     def get_result(self, task_id: str) -> Optional[Any]:
-    ***REMOVED***Get result of completed task."""
+        """Get result of completed task."""
         return self._results.get(task_id)
     
     def cancel_scheduled(self, task_id: str) -> bool:
-    ***REMOVED***Cancel scheduled task."""
+        """Cancel scheduled task."""
         task = self._scheduled.get(task_id)
         if task and not task.done():
             task.cancel()
@@ -186,12 +186,12 @@ class TaskQueue:
     
     @property
     def size(self) -> int:
-    ***REMOVED***Get current queue size."""
+        """Get current queue size."""
         return self._queue.qsize()
     
     @property
     def stats(self) -> dict:
-    ***REMOVED***Get queue statistics."""
+        """Get queue statistics."""
         return {
             "queue_size": self.size,
             "scheduled_count": len(self._scheduled),

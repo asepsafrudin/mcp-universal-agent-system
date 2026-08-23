@@ -11,7 +11,7 @@ from typing import Optional, Dict, Any
 logger = logging.getLogger(__name__)
 
 class GeminiCLIService:
-***REMOVED***Service untuk menjalankan gemini-pro CLI secara asinkron."""
+    """Service untuk menjalankan gemini-pro CLI secara asinkron."""
 
     def __init__(self, cli_path: str = "/home/aseps/.local/bin/gemini-pro"):
         self.cli_path = cli_path
@@ -19,13 +19,13 @@ class GeminiCLIService:
             logger.warning(f"⚠️ gemini-pro CLI tidak ditemukan di {self.cli_path}")
 
     async def process_message(self, message: str, system_prompt: Optional[str] = None) -> str:
-    ***REMOVED***
+        """
         Menjalankan gemini-pro CLI dengan input pesan dan mengembalikan outputnya.
-    ***REMOVED***
+        """
         if not os.path.exists(self.cli_path):
             return "❌ Error: gemini-pro CLI tidak terinstal atau jalur salah."
 
-***REMOVED***
+        try:
             # Build command
             cmd = [self.cli_path, message]
             if system_prompt:
@@ -41,7 +41,7 @@ class GeminiCLIService:
             )
 
             # Tunggu hasil (timeout 5 menit untuk tugas berat)
-    ***REMOVED***
+            try:
                 stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=300)
             except asyncio.TimeoutError:
                 process.kill()

@@ -39,7 +39,7 @@ except ImportError:
 
 
 class ClineBridge:
-***REMOVED***
+    """
     Bridge untuk Cline merespons pesan dari Telegram user.
     
     Cara kerja:
@@ -48,7 +48,7 @@ class ClineBridge:
     3. Cline mengetik respons
     4. Kirim respons ke user via Telegram API
     5. Update status di MCP
-***REMOVED***
+    """
     
     def __init__(self):
         self.mcp = MCPClient()
@@ -63,13 +63,13 @@ class ClineBridge:
             sys.exit(1)
     
     async def get_pending_messages(self) -> List[Dict[str, Any]]:
-    ***REMOVED***
+        """
         Ambil semua pesan yang menunggu respon dari Cline.
         
-***REMOVED***
+        Returns:
             List pesan dengan status 'pending' dan type 'telegram_bridge_to_cline'
-    ***REMOVED***
-***REMOVED***
+        """
+        try:
             # Search for bridge messages
             result = await self.mcp.call("memory_search", 
                 query="telegram_bridge_to_cline pending needs_human_response",
@@ -104,21 +104,21 @@ class ClineBridge:
             return []
     
     async def send_response_to_user(self, user_id: int, response: str) -> bool:
-    ***REMOVED***
+        """
         Kirim respon Cline ke user Telegram.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             response: Pesan respon dari Cline
             
-***REMOVED***
+        Returns:
             True jika berhasil, False jika gagal
-    ***REMOVED***
+        """
         if not self.bot:
             print("❌ Bot Telegram tidak tersedia.")
-***REMOVED***
+            return False
         
-***REMOVED***
+        try:
             await self.bot.send_message(
                 chat_id=user_id,
                 text=f"👤 *Respon dari Cline:*\n\n{response}",
@@ -128,17 +128,17 @@ class ClineBridge:
             return True
         except TelegramError as e:
             print(f"❌ Gagal mengirim pesan: {e}")
-***REMOVED***
+            return False
     
     async def mark_as_responded(self, key: str, response: str):
-    ***REMOVED***
+        """
         Tandai pesan sebagai sudah direspon di MCP.
         
-    ***REMOVED***
+        Args:
             key: Key pesan di MCP
             response: Respon yang diberikan
-    ***REMOVED***
-***REMOVED***
+        """
+        try:
             # Save response entry
             await self.mcp.call("memory_save",
                 key=f"{key}_response",
@@ -167,11 +167,11 @@ class ClineBridge:
             print(f"❌ Error updating MCP: {e}")
     
     async def run_interactive(self):
-    ***REMOVED***
+        """
         Mode interaktif untuk Cline.
         
         Cline akan melihat pesan satu per satu dan bisa merespons.
-    ***REMOVED***
+        """
         print("=" * 60)
         print("🌉 Cline Bridge - Human-in-the-Loop")
         print("=" * 60)
@@ -201,7 +201,7 @@ class ClineBridge:
             print("\n✍️  Ketik respon Anda (atau ketik 'skip' untuk melewati, 'exit' untuk keluar):")
             print(">>> ", end="", flush=True)
             
-    ***REMOVED***
+            try:
                 response = input()
             except EOFError:
                 print("⏭️  Mode non-interaktif, melewati...")
@@ -226,11 +226,11 @@ class ClineBridge:
                 print("⚠️  Respon kosong, melewati...\n")
     
     async def check_and_notify(self):
-    ***REMOVED***
+        """
         Cek pesan baru dan tampilkan notifikasi.
         
         Bisa dijalankan secara berkala atau dipanggil oleh Cline.
-    ***REMOVED***
+        """
         pending = await self.get_pending_messages()
         
         if pending:
@@ -243,7 +243,7 @@ class ClineBridge:
 
 
 async def main():
-***REMOVED***Main entry point."""
+    """Main entry point."""
     bridge = ClineBridge()
     
     # Cek argumen

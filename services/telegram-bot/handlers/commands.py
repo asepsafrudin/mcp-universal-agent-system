@@ -20,10 +20,10 @@ logger = logging.getLogger(__name__)
 
 
 class CommandHandlers(BaseHandler):
-***REMOVED***Handlers untuk bot commands."""
+    """Handlers untuk bot commands."""
     
     def register(self):
-    ***REMOVED***Register command handlers."""
+        """Register command handlers."""
         handlers = [
             CommandHandler("start", self.start_command),
             CommandHandler("help", self.help_command),
@@ -55,7 +55,7 @@ class CommandHandlers(BaseHandler):
         logger.info(f"Registered {len(handlers)} command handlers")
     
     async def start_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /start command."""
+        """Handle /start command."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -94,7 +94,7 @@ class CommandHandlers(BaseHandler):
         }
     
     async def help_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /help command."""
+        """Handle /help command."""
         help_message = (
             "📖 *Panduan Penggunaan Aria*\n\n"
             "*Cara Penggunaan:*\n"
@@ -120,7 +120,7 @@ class CommandHandlers(BaseHandler):
         await update.message.reply_text(help_message, parse_mode="Markdown")
     
     async def status_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /status command."""
+        """Handle /status command."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -128,7 +128,7 @@ class CommandHandlers(BaseHandler):
 
         await update.message.reply_text("🔍 *Memeriksa Status Sistem Terpadu...*", parse_mode="Markdown")
 
-***REMOVED***
+        try:
             # Tentukan path ke script
             # Asumsi bot berjalan di mcp-unified/ atau root
             script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../run_mcp_with_services.sh"))
@@ -164,7 +164,7 @@ class CommandHandlers(BaseHandler):
             await update.message.reply_text(f"❌ *Gagal mengambil status sistem:*\n`{str(e)}`", parse_mode="Markdown")
 
     async def info_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Original status info (sebagai /info)"""
+        """Original status info (sebagai /info)"""
         user = update.effective_user
         
         # Get AI status
@@ -187,7 +187,7 @@ class CommandHandlers(BaseHandler):
         await update.message.reply_text(status_message, parse_mode="Markdown")
     
     async def clear_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /clear command - reset conversation context."""
+        """Handle /clear command - reset conversation context."""
         user = update.effective_user
         
         # Reset AI chat
@@ -202,7 +202,7 @@ class CommandHandlers(BaseHandler):
         )
     
     async def reset_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /reset command - full reset."""
+        """Handle /reset command - full reset."""
         user = update.effective_user
         
         # Remove user session
@@ -222,7 +222,7 @@ class CommandHandlers(BaseHandler):
         )
     
     async def switch_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /switch command - switch AI provider."""
+        """Handle /switch command - switch AI provider."""
         args = context.args
         
         if not args:
@@ -254,7 +254,7 @@ class CommandHandlers(BaseHandler):
             )
     
     async def pro_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /pro or /gemini command - send message to Gemini CLI."""
+        """Handle /pro or /gemini command - send message to Gemini CLI."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -280,13 +280,13 @@ class CommandHandlers(BaseHandler):
             parse_mode="Markdown"
         )
         
-***REMOVED***
+        try:
             # Panggil Gemini CLI Service
             response = await self.bot.gemini_cli.process_message(message_text)
             
             # Kirim hasil
             if len(response) <= 4096:
-        ***REMOVED***
+                try:
                     await status_msg.edit_text(response, parse_mode="Markdown")
                 except Exception:
                     # Fallback jika markdown error
@@ -302,7 +302,7 @@ class CommandHandlers(BaseHandler):
             await status_msg.edit_text(f"❌ *Gagal memproses dengan Gemini CLI:*\n`{str(e)}`", parse_mode="Markdown")
     
     async def query_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /query command - dinonaktifkan di bot chat utama."""
+        """Handle /query command - dinonaktifkan di bot chat utama."""
         user = update.effective_user
         if not self.is_user_allowed(user.id):
             return
@@ -315,7 +315,7 @@ class CommandHandlers(BaseHandler):
         )
 
     async def dashboard_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /dashboard command - show correspondence summary with interactive buttons."""
+        """Handle /dashboard command - show correspondence summary with interactive buttons."""
         user = update.effective_user
         if not self.is_user_allowed(user.id):
             return
@@ -348,7 +348,7 @@ class CommandHandlers(BaseHandler):
         )
 
     async def search_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /cari command - search through letters."""
+        """Handle /cari command - search through letters."""
         user = update.effective_user
         if not self.is_user_allowed(user.id):
             return
@@ -367,7 +367,7 @@ class CommandHandlers(BaseHandler):
         results = self.bot.dashboard.search_letters(query)
         
         # Format results using the helper
-***REMOVED***
+        try:
             from services.correspondence_dashboard import format_search_results
             formatted_text = format_search_results(results, query)
         except ImportError:
@@ -376,7 +376,7 @@ class CommandHandlers(BaseHandler):
         await update.message.reply_text(formatted_text, parse_mode="Markdown", disable_web_page_preview=True)
 
     async def surat_keluar_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /surat_keluar command - tampilkan surat produksi Tim PUU."""
+        """Handle /surat_keluar command - tampilkan surat produksi Tim PUU."""
         user = update.effective_user
         if not self.is_user_allowed(user.id):
             return
@@ -387,7 +387,7 @@ class CommandHandlers(BaseHandler):
 
         # Parse argumen opsional: /surat_keluar atau /surat_keluar 2026 atau /surat_keluar 2026 20
         if args:
-    ***REMOVED***
+            try:
                 year = int(args[0])
             except ValueError:
                 await update.message.reply_text(
@@ -397,7 +397,7 @@ class CommandHandlers(BaseHandler):
                 )
                 return
         if len(args) > 1:
-    ***REMOVED***
+            try:
                 limit = int(args[1])
             except ValueError:
                 pass
@@ -406,7 +406,7 @@ class CommandHandlers(BaseHandler):
         await update.message.reply_text(result, parse_mode="Markdown", disable_web_page_preview=True)
 
     async def posisi_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /posisi command - search letters by position."""
+        """Handle /posisi command - search letters by position."""
         user = update.effective_user
         if not self.is_user_allowed(user.id): return
 
@@ -426,7 +426,7 @@ class CommandHandlers(BaseHandler):
         query = " ".join(args)
         results = self.bot.dashboard.search_by_position(query)
 
-***REMOVED***
+        try:
             from services.correspondence_dashboard import format_search_results
             formatted_text = format_search_results(results, f"Posisi: {query}")
         except:
@@ -435,7 +435,7 @@ class CommandHandlers(BaseHandler):
         await update.message.reply_text(formatted_text, parse_mode="Markdown", disable_web_page_preview=True)
 
     async def check_anomalies_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /check_anomalies or /anomali command (Modul 4: Proactive)."""
+        """Handle /check_anomalies or /anomali command (Modul 4: Proactive)."""
         user = update.effective_user
         if not self.is_user_allowed(user.id): return
 
@@ -444,7 +444,7 @@ class CommandHandlers(BaseHandler):
         
         status_msg = await update.message.reply_text("🔍 *Menjalankan Audit Anomali Komprehensif...*", parse_mode="Markdown")
         
-***REMOVED***
+        try:
             res_json = await self.bot.tool_executor.execute("check_anomalies", {})
             import json
             res = json.loads(res_json)
@@ -520,7 +520,7 @@ class CommandHandlers(BaseHandler):
             await status_msg.edit_text(f"{legacy_report}\n\n❌ *Error Audit:* `{str(e)}`", parse_mode="Markdown")
 
     async def reminder_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /reminder <nomor_surat> [pesan] command."""
+        """Handle /reminder <nomor_surat> [pesan] command."""
         user = update.effective_user
         if not self.is_user_allowed(user.id): return
         
@@ -551,7 +551,7 @@ class CommandHandlers(BaseHandler):
         await update.message.reply_text(msg, parse_mode="Markdown")
 
     async def sync_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /sync command - trigger ETL and internal sync."""
+        """Handle /sync command - trigger ETL and internal sync."""
         user = update.effective_user
         if not self.is_user_allowed(user.id): return
         
@@ -567,7 +567,7 @@ class CommandHandlers(BaseHandler):
             await update.message.reply_text("❌ Gagal memicu sinkronisasi. Silakan cek log sistem.")
 
     async def pics_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /pics command."""
+        """Handle /pics command."""
         user = update.effective_user
         if not self.is_user_allowed(user.id): return
         
@@ -575,7 +575,7 @@ class CommandHandlers(BaseHandler):
         await update.message.reply_text(report, parse_mode="Markdown")
 
     async def laporan_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /laporan command."""
+        """Handle /laporan command."""
         user = update.effective_user
         if not self.is_user_allowed(user.id): return
         
@@ -584,7 +584,7 @@ class CommandHandlers(BaseHandler):
         
         msg = await update.message.reply_text("⏳ Menyusun laporan, harap tunggu...")
         
-***REMOVED***
+        try:
             report = ""
             if sub == "puu":
                 # Laporan khusus PUU
@@ -602,7 +602,7 @@ class CommandHandlers(BaseHandler):
                     FROM surat_untuk_substansi_puu
                     WHERE status = 'pending'
                     ORDER BY tanggal_diterima ASC LIMIT 20
-            ***REMOVED***
+        """
                 rows = _db_query(sql)
                 report = "⏳ *LAPORAN SURAT PENDING PUU*\n"
                 report += "─────────────────────\n"
@@ -624,7 +624,7 @@ class CommandHandlers(BaseHandler):
                     FROM disposisi_distributions
                     WHERE tanggal_disposisi >= CURRENT_DATE - INTERVAL '7 days'
                     ORDER BY tanggal_disposisi DESC LIMIT 15
-            ***REMOVED***
+                    """
                 rows = _db_query(sql)
                 report = "📤 *DISTRIBUSI DISPOSISI (7 Hari Terakhir)*\n"
                 report += "─────────────────────\n"
@@ -652,13 +652,13 @@ class CommandHandlers(BaseHandler):
             formatted_err = MessageFormatter.markdown_to_telegram_html(f"❌ Gagal menyusun laporan: `{str(e)}`")
             await msg.edit_text(formatted_err, parse_mode="HTML")
     async def notif_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /notif command - show control center for notification services."""
+        """Handle /notif command - show control center for notification services."""
         user = update.effective_user
         if not self.is_user_allowed(user.id): return
         
         # Get services from DB
         services = []
-***REMOVED***
+        try:
             with get_db_conn() as conn:
                 with conn.cursor() as cur:
                     cur.execute("SELECT service_name, is_active, last_run_at, description FROM bot_service_settings ORDER BY service_name ASC")
@@ -691,7 +691,7 @@ class CommandHandlers(BaseHandler):
         await update.message.reply_text(msg, reply_markup=reply_markup, parse_mode="Markdown")
 
     async def notif_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle callback queries for notif toggles."""
+        """Handle callback queries for notif toggles."""
         query = update.callback_query
         user = query.from_user
         
@@ -704,7 +704,7 @@ class CommandHandlers(BaseHandler):
             service_name = data.replace("notif_toggle_", "")
             
             # Toggle in DB
-    ***REMOVED***
+            try:
                 with get_db_conn() as conn:
                     with conn.cursor() as cur:
                         cur.execute(

@@ -15,14 +15,14 @@ def setup_logging(
     format_str: Optional[str] = None,
     log_file: Optional[str] = None
 ) -> None:
-***REMOVED***
+    """
     Setup logging configuration.
     
-***REMOVED***
+    Args:
         level: Log level (DEBUG, INFO, WARNING, ERROR)
         format_str: Log format string
         log_file: Optional log file path
-***REMOVED***
+    """
     fmt = format_str or "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
     
     handlers = [logging.StreamHandler()]
@@ -44,15 +44,15 @@ def setup_logging(
 
 
 def validate_token(token: str) -> bool:
-***REMOVED***
+    """
     Validate Telegram bot token format.
     
-***REMOVED***
+    Args:
         token: Bot token dari @BotFather
         
     Returns:
         True jika format valid
-***REMOVED***
+    """
     if not token:
         return False
     
@@ -62,15 +62,15 @@ def validate_token(token: str) -> bool:
 
 
 def format_duration(seconds: float) -> str:
-***REMOVED***
+    """
     Format duration ke human-readable string.
     
-***REMOVED***
+    Args:
         seconds: Duration dalam seconds
         
     Returns:
         Formatted string
-***REMOVED***
+    """
     td = timedelta(seconds=int(seconds))
     
     days = td.days
@@ -91,17 +91,17 @@ def format_duration(seconds: float) -> str:
 
 
 def truncate_text(text: str, max_length: int, suffix: str = "...") -> str:
-***REMOVED***
+    """
     Truncate text ke max length.
     
-***REMOVED***
+    Args:
         text: Text to truncate
         max_length: Maximum length
         suffix: Suffix to add if truncated
         
     Returns:
         Truncated text
-***REMOVED***
+    """
     if len(text) <= max_length:
         return text
     
@@ -109,15 +109,15 @@ def truncate_text(text: str, max_length: int, suffix: str = "...") -> str:
 
 
 def escape_markdown(text: str) -> str:
-***REMOVED***
+    """
     Escape Markdown characters di text.
     
-***REMOVED***
+    Args:
         text: Text to escape
         
     Returns:
         Escaped text
-***REMOVED***
+    """
     chars = ['_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!']
     
     result = text

@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 class TaskStatus(Enum):
-***REMOVED***Task execution status."""
+    """Task execution status."""
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -27,7 +27,7 @@ class TaskStatus(Enum):
 
 @dataclass
 class WorkerTask:
-***REMOVED***Worker task structure."""
+    """Worker task structure."""
     id: str
     type: str
     payload: Dict[str, Any]
@@ -41,7 +41,7 @@ class WorkerTask:
 
 
 class BaseWorker(ABC):
-***REMOVED***
+    """
     Base class untuk background workers.
     
     Features:
@@ -49,7 +49,7 @@ class BaseWorker(ABC):
     - Chunking untuk data besar
     - Progress callbacks
     - Error handling dengan retry
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -68,7 +68,7 @@ class BaseWorker(ABC):
         self._tasks: Dict[str, WorkerTask] = {}
     
     async def start(self) -> None:
-    ***REMOVED***Start worker pool."""
+        """Start worker pool."""
         if self._running:
             return
         
@@ -81,7 +81,7 @@ class BaseWorker(ABC):
         logger.info(f"Started {self.max_workers} workers")
     
     async def stop(self) -> None:
-    ***REMOVED***Stop worker pool."""
+        """Stop worker pool."""
         self._running = False
         
         # Cancel all workers
@@ -101,19 +101,19 @@ class BaseWorker(ABC):
         payload: Dict[str, Any],
         callback: Optional[Callable] = None
     ) -> bool:
-    ***REMOVED***
+        """
         Submit task ke worker queue.
         
-    ***REMOVED***
+        Args:
             task_id: Unique task identifier
             task_type: Type of task
             payload: Task data
             callback: Optional callback untuk progress updates
             
-***REMOVED***
+        Returns:
             True jika task submitted successfully
-    ***REMOVED***
-***REMOVED***
+        """
+        try:
             task = WorkerTask(
                 id=task_id,
                 type=task_type,
@@ -131,12 +131,12 @@ class BaseWorker(ABC):
             
         except asyncio.QueueFull:
             logger.error(f"Queue full, task {task_id} rejected")
-***REMOVED***
+            return False
     
     async def _worker_loop(self) -> None:
-    ***REMOVED***Main worker loop."""
+        """Main worker loop."""
         while self._running:
-    ***REMOVED***
+            try:
                 # Get task dari queue
                 task = await asyncio.wait_for(
                     self._queue.get(),
@@ -154,12 +154,12 @@ class BaseWorker(ABC):
                 logger.error(f"Worker error: {e}", exc_info=True)
     
     async def _process_task(self, task: WorkerTask) -> None:
-    ***REMOVED***Process single task dengan retry logic."""
+        """Process single task dengan retry logic."""
         task.status = TaskStatus.RUNNING
         task.started_at = datetime.now()
         
         for attempt in range(self.retry_attempts):
-    ***REMOVED***
+            try:
                 # Execute task
                 result = await self.execute(task)
                 
@@ -191,24 +191,24 @@ class BaseWorker(ABC):
     
     @abstractmethod
     async def execute(self, task: WorkerTask) -> Any:
-    ***REMOVED***
+        """
         Execute task logic.
         
-    ***REMOVED***
+        Args:
             task: WorkerTask to execute
             
-***REMOVED***
+        Returns:
             Task result
-    ***REMOVED***
+        """
         pass
     
     def get_task_status(self, task_id: str) -> Optional[TaskStatus]:
-    ***REMOVED***Get status of task."""
+        """Get status of task."""
         task = self._tasks.get(task_id)
         return task.status if task else None
     
     def get_task_result(self, task_id: str) -> Optional[Any]:
-    ***REMOVED***Get result of completed task."""
+        """Get result of completed task."""
         task = self._tasks.get(task_id)
         return task.result if task and task.status == TaskStatus.COMPLETED else None
     
@@ -217,15 +217,15 @@ class BaseWorker(ABC):
         data: str,
         chunk_size: Optional[int] = None
     ) -> list:
-    ***REMOVED***
+        """
         Split data into chunks.
         
-    ***REMOVED***
+        Args:
             data: Data to chunk
             chunk_size: Chunk size (default: self.chunk_size)
             
-***REMOVED***
+        Returns:
             List of chunks
-    ***REMOVED***
+        """
         size = chunk_size or self.chunk_size
         return [data[i:i+size] for i in range(0, len(data), size)]

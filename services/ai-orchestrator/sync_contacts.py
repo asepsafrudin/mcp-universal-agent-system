@@ -9,11 +9,11 @@ TOKEN_FILE = "/home/aseps/MCP/config/credentials/google/token_contacts.json"
 OUTPUT_FILE = "/home/aseps/MCP/services/ai-orchestrator/rbac_contacts.json"
 
 def normalize_phone(phone):
-***REMOVED***
+    """
     Mengubah format nomor telepon ke format mutlak WhatsApp.
     Contoh: +62 812-345-678 -> 62812345678
             0812345678 -> 62812345678
-***REMOVED***
+    """
     # Hapus semua karakter non-digit (spasi, strip, plus, dll)
     cleaned = re.sub(r'\D', '', phone)
     
@@ -75,7 +75,7 @@ def main():
     # Load existing RBAC data to preserve WhatsApp-only contacts
     rbac_data = {}
     if os.path.exists(OUTPUT_FILE):
-***REMOVED***
+        try:
             with open(OUTPUT_FILE, 'r') as f:
                 rbac_data = json.load(f)
         except Exception:
@@ -162,7 +162,7 @@ def main():
                 VALUES (%s, %s, %s, %s)
                 ON CONFLICT (whatsapp_id) 
                 DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, metadata = EXCLUDED.metadata, updated_at = CURRENT_TIMESTAMP;
-        ***REMOVED***
+    """
             cur.execute(query, (wa_id, name, role, json.dumps(info)))
             inserted += 1
             

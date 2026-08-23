@@ -1,0 +1,51 @@
+{
+  "mcpServers": {
+    "mcp-core-server": {
+      "disabled": false,
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python3",
+      "args": ["-m", "servers.core.server"],
+      "env": {
+        "PYTHONPATH": "/home/aseps/MCP/services/modular-mcp",
+        "MCP_ROOT": "/home/aseps/MCP",
+        "LOG_LEVEL": "INFO"
+      }
+    },
+    "mcp-memory-server": {
+      "disabled": false,
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python3",
+      "args": ["-m", "servers.memory.server"],
+      "env": {
+        "PYTHONPATH": "/home/aseps/MCP/services/modular-mcp",
+        "MCP_ROOT": "/home/aseps/MCP",
+        "OLLAMA_URL": "http://localhost:11434",
+        "MEMORY_DB_PATH": "/home/aseps/MCP/storage/admin_data/memory_v2.db"
+      }
+    },
+    "mcp-knowledge-server": {
+      "disabled": false,
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python3",
+      "args": ["-m", "servers.knowledge.server"],
+      "env": {
+        "PYTHONPATH": "/home/aseps/MCP/services/modular-mcp",
+        "MCP_ROOT": "/home/aseps/MCP",
+        "OLLAMA_URL": "http://localhost:11434",
+        "KNOWLEDGE_DB_PATH": "/home/aseps/MCP/storage/admin_data/knowledge_v2.db",
+        "WORKSPACE_ROOT": "/home/aseps/MCP/workspace"
+      }
+    },
+    "mcp-skills-server": {
+      "disabled": false,
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python3",
+      "args": ["-m", "servers.skills.server"],
+      "env": {
+        "PYTHONPATH": "/home/aseps/MCP/services/modular-mcp",
+        "MCP_ROOT": "/home/aseps/MCP",
+        "OLLAMA_URL": "http://localhost:11434"
+      }
+    }
+  }
+}

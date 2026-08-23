@@ -30,11 +30,11 @@ from tools.office.docx_tools import write_docx, insert_image_docx, add_list_docx
 
 
 def parse_markdown(md_text: str, base_path: Path) -> List[Dict[str, Any]]:
-***REMOVED***Ubah markdown menjadi struktur konten yang dapat dipakai oleh `write_docx`.
+    """Ubah markdown menjadi struktur konten yang dapat dipakai oleh `write_docx`.
     Mengembalikan list of dict dengan kunci:
         - type: 'paragraph' | 'heading' | 'list' | 'table' | 'image'
         - data: tergantung tipe
-***REMOVED***
+    """
     html = markdown.markdown(md_text, extensions=["tables", "fenced_code", "codehilite"])
     soup = BeautifulSoup(html, "html.parser")
     content: List[Dict[str, Any]] = []
@@ -73,8 +73,8 @@ def parse_markdown(md_text: str, base_path: Path) -> List[Dict[str, Any]]:
 
 
 def build_docx(content: List[Dict[str, Any]], output_path: str) -> None:
-***REMOVED***Buat file DOCX menggunakan fungsi `write_docx` dan utilitas tambahan.
-***REMOVED***
+    """Buat file DOCX menggunakan fungsi `write_docx` dan utilitas tambahan.
+    """
     # `write_docx` menerima list of items dengan key 'type' dan 'data'.
     docx_items: List[Dict] = []
     for item in content:

@@ -10,6 +10,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[09-roadmap.md](./09-roadmap.md)**: Peta jalan pengembangan.
 - **[11-autonomous-task-scheduler.md](./11-autonomous-task-scheduler.md)**: Proposal scheduler tugas otonom.
 - **[12-legal-agent-enhancement.md](./12-legal-agent-enhancement.md)**: Peningkatan agent hukum/legal.
+- **[13-langgraph-ide-integration-plan.md](./13-langgraph-ide-integration-plan.md)**: Rencana integrasi LangGraph ke Agentic IDE (Cline/Kimi).
 - **[openhands_integration.md](./openhands_integration.md)**: Integrasi dengan OpenHands.
 - **[korespondensi-ai-injection.md](./korespondensi-ai-injection.md)**: Proposal injeksi AI pada sistem korespondensi.
 - **[spatial-ocr-intelligence-roadmap.md](./spatial-ocr-intelligence-roadmap.md)**: Roadmap kecerdasan OCR spasial & hubungan referensi.

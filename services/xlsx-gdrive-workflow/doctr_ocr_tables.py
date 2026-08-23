@@ -12,9 +12,9 @@ from typing import List, Dict, Tuple
 import os
 
 def run_doctr(image_path: str, width: int, height: int) -> List[Dict]:
-***REMOVED***
+    """
     Jalankan docTR pada gambar dan return hasil berupa geometri absolut.
-***REMOVED***
+    """
     import sys
     MCP_ROOT = "/home/aseps/MCP"
     if MCP_ROOT not in sys.path:
@@ -30,10 +30,10 @@ def run_doctr(image_path: str, width: int, height: int) -> List[Dict]:
     return adapter.extract_absolute_geometry(image_path, width, height)
 
 def extract_table_structure(result: List[Dict]) -> List[Dict]:
-***REMOVED***
+    """
     Extract tabel dari hasil DoctrUniversalAdapter.
     Adapter sudah mengembalikan data dalam format absolute geometry.
-***REMOVED***
+    """
     if not result:
         return []
     
@@ -55,10 +55,10 @@ def extract_table_structure(result: List[Dict]) -> List[Dict]:
 
 
 def group_into_rows(items: List[Dict], y_tolerance: float = 15) -> List[List[Dict]]:
-***REMOVED***
+    """
     Group OCR items ke dalam baris berdasarkan posisi Y.
     Items dengan Y yang berdekatan dianggap dalam baris yang sama.
-***REMOVED***
+    """
     if not items:
         return []
     
@@ -85,9 +85,9 @@ def group_into_rows(items: List[Dict], y_tolerance: float = 15) -> List[List[Dic
 
 
 def parse_table_rows(rows: List[List[Dict]]) -> List[Dict]:
-***REMOVED***
+    """
     Parse baris-baris tabel yang sudah digrup ke struktur rincian pembayaran.
-***REMOVED***
+    """
     rincian = []
     in_table = False
     current_item = None
@@ -175,9 +175,9 @@ def parse_table_rows(rows: List[List[Dict]]) -> List[Dict]:
 
 
 def process_image_doctr(image_path: str, json_path: str) -> Dict:
-***REMOVED***
+    """
     Process single image dengan docTR dan simpan hasil ke JSON.
-***REMOVED***
+    """
     print(f"\n🔍 docTR: {Path(image_path).name}")
     
     import cv2
@@ -261,7 +261,7 @@ def process_image_doctr(image_path: str, json_path: str) -> Dict:
 
 
 def process_all_images():
-***REMOVED***Process semua gambar dengan docTR."""
+    """Process semua gambar dengan docTR."""
     scan_dir = Path("/home/aseps/MCP/storage/arsip-data/scan")
     extracted_dir = Path("/home/aseps/MCP/storage/arsip-data/extracted")
     extracted_dir.mkdir(exist_ok=True)
@@ -277,7 +277,7 @@ def process_all_images():
     success = 0
     for png_file in png_files:
         json_path = extracted_dir / f"{png_file.stem}_structured.json"
-***REMOVED***
+        try:
             process_image_doctr(str(png_file), str(json_path))
             success += 1
         except Exception as e:

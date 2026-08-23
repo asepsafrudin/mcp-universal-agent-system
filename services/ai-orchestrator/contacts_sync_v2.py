@@ -67,7 +67,7 @@ log = logging.getLogger("contacts_sync_v2")
 
 # --- Helper functions ---
 def normalize_phone(phone: str) -> str:
-***REMOVED***Ubah format nomor telepon ke format mutlak WhatsApp (62xxx)."""
+    """Ubah format nomor telepon ke format mutlak WhatsApp (62xxx)."""
     cleaned = re.sub(r"\D", "", phone or "")
     if cleaned.startswith("0"):
         cleaned = "62" + cleaned[1:]
@@ -75,7 +75,7 @@ def normalize_phone(phone: str) -> str:
 
 
 def get_group_segment_map(service) -> dict:
-***REMOVED***Ambil mapping Google Contact Group ID → segment RBAC."""
+    """Ambil mapping Google Contact Group ID → segment RBAC."""
     log.info("⏳ Membaca Contact Groups (Label)...")
     try:
         results = service.contactGroups().list().execute()
@@ -97,7 +97,7 @@ def get_group_segment_map(service) -> dict:
 
 
 def get_google_contacts(service, group_map: dict) -> dict:
-***REMOVED***Ambil semua kontak dari Google People API, return {wa_jid: {name, segment, ...}}."""
+    """Ambil semua kontak dari Google People API, return {wa_jid: {name, segment, ...}}."""
     log.info("⏳ Membaca daftar kontak dari Google...")
     connections = []
     try:
@@ -169,7 +169,7 @@ def get_google_contacts(service, group_map: dict) -> dict:
 
 
 def load_existing_rbac_json() -> dict:
-***REMOVED***Load existing rbac_contacts.json (preserve manual edits)."""
+    """Load existing rbac_contacts.json (preserve manual edits)."""
     if not os.path.exists(RBAC_JSON_FILE):
         return {}
     try:
@@ -181,13 +181,13 @@ def load_existing_rbac_json() -> dict:
 
 
 def merge_with_existing(google_data: dict, existing_json: dict) -> dict:
-***REMOVED***Merge Google data dengan existing rbac_contacts.json.
+    """Merge Google data dengan existing rbac_contacts.json.
 
     Aturan merge:
     - Jika JID ada di kedua sumber: Google menang (lebih baru), tapi preserve `source='manual'` jika JSON ada 'manual'
     - Jika JID hanya di JSON: keep (jangan hilang) — tapi tandai source='manual'
     - Jika JID hanya di Google: tambahkan (source='google')
-***REMOVED***
+    """
     merged = dict(google_data)  # copy Google data
     new_count = 0
     updated_count = 0
@@ -215,10 +215,10 @@ def merge_with_existing(google_data: dict, existing_json: dict) -> dict:
 
 
 def upsert_to_db(contacts: dict, dry_run: bool = False) -> dict:
-***REMOVED***Upsert semua kontak ke public.member_profiles.
+    """Upsert semua kontak ke public.member_profiles.
 
     Returns: dict dengan summary {new, updated, errors}
-***REMOVED***
+    """
     if dry_run:
         log.info(f"🔍 [DRY-RUN] Would upsert {len(contacts)} kontak ke public.member_profiles")
         return {"new": 0, "updated": 0, "errors": 0, "dry_run": True}
@@ -229,9 +229,9 @@ def upsert_to_db(contacts: dict, dry_run: bool = False) -> dict:
         with conn:
             with conn.cursor() as cur:
                 for jid, info in contacts.items():
-            ***REMOVED***
+                    try:
                         cur.execute(
-                        ***REMOVED***
+                            """
                             INSERT INTO public.member_profiles
                               (whatsapp_id, name, role, segment, source, phone, email, metadata, last_synced_at, updated_at)
                             VALUES
@@ -246,7 +246,7 @@ def upsert_to_db(contacts: dict, dry_run: bool = False) -> dict:
                               last_synced_at = NOW(),
                               updated_at     = NOW()
                             RETURNING (xmax = 0) AS is_insert
-                        ***REMOVED***,
+                            """,
                             (
                                 jid,
                                 info.get("name", "Unknown"),
@@ -279,7 +279,7 @@ def upsert_to_db(contacts: dict, dry_run: bool = False) -> dict:
 
 
 def save_json_audit(contacts: dict, path: str = None) -> str:
-***REMOVED***Save snapshot ke JSON sebagai audit log (timestamped)."""
+    """Save snapshot ke JSON sebagai audit log (timestamped)."""
     if path is None:
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         audit_dir = Path("/home/aseps/MCP/storage/reports/contacts_sync")
@@ -311,7 +311,7 @@ def main():
     google_data = {}
     if not args.no_google:
         log.info("⏳ Menghubungkan ke Google People API...")
-***REMOVED***
+        try:
             creds = Credentials.from_authorized_user_file(TOKEN_FILE, SCOPES)
             service = build("people", "v1", credentials=creds)
         except Exception as e:

@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 
 
 class DocumentBot:
-***REMOVED***Telegram bot for document management"""
+    """Telegram bot for document management"""
     
     def __init__(self):
         self.db = get_db()
@@ -49,7 +49,7 @@ class DocumentBot:
         self.ai = AISummarizer()
     
     def run(self):
-    ***REMOVED***Run the bot"""
+        """Run the bot"""
         if not self.token:
             print("❌  ***REMOVED_TOKEN***not set")
             return
@@ -84,7 +84,7 @@ class DocumentBot:
         application.run_polling(allowed_updates=Update.ALL_TYPES)
     
     async def cmd_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Start command"""
+        """Start command"""
         if not update.message: return
         user = update.effective_user
         if not user: return
@@ -107,12 +107,12 @@ Bot ini membantu mengelola, mencari, dan mengarsipkan dokumen secara cerdas.
 
 📁 *Upload dokumen:*
 Kirim file langsung — AI akan otomatis membuat ringkasan dan kode arsip.
-    ***REMOVED***
+        """
         
         await update.message.reply_text(welcome_text, parse_mode='Markdown')
     
     async def cmd_help(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Help command"""
+        """Help command"""
         if not update.message: return
         help_text = """
 📖 *Panduan Penggunaan*
@@ -139,11 +139,11 @@ Bot akan otomatis mengextract text dan melabeli.
 • PERMEN - Peraturan Menteri
 • PERDA - Peraturan Daerah
 • dll
-    ***REMOVED***
+        """
         await update.message.reply_text(help_text, parse_mode='Markdown')
     
     async def cmd_search(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Search documents using FTS"""
+        """Search documents using FTS"""
         if not update.message: return
         query = ' '.join(context.args or [])
         
@@ -156,7 +156,7 @@ Bot akan otomatis mengextract text dan melabeli.
         
         await update.message.reply_text(f"🔍 Mencari: *{query}*...", parse_mode='Markdown')
         
-***REMOVED***
+        try:
             results = self.db.search_documents(query, limit=10)
             
             if not results:
@@ -180,7 +180,7 @@ Bot akan otomatis mengextract text dan melabeli.
             await update.message.reply_text("❌ Error saat mencari.")
     
     async def cmd_find(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Find documents with filters"""
+        """Find documents with filters"""
         if not update.message: return
         args = ' '.join(context.args or [])
         
@@ -204,7 +204,7 @@ Bot akan otomatis mengextract text dan melabeli.
         
         await update.message.reply_text(f"🔍 Mencari dengan filter...")
         
-***REMOVED***
+        try:
             # Build query based on filters
             results = self._find_with_filters(filters)
             
@@ -229,7 +229,7 @@ Bot akan otomatis mengextract text dan melabeli.
             await update.message.reply_text("❌ Error saat mencari.")
     
     def _find_with_filters(self, filters: Dict) -> List[Dict]:
-    ***REMOVED***Find documents with filters"""
+        """Find documents with filters"""
         conditions = ["1=1"]
         params = []
         
@@ -257,7 +257,7 @@ Bot akan otomatis mengextract text dan melabeli.
             WHERE {' AND '.join(conditions)}
             ORDER BY d.indexed_at DESC
             LIMIT 20
-    ***REMOVED***
+        """
         
         with self.db.get_cursor() as cursor:
             cursor.execute(sql, params)
@@ -266,9 +266,9 @@ Bot akan otomatis mengextract text dan melabeli.
         return results
     
     async def cmd_stats(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show statistics"""
+        """Show statistics"""
         if not update.message: return
-***REMOVED***
+        try:
             stats = self.db.get_stats()
             
             response = "📊 *Statistik Dokumen*\n\n"
@@ -292,9 +292,9 @@ Bot akan otomatis mengextract text dan melabeli.
             await update.message.reply_text("❌ Error saat mengambil statistik.")
     
     async def cmd_recent(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show recent documents"""
+        """Show recent documents"""
         if not update.message: return
-***REMOVED***
+        try:
             with self.db.get_cursor() as cursor:
                 cursor.execute("""
                     SELECT d.*, s.source_name
@@ -302,7 +302,7 @@ Bot akan otomatis mengextract text dan melabeli.
                     JOIN file_sources s ON d.source_id = s.id
                     ORDER BY d.indexed_at DESC
                     LIMIT 10
-            ***REMOVED***)
+        """)
                 results = [dict(row) for row in cursor.fetchall()]
             
             if not results:
@@ -326,7 +326,7 @@ Bot akan otomatis mengextract text dan melabeli.
             await update.message.reply_text("❌ Error saat mengambil dokumen terbaru.")
     
     async def cmd_sync(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Trigger sync (admin only)"""
+        """Trigger sync (admin only)"""
         if not update.message: return
         if not update.effective_user: return
         user_id = update.effective_user.id
@@ -337,7 +337,7 @@ Bot akan otomatis mengextract text dan melabeli.
         
         await update.message.reply_text("🔄 Memulai sinkronisasi...")
         
-***REMOVED***
+        try:
             from document_management.indexer import DocumentIndexer
             
             indexer = DocumentIndexer()
@@ -357,9 +357,9 @@ Bot akan otomatis mengextract text dan melabeli.
             await update.message.reply_text(f"❌ Error saat sinkronisasi: {e}")
     
     async def cmd_status(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Show system status"""
+        """Show system status"""
         if not update.message: return
-***REMOVED***
+        try:
             # Get sync history
             sync_history = self.db.get_sync_history(limit=3)
             
@@ -392,7 +392,7 @@ Bot akan otomatis mengextract text dan melabeli.
             await update.message.reply_text("❌ Error saat mengambil status.")
     
     async def cmd_ai(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***AI Query via MCP memory_search - STEP 1"""
+        """AI Query via MCP memory_search - STEP 1"""
         if not update.message: return
         query = ' '.join(context.args or [])
         
@@ -404,7 +404,7 @@ Bot akan otomatis mengextract text dan melabeli.
         
         await update.message.reply_text(f"🧠 AI mencari: *{query}*...", parse_mode='Markdown')
         
-***REMOVED***
+        try:
             # TODO: Real MCP integration (Step 1)
             response = f"🤖 *Hasil AI untuk:* `{query}`\n\n"
             response += "📋 MCP memory_search results coming soon...\n"
@@ -418,7 +418,7 @@ Bot akan otomatis mengextract text dan melabeli.
             await update.message.reply_text("❌ AI sedang upgrade MCP...")
     
     async def cmd_dashboard(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***PUU Korespondensi Dashboard - STEP 3"""
+        """PUU Korespondensi Dashboard - STEP 3"""
         if not update.message: return
         dashboard = """
 📊 **PUU DASHBOARD LIVE**
@@ -435,11 +435,11 @@ Bot akan otomatis mengextract text dan melabeli.
  /ai status PUU
  /search surat PUU
  /recent
-    ***REMOVED***
+        """
         await update.message.reply_text(dashboard, parse_mode='Markdown')
     
     async def cmd_feedback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Feedback handler - STEP 2 placeholder"""
+        """Feedback handler - STEP 2 placeholder"""
         if not update.message: return
         await update.message.reply_text(
             "📝 Feedback diterima! \n"
@@ -449,7 +449,7 @@ Bot akan otomatis mengextract text dan melabeli.
         )
 
     async def cmd_arsip(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Tampilkan kode arsip & ringkasan AI untuk dokumen berdasarkan ID"""
+        """Tampilkan kode arsip & ringkasan AI untuk dokumen berdasarkan ID"""
         if not update.message: return
         args = context.args or []
 
@@ -490,7 +490,7 @@ Bot akan otomatis mengextract text dan melabeli.
 
     async def handle_document(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
 
-    ***REMOVED***Handle document upload"""
+        """Handle document upload"""
         if not update.message or not update.message.document: return
         document = update.message.document
         user = update.effective_user
@@ -517,7 +517,7 @@ Bot akan otomatis mengextract text dan melabeli.
         
         await update.message.reply_text(f"📥 Menerima: {document.file_name}...")
         
-***REMOVED***
+        try:
             # Download file
             file = await context.bot.get_file(document.file_id)
             file_bytes = await file.download_as_bytearray()
@@ -590,7 +590,7 @@ Bot akan otomatis mengextract text dan melabeli.
             await update.message.reply_text(f"❌ Error: {e}")
     
     async def handle_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle callback queries"""
+        """Handle callback queries"""
         query = update.callback_query
         if not query: return
         await query.answer()
@@ -601,8 +601,8 @@ Bot akan otomatis mengextract text dan melabeli.
             await self.show_document_details(query, doc_id)
     
     async def show_document_details(self, query, doc_id: str):
-    ***REMOVED***Show document details"""
-***REMOVED***
+        """Show document details"""
+        try:
             doc = self.db.get_document_by_id(int(doc_id))
             if not doc:
                 await query.edit_message_text("❌ Dokumen tidak ditemukan.")
@@ -632,12 +632,12 @@ Bot akan otomatis mengextract text dan melabeli.
             await query.edit_message_text("❌ Error.")
     
     async def error_handler(self, update: object, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle errors"""
+        """Handle errors"""
         logger.error(f"Update {update} caused error {context.error}")
 
 
 def process_document_from_bytes(file_bytes: bytes, ext: str):
-***REMOVED***Process document from bytes using the local OCR engine"""
+    """Process document from bytes using the local OCR engine"""
     import tempfile
     
     # Save to temp file for processing
@@ -656,7 +656,7 @@ def process_document_from_bytes(file_bytes: bytes, ext: str):
 
 
 def main():
-***REMOVED***Run the bot"""
+    """Run the bot"""
     bot = DocumentBot()
     
     if not bot.token:

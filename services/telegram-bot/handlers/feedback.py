@@ -16,10 +16,10 @@ logger = logging.getLogger(__name__)
 
 
 class FeedbackHandler(BaseHandler):
-***REMOVED***Handler untuk input feedback disposisi."""
+    """Handler untuk input feedback disposisi."""
     
     def register(self):
-    ***REMOVED***Register feedback handler."""
+        """Register feedback handler."""
         handlers = [
             CommandHandler("feedback", self.feedback_command),
             CommandHandler("fb", self.feedback_command),  # Alias
@@ -31,12 +31,12 @@ class FeedbackHandler(BaseHandler):
         logger.info("Registered feedback command handlers")
     
     async def feedback_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***
+        """
         Handle /feedback command.
         
         Format: /feedback <agenda_puu> | <pic_nama> | <tanggal> | <catatan>
         Contoh: /feedback 001-I | Ahmad Fauzi | 31/03/2026 | Sudah ditandatangani
-    ***REMOVED***
+        """
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -84,7 +84,7 @@ class FeedbackHandler(BaseHandler):
         catatan = parts[3] if len(parts) > 3 else None
         
         # Validasi tanggal
-***REMOVED***
+        try:
             tanggal_autentifikasi = datetime.strptime(tanggal_str, "%d/%m/%Y").date()
         except ValueError:
             await update.message.reply_text(
@@ -96,7 +96,7 @@ class FeedbackHandler(BaseHandler):
             return
         
         # Simpan ke database
-***REMOVED***
+        try:
             import psycopg
             import sys
             from pathlib import Path
@@ -140,7 +140,7 @@ class FeedbackHandler(BaseHandler):
                     catatan = EXCLUDED.catatan,
                     updated_at = NOW()
                 RETURNING id
-        ***REMOVED***, (lembar_disposisi_id, agenda_puu, pic_nama, str(user.id),
+                  """, (lembar_disposisi_id, agenda_puu, pic_nama, str(user.id),
                   tanggal_autentifikasi, catatan))
             
             feedback_id = cur.fetchone()[0]
@@ -176,8 +176,8 @@ class FeedbackHandler(BaseHandler):
     
     async def _send_notification(self, agenda_puu: str, pic_nama: str, 
                                   tanggal_autentifikasi: date, catatan: str, user):
-    ***REMOVED***Kirim notifikasi ke admin setelah feedback disimpan."""
-***REMOVED***
+        """Kirim notifikasi ke admin setelah feedback disimpan."""
+        try:
             from integrations.korespondensi.utils import send_telegram_notification
             
             notification_text = (

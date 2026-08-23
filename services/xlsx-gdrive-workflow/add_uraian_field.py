@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def extract_uraian_from_ocr(ocr_text: str) -> str:
-***REMOVED***Ekstrak uraian/judul dari OCR text."""
+    """Ekstrak uraian/judul dari OCR text."""
     # Bersihkan karakter pipe dan whitespace
     lines = [l.strip().lstrip('|').strip() for l in ocr_text.split('\n') if l.strip()]
     
@@ -42,7 +42,7 @@ def extract_uraian_from_ocr(ocr_text: str) -> str:
 
 
 def add_uraian_to_json(json_file: Path) -> bool:
-***REMOVED***Tambahkan field uraian ke file JSON."""
+    """Tambahkan field uraian ke file JSON."""
     try:
         with open(json_file, 'r', encoding='utf-8') as f:
             data = json.load(f)
@@ -52,7 +52,7 @@ def add_uraian_to_json(json_file: Path) -> bool:
         # Sudah ada uraian? skip
         if 'uraian' in content and content['uraian']:
             print(f"  ⏭️ Skip (uraian sudah ada): {content.get('doc_id', 'unknown')}")
-***REMOVED***
+    try:
         
         # Ekstrak uraian dari raw_ocr_snippet
         ocr_text = content.get('raw_ocr_snippet', '')

@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 
 
 class ModularBotServer:
-***REMOVED***Lightweight Telegram Bot Server with MCP integration."""
+    """Lightweight Telegram Bot Server with MCP integration."""
     
     def __init__(self, config: TelegramConfig):
         self.config = config
@@ -56,8 +56,8 @@ class ModularBotServer:
         self._init_text_to_sql()
     
     def _init_text_to_sql(self):
-    ***REMOVED***Initialize Text-to-SQL service."""
-***REMOVED***
+        """Initialize Text-to-SQL service."""
+        try:
             if self.ai:
                 self.text_to_sql = TextToSQLService(ai_service=self.ai)
                 logger.info("✅ Text-to-SQL service initialized")
@@ -67,16 +67,16 @@ class ModularBotServer:
             logger.error(f"❌ Text-to-SQL init failed: {e}")
     
     def _init_ai(self):
-    ***REMOVED***Initialize AI provider."""
+        """Initialize AI provider."""
         if self.config.ai_provider == "groq" and GROQ_AVAILABLE and self.config.groq_api_key:
-    ***REMOVED***
+            try:
                 self.ai = GroqAI(self.config.groq_api_key, self.config.groq_model)
                 self.ai_type = "groq"
                 logger.info(f"✅ Groq AI: {self.config.groq_model}")
             except Exception as e:
                 logger.error(f"❌ Groq init failed: {e}")
         elif self.config.ai_provider == "gemini" and GEMINI_AVAILABLE and self.config.gemini_api_key:
-    ***REMOVED***
+            try:
                 self.ai = GeminiAI(self.config.gemini_api_key, self.config.gemini_model)
                 self.ai_type = "gemini"
                 logger.info(f"✅ Gemini AI: {self.config.gemini_model}")
@@ -84,11 +84,11 @@ class ModularBotServer:
                 logger.error(f"❌ Gemini init failed: {e}")
     
     def is_allowed(self, user_id: int) -> bool:
-    ***REMOVED***Check user authorization."""
+        """Check user authorization."""
         return not self.config.allowed_users or user_id in self.config.allowed_users
     
     def _build_keyboard(self, buttons: list) -> InlineKeyboardMarkup:
-    ***REMOVED***Build inline keyboard from button list."""
+        """Build inline keyboard from button list."""
         keyboard = []
         for row in buttons:
             keyboard.append([InlineKeyboardButton(text, callback_data=data) for text, data in row])
@@ -99,7 +99,7 @@ class ModularBotServer:
     # ═══════════════════════════════════════════════════════════
     
     async def cmd_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /start command."""
+        """Handle /start command."""
         user = update.effective_user
         if not self.is_allowed(user.id):
             await update.message.reply_text("⛔ *Akses Ditolak*", parse_mode="Markdown")
@@ -112,7 +112,7 @@ class ModularBotServer:
         await update.message.reply_text(text, parse_mode="Markdown", reply_markup=keyboard)
     
     async def cmd_status(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /status command."""
+        """Handle /status command."""
         import platform
         ai_status = "🟢" if self.ai else "🔴"
         mcp_status = "🟢" if self.mcp.is_available else "🔴"
@@ -121,7 +121,7 @@ class ModularBotServer:
         # Get knowledge stats if available
         kb_info = ""
         if self.knowledge.is_available:
-    ***REMOVED***
+            try:
                 stats = await self.knowledge.get_stats()
                 total_docs = stats.get('total_documents', 0)
                 kb_info = f" ({total_docs} docs)"
@@ -140,14 +140,14 @@ class ModularBotServer:
         await update.message.reply_text(text, parse_mode="Markdown")
     
     async def cmd_clear(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /clear command."""
+        """Handle /clear command."""
         user = update.effective_user
         if self.ai:
             self.ai.reset(user.id)
         await update.message.reply_text("🧹 *Konteks direset*", parse_mode="Markdown")
     
     async def cmd_help(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /help command."""
+        """Handle /help command."""
         text = (
             "📖 *Bantuan*\n\n"
             "*Commands Umum:*\n"
@@ -169,7 +169,7 @@ class ModularBotServer:
         await update.message.reply_text(text, parse_mode="Markdown")
     
     async def cmd_ask(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /ask command - Semantic search di knowledge base."""
+        """Handle /ask command - Semantic search di knowledge base."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -205,7 +205,7 @@ class ModularBotServer:
             parse_mode="Markdown"
         )
         
-***REMOVED***
+        try:
             # Perform semantic search
             results = await self.knowledge.semantic_search(
                 query=query,
@@ -246,7 +246,7 @@ class ModularBotServer:
             )
     
     async def cmd_sql(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /sql command - Query database SQL."""
+        """Handle /sql command - Query database SQL."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -282,7 +282,7 @@ class ModularBotServer:
             parse_mode="Markdown"
         )
         
-***REMOVED***
+        try:
             # Execute SQL query
             result = await self.knowledge.sql_query(query)
             
@@ -342,7 +342,7 @@ class ModularBotServer:
             )
     
     async def cmd_knowledge(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /knowledge command - Knowledge base info."""
+        """Handle /knowledge command - Knowledge base info."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -356,7 +356,7 @@ class ModularBotServer:
             )
             return
         
-***REMOVED***
+        try:
             stats = await self.knowledge.get_stats()
             namespaces = await self.knowledge.list_namespaces()
             
@@ -386,7 +386,7 @@ class ModularBotServer:
             )
     
     async def cmd_cline(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /cline command - Forward to Cline Agent."""
+        """Handle /cline command - Forward to Cline Agent."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -417,7 +417,7 @@ class ModularBotServer:
         )
         
         # Save to file storage (primary) dan MCP (backup jika available)
-***REMOVED***
+        try:
             # Save ke file storage
             file_storage.save_message(
                 key=message_key,
@@ -438,7 +438,7 @@ class ModularBotServer:
             
             # Backup ke MCP jika available
             if self.mcp.is_available:
-        ***REMOVED***
+                try:
                     await self.mcp.save_memory(
                         key=message_key,
                         content=message_text,
@@ -466,7 +466,7 @@ class ModularBotServer:
             )
     
     async def cmd_query(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /query command - Text-to-SQL natural language query."""
+        """Handle /query command - Text-to-SQL natural language query."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -513,7 +513,7 @@ class ModularBotServer:
             parse_mode="Markdown"
         )
         
-***REMOVED***
+        try:
             # Execute natural language query
             result = await self.text_to_sql.execute_natural_query(
                 question=question,
@@ -538,8 +538,8 @@ class ModularBotServer:
             )
     
     async def _notify_cline_new_message(self, user, message_text: str, message_key: str):
-    ***REMOVED***Buat notifikasi untuk Cline agent."""
-***REMOVED***
+        """Buat notifikasi untuk Cline agent."""
+        try:
             # Simpan notifikasi khusus untuk Cline
             await self.mcp.save_memory(
                 key=f"cline_notification_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}",
@@ -558,8 +558,8 @@ class ModularBotServer:
             logger.warning(f"⚠️ Failed to create Cline notification: {e}")
     
     async def _save_chat_to_knowledge(self, user, message: str, response: str):
-    ***REMOVED***Save chat interaction to knowledge base for future context."""
-***REMOVED***
+        """Save chat interaction to knowledge base for future context."""
+        try:
             # Only save if it's a meaningful interaction
             if len(message) < 10 or len(response) < 20:
                 return
@@ -575,7 +575,7 @@ class ModularBotServer:
                     await conn.execute("""
                         INSERT INTO knowledge_documents (id, content, embedding, metadata, namespace)
                         VALUES ($1, $2, $3::vector, $4, $5)
-                ***REMOVED***, 
+        """,
                         f"chat_{user.id}_{datetime.now().strftime('%Y%m%d%H%M%S')}",
                         f"Q: {message}\nA: {response}",
                         embedding_str,
@@ -596,7 +596,7 @@ class ModularBotServer:
     # ═══════════════════════════════════════════════════════════
     
     async def handle_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle all callback queries with modern UI."""
+        """Handle all callback queries with modern UI."""
         query = update.callback_query
         await query.answer()
         
@@ -704,7 +704,7 @@ class ModularBotServer:
     # ═══════════════════════════════════════════════════════════
     
     async def handle_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle text messages with AI streaming."""
+        """Handle text messages with AI streaming."""
         user = update.effective_user
         message = update.message.text
         
@@ -728,13 +728,13 @@ class ModularBotServer:
         # Send thinking message
         thinking = await update.message.reply_text("🤔 *Sedang memproses...*", parse_mode="Markdown")
         
-***REMOVED***
+        try:
             # Get context from Knowledge Base + MCP
             context_parts = []
             
             # 1. Search Knowledge Base
             if self.knowledge.is_available:
-        ***REMOVED***
+                try:
                     kb_context = await self.knowledge.get_context_for_query(message)
                     if kb_context:
                         context_parts.append(kb_context)
@@ -744,7 +744,7 @@ class ModularBotServer:
             
             # 2. Search MCP Memory
             if self.mcp.is_available:
-        ***REMOVED***
+                try:
                     memories = await self.mcp.search_context(message, limit=3)
                     if memories:
                         mcp_context = "\n\n".join([m.get("content", "") for m in memories])
@@ -768,7 +768,7 @@ class ModularBotServer:
                 # Rate limiting: update setiap 15 chunks atau 100 karakter
                 if chunk_count >= 15 or len(full) - len(last) >= 100:
                     if full != last and len(full) > len(last):
-                ***REMOVED***
+                        try:
                             await thinking.edit_text(full[:4096])
                             last = full
                             chunk_count = 0
@@ -783,7 +783,7 @@ class ModularBotServer:
             
             # Final update
             if full != last:
-        ***REMOVED***
+                try:
                     await thinking.edit_text(full[:4096])
                 except Exception:
                     # Jika edit gagal, kirim sebagai pesan baru
@@ -791,7 +791,7 @@ class ModularBotServer:
             
             # Save to MCP Memory (LTM)
             if self.mcp.is_available:
-        ***REMOVED***
+                try:
                     memory_key = f"telegram_chat_{user.id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
                     await self.mcp.save_memory(
                         key=memory_key,
@@ -811,7 +811,7 @@ class ModularBotServer:
             
             # Also save to Knowledge Base if enabled
             if self.knowledge.is_available:
-        ***REMOVED***
+                try:
                     # Save chat summary to knowledge base for future RAG
                     await self._save_chat_to_knowledge(user, message, full)
                 except Exception as kb_err:
@@ -821,7 +821,7 @@ class ModularBotServer:
         
         except Exception as e:
             logger.error(f"❌ Error processing message: {e}", exc_info=True)
-    ***REMOVED***
+            try:
                 await thinking.edit_text(
                     "❌ *Maaf, terjadi kesalahan*\n\n"
                     "Silakan coba lagi dalam beberapa saat.",
@@ -829,7 +829,7 @@ class ModularBotServer:
                 )
             except Exception:
                 # Jika edit juga gagal, coba kirim pesan baru
-        ***REMOVED***
+                try:
                     await update.message.reply_text(
                         "❌ Maaf, terjadi kesalahan saat memproses pesan.",
                         parse_mode="Markdown"
@@ -842,7 +842,7 @@ class ModularBotServer:
     # ═══════════════════════════════════════════════════════════
     
     def setup(self):
-    ***REMOVED***Setup handlers."""
+        """Setup handlers."""
         self.app = Application.builder().token(self.config.bot_token).build()
         
         # Commands
@@ -867,7 +867,7 @@ class ModularBotServer:
         logger.info("✅ Handlers registered")
     
     async def run(self):
-    ***REMOVED***Run the bot."""
+        """Run the bot."""
         self.setup()
         
         # Initialize Knowledge Service
@@ -892,7 +892,7 @@ class ModularBotServer:
         
         logger.info("🚀 Bot is running!")
         
-***REMOVED***
+        try:
             while True:
                 await asyncio.sleep(1)
         except KeyboardInterrupt:
@@ -904,7 +904,7 @@ class ModularBotServer:
 
 
 async def main():
-***REMOVED***Main entry point."""
+    """Main entry point."""
     config = TelegramConfig.from_env()
     bot = ModularBotServer(config)
     await bot.run()

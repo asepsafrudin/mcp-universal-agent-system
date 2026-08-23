@@ -19,16 +19,16 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class WebhookConfig:
-***REMOVED***Webhook-specific configuration."""
+    """Webhook-specific configuration."""
     url: Optional[str] = None
     port: int = 8443
     host: str = "0.0.0.0"
     path: str = "/webhook"
     secret_token: Optional[str] = None
     
-***REMOVED***
+    @classmethod
     def from_env(cls) -> "WebhookConfig":
-    ***REMOVED***Load webhook config from environment."""
+        """Load webhook config from environment."""
         return cls(
             url=os.getenv("TELEGRAM_WEBHOOK_URL"),
             port=int(os.getenv("TELEGRAM_WEBHOOK_PORT", "8443")),
@@ -40,7 +40,7 @@ class WebhookConfig:
 
 @dataclass
 class AIConfig:
-***REMOVED***AI provider configuration."""
+    """AI provider configuration."""
     provider: AIProvider = AIProvider.GROQ
     groq_api_key: Optional[str] = None
     groq_model: str = "qwen/qwen3-32b"
@@ -54,9 +54,9 @@ class AIConfig:
     max_tokens: int = 4096
     streaming: bool = True
     
-***REMOVED***
+    @classmethod
     def from_env(cls) -> "AIConfig":
-    ***REMOVED***Load AI config from environment."""
+        """Load AI config from environment."""
         provider = AIProvider(os.getenv("AI_PROVIDER", "groq"))
         
         return cls(
@@ -77,20 +77,20 @@ class AIConfig:
 
 @dataclass
 class SecurityConfig:
-***REMOVED***Security and access control configuration."""
+    """Security and access control configuration."""
     allowed_users: List[int] = field(default_factory=list)
     allowed_chats: List[int] = field(default_factory=list)
     admin_users: List[int] = field(default_factory=list)
     require_username: bool = False
     block_new_users: bool = False
     
-***REMOVED***
+    @classmethod
     def from_env(cls) -> "SecurityConfig":
-    ***REMOVED***Load security config from environment."""
+        """Load security config from environment."""
         def parse_id_list(value: str) -> List[int]:
             if not value:
                 return []
-    ***REMOVED***
+            try:
                 return [int(uid.strip()) for uid in value.split(",") if uid.strip()]
             except ValueError:
                 logger.warning(f"Invalid ID list format: {value}")
@@ -107,7 +107,7 @@ class SecurityConfig:
 
 @dataclass
 class WorkerConfig:
-***REMOVED***Worker and queue configuration."""
+    """Worker and queue configuration."""
     enabled: bool = True
     max_workers: int = 4
     queue_size: int = 1000
@@ -116,9 +116,9 @@ class WorkerConfig:
     retry_delay: float = 1.0
     chunk_size: int = 4000
     
-***REMOVED***
+    @classmethod
     def from_env(cls) -> "WorkerConfig":
-    ***REMOVED***Load worker config from environment."""
+        """Load worker config from environment."""
         return cls(
             enabled=os.getenv("WORKER_ENABLED", "true").lower() == "true",
             max_workers=int(os.getenv("WORKER_MAX_THREADS", "4")),
@@ -132,16 +132,16 @@ class WorkerConfig:
 
 @dataclass
 class LoggingConfig:
-***REMOVED***Logging configuration."""
+    """Logging configuration."""
     level: str = "INFO"
     format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
     file: Optional[str] = None
     max_bytes: int = 10 * 1024 * 1024  # 10MB
     backup_count: int = 5
     
-***REMOVED***
+    @classmethod
     def from_env(cls) -> "LoggingConfig":
-    ***REMOVED***Load logging config from environment."""
+        """Load logging config from environment."""
         return cls(
             level=os.getenv("TELEGRAM_LOG_LEVEL", "INFO"),
             format=os.getenv("TELEGRAM_LOG_FORMAT", 
@@ -154,12 +154,12 @@ class LoggingConfig:
 
 @dataclass
 class TelegramConfig:
-***REMOVED***
+    """
     Main configuration class for Telegram Bot.
     
     Aggregates all sub-configurations dan menyediakan
     validasi serta factory methods.
-***REMOVED***
+    """
     bot_token: str
     mode: TelegramMode = TelegramMode.POLLING
     mcp_server_url: str = "http://localhost:8000"
@@ -170,7 +170,7 @@ class TelegramConfig:
     logging: LoggingConfig = field(default_factory=LoggingConfig)
     
     def __post_init__(self):
-    ***REMOVED***Validate configuration."""
+        """Validate configuration."""
         if not self.bot_token:
             raise ValueError(" ***REMOVED_TOKEN***is required")
         
@@ -180,20 +180,20 @@ class TelegramConfig:
         if self.mode == TelegramMode.WEBHOOK and not self.webhook.url:
             raise ValueError("TELEGRAM_WEBHOOK_URL required for webhook mode")
     
-***REMOVED***
+    @classmethod
     def from_env(cls, env_file: Optional[str] = None) -> "TelegramConfig":
-    ***REMOVED***
+        """
         Load configuration from environment variables.
         
-    ***REMOVED***
+        Args:
             env_file: Optional path to .env file
             
-***REMOVED***
+        Returns:
             TelegramConfig instance
             
-***REMOVED***
+        Args:
             ValueError: If required variables missing
-    ***REMOVED***
+        """
         if env_file:
             loaded_files = load_runtime_secrets([env_file])
         else:
@@ -225,7 +225,7 @@ class TelegramConfig:
         )
     
     def to_dict(self) -> Dict[str, Any]:
-    ***REMOVED***Convert configuration to dictionary (excluding sensitive data)."""
+        """Convert configuration to dictionary (excluding sensitive data)."""
         return {
             "mode": self.mode.value,
             "mcp_server_url": self.mcp_server_url,
@@ -262,7 +262,7 @@ class TelegramConfig:
         }
     
     def is_user_allowed(self, user_id: int) -> bool:
-    ***REMOVED***Check if user is in allowed list."""
+        """Check if user is in allowed list."""
         # Admins are always allowed
         if self.is_admin(user_id):
             return True
@@ -270,10 +270,9 @@ class TelegramConfig:
         if not self.security.allowed_users:
             # Security default: If no whitelist, deny access
             logger.warning(f"⚠️ Access denied for {user_id}: No TELEGRAM_ALLOWED_USERS configured.")
-***REMOVED***
+            return False
             
         return user_id in self.security.allowed_users
     
     def is_admin(self, user_id: int) -> bool:
-    ***REMOVED***Check if user is admin."""
         return user_id in self.security.admin_users

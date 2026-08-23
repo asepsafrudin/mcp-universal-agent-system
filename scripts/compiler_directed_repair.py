@@ -11,7 +11,7 @@ import sys
 import argparse
 from pathlib import Path
 
-TOKEN = "***REMOVED***"
+    """EMOVED***"
 Q3 = '"""'
 INTENTIONAL = ("REMOVED_SECRET", "REMOVED_DB_URL", "REMOVED_TOKEN")
 

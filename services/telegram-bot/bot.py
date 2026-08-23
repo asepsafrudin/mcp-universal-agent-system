@@ -38,7 +38,7 @@ from services.correspondence_dashboard import get_db_conn
 logger = logging.getLogger(__name__)
 
 class TelegramBot:
-***REMOVED***
+    """
     Main Telegram Bot class.
     
     Features:
@@ -46,15 +46,15 @@ class TelegramBot:
     - MCP integration untuk AI dan memory
     - Worker support untuk background tasks
     - Middleware untuk auth dan rate limiting
-***REMOVED***
+    """
     
     def __init__(self, config: Optional[TelegramConfig] = None):
-    ***REMOVED***
+        """
         Initialize bot.
         
-    ***REMOVED***
+        Args:
             config: Bot configuration (loaded from env jika None)
-    ***REMOVED***
+        """
         # Load config
         self.config = config or TelegramConfig.from_env()
         
@@ -131,13 +131,13 @@ class TelegramBot:
         self._running = False
     
     async def initialize(self) -> bool:
-    ***REMOVED***
+        """
         Initialize all components.
         
-***REMOVED***
+        Returns:
             True jika initialization berhasil
-    ***REMOVED***
-***REMOVED***
+        """
+        try:
             # Initialize MCP
             mcp_ok = await self.mcp.initialize()
             if not mcp_ok:
@@ -177,10 +177,10 @@ class TelegramBot:
             
         except Exception as e:
             logger.error(f"❌ Failed to initialize bot: {e}", exc_info=True)
-***REMOVED***
+            return False
     
     async def start(self) -> None:
-    ***REMOVED***Start bot."""
+        """Start bot."""
         if not await self.initialize():
             raise RuntimeError("Bot initialization failed")
         
@@ -197,7 +197,7 @@ class TelegramBot:
             await self._start_webhook()
     
     async def _start_polling(self) -> None:
-    ***REMOVED***Start dalam polling mode."""
+        """Start dalam polling mode."""
         logger.info("🔄 Starting bot in polling mode...")
         
         await self.application.initialize()
@@ -207,7 +207,7 @@ class TelegramBot:
         logger.info("✅ Bot is running! Press Ctrl+C to stop.")
         
         # Keep running
-***REMOVED***
+        try:
             while self._running:
                 await asyncio.sleep(1)
         except asyncio.CancelledError:
@@ -216,7 +216,7 @@ class TelegramBot:
             await self.stop()
     
     async def _start_webhook(self) -> None:
-    ***REMOVED***Start dalam webhook mode."""
+        """Start dalam webhook mode."""
         logger.info(f"🌐 Starting bot in webhook mode on port {self.config.webhook.port}...")
         
         await self.application.initialize()
@@ -236,7 +236,7 @@ class TelegramBot:
         
         logger.info(f"✅ Webhook server running on port {self.config.webhook.port}")
         
-***REMOVED***
+        try:
             while self._running:
                 await asyncio.sleep(1)
         except asyncio.CancelledError:
@@ -245,7 +245,7 @@ class TelegramBot:
             await self.stop()
 
     async def setup_commands(self) -> None:
-    ***REMOVED***Register official commands with Telegram (Bot Menu)."""
+        """Register official commands with Telegram (Bot Menu)."""
         commands = [
             BotCommand("start", "Mulai percakapan"),
             BotCommand("dashboard", "Ringkasan korespondensi interaktif"),
@@ -258,15 +258,15 @@ class TelegramBot:
             BotCommand("status", "Cek status kesehatan sistem"),
             BotCommand("help", "Panduan penggunaan bot")
         ]
-***REMOVED***
+        try:
             await self.application.bot.set_my_commands(commands)
             logger.info("✅ Telegram menu commands registered")
         except Exception as e:
             logger.error(f"❌ Failed to register commands: {e}")
 
     async def _get_service_setting(self, name: str) -> Dict[str, Any]:
-    ***REMOVED***Ambil setting layanan dari database."""
-***REMOVED***
+        """Ambil setting layanan dari database."""
+        try:
             with get_db_conn() as conn:
                 with conn.cursor() as cur:
                     cur.execute(
@@ -281,8 +281,8 @@ class TelegramBot:
         return {"active": True, "interval": 300} # Default
 
     async def _update_service_last_run(self, name: str) -> None:
-    ***REMOVED***Update timestamp jalan terakhir layanan."""
-***REMOVED***
+        """Update timestamp jalan terakhir layanan."""
+        try:
             with get_db_conn() as conn:
                 with conn.cursor() as cur:
                     cur.execute(
@@ -293,7 +293,7 @@ class TelegramBot:
         except Exception: pass
     
     async def stop(self) -> None:
-    ***REMOVED***Stop bot."""
+        """Stop bot."""
         logger.info("🛑 Stopping bot...")
         self._running = False
         
@@ -312,14 +312,14 @@ class TelegramBot:
         logger.info("✅ Bot stopped")
 
     async def _run_periodic_tasks(self) -> None:
-    ***REMOVED***Background loop untuk tugas periodik (Modul 4: Proactive Anomaly Alert)."""
+        """Background loop untuk tugas periodik (Modul 4: Proactive Anomaly Alert)."""
         logger.info("🕒 Proactive Anomaly Alert loop started")
         
         # Jeda awal agar bot benar-benar online
         await asyncio.sleep(45)
         
         while self._running:
-    ***REMOVED***
+            try:
                 # Check control center
                 setting = await self._get_service_setting("anomaly")
                 if not setting["active"]:
@@ -398,7 +398,7 @@ class TelegramBot:
                         admin_ids = self.config.security.admin_users
                         if admin_ids:
                             for admin_id in admin_ids:
-                        ***REMOVED***
+                                try:
                                     await self.application.bot.send_message(
                                         chat_id=admin_id,
                                         text=msg,
@@ -424,14 +424,14 @@ class TelegramBot:
             await asyncio.sleep(setting.get("interval", 43200))
 
     async def _run_ingestor_notifications(self) -> None:
-    ***REMOVED***Loop untuk mengirim notifikasi dokumen baru yang berhasil diarsip."""
+        """Loop untuk mengirim notifikasi dokumen baru yang berhasil diarsip."""
         logger.info("📡 Ingestor notification loop started")
         
         # Jeda awal
         await asyncio.sleep(10)
         
         while self._running:
-    ***REMOVED***
+            try:
                 # Check control center
                 setting = await self._get_service_setting("ingestor")
                 if not setting["active"]:
@@ -445,10 +445,10 @@ class TelegramBot:
                     WHERE status = 'FINAL' AND notified_at IS NULL
                     ORDER BY processed_at ASC
                     LIMIT 20
-            ***REMOVED***
+                """
                 
                 results = []
-        ***REMOVED***
+                try:
                     with get_db_conn() as conn:
                         with conn.cursor() as cur:
                             cur.execute(sql)
@@ -477,7 +477,7 @@ class TelegramBot:
 
                         if admin_ids:
                             for admin_id in admin_ids:
-                        ***REMOVED***
+                                try:
                                     await self.application.bot.send_message(
                                         chat_id=admin_id,
                                         text=msg,
@@ -486,7 +486,7 @@ class TelegramBot:
                                 except Exception: pass
                         
                         # Mark as notified in database
-                ***REMOVED***
+                        try:
                             with get_db_conn() as conn:
                                 with conn.cursor() as cur:
                                     cur.execute(
@@ -509,12 +509,12 @@ class TelegramBot:
                 await asyncio.sleep(60)
                 
     async def _run_scheduler_notifications(self) -> None:
-    ***REMOVED***Loop untuk pengingat jadwal (Modul 2)."""
+        """Loop untuk pengingat jadwal (Modul 2)."""
         logger.info("⏰ Scheduler notification loop started")
         await asyncio.sleep(30)
         
         while self._running:
-    ***REMOVED***
+            try:
                 setting = await self._get_service_setting("scheduler")
                 if not setting["active"]:
                     await asyncio.sleep(300)
@@ -530,7 +530,7 @@ class TelegramBot:
                 await asyncio.sleep(300)
 
     def get_stats(self) -> Dict[str, Any]:
-    ***REMOVED***Get bot statistics."""
+        """Get bot statistics."""
         return {
             "running": self._running,
             "mode": self.config.mode.value,

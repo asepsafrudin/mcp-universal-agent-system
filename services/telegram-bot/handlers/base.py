@@ -16,14 +16,14 @@ logger = logging.getLogger(__name__)
 
 
 class BaseHandler(ABC):
-***REMOVED***
+    """
     Base class untuk semua handlers.
     
     Features:
     - Access ke bot instance dan services
     - Common error handling
     - Logging integration
-***REMOVED***
+    """
     
     def __init__(self, bot: "TelegramBot"):
         self.bot = bot
@@ -35,15 +35,15 @@ class BaseHandler(ABC):
         self.messaging_service = bot.messaging_service
     
     def is_user_allowed(self, user_id: int) -> bool:
-    ***REMOVED***Check if user is allowed."""
+        """Check if user is allowed."""
         return self.config.is_user_allowed(user_id)
     
     def is_admin(self, user_id: int) -> bool:
-    ***REMOVED***Check if user is admin."""
+        """Check if user is admin."""
         return self.config.is_admin(user_id)
     
     async def send_message(self, chat_id: int, text: str, **kwargs):
-    ***REMOVED***Helper untuk send message."""
+        """Helper untuk send message."""
         return await self.bot.application.bot.send_message(
             chat_id=chat_id,
             text=text,
@@ -52,5 +52,5 @@ class BaseHandler(ABC):
     
     @abstractmethod
     def register(self):
-    ***REMOVED***Register handlers ke application."""
+        """Register handlers ke application."""
         pass

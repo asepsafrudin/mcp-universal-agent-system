@@ -19,7 +19,7 @@ from integrations.telegram import TelegramBot, TelegramConfig
 
 
 async def main():
-***REMOVED***Main entry point."""
+    """Main entry point."""
     parser = argparse.ArgumentParser(description="Telegram Bot for MCP")
     parser.add_argument(
         "--config",

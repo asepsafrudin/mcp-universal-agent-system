@@ -89,7 +89,7 @@ for _k, _v in _DARI_RAW.items():
 
 
 def map_dari(dari: str) -> str:
-***REMOVED***Kembalikan nama lengkap dari kode DARI, fallback ke nilai asli."""
+    """Kembalikan nama lengkap dari kode DARI, fallback ke nilai asli."""
     if not dari:
         return ""
     norm = re.sub(r'[\s\.]+', ' ', dari.strip().upper()).strip()
@@ -109,7 +109,7 @@ BULAN_MAP = {
 
 
 def parse_date(val: Any) -> Optional[date]:
-***REMOVED***Parse tanggal multi-format termasuk bahasa Indonesia dan datetime dengan timestamp."""
+    """Parse tanggal multi-format termasuk bahasa Indonesia dan datetime dengan timestamp."""
     if val is None:
         return None
     if isinstance(val, (datetime, date)):
@@ -132,7 +132,7 @@ def parse_date(val: Any) -> Optional[date]:
     clean = re.sub(r"[^0-9]", "/", up)
     clean = re.sub(r"/+", "/", clean).strip("/")
     for fmt in ("%d/%m/%Y", "%d/%m/%y", "%Y/%m/%d", "%m/%d/%Y"):
-***REMOVED***
+        try:
             dt = datetime.strptime(clean, fmt)
             if dt.year < 100:
                 dt = dt.replace(year=dt.year + 2000)
@@ -143,13 +143,13 @@ def parse_date(val: Any) -> Optional[date]:
 
 
 def parse_posisi_date(posisi_str: str, fallback_year: int = 2026) -> Optional[datetime]:
-***REMOVED***Ekstrak tanggal dari string posisi (mis: 'PUU 17/3' -> 2026-03-17)."""
+    """Ekstrak tanggal dari string posisi (mis: 'PUU 17/3' -> 2026-03-17)."""
     if not posisi_str:
         return None
     # Cari pola dd/mm atau dd/m atau d/m (mis: 17/3, 2/4)
     m = re.search(r'(\d{1,2})\s*/\s*(\d{1,2})', posisi_str)
     if m:
-***REMOVED***
+        try:
             day, month = int(m.group(1)), int(m.group(2))
             # Sesuaikan tahun jika Desember -> 2025
             year = fallback_year - 1 if month == 12 else fallback_year
@@ -160,7 +160,7 @@ def parse_posisi_date(posisi_str: str, fallback_year: int = 2026) -> Optional[da
 
 
 def make_unique_id(no_agenda: str, nomor_nd: str) -> str:
-***REMOVED***
+    """
     Buat ID stabil dari gabungan NO AGENDA + NOMOR ND.
     
     Menggunakan no_agenda + nomor_nd karena:
@@ -171,7 +171,7 @@ def make_unique_id(no_agenda: str, nomor_nd: str) -> str:
     Contoh:
     - no_agenda="0097", nomor_nd="500.5/40/SD/SUPD II" → "0097_500.5/40/sd/supd ii"
     - no_agenda="0120", nomor_nd="500.5/40/SD/SUPD II" → "0120_500.5/40/sd/supd ii"
-***REMOVED***
+    """
     agenda_part = str(no_agenda).strip() if no_agenda else "NOAGENDA"
     nd_part = str(nomor_nd).strip() if nomor_nd else "NOND"
     raw = f"{agenda_part}_{nd_part}".lower()
@@ -181,7 +181,7 @@ def make_unique_id(no_agenda: str, nomor_nd: str) -> str:
 
 
 def extract_agenda(disposisi: str) -> Optional[str]:
-***REMOVED***Ekstrak nomor agenda dari teks disposisi."""
+    """Ekstrak nomor agenda dari teks disposisi."""
     if not disposisi:
         return None
     m = AGENDA_REGEX.search(disposisi)
@@ -189,18 +189,18 @@ def extract_agenda(disposisi: str) -> Optional[str]:
 
 
 def is_surat_keluar_puu(nomor_nd: str) -> bool:
-***REMOVED***Cek apakah surat adalah surat keluar PUU."""
+    """Cek apakah surat adalah surat keluar PUU."""
     import re as _r
     return bool(_r.search(r'/\s*PUU\s*$', nomor_nd.strip(), _r.IGNORECASE))
 
 
 def is_puu_row(dari: str, posisi: str, nomor_nd: str = "", disposisi: str = "") -> Tuple[bool, str, bool]:
-***REMOVED***
+    """
     Tentukan apakah baris ini masuk kategori PUU berdasarkan kondisi:
     1. Surat Keluar: ND mengandung /PUU (robust regex)
     2. Surat Masuk (DARI): Jika pengirim adalah PUU
     3. Surat Masuk (Flow): Jika ada tanda registrasi & posisi di PUU
-***REMOVED***
+    """
     import re as _r
     nomor_nd_clean = (nomor_nd or "").strip()
     dari_up = (dari or "").upper().strip()
@@ -231,7 +231,7 @@ def is_puu_row(dari: str, posisi: str, nomor_nd: str = "", disposisi: str = "") 
 
 
 def fetch_sheet_data(spreadsheet_id: str, sheet_name: str) -> List[List[Any]]:
-***REMOVED***Fetch raw data dari Google Sheets."""
+    """Fetch raw data dari Google Sheets."""
     from integrations.google_workspace.client import get_google_client  # type: ignore
     client = get_google_client()
     svc = client.sheets
@@ -244,7 +244,7 @@ def fetch_sheet_data(spreadsheet_id: str, sheet_name: str) -> List[List[Any]]:
 
 
 def normalize_header(header: List[str]) -> Dict[str, int]:
-***REMOVED***Buat mapping nama kolom ke index, case-insensitive."""
+    """Buat mapping nama kolom ke index, case-insensitive."""
     mapping = {}
     for i, h in enumerate(header):
         h_clean = str(h).strip().upper()
@@ -340,7 +340,7 @@ def process_source(
 
             # Upsert ke raw_pool dengan identitas unit resmi
             cur.execute(
-            ***REMOVED***
+    """
                 INSERT INTO korespondensi_raw_pool (
                     unique_id, no_agenda, tanggal, nomor_nd,
                     dari, hal, posisi, disposisi,
@@ -363,7 +363,7 @@ def process_source(
                     data_group            = EXCLUDED.data_group,
                     updated_at            = NOW()
                 RETURNING id, (xmax = 0) AS is_insert
-            ***REMOVED***,
+    Returns:
                 (
                     unique_id, no_agenda_val,
                     tanggal.isoformat() if tanggal else None,
@@ -411,7 +411,7 @@ def process_source(
                         posisi = EXCLUDED.posisi,
                         updated_at = NOW()
                     RETURNING id
-            ***REMOVED***, (unique_id, tanggal.isoformat() if tanggal else None,
+    Returns:
                       nomor_nd_raw, dari_val, hal_val, reason, raw_id, refined_status_keluar, posisi_val))
                 vault_id = cur.fetchone()[0]
                 
@@ -422,7 +422,7 @@ def process_source(
                     cur.execute("""
                         INSERT INTO vault_events (letter_id, event_type, event_value, event_at)
                         VALUES (%s, 'posisi_change', %s, %s)
-                ***REMOVED***, (vault_id, posisi_val, event_time))
+    Args:
                     log.info("[VAULT:%s] Timeline update: %s -> %s", unique_id, old_posisi_vault, posisi_val)
 
                 stats["surat_keluar"] = stats.get("surat_keluar", 0) + 1
@@ -440,7 +440,7 @@ def process_source(
             if puu_date_str:
                 parts = puu_date_str.split('/')
                 if len(parts) == 2:
-            ***REMOVED***
+                    try:
                         puu_day = int(parts[0])
                         puu_month = int(parts[1])
                         # Asumsi tahun 2026 (atau 2025 untuk bulan Desember)
@@ -452,7 +452,7 @@ def process_source(
             # Upsert ke surat_masuk_puu_internal (termasuk dari_full dan tanggal_diterima_puu)
             refined_status_masuk = determine_refined_status(posisi_val)
             cur.execute(
-            ***REMOVED***
+    Returns:
                 INSERT INTO surat_masuk_puu_internal (
                     unique_id, tanggal_surat, nomor_nd,
                     dari, dari_full, hal, no_agenda_dispo,
@@ -473,7 +473,7 @@ def process_source(
                     status_pengiriman = EXCLUDED.status_pengiriman,
                     updated_at       = NOW()
                 RETURNING id
-            ***REMOVED***,
+    Returns:
                 (
                     unique_id,
                     tanggal.isoformat() if tanggal else None,
@@ -496,7 +496,7 @@ def process_source(
                 cur.execute("""
                     INSERT INTO correspondence_events (letter_id, event_type, event_value, event_at)
                     VALUES (%s, 'posisi_change', %s, %s)
-            ***REMOVED***, (internal_id, posisi_val, event_time))
+    """, (internal_id, posisi_val, event_time))
                 log.info("[%s] Timeline update: %s -> %s (extracted_at=%s)", unique_id, old_posisi_internal, posisi_val, event_time)
             stats["surat_puu"] += 1
 
@@ -578,7 +578,7 @@ def run_etl() -> None:
                 ON CONFLICT (unique_id) DO UPDATE SET
                     direktorat = EXCLUDED.direktorat,
                     updated_at = NOW()
-        ***REMOVED***)
+    """)
             # Keep agenda_puu mirrored in surat_masuk_puu_internal because the
             # native DOCX mailmerge reads from this table directly.
             cur.execute("""
@@ -589,21 +589,21 @@ def run_etl() -> None:
                 WHERE ld.unique_id = sp.unique_id
                   AND ld.agenda_puu IS NOT NULL
                   AND (sp.agenda_puu IS NULL OR sp.agenda_puu = '')
-        ***REMOVED***)
+    Returns:
         log.info("lembar_disposisi auto-populated: %d rows", total_stats["surat_puu"])
 
         conn.commit()
 
         # Log ke sync_runs jika tabel tersedia
-***REMOVED***
+        try:
             with conn.cursor() as cur:
                 cur.execute(
-                ***REMOVED***
+    Returns:
                     INSERT INTO correspondence_sync_runs
                         (source_namespace, source_file, total_rows, inserted_rows,
                          updated_rows, skipped_rows, started_at, finished_at, notes)
                     VALUES (%s, %s, %s, %s, %s, %s, %s, NOW(), %s)
-                ***REMOVED***,
+    """,
                     (
                         "korespondensi_all_units",
                         "etl_korespondensi_db_centric",

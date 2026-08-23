@@ -13,18 +13,25 @@ Project ini telah berevolusi menjadi **MCP Unified System**, sebuah infrastruktu
 
 ## Struktur Direktori Utama
 
+> **Catatan Path**: `mcp-unified/` dan `shared/` di root adalah **symlink** ke `core/mcp-unified/` dan `core/shared/`. Untuk operasi Git/modul internal, gunakan path fisik asli `core/`.
+
 ```
 /home/aseps/MCP/
-├── mcp-unified/             # Core MCP Server (Layered Architecture)
-│   ├── agents/             # Layer 4: Decision Making (Profiles)
-│   ├── skills/             # Layer 3: Intelligence (Task Composition)
-│   ├── tools/              # Layer 2: Execution (File, Shell, DB)
-│   ├── core/               # Layer 1: Foundational (Task, Registry)
-│   ├── execution/          # (Implementasi konkret untuk tools)
-│   ├── memory/             # Vector memory interface
-│   ├── integrations/       # Third-party connectors (Telegram, WA, dll)
-│   └── mcp_server.py       # Entry point (SSE/Stdio)
+├── core/
+│   ├── mcp-unified/         # Core MCP Server (Layered Architecture) [fisik]
+│   │   ├── agents/         # Layer 4: Decision Making (Profiles)
+│   │   ├── skills/         # Layer 3: Intelligence (Task Composition)
+│   │   ├── tools/          # Layer 2: Execution (File, Shell, DB)
+│   │   ├── core/           # Layer 1: Foundational (Task, Registry)
+│   │   ├── execution/      # (Implementasi konkret untuk tools)
+│   │   ├── memory/         # Vector memory interface
+│   │   ├── integrations/   # Third-party connectors (Telegram, WA, dll)
+│   │   ├── mcp_server.py   # Entry point (stdio)
+│   │   └── mcp_server_sse.py # Entry point (SSE, port 8000)
+│   └── shared/              # Shared utilities (mcp_client.py, dll)
 │
+├── mcp-unified -> core/mcp-unified   # Symlink (backward compat)
+├── shared -> core/shared             # Symlink (backward compat)
 ├── knowledge/               # LTM (Long Term Memory) repository
 ├── korespondensi-server/    # Service khusus administrasi surat
 ├── sql-server/              # MCP Server untuk akses database SQL
@@ -32,7 +39,7 @@ Project ini telah berevolusi menjadi **MCP Unified System**, sebuah infrastruktu
 ├── tasks/                   # Task tracking & workspace (Active/Completed)
 ├── workspace/               # Area kerja sementara untuk sub-agent
 ├── logs/                    # Log sistem terpusat
-├── scripts/                 # Utility scripts (Cleanup, Audit, Sync)
+├── scripts/                 # Utility scripts (Cleanup, Audit, Sync, MCP launchers)
 └── docs/                    # Dokumentasi sistem (Source of Truth)
 ```
 

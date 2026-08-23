@@ -92,21 +92,15 @@ class ExtractRequest(BaseModel):
     dry_run: bool = False
 
 
-async def process_ai_task(req: ChatRequest):
+async def _run_orchestrator_for_request(req: ChatRequest) -> str:
     """
-    Background task: LangGraph Orchestrator
-    This acts as the main kitchen/brain for processing requests asynchronously.
-
-    PATCH STABILITAS P1:
-    - run_orchestrator dibatasi asyncio.wait_for (ORCHESTRATOR_TIMEOUT_SEC).
-    - SEMUA exception ditangkap dan SELALU menghasilkan balasan ke user
-      (tidak ada lagi kegagalan diam-diam: ack "Sedang memproses..." menggantung).
+    TASK-120: Helper bersama untuk menjalankan LangGraph dan menghasilkan response_text.
+    Digunakan oleh process_ai_task (async background) maupun process_ai_task_sync.
     """
     print(f"[{req.platform.upper()}] Processing message from {req.user_id}: {req.message}")
     history_len = len(req.history) if req.history else 0
     print(f"[{req.platform.upper()}] TASK-047: history length = {history_len} turns")
 
-    # 2. Execute LangGraph — dengan timeout + error containment
     try:
         response_text = await asyncio.wait_for(
             run_orchestrator(
@@ -132,9 +126,30 @@ async def process_ai_task(req: ChatRequest):
         response_text = "⚠️ Maaf, saya tidak mendapatkan jawaban. Silakan coba lagi."
 
     print(f"[DEBUG RESPONSE] Isi balasan AI: {response_text[:200]}...")
+    return response_text
 
-    # 3. Send back to Client (dengan retry)
+
+async def process_ai_task(req: ChatRequest):
+    """
+    Background task: LangGraph Orchestrator
+    This acts as the main kitchen/brain for processing requests asynchronously.
+
+    PATCH STABILITAS P1:
+    - run_orchestrator dibatasi asyncio.wait_for (ORCHESTRATOR_TIMEOUT_SEC).
+    - SEMUA exception ditangkap dan SELALU menghasilkan balasan ke user
+      (tidak ada lagi kegagalan diam-diam: ack "Sedang memproses..." menggantung).
+    """
+    response_text = await _run_orchestrator_for_request(req)
+    # Send back to Client (dengan retry)
     await _deliver_response_with_retry(req, response_text)
+
+
+async def process_ai_task_sync(req: ChatRequest) -> str:
+    """
+    TASK-120: Synchronous variant for IDE/agent callers.
+    Runs LangGraph and returns the response text directly WITHOUT webhook delivery.
+    """
+    return await _run_orchestrator_for_request(req)
 
 
 async def _deliver_response_with_retry(req: ChatRequest, response_text: str):
@@ -212,6 +227,27 @@ async def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks, x_w
 
     background_tasks.add_task(process_ai_task, req)
     return {"status": "queued", "message": "Pesan diterima, sedang diproses di dapur AI."}
+
+@app.post("/api/v1/chat/sync")
+async def chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
+    """
+    TASK-120: Synchronous entrypoint for Agentic IDE (Cline/Kimi).
+    Runs the LangGraph orchestrator inline and returns the response directly.
+    Does NOT trigger webhook delivery — caller receives the response in the HTTP body.
+    """
+    if x_webhook_secret != _webhook_secret():
+        raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
+
+    if not req.request_id:
+        req.request_id = str(uuid.uuid4())
+        print(f"[MAIN/SYNC] Generated request_id={req.request_id} untuk {req.platform}/{req.user_id}")
+
+    response_text = await process_ai_task_sync(req)
+    return {
+        "status": "ok",
+        "response": response_text,
+        "request_id": req.request_id,
+    }
 
 @app.get("/health")
 async def health_check():

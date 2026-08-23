@@ -1,7 +1,13 @@
 {
-    "last_updated": "2026-07-20T14:30:00+07:00",
+    "last_updated": "2026-08-20T11:30:00+07:00",
     "structure_version": "2.0",
     "active_tasks": [
+        {
+            "id": "TASK-120",
+            "title": "Integrasi LangGraph ke Agentic IDE (Hybrid Router)",
+            "file": "tasks/01_active/TASK-120-langgraph-ide-integration.md",
+            "progress": "100% (subtask A-J selesai, menunggu final review/Supervisor)"
+        },
         {
             "id": "TASK-034",
             "title": "NSPK Inventory UU 23/2014 (2014-2025)",
@@ -10,7 +16,7 @@
         },
         {
             "id": "TASK-090",
-            "title": "RAG & Retrieval Hardening — Epic",
+            "title": "RAG & Retrieval Hardening \u2014 Epic",
             "file": "tasks/04_backlog/TASK-090-rag-retrieval-hardening-epic.md",
             "progress": "Wave 1 selesai (091, 092, 096)"
         },
@@ -57,12 +63,6 @@
             "progress": "0% (Wave 4 menunggu)"
         },
         {
-            "id": "TASK-104",
-            "title": "Integrasi ECC (Everything Claude Code) — Skills, Rules & Agent Personas",
-            "file": "tasks/04_backlog/TASK-104-integrasi-ecc.md",
-            "progress": "0%"
-        },
-        {
             "id": "TASK-106",
             "title": "Refaktor MCP Unified Registry & Discovery (Fix F-08)",
             "file": "tasks/04_backlog/TASK-106-refactor-mcp-unified-registry.md",
@@ -70,21 +70,33 @@
         },
         {
             "id": "TASK-108",
-            "title": "Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)",
+            "title": "Migrasi Tugas Rutin WAHA \u2192 Baileys (Konsolidasi Gateway)",
             "file": "tasks/01_active/TASK-108-waha-to-baileys-migration.md",
             "progress": "108-A..D selesai + review-fix + DB wiring (opsi A); 108-E verifikasi 3 hari berjalan"
         }
     ],
     "completed_tasks": [
         {
+            "id": "TASK-119",
+            "title": "Implementasi Modular MCP Server (Mode Hybrid)",
+            "file": "tasks/02_completed/TASK-119-modular-mcp-hybrid-migration.md",
+            "progress": "100%"
+        },
+        {
+            "id": "TASK-104",
+            "title": "Integrasi ECC (Everything Claude Code) \u2014 Skills, Rules & Agent Personas",
+            "file": "tasks/02_completed/TASK-104-integrasi-ecc.md",
+            "progress": "100%"
+        },
+        {
             "id": "TASK-112",
-            "title": "Sanitasi .agents/ — Protokol Verifikasi & Config",
+            "title": "Sanitasi .agents/ \u2014 Protokol Verifikasi & Config",
             "file": "tasks/02_completed/TASK-112-sanitasi-agents-config.md",
             "progress": "100%"
         },
         {
             "id": "TASK-110",
-            "title": "Upgrade Terkontrol Baileys 6.7.9 → 7.x",
+            "title": "Upgrade Terkontrol Baileys 6.7.9 \u2192 7.x",
             "file": "tasks/02_completed/TASK-110-upgrade-baileys-7.md",
             "progress": "100% (soak 3 hari monitoring post-deploy berjalan)"
         },
@@ -96,7 +108,7 @@
         },
         {
             "id": "TASK-107",
-            "title": "Anti-Ban Hygiene — Send Queue Rate-Limit & Jitter (Baileys)",
+            "title": "Anti-Ban Hygiene \u2014 Send Queue Rate-Limit & Jitter (Baileys)",
             "file": "tasks/02_completed/TASK-107-antiban-send-queue.md",
             "progress": "100% (termasuk review-fix 107-E)"
         },
@@ -108,19 +120,19 @@
         },
         {
             "id": "TASK-047",
-            "title": "WhatsApp Bot Memory — Fase 1a (Persist Recent Conversation)",
+            "title": "WhatsApp Bot Memory \u2014 Fase 1a (Persist Recent Conversation)",
             "file": "tasks/01_active/TASK-047-wa-bot-memory-fase1a/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-048",
-            "title": "WhatsApp Bot Memory — Fase 1b (Grup Chat + Assistant Response)",
+            "title": "WhatsApp Bot Memory \u2014 Fase 1b (Grup Chat + Assistant Response)",
             "file": "tasks/01_active/TASK-048-wa-bot-memory-fase1b/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-049",
-            "title": "Schema Hardening — Idempotency, Constraint, Truncation",
+            "title": "Schema Hardening \u2014 Idempotency, Constraint, Truncation",
             "file": "tasks/01_active/TASK-049-wa-bot-schema-hardening/README.md",
             "progress": "100%"
         },
@@ -138,43 +150,43 @@
         },
         {
             "id": "TASK-052",
-            "title": "Contacts Consolidation — Unified DB + Auto-Sync",
+            "title": "Contacts Consolidation \u2014 Unified DB + Auto-Sync",
             "file": "tasks/01_active/TASK-052-contacts-consolidation/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-053",
-            "title": "Contacts Enhancements — DB Integration End-to-End",
+            "title": "Contacts Enhancements \u2014 DB Integration End-to-End",
             "file": "tasks/01_active/TASK-053-contacts-enhancements/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-054",
-            "title": "Explicit & Profile Memory (Fase 5) — !ingat / !lupa / !profile",
+            "title": "Explicit & Profile Memory (Fase 5) \u2014 !ingat / !lupa / !profile",
             "file": "tasks/01_active/TASK-054-explicit-profile-memory/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-055",
-            "title": "WhatsApp Bot Memory — Fase 2 (ConsolidationJob & Memory Extract)",
+            "title": "WhatsApp Bot Memory \u2014 Fase 2 (ConsolidationJob & Memory Extract)",
             "file": "tasks/01_active/TASK-055-wa-bot-fase2-consolidation/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-056",
-            "title": "WhatsApp Bot Memory — Fase 6 (Admin CLI/UI)",
+            "title": "WhatsApp Bot Memory \u2014 Fase 6 (Admin CLI/UI)",
             "file": "tasks/01_active/TASK-056-admin-cli-memory-fase6/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-057",
-            "title": "WhatsApp Bot Memory — Fase 3 (Implicit Memory)",
+            "title": "WhatsApp Bot Memory \u2014 Fase 3 (Implicit Memory)",
             "file": "tasks/01_active/TASK-057-implicit-memory-fase3/README.md",
             "progress": "100%"
         },
         {
             "id": "TASK-058",
-            "title": "WhatsApp Bot — Fase 4 (KB PUU Integration)",
+            "title": "WhatsApp Bot \u2014 Fase 4 (KB PUU Integration)",
             "file": "tasks/01_active/TASK-058-kb-puu-fase4/README.md",
             "progress": "100%"
         },

@@ -19,7 +19,7 @@ import asyncio
 from typing import List, Dict, Any
 
 import httpx
-from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 
 # Konfigurasi
@@ -31,7 +31,7 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 # Lihat README § Architecture: "nomic-embed-text (RAG)" vs "all-minilm (LTM 384-dim)".
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "all-minilm")
 EMBEDDING_DIM = 384
-GROQ_API_KEY = os.getenv("GROQ_API_KEY") or os.getenv("GROQ_API_KEY_BOT_WHATSAPP")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 # System prompt untuk extract fakta durable
 EXTRACT_PROMPT = """You are a memory extraction specialist for a personal AI assistant.
@@ -111,15 +111,15 @@ async def extract_facts_from_history(
         history_lines.append(f"[{i}] {role_label}: {snippet}")
     history_text = "\n".join(history_lines)
 
-    if not GROQ_API_KEY:
-        print("[memory_extract] ⚠️ GROQ_API_KEY tidak di-set, return empty.")
+    if not OPENAI_API_KEY:
+        print("[memory_extract] ⚠️ OPENAI_API_KEY tidak di-set, return empty.")
         return []
 
     # Panggil LLM
     try:
-        llm = ChatGroq(
-            api_key=GROQ_API_KEY,
-            model="llama-3.1-8b-instant",  # 8b lebih cepat + JSON-friendly, 70b rentan rate-limit
+        llm = ChatOpenAI(
+            api_key=OPENAI_API_KEY,
+            model="gpt-4o-mini",
             temperature=0.0,  # deterministik untuk extraction
         )
         # Pakai replace() bukan .format() karena EXTRACT_PROMPT punya literal { } di JSON contoh

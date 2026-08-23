@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class AIResponse:
-***REMOVED***Standardized AI response."""
+    """Standardized AI response."""
     text: str
     model: str
     provider: str
@@ -35,12 +35,12 @@ class AIResponse:
 
 
 class AIService(ABC):
-***REMOVED***
+    """
     Abstract base class untuk AI services.
     
     Semua AI provider harus implement interface ini
     untuk memastikan konsistensi dalam penggunaan.
-***REMOVED***
+    """
     
     def __init__(self, model: str, temperature: float = 0.7, max_tokens: int = 4096):
         self.model = model
@@ -56,7 +56,7 @@ class AIService(ABC):
         system_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> AIResponse:
-    ***REMOVED***Generate AI response."""
+        """Generate AI response."""
         pass
     
     @abstractmethod
@@ -67,7 +67,7 @@ class AIService(ABC):
         system_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> AsyncGenerator[str, None]:
-    ***REMOVED***Generate streaming AI response."""
+        """Generate streaming AI response."""
         pass
     
     @abstractmethod
@@ -77,17 +77,17 @@ class AIService(ABC):
         image_path: str,
         prompt: str
     ) -> AIResponse:
-    ***REMOVED***Generate response dengan image input."""
+        """Generate response dengan image input."""
         pass
     
     def get_chat_history(self, user_id: int) -> List[Dict[str, str]]:
-    ***REMOVED***Get or create chat history untuk user."""
+        """Get or create chat history untuk user."""
         if user_id not in self._chat_sessions:
             self._chat_sessions[user_id] = []
         return self._chat_sessions[user_id]
     
     def add_to_history(self, user_id: int, role: str, content: str) -> None:
-    ***REMOVED***Add message ke chat history."""
+        """Add message ke chat history."""
         history = self.get_chat_history(user_id)
         history.append({"role": role, "content": content})
         
@@ -96,17 +96,17 @@ class AIService(ABC):
             self._chat_sessions[user_id] = history[-20:]
     
     def reset_chat(self, user_id: int) -> None:
-    ***REMOVED***Reset chat session untuk user."""
+        """Reset chat session untuk user."""
         if user_id in self._chat_sessions:
             del self._chat_sessions[user_id]
     
     @staticmethod
     def strip_thinking_tags(text: str) -> str:
-    ***REMOVED***Hapus tag <think>...</think> dari output thinking models (Qwen3, QwQ, dll).
+        """Hapus tag <think>...</think> dari output thinking models (Qwen3, QwQ, dll).
         
         Model seperti qwen/qwen3-32b mengeluarkan proses berpikir dalam tag <think>.
         Tag ini harus dihapus sebelum dikirim ke user.
-    ***REMOVED***
+        """
         if not text:
             return text
         # Hapus blok <think>...</think> (termasuk multiline, case-insensitive)
@@ -119,7 +119,7 @@ class AIService(ABC):
     
     @staticmethod
     def get_current_datetime_wib() -> str:
-    ***REMOVED***Dapatkan tanggal dan waktu saat ini dalam WIB (UTC+7)."""
+        """Dapatkan tanggal dan waktu saat ini dalam WIB (UTC+7)."""
         wib = timezone(timedelta(hours=7))
         now = datetime.now(wib)
         day_names = {
@@ -143,7 +143,7 @@ class AIService(ABC):
         base_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> str:
-    ***REMOVED***Build system prompt dengan context dan datetime WIB yang selalu diperbarui."""
+        """Build system prompt dengan context dan datetime WIB yang selalu diperbarui."""
         # Datetime WIB real-time — diinjeksi setiap kali prompt dibangun
         current_datetime = self.get_current_datetime_wib()
         
@@ -257,11 +257,11 @@ Kamu dapat mencari data surat masuk/keluar secara real-time:
 # Status: ✅ Verified aktif via API 2026-03-27
 # ==============================================================================
 class GroqAI(AIService):
-***REMOVED***Groq AI Service implementation.
+    """Groq AI Service implementation.
     
     Model yang digunakan: qwen/qwen3-32b
     Verified aktif: 2026-03-27 via GET /openai/v1/models
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -273,7 +273,7 @@ class GroqAI(AIService):
         super().__init__(model, temperature, max_tokens)
         self.api_key = api_key
         
-***REMOVED***
+        try:
             from groq import AsyncGroq
             self._client = AsyncGroq(api_key=api_key)
             self._available = True
@@ -294,7 +294,7 @@ class GroqAI(AIService):
         system_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> AIResponse:
-    ***REMOVED***Generate response using Groq."""
+        """Generate response using Groq."""
         if not self._available:
             raise RuntimeError("Groq not available")
         
@@ -338,7 +338,7 @@ class GroqAI(AIService):
         system_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> AsyncGenerator[str, None]:
-    ***REMOVED***Generate streaming response using Groq."""
+        """Generate streaming response using Groq."""
         if not self._available:
             raise RuntimeError("Groq not available")
         
@@ -387,7 +387,7 @@ class GroqAI(AIService):
         image_path: str,
         prompt: str
     ) -> AIResponse:
-    ***REMOVED***Groq doesn't support images directly, raise error."""
+        """Groq doesn't support images directly, raise error."""
         raise NotImplementedError("Groq doesn't support image input. Use Gemini atau OpenAI instead.")
 
     async def generate_with_tools(
@@ -400,13 +400,13 @@ class GroqAI(AIService):
         context: Optional[str] = None,
         max_iterations: int = 3
     ) -> str:
-    ***REMOVED***
+        """
         Agentic loop dengan Function Calling.
 
         LLM memutuskan sendiri kapan memanggil tools, mengeksekusinya,
         lalu melanjutkan sampai menghasilkan respons final untuk user.
 
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             message: Pesan user
             tools: List tool definitions (JSON schema)
@@ -415,9 +415,9 @@ class GroqAI(AIService):
             context: Additional context
             max_iterations: Batas iterasi (default 3, cukup untuk 1-2 tool call)
 
-***REMOVED***
+        Returns:
             Final response string
-    ***REMOVED***
+        """
         if not self._available:
             raise RuntimeError("Groq not available")
 
@@ -464,7 +464,7 @@ class GroqAI(AIService):
 
             for tool_call in msg.tool_calls:
                 tool_name = tool_call.function.name
-        ***REMOVED***
+                try:
                     tool_args = json.loads(tool_call.function.arguments)
                 except Exception:
                     tool_args = {}
@@ -473,7 +473,7 @@ class GroqAI(AIService):
                 logger.info(f"  → {tool_name}: {tool_result[:120]}")
 
                 # Deteksi tool error / DB unavailable
-        ***REMOVED***
+                try:
                     result_data = json.loads(tool_result)
                     if result_data.get("status") == "db_unavailable":
                         iter_had_error = True
@@ -506,11 +506,11 @@ class GroqAI(AIService):
 # Model: gemini-2.0-flash
 # ==============================================================================
 class GeminiAI(AIService):
-***REMOVED***Gemini AI Service implementation.
+    """Gemini AI Service implementation.
     
     Menggunakan google-genai SDK baru (v1.57+).
     Menggantikan google-generativeai yang sudah deprecated.
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -523,7 +523,7 @@ class GeminiAI(AIService):
         self.api_key = api_key
         self._chat_histories: Dict[int, List[Dict]] = {}
         
-***REMOVED***
+        try:
             from google import genai
             from google.genai import types
             self._client = genai.Client(api_key=api_key)
@@ -541,7 +541,7 @@ class GeminiAI(AIService):
         return self._available
     
     def _format_history_for_gemini(self, history: List[Dict[str, str]]) -> List[Dict]:
-    ***REMOVED***Konversi history ke format Gemini (role: user/model)."""
+        """Konversi history ke format Gemini (role: user/model)."""
         formatted = []
         for msg in history:
             role = "model" if msg["role"] == "assistant" else "user"
@@ -558,7 +558,7 @@ class GeminiAI(AIService):
         system_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> AIResponse:
-    ***REMOVED***Generate response using Gemini (google-genai SDK)."""
+        """Generate response using Gemini (google-genai SDK)."""
         if not self._available:
             raise RuntimeError("Gemini not available")
         
@@ -607,7 +607,7 @@ class GeminiAI(AIService):
         system_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> AsyncGenerator[str, None]:
-    ***REMOVED***Generate streaming response using Gemini (google-genai SDK)."""
+        """Generate streaming response using Gemini (google-genai SDK)."""
         if not self._available:
             raise RuntimeError("Gemini not available")
         
@@ -636,7 +636,7 @@ class GeminiAI(AIService):
         full_response = []
         
         def stream_in_thread():
-    ***REMOVED***
+            try:
                 for chunk in self._client.models.generate_content_stream(
                     model=self.model,
                     contents=contents,
@@ -671,7 +671,7 @@ class GeminiAI(AIService):
         image_path: str,
         prompt: str
     ) -> AIResponse:
-    ***REMOVED***Generate response dengan image menggunakan Gemini (google-genai SDK)."""
+        """Generate response dengan image menggunakan Gemini (google-genai SDK)."""
         if not self._available:
             raise RuntimeError("Gemini not available")
         
@@ -715,10 +715,10 @@ class GeminiAI(AIService):
         context: Optional[str] = None,
         max_iterations: int = 5
     ) -> str:
-    ***REMOVED***
+        """
         Agentic loop untuk Gemini (Function Calling).
         Implementasi menggunakan google-genai SDK baru.
-    ***REMOVED***
+        """
         if not self._available:
             raise RuntimeError("Gemini not available")
 
@@ -820,7 +820,7 @@ class GeminiAI(AIService):
         return final_response
     
     def reset_chat(self, user_id: int) -> None:
-    ***REMOVED***Reset chat session untuk user."""
+        """Reset chat session untuk user."""
         super().reset_chat(user_id)
         if user_id in self._chat_histories:
             del self._chat_histories[user_id]
@@ -832,12 +832,12 @@ class GeminiAI(AIService):
 # Status: ✅ API key valid (HTTP 200 GET /v1/models terverifikasi 2026-03-27)
 # ==============================================================================
 class OpenAIService(AIService):
-***REMOVED***OpenAI AI Service implementation.
+    """OpenAI AI Service implementation.
     
     Model: gpt-4o-mini (default) atau gpt-4o
     API key status: Terverifikasi valid 2026-03-27
     Mendukung: text generation, streaming, dan image input (vision)
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -849,7 +849,7 @@ class OpenAIService(AIService):
         super().__init__(model, temperature, max_tokens)
         self.api_key = api_key
         
-***REMOVED***
+        try:
             from openai import AsyncOpenAI
             self._client = AsyncOpenAI(api_key=api_key)
             self._available = True
@@ -870,7 +870,7 @@ class OpenAIService(AIService):
         system_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> AIResponse:
-    ***REMOVED***Generate response using OpenAI."""
+        """Generate response using OpenAI."""
         if not self._available:
             raise RuntimeError("OpenAI not available")
         
@@ -912,7 +912,7 @@ class OpenAIService(AIService):
         system_prompt: Optional[str] = None,
         context: Optional[str] = None
     ) -> AsyncGenerator[str, None]:
-    ***REMOVED***Generate streaming response using OpenAI."""
+        """Generate streaming response using OpenAI."""
         if not self._available:
             raise RuntimeError("OpenAI not available")
         
@@ -951,7 +951,7 @@ class OpenAIService(AIService):
         image_path: str,
         prompt: str
     ) -> AIResponse:
-    ***REMOVED***Generate response dengan image menggunakan OpenAI Vision (gpt-4o)."""
+        """Generate response dengan image menggunakan OpenAI Vision (gpt-4o)."""
         if not self._available:
             raise RuntimeError("OpenAI not available")
         
@@ -1000,9 +1000,9 @@ class OpenAIService(AIService):
         context: Optional[str] = None,
         max_iterations: int = 5
     ) -> str:
-    ***REMOVED***
+        """
         Agentic loop dengan Function Calling (OpenAI style).
-    ***REMOVED***
+        """
         if not self._available:
             raise RuntimeError("OpenAI not available")
 
@@ -1044,7 +1044,7 @@ class OpenAIService(AIService):
             logger.info(f"🔧 Agentic iter {iteration+1}/{max_iterations}: {len(msg.tool_calls)} tool(s)")
             for tool_call in msg.tool_calls:
                 tool_name = tool_call.function.name
-        ***REMOVED***
+                try:
                     tool_args = json.loads(tool_call.function.arguments)
                 except Exception:
                     tool_args = {}
@@ -1067,10 +1067,10 @@ class OpenAIService(AIService):
 
 
 class OllamaChatService(AIService):
-***REMOVED***
+    """
     Service untuk Ollama (Lokal).
     Sangat berguna sebagai cadangan terakhir saat semua cloud API limit.
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -1084,7 +1084,7 @@ class OllamaChatService(AIService):
         self._available = False
         
         # Check availability
-***REMOVED***
+        try:
             import httpx
             r = httpx.get(f"{self.base_url}/api/tags", timeout=2)
             if r.status_code == 200:
@@ -1176,13 +1176,13 @@ class OllamaChatService(AIService):
         context: Optional[str] = None,
         max_iterations: int = 3
     ) -> str:
-    ***REMOVED***
+        """
         Agentic loop untuk Ollama (Simulated Tool Calling).
         
         Karena Ollama llama3.2:3b tidak mendukung native function calling,
         kita gunakan pendekatan ReAct-style: LLM dipandu untuk memanggil
         tool dalam format JSON via system prompt khusus.
-    ***REMOVED***
+        """
         import json
         import re
 
@@ -1220,7 +1220,7 @@ class OllamaChatService(AIService):
             json_match = re.search(r'\{"tool":\s*"([^"]+)",\s*"args":\s*(\{[^}]*\})\}', raw_text)
             if json_match and tool_executor:
                 tool_name = json_match.group(1)
-        ***REMOVED***
+                try:
                     tool_args = json.loads(json_match.group(2))
                 except Exception:
                     tool_args = {}
@@ -1244,7 +1244,7 @@ class OllamaChatService(AIService):
         return final.text
 
     async def generate_with_image(self, *args, **kwargs) -> AIResponse:
-    ***REMOVED***Ollama simple implementation doesn't support images yet here."""
+        """Ollama simple implementation doesn't support images yet here."""
         raise NotImplementedError("Ollama service currently doesn't support images in this implementation.")
 
 
@@ -1254,7 +1254,7 @@ class OllamaChatService(AIService):
 # Priority: groq → gemini → openai (sesuai AI_PROVIDER env)
 # ==============================================================================
 class AIServiceManager:
-***REMOVED***
+    """
     Manager untuk multiple AI providers.
     
     Menyediakan failover dan switching antara providers.
@@ -1263,7 +1263,7 @@ class AIServiceManager:
     - groq    → qwen/qwen3-32b (AKTIF, default)
     - gemini  → gemini-2.0-flash (google-genai SDK baru)
     - openai  → gpt-4o-mini (BARU, API terverifikasi)
-***REMOVED***
+    """
     
     def __init__(self, config):
         self.config = config
@@ -1274,11 +1274,11 @@ class AIServiceManager:
         self._initialize_providers()
     
     def _initialize_providers(self):
-    ***REMOVED***Initialize all available AI providers."""
+        """Initialize all available AI providers."""
         
         # --- Provider 1: Groq ---
         if self.config.ai.groq_api_key:
-    ***REMOVED***
+            try:
                 groq = GroqAI(
                     api_key=self.config.ai.groq_api_key,
                     model=self.config.ai.groq_model,
@@ -1293,7 +1293,7 @@ class AIServiceManager:
         
         # --- Provider 2: Gemini (google-genai SDK baru) ---
         if self.config.ai.gemini_api_key:
-    ***REMOVED***
+            try:
                 gemini = GeminiAI(
                     api_key=self.config.ai.gemini_api_key,
                     model=self.config.ai.gemini_model,
@@ -1308,7 +1308,7 @@ class AIServiceManager:
         
         # --- Provider 3: OpenAI (BARU) ---
         if self.config.ai.openai_api_key:
-    ***REMOVED***
+            try:
                 openai_svc = OpenAIService(
                     api_key=self.config.ai.openai_api_key,
                     model=self.config.ai.openai_model,
@@ -1323,7 +1323,7 @@ class AIServiceManager:
         
         # --- Provider 4: Ollama (LOCAL NUCLEAR FALLBACK) ---
         if getattr(self.config.ai, "ollama_url", None):
-    ***REMOVED***
+            try:
                 ollama = OllamaChatService(
                     base_url=self.config.ai.ollama_url,
                     model=self.config.ai.ollama_model,
@@ -1364,23 +1364,23 @@ class AIServiceManager:
     
     @property
     def current_provider(self) -> Optional[AIService]:
-    ***REMOVED***Get current active AI provider."""
+        """Get current active AI provider."""
         if self._current_provider:
             return self._providers.get(self._current_provider)
         return None
     
     @property
     def current_provider_name(self) -> Optional[str]:
-    ***REMOVED***Get current provider name."""
+        """Get current provider name."""
         return self._current_provider
     
     @property
     def available_providers(self) -> List[str]:
-    ***REMOVED***Get list of available provider names."""
+        """Get list of available provider names."""
         return list(self._providers.keys())
     
     def switch_provider(self, provider: str) -> bool:
-    ***REMOVED***Switch ke AI provider lain."""
+        """Switch ke AI provider lain."""
         if provider in self._providers:
             self._current_provider = provider
             logger.info(f"🔄 Switched to AI provider: {provider}")
@@ -1389,16 +1389,16 @@ class AIServiceManager:
         return False
     
     def get_provider(self, name: str) -> Optional[AIService]:
-    ***REMOVED***Get specific provider by name."""
+        """Get specific provider by name."""
         return self._providers.get(name)
     
     def reset_all_chats(self, user_id: int) -> None:
-    ***REMOVED***Reset chat untuk semua providers."""
+        """Reset chat untuk semua providers."""
         for provider in self._providers.values():
             provider.reset_chat(user_id)
     
     def get_status(self) -> Dict[str, Any]:
-    ***REMOVED***Get status semua provider (untuk /status command)."""
+        """Get status semua provider (untuk /status command)."""
         return {
             "current_provider": self._current_provider,
             "available_providers": self.available_providers,

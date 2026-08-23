@@ -1,0 +1,87 @@
+{
+  "mcpServers": {
+    "serena": {
+      "autoApprove": [],
+      "disabled": false,
+      "timeout": 120,
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "serena-mcp-server",
+        "--project",
+        "/home/aseps/MCP"
+      ],
+      "cwd": "/home/aseps/MCP/deployments/services/serena",
+      "env": {
+        "MCP_SERVER_MODE": "true"
+      }
+    },
+    "rust-mcp-filesystem": {
+      "autoApprove": [
+        "list_directory",
+        "read_text_file",
+        "edit_file"
+      ],
+      "disabled": false,
+      "timeout": 60,
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@rustmcp/rust-mcp-filesystem@latest",
+        "--allow-write",
+        "/home/aseps",
+        "/"
+      ]
+    },
+    "github": {
+      "autoApprove": [],
+      "disabled": false,
+      "timeout": 60,
+      "type": "stdio",
+      "command": "/bin/bash",
+      "args": [
+        "/home/aseps/MCP/scripts/run_github_mcp.sh"
+      ]
+    },
+    "mcp-unified": {
+      "autoApprove": [],
+      "disabled": false,
+      "timeout": 120,
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "/home/aseps/MCP/scripts/run_mcp_unified_stdio.py"
+      ],
+      "cwd": "/home/aseps/MCP/core/mcp-unified"
+    },
+    "mcp-unified-sse": {
+      "autoApprove": [],
+      "disabled": false,
+      "timeout": 120,
+      "type": "sse",
+      "url": "http://localhost:8000/sse"
+    },
+    "mcp-github-bridge": {
+      "autoApprove": [],
+      "disabled": false,
+      "timeout": 60,
+      "type": "stdio",
+      "command": "/bin/bash",
+      "args": [
+        "/home/aseps/MCP/services/modular-mcp/scripts/run_github_bridge.sh"
+      ]
+    },
+    "mcp-supabase-bridge": {
+      "autoApprove": [],
+      "disabled": false,
+      "timeout": 60,
+      "type": "stdio",
+      "command": "/bin/bash",
+      "args": [
+        "/home/aseps/MCP/services/modular-mcp/scripts/run_supabase_bridge.sh"
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "mcp-unified": {
+      "command": "/home/aseps/MCP/mcp-unified/kimi_stdio_wrapper.sh",
+      "args": [],
+      "cwd": "/home/aseps/MCP/mcp-unified",
+      "env": {
+        "PYTHONPATH": "/home/aseps/MCP/mcp-unified",
+        "MCP_DEBUG": "false"
+      },
+      "enabled": true,
+      "startupTimeoutMs": 60000,
+      "toolTimeoutMs": 120000
+    },
+    "mcp-unified-sse": {
+      "transport": "sse",
+      "url": "http://127.0.0.1:8000/sse",
+      "enabled": false,
+      "startupTimeoutMs": 10000,
+      "toolTimeoutMs": 60000
+    }
+  }
+}

@@ -53,11 +53,11 @@ DB_PASSWORD = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 # ---------------------------------------------------------------------------
 
 def get_drive_service() -> Any:
-***REMOVED***Create an authorized Drive API service using the service‑account.
+    """Create an authorized Drive API service using the service‑account.
 
     The service‑account must have the `https://www.googleapis.com/auth/drive.readonly`
     scope. The function raises a clear error if credentials cannot be loaded.
-***REMOVED***
+    """
     if not os.path.isfile(CREDS_PATH):
         raise FileNotFoundError(f"Service‑account credentials not found at {CREDS_PATH}")
     creds = service_account.Credentials.from_service_account_file(
@@ -67,13 +67,13 @@ def get_drive_service() -> Any:
 
 
 def fetch_link_for_record(service: Any, kode_surat: str, perihal: str) -> str:
-***REMOVED***Search Drive for a file matching the given record.
+    """Search Drive for a file matching the given record.
 
     The search strategy looks for the `kode_surat` or a sanitized version of the
     `perihal` in the file name. If multiple files match, the first result is used.
     Returns the web view link (`webViewLink`). If nothing is found, returns an
     empty string.
-***REMOVED***
+    """
     # Escape single quotes for the query string
     kode_q = f"name contains '{kode_surat}'"
     perihal_q = f"name contains '{perihal.replace("'", "")}'"
@@ -94,10 +94,10 @@ def fetch_link_for_record(service: Any, kode_surat: str, perihal: str) -> str:
 
 
 def load_records(limit: int = 0) -> List[Dict[str, Any]]:
-***REMOVED***Load archive rows from the database.
+    """Load archive rows from the database.
 
     If `limit` is > 0, only that many rows are returned (ordered by `kode_surat`).
-***REMOVED***
+    """
     conn = psycopg.connect(
         host=DB_HOST,
         port=DB_PORT,
@@ -117,10 +117,10 @@ def load_records(limit: int = 0) -> List[Dict[str, Any]]:
 
 
 def update_links_in_db(links: List[Dict[str, str]]) -> None:
-***REMOVED***Batch update the `file_link` column for the provided records.
+    """Batch update the `file_link` column for the provided records.
 
     Each dict in `links` must contain `kode_surat` and `file_link` keys.
-***REMOVED***
+    """
     if not links:
         return
     conn = psycopg.connect(

@@ -19,13 +19,13 @@ from knowledge_service import KnowledgeService
 
 
 class ChatDatasetExporter:
-***REMOVED***Export chat history untuk ML training dan dataset legacy."""
+    """Export chat history untuk ML training dan dataset legacy."""
     
     def __init__(self):
         self.knowledge = KnowledgeService()
     
     async def export_to_json(self, output_file: str = "chat_dataset.json") -> int:
-    ***REMOVED***
+        """
         Export chat history ke JSON format.
         
         Format legacy untuk Text-to-SQL training:
@@ -38,7 +38,7 @@ class ChatDatasetExporter:
                 ["assistant", "SELECT COUNT(*)..."]
             ]
         }
-    ***REMOVED***
+        """
         await self.knowledge.initialize()
         
         query = """
@@ -52,7 +52,7 @@ class ChatDatasetExporter:
             WHERE message NOT LIKE '/%'
             AND LENGTH(message) > 5
             ORDER BY created_at DESC
-    ***REMOVED***
+            """
         
         result = await self.knowledge.sql_query(query)
         
@@ -86,7 +86,7 @@ class ChatDatasetExporter:
         return len(dataset)
     
     async def export_to_csv(self, output_file: str = "chat_dataset.csv") -> int:
-    ***REMOVED***Export chat history ke CSV format."""
+        """Export chat history ke CSV format."""
         await self.knowledge.initialize()
         
         query = """
@@ -99,7 +99,7 @@ class ChatDatasetExporter:
             WHERE message NOT LIKE '/%'
             AND LENGTH(message) > 5
             ORDER BY created_at DESC
-    ***REMOVED***
+        """
         
         result = await self.knowledge.sql_query(query)
         
@@ -120,12 +120,12 @@ class ChatDatasetExporter:
         return result.row_count
     
     async def export_sql_pairs(self, output_file: str = "sql_pairs.jsonl") -> int:
-    ***REMOVED***
+        """
         Export natural language -> SQL pairs untuk training legacy.
         
         Format JSONL (one JSON per line):
         {"question": "...", "sql": "...", "database": "mcp_knowledge"}
-    ***REMOVED***
+        """
         await self.knowledge.initialize()
         
         query = """
@@ -136,7 +136,7 @@ class ChatDatasetExporter:
             WHERE message LIKE '/query %'
             AND response LIKE '%```sql%'
             ORDER BY created_at DESC
-    ***REMOVED***
+            """
         
         result = await self.knowledge.sql_query(query)
         
@@ -167,7 +167,7 @@ class ChatDatasetExporter:
         return count
     
     async def get_stats(self) -> Dict:
-    ***REMOVED***Get chat statistics."""
+        """Get chat statistics."""
         await self.knowledge.initialize()
         
         stats = {}
@@ -197,7 +197,7 @@ class ChatDatasetExporter:
             GROUP BY username
             ORDER BY count DESC
             LIMIT 5
-    ***REMOVED***)
+        """)
         stats['top_users'] = [(row[0], row[1]) for row in result.rows]
         
         return stats

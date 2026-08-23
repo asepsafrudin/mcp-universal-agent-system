@@ -18,10 +18,10 @@ logger = logging.getLogger(__name__)
 
 
 class MediaHandlers(BaseHandler):
-***REMOVED***Handlers untuk media (photos, documents, etc)."""
+    """Handlers untuk media (photos, documents, etc)."""
     
     def register(self):
-    ***REMOVED***Register media handlers."""
+        """Register media handlers."""
         handlers = [
             MessageHandler(filters.PHOTO, self.handle_photo),
             MessageHandler(filters.Document.ALL, self.handle_document),
@@ -37,7 +37,7 @@ class MediaHandlers(BaseHandler):
         logger.info("Registered media handlers (photo, doc, voice, audio, video_note)")
     
     async def handle_photo(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle incoming photos dengan vision analysis."""
+        """Handle incoming photos dengan vision analysis."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -49,7 +49,7 @@ class MediaHandlers(BaseHandler):
             action="upload_photo"
         )
         
-***REMOVED***
+        try:
             # Get largest photo
             photo = update.message.photo[-1]
             caption = update.message.caption or "Analisis gambar ini"
@@ -61,7 +61,7 @@ class MediaHandlers(BaseHandler):
                 await file.download_to_drive(tmp.name)
                 temp_path = tmp.name
             
-    ***REMOVED***
+            try:
                 # Process dengan Gemini (Groq tidak support gambar)
                 gemini = self.ai_manager.get_provider("gemini")
                 
@@ -109,7 +109,7 @@ class MediaHandlers(BaseHandler):
             )
     
     async def handle_document(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle incoming documents."""
+        """Handle incoming documents."""
         user = update.effective_user
         
         if not self.is_user_allowed(user.id):
@@ -120,7 +120,7 @@ class MediaHandlers(BaseHandler):
             action="upload_document"
         )
         
-***REMOVED***
+        try:
             document = update.message.document
             caption = update.message.caption or "Proses dokumen ini"
             
@@ -160,7 +160,7 @@ class MediaHandlers(BaseHandler):
                 parse_mode="HTML"
             )
 
-    ***REMOVED***
+            try:
                 from services.ocr.service import OCREngine
                 engine = OCREngine.get_instance()
                 
@@ -220,7 +220,7 @@ class MediaHandlers(BaseHandler):
             )
     
     async def handle_voice(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle voice message — transkripsi via Groq Whisper lalu proses sebagai teks."""
+        """Handle voice message — transkripsi via Groq Whisper lalu proses sebagai teks."""
         user = update.effective_user
         if not self.is_user_allowed(user.id):
             return
@@ -246,7 +246,7 @@ class MediaHandlers(BaseHandler):
             parse_mode="HTML"
         )
 
-***REMOVED***
+        try:
             voice = update.message.voice
             file = await context.bot.get_file(voice.file_id)
 
@@ -254,7 +254,7 @@ class MediaHandlers(BaseHandler):
                 await file.download_to_drive(tmp.name)
                 temp_path = tmp.name
 
-    ***REMOVED***
+            try:
                 # Transkripsi
                 transcript = await voice_service.transcribe_file(
                     temp_path, language="id"
@@ -290,13 +290,13 @@ class MediaHandlers(BaseHandler):
 
         except Exception as e:
             logger.error(f"Voice handler error: {e}")
-    ***REMOVED***
+            try:
                 await thinking_msg.edit_text("❌ Gagal memproses pesan suara.")
             except Exception:
                 await update.message.reply_text("❌ Gagal memproses pesan suara.")
 
     async def handle_audio(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle audio file — sama dengan voice, tapi file audio."""
+        """Handle audio file — sama dengan voice, tapi file audio."""
         user = update.effective_user
         if not self.is_user_allowed(user.id):
             return
@@ -321,7 +321,7 @@ class MediaHandlers(BaseHandler):
             parse_mode="Markdown"
         )
 
-***REMOVED***
+        try:
             file = await context.bot.get_file(audio.file_id)
             ext = os.path.splitext(audio.file_name or ".mp3")[1] or ".mp3"
 
@@ -329,7 +329,7 @@ class MediaHandlers(BaseHandler):
                 await file.download_to_drive(tmp.name)
                 temp_path = tmp.name
 
-    ***REMOVED***
+            try:
                 transcript = await voice_service.transcribe_file(temp_path, language="id")
 
                 if not transcript:
@@ -354,7 +354,7 @@ class MediaHandlers(BaseHandler):
             await thinking_msg.edit_text("❌ Gagal memproses file audio.")
 
     async def handle_video_note(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle video note (bulat/circle) — transkripsi audio-nya."""
+        """Handle video note (bulat/circle) — transkripsi audio-nya."""
         user = update.effective_user
         if not self.is_user_allowed(user.id):
             return
@@ -368,7 +368,7 @@ class MediaHandlers(BaseHandler):
             "🎥 *Memproses video note...*", parse_mode="Markdown"
         )
 
-***REMOVED***
+        try:
             vn = update.message.video_note
             file = await context.bot.get_file(vn.file_id)
 
@@ -376,7 +376,7 @@ class MediaHandlers(BaseHandler):
                 await file.download_to_drive(tmp.name)
                 temp_path = tmp.name
 
-    ***REMOVED***
+            try:
                 transcript = await voice_service.transcribe_file(temp_path, language="id")
 
                 if not transcript:
@@ -412,17 +412,17 @@ class MediaHandlers(BaseHandler):
         edit_msg=None,
         prefix: str = ""
     ):
-    ***REMOVED***
+        """
         Helper: Proses teks dengan AI dan update/kirim response.
         Digunakan bersama oleh semua handler media yang menghasilkan teks.
-    ***REMOVED***
+        """
         ai_provider = self.ai_manager.current_provider
         if not ai_provider:
             if edit_msg:
                 await edit_msg.edit_text("⚠️ AI tidak tersedia.")
             return
 
-***REMOVED***
+        try:
             enriched_context = await self.conversation_service.build_enriched_context(
                 user_id=user.id,
                 message=message_text
@@ -442,7 +442,7 @@ class MediaHandlers(BaseHandler):
 
                 if chunk_count >= 5 or chunk.endswith(('.', '!', '?', '\n')):
                     if full_response != last_update:
-                ***REMOVED***
+                        try:
                             display = prefix + full_response[:4000]
                             formatted_display = MessageFormatter.markdown_to_telegram_html(display)
                             if edit_msg:
@@ -464,7 +464,7 @@ class MediaHandlers(BaseHandler):
 
             display = prefix + clean_response[:4000]
             formatted_display = MessageFormatter.markdown_to_telegram_html(display)
-    ***REMOVED***
+            try:
                 if edit_msg:
                     await edit_msg.edit_text(formatted_display, parse_mode="HTML")
                 else:
@@ -482,7 +482,7 @@ class MediaHandlers(BaseHandler):
         except Exception as e:
             logger.error(f"AI processing error: {e}")
             msg = "❌ Terjadi kesalahan saat memproses dengan AI."
-    ***REMOVED***
+            try:
                 if edit_msg:
                     await edit_msg.edit_text(msg)
                 else:
@@ -491,7 +491,7 @@ class MediaHandlers(BaseHandler):
                 pass
 
     def _format_size(self, size_bytes: int) -> str:
-    ***REMOVED***Format file size ke human-readable."""
+        """Format file size ke human-readable."""
         for unit in ['B', 'KB', 'MB', 'GB']:
             if size_bytes < 1024:
                 return f"{size_bytes:.1f} {unit}"

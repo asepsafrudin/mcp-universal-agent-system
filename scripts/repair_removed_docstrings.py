@@ -2,13 +2,13 @@
 """
 repair_removed_docstrings.py — TASK-104
 ========================================
-Perbaikan massal korupsi ``***REMOVED***`` pada delimiter docstring/SQL string
+    """OVED***`` pada delimiter docstring/SQL string
 (regresi dari scrub secret 2026-07-17).
 
 Pola yang diperbaiki otomatis:
-  A. ``***REMOVED***<teks>"""``      -> pembuka docstring + <teks>
-  B. ``***REMOVED***`` + tail ``)``/``,`` -> penutup string SQL + tail
-  C. standalone ``***REMOVED***``    -> heuristik docstring atau ``try:``
+    Returns:
+    Returns:
+    Returns:
      (dipilih dari konteks baris berikutnya; selalu divalidasi compile())
 
 Yang TIDAK disentuh (redaksi yang disengaja):
@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TOKEN = "***REMOVED***"
+    """EMOVED***"
 Q3 = chr(34) * 3  # triple double-quote, tanpa menulis literalnya di sini
 
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__",
@@ -57,12 +57,12 @@ def fix_lines(lines):
         stripped = line.strip()
         after = stripped[len(TOKEN):].strip() if stripped.startswith(TOKEN) else None
 
-        # Pola A: ***REMOVED***<teks>"""  ->  """<teks>"""
+    """REMOVED***<teks>"""  ->  """<teks>"""
         if after and after.endswith(Q3) and after != Q3:
             out.append(f"{indent}{Q3}{after}")
             na += 1
             continue
-        # Pola B: ***REMOVED***) / ***REMOVED***, ...  ->  """ + tail
+    """OVED***, ...  ->  """ + tail
         if after and after[0] in "),":
             out.append(f"{indent}{Q3}{after}")
             nb += 1

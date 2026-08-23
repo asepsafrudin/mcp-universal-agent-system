@@ -18,7 +18,7 @@ from ..core.config import MIME_TYPES, GOOGLE_DRIVE_CONFIG
 
 
 class GoogleDriveConnector(BaseConnector):
-***REMOVED***Connector for Google Drive via API"""
+    """Connector for Google Drive via API"""
     
     SCOPES = [
         'https://www.googleapis.com/auth/drive.readonly',
@@ -46,8 +46,8 @@ class GoogleDriveConnector(BaseConnector):
         }
     
     def connect(self) -> bool:
-    ***REMOVED***Connect to Google Drive API"""
-***REMOVED***
+        """Connect to Google Drive API"""
+        try:
             from google.auth.transport.requests import Request
             from google.oauth2.credentials import Credentials
             from google_auth_oauthlib.flow import InstalledAppFlow
@@ -86,7 +86,7 @@ class GoogleDriveConnector(BaseConnector):
                         creds = flow.run_local_server(port=0)
                     else:
                         print(f"❌ Credentials not found: {self.credentials_path}")
-            ***REMOVED***
+        """
                     
                     # Save token
                     self.token_path.parent.mkdir(parents=True, exist_ok=True)
@@ -106,18 +106,18 @@ class GoogleDriveConnector(BaseConnector):
         except ImportError as e:
             print(f"❌ Google API libraries not installed: {e}")
             print("   Install with: pip install google-auth google-auth-oauthlib google-auth-httplib2 google-api-python-client")
-***REMOVED***
+            """
         except Exception as e:
             print(f"❌ Failed to connect to Google Drive: {e}")
-***REMOVED***
+            """
     
     def disconnect(self):
-    ***REMOVED***Disconnect from Google Drive"""
+        """Disconnect from Google Drive"""
         self.service = None
         self._connected = False
     
     def list_files(self, path: Optional[str] = None, recursive: bool = True) -> Generator[FileInfo, None, None]:
-    ***REMOVED***List files from Google Drive"""
+        """List files from Google Drive"""
         folder_id = path
         if not self._connected or not self.service:
             raise ConnectionError("Not connected. Call connect() first.")
@@ -134,7 +134,7 @@ class GoogleDriveConnector(BaseConnector):
         page_token = None
         
         while True:
-    ***REMOVED***
+            try:
                 results = self.service.files().list(
                     q=query,
                     pageSize=1000,
@@ -162,12 +162,12 @@ class GoogleDriveConnector(BaseConnector):
                 break
     
     def get_file(self, file_path: str) -> Optional[bytes]:
-    ***REMOVED***Download file content from Google Drive"""
+        """Download file content from Google Drive"""
         file_id = file_path
         if not self._connected or not self.service:
             raise ConnectionError("Not connected. Call connect() first.")
         
-***REMOVED***
+        try:
             from googleapiclient.http import MediaIoBaseDownload
             import io
             
@@ -216,24 +216,24 @@ class GoogleDriveConnector(BaseConnector):
             return None
     
     def file_exists(self, file_path: str) -> bool:
-    ***REMOVED***Check if file exists in Google Drive"""
+        """Check if file exists in Google Drive"""
         file_id = file_path
         if not self._connected or not self.service:
-***REMOVED***
+        """
         
-***REMOVED***
+        try:
             self.service.files().get(fileId=file_id).execute()
             return True
         except:
-***REMOVED***
+            """
     
     def get_file_hash(self, file_path: str) -> Optional[str]:
-    ***REMOVED***Get file hash (use md5Checksum from Google Drive)"""
+        """Get file hash (use md5Checksum from Google Drive)"""
         file_id = file_path
         if not self._connected or not self.service:
             return None
         
-***REMOVED***
+        try:
             file_metadata = self.service.files().get(
                 fileId=file_id, 
                 fields='md5Checksum'
@@ -243,7 +243,7 @@ class GoogleDriveConnector(BaseConnector):
             return None
     
     def _convert_to_file_info(self, item: Dict) -> Optional[FileInfo]:
-    ***REMOVED***Convert Google Drive item to FileInfo"""
+        """Convert Google Drive item to FileInfo"""
         mime_type = item.get('mimeType', '')
         
         # Skip folders (handled separately)
@@ -273,13 +273,13 @@ class GoogleDriveConnector(BaseConnector):
         )
     
     def get_folder_structure(self, folder_id: Optional[str] = None) -> Dict:
-    ***REMOVED***Get folder structure for display"""
+        """Get folder structure for display"""
         if not self._connected or not self.service:
             return {}
         
         folder_id = folder_id or self.sync_folder_id or 'root'
         
-***REMOVED***
+        try:
             # Get folder name
             folder = self.service.files().get(fileId=folder_id).execute()
             
@@ -311,11 +311,11 @@ class GoogleDriveConnector(BaseConnector):
             return {}
     
     def setup_folder(self, folder_name: str = "Document Management") -> Optional[str]:
-    ***REMOVED***Create or select folder for sync"""
+        """Create or select folder for sync"""
         if not self._connected or not self.service:
             raise ConnectionError("Not connected. Call connect() first.")
         
-***REMOVED***
+        try:
             # Search for existing folder
             results = self.service.files().list(
                 q=f"mimeType='application/vnd.google-apps.folder' and name='{folder_name}' and trashed = false",
@@ -346,7 +346,7 @@ class GoogleDriveConnector(BaseConnector):
 
 
 def main():
-***REMOVED***Test the connector"""
+    """Test the connector"""
     import sys
     sys.path.insert(0, str(Path(__file__).parent.parent.parent))
     

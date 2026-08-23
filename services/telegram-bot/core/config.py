@@ -8,7 +8,7 @@ from core.secrets import load_runtime_secrets
 
 @dataclass
 class TelegramConfig:
-***REMOVED***Configuration for Telegram Bot."""
+    """Configuration for Telegram Bot."""
     bot_token: str
     allowed_users: List[int]
     mode: str = "polling"
@@ -21,9 +21,8 @@ class TelegramConfig:
     groq_model: str = "llama-3.1-8b-instant"
     ai_provider: str = "groq"
     
-***REMOVED***
+    @classmethod
     def from_env(cls) -> "TelegramConfig":
-    ***REMOVED***Load configuration from environment variables."""
         load_runtime_secrets()
         
         bot_token = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -34,7 +33,7 @@ class TelegramConfig:
         allowed_users_str = os.getenv("TELEGRAM_ALLOWED_USERS", "")
         allowed_users = []
         if allowed_users_str:
-    ***REMOVED***
+            try:
                 allowed_users = [int(uid.strip()) for uid in allowed_users_str.split(",") if uid.strip()]
             except ValueError:
                 pass

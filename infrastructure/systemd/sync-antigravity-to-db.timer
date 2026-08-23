@@ -1,0 +1,14 @@
+[Unit]
+Description=Sync Antigravity → LTM Timer (setiap jam, Persistent + RandomizedDelay)
+Documentation=https://github.com/asepsafrudin/mcp-universal-agent-system
+
+[Timer]
+# Sinkronisasi setiap jam (on calendar hourly)
+OnCalendar=hourly
+# Kejar sync yang missed (misal server mati saat jadwal)
+Persistent=true
+# Randomized delay 0-15 menit untuk hindari thundering herd
+RandomizedDelaySec=900
+
+[Install]
+WantedBy=timers.target

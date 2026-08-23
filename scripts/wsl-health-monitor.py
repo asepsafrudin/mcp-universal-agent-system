@@ -33,7 +33,7 @@ from pathlib import Path
 # ============================================
 HEALTH_CHECK_INTERVAL = 300  # 5 minutes
 MCP_HEALTH_URL = "http://localhost:8000/health"
-VANE_HEALTH_URL = "http://localhost:3001"  # Simple UI check
+VANE_HEALTH_URL = "http://localhost:3002"  # Simple UI check
 WAHA_HEALTH_URL = "http://localhost:3000"  # WAHA API check
 
 MCP_SERVICE = "mcp-unified"
@@ -62,7 +62,7 @@ logger = logging.getLogger("wsl-health-monitor")
 # Helper Functions
 # ============================================
 def run_command(cmd: list[str], check: bool = False) -> tuple[int, str, str]:
-***REMOVED***Run shell command and return (returncode, stdout, stderr)."""
+    """Run shell command and return (returncode, stdout, stderr)."""
     try:
         result = subprocess.run(
             cmd,
@@ -78,7 +78,7 @@ def run_command(cmd: list[str], check: bool = False) -> tuple[int, str, str]:
 
 
 def check_http_health(url: str, name: str) -> bool:
-***REMOVED***Check health of a service via simple GET request."""
+    """Check health of a service via simple GET request."""
     try:
         import urllib.request
         req = urllib.request.Request(url, method='GET')
@@ -90,14 +90,14 @@ def check_http_health(url: str, name: str) -> bool:
 
 
 def restart_docker_service(name: str) -> bool:
-***REMOVED***Restart a docker container."""
+    """Restart a docker container."""
     logger.warning(f"Attempting to start docker container: {name}")
     code, stdout, stderr = run_command(['docker', 'start', name])
     return code == 0
 
 
 def restart_mcp_service() -> bool:
-***REMOVED***Restart MCP service using systemctl."""
+    """Restart MCP service using systemctl."""
     logger.warning("Attempting to restart MCP service...")
     
     for attempt in range(1, MAX_RETRIES + 1):
@@ -133,7 +133,7 @@ def restart_mcp_service() -> bool:
 
 
 def get_service_status() -> dict:
-***REMOVED***Get detailed service status."""
+    """Get detailed service status."""
     code, stdout, stderr = run_command(
         ['systemctl', 'status', MCP_SERVICE, '--no-pager']
     )
@@ -149,7 +149,7 @@ def get_service_status() -> dict:
 # Main Monitor Loop
 # ============================================
 async def monitor_loop():
-***REMOVED***Main monitoring loop."""
+    """Main monitoring loop."""
     logger.info("=" * 60)
     logger.info("WSL Health Monitor Started")
     logger.info(f"Health check interval: {HEALTH_CHECK_INTERVAL} seconds")
@@ -160,7 +160,7 @@ async def monitor_loop():
     consecutive_failures = 0
     
     while True:
-***REMOVED***
+        try:
             logger.info("Performing comprehensive health check...")
             
             # 1. Check MCP Hub (Port 8000)
@@ -173,7 +173,7 @@ async def monitor_loop():
                 if consecutive_failures >= 2:
                     restart_mcp_service()
             
-            # 2. Check Vane AI (Port 3001)
+            # 2. Check Vane AI (Port 3002)
             vane_ok = check_http_health(VANE_HEALTH_URL, "Vane-AI")
             if not vane_ok:
                 logger.warning("✗ Vane-AI is DOWN - attempting restart")
@@ -201,7 +201,7 @@ async def monitor_loop():
 
 
 def main():
-***REMOVED***Entry point."""
+    """Entry point."""
     try:
         asyncio.run(monitor_loop())
     except Exception as e:

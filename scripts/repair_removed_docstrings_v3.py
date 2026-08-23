@@ -2,7 +2,7 @@
 """
 repair_removed_docstrings_v3.py — TASK-104
 ===========================================
-Highly robust AST-like block parser and repair script for "***REMOVED***" corruption.
+    """er and repair script for "***REMOVED***" corruption.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import os
 import re
 from pathlib import Path
 
-TOKEN = "***REMOVED***"
+    """EMOVED***"
 Q3 = '"""'
 INTENTIONAL = ("REMOVED_SECRET", "REMOVED_DB_URL", "REMOVED_TOKEN")
 
@@ -167,7 +167,7 @@ def fix_file_content(src: str) -> str:
                 out.append(line)
                 continue
             stripped = line.strip()
-            # Pola A: ***REMOVED***<teks>"""
+    """REMOVED***<teks>"""
             if stripped.startswith(TOKEN) and stripped.endswith(Q3) and stripped != TOKEN:
                 after = stripped[len(TOKEN):]
                 curr_indent = get_indent(line)
@@ -179,7 +179,7 @@ def fix_file_content(src: str) -> str:
                         target_indent = get_indent(lines[idx - 1]) + 4
                 out.append(f"{make_indent(target_indent)}{Q3}{after}")
                 continue
-            # Pola B: ***REMOVED***) or ***REMOVED***,
+    """MOVED***,
             if stripped.startswith(TOKEN) and len(stripped) > len(TOKEN) and stripped[len(TOKEN)] in "),":
                 after = stripped[len(TOKEN):]
                 out.append(f"{make_indent(get_indent(line))}{Q3}{after}")

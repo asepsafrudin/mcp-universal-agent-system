@@ -33,6 +33,20 @@ Seluruh AI Agent yang bekerja di repositori ini **WAJIB** mengikuti protokol Bla
 - **DILARANG KERAS**: Menyimpan atau membiarkan *artifact* data tersebut berserakan di `core/`, `scripts/`, atau akar proyek.
 - **Detail lengkap**: lihat [`04-project-conventions.md` § Struktur Direktori](./04-project-conventions.md).
 
+### 1.6. Kepemilikan File & Larangan Sudo di Workspace (Wajib)
+> **Latar belakang:** Audit 2026-08-04 menemukan **218.189 file** di `/home/aseps/MCP` dimiliki `root:root` akibat perintah `sudo` manual (terutama `sudo pip install` ke `.venv`, `sudo git`, `sudo mv/mkdir/sed`). Ini menyebabkan service systemd yang berjalan sebagai `aseps` gagal menulis log/state.
+
+- **DILARANG KERAS** menjalankan `sudo` untuk operasi apa pun di dalam `/home/aseps/MCP` (termasuk `sudo pip install`, `sudo git`, `sudo mv`, `sudo mkdir`, `sudo sed`, `sudo chown`, `sudo chmod`). Workspace dimiliki `aseps:aseps`; semua operasi file dijalankan **tanpa sudo**.
+- Jika sebuah perintah membutuhkan `sudo` untuk berhasil di dalam workspace, itu **tanda konfigurasi salah** — hentikan dan laporkan, jangan paksakan dengan sudo.
+- **Instalasi paket Python**: gunakan `/home/aseps/MCP/.venv/bin/pip install <paket>` **tanpa sudo**. DILARANG `sudo .../pip install` karena mengubah kepemilikan seluruh `.venv` menjadi root.
+- **Operasi Git**: DILARANG `sudo git clone/add/commit/push` di dalam workspace. Jalankan sebagai user `aseps`.
+- **Verifikasi kepemilikan** (saat muncul `PermissionError` atau service gagal menulis):
+  ```bash
+  find /home/aseps/MCP -not -user aseps | head -20   # harus kosong
+  stat -c '%U:%G' /home/aseps/MCP                     # harus aseps:aseps
+  ```
+  Jika ditemukan file root, kembalikan dengan `sudo chown -R aseps:aseps /home/aseps/MCP` — **satu-satunya pengecualian sudo yang diizinkan**, hanya untuk memperbaiki kepemilikan.
+- **Service systemd**: Semua service yang mereferensikan `/home/aseps/MCP` **WAJIB** berjalan sebagai `User=aseps` (bukan root). Jika menemukan service `User=root` yang menulis ke workspace, laporkan untuk dikonfigurasi ulang.
 
 ### 2. Standar Dokumentasi
 - Gunakan `kebab-case.md` untuk file baru.
@@ -192,7 +206,7 @@ pertanyaan_aturan ➔ [knowledge_search(namespace="antigravity")]
 
 ---
 
-*Versi: 2.7 | Terakhir Diperbarui: 2026-07-07 (tambah format task_id standar TASK-NNN + amend Tiered Source of Truth)*
+*Versi: 2.8 | Terakhir Diperbarui: 2026-08-04 (tambah §1.6 Kepemilikan File & Larangan Sudo dari audit kepemilikan file)*
 
 
 

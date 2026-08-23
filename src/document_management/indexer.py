@@ -20,14 +20,14 @@ from document_management.processors import DocumentClassifier
 
 
 class DocumentIndexer:
-***REMOVED***Main indexer for document management system"""
+    """Main indexer for document management system"""
     
     def __init__(self):
         self.db = get_db()
         self.classifier = DocumentClassifier()
     
     def sync_source(self, source_name: str = None, source_type: str = None) -> Dict:
-    ***REMOVED***Sync documents from source"""
+        """Sync documents from source"""
         if source_name:
             source = self.db.get_source_by_name(source_name)
             if not source:
@@ -43,7 +43,7 @@ class DocumentIndexer:
         for source in sources:
             print(f"\n🔄 Syncing {source['source_name']} ({source['source_type']})...")
             
-    ***REMOVED***
+            try:
                 connector = get_connector(
                     source['source_type'],
                     source['id'],
@@ -65,7 +65,7 @@ class DocumentIndexer:
         return results
     
     def classify_pending(self, limit: int = None) -> Dict:
-    ***REMOVED***Classify pending documents"""
+        """Classify pending documents"""
         print("\n🏷️  Classifying pending documents...")
         
         # Get documents without labels
@@ -77,7 +77,7 @@ class DocumentIndexer:
         
         classified = 0
         for doc in pending:
-    ***REMOVED***
+            try:
                 # Get content if available
                 content = self.db.get_document_content(doc['id'])
                 if content:
@@ -111,7 +111,7 @@ class DocumentIndexer:
         return {'classified': classified}
     
     def show_stats(self):
-    ***REMOVED***Show database statistics"""
+        """Show database statistics"""
         stats = self.db.get_stats()
         
         print("\n📊 Document Management Statistics")
@@ -138,7 +138,7 @@ class DocumentIndexer:
             print(f"  {jenis}: {count}")
     
     def reset_database(self):
-    ***REMOVED***Reset database"""
+        """Reset database"""
         confirm = input("⚠️  This will delete ALL data. Type 'yes' to confirm: ")
         if confirm.lower() == 'yes':
             self.db.reset_database()
@@ -158,7 +158,7 @@ Examples:
   python indexer.py --classify                # Classify pending documents
   python indexer.py --stats                   # Show statistics
   python indexer.py --reset                   # Reset database
-    ***REMOVED***
+    """
     )
     
     parser.add_argument('--sync', action='store_true',

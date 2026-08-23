@@ -283,11 +283,12 @@ def main():
         # 3. Cleanup GDrive
         cleanup_gdrive_old_backups(drive_svc, GDRIVE_FOLDER_ID)
         
-        # 4. Upload Supabase
-        upload_to_supabase(backup_path)
+        # 4. Upload Supabase (DISABLED SEMENTARA)
+        # upload_to_supabase(backup_path)
+        log.warning("⚠️ Fitur upload ke Supabase Storage dinonaktifkan sementara karena NameResolutionError.")
         
-        # 5. Cleanup Supabase
-        cleanup_supabase_old_backups()
+        # 5. Cleanup Supabase (DISABLED SEMENTARA)
+        # cleanup_supabase_old_backups()
         
         success = True
     except Exception as e:

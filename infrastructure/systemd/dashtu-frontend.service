@@ -1,0 +1,18 @@
+[Unit]
+Description=DASHTU SUPD II - React/Vite Frontend (port 3000)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=aseps
+WorkingDirectory=/home/aseps/MCP/workspace/DASHTU-SUPD-II
+ExecStart=/usr/bin/node /home/aseps/MCP/workspace/DASHTU-SUPD-II/node_modules/vite/bin/vite.js --port=3000 --host=0.0.0.0
+Restart=always
+RestartSec=5
+Environment=DISABLE_HMR=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

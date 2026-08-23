@@ -14,14 +14,14 @@ logger = logging.getLogger(__name__)
 
 
 class LoggingMiddleware:
-***REMOVED***
+    """
     Middleware untuk logging semua update.
     
     Features:
     - Request/response logging
     - Performance metrics
     - Error tracking
-***REMOVED***
+    """
     
     def __init__(self):
         self._request_count = 0
@@ -33,9 +33,9 @@ class LoggingMiddleware:
         update: Update,
         context: ContextTypes.DEFAULT_TYPE
     ) -> Any:
-    ***REMOVED***
+        """
         Process update dengan logging.
-    ***REMOVED***
+        """
         self._request_count += 1
         user = update.effective_user
         start_time = time.time()
@@ -47,7 +47,7 @@ class LoggingMiddleware:
                 f"(@{user.username or 'N/A'})"
             )
         
-***REMOVED***
+        try:
             # Execute handler
             result = await handler(update, context)
             
@@ -69,7 +69,7 @@ class LoggingMiddleware:
     
     @property
     def stats(self) -> dict:
-    ***REMOVED***Get middleware statistics."""
+        """Get middleware statistics."""
         return {
             "total_requests": self._request_count,
             "total_errors": self._error_count,

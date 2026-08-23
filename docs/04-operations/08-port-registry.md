@@ -1,0 +1,79 @@
+# 08-port-registry — Protokol Alokasi & Port Registry
+
+> **Status**: Aktif sejak 2026-08-07
+> **Owner**: 🤖 Antigravity Agent
+> **Kategori**: 04 — Operations
+> **Lokasi terkait**: [`config/port-registry.json`](../../config/port-registry.json), [`docs/04-operations/05-persistent-service.md`](05-persistent-service.md)
+
+Dokumen ini menjelaskan **Protokol Port Registry** yang wajib dipatuhi oleh seluruh developer dan AI Agent untuk mengelola, mendaftarkan, dan memakai port di dalam ekosistem MCP Unified guna menghindari konflik alokasi port.
+
+---
+
+## 1. Latar Belakang
+
+Meningkatnya jumlah service, bot, server database, dan agent IDE yang berjalan di lingkungan WSL lokal dapat menimbulkan konflik jika agent atau developer membuka port baru secara sembarangan. Untuk itu, port harus dikelola secara terpusat melalui file [`config/port-registry.json`](../../config/port-registry.json).
+
+---
+
+## 2. Peta Port Terdaftar (Port Mapping)
+
+Layanan inti dan port yang dialokasikan saat ini adalah sebagai berikut:
+
+| Port | Protokol | Service | Owner | Path / Lokasi | Deskripsi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **22** | TCP | `ssh` | `root` | System | Akses Secure Shell |
+| **53** | TCP/UDP | `dnsmasq` | `root` | System | DNS Lokal |
+| **3001** | TCP | `whatsapp-bot-ai` | `aseps` | [`services/whatsapp-bot-ai/`](../../services/whatsapp-bot-ai/) | WhatsApp Bot AI (Node.js) |
+| **3002** | TCP | `reserved-system` | `root` | System | Port Utility System |
+| **5432** | TCP | `postgresql-main` | `root` | System (Docker: `mcp-pg`) | Database Utama |
+| **5433** | TCP | `postgresql-secondary` | `postgres` | System | Database Lokal Sekunder |
+| **6379** | TCP | `redis` | `root` | System (Docker: `redis`) | Cache & Message Broker |
+| **8000** | TCP | `mcp-unified-sse` | `aseps` | [`core/mcp-unified/mcp_server_sse.py`](../../core/mcp-unified/mcp_server_sse.py) | Server daemon SSE utama |
+| **8001** | TCP | `mcp-unified-gateway` | `aseps` | [`core/mcp-unified/`](../../core/mcp-unified/) | Uvicorn Gateway API |
+| **8022** | TCP | `antigravity-ssh` | `aseps` | [`/home/aseps/MCP`](../../) | Akses remote SSH Antigravity |
+| **8082** | TCP | `korespondensi-server` | `aseps` | [`workspace/korespondensi-server/`](../../workspace/korespondensi-server/) | Server Manajemen Surat |
+| **8090** | TCP | `doctr-ocr-server` | `aseps` | [`/home/aseps/doctr-env/`](/home/aseps/doctr-env/) | Server docTR OCR Engine |
+| **8091** | TCP | `reserved-system` | `root` | System | Port utility OCR root |
+| **11434** | TCP | `ollama` | `ollama` | System | Engine Model LLM Lokal |
+
+### Dynamic Allocation Range (44000 - 46000)
+Port di rentang **44000-46000** dicadangkan secara khusus untuk alokasi internal dinamis (seperti VS Code/Antigravity Language Servers, debugger, dan proxy internal).
+
+---
+
+## 3. Protokol & SOP Agen (Port Allocation Protocol)
+
+Setiap kali AI Agent atau developer berniat untuk menjalankan/mengonfigurasi sebuah layanan web server atau API port baru, **WAJIB** mengikuti prosedur berikut:
+
+### Langkah 1: Periksa Port Registry
+- Baca file [`config/port-registry.json`](../../config/port-registry.json) untuk melihat apakah layanan atau path yang bersangkutan sudah memiliki port yang terdaftar.
+- **Wajib gunakan port yang sudah ada** jika layanan tersebut sudah terdaftar. Dilarang keras membuka port acak atau baru untuk service/path yang sama.
+
+### Langkah 2: Pilih Port Baru jika Belum Terdaftar
+- Jika layanan benar-benar baru, cari port yang belum terpakai di rentang user-service (**8000 - 8999**).
+- Jalankan pemeriksaan jaringan (tanpa `-p` untuk menghindari hang):
+  ```bash
+  ss -tuln | grep :<port_target>
+  ```
+  Pastikan perintah tersebut tidak mengembalikan output apa pun (port kosong).
+
+### Langkah 3: Daftarkan ke Port Registry
+- Update file [`config/port-registry.json`](../../config/port-registry.json) dengan menambahkan entri baru. Contoh entri:
+  ```json
+  {
+    "port": 8083,
+    "protocol": "tcp",
+    "service": "nama-service-baru",
+    "owner": "aseps",
+    "path": "/home/aseps/MCP/path/ke/service",
+    "description": "Fungsi singkat service"
+  }
+  ```
+- Lakukan commit perubahan tersebut pada repositori git.
+
+### Langkah 4: Jalankan Service
+- Jalankan service pada port yang baru saja dialokasikan dan didaftarkan.
+
+---
+
+*Last Updated: 2026-08-11*

@@ -18,21 +18,21 @@ from .config import SQLITE_PATH, SCHEMA_PATH, setup_directories
 
 
 class DatabaseManager:
-***REMOVED***SQLite database manager for document management system"""
+    """SQLite database manager for document management system"""
     
     def __init__(self, db_path: Optional[Path] = None):
         self.db_path = db_path or SQLITE_PATH
         self._ensure_db_exists()
     
     def _ensure_db_exists(self):
-    ***REMOVED***Ensure database exists with proper schema"""
+        """Ensure database exists with proper schema"""
         setup_directories()
         
         if not self.db_path.exists() or self.db_path.stat().st_size == 0:
             self._init_schema()
     
     def _init_schema(self):
-    ***REMOVED***Initialize database schema"""
+        """Initialize database schema"""
         if not SCHEMA_PATH.exists():
             raise FileNotFoundError(f"Schema file not found: {SCHEMA_PATH}")
         
@@ -47,20 +47,20 @@ class DatabaseManager:
     
     @contextmanager
     def get_connection(self):
-    ***REMOVED***Get database connection with row factory"""
+        """Get database connection with row factory"""
         conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
-***REMOVED***
+        try:
             yield conn
         finally:
             conn.close()
     
     @contextmanager
     def get_cursor(self):
-    ***REMOVED***Get database cursor"""
+        """Get database cursor"""
         with self.get_connection() as conn:
             cursor = conn.cursor()
-    ***REMOVED***
+            try:
                 yield cursor
                 conn.commit()
             except Exception as e:
@@ -72,7 +72,7 @@ class DatabaseManager:
     # =========================================================================
     
     def get_sources(self, enabled_only: bool = False) -> List[Dict]:
-    ***REMOVED***Get all document sources"""
+        """Get all document sources"""
         with self.get_cursor() as cursor:
             sql = "SELECT * FROM file_sources"
             if enabled_only:
@@ -83,7 +83,7 @@ class DatabaseManager:
             return [dict(row) for row in cursor.fetchall()]
     
     def get_source_by_name(self, source_name: str) -> Optional[Dict]:
-    ***REMOVED***Get source by name"""
+        """Get source by name"""
         with self.get_cursor() as cursor:
             cursor.execute(
                 "SELECT * FROM file_sources WHERE source_name = ?",
@@ -95,7 +95,7 @@ class DatabaseManager:
     def add_source(self, source_type: str, source_name: str,
                    display_name: Optional[str] = None, config: Optional[dict] = None,
                    enabled: bool = True) -> int:
-    ***REMOVED***Add new document source"""
+        """Add new document source"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 INSERT INTO file_sources (source_type, source_name, display_name, 
@@ -107,25 +107,25 @@ class DatabaseManager:
                     config_json = excluded.config_json,
                     updated_at = CURRENT_TIMESTAMP
                 RETURNING id
-        ***REMOVED***, (source_type, source_name, display_name, enabled, 
+        """, (source_type, source_name, display_name, enabled,
                   json.dumps(config) if config else '{}'))
             return cursor.fetchone()[0]
     
     def update_source_sync_time(self, source_id: int):
-    ***REMOVED***Update last sync time for source"""
+        """Update last sync time for source"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 UPDATE file_sources 
                 SET last_sync_at = CURRENT_TIMESTAMP 
                 WHERE id = ?
-        ***REMOVED***, (source_id,))
+        """, (source_id,))
     
     def enable_source(self, source_name: str, enabled: bool = True):
-    ***REMOVED***Enable/disable source"""
+        """Enable/disable source"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 UPDATE file_sources SET enabled = ? WHERE source_name = ?
-        ***REMOVED***, (enabled, source_name))
+        """, (enabled, source_name))
     
     # =========================================================================
     # DOCUMENT OPERATIONS
@@ -136,7 +136,7 @@ class DatabaseManager:
                      mime_type: Optional[str] = None, extension: Optional[str] = None,
                      category: Optional[str] = None, subcategory: Optional[str] = None,
                      external_id: Optional[str] = None, file_modified_at: Optional[str] = None) -> int:
-    ***REMOVED***Add or update document"""
+        """Add or update document"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 INSERT INTO file_documents (
@@ -155,23 +155,23 @@ class DatabaseManager:
                         ELSE file_documents.status 
                     END
                 RETURNING id
-        ***REMOVED***, (source_id, external_id, file_name, file_path, file_hash,
+        """, (source_id, external_id, file_name, file_path, file_hash,
                   file_size, mime_type, extension, category, subcategory,
                   file_modified_at))
             return cursor.fetchone()[0]
     
     def get_document_by_path(self, source_id: int, file_path: str) -> Optional[Dict]:
-    ***REMOVED***Get document by source and path"""
+        """Get document by source and path"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 SELECT * FROM file_documents 
                 WHERE source_id = ? AND file_path = ?
-        ***REMOVED***, (source_id, file_path))
+        """, (source_id, file_path))
             row = cursor.fetchone()
             return dict(row) if row else None
     
     def get_document_by_id(self, doc_id: int) -> Optional[Dict]:
-    ***REMOVED***Get document by ID"""
+        """Get document by ID"""
         with self.get_cursor() as cursor:
             cursor.execute("SELECT * FROM file_documents WHERE id = ?", (doc_id,))
             row = cursor.fetchone()
@@ -179,16 +179,16 @@ class DatabaseManager:
     
     def update_document_status(self, doc_id: int, status: str,
                                stage: Optional[str] = None, error: Optional[str] = None):
-    ***REMOVED***Update document processing status"""
+        """Update document processing status"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 UPDATE file_documents 
                 SET status = ?, processing_stage = ?, last_processed_at = CURRENT_TIMESTAMP
                 WHERE id = ?
-        ***REMOVED***, (status, stage, doc_id))
+        """, (status, stage, doc_id))
     
     def get_pending_documents(self, limit: Optional[int] = None) -> List[Dict]:
-    ***REMOVED***Get documents pending processing"""
+        """Get documents pending processing"""
         with self.get_cursor() as cursor:
             sql = """
                 SELECT d.*, s.source_name, s.source_type
@@ -196,7 +196,7 @@ class DatabaseManager:
                 JOIN file_sources s ON d.source_id = s.id
                 WHERE d.status IN ('indexed', 'processing')
                 ORDER BY d.indexed_at ASC
-        ***REMOVED***
+        """
             if limit:
                 sql += f" LIMIT {limit}"
             cursor.execute(sql)
@@ -211,7 +211,7 @@ class DatabaseManager:
                             ocr_engine: Optional[str] = None, ocr_confidence: Optional[float] = None,
                             ocr_language: str = 'id', processing_time: Optional[float] = None,
                             error_message: Optional[str] = None):
-    ***REMOVED***Add or update document content"""
+        """Add or update document content"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 INSERT INTO document_content (
@@ -229,12 +229,12 @@ class DatabaseManager:
                     extracted_at = CURRENT_TIMESTAMP,
                     processing_time_seconds = COALESCE(excluded.processing_time_seconds, document_content.processing_time_seconds),
                     error_message = excluded.error_message
-        ***REMOVED***, (document_id, extracted_text, extraction_method, ocr_required,
+        """, (document_id, extracted_text, extraction_method, ocr_required,
                   ocr_engine, ocr_confidence, ocr_language, processing_time, error_message))
 
     def save_ai_summary(self, document_id: int, summary_points: list,
                         archive_code: str, archive_category: str):
-    ***REMOVED***Simpan ringkasan AI dan kode klasifikasi arsip"""
+        """Simpan ringkasan AI dan kode klasifikasi arsip"""
         import json
         summary_json = json.dumps(summary_points, ensure_ascii=False)
         with self.get_cursor() as cursor:
@@ -243,7 +243,7 @@ class DatabaseManager:
                 INSERT INTO document_content (document_id, ai_summary)
                 VALUES (?, ?)
                 ON CONFLICT(document_id) DO UPDATE SET ai_summary = excluded.ai_summary
-        ***REMOVED***, (document_id, summary_json))
+        """, (document_id, summary_json))
             # Update kolom arsip di government_metadata (insert bila belum ada)
             cursor.execute("""
                 INSERT INTO government_metadata (document_id, archive_code, archive_category)
@@ -252,10 +252,10 @@ class DatabaseManager:
                     archive_code = excluded.archive_code,
                     archive_category = excluded.archive_category,
                     extracted_at = CURRENT_TIMESTAMP
-        ***REMOVED***, (document_id, archive_code, archive_category))
+                    """, (document_id, archive_code, archive_category))
 
     def get_ai_summary(self, document_id: int) -> Optional[Dict]:
-    ***REMOVED***Ambil ringkasan AI dan kode arsip untuk dokumen tertentu"""
+        """Ambil ringkasan AI dan kode arsip untuk dokumen tertentu"""
         import json
         with self.get_cursor() as cursor:
             cursor.execute("""
@@ -263,7 +263,7 @@ class DatabaseManager:
                 FROM document_content dc
                 LEFT JOIN government_metadata gm ON gm.document_id = dc.document_id
                 WHERE dc.document_id = ?
-        ***REMOVED***, (document_id,))
+        """, (document_id,))
             row = cursor.fetchone()
             if not row:
                 return None
@@ -275,16 +275,16 @@ class DatabaseManager:
             }
 
     def get_document_content(self, document_id: int) -> Optional[Dict]:
-    ***REMOVED***Get document content"""
+        """Get document content"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 SELECT * FROM document_content WHERE document_id = ?
-        ***REMOVED***, (document_id,))
+        """, (document_id,))
             row = cursor.fetchone()
             return dict(row) if row else None
     
     def get_documents_needing_ocr(self, limit: int = 10) -> List[Dict]:
-    ***REMOVED***Get documents that need OCR processing"""
+        """Get documents that need OCR processing"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 SELECT d.*, s.source_name
@@ -297,7 +297,7 @@ class DatabaseManager:
                 AND d.status != 'failed'
                 ORDER BY d.indexed_at ASC
                 LIMIT ?
-        ***REMOVED***, (limit,))
+        """, (limit,))
             return [dict(row) for row in cursor.fetchall()]
     
     # =========================================================================
@@ -307,7 +307,7 @@ class DatabaseManager:
     def add_label(self, document_id: int, label_type: str, label_value: str,
                   label_display: Optional[str] = None, source: str = 'auto',
                   confidence: Optional[float] = None, matched_pattern: Optional[str] = None):
-    ***REMOVED***Add label to document"""
+        """Add label to document"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 INSERT INTO document_labels 
@@ -318,20 +318,20 @@ class DatabaseManager:
                     source = excluded.source,
                     confidence = excluded.confidence,
                     matched_pattern = excluded.matched_pattern
-        ***REMOVED***, (document_id, label_type, label_value, label_display, source, confidence, matched_pattern))
+        """, (document_id, label_type, label_value, label_display, source, confidence, matched_pattern))
     
     def get_document_labels(self, document_id: int) -> List[Dict]:
-    ***REMOVED***Get all labels for a document"""
+        """Get all labels for a document"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 SELECT * FROM document_labels 
                 WHERE document_id = ? 
                 ORDER BY label_type, confidence DESC
-        ***REMOVED***, (document_id,))
+        """, (document_id,))
             return [dict(row) for row in cursor.fetchall()]
     
     def get_labels_by_type(self, label_type: str, limit: int = 100) -> List[Dict]:
-    ***REMOVED***Get all labels of a specific type"""
+        """Get all labels of a specific type"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 SELECT label_value, COUNT(*) as count
@@ -340,7 +340,7 @@ class DatabaseManager:
                 GROUP BY label_value
                 ORDER BY count DESC
                 LIMIT ?
-        ***REMOVED***, (label_type, limit))
+        """, (label_type, limit))
             return [dict(row) for row in cursor.fetchall()]
     
     # =========================================================================
@@ -348,7 +348,7 @@ class DatabaseManager:
     # =========================================================================
     
     def add_government_metadata(self, document_id: int, **kwargs):
-    ***REMOVED***Add government document metadata"""
+        """Add government document metadata"""
         fields = [
             'jenis_dokumen', 'nomor_dokumen', 'tahun_dokumen', 'instansi_pembuat',
             'instansi_tingkat', 'judul', 'tentang', 'status_dokumen', 'mengubah',
@@ -371,17 +371,17 @@ class DatabaseManager:
             ON CONFLICT(document_id) DO UPDATE SET
                 {updates},
                 extracted_at = CURRENT_TIMESTAMP
-    ***REMOVED***
+        """
         
         with self.get_cursor() as cursor:
             cursor.execute(sql, [document_id] + list(valid_fields.values()))
     
     def get_government_metadata(self, document_id: int) -> Optional[Dict]:
-    ***REMOVED***Get government metadata for document"""
+        """Get government metadata for document"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 SELECT * FROM government_metadata WHERE document_id = ?
-        ***REMOVED***, (document_id,))
+        """, (document_id,))
             row = cursor.fetchone()
             return dict(row) if row else None
     
@@ -390,20 +390,20 @@ class DatabaseManager:
     # =========================================================================
     
     def start_sync_log(self, source_id: int, sync_type: str = 'incremental') -> int:
-    ***REMOVED***Start sync log entry"""
+        """Start sync log entry"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 INSERT INTO sync_log (source_id, sync_type, status)
                 VALUES (?, ?, 'running')
                 RETURNING id
-        ***REMOVED***, (source_id, sync_type))
+        """, (source_id, sync_type))
             return cursor.fetchone()[0]
     
     def complete_sync_log(self, log_id: int, status: str = 'completed',
                          files_total: int = 0, files_new: int = 0,
                          files_updated: int = 0, files_failed: int = 0,
                          error_message: Optional[str] = None):
-    ***REMOVED***Complete sync log entry"""
+        """Complete sync log entry"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 UPDATE sync_log SET
@@ -415,17 +415,17 @@ class DatabaseManager:
                     files_failed = ?,
                     error_message = ?
                 WHERE id = ?
-        ***REMOVED***, (status, files_total, files_new, files_updated, files_failed,
+        """, (status, files_total, files_new, files_updated, files_failed,
                   error_message, log_id))
     
     def get_sync_history(self, source_id: Optional[int] = None, limit: int = 10) -> List[Dict]:
-    ***REMOVED***Get sync history"""
+        """Get sync history"""
         with self.get_cursor() as cursor:
             sql = """
                 SELECT l.*, s.source_name
                 FROM sync_log l
                 LEFT JOIN file_sources s ON l.source_id = s.id
-        ***REMOVED***
+        """
             if source_id:
                 sql += " WHERE l.source_id = ?"
                 cursor.execute(sql + " ORDER BY l.started_at DESC LIMIT ?", (source_id, limit))
@@ -438,7 +438,7 @@ class DatabaseManager:
     # =========================================================================
     
     def get_stats(self) -> Dict:
-    ***REMOVED***Get database statistics"""
+        """Get database statistics"""
         with self.get_cursor() as cursor:
             stats = {}
             
@@ -449,7 +449,7 @@ class DatabaseManager:
             # By status
             cursor.execute("""
                 SELECT status, COUNT(*) FROM file_documents GROUP BY status
-        ***REMOVED***)
+        """)
             stats['by_status'] = dict(cursor.fetchall())
             
             # By source
@@ -458,7 +458,7 @@ class DatabaseManager:
                 FROM file_sources s
                 LEFT JOIN file_documents d ON s.id = d.source_id
                 GROUP BY s.source_name
-        ***REMOVED***)
+                """)
             stats['by_source'] = dict(cursor.fetchall())
             
             # By category
@@ -466,20 +466,20 @@ class DatabaseManager:
                 SELECT category, COUNT(*) FROM file_documents 
                 WHERE category IS NOT NULL
                 GROUP BY category
-        ***REMOVED***)
+                """)
             stats['by_category'] = dict(cursor.fetchall())
             
             # Documents with content
             cursor.execute("""
                 SELECT COUNT(*) FROM document_content 
                 WHERE extracted_text IS NOT NULL
-        ***REMOVED***)
+                """)
             stats['with_content'] = cursor.fetchone()[0]
             
             # Documents with OCR
             cursor.execute("""
                 SELECT COUNT(*) FROM document_content WHERE ocr_engine IS NOT NULL
-        ***REMOVED***)
+                """)
             stats['with_ocr'] = cursor.fetchone()[0]
             
             # Total labels
@@ -494,13 +494,13 @@ class DatabaseManager:
                 GROUP BY label_value
                 ORDER BY count DESC
                 LIMIT 10
-        ***REMOVED***)
+                """)
             stats['top_jenis_dokumen'] = dict(cursor.fetchall())
             
             return stats
     
     def search_documents(self, query: str, limit: int = 50) -> List[Dict]:
-    ***REMOVED***Search documents using FTS"""
+        """Search documents using FTS"""
         with self.get_cursor() as cursor:
             cursor.execute("""
                 SELECT d.*, s.source_name, rank
@@ -510,11 +510,11 @@ class DatabaseManager:
                 WHERE document_fts MATCH ?
                 ORDER BY rank
                 LIMIT ?
-        ***REMOVED***, (query, limit))
+        """, (query, limit))
             return [dict(row) for row in cursor.fetchall()]
     
     def reset_database(self):
-    ***REMOVED***Reset database - drop all tables and recreate"""
+        """Reset database - drop all tables and recreate"""
         print("⚠️  Resetting database...")
         
         with self.get_connection() as conn:
@@ -539,7 +539,7 @@ class DatabaseManager:
 _db_instance = None
 
 def get_db() -> DatabaseManager:
-***REMOVED***Get singleton database instance"""
+    """Get singleton database instance"""
     global _db_instance
     if _db_instance is None:
         _db_instance = DatabaseManager()

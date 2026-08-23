@@ -36,7 +36,7 @@ CODING_KEYWORDS = ["buatkan", "buat", "tulis kode", "write code", "coding", "imp
 
 
 class CodingTaskHandler(BaseHandler):
-***REMOVED***
+    """
     Handler untuk coding task requests via Telegram.
     
     Features:
@@ -44,7 +44,7 @@ class CodingTaskHandler(BaseHandler):
     - Submit task ke OpenHands via MCP tools
     - Poll status dan kirim notifikasi ke user
     - Format hasil yang readable
-***REMOVED***
+    """
     
     def __init__(self, bot: "TelegramBot"):
         super().__init__(bot)
@@ -52,7 +52,7 @@ class CodingTaskHandler(BaseHandler):
         self._active_polls: Dict[int, asyncio.Task] = {}
     
     def register(self):
-    ***REMOVED***Register handlers ke application."""
+        """Register handlers ke application."""
         # Command handlers
         for cmd in ["code", "coding"]:
             self.bot.application.add_handler(
@@ -72,7 +72,7 @@ class CodingTaskHandler(BaseHandler):
         update: Update,
         context: ContextTypes.DEFAULT_TYPE,
     ):
-    ***REMOVED***Handle /code atau /coding command."""
+        """Handle /code atau /coding command."""
         if not update.effective_user:
             return
         
@@ -105,7 +105,7 @@ class CodingTaskHandler(BaseHandler):
         update: Update,
         context: ContextTypes.DEFAULT_TYPE,
     ):
-    ***REMOVED***Handle text message - detect jika ini coding task request."""
+        """Handle text message - detect jika ini coding task request."""
         if not update.effective_user or not update.effective_message:
             return
         
@@ -140,7 +140,7 @@ class CodingTaskHandler(BaseHandler):
         user_id: int,
         task_description: str,
     ):
-    ***REMOVED***Process coding task request."""
+        """Process coding task request."""
         # Kirim acknowledgement
         ack_msg = (
             f"🤖 Menerima task coding...\n\n"
@@ -152,9 +152,8 @@ class CodingTaskHandler(BaseHandler):
         else:
             status_msg = None
         
-***REMOVED***
-            # Call MCP tool run_coding_task
-            from oh_integration.schemas import CodingTaskRequest
+        try:
+            # Call MCP tool run_coding_task (dynamically discovered)
             
             # Submit task via orchestrator atau direct MCP call
             task_id = await self._submit_coding_task(
@@ -194,8 +193,8 @@ class CodingTaskHandler(BaseHandler):
         task_description: str,
         requested_by: str = "telegram_bot",
     ) -> Optional[str]:
-    ***REMOVED***Submit coding task ke OpenHands via MCP tools."""
-***REMOVED***
+        """Submit coding task ke OpenHands via MCP tools."""
+        try:
             # Coba via registry dulu (jika tersedia)
             from execution.registry import registry
             
@@ -222,14 +221,14 @@ class CodingTaskHandler(BaseHandler):
         task_id: str,
         status_msg=None,
     ):
-    ***REMOVED***Poll task status dan kirim notifikasi."""
+        """Poll task status dan kirim notifikasi."""
         max_polls = 120  # Max 1 jam (120 x 30 detik)
         poll_interval = 30  # detik
         
         for i in range(max_polls):
             await asyncio.sleep(poll_interval)
             
-    ***REMOVED***
+            try:
                 status = await self._get_task_status(task_id)
                 
                 if not status:
@@ -251,7 +250,7 @@ class CodingTaskHandler(BaseHandler):
                     elif current_status == "cancelled":
                         progress = "⛔ Task dibatalkan"
                     
-            ***REMOVED***
+                    try:
                         await status_msg.edit_text(
                             f"{progress}\n\n"
                             f"🆔 Task ID: `{task_id}`\n"
@@ -278,7 +277,7 @@ class CodingTaskHandler(BaseHandler):
         
         # Timeout
         if status_msg:
-    ***REMOVED***
+            try:
                 await status_msg.edit_text(
                     f"⏰ Task `{task_id}` masih berjalan.\n\n"
                     f"Cek status manual dengan: `/status {task_id}`",
@@ -288,8 +287,8 @@ class CodingTaskHandler(BaseHandler):
                 pass
     
     async def _get_task_status(self, task_id: str) -> Optional[Dict[str, Any]]:
-    ***REMOVED***Get task status via MCP tool."""
-***REMOVED***
+        """Get task status via MCP tool."""
+        try:
             from execution.registry import registry
             
             result = await registry.execute("get_task_status", {
@@ -306,7 +305,7 @@ class CodingTaskHandler(BaseHandler):
         task_id: str,
         status: Dict[str, Any],
     ):
-    ***REMOVED***Kirim hasil task lengkap ke user."""
+        """Kirim hasil task lengkap ke user."""
         current_status = status.get("status", "unknown")
         summary = status.get("summary", "-")
         files_created = status.get("files_created", [])
@@ -358,7 +357,7 @@ class CodingTaskHandler(BaseHandler):
             msg = msg[:4000] + "\n\n<i>(Pesan terpotong, silakan cek detail via Admin UI)</i>"
         
         # Kirim via bot
-***REMOVED***
+        try:
             from execution.registry import registry
         except ImportError:
             pass
@@ -371,7 +370,7 @@ class CodingTaskHandler(BaseHandler):
 
 
 class StatusCommandHandler(BaseHandler):
-***REMOVED***Handler untuk /status command - cek status task."""
+    """Handler untuk /status command - cek status task."""
     
     def register(self):
         self.bot.application.add_handler(
@@ -386,7 +385,7 @@ class StatusCommandHandler(BaseHandler):
         update: Update,
         context: ContextTypes.DEFAULT_TYPE,
     ):
-    ***REMOVED***Handle /status atau /task command."""
+        """Handle /status atau /task command."""
         if not update.effective_user or not update.message:
             return
         
@@ -401,7 +400,7 @@ class StatusCommandHandler(BaseHandler):
         
         task_id = context.args[0]
         
-***REMOVED***
+        try:
             from execution.registry import registry
             status = await registry.execute("get_task_status", {
                 "task_id": task_id,

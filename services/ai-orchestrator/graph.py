@@ -12,7 +12,7 @@ from typing import TypedDict, Annotated, Sequence
 import operator
 
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage
-from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import create_react_agent
 from langchain_core.tools import tool
@@ -192,22 +192,20 @@ def get_llm(role: str, platform: str):
     api_key = os.getenv("GROQ_API_KEY")
     if platform == "telegram" and os.getenv("GROQ_API_KEY_BOT_TELEGRAM"):
         api_key = os.getenv("GROQ_API_KEY_BOT_TELEGRAM")
-    elif platform == "whatsapp" and os.getenv("GROQ_API_KEY_BOT_WHATSAPP"):
-        api_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP")
-        
+    # Gunakan OpenAI API Key
+    api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
+        print("[WARNING] OPENAI_API_KEY tidak ditemukan!")
         return None
 
     # Tentukan Model berdasarkan Role
-    # PATCH STABILITAS P1: timeout + max_retries agar koneksi Groq yang hang
-    # tidak menggantung task (dan event loop) tanpa batas.
     _common = dict(api_key=api_key, timeout=30, max_retries=2)
     if role == "router":
-        return ChatGroq(**_common, model="openai/gpt-oss-20b", temperature=0)
+        return ChatOpenAI(**_common, model="gpt-4o", temperature=0)
     elif role == "complex":
-        return ChatGroq(**_common, model="openai/gpt-oss-120b", temperature=0)
+        return ChatOpenAI(**_common, model="gpt-4o", temperature=0)
     else: # "chat"
-        return ChatGroq(**_common, model="llama-3.3-70b-versatile", temperature=0.7)
+        return ChatOpenAI(**_common, model="gpt-4o", temperature=0.7)
 
 
 def is_simple_greeting(text: str) -> bool:
@@ -604,12 +602,12 @@ async def generate_briefing(context: str = None) -> str:
     )
     
     # Gunakan API key Groq untuk briefing
-    api_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP") or os.getenv("GROQ_API_KEY")
+    api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
-        raise ValueError("LLM tidak tersedia. Pastikan GROQ_API_KEY_BOT_WHATSAPP atau GROQ_API_KEY di .env.")
+        raise ValueError("LLM tidak tersedia. Pastikan OPENAI_API_KEY di .env.")
     
-    # PATCH STABILITAS P1: timeout agar briefing tidak hang jika Groq lambat
-    llm = ChatGroq(api_key=api_key, model="llama-3.3-70b-versatile", temperature=0.7, timeout=30, max_retries=2)
+    # PATCH STABILITAS P1: timeout agar briefing tidak hang jika lambat
+    llm = ChatOpenAI(api_key=api_key, model="gpt-4o", temperature=0.7, timeout=30, max_retries=2)
     
     try:
         # PATCH STABILITAS P1: ainvoke agar tidak block event loop FastAPI

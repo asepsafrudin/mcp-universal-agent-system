@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 class MCPClientWrapper(MCPProtocol):
-***REMOVED***
+    """
     Production-ready MCP client wrapper.
     
     Features:
@@ -26,7 +26,7 @@ class MCPClientWrapper(MCPProtocol):
     - Circuit breaker pattern untuk fault tolerance
     - Connection pooling dan keep-alive
     - Comprehensive logging dan metrics
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -43,13 +43,13 @@ class MCPClientWrapper(MCPProtocol):
         self._lock = asyncio.Lock()
     
     async def initialize(self) -> bool:
-    ***REMOVED***Initialize MCP client connection."""
-***REMOVED***
+        """Initialize MCP client connection."""
+        try:
             # Try to import shared MCP client
             # Add workspace root to allow importing shared module
             sys.path.insert(0, "/home/aseps/MCP")
             
-    ***REMOVED***
+            try:
                 from shared.mcp_client import MCPClient
                 self._client = MCPClient()
                 self._available = self._client.is_available
@@ -64,17 +64,17 @@ class MCPClientWrapper(MCPProtocol):
             except ImportError:
                 logger.warning("⚠️ shared.mcp_client not available, running in standalone mode")
                 self._available = False
-    ***REMOVED***
+                return False
                 
         except Exception as e:
             logger.error(f"❌ Failed to initialize MCP client: {e}")
             self._available = False
-***REMOVED***
+            return False
     
     async def shutdown(self) -> None:
-    ***REMOVED***Cleanup MCP connection."""
+        """Cleanup MCP connection."""
         if self._client:
-    ***REMOVED***
+            try:
                 # Cleanup if needed
                 logger.info("MCP Client shutdown")
             except Exception as e:
@@ -90,11 +90,11 @@ class MCPClientWrapper(MCPProtocol):
         *args,
         **kwargs
     ) -> MCPResponse:
-    ***REMOVED***Execute operation dengan retry logic."""
+        """Execute operation dengan retry logic."""
         last_error = None
         
         for attempt in range(self.max_retries):
-    ***REMOVED***
+            try:
                 # Trigger before_request hooks
                 await self._trigger_hooks("before_request", {
                     "operation": operation,
@@ -152,7 +152,7 @@ class MCPClientWrapper(MCPProtocol):
         context: Dict[str, Any],
         session_data: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***Process message through MCP AI."""
+        """Process message through MCP AI."""
         if not self._available:
             return MCPResponse.failure(
                 error="MCP not available",
@@ -183,7 +183,7 @@ class MCPClientWrapper(MCPProtocol):
         )
     
     async def _call_ai_process(self, context: Dict[str, Any]) -> Dict[str, Any]:
-    ***REMOVED***Internal: Call AI processing via MCP."""
+        """Internal: Call AI processing via MCP."""
         # This would integrate with actual AI service via MCP
         # For now, return success to allow service layer to handle AI
         return {"status": "delegated_to_service", "context": context}
@@ -194,7 +194,7 @@ class MCPClientWrapper(MCPProtocol):
         content: str,
         metadata: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***Save context ke MCP memory."""
+        """Save context ke MCP memory."""
         if not self._available:
             return MCPResponse.failure(
                 error="MCP not available",
@@ -215,7 +215,7 @@ class MCPClientWrapper(MCPProtocol):
         limit: int = 5,
         filters: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***Search context dari MCP memory."""
+        """Search context dari MCP memory."""
         if not self._available:
             return MCPResponse.failure(
                 error="MCP not available",
@@ -236,7 +236,7 @@ class MCPClientWrapper(MCPProtocol):
         tool_name: str,
         **kwargs
     ) -> MCPResponse:
-    ***REMOVED***Call MCP tool."""
+        """Call MCP tool."""
         if not self._available:
             return MCPResponse.failure(
                 error="MCP not available",
@@ -257,7 +257,7 @@ class MCPClientWrapper(MCPProtocol):
         prompt: str,
         context: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***Process image melalui MCP vision."""
+        """Process image melalui MCP vision."""
         if not self._available:
             return MCPResponse.failure(
                 error="MCP not available",
@@ -280,7 +280,7 @@ class MCPClientWrapper(MCPProtocol):
         document_type: str,
         context: Optional[Dict[str, Any]] = None
     ) -> MCPResponse:
-    ***REMOVED***Process document melalui MCP."""
+        """Process document melalui MCP."""
         if not self._available:
             return MCPResponse.failure(
                 error="MCP not available",

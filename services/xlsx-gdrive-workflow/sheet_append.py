@@ -33,12 +33,12 @@ SA_JSON = "/home/aseps/MCP/config/credentials/google/mcp-gmail-482015-682b788ee1
 
 
 def load_arsip_data_with_mapping() -> list:
-***REMOVED***
+    """
     Load data arsip menggunakan Mapping Engine.
     
     Returns:
         List of rows ready untuk di-append ke GSheets
-***REMOVED***
+    """
     engine = MappingEngine()
     loader = ArsipDataLoader()
     
@@ -69,10 +69,10 @@ def load_arsip_data_with_mapping() -> list:
 
 
 def load_arsip_data_legacy() -> list:
-***REMOVED***
+    """
     Legacy method untuk backward compatibility.
     Menggunakan parsing manual tanpa mapping engine.
-***REMOVED***
+    """
     rows = []
     extracted_dir = Path("/home/aseps/MCP/storage/arsip-data/extracted")
     
@@ -101,12 +101,12 @@ def load_arsip_data_legacy() -> list:
 
 
 def main(use_mapping=True):
-***REMOVED***
+    """
     Main function untuk append rows ke GSheets.
     
-***REMOVED***
+    Args:
         use_mapping: Gunakan Mapping Engine (True) atau legacy method (False)
-***REMOVED***
+    """
     # Load data
     if use_mapping:
         print("🔄 Using Mapping Engine (recommended)...")
@@ -132,7 +132,7 @@ def main(use_mapping=True):
         print()
     
     # Uncomment untuk append ke GSheets (memerlukan gspread dan credentials)
-***REMOVED***
+        """
     import gspread
     from google.oauth2.service_account import Credentials
     
@@ -150,7 +150,7 @@ def main(use_mapping=True):
     print(f"📤 Appending {len(rows)} rows to GSheets...")
     sheet.append_rows(rows)
     print("✅ SUCCESS! Rows appended to sheet row 20+")
-***REMOVED***
+    """
     
     print("\n📝 Untuk append ke GSheets:")
     print("   1. Pastikan gspread terinstall: pip install gspread")

@@ -19,7 +19,8 @@ mcp-universal-agent-system (hub)
 │   ├── whatsapp-bot-ai/     → Baileys WhatsApp bot + memory
 │   ├── telegram-bot/
 │   ├── doctr-worker/
-│   └── xlsx-gdrive-workflow/
+│   ├── xlsx-gdrive-workflow/
+│   └── modular-mcp/         → modular suite (git-ignored submodule / workspace branch)
 ├── scripts/                 → ops scripts
 ├── docs/                    → Source of Truth dokumentasi
 ├── tasks/                   → task control center
@@ -73,10 +74,12 @@ Setiap AI Agent yang bekerja di repositori ini **WAJIB** mengikuti:
 Seluruh panduan teknis, arsitektur, dan SOP tersedia di folder **[`docs/`](./docs/README.md)**.
 
 ### Services Utama
-- **AI Orchestrator** (`services/ai-orchestrator/`) — LangGraph + Groq + KB PUU RAG
+- **AI Orchestrator** (`services/ai-orchestrator/`) — LangGraph + Groq + KB PUU RAG + ECC Personas
 - **WhatsApp Bot** (`services/whatsapp-bot-ai/`) — Baileys + durable/recent memory
-- **MCP Unified** (`core/mcp-unified/`) — MCP server, knowledge store, agents
+- **MCP Unified** (`core/mcp-unified/`) — Monolithic FastAPI server, WhatsApp bot listener, scheduler daemon (background communicate)
+- **Modular MCP Suite** (`services/modular-mcp/`) — Local-first SQLite + sqlite-vec (768-dim) servers (core, memory, knowledge, skills) used natively by Cursor, VSCode, and Agentic IDE
+- **Agent Skills (ECC)** (`.agents/skills/`) — Integrated 12 ECC patterns (web apps, testing, sec)
 
 ---
 
-*Versi: 2.8 | Terakhir Diperbarui: 2026-07-20 (TASK-112 Sanitasi Agents Config)*
+*Versi: 3.0 | Terakhir Diperbarui: 2026-08-10 (TASK-119 Integrasi Modular MCP Suite)*

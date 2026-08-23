@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCP Unified Port Registry",
+  "description": "Official registry of port allocations across the MCP Unified ecosystem to prevent port conflicts.",
+  "version": "1.0",
+  "last_updated": "2026-08-11",
+  "allocations": [
+    {
+      "port": 22,
+      "protocol": "tcp",
+      "service": "ssh",
+      "owner": "root",
+      "path": "system",
+      "description": "Secure Shell access"
+    },
+    {
+      "port": 53,
+      "protocol": "tcp/udp",
+      "service": "dnsmasq / systemd-resolved",
+      "owner": "root/systemd-resolve",
+      "path": "system",
+      "description": "Local DNS resolution"
+    },
+    {
+      "port": 3001,
+      "protocol": "tcp",
+      "service": "whatsapp-bot-ai",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/whatsapp-bot-ai",
+      "description": "WhatsApp Bot AI integration service (Node.js)"
+    },
+    {
+      "port": 3002,
+      "protocol": "tcp",
+      "service": "reserved-system",
+      "owner": "root",
+      "path": "system",
+      "description": "System-reserved utility port"
+    },
+    {
+      "port": 5432,
+      "protocol": "tcp",
+      "service": "postgresql-main",
+      "owner": "root / postgres",
+      "path": "system (Docker: mcp-pg)",
+      "description": "Primary PostgreSQL database server"
+    },
+    {
+      "port": 5433,
+      "protocol": "tcp",
+      "service": "postgresql-secondary",
+      "owner": "postgres",
+      "path": "system",
+      "description": "Secondary/Local PostgreSQL database instance"
+    },
+    {
+      "port": 6379,
+      "protocol": "tcp",
+      "service": "redis",
+      "owner": "root / redis",
+      "path": "system (Docker: redis)",
+      "description": "In-memory caching and message broker"
+    },
+    {
+      "port": 8000,
+      "protocol": "tcp",
+      "service": "mcp-unified-sse",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/core/mcp-unified/mcp_server_sse.py",
+      "description": "MCP Unified Server SSE daemon"
+    },
+    {
+      "port": 8001,
+      "protocol": "tcp",
+      "service": "mcp-unified-gateway",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/core/mcp-unified",
+      "description": "Uvicorn gateway API server for MCP UI/Dashboard"
+    },
+    {
+      "port": 8022,
+      "protocol": "tcp",
+      "service": "antigravity-ssh",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP",
+      "description": "Remote SSH access via Antigravity"
+    },
+    {
+      "port": 8082,
+      "protocol": "tcp",
+      "service": "korespondensi-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/korespondensi-server",
+      "description": "Correspondence management web server"
+    },
+    {
+      "port": 8090,
+      "protocol": "tcp",
+      "service": "doctr-ocr-server",
+      "owner": "aseps",
+      "path": "/home/aseps/doctr-env/doctr_server.py",
+      "description": "Global docTR OCR Engine server"
+    },
+    {
+      "port": 8091,
+      "protocol": "tcp",
+      "service": "reserved-system",
+      "owner": "root",
+      "path": "system",
+      "description": "System-reserved OCR utility port"
+    },
+    {
+      "port": 8100,
+      "protocol": "tcp",
+      "service": "mcp-core-tools",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/core/server.py",
+      "description": "Modular MCP Core Tools Server (SSE)"
+    },
+    {
+      "port": 8101,
+      "protocol": "tcp",
+      "service": "mcp-memory-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/memory/server.py",
+      "description": "Modular MCP Memory Server (SSE)"
+    },
+    {
+      "port": 8102,
+      "protocol": "tcp",
+      "service": "mcp-knowledge-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/knowledge/server.py",
+      "description": "Modular MCP Knowledge (RAG) Server (SSE)"
+    },
+    {
+      "port": 8103,
+      "protocol": "tcp",
+      "service": "mcp-skills-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/skills/server.py",
+      "description": "Modular MCP Skills Registry Server (SSE)"
+    },
+    {
+      "port": 8104,
+      "protocol": "tcp",
+      "service": "mcp-bridge-gmail",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gmail_server.py",
+      "description": "Modular MCP Gmail Bridge Server (SSE)"
+    },
+    {
+      "port": 8105,
+      "protocol": "tcp",
+      "service": "mcp-bridge-telegram",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/telegram_server.py",
+      "description": "Modular MCP Telegram Bridge Server (SSE)"
+    },
+    {
+      "port": 8106,
+      "protocol": "tcp",
+      "service": "mcp-bridge-gemini",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gemini_server.py",
+      "description": "Modular MCP Gemini Bridge Server (SSE)"
+    },
+    {
+      "port": 8107,
+      "protocol": "tcp",
+      "service": "mcp-bridge-vision",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/vision_server.py",
+      "description": "Modular MCP Vision OCR Bridge Server (SSE)"
+    },
+    {
+      "port": 8108,
+      "protocol": "tcp",
+      "service": "mcp-bridge-openhands",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/openhands_server.py",
+      "description": "Modular MCP OpenHands Bridge Server (SSE/Stdio)"
+    },
+    {
+      "port": 8109,
+      "protocol": "tcp",
+      "service": "mcp-bridge-mikrotik",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
+      "description": "Modular MCP MikroTik Bridge Server (SSE)"
+    },
+    {
+      "port": 11434,
+      "protocol": "tcp",
+      "service": "ollama",
+      "owner": "ollama",
+      "path": "system",
+      "description": "Ollama LLM runner engine"
+    }
+  ],
+  "reserved_ranges": [
+    {
+      "range": "44000-46000",
+      "purpose": "Dynamic internal allocations for IDE Language Servers, debuggers, and internal proxies."
+    }
+  ]
+}

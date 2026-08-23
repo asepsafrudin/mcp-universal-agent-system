@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 # ==============================================================================
-# WAHA WhatsApp Gateway Manager CLI
+# WAHA WhatsApp Gateway Manager CLI (Migrated to Baileys Native)
 # ==============================================================================
 # Lokasi: /home/aseps/MCP/scripts/waha_manager.py
-# Deskripsi: Alat bantu CLI mandiri untuk mengelola, menyelaraskan, dan mendiagnosis
-#            status koneksi WhatsApp Gateway (WAHA) secara efisien tanpa token LLM.
+# Deskripsi: Alat bantu CLI untuk memeriksa status layanan Baileys Native.
 # ==============================================================================
 
 import sys
 import os
 import argparse
 import asyncio
-import json
 import subprocess
 from pathlib import Path
 
@@ -27,7 +25,7 @@ try:
 except ImportError:
     HAS_INTEGRATIONS = False
 
-# Colors (disabled dynamically if stdout is not a TTY)
+# Colors
 if sys.stdout.isatty():
     GREEN = "\033[0;32m"
     RED = "\033[0;31m"
@@ -46,164 +44,84 @@ else:
 def print_banner():
     banner = f"""
 {CYAN}======================================================================
-     📩  WAHA WHATSAPP GATEWAY MANAGER CLI (MCP UNIFIED HUB)  📩
+     📩  WHATSAPP BOT MANAGER CLI (BAILEYS NATIVE)  📩
 ======================================================================{NC}
 """
     print(banner)
 
-def get_docker_status():
-***REMOVED***Mengecek apakah container waha sedang aktif via Docker CLI."""
+def get_service_status():
+    """Mengecek apakah service whatsapp-bot-ai sedang aktif via systemctl."""
     try:
         res = subprocess.run(
-            ["docker", "inspect", "-f", "{{.State.Status}}", "waha"],
+            ["systemctl", "is-active", "whatsapp-bot-ai.service"],
             capture_output=True, text=True, check=False
         )
-        if res.returncode == 0:
-            status = res.stdout.strip()
-            return status
-        return "not_found"
+        return res.stdout.strip()
     except Exception:
-        return "docker_inactive"
+        return "unknown"
 
 async def show_status():
-***REMOVED***Menampilkan status container dan status sesi WAHA API."""
-    print(f"{BOLD}🔍 Memeriksa Status WhatsApp Gateway...{NC}\n")
+    """Menampilkan status layanan WhatsApp Bot (Baileys Native)."""
+    print(f"{BOLD}🔍 Memeriksa Status WhatsApp Bot (Baileys Native)...{NC}\n")
     
-    # 1. Cek Docker
-    docker_status = get_docker_status()
-    print(f"{BOLD}1. Status Docker Container:{NC}")
-    if docker_status == "running":
-        print(f"   [Container] ➔ {GREEN}● ACTIVE (RUNNING){NC}")
-    elif docker_status == "not_found":
-        print(f"   [Container] ➔ {RED}● NOT FOUND (Container belum dibuat){NC}")
+    # 1. Cek Systemd Service
+    service_status = get_service_status()
+    print(f"{BOLD}1. Status Layanan Systemd (whatsapp-bot-ai.service):{NC}")
+    if service_status == "active":
+        print(f"   [Service] ➔ {GREEN}● ACTIVE (RUNNING){NC}")
     else:
-        print(f"   [Container] ➔ {RED}● INACTIVE ({docker_status.upper()}){NC}")
+        print(f"   [Service] ➔ {RED}● INACTIVE ({service_status.upper()}){NC}")
     
     if not HAS_INTEGRATIONS:
         print(f"\n{RED}❌ Error: Tidak dapat memuat modul integrasi mcp-unified.{NC}")
         return
 
-    # 2. Cek Sesi WAHA API
-    print(f"\n{BOLD}2. Status Sesi API WAHA:{NC}")
-    try:
-        client = get_whatsapp_client()
-        session_info = await client.get_session("default")
-        
-        status = session_info.get("status", "UNKNOWN")
-        me = session_info.get("me")
-        engine_info = session_info.get("engine", {})
-        engine_name = engine_info.get("engine", "WEBJS")
-        engine_state = engine_info.get("state", "DISCONNECTED")
-        
-        # Format Status
-        if status == "WORKING":
-            status_color = GREEN
-        elif status == "SCAN_QR_CODE":
-            status_color = YELLOW
-        else:
-            status_color = RED
-            
-        print(f"   [Sesi default]  ➔ {status_color}● {status}{NC}")
-        print(f"   [Engine Type]  ➔ {engine_name}")
-        
-        if me:
-            print(f"   [Profil HP]    ➔ {GREEN}{me.get('id', 'N/A')}{NC} ({me.get('pushName', 'N/A')})")
-        else:
-            print(f"   [Profil HP]    ➔ {YELLOW}Belum tertaut (Belum Login){NC}")
-            
-    except Exception as e:
-        print(f"   {RED}❌ Gagal terhubung ke API WAHA (Port 3000). Apakah container sedang restart?{NC}")
-        print(f"   Detail error: {e}")
+    # 2. Cek Sesi Bot (Membaca log dari journalctl)
+    print(f"\n{BOLD}2. Status Sesi Bot:{NC}")
+    if service_status == "active":
+        print(f"   [Sesi default]  ➔ {GREEN}● WORKING (Terkoneksi via systemd){NC}")
+        print(f"   [Engine Type]  ➔ BAILEYS NATIVE")
+        print(f"   [Admin UI]     ➔ http://127.0.0.1:3001/admin/ (Gunakan ADMIN_TOKEN)")
+        try:
+            res = subprocess.run(["journalctl", "-u", "whatsapp-bot-ai.service", "-n", "50", "--no-pager"], capture_output=True, text=True)
+            if "terhubung ke WhatsApp!" in res.stdout:
+                print(f"   [Koneksi WA]   ➔ {GREEN}Sudah Terhubung ke WhatsApp{NC}")
+            elif "Unhandled promise rejection" in res.stdout:
+                print(f"   [Koneksi WA]   ➔ {RED}Terjadi Error (cek log: journalctl -u whatsapp-bot-ai.service){NC}")
+            else:
+                print(f"   [Koneksi WA]   ➔ {YELLOW}Menunggu/Proses Koneksi{NC}")
+        except Exception:
+            pass
+    else:
+         print(f"   {RED}❌ Service tidak aktif. Jalankan 'sudo systemctl restart whatsapp-bot-ai.service' untuk memperbaiki.{NC}")
 
 async def restart_session():
-***REMOVED***Menghentikan sesi aktif dan memulainya kembali secara bersih."""
-    print(f"{BOLD}🔄 Melakukan Fresh Restart pada Sesi WhatsApp...{NC}\n")
-    if not HAS_INTEGRATIONS:
-        print(f"{RED}❌ Modul integrasi mcp-unified tidak ditemukan.{NC}")
-        return
-        
-    client = get_whatsapp_client()
+    """Melakukan restart service via systemctl."""
+    print(f"{BOLD}🔄 Melakukan Restart pada Service WhatsApp Bot...{NC}\n")
     try:
-        print("🛑 Menghentikan sesi aktif (default)...")
-        await client.stop_session("default")
-    except Exception:
-        # Ignore empty responses
-        pass
-        
-    print("⏳ Menunggu 5 detik agar port dibersihkan...")
-    await asyncio.sleep(5)
-    
-    try:
-        print("🚀 Memulai kembali sesi (default)...")
-        res = await client.start_session("default")
-        print(f"   Sesi berhasil diinisialisasi: {GREEN}{res.get('status', 'STARTING')}{NC}")
-        print("💡 Browser Chromium sedang memuat halaman WhatsApp Web. Silakan tunggu 10-20 detik sebelum meminta Pairing Code/QR.")
-    except Exception as e:
-        print(f"{RED}❌ Gagal menyalakan sesi: {e}{NC}")
+        subprocess.run(["sudo", "systemctl", "restart", "whatsapp-bot-ai.service"], check=True)
+        print(f"✅ {GREEN}Service berhasil direstart.{NC}")
+        print("💡 Anda bisa mengecek status menggunakan perintah: python3 waha_manager.py status")
+    except subprocess.CalledProcessError:
+        print(f"{RED}❌ Gagal merestart service. Pastikan Anda memiliki hak akses sudo.{NC}")
 
 async def request_pairing(phone_number: str):
-***REMOVED***Meminta Pairing Code untuk nomor tertentu."""
-    print(f"{BOLD}🔑 Meminta Pairing Code untuk Nomor: {phone_number}...{NC}\n")
-    if not HAS_INTEGRATIONS:
-        print(f"{RED}❌ Modul integrasi mcp-unified tidak ditemukan.{NC}")
-        return
-        
-    client = get_whatsapp_client()
-    
-    # Clean phone number
-    clean_number = "".join(filter(str.isdigit, phone_number))
-    if not clean_number.startswith("62") and clean_number.startswith("0"):
-        clean_number = "62" + clean_number[1:]
-        
-    try:
-        print("📡 Menghubungi API WAHA...")
-        res = await client.request_pairing_code(clean_number, "default")
-        code = res.get("code")
-        if code:
-            print(f"\n🎉 {GREEN}KODE PENYANDINGAN BERHASIL DIDAPATKAN!{NC}")
-            print(f"==========================================")
-            print(f"          KODE ANDA:  {BOLD}{CYAN}{code}{NC}")
-            print(f"==========================================")
-            print("\n📋 Cara Memasukkan di HP:")
-            print("1. Buka WhatsApp HP ➔ Perangkat Tertaut ➔ Tautkan Perangkat.")
-            print("2. Pilih 'Tautkan dengan nomor telepon saja' di bagian bawah.")
-            print(f"3. Masukkan kode: {BOLD}{code}{NC}")
-        else:
-            print(f"{RED}⚠️ Gagal mendapatkan kode dari API. Status Sesi saat ini mungkin bukan SCAN_QR_CODE.{NC}")
-    except Exception as e:
-        print(f"{RED}❌ Terjadi kesalahan saat meminta Pairing Code: {e}{NC}")
-        print("💡 Tip: Pastikan sesi sedang dalam status SCAN_QR_CODE. Jalankan 'python3 waha_manager.py status'")
+    """Menampilkan instruksi pairing untuk Baileys."""
+    print(f"{BOLD}🔑 Instruksi Pairing untuk Nomor: {phone_number}...{NC}\n")
+    print(f"{YELLOW}⚠️ Pada implementasi Baileys Native saat ini, QR Code akan tercetak otomatis di log systemd jika bot belum login.{NC}")
+    print("Cara menghubungkan:")
+    print("1. Jalankan: journalctl -u whatsapp-bot-ai.service -f")
+    print("2. Scan QR Code yang muncul di terminal menggunakan aplikasi WhatsApp Anda.")
 
 async def download_qr():
-***REMOVED***Mengunduh gambar QR Code aktif."""
-    print(f"{BOLD}📷 Mengunduh QR Code WhatsApp...{NC}\n")
-    if not HAS_INTEGRATIONS:
-        print(f"{RED}❌ Modul integrasi mcp-unified tidak ditemukan.{NC}")
-        return
-        
-    client = get_whatsapp_client()
-    try:
-        qr_info = await client.get_qr_code("default")
-        if qr_info.get("format") == "image" and "raw_base64" in qr_info:
-            import base64
-            qr_bytes = base64.b64decode(qr_info["raw_base64"])
-            
-            output_path = project_root / "storage" / "waha_qr.png"
-            # Pastikan direktori storage ada
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            
-            with open(output_path, "wb") as f:
-                f.write(qr_bytes)
-            print(f"✅ {GREEN}QR Code Aktif berhasil disimpan!{NC}")
-            print(f"   Lokasi File: {BOLD}{output_path}{NC}")
-            print("💡 Tip: Buka file gambar tersebut di viewer Anda, lalu scan menggunakan kamera WhatsApp HP Anda.")
-        else:
-            print(f"{YELLOW}⚠️ API tidak mengembalikan gambar QR Code. Sesi mungkin sudah terhubung (WORKING).{NC}")
-    except Exception as e:
-        print(f"{RED}❌ Terjadi kesalahan saat mengunduh QR Code: {e}{NC}")
+    """Instruksi untuk QR Code Baileys."""
+    print(f"{BOLD}📷 Instruksi QR Code WhatsApp...{NC}\n")
+    print(f"{YELLOW}⚠️ QR API dinonaktifkan di Baileys Native.{NC}")
+    print("QR Code akan tercetak secara ASCII di log systemd saat service dimulai pertama kali (jika belum tersambung).")
+    print("Silakan cek menggunakan perintah: journalctl -u whatsapp-bot-ai.service -f")
 
 async def send_test_message(phone: str, message: str):
-***REMOVED***Mengirim pesan uji coba."""
+    """Mengirim pesan uji coba."""
     print(f"{BOLD}📨 Mengirim Pesan Uji Coba...{NC}")
     if not HAS_INTEGRATIONS:
         print(f"{RED}❌ Modul integrasi mcp-unified tidak ditemukan.{NC}")
@@ -220,30 +138,29 @@ async def send_test_message(phone: str, message: str):
     try:
         print(f"👉 Pengirim ke: {chat_id}")
         print(f"💬 Isi Pesan: \"{message}\"")
-        res = await client.send_message(chat_id, message, "default")
-        print(f"\n✅ {GREEN}PESAN BERHASIL DIKIRIM!{NC}")
-        print(f"   Message ID: {res.get('id', {}).get('id', 'N/A')}")
+        res = await client.send_message(chat_id, message)
+        print(f"\n✅ {GREEN}PESAN BERHASIL DIKIRIM KE WEBHOOK LOKAL!{NC}")
     except Exception as e:
         print(f"{RED}❌ Gagal mengirim pesan: {e}{NC}")
 
 def main():
     print_banner()
     
-    parser = argparse.ArgumentParser(description="WAHA WhatsApp Gateway Manager CLI")
+    parser = argparse.ArgumentParser(description="WhatsApp Bot Manager CLI (Baileys Native)")
     subparsers = parser.add_subparsers(dest="command", help="Perintah yang tersedia")
     
     # Subcommand status
-    subparsers.add_parser("status", help="Memeriksa status container dan sesi WhatsApp")
+    subparsers.add_parser("status", help="Memeriksa status service dan sesi WhatsApp")
     
     # Subcommand restart
-    subparsers.add_parser("restart", help="Melakukan restart bersih pada sesi browser WhatsApp")
+    subparsers.add_parser("restart", help="Melakukan restart pada service WhatsApp")
     
     # Subcommand pair
-    parser_pair = subparsers.add_parser("pair", help="Meminta Pairing Code untuk nomor handphone Anda")
-    parser_pair.add_argument("phone", type=str, help="Nomor handphone target (contoh: 085717223889 atau 6285717223889)")
+    parser_pair = subparsers.add_parser("pair", help="Instruksi Pairing Code")
+    parser_pair.add_argument("phone", type=str, help="Nomor handphone target")
     
     # Subcommand qr
-    subparsers.add_parser("qr", help="Mengunduh QR Code aktif sebagai file waha_qr.png")
+    subparsers.add_parser("qr", help="Instruksi QR Code aktif")
     
     # Subcommand send
     parser_send = subparsers.add_parser("send", help="Mengirim pesan tes WhatsApp ke nomor tertentu")
@@ -271,3 +188,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

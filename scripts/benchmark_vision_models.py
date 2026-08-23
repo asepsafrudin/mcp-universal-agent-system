@@ -25,7 +25,7 @@ class BenchmarkResult:
     error: str = None
 
 async def run_ollama_vision(image_path: str, prompt: str, model: str = "llava") -> Dict[str, Any]:
-***REMOVED***Run vision model via Ollama CLI"""
+    """Run vision model via Ollama CLI"""
     import base64
     
     # Convert image to base64
@@ -85,7 +85,7 @@ async def benchmark_model(
     test_images: List[str],
     prompts: List[str]
 ) -> List[BenchmarkResult]:
-***REMOVED***Benchmark satu model dengan multiple images dan prompts"""
+    """Benchmark satu model dengan multiple images dan prompts"""
     results = []
     
     print(f"\n{'='*60}")
@@ -125,7 +125,7 @@ async def benchmark_model(
     return results
 
 def create_test_image() -> str:
-***REMOVED***Create a simple test image with text"""
+    """Create a simple test image with text"""
     try:
         from PIL import Image, ImageDraw, ImageFont
         
@@ -134,7 +134,7 @@ def create_test_image() -> str:
         draw = ImageDraw.Draw(img)
         
         # Try to use default font, fallback to default if not available
-***REMOVED***
+        try:
             font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 32)
         except:
             font = ImageFont.load_default()
@@ -161,7 +161,7 @@ Tax: Rp 150.000"""
         return None
 
 def print_summary(results: List[BenchmarkResult]):
-***REMOVED***Print benchmark summary"""
+    """Print benchmark summary"""
     print(f"\n\n{'='*60}")
     print("BENCHMARK SUMMARY")
     print(f"{'='*60}\n")
@@ -198,7 +198,7 @@ def print_summary(results: List[BenchmarkResult]):
             print(f"    Avg: {sum(contents)//len(contents)} chars")
 
 def save_results(results: List[BenchmarkResult], output_path: str = None):
-***REMOVED***Save benchmark results to JSON"""
+    """Save benchmark results to JSON"""
     if output_path is None:
         timestamp = time.strftime("%Y%m%d_%H%M%S")
         output_path = f"/tmp/vision_benchmark_{timestamp}.json"

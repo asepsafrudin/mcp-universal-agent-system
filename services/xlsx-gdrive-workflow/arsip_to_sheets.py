@@ -32,7 +32,7 @@ SPREADSHEET_ID = "18H6gIv61XTdUsA7zh0XoQqmRWQxlfuNvbRMq5n8AwRM"
 
 
 def load_arsip_data():
-***REMOVED***Load data arsip menggunakan Mapping Engine."""
+    """Load data arsip menggunakan Mapping Engine."""
     engine = MappingEngine()
     loader = ArsipDataLoader()
     
@@ -49,7 +49,7 @@ def load_arsip_data():
 
 
 def load_arsip_data_legacy():
-***REMOVED***Legacy method untuk backward compatibility."""
+    """Legacy method untuk backward compatibility."""
     rows = []
     extracted_dir = Path("/home/aseps/MCP/storage/arsip-data/extracted")
     for json_file in extracted_dir.glob("*_structured.json"):
@@ -77,7 +77,7 @@ def load_arsip_data_legacy():
 
 
 async def append_to_sheets(rows):
-***REMOVED***Append rows to GSheets (simulasi)."""
+    """Append rows to GSheets (simulasi)."""
     print(f"📊 Appending {len(rows)} rows to GSheets...")
     print("Real: use_mcp_tool('mcp-unified', 'sheets_append_values', {...})")
 

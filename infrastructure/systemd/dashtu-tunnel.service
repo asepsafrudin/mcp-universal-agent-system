@@ -1,0 +1,19 @@
+[Unit]
+Description=DASHTU SUPD II - Cloudflare Named Tunnel (dashtu -> localhost:3000)
+After=network-online.target dashtu-frontend.service
+Wants=network-online.target
+Requires=dashtu-frontend.service
+
+[Service]
+Type=simple
+User=aseps
+WorkingDirectory=/home/aseps/MCP/workspace/DASHTU-SUPD-II
+ExecStart=/home/aseps/MCP/workspace/DASHTU-SUPD-II/cloudflared tunnel run --token ${TUNNEL_TOKEN}
+Restart=always
+RestartSec=5
+EnvironmentFile=/home/aseps/MCP/workspace/DASHTU-SUPD-II/.env.tunnel
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

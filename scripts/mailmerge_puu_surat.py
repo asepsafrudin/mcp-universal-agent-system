@@ -54,9 +54,9 @@ BULAN_ID = {1: "Januari", 2: "Februari", 3: "Maret", 4: "April", 5: "Mei", 6: "J
             7: "Juli", 8: "Agustus", 9: "September", 10: "Oktober", 11: "November", 12: "Desember"}
 
 def fmt_date(d):
-***REMOVED***Format tanggal Indonesia."""
+    """Format tanggal Indonesia."""
     if isinstance(d, str):
-***REMOVED***
+        try:
             d = datetime.fromisoformat(d.replace('Z', '+00:00'))
         except:
             return d
@@ -65,7 +65,7 @@ def fmt_date(d):
     return d or "-"
 
 def get_services():
-***REMOVED***Get Docs & Drive services."""
+    """Get Docs & Drive services."""
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from google.auth.transport.requests import Request
@@ -94,12 +94,12 @@ def get_services():
     return build("docs", "v1", credentials=creds), build("drive", "v3", credentials=creds)
 
 def get_surat_puu_data(limit=0):
-***REMOVED***Get data dari tabel surat_untuk_substansi_puu JOIN surat_dari_luar_bangda.
+    """Get data dari tabel surat_untuk_substansi_puu JOIN surat_dari_luar_bangda.
     
     Catatan:
     - agenda_puu diisi otomatis dengan sequence 001/L, 002/L, dst
     - tgl_diterima_ula TIDAK diambil (diisi manual admin PUU)
-***REMOVED***
+    """
     dsn = os.getenv("DATABASE_URL")
     with psycopg.connect(dsn) as conn:
         with conn.cursor() as cur:
@@ -120,7 +120,7 @@ def get_surat_puu_data(limit=0):
                 FROM surat_untuk_substansi_puu sp
                 JOIN surat_dari_luar_bangda sdlb ON sdlb.id = sp.surat_id
                 ORDER BY sp.id
-        ***REMOVED***
+                """
             if limit > 0:
                 query += f" LIMIT {limit}"
             cur.execute(query)
@@ -135,10 +135,10 @@ def get_surat_puu_data(limit=0):
             return rows
 
 def fill_template(docs_svc, data: dict) -> str:
-***REMOVED***
+    """
     Fill template dengan data dan return document ID baru.
     Menggunakan batchUpdate untuk replace text.
-***REMOVED***
+    """
     # 1. Copy template
     from googleapiclient.discovery import build
 
@@ -203,7 +203,7 @@ def run(limit=0, dry_run=False):
 
     results = []
     for data in data_list:
-***REMOVED***
+        try:
             new_doc_id = fill_template(docs_svc, data)
             doc_url = f"https://docs.google.com/document/d/{new_doc_id}/edit"
             

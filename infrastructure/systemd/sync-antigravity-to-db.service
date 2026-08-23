@@ -1,0 +1,20 @@
+[Unit]
+Description=Sync Antigravity Knowledge → LTM (PostgreSQL memories, namespace antigravity)
+Documentation=https://github.com/asepsafrudin/mcp-universal-agent-system
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+User=aseps
+WorkingDirectory=/home/aseps/MCP
+ExecStart=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/sync_antigravity_to_db.py
+# Pipeline gabungan: setelah LTM di-sync, salin LTM → RAG (tanpa hapus LTM asli)
+ExecStartPost=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/sync_ltm_to_rag.py --namespace antigravity
+StandardOutput=journal
+StandardError=journal
+EnvironmentFile=/home/aseps/MCP/config/env/.env.core
+Environment=PYTHONPATH=/home/aseps/MCP
+
+[Install]
+WantedBy=multi-user.target

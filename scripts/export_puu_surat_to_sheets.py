@@ -28,7 +28,7 @@ FOLDER_ID = "1v5OjzdXBc9xX95FcRBopT6seze_p0H8Q"
 SPREADSHEET_NAME = "Export Surat PUU 2026"
 
 def get_services():
-***REMOVED***Get Sheets & Drive services."""
+    """Get Sheets & Drive services."""
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from google.auth.transport.requests import Request
@@ -57,10 +57,10 @@ def get_services():
     return build("sheets", "v4", credentials=creds), build("drive", "v3", credentials=creds)
 
 def get_puu_data():
-***REMOVED***Get data dari tabel surat_untuk_substansi_puu JOIN surat_dari_luar_bangda.
+    """Get data dari tabel surat_untuk_substansi_puu JOIN surat_dari_luar_bangda.
     
     Note: agenda_puu is generated dynamically (001-L, 002-L, ...)
-***REMOVED***
+    """
     dsn = os.getenv("DATABASE_URL")
     with psycopg.connect(dsn) as conn:
         with conn.cursor() as cur:
@@ -80,16 +80,16 @@ def get_puu_data():
                 FROM surat_untuk_substansi_puu sp
                 JOIN surat_dari_luar_bangda sdlb ON sdlb.id = sp.surat_id
                 ORDER BY sp.id
-        ***REMOVED***)
+                """)
             cols = [d.name for d in cur.description]
             return cols, cur.fetchall()
 
 def fmt_date(d):
-***REMOVED***Format tanggal."""
+    """Format tanggal."""
     if d is None:
         return ""
     if isinstance(d, str) and d:
-***REMOVED***
+        try:
             dt = datetime.fromisoformat(d.replace("Z", "+00:00"))
             return dt.strftime("%d/%m/%Y")
         except:
@@ -97,7 +97,7 @@ def fmt_date(d):
     return str(d)
 
 def export_to_sheets(sheets_svc, drive_svc, cols, rows):
-***REMOVED***Create spreadsheet and populate with data."""
+    """Create spreadsheet and populate with data."""
     # Create spreadsheet
     spreadsheet = {
         "properties": {
@@ -195,7 +195,7 @@ def export_to_sheets(sheets_svc, drive_svc, cols, rows):
     return ss_url, len(rows)
 
 def run():
-***REMOVED***Main export function."""
+    """Main export function."""
     cols, rows = get_puu_data()
     log.info(f"Found {len(rows)} rows to export with {len(cols)} columns")
     

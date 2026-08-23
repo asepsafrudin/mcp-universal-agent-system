@@ -38,10 +38,10 @@ SMALLTALK_KEYWORDS = {
 
 
 def _should_use_agentic(message: str) -> bool:
-***REMOVED***
+    """
     Deteksi apakah pesan butuh Agentic mode (function calling).
     Jika tidak ada keyword data/query, gunakan mode chat biasa (lebih cepat).
-***REMOVED***
+    """
     msg_lower = (message or '').lower().strip()
     if not msg_lower:
         return False
@@ -68,10 +68,10 @@ def _should_use_agentic(message: str) -> bool:
 
 
 class MessageHandlers(BaseHandler):
-***REMOVED***Handlers untuk text messages dengan Agentic AI."""
+    """Handlers untuk text messages dengan Agentic AI."""
 
     def register(self):
-    ***REMOVED***Register message handlers."""
+        """Register message handlers."""
         # Text messages (non-command)
         self.bot.application.add_handler(
             MessageHandler(filters.TEXT & ~filters.COMMAND, self.handle_text_message)
@@ -79,7 +79,7 @@ class MessageHandlers(BaseHandler):
         logger.info("Registered message handlers (with Agentic support)")
 
     async def handle_text_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle incoming text messages and forward them to Unified Backend."""
+        """Handle incoming text messages and forward them to Unified Backend."""
         import httpx
         user = update.effective_user
         message_text = update.message.text
@@ -98,7 +98,7 @@ class MessageHandlers(BaseHandler):
 
         thinking_msg = await update.message.reply_text("🤔 *Sedang mengirim ke AI Orchestrator...*", parse_mode="Markdown")
 
-***REMOVED***
+        try:
             # Kirim request ke FastAPI
             async with httpx.AsyncClient() as client:
                 payload = {

@@ -54,11 +54,11 @@ TASKS_DIR = Path("/home/aseps/MCP/tasks")
 
 
 class TaskParser:
-***REMOVED***Parser untuk task markdown files."""
+    """Parser untuk task markdown files."""
     
     @staticmethod
     def parse_task_file(filepath: Path) -> Optional[Dict[str, Any]]:
-    ***REMOVED***Parse task file dan extract metadata."""
+        """Parse task file dan extract metadata."""
         if not filepath.exists():
             return None
         
@@ -147,7 +147,7 @@ class TaskParser:
     
     @staticmethod
     def scan_all_tasks() -> Dict[str, List[Dict[str, Any]]]:
-    ***REMOVED***Scan semua task files."""
+        """Scan semua task files."""
         tasks = {
             "active": [],
             "completed": [],
@@ -188,14 +188,14 @@ class TaskParser:
 
 
 class LTMSync:
-***REMOVED***Sync tasks ke LTM database."""
+    """Sync tasks ke LTM database."""
     
     def __init__(self):
         self.conn = None
         self.cursor = None
     
     def connect(self):
-    ***REMOVED***Connect ke database."""
+        """Connect ke database."""
         self.conn = psycopg2.connect(**DB_CONFIG)
         self.cursor = self.conn.cursor(cursor_factory=RealDictCursor)
         
@@ -207,19 +207,19 @@ class LTMSync:
                 content TEXT,
                 updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
             );
-    ***REMOVED***)
+        """)
         self.conn.commit()
     
     def disconnect(self):
-    ***REMOVED***Disconnect dari database."""
+        """Disconnect dari database."""
         if self.cursor:
             self.cursor.close()
         if self.conn:
             self.conn.close()
     
     def update_project_memories(self, tasks: Dict[str, List[Dict[str, Any]]]) -> bool:
-    ***REMOVED***Update project_memories table."""
-***REMOVED***
+        """Update project_memories table."""
+        """
             # Get active tasks summary
             active_tasks = tasks.get("active", [])
             completed_tasks = tasks.get("completed", [])
@@ -247,7 +247,7 @@ class LTMSync:
                 ON CONFLICT (project_name) DO UPDATE SET
                     content = EXCLUDED.content,
                     updated_at = CURRENT_TIMESTAMP
-        ***REMOVED***, (json.dumps(content),))
+        try:
             
             self.conn.commit()
             print(f"✅ Updated project_memories: {len(active_tasks)} active, {len(completed_tasks)} completed")
@@ -256,11 +256,11 @@ class LTMSync:
         except Exception as e:
             print(f"❌ Error updating project_memories: {e}")
             self.conn.rollback()
-***REMOVED***
+            """
     
     def update_ltm_memory(self, tasks: Dict[str, List[Dict[str, Any]]]) -> bool:
-    ***REMOVED***Update ltm_memory table."""
-***REMOVED***
+        """Update ltm_memory table."""
+        """
             active_tasks = tasks.get("active", [])
             completed_tasks = tasks.get("completed", [])
             
@@ -299,7 +299,7 @@ class LTMSync:
                     status = EXCLUDED.status,
                     timestamp = CURRENT_TIMESTAMP,
                     data = EXCLUDED.data
-        ***REMOVED***, (json.dumps(data),))
+        try:
             
             self.conn.commit()
             print(f"✅ Updated ltm_memory: session 'mcp_task_sync'")
@@ -308,11 +308,11 @@ class LTMSync:
         except Exception as e:
             print(f"❌ Error updating ltm_memory: {e}")
             self.conn.rollback()
-***REMOVED***
+            """
     
     def update_memories(self, tasks: Dict[str, List[Dict[str, Any]]]) -> bool:
-    ***REMOVED***Update memories table."""
-***REMOVED***
+        """Update memories table."""
+        """
             active_tasks = tasks.get("active", [])
             
             for task in active_tasks[:3]:  # Top 3 active tasks
@@ -320,7 +320,7 @@ class LTMSync:
 Task {task['id']}: {task['title']}
 Status: {task['status']} | Progress: {task['progress']}% | Priority: {task['priority']}
 Location: {task['path']}
-            ***REMOVED***.strip()
+                """.strip()
                 
                 metadata = {
                     "task_id": task["id"],
@@ -338,7 +338,7 @@ Location: {task['path']}
                         content = EXCLUDED.content,
                         metadata = EXCLUDED.metadata,
                         created_at = CURRENT_TIMESTAMP
-            ***REMOVED***, (task["id"], content, json.dumps(metadata)))
+                        """, (task["id"], content, json.dumps(metadata)))
             
             # Update system overview
             system_content = f"""
@@ -346,7 +346,7 @@ MCP Task System Overview ({datetime.now().strftime('%Y-%m-%d %H:%M')})
 Active Tasks: {len(active_tasks)}
 Completed Tasks: {len(tasks.get('completed', []))}
 Backlog: {len(tasks.get('backlog', []))}
-        ***REMOVED***.strip()
+            """.strip()
             
             self.cursor.execute("""
                 INSERT INTO memories (namespace, key, content, metadata)
@@ -355,7 +355,7 @@ Backlog: {len(tasks.get('backlog', []))}
                     content = EXCLUDED.content,
                     metadata = EXCLUDED.metadata,
                     created_at = CURRENT_TIMESTAMP
-        ***REMOVED***, (system_content, json.dumps({"last_sync": datetime.now().isoformat()})))
+        try:
             
             self.conn.commit()
             print(f"✅ Updated memories: {len(active_tasks)} task records")
@@ -364,11 +364,11 @@ Backlog: {len(tasks.get('backlog', []))}
         except Exception as e:
             print(f"❌ Error updating memories: {e}")
             self.conn.rollback()
-***REMOVED***
+            """
     
     def quick_sync(self, tasks: Dict[str, List[Dict[str, Any]]]) -> bool:
-    ***REMOVED***Quick sync - update only essential data."""
-***REMOVED***
+        """Quick sync - update only essential data."""
+        """
             # Update only ltm_memory dengan data minimal
             active_tasks = tasks.get("active", [])
             
@@ -383,7 +383,7 @@ Backlog: {len(tasks.get('backlog', []))}
                 SET data = data || %s::jsonb,
                     timestamp = CURRENT_TIMESTAMP
                 WHERE session_id = 'mcp_task_sync'
-        ***REMOVED***, (json.dumps(data),))
+        try:
             
             self.conn.commit()
             print(f"✅ Quick sync completed")
@@ -392,18 +392,18 @@ Backlog: {len(tasks.get('backlog', []))}
         except Exception as e:
             print(f"❌ Error quick sync: {e}")
             self.conn.rollback()
-***REMOVED***
+            """
     
     def verify_sync(self) -> bool:
-    ***REMOVED***Verifikasi konsistensi data LTM."""
-***REMOVED***
+        """Verifikasi konsistensi data LTM."""
+        """
             checks = []
             
             # Check project_memories
             self.cursor.execute("""
                 SELECT COUNT(*) as count FROM project_memories 
                 WHERE project_name = 'MCP Unified Tasks'
-        ***REMOVED***)
+                """)
             result = self.cursor.fetchone()
             checks.append(("project_memories", result["count"] > 0))
             
@@ -411,7 +411,7 @@ Backlog: {len(tasks.get('backlog', []))}
             self.cursor.execute("""
                 SELECT COUNT(*) as count FROM ltm_memory 
                 WHERE session_id = 'mcp_task_sync'
-        ***REMOVED***)
+                """)
             result = self.cursor.fetchone()
             checks.append(("ltm_memory", result["count"] > 0))
             
@@ -419,7 +419,7 @@ Backlog: {len(tasks.get('backlog', []))}
             self.cursor.execute("""
                 SELECT COUNT(*) as count FROM memories 
                 WHERE namespace = 'mcp_tasks'
-        ***REMOVED***)
+                """)
             result = self.cursor.fetchone()
             checks.append(("memories (mcp_tasks)", result["count"] > 0))
             
@@ -427,7 +427,7 @@ Backlog: {len(tasks.get('backlog', []))}
             self.cursor.execute("""
                 SELECT MAX(updated_at) as last_update FROM project_memories
                 WHERE project_name = 'MCP Unified Tasks'
-        ***REMOVED***)
+        try:
             result = self.cursor.fetchone()
             last_update = result["last_update"]
             
@@ -444,7 +444,7 @@ Backlog: {len(tasks.get('backlog', []))}
             
         except Exception as e:
             print(f"❌ Error verifying sync: {e}")
-***REMOVED***
+            """
 
 
 def main():

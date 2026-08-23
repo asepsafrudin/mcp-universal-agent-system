@@ -51,7 +51,7 @@ logger = logging.getLogger(__name__)
 
 
 class SQLFocusedBot:
-***REMOVED***
+    """
     Telegram Bot khusus untuk operasi SQL database.
     
     Features:
@@ -60,7 +60,7 @@ class SQLFocusedBot:
         - Schema Info: Melihat struktur database
         - Table List: Daftar tabel yang tersedia
         - Daily Report: Laporan otomatis status job
-***REMOVED***
+    """
     
     def __init__(self, config: TelegramConfig):
         self.config = config
@@ -76,8 +76,8 @@ class SQLFocusedBot:
         self._background_tasks = set()
     
     def _init_text_to_sql(self):
-    ***REMOVED***Initialize Text-to-SQL service."""
-***REMOVED***
+        """Initialize Text-to-SQL service."""
+        try:
             if self.ai:
                 self.text_to_sql = TextToSQLService(ai_service=self.ai)
                 logger.info("✅ Text-to-SQL service initialized")
@@ -87,14 +87,14 @@ class SQLFocusedBot:
             logger.error(f"❌ Text-to-SQL init failed: {e}")
     
     def _init_ai(self):
-    ***REMOVED***Initialize AI provider untuk text-to-SQL dengan Hybrid approach."""
+        """Initialize AI provider untuk text-to-SQL dengan Hybrid approach."""
         
         # Initialize fallback provider (Groq/Gemini)
         fallback_provider = None
         fallback_type = None
         
         if self.config.ai_provider == "groq" and GROQ_AVAILABLE and self.config.groq_api_key:
-    ***REMOVED***
+            try:
                 fallback_provider = GroqAI(self.config.groq_api_key, self.config.groq_model)
                 fallback_type = "groq"
                 logger.info(f"✅ Fallback AI (Groq): {self.config.groq_model}")
@@ -102,7 +102,7 @@ class SQLFocusedBot:
                 logger.error(f"❌ Groq init failed: {e}")
         
         if not fallback_provider and GEMINI_AVAILABLE and self.config.gemini_api_key:
-    ***REMOVED***
+            try:
                 fallback_provider = GeminiAI(self.config.gemini_api_key, self.config.gemini_model)
                 fallback_type = "gemini"
                 logger.info(f"✅ Fallback AI (Gemini): {self.config.gemini_model}")
@@ -111,7 +111,7 @@ class SQLFocusedBot:
         
         # Initialize HybridSQLProvider jika diaktifkan
         if USE_HYBRID_SQL and fallback_provider:
-    ***REMOVED***
+            try:
                 ollama = OllamaAI(base_url=OLLAMA_URL, model=OLLAMA_MODEL)
                 self.ai = HybridSQLProvider(
                     ollama=ollama,
@@ -134,7 +134,7 @@ class SQLFocusedBot:
             logger.warning("⚠️  No AI provider available")
     
     def is_allowed(self, user_id: int) -> bool:
-    ***REMOVED***Check user authorization."""
+        """Check user authorization."""
         return not self.config.allowed_users or user_id in self.config.allowed_users
     
     # ═══════════════════════════════════════════════════════════
@@ -142,7 +142,7 @@ class SQLFocusedBot:
     # ═══════════════════════════════════════════════════════════
     
     async def cmd_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /start command."""
+        """Handle /start command."""
         user = update.effective_user
         if not self.is_allowed(user.id):
             await update.message.reply_text("⛔ *Akses Ditolak*", parse_mode="Markdown")
@@ -173,7 +173,7 @@ class SQLFocusedBot:
         logger.info(f"✅ User {user.id} ({user.username}) started the bot")
     
     async def cmd_help(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /help command."""
+        """Handle /help command."""
         help_text = (
             "📖 *Panduan SQL Bot*\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
@@ -206,7 +206,7 @@ class SQLFocusedBot:
         await update.message.reply_text(help_text, parse_mode="Markdown")
     
     async def cmd_status(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /status command - cek status database."""
+        """Handle /status command - cek status database."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -219,7 +219,7 @@ class SQLFocusedBot:
         # Get database stats
         stats_text = ""
         if self.knowledge.is_available:
-    ***REMOVED***
+            try:
                 stats = await self.knowledge.get_stats()
                 total_docs = stats.get('total_documents', 0)
                 namespaces = stats.get('namespaces', [])
@@ -244,7 +244,7 @@ class SQLFocusedBot:
         await update.message.reply_text(status_text, parse_mode="Markdown")
     
     async def cmd_tables(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /tables command - list semua tabel."""
+        """Handle /tables command - list semua tabel."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -263,7 +263,7 @@ class SQLFocusedBot:
             parse_mode="Markdown"
         )
         
-***REMOVED***
+        try:
             # Query untuk mendapatkan daftar tabel
             query = """
                 SELECT 
@@ -274,7 +274,7 @@ class SQLFocusedBot:
                 WHERE table_schema = 'public'
                 AND table_type = 'BASE TABLE'
                 ORDER BY table_name
-        ***REMOVED***
+            """
             
             result = await self.knowledge.sql_query(query)
             
@@ -310,7 +310,7 @@ class SQLFocusedBot:
             )
     
     async def cmd_schema(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /schema command - lihat struktur tabel."""
+        """Handle /schema command - lihat struktur tabel."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -342,7 +342,7 @@ class SQLFocusedBot:
             parse_mode="Markdown"
         )
         
-***REMOVED***
+        try:
             # Query untuk mendapatkan struktur tabel
             query = """
                 SELECT 
@@ -354,7 +354,7 @@ class SQLFocusedBot:
                 WHERE table_schema = 'public'
                 AND table_name = $1
                 ORDER BY ordinal_position
-        ***REMOVED***
+            """
             
             # Gunakan parameterized query untuk keamanan
             async with self.knowledge.db_pool.acquire() as conn:
@@ -394,7 +394,7 @@ class SQLFocusedBot:
             )
     
     async def cmd_sql(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /sql command - Query database SQL manual."""
+        """Handle /sql command - Query database SQL manual."""
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -431,7 +431,7 @@ class SQLFocusedBot:
             parse_mode="Markdown"
         )
         
-***REMOVED***
+        try:
             # Execute SQL query
             result = await self.knowledge.sql_query(query)
             
@@ -491,10 +491,10 @@ class SQLFocusedBot:
             )
     
     async def cmd_query(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***
+        """
         Handle /query command - Text-to-SQL natural language query.
         Konversi pertanyaan bahasa natural menjadi SQL dan eksekusi.
-    ***REMOVED***
+        """
         user = update.effective_user
         
         if not self.is_allowed(user.id):
@@ -542,7 +542,7 @@ class SQLFocusedBot:
             parse_mode="Markdown"
         )
         
-***REMOVED***
+        try:
             # Execute natural language query
             result = await self.text_to_sql.execute_natural_query(
                 question=question,
@@ -569,14 +569,14 @@ class SQLFocusedBot:
             )
     
     async def cmd_report(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***Handle /report command - trigger daily report manual."""
+        """Handle /report command - trigger daily report manual."""
         user = update.effective_user
         if not self.is_allowed(user.id):
             return
             
         thinking = await update.message.reply_text("📊 *Menyusun laporan harian...*", parse_mode="Markdown")
         
-***REMOVED***
+        try:
             # Generate report
             message, reports = await self.daily_report.generate_report()
             # Save to JSON
@@ -593,7 +593,7 @@ class SQLFocusedBot:
     # ═══════════════════════════════════════════════════════════
 
     async def _scheduler_loop(self):
-    ***REMOVED***Loop latar belakang untuk tugas terjadwal (seperti laporan harian)."""
+        """Loop latar belakang untuk tugas terjadwal (seperti laporan harian)."""
         logger.info("📅 Background scheduler loop started")
         
         # Contoh: Jalankan laporan setiap hari jam 23:30
@@ -601,7 +601,7 @@ class SQLFocusedBot:
         target_minute = 30
         
         while True:
-    ***REMOVED***
+            try:
                 now = datetime.now()
                 # Hitung detik sampai target
                 if now.hour > target_hour or (now.hour == target_hour and now.minute >= target_minute):
@@ -637,12 +637,12 @@ class SQLFocusedBot:
     # ═══════════════════════════════════════════════════════════
     
     async def handle_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ***REMOVED***
+        """
         Handle text messages - SQL focused.
         
         Jika pesan terlihat seperti query (mengandung kata kunci SQL),
         perlakukan sebagai SQL query. Jika tidak, anggap sebagai pertanyaan natural.
-    ***REMOVED***
+        """
         user = update.effective_user
         message = update.message.text.strip()
         
@@ -696,7 +696,7 @@ class SQLFocusedBot:
                 parse_mode="Markdown"
             )
             
-    ***REMOVED***
+            try:
                 # Execute natural language query
                 result = await self.text_to_sql.execute_natural_query(
                     question=message,
@@ -719,7 +719,7 @@ class SQLFocusedBot:
     # ═══════════════════════════════════════════════════════════
     
     def setup(self):
-    ***REMOVED***Setup handlers."""
+        """Setup handlers."""
         self.app = Application.builder().token(self.config.bot_token).build()
         
         # Commands - SQL Focused Only
@@ -738,7 +738,7 @@ class SQLFocusedBot:
         logger.info("✅ SQL-Focused Bot handlers registered")
     
     async def run(self):
-    ***REMOVED***Run the bot."""
+        """Run the bot."""
         self.setup()
         
         # Initialize Knowledge Service (Database connection)
@@ -769,7 +769,7 @@ class SQLFocusedBot:
         self._background_tasks.add(scheduler_task)
         scheduler_task.add_done_callback(self._background_tasks.discard)
         
-***REMOVED***
+        try:
             while True:
                 await asyncio.sleep(1)
         except KeyboardInterrupt:
@@ -783,7 +783,7 @@ class SQLFocusedBot:
 
 
 async def main():
-***REMOVED***Main entry point."""
+    """Main entry point."""
     config = TelegramConfig.from_env()
     bot = SQLFocusedBot(config)
     await bot.run()

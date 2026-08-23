@@ -2,7 +2,7 @@
 """
 repair_removed_docstrings_v2.py — TASK-104
 ===========================================
-Robust repair script for "***REMOVED***" corruption.
+    """VED***" corruption.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import sys
 import os
 from pathlib import Path
 
-TOKEN = "***REMOVED***"
+    """EMOVED***"
 Q3 = '"""'
 INTENTIONAL = ("REMOVED_SECRET", "REMOVED_DB_URL", "REMOVED_TOKEN")
 
@@ -72,7 +72,7 @@ def fix_file_content(src: str) -> str:
         # Indent of current line (corrupted)
         curr_indent = get_indent(line)
         
-        # If the line is like: ***REMOVED***Some docstring"""
+    """***Some docstring"""
         # or ends with """
         if stripped.startswith(TOKEN) and stripped.endswith(Q3) and stripped != TOKEN:
             after = stripped[len(TOKEN):]
@@ -87,7 +87,7 @@ def fix_file_content(src: str) -> str:
             i += 1
             continue
 
-        # If the line is like: ***REMOVED***) or ***REMOVED***,
+    """***) or ***REMOVED***,
         if stripped.startswith(TOKEN) and len(stripped) > len(TOKEN) and stripped[len(TOKEN)] in "),":
             after = stripped[len(TOKEN):]
             out.append(f"{make_indent(curr_indent)}{Q3}{after}")

@@ -1,0 +1,185 @@
+{
+  "mcpServers": {
+    "mcp-unified": {
+      "transport": {
+        "type": "stdio",
+        "command": "/home/aseps/MCP/.venv/bin/python3",
+        "args": [
+          "/home/aseps/MCP/core/mcp-unified/mcp_server.py"
+        ],
+        "cwd": "/home/aseps/MCP/core/mcp-unified",
+        "env": {
+          "PYTHONPATH": "/home/aseps/MCP/core/mcp-unified",
+          "MCP_SERVER_MODE": "true",
+          "POSTGRES_USER": "aseps",
+          "POSTGRES_PASSWORD": "secure123",
+          "POSTGRES_SERVER": "localhost",
+          "POSTGRES_PORT": "5432",
+          "POSTGRES_DB": "mcp",
+          "REDIS_URL": "redis://localhost:6379/0",
+          "LOG_LEVEL": "INFO",
+          "MEMORY_MODE": "enabled"
+        }
+      },
+      "disabled": false,
+      "autoApprove": [
+        "memory_save",
+        "memory_search",
+        "memory_list",
+        "memory_delete",
+        "scheduler_create_job",
+        "scheduler_list_jobs",
+        "scheduler_get_job",
+        "scheduler_update_job",
+        "scheduler_delete_job",
+        "scheduler_run_job_now",
+        "scheduler_list_templates",
+        "scheduler_get_status",
+        "scheduler_get_execution_history",
+        "scheduler_init",
+        "gdrive_list_files",
+        "gdrive_search_files",
+        "gdrive_get_file_info",
+        "gdrive_create_folder",
+        "gdrive_upload_file",
+        "gdrive_download_file",
+        "gdrive_delete_file",
+        "gmail_list_messages",
+        "gmail_send_message",
+        "calendar_list_events",
+        "people_list_contacts",
+        "people_search_contacts",
+        "sheets_read_values",
+        "whatsapp_get_status",
+        "whatsapp_send_message",
+        "whatsapp_get_qr",
+        "whatsapp_list_chats",
+        "whatsapp_get_messages",
+        "tool_sync_communications",
+        "tool_get_unified_history",
+        "knowledge_search",
+        "knowledge_ingest_text",
+        "knowledge_ingest_spreadsheet",
+        "knowledge_ingest_googlesheet",
+        "knowledge_list_namespaces",
+        "ocr/extract_text",
+        "ocr/parse_document",
+        "ocr/prepare_training_data",
+        "ocr/visualize_dataset",
+        "ocr/export_yolo",
+        "ocr/export_coco",
+        "ocr/augment_data",
+        "ocr/preview_augmentation",
+        "ocr/split_dataset",
+        "query_db",
+        "list_tables",
+        "describe_table",
+        "count_rows",
+        "auto_discovered_tool",
+        "search_korespondensi",
+        "get_korespondensi_summary",
+        "parse_surat_status",
+        "sync_semua_surat",
+        "run_coding_task",
+        "get_task_status",
+        "list_active_agents",
+        "cancel_coding_task",
+        "list_dir",
+        "read_file",
+        "write_file",
+        "run_shell",
+        "analyze_image",
+        "analyze_pdf_pages",
+        "list_vision_results",
+        "analyze_file",
+        "analyze_code",
+        "analyze_project",
+        "self_review",
+        "self_review_batch",
+        "analyze_image_enhanced",
+        "analyze_batch",
+        "compare_images",
+        "extract_structured_data",
+        "enhance_image",
+        "analyze_image_url",
+        "analyze_with_ocr_fallback",
+        "analyze_video_frames",
+        "clear_vision_cache",
+        "get_vision_stats",
+        "create_plan",
+        "save_plan_experience",
+        "publish_remote_task",
+        "create_workspace",
+        "cleanup_workspace",
+        "mcp_health_check",
+        "memory_status_report",
+        "data_audit_report",
+        "workspace_hygiene_check",
+        "arsip_pending_status",
+        "puu_posisi_analysis",
+        "backup_knowledge_db",
+        "whatsapp_gateway_status",
+        "system_recovery_check",
+        "agent_callback"
+      ],
+      "timeout": 60
+    },
+    "serena": {
+      "transport": {
+        "type": "stdio",
+        "command": "uv",
+        "args": [
+          "run",
+          "serena-mcp-server"
+        ],
+        "cwd": "/home/aseps/MCP/deployments/services/serena",
+        "env": {
+          "MCP_SERVER_MODE": "true"
+        }
+      },
+      "disabled": false,
+      "autoApprove": [],
+      "timeout": 60
+    },
+    "rust-mcp-filesystem": {
+      "transport": {
+        "type": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "@rustmcp/rust-mcp-filesystem@latest",
+          "--allow-write",
+          "/home/aseps",
+          "/"
+        ]
+      },
+      "disabled": false,
+      "autoApprove": [
+        "list_directory",
+        "read_text_file",
+        "edit_file"
+      ],
+      "timeout": 60
+    },
+    "github": {
+      "transport": {
+        "type": "stdio",
+        "command": "docker",
+        "args": [
+          "run",
+          "-i",
+          "--rm",
+          "-e",
+          "GITHUB_PERSONAL_ACCESS_TOKEN",
+          "ghcr.io/github/github-mcp-server"
+        ],
+        "env": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "<REDACTED>"
+        }
+      },
+      "disabled": false,
+      "autoApprove": [],
+      "timeout": 60
+    }
+  }
+}

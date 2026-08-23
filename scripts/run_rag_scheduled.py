@@ -115,7 +115,7 @@ from scripts.load_env import load_env
             f"{clean_text}\n"
         )
         
-***REMOVED***
+        try:
             ok = await bridge.add_regulation(
                 regulation_id="arsip_masuk_2025",
                 title=f"Arsip Masuk 2025: {perihal}",

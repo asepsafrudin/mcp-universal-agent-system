@@ -22,10 +22,10 @@ from typing import List, Dict
 
 
 def extract_table_items(ocr_text: str) -> List[Dict]:
-***REMOVED***
+    """
     Extract table items dari OCR text.
     Mengembalikan list of item dengan field: no, kode_akun, penerima, uraian, jumlah, tanggal, lokasi, nomor_spp, nomor_tugas
-***REMOVED***
+    """
     items = []
     lines = ocr_text.split('\n')
     
@@ -67,7 +67,7 @@ def extract_table_items(ocr_text: str) -> List[Dict]:
 
 
 def _parse_row_content(rest: str, item: Dict):
-***REMOVED***Parse isi baris tabel."""
+    """Parse isi baris tabel."""
     parts = [p.strip() for p in rest.split('|') if p.strip()]
     
     if not parts:
@@ -123,7 +123,7 @@ def _parse_row_content(rest: str, item: Dict):
 
 
 def _parse_continuation(line: str, item: Dict):
-***REMOVED***Parse baris lanjutan dari item sebelumnya."""
+    """Parse baris lanjutan dari item sebelumnya."""
     # Cek apakah mengandung informasi penting
     
     if 'Surat Tugas' in line:
@@ -154,7 +154,7 @@ def _parse_continuation(line: str, item: Dict):
 
 
 def process_all_documents(json_dir: Path = Path("/home/aseps/MCP/storage/arsip-data/extracted")) -> Dict[str, List[Dict]]:
-***REMOVED***Process semua dokumen dan extract tabel."""
+    """Process semua dokumen dan extract tabel."""
     results = {}
     
     for json_file in sorted(json_dir.glob("*_structured.json")):
@@ -182,9 +182,9 @@ def process_all_documents(json_dir: Path = Path("/home/aseps/MCP/storage/arsip-d
 
 
 def get_sheet_rows(results: Dict[str, List[Dict]]) -> List[List[str]]:
-***REMOVED***Convert results ke rows untuk GSheets.
+    """Convert results ke rows untuk GSheets.
     Kolom: doc_id | no | kode_akun | penerima | uraian | jumlah | tanggal | lokasi | nomor_spp | nomor_tugas
-***REMOVED***
+    """
     rows = []
     header = ['doc_id', 'no', 'kode_akun', 'penerima', 'uraian', 'jumlah', 'tanggal', 'lokasi', 'nomor_spp', 'nomor_tugas']
     rows.append(header)

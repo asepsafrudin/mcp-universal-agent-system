@@ -18,18 +18,18 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class RateLimitEntry:
-***REMOVED***Rate limit tracking untuk user."""
+    """Rate limit tracking untuk user."""
     count: int
     window_start: float
 
 
 class RateLimitMiddleware:
-***REMOVED***
+    """
     Middleware untuk rate limiting.
     
     Mencegah abuse dengan membatasi jumlah request
     per user per time window.
-***REMOVED***
+    """
     
     def __init__(
         self,
@@ -46,9 +46,9 @@ class RateLimitMiddleware:
         update: Update,
         context: ContextTypes.DEFAULT_TYPE
     ) -> Any:
-    ***REMOVED***
+        """
         Process update dengan rate limiting.
-    ***REMOVED***
+        """
         user = update.effective_user
         
         if not user:
@@ -71,12 +71,12 @@ class RateLimitMiddleware:
         return await handler(update, context)
     
     def _check_rate_limit(self, user_id: int) -> bool:
-    ***REMOVED***
+        """
         Check if user within rate limit.
         
-***REMOVED***
+        Returns:
             True jika diizinkan, False jika rate limited
-    ***REMOVED***
+        """
         now = time.time()
         
         if user_id not in self._user_limits:
@@ -100,18 +100,17 @@ class RateLimitMiddleware:
         
         # Check limit
         if entry.count >= self.max_requests:
-***REMOVED***
+            return False
         
         # Increment count
         entry.count += 1
         return True
     
     def reset_user(self, user_id: int) -> None:
-    ***REMOVED***Reset rate limit untuk user."""
+        """Reset rate limit untuk user."""
         self._user_limits.pop(user_id, None)
     
     def get_user_stats(self, user_id: int) -> dict:
-    ***REMOVED***Get rate limit stats untuk user."""
         entry = self._user_limits.get(user_id)
         if not entry:
             return {"count": 0, "remaining": self.max_requests}

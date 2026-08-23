@@ -115,6 +115,7 @@ mcp-unified/.serena/
 
 # Self-contained sub-repositories (managed independently with their own .git)
 services/whatsapp-bot-ai/
+services/modular-mcp/
 
 # Local brain database & ad-hoc testing scripts (not part of repo)
 brain/*.sqlite

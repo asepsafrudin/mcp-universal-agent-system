@@ -17,12 +17,12 @@ logger = logging.getLogger(__name__)
 
 
 class VoiceTranscriptionService:
-***REMOVED***
+    """
     Service transkripsi suara menggunakan Groq Whisper.
 
     Mendukung format: OGG, MP3, WAV, M4A, FLAC, WebM
     Model: whisper-large-v3-turbo (gratis di Groq, akurat untuk Bahasa Indonesia)
-***REMOVED***
+    """
 
     # Model Groq Whisper yang tersedia
     MODELS = {
@@ -36,7 +36,7 @@ class VoiceTranscriptionService:
         self._client = None
         self._available = False
 
-***REMOVED***
+        try:
             from groq import AsyncGroq
             self._client = AsyncGroq(api_key=groq_api_key)
             self._available = True
@@ -56,17 +56,17 @@ class VoiceTranscriptionService:
         language: str = "id",
         prompt: Optional[str] = None
     ) -> Optional[str]:
-    ***REMOVED***
+        """
         Transkripsi file audio ke teks.
 
-    ***REMOVED***
+        Args:
             file_path: Path ke file audio lokal
             language: Kode bahasa (default: 'id' = Indonesia)
             prompt: Opsional — hint konteks untuk akurasi lebih baik
 
-***REMOVED***
+        Returns:
             Teks hasil transkripsi, atau None jika gagal
-    ***REMOVED***
+        """
         if not self.is_available:
             logger.error("VoiceTranscriptionService not available")
             return None
@@ -75,7 +75,7 @@ class VoiceTranscriptionService:
             logger.error(f"Audio file not found: {file_path}")
             return None
 
-***REMOVED***
+        try:
             with open(file_path, "rb") as audio_file:
                 kwargs = {
                     "file": audio_file,
@@ -107,29 +107,29 @@ class VoiceTranscriptionService:
         filename: str = "audio.ogg",
         language: str = "id"
     ) -> Optional[str]:
-    ***REMOVED***
+        """
         Transkripsi audio dari bytes (tanpa file sementara).
 
-    ***REMOVED***
+        Args:
             audio_bytes: Raw audio bytes
             filename: Nama file untuk deteksi format
             language: Kode bahasa
 
-***REMOVED***
+        Returns:
             Teks hasil transkripsi
-    ***REMOVED***
+        """
         # Tulis ke file temp
         suffix = os.path.splitext(filename)[1] or ".ogg"
         with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
             tmp.write(audio_bytes)
             tmp_path = tmp.name
 
-***REMOVED***
+        try:
             return await self.transcribe_file(tmp_path, language=language)
         finally:
             if os.path.exists(tmp_path):
                 os.unlink(tmp_path)
 
     def get_supported_formats(self) -> list:
-    ***REMOVED***Daftar format audio yang didukung Groq Whisper."""
+        """Daftar format audio yang didukung Groq Whisper."""
         return ["ogg", "mp3", "wav", "m4a", "flac", "webm", "mp4"]

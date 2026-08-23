@@ -15,7 +15,7 @@ from ..core.config import GOVERNMENT_PATTERNS, INSTANSI_PATTERNS
 
 @dataclass
 class LabelResult:
-***REMOVED***Result dari classification"""
+    """Result dari classification"""
     label_type: str
     label_value: str
     confidence: float
@@ -24,7 +24,7 @@ class LabelResult:
 
 
 class DocumentClassifier:
-***REMOVED***Classifier untuk dokumen pemerintahan"""
+    """Classifier untuk dokumen pemerintahan"""
     
     def __init__(self):
         self.gov_patterns = GOVERNMENT_PATTERNS
@@ -45,7 +45,7 @@ class DocumentClassifier:
             ]
     
     def classify_document(self, document: Dict) -> List[LabelResult]:
-    ***REMOVED***Classify document and return labels"""
+        """Classify document and return labels"""
         labels = []
         
         # Get text to analyze
@@ -74,7 +74,7 @@ class DocumentClassifier:
         return labels
     
     def _classify_jenis_dokumen(self, text: str) -> List[LabelResult]:
-    ***REMOVED***Classify jenis dokumen (UU, PP, Perpres, dll)"""
+        """Classify jenis dokumen (UU, PP, Perpres, dll)"""
         labels = []
         
         for key, config in self.gov_patterns.items():
@@ -100,7 +100,7 @@ class DocumentClassifier:
         return labels
     
     def _classify_instansi(self, text: str) -> List[LabelResult]:
-    ***REMOVED***Classify instansi pembuat dokumen"""
+        """Classify instansi pembuat dokumen"""
         labels = []
         
         for instansi, patterns in self.instansi_patterns.items():
@@ -118,7 +118,7 @@ class DocumentClassifier:
         return labels
     
     def _classify_tahun(self, filename: str, text: str) -> List[LabelResult]:
-    ***REMOVED***Extract tahun from filename and text"""
+        """Extract tahun from filename and text"""
         labels = []
         
         # Pattern: 4 digit number that looks like a year (19xx-20xx)
@@ -150,7 +150,7 @@ class DocumentClassifier:
     
     def _classify_nomor_dokumen(self, text: str, 
                                 jenis_labels: List[LabelResult]) -> List[LabelResult]:
-    ***REMOVED***Extract nomor dokumen"""
+        """Extract nomor dokumen"""
         labels = []
         
         # Pattern: "Nomor X" or "No. X" followed by tahun
@@ -175,7 +175,7 @@ class DocumentClassifier:
     
     def _calculate_confidence(self, match: re.Match, text: str, 
                               doc_type: str) -> float:
-    ***REMOVED***Calculate confidence score for match"""
+        """Calculate confidence score for match"""
         base_confidence = 0.7
         
         # Higher confidence if match is at beginning of text
@@ -199,7 +199,7 @@ class DocumentClassifier:
         return min(base_confidence, 1.0)
     
     def extract_government_metadata(self, document: Dict) -> Dict:
-    ***REMOVED***Extract government-specific metadata"""
+        """Extract government-specific metadata"""
         filename = document.get('file_name', '')
         text = document.get('extracted_text', '')[:3000]
         combined = f"{filename}\n{text}"
@@ -247,7 +247,7 @@ class DocumentClassifier:
         return metadata
     
     def classify_batch(self, documents: List[Dict]) -> Dict[int, List[LabelResult]]:
-    ***REMOVED***Classify multiple documents"""
+        """Classify multiple documents"""
         results = {}
         for doc in documents:
             doc_id = doc.get('id')
@@ -257,7 +257,7 @@ class DocumentClassifier:
 
 
 def main():
-***REMOVED***Test classifier"""
+    """Test classifier"""
     classifier = DocumentClassifier()
     
     # Test documents

@@ -2,7 +2,7 @@
 """
 brute_force_repair.py — TASK-104
 =================================
-Brute-forces the correct replacements and indentations for lines containing "***REMOVED***"
+    """ents and indentations for lines containing "***REMOVED***"
 using in-memory Python compile() validation.
 """
 
@@ -13,7 +13,7 @@ import argparse
 import itertools
 from pathlib import Path
 
-TOKEN = "***REMOVED***"
+    """EMOVED***"
 Q3 = '"""'
 INTENTIONAL = ("REMOVED_SECRET", "REMOVED_DB_URL", "REMOVED_TOKEN")
 
@@ -71,7 +71,7 @@ def solve_file(path: Path) -> str | None:
         
         candidates = []
         
-        # If line has text like ***REMOVED***some text"""
+    """D***some text"""
         if stripped.startswith(TOKEN) and stripped.endswith(Q3) and stripped != TOKEN:
             after = stripped[len(TOKEN):]
             for indent in possible_indents:

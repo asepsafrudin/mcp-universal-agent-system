@@ -14,7 +14,7 @@ from google import genai
 from google.genai import types
 from scripts.load_env import load_env
 
-TOKEN = "***REMOVED***"
+    """EMOVED***"
 
 def walk_fast(root: Path):
     skip_dirs = {".git", ".venv", "venv", "node_modules", "__pycache__", "brain", ".pytest_cache", ".serena"}

@@ -15,7 +15,7 @@ from .base_connector import BaseConnector, FileInfo
 from ..core.config import MIME_TYPES
 
 class OneDriveConnector(BaseConnector):
-***REMOVED***Connector for local OneDrive_PUU files (via symlink)"""
+    """Connector for local OneDrive_PUU files (via symlink)"""
     
     def __init__(self, source_id: int, source_name: str, config: Optional[Dict] = None):
         super().__init__(source_id, source_name, config or {})
@@ -23,22 +23,22 @@ class OneDriveConnector(BaseConnector):
         self.categories = self.config.get('categories', [])
     
     def connect(self) -> bool:
-    ***REMOVED***Connect and validate base path"""
+        """Connect and validate base path"""
         if not self.base_path.exists():
             print(f"❌ OneDrive path not found: {self.base_path}")
             self._connected = False
-***REMOVED***
+        """
         
         self._connected = True
         print(f"✅ Connected to OneDrive: {self.base_path}")
         return True
     
     def disconnect(self):
-    ***REMOVED***Disconnect (no-op for local files)"""
+        """Disconnect (no-op for local files)"""
         self._connected = False
     
     def list_files(self, path: Optional[str] = None, recursive: bool = True) -> Generator[FileInfo, None, None]:
-    ***REMOVED***List all files from OneDrive base path"""
+        """List all files from OneDrive base path"""
         if not self._connected:
             raise ConnectionError("Not connected. Call connect() first.")
         
@@ -57,7 +57,7 @@ class OneDriveConnector(BaseConnector):
             if not file_path.is_file():
                 continue
             
-    ***REMOVED***
+            try:
                 stat = file_path.stat()
                 rel_path = file_path.relative_to(self.base_path)
                 
@@ -87,9 +87,9 @@ class OneDriveConnector(BaseConnector):
                 continue
     
     def get_file(self, file_path: str) -> Optional[bytes]:
-    ***REMOVED***Get file content as bytes"""
+        """Get file content as bytes"""
         full_path = self.base_path / file_path
-***REMOVED***
+        try:
             with open(full_path, 'rb') as f:
                 return f.read()
         except Exception as e:
@@ -97,26 +97,26 @@ class OneDriveConnector(BaseConnector):
             return None
     
     def file_exists(self, file_path: str) -> bool:
-    ***REMOVED***Check if file exists"""
+        """Check if file exists"""
         full_path = self.base_path / file_path
         return full_path.exists() and full_path.is_file()
     
     def get_file_hash(self, file_path: str) -> Optional[str]:
-    ***REMOVED***Calculate MD5 hash of file"""
+        """Calculate MD5 hash of file"""
         full_path = self.base_path / file_path
         return self.calculate_hash_from_file(full_path)
     
     def get_full_path(self, file_path: str) -> Path:
-    ***REMOVED***Get full filesystem path"""
+        """Get full filesystem path"""
         return self.base_path / file_path
     
     def _get_mime_type(self, file_path: Path) -> str:
-    ***REMOVED***Get MIME type for file"""
+        """Get MIME type for file"""
         ext = file_path.suffix.lower()
         return MIME_TYPES.get(ext, mimetypes.guess_type(str(file_path))[0] or 'application/octet-stream')
     
     def index_category(self, category: str, db_manager) -> Dict:
-    ***REMOVED***Index specific category"""
+        """Index specific category"""
         cat_path = self.base_path / category
         
         if not cat_path.exists():
@@ -127,7 +127,7 @@ class OneDriveConnector(BaseConnector):
         for file_info in self.list_files(str(category)):
             stats['total'] += 1
             
-    ***REMOVED***
+            try:
                 # Check if exists
                 existing = db_manager.get_document_by_path(
                     self.source_id, file_info.file_path
@@ -170,7 +170,7 @@ class OneDriveConnector(BaseConnector):
 
 
 def main():
-***REMOVED***Test the connector"""
+    """Test the connector"""
     import sys
     sys.path.insert(0, str(Path(__file__).parent.parent.parent))
     

@@ -42,7 +42,7 @@ DB_CONFIG = {
 
 
 class TokenTracker:
-***REMOVED***Real-time token usage logger ke PostgreSQL."""
+    """Real-time token usage logger ke PostgreSQL."""
 
     def __init__(self, db_config: Optional[dict] = None):
         self.db_config = db_config or DB_CONFIG
@@ -63,21 +63,21 @@ class TokenTracker:
         completion_tokens: int,
         metadata: Optional[dict] = None,
     ) -> str:
-    ***REMOVED***Insert satu record ke token_usage table.
+        """Insert satu record ke token_usage table.
 
-***REMOVED***
+        Returns:
             UUID dari record yang baru dibuat.
-    ***REMOVED***
+        """
         total = prompt_tokens + completion_tokens
         with self._get_conn().cursor() as cur:
             cur.execute(
-            ***REMOVED***
+                """
                 INSERT INTO token_usage
                   (task_id, agent_id, model, prompt_tokens, completion_tokens,
                    total_tokens, metadata)
                 VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb)
                 RETURNING id;
-            ***REMOVED***,
+                """,
                 (task_id, agent_id, model, prompt_tokens, completion_tokens,
                  total, json.dumps(metadata or {})),
             )
@@ -86,15 +86,15 @@ class TokenTracker:
             return record_id
 
     def get_session_total(self, task_id: str) -> List[Dict]:
-    ***REMOVED***Aggregate token usage per model untuk satu task/session.
+        """Aggregate token usage per model untuk satu task/session.
 
-***REMOVED***
+        Returns:
             List of dicts dengan keys: model, total_prompt, total_completion,
             total_all, calls.
-    ***REMOVED***
+        Returns:
         with self._get_conn().cursor() as cur:
             cur.execute(
-            ***REMOVED***
+        Returns:
                 SELECT model,
                        SUM(prompt_tokens) AS total_prompt,
                        SUM(completion_tokens) AS total_completion,
@@ -104,7 +104,7 @@ class TokenTracker:
                 WHERE task_id = %s
                 GROUP BY model
                 ORDER BY total_all DESC;
-            ***REMOVED***,
+        """,
                 (task_id,),
             )
             columns = ["model", "total_prompt", "total_completion", "total_all", "calls"]
@@ -113,10 +113,10 @@ class TokenTracker:
     def get_agent_summary(
         self, agent_id: str, since_days: int = 30
     ) -> Dict:
-    ***REMOVED***Get total usage untuk satu agent dalam N hari terakhir."""
+        """Get total usage untuk satu agent dalam N hari terakhir."""
         with self._get_conn().cursor() as cur:
             cur.execute(
-            ***REMOVED***
+        Returns:
                 SELECT COUNT(*) AS total_calls,
                        SUM(prompt_tokens) AS total_prompt,
                        SUM(completion_tokens) AS total_completion,
@@ -126,7 +126,7 @@ class TokenTracker:
                 FROM token_usage
                 WHERE agent_id = %s
                   AND created_at > NOW() - (%s || ' days')::INTERVAL;
-            ***REMOVED***,
+        """,
                 (agent_id, str(since_days)),
             )
             row = cur.fetchone()
@@ -151,7 +151,7 @@ _tracker: Optional[TokenTracker] = None
 
 
 def get_tracker() -> TokenTracker:
-***REMOVED***Get singleton TokenTracker instance."""
+    """Get singleton TokenTracker instance."""
     global _tracker
     if _tracker is None:
         _tracker = TokenTracker()
@@ -168,7 +168,7 @@ def track_tokens(
     completion_tokens: int,
     metadata: Optional[dict] = None,
 ) -> str:
-***REMOVED***Quick helper untuk track satu LLM call."""
+    """Quick helper untuk track satu LLM call."""
     return get_tracker().log(
         task_id=task_id,
         agent_id=agent_id,
@@ -180,19 +180,19 @@ def track_tokens(
 
 
 def get_session_summary(task_id: str) -> List[Dict]:
-***REMOVED***Get session summary by task_id."""
+    """Get session summary by task_id."""
     return get_tracker().get_session_total(task_id)
 
 
 @contextmanager
 def tracked_call(task_id: str, agent_id: str, model: str, metadata: Optional[dict] = None):
-***REMOVED***Context manager helper (untuk future use dengan timing).
+    """Context manager helper (untuk future use dengan timing).
 
     Usage:
         with tracked_call("task_001", "agent_x", "gpt-4") as tracker:
             response = openai_client.chat.completions.create(...)
             # Auto-extract from response.usage
-***REMOVED***
+    """
     call_meta = dict(metadata or {})
     call_meta["started_at"] = datetime.utcnow().isoformat()
     yield call_meta

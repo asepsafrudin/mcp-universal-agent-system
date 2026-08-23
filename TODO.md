@@ -1,3 +1,15 @@
+# ✅ SURAT MODULE OVERHAUL & MASTER ORGANISASI INTEGRATION — TASK COMPLETE!
+
+- **User Request:** Ingest dan lakukan perubahan besar-besaran pada modul/menu `/surat`, menggabungkan tabel Surat Masuk (Internal & Eksternal) dan Surat Keluar, mengintegrasikan Master Organisasi, serta mendukung A5 print lembar disposisi.
+- **Solution:** 
+  - Migrasi database SQLite: menambahkan kolom `is_undangan`, memindahkan 1,175 record `keluar_manual` ke `keluar`, memetakan undangan legacy ke `masuk_eksternal`.
+  - Menginisiasi data master organisasi: membuat dan mengunggah tabel `entitas_organisasi`, `jabatan`, dan `pegawai` (123 entitas internal).
+  - Mengembangkan backend FastAPI: endpoint pencarian lookup `/api/pegawai` dan `/api/entitas`, endpoint scan berkas `/api/surat/scan` berbasis docTR OCR + LLM cascade fallback, dan CRUD multipart form data.
+  - Memperbarui frontend React: menyederhanakan tab menjadi 3 (Internal, Eksternal, Keluar), mendukung form input bertingkat, detail split-pane dengan viewer dokumen PDF/Gambar, serta cetak langsung Lembar Koordinasi ukuran A5.
+- **Status:** **SUCCESS** - Modul surat selesai dirombak dan diuji sukses.
+
+---
+
 # ✅ AGENT SKILLS AUDIT, UPGRADE & OPERATIONAL TOOLS PROMOTION — TASK COMPLETE!
 
 - **User Request:** Audit existing skills, update them, build tools for those skills, and promote operational scripts to save tokens.

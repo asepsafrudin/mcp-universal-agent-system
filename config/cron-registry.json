@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCP Unified Cron Job Registry",
+  "description": "Official registry of cron jobs scheduled in the system to prevent overlapping tasks and track background executions.",
+  "version": "1.0",
+  "last_updated": "2026-08-07",
+  "cron_jobs": [
+    {
+      "schedule": "0 2 * * *",
+      "command": "/usr/bin/python3 /home/aseps/workspace/backup_to_supabase_storage.py",
+      "cwd": "/home/aseps",
+      "log_path": "/home/aseps/logs/backup.log",
+      "description": "Daily backup of local database/workspace assets to Supabase storage."
+    },
+    {
+      "schedule": "0 * * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python indexer.py --sync",
+      "cwd": "/home/aseps/MCP/src/document_management",
+      "log_path": "/home/aseps/MCP/logs/document_sync.log",
+      "description": "Hourly sync of indexed document management metadata."
+    },
+    {
+      "schedule": "0 * * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/process_arsip_to_vision.py --limit 35",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/korespondensi-server/logs/sync_cron.log",
+      "description": "Hourly ingestion and OCR of archives using Google Vision/Adapters."
+    },
+    {
+      "schedule": "0 0 * * *",
+      "command": "/home/aseps/MCP/korespondensi-server/scripts/rotate_logs.sh",
+      "cwd": "/home/aseps/MCP/korespondensi-server",
+      "log_path": "/home/aseps/MCP/korespondensi-server/logs/logrotate.cron.log",
+      "description": "Daily rotation of server logs to optimize storage."
+    },
+    {
+      "schedule": "0 21 * * 5",
+      "command": "/home/aseps/.local/bin/uv run serena-mcp-server",
+      "cwd": "/home/aseps/MCP/connectors/services/serena",
+      "log_path": "/home/aseps/MCP/logs/serena_cron.log",
+      "description": "Weekly run/maintenance of Serena MCP Server connector on Fridays."
+    },
+    {
+      "schedule": "15 8,13 * * *",
+      "command": "/usr/bin/python3 src/scripts/finalize_to_unified_db.py",
+      "cwd": "/home/aseps/MCP/korespondensi-server",
+      "log_path": "/home/aseps/MCP/korespondensi-server/logs/vault_sync.log",
+      "description": "Semi-daily sync of finalized correspondence data to the unified database (08:15 and 13:15)."
+    },
+    {
+      "schedule": "0 3 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/abstraction_layer2_v1.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/knowledge_abstraction.log",
+      "description": "Daily RAG knowledge abstraction layer distillation."
+    },
+    {
+      "schedule": "30 * * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/generate_arsip_vectors.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/arsip_vector.log",
+      "description": "Hourly vectorization and index refresh for archive documents."
+    },
+    {
+      "schedule": "0 2 * * *",
+      "command": "/home/aseps/MCP/scripts/cron_daily_docs_ingest.sh",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/cron_docs_ingest.log",
+      "description": "Daily automated ingestion of new regulatory/official documents."
+    },
+    {
+      "schedule": "0 9 * * *",
+      "command": "/home/aseps/MCP/scripts/check_baileys_islatest.sh",
+      "cwd": "/home/aseps/MCP",
+      "log_path": null,
+      "description": "Daily check for updates to WhatsApp Baileys library."
+    },
+    {
+      "schedule": "0 0 * * *",
+      "command": "/usr/bin/python3 /home/aseps/MCP/scripts/abstract_ltm_to_knowledge.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/storage/admin_data/knowledge_cron.log",
+      "description": "Daily distillation of agent long term memory (LTM) into RAG knowledge base."
+    },
+    {
+      "schedule": "0 21 * * 1-5",
+      "command": "/home/aseps/MCP/workspace/Gdrive-sync/venv/bin/python3 scanner_pipeline.py",
+      "cwd": "/home/aseps/MCP/workspace/Gdrive-sync/brother",
+      "log_path": "/home/aseps/MCP/workspace/Gdrive-sync/brother/cron.log",
+      "description": "Weekday sync pipeline for Brother scans folder in Google Drive."
+    },
+    {
+      "schedule": "0 21 * * 1-5",
+      "command": "/home/aseps/MCP/workspace/Gdrive-sync/venv/bin/python3 scanner_pipeline.py",
+      "cwd": "/home/aseps/MCP/workspace/Gdrive-sync/Salinan-2026",
+      "log_path": "/home/aseps/MCP/workspace/Gdrive-sync/Salinan-2026/cron.log",
+      "description": "Weekday sync pipeline for Salinan 2026 folder in Google Drive."
+    },
+    {
+      "schedule": "0 22 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/run_filesystem_index.py --force",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/filesystem_index_cron.log",
+      "description": "Nightly full rebuild of the filesystem index for MCP Unified."
+    }
+  ]
+}

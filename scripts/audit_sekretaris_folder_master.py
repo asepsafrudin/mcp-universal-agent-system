@@ -52,7 +52,7 @@ def audit_sekretaris():
         FROM mcp_korespondensi_unified u
         JOIN vision_results v ON u.file_hash = v.file_hash
         WHERE v.namespace ILIKE '%SEKRETARIS%'
-***REMOVED***
+    """
     cur.execute(sql)
     rows = cur.fetchall()
     

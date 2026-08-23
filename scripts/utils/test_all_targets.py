@@ -18,7 +18,7 @@ async def test_source(browser, url, source_name):
         
         if "security verification" in content.lower() and len(content) < 5000:
             print(f"❌ [{source_name}] BLOCKED by security verification (Cloudflare)")
-***REMOVED***
+    try:
             
         # Try to extract something simple (h2 or h3 count)
         h2_count = await page.evaluate("() => document.querySelectorAll('h2').length")

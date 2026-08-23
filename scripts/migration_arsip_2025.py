@@ -49,7 +49,7 @@ with conn.cursor() as cur:
         disposisi_awal TEXT,                -- Col H
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
-***REMOVED***
+    """
     run_sql(cur, sql_surat_masuk, "Buat tabel 'arsip.surat_masuk'")
     
     # 3. Tabel Disposisi Dirjen
@@ -60,7 +60,7 @@ with conn.cursor() as cur:
         catatan_dirjen TEXT, -- Col D
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
-***REMOVED***
+    Returns:
     run_sql(cur, sql_dispo_dirjen, "Buat tabel 'arsip.dispo_dirjen'")
     
     # 4. Tabel Disposisi TU Pim
@@ -71,7 +71,7 @@ with conn.cursor() as cur:
         tujuan_catatan TEXT, -- Gabungan Col C-H yang berisi data
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
-***REMOVED***
+    Returns:
     run_sql(cur, sql_dispo_tupim, "Buat tabel 'arsip.dispo_tupim'")
     
     # 5. Tabel Disposisi Ses
@@ -82,7 +82,7 @@ with conn.cursor() as cur:
         tujuan_catatan TEXT, -- Gabungan Col C-H yang berisi data
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
-***REMOVED***
+    Returns:
     run_sql(cur, sql_dispo_ses, "Buat tabel 'arsip.dispo_ses'")
     
     # 6. View Kesatuan
@@ -107,7 +107,7 @@ with conn.cursor() as cur:
     GROUP BY 
         sm.kode_surat, sm.pengirim, sm.no_surat, sm.tgl_surat, 
         sm.tgl_terima, sm.perihal, sm.file_link, sm.disposisi_awal;
-***REMOVED***
+    """
     run_sql(cur, sql_view, "Buat VIEW 'arsip.v_korespondensi_utuh'")
 
     print("\n=== Selesai ===")

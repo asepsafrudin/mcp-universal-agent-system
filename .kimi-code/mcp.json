@@ -1,0 +1,53 @@
+{
+  "mcpServers": {
+    "mcp-unified": {
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": ["/home/aseps/MCP/scripts/run_mcp_unified_stdio.py"],
+      "cwd": "/home/aseps/MCP/core/mcp-unified",
+      "env": {},
+      "enabled": true,
+      "startupTimeoutMs": 60000,
+      "toolTimeoutMs": 120000,
+      "disabledTools": [
+        "agent_callback",
+        "arsip_pending_status",
+        "auto_discovered_tool",
+        "backup_knowledge_db",
+        "check_ssh_access",
+        "cleanup_workspace",
+        "create_plan",
+        "create_workspace",
+        "list_vision_results",
+        "memory_status_report",
+        "ocr_augment_data",
+        "ocr_export_coco",
+        "ocr_export_yolo",
+        "ocr_prepare_training_data",
+        "ocr_preview_augmentation",
+        "ocr_split_dataset",
+        "ocr_visualize_dataset",
+        "puu_posisi_analysis",
+        "re_embed_null_entries",
+        "save_plan_experience",
+        "scheduler_create_job",
+        "scheduler_delete_job",
+        "scheduler_run_job_now",
+        "scheduler_update_job",
+        "sip_dades_ocr_process",
+        "whatsapp_gateway_status",
+        "whatsapp_get_messages",
+        "whatsapp_get_qr",
+        "whatsapp_get_status",
+        "whatsapp_list_chats",
+        "whatsapp_send_message"
+      ]
+    },
+    "mcp-unified-sse": {
+      "transport": "sse",
+      "url": "http://127.0.0.1:8000/sse",
+      "enabled": false,
+      "startupTimeoutMs": 10000,
+      "toolTimeoutMs": 60000
+    }
+  }
+}

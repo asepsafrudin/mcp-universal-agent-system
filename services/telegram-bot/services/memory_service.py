@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class MemoryEntry:
-***REMOVED***Memory entry structure."""
+    """Memory entry structure."""
     key: str
     content: str
     timestamp: datetime
@@ -37,7 +37,7 @@ class MemoryEntry:
 
 
 class MemoryService:
-***REMOVED***
+    """
     Service untuk memory management.
     
     Features:
@@ -45,7 +45,7 @@ class MemoryService:
     - LTM (Long-Term Memory) integration
     - Knowledge base search
     - Session management
-***REMOVED***
+    """
     
     def __init__(self, mcp_client, ltm_path: Optional[str] = None):
         self.mcp = mcp_client
@@ -64,7 +64,7 @@ class MemoryService:
         }
     
     def _find_ltm_path(self) -> Optional[str]:
-    ***REMOVED***Find LTM file path."""
+        """Find LTM file path."""
         possible_paths = [
             ".ltm_memory.json",
             os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), ".ltm_memory.json"),
@@ -82,23 +82,23 @@ class MemoryService:
         response: str,
         metadata: Optional[Dict[str, Any]] = None
     ) -> bool:
-    ***REMOVED***
+        """
         Save conversation ke MCP memory.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             message: User message
             response: AI response
             metadata: Additional metadata
             
-***REMOVED***
+        Returns:
             True if saved successfully
-    ***REMOVED***
+        """
         if not self.mcp or not self.mcp.is_available:
             logger.warning("MCP not available, skipping save")
-***REMOVED***
+            """
         
-***REMOVED***
+        try:
             key = f"telegram_chat_{user_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             content = f"User: {message}\nAI: {response}"
             
@@ -115,7 +115,7 @@ class MemoryService:
             
         except Exception as e:
             logger.error(f"Failed to save conversation: {e}")
-***REMOVED***
+            """
     
     async def get_relevant_context(
         self,
@@ -123,21 +123,21 @@ class MemoryService:
         user_id: Optional[int] = None,
         limit: int = 3
     ) -> str:
-    ***REMOVED***
+        """
         Get relevant context dari MCP memory.
         
-    ***REMOVED***
+        Args:
             query: Search query
             user_id: Optional user filter
             limit: Maximum results
             
-***REMOVED***
+        Returns:
             Concatenated context string
-    ***REMOVED***
+        """
         if not self.mcp or not self.mcp.is_available:
             return ""
         
-***REMOVED***
+        try:
             filters = None
             if user_id:
                 filters = {"user_id": user_id}
@@ -162,16 +162,16 @@ class MemoryService:
             return ""
     
     async def get_ltm_context(self, query: str) -> str:
-    ***REMOVED***
+        """
         Get context dari Long-Term Memory file.
         
-    ***REMOVED***
+        Args:
             query: Search query
             
-***REMOVED***
+        Returns:
             Relevant LTM content
-    ***REMOVED***
-***REMOVED***
+        """
+        try:
             # Check cache
             cache_key = f"ltm_{query.lower()[:50]}"
             if self._is_cache_valid(cache_key):
@@ -200,7 +200,7 @@ class MemoryService:
             return ""
 
     async def _ensure_ltm_db_pool(self) -> Optional[asyncpg.Pool]:
-    ***REMOVED***Initialize pooled access to the main LTM PostgreSQL database."""
+        """Initialize pooled access to the main LTM PostgreSQL database."""
         if self._ltm_db_pool is not None:
             return self._ltm_db_pool
 
@@ -213,7 +213,7 @@ class MemoryService:
             logger.info("LTM DB user not configured; skipping PostgreSQL-backed LTM context")
             return None
 
-***REMOVED***
+        try:
             self._ltm_db_pool = await asyncpg.create_pool(
                 host=self._ltm_db_config["host"],
                 port=self._ltm_db_config["port"],
@@ -230,7 +230,7 @@ class MemoryService:
             return None
 
     async def _get_ltm_db_context(self, query: str) -> str:
-    ***REMOVED***Get live project/task context from PostgreSQL-backed LTM tables."""
+        """Get live project/task context from PostgreSQL-backed LTM tables."""
         pool = await self._ensure_ltm_db_pool()
         if not pool:
             return ""
@@ -238,24 +238,24 @@ class MemoryService:
         query_lower = query.lower()
         sections: List[str] = []
 
-***REMOVED***
+        try:
             async with pool.acquire() as conn:
                 if any(
                     keyword in query_lower
                     for keyword in ("task", "tugas", "progress", "status", "handoff", "lanjut", "project")
                 ):
                     project_row = await conn.fetchrow(
-                    ***REMOVED***
+                        """
                         SELECT content, updated_at
                         FROM project_memories
                         WHERE project_name = $1
-                    ***REMOVED***,
+                        """
                         "MCP Unified Tasks",
                     )
                     if project_row:
                         content = project_row["content"]
                         if isinstance(content, str):
-                    ***REMOVED***
+                            try:
                                 content = json.loads(content)
                             except json.JSONDecodeError:
                                 content = {}
@@ -274,13 +274,13 @@ class MemoryService:
                         sections.append(summary)
 
                     task_rows = await conn.fetch(
-                    ***REMOVED***
+                        """
                         SELECT key, metadata
                         FROM memories
                         WHERE namespace = 'mcp_tasks'
                         ORDER BY created_at DESC
                         LIMIT 3
-                    ***REMOVED***
+                        """
                     )
                     if task_rows:
                         task_briefs = []
@@ -293,13 +293,13 @@ class MemoryService:
 
                 if any(keyword in query_lower for keyword in ("telegram", "bot", "integrasi")):
                     ltm_row = await conn.fetchrow(
-                    ***REMOVED***
+                        """
                         SELECT session_id, status, timestamp, data
                         FROM ltm_memory
                         WHERE session_id IN ('mcp_task_sync', 'telegram_bot_activation_2026_03_03')
                         ORDER BY timestamp DESC
                         LIMIT 1
-                    ***REMOVED***
+                        """
                     )
                     if ltm_row:
                         data = ltm_row["data"] or {}
@@ -319,7 +319,7 @@ class MemoryService:
             return ""
 
     def _get_ltm_file_context(self, query: str) -> str:
-    ***REMOVED***Fallback to legacy .ltm_memory.json when DB data is unavailable."""
+        """Fallback to legacy .ltm_memory.json when DB data is unavailable."""
         if not self.ltm_path or not os.path.exists(self.ltm_path):
             return ""
 
@@ -355,20 +355,20 @@ class MemoryService:
         query: str,
         limit: int = 3
     ) -> str:
-    ***REMOVED***
+        """
         Get context dari Knowledge Base.
         
-    ***REMOVED***
+        Args:
             query: Search query
             limit: Maximum results
             
-***REMOVED***
+        Returns:
             Relevant knowledge content
-    ***REMOVED***
+        """
         if not self.mcp or not self.mcp.is_available:
             return ""
         
-***REMOVED***
+        try:
             result = await self.mcp.call_tool(
                 "knowledge_search",
                 query=query,
@@ -391,16 +391,16 @@ class MemoryService:
         user_id: int,
         message: str
     ) -> str:
-    ***REMOVED***
+        """
         Build enriched context dari semua sources.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             message: User message
             
-***REMOVED***
+        Returns:
             Combined context string
-    ***REMOVED***
+        """
         parts = []
         
         # Get MCP context
@@ -424,15 +424,15 @@ class MemoryService:
         return ""
     
     def _is_cache_valid(self, key: str) -> bool:
-    ***REMOVED***Check if cache entry is still valid."""
+        """Check if cache entry is still valid."""
         if key not in self._cache_timestamp:
-***REMOVED***
+            return False
         
         age = (datetime.now() - self._cache_timestamp[key]).total_seconds()
         return age < self._cache_ttl
     
     def clear_cache(self) -> None:
-    ***REMOVED***Clear all cache entries."""
+        """Clear all cache entries."""
         self._cache.clear()
         self._cache_timestamp.clear()
         logger.info("Memory cache cleared")
@@ -444,22 +444,22 @@ class MemoryService:
         first_name: str,
         message: str
     ) -> bool:
-    ***REMOVED***
+        """
         Save message untuk Cline bridge.
         
-    ***REMOVED***
+        Args:
             user_id: Telegram user ID
             username: Telegram username
             first_name: User first name
             message: Message content
             
-***REMOVED***
+        Returns:
             True if saved successfully
-    ***REMOVED***
+        """
         if not self.mcp or not self.mcp.is_available:
-***REMOVED***
+            return False
         
-***REMOVED***
+        try:
             key = f"telegram_bridge_{user_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             
             result = await self.mcp.save_context(
@@ -480,4 +480,4 @@ class MemoryService:
             
         except Exception as e:
             logger.error(f"Failed to save bridge message: {e}")
-***REMOVED***
+            return False

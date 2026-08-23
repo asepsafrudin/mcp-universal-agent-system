@@ -28,7 +28,7 @@ MCP_UNIFIED_ROOT = Path(__file__).resolve().parents[1]
 
 
 def get_default_secret_files() -> list[Path]:
-***REMOVED***Return secret files in load order without duplicates."""
+    """Return secret files in load order without duplicates."""
     candidates = [
         os.getenv("MCP_SECRETS_FILE"),
         PROJECT_ROOT / ".env",
@@ -52,11 +52,11 @@ def load_runtime_secrets(
     *,
     override: bool = False,
 ) -> list[Path]:
-***REMOVED***
+    """
     Load runtime secrets from the central locations.
 
     Returns the files that actually existed and were loaded.
-***REMOVED***
+    """
     if load_dotenv is None:
         return []
 
@@ -97,7 +97,7 @@ def redact_secret(value: str | None) -> str:
 
 
 def runtime_secret_status(names: Iterable[str]) -> dict[str, dict[str, object]]:
-***REMOVED***Return non-sensitive presence metadata for runtime verification."""
+    """Return non-sensitive presence metadata for runtime verification."""
     status: dict[str, dict[str, object]] = {}
     for name in names:
         value = os.getenv(name)

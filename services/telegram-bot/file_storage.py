@@ -13,33 +13,33 @@ STORAGE_FILE = os.path.join(os.path.dirname(__file__), 'telegram_messages.json')
 
 
 class FileStorage:
-***REMOVED***Simple file-based storage for Telegram messages."""
+    """Simple file-based storage for Telegram messages."""
     
     def __init__(self):
         self.file_path = STORAGE_FILE
         self._ensure_file_exists()
     
     def _ensure_file_exists(self):
-    ***REMOVED***Create storage file if not exists."""
+        """Create storage file if not exists."""
         if not os.path.exists(self.file_path):
             self._save_data({"messages": []})
     
     def _load_data(self) -> Dict:
-    ***REMOVED***Load data from file."""
-***REMOVED***
+        """Load data from file."""
+        try:
             with open(self.file_path, 'r') as f:
                 return json.load(f)
         except (json.JSONDecodeError, FileNotFoundError):
             return {"messages": []}
     
     def _save_data(self, data: Dict):
-    ***REMOVED***Save data to file."""
+        """Save data to file."""
         with open(self.file_path, 'w') as f:
             json.dump(data, f, indent=2, default=str)
     
     def save_message(self, key: str, content: str, metadata: Dict) -> bool:
-    ***REMOVED***Save a message to storage."""
-***REMOVED***
+        """Save a message to storage."""
+        try:
             data = self._load_data()
             
             # Check if message already exists
@@ -65,10 +65,10 @@ class FileStorage:
             return True
         except Exception as e:
             print(f"❌ Error saving message: {e}")
-***REMOVED***
+            return False
     
     def get_pending_messages(self) -> List[Dict[str, Any]]:
-    ***REMOVED***Get all pending messages."""
+        """Get all pending messages."""
         data = self._load_data()
         pending = []
         
@@ -91,7 +91,7 @@ class FileStorage:
         return pending
     
     def _is_responded(self, key: str) -> bool:
-    ***REMOVED***Check if message has been responded."""
+        """Check if message has been responded."""
         data = self._load_data()
         response_key = f"{key}_response"
         
@@ -102,8 +102,8 @@ class FileStorage:
         return False
     
     def mark_as_responded(self, key: str, response: str) -> bool:
-    ***REMOVED***Mark message as responded."""
-***REMOVED***
+        """Mark message as responded."""
+        try:
             data = self._load_data()
             
             # Add response entry
@@ -122,10 +122,10 @@ class FileStorage:
             return True
         except Exception as e:
             print(f"❌ Error marking as responded: {e}")
-***REMOVED***
+        return False
     
     def get_all_messages(self) -> List[Dict]:
-    ***REMOVED***Get all messages (for debugging)."""
+        """Get all messages (for debugging)."""
         data = self._load_data()
         return data.get("messages", [])
 

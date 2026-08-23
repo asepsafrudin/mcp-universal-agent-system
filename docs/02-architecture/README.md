@@ -10,6 +10,7 @@ Dokumentasi arsitektur untuk MCP Unified Server mencakup system design, data flo
 | [`02-data-flow.md`](./02-data-flow.md) | Alur data dan workflow sistem |
 | [`03-dependency-rules.md`](./03-dependency-rules.md) | Aturan dependensi antar komponen |
 | [`04-browser-orchestrator.md`](./04-browser-orchestrator.md) | Arsitektur integrasi Browser Orchestrator (Playwright & agent-browser) |
+| [`05-ide-langgraph-agent.md`](./05-ide-langgraph-agent.md) | Arsitektur IDE Hybrid Router berbasis LangGraph |
 
 ## 🏗️ System Overview
 

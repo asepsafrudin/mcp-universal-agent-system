@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCP Unified LTM Snapshot",
+  "description": "Template for agent long-term memory snapshots stored in storage/admin_data/ltm_snapshots/.",
+  "type": "object",
+  "required": ["dense_content", "entities", "facts", "outcome"],
+  "properties": {
+    "dense_content": {
+      "type": "string",
+      "description": "High-density summary of what happened and what was learned. Keep it concise (max 1000-2000 chars).",
+      "maxLength": 2000
+    },
+    "entities": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Key tools, files, services, namespaces, or identifiers."
+    },
+    "facts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Actionable facts or outcomes derived from the task."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["success", "fail", "in_progress"],
+      "description": "Final status of the task or experience."
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Optional context such as task name, date, related tools, log paths.",
+      "properties": {
+        "task": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "tools": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "script": { "type": "string" },
+        "log": { "type": "string" }
+      }
+    }
+  }
+}

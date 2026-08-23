@@ -50,17 +50,17 @@ LOGO_PATTERN = re.compile(r'^\[?logo\]?$', re.IGNORECASE)
 
 
 def is_page_number_artifact(text: str) -> bool:
-***REMOVED***Check if text is a page number artifact like -2-, -3-, etc."""
+    """Check if text is a page number artifact like -2-, -3-, etc."""
     return bool(PAGE_NUMBER_PATTERN.match(text.strip()))
 
 
 def is_logo_placeholder(text: str) -> bool:
-***REMOVED***Check if text is a logo placeholder."""
+    """Check if text is a logo placeholder."""
     return bool(LOGO_PATTERN.match(text.strip()))
 
 
 def set_paragraph_spacing(para, before=None, after=None, line_spacing=None):
-***REMOVED***Set paragraph spacing."""
+    """Set paragraph spacing."""
     if before is not None:
         para.paragraph_format.space_before = Pt(before)
     if after is not None:
@@ -70,7 +70,7 @@ def set_paragraph_spacing(para, before=None, after=None, line_spacing=None):
 
 
 def set_paragraph_indent(para, left=None, right=None, first_line=None, hanging=None):
-***REMOVED***Set paragraph indent using OOXML.
+    """Set paragraph indent using OOXML.
     All values in centimeters (cm)."""
     pPr = para._p.get_or_add_pPr()
     
@@ -103,7 +103,7 @@ def set_paragraph_indent(para, left=None, right=None, first_line=None, hanging=N
 
 
 def set_font(run, name='Arial', size=11, bold=False, italic=False, color=None):
-***REMOVED***Set font properties for a run."""
+    """Set font properties for a run."""
     run.font.name = name
     run.font.size = Pt(size)
     run.font.bold = bold
@@ -113,7 +113,7 @@ def set_font(run, name='Arial', size=11, bold=False, italic=False, color=None):
 
 
 def add_header(doc):
-***REMOVED***Add letterhead header to document (first page only)."""
+    """Add letterhead header to document (first page only)."""
     for section in doc.sections:
         # Enable different first page header
         sectPr = section._sectPr
@@ -150,7 +150,7 @@ def add_header(doc):
 
 
 def add_footer(doc):
-***REMOVED***Add footer with electronic signature notice only (no page number, smaller font)."""
+    """Add footer with electronic signature notice only (no page number, smaller font)."""
     for section in doc.sections:
         footer = section.footer
         footer.is_linked_to_previous = False
@@ -168,7 +168,7 @@ def add_footer(doc):
 
 
 def set_page_setup(doc):
-***REMOVED***Set page size and margins."""
+    """Set page size and margins."""
     for section in doc.sections:
         section.page_width = Cm(21.0)  # A4 width
         section.page_height = Cm(29.7)  # A4 height
@@ -179,7 +179,7 @@ def set_page_setup(doc):
 
 
 def format_table(table):
-***REMOVED***Format table to match professional style."""
+    """Format table to match professional style."""
     # Set table width to 100%
     tbl = table._tbl
     tblPr = tbl.tblPr if tbl.tblPr is not None else OxmlElement('w:tblPr')
@@ -234,7 +234,7 @@ def format_table(table):
 
 
 def set_default_paragraph_style(para, font_name='Arial', font_size=11):
-***REMOVED***Set default style for paragraph runs."""
+    """Set default style for paragraph runs."""
     for run in para.runs:
         run.font.name = font_name
         run.font.size = Pt(font_size)
@@ -251,7 +251,7 @@ def set_default_paragraph_style(para, font_name='Arial', font_size=11):
 # ============================================================
 
 def detect_list_level(text: str) -> tuple | None:
-***REMOVED***
+    """
     Detect the list level of a paragraph text.
     Returns (level, prefix_text, content_text) or None if not a list item.
     
@@ -260,7 +260,7 @@ def detect_list_level(text: str) -> tuple | None:
     1: 1, 2, 3, 4, 5 (numbered items)
     2: a, b, c, d (letter sub-items)
     3: 1), 2), 3) (numbered sub-items)
-***REMOVED***
+    """
     text_stripped = text.strip()
     if not text_stripped:
         return None
@@ -310,7 +310,7 @@ TEXT_INDENT_AFTER = {
 
 
 def apply_multilevel_list_formatting(para, level: int, prefix_str: str, content: str):
-***REMOVED***Apply multilevel list formatting with proper indents."""
+    """Apply multilevel list formatting with proper indents."""
     # Get indent values
     indent_config = INDENT_LEVELS.get(level, {'left': 0.0, 'hanging': 0.0})
     text_indent = TEXT_INDENT_AFTER.get(level, 0.0)
@@ -360,7 +360,7 @@ def apply_multilevel_list_formatting(para, level: int, prefix_str: str, content:
 # ============================================================
 
 def format_docx(input_path: str, output_path: str):
-***REMOVED***Apply professional formatting to DOCX file."""
+    """Apply professional formatting to DOCX file."""
     doc = Document(input_path)
     
     # Set page setup

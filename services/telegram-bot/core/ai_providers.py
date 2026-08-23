@@ -24,7 +24,7 @@ except ImportError:
 
 @dataclass
 class AIResponse:
-***REMOVED***Standard response format for all AI providers."""
+    """Standard response format for all AI providers."""
     text: str
     provider: str
     success: bool = True
@@ -32,7 +32,7 @@ class AIResponse:
 
 
 class GroqAI:
-***REMOVED***Groq AI Client with streaming."""
+    """Groq AI Client with streaming."""
     
     def __init__(self, api_key: str, model: str = "llama-3.1-8b-instant"):
         if not GROQ_AVAILABLE:
@@ -47,7 +47,7 @@ class GroqAI:
         return self.chat_history[user_id]
     
     async def generate_response(self, user_id: int, message: str, system_prompt: str = "", context: str = ""):
-    ***REMOVED***Generate non-streaming response."""
+        """Generate non-streaming response."""
         from dataclasses import dataclass
         
         @dataclass
@@ -79,7 +79,7 @@ class GroqAI:
         return Response(text=content)
     
     async def generate_stream(self, user_id: int, message: str, context: str = ""):
-    ***REMOVED***Generate streaming response."""
+        """Generate streaming response."""
         history = self.get_history(user_id)
         
         system_prompt = self._build_system_prompt(context)
@@ -137,7 +137,7 @@ Gunakan tools berikut secara berurutan jika perlu:
 
 
 class GeminiAI:
-***REMOVED***Gemini AI Client."""
+    """Gemini AI Client."""
     
     def __init__(self, api_key: str, model: str = "gemini-1.5-flash"):
         if not GEMINI_AVAILABLE:
@@ -152,7 +152,7 @@ class GeminiAI:
         return self.sessions[user_id]
     
     async def generate_stream(self, user_id: int, message: str, context: str = ""):
-    ***REMOVED***Generate streaming response."""
+        """Generate streaming response."""
         chat = self.get_chat(user_id)
         response = await chat.send_message_async(message, stream=True)
         async for chunk in response:
@@ -165,7 +165,7 @@ class GeminiAI:
 
 
 class OllamaAI:
-***REMOVED***Ollama AI Client for local SQLCoder model."""
+    """Ollama AI Client for local SQLCoder model."""
     
     def __init__(self, base_url: str = "http://localhost:11434", model: str = "sqlcoder:7b-q4_0"):
         self.base_url = base_url.rstrip('/')
@@ -174,20 +174,20 @@ class OllamaAI:
         logger.info(f"🧠 Ollama AI initialized: {model}")
     
     async def generate_sql(self, question: str, schema: str) -> AIResponse:
-    ***REMOVED***
+        """
         Generate SQL from natural language using SQLCoder.
         
-    ***REMOVED***
+        Args:
             question: Natural language question
             schema: Database schema context
             
-***REMOVED***
+        Returns:
             AIResponse with SQL or error
-    ***REMOVED***
+        """
         # SQLCoder prompt template
         prompt = self._build_sqlcoder_prompt(question, schema)
         
-***REMOVED***
+        try:
             async with aiohttp.ClientSession(timeout=self.timeout) as session:
                 response = await session.post(
                     f"{self.base_url}/api/generate",
@@ -244,7 +244,7 @@ class OllamaAI:
             )
     
     def _build_sqlcoder_prompt(self, question: str, schema: str) -> str:
-    ***REMOVED***Build SQLCoder prompt template."""
+        """Build SQLCoder prompt template."""
         return f"""### Task
 Generate a SQL query to answer [QUESTION]{question}[/QUESTION]
 
@@ -258,7 +258,7 @@ Given the database schema, here is the SQL query that answers [QUESTION]{questio
 """
     
     def _extract_sql(self, text: str) -> str:
-    ***REMOVED***Extract SQL from generated text."""
+        """Extract SQL from generated text."""
         # Remove [SQL] and [/SQL] tags if present
         text = text.replace("[SQL]", "").replace("[/SQL]", "").strip()
         
@@ -277,39 +277,39 @@ Given the database schema, here is the SQL query that answers [QUESTION]{questio
         return text.strip()
     
     async def check_availability(self) -> bool:
-    ***REMOVED***Check if Ollama server and model are available."""
-***REMOVED***
+        """Check if Ollama server and model are available."""
+        try:
             async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=5)) as session:
                 response = await session.get(f"{self.base_url}/api/tags")
                 if response.status == 200:
                     data = await response.json()
                     models = [m.get("name") for m in data.get("models", [])]
                     return self.model in models or self.model.split(':')[0] in [m.split(':')[0] for m in models]
-    ***REMOVED***
+            return False
         except Exception as e:
             logger.debug(f"Ollama not available: {e}")
-***REMOVED***
+            return False
 
 
 class HybridSQLProvider:
-***REMOVED***
+    """
     Hybrid SQL Provider: Try local Ollama first, fallback to Groq/Gemini.
     
     This provider prioritizes:
     1. Privacy (local processing when possible)
     2. Speed (fallback to API if local is slow)
     3. Reliability (always return a result)
-***REMOVED***
+    """
     
     def __init__(self, ollama: OllamaAI, fallback_provider, fallback_type: str = "groq"):
-    ***REMOVED***
+        """
         Initialize hybrid provider.
         
-    ***REMOVED***
+        Args:
             ollama: OllamaAI instance for local SQL generation
             fallback_provider: GroqAI or GeminiAI instance for API fallback
             fallback_type: "groq" or "gemini"
-    ***REMOVED***
+        """
         self.ollama = ollama
         self.fallback = fallback_provider
         self.fallback_type = fallback_type
@@ -322,21 +322,21 @@ class HybridSQLProvider:
         logger.info(f"🔄 Hybrid SQL Provider initialized (fallback: {fallback_type})")
     
     async def generate_sql(self, question: str, schema: str, user_id: int = 0) -> AIResponse:
-    ***REMOVED***
+        """
         Generate SQL using hybrid approach.
         
         Flow:
         1. Try Ollama (local) with 35s timeout
         2. If fail/timeout, fallback to Groq/Gemini API
         
-    ***REMOVED***
+        Args:
             question: Natural language question
             schema: Database schema
             user_id: User ID for fallback provider
             
-***REMOVED***
+        Returns:
             AIResponse with SQL
-    ***REMOVED***
+        """
         self.stats["total_requests"] += 1
         
         # Step 1: Try local Ollama
@@ -357,7 +357,7 @@ class HybridSQLProvider:
         logger.info(f"⚡ Fallback to {self.fallback_type} API")
         self.stats["local_failures"] += 1
         
-***REMOVED***
+        try:
             fallback_prompt = f"""Convert this question to SQL query.
 
 Database Schema:
@@ -399,7 +399,7 @@ Return ONLY the SQL query, nothing else."""
             )
     
     def get_stats(self) -> Dict[str, Any]:
-    ***REMOVED***Get usage statistics."""
+        """Get usage statistics."""
         total = self.stats["total_requests"]
         return {
             "total_requests": total,

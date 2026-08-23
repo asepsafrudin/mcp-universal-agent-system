@@ -45,7 +45,7 @@ def parse_date(val: Any) -> Optional[str]:
     clean = re.sub(r"[^0-9]", "/", up)
     clean = re.sub(r"/+", "/", clean).strip("/")
     for fmt in ("%d/%m/%Y", "%d/%m/%y", "%Y/%m/%d", "%m/%d/%Y"):
-***REMOVED***
+        try:
             dt = datetime.strptime(clean, fmt)
             if dt.year < 100:
                 dt = dt.replace(year=dt.year + 2000)
@@ -158,7 +158,7 @@ def run_migration(dsn: str, files: List[Tuple[str, str, str]]) -> Dict[str, int]
                 records = extract_records(namespace, data)
                 for rec in records:
                     cur.execute(
-                    ***REMOVED***
+    """
                         INSERT INTO correspondence_letters (
                             source_namespace, source_sheet_id, source_range, source_row_num,
                             source_type, letter_number, letter_date, received_date,
@@ -189,7 +189,7 @@ def run_migration(dsn: str, files: List[Tuple[str, str, str]]) -> Dict[str, int]
                             synced_at = NOW(),
                             updated_at = NOW()
                         RETURNING (xmax = 0) AS inserted
-                    ***REMOVED***,
+    """,
                         rec,
                     )
                     inserted = cur.fetchone()[0]
