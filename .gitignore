@@ -1,9 +1,10 @@
-# Workspace Management
+# Workspace & Operational Isolation (Machine / Engine Only)
 logs/
+logs/**
 workspace/
-
-# Storage Isolation — Data & Artifacts (never commit to Git)
+workspace/**
 storage/
+storage/**
 *.env
 .env
 .env.local
