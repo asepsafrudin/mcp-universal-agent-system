@@ -12,7 +12,7 @@ Seluruh AI Agent yang bekerja di repositori ini **WAJIB** mengikuti protokol Bla
 1.  **Pahami Tugas**: Jangan mulai menulis kode sebelum memahami konteks dan tujuan akhir.
 2.  **Audit Lingkungan**: Selalu periksa folder `docs/` (terutama `00-meta` dan `02-architecture`) sebelum melakukan perubahan besar.
 3.  **Audit File Relevan**: Untuk file kode berukuran besar (>100 baris), **WAJIB** gunakan `semantic_analyze_file` atau `find_references` terlebih dahulu. DILARANG menggunakan `view_file` secara penuh pada file besar tanpa argumen baris spesifik.
-4.  **Delegasi Otonom**: Untuk tugas coding yang kompleks (pembuatan fitur baru, refaktorisasi besar, scaffolding), agent **WAJIB** mendelegasikan eksekusi ke OpenHands via `run_coding_task` sesuai standar [03-openhands-work-standard.md](./03-openhands-work-standard.md).
+4.  **Delegasi Otonom**: Untuk tugas coding dan refaktorisasi kompleks, eksekusi didelegasikan ke **Microsoft Agent Framework (MAF)** via `MAFCodeAgent` (`core/agent-framework/code_agent.py`) dengan penegakan guardrails keamanan dan storage isolation tanpa container Docker berat.
 5.  **Buat Implementation Plan**: Laporkan rencana perubahan bertahap kepada pengguna.
 6.  **Eksekusi Bertahap**: Jangan melakukan perubahan masif dalam satu tool call. Gunakan `replace_file_content` atau `multi_replace_file_content`.
 7.  **Validasi & Pelaporan**: Pastikan perubahan tidak merusak integritas sistem (misal: linting) dan laporkan hasilnya secara teknis.

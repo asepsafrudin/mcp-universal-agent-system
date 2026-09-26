@@ -194,9 +194,9 @@ POSTGRES_DB=mcp_knowledge
 POSTGRES_USER=mcp_user
 POSTGRES_PASSWORD=<set_in_env>
 
-# Embedding Service
-OLLAMA_URL=http://localhost:11434
-EMBEDDING_MODEL=nomic-embed-text  # atau all-minilm untuk dimension 384
+# Embedding Service (Hybrid: Local WSL2 atau Remote Colab GPU)
+OLLAMA_URL=https://ollama.supd2.net  # atau http://localhost:11434 untuk CPU lokal
+EMBEDDING_MODEL=nomic-embed-text      # 768 dimensi untuk RAG & SQLite-vec
 
 # RAG Configuration
 RAG_TOP_K=5
@@ -214,9 +214,9 @@ Error: connection refused / could not connect to server
 **Solusi:**
 ```bash
 # Cek status PostgreSQL
-sudo systemctl status postgresql
+systemctl status postgresql
 # Restart jika perlu
-sudo systemctl restart postgresql
+systemctl restart postgresql
 # Verifikasi koneksi
 psql -h localhost -p 5433 -U mcp_user -d mcp_knowledge -c "SELECT 1"
 ```
@@ -227,10 +227,11 @@ Error: embedding_generation_failed
 ```
 **Solusi:**
 ```bash
-# Pastikan Ollama berjalan
-curl http://localhost:11434/api/tags
-# Pull model jika belum ada
-ollama pull nomic-embed-text
+# Cek kesehatan Ollama (Lokal / Colab GPU)
+python3 scripts/ollama_health_check.py --json
+
+# Ganti runtime mode jika Colab offline
+python3 scripts/switch_runtime_mode.py --mode local
 ```
 
 ### Namespace Contamination

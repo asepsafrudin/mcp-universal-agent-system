@@ -118,6 +118,55 @@ def _boost_pasal_matches(rows: List[tuple], pasal_numbers: List[str], boost_top_
     # Batasi boost agar tidak menghasilkan hasil yang tidak relevan secara semantik
     return boosted[:boost_top_n] + rest
 
+
+def _boost_entity_matches(rows: List[tuple], query: str, boost_top_n: int = 5) -> List[tuple]:
+    """
+    Jika query menyebut nama instansi pengusul (Kemhan, Pertahanan, BSSN, Bappenas, Jatim, Bali, dll.),
+    naikkan dokumen dari instansi tersebut ke posisi teratas (re-ranking deterministik).
+    """
+    if not query or not rows:
+        return rows
+
+    stop_words = {
+        "terkait", "revisi", "saran", "masukan", "sarmak", "evaluasi", "pemda", "tentang",
+        "dokumen", "surat", "file", "tampilkan", "minta", "berkas", "undang", "undang-undang",
+        "pemerintah", "pemerintahan", "daerah", "indonesia", "republik", "kementerian", "lembaga",
+        "provinsi", "kabupaten", "kota", "untuk", "dari", "dan", "yang", "pada", "oleh", "ke", 
+        "di", "ini", "itu", "atau", "adalah", "sebagai", "dalam", "dengan", "atas", "mohon", "bisa", "tolong"
+    }
+    q_words = [w.strip().lower() for w in re.split(r'\W+', query) if len(w.strip()) >= 3 and w.strip().lower() not in stop_words]
+    if not q_words:
+        return rows
+
+    boosted = []
+    rest = []
+    for row in rows:
+        content = (row[0] or "").lower()
+        metadata = row[1] or {}
+        if isinstance(metadata, str):
+            try:
+                import json
+                metadata = json.loads(metadata)
+            except:
+                metadata = {}
+        pengusul = metadata.get("entitas_pengusul", {}) if isinstance(metadata.get("entitas_pengusul"), dict) else {}
+        instansi = (pengusul.get("nama_instansi") or "").lower()
+        subfolder = (pengusul.get("subfolder_sumber") or "").lower()
+
+        matched = False
+        for kw in q_words:
+            # Cocokkan spesifik ke nama instansi, subfolder (akronim seperti BSSN, ANRI, BPOM), atau header instansi
+            if (kw in instansi) or (kw in subfolder) or (f"instansi: {kw}" in content) or (f"pengusul: {kw}" in content) or (f"instansi / daerah: {kw}" in content):
+                matched = True
+                break
+
+        if matched:
+            boosted.append(row)
+        else:
+            rest.append(row)
+
+    return boosted[:boost_top_n] + rest if boosted else rest
+
 def generate_embedding(text: str) -> List[float]:
     """Menggunakan Ollama untuk mengubah teks menjadi vector (embedding)."""
     try:
@@ -161,38 +210,65 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
     try:
         with psycopg.connect(DATABASE_URL) as conn:
             with conn.cursor() as cur:
-                # Bangun SQL dengan/s tanpa filter namespace
-                # Limit dinaikkan dari 3 → 5 untuk pertanyaan regulasi (Fase 4 / TASK-058)
-                if namespace and namespace.strip():
-                    cur.execute("""
+                # Ekstrak kata kunci entitas untuk hybrid search
+                stop_words = {
+                    "terkait", "revisi", "saran", "masukan", "sarmak", "evaluasi", "pemda", "tentang",
+                    "dokumen", "surat", "file", "tampilkan", "minta", "berkas", "undang", "undang-undang",
+                    "pemerintah", "pemerintahan", "daerah", "indonesia", "republik", "kementerian", "lembaga",
+                    "provinsi", "kabupaten", "kota", "untuk", "dari", "dan", "yang", "pada", "oleh", "ke",
+                    "di", "ini", "itu", "atau", "adalah", "sebagai", "dalam", "dengan", "atas", "mohon", "bisa", "tolong"
+                }
+                entity_keywords = [w.strip() for w in re.split(r'\W+', query) if len(w.strip()) >= 3 and w.strip().lower() not in stop_words]
+
+                # Bangun filter ILIKE dan ORDER BY boost untuk entitas jika ada
+                entity_filter = ""
+                order_boost = ""
+                extra_params = []
+                order_params = []
+                if entity_keywords:
+                    kw_patterns = [f"%{kw}%" for kw in entity_keywords[:3]]
+                    or_clauses = " OR ".join(["metadata::text ILIKE %s" for _ in kw_patterns] + ["content ILIKE %s" for _ in kw_patterns])
+                    entity_filter = f" OR ({or_clauses})"
+                    extra_params = kw_patterns * 2
+                    order_boost = f"CASE WHEN ({or_clauses}) THEN 0 ELSE 1 END, "
+                    order_params = kw_patterns * 2
+
+                if namespace and namespace.strip() and namespace.strip().upper() not in ("ALL", "*"):
+                    sql = f"""
                         SELECT
                             content,
                             metadata,
                             namespace,
                             1 - (embedding <=> %s::vector) AS similarity
                         FROM knowledge_documents
-                        WHERE 1 - (embedding <=> %s::vector) >= 0.6
+                        WHERE (1 - (embedding <=> %s::vector) >= 0.45 {entity_filter})
                           AND namespace = %s
-                        ORDER BY embedding <=> %s::vector
+                        ORDER BY {order_boost} embedding <=> %s::vector
                         LIMIT 50
-                """, (embedding_str, embedding_str, namespace, embedding_str))
+                    """
+                    query_params = [embedding_str, embedding_str] + extra_params + [namespace] + order_params + [embedding_str]
+                    cur.execute(sql, query_params)
                 else:
-                    cur.execute("""
+                    sql = f"""
                         SELECT
                             content,
                             metadata,
                             namespace,
                             1 - (embedding <=> %s::vector) AS similarity
                         FROM knowledge_documents
-                        WHERE 1 - (embedding <=> %s::vector) >= 0.6
-                        ORDER BY embedding <=> %s::vector
+                        WHERE (1 - (embedding <=> %s::vector) >= 0.45 {entity_filter})
+                        ORDER BY {order_boost} embedding <=> %s::vector
                         LIMIT 50
-                """, (embedding_str, embedding_str, embedding_str))
+                    """
+                    query_params = [embedding_str, embedding_str] + extra_params + order_params + [embedding_str]
+                    cur.execute(sql, query_params)
 
                 rows = cur.fetchall()
 
                 # TASK-066: Boost dokumen dengan pasal yang cocok ke posisi teratas
                 rows = _boost_pasal_matches(rows, pasal_numbers, boost_top_n=5)
+                # Boost dokumen jika menyebut nama instansi/daerah pengusul spesifik (evaluasi regulasi)
+                rows = _boost_entity_matches(rows, query, boost_top_n=5)
                 # Ambil top 5 setelah re-ranking
                 rows = rows[:5]
 
@@ -233,8 +309,21 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
                         top_similarity = float(similarity) if similarity is not None else None
 
                     citation_parts = []
+                    # Evaluasi Regulasi Metadata
+                    dok_surat = metadata.get("dokumen_surat", {}) if isinstance(metadata.get("dokumen_surat"), dict) else {}
+                    pengusul = metadata.get("entitas_pengusul", {}) if isinstance(metadata.get("entitas_pengusul"), dict) else {}
+                    regulasi_meta = metadata.get("regulasi", {}) if isinstance(metadata.get("regulasi"), dict) else {}
+
                     if title:
                         citation_parts.append(f"Judul: {title}")
+                    if regulasi_meta.get("nomor_tahun"):
+                        citation_parts.append(f"Regulasi: {regulasi_meta.get('nomor_tahun')}")
+                    if pengusul.get("nama_instansi"):
+                        citation_parts.append(f"Instansi: {pengusul.get('nama_instansi')}")
+                    if dok_surat.get("nomor_surat"):
+                        citation_parts.append(f"No. Surat: {dok_surat.get('nomor_surat')}")
+                    if dok_surat.get("link_gdrive"):
+                        citation_parts.append(f"Link File: {dok_surat.get('link_gdrive')}")
                     if pasal:
                         citation_parts.append(f"Pasal: {pasal}")
                     if regulation_type:
@@ -246,9 +335,9 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
                     citation_parts.append(f"File: {source_file}")
                     citation = " | ".join(citation_parts) if citation_parts else f"Namespace: {ns}"
 
-                    # Dinaikkan dari 500 → 800 char (Fase 4)
-                    if len(content) > 800:
-                        content = content[:800] + "..."
+                    # Dinaikkan dari 800 → 1200 char untuk kelengkapan usulan norma
+                    if len(content) > 1200:
+                        content = content[:1200] + "..."
 
                     result_text += f"--- Dokumen {i} ---\n"
                     result_text += f"Sitasi: {citation}\n"
@@ -604,27 +693,155 @@ def find_contact_by_name(name_query: str) -> str:
     except Exception as e:
         return f"Gagal mencari kontak: {e}"
 
+# Daftar domain tidak kredibel / content farm / kamus generik yang difilter saat riset kedinasan
+_UNRELIABLE_DOMAINS = {
+    "brainly.co.id", "kompasiana.com", "scribd.com", "studocu.com", "quora.com",
+    "coursehero.com", "roboguru.ruangguru.com", "slideshare.net", "kbbi.co.id", "kbbi.web.id"
+}
+
+# Katalog Domain Terpercaya & Terverifikasi (Pemerintah, Hukum, Kantor Berita, Media Nasional)
+_TRUSTED_SOURCE_CATALOG = {
+    "kemendagri.go.id": {"badge": "🏛️ [KEMENDAGRI RESMI]", "weight": 10},
+    "bangda.kemendagri.go.id": {"badge": "🏛️ [DITJEN BANGDA RESMI]", "weight": 10},
+    "anri.go.id": {"badge": "🏛️ [ANRI KEARSIPAN]", "weight": 10},
+    "perpusnas.go.id": {"badge": "🏛️ [PERPUSTAKAAN NASIONAL]", "weight": 10},
+    "jdihn.go.id": {"badge": "⚖️ [JDIH NASIONAL]", "weight": 10},
+    "peraturan.go.id": {"badge": "⚖️ [DATABASE PERATURAN.GO.ID]", "weight": 10},
+    "bphn.go.id": {"badge": "⚖️ [BPHN KEMENKUMHAM]", "weight": 10},
+    "setkab.go.id": {"badge": "🏛️ [SEKRETARIAT KABINET RI]", "weight": 10},
+    "setneg.go.id": {"badge": "🏛️ [KEMENSETNEG RI]", "weight": 10},
+    "infopublik.id": {"badge": "🏛️ [INFOPUBLIK KOMINFO]", "weight": 9},
+    "antaranews.com": {"badge": "📰 [LKBN ANTARA - KANTOR BERITA NASIONAL]", "weight": 9},
+    "hukumonline.com": {"badge": "⚖️ [HUKUMONLINE - ANALISIS REGULASI]", "weight": 9},
+    "kompas.com": {"badge": "📰 [KOMPAS.COM]", "weight": 7},
+    "kompas.id": {"badge": "📰 [HARIAN KOMPAS]", "weight": 7},
+    "tempo.co": {"badge": "📰 [TEMPO.CO]", "weight": 7},
+    "bisnis.com": {"badge": "📰 [BISNIS INDONESIA]", "weight": 7},
+    "kontan.co.id": {"badge": "📰 [KONTAN]", "weight": 7},
+    "cnnindonesia.com": {"badge": "📰 [CNN INDONESIA]", "weight": 6},
+    "republika.co.id": {"badge": "📰 [REPUBLIKA]", "weight": 6},
+}
+
+def _get_domain_metadata(url: str):
+    """Mendapatkan label badge dan bobot prioritas sumber berdasarkan katalog domain."""
+    from urllib.parse import urlparse
+    dom = urlparse(url).netloc.lower()
+    for pattern, info in _TRUSTED_SOURCE_CATALOG.items():
+        if dom.endswith(pattern) or dom == pattern:
+            return info["badge"], info["weight"]
+    if dom.endswith(".go.id"):
+        return "🏛️ [PORTAL PEMERINTAH .GO.ID]", 8
+    elif dom.endswith(".ac.id"):
+        return "🎓 [PERGURUAN TINGGI .AC.ID]", 8
+    elif dom.endswith(".or.id"):
+        return "🏛️ [ORGANISASI RESMI .OR.ID]", 6
+    return "🌐 [SUMBER UMUM TERVERIFIKASI]", 3
+
+def _clean_search_query(query: str) -> str:
+    """Membersihkan kata sambung/filler jika kueri terlalu panjang agar mesin pencari fokus."""
+    filler = {"tolong", "carikan", "informasi", "mengenai", "tentang", "apa", "bagaimana", "dimana"}
+    words = query.strip().split()
+    if len(words) > 4:
+        filtered = [w for w in words if w.lower() not in filler]
+        if filtered:
+            return " ".join(filtered)
+    return query.strip()
+
 @tool
 def search_web(query: str) -> str:
     """
-    Mencari informasi real-time di internet (via DuckDuckGo).
-    Gunakan alat ini jika pengguna menanyakan berita terbaru, cuaca, atau fakta yang memerlukan koneksi internet live.
+    Mencari informasi real-time di internet dengan verifikasi sumber tepercaya (SearxNG / DuckDuckGo).
+    Gunakan alat ini jika pengguna menanyakan berita terbaru, informasi portal resmi, cuaca, atau fakta internet live.
     """
+    from urllib.parse import urlparse
     print(f"[Web Tool] Mencari di internet: {query}")
-    try:
-        from duckduckgo_search import DDGS
-        with DDGS() as ddgs:
-            results = list(ddgs.text(query, max_results=3))
-            
-        if not results:
-            return "Tidak ada hasil pencarian yang ditemukan."
-            
-        res_text = f"Hasil pencarian web untuk '{query}':\n\n"
-        for r in results:
-            res_text += f"Judul: {r['title']}\nRingkasan: {r['body']}\nURL: {r['href']}\n\n"
-        return res_text
-    except Exception as e:
-        return f"Pencarian web gagal: {e}"
+    cleaned = _clean_search_query(query)
+    results = []
+    seen_urls = set()
+
+    # Tier 1: Coba SearxNG (Multi-Engine Metasearch) jika aktif
+    searxng_urls = [os.getenv("SEARXNG_URL", "http://localhost:8091"), "http://localhost:8090"]
+    for base in searxng_urls:
+        try:
+            r = requests.get(
+                f"{base}/search",
+                params={
+                    "q": cleaned,
+                    "format": "json",
+                    "language": "id-ID",
+                    "categories": "general",
+                    "pageno": 1
+                },
+                timeout=4
+            )
+            if r.status_code == 200:
+                raw = r.json().get("results", [])
+                for item in raw:
+                    url = item.get("url", "")
+                    dom = urlparse(url).netloc.lower()
+                    if any(bad in dom for bad in _UNRELIABLE_DOMAINS) or url in seen_urls:
+                        continue
+                    seen_urls.add(url)
+                    badge, weight = _get_domain_metadata(url)
+                    results.append({
+                        "title": item.get("title", ""),
+                        "url": url,
+                        "body": item.get("content", ""),
+                        "badge": badge,
+                        "weight": weight,
+                        "engine": item.get("engine", "SearxNG")
+                    })
+                    if len(results) >= 6:
+                        break
+                if results:
+                    break
+        except Exception:
+            pass
+
+    # Tier 2: Fallback ke DuckDuckGo dengan region 'id-id' dan filter domain
+    if len(results) < 5:
+        try:
+            try:
+                from ddgs import DDGS
+            except ImportError:
+                from duckduckgo_search import DDGS
+            with DDGS() as ddgs:
+                raw_ddg = list(ddgs.text(cleaned, region="id-id", max_results=8))
+                for r in raw_ddg:
+                    url = r.get("href", "")
+                    dom = urlparse(url).netloc.lower()
+                    if any(bad in dom for bad in _UNRELIABLE_DOMAINS) or url in seen_urls:
+                        continue
+                    seen_urls.add(url)
+                    badge, weight = _get_domain_metadata(url)
+                    results.append({
+                        "title": r.get("title", ""),
+                        "url": url,
+                        "body": r.get("body", ""),
+                        "badge": badge,
+                        "weight": weight,
+                        "engine": "DuckDuckGo"
+                    })
+                    if len(results) >= 6:
+                        break
+        except Exception as e:
+            print(f"[Web Tool] DuckDuckGo fallback error: {e}")
+
+    # Fallback terakhir jika hasil masih kosong
+    if not results:
+        return f"Tidak ditemukan hasil pencarian web yang tepercaya untuk kueri: '{query}'."
+
+    # Urutkan berdasarkan bobot sumber (Pemerintah/Kantor Berita/Hukum di urutan teratas)
+    results.sort(key=lambda x: x.get("weight", 0), reverse=True)
+
+    res_text = f"🔍 Hasil Pencarian Web Tepercaya untuk '{query}' ({len(results)} sumber):\n\n"
+    for i, r in enumerate(results[:5], 1):
+        res_text += f"{i}. {r['badge']} **{r['title']}**\n"
+        res_text += f"   • Ringkasan: {r['body']}\n"
+        res_text += f"   • URL: {r['url']}\n"
+        res_text += f"   • Mesin: {r.get('engine', 'Web')}\n\n"
+
+    return res_text
 
 @tool
 def summarize_url(url: str) -> str:
@@ -654,6 +871,87 @@ def summarize_url(url: str) -> str:
         return f"Teks mentah dari {url} (Rangkum teks ini untuk pengguna):\n\n{text}"
     except Exception as e:
         return f"Gagal membaca URL: {e}"
+
+_PLATFORM_FILTERS = {
+    "twitter": ("site:twitter.com OR site:x.com", "🐦 [X / TWITTER]"),
+    "x": ("site:twitter.com OR site:x.com", "🐦 [X / TWITTER]"),
+    "youtube": ("site:youtube.com", "🎥 [YOUTUBE]"),
+    "instagram": ("site:instagram.com", "📸 [INSTAGRAM]"),
+    "tiktok": ("site:tiktok.com", "📱 [TIKTOK]"),
+    "linkedin": ("site:linkedin.com", "💼 [LINKEDIN]"),
+    "facebook": ("site:facebook.com", "👥 [FACEBOOK]"),
+    "reddit": ("site:reddit.com", "💬 [REDDIT / FORUM]"),
+}
+
+@tool
+def search_social_media(query: str, platform: str = "all") -> str:
+    """
+    Mencari postingan, video, opini publik, diskusi, atau isu di platform media sosial publik (YouTube, Twitter/X, Instagram, TikTok, LinkedIn, Facebook).
+    
+    Args:
+        query: Topik atau kata kunci pencarian (misal: 'bimtek kearsipan daerah', 'kebijakan bangda', 'anri perpusnas').
+        platform: Target platform ('all', 'twitter'/'x', 'youtube', 'instagram', 'tiktok', 'linkedin', 'facebook', 'reddit'). Default 'all'.
+    """
+    print(f"[Social Tool] Mencari di media sosial ({platform}): {query}")
+    plat_key = platform.strip().lower()
+    results = []
+    seen_urls = set()
+
+    try:
+        try:
+            from ddgs import DDGS
+        except ImportError:
+            from duckduckgo_search import DDGS
+
+        with DDGS() as ddgs:
+            if plat_key in _PLATFORM_FILTERS:
+                site_filter, default_badge = _PLATFORM_FILTERS[plat_key]
+                target_q = f"{query} {site_filter}"
+                raw = list(ddgs.text(target_q, region="id-id", max_results=6))
+                for r in raw:
+                    url = r.get("href", "")
+                    if url not in seen_urls:
+                        seen_urls.add(url)
+                        results.append({
+                            "title": r.get("title", ""),
+                            "url": url,
+                            "body": r.get("body", ""),
+                            "badge": default_badge
+                        })
+            else:
+                platforms_to_search = ["youtube", "twitter", "instagram", "tiktok", "linkedin"]
+                for p in platforms_to_search:
+                    s_filter, badge = _PLATFORM_FILTERS[p]
+                    try:
+                        t_q = f"{query} {s_filter}"
+                        raw = list(ddgs.text(t_q, region="id-id", max_results=2))
+                        for r in raw:
+                            url = r.get("href", "")
+                            if url not in seen_urls:
+                                seen_urls.add(url)
+                                results.append({
+                                    "title": r.get("title", ""),
+                                    "url": url,
+                                    "body": r.get("body", ""),
+                                    "badge": badge
+                                })
+                    except Exception:
+                        pass
+                    if len(results) >= 6:
+                        break
+
+    except Exception as e:
+        return f"Gagal melakukan pencarian media sosial: {e}"
+
+    if not results:
+        return f"Tidak ditemukan postingan atau konten media sosial publik untuk kueri: '{query}' (Platform: {platform.upper()})."
+
+    out = f"📱 Hasil Pencarian Media Sosial Publik untuk '{query}' ({len(results)} temuan):\n\n"
+    for i, r in enumerate(results[:6], 1):
+        out += f"{i}. {r['badge']} **{r['title']}**\n"
+        out += f"   • Cuplikan: {r['body']}\n"
+        out += f"   • Tautan: {r['url']}\n\n"
+    return out
 
 @tool
 def get_recent_messages(group_id: str, limit: int = 20) -> str:

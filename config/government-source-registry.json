@@ -1,0 +1,138 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-09-02",
+  "description": "Registry Sumber Data Resmi Pemerintah Indonesia (G2G/G2C) untuk Authoritative Grounding AI Agents",
+  "clusters": [
+    {
+      "cluster_id": "judicial_review",
+      "cluster_name": "Pengujian Hukum & Yurisprudensi Yudisial",
+      "sources": [
+        {
+          "name": "Mahkamah Konstitusi Republik Indonesia (MKRI)",
+          "domain": "mkri.id",
+          "base_url": "https://www.mkri.id",
+          "scope": ["Judicial Review UU terhadap UUD 1945", "Sengketa Kewenangan Lembaga Negara"],
+          "relevance": ["Dimensi 5 Konstitusional", "Pass 2 Hak Uji Materiil", "Precedent Memory"]
+        },
+        {
+          "name": "Direktori Putusan Mahkamah Agung Republik Indonesia",
+          "domain": "putusan3.mahkamahagung.go.id",
+          "base_url": "https://putusan3.mahkamahagung.go.id",
+          "scope": ["Hak Uji Materiil (HUM) Perda/Perkada/Permen terhadap UU", "Sengketa TUN", "Kasasi Korupsi"],
+          "relevance": ["Dimensi 2 Ketepatan Jenis/Hierarki", "Dimensi 3 Potensi Disharmoni"]
+        }
+      ]
+    },
+    {
+      "cluster_id": "statutory_and_harmonization",
+      "cluster_name": "Pengesahan, Harmonisasi & Repositori Regulasi",
+      "sources": [
+        {
+          "name": "Kementerian Hukum RI & BPHN",
+          "domain": "kemenkum.go.id",
+          "base_url": "https://kemenkum.go.id",
+          "subdomains": ["bphn.go.id", "djpp.kemenkum.go.id", "peraturan.go.id", "jdihn.go.id"],
+          "scope": ["Pedoman 6 Dimensi BPHN", "Harmonisasi Raperda/Raperkada UU 13/2022", "Teks Otentik PUU"],
+          "relevance": ["Standar Baku Evaluasi 6 Dimensi", "Pemeriksaan Formil Raperda"]
+        },
+        {
+          "name": "Database Peraturan JDIH BPK RI",
+          "domain": "peraturan.bpk.go.id",
+          "base_url": "https://peraturan.bpk.go.id",
+          "scope": ["Peraturan Daerah se-Indonesia", "Matriks Status Keberlakuan (Mengubah/Mencabut)"],
+          "relevance": ["Statutory Cross-Referencing", "Lifecycle Tracking"]
+        },
+        {
+          "name": "JDIH Kementerian Dalam Negeri",
+          "domain": "jdih.kemendagri.go.id",
+          "base_url": "https://jdih.kemendagri.go.id",
+          "scope": ["Permendagri Pedoman APBD", "Surat Edaran Menteri", "Pedoman Kelembagaan Perangkat Daerah"],
+          "relevance": ["Dimensi 5 Asas Otonomi Daerah", "Dimensi 6 Efektivitas Pemda"]
+        },
+        {
+          "name": "JDIH Kementerian Keuangan",
+          "domain": "jdih.kemenkeu.go.id",
+          "base_url": "https://jdih.kemenkeu.go.id",
+          "scope": ["PMK Transfer ke Daerah (TKD)", "Dana Desa", "Standar Biaya Masukan (SBM)"],
+          "relevance": ["Policy-as-Code Formula", "Evaluasi Fiskal APBD"]
+        }
+      ]
+    },
+    {
+      "cluster_id": "audit_and_integrity",
+      "cluster_name": "Pengawasan Keuangan & Anti-Korupsi",
+      "sources": [
+        {
+          "name": "Badan Pemeriksa Keuangan (BPK RI)",
+          "domain": "bpk.go.id",
+          "base_url": "https://www.bpk.go.id",
+          "scope": ["Ikhtisar Hasil Pemeriksaan Semester (IHPS)", "Laporan Hasil Pemeriksaan LKPD"],
+          "relevance": ["Pencegahan Celah Kepatuhan Hukum Keuangan Daerah"]
+        },
+        {
+          "name": "KPK RI — JAGA.ID",
+          "domain": "jaga.id",
+          "base_url": "https://jaga.id",
+          "scope": ["Monitoring Center for Prevention (MCP KPK) 8 Area Intervensi Daerah"],
+          "relevance": ["Audit Tata Kelola & Integritas Perizinan/Penganggaran"]
+        },
+        {
+          "name": "Badan Pengawasan Keuangan dan Pembangunan (BPKP)",
+          "domain": "bpkp.go.id",
+          "base_url": "https://www.bpkp.go.id",
+          "scope": ["Sistem Pengendalian Intern Pemerintah (SPIP)", "Tata Kelola BUMD"],
+          "relevance": ["Dimensi 6 Kesiapan Kelembagaan & Manajemen Risiko"]
+        }
+      ]
+    },
+    {
+      "cluster_id": "public_service_and_civil_service",
+      "cluster_name": "Pelayanan Publik & Manajemen ASN",
+      "sources": [
+        {
+          "name": "Ombudsman Republik Indonesia",
+          "domain": "ombudsman.go.id",
+          "base_url": "https://www.ombudsman.go.id",
+          "scope": ["Laporan Hasil Pemeriksaan (LHP) Maladministrasi", "Kepatuhan Pelayanan Publik"],
+          "relevance": ["Dimensi 2 Sosiologis", "Precedent Memory Ombudsman"]
+        },
+        {
+          "name": "Kementerian PANRB & BKN",
+          "domain": "menpan.go.id",
+          "base_url": "https://www.menpan.go.id",
+          "subdomains": ["bkn.go.id"],
+          "scope": ["Kebijakan Penataan ASN/PPPK", "Evaluasi Reformasi Birokrasi"],
+          "relevance": ["Dimensi 4 Kejelasan Rumusan Kepegawaian", "Verifikasi Belanja Pegawai"]
+        },
+        {
+          "name": "Kementerian PPN / Bappenas",
+          "domain": "bappenas.go.id",
+          "base_url": "https://www.bappenas.go.id",
+          "scope": ["Pedoman Regulatory Impact Assessment (RIA) Inpres 7/2017", "RPJMN/RPJMD"],
+          "relevance": ["Dimensi 6 Cost-Benefit Analysis & RIA"]
+        }
+      ]
+    },
+    {
+      "cluster_id": "empirical_and_geospatial",
+      "cluster_name": "Data Statistik & Geospasial Empiris",
+      "sources": [
+        {
+          "name": "Badan Pusat Statistik (BPS RI) & Satu Data Indonesia",
+          "domain": "bps.go.id",
+          "base_url": "https://www.bps.go.id",
+          "subdomains": ["data.go.id"],
+          "scope": ["Indeks Kesulitan Geografis (IKG)", "Kemiskinan", "PDRB", "Kependudukan"],
+          "relevance": ["Grounding Formula ADD/BHPR", "Policy-as-Code"]
+        },
+        {
+          "name": "Badan Informasi Geospasial (BIG)",
+          "domain": "big.go.id",
+          "base_url": "https://tanahair.indonesia.go.id",
+          "scope": ["Peta Batas Wilayah Administrasi", "Toponimi", "RTRW/RDTR Geospasial"],
+          "relevance": ["Dimensi 3 Disharmoni Tata Ruang", "Verifikasi Batas Desa/Daerah"]
+        }
+      ]
+    }
+  ]
+}

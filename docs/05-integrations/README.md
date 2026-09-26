@@ -15,6 +15,8 @@
 | [`05-google-drive-integration.md`](./05-google-drive-integration.md) | Standar operasional OAuth2 Desktop Flow untuk interaksi Google Drive personal. |
 | [`06-canva-connect-api.md`](./06-canva-connect-api.md) | Integrasi Canva Connect API untuk pembuatan presentasi dan manajemen aset desain. |
 | [`07-document-ai-integration.md`](./07-document-ai-integration.md) | Generic Multi-PDF Table Extraction via Google Cloud Document AI (dual-runtime: Colab + MCP). |
+| [`08-serena-orchestrator-guide.md`](./08-serena-orchestrator-guide.md) | Panduan Operasional Serena MCP (LSP & Symbol Intelligence) & Multi-Repo Instance Pool. |
+| [`09-authoritative-government-sources-registry.md`](./09-authoritative-government-sources-registry.md) | Standarisasi 5 Klaster Sumber Data Resmi Pemerintah (G2G & G2C) untuk Authoritative Grounding AI. |
 
 ---
 

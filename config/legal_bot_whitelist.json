@@ -1,0 +1,399 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-09-03",
+  "service_name": "SATRIA (Sistem Analisis Tata Kelola, Regulasi, & Insan Aparatur)",
+  "call_sign": "SATRIA",
+  "persona_title": "Asisten Ahli Madya Bangda",
+  "triggers": [
+    "!satria",
+    "satria",
+    "@satria",
+    "tanya satria"
+  ],
+  "security_mode": "STRICT_WHITELIST_ONLY",
+  "default_reject_message": "Mohon maaf, Layanan Konsultasi SATRIA (Sistem Analisis Tata Kelola, Regulasi, & Insan Aparatur) Ditjen Bangda ini bersifat tertutup dan terbatas khusus untuk Tim Analis Hukum, Perancang PUU, dan Pimpinan Terdaftar.",
+  "users": [
+    {
+      "user_id": "asep_safrudin",
+      "phone_number": "+6285717223889",
+      "full_name": "Asep Safrudin, S.Kom",
+      "nip": "197809112025211014",
+      "jabatan": "Penata Layanan Operasional / Administrator Sistem MCP",
+      "unit_kerja": "Sekretariat / TU SUPD II",
+      "tim_kerja": "Tim Dokumentasi & Informasi Hukum",
+      "role": "SUPER_ADMIN",
+      "permissions": [
+        "admin_manage",
+        "full_audit",
+        "safe_patch",
+        "doctrine_evaluation",
+        "policy_as_code",
+        "view_precedents",
+        "dispatch_alerts",
+        "correspondence_tracking",
+        "disposisi_check",
+        "spm_verification",
+        "nd_laporan_generate",
+        "system_health",
+        "general_consultation"
+      ]
+    },
+    {
+      "user_id": "lady_diana",
+      "phone_number": "+6281284631983",
+      "full_name": "Lady Diana Handayani, S.St.Pi., MH",
+      "nip": "198303062008122001",
+      "pangkat_golongan": "Pembina (IV/a)",
+      "jabatan": "Analis Hukum Ahli Madya",
+      "unit_kerja": "Sekretariat Ditjen Bina Pembangunan Daerah",
+      "tim_kerja": "Penanggung Jawab Tim Hukum",
+      "role": "LEGAL_REVIEWER_LEAD",
+      "permissions": [
+        "full_audit",
+        "safe_patch",
+        "doctrine_evaluation",
+        "view_precedents",
+        "receive_alerts",
+        "dispatch_alerts",
+        "nd_laporan_generate",
+        "correspondence_tracking",
+        "general_consultation"
+      ]
+    },
+    {
+      "user_id": "faisal_baharuddin",
+      "phone_number": "+6281343733332",
+      "phone_aliases": [
+        "153309008658561",
+        "153309008658561@lid",
+        "+6281343733332",
+        "6281343733332@s.whatsapp.net"
+      ],
+      "full_name": "Faisal Baharuddin, S.H.",
+      "nip": "198109192006041025",
+      "pangkat_golongan": "Pembina (IV/a)",
+      "jabatan": "Analis Hukum Ahli Madya",
+      "unit_kerja": "Sekretariat Ditjen Bina Pembangunan Daerah",
+      "tim_kerja": "Ketua Tim Penyusunan PUU",
+      "role": "LEGAL_DRAFTER_LEAD",
+      "permissions": [
+        "full_audit",
+        "safe_patch",
+        "statutory_verification",
+        "doctrine_evaluation",
+        "view_precedents",
+        "receive_alerts",
+        "nd_laporan_generate",
+        "correspondence_tracking",
+        "general_consultation"
+      ],
+      "tupoksi_primer": "Ketua Tim Kerja Penyusunan Peraturan Perundang-Undangan (PUU) pada Bagian Hukum, Sekretariat Ditjen Bina Pembangunan Daerah Kemendagri. Mengoordinasikan penyiapan naskah rancangan peraturan perundang-undangan, harmonisasi produk hukum daerah, dan telaah regulasi kementerian.",
+      "ruang_lingkup_urusan": [
+        "Penyusunan dan Harmonisasi Peraturan Perundang-Undangan Kemendagri",
+        "Evaluasi dan Fasilitasi Ranperda Provinsi/Kabupaten/Kota",
+        "Telaah Yuridis Urusan Konkuren (UU 23/2014)"
+      ],
+      "tugas_tambahan": [
+        "Ketua Tim Kerja Penyusunan PUU Ditjen Bina Pembangunan Daerah (SK Tim Kerja 2026)"
+      ],
+      "fokus_isu_strategis": [
+        "Harmonisasi Regulasi Ditjen Bangda dengan Norma Standar Prosedur Kriteria (NSPK)",
+        "Sinkronisasi Produk Hukum Daerah dengan UU Cipta Kerja",
+        "Penelaahan Asas Diskresi dan Tata Kelola Produk Hukum Daerah"
+      ]
+    },
+    {
+      "user_id": "sukma_adi_nugroho",
+      "phone_number": "+6281584354128",
+      "full_name": "Sukma Ipa Nugroho, S.H.",
+      "nip": "197909172008121001",
+      "pangkat_golongan": "Penata Tingkat I (III/d)",
+      "jabatan": "Analis Hukum Ahli Muda",
+      "unit_kerja": "Sekretariat Ditjen Bina Pembangunan Daerah",
+      "tim_kerja": "Ketua Tim Dokumentasi & Informasi Hukum",
+      "role": "LEGAL_ANALYST",
+      "permissions": [
+        "full_audit",
+        "statutory_verification",
+        "doctrine_evaluation",
+        "view_precedents",
+        "receive_alerts",
+        "nd_laporan_generate",
+        "correspondence_tracking",
+        "general_consultation"
+      ]
+    },
+    {
+      "user_id": "romi_nugraha",
+      "phone_number": "+6281574191868",
+      "full_name": "Romi Nugraha, ST., MA., CPSp",
+      "nip": "198208282010121001",
+      "pangkat_golongan": "Penata Tingkat I (III/d)",
+      "jabatan": "Penata Kelola Hukum dan PUU",
+      "unit_kerja": "Sekretariat Ditjen Bina Pembangunan Daerah",
+      "tim_kerja": "Tim Dokumentasi & Informasi Hukum",
+      "role": "LEGAL_ANALYST",
+      "permissions": [
+        "full_audit",
+        "statutory_verification",
+        "doctrine_evaluation",
+        "view_precedents",
+        "receive_alerts",
+        "nd_laporan_generate",
+        "correspondence_tracking",
+        "general_consultation"
+      ]
+    },
+    {
+      "user_id": "yonatan_sisco",
+      "phone_number": "+6281318605121",
+      "full_name": "Yonatan Sisco, S.E.",
+      "jabatan": "Staf Teknis / Pengelola Urusan Pemerintahan Daerah",
+      "unit_kerja": "Dit. SUPD II / Bangda Kemendagri",
+      "tim_kerja": "Tim Kerja SUPD II",
+      "role": "REGIONAL_SUPPORT",
+      "permissions": [
+        "full_audit",
+        "view_precedents",
+        "spm_verification",
+        "regional_compliance",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ]
+    },
+    {
+      "user_id": "dennis_rahmat_himawan",
+      "phone_number": "+6282138039791",
+      "full_name": "Dennis Rahmat Himawan, S.H.",
+      "nip": "199705012025041002",
+      "pangkat_golongan": "Penata Muda (III/a)",
+      "jabatan": "Analis Hukum Ahli Pertama",
+      "unit_kerja": "Sekretariat Ditjen Bina Pembangunan Daerah",
+      "tim_kerja": "Tim Penyusunan PUU",
+      "role": "LEGAL_ANALYST",
+      "permissions": [
+        "full_audit",
+        "statutory_verification",
+        "doctrine_evaluation",
+        "view_precedents",
+        "receive_alerts",
+        "nd_laporan_generate",
+        "correspondence_tracking",
+        "general_consultation"
+      ]
+    },
+    {
+      "user_id": "ahmad_zainal_abiddin",
+      "phone_number": "+6283821448836",
+      "full_name": "Ahmad Zainal Abiddin, S.Kom",
+      "nip": "199604122020121010",
+      "pangkat_golongan": "Penata Muda Tingkat I (III/b)",
+      "jabatan": "Pranata Komputer Ahli Pertama",
+      "unit_kerja": "Sekretariat Ditjen Bina Pembangunan Daerah",
+      "tim_kerja": "Tim Sistem dan Kerja Sama / Bagian Perencanaan",
+      "role": "PLANNING_SUPPORT",
+      "permissions": [
+        "full_audit",
+        "view_precedents",
+        "planning_verification",
+        "system_health",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ]
+    },
+    {
+      "user_id": "ahmad_haidir",
+      "phone_number": "+6287871393744",
+      "phone_aliases": [
+        "210578085830727",
+        "210578085830727@lid",
+        "6287871393744@s.whatsapp.net"
+      ],
+      "full_name": "Ahmad Haidir Al-Fadlil, S.E.Sy",
+      "nip": "199204222025211014",
+      "pangkat_golongan": "Grade IX",
+      "jabatan": "Penata Layanan Operasional",
+      "unit_kerja": "Bagian Tata Usaha dan Umum / ULA Ditjen Bangda",
+      "tim_kerja": "Bagian Umum / Unit Layanan Administrasi",
+      "role": "OFFICE_STAFF",
+      "permissions": [
+        "correspondence_tracking",
+        "disposisi_check",
+        "nd_laporan_generate",
+        "general_consultation"
+      ]
+    },
+    {
+      "user_id": "amaryadi_sip_map",
+      "phone_number": "+6281310016345",
+      "phone_aliases": [
+        "+6281310016345",
+        "62680803078344",
+        "62680803078344@lid",
+        "6281310016345@s.whatsapp.net"
+      ],
+      "full_name": "AMARYADI, S.IP., M.AP",
+      "jabatan": "PJ Ketenagakerjaan dan Transmigrasi",
+      "unit_kerja": "SUPD_IV",
+      "role": "REGIONAL_SUPPORT",
+      "permissions": [
+        "full_audit",
+        "view_precedents",
+        "spm_verification",
+        "regional_compliance",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ],
+      "nip": "197711122006141001",
+      "pangkat_gol": "Pembina Tingkat I (IV/b)",
+      "tim_kerja": "Dit. SUPD IV - Penanggung Jawab WLl Kerja Sinkronisasi Urusan Ketenagakerjaan dan Transmigrasi (Penanggung Jawab)",
+      "tupoksi_primer": "Penanggung Jawab Wilayah Kerja Sinkronisasi Urusan Ketenagakerjaan dan Transmigrasi pada Direktorat Sinkronisasi Urusan Pemerintahan Daerah IV (SUPD IV), Ditjen Bina Pembangunan Daerah Kemendagri (Pasal 413-422 Permendagri No. 9 Tahun 2025).",
+      "ruang_lingkup_urusan": [
+        "Pelatihan Kerja dan Produktivitas Tenaga Kerja (UU 23/2014 Sub-Urusan 37)",
+        "Penempatan Tenaga Kerja (UU 23/2014 Sub-Urusan 38)",
+        "Hubungan Industrial dan Pengupahan (UU 23/2014 Sub-Urusan 39)",
+        "Pengawasan Ketenagakerjaan Provinsi (UU 23/2014 Sub-Urusan 40)",
+        "Perencanaan, Pembangunan, dan Pengembangan Kawasan Transmigrasi (UU 23/2014 Sub-Urusan 162-164)"
+      ],
+      "tugas_tambahan": [
+        "Anggota pokja koordinasi percepatan penurunan pengangguran terbuka dan revitalisasi pendidikan vokasi daerah",
+        "Anggota pokja koordinasi percepatan penurunan pengangguran terbuka dan revitalisasi vokasi daerah",
+        "Anggota pokja percepatan penurunan pengangguran terbuka dan revitalisasi vokasi daerah"
+      ],
+      "fokus_isu_strategis": [
+        "Harmonisasi Perda Ketenagakerjaan dengan UU Cipta Kerja (UU 6/2023) & PP 51/2023",
+        "Sinkronisasi indikator TPT & Pelatihan Vokasi Daerah di SIPD RI",
+        "Pengawalan kepatuhan pembagian kewenangan pengawasan ketenagakerjaan di tingkat Provinsi"
+      ]
+    },
+    {
+      "user_id": "ahmad_subardjo",
+      "phone_number": "+6285885241434",
+      "phone_aliases": [
+        "+6285885241434",
+        "6285885241434",
+        "6285885241434@s.whatsapp.net",
+        "ahmad_subarjo"
+      ],
+      "full_name": "Ahmad Subarjo",
+      "nip": "197402162025211014",
+      "pangkat_golongan": "PPPK (V)",
+      "jabatan": "Pengadministrasi Perkantoran",
+      "unit_kerja": "Sekretariat Ditjen Bina Pembangunan Daerah",
+      "tim_kerja": "Tim Kerja Advokasi",
+      "role": "OFFICE_STAFF",
+      "permissions": [
+        "correspondence_tracking",
+        "disposisi_check"
+      ],
+      "tupoksi_primer": "Pengadministrasi Perkantoran pada Bagian Umum / Tim Kerja Advokasi Hukum Sekretariat Ditjen Bina Pembangunan Daerah. Bertanggung jawab atas penerimaan, tracking lembar disposisi, dan tata kelola persuratan dinas internal/eksternal PUU."
+    },
+    {
+      "user_id": "albion_ginting_skom",
+      "phone_number": "+6287869357987",
+      "phone_aliases": [
+        "6287869357987@s.whatsapp.net",
+        "54447333965908@lid",
+        "54447333965908",
+        "+6287869357987"
+      ],
+      "full_name": "ALBION GINTING, S.KOM.",
+      "jabatan": "PENATA LAYANAN OPERASIONAL",
+      "unit_kerja": "SEKRETARIAT",
+      "role": "OFFICE_STAFF",
+      "permissions": [
+        "correspondence_tracking",
+        "disposisi_check",
+        "nd_laporan_generate",
+        "general_consultation"
+      ],
+      "nip": "198702242025211015",
+      "pangkat_golongan": "IX",
+      "tim_kerja": "Sekretariat - Anggota Tim Penyiapan Materi Pimpinan (Anggota)"
+    },
+    {
+      "user_id": "amir_salim",
+      "phone_number": "+6281212739575",
+      "phone_aliases": [
+        "6281212739575@s.whatsapp.net",
+        "92406389207187",
+        "92406389207187@lid",
+        "+6281212739575"
+      ],
+      "full_name": "AMIR SALIM, SE",
+      "jabatan": "Penata Layanan Operasional",
+      "unit_kerja": "SEKRETARIAT",
+      "role": "LEGAL_ANALYST",
+      "permissions": [
+        "full_audit",
+        "statutory_verification",
+        "doctrine_evaluation",
+        "view_precedents",
+        "receive_alerts",
+        "nd_laporan_generate",
+        "correspondence_tracking",
+        "general_consultation"
+      ],
+      "nip": "198106072025211025",
+      "pangkat_golongan": "Penata Layanan Operasional",
+      "tim_kerja": "Sekretariat - Anggota Tim Advokasi Hukum (Anggota)"
+    },
+    {
+      "user_id": "warsito",
+      "phone_number": "+6281268403850",
+      "phone_aliases": [
+        "6281268403850@s.whatsapp.net",
+        "+6281268403850",
+        "6281268403850"
+      ],
+      "full_name": "Warsito, S.Sos., MML",
+      "jabatan": "Analis SDM Aparatur Ahli Madya",
+      "unit_kerja": "Direktorat SUPD IV",
+      "tim_kerja": "Penanggung Jawab Tim Kerja Sinkronisasi Urusan Perpustakaan dan Kearsipan",
+      "role": "LEAD_COORDINATOR",
+      "permissions": [
+        "doctrine_evaluation",
+        "statutory_verification",
+        "view_precedents",
+        "receive_alerts",
+        "nd_laporan_generate",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ],
+      "tupoksi_primer": "Penanggung Jawab Tim Kerja Sinkronisasi Urusan Perpustakaan dan Kearsipan pada Dit. SUPD IV Ditjen Bina Bangda Kemendagri.",
+      "ruang_lingkup_urusan": [
+        "Sinkronisasi Urusan Perpustakaan dan Kearsipan Daerah",
+        "Fasilitasi dan Evaluasi Kebijakan Daerah Wilayah I dan II"
+      ]
+    },
+    {
+      "user_id": "anjas_bandarso",
+      "phone_number": "+6281390004041",
+      "phone_aliases": [
+        "142773437112444",
+        "6281390004041@s.whatsapp.net",
+        "+6281390004041",
+        "142773437112444@lid"
+      ],
+      "full_name": "ANJAS BANDARSO, ST",
+      "jabatan": "Ketua None",
+      "unit_kerja": "SUPD_I",
+      "role": "REGIONAL_SUPPORT",
+      "permissions": [
+        "full_audit",
+        "view_precedents",
+        "spm_verification",
+        "regional_compliance",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ],
+      "nip": "198907222014021003",
+      "tim_kerja": "Dit. SUPD I 2026 - Ketua Tim Kerja Pengendalian Lingkungan Hidup (Ketua Tim)"
+    }
+  ]
+}

@@ -25,6 +25,7 @@ Layanan inti dan port yang dialokasikan saat ini adalah sebagai berikut:
 | **53** | TCP/UDP | `dnsmasq` | `root` | System | DNS Lokal |
 | **3001** | TCP | `whatsapp-bot-ai` | `aseps` | [`services/whatsapp-bot-ai/`](../../services/whatsapp-bot-ai/) | WhatsApp Bot AI (Node.js) |
 | **3002** | TCP | `reserved-system` | `root` | System | Port Utility System |
+| **3005** | TCP | `korespondensi-frontend` | `aseps` | [`workspace/korespondensi-server/frontend/`](../../workspace/korespondensi-server/frontend/) | Frontend Web UI Korespondensi (Vite) |
 | **5432** | TCP | `postgresql-main` | `root` | System (Docker: `mcp-pg`) | Database Utama |
 | **5433** | TCP | `postgresql-secondary` | `postgres` | System | Database Lokal Sekunder |
 | **6379** | TCP | `redis` | `root` | System (Docker: `redis`) | Cache & Message Broker |

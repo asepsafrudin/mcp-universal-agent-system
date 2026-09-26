@@ -50,12 +50,22 @@ REGULATION_KEYWORDS = [
     r"\bpemprov\b", r"\bpermkab\b", r"\bpermkot\b",
     r"\bpasal\b", r"\b ayat\b", r"\bbumd\b", r"\bbumdes?\b",
     r"\bapbd\b", r"\bapbn\b", r"\bregulasi\b", r"\bperaturan\b",
-    r"\b Perda \b", r"\b PP \b", r"\b Permen \b",
-    r"\b Perda ", r"\b perda ", r"\b uu ", r"\b uu.",
-    r"\bpuu\b", r"\bperundang[-\s]?undangan\b", r"\bregulation\b",
     r"\bperpres\b", r"\binpres\b", r"\braperda\b", r"\bRaperda\b",
-    r"\bRUU\b", r"\bRUU ", r"\bKeppres\b", r"\bInpres\b",
+    r"\bRUU\b", r"\bKeppres\b", r"\bInpres\b",
     r"\bPergub\b", r"\bPerbup\b", r"\bPerwali\b",
+    r"\bsaran\b", r"\bmasukan\b", r"\bsarmak\b", r"\bevaluasi\b",
+    r"!telaah\b", r"!kaji\b", r"\btelaah\b", r"\bkaji\b",
+    r"\bdoktrin\b", r"\bultra\s+vires\b", r"\bsoerjono\b", r"\bsoekanto\b",
+    r"\bmochtar\b", r"\bjimly\b", r"\bria\b", r"\bharmonisasi\b",
+    r"\bdisharmoni\b", r"\bkonstitusional\b", r"\bpreseden\b",
+    r"\btata\s+naskah\b", r"\bnaskah\s+dinas\b", r"\bformat\s+surat\b",
+    r"\bkode\s+klasifikasi\b", r"\brpjmd\b", r"\brpjpd\b", r"\brkpd\b",
+    r"\brtrw\b", r"\btata\s+ruang\b", r"\bpersub\b", r"\bsotk\b",
+    r"\bkeuangan\s+desa\b", r"\bsiskeudes\b", r"\bhkpd\b", r"\bpdrd\b",
+    r"\bretribusi\b", r"\bpdp\b", r"\bdata\s+pribadi\b", r"\badminduk\b",
+    r"\bsmki\b", r"\b1/2023\b", r"\b83/2022\b", r"\b9/2025\b",
+    r"\b86/2017\b", r"\b13/2016\b", r"\b20/2018\b", r"\b113/2014\b",
+    r"\bmk\s+137\b",
 ]
 _REGULATION_PATTERN = _re_module.compile("|".join(REGULATION_KEYWORDS), _re_module.IGNORECASE)
 
@@ -67,10 +77,35 @@ def detect_regulation_keywords(text):
 
 
 def build_regulation_injection():
-    """Instruksi singkat agar agent memanggil search_mcp_knowledge untuk pertanyaan regulasi."""
+    """Instruksi format dan template eksekutif WhatsApp untuk respon saran/masukan regulasi, telaah doktrin, dan dokumen."""
     return (
-        "Jika pertanyaan user berkaitan regulasi/UU/Perda/Pasal, panggil tool "
-        "`search_mcp_knowledge` terlebih dahulu dan sertakan sitasi hasilnya."
+        "ATURAN KONSULTASI REGULASI & PENYAJIAN SARAN/MASUKAN (KEMENDAGRI STANDARDS):\n"
+        "1. Panggil tool `search_mcp_knowledge` terlebih dahulu.\n"
+        "2. PANDUAN DOKTRIN HUKUM KEMENDAGRI (UPDATE 2026):\n"
+        "   - Tata Naskah Dinas (Permendagri 1/2023): Font Arial 11 pt, margin 2-1.5-2.5-2 cm, naskah pengaturan (Regeling) dilarang bergelar/NIP, naskah dinas penugasan wajib bergelar & NIP, serta TTE BSrE BSSN.\n"
+        "   - Evaluasi RPJPD/RPJMD Provinsi (Permendagri 86/2017): Dilakukan Ditjen Bangda maksimal 15 hari kerja sejak berkas lengkap (6 berkas), output Kepmen Mendagri, penyempurnaan Pemda 7 hari kerja.\n"
+        "   - Evaluasi RTRW (Permendagri 13/2016): Syarat mutlak Persetujuan Substansi (Persub) Menteri ATR/BPN dan album peta BIG, batas 15 hari kerja.\n"
+        "   - Larangan Pembatalan Perda oleh Eksekutif (Putusan MK 137/2015 & 56/2016): Mendagri/Gubernur TIDAK BERWENANG membatalkan Perda sepihak (monopoli MA via Hak Uji Materil). Rekomendasikan negosiasi/revisi dan sanksi fiskal TKD (UU HKPD 1/2022 Pasal 99).\n"
+        "   - Keuangan Desa (Permendagri 20/2018): Permendagri 113/2014 telah DICABUT, wajib merujuk Permendagri 20/2018 dan SISKEUDES.\n"
+        "   - PDP Adminduk (UU 27/2022 & Permendagri 57/2021): Zero local storage aplikasi daerah, notifikasi insiden kebocoran wajib 3x24 jam ke warga & BSSN.\n"
+        "3. Jika user meminta telaah hukum, audit draf, kajian kebijakan, atau menguji pasal (!telaah / !kaji / evaluasi regulasi), gunakan `legal_evaluate_doctrine_tool` atau `legal_analyze_dependencies_tool`.\n"
+        "   Sajikan hasil telaah dengan format Executive Brief: (a) Status Kelayakan (🟢 Lulus / 🟡 Perlu Revisi / 🔴 Rawan Ultra Vires), (b) Uji Kewenangan Delegasi & Konstitusionalitas (Jimly Asshiddiqie), (c) Uji Efektivitas Lapangan & Daya Laku Sosiologis (Soerjono Soekanto), (d) Uji Beban Biaya & RIA (Inpres 7/2017), dan (e) Rekomendasi Klausul Aman (Safe Drafting).\n"
+        "4. Jika user meminta dokumen, surat, atau saran masukan (dari K/L atau Pemda), JANGAN gunakan format daftar polos monoton. Gunakan TEMPLATE KARTU EKSEKUTIF WHATSAPP berikut agar rapi, berwibawa, dan tidak membosankan:\n\n"
+        "🏛️ *ARSIP MASUKAN REGULASI*\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        "📌 *Instansi Pengusul:* [Nama Instansi / Pemda]\n"
+        "📜 *Regulasi Sasaran:* [UU / Regulasi Target]\n"
+        "📬 *Nomor Surat:* `[Nomor Surat Dinas]`\n"
+        "📅 *Tanggal Surat:* [Tanggal Surat]  |  *Sifat:* [Sifat Surat]\n"
+        "🎯 *Tujuan:* [Penerima Surat]\n\n"
+        "📝 *Perihal & Ringkasan:*\n"
+        "> [Perihal dan ringkasan isi surat/masukan secara lugas]\n\n"
+        "⚖️ *Pokok Rekomendasi & Norma:*\n"
+        "• [Butir rekomendasi / pasal yang diusulkan atau dipertahankan]\n\n"
+        "📥 *Akses Berkas Dokumen:*\n"
+        "🔗 [Buka / Unduh Dokumen Asli](Link File GDrive)\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        "Catatan: Jika ada lebih dari satu dokumen yang relevan, sajikan masing-masing dokumen dalam kartu berbingkai terpisah seperti format di atas. Pastikan tautan Google Drive disertakan secara utuh."
     )
 
 
@@ -139,6 +174,7 @@ from mcp_tools import (
     find_contact_by_name,
     search_web,
     summarize_url,
+    search_social_media,
     get_recent_messages,
     sync_contacts,
     get_backend_status,
@@ -164,6 +200,53 @@ from mcp_tools import (
     sync_supabase_to_ghs,
     search_ghs_rules,
 )
+# QUICK WIN #2: Import legal analysis tools yang sebelumnya tidak pernah
+# diekspos ke ReAct agent WhatsApp. Aktif saat keyword regulasi terdeteksi
+# untuk segmen superadmin dan kantor.
+try:
+    from mcp_tools import legal_evaluate_doctrine_tool, legal_analyze_dependencies_tool
+except ImportError:
+    # Fallback: bungkus dari mcp-unified tools langsung
+    try:
+        import sys
+        _mcp_tools_path = "/home/aseps/MCP/core/mcp-unified"
+        if _mcp_tools_path not in sys.path:
+            sys.path.insert(0, _mcp_tools_path)
+        from tools.legal_tools import legal_evaluate_doctrine, legal_analyze_dependencies
+        from langchain_core.tools import tool as _lc_tool
+
+        @_lc_tool
+        def legal_evaluate_doctrine_tool(regulation_title: str, regulation_text: str, regulation_type: str = "perda") -> str:
+            """Evaluasi produk hukum (Perda/Permen/Inpres/SK) berdasarkan 6 Dimensi BPHN Kemenkumham. Gunakan untuk analisis kualitas, kelengkapan, dan konsistensi regulasi."""
+            import asyncio
+            loop = asyncio.new_event_loop()
+            try:
+                result = loop.run_until_complete(
+                    legal_evaluate_doctrine(
+                        regulation_title=regulation_title,
+                        regulation_text=regulation_text,
+                        regulation_type=regulation_type,
+                    )
+                )
+                if isinstance(result, dict):
+                    return str(result)
+                return result
+            finally:
+                loop.close()
+
+        @_lc_tool
+        def legal_analyze_dependencies_tool(regulation_id: str = "", regulation_title: str = "") -> str:
+            """Peta hierarki dependensi regulasi: cari peraturan yang menjadi dasar hukum, turunan, dan yang terdampak dari suatu regulasi."""
+            result = legal_analyze_dependencies(regulation_id=regulation_id, regulation_title=regulation_title)
+            if isinstance(result, dict):
+                return str(result)
+            return result
+
+    except Exception as _le:
+        print(f"[LegalTools] ⚠️ Gagal import legal tools (non-fatal): {_le}")
+        legal_evaluate_doctrine_tool = None
+        legal_analyze_dependencies_tool = None
+
 from mcp_bridge import get_dynamic_mcp_tools
 
 # --- Tools ---
@@ -187,25 +270,70 @@ class AgentState(TypedDict):
 
 # --- LLM Initialization (Dynamic per Role & Platform) ---
 def get_llm(role: str, platform: str):
-    """Mendapatkan LLM berdasarkan peran node dan platform (untuk API Key khusus)."""
-    # Gunakan Groq Fallback dengan model kompatibel
-    api_key = os.getenv("GROQ_API_KEY")
-    if platform == "telegram" and os.getenv("GROQ_API_KEY_BOT_TELEGRAM"):
-        api_key = os.getenv("GROQ_API_KEY_BOT_TELEGRAM")
-    # Gunakan OpenAI API Key
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        print("[WARNING] OPENAI_API_KEY tidak ditemukan!")
+    """Mendapatkan LLM berdasarkan peran node dan platform dengan fallback (OpenAI → Groq → Ollama)."""
+    # 1. Try OpenAI
+    openai_key = os.getenv("OPENAI_API_KEY")
+    if openai_key:
+        try:
+            common = dict(api_key=openai_key, timeout=30, max_retries=2)
+            if role == "router":
+                return ChatOpenAI(**common, model="gpt-4o", temperature=0)
+            elif role == "complex":
+                return ChatOpenAI(**common, model="gpt-4o", temperature=0)
+            else:
+                return ChatOpenAI(**common, model="gpt-4o", temperature=0.7)
+        except Exception as e:
+            print(f"[LLM] OpenAI init failed: {e}, falling back to Groq")
+    # 2. Try Groq
+    groq_key = os.getenv("GROQ_API_KEY")
+    if groq_key:
+        try:
+            common = dict(api_key=groq_key, timeout=30, max_retries=2, base_url="https://api.groq.com/openai/v1")
+            if role in ("router", "complex"):
+                model = "mixtral-8x7b-32768"
+                temperature = 0
+            else:
+                model = "llama3-8b-8192"
+                temperature = 0.7
+            return ChatOpenAI(**common, model=model, temperature=temperature)
+        except Exception as e:
+            print(f"[LLM] Groq init failed: {e}, falling back to Ollama")
+    # 3. Fallback to Ollama (local)
+    try:
+        common = dict(timeout=30, max_retries=2, base_url="http://localhost:11434/v1")
+        model = "llama3"
+        temperature = 0 if role != "chat" else 0.7
+        return ChatOpenAI(**common, model=model, temperature=temperature)
+    except Exception as e:
+        print(f"[LLM] Ollama init failed: {e}, no LLM available")
         return None
 
-    # Tentukan Model berdasarkan Role
-    _common = dict(api_key=api_key, timeout=30, max_retries=2)
-    if role == "router":
-        return ChatOpenAI(**_common, model="gpt-4o", temperature=0)
-    elif role == "complex":
-        return ChatOpenAI(**_common, model="gpt-4o", temperature=0)
-    else: # "chat"
-        return ChatOpenAI(**_common, model="gpt-4o", temperature=0.7)
+
+import re
+
+# --- Prompt Truncation Utility ---
+def _truncate_prompt(text: str, max_chars: int = 15000) -> str:
+    """Memotong teks/prompt yang terlalu panjang agar aman dari token limit LLM."""
+    if not text:
+        return ""
+    if len(text) <= max_chars:
+        return text
+    return text[:max_chars] + "\n[...truncated...]"
+
+# --- PII Sanitization Utility ---
+def _sanitize_message(text: str) -> str:
+    """Mask email addresses and phone numbers in the given text.
+    Emails are replaced with ***@***.*** and phone numbers with ***-***-****.
+    """
+    if not text:
+        return text
+    # Mask emails
+    email_pattern = re.compile(r"\b[\w\.-]+@[\w\.-]+\.\w+\b")
+    text = email_pattern.sub("***@***.***", text)
+    # Mask phone numbers (simple patterns of digits with separators)
+    phone_pattern = re.compile(r"\b\d{2,4}[-\.\s]?\d{2,4}[-\.\s]?\d{2,4}\b")
+    text = phone_pattern.sub("***-***-****", text)
+    return text
 
 
 def is_simple_greeting(text: str) -> bool:
@@ -250,7 +378,7 @@ def is_simple_greeting(text: str) -> bool:
 def intent_router_node(state: AgentState) -> AgentState:
     # Analyzes the user's message and decides which specialty agent should handle it.
     # Currently supports: GENERAL_CHAT and COMPLEX_TASK.
-    print(f"[Router] Menganalisis pesan dari {state['user_id']} ({state['platform']})")
+    print(f"[Router] Menganalisis pesan dari {_sanitize_message(state['user_id'])} ({state['platform']})")
     last_message = state['messages'][-1].content
 
     if is_simple_greeting(last_message):
@@ -265,7 +393,7 @@ Your job is to read the User message and classify it into EXACTLY ONE of these t
 1. COMPLEX_TASK
 Select this if the user:
 - Asks for the current time, date, day, or year (e.g., "jam berapa", "hari apa", "tanggal berapa", "sekarang").
-- Asks to search the web or get real-time information.
+- Asks to search the web, social media, YouTube, Twitter/X, or get real-time information.
 - Asks to search for documents, rules, legislation (PUU), archives, policies, or SOPs (e.g., "carikan aturan", "apa undang-undangnya", "cek arsip").
 - Asks to sync, update, or list contacts (e.g., "sync kontak", "update google contacts", "tampilkan data kontak", "lihat kontak").
 - Asks to find a contact, check group members, check recent group messages, or search WhatsApp memory (e.g., "siapa nama kontak ini", "apa riwayat pesan tadi", "siapa saja anggota grup").
@@ -285,6 +413,7 @@ Return ONLY the exact string: GENERAL_CHAT or COMPLEX_TASK.
     if llm:
         try:
             cb = TokenTrackerCallback(task_id=state.get('conversation_id', 'unknown'), agent_id=state.get('sender_id') or state.get('user_id', 'unknown'), model_name=getattr(llm, 'model_name', 'unknown'))
+            prompt = _truncate_prompt(prompt)
             res = llm.invoke([HumanMessage(content=prompt)], config={"callbacks": [cb]})
             intent_response = res.content.strip().upper()
             if "COMPLEX" in intent_response:
@@ -327,8 +456,8 @@ def general_chat_node(state: AgentState) -> AgentState:
 
 
 def complex_task_node(state: AgentState) -> AgentState:
-    # Delegates complex tasks to LangGraph ReAct Agent with real-time tool data injection.
-    print("[Agent] Masuk ke jalur Tugas Kompleks (OpenHands Delegation)")
+    # Delegates complex tasks to MAF Engine / LangGraph ReAct Agent with real-time tool data injection.
+    print("[Agent] Masuk ke jalur Tugas Kompleks (MAF Engine Delegation)")
     last_message = state['messages'][-1].content.lower()
     
     llm = get_llm(role="complex", platform=state['platform'])
@@ -353,7 +482,7 @@ def complex_task_node(state: AgentState) -> AgentState:
                     status_data = get_backend_status.invoke({})
                     pre_fetched_context += f"\n[REAL_TIME_BACKEND_STATUS]\n{status_data}\n[/REAL_TIME_BACKEND_STATUS]\n"
                 else:
-                    print(f"[Agent] Rejecting status query from unauthorized user: {effective_user_id} (segment: {user_segment})")
+                    print(f"[Agent] Rejecting status query from unauthorized user: {_sanitize_message(effective_user_id)} (segment: {user_segment})")
                     response = "Maaf, Anda tidak memiliki akses (role: superadmin) untuk melihat informasi status sistem backend."
                     return {"messages": [AIMessage(content=response)], "final_response": response}
             
@@ -383,6 +512,7 @@ def complex_task_node(state: AgentState) -> AgentState:
                     f"Sampaikan data ini dalam format yang rapi dan mudah dibaca oleh pengguna. \n"
                     f"Jika ada komponen yang error atau tidak terhubung, sampaikan dengan jujur."
                 )
+                prompt = _truncate_prompt(prompt)
                 res = llm.invoke([HumanMessage(content=prompt)])
                 response = res.content
                 return {"messages": [AIMessage(content=response)], "final_response": response}
@@ -401,6 +531,7 @@ def complex_task_node(state: AgentState) -> AgentState:
                     f"Waktu saat ini: {pre_fetched_context}\n\n"
                     f"Jawab dengan informasi waktu yang akurat ini."
                 )
+                prompt = _truncate_prompt(prompt)
                 res = llm.invoke([HumanMessage(content=prompt)])
                 response = res.content
                 return {"messages": [AIMessage(content=response)], "final_response": response}
@@ -420,15 +551,16 @@ def complex_task_node(state: AgentState) -> AgentState:
             
             if user_segment in ["ghs", "superadmin"]:
                 ghs_rules_detected = detect_ghs_rules_keywords(last_user_msg)
-            if user_segment == "superadmin":
+            if user_segment in ["superadmin", "kantor"]:
                 memory_detected = detect_memory_keywords(last_user_msg)
-                knowledge_detected = detect_knowledge_keywords(last_user_msg)
                 kantor_detected = detect_kantor_keywords(last_user_msg)
+            if user_segment == "superadmin":
+                knowledge_detected = detect_knowledge_keywords(last_user_msg)
                 keluarga_detected = detect_keluarga_keywords(last_user_msg)
                 contact_detected = detect_contact_keywords(last_user_msg)
             
             # Base/Public tools (accessible by everyone)
-            tools = [get_current_time, search_web, summarize_url, get_backend_status]
+            tools = [get_current_time, search_web, summarize_url, search_social_media, get_backend_status]
             
             # Tambahkan tools dinamis dari mcp-unified
             try:
@@ -452,6 +584,12 @@ def complex_task_node(state: AgentState) -> AgentState:
                     tools.extend([manage_family_reminders, get_family_location])
                 if keyword_detected:
                     tools.append(search_mcp_knowledge)
+                    # QUICK WIN #2: Aktifkan legal analysis tools saat keyword regulasi muncul.
+                    # Sebelumnya tools ini ada di MCP Unified tapi tidak pernah diekspos ke bot.
+                    if legal_evaluate_doctrine_tool:
+                        tools.append(legal_evaluate_doctrine_tool)
+                    if legal_analyze_dependencies_tool:
+                        tools.append(legal_analyze_dependencies_tool)
                 if ghs_rules_detected:
                     tools.extend([
                         sync_ghs_document, get_ghs_dues, update_ghs_dues, get_ronda_schedule, update_ghs_ronda, get_ghs_announcements, add_ghs_announcement, sync_supabase_to_ghs,
@@ -462,8 +600,16 @@ def complex_task_node(state: AgentState) -> AgentState:
                     find_contact_by_name, get_recent_messages,
                     get_meeting_agenda, get_disposisi_status
                 ])
+                # FASE 2: Pengguna kantor memiliki akses ke memori persisten lintas sesi
+                if memory_detected:
+                    tools.extend([search_ltm_memory, list_durable_memory, search_whatsapp_memory])
                 if keyword_detected:
                     tools.append(search_mcp_knowledge)
+                    # Pengguna kantor juga mendapat akses legal tools untuk evaluasi draf regulasi & doktrin
+                    if legal_evaluate_doctrine_tool:
+                        tools.append(legal_evaluate_doctrine_tool)
+                    if legal_analyze_dependencies_tool:
+                        tools.append(legal_analyze_dependencies_tool)
             elif user_segment == "keluarga":
                 tools.extend([
                     search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,
@@ -481,7 +627,11 @@ def complex_task_node(state: AgentState) -> AgentState:
                     ])
                 if ghs_rules_detected:
                     tools.append(search_ghs_rules)
-                 
+
+            # Public Knowledge RAG Tool: tersedia untuk seluruh pengguna jika berkaitan dengan regulasi/evaluasi
+            if keyword_detected and search_mcp_knowledge not in tools:
+                tools.append(search_mcp_knowledge)
+
             # Agent Caching
             cache_key = f"{user_segment}_{hash((keyword_detected, ghs_rules_detected, memory_detected, knowledge_detected, kantor_detected, keluarga_detected, contact_detected))}"
             if cache_key in _agent_cache:
@@ -610,7 +760,7 @@ async def generate_briefing(context: str = None) -> str:
     llm = ChatOpenAI(api_key=api_key, model="gpt-4o", temperature=0.7, timeout=30, max_retries=2)
     
     try:
-        # PATCH STABILITAS P1: ainvoke agar tidak block event loop FastAPI
+        prompt = _truncate_prompt(prompt)
         res = await llm.ainvoke([HumanMessage(content=prompt)])
         return res.content.strip()
     except Exception as e:
@@ -692,9 +842,7 @@ async def run_orchestrator(
             initial_messages,
             max_tokens=4000, 
             strategy="last",
-            token_counter=lambda msgs: sum(token_manager.count_tokens(m.content or "") for m in msgs),
-            include_system=True,
-            start_on="human"
+            token_counter=lambda msgsges: sum(token_manager.count_tokens(m.content or "") for m in msgsges)
         )
         if trimmed_messages:
             initial_messages = trimmed_messages

@@ -1,0 +1,43 @@
+# ==============================================================================
+# Prometheus Alerting Rules for SATRIA WhatsApp AI Co-Pilot & MCP Adapter
+# Monitors Circuit Breaker health, timeout spikes, and downstream degradation.
+# ==============================================================================
+
+groups:
+  - name: satria_circuit_breaker_alerts
+    rules:
+      # Alert 1: Circuit OPEN > 5 minutes (Downstream Persistent Outage)
+      - alert: SatriaCircuitBreakerOpenLong
+        expr: satria_circuit_breaker_open_duration_seconds > 300
+        for: 1m
+        labels:
+          severity: critical
+          tier: satria_whatsapp
+          component: mcp_adapter
+        annotations:
+          summary: "Circuit breaker for tool '{{ $labels.tool }}' has been OPEN > 5 minutes"
+          description: "Perkakas '{{ $labels.tool }}' pada SATRIA WhatsApp Adapter berada dalam status OPEN selama {{ $value }} detik. Layanan downstream terdegradasi dan pengguna dilayani oleh cache data statis cadangan."
+          runbook_url: "https://github.com/asepsafrudin/mcp-universal-agent-system/blob/main/docs/02-architecture/10-satria-mcp-adapter-and-resilience.md"
+
+      # Alert 2: High Failure Rate on SATRIA Tools
+      - alert: SatriaToolHighFailureRate
+        expr: rate(satria_tool_execution_total{status=~"timeout|error"}[5m]) / rate(satria_tool_execution_total[5m]) > 0.3
+        for: 2m
+        labels:
+          severity: warning
+          tier: satria_whatsapp
+          component: mcp_adapter
+        annotations:
+          summary: "High failure rate (> 30%) on SATRIA tool '{{ $labels.tool }}'"
+          description: "Tingkat kegagalan perkakas '{{ $labels.tool }}' melampaui 30% dalam jendela 5 menit terakhir. Periksa konektivitas jaringan atau beban PostgreSQL/pgvector."
+
+      # Alert 3: Prolonged High Latency Execution
+      - alert: SatriaToolExecutionLatencyHigh
+        expr: satria_tool_execution_duration_seconds > 5.0
+        for: 3m
+        labels:
+          severity: warning
+          tier: satria_whatsapp
+        annotations:
+          summary: "Tool '{{ $labels.tool }}' latency exceeded 5 seconds"
+          description: "Latensi eksekusi tool '{{ $labels.tool }}' saat ini mencapai {{ $value }}s, mendekati batas toleransi watchdog WhatsApp Baileys."

@@ -1,0 +1,18 @@
+[Unit]
+Description=PUU Korespondensi - Cloudflare Named Tunnel (puu.supd2.net -> localhost:3005)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aseps
+WorkingDirectory=/home/aseps/MCP/workspace/korespondensi-server
+ExecStart=/home/aseps/MCP/workspace/DASHTU-SUPD-II/cloudflared tunnel run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+Restart=always
+RestartSec=5
+EnvironmentFile=/home/aseps/MCP/workspace/korespondensi-server/.env
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

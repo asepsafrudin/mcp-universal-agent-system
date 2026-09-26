@@ -46,9 +46,9 @@ curl http://localhost:8000/health
 ## 🏗️ System Overview
 
 ```mermaid
-graph LR
-    User[User/IDE] ➔ Hub[MCP Unified Hub] ➔ Services[Services & Tools]
-    Hub ➔ LTM[(Long-Term Memory)]
+flowchart LR
+    User["User/IDE"] --> Hub["MCP Unified Hub"] --> Services["Services & Tools"]
+    Hub --> LTM[("Long-Term Memory")]
 ```
 
 📖 **Detail Arsitektur**: Lihat Master Diagram di [**02-architecture/01-system-overview.md**](./02-architecture/01-system-overview.md)
@@ -64,6 +64,7 @@ graph LR
 | Working Memory | ✅ Redis | [`02-architecture/`](./02-architecture/) |
 | Security Hardening | ✅ Phase 1 Complete | [`04-operations/security.md`](./04-operations/security.md) |
 | Task System | ✅ Active | [`03-development/task-system.md`](./03-development/task-system.md) |
+| SATRIA MCP Adapter | ✅ Active & Benchmarked | [`02-architecture/10-satria-mcp-adapter-and-resilience.md`](./02-architecture/10-satria-mcp-adapter-and-resilience.md) |
 
 ---
 

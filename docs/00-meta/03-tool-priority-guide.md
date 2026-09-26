@@ -34,6 +34,11 @@ Gunakan untuk mencari referensi dokumen dan data historis.
 - **Parsing**: `ocr/parse_document(file_path)`
 - **Ingest**: `knowledge_ingest_text(content, doc_id='surat_xxx')`
 
+### 6. Microsoft Agent Framework (MAF Core Engine)
+- **Orkestrasi Task**: `MAFCodeAgent(workspace).execute_task(prompt)`
+- **Bidirectional Server**: `agent.as_mcp_server()` untuk expose sub-agen ke IDE/klien eksternal
+- **Multi-Channel**: `MultiChannelRouter.dispatch(message)` untuk perutean lintas Telegram, WhatsApp, Web
+
 ---
 
 ## 🧠 Pola Rantai Tool (Tool Chaining)
@@ -75,9 +80,9 @@ semantic_analyze_file(filepath) ➔ get_code_context(filepath, line) ➔ replace
 - [Agent Operational Rules (WAJIB patuhi)](./02-agent-operational-rules.md) — terutama § Definisi Agent Persona + Tiered Source of Truth
 - [Documentation Standards](./01-documentation-standards.md) — format markdown & kebab-case
 - [Project Conventions](./04-project-conventions.md) — storage isolation + env variables
-- [OpenHands Work Standard](./03-openhands-work-standard.md) — delegasi ke OpenHands
+- [TASK-132: MAF Migration Plan](../../tasks/01_active/TASK-132-maf-migration-openhands-replacement.md) — arsitektur MAF
 
 ---
 
-*Versi: 1.0 | Terakhir Diperbarui: 2026-07-07 (tambah footer + Dokumen Terkait)*
+*Versi: 2.0 | Terakhir Diperbarui: 2026-09-24 (Integrasi Microsoft Agent Framework / MAF Core)*
 

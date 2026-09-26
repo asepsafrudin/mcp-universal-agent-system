@@ -6,15 +6,18 @@ Allows seamless switching between local WSL2 Ollama and remote Google Colab GPU 
 
 import argparse
 import os
+from pathlib import Path
 import re
 import sys
 import time
-from pathlib import Path
 import urllib.request
 import urllib.error
 import json
 
-ENV_AI_FILE = Path("/home/aseps/MCP/config/env/.env.ai")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+ENV_AI_FILE = PROJECT_ROOT / "config" / "env" / ".env.ai"
 DEFAULT_LOCAL_URL = "http://localhost:11434"
 
 def get_current_ollama_url() -> str:
@@ -30,41 +33,59 @@ def get_current_ollama_url() -> str:
     return DEFAULT_LOCAL_URL
 
 def test_endpoint(url: str, timeout: int = 5) -> dict:
-    """Test if Ollama endpoint is reachable and list models."""
+    """Test if Transformers/vLLM/OpenAI or Ollama endpoint is reachable and list models."""
     url = url.rstrip("/")
-    tags_url = f"{url}/api/tags"
     start_time = time.time()
     
-    try:
-        req = urllib.request.Request(
-            tags_url,
-            headers={"User-Agent": "MCP-Unified-Runtime-Switcher/1.0"}
-        )
-        with urllib.request.urlopen(req, timeout=timeout) as response:
-            latency_ms = round((time.time() - start_time) * 1000, 2)
-            if response.status == 200:
-                data = json.loads(response.read().decode("utf-8"))
-                models = [m.get("name") for m in data.get("models", [])]
-                return {
-                    "healthy": True,
-                    "latency_ms": latency_ms,
-                    "models": models,
-                    "error": None
-                }
-    except Exception as e:
-        latency_ms = round((time.time() - start_time) * 1000, 2)
-        return {
-            "healthy": False,
-            "latency_ms": latency_ms,
-            "models": [],
-            "error": str(e)
-        }
-    return {"healthy": False, "latency_ms": 0, "models": [], "error": "Unknown status"}
+    # 1. Try OpenAI-compatible / vLLM / HuggingFace endpoint (/v1/models)
+    for path, is_v1 in [("/v1/models", True), ("/api/tags", False), ("/health", False)]:
+        probe_url = f"{url}{path}"
+        try:
+            req = urllib.request.Request(
+                probe_url,
+                headers={"User-Agent": "MCP-Unified-Runtime-Switcher/1.0", "Accept": "application/json"}
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                latency_ms = round((time.time() - start_time) * 1000, 2)
+                if response.status == 200:
+                    try:
+                        data = json.loads(response.read().decode("utf-8"))
+                        if is_v1 and "data" in data:
+                            models = [m.get("id") for m in data.get("data", [])]
+                            backend = "HuggingFace / vLLM (OpenAI-compatible)"
+                        elif "models" in data:
+                            models = [m.get("name") for m in data.get("models", [])]
+                            backend = "Ollama / Model Server"
+                        else:
+                            models = []
+                            backend = "HuggingFace Service"
+                    except Exception:
+                        models = []
+                        backend = "HTTP Service"
+
+                    return {
+                        "healthy": True,
+                        "latency_ms": latency_ms,
+                        "models": models,
+                        "backend": backend,
+                        "error": None
+                    }
+        except Exception as e:
+            continue
+
+    latency_ms = round((time.time() - start_time) * 1000, 2)
+    return {
+        "healthy": False,
+        "latency_ms": latency_ms,
+        "models": [],
+        "backend": "None",
+        "error": "HTTP Error / Endpoint belum aktif di Colab"
+    }
 
 ENV_OPENHANDS_FILE = Path("/home/aseps/MCP/config/env/.env.openhands")
 
 def update_env_file(new_url: str) -> bool:
-    """Update OLLAMA_URL in .env.ai and OpenHands LLM backend in .env.openhands."""
+    """Update OLLAMA_URL / LLM backend in .env.ai and OpenHands LLM backend in .env.openhands."""
     if not ENV_AI_FILE.exists():
         print(f"❌ Error: File not found: {ENV_AI_FILE}")
         return False
@@ -91,40 +112,50 @@ def update_env_file(new_url: str) -> bool:
         oh_content = re.sub(r"^OH_LLM_API_BASE=.*$", f"OH_LLM_API_BASE={api_base}", oh_content, flags=re.MULTILINE)
         oh_content = re.sub(r"^LLM_API_BASE=.*$", f"LLM_API_BASE={api_base}", oh_content, flags=re.MULTILINE)
         
-        # In Colab/Local Ollama mode, set model to Qwen Coder
-        if "localhost" in new_url or "127.0.0.1" in new_url or "trycloudflare" in new_url:
-            oh_content = re.sub(r"^OH_LLM_MODEL=.*$", "OH_LLM_MODEL=ollama/qwen2.5-coder:7b", oh_content, flags=re.MULTILINE)
-            oh_content = re.sub(r"^OPENHANDS_LLM_MODEL=.*$", "OPENHANDS_LLM_MODEL=ollama/qwen2.5-coder:7b", oh_content, flags=re.MULTILINE)
-            oh_content = re.sub(r"^OH_LLM_API_KEY=.*$", "OH_LLM_API_KEY=ollama", oh_content, flags=re.MULTILINE)
-            oh_content = re.sub(r"^LLM_API_KEY=.*$", "LLM_API_KEY=ollama", oh_content, flags=re.MULTILINE)
-            
         ENV_OPENHANDS_FILE.write_text(oh_content, encoding="utf-8")
         print("   🔗 Konfigurasi OpenHands (.env.openhands) otomatis disinkronkan ke endpoint GPU!")
 
     return True
 
 def print_status():
-    """Print current runtime configuration and health."""
+    """Print current runtime configuration and health for HuggingFace/Transformers/LLM and Serena."""
     current_url = get_current_ollama_url()
     mode = "Local WSL2" if ("localhost" in current_url or "127.0.0.1" in current_url) else "Remote Google Colab (Fixed Domain)"
     
-    print("\n" + "=" * 60)
-    print("📊 STATUS RUNTIME MCP UNIFIED & SERENA")
-    print("=" * 60)
-    print(f"🔹 Mode Aktif   : {mode}")
-    print(f"🔹 Endpoint URL : {current_url}")
-    print("🔹 Testing Connection...")
+    print("\n" + "=" * 65)
+    print("📊 STATUS DUAL GPU RUNTIME (TRANSFORMERS / HF & SERENA)")
+    print("=" * 65)
+    print(f"🔹 Mode Aktif         : {mode}")
+    print(f"🔹 LLM/Model Endpoint : {current_url}")
     
+    # 1. Check HuggingFace / Transformers / Model Endpoint
     health = test_endpoint(current_url)
     if health["healthy"]:
-        print(f"✅ Status       : ONLINE (Latency: {health['latency_ms']} ms)")
-        print(f"📦 Model Terpasang ({len(health['models'])}):")
-        for m in health["models"]:
-            print(f"   • {m}")
+        print(f"✅ Model Server Status: ONLINE ({health.get('backend', 'Active')}, Latency: {health['latency_ms']} ms)")
+        if health["models"]:
+            print(f"📦 Model Terpasang ({len(health['models'])}):")
+            for m in health["models"]:
+                print(f"   • {m}")
     else:
-        print(f"❌ Status       : OFFLINE / UNREACHABLE")
-        print(f"⚠️ Detail Error : {health['error']}")
-    print("=" * 60 + "\n")
+        print(f"ℹ️  Model Server Status: OFFLINE / Menunggu Service di Colab")
+        print(f"⚠️  Detail Error       : {health['error']}")
+        
+    # 2. Check Serena
+    print("-" * 65)
+    try:
+        from scripts.serena_health_check import check_sse_handshake, _read_env
+        serena_url = _read_env("SERENA_SSE_URL", "https://serena.supd2.net/sse")
+        serena_token = _read_env("SERENA_API_TOKEN", "")
+        print(f"🔹 Serena Endpoint    : {serena_url}")
+        s_status = check_sse_handshake(serena_url, serena_token)
+        if s_status.alive:
+            print(f"✅ Serena Status      : ONLINE (Latency: {s_status.latency_ms} ms, Auth: Valid)")
+        else:
+            print(f"❌ Serena Status      : OFFLINE ({s_status.error})")
+    except Exception as e:
+        print(f"⚠️ Serena Check       : Tidak dapat dicek ({e})")
+
+    print("=" * 65 + "\n")
 
 def main():
     parser = argparse.ArgumentParser(description="Switch MCP Ollama Runtime between Local and Colab Remote")

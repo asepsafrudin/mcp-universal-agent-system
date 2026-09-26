@@ -1,12 +1,18 @@
 {
-  "last_updated": "2026-08-28T09:40:00+07:00",
+  "last_updated": "2026-09-24T16:15:00+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
-      "id": "TASK-120",
-      "title": "Integrasi LangGraph ke Agentic IDE (Hybrid Router)",
-      "file": "tasks/01_active/TASK-120-langgraph-ide-integration.md",
-      "progress": "100% (subtask A-J selesai, menunggu final review/Supervisor)"
+      "id": "TASK-108",
+      "title": "Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)",
+      "file": "tasks/01_active/TASK-108-waha-to-baileys-migration.md",
+      "progress": "108-A..D selesai + review-fix + DB wiring (opsi A); 108-E verifikasi 3 hari berjalan"
+    },
+    {
+      "id": "TASK-109",
+      "title": "Audit Keamanan Komprehensif DASHTU-SUPD-II",
+      "file": "tasks/01_active/TASK-109-audit-dashtu-supd-ii.md",
+      "progress": "ACTIVE (Audit temuan auth & broken access control selesai, menunggu mitigasi JWT)"
     },
     {
       "id": "TASK-034",
@@ -67,15 +73,75 @@
       "title": "Refaktor MCP Unified Registry & Discovery (Fix F-08)",
       "file": "tasks/04_backlog/TASK-106-refactor-mcp-unified-registry.md",
       "progress": "0%"
-    },
-    {
-      "id": "TASK-108",
-      "title": "Migrasi Tugas Rutin WAHA \u2192 Baileys (Konsolidasi Gateway)",
-      "file": "tasks/01_active/TASK-108-waha-to-baileys-migration.md",
-      "progress": "108-A..D selesai + review-fix + DB wiring (opsi A); 108-E verifikasi 3 hari berjalan"
     }
   ],
   "completed_tasks": [
+    {
+      "id": "TASK-134",
+      "title": "Implementasi Autonomous Coder & Output Engine (MAF-Based)",
+      "file": "tasks/02_completed/TASK-134-autonomous-coder-and-output-engine-maf.md",
+      "progress": "100% (Selesai: Kontrak Pydantic, Middleware Allowlist/No-Sudo, Sandbox Deterministik, SATRIA Report Service, 3 MCP Tools, 6/6 Tests Passed)"
+    },
+    {
+      "id": "TASK-133",
+      "title": "Implementasi Dual-Track Legal Agent Framework (Perancang PUU & Analis Hukum) di atas Microsoft Agent Framework (MAF)",
+      "file": "tasks/02_completed/TASK-133-dual-track-legal-agent-framework-maf.md",
+      "progress": "100% (Selesai: Fase 1 Core & Intent Router, Fase 2 Track A Drafting Suite, Fase 3 Track B Advocacy Suite, Fase 4 Bidirectional MCP & 7/7 Test Suites Passed)"
+    },
+    {
+      "id": "TASK-132",
+      "title": "Migrasi & Penggantian OpenHands dengan Microsoft Agent Framework (MAF)",
+      "file": "tasks/02_completed/TASK-132-maf-migration-openhands-replacement.md",
+      "progress": "100% (Selesai: MAF Core, Bidirectional MCP, Code Agent, Multi-Channel Router, Decommissioning & Hygiene Verified)"
+    },
+    {
+      "id": "TASK-131",
+      "title": "Implementasi Legal-Agent Taksonomi 7 Pilar DIM v2.0 & AST Structural Transformation",
+      "file": "tasks/02_completed/TASK-131-legal-agent-7-pilar-dim-v2-implementation.md",
+      "progress": "100% (Selesai: 7 Pilar DIM v2.0, AST Structural Transformation & MCP Integration)"
+    },
+    {
+      "id": "TASK-130",
+      "title": "Legal Agent Tier 2 Dynamic Vector RAG Pipeline & Judicial Precedents Knowledge Ingestor",
+      "file": "tasks/02_completed/TASK-130-legal-agent-tier2-vector-rag-pipeline.md",
+      "progress": "100% (Selesai: Ingestor Tier 2, Putusan MA/MK, MCP Search Precedents & 100% Pass Tests)"
+    },
+    {
+      "id": "TASK-129",
+      "title": "Integrasi Serena MCP Engine ke dalam Legal Agent Suite (Policy-as-Code & AST Normative Intelligence)",
+      "file": "tasks/02_completed/TASK-129-serena-legal-agent-integration.md",
+      "progress": "100% (Selesai: PaC Real-AST Verification, Cross-Article Dependency Tree, & Safe Clause Patching)"
+    },
+    {
+      "id": "TASK-128",
+      "title": "Roadmap Sinergi Ekosistem MCP Tools untuk Penguatan Legal Agent",
+      "file": "tasks/02_completed/TASK-128-legal-agent-ecosystem-synergy-roadmap.md",
+      "progress": "100% (Subtasks 128-A s/d 128-G selesai diimplementasikan & diverifikasi)"
+    },
+    {
+      "id": "TASK-127",
+      "title": "Peningkatan Logika Berpikir Legal-Agent: Multi-Dimension Reasoning Graph, Doctrine & Precedent Memory",
+      "file": "tasks/02_completed/TASK-127-legal-agent-doctrine-reasoning-graph.md",
+      "progress": "100% (Subtask 127-A s/d 127-E selesai, verifikasi live sukses pada PP 24/2026 & Perbup ADD No.1/2026)"
+    },
+    {
+      "id": "TASK-126",
+      "title": "Cron Job Pemantau Update Peraturan Baru (2025–2026) di Peraturan BPK",
+      "file": "tasks/02_completed/TASK-126-cron-monitor-peraturan-bpk.md",
+      "progress": "100% (Subtasks 126-A s/d 126-E selesai, eksekusi perdana sukses & cron job 5-harian aktif)"
+    },
+    {
+      "id": "TASK-125",
+      "title": "Serena Symbol-Level Indexing & 3-Layer Redis Cache Architecture",
+      "file": "tasks/02_completed/TASK-125-serena-symbol-cache-redis.md",
+      "progress": "100% (Subtask 125-A s/d 125-F selesai, 7/7 tests passed)"
+    },
+    {
+      "id": "TASK-120",
+      "title": "Integrasi LangGraph ke Agentic IDE (Hybrid Router)",
+      "file": "tasks/02_completed/TASK-120-langgraph-ide-integration.md",
+      "progress": "100% (Subtask A-K selesai, hybrid router terintegrasi di mcp-unified & tested)"
+    },
     {
       "id": "TASK-123",
       "title": "Serena Symbol Indexer & Code Knowledge Graph Integration untuk OpenHands",

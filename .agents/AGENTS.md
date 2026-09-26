@@ -208,6 +208,24 @@ Untuk mencegah tugas terjadwal yang tumpang tindih (*resource contention*) atau 
 
 ---
 
-*Versi Aturan: 2.5 | Diperbarui Sejak: 2026-08-10 (Protokol #5 diperbarui untuk standardisasi Mode Hybrid SQLite-vec & Skrip Sinkronisasi)*
+## 📊 10. Protokol Visualisasi Diagram & Artefak Canvas (Wajib)
+
+Untuk menjaga kenyamanan visual pengguna dan mencegah tampilan kode mentah (*raw code*) di kolom chat IDE yang tidak mendukung rendering langsung:
+
+### 1. Larangan Dump Kode Mentah Mermaid di Kolom Chat
+- **DILARANG** mencetak diagram Mermaid kompleks sebagai kode mentah langsung di teks obrolan (*chat bubble*) tanpa menyediakan artefak canvas.
+- Jika ringkasan alur dibutuhkan di teks obrolan, gunakan representasi visual **Unicode Box-Drawing Art** yang langsung terbaca.
+
+### 2. Pembuatan Artefak Canvas Otomatis (Wajib)
+- Setiap kali Agent menghasilkan laporan arsitektur, diagram alur (*flowchart*), ERD, urutan proses (*sequence diagram*), atau representasi grafis lainnya, Agent **WAJIB** membuat dokumen artefak markdown (`.md`) dengan metadata `UserFacing: true`.
+- Lokasi artefak: `<appDataDir>/brain/<conversation-id>/<nama_diagram>.md`.
+- File artefak tersebut akan otomatis membuka panel **Canvas / Artifacts** di IDE, sehingga diagram Mermaid ter-render secara grafis, interaktif, dan rapi.
+
+### 3. Alternatif Viewer HTML Standar (Opsional)
+- Untuk diagram interaktif mandiri yang memerlukan fitur *zoom/pan*, simpan salinan dokumen visual ke `storage/reports/<nama_diagram>.html` menggunakan pustaka Mermaid.js mandiri.
+
+---
+
+*Versi Aturan: 2.6 | Diperbarui Sejak: 2026-09-02 (Penambahan Protokol #10: Standarisasi Visualisasi Diagram & Artefak Canvas)*
 
 

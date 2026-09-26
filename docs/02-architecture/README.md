@@ -11,11 +11,12 @@ Dokumentasi arsitektur untuk MCP Unified Server mencakup system design, data flo
 | [`03-dependency-rules.md`](./03-dependency-rules.md) | Aturan dependensi antar komponen |
 | [`04-browser-orchestrator.md`](./04-browser-orchestrator.md) | Arsitektur integrasi Browser Orchestrator (Playwright & agent-browser) |
 | [`05-ide-langgraph-agent.md`](./05-ide-langgraph-agent.md) | Arsitektur IDE Hybrid Router berbasis LangGraph |
+| [`10-satria-mcp-adapter-and-resilience.md`](./10-satria-mcp-adapter-and-resilience.md) | Arsitektur SATRIA MCP Client Adapter, Circuit Breaker, & Prometheus Telemetri |
 
 ## 🏗️ System Overview
 
 ```mermaid
-graph TD
+flowchart TD
     subgraph "Layer 4: Agents (Decision)"
         A1[Code Agent]
         A2[Research Agent]

@@ -38,6 +38,14 @@
       "description": "System-reserved utility port"
     },
     {
+      "port": 3005,
+      "protocol": "tcp",
+      "service": "korespondensi-frontend",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/korespondensi-server/frontend",
+      "description": "Frontend web interface for Korespondensi management (Vite + React)"
+    },
+    {
       "port": 5432,
       "protocol": "tcp",
       "service": "postgresql-main",
@@ -176,10 +184,10 @@
     {
       "port": 8108,
       "protocol": "tcp",
-      "service": "mcp-bridge-openhands",
+      "service": "maf-bidirectional-server",
       "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/openhands_server.py",
-      "description": "Modular MCP OpenHands Bridge Server (SSE/Stdio)"
+      "path": "/home/aseps/MCP/core/agent-framework/bidirectional_server.py",
+      "description": "Microsoft Agent Framework (MAF) Bidirectional Agent Server (SSE/Stdio) [Superseded OpenHands]"
     },
     {
       "port": 8109,
@@ -199,6 +207,10 @@
     }
   ],
   "reserved_ranges": [
+    {
+      "range": "8200-8220",
+      "purpose": "Serena MCP instance pool untuk multi-repo orchestration. Setiap instance = 1 project/repo aktif. Maks 21 instance bersamaan. Dikelola oleh core/mcp-unified/tools/serena/instance_pool.py"
+    },
     {
       "range": "44000-46000",
       "purpose": "Dynamic internal allocations for IDE Language Servers, debuggers, and internal proxies."

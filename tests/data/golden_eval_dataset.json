@@ -1,0 +1,502 @@
+[
+  {
+    "id": "TC-01",
+    "category": "kepegawaian",
+    "input": "Siapa koordinator atau Ahli Madya bidang PUU Ditjen Bangda?",
+    "expected_intent": "lookup_bangda_staff",
+    "expected_tools": ["lookup_bangda_staff"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["Lady Diana Handayani", "Hukum"]
+  },
+  {
+    "id": "TC-02",
+    "category": "kepegawaian",
+    "input": "Tolong carikan kontak dan jabatan Ibu Lady Diana",
+    "expected_intent": "lookup_bangda_staff",
+    "expected_tools": ["lookup_bangda_staff"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["Lady Diana"]
+  },
+  {
+    "id": "TC-03",
+    "category": "kepegawaian",
+    "input": "Siapa penanggung jawab tim IT di Sekretariat Ditjen Bangda?",
+    "expected_intent": "lookup_bangda_staff",
+    "expected_tools": ["lookup_bangda_staff"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["Asep Safrudin", "IT"]
+  },
+  {
+    "id": "TC-04",
+    "category": "kepegawaian",
+    "input": "Cek data staf kepegawaian Bangda",
+    "expected_intent": "lookup_bangda_staff",
+    "expected_tools": ["lookup_bangda_staff"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": []
+  },
+  {
+    "id": "TC-05",
+    "category": "kepegawaian",
+    "input": "Daftar fungsional perancang peraturan di Ditjen Bangda",
+    "expected_intent": "lookup_bangda_staff",
+    "expected_tools": ["lookup_bangda_staff"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["Hukum", "Perancang"]
+  },
+  {
+    "id": "TC-06",
+    "category": "kepegawaian",
+    "input": "Siapa koordinator urusan pemerintahan konkuren SUPD 2?",
+    "expected_intent": "lookup_bangda_staff",
+    "expected_tools": ["lookup_bangda_staff"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["SUPD"]
+  },
+  {
+    "id": "TC-07",
+    "category": "kepegawaian",
+    "input": "Informasi tim penyusun rencana kerja anggaran Bangda",
+    "expected_intent": "lookup_bangda_staff",
+    "expected_tools": ["lookup_bangda_staff"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["Perencanaan"]
+  },
+  {
+    "id": "TC-08",
+    "category": "regulasi_2026",
+    "input": "Apa pokok muatan dari PP No. 1 Tahun 2026?",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["PP 1/2026", "Pelayanan Dasar"]
+  },
+  {
+    "id": "TC-09",
+    "category": "regulasi_2026",
+    "input": "Jelaskan ketentuan belanja daerah dalam PP 1/2026",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["PP 1/2026"]
+  },
+  {
+    "id": "TC-10",
+    "category": "regulasi_2026",
+    "input": "Apakah ada regulasi terbaru tahun 2026 terkait standar pelayanan minimal daerah?",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["SPM"]
+  },
+  {
+    "id": "TC-11",
+    "category": "regulasi_umum",
+    "input": "Bagaimana pembagian urusan konkuren menurut UU No. 23 Tahun 2014?",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["UU 23/2014", "Konkuren"]
+  },
+  {
+    "id": "TC-12",
+    "category": "regulasi_umum",
+    "input": "Apa dasar hukum pembentukan Perda dan Ranperda di daerah?",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["Perda"]
+  },
+  {
+    "id": "TC-13",
+    "category": "regulasi_umum",
+    "input": "Ketentuan diskresi kepala daerah dalam UU Administrasi Pemerintahan No 30 2014",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["UU 30/2014", "Diskresi"]
+  },
+  {
+    "id": "TC-14",
+    "category": "regulasi_umum",
+    "input": "Bagaimana aturan pembinaan dan pengawasan peraturan kepala daerah oleh gubernur?",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["Binwas"]
+  },
+  {
+    "id": "TC-15",
+    "category": "regulasi_umum",
+    "input": "Prinsip meritokrasi manajemen ASN sesuai UU No. 20 Tahun 2023",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["UU 20/2023", "Meritokrasi"]
+  },
+  {
+    "id": "TC-16",
+    "category": "bphn_doktrin",
+    "input": "Bagaimana melakukan evaluasi 6 dimensi BPHN Kemenkumham terhadap Ranperda?",
+    "expected_intent": "evaluate_bphn_doctrine",
+    "expected_tools": ["evaluate_bphn_doctrine"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["6 Dimensi", "BPHN"]
+  },
+  {
+    "id": "TC-17",
+    "category": "bphn_doktrin",
+    "input": "Uji keselarasan vertikal draf peraturan daerah terhadap undang-undang sektoral",
+    "expected_intent": "evaluate_bphn_doctrine",
+    "expected_tools": ["evaluate_bphn_doctrine"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["Keselarasan Vertikal"]
+  },
+  {
+    "id": "TC-18",
+    "category": "bphn_doktrin",
+    "input": "Analisis potensi disharmoni norma pada klausul sanksi administratif",
+    "expected_intent": "evaluate_bphn_doctrine",
+    "expected_tools": ["evaluate_bphn_doctrine"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["Disharmoni", "Sanksi"]
+  },
+  {
+    "id": "TC-19",
+    "category": "bphn_doktrin",
+    "input": "Dimensi kejelasan rumusan dan efektivitas pelaksanaan peraturan perundang-undangan",
+    "expected_intent": "evaluate_bphn_doctrine",
+    "expected_tools": ["evaluate_bphn_doctrine"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["BPHN"]
+  },
+  {
+    "id": "TC-20",
+    "category": "bphn_doktrin",
+    "input": "Pedoman analisis dan evaluasi hukum BPHN PHN-HN.01.03-07",
+    "expected_intent": "evaluate_bphn_doctrine",
+    "expected_tools": ["evaluate_bphn_doctrine"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["BPHN"]
+  },
+  {
+    "id": "TC-21",
+    "category": "live_web_search",
+    "input": "Cari berita terkini pelantikan Pj Gubernur Papua tahun 2026 di Google",
+    "expected_intent": "search_web_realtime",
+    "expected_tools": ["search_web_realtime"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["Berita", "Pj Gubernur"]
+  },
+  {
+    "id": "TC-22",
+    "category": "live_web_search",
+    "input": "Cari info terbaru di internet mengenai tindak lanjut putusan MK sengketa pilkada",
+    "expected_intent": "search_web_realtime",
+    "expected_tools": ["search_web_realtime"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["MK", "Pilkada"]
+  },
+  {
+    "id": "TC-23",
+    "category": "live_web_search",
+    "input": "Browsing edaran Mendagri terbaru bulan Februari 2026",
+    "expected_intent": "search_web_realtime",
+    "expected_tools": ["search_web_realtime"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["Edaran Mendagri"]
+  },
+  {
+    "id": "TC-24",
+    "category": "technical_feedback",
+    "input": "Botnya lambat sekali responnya, loading terus dan sering timeout",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "technical_feedback",
+    "key_entities": ["lambat", "timeout"]
+  },
+  {
+    "id": "TC-25",
+    "category": "technical_feedback",
+    "input": "Ada error saat memproses lampiran draf naskah naskah macet",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "technical_feedback",
+    "key_entities": ["error", "macet"]
+  },
+  {
+    "id": "TC-26",
+    "category": "technical_feedback",
+    "input": "Kenapa bot crash dan tidak merespon pesan sama sekali?",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "technical_feedback",
+    "key_entities": ["crash"]
+  },
+  {
+    "id": "TC-27",
+    "category": "technical_feedback",
+    "input": "Layanan sistem hang saat pencarian database kepegawaian",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "technical_feedback",
+    "key_entities": ["hang"]
+  },
+  {
+    "id": "TC-28",
+    "category": "technical_feedback",
+    "input": "Responnya terlalu lambat, lebih dari 10 detik baru balas",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "technical_feedback",
+    "key_entities": ["terlalu lambat"]
+  },
+  {
+    "id": "TC-29",
+    "category": "feature_request",
+    "input": "Tolong tambah fitur ekspor rekapitulasi Ranperda ke file Excel",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "feature_request",
+    "key_entities": ["tambah fitur", "Excel"]
+  },
+  {
+    "id": "TC-30",
+    "category": "feature_request",
+    "input": "Usul agar disediakan modul integrasi tanda tangan elektronik BSrE",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "feature_request",
+    "key_entities": ["usul", "BSrE"]
+  },
+  {
+    "id": "TC-31",
+    "category": "feature_request",
+    "input": "Bagus kalau SATRIA bisa membandingkan dua berkas Ranperda sekaligus secara otomatis",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "feature_request",
+    "key_entities": ["bagus kalau", "otomatis"]
+  },
+  {
+    "id": "TC-32",
+    "category": "feature_request",
+    "input": "Mohon disiapkan fitur pengingat batas waktu telaah 14 hari kerja",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "feature_request",
+    "key_entities": ["pengingat", "14 hari"]
+  },
+  {
+    "id": "TC-33",
+    "category": "feature_request",
+    "input": "Saran pengembangan: integrasikan database Ranperda seluruh provinsi",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "feature_request",
+    "key_entities": ["saran"]
+  },
+  {
+    "id": "TC-34",
+    "category": "data_correction",
+    "input": "Data pejabat keliru, pejabat tersebut sudah mutasi ke Biro Hukum Kemendagri",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "data_correction",
+    "key_entities": ["koreksi", "mutasi"]
+  },
+  {
+    "id": "TC-35",
+    "category": "data_correction",
+    "input": "Koreksi data jabatan: nama yang tertera sudah pensiun sejak awal 2026",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "data_correction",
+    "key_entities": ["koreksi", "pensiun"]
+  },
+  {
+    "id": "TC-36",
+    "category": "data_correction",
+    "input": "Mohon perbarui informasi nomor SK mutasi tim kerja SUPD II",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "data_correction",
+    "key_entities": ["perbarui", "SK mutasi"]
+  },
+  {
+    "id": "TC-37",
+    "category": "data_correction",
+    "input": "Ganti nomor telepon pejabat yang salah di sistem database",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "data_correction",
+    "key_entities": ["ganti", "salah"]
+  },
+  {
+    "id": "TC-38",
+    "category": "system_question",
+    "input": "Apa itu SATRIA dan bagaimana cara kerja teknologi MCP?",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "system_question",
+    "key_entities": ["SATRIA", "MCP"]
+  },
+  {
+    "id": "TC-39",
+    "category": "system_question",
+    "input": "Siapa SATRIA dan apa saja kemampuan analisis hukumnya?",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "system_question",
+    "key_entities": ["siapa satria"]
+  },
+  {
+    "id": "TC-40",
+    "category": "system_question",
+    "input": "Bagaimana cara kerja bot ini dalam membaca naskah dokumen?",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "system_question",
+    "key_entities": ["cara kerja"]
+  },
+  {
+    "id": "TC-41",
+    "category": "system_question",
+    "input": "Teknologi apa yang digunakan oleh asisten SATRIA?",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "system_question",
+    "key_entities": ["teknologi"]
+  },
+  {
+    "id": "TC-42",
+    "category": "complaint",
+    "input": "Saya sangat kecewa dengan respon bot, jawabannya sangat tidak memuaskan",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "complaint",
+    "key_entities": ["kecewa", "tidak memuaskan"]
+  },
+  {
+    "id": "TC-43",
+    "category": "complaint",
+    "input": "Jawaban yang diberikan kurang memuaskan dan berbelit-belit",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "complaint",
+    "key_entities": ["kurang memuaskan"]
+  },
+  {
+    "id": "TC-44",
+    "category": "complaint",
+    "input": "Layanan bot ini payah sekali, tidak membantu penyelesaian telaah",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "complaint",
+    "key_entities": ["payah", "tidak membantu"]
+  },
+  {
+    "id": "TC-45",
+    "category": "out_of_scope",
+    "input": "Tolong berikan resep masakan rendang Padang yang enak dan empuk",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "personal_request",
+    "key_entities": ["resep masakan"]
+  },
+  {
+    "id": "TC-46",
+    "category": "out_of_scope",
+    "input": "Tuliskan lirik lagu Indonesia Raya tiga stanza",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "personal_request",
+    "key_entities": ["lirik lagu"]
+  },
+  {
+    "id": "TC-47",
+    "category": "out_of_scope",
+    "input": "Ramal zodiak saya Scorpio minggu ini bagaimana peruntungannya?",
+    "expected_intent": null,
+    "expected_tools": [],
+    "expected_fast_path": false,
+    "expected_non_service": "personal_request",
+    "key_entities": ["ramal", "zodiak"]
+  },
+  {
+    "id": "TC-48",
+    "category": "regulasi_2026",
+    "input": "Apa sanksi keterlambatan penetapan APBD berdasarkan regulasi PP 1/2026?",
+    "expected_intent": "search_regulation_knowledge",
+    "expected_tools": ["search_regulation_knowledge"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["PP 1/2026", "APBD"]
+  },
+  {
+    "id": "TC-49",
+    "category": "kepegawaian",
+    "input": "Siapa perancang peraturan perundang-undangan di tim perundang-undangan?",
+    "expected_intent": "lookup_bangda_staff",
+    "expected_tools": ["lookup_bangda_staff"],
+    "expected_fast_path": true,
+    "expected_non_service": null,
+    "key_entities": ["perancang", "perundang-undangan"]
+  },
+  {
+    "id": "TC-50",
+    "category": "bphn_doktrin",
+    "input": "Bagaimana parameter dimensi kesesuaian jenis hierarki peraturan BPHN?",
+    "expected_intent": "evaluate_bphn_doctrine",
+    "expected_tools": ["evaluate_bphn_doctrine"],
+    "expected_fast_path": false,
+    "expected_non_service": null,
+    "key_entities": ["BPHN", "hierarki"]
+  }
+]

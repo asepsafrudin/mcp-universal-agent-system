@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-CLI Launcher for OpenHands Antigravity Bridge.
-Usage:
-    python scripts/run_openhands_antigravity.py --prompt "Task prompt here" [--title "Title"] [--conversation-id "UUID"] [--sync-walkthrough]
+CLI Launcher: Migrated from OpenHands to Microsoft Agent Framework (MAF).
+[DEPRECATED] OpenHands runtime is superseded by MAF (TASK-132).
+This launcher automatically forwards all tasks to MAFCodeAgent for backward compatibility.
 """
 import argparse
 import asyncio
@@ -10,51 +10,38 @@ import os
 import sys
 from pathlib import Path
 
-# Ensure repo and core/mcp-unified are in sys.path
+# Ensure repo root is on sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
-sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
 
-from integrations.openhands.bridge import get_openhands_bridge
-from integrations.openhands.context import get_antigravity_context
+from core.agent_framework.code_agent import MAFCodeAgent
 
 
 async def main_async(args: argparse.Namespace) -> int:
-    context = get_antigravity_context(
-        conversation_id=args.conversation_id,
-        workspace_dir=args.workspace,
-    )
+    print(f"⚠️ [DEPRECATION NOTICE] OpenHands runtime is deprecated in favor of Microsoft Agent Framework (MAF).")
+    print(f"🚀 [MAF Code Agent] Memulai tugas coding/refactoring...")
+    print(f"   📂 Workspace : {args.workspace}")
+    print(f"   🎯 Prompt    : {args.prompt[:100]}...\n")
 
-    print(f"🚀 [OpenHands Bridge] Memulai tugas...")
-    print(f"   📂 Workspace      : {context.workspace_dir}")
-    print(f"   💬 Conversation ID: {context.conversation_id}")
-    print(f"   📄 Artifact Dir   : {context.artifact_dir}")
-    print(f"   🎯 Prompt         : {args.prompt[:100]}...\n")
-
-    bridge = get_openhands_bridge()
-    bridge.workspace = context.workspace_dir
-
-    result = await bridge.execute_task(
+    agent = MAFCodeAgent(workspace_dir=Path(args.workspace))
+    result = await agent.execute_task(
         prompt=args.prompt,
-        title=args.title,
-        conversation_id=context.conversation_id,
+        title=args.title or "MAF Autonomous Coding Task",
         timeout_seconds=args.timeout,
-        sync_to_walkthrough=args.sync_walkthrough,
     )
 
-    print(f"\n✨ [OpenHands Bridge] Eksekusi Selesai!")
+    print(f"\n✨ [MAF Code Agent] Eksekusi Selesai!")
     print(f"   Status      : {result['status']}")
     print(f"   Durasi      : {result['duration_seconds']:.2f}s")
-    print(f"   Artefak File: {result['artifact_path']}\n")
     print("--- [Chat IDE Summary] ---")
-    print(result['chat_summary'])
+    print(result.get('chat_summary', 'Selesai.'))
     print("--------------------------\n")
 
-    return 0 if result['status'] in ("SUCCESS", "COMPLETED") else 1
+    return 0 if result['status'] == "COMPLETED" else 1
 
 
 def main():
-    parser = argparse.ArgumentParser(description="OpenHands Antigravity Bridge CLI")
+    parser = argparse.ArgumentParser(description="MAF Autonomous Coding CLI (formerly OpenHands)")
     parser.add_argument("--prompt", "-p", required=True, help="Task prompt or instruction")
     parser.add_argument("--title", "-t", default=None, help="Task title")
     parser.add_argument("--conversation-id", "-c", default=None, help="Antigravity conversation ID")

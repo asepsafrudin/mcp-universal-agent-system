@@ -9,11 +9,15 @@
 
 set -e
 
+# Nonaktifkan exit-on-error sementara untuk health check loop
+# (kita handle exit code secara manual)
+
 # Configuration
 PROJECT_ROOT="/home/aseps/MCP"
 SERENA_BIN="${PROJECT_ROOT}/.venv/bin/serena-mcp-server"
 PYTHON_BIN="${PROJECT_ROOT}/.venv/bin/python"
 AUDIT_SCRIPT="${PROJECT_ROOT}/scripts/serena_audit.py"
+HEALTH_SCRIPT="${PROJECT_ROOT}/scripts/serena_health_check.py"
 PID_FILE="/tmp/serena_mcp.pid"
 LOG_FILE="/tmp/serena_mcp.log"
 
@@ -73,15 +77,40 @@ start_server() {
     nohup "${SERENA_BIN}" start-mcp-server --transport sse --port 8009 --open-web-dashboard False > "${LOG_FILE}" 2>&1 &
     local new_pid=$!
     echo "${new_pid}" > "${PID_FILE}"
-    
-    sleep 2
-    if kill -0 "${new_pid}" 2>/dev/null; then
+
+    echo -e "${BLUE}⏳ Menunggu Serena siap (polling aktif, maks 90s)...${NC}"
+
+    # Readiness check aktif via serena_health_check.py (bukan sleep statis)
+    # Cek lokal SSE port 8009
+    local SERENA_LOCAL_URL="http://localhost:8009/sse"
+    local ready=false
+    set +e  # nonaktifkan exit-on-error selama polling
+    for i in $(seq 1 45); do
+        # Cek apakah proses masih hidup
+        if ! kill -0 "${new_pid}" 2>/dev/null; then
+            echo -e "${RED}❌ Proses PID ${new_pid} crash sebelum siap.${NC}"
+            echo -e "${RED}   Log terakhir:${NC}"
+            tail -n 15 "${LOG_FILE}"
+            rm -f "${PID_FILE}"
+            exit 1
+        fi
+        # HTTP polling ke endpoint
+        if "${PYTHON_BIN}" "${HEALTH_SCRIPT}" --url "${SERENA_LOCAL_URL}" --quiet 2>/dev/null; then
+            ready=true
+            break
+        fi
+        sleep 2
+    done
+    set -e  # aktifkan kembali exit-on-error
+
+    if [ "${ready}" = "true" ]; then
         echo -e "${GREEN}✅ Serena MCP Server successfully started!${NC}"
         echo -e "${BLUE}   • PID : ${new_pid}${NC}"
         echo -e "${BLUE}   • Log : ${LOG_FILE}${NC}"
+        echo -e "${BLUE}   • URL : ${SERENA_LOCAL_URL}${NC}"
     else
-        echo -e "${RED}❌ Server failed to start. Last few lines of log:${NC}"
-        tail -n 10 "${LOG_FILE}"
+        echo -e "${RED}❌ Serena tidak merespons setelah 90s. Last few lines of log:${NC}"
+        tail -n 15 "${LOG_FILE}"
         exit 1
     fi
 }

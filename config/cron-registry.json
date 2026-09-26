@@ -102,6 +102,42 @@
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/filesystem_index_cron.log",
       "description": "Nightly full rebuild of the filesystem index for MCP Unified."
+    },
+    {
+      "schedule": "0 3 * * 0",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/index_core_libraries.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/symbol_index_cron.log",
+      "description": "Weekly automated pre-indexing of Python core libraries into 3-layer Serena Redis cache on Sundays."
+    },
+    {
+      "schedule": "0 21 */5 * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron_monitor_peraturan_bpk.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/cron_monitor_peraturan_bpk.log",
+      "description": "Automated monitoring and knowledge ingestion of new regulations (2025-2026) from peraturan.bpk.go.id every 5 days at 21:00 WIB."
+    },
+    {
+      "schedule": "0 8,13 * * 1-5",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/run_correspondence_alert_pipeline.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/correspondence_alert_cron.log",
+      "description": "Automated WhatsApp notification alerts to Ahmad Subarjo for incoming correspondence without PIC or unverified starting from September 2026."
+    },
+    {
+      "schedule": "15 21 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/etl/build_rag_embeddings.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/rag_bps_embeddings.log",
+      "description": "Scheduled Semantic RAG & Vector Ingestion pipeline for 720 BPS narrative chunks (Jateng & Jatim 1) to storage/database/pertumbuhan_ekonomi.db."
+    },
+    {
+      "schedule": "0 23 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/rag/process_rakor_documents.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/rag_rakor_documents.log",
+      "description": "Scheduled RAG ingestion pipeline for 14 PPTX presentation slides and 14 PDF guidelines for Rakor Pertumbuhan Ekonomi at 23:00 WIB."
     }
   ]
 }
+
