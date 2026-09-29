@@ -54,7 +54,9 @@ SECRET_GROUPS = {
     "serena": [
         "SERENA_HOME",
         "OPENAI_API_KEY",
-        "GITHUB_TOKEN",
+        # TASK-154b: GITHUB_TOKEN was a stale placeholder. GITHUB_PAT is the single
+        # consolidated GitHub credential (config/env/.env.workspace).
+        "GITHUB_PAT",
     ],
     "google_workspace": [
         "GOOGLE_WORKSPACE_SERVICE_ACCOUNT_FILE",

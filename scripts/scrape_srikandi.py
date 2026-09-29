@@ -45,7 +45,6 @@ if (sys.prefix == sys.base_prefix and not hasattr(sys, "real_prefix")) and VENV_
 import argparse
 import asyncio
 import json
-from datetime import datetime
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
 
@@ -78,7 +77,7 @@ async def handle_list_profiles():
     if not profiles:
         print("Belum ada profil terdaftar.")
         print("Tambahkan profil via: python3 scripts/scrape_srikandi.py --add-profile <id> ...")
-        print("Atau set SRIKANDI_USER dan SRIKANDI_PASS di config/env/.env.workspace")
+        print("Atau set SRIKANDI_USER dan SRIKANDI_PASS di config/env/.env.integrations")
     else:
         for p in profiles:
             status_icon = "🟢" if p.get("is_session_valid") else "🔴"
