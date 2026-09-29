@@ -15,7 +15,11 @@ from pathlib import Path
 # Load dotenv to ensure API key is available if running stand-alone
 try:
     from dotenv import load_dotenv
-    load_dotenv(Path("/home/aseps/MCP/.env"))
+
+    # TASK-154: config/env is the single source; the root .env was retired to
+    # .env.deprecated.20260929. GEMINI_* lives in .env.ai, infra keys in .env.core.
+    load_dotenv(Path("/home/aseps/MCP/config/env/.env.core"))
+    load_dotenv(Path("/home/aseps/MCP/config/env/.env.ai"))
 except ImportError:
     pass
 

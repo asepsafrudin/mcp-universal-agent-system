@@ -51,6 +51,14 @@ ROOT_ENV_PATTERNS = [
     re.compile(r'ENV_FILE\s*=\s*["\']\$\{?(PROJECT_ROOT|MCP_ROOT|MCP_REPO_ROOT)\}?/\.env["\']'),
     re.compile(r'source\s+\.env\b'),
     re.compile(r'source\s+\$\{?PROJECT_ROOT\}?/\.env\b'),
+    # Quoted absolute literal anywhere on a code line. Covers the shapes the
+    # patterns above miss: list literals / for-loops such as
+    #   for env_f in ['...config/env/.env.workspace', '/home/aseps/MCP/.env']:
+    # and assignments such as ENV_FILE="/home/aseps/MCP/.env".
+    # The trailing quote stops it matching ".env.deprecated.YYYYMMDD".
+    # Added 2026-09-29 (TASK-154) after four real references slipped past the
+    # narrower patterns above and only surfaced once the root .env was renamed.
+    re.compile(r'["\']/home/aseps/MCP/\.env["\']'),
 ]
 
 # Pattern untuk legacy fallback (acceptable, tidak dihitung sebagai dependency aktif)
@@ -74,6 +82,16 @@ SKIP_DIRS = {
     ".git", ".venv", "node_modules", "__pycache__", "storage/backups",
     "scratch", ".agents", ".downloads", ".gemini", ".cursor", ".vscode",
     ".serena", "mcp-unified/=1.0.0", "mcp-unified/=3.0",
+}
+
+# Path components that are never runtime dependencies, wherever they appear.
+ALWAYS_SKIP_PARTS = {
+    "scratch",
+    "archive",
+    "__pycache__",
+    "node_modules",
+    "backups",
+    ".venv",
 }
 
 # Service-specific .env.example yang tidak perlu dimigrasi (template, bukan runtime)
@@ -102,6 +120,13 @@ def should_skip(path: Path) -> bool:
     for skip in SKIP_DIRS:
         if rel.startswith(skip):
             return True
+    # Also skip by path component, not just prefix: SKIP_DIRS entries like
+    # "scratch" and "archive" never matched nested copies such as
+    # core/mcp-unified/scratch/... because the relative path does not start
+    # with them. Added 2026-09-29 (TASK-154) after those files were wrongly
+    # reported as active runtime dependencies.
+    if any(part in ALWAYS_SKIP_PARTS for part in Path(rel).parts):
+        return True
     if rel in TEMPLATE_FILES:
         return True
     if rel in SELF_REF_FILES:

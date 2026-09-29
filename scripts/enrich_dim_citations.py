@@ -116,7 +116,9 @@ with open(master_file, "w", encoding="utf-8") as f:
 print(f"✅ Enriched {len(enriched_items)} items with structured citation links in master JSON!")
 
 # Ingest / Update PostgreSQL table dim_uu23_konsolidasi with sumber_kutipan (JSONB)
-for env_f in ['/home/aseps/MCP/config/env/.env.workspace', '/home/aseps/MCP/config/env/.env.postgres', '/home/aseps/MCP/.env']:
+# TASK-154: config/env is the single source; the root .env was retired to
+# .env.deprecated.20260929. .env.core holds the POSTGRES_* credentials.
+for env_f in ['/home/aseps/MCP/config/env/.env.core', '/home/aseps/MCP/config/env/.env.workspace']:
     if os.path.exists(env_f):
         load_dotenv(env_f)
 
