@@ -9,7 +9,7 @@ def parse_markdown_with_openai(md_path: str, out_json_path: str):
     # Needs OPENAI_API_KEY
     try:
         from dotenv import load_dotenv
-        load_dotenv('/home/aseps/MCP/.env')
+        load_env()
         
         api_key = os.getenv('OPENAI_API_KEY')
         if not api_key:
@@ -129,6 +129,7 @@ def parse_markdown_with_openai(md_path: str, out_json_path: str):
         except Exception as e:
             print(f"Error processing chunk {idx + 1}: {e}")
             import traceback
+from scripts.load_env import load_env
             traceback.print_exc()
 
     # 5. Finalize and Save JSON

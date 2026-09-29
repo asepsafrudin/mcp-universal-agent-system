@@ -1,8 +1,9 @@
 import os
 import psycopg2
 from dotenv import load_dotenv
+from scripts.load_env import load_env
 
-load_dotenv('/home/aseps/MCP/.env')
+load_env()
 
 def get_connection():
     """Membuka koneksi PostgreSQL dengan fallback port 5433 / 5432."""

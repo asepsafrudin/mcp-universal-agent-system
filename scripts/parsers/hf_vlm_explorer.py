@@ -5,7 +5,7 @@ import requests
 from dotenv import load_dotenv
 
 # Load Hugging Face Token
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 HF_TOKEN = os.getenv("HF_TOKEN")
 
 if not HF_TOKEN:
@@ -77,6 +77,7 @@ if __name__ == "__main__":
     
     print("Menyiapkan gambar sampel (Halaman 3)...")
     from pdf2image import convert_from_path
+from scripts.load_env import load_env
     images = convert_from_path(pdf_path, first_page=3, last_page=3, dpi=200)
     if images:
         images[0].save(test_img_path, "JPEG")

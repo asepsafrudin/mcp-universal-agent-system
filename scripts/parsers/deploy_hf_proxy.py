@@ -2,8 +2,9 @@ import os
 import sys
 from dotenv import load_dotenv
 from huggingface_hub import HfApi, create_repo
+from scripts.load_env import load_env
 
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 HF_TOKEN = os.getenv("HF_TOKEN")
 
 if not HF_TOKEN:

@@ -3,8 +3,9 @@ import sys
 import base64
 import requests
 from dotenv import load_dotenv
+from scripts.load_env import load_env
 
-load_dotenv("/home/aseps/MCP/.env")
+load_env()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 if not GROQ_API_KEY:

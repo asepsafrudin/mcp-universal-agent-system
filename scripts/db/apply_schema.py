@@ -2,8 +2,9 @@
 import os
 import psycopg2
 from dotenv import load_dotenv
+from scripts.load_env import load_env
 
-load_dotenv('/home/aseps/MCP/.env')
+load_env()
 
 def apply_schema():
     host = os.getenv('POSTGRES_HOST', 'localhost')

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 import psycopg, os, sqlite3
 from dotenv import load_dotenv
+from scripts.load_env import load_env
 
 load_dotenv('/home/aseps/MCP/config/env/.env.core')
-load_dotenv('/home/aseps/MCP/.env')
+load_env()
 
 DB_HOST = os.getenv('PG_HOST', 'localhost')
 DB_PORT = int(os.getenv('PG_PORT', '5433'))
