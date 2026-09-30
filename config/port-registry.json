@@ -5,383 +5,43 @@
   "version": "1.0",
   "last_updated": "2026-09-30",
   "allocations": [
-    {
-      "port": 22,
-      "protocol": "tcp",
-      "service": "ssh",
-      "owner": "root",
-      "path": "system",
-      "description": "Secure Shell access"
-    },
-    {
-      "port": 53,
-      "protocol": "tcp/udp",
-      "service": "dnsmasq / systemd-resolved",
-      "owner": "root/systemd-resolve",
-      "path": "system",
-      "description": "Local DNS resolution"
-    },
-    {
-      "port": 3001,
-      "protocol": "tcp",
-      "service": "whatsapp-bot-ai",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/whatsapp-bot-ai",
-      "description": "WhatsApp Bot AI integration service (Node.js)"
-    },
-    {
-      "port": 3002,
-      "protocol": "tcp",
-      "service": "reserved-system",
-      "owner": "root",
-      "path": "system",
-      "description": "System-reserved utility port"
-    },
-    {
-      "port": 3005,
-      "protocol": "tcp",
-      "service": "korespondensi-frontend",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/workspace/korespondensi-server/frontend",
-      "description": "Frontend web interface for Korespondensi management (Vite + React)"
-    },
-    {
-      "port": 5432,
-      "protocol": "tcp",
-      "service": "postgresql-main",
-      "owner": "root / postgres",
-      "path": "system (Docker: mcp-pg)",
-      "description": "Primary PostgreSQL database server"
-    },
-    {
-      "port": 5433,
-      "protocol": "tcp",
-      "service": "postgresql-secondary",
-      "owner": "postgres",
-      "path": "system",
-      "description": "Secondary/Local PostgreSQL database instance"
-    },
-    {
-      "port": 6379,
-      "protocol": "tcp",
-      "service": "redis",
-      "owner": "root / redis",
-      "path": "system (Docker: redis)",
-      "description": "In-memory caching and message broker"
-    },
-    {
-      "port": 8000,
-      "protocol": "tcp",
-      "service": "mcp-unified-sse",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/core/mcp-unified/mcp_server_sse.py",
-      "description": "MCP Unified Server SSE daemon"
-    },
-    {
-      "port": 8001,
-      "protocol": "tcp",
-      "service": "mcp-unified-gateway",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/core/mcp-unified",
-      "description": "Uvicorn gateway API server for MCP UI/Dashboard"
-    },
-    {
-      "port": 8002,
-      "protocol": "tcp",
-      "service": "mcp-core-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/core",
-      "description": "Modular MCP Core Server (filesystem, shell, security, web tools)"
-    },
-    {
-      "port": 8004,
-      "protocol": "tcp",
-      "service": "mcp-memory-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/memory",
-      "description": "Modular MCP Memory Server (SQLite + sqlite-vec long-term memory)"
-    },
-    {
-      "port": 8005,
-      "protocol": "tcp",
-      "service": "mcp-knowledge-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/knowledge",
-      "description": "Modular MCP Knowledge Server (workspace RAG, hybrid search)"
-    },
-    {
-      "port": 8006,
-      "protocol": "tcp",
-      "service": "mcp-skills-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/skills",
-      "description": "Modular MCP Skills Server (procedural memory / skill registry)"
-    },
-    {
-      "port": 8007,
-      "protocol": "tcp",
-      "service": "mcp-document-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/document",
-      "description": "Modular MCP Document Server (OCR & PDF, PP-StructureV3-style via docTR service)"
-    },
-    {
-      "port": 8008,
-      "protocol": "tcp",
-      "service": "mcp-bridge-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/bridge",
-      "description": "Modular MCP Bridge Server (Gmail, Telegram, Gemini, Vision, MikroTik) with redaction-first credential management"
-    },
-    {
-      "port": 8009,
-      "protocol": "tcp",
-      "service": "mcp-decision-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/decision",
-      "description": "Modular MCP Decision Server (ML-based task routing, risk triage, fallback selection)"
-    },
-    {
-      "port": 8010,
-      "protocol": "tcp",
-      "service": "mcp-orchestrator-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/orchestrator",
-      "description": "Modular MCP Orchestrator Server (multi-server task execution & fan-out)"
-    },
-    {
-      "port": 8022,
-      "protocol": "tcp",
-      "service": "antigravity-ssh",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP",
-      "description": "Remote SSH access via Antigravity"
-    },
-    {
-      "port": 8082,
-      "protocol": "tcp",
-      "service": "korespondensi-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/workspace/korespondensi-server",
-      "description": "Correspondence management web server"
-    },
-    {
-      "port": 8090,
-      "protocol": "tcp",
-      "service": "doctr-ocr-server",
-      "owner": "aseps",
-      "path": "/home/aseps/doctr-env/doctr_server.py",
-      "description": "Global docTR OCR Engine server"
-    },
-    {
-      "port": 8091,
-      "protocol": "tcp",
-      "service": "reserved-system",
-      "owner": "root",
-      "path": "system",
-      "description": "System-reserved OCR utility port"
-    },
-    {
-      "port": 8100,
-      "protocol": "tcp",
-      "service": "mcp-core-tools",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/core/server.py",
-      "description": "Modular MCP Core Tools Server (SSE)"
-    },
-    {
-      "port": 8101,
-      "protocol": "tcp",
-      "service": "mcp-memory-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/memory/server.py",
-      "description": "Modular MCP Memory Server (SSE)"
-    },
-    {
-      "port": 8102,
-      "protocol": "tcp",
-      "service": "mcp-knowledge-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/knowledge/server.py",
-      "description": "Modular MCP Knowledge (RAG) Server (SSE)"
-    },
-    {
-      "port": 8103,
-      "protocol": "tcp",
-      "service": "mcp-skills-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/skills/server.py",
-      "description": "Modular MCP Skills Registry Server (SSE)"
-    },
-    {
-      "port": 8104,
-      "protocol": "tcp",
-      "service": "mcp-bridge-gmail",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gmail_server.py",
-      "description": "Modular MCP Gmail Bridge Server (SSE)"
-    },
-    {
-      "port": 8105,
-      "protocol": "tcp",
-      "service": "mcp-bridge-telegram",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/telegram_server.py",
-      "description": "Modular MCP Telegram Bridge Server (SSE)"
-    },
-    {
-      "port": 8106,
-      "protocol": "tcp",
-      "service": "mcp-bridge-gemini",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gemini_server.py",
-      "description": "Modular MCP Gemini Bridge Server (SSE)"
-    },
-    {
-      "port": 8107,
-      "protocol": "tcp",
-      "service": "mcp-bridge-vision",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/vision_server.py",
-      "description": "Modular MCP Vision OCR Bridge Server (SSE)"
-    },
-    {
-      "port": 8108,
-      "protocol": "tcp",
-      "service": "maf-bidirectional-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/core/agent-framework/bidirectional_server.py",
-      "description": "Microsoft Agent Framework (MAF) Bidirectional Agent Server (SSE/Stdio) [Superseded OpenHands]"
-    },
-    {
-      "port": 8109,
-      "protocol": "tcp",
-      "service": "mcp-bridge-mikrotik",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
-      "description": "Modular MCP MikroTik Bridge Server (SSE)"
-    },
-    {
-      "port": 8007,
-      "protocol": "tcp",
-      "service": "mcp-document-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/document/server.py",
-      "description": "Modular MCP Document Server (stdio mode)"
-    },
-    {
-      "port": 8008,
-      "protocol": "tcp",
-      "service": "mcp-bridge-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/server.py",
-      "description": "Modular MCP Bridge Server (stdio mode)"
-    },
-    {
-      "port": 8009,
-      "protocol": "tcp",
-      "service": "mcp-decision-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/decision/server.py",
-      "description": "Modular MCP Decision Server (stdio mode)"
-    },
-    {
-      "port": 8010,
-      "protocol": "tcp",
-      "service": "mcp-orchestrator-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/orchestrator/server.py",
-      "description": "Modular MCP Orchestrator Server (stdio mode)"
-    },
-    {
-      "port": 8011,
-      "protocol": "tcp",
-      "service": "mcp-core-tools",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/core/server.py",
-      "description": "Modular MCP Core Tools Server (stdio mode)"
-    },
-    {
-      "port": 8012,
-      "protocol": "tcp",
-      "service": "mcp-memory-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/memory/server.py",
-      "description": "Modular MCP Memory Server (stdio mode)"
-    },
-    {
-      "port": 8013,
-      "protocol": "tcp",
-      "service": "mcp-knowledge-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/knowledge/server.py",
-      "description": "Modular MCP Knowledge Server (stdio mode)"
-    },
-    {
-      "port": 8014,
-      "protocol": "tcp",
-      "service": "mcp-skills-server",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/skills/server.py",
-      "description": "Modular MCP Skills Server (stdio mode)"
-    },
-    {
-      "port": 8015,
-      "protocol": "tcp",
-      "service": "mcp-vision-bridge",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/vision_server.py",
-      "description": "Modular MCP Vision Bridge Server (stdio mode)"
-    },
-    {
-      "port": 8016,
-      "protocol": "tcp",
-      "service": "mcp-mikrotik-bridge",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
-      "description": "Modular MCP MikroTik Bridge Server (stdio mode)"
-    },
-    {
-      "port": 3000,
-      "protocol": "tcp",
-      "service": "dashtu-supd-ii-frontend",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/workspace/DASHTU-SUPD-II/",
-      "description": "DASHTU-SUPD-II Frontend Vite Dev Server"
-    },
-    {
-      "port": 8003,
-      "protocol": "tcp",
-      "service": "dashtu-supd-ii-api",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/workspace/DASHTU-SUPD-II/",
-      "description": "DASHTU-SUPD-II Uvicorn API Server"
-    },
-    {
-      "port": 8110,
-      "protocol": "tcp",
-      "service": "mcp-bridge-mikrotik",
-      "owner": "aseps",
-      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
-      "description": "Modular MCP MikroTik Bridge Server (SSE mode)"
-    },
-    {
-      "port": 11434,
-      "protocol": "tcp",
-      "service": "ollama",
-      "owner": "ollama",
-      "path": "system",
-      "description": "Ollama LLM runner engine"
-    }
-  ],
-  "reserved_ranges": [
-    {
-      "range": "8200-8220",
-      "purpose": "Serena MCP instance pool untuk multi-repo orchestration. Setiap instance = 1 project/repo aktif. Maks 21 instance bersamaan. Dikelola oleh core/mcp-unified/tools/serena/instance_pool.py"
-    },
-    {
-      "range": "44000-46000",
-      "purpose": "Dynamic internal allocations for IDE Language Servers, debuggers, and internal proxies."
-    }
-  ]
+    {"port": 22, "protocol": "tcp", "service": "ssh", "owner": "root", "path": "system", "description": "Secure Shell access"},
+    {"port": 53, "protocol": "tcp/udp", "service": "dnsmasq / systemd-resolved", "owner": "root/systemd-resolve", "path": "system", "description": "Local DNS resolution"},
+    {"port": 3000, "protocol": "tcp", "service": "dashtu-supd-ii-frontend", "owner": "aseps", "path": "/home/aseps/MCP/services/dashtu-supd-ii/frontend", "description": "DASHTU-SUPD-II Frontend Vite Dev Server"},
+    {"port": 3001, "protocol": "tcp", "service": "whatsapp-bot-ai", "owner": "aseps", "path": "/home/aseps/MCP/services/whatsapp-bot-ai", "description": "WhatsApp Bot AI integration service (Node.js)"},
+    {"port": 3002, "protocol": "tcp", "service": "reserved-system", "owner": "root", "path": "system", "description": "System-reserved utility port"},
+    {"port": 3005, "protocol": "tcp", "service": "korespondensi-frontend", "owner": "aseps", "path": "/home/aseps/MCP/workspace/korespondensi-server/frontend", "description": "Frontend web interface for Korespondensi management (Vite + React)"},
+    {"port": 5432, "protocol": "tcp", "service": "postgresql-main", "owner": "root / postgres", "path": "system (Docker: mcp-pg)", "description": "Primary PostgreSQL database server"},
+    {"port": 5433, "protocol": "tcp", "service": "postgresql-secondary", "owner": "postgres", "path": "system", "description": "Secondary/Local PostgreSQL database instance"},
+    {"port": 6379, "protocol": "tcp", "service": "redis", "owner": "root / redis", "path": "system (Docker: redis)", "description": "In-memory caching and message broker"},
+    {"port": 8000, "protocol": "tcp", "service": "mcp-unified-sse", "owner": "aseps", "path": "/home/aseps/MCP/core/mcp-unified/mcp_server_sse.py", "description": "MCP Unified Server SSE daemon"},
+    {"port": 8001, "protocol": "tcp", "service": "mcp-unified-gateway", "owner": "aseps", "path": "/home/aseps/MCP/core/mcp-unified", "description": "Uvicorn gateway API server for MCP UI/Dashboard"},
+    {"port": 8002, "protocol": "tcp", "service": "mcp-core-server", "owner": "aseps", "path": "/home/aseps/MCP/servers/core", "description": "Modular MCP Core Server (filesystem, shell, security, web tools)"},
+    {"port": 8003, "protocol": "tcp", "service": "dashtu-supd-ii-api", "owner": "aseps", "path": "/home/aseps/MCP/services/dashtu-supd-ii/api", "description": "DASHTU-SUPD-II Uvicorn API Server"},
+    {"port": 8004, "protocol": "tcp", "service": "mcp-memory-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/memory/server.py", "description": "Modular MCP Memory Server (SQLite + sqlite-vec long-term memory)"},
+    {"port": 8005, "protocol": "tcp", "service": "mcp-knowledge-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/knowledge/server.py", "description": "Modular MCP Knowledge Server (workspace RAG, hybrid search)"},
+    {"port": 8006, "protocol": "tcp", "service": "mcp-skills-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/skills/server.py", "description": "Modular MCP Skills Server (procedural memory / skill registry)"},
+    {"port": 8007, "protocol": "tcp", "service": "mcp-document-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/document/server.py", "description": "Modular MCP Document Server (stdio mode)"},
+    {"port": 8008, "protocol": "tcp", "service": "mcp-bridge-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/server.py", "description": "Modular MCP Bridge Server (stdio mode)"},
+    {"port": 8009, "protocol": "tcp", "service": "mcp-decision-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/decision/server.py", "description": "Modular MCP Decision Server (stdio mode)"},
+    {"port": 8010, "protocol": "tcp", "service": "mcp-orchestrator-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/orchestrator/server.py", "description": "Modular MCP Orchestrator Server (stdio mode)"},
+    {"port": 8022, "protocol": "tcp", "service": "antigravity-ssh", "owner": "aseps", "path": "/home/aseps/MCP", "description": "Remote SSH access via Antigravity"},
+    {"port": 8082, "protocol": "tcp", "service": "korespondensi-server", "owner": "aseps", "path": "/home/aseps/MCP/workspace/korespondensi-server", "description": "Correspondence management web server"},
+    {"port": 8090, "protocol": "tcp", "service": "doctr-ocr-server", "owner": "aseps", "path": "/home/aseps/doctr-env/doctr_server.py", "description": "Global docTR OCR Engine server"},
+    {"port": 8091, "protocol": "tcp", "service": "reserved-system", "owner": "root", "path": "system", "description": "System-reserved OCR utility port"},
+    {"port": 8100, "protocol": "tcp", "service": "mcp-core-tools", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/core/server.py", "description": "Modular MCP Core Tools Server (SSE)"},
+    {"port": 8101, "protocol": "tcp", "service": "mcp-memory-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/memory/server.py", "description": "Modular MCP Memory Server (SSE)"},
+    {"port": 8102, "protocol": "tcp", "service": "mcp-knowledge-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/knowledge/server.py", "description": "Modular MCP Knowledge Server (SSE)"},
+    {"port": 8103, "protocol": "tcp", "service": "mcp-skills-server", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/skills/server.py", "description": "Modular MCP Skills Server (SSE)"},
+    {"port": 8104, "protocol": "tcp", "service": "mcp-bridge-gmail", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gmail_server.py", "description": "MCP Gmail Bridge"},
+    {"port": 8105, "protocol": "tcp", "service": "mcp-bridge-telegram", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/telegram_server.py", "description": "MCP Telegram Bridge"},
+    {"port": 8106, "protocol": "tcp", "service": "mcp-bridge-gemini", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gemini_server.py", "description": "MCP Gemini Bridge"},
+    {"port": 8107, "protocol": "tcp", "service": "mcp-bridge-vision", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/vision_server.py", "description": "MCP Vision Bridge"},
+    {"port": 8108, "protocol": "tcp", "service": "maf-bidirectional-server", "owner": "aseps", "path": "/home/aseps/MCP/core/agent-framework/bidirectional_server.py", "description": "Bidirectional agent server"},
+    {"port": 8109, "protocol": "tcp", "service": "mcp-bridge-mikrotik", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py", "description": "MCP Mikrotik Bridge"},
+    {"port": 8110, "protocol": "tcp", "service": "mcp-bridge-mikrotik", "owner": "aseps", "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py", "description": "MCP Mikrotik Bridge Duplicate"}
+      {\"port\": 11434, \"protocol\": \"tcp\", \"service\": \"ollama\", \"owner\": \"root\", \"path\": \"system\", \"description\": \"Ollama LLM runner engine\"},
+    {\"port\": 20241, \"protocol\": \"tcp\", \"service\": \"cloudflared-tunnel-1\", \"owner\": \"aseps\", \"path\": \"/home/aseps/MCP/workspace/cloudflared_tunnel1\", \"description\": \"Cloudflare tunnel for dev environment 1\"},
+    {\"port\": 20242, \"protocol\": \"tcp\", \"service\": \"cloudflared-tunnel-2\", \"owner\": \"aseps\", \"path\": \"/home/aseps/MCP/workspace/cloudflared_tunnel2\", \"description\": \"Cloudflare tunnel for dev environment 2\"},
+]
 }
