@@ -1,0 +1,6 @@
+# Redis configuration for shared cache
+# Override with environment variable: REDIS_URL
+
+redis_url: "redis://localhost:6379/0"
+default_ttl_seconds: 3600
+max_connections: 10

@@ -2,8 +2,11 @@ import os
 import json
 import time
 from playwright.sync_api import sync_playwright
+from dotenv import load_dotenv
 
-DATA_PATH = "/home/aseps/.gemini/antigravity-ide/brain/612f31b7-460c-4508-bc8d-c143c3a113de/.system_generated/steps/45/output.txt"
+load_dotenv("/home/aseps/MCP/config/env/.env.integrations")
+
+DATA_PATH = os.environ.get("SIKERJA_DATA_PATH", "/home/aseps/MCP/workspace/Gdrive-sync/sikerja/september.json")
 
 def load_data():
     with open(DATA_PATH, "r") as f:
@@ -36,6 +39,11 @@ def load_data():
         try:
             date_part, time_mulai = mulai.split(" ")
             _, time_selesai = selesai.split(" ")
+            
+            # Pastikan format jam 08:00 bukan 8:00
+            if time_mulai[1] == ':': time_mulai = "0" + time_mulai
+            if time_selesai[1] == ':': time_selesai = "0" + time_selesai
+            
             # dd-mm-yyyy for Sikerja UI? Usually datepicker needs specific format.
             # Assuming date_part is yyyy-mm-dd
             y, m, d = date_part.split("-")
@@ -69,8 +77,12 @@ def run_automation():
     print(f"Loaded {len(records)} records for processing.")
     
     # Load credentials
-    username = os.environ.get("SIKERJA_USER_ASEP", "197809112025211014")
-    password = os.environ.get("SIKERJA_PASSWORD_ASEP", "@K4lib4t4")
+    username = os.environ.get("SIKERJA_USER_ASEP")
+    password = os.environ.get("SIKERJA_PASSWORD_ASEP")
+    
+    if not username or not password:
+        print("Credentials not found in environment.")
+        return
     
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)

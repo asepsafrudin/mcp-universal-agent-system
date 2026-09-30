@@ -394,6 +394,32 @@
       ],
       "nip": "198907222014021003",
       "tim_kerja": "Dit. SUPD I 2026 - Ketua Tim Kerja Pengendalian Lingkungan Hidup (Ketua Tim)"
+    },
+    {
+      "user_id": "akhsanul_niam_laksono",
+      "phone_number": "+6282227750062",
+      "phone_aliases": [
+        "+6282227750062",
+        "275767132987577@lid",
+        "275767132987577",
+        "6282227750062@s.whatsapp.net"
+      ],
+      "full_name": "AKHSANUL NI`AM LAKSONO, S.T.",
+      "jabatan": "PENATA LAYANAN OPERASIONAL",
+      "unit_kerja": "SUPD_I",
+      "role": "REGIONAL_SUPPORT",
+      "permissions": [
+        "full_audit",
+        "view_precedents",
+        "spm_verification",
+        "regional_compliance",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ],
+      "nip": "199108132025211018",
+      "pangkat_golongan": "IX",
+      "tim_kerja": "Dit. SUPD II - Penanggung Jawab Tim Kerja Sinkronisasi Urusan Perumahan dan Kawasan (Penanggung Jawab)"
     }
   ]
 }

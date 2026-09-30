@@ -1,0 +1,92 @@
+# Makefile for Modular MCP
+# Usage: make setup && make start && make status
+#
+# `make start|stop|status|health|logs` drive scripts/mcp_servers.py, which reads
+# config/modular-servers.json (single source of truth) and verifies /health
+# before reporting success.
+
+.PHONY: help setup test lint format start stop restart status health logs clean generate-units check-ports
+
+# Interpreter and tooling. Override for CI or another machine:
+#     make test PYTHON=python
+PYTHON ?= /home/aseps/MCP/.venv/bin/python
+PIP    ?= $(PYTHON) -m pip
+BLACK  ?= $(PYTHON) -m black
+
+# Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
+MODULAR_SCRIPTS = scripts/mcp_servers.py scripts/mcp_health_gate.py scripts/generate_systemd_units.py
+
+# Default target
+help:
+	@echo "Available targets:"
+	@echo "  make setup          - Install Python dependencies (no sudo)"
+	@echo "  make test           - Run all unit tests (shared + servers)"
+	@echo "  make lint           - Run ruff on new code (shared/, servers/)"
+	@echo "  make format         - Format code with black"
+	@echo ""
+	@echo "  make start          - Start all modular servers and verify /health"
+	@echo "  make stop           - Stop all modular servers"
+	@echo "  make restart        - Restart all modular servers"
+	@echo "  make status         - Process/port/health table for every server"
+	@echo "  make health         - Machine-readable health JSON (exit 1 if unhealthy)"
+	@echo "  make logs S=decision - Tail one server's log"
+	@echo "  make check-ports    - Verify manifest ports are free"
+	@echo ""
+	@echo "  make generate-units - Regenerate systemd units from the manifest"
+	@echo "  make clean          - Remove __pycache__ and .pytest_cache"
+
+# Install dependencies into project .venv (no sudo)
+setup:
+	@echo "Installing dependencies into .venv..."
+	$(PIP) install --upgrade pip
+	$(PIP) install -r requirements-ci.txt
+	$(PIP) install fastapi uvicorn httpx scikit-learn numpy joblib sqlite-vec pypdf
+
+# Run unit tests (shared infra + all modular server suites)
+test:
+	@echo "Running unit tests..."
+	$(PYTHON) -m pytest shared/tests/ servers/ -q
+
+# Lint with ruff (new code only: shared/, servers/, modular scripts)
+lint:
+	@echo "Running ruff linter on new code..."
+	$(PYTHON) -m ruff check shared/ servers/ $(MODULAR_SCRIPTS)
+
+# Format with black (only new code)
+format:
+	@echo "Formatting with black..."
+	$(BLACK) shared/ servers/
+
+# --- Runtime: modular servers -------------------------------------------------
+start:
+	@$(PYTHON) scripts/mcp_servers.py start
+
+stop:
+	@$(PYTHON) scripts/mcp_servers.py stop
+
+restart:
+	@$(PYTHON) scripts/mcp_servers.py restart
+
+status:
+	@$(PYTHON) scripts/mcp_servers.py status
+
+health:
+	@$(PYTHON) scripts/mcp_servers.py health
+
+# make logs S=decision
+logs:
+	@if [ -z "$(S)" ]; then echo "usage: make logs S=<server-id>"; exit 2; fi
+	@$(PYTHON) scripts/mcp_servers.py logs $(S) -n 60
+
+check-ports:
+	@$(PYTHON) scripts/mcp_servers.py status
+
+generate-units:
+	@$(PYTHON) scripts/generate_systemd_units.py
+
+# Clean cache directories
+clean:
+	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".ruff_cache" -exec rm -rf {} + 2>/dev/null || true
+	@echo "Cleaned cache directories"

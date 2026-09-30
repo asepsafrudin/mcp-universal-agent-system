@@ -1,0 +1,141 @@
+"""
+HTTP client for the modular MCP servers.
+
+Every call is a real network call. There is no mock fallback: if a server is
+unreachable the caller receives an explicit error object naming the server, so
+a downstream outage can never be mistaken for a successful (empty) result.
+"""
+from __future__ import annotations
+
+import logging
+from typing import Any, Dict, List, Optional
+
+import httpx
+
+from servers.orchestrator import config
+
+logger = logging.getLogger(__name__)
+
+
+class ServerUnreachable(RuntimeError):
+    """Raised when a downstream server cannot be reached."""
+
+
+def _url(server: str) -> str:
+    url = config.server_url(server)
+    if not url:
+        raise ServerUnreachable(f"no URL configured for server '{server}'")
+    return url
+
+
+def health(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:
+    """Probe a server's /health endpoint."""
+    timeout = timeout or config.PROBE_TIMEOUT
+    try:
+        resp = httpx.get(f"{_url(server)}/health", timeout=timeout)
+        resp.raise_for_status()
+        data = resp.json()
+        return {
+            "server": server,
+            "reachable": True,
+            "status": data.get("status", "ok"),
+            "tools_available": data.get("tools_available"),
+            "detail": data,
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "server": server,
+            "reachable": False,
+            "status": "unreachable",
+            "error": str(exc),
+        }
+
+
+def all_status(timeout: Optional[float] = None) -> List[Dict[str, Any]]:
+    """Probe every configured server (sequentially, small timeout)."""
+    return [health(name, timeout) for name in config.known_servers()]
+
+
+def list_tools(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:
+    """Fetch a server's tool definitions."""
+    timeout = timeout or config.CALL_TIMEOUT
+    try:
+        resp = httpx.get(f"{_url(server)}/tools", timeout=timeout)
+        resp.raise_for_status()
+        return {"server": server, "tools": resp.json().get("tools", [])}
+    except Exception as exc:  # noqa: BLE001
+        return {"server": server, "error": str(exc), "tools": []}
+
+
+def call_tool(
+    server: str,
+    tool: str,
+    payload: Optional[Dict[str, Any]] = None,
+    timeout: Optional[float] = None,
+) -> Dict[str, Any]:
+    """
+    Invoke a tool on a downstream server.
+
+    Returns a normalised envelope:
+        {server, tool, ok, data, error, error_code, http_status}
+    Never raises for a server-side failure — the caller decides what to do.
+    """
+    timeout = timeout or config.CALL_TIMEOUT
+    try:
+        url = f"{_url(server)}/tools/call"
+    except ServerUnreachable as exc:
+        return {
+            "server": server, "tool": tool, "ok": False,
+            "error": str(exc), "error_code": "server_not_configured",
+        }
+
+    try:
+        resp = httpx.post(
+            url,
+            json={"tool": tool, "payload": payload or {}},
+            timeout=timeout,
+        )
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "server": server, "tool": tool, "ok": False,
+            "error": f"request failed: {exc}", "error_code": "network_error",
+        }
+
+    try:
+        body = resp.json()
+    except ValueError:
+        return {
+            "server": server, "tool": tool, "ok": False,
+            "error": f"non-JSON response (HTTP {resp.status_code}): {resp.text[:200]}",
+            "error_code": "bad_response", "http_status": resp.status_code,
+        }
+
+    return {
+        "server": server,
+        "tool": tool,
+        "ok": bool(body.get("success")),
+        "data": body.get("data"),
+        "error": body.get("error"),
+        "error_code": body.get("error_code"),
+        "http_status": resp.status_code,
+    }
+
+
+def route_task(task: str, timeout: Optional[float] = None) -> Dict[str, Any]:
+    """
+    Ask the Decision Server to classify a task.
+
+    Raises ServerUnreachable when the decision server cannot be reached — the
+    orchestrator must not fabricate a route in that case.
+    """
+    result = call_tool(config.PLANNING_DEPENDENCY, "decision_classify", {"task": task}, timeout)
+    if not result.get("ok"):
+        raise ServerUnreachable(
+            f"decision server unavailable ({result.get('error_code')}): {result.get('error')}"
+        )
+    return result.get("data") or {}
+
+
+def reachable_servers(timeout: Optional[float] = None) -> List[str]:
+    """Names of servers currently answering /health."""
+    return [s["server"] for s in all_status(timeout) if s.get("reachable")]

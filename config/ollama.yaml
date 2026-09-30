@@ -1,0 +1,6 @@
+# Ollama configuration for embedding client
+# Override with environment variable: OLLAMA_ENDPOINT
+
+ollama_endpoint: "http://localhost:11434"
+default_model: "all-minilm"
+timeout_seconds: 30

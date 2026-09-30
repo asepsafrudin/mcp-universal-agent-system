@@ -1,0 +1,119 @@
+# 17. Lineage Arsitektur: `services/modular-mcp` ↔ Repo Publik `multiple-mcp-server-by-kimi`
+
+**Status:** ✅ Terverifikasi (dengan PoC)
+**Versi:** 1.0
+**Dibuat:** 2026-09-28
+**Konteks:** Review eksternal repo `asepsafrudin/multiple-mcp-server-by-kimi` untuk membandingkan arsitekturnya dengan hub `/home/aseps/MCP`.
+**Tindak lanjut:** [TASK-135](../../tasks/04_backlog/TASK-135-lineage-hardening-epic.md) (epic induk).
+
+---
+
+## 1. Ringkasan Eksekutif
+
+Repo `multiple-mcp-server-by-kimi` **bukan proyek pihak ketiga**. Ia adalah lineage lanjutan dari `services/modular-mcp/` (Modular MCP Suite) yang berada di dalam hub ini, kemudian di-eksternalisasi menjadi produk standalone (dokumentasi, packaging, CI, laporan operasional). Dua konsekuensi penting:
+
+1. Temuan keamanan di repo tersebut **sebagian besar berlaku juga untuk hub** karena beberapa file masih byte-identical.
+2. Repo publik itu adalah **origin** dari checkout `services/modular-mcp/` di mesin ini, sehingga patch keamanan harus disinkronkan dua arah.
+
+---
+
+## 2. Bukti Lineage
+
+| Bukti | Perintah verifikasi | Hasil |
+|---|---|---|
+| Origin checkout | `git -C services/modular-mcp remote -v` | `https://github.com/asepsafrudin/multiple-mcp-server-by-kimi` |
+| Commit SHA identik di kedua riwayat | `git log --oneline` (kedua repo) | `f53db0d`, `ba494b2`, `ac8a970`, `a1e66b2`, `e0e8c0f`, `7446ee6`, `06c6afe` |
+| File byte-identical (md5 sama) | `md5sum` pada kedua repo | `shared/security.py`, `servers/memory/engine.py`, `servers/skills/engine.py` |
+| File yang sudah bercabang | `wc -l` pada kedua repo | `shared/config.py` (103 vs 104), `servers/knowledge/harvester.py` (223 vs 238), `servers/core/shell.py` (115 vs 130) |
+| Status di hub | `git check-ignore -v services/modular-mcp` | `.gitignore:119` → nested checkout (bukan submodule resmi; `.gitmodules` hanya `core` & `deployments`) |
+| Branch di repo publik | GitHub API `list_branches` | `main` (`06bef3a`) + `workspace-antigravity` (`a764212` = HEAD lokal kita) |
+
+---
+
+## 3. Perbandingan Arsitektur (13 Dimensi)
+
+| Dimensi | Hub (`/home/aseps/MCP`) | Repo `multiple-mcp-server-by-kimi` |
+|---|---|---|
+| Peran | Platform hub monorepo (hub + 2 submodule + 8 services) | Produk standalone "modular MCP suite" |
+| Skala kode | 13.498 file `.py` / 75.551 LOC / 18 direktori top-level | 88 file `.py` / 9.864 LOC / 133 file / 285 KB |
+| Topologi MCP | Monolitik `core/mcp-unified` (±145 `@register_tool`) + modular suite (79 tool) + bridge | 11 server terpisah, ±56 tool |
+| Tool unik | github 15, supabase 10, openhands 4 | document 2, decision 1, orchestrator wrapper |
+| LTM / storage | PostgreSQL 16 + pgvector, 82 tabel | SQLite + sqlite-vec + FTS5 (3 DB) |
+| Skala data nyata | `knowledge_documents` 5.498 · `vision_results` 1.631 · `memories` 408 · `uu23_pasal` 411 · butir kewenangan 565 · `token_usage` 291 | belum ada data produksi (DB gitignored) |
+| Orkestrasi | `services/ai-orchestrator` (LangGraph) + `tools/hybrid_router.py` (`run_ide_agent`) | MAF Orchestrator + SemIf (mayoritas stub/mock) |
+| Otomasi background | 18 systemd unit (timer db-backup, reembed, sync antigravity, WA briefing) + scheduler PG-backed | 1 GHA cron (rusak) + `start-all.sh` (SSE) |
+| Governansi agent | 3 persona (Cline / Supervisor / Docs Maintainer) + Antigravity knowledge tier + `tasks_manifest.json` | `.clinerules` tunggal + `TASKS.md` checklist manual |
+| Integrasi eksternal | GitHub, Supabase, OpenHands, WAHA, Telegram, Gmail, Gemini, Vision, RunPod, Colab | MikroTik REST+SSH, Gmail, Telegram, Gemini, Vision |
+| Deployment | systemd + Docker + submodule `deployments/` + RunPod/Colab | docker-compose (ollama+redis) + Makefile |
+| Kualitas | 17 file test + golden eval + load test SATRIA (belum di CI) | 13 file test; `make test` gagal collection; 67 passed |
+| Visibilitas repo | **private** | **public** |
+
+---
+
+## 4. Capability Dua Arah (siapa unggul di mana)
+
+**Hanya di hub** (belum ada di repo publik): `servers/bridge/github_server.py` (15 tool), `servers/bridge/supabase_server.py` (10 tool), `servers/bridge/openhands/{orchestrator,config,prompt_templates,schemas}.py` + `openhands_server.py` (4 tool), `scripts/sync_postgres_to_sqlite.py` (jembatan PostgreSQL→SQLite), registry monolitik ±145 tool.
+
+**Hanya di repo publik** (belum ada di hub): `servers/document/` (PyMuPDF: ekstraksi teks + render halaman), `servers/memory/hindsight_engine.py` (retain/reflect/advice), `servers/core/sandbox.py` (Docker persisten), `servers/orchestrator/` (MAF + `dashboard_api` + HITL), `servers/decision/` (SemIf triage), 3 boilerplate skill `.md`, `.agent/workflows/remote-ssh-connection.md`, 20 script ops MikroTik, `tasks/01-10_*.md` (spesifikasi task terstruktur).
+
+> Catatan kualitas: mayoritas fitur "hanya di repo publik" **belum matang**. `fullstack_graph.py` seluruh fasenya masih berupa stub, `fullstack_agents.py` memakai `tools=[]` dan mengimpor `smolagents` (tidak terpasang), `decision` memakai `time.sleep(1.1)` sebagai emulasi "Qwen3-0.6B", dan `hindsight_engine` selalu gagal karena skema vektor 1536-d sementara embedding Ollama 768-d. Nilainya terletak pada **blueprint/desain**, bukan implementasi siap pakai.
+
+---
+
+## 5. Cacat Keamanan yang Diwarisi Hub (terverifikasi di `services/modular-mcp`)
+
+Karena beberapa berkas byte-identical, temuan di repo publik otomatis berlaku untuk hub:
+
+| Cacat | Lokasi di hub | Bukti |
+|---|---|---|
+| Prefix-match bypass sandbox path | `services/modular-mcp/shared/security.py:30` | PoC: dengan allowed `/tmp/allowed`, path `/tmp/allowed-evil/secret.txt` **diterima** dan isinya terbaca |
+| Prefix-match bypass direktori kerja shell | `services/modular-mcp/servers/core/shell.py:80` | Pembacaan kode (`str(workdir).startswith(str(a))`) |
+| `knowledge_index(root=...)` tanpa validasi sandbox | `services/modular-mcp/servers/knowledge/server.py:29-36` | Parameter menerima path absolut bebas, lalu mengindeks + mengirim konten ke Ollama |
+| FTS5 `MATCH` memakai query mentah tanpa sanitasi | `memory/engine.py:296`, `knowledge/engine.py:283`, `skills/engine.py:307` | PoC: query `C++`, `(test`, `search OR`, `"quote` → `sqlite3.OperationalError` |
+
+Akar masalah yang pertama: `Path.startswith` berbasis string, sehingga `/data/allowed-evil` lolos terhadap allowed `/data/allowed`. Perbaikan yang benar adalah `resolved.is_relative_to(allowed)` (dan pembandingan `==` untuk kasus direktori itu sendiri).
+
+## 6. Cacat yang TIDAK Diwarisi Hub (hanya ada di repo publik)
+
+- `hindsight_vec` dideklarasikan `FLOAT[1536]` sementara embedding `nomic-embed-text` 768-d → `hindsight_reflect_and_learn` selalu gagal.
+- Tool tanpa sandbox: `document_extract_text`, `document_view_page`, `vision_ocr`, `skill_load_registry`.
+- `dashboard_api.py` tanpa autentikasi (`0.0.0.0:8090`, endpoint HITL terbuka) + CORS `allow_origins=["*"]` dengan `allow_credentials=True`.
+- `core/sandbox.py` me-mount `allowed_directories[0]` (root repo, termasuk `.env`) ke container `node:20-bullseye` lalu menjalankan `bash -c` bebas.
+- Kebocoran peta infrastruktur (hostname `idn23.tunnel.id`, port 3227/3228, IP Tailscale) pada repo publik.
+
+## 7. Cara Memverifikasi Ulang Temuan Ini
+
+```bash
+# 1. Bukti lineage
+git -C services/modular-mcp remote -v
+md5sum services/modular-mcp/shared/security.py \
+       /home/aseps/reviews/multiple-mcp-server-by-kimi/shared/security.py
+
+# 2. Cacat diwarisi (prefix-match bypass)
+grep -n 'startswith(str(a))' services/modular-mcp/shared/security.py \
+                             services/modular-mcp/servers/core/shell.py
+
+# 3. FTS5 rentan
+grep -n 'MATCH ?' services/modular-mcp/servers/*/engine.py
+
+# 4. Kredensial bocor (tanpa menampilkan nilainya)
+grep -rInE 'postgresql://[a-z_]+:[^@]+@' --include='*.py' . \
+  | grep -v '\.venv\|node_modules'
+```
+
+## 8. Rekomendasi Keputusan Arsitektur
+
+| Opsi | Konsekuensi |
+|---|---|
+| **A. Hub sebagai induk, repo publik sebagai downstream distribusi ringan** | Paling murah; duplikasi `shared/` tetap ada namun patch keamanan disinkronkan sekali |
+| **B. Migrasi fitur bernilai (document server, Docker sandbox, spesifikasi `tasks/01-10`) ke hub, lalu arsipkan repo publik** | Satu sumber kebenaran; kehilangan kanal distribusi publik |
+| **C. Divergen bebas, hanya menyatukan `shared/security.py`** | Paling cepat; risiko drift berlanjut |
+
+Rekomendasi: **Opsi A** dipadukan TASK-138 (patch keamanan bersama), sambil mengadopsi dari repo publik hanya tiga hal yang benar-benar bernilai: `servers/document/`, pola spesifikasi task `tasks/01-10_*.md`, dan blueprint MAF/SemIf/Hindsight **tanpa** kode stub-nya.
+
+## 9. Referensi
+
+- Epic tindak lanjut: [TASK-135](../../tasks/04_backlog/TASK-135-lineage-hardening-epic.md)
+- Audit sebelumnya (scope 2 repo): [TASK-090](../../tasks/04_backlog/TASK-090-rag-retrieval-hardening-epic.md), [TASK-091](../../tasks/02_completed/TASK-091-secrets-purge-repo-hygiene.md)
+- Kebijakan kredensial: [SECURITY_NOTICE.md](../00-meta/SECURITY_NOTICE.md)
+- Aturan operasional agent: [02-agent-operational-rules.md](../00-meta/02-agent-operational-rules.md)

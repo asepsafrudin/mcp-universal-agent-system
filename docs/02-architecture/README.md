@@ -10,8 +10,12 @@ Dokumentasi arsitektur untuk MCP Unified Server mencakup system design, data flo
 | [`02-data-flow.md`](./02-data-flow.md) | Alur data dan workflow sistem |
 | [`03-dependency-rules.md`](./03-dependency-rules.md) | Aturan dependensi antar komponen |
 | [`04-browser-orchestrator.md`](./04-browser-orchestrator.md) | Arsitektur integrasi Browser Orchestrator (Playwright & agent-browser) |
+| [`05-dashtu-supd-ii.md`](./05-dashtu-supd-ii.md) | Arsitektur layanan DASHTU SUPD II |
 | [`05-ide-langgraph-agent.md`](./05-ide-langgraph-agent.md) | Arsitektur IDE Hybrid Router berbasis LangGraph |
 | [`10-satria-mcp-adapter-and-resilience.md`](./10-satria-mcp-adapter-and-resilience.md) | Arsitektur SATRIA MCP Client Adapter, Circuit Breaker, & Prometheus Telemetri |
+| [`15-sistem-evaluasi-uu23-portal.md`](./15-sistem-evaluasi-uu23-portal.md) | Arsitektur Sistem Informasi Evaluasi & Revisi UU 23/2014 (portal konsultasi & intelijen kebijakan) |
+| [`16-pemetaan-sotk-bangda-urusan-konkuren.md`](./16-pemetaan-sotk-bangda-urusan-konkuren.md) | Pemetaan SOTK Ditjen Bina Bangda terhadap 32 urusan pemerintahan konkuren |
+| [`17-lineage-modular-mcp-vs-kimi.md`](./17-lineage-modular-mcp-vs-kimi.md) | Lineage `services/modular-mcp` ↔ repo publik `multiple-mcp-server-by-kimi` (bukti, perbandingan 13 dimensi, cacat warisan) |
 
 ## 🏗️ System Overview
 

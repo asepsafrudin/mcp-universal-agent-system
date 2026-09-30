@@ -3,7 +3,7 @@
   "title": "MCP Unified Port Registry",
   "description": "Official registry of port allocations across the MCP Unified ecosystem to prevent port conflicts.",
   "version": "1.0",
-  "last_updated": "2026-08-11",
+  "last_updated": "2026-09-30",
   "allocations": [
     {
       "port": 22,
@@ -84,6 +84,70 @@
       "owner": "aseps",
       "path": "/home/aseps/MCP/core/mcp-unified",
       "description": "Uvicorn gateway API server for MCP UI/Dashboard"
+    },
+    {
+      "port": 8002,
+      "protocol": "tcp",
+      "service": "mcp-core-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/core",
+      "description": "Modular MCP Core Server (filesystem, shell, security, web tools)"
+    },
+    {
+      "port": 8004,
+      "protocol": "tcp",
+      "service": "mcp-memory-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/memory",
+      "description": "Modular MCP Memory Server (SQLite + sqlite-vec long-term memory)"
+    },
+    {
+      "port": 8005,
+      "protocol": "tcp",
+      "service": "mcp-knowledge-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/knowledge",
+      "description": "Modular MCP Knowledge Server (workspace RAG, hybrid search)"
+    },
+    {
+      "port": 8006,
+      "protocol": "tcp",
+      "service": "mcp-skills-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/skills",
+      "description": "Modular MCP Skills Server (procedural memory / skill registry)"
+    },
+    {
+      "port": 8007,
+      "protocol": "tcp",
+      "service": "mcp-document-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/document",
+      "description": "Modular MCP Document Server (OCR & PDF, PP-StructureV3-style via docTR service)"
+    },
+    {
+      "port": 8008,
+      "protocol": "tcp",
+      "service": "mcp-bridge-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/bridge",
+      "description": "Modular MCP Bridge Server (Gmail, Telegram, Gemini, Vision, MikroTik) with redaction-first credential management"
+    },
+    {
+      "port": 8009,
+      "protocol": "tcp",
+      "service": "mcp-decision-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/decision",
+      "description": "Modular MCP Decision Server (ML-based task routing, risk triage, fallback selection)"
+    },
+    {
+      "port": 8010,
+      "protocol": "tcp",
+      "service": "mcp-orchestrator-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/orchestrator",
+      "description": "Modular MCP Orchestrator Server (multi-server task execution & fan-out)"
     },
     {
       "port": 8022,
@@ -196,6 +260,110 @@
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
       "description": "Modular MCP MikroTik Bridge Server (SSE)"
+    },
+    {
+      "port": 8007,
+      "protocol": "tcp",
+      "service": "mcp-document-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/document/server.py",
+      "description": "Modular MCP Document Server (stdio mode)"
+    },
+    {
+      "port": 8008,
+      "protocol": "tcp",
+      "service": "mcp-bridge-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/server.py",
+      "description": "Modular MCP Bridge Server (stdio mode)"
+    },
+    {
+      "port": 8009,
+      "protocol": "tcp",
+      "service": "mcp-decision-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/decision/server.py",
+      "description": "Modular MCP Decision Server (stdio mode)"
+    },
+    {
+      "port": 8010,
+      "protocol": "tcp",
+      "service": "mcp-orchestrator-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/orchestrator/server.py",
+      "description": "Modular MCP Orchestrator Server (stdio mode)"
+    },
+    {
+      "port": 8011,
+      "protocol": "tcp",
+      "service": "mcp-core-tools",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/core/server.py",
+      "description": "Modular MCP Core Tools Server (stdio mode)"
+    },
+    {
+      "port": 8012,
+      "protocol": "tcp",
+      "service": "mcp-memory-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/memory/server.py",
+      "description": "Modular MCP Memory Server (stdio mode)"
+    },
+    {
+      "port": 8013,
+      "protocol": "tcp",
+      "service": "mcp-knowledge-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/knowledge/server.py",
+      "description": "Modular MCP Knowledge Server (stdio mode)"
+    },
+    {
+      "port": 8014,
+      "protocol": "tcp",
+      "service": "mcp-skills-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/skills/server.py",
+      "description": "Modular MCP Skills Server (stdio mode)"
+    },
+    {
+      "port": 8015,
+      "protocol": "tcp",
+      "service": "mcp-vision-bridge",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/vision_server.py",
+      "description": "Modular MCP Vision Bridge Server (stdio mode)"
+    },
+    {
+      "port": 8016,
+      "protocol": "tcp",
+      "service": "mcp-mikrotik-bridge",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
+      "description": "Modular MCP MikroTik Bridge Server (stdio mode)"
+    },
+    {
+      "port": 3000,
+      "protocol": "tcp",
+      "service": "dashtu-supd-ii-frontend",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/DASHTU-SUPD-II/",
+      "description": "DASHTU-SUPD-II Frontend Vite Dev Server"
+    },
+    {
+      "port": 8003,
+      "protocol": "tcp",
+      "service": "dashtu-supd-ii-api",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/DASHTU-SUPD-II/",
+      "description": "DASHTU-SUPD-II Uvicorn API Server"
+    },
+    {
+      "port": 8110,
+      "protocol": "tcp",
+      "service": "mcp-bridge-mikrotik",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
+      "description": "Modular MCP MikroTik Bridge Server (SSE mode)"
     },
     {
       "port": 11434,

@@ -1,0 +1,35 @@
+[Unit]
+Description=External integrations with a redaction-first credential layer (modular MCP server, port 8008)
+Documentation=file:///home/aseps/MCP/servers/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=aseps
+Group=aseps
+WorkingDirectory=/home/aseps/MCP
+ExecStart=/home/aseps/MCP/.venv/bin/python -m uvicorn servers.bridge.main:app --host 0.0.0.0 --port 8008
+# Fail loudly if the port never binds or the app dies on import: systemd would
+# otherwise report `active (running)` for a server that is not serving.
+ExecStartPost=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/mcp_health_gate.py bridge
+Restart=always
+RestartSec=5
+TimeoutStartSec=60
+Environment=PYTHONPATH=/home/aseps/MCP
+Environment=PYTHONUNBUFFERED=1
+# Ambient env is not authoritative for this project (see config/env/); load the
+# real configuration files so the process sees the same values as the CLI.
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.core
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.ai
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.integrations
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.messaging
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.workspace
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.cloud
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.openhands
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.remote-access
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

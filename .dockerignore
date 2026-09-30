@@ -1,0 +1,40 @@
+# Build context is the repository root; keep the image lean and secret-free.
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.ruff_cache
+.mypy_cache
+
+# Never ship credentials or runtime state into an image
+config/env
+config/credentials
+storage
+logs
+data
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.pid
+
+# Not needed at runtime
+docs
+tasks
+tests
+services
+deployments
+workspace
+node_modules
+*.md
+!servers/README.md
+
+# Large local artefacts
+*.zip
+*.tar.gz
+*.pdf
+*.png
+*.jpg

@@ -1,0 +1,33 @@
+Metadata-Version: 2.4
+Name: mcp-unified
+Version: 1.0.0
+Summary: Modular MCP Server with Unified Services
+Home-page: https://github.com/asepsafrudin/multiple-mcp-server-by-kimi
+Author: aseps
+Author-email: aseps@aseps.com
+Classifier: Development Status :: 5 - Production/Stable
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Classifier: Programming Language :: Python :: 3.8
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Requires-Python: >=3.8
+Requires-Dist: fastapi
+Requires-Dist: uvicorn
+Requires-Dist: psycopg2-binary
+Requires-Dist: pydantic
+Requires-Dist: ruff
+Requires-Dist: asyncssh
+Requires-Dist: google-cloud-vision
+Requires-Dist: google-cloud-storage
+Requires-Dist: google-cloud-pubsub
+Requires-Dist: requests
+Requires-Dist: httpx
+Dynamic: author
+Dynamic: author-email
+Dynamic: classifier
+Dynamic: home-page
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary

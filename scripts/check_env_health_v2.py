@@ -89,6 +89,18 @@ TOKEN_PREFIXES = {
     "OPENAI_API_KEY": ("sk-",),
 }
 
+# Keys that trip an automated heuristic but are confirmed legitimate. Documented
+# so the report stays trustworthy instead of crying wolf - an earlier version of
+# this tool flagged four keys that turned out to be perfectly valid, and acting
+# on those flags would have broken working behaviour.
+KNOWN_OK: dict[str, str] = {
+    "SIKERJA_PASSWORD_AMIR": "second account for the same app (user-confirmed 2026-09-29)",
+    "OH_LLM_API_KEY": "local Ollama key; the value 'ollama' is expected",
+    "SELF_HEALING_EXTRA_SERVICES": "intentionally empty = no extra services to recover",
+    "TEST_SHARED_SECRET": "test fixture, read by tests/test_circuit_breaker_cluster.py",
+    "SIKERJA_PASSWORD_ASEP": "real app credential (short but valid)",
+}
+
 
 def parse_env(path: Path) -> dict[str, str]:
     """Parse KEY=VALUE. Later duplicates win, matching python-dotenv."""
@@ -118,15 +130,33 @@ def mask(value: str) -> str:
 
 
 def placeholder_of(key: str, value: str) -> str | None:
+    """Return an ACTIONABLE placeholder label, or None.
+
+    Only matches explicit placeholder patterns. Empty and short values are
+    reported as informational notes instead (see `note_of`), because a short
+    password is not evidence of a missing secret.
+    """
     if not value:
-        return "empty"
+        return None
     low = value.lower()
     for pat, label in PLACEHOLDER_RE:
         if re.match(pat, low):
             return label
-    if any(h in key.upper() for h in SECRET_HINT) and len(value) < 12:
-        if not key.upper().endswith(PATHLIKE_SUFFIX):
-            return f"suspiciously short (len={len(value)})"
+    return None
+
+
+def note_of(key: str, value: str) -> str | None:
+    """Return an informational note, or None."""
+    if key in KNOWN_OK:
+        return f"acknowledged: {KNOWN_OK[key]}"
+    if not value:
+        return "empty - verify this is intentional"
+    if (
+        any(h in key.upper() for h in SECRET_HINT)
+        and len(value) < 12
+        and not key.upper().endswith(PATHLIKE_SUFFIX)
+    ):
+        return f"short value (len={len(value)}) - passwords can legitimately be short"
     return None
 
 
@@ -243,6 +273,11 @@ def main() -> int:
         for k, v in merged.items()
         if placeholder_of(k, v)
     }
+    notes = {
+        k: {"note": note_of(k, v), "origin": origin[k], "masked": mask(v)}
+        for k, v in merged.items()
+        if note_of(k, v)
+    }
     bad_prefix = {
         k: {"detail": prefix_ok(k, v)[1], "origin": origin[k]}
         for k, v in merged.items()
@@ -283,6 +318,7 @@ def main() -> int:
         "keys_total": len(merged),
         "duplicate_conflicts": dup_conflicts,
         "placeholders": placeholders,
+        "notes": notes,
         "bad_token_prefix": bad_prefix,
         "live": live,
         "healthy": healthy,
@@ -306,10 +342,18 @@ def main() -> int:
     else:
         print("  none")
 
-    print("\n[P] PLACEHOLDER / SUSPICIOUS VALUES")
+    print("\n[P] PLACEHOLDER (actionable — a value really is missing)")
     if placeholders:
         for k, info in placeholders.items():
             print(f"  {info['label']:28s} {k} (<- {info['origin']}) {info['masked']}")
+    else:
+        print("  none")
+
+    print("\n[N] NOTES (informational — reviewed, not necessarily a problem)")
+    if notes:
+        for k, info in notes.items():
+            print(f"  {k} (<- {info['origin']}) {info['masked']}")
+            print(f"      {info['note']}")
     else:
         print("  none")
 

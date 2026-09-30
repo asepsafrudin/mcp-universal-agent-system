@@ -95,6 +95,13 @@ Bangda_PUU
 # Workspace Secrets, Credentials and Caches
 credentials/
 .env.*
+# Backup and temporary files
+*.bak
+*.backup*
+*.env.backup*
+*.env.bak*
+*.env.deprecated*
+backups/
 ocr_cache/
 processed/
 

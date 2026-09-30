@@ -1,0 +1,105 @@
+{
+  "_comment": "Single source of truth for the modular MCP servers. Consumed by scripts/mcp_servers.py, the systemd unit generator, the compose file and servers/tests/test_modular_manifest.py. Ports must stay in sync with config/port-registry.json.",
+  "version": "1.0.0",
+  "venv_python": "/home/aseps/MCP/.venv/bin/python",
+  "health_timeout_seconds": 25,
+  "health_poll_interval_seconds": 0.5,
+  "servers": [
+    {
+      "id": "core",
+      "service": "mcp-core-server",
+      "port": 8002,
+      "module": "servers.core.main",
+      "path": "servers/core",
+      "log": "logs/mcp-core-server.log",
+      "expected_tools": 12,
+      "depends_on": [],
+      "start_order": 10,
+      "description": "Filesystem, shell, system and web tools with path/command guards"
+    },
+    {
+      "id": "memory",
+      "service": "mcp-memory-server",
+      "port": 8004,
+      "module": "servers.memory.main",
+      "path": "servers/memory",
+      "log": "logs/mcp-memory-server.log",
+      "expected_tools": 6,
+      "depends_on": [],
+      "start_order": 20,
+      "description": "Long-term memory on SQLite + sqlite-vec (WAL)"
+    },
+    {
+      "id": "knowledge",
+      "service": "mcp-knowledge-server",
+      "port": 8005,
+      "module": "servers.knowledge.main",
+      "path": "servers/knowledge",
+      "log": "logs/mcp-knowledge-server.log",
+      "expected_tools": 5,
+      "depends_on": [],
+      "start_order": 20,
+      "description": "Workspace RAG: indexing, chunking and hybrid retrieval"
+    },
+    {
+      "id": "skills",
+      "service": "mcp-skills-server",
+      "port": 8006,
+      "module": "servers.skills.main",
+      "path": "servers/skills",
+      "log": "logs/mcp-skills-server.log",
+      "expected_tools": 7,
+      "depends_on": [],
+      "start_order": 20,
+      "description": "Procedural memory: reusable skill registry with semantic recall"
+    },
+    {
+      "id": "document",
+      "service": "mcp-document-server",
+      "port": 8007,
+      "module": "servers.document.main",
+      "path": "servers/document",
+      "log": "logs/mcp-document-server.log",
+      "expected_tools": 2,
+      "depends_on": [],
+      "start_order": 30,
+      "description": "OCR and PDF processing; delegates to the docTR service on 8090"
+    },
+    {
+      "id": "bridge",
+      "service": "mcp-bridge-server",
+      "port": 8008,
+      "module": "servers.bridge.main",
+      "path": "servers/bridge",
+      "log": "logs/mcp-bridge-server.log",
+      "expected_tools": 17,
+      "depends_on": [],
+      "start_order": 30,
+      "description": "External integrations with a redaction-first credential layer"
+    },
+    {
+      "id": "decision",
+      "service": "mcp-decision-server",
+      "port": 8009,
+      "module": "servers.decision.main",
+      "path": "servers/decision",
+      "log": "logs/mcp-decision-server.log",
+      "expected_tools": 6,
+      "depends_on": [],
+      "start_order": 40,
+      "description": "ML task routing (TF-IDF + LogisticRegression) with deterministic risk/priority"
+    },
+    {
+      "id": "orchestrator",
+      "service": "mcp-orchestrator-server",
+      "port": 8010,
+      "module": "servers.orchestrator.main",
+      "path": "servers/orchestrator",
+      "log": "logs/mcp-orchestrator-server.log",
+      "expected_tools": 5,
+      "depends_on": ["decision"],
+      "start_order": 50,
+      "description": "Multi-server task execution with retry and fallback (fail-fast)"
+    }
+  ]
+}
