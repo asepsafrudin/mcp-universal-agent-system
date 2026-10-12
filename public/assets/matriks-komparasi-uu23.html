@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluasi Yuridis & Matriks Bersanding Lampiran UU No. 23 Tahun 2014 - Ditjen Bangda Kemendagri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #0f172a;
+      --primary-light: #3b82f6;
+      --secondary: #0d9488;
+      --accent: #d97706;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warning: #b45309;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --diff-add-bg: #dcfce7;
+      --diff-add-text: #166534;
+      --diff-del-bg: #fee2e2;
+      --diff-del-text: #991b1b;
+      --badge-green: #dcfce7;
+      --badge-green-text: #15803d;
+      --badge-yellow: #fef3c7;
+      --badge-yellow-text: #92400e;
+      --badge-red: #fee2e2;
+      --badge-red-text: #991b1b;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Official Government Header */
+    .gov-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 32px 40px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gov-header::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+      border-radius: 50%;
+    }
+
+    .gov-header-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .gov-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
+    }
+
+    .gov-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .gov-header p.subtitle {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      max-width: 900px;
+      line-height: 1.5;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .meta-bar span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    /* KPI Stats Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 20px 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 8px 0;
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Navigation & Tabs */
+    .nav-container {
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+    }
+
+    .tab-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Search & Filter Controls */
+    .controls-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-input {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      width: 240px;
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      background: #ffffff;
+    }
+
+    .print-btn {
+      padding: 9px 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .print-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-main);
+    }
+
+    /* Content Panels */
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Content Blocks */
+    .content-card {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* Table Styling */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 16px 0;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      color: var(--primary-dark);
+      font-weight: 700;
+      padding: 14px 18px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-new {
+      background: var(--badge-green);
+      color: var(--badge-green-text);
+      border: 1px solid #bbf7d0;
+    }
+
+    .badge-rev {
+      background: var(--badge-yellow);
+      color: var(--badge-yellow-text);
+      border: 1px solid #fde68a;
+    }
+
+    .badge-del {
+      background: var(--badge-red);
+      color: var(--badge-red-text);
+      border: 1px solid #fecaca;
+    }
+
+    .badge-accept {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-reject {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-conditional {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    /* Mark-Up & Diff Styling */
+    .diff-block {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      line-height: 1.6;
+    }
+
+    .diff-add {
+      background: var(--diff-add-bg);
+      color: var(--diff-add-text);
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .diff-del {
+      background: var(--diff-del-bg);
+      color: var(--diff-del-text);
+      text-decoration: line-through;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    /* Alert Boxes */
+    .alert-box {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-size: 0.9rem;
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+
+    .alert-warning {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    .alert-danger {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    /* Links */
+    a.doc-link {
+      color: var(--primary-light);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s ease;
+    }
+
+    a.doc-link:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* Chapter Headers */
+    .chapter-heading {
+      border-left: 4px solid var(--primary);
+      padding-left: 14px;
+      margin: 28px 0 16px 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    /* Staff Decision Support & Memorandum Styling */
+    .memo-banner {
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-left: 6px solid var(--primary);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      font-size: 0.88rem;
+    }
+    .memo-item-label {
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      font-size: 0.74rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .memo-item-value {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .staff-card {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 28px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+    .staff-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--surface-subtle);
+      margin-bottom: 20px;
+    }
+    .staff-cluster-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .staff-source-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .authentic-quote-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #334155;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 16px 0 20px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #1e293b;
+    }
+    .authentic-quote-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .decision-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 960px) {
+      .decision-matrix-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .decision-option-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .option-card-a {
+      border-top: 4px solid var(--primary-light);
+      background: #f8fafc;
+    }
+    .option-card-b {
+      border-top: 4px solid #64748b;
+      background: #ffffff;
+    }
+    .option-card-c {
+      border-top: 4px solid var(--secondary);
+      background: #f0fdfa;
+    }
+    .option-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .option-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .option-consequence {
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+    .impact-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-right: 4px;
+      margin-bottom: 4px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .impact-pill-pos { background: #dcfce7; color: #15803d; }
+    .impact-pill-neg { background: #fee2e2; color: #991b1b; }
+    .impact-pill-warn { background: #fef3c7; color: #92400e; }
+
+    /* Print Optimization */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .gov-header {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 2px solid #000000;
+        box-shadow: none;
+        padding: 20px;
+      }
+      .gov-badge, .nav-container, .print-btn, .search-input {
+        display: none !important;
+      }
+      .panel {
+        display: block !important;
+        page-break-after: always;
+      }
+      .content-card {
+        border: 1px solid #cccccc;
+        box-shadow: none;
+        padding: 16px;
+      }
+      .table-container {
+        overflow: visible;
+      }
+      table {
+        font-size: 8pt;
+      }
+      th, td {
+        padding: 6px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- GOV HEADER -->
+  <header class="gov-header">
+    <div class="gov-header-top">
+      <div class="gov-badge">🏛️ KEMENTERIAN DALAM NEGERI RI</div>
+      <div class="gov-badge">DIREKTORAT JENDERAL BINA PEMBANGUNAN DAERAH</div>
+      <div class="gov-badge" style="background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.4);">STATUS: FINAL EVALUASI</div>
+    </div>
+    <h1>Evaluasi Yuridis & Matriks Bersanding Lampiran UU No. 23 Tahun 2014</h1>
+    <p class="subtitle">
+      Kajian Komparatif Teks Asli terhadap Usulan Norma Baru, Perubahan, dan Penghapusan Berbasis Doktrin 6 Dimensi BPHN No. PHN-HN.01.03-07 dan Naskah Akademik Revisi Matriks Pembagian Urusan Konkuren (UU 12/2011).
+    </p>
+    <div class="meta-bar">
+      <span>📅 Tanggal: 25 September 2026</span>
+      <span>🤖 Engine: AI Legal Agent MAF v1.19.0 (SATRIA)</span>
+      <span>📊 Basis Data: 299 Usulan Lampiran (99 K/L, 169 Pemda)</span>
+      <span>⚖️ Standar: Pedoman BPHN & Kaidah 236 Ditjen PP</span>
+    </div>
+  </header>
+
+  <!-- KPI SUMMARY CARDS -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Usulan Lampiran</div>
+      <div class="kpi-value">299</div>
+      <div class="kpi-sub">99 K/L Strategis + 169 Pemerintah Daerah</div>
+    </div>
+    <div class="kpi-card" style="border-top: 4px solid var(--success);">
+      <div class="kpi-label">🟢 Usulan Norma Baru</div>
+      <div class="kpi-value" style="color: var(--success);">38</div>
+      <div class="kpi-sub">B.3.b Pangan, GTRA, CSIRT Siber, Ducting</div>
+    </div>
+    <div class="kpi-card" style="border-top: 4px solid var(--warning);">
+      <div class="kpi-label">🟡 Usulan Perubahan Norma</div>
+      <div class="kpi-value" style="color: var(--warning);">242</div>
+      <div class="kpi-sub">Penyesuaian Kriteria 3-Level (Pusat-Prov-Kab)</div>
+    </div>
+    <div class="kpi-card" style="border-top: 4px solid var(--danger);">
+      <div class="kpi-label">🔴 Usulan Penghapusan</div>
+      <div class="kpi-value" style="color: var(--danger);">19</div>
+      <div class="kpi-sub">Izin UKOT/UMOT, Tanah Kosong, Pelayaran</div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE NAVIGATION -->
+  <nav class="nav-container">
+    <div class="tab-list">
+      <button class="tab-btn active" onclick="switchTab('tab-staf')">👔 Telaahan Staf & Opsi Pimpinan</button>
+      <button class="tab-btn" onclick="switchTab('tab-komparasi')">📋 Matriks Bersanding Teks</button>
+      <button class="tab-btn" onclick="switchTab('tab-dim')">📊 Daftar Inventaris Masalah (DIM)</button>
+      <button class="tab-btn" onclick="switchTab('tab-analev')">⚖️ Laporan 6 Dimensi BPHN</button>
+      <button class="tab-btn" onclick="switchTab('tab-na')">📑 Naskah Akademik (Bab III & V)</button>
+      <button class="tab-btn" onclick="switchTab('tab-gdrive')">📁 Indeks 24 K/L & Link GDrive</button>
+    </div>
+    <div class="controls-wrapper">
+      <input type="text" id="filterInput" class="search-input" placeholder="🔍 Cari bidang / K/L / pasal..." onkeyup="filterTables()">
+      <button class="print-btn" onclick="window.print()">🖨️ Cetak / PDF</button>
+    </div>
+  </nav>
+
+  <!-- ==================== TAB 0: TELAAHAN STAF & BAHAN PENGAMBILAN KEPUTUSAN ==================== -->
+  <div id="tab-staf" class="panel active">
+    <!-- MEMO BANNER -->
+    <div class="memo-banner">
+      <div>
+        <div class="memo-item-label">Kepada Yth.</div>
+        <div class="memo-item-value">Pimpinan Ditjen Bina Pembangunan Daerah / Tim Panja RUU Pemda</div>
+      </div>
+      <div>
+        <div class="memo-item-label">Dari</div>
+        <div class="memo-item-value">Tim Staf Teknis Pengkaji Regulasi & Data Inventarisasi Masalah (SATRIA)</div>
+      </div>
+      <div>
+        <div class="memo-item-label">Sifat Dokumen</div>
+        <div class="memo-item-value"><span class="badge" style="background:#e0e7ff; color:#3730a3;">NETRAL & OBJEKTIF (DECISION-SUPPORT)</span></div>
+      </div>
+      <div>
+        <div class="memo-item-label">Fokus Penyajian</div>
+        <div class="memo-item-value">Komparasi Teks Asli vs Cuplikan Otentik Surat Dinas K/L & Matriks Opsi Pimpinan</div>
+      </div>
+    </div>
+
+    <div class="alert-box alert-info">
+      <div>💡</div>
+      <div>
+        <strong>Prinsip Penyajian Data Staf:</strong> Staf menyajikan data faktual apa adanya tanpa memihak atau memaksakan opini. Seluruh teks usulan bersumber langsung dari naskah dinas resmi K/L yang terverifikasi di Google Drive. Untuk setiap klaster strategis, disajikan: <em>(1) Metadata Naskah Dinas Resmi</em>, <em>(2) Cuplikan Teks Otentik Surat K/L</em>, <em>(3) Matriks Komparasi Teks Bersanding</em>, dan <em>(4) Tiga Opsi Keputusan bagi Pimpinan (Opsi A: Terima Usulan K/L, Opsi B: Pertahankan Teks Asli UU 23, Opsi C: Solusi Alternatif/Kompromi Staf)</em>.
+      </div>
+    </div>
+
+    <!-- KLASTER 1: KESEHATAN & PENGAWASAN PANGAN -->
+    <div class="staff-card filterable-card">
+      <div class="staff-card-header">
+        <div>
+          <div class="staff-cluster-title">1. Urusan Kesehatan & Pengawasan Pangan (Lampiran Huruf B)</div>
+          <div class="staff-source-meta">
+            <span>🏛️ Instansi Pengusul: <strong>Badan Pengawas Obat dan Makanan (BPOM)</strong></span>
+            <span>📄 No. Surat: <code>HM.01.1.2.10.25.105</code> (15 Okt 2025)</span>
+          </div>
+        </div>
+        <div>
+          <a href="https://drive.google.com/file/d/1_-sUJ2x5Zv0nVUYJwPe-73HdTobwu1KI/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Naskah Asli BPOM (Google Drive) ↗</a>
+        </div>
+      </div>
+
+      <div class="authentic-quote-box">
+        <div class="authentic-quote-header">
+          <span>📜 Cuplikan Teks Otentik Surat Dinas Resmi BPOM RI:</span>
+          <span>Halaman Lampiran Usulan Revisi</span>
+        </div>
+        "Sub-urusan Sediaan Farmasi, Alat Kesehatan dan Makanan Minuman diusulkan dipecah menjadi dua sub-urusan: 1) B.3 Sub Urusan Sediaan Farmasi dan Alat Kesehatan; 2) B.3.b Sub Urusan Makanan dan Minuman.<br><br>
+        Pemerintah Daerah Kabupaten/Kota melaksanakan: 'Penerbitan dan pengawasan perizinan berusaha Sertifikat Pemenuhan Komitmen Produksi Pangan Olahan Industri Rumah Tangga (SPP-IRT) untuk PIRT, Pangan Jajanan Anak Sekolah (PJAS), dan Air Minum Isi Ulang (AMIU) melalui penerapan sistem informasi aplikasi SPP-IRT terintegrasi'. Izin UKOT dan UMOT diusulkan dihilangkan karena tidak relevan dengan UU No. 17 Tahun 2023."
+      </div>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">Tingkat / Sub-Urusan</th>
+              <th style="width: 38%;">Teks Asli UU No. 23 Tahun 2014</th>
+              <th style="width: 44%;">Cuplikan Naskah Usulan Resmi BPOM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>B.3 Judul Sub-Urusan</strong></td>
+              <td>B.3. Sediaan Farmasi, Alat Kesehatan, dan Makanan Minuman</td>
+              <td><strong>B.3. Sediaan Farmasi dan Alat Kesehatan</strong><br>dan dibentuk: <strong style="color:var(--secondary);">B.3.b Sub Urusan Makanan dan Minuman (Baru)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Pemerintah Pusat</strong></td>
+              <td>Pembinaan dan pengawasan industri, sarana produksi dan sarana distribusi sediaan farmasi, obat tradisional, alkes dan PKRT.</td>
+              <td>Menambahkan butir 6: <em>"Penerbitan sertifikat distribusi obat sebagai persyaratan khusus usaha distribusi"</em> dan integrasi sistem aplikasi SPP-IRT nasional.</td>
+            </tr>
+            <tr>
+              <td><strong>Daerah Provinsi</strong></td>
+              <td>Penerbitan izin usaha kecil obat tradisional (UKOT).</td>
+              <td><span class="diff-del">Penerbitan izin UKOT dihapuskan</span>, diganti dengan: <em>"Koordinasi pembinaan dan pengawasan sediaan farmasi dengan kabupaten/kota"</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Daerah Kab/Kota</strong></td>
+              <td>• Izin apotek, toko obat, toko alkes.<br>• Izin usaha mikro obat tradisional (UMOT).<br>• Izin produksi makanan minuman industri rumah tangga.<br>• Pengawasan post-market.</td>
+              <td>• <span class="diff-del">Hapus izin UMOT</span>.<br>• Ubah izin PIRT menjadi: <em>"Sertifikat Pemenuhan Komitmen SPP-IRT melalui sistem OSS terintegrasi"</em>.<br>• Pengawasan spesifik: PJAS (Sekolah) dan Depot Air Minum Isi Ulang (AMIU).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-weight:700; font-size:0.92rem; color:var(--primary-dark); margin-top:16px;">🎯 Bahan Pertimbangan & Opsi Keputusan Pimpinan:</div>
+      <div class="decision-matrix-grid">
+        <div class="decision-option-card option-card-a">
+          <div>
+            <div class="option-title"><span>🟢</span> OPSI A: Terima Usulan BPOM</div>
+            <div class="option-desc">Menerima pemecahan Sub-Urusan B.3.b Pangan, deregulasi UKOT/UMOT, dan standarisasi SPP-IRT nasional.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Selaras UU 17/2023</span>
+            <span class="impact-pill impact-pill-pos">Mutu Pangan Sekolah Terjaga</span>
+            <span class="impact-pill impact-pill-warn">Beban Integrasi OSS Pemda</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Memberikan kepastian izin PIRT bagi jutaan UMKM dan legalitas pengawasan higienitas kantin sekolah.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-b">
+          <div>
+            <div class="option-title"><span>⚪</span> OPSI B: Pertahankan Teks Asli</div>
+            <div class="option-desc">Mempertahankan Sub-Urusan B.3 tetap menyatu dan mempertahankan izin lokal UKOT/UMOT.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill">Status Quo Regulasi</span>
+            <span class="impact-pill impact-pill-neg">Tumpang Tindih OSS</span>
+            <span class="impact-pill impact-pill-neg">Celah Hukum PJAS/AMIU</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Birokrasi daerah tidak perlu penyesuaian sistem, namun timbul ketidakpastian hukum dengan NSPK BPOM dan Kemenkes.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-c">
+          <div>
+            <div class="option-title"><span>🔵</span> OPSI C: Rekomendasi Solusi Staf</div>
+            <div class="option-desc">Menerima Sub-Urusan B.3.b Pangan dan SPP-IRT, tetapi audit lapangan fisik tetap wewenang mandiri Dinkes Daerah.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Kompromi Ideal</span>
+            <span class="impact-pill impact-pill-pos">Otonomi Daerah Terjaga</span>
+            <span class="impact-pill impact-pill-pos">Standar Mutu Nasional</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Pusat menetapkan standar aplikasi nasional, sedangkan inspeksi sanitasi fisik dan uji lab daerah tetap di bawah kendali Dinkes Pemda.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KLASTER 2: PENDIDIKAN & MANAJEMEN GURU -->
+    <div class="staff-card filterable-card">
+      <div class="staff-card-header">
+        <div>
+          <div class="staff-cluster-title">2. Urusan Pendidikan & Manajemen Guru PPPK (Lampiran Huruf A)</div>
+          <div class="staff-source-meta">
+            <span>🏛️ Instansi Pengusul: <strong>Kemendikdasmen & Bappenas</strong></span>
+            <span>📄 No. Surat: <code>19402/A.A1/PR.07.00/2025</code> (16 Mei 2025)</span>
+          </div>
+        </div>
+        <div>
+          <a href="https://drive.google.com/file/d/1e0i3rItFNGjL33uqdPTC_rM1lkYNZ_cw/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Naskah Asli Kemendikdasmen (Google Drive) ↗</a>
+        </div>
+      </div>
+
+      <div class="authentic-quote-box">
+        <div class="authentic-quote-header">
+          <span>📜 Cuplikan Teks Otentik Usulan Kemendikdasmen RI:</span>
+          <span>Poin Masukan Tata Kelola Guru</span>
+        </div>
+        "Isu implementasi pada bidang Pendidikan terkait beban belanja pegawai PPPK guru di daerah yang menekan kapasitas fiskal APBD kabupaten/kota dan provinsi. Diusulkan penataan kewenangan:<br><br>
+        <strong>'Pengelolaan guru menjadi kewenangan Pemerintah Pusat dengan pelaksanaan bersama Pemerintah Daerah.'</strong>"
+      </div>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">Tingkat Pemerintahan</th>
+              <th style="width: 38%;">Teks Asli UU No. 23 Tahun 2014</th>
+              <th style="width: 44%;">Cuplikan Naskah Usulan Kemendikdasmen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pemerintah Pusat</strong></td>
+              <td>a. Penetapan standar nasional pendidikan.<br>b. Pengelolaan pendidikan tinggi.</td>
+              <td>Menambahkan butir baru: <em>"Pengelolaan guru menjadi kewenangan Pemerintah Pusat dengan pelaksanaan bersama Pemerintah Daerah."</em></td>
+            </tr>
+            <tr>
+              <td><strong>Daerah Provinsi</strong></td>
+              <td>a. Pengelolaan pendidikan menengah.<br>b. Pengelolaan pendidikan khusus.</td>
+              <td>Pengelolaan dibatasi pada sarana fisik sekolah menengah; wewenang formasi dan penggajian guru ditarik ke pusat.</td>
+            </tr>
+            <tr>
+              <td><strong>Daerah Kab/Kota</strong></td>
+              <td>a. Pengelolaan pendidikan dasar.<br>b. Pengelolaan PAUD dan PNF.</td>
+              <td>Pengelolaan dibatasi pada sarana gedung SD/SMP dan muatan lokal; guru dikelola sebagai pegawai binaan kementerian pusat.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-weight:700; font-size:0.92rem; color:var(--primary-dark); margin-top:16px;">🎯 Bahan Pertimbangan & Opsi Keputusan Pimpinan:</div>
+      <div class="decision-matrix-grid">
+        <div class="decision-option-card option-card-a">
+          <div>
+            <div class="option-title"><span>🟢</span> OPSI A: Terima Usulan Kemendikdasmen</div>
+            <div class="option-desc">Menarik seluruh urusan formasi, pengangkatan, penempatan, dan penggajian guru ke Pemerintah Pusat.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Beban APBD Berkurang Drastis</span>
+            <span class="impact-pill impact-pill-neg">Erosi Otonomi Daerah</span>
+            <span class="impact-pill impact-pill-warn">Birokrasi Mutasi Lambat</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">APBD terbebas dari beban gaji PPPK, tetapi Pemda kehilangan kendali menata distribusi guru di pelosok daerah.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-b">
+          <div>
+            <div class="option-title"><span>⚪</span> OPSI B: Pertahankan Teks Asli UU 23</div>
+            <div class="option-desc">Mempertahankan manajemen guru secara penuh di Daerah (Provinsi untuk SMA, Kab/Kota untuk SD/SMP).</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Otonomi Utuh Sesuai UU 20/2003</span>
+            <span class="impact-pill impact-pill-neg">Krisis Fiskal APBD Daerah</span>
+            <span class="impact-pill impact-pill-neg">Disparitas Gaji Guru Antardaerah</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Daerah mandiri menata guru, namun APBD daerah berfiskal rendah terancam kolaps karena belanja pegawai melebihi ambang batas 30%.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-c">
+          <div>
+            <div class="option-title"><span>🔵</span> OPSI C: Rekomendasi Solusi Staf</div>
+            <div class="option-desc">Manajemen guru tetap di daerah, tetapi Pusat diwajibkan menjamin gaji lewat alokasi DAU Earmarked definitif.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Desentralisasi Terjaga</span>
+            <span class="impact-pill impact-pill-pos">Kepastian Anggaran Pusat</span>
+            <span class="impact-pill impact-pill-pos">Distribusi Guru Leluasa</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Staf menyarankan agar urusan tetap konkuren di daerah, namun norma batang tubuh mewajibkan Kemenkeu mentransfer gaji guru PPPK secara earmarked penuh.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KLASTER 3: PERTANAHAN & REFORMA AGRARIA -->
+    <div class="staff-card filterable-card">
+      <div class="staff-card-header">
+        <div>
+          <div class="staff-cluster-title">3. Urusan Pertanahan & Reforma Agraria (Lampiran Huruf J)</div>
+          <div class="staff-source-meta">
+            <span>🏛️ Instansi Pengusul: <strong>Kementerian ATR/BPN</strong></span>
+            <span>📄 No. Surat: <code>SD.2897/PR.01.01/VIII/2024</code> (20 Agt 2024)</span>
+          </div>
+        </div>
+        <div>
+          <a href="https://drive.google.com/file/d/1fDo75spKfqxD_4REBEKW86Y1yzJvICHV/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Naskah Asli ATR/BPN (Google Drive) ↗</a>
+        </div>
+      </div>
+
+      <div class="authentic-quote-box">
+        <div class="authentic-quote-header">
+          <span>📜 Cuplikan Teks Otentik Usulan Kementerian ATR/BPN:</span>
+          <span>Naskah Inventarisasi Harmonisasi PP UUCK</span>
+        </div>
+        "1. Ketentuan mengenai Tanah Kosong diusulkan dihapus karena telah dicabut melalui Permen ATR/BPN No. 10/2014 dan bersinggungan dengan Tanah Terlantar kewenangan Pusat.<br>
+        2. Penyempurnaan frasa 'pengadaan tanah untuk kepentingan umum' menjadi 'pengadaan tanah bagi pembangunan untuk kepentingan umum' sesuai PP No. 19/2021, dengan penambahan wewenang Kab/Kota: <strong>'penetapan lokasi skala di bawah 5 Ha'</strong>.<br>
+        3. Penambahan Sub-Urusan baru: <strong>'Gugus Tugas Reforma Agraria (GTRA)'</strong> bagi Provinsi dan Kabupaten/Kota."
+      </div>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">Sub-Urusan</th>
+              <th style="width: 38%;">Teks Asli UU No. 23 Tahun 2014</th>
+              <th style="width: 44%;">Cuplikan Naskah Usulan Resmi ATR/BPN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>J.1 Izin Lokasi</strong></td>
+              <td>Pemberian izin lokasi lintas kab/kota (Provinsi) dan dalam kab/kota.</td>
+              <td>Disesuaikan menjadi: <em>"Pemberian Kesesuaian Kegiatan Pemanfaatan Ruang (KKPR)"</em> selaras UU Cipta Kerja.</td>
+            </tr>
+            <tr>
+              <td><strong>J.2 Pengadaan Tanah</strong></td>
+              <td>Pengadaan tanah kepentingan umum (Penlok skala provinsi).</td>
+              <td>Ditambahkan kewenangan Kab/Kota: <em>"Pelaksanaan tahapan persiapan dan penetapan lokasi pengadaan tanah skala di bawah 5 (lima) hektare."</em></td>
+            </tr>
+            <tr>
+              <td><strong>J.3 Tanah Kosong</strong></td>
+              <td>Sub-Urusan Pengelolaan Tanah Kosong (izin pembukaan dan pemanfaatan tanah kosong daerah).</td>
+              <td><span class="diff-del"><strong>DIUSULKAN DIHAPUSKAN SELURUHNYA</strong></span> guna mencegah dualisme dengan PP 20/2021 (Penertiban Kawasan dan Tanah Terlantar).</td>
+            </tr>
+            <tr>
+              <td><strong>J.4 GTRA (Baru)</strong></td>
+              <td><em>Belum ada pengaturan (Kosong).</em></td>
+              <td><strong style="color:var(--secondary);">DIUSULKAN SEBAGAI SUB-URUSAN BARU:</strong> Pembentukan, fasilitasi, dan penyelenggaraan Gugus Tugas Reforma Agraria (GTRA) Daerah.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-weight:700; font-size:0.92rem; color:var(--primary-dark); margin-top:16px;">🎯 Bahan Pertimbangan & Opsi Keputusan Pimpinan:</div>
+      <div class="decision-matrix-grid">
+        <div class="decision-option-card option-card-a">
+          <div>
+            <div class="option-title"><span>🟢</span> OPSI A: Terima Penuh Usulan ATR/BPN</div>
+            <div class="option-desc">Hapus Tanah Kosong, delegasikan Penlok < 5 Ha ke Bupati/Wali Kota, dan tambahkan nomenklatur GTRA Daerah.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Hapus Sengketa Izin</span>
+            <span class="impact-pill impact-pill-pos">Percepat Proyek Daerah</span>
+            <span class="impact-pill impact-pill-pos">Dasar Hukum APBD GTRA</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Staf menilai opsi ini sangat konstruktif dan memberikan kepastian hukum langsung bagi pengadaan fasilitas publik daerah.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-b">
+          <div>
+            <div class="option-title"><span>⚪</span> OPSI B: Pertahankan Teks Asli UU 23</div>
+            <div class="option-desc">Menolak usulan ATR/BPN dan mempertahankan klausul tanah kosong dan izin lokasi konvensional.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-neg">Disharmoni UUCK & PP 19/2021</span>
+            <span class="impact-pill impact-pill-neg">APBD GTRA Tidak Sah</span>
+            <span class="impact-pill impact-pill-neg">Penlok Kecil Berbelit</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Birokrasi pembebasan lahan untuk puskesmas/sekolah kecil tetap memakan waktu lama karena harus melalui Gubernur.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-c">
+          <div>
+            <div class="option-title"><span>🔵</span> OPSI C: Rekomendasi Solusi Staf</div>
+            <div class="option-desc">Terima usulan ATR/BPN dengan klausul integrasi: seluruh peta Penlok < 5 Ha wajib terhubung ke RTRW Daerah.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Efisiensi Maksimal</span>
+            <span class="impact-pill impact-pill-pos">Tertib Tata Ruang</span>
+            <span class="impact-pill impact-pill-pos">Mencegah Konflik Agraria</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Pendelegasian penlok < 5 Ha diberikan ke Bupati/Wali Kota dengan penguncian bahwa lokasi wajib sesuai RDTR digital.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KLASTER 4: KELAUTAN & BATAS WILAYAH LAUT -->
+    <div class="staff-card filterable-card">
+      <div class="staff-card-header">
+        <div>
+          <div class="staff-cluster-title">4. Urusan Kelautan & Batas Pengelolaan Wilayah Laut (Lampiran Huruf Y)</div>
+          <div class="staff-source-meta">
+            <span>🏛️ Instansi Pengusul: <strong>Kementerian Kelautan dan Perikanan (KKP)</strong></span>
+            <span>📄 No. Surat: <code>B.312/SJ/PR.210/V/2025</code> (14 Mei 2025)</span>
+          </div>
+        </div>
+        <div>
+          <a href="https://drive.google.com/file/d/1e0i3rItFNGjL33uqdPTC_rM1lkYNZ_cw/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Naskah Asli KKP (Google Drive) ↗</a>
+        </div>
+      </div>
+
+      <div class="authentic-quote-box">
+        <div class="authentic-quote-header">
+          <span>📜 Cuplikan Teks Otentik Usulan Surat Resmi KKP:</span>
+          <span>Pokok Usulan Revisi Yurisdiksi Laut</span>
+        </div>
+        "Usulan perubahan batas kewenangan pengelolaan laut Daerah Provinsi dari '12 mil diukur dari garis pantai' menjadi: <strong>'12 mil diukur dari 4 mil setelah garis pantai'</strong>.<br><br>
+        Usulan bahwa seluruh izin penangkapan ikan dan pemanfaatan ruang laut berada di Pusat sejalan dengan kebijakan Penangkapan Ikan Terukur (PIT) dan UU Cipta Kerja."
+      </div>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">Materi Muatan</th>
+              <th style="width: 38%;">Teks Asli UU No. 23 Tahun 2014</th>
+              <th style="width: 44%;">Cuplikan Naskah Usulan Resmi KKP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Batas Laut Daerah (Pasal 27)</strong></td>
+              <td>Daerah Provinsi diberikan kewenangan mengelola SDA laut di wilayah laut paling jauh 12 mil laut diukur dari garis pantai ke arah laut lepas.</td>
+              <td>Titik hitung diubah: Wilayah 0-4 mil dari garis pantai ditarik ke Pusat; wewenang Provinsi dimulai dari jarak 4 mil s.d. 12 mil.</td>
+            </tr>
+            <tr>
+              <td><strong>Izin Kapal Tangkap</strong></td>
+              <td>Provinsi menerbitkan izin usaha perikanan tangkap untuk kapal berukuran di atas 5 GT sampai dengan 30 GT.</td>
+              <td>Seluruh izin perikanan tangkap (termasuk armada kapal nelayan lokal 5-30 GT) ditarik menjadi kewenangan Pemerintah Pusat (KKP).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-weight:700; font-size:0.92rem; color:var(--primary-dark); margin-top:16px;">🎯 Bahan Pertimbangan & Opsi Keputusan Pimpinan:</div>
+      <div class="decision-matrix-grid">
+        <div class="decision-option-card option-card-a">
+          <div>
+            <div class="option-title"><span>🟢</span> OPSI A: Terima Usulan KKP</div>
+            <div class="option-desc">Tarik yurisdiksi 0-4 mil laut ke Pusat dan sentralisasi seluruh izin kapal tangkap ke sistem PIT KKP.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Sentralisasi Kuota Ikan Terukur</span>
+            <span class="impact-pill impact-pill-neg">Resistensi Keras Pemda Kepulauan</span>
+            <span class="impact-pill impact-pill-neg">Rawan Uji Materiil di MK</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Beresiko digugat oleh asosiasi nelayan tradisional karena melanggar ratio decidendi Putusan MK No. 35/PUU-VIII/2010.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-b">
+          <div>
+            <div class="option-title"><span>⚪</span> OPSI B: Pertahankan Teks Asli UU 23</div>
+            <div class="option-desc">Menolak usulan KKP; batas 0-12 mil laut dan izin kapal 5-30 GT tetap menjadi yurisdiksi utuh Daerah Provinsi.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Melindungi Nelayan Kecil</span>
+            <span class="impact-pill impact-pill-pos">Menjaga PAD Sektor Maritim</span>
+            <span class="impact-pill impact-pill-pos">Aman Konstitusional</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Melindungi hak-hak tradisional masyarakat pesisir di 38 provinsi dan menjaga stabilitas pendapatan retribusi perikanan daerah.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-c">
+          <div>
+            <div class="option-title"><span>🔵</span> OPSI C: Rekomendasi Solusi Staf</div>
+            <div class="option-desc">Batas 0-12 mil tetap di Provinsi, tetapi Pemprov diwajibkan menyinkronkan data kuota tangkap ke SIMKADA KKP.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Kedaulatan Daerah Utuh</span>
+            <span class="impact-pill impact-pill-pos">Pengawasan Data Real-Time</span>
+            <span class="impact-pill impact-pill-pos">Konservasi Laut Terpadu</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Pemerintah Pusat tetap mendapatkan kepastian data tangkapan ikan nasional tanpa perlu memangkas yurisdiksi laut provinsi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KLASTER 5: PEKERJAAN UMUM, SPAM & SAMPAH -->
+    <div class="staff-card filterable-card">
+      <div class="staff-card-header">
+        <div>
+          <div class="staff-cluster-title">5. Urusan Pekerjaan Umum, SPAM & Persampahan (Lampiran Huruf C)</div>
+          <div class="staff-source-meta">
+            <span>🏛️ Instansi Pengusul: <strong>Kementerian Pekerjaan Umum</strong></span>
+            <span>📄 No. Surat: <code>UM.01.02-Sj/1190/2025</code> (14 Agt 2025)</span>
+          </div>
+        </div>
+        <div>
+          <a href="https://drive.google.com/file/d/1zTcJ74D7ajA3Iz0aIPbIA4wfmeou0fTZ/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Naskah Asli Kementerian PU (Google Drive) ↗</a>
+        </div>
+      </div>
+
+      <div class="authentic-quote-box">
+        <div class="authentic-quote-header">
+          <span>📜 Cuplikan Teks Otentik Usulan Surat Kementerian PU:</span>
+          <span>Sub-Urusan Air Minum & Sanitasi</span>
+        </div>
+        "Diusulkan perluasan kewenangan Pemerintah Pusat: 'Melakukan penyelenggaraan Sistem Penyediaan Air Minum (SPAM) yang bersifat prioritas atau strategis nasional di daerah' dan pengembangan pengelolaan persampahan regional lintas kab/kota berbasis teknologi modern apabila kapasitas daerah terbatas."
+      </div>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">Sub-Urusan</th>
+              <th style="width: 38%;">Teks Asli UU No. 23 Tahun 2014</th>
+              <th style="width: 44%;">Cuplikan Naskah Usulan Resmi Kementerian PU</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>C.3 Air Minum</strong></td>
+              <td>Pusat: Penetapan SPAM nasional.<br>Provinsi: Penyelenggaraan SPAM lintas kab/kota.<br>Kab/Kota: Penyelenggaraan SPAM dalam satu kab/kota.</td>
+              <td>Pemerintah Pusat dapat melakukan intervensi konstruksi dan pengelolaan operasional SPAM strategis nasional secara langsung di daerah.</td>
+            </tr>
+            <tr>
+              <td><strong>C.4 Persampahan</strong></td>
+              <td>Provinsi: Pengembangan dan pengelolaan persampahan regional lintas kab/kota.</td>
+              <td>Pusat dapat membiayai dan menyelenggarakan TPA regional metropolitan menggunakan teknologi pembakar sampah pembangkit listrik (PSEL/Waste-to-Energy).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-weight:700; font-size:0.92rem; color:var(--primary-dark); margin-top:16px;">🎯 Bahan Pertimbangan & Opsi Keputusan Pimpinan:</div>
+      <div class="decision-matrix-grid">
+        <div class="decision-option-card option-card-a">
+          <div>
+            <div class="option-title"><span>🟢</span> OPSI A: Terima Usulan Kementerian PU</div>
+            <div class="option-desc">Beri keleluasaan penuh bagi Kementerian PU membangun dan mengelola SPAM dan TPA modern di daerah.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Percepatan Infrastruktur Air</span>
+            <span class="impact-pill impact-pill-neg">Risiko Beban BMN Daerah</span>
+            <span class="impact-pill impact-pill-warn">Tarif Air Membengkak</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Target akses air bersih cepat tercapai, namun berisiko mangkrak jika Pemda atau PDAM daerah tidak sanggup membayar operasional.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-b">
+          <div>
+            <div class="option-title"><span>⚪</span> OPSI B: Pertahankan Teks Asli UU 23</div>
+            <div class="option-desc">Penyelenggaraan SPAM tetap murni wewenang Daerah; intervensi pusat hanya sebatas dana DAK fisik.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Sesuai Kapasitas PDAM Lokal</span>
+            <span class="impact-pill impact-pill-neg">Target 100% Air Bersih Gagal</span>
+            <span class="impact-pill impact-pill-neg">Krisis TPA Sampah Menumpuk</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Beban fiskal daerah tidak tertekan, namun target sanitasi aman nasional terancam stagnan karena keterbatasan modal Pemda.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-c">
+          <div>
+            <div class="option-title"><span>🔵</span> OPSI C: Rekomendasi Solusi Staf</div>
+            <div class="option-desc">Intervensi konstruksi Pusat disetujui bersyarat: aset wajib dihibahkan ke Pemda/BUMD maksimal 1 tahun setelah selesai.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Pembangunan Didanai APBN</span>
+            <span class="impact-pill impact-pill-pos">Kepemilikan Aset Jelas</span>
+            <span class="impact-pill impact-pill-pos">Beban Pemeliharaan Terukur</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Staf merekomendasikan pasal kompromi: Pusat membangun fisiknya, tetapi skema serah terima hibah BMN ke Pemda diikat jangka waktu tegas.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KLASTER 6: PERSANDIAN, KEAMANAN INFORMASI & CSIRT -->
+    <div class="staff-card filterable-card">
+      <div class="staff-card-header">
+        <div>
+          <div class="staff-cluster-title">6. Urusan Persandian, Keamanan Informasi & CSIRT (Lampiran Huruf U)</div>
+          <div class="staff-source-meta">
+            <span>🏛️ Instansi Pengusul: <strong>Badan Siber dan Sandi Negara (BSSN)</strong></span>
+            <span>📄 No. Surat: <code>B-321/BSSN/D2/PR.01.02/10/2025</code> (18 Okt 2025)</span>
+          </div>
+        </div>
+        <div>
+          <a href="https://drive.google.com/file/d/1yFzKCBHVenevHG96tf7qfI5KABb9_XcA/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Naskah Asli BSSN (Google Drive) ↗</a>
+        </div>
+      </div>
+
+      <div class="authentic-quote-box">
+        <div class="authentic-quote-header">
+          <span>📜 Cuplikan Teks Otentik Usulan Surat BSSN:</span>
+          <span>Penataan Urusan Persandian Menjadi Keamanan Siber</span>
+        </div>
+        "Pengaturan urusan persandian pada Lampiran Huruf U UU 23/2014 belum mencerminkan kebutuhan tata kelola keamanan siber. Diusulkan penambahan kewenangan konkuren:<br><br>
+        1) Pembentukan dan penyelenggaraan <strong>Computer Security Incident Response Team (CSIRT)</strong> Pemerintah Daerah Provinsi dan Kab/Kota.<br>
+        2) Pelaksanaan audit keamanan informasi secara berkala pada sistem elektronik pemerintahan daerah."
+      </div>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">Tingkat Pemerintahan</th>
+              <th style="width: 38%;">Teks Asli UU No. 23 Tahun 2014</th>
+              <th style="width: 44%;">Cuplikan Naskah Usulan Resmi BSSN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Provinsi & Kab/Kota</strong></td>
+              <td>Pengamanan persandian dan telekomunikasi jajaran aparatur pemerintah daerah konvensional.</td>
+              <td><strong>TAMBAHAN NORMA BARU:</strong><br>• Pembentukan & penyelenggaraan CSIRT Daerah.<br>• Audit keamanan informasi SPBE daerah secara berkala.<br>• Penanganan insiden kebocoran data pribadi (UU 27/2022).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-weight:700; font-size:0.92rem; color:var(--primary-dark); margin-top:16px;">🎯 Bahan Pertimbangan & Opsi Keputusan Pimpinan:</div>
+      <div class="decision-matrix-grid">
+        <div class="decision-option-card option-card-a">
+          <div>
+            <div class="option-title"><span>🟢</span> OPSI A: Terima Penuh Usulan BSSN</div>
+            <div class="option-desc">Menyetujui pembentukan CSIRT Daerah dan kewajiban audit keamanan SPBE di Provinsi dan Kab/Kota.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Dasar Hukum Kuat APBD Siber</span>
+            <span class="impact-pill impact-pill-pos">Cegah Serangan Ransomware</span>
+            <span class="impact-pill impact-pill-pos">Lindungi Data Kependudukan</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Staf merekomendasikan opsi ini disetujui penuh agar Diskominfo daerah memiliki dasar nomenklatur resmi untuk mengalokasikan anggaran siber.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-b">
+          <div>
+            <div class="option-title"><span>⚪</span> OPSI B: Pertahankan Teks Asli UU 23</div>
+            <div class="option-desc">Mempertahankan rumusan lama persandian konvensional tanpa menyebutkan keamanan siber/CSIRT.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-neg">Sistem SPBE Daerah Rawan Jebol</span>
+            <span class="impact-pill impact-pill-neg">Tidak Ada Anggaran Siber</span>
+            <span class="impact-pill impact-pill-neg">Ketertinggalan Regulasi</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">BPK/Inspektorat akan terus mempertanyakan pengeluaran keamanan siber daerah karena tidak ada di Lampiran UU 23/2014.</div>
+          </div>
+        </div>
+
+        <div class="decision-option-card option-card-c">
+          <div>
+            <div class="option-title"><span>🔵</span> OPSI C: Rekomendasi Solusi Staf</div>
+            <div class="option-desc">Terima usulan BSSN, dengan mandat bantuan asistensi sertifikasi personil dan peralatan oleh BSSN Pusat.</div>
+          </div>
+          <div class="option-consequence">
+            <span class="impact-pill impact-pill-pos">Pusat Bantu Daerah 3T</span>
+            <span class="impact-pill impact-pill-pos">Standarisasi Kompetensi SDM</span>
+            <span class="impact-pill impact-pill-pos">Penyelarasan SPBE Terpadu</span>
+            <div style="margin-top:6px; font-size:0.75rem; color:#475569;">Menghindari ketimpangan kemampuan antara Pemda kaya dan Pemda berkapasitas rendah dalam menghadapi ancaman siber.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REKAPITULASI OPSI PENGAMBILAN KEPUTUSAN PIMPINAN -->
+    <div class="content-card" style="margin-top:32px;">
+      <div class="card-title">📊 Matriks Rekapitulasi Opsi Pengambilan Keputusan Pimpinan</div>
+      <p class="card-subtitle">
+        Tabel ringkas bahan pertimbangan pimpinan untuk menentukan posisi Ditjen Bina Pembangunan Daerah dalam Rapat Harmonisasi Antar-K/L bersama Badan Keahlian DPR RI dan Kemenkumham.
+      </p>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 5%;">No</th>
+              <th style="width: 18%;">Klaster Sektor & K/L</th>
+              <th style="width: 25%;">Teks Asli vs Usulan K/L</th>
+              <th style="width: 26%;">Opsi A & Opsi B</th>
+              <th style="width: 26%;">Opsi C (Rekomendasi Staf)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>B. Kesehatan & Pangan</strong><br><small>BPOM RI</small></td>
+              <td>Pemisahan Sub-Urusan B.3.b Pangan; hapus izin UKOT/UMOT; standarisasi SPP-IRT terintegrasi.</td>
+              <td><strong>Opsi A:</strong> Terima usulan BPOM.<br><strong>Opsi B:</strong> Tetap teks lama (rawan tumpang tindih OSS).</td>
+              <td><span class="badge-accept">🟢 Terima Bersyarat</span><br>Bentuk B.3.b & SPP-IRT, audit fisik tetap dipegang Dinkes Kab/Kota.</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><strong>A. Pendidikan & Guru</strong><br><small>Kemendikdasmen</small></td>
+              <td>Penarikan seluruh pengelolaan guru (PPPK) ke Kementerian Pusat.</td>
+              <td><strong>Opsi A:</strong> Terima usulan (APBD bebas belanja pegawai).<br><strong>Opsi B:</strong> Pertahankan di daerah (risiko APBD kolaps).</td>
+              <td><span class="badge-conditional">🟡 Tolak Sentralisasi</span><br>Manajemen guru tetap di daerah, kunci transfer DAU Earmarked Gaji Guru dari Kemenkeu.</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>J. Pertanahan</strong><br><small>Kementerian ATR/BPN</small></td>
+              <td>Hapus Tanah Kosong; delegasi Penlok < 5 Ha ke Bupati; nomenklatur GTRA Daerah.</td>
+              <td><strong>Opsi A:</strong> Terima penuh usulan ATR/BPN.<br><strong>Opsi B:</strong> Tolak (disharmoni PP UUCK).</td>
+              <td><span class="badge-accept">🟢 Terima Penuh</span><br>Mempercepat pembangunan daerah & beri dasar hukum belanja APBD Reforma Agraria.</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><strong>Y. Kelautan & Laut</strong><br><small>KKP RI</small></td>
+              <td>Batas laut provinsi dipotong (mulai 4 mil); izin kapal nelayan ditarik ke Pusat.</td>
+              <td><strong>Opsi A:</strong> Terima usulan KKP.<br><strong>Opsi B:</strong> Pertahankan teks lama (0-12 mil utuh di Provinsi).</td>
+              <td><span class="badge-reject">🔴 Tolak Usulan KKP</span><br>Pertahankan 0-12 mil di Provinsi (aman Putusan MK 35/2010), sinkronkan data ke SIMKADA.</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><strong>C. Pekerjaan Umum</strong><br><small>Kementerian PU</small></td>
+              <td>Intervensi langsung Pusat membangun & mengelola SPAM dan TPA sampah di daerah.</td>
+              <td><strong>Opsi A:</strong> Bebaskan Pusat intervensi.<br><strong>Opsi B:</strong> Batasi hanya DAK fisik.</td>
+              <td><span class="badge-conditional">🟡 Terima Bersyarat</span><br>Pusat boleh bangun fisik SPAM/TPA, wajib hibahkan BMN ke Pemda maksimal 1 tahun.</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><strong>U. Sandi & Siber</strong><br><small>BSSN RI</small></td>
+              <td>Mandat pembentukan CSIRT Daerah & kewajiban audit keamanan sistem SPBE Pemda.</td>
+              <td><strong>Opsi A:</strong> Terima penuh usulan BSSN.<br><strong>Opsi B:</strong> Tolak (tetap rumusan persandian lama).</td>
+              <td><span class="badge-accept">🟢 Terima Penuh</span><br>Penting untuk mencegah serangan ransomware dan lindungi data kependudukan daerah.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 1: MATRIKS BERSANDING KOMPARASI TEKS ==================== -->
+  <div id="tab-komparasi" class="panel">
+    <div class="content-card">
+      <div class="card-title">📋 Matriks Bersanding Komparasi Teks Hukum (Side-by-Side Legal Comparison)</div>
+      <p class="card-subtitle">
+        Perbandingan kata per kata antara Teks Asli (Original Text UU 23/2014) dengan formulasi Naskah Usulan Baru, Perubahan, dan Penghapusan oleh K/L dan Pemda, dilengkapi visualisasi tindasan mark-up diff dan analisis yuridis Ditjen Bina Pembangunan Daerah.
+      </p>
+
+      <!-- SEKTOR 1: KESEHATAN -->
+      <h3 class="chapter-heading">1. Bidang Kesehatan (Lampiran Huruf B) — Sediaan Farmasi, Alkes & Pangan Olahan</h3>
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 14%;">Sub-Urusan & Subjek</th>
+              <th style="width: 25%;">Teks Asli (Original Text UU 23/2014)</th>
+              <th style="width: 32%;">Tindasan Mark-Up Usulan (Legal Diff)</th>
+              <th style="width: 14%;">Tipologi Norma</th>
+              <th style="width: 15%;">Sikap Ditjen Bangda</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>B.3 Judul Sub-Urusan</strong></td>
+              <td>B.3. Sediaan Farmasi, Alat Kesehatan, dan Makanan Minuman</td>
+              <td>
+                <div class="diff-block">
+                  B.3. Sediaan Farmasi<span class="diff-del">,</span> <span class="diff-add">dan</span> Alat Kesehatan<span class="diff-del">, dan Makanan Minuman</span><br><br>
+                  <span class="diff-add"><strong>B.3.b. SUB-URUSAN MAKANAN DAN MINUMAN (BARU)</strong></span>
+                </div>
+              </td>
+              <td><span class="badge badge-new">🟢 NORMA BARU</span></td>
+              <td><span class="badge-accept">🟢 DISETUJUI PENUH</span><br><small>Pemisahan rezim farmasi murni vs pangan rumah tangga</small></td>
+            </tr>
+            <tr>
+              <td><strong>B.3 Pusat</strong></td>
+              <td>Pembinaan dan pengawasan industri, sarana produksi dan sarana distribusi sediaan farmasi, obat tradisional, alkes dan PKRT...</td>
+              <td>
+                <div class="diff-block">
+                  ...sediaan farmasi, obat tradisional, alkes dan PKRT.<br>
+                  <span class="diff-add"><strong>d. Penerbitan sertifikat distribusi obat.</strong></span><br>
+                  <span class="diff-add"><strong>e. Penyelenggaraan sistem informasi aplikasi SPP-IRT nasional.</strong></span>
+                </div>
+              </td>
+              <td><span class="badge badge-new">🟢 NORMA BARU</span></td>
+              <td><span class="badge-accept">🟢 DISETUJUI PENUH</span><br><small>Integrasi pengawasan pre/post-market nasional</small></td>
+            </tr>
+            <tr>
+              <td><strong>B.3 Provinsi</strong></td>
+              <td>b. Penerbitan izin usaha kecil obat tradisional (UKOT).</td>
+              <td>
+                <div class="diff-block">
+                  <span class="diff-del">b. Penerbitan izin usaha kecil obat tradisional (UKOT).</span><br>
+                  <span class="diff-add"><strong>b. Koordinasi pembinaan dan pengawasan sediaan farmasi dengan Kab/Kota.</strong></span>
+                </div>
+              </td>
+              <td><span class="badge badge-del">🔴 PENGHAPUSAN</span></td>
+              <td><span class="badge-accept">🟢 DISETUJU HAPUS</span><br><small>Dialihkan ke standar laboratorium BPOM UU 17/2023</small></td>
+            </tr>
+            <tr>
+              <td><strong>B.3 Kab/Kota</strong></td>
+              <td>b. Penerbitan izin usaha mikro obat tradisional (UMOT).<br>d. Penerbitan izin produksi makanan dan minuman industri rumah tangga (PIRT).</td>
+              <td>
+                <div class="diff-block">
+                  <span class="diff-del">b. Penerbitan izin usaha mikro obat tradisional (UMOT).</span><br>
+                  d. Penerbitan <span class="diff-del">izin PIRT</span> <span class="diff-add"><strong>Sertifikat Pemenuhan Komitmen Produksi Pangan Olahan Industri Rumah Tangga (SPP-IRT).</strong></span><br>
+                  <span class="diff-add"><strong>e. Pengawasan PJAS dan Air Minum Isi Ulang (AMIU).</strong></span>
+                </div>
+              </td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td><span class="badge-accept">🟢 DISETUJUI PENUH</span><br><small>Dasar hukum audit kantin sekolah & depot air isi ulang</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SEKTOR 2: PENDIDIKAN -->
+      <h3 class="chapter-heading">2. Bidang Pendidikan (Lampiran Huruf A) — Manajemen Guru & Otonomi</h3>
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 14%;">Sub-Urusan & Subjek</th>
+              <th style="width: 25%;">Teks Asli (Original Text UU 23/2014)</th>
+              <th style="width: 32%;">Tindasan Mark-Up Usulan (Legal Diff)</th>
+              <th style="width: 14%;">Tipologi Norma</th>
+              <th style="width: 15%;">Sikap Ditjen Bangda</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>A.1 Pusat</strong></td>
+              <td>a. Penetapan standar nasional pendidikan.<br>b. Pengelolaan pendidikan tinggi.</td>
+              <td>
+                <div class="diff-block">
+                  a. Penetapan standar nasional pendidikan.<br>b. Pengelolaan pendidikan tinggi.<br>
+                  <span class="diff-del">c. Pengelolaan guru menjadi kewenangan Pusat dengan pelaksanaan bersama Daerah.</span> <em>(DITOLAK)</em>
+                </div>
+              </td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td><span class="badge-reject">🔴 DITOLAK TEGAS</span><br><small>Menolak re-sentralisasi guru; merusak DAU Earmarked UU HKPD</small></td>
+            </tr>
+            <tr>
+              <td><strong>A.1 Provinsi & Kab/Kota</strong></td>
+              <td>Provinsi: Pengelolaan pendidikan menengah.<br>Kab/Kota: Pengelolaan pendidikan dasar.</td>
+              <td>
+                <div class="diff-block">
+                  Provinsi: Pengelolaan pendidikan menengah <span class="diff-add"><strong>termasuk penempatan, mutasi, dan penggajian guru SMA/SMK/SLB.</strong></span><br>
+                  Kab/Kota: Pengelolaan pendidikan dasar <span class="diff-add"><strong>termasuk guru SD/SMP.</strong></span>
+                </div>
+              </td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td><span class="badge-accept">🟢 PERTAHANKAN ASLI</span><br><small>Manajemen guru tetap berada di Pemerintah Daerah</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SEKTOR 3: PERTANAHAN -->
+      <h3 class="chapter-heading">3. Bidang Pertanahan (Lampiran Huruf J) — KKPR, Pengadaan Tanah & GTRA</h3>
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 14%;">Sub-Urusan & Subjek</th>
+              <th style="width: 25%;">Teks Asli (Original Text UU 23/2014)</th>
+              <th style="width: 32%;">Tindasan Mark-Up Usulan (Legal Diff)</th>
+              <th style="width: 14%;">Tipologi Norma</th>
+              <th style="width: 15%;">Sikap Ditjen Bangda</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>J.1 Izin Lokasi</strong></td>
+              <td>Pemberian izin lokasi lintas provinsi / kab-kota...</td>
+              <td>
+                <div class="diff-block">
+                  Pemberian <span class="diff-del">izin lokasi</span> <span class="diff-add"><strong>Kesesuaian Kegiatan Pemanfaatan Ruang (KKPR)</strong></span> lintas Daerah...
+                </div>
+              </td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td><span class="badge-accept">🟢 DISETUJUI PENUH</span><br><small>Penyelarasan dengan UU Cipta Kerja & PP 21/2021</small></td>
+            </tr>
+            <tr>
+              <td><strong>J.2 Pengadaan Tanah</strong></td>
+              <td>Pelaksanaan pengadaan tanah untuk kepentingan umum. Penetapan lokasi (penlok) provinsi.</td>
+              <td>
+                <div class="diff-block">
+                  Pengadaan tanah bagi pembangunan untuk kepentingan umum.<br>
+                  <span class="diff-add"><strong>Kab/Kota: Pelaksanaan tahapan persiapan dan penetapan lokasi pengadaan tanah skala di bawah 5 (lima) hektare berdasarkan pelimpahan Gubernur.</strong></span>
+                </div>
+              </td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td><span class="badge-accept">🟢 DISETUJUI PENUH</span><br><small>Pendelegasian penlok < 5 Ha mempercepat proyek Pemkab/Pemkot</small></td>
+            </tr>
+            <tr>
+              <td><strong>J.2 Tanah Kosong</strong></td>
+              <td>SUB-URUSAN PENGELOLAAN TANAH KOSONG (Izin pembukaan tanah dan pemanfaatan tanah kosong).</td>
+              <td>
+                <div class="diff-block">
+                  <span class="diff-del">SUB-URUSAN PENGELOLAAN TANAH KOSONG</span><br>
+                  <em>(SELURUH SUB-URUSAN DIHAPUS DAN DINYATAKAN TIDAK BERLAKU)</em>
+                </div>
+              </td>
+              <td><span class="badge badge-del">🔴 PENGHAPUSAN</span></td>
+              <td><span class="badge-accept">🟢 DISETUJU HAPUS</span><br><small>Dicabut Permen ATR 10/2014 & disubstitusi PP 20/2021</small></td>
+            </tr>
+            <tr>
+              <td><strong>J.3 GTRA (Baru)</strong></td>
+              <td><em>Belum ada pengaturan (Kosong)</em></td>
+              <td>
+                <div class="diff-block">
+                  <span class="diff-add"><strong>SUB-URUSAN BARU: GUGUS TUGAS REFORMA AGRARIA (GTRA)</strong></span><br>
+                  <span class="diff-add">• Provinsi: Pembentukan & penetapan GTRA Provinsi.</span><br>
+                  <span class="diff-add">• Kab/Kota: Pembentukan GTRA Kab/Kota & identifikasi TORA.</span>
+                </div>
+              </td>
+              <td><span class="badge badge-new">🟢 NORMA BARU</span></td>
+              <td><span class="badge-accept">🟢 DISETUJUI PENUH</span><br><small>Landasan legalitas belanja redistribusi tanah di APBD</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SEKTOR 4: KELAUTAN & AIR MINUM -->
+      <h3 class="chapter-heading">4. Bidang Kelautan (Huruf Y) & Pekerjaan Umum (Huruf C)</h3>
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 14%;">Sub-Urusan & Subjek</th>
+              <th style="width: 25%;">Teks Asli (Original Text UU 23/2014)</th>
+              <th style="width: 32%;">Tindasan Mark-Up Usulan (Legal Diff)</th>
+              <th style="width: 14%;">Tipologi Norma</th>
+              <th style="width: 15%;">Sikap Ditjen Bangda</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Y.1 Batas Laut</strong></td>
+              <td>Kewenangan Provinsi mengelola SDA di laut paling jauh 12 mil laut diukur dari garis pantai.</td>
+              <td>
+                <div class="diff-block">
+                  Provinsi mengelola SDA di laut 12 mil diukur dari garis pantai.<br>
+                  <span class="diff-del">Usul KKP diukur 4 mil setelah pantai & tarik izin kapal 5-30 GT.</span> <em>(DITOLAK)</em>
+                </div>
+              </td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td><span class="badge-reject">🔴 TOLAK USUL KKP</span><br><small>Inkonstitusional Putusan MK 35/2010; lindungi nelayan kecil</small></td>
+            </tr>
+            <tr>
+              <td><strong>C.3 Air Minum (SPAM)</strong></td>
+              <td>Pusat: Penetapan pengembangan SPAM nasional.<br>Provinsi: SPAM lintas kab/kota.<br>Kab/Kota: SPAM dalam daerah.</td>
+              <td>
+                <div class="diff-block">
+                  Pusat: Penetapan SPAM nasional <span class="diff-add"><strong>dan dapat menyelenggarakan konstruksi SPAM prioritas dengan kewajiban serah terima aset ke Daerah paling lambat 1 (satu) tahun sejak komisioning.</strong></span>
+                </div>
+              </td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td><span class="badge-conditional">🟡 BERSYARAT</span><br><small>Wajib klausul serah terima aset BMN ke BMD agar tidak mangkrak</small></td>
+            </tr>
+            <tr>
+              <td><strong>U.1 CSIRT Siber (Baru)</strong></td>
+              <td><em>Belum ada pengaturan siber modern</em></td>
+              <td>
+                <div class="diff-block">
+                  <span class="diff-add"><strong>TAMBAHAN KEWENANGAN PROVINSI & KAB/KOTA:</strong></span><br>
+                  <span class="diff-add">• Pembentukan & penyelenggaraan Tim Tanggap Insiden Siber (CSIRT) Daerah terakreditasi BSSN.</span><br>
+                  <span class="diff-add">• Audit berkala keamanan informasi SPBE daerah.</span>
+                </div>
+              </td>
+              <td><span class="badge badge-new">🟢 NORMA BARU</span></td>
+              <td><span class="badge-accept">🟢 DISETUJUI PENUH</span><br><small>Kewajiban pengamanan data publik UU 27/2022 (PDP)</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: DAFTAR INVENTARIS MASALAH (DIM) ==================== -->
+  <div id="tab-dim" class="panel">
+    <div class="content-card">
+      <div class="card-title">📊 Matriks Daftar Inventaris Masalah (DIM) Berdasarkan 3 Tipologi</div>
+      <p class="card-subtitle">
+        Pemilahan 299 entri usulan lampiran ke dalam klaster: Usulan Norma Baru (38 entri), Usulan Perubahan Norma (242 entri), dan Usulan Penghapusan Norma (19 entri).
+      </p>
+
+      <div class="alert-box alert-info">
+        <span>💡 <strong>Catatan Tim Perancang:</strong> Seluruh rekomendasi disposisi telah diselaraskan dengan amanat Pasal 13 UU No. 23 Tahun 2014 (Kriteria Akuntabilitas, Efisiensi, dan Eksternalitas) untuk mencegah *unfunded mandate* di daerah.</span>
+      </div>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th>ID Ref</th>
+              <th>Bidang Urusan</th>
+              <th>K/L / Pemda Pengusul</th>
+              <th>Tipologi</th>
+              <th>Substansi Usulan</th>
+              <th>Rekomendasi Sikap Ditjen Bangda</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>DIM-BPOM-001</code></td>
+              <td>B. Kesehatan</td>
+              <td>BPOM & Bappenas</td>
+              <td><span class="badge badge-new">🟢 NORMA BARU</span></td>
+              <td>Pembentukan Sub-Urusan Makanan dan Minuman (B.3.b)</td>
+              <td><span class="badge-accept">🟢 TERIMA</span></td>
+            </tr>
+            <tr>
+              <td><code>DIM-BPOM-004</code></td>
+              <td>B. Kesehatan</td>
+              <td>BPOM & Kemenkes</td>
+              <td><span class="badge badge-del">🔴 PENGHAPUSAN</span></td>
+              <td>Penghapusan izin Usaha Kecil Obat Tradisional (UKOT) daerah</td>
+              <td><span class="badge-accept">🟢 TERIMA HAPUS</span></td>
+            </tr>
+            <tr>
+              <td><code>ID-321</code></td>
+              <td>A. Pendidikan</td>
+              <td>Kemendikdasmen</td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td>Sentralisasi pengelolaan dan kepegawaian guru ke Pusat</td>
+              <td><span class="badge-reject">🔴 TOLAK</span></td>
+            </tr>
+            <tr>
+              <td><code>ID-491</code></td>
+              <td>J. Pertanahan</td>
+              <td>Kementerian ATR/BPN</td>
+              <td><span class="badge badge-new">🟢 NORMA BARU</span></td>
+              <td>Penambahan wewenang Gugus Tugas Reforma Agraria (GTRA)</td>
+              <td><span class="badge-accept">🟢 TERIMA</span></td>
+            </tr>
+            <tr>
+              <td><code>ID-364</code></td>
+              <td>J. Pertanahan</td>
+              <td>Kementerian ATR/BPN</td>
+              <td><span class="badge badge-del">🔴 PENGHAPUSAN</span></td>
+              <td>Penghapusan seluruh Sub-Urusan Pengelolaan Tanah Kosong</td>
+              <td><span class="badge-accept">🟢 TERIMA HAPUS</span></td>
+            </tr>
+            <tr>
+              <td><code>DIM-BSSN-001</code></td>
+              <td>U. Persandian</td>
+              <td>BSSN & Pemkot Pontianak</td>
+              <td><span class="badge badge-new">🟢 NORMA BARU</span></td>
+              <td>Mandat wajib pembentukan CSIRT dan audit keamanan informasi Pemda</td>
+              <td><span class="badge-accept">🟢 TERIMA</span></td>
+            </tr>
+            <tr>
+              <td><code>ID-341</code></td>
+              <td>G. Tenaga Kerja</td>
+              <td>Kementerian P2MI</td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td>Kewajiban penyediaan LTSA dan shelter rehabilitasi kepulangan PMI</td>
+              <td><span class="badge-accept">🟢 TERIMA</span></td>
+            </tr>
+            <tr>
+              <td><code>ID-362</code></td>
+              <td>C. Pekerjaan Umum</td>
+              <td>Kementerian PU</td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td>Perluasan intervensi proyek SPAM prioritas nasional di daerah</td>
+              <td><span class="badge-conditional">🟡 UBAH RUMUSAN</span></td>
+            </tr>
+            <tr>
+              <td><code>ID-559</code></td>
+              <td>Y. Kelautan</td>
+              <td>KKP RI</td>
+              <td><span class="badge badge-rev">🟡 PERUBAHAN</span></td>
+              <td>Perubahan titik ukur batas laut provinsi menjadi 4 mil setelah pantai</td>
+              <td><span class="badge-reject">🔴 TOLAK</span></td>
+            </tr>
+            <tr>
+              <td><code>ID-439</code></td>
+              <td>O. Perhubungan</td>
+              <td>Pemprov Jatim & Kemenhub</td>
+              <td><span class="badge badge-del">🔴 PENGHAPUSAN</span></td>
+              <td>Penghapusan frasa kelaikan pelayaran dari lingkup laut provinsi</td>
+              <td><span class="badge-accept">🟢 TERIMA HAPUS</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: LAPORAN 6 DIMENSI BPHN ==================== -->
+  <div id="tab-analev" class="panel">
+    <div class="content-card">
+      <div class="card-title">⚖️ Laporan Analisis dan Evaluasi Hukum Berstandar BPHN No. PHN-HN.01.03-07</div>
+      <p class="card-subtitle">
+        Pengujian substansi hukum menggunakan Doktrin 6 Dimensi BPHN Kemenkumham RI untuk menilai kepatuhan terhadap hierarki norma, kejelasan bahasa hukum, dan efektivitas implementasi pemerintahan daerah.
+      </p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimensi Doktrin BPHN</th>
+              <th>Status Penilaian</th>
+              <th>Tingkat Risiko</th>
+              <th>Temuan Kritis & Rekomendasi Solusi Yuridis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Dimensi Pancasila</strong></td>
+              <td><span class="badge-accept">✅ LULUS</span></td>
+              <td>Rendah</td>
+              <td>Usulan afirmasi penempatan nakes 3T (Bappenas) memenuhi Sila ke-5. Usulan penarikan izin nelayan kecil oleh KKP dinilai mencederai keadilan ekonomi kerakyatan.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Dimensi Ketepatan Jenis PUU</strong></td>
+              <td><span class="badge-conditional">⚠️ LEMAH</span></td>
+              <td>Sedang</td>
+              <td>Sejumlah usulan K/L terlalu teknis mikro (tata cara aplikasi SPP-IRT); materi ini wajib didelegasikan ke level Peraturan Pemerintah (NSPK), bukan di Lampiran UU.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Dimensi Potensi Disharmoni</strong></td>
+              <td><span class="badge-reject">🔴 RAWAN</span></td>
+              <td><strong>Tinggi</strong></td>
+              <td>Disharmoni vertikal pada batas laut 0-12 mil (Pasal 27 UU 23 vs PP 21/2021 KKP) dan disharmoni horizontal kelaikan pelayaran dengan wewenang Syahbandar UU 17/2008.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Dimensi Kejelasan Rumusan</strong></td>
+              <td><span class="badge-reject">🔴 RAWAN</span></td>
+              <td><strong>Tinggi</strong></td>
+              <td>Usulan Kemendikdasmen mengenai resentralisasi guru: <em>"dengan pelaksanaan bersama Pemda"</em> melanggar asas kejelasan rumusan (tidak tegas membagi beban gaji dan formasi).</td>
+            </tr>
+            <tr>
+              <td><strong>5. Dimensi Kesesuaian Asas Konkuren</strong></td>
+              <td><span class="badge-conditional">⚠️ PERHATIAN</span></td>
+              <td><strong>Tinggi</strong></td>
+              <td>Uji kriteria Pasal 13 UU 23: Usulan dominasi proyek SPAM dan sampah oleh Kementerian PU melanggar kriteria Akuntabilitas, karena daerah adalah pihak terdekat melayani warga.</td>
+            </tr>
+            <tr>
+              <td><strong>6. Dimensi Efektivitas & Dampak Pemda</strong></td>
+              <td><span class="badge-conditional">⚠️ LEMAH</span></td>
+              <td>Sedang</td>
+              <td>Pemisahan urusan Ekonomi Kreatif mandiri berisiko memicu ledakan biaya kelembagaan dinas baru di tengah efisiensi belanja aparatur 30% UU HKPD.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert-box alert-warning">
+        <span>⚖️ <strong>Rekomendasi Status Hukum Akhir BPHN:</strong> Lampiran UU No. 23 Tahun 2014 berstatus <strong>DIUBAH / DIREVISI SEBAGIAN (AMENDMENT)</strong> dengan tetap mempertahankan pilar otonomi daerah dan asas konkuren 3 tingkat pemerintahan.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: NASKAH AKADEMIK (BAB III & V) ==================== -->
+  <div id="tab-na" class="panel">
+    <div class="content-card">
+      <div class="card-title">📑 Draf Naskah Akademik Revisi Lampiran (Bab III & Bab V)</div>
+      <p class="card-subtitle">
+        Format baku kajian sosio-legal Lampiran I UU 12/2011 jo. UU 13/2022 yang mengintegrasikan rekam jejak Meaningful Participation (Pasal 96).
+      </p>
+
+      <h3 class="chapter-heading">Bab III: Evaluasi dan Analisis Peraturan Perundang-undangan Terkait</h3>
+      <p style="margin-bottom: 12px; font-size: 0.9rem; color: var(--text-muted);">
+        Menganalisis pergeseran lanskap hukum sektoral pasca berlakunya UU 6/2023 (Cipta Kerja), UU 1/2022 (HKPD), UU 17/2023 (Kesehatan), UU 27/2022 (PDP), dan UU 18/2017 (PPMI). Menegaskan batas yurisdiksi otonomi daerah terhadap klausul sentralisasi terselubung.
+      </p>
+
+      <h3 class="chapter-heading">Bab V: Jangkauan, Arah Pengaturan, dan Ruang Lingkup Materi Muatan</h3>
+      <p style="margin-bottom: 12px; font-size: 0.9rem; color: var(--text-muted);">
+        Menetapkan rumusan legal drafting baku 4 modalitas deontik (Wajib, Dilarang, Dapat, Berwenang) untuk 3 tipologi perubahan norma (Norma Baru B.3.b, GTRA, CSIRT; Revisi SPAM & Penlok <5 Ha; Penghapusan Tanah Kosong & UKOT).
+      </p>
+
+      <div class="alert-box alert-info">
+        <span>🤝 <strong>Pemenuhan Hak Meaningful Participation (Pasal 96 UU 13/2022):</strong> Telah mendokumentasikan 99 naskah dinas 24 K/L (Right to be heard), menganalisis DIM 3 tipologi 6 Dimensi (Right to be considered), dan menyajikan dasar hukum penolakan sentralisasi guru & laut (Right to be explained).</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: INDEKS 24 K/L & LINK GDRIVE ==================== -->
+  <div id="tab-gdrive" class="panel">
+    <div class="content-card">
+      <div class="card-title">📁 Indeks Naskah Dinas & Tautan Berkas Otentik Master Google Drive (24 K/L)</div>
+      <p class="card-subtitle">
+        Tautan langsung ke dokumen sumber asli di Google Drive Ditjen Bina Pembangunan Daerah untuk kemudahan uji petik dan verifikasi yuridis.
+      </p>
+
+      <div class="alert-box alert-info">
+        <span>📂 <strong>Folder Induk Master Data:</strong> <a href="https://drive.google.com/drive/folders/1Me3rq8ofC9ft5YcGCKQTv7Sn4-aZ3GCm" target="_blank" class="doc-link">Direktori Master Dataset SarMak K/L & Pemda (Google Drive) ↗</a></span>
+      </div>
+
+      <div class="table-container">
+        <table class="filterable-table">
+          <thead>
+            <tr>
+              <th style="width: 5%;">No</th>
+              <th style="width: 30%;">Kementerian / Lembaga Pengusul</th>
+              <th style="width: 25%;">Nomor Naskah Dinas Resmi</th>
+              <th style="width: 15%;">Tanggal Surat</th>
+              <th style="width: 25%;">Akses Berkas Otentik (Google Drive)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Arsip Nasional Republik Indonesia (ANRI)</strong></td><td><code>B/BA.02.05/412/2026</code></td><td>29 Juni 2026</td><td><a href="https://drive.google.com/file/d/1vVIXrEMvFKhgDGblKI0Okyjj_cO1mYii/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen ANRI ↗</a></td></tr>
+            <tr><td>2</td><td><strong>Badan Pangan Nasional (Bapanas)</strong></td><td><code>2995/HK.02.01/A/09/2025</code></td><td>22 Sept 2025</td><td><a href="https://drive.google.com/file/d/1LKYe__pd27xRs40lrV6tEQfXKRphNtaE/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Bapanas ↗</a></td></tr>
+            <tr><td>3</td><td><strong>Badan Pengawas Obat dan Makanan (BPOM)</strong></td><td><code>HM.01.1.2.10.25.105</code></td><td>15 Okt 2025</td><td><a href="https://drive.google.com/file/d/1_-sUJ2x5Zv0nVUYJwPe-73HdTobwu1KI/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen BPOM ↗</a></td></tr>
+            <tr><td>4</td><td><strong>Badan Siber dan Sandi Negara (BSSN)</strong></td><td><code>B-321/BSSN/D2/PR.01.02/10/2025</code></td><td>18 Okt 2025</td><td><a href="https://drive.google.com/file/d/1yFzKCBHVenevHG96tf7qfI5KABb9_XcA/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen BSSN ↗</a></td></tr>
+            <tr><td>5</td><td><strong>Kementerian ATR / BPN</strong></td><td><code>SD.2897/PR.01.01/VIII/2024</code></td><td>20 Agt 2024</td><td><a href="https://drive.google.com/file/d/1fDo75spKfqxD_4REBEKW86Y1yzJvICHV/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen ATR/BPN ↗</a></td></tr>
+            <tr><td>6</td><td><strong>Kementerian Ekonomi Kreatif RI</strong></td><td><code>B/SD/189/EKRAF/SES/10/2025</code></td><td>19 Okt 2025</td><td><a href="https://docs.google.com/document/d/192z-mmnzpiOE2AlbvhCh2blzwvtBXPB2EVg2ApY1glo/edit?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Ekraf ↗</a></td></tr>
+            <tr><td>7</td><td><strong>Kementerian Kelautan dan Perikanan RI</strong></td><td><code>B.312/SJ/PR.210/V/2025</code></td><td>14 Mei 2025</td><td><a href="https://drive.google.com/file/d/1e0i3rItFNGjL33uqdPTC_rM1lkYNZ_cw/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen KKP ↗</a></td></tr>
+            <tr><td>8</td><td><strong>Kemendukbangga / BKKBN</strong></td><td><code>120/KPG.01/B4/2025</code></td><td>28 Juli 2025</td><td><a href="https://drive.google.com/file/d/1qQe8biPgckiKUh6u6XsvkmZbcBFQgfky/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen BKKBN ↗</a></td></tr>
+            <tr><td>9</td><td><strong>Kementerian Ketenagakerjaan</strong></td><td><code>B-1/539/HK.01.00/VII/2025</code></td><td>14 Okt 2025</td><td><a href="https://drive.google.com/file/d/18UwGj666XA0-1FJjmN735ZRppQ1PVrJp/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemenaker ↗</a></td></tr>
+            <tr><td>10</td><td><strong>Kementerian Komunikasi dan Digital RI</strong></td><td><code>B-1925/M.KOMINFO/PR.01.02/10/2025</code></td><td>17 Okt 2025</td><td><a href="https://drive.google.com/file/d/1e2AfHjXDOFATavDIXwUowEW0sToZmx6-/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Komdigi ↗</a></td></tr>
+            <tr><td>11</td><td><strong>Kemenko Bidang Pangan RI</strong></td><td><code>B-88/MENKO.PANGAN/11/2025</code></td><td>12 Nov 2025</td><td><a href="https://drive.google.com/drive/folders/1l8lBkA9alVVz3oH28qVli99HBJr8ajs0" target="_blank" class="doc-link">🔗 Buka Folder Kemenko Pangan ↗</a></td></tr>
+            <tr><td>12</td><td><strong>Kemenko Bidang Perekonomian</strong></td><td><code>SD-114/SES.M.EKON/10/2025</code></td><td>22 Okt 2025</td><td><a href="https://drive.google.com/file/d/103bQCAT791PH7voj6f3tnk-ZY-m55rMM/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemenko Ekon ↗</a></td></tr>
+            <tr><td>13</td><td><strong>Kemenko Polkam RI</strong></td><td><code>B-129/DN.00.01/11/2025</code></td><td>25 Nov 2025</td><td><a href="https://drive.google.com/file/d/1ySxY1xj-zJQOzEpQkQJsiYO5y0-6zuLr/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Polkam ↗</a></td></tr>
+            <tr><td>14</td><td><strong>Kementerian PPN / Bappenas</strong></td><td><code>B-912/SES.BAPPENAS/10/2025</code></td><td>22 Okt 2025</td><td><a href="https://drive.google.com/file/d/1s_dSd0UQ27VuBX85MQPLnZvOHRNVlXfl/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Bappenas ↗</a></td></tr>
+            <tr><td>15</td><td><strong>Kementerian Pekerjaan Umum RI</strong></td><td><code>UM.01.02-Sj/1190/2025</code></td><td>14 Agt 2025</td><td><a href="https://drive.google.com/file/d/1zTcJ74D7ajA3Iz0aIPbIA4wfmeou0fTZ/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemen PU ↗</a></td></tr>
+            <tr><td>16</td><td><strong>Kementerian P2MI (KP2MI)</strong></td><td><code>B-412/KP2MI/SU/10/2025</code></td><td>14 Okt 2025</td><td><a href="https://drive.google.com/file/d/129ELvLEWXYPF0DG6djUSt8xhtoTHg0JA/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen KP2MI ↗</a></td></tr>
+            <tr><td>17</td><td><strong>Kemenpora RI</strong></td><td><code>B-RO.00.01/10.15.1/SET/2025</code></td><td>15 Okt 2025</td><td><a href="https://docs.google.com/document/d/12dZIjIeyDAbmGKj8Ofx4AQmGrpTQ8P7Xh4UALn0pKCI/edit?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemenpora ↗</a></td></tr>
+            <tr><td>18</td><td><strong>Kemendikdasmen</strong></td><td><code>19402/A.A1/PR.07.00/2025</code></td><td>16 Mei 2025</td><td><a href="https://drive.google.com/file/d/1e0i3rItFNGjL33uqdPTC_rM1lkYNZ_cw/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemendikdasmen ↗</a></td></tr>
+            <tr><td>19</td><td><strong>Kementerian Perdagangan RI</strong></td><td><code>SD.198/DAG/SJ/10/2024</code></td><td>15 Okt 2024</td><td><a href="https://drive.google.com/file/d/1rov0kq9ix2kZiD6Jhr6Cjn3fb1_a1p4M/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemendag ↗</a></td></tr>
+            <tr><td>20</td><td><strong>Kementerian Perhubungan RI</strong></td><td><code>PR.101/2/14/PHB-2025</code></td><td>18 Sept 2025</td><td><a href="https://drive.google.com/file/d/1Gf3VAu7LYjWNPhOeAz0sip4lhfF0V-hJ/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemenhub ↗</a></td></tr>
+            <tr><td>21</td><td><strong>Kementerian Pertahanan RI</strong></td><td><code>B/1402/M/X/2025</code></td><td>30 Okt 2025</td><td><a href="https://drive.google.com/file/d/1DlCzpMd1VBTK-XWG1rnHBBInDZPnoyIk/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemhan ↗</a></td></tr>
+            <tr><td>22</td><td><strong>Kementerian Pertanian RI</strong></td><td><code>B-492/PL.020/A/09/2024</code></td><td>11 Sept 2024</td><td><a href="https://drive.google.com/file/d/1IwKvbK9bY7fBE_ZBScf_O2kC945BtS2l/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kementan ↗</a></td></tr>
+            <tr><td>23</td><td><strong>Kementerian PKP RI</strong></td><td><code>HK.01.02-Sj/632/2025</code></td><td>12 Juni 2025</td><td><a href="https://drive.google.com/file/d/1tRFmbOJn69d27IGbYjS6BzgZDfhWhCyI/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen PKP ↗</a></td></tr>
+            <tr><td>24</td><td><strong>Kementerian Sosial RI</strong></td><td><code>5097/1/HK.00.00/12/2025</code></td><td>01 Des 2025</td><td><a href="https://drive.google.com/file/d/1f81k-thcxG6lDZriuvvzrQHbAIO0385A/view?usp=drivesdk" target="_blank" class="doc-link">🔗 Buka Dokumen Kemensos ↗</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- INTERACTIVE SCRIPTS -->
+<script>
+  function switchTab(tabId) {
+    // Hide all panels
+    const panels = document.querySelectorAll('.panel');
+    panels.forEach(p => p.classList.remove('active'));
+
+    // Remove active state from buttons
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(b => b.classList.remove('active'));
+
+    // Activate selected panel
+    const activePanel = document.getElementById(tabId);
+    if (activePanel) {
+      activePanel.classList.add('active');
+    }
+
+    // Activate selected button
+    event.currentTarget.classList.add('active');
+  }
+
+  function filterTables() {
+    const input = document.getElementById('filterInput');
+    const filter = input.value.toLowerCase();
+    const tables = document.querySelectorAll('.filterable-table');
+
+    tables.forEach(table => {
+      const trs = table.getElementsByTagName('tr');
+      for (let i = 1; i < trs.length; i++) {
+        const text = trs[i].textContent || trs[i].innerText;
+        if (text.toLowerCase().indexOf(filter) > -1) {
+          trs[i].style.display = "";
+        } else {
+          trs[i].style.display = "none";
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -53,6 +53,12 @@ Seluruh AI Agent yang bekerja di repositori ini **WAJIB** mengikuti protokol Bla
 - Gunakan numerical prefix (misal: `04-ops.md`) jika berada di folder yang sudah menggunakan prefix.
 - Selalu update `README.md` pada level folder jika menambahkan file penting.
 
+### 2.5. Kanal Publik (Materi "Keluar")
+- **WAJIB**: setiap artefak yang tampil ke pihak luar (laporan, dashboard, policy brief, hasil build yang dipublikasikan) didaftarkan di **`public/manifest.json`**. Dilarang menaruh materi publik di luar `public/`.
+- **DILARANG**: menaruh data pribadi (PII) di `public/`. Validasi dengan `python3 scripts/publish_public.py` sebelum commit.
+- Folder `public/` **di-track git** (tidak di-ignore). Jangan sunting `public/index.html` manual — dihasilkan generator.
+- Kebijakan & batas internal-vs-publik: [kanal-publik/README.md](../kanal-publik/README.md).
+
 ### 3. Arsitektur 4-Layer
 - Agent harus mematuhi hierarki dependensi: `Agents` ➔ `Skills` ➔ `Tools` ➔ `Core`.
 - Dilarang memanggil `Tools` langsung jika ada `Skills` yang merepresentasikan fungsi tersebut.
@@ -206,7 +212,19 @@ pertanyaan_aturan ➔ [knowledge_search(namespace="antigravity")]
 
 ---
 
-*Versi: 2.8 | Terakhir Diperbarui: 2026-08-04 (tambah §1.6 Kepemilikan File & Larangan Sudo dari audit kepemilikan file)*
+## 🔍 Protokol Agentic Web & Legal Research (Vane Engine & Dual-Track Synthesis)
+
+Sejak **TASK-155**, seluruh operasi temu-balik regulasi web dan sintesis materi legislatif **WAJIB** mematuhi ketentuan berikut:
+
+1. **Non-Blocking Async**: Seluruh fungsi riset web (`vane_search`, `vane_deep_research`, `vane_legal_search`, `vane_gap_fill`, `vane_7pillars_analyze`) wajib murni asinkron (`httpx.AsyncClient`). DILARANG `requests` sinkron di level tools/controllers.
+2. **Upstream Alignment & Dual Search**: Memprioritaskan endpoint upstream Vane Next.js (`/api/search`, mode `speed`/`balanced`/`quality`) dengan fallback instan ke SearxNG internal port `8091` dan dukungan provider neural (Exa/Tavily).
+3. **Ketahanan Sintesis 3-Tier**: Failover berjenjang dari Cloud LLM Groq (`openai/gpt-oss-120b` / `qwen/qwen3-32b`) ➔ RunPod GPU Serverless vLLM ➔ Local Ollama.
+4. **MemForge Native & Zero-Leakage**: Hasil riset tersimpan wajib melalui `agent_remember` dengan kuantisasi JSON padat (maks 2.000 karakter sebelum embedding). DILARANG menggunakan namespace usang `legal_research_deep` atau `default`; gunakan `puu:regulasi:pencari`, `puu:legal:analyst`, atau `shared_legal`.
+5. **Dual-Track Legal (7 Pilar DIM v2.0)**: Evaluasi draf regulasi (Track A Ditjen PP) wajib menggunakan `vane_7pillars_analyze` atau `VaneResearchSkill(action="7pillars")`, mencakup 7 pilar dan menghasilkan Matriks Disposisi DIM (`APPROVED`, `PARKING_LOT`, `ENCLAVE`, `ALTERNATIVE_VEHICLE`, `OUT_OF_SCOPE`, `FUTURE_AGENDA`).
+
+---
+
+*Versi: 2.9 | Terakhir Diperbarui: 2026-10-01 (tambah Protokol Agentic Web & Legal Research dari TASK-155)*
 
 
 

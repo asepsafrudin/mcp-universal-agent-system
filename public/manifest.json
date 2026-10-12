@@ -1,0 +1,71 @@
+{
+  "_version": "1.0.0",
+  "_updated": "2026-10-12",
+  "_note": "Registry materi publik (keluar). Ini SUMBER KEBENARAN daftar artefak yang boleh tampil ke pihak luar. Setiap artefak publik WAJIB terdaftar di sini. Jangan menaruh data pribadi di folder public/.",
+  "items": [
+    {
+      "id": "satria-dashboard",
+      "title": "Dashboard SATRIA",
+      "summary": "Papan pemantauan aktivitas & observabilitas asisten SATRIA.",
+      "type": "html",
+      "source": "storage/reports/satria_dashboard.html",
+      "publish_to": "assets/satria-dashboard.html",
+      "owner": "satria",
+      "status": "active",
+      "tags": ["dashboard", "observability"]
+    },
+    {
+      "id": "matriks-komparasi-uu23",
+      "title": "Matriks Komparasi Lampiran UU 23/2014",
+      "summary": "Matriks 3-kolom eksisting vs usulan K/L & Daerah untuk revisi UU 23/2014 (verbatim, lossless).",
+      "type": "html",
+      "source": "storage/reports/matriks_komparasi_dan_evaluasi_lampiran_uu23.html",
+      "publish_to": "assets/matriks-komparasi-uu23.html",
+      "owner": "evaluasi-uu23",
+      "status": "active",
+      "tags": ["matriks", "uu23"]
+    },
+    {
+      "id": "policy-brief-regulasi",
+      "title": "Policy Brief — Regulasi Teruji",
+      "summary": "Ringkasan kebijakan berbasis bukti untuk regulasi teruji.",
+      "type": "html",
+      "source": "storage/reports/policy_brief_regulasi_teruji.html",
+      "publish_to": "assets/policy-brief-regulasi.html",
+      "owner": "evaluasi-uu23",
+      "status": "active",
+      "tags": ["policy-brief"]
+    },
+    {
+      "id": "laporan-eksekutif",
+      "title": "Laporan Eksekutif (Modern Tech)",
+      "summary": "Laporan eksekutif ringkas dengan tata letak modern.",
+      "type": "html",
+      "source": "storage/reports/laporan_eksekutif_modern_tech.html",
+      "publish_to": "assets/laporan-eksekutif.html",
+      "owner": "reports",
+      "status": "active",
+      "tags": ["laporan", "eksekutif"]
+    },
+    {
+      "id": "frontend-korespondensi",
+      "title": "Frontend Korespondensi (build)",
+      "summary": "Hasil build frontend layanan korespondensi.",
+      "type": "build",
+      "source": "workspace/korespondensi-server/frontend/dist/index.html",
+      "owner": "korespondensi-server",
+      "status": "active",
+      "tags": ["frontend", "build-output"]
+    },
+    {
+      "id": "frontend-dashtu-supd-ii",
+      "title": "Frontend DASHTU-SUPD-II (build)",
+      "summary": "Hasil build frontend DASHTU-SUPD-II.",
+      "type": "build",
+      "source": "workspace/DASHTU-SUPD-II/dist/index.html",
+      "owner": "dashtu",
+      "status": "active",
+      "tags": ["frontend", "build-output"]
+    }
+  ]
+}

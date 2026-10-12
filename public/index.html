@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanal Publik — Registry</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    h1 { font-size: 1.5rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    th { background: #f9fafb; }
+    .tag { display: inline-block; background: #eef2ff; color: #3730a3; border-radius: .25rem; padding: 0 .35rem; font-size: .75rem; margin: 0 .15rem .15rem 0; }
+    footer { margin-top: 2rem; color: #6b7280; font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <h1>Kanal Publik — Registry</h1>
+  <p>Daftar resmi materi publik (keluar). Sumber kebenaran: <code>public/manifest.json</code> · versi 1.0.0 · diperbarui 2026-10-12.</p>
+  <table>
+    <thead>
+      <tr><th>Judul</th><th>Tipe</th><th>Ringkasan</th><th>Pemilik</th><th>Tag</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+          <td><a href="assets/satria-dashboard.html">Dashboard SATRIA</a></td>
+          <td>html</td>
+          <td>Papan pemantauan aktivitas & observabilitas asisten SATRIA.</td>
+          <td>satria</td>
+          <td><span class="tag">dashboard</span> <span class="tag">observability</span></td>
+        </tr>
+        <tr>
+          <td><a href="assets/matriks-komparasi-uu23.html">Matriks Komparasi Lampiran UU 23/2014</a></td>
+          <td>html</td>
+          <td>Matriks 3-kolom eksisting vs usulan K/L & Daerah untuk revisi UU 23/2014 (verbatim, lossless).</td>
+          <td>evaluasi-uu23</td>
+          <td><span class="tag">matriks</span> <span class="tag">uu23</span></td>
+        </tr>
+        <tr>
+          <td><a href="assets/policy-brief-regulasi.html">Policy Brief — Regulasi Teruji</a></td>
+          <td>html</td>
+          <td>Ringkasan kebijakan berbasis bukti untuk regulasi teruji.</td>
+          <td>evaluasi-uu23</td>
+          <td><span class="tag">policy-brief</span></td>
+        </tr>
+        <tr>
+          <td><a href="assets/laporan-eksekutif.html">Laporan Eksekutif (Modern Tech)</a></td>
+          <td>html</td>
+          <td>Laporan eksekutif ringkas dengan tata letak modern.</td>
+          <td>reports</td>
+          <td><span class="tag">laporan</span> <span class="tag">eksekutif</span></td>
+        </tr>
+        <tr>
+          <td><a href="../workspace/korespondensi-server/frontend/dist/index.html">Frontend Korespondensi (build)</a></td>
+          <td>build</td>
+          <td>Hasil build frontend layanan korespondensi.</td>
+          <td>korespondensi-server</td>
+          <td><span class="tag">frontend</span> <span class="tag">build-output</span></td>
+        </tr>
+        <tr>
+          <td><a href="../workspace/DASHTU-SUPD-II/dist/index.html">Frontend DASHTU-SUPD-II (build)</a></td>
+          <td>build</td>
+          <td>Hasil build frontend DASHTU-SUPD-II.</td>
+          <td>dashtu</td>
+          <td><span class="tag">frontend</span> <span class="tag">build-output</span></td>
+        </tr>
+    </tbody>
+  </table>
+  <footer>Dihasilkan otomatis oleh <code>scripts/publish_public.py</code>. Jangan sunting manual.</footer>
+</body>
+</html>

@@ -19,6 +19,13 @@ Dokumentasi ini diorganisir dengan numerik prefix untuk urutan logis pembacaan:
 | [`06-database/`](./06-database/) | Database | Schema, LTM/RAG, dan SOP DB |
 | [`09-proposals/`](./09-proposals/) | Proposals | Usulan fitur dan perubahan besar |
 | [`99-archive/`](./99-archive/) | Arsip | Dokumentasi lama dan history |
+| [`kanal-publik/`](./kanal-publik/) | Publikasi | Kanal publik (materi "keluar") & kebijakan internal-vs-publik |
+
+---
+
+## 🌐 Public Surface
+
+Materi yang tampil ke pihak luar dikelola di **[`public/`](../public/)** (registry `manifest.json` + generator `scripts/publish_public.py`). Kebijakan & batas internal-vs-publik: [`kanal-publik/`](./kanal-publik/).
 
 ---
 

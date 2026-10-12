@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SATRIA Multi-Agent Intelligence — Executive Tech Dashboard — Executive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #0b0f19;
+      --bg-card: #131b2e;
+      --bg-card-hover: #1a243d;
+      --border-subtle: #1e293b;
+      --border-glow: rgba(59, 130, 246, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --gradient-brand: linear-gradient(135deg, #38bdf8 0%, #6366f1 50%, #a855f7 100%);
+      --gradient-card: linear-gradient(180deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 32px 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Top Navigation / Breadcrumb */
+    .dashboard-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-badge .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent-emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--gradient-brand);
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+      color: #ffffff;
+    }
+
+    /* Hero / Title Header (Non-Formal, Agile & Sleek) */
+    .hero-header {
+      background: var(--gradient-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 32px 36px;
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-header::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--accent-blue);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .hero-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 800px;
+    }
+
+    .hero-footer-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    .hero-footer-bar span strong {
+      color: var(--text-main);
+    }
+
+    /* KPI Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--gradient-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 20px 24px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-card .card-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-card .card-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .card-hint {
+      font-size: 12px;
+      color: var(--accent-emerald);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Content & Table Section */
+    .content-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+
+    .table-toolbar {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: rgba(19, 27, 46, 0.6);
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 380px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(11, 15, 25, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 16px 10px 38px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .pill-filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover, .pill-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    /* Modern Responsive Data Table */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    .modern-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    .modern-table th {
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 14px 20px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modern-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+      vertical-align: middle;
+      color: var(--text-main);
+    }
+
+    .modern-table tbody tr {
+      transition: background 0.15s ease;
+    }
+
+    .modern-table tbody tr:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .badge-primary { background: rgba(56, 189, 248, 0.12); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.25); }
+    .badge-success { background: rgba(16, 185, 129, 0.12); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.25); }
+    .badge-warning { background: rgba(245, 158, 11, 0.12); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.25); }
+    .badge-danger  { background: rgba(244, 63, 94, 0.12); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.25); }
+
+    .doc-link {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .doc-link:hover {
+      color: #7dd3fc;
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    .dashboard-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .dashboard-footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top Nav -->
+    <div class="dashboard-nav">
+      <div class="brand-badge">
+        <span class="pulse-dot"></span>
+        <span>SATRIA AI • Multi-Agent Intelligence Hub</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn" onclick="exportToCSV()">
+          <span>📥</span> Ekspor CSV
+        </button>
+        <button class="btn btn-primary" onclick="window.print()">
+          <span>🖨️</span> Cetak / Simpan
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Header (Non-Formal & Executive) -->
+    <div class="hero-header">
+      <div class="hero-meta">
+        <span>⚡ Executive Briefing & Live Insights</span>
+        <span>•</span>
+        <span>Data Ref: Google Drive / Repository Database</span>
+      </div>
+      <h1>SATRIA Multi-Agent Intelligence — Executive Tech Dashboard</h1>
+      <p>Rekapitulasi cerdas produk hukum dan instrumen kebijakan strategis yang diolah secara otonom oleh Autonomous Agent Engine.</p>
+      
+      <div class="hero-footer-bar">
+        <span>Diperbarui: <strong>25 September 2026</strong></span>
+        <span>•</span>
+        <span>Total Koleksi: <strong>3 Dokumen</strong></span>
+        <span>•</span>
+        <span>Trace ID: <code>TRC-1790331102-2E1266C4</code></span>
+      </div>
+    </div>
+
+    <!-- KPI Metric Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="card-label">Total Inventaris</div>
+        <div class="card-value">3</div>
+        <div class="card-hint">✓ Seluruh berkas terverifikasi</div>
+      </div>
+      <div class="stat-card">
+        <div class="card-label">Integritas Sinkronisasi</div>
+        <div class="card-value">100%</div>
+        <div class="card-hint">✓ Cloud Drive Sync Normal</div>
+      </div>
+      <div class="stat-card">
+        <div class="card-label">Format Dokumen</div>
+        <div class="card-value">PDF</div>
+        <div class="card-hint">✓ Salinan Berkas Resmi</div>
+      </div>
+      <div class="stat-card">
+        <div class="card-label">Status Tata Kelola</div>
+        <div class="card-value">AKTIF</div>
+        <div class="card-hint">✓ Sesuai Regulasi Berlaku</div>
+      </div>
+    </div>
+
+    <!-- Table Section with Toolbar -->
+    <div class="content-box">
+      <div class="table-toolbar">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Cari nama dokumen, nomor, atau perihal..." onkeyup="filterTable()">
+        </div>
+        <div class="pill-filter-group">
+          <button class="pill-btn active" onclick="filterByYear('all', this)">Semua Tahun</button>
+          <button class="pill-btn" onclick="filterByYear('2026', this)">2026</button>
+          <button class="pill-btn" onclick="filterByYear('2025', this)">2025</button>
+          <button class="pill-btn" onclick="filterByYear('2024', this)">2024</button>
+          <button class="pill-btn" onclick="filterByYear('2020-2023', this)">2020–2023</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="modern-table" id="reportTable">
+          <thead>
+            <tr>
+              <th style="width: 60px; text-align: center;">No</th>
+              <th style="width: 220px;">Nomor / Kode</th>
+              <th style="width: 90px; text-align: center;">Tahun</th>
+              <th>Nama / Perihal Dokumen</th>
+              <th style="width: 140px; text-align: center;">Status</th>
+              <th style="width: 100px; text-align: right;">Ukuran</th>
+              <th style="width: 130px; text-align: center;">Tautan Berkas</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+                <tr data-year="2026">
+                  <td style="text-align: center; font-weight: 600;">1</td>
+                  <td><strong>PERMENDAGRI-14-2026</strong><br><small style="color: #64748b;">Tahun 2026</small></td>
+                  <td>Pedoman Penyusunan RKPD Tahun 2027</td>
+                  <td style="text-align: center;"><span class="badge badge-primary">Aktif</span></td>
+                  <td style="text-align: right; color: #64748b; font-size: 13px;">2.8 MB</td>
+                  <td style="text-align: center;">
+                    <a href="https://drive.google.com/test" target="_blank" class="btn-link" rel="noopener">Buka Dokumen ↗</a>
+                  </td>
+                </tr>
+                
+
+                <tr data-year="2026">
+                  <td style="text-align: center; font-weight: 600;">2</td>
+                  <td><strong>SM-BANGDA-2026-089</strong><br><small style="color: #64748b;">Tahun 2026</small></td>
+                  <td>Harmonisasi Raperda RTRW Provinsi & Kabupaten/Kota</td>
+                  <td style="text-align: center;"><span class="badge badge-primary">Terkirim</span></td>
+                  <td style="text-align: right; color: #64748b; font-size: 13px;">650 KB</td>
+                  <td style="text-align: center;">
+                    <a href="https://drive.google.com/test2" target="_blank" class="btn-link" rel="noopener">Buka Dokumen ↗</a>
+                  </td>
+                </tr>
+                
+
+                <tr data-year="2025">
+                  <td style="text-align: center; font-weight: 600;">3</td>
+                  <td><strong>PERMENDAGRI-10-2025</strong><br><small style="color: #64748b;">Tahun 2025</small></td>
+                  <td>Pedoman Penyusunan RKPD Tahun 2026</td>
+                  <td style="text-align: center;"><span class="badge badge-primary">Aktif</span></td>
+                  <td style="text-align: right; color: #64748b; font-size: 13px;">4.1 MB</td>
+                  <td style="text-align: center;">
+                    <a href="https://drive.google.com/test3" target="_blank" class="btn-link" rel="noopener">Buka Dokumen ↗</a>
+                  </td>
+                </tr>
+                
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      <div>
+        <span>Dihasilkan secara otonom oleh <strong>SATRIA Multi-Agent System (MAF-Based)</strong>.</span>
+      </div>
+      <div>
+        <span>Audit Trail Trace ID: <code>TRC-1790331102-2E1266C4</code></span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Realtime Search Filter
+    function filterTable() {
+      const input = document.getElementById("searchInput");
+      const filter = input.value.toLowerCase();
+      const rows = document.querySelectorAll("#reportTable tbody tr");
+
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    }
+
+    // Filter per Tahun (Pills)
+    function filterByYear(year, btn) {
+      document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const rows = document.querySelectorAll("#reportTable tbody tr");
+      rows.forEach(row => {
+        const rowYear = row.getAttribute("data-year") || "";
+        if (year === 'all') {
+          row.style.display = "";
+        } else if (year === '2020-2023') {
+          const y = parseInt(rowYear);
+          row.style.display = (y >= 2020 && y <= 2023) ? "" : "none";
+        } else {
+          row.style.display = (rowYear === year) ? "" : "none";
+        }
+      });
+    }
+
+    // Export to CSV Function
+    function exportToCSV() {
+      let csv = [];
+      const table = document.getElementById("reportTable");
+      for (let i = 0; i < table.rows.length; i++) {
+        let row = [], cols = table.rows[i].querySelectorAll("td, th");
+        if (table.rows[i].style.display === 'none') continue;
+        for (let j = 0; j < cols.length - 1; j++) {
+          let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, "").replace(/(\s\s+)/gm, " ");
+          data = data.replace(/"/g, '""');
+          row.push('"' + data + '"');
+        }
+        const a = cols[cols.length - 1].querySelector("a");
+        row.push(a ? '"' + a.href + '"' : '"Tautan"');
+        csv.push(row.join(","));
+      }
+      const csvFile = new Blob([csv.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const downloadLink = document.createElement("a");
+      downloadLink.download = "Export_Data_SATRIA.csv";
+      downloadLink.href = window.URL.createObjectURL(csvFile);
+      downloadLink.style.display = "none";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+    }
+  </script>
+</body>
+</html>

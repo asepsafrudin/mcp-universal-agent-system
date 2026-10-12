@@ -23,6 +23,7 @@ mcp-universal-agent-system (hub)
 │   └── modular-mcp/         → modular suite (git-ignored submodule / workspace branch)
 ├── scripts/                 → ops scripts
 ├── docs/                    → Source of Truth dokumentasi
+├── public/                  → kanal publik (materi "keluar" / deployable)
 ├── tasks/                   → task control center
 └── .gitmodules
 ```
@@ -66,6 +67,24 @@ Setiap AI Agent yang bekerja di repositori ini **WAJIB** mengikuti:
 3. **Namespace Isolation**: Selalu gunakan parameter `namespace` dalam setiap operasi memori.
 
 📖 **Detail Lengkap**: [docs/00-meta/02-agent-operational-rules.md](docs/00-meta/02-agent-operational-rules.md)
+
+---
+
+## 🌐 Kanal Publik (Public Surface)
+
+Semua materi yang tampil ke pihak luar ("keluar") berada di satu tempat: **[`public/`](./public/)**.
+
+- **`public/manifest.json`** — sumber kebenaran daftar artefak publik (dashboard, laporan, policy brief, hasil build).
+- **`public/index.html`** — registry, dihasilkan otomatis oleh `scripts/publish_public.py`.
+- Aturan: setiap artefak publik **wajib** terdaftar di manifest; **tanpa data pribadi**; folder public **di-track git**.
+
+Batas internal vs publik & cara menambah artefak: [`docs/kanal-publik/`](./docs/kanal-publik/README.md) dan [`public/README.md`](./public/README.md).
+
+Regenerate registry:
+
+```bash
+python3 scripts/publish_public.py
+```
 
 ---
 
