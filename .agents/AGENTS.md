@@ -1,6 +1,14 @@
-# Workspace-Scoped Agent Rules — SQL Database & Safeguard Protocols
+# Workspace Agent Rules — Protokol Operasional MCP Unified Hub
 
-Dokumen ini berisi pedoman operasional wajib bagi seluruh AI Agent saat berinteraksi dengan database relasional (PostgreSQL) di workspace saat ini menggunakan perkakas dari `sql-mcp-server`.
+> **Sumber aturan kanonik (Tier 2).** Rulebook lengkap 13 protokol wajib bagi seluruh
+> AI Agent di workspace `/home/aseps/MCP`. Dipakai Cline/Kimi/Cursor via symlink
+> (`AGENT_RULES.md`, `.kimi-code/AGENTS.md`, `.blackboxrules`), dan dimuat Command Code
+> melalui loader root [`AGENTS.md`](../AGENTS.md) (`@`-inline). Jangan membuat
+> salinan kelima.
+
+Pedoman operasional wajib bagi seluruh AI Agent di workspace ini: interaksi database
+relasional (PostgreSQL via `sql-mcp-server`), storage isolation, LTM/MemForge, port/cron
+registry, larangan sudo, riset legal, dan OCR RunPod.
 
 ---
 
@@ -64,33 +72,52 @@ Ketika Agen membuat laporan (*report*), menyimpan konfigurasi/state persisten, a
 
 ---
 
-## 🧠 5. Protokol Long Term Memory (LTM) & Memory Quantization
+## 🧠 5. Protokol Long Term Memory (LTM), MemForge Native & Memory Quantization
 
-Untuk mencegah pencemaran data di database `mcp_knowledge` (PostgreSQL + pgvector) serta SQLite lokal (`memory_v2.db` via `sqlite-vec`), seluruh agen **WAJIB** mematuhi aturan berikut saat menyimpan memori jangka panjang:
+Untuk mencegah pencemaran data di database `mcp_knowledge` (PostgreSQL 16 + pgvector) serta SQLite lokal (`memory_v2.db` via `sqlite-vec`), seluruh agen **WAJIB** mematuhi aturan berikut saat menyimpan memori jangka panjang:
 
-### 1. Isolasi Namespace (Wajib)
-- **DILARANG** menggunakan namespace `default` kecuali untuk testing sementara.
-- Gunakan parameter `namespace` secara eksplisit yang merepresentasikan nama project aktif Anda (misalnya: `korespondensi`, `dashtu_supd_ii`, `antigravity`).
-- Untuk data/regulasi lintas-agen yang bersifat publik, gunakan namespace terbagi: `shared_legal`, `shared_admin`, `shared_tech`, atau `shared_general`.
+### 1. Standar Tools Agentic Memory (MemForge Native) — Wajib
+Sejak integrasi **TASK-116**, operasi memori tingkat agen **WAJIB** menggunakan suite tools native MemForge di `mcp-unified`:
+- `agent_remember`: Menyimpan observasi dengan kuantisasi otomatis JSON padat, scoring `importance` (0.0–1.0), dan embedding vector 384-dim (`all-minilm`).
+- `agent_recall`: Mengambil memori relevan menggunakan strategi pencarian hybrid (cosine similarity + heuristic importance + keyword fallback) dengan batasan `token_budget`.
+- `agent_forget`: Menghapus memori spesifik berdasarkan `memory_id` sekaligus membersihkan entitas graf terkait.
+- `agent_memory_stats`: Memantau agregasi jumlah memori, rata-rata importance, dan distribusi tipe memori per namespace.
 
-### 2. Konsistensi Dimensi Vektor (Embedding Models)
+Untuk kode di dalam `services/ai-orchestrator`, gunakan wrapper resmi:
+```python
+from memory.native_memory_client import NativeMemoryClient
+from memory.hooks import recall_context_sync, remember_result_background
+```
+
+### 2. Isolasi Namespace & Taksonomi Resmi Ditjen PUU/Bangda (Zero-Leakage Policy)
+- **DILARANG KERAS** menggunakan namespace `default`.
+- **Taksonomi Namespace Agen Resmi (`puu:{domain}:{agent}`):**
+  - `puu:regulasi:pencari` — Agen Pencari & Analisis Regulasi (UU 23/2014, Permendagri)
+  - `puu:dokumen:verifikator` — Agen Verifikasi & Uji Sahih Dokumen
+  - `puu:naskah:penyusun` — Agen Perancang Naskah Dinas & Legal Drafter
+  - `puu:korespondensi:koordinator` — Agen Tata Persuratan & Srikandi Bridge
+  - `puu:legal:analyst` — Agen Ahli Hukum Madya (6 Dimensi BPHN & 7 Pilar DIM)
+  - `puu:system:orchestrator` — AI Orchestrator Supervisor (akses supervisi lintas namespace)
+- **Shared Namespaces (Lintas Agen):** `shared_legal`, `shared_admin`, `shared_tech`, `shared_general`.
+- **Aturan Zero-Leakage (Isolasi Ketat):** Agen domain regulasi dilarang mengakses namespace korespondensi atau verifikator dokumen. Upaya akses lintas batas akan otomatis ditolak dengan status error.
+
+### 3. Konsistensi Dimensi Vektor (Embedding Models)
 Penyimpanan memori terbagi menjadi 2 standar model embedding karena beroperasi dalam **Mode Hybrid**:
 - **Penyimpanan PostgreSQL (Background Daemon/Backup):**
-  - **Tabel `memories` (LTM / Pengalaman):** Menggunakan model `all-minilm` (**384 dimensi**).
+  - **Tabel `memories` (LTM / MemForge):** Menggunakan model `all-minilm` (**384 dimensi**).
   - **Tabel `knowledge_documents` (RAG / Dokumen):** Menggunakan model `nomic-embed-text` (**768 dimensi**).
 - **Penyimpanan SQLite + sqlite-vec (Active IDE native stdio):**
   - **Tabel `memories` & `knowledge`:** Menggunakan model `nomic-embed-text` (**768 dimensi**) secara default via Ollama.
 - **DILARANG** memasukkan dimensi vektor yang salah ke masing-masing backend database karena akan merusak index pencarian.
 
-### 3. Jembatan Sinkronisasi Hybrid (SQLite & PostgreSQL)
+### 4. Jembatan Sinkronisasi Hybrid (SQLite & PostgreSQL)
 - Untuk menyelaraskan data memori dari PostgreSQL (384-dim) ke SQLite lokal (768-dim), jalankan skrip sinkronisasi berkala:
   `python3 /home/aseps/MCP/services/modular-mcp/scripts/sync_postgres_to_sqlite.py`
 - Skrip ini otomatis men-generate ulang embedding 768 dimensi via Ollama untuk kompatibilitas SQLite-vec.
 
-### 4. Skema Memory Quantization (Penyaringan Noise)
-Sebelum menyimpan memori Short Term ke dalam database LTM, jalankan kompresi semantik terlebih dahulu:
-- Gunakan model AI `gemini-2.0-flash` atau script `scripts/quantize_stm_to_ltm.py` untuk menyaring teks mentah.
-- Format penyimpanan memori diwajibkan berupa JSON padat:
+### 5. Skema Memory Quantization (Penyaringan Noise)
+Sebelum menyimpan memori ke dalam database LTM, kuantisasi semantik wajib dijalankan:
+- `agent_remember` secara otomatis mengompresi teks mentah menjadi JSON padat:
   ```json
   {
       "dense_content": "A high-density summary of what happened and what was learned.",
@@ -99,18 +126,21 @@ Sebelum menyimpan memori Short Term ke dalam database LTM, jalankan kompresi sem
       "outcome": "success|fail|in_progress"
   }
   ```
-- **Robust Sanitization:** Sebelum mengirim data teks ke endpoint `/api/embed` Ollama, pastikan teks di-sanitize (hanya alfanumerik & tanda baca dasar) dan dipotong maksimal **1000–2000 karakter** untuk mencegah error HTTP 400.
+- **Sanitasi Masukan:** Teks di-sanitize dari karakter null/non-printable dan dipotong maksimal **2000 karakter** sebelum embedding guna mencegah error HTTP 400 di inference engine.
 
-### 5. Lokasi Penyimpanan File LTM (Wajib)
-Setelah data memori dipadatkan menjadi format JSON, file JSON tersebut **WAJIB** disimpan di:
+### 6. Lokasi Penyimpanan File LTM & Rutinitas Snapshot (Storage Isolation)
+Penyimpanan persisten berkas cadangan memori wajib mengikuti prinsip *Storage Isolation* (AGENTS.md §4):
 📂 `storage/admin_data/ltm_snapshots/`
 
-- Gunakan format penamaan file: `{namespace}_{timestamp}.json` (misalnya: `dashtu_supd_ii_2026_07_16.json`).
+- **Rutinitas Ekspor Snapshot:** Jalankan skrip ekspor berkala:
+  `/home/aseps/MCP/.venv/bin/python scripts/export_ltm_snapshots.py`
+- **Konvensi Penamaan:** `{namespace}_{timestamp}.json.gz` (misalnya: `puu_regulasi_pencari_20261001_102030.json.gz`).
+- **Rotasi Otomatis:** File snapshot yang berusia lebih dari 30 hari otomatis dirotasi.
 - **DILARANG KERAS** menyimpan file LTM sementara di root directory maupun di folder `scratch/`. Semua harus tersentralisasi di `ltm_snapshots/`.
 
 ---
 
-*Versi Aturan: 2.5 | Diperbarui Sejak: 2026-08-10 (Pembaruan Protokol #5 untuk Mode Hybrid SQLite-vec & Skrip Sinkronisasi)*
+*Versi Aturan: 2.8 | Diperbarui Sejak: 2026-10-01 (TASK-116: Integrasi Penuh MemForge Native Memory, Zero-Leakage Taxonomy & Storage Snapshots)*
 
 ## 🔗 6. Protokol Integrasi MCP & Tiered Source of Truth (Wajib)
 
@@ -123,11 +153,11 @@ Pada setiap awal sesi atau saat mengerjakan task kompleks, Anda (Agent) WAJIB me
 Konfigurasi MCP Cline saat ini menggunakan **`core/mcp-unified`** sebagai server utama, dengan 5 server aktif:
 - `mcp-unified` (stdio) → `.venv/bin/python scripts/run_mcp_unified_stdio.py` (env di-load dari `config/env/`)
 - `mcp-unified-sse` (sse) → `http://localhost:8000/sse` (persistent daemon)
-- `github` (stdio) → `/bin/bash scripts/run_github_mcp.sh` (token dari `config/env/.env.workspace`)
-- `serena` (stdio) → `uv run serena-mcp-server`
+- `symbol-indexer` & `semantic-tools` (native di `mcp-unified`) → menggantikan Serena untuk navigasi kode, definisi simbol, dan analisis AST
 - `rust-mcp-filesystem` (stdio) → `npx @rustmcp/rust-mcp-filesystem`
 - `mcp-github-bridge` (stdio) → `/bin/bash services/modular-mcp/scripts/run_github_bridge.sh` (15 tools GitHub)
 - `mcp-supabase-bridge` (stdio) → `/bin/bash services/modular-mcp/scripts/run_supabase_bridge.sh` (10 tools Supabase)
+*(Catatan: `serena` MCP telah dinonaktifkan/retired dari stack aktif)*
 
 **Aturan:**
 - **DILARANG** hardcode secret (POSTGRES_PASSWORD, GITHUB_PAT, dll) di `cline_mcp_settings.json` — gunakan wrapper scripts yang memuat dari `config/env/`.
@@ -226,6 +256,77 @@ Untuk menjaga kenyamanan visual pengguna dan mencegah tampilan kode mentah (*raw
 
 ---
 
-*Versi Aturan: 2.6 | Diperbarui Sejak: 2026-09-02 (Penambahan Protokol #10: Standarisasi Visualisasi Diagram & Artefak Canvas)*
+## 🛠️ 11. Protokol Ekosistem & Operasional MCP Unified (Native Awareness)
 
+Agen **WAJIB** mengenali bahwa workspace ini ditenagai oleh **Hub MCP Unified** (`core/mcp-unified`) yang mengorkestrasi ±145 tools aktif dalam 16 domain kapabilitas:
 
+### 1. Hierarki Eksekusi & Pemilihan Tool
+- **Prioritaskan Tools Bawaan Ekosistem**: Sebelum menulis skrip ad-hoc atau memanggil CLI eksternal secara mentah, selalu periksa ketersediaan tool MCP yang sudah ada:
+  - *Agentic Memory (MemForge Native)*: Gunakan `tools/agent_memory_tools.py` (`agent_remember`, `agent_recall`, `agent_forget`, `agent_memory_stats`) dengan isolasi namespace `puu:{domain}:{agent}`.
+  - *Manipulasi Dokumen*: Gunakan suite `tools/office/` (42 tools DOCX, XLSX, PDF, PPTX, dan Jinja template).
+  - *Analisis Yuridis/Regulasi*: Gunakan `tools/legal_tools.py` (16+ tools: 6 Dimensi BPHN & 7 Pilar DIM v2.0).
+  - *Riset & Web*: Gunakan `tools/research_tools.py` (`vane_search`, `vane_deep_research`, `vane_legal_search`, `vane_gap_fill`, `vane_7pillars_analyze`).
+  - *Persuratan Srikandi*: Gunakan `tools/browser/srikandi_tools.py` (list profile, fetch surat, download, DB sync).
+  - *Vision & Media*: Gunakan `tools/media/` dan `tools/vision_queries.py`.
+  - *Orkestrasi Coding*: Gunakan `call_ai_orchestrator_sync` / `run_ide_agent` atau OpenHands bridge.
+  - *Background/GPU Job*: Gunakan suite `integrations/runpod/`.
+- **Dilarang Duplikasi Logika**: Jangan membuat implementasi ulang dari fitur yang telah disediakan oleh service backend MCP.
+
+### 2. Standar Operasional & Investigasi Runtime
+- Saat mengecek status atau debugging server MCP:
+  - **Status Stdio Server**: Periksa script runner di `scripts/run_mcp_unified_stdio.py`.
+  - **Status SSE Daemon**: Layanan berjalan di `http://localhost:8000/sse` via systemd (`User=aseps`).
+  - **Konfigurasi Environment**: Wajib membaca konfigurasi dari `config/env/` (`.env.workspace`, `.env.core`, `.env.ai`). Dilarang membaca/menulis secret langsung di root.
+- **Cheatsheet & Prosedur Operasional Lengkap**: Rujuk skill `mcp-unified-operations` (`.agents/skills/mcp-unified-operations/SKILL.md`) dan Knowledge Item `mcp-unified-ecosystem`.
+
+---
+
+## 🔍 12. Protokol Agentic Web & Legal Research (Vane Engine & Dual-Track Synthesis) — Wajib
+
+Sejak penyelesaian **TASK-155**, seluruh operasi pencarian web, temu-balik regulasi hukum, dan sintesis naskah legislatif **WAJIB** mematuhi standar arsitektur berikut:
+
+### 1. Eksekusi Asinkron Non-Blocking (Strictly Non-Blocking Async)
+- Semua fungsi riset web di level controller atau MCP tools (`vane_search`, `vane_deep_research`, `vane_legal_search`, `vane_gap_fill`, `vane_7pillars_analyze`) **WAJIB** beroperasi secara asinkron murni menggunakan `httpx.AsyncClient`.
+- **DILARANG KERAS** menggunakan modul sinkron (`requests.get`, `requests.post`) di dalam perutean utama event-loop karena dapat memicu blocking I/O pada server MCP atau fastAPI daemon. Wrapper sinkron (`_run_sync`) hanya diperkenankan sebagai *fallback adapter* bagi skrip legacy cron jobs.
+
+### 2. Upstream Alignment & Multi-Provider Search
+- **Mode Dual-Engine**: Konektor Vane secara default memprioritaskan endpoint resmi Vane Next.js (`/api/search`) dengan parameter `optimizationMode` (`speed` untuk respon cepat, `balanced` untuk default, `quality` untuk analisis naskah hukum).
+- **Fallback Otomatis**: Jika endpoint Vane down atau mengembalikan status 5xx, sistem otomatis melakukan *failover* transparan ke SearxNG internal port `8091`.
+- **Neural LLM Search**: Konektor mendukung provider neural (Exa AI & Tavily AI) jika API key terkonfigurasi, dengan fallback berjenjang ke SearxNG.
+
+### 3. Ketahanan Sintesis 3-Tier (3-Tier LLM Resiliency Chain)
+Dalam merangkum hasil pencarian web dan menyusun analisis yuridis, seluruh agen dilindungi oleh rantai sintesis 3-Tier:
+1. **Tier 1 (Cloud Primary)**: Groq API (`openai/gpt-oss-120b` / `qwen/qwen3-32b`) dengan latensi ultra-rendah.
+2. **Tier 2 (GPU Serverless)**: RunPod Serverless vLLM (`Qwen/Qwen2.5-32B-Instruct` / `deepseek-ai/DeepSeek-R1-Distill-Qwen-32B`) saat terjadi rate-limit pada cloud publik.
+3. **Tier 3 (Local Edge)**: Ollama runtime lokal (`qwen2.5:14b` / `qwen2.5:7b`) untuk ketersediaan 100% offline.
+
+### 4. Integrasi MemForge Native & Zero-Leakage Namespace
+- Setiap hasil riset yang disimpan ke database pengetahuan (`save_to_kb=True`) **WAJIB** dialirkan melalui `agent_remember` (MemForge Native).
+- **Sanitasi Kuantisasi**: Teks dipangkas dan dikuantisasi menjadi JSON padat berukuran maksimal **2.000 karakter** sebelum proses embedding guna mencegah error over-quota atau HTTP 400.
+- **Larangan Keras Namespace Legacy**: Namespace `legal_research_deep` atau `default` **DILARANG DIGUNAKAN**. Seluruh data riset wajib disalurkan ke namespace resmi PUU/Bangda (`puu:regulasi:pencari`, `puu:legal:analyst`, atau `shared_legal`).
+
+### 5. Dual-Track Legal: 7 Pilar DIM v2.0 & Matriks Disposisi DIM
+- Untuk evaluasi rancangan regulasi daerah (Perda/Perkada) pada **Track A (Ditjen PP & Ditjen Bangda)**, agen **WAJIB** memanfaatkan MCP tool `vane_7pillars_analyze` atau Layer 3 Skill `VaneResearchSkill(action="7pillars")`.
+- Evaluasi wajib mencakup 7 pilar legislatif:
+  1. *Kewenangan & Yurisdiksi* (Urusan Konkuren UU 23/2014 & Ultra Vires Check)
+  2. *Kelembagaan & Tata Kelola* (Struktur OPD Pelaksana)
+  3. *Hierarki Peraturan* (Kesesuaian UU 12/2011 jo UU 13/2022)
+  4. *Personil & SDM Aparatur* (Kesiapan PPNS & Pejabat Pengawas)
+  5. *Finansial & Beban APBD* (Kepatuhan UU HKPD 1/2022)
+  6. *Sarana & Prasarana* (Kesiapan SPBE & Fasilitas Standar)
+  7. *Prosedur & SPM* (Standar Pelayanan Minimal & Sanksi Bertahap)
+- Output sintesis wajib disertai **Matriks Disposisi DIM** menggunakan 6 kode resmi:
+  `APPROVED`, `PARKING_LOT`, `ENCLAVE`, `ALTERNATIVE_VEHICLE`, `OUT_OF_SCOPE`, `FUTURE_AGENDA`.
+
+---
+
+*Versi Aturan: 2.9 | Diperbarui Sejak: 2026-10-01 (TASK-155: Integrasi Vane Agentic Search Engine v2, 7 Pilar DIM v2.0 & MemForge Native)*
+
+## 👁️ 13. Protokol Analisis Visi & OCR (RunPod Default) — Wajib
+
+Mulai sekarang, untuk setiap permintaan analisis gambar, ekstraksi teks, pembacaan dokumen, atau OCR di *workspace* ini, seluruh AI Agent **WAJIB** menjadikan **RunPod OCR** (`runpod_ocr_process` atau `runpod_process_heavy_document`) sebagai metode default.
+
+1. **Efisiensi Cloud-First**: DILARANG keras memuat model penglihatan lokal (seperti LLaVA atau Ollama lokal) untuk tugas produksi berat guna mencegah kelebihan beban CPU/Memori lokal, kecuali jika secara eksplisit diminta oleh pengguna untuk *fallback* *offline*.
+2. **Kesesuaian Endpoint**: Gunakan parameter/lingkungan `RUNPOD_OCR_ENDPOINT_ID` untuk OCR dokumen standar dan `RUNPOD_HEAVY_OCR_ENDPOINT_ID` untuk beban dokumen multi-halaman/tabel tebal.
+
+*Versi Aturan: 3.0 | Berlaku Sejak: 2026-10-02 (Integrasi Penuh RunPod OCR)*

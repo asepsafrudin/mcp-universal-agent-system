@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format start stop restart status health logs clean generate-units check-ports
+.PHONY: help setup test lint format gate hooks-check start stop restart status health logs clean generate-units check-ports
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -23,6 +23,8 @@ help:
 	@echo "  make test           - Run all unit tests (shared + servers)"
 	@echo "  make lint           - Run ruff on new code (shared/, servers/)"
 	@echo "  make format         - Format code with black"
+	@echo "  make gate           - Lint + tests in one command (local quality gate)"
+	@echo "  make hooks-check    - Verify Command Code hooks (config + offline behavior)"
 	@echo ""
 	@echo "  make start          - Start all modular servers and verify /health"
 	@echo "  make stop           - Stop all modular servers"
@@ -46,6 +48,16 @@ setup:
 test:
 	@echo "Running unit tests..."
 	$(PYTHON) -m pytest shared/tests/ servers/ -q
+
+# Local quality gate: lint + tests + hook config. Run before claiming done.
+gate: lint test hooks-check
+	@echo "Gate OK: lint + tests + hooks passed."
+
+# Verify Command Code hooks: config drift-test + offline behavior test
+hooks-check:
+	@echo "Checking Command Code hooks (config + offline behavior)..."
+	$(PYTHON) -m pytest tests/test_hooks_config.py -q
+	bash scripts/test_hooks.sh
 
 # Lint with ruff (new code only: shared/, servers/, modular scripts)
 lint:

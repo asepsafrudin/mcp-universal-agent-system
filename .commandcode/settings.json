@@ -1,0 +1,140 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "shell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./.commandcode/hooks/guard_shell.py",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "write|edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./.commandcode/hooks/guard_write.py",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./.commandcode/hooks/sensitive_read.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write|edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./.commandcode/hooks/test_on_edit.py",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "./.commandcode/hooks/secret_scan.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./.commandcode/hooks/no_ship_gate.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./.commandcode/hooks/session_start.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Shell(python3:*)",
+      "Shell(.venv/bin/python:*)",
+      "Shell(pytest:*)",
+      "Shell(ruff:*)",
+      "Shell(pip:*)",
+      "Shell(make:*)",
+      "Shell(git:*)",
+      "Shell(ls:*)",
+      "Shell(cat:*)",
+      "Shell(head:*)",
+      "Shell(tail:*)",
+      "Shell(wc:*)",
+      "Shell(grep:*)",
+      "Shell(rg:*)",
+      "Shell(sed:*)",
+      "Shell(echo:*)",
+      "Shell(cp:*)",
+      "Shell(mv:*)",
+      "Shell(mkdir:*)",
+      "Shell(chmod:*)",
+      "Shell(touch:*)",
+      "Shell(find:*)",
+      "Shell(curl:*)",
+      "Shell(ss:*)",
+      "Shell(ps:*)",
+      "Shell(systemctl:*)",
+      "Shell(npm:*)",
+      "Shell(node:*)",
+      "Shell(bash:*)",
+      "Shell(sh:*)",
+      "Shell(env)",
+      "Shell(cd /home/aseps/MCP && echo \"=== commands ===\" && ls -1 .commandcode/commands/ && echo \"=== rulebook symlink ===\" && for f in AGENT_RULES.md .kimi-code/AGENTS.md .blackboxrules; do printf '%s -> %s\\n' \"$f\" \"$(readlink \"$f\")\"; done && echo \"=== type-check paths exist? ===\" && for p in \"$(grep -o '/home/aseps/MCP/[^\"]*' pyrightconfig.json | head -3 | tail -2)\" ; do :; done; .venv/bin/python -c \" import json,os for f in ('pyrightconfig.json','pyrefly.toml'): t=open(f).read() import re for m in re.findall(r'/home/aseps/MCP[^\\\"\\\\]]*', t): print(('OK ' if os.path.exists(m) else 'MISSING '), f, '->', m) \" | sort -u && echo \"=== make gate ===\" && make gate >/tmp/gate4.out 2>&1; echo \"make gate exit=$?\"; grep -E \"All checks passed|passed|Ringkasan|Gate OK\" /tmp/gate4.out)"
+    ],
+    "ask": [
+      "Read(config/env/**)",
+      "Shell(git push:*)"
+    ],
+    "deny": [
+      "Shell(sudo:*)",
+      "Shell(rm -rf /*)",
+      "Shell(rm -rf ~*)",
+      "Edit(.git/**)",
+      "Edit(config/env/**)",
+      "Read(~/.ssh/**)"
+    ]
+  },
+  "disabledSkills": [
+    "ecc-article-writing",
+    "ecc-backend-patterns",
+    "ecc-coding-standards",
+    "ecc-database-migrations",
+    "ecc-deployment-patterns",
+    "ecc-docker-patterns",
+    "ecc-e2e-testing",
+    "ecc-frontend-patterns",
+    "ecc-mcp-server-patterns",
+    "ecc-ocr-manager",
+    "ecc-postgres-patterns",
+    "ecc-security-review",
+    "ecc-tdd-workflow",
+    "frontend-dev"
+  ]
+}

@@ -1,0 +1,35 @@
+# AGENTS.md — MCP Unified Hub
+
+> **Memori proyek untuk Command Code.** File ini adalah *loader*: berisi norma yang
+> selalu aktif, lalu meng-`@`-inline rulebook kanonik lengkap. Aturan kanonik tetap
+> berada di **`.agents/AGENTS.md`** (dipakai Cline/Kimi/Cursor) — jangan membuat
+> salinan kelima.
+
+## Norma selalu-aktif (ringkas)
+
+- **Bahasa**: dokumen, komentar, dan pesan commit dalam **Bahasa Indonesia**.
+- **Kerja bertahap**: rencana → setujui → fase bernomor. **Jangan** mulai implementasi
+  non-trivial sebelum ada go-ahead eksplisit.
+- **Dilarang `sudo`** di dalam workspace (`/home/aseps/MCP` dimiliki `aseps:aseps`).
+  Satu-satunya pengecualian: `sudo chown` untuk memperbaiki kepemilikan.
+- **Storage isolation**: *"Code is Code, Data is Storage"* — artefak/laporan/state ke
+  `storage/` atau `logs/`, bukan ke direktori source (`core/`, `scripts/`).
+- **Namespace LTM zero-leakage**: gunakan `puu:{domain}:{agent}` atau `shared_*`;
+  namespace `default` **dilarang**.
+- **Port & cron**: konsultasi `config/port-registry.json` dan `config/cron-registry.json`
+  sebelum menambah layanan/utinitas terjadwal.
+- **Hirarki kebenaran (Tiered Source of Truth)**: memori `docs/00-meta/` dan manifest
+  mesin (`config/modular-servers.json`) lebih tinggi dari prosa bebas.
+- **Sebelum menyatakan selesai**: jalankan health check & test yang relevan, dan
+  sertakan bukti eksekusinya.
+
+## Tooling inti (gunakan yang sudah ada, jangan duplikasi)
+
+- Gate lokal: `make lint` · `make test` · `make gate` (lint + test).
+- Health check: `bash scripts/mcp_health_check.sh`.
+- Manifest otoritatif: `config/modular-servers.json` (jangan disalin manual).
+- Obat sertifikat skema/manifest: `python3 scripts/generate_systemd_units.py`.
+
+## Aturan lengkap (13 protokol)
+
+@.agents/AGENTS.md

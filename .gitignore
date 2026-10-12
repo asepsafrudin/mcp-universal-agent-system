@@ -129,6 +129,7 @@ services/modular-mcp/
 brain/*.sqlite
 test_*.py
 !tests/
+!tests/test_hooks_config.py
 scratch_ltm*.py
 scratch_ltm*.json
 scratch_update_sync.py
