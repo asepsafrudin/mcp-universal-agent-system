@@ -7,6 +7,7 @@ Menjalankan tahapan pipeline dengan urutan deterministik:
   2. injects    : inject natuna -> inject kalbar (payload dari configs/inject_payloads/)
   3. enrich     : enrich bpom -> enrich ocr metadata -> update perumahan kl
   4. validate   : audit sampling ocr (read-only) -> dedup/check
+  5. recount    : recount_metadata.py (sinkron counter metadata — remediasi audit §4c)
 
 Semua tahapan bertahap dan idempoten sebisa mungkin; setiap tahap mencetak ringkasan.
 Payload data ad-hoc WAJIB di configs/inject_payloads/, bukan literal dalam kode.
@@ -28,6 +29,7 @@ STAGES = [
     ("enrich_ocr", os.path.join(PIPELINE_DIR, "enrich_ocr_metadata.py")),
     ("update_perumahan_kl", os.path.join(PIPELINE_DIR, "update_perumahan_kl.py")),
     ("audit_sampling", os.path.join(PIPELINE_DIR, "audit_sampling_ocr.py")),
+    ("recount", os.path.join(PIPELINE_DIR, "recount_metadata.py")),
 ]
 
 

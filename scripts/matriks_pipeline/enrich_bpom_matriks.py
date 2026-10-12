@@ -8,6 +8,12 @@ F-7 refactor: payload dipindah ke:
   configs/inject_payloads/bpom_meta.json
   configs/inject_payloads/bpom_usulan.json (3 butir + sub-level summary)
 Catatan: import csv & BPOM_CSV lama ternyata dead code — dihapus.
+
+Fix audit §4c (2026-10-12): blok "Bidang Perdagangan" dulu cek `kode == "T"`,
+padahal skema kini PERDAGANGAN = "DD" (T = STATISTIK). Akibatnya usulan BPOM
+Perlindungan Konsumen mendarat di STATISTIK. Kini: cek `"DD"`, dedup berbasis
+`substansi` (bukan instansi), dan bersihkan salinan yang salah tempat dari
+bidang non-perdagangan. Lihat audit-matriks-komparasi-lampiran.md §4c/§4d.
 """
 import os
 import json
@@ -65,13 +71,23 @@ for b in master_data.get("data_komparasi", []):
                 sub_kl.append(bpom_payload['sub_level_summary'])
                 sub["usulan_kl"] = sub_kl
 
-    # Update Bidang Perdagangan
-    if b.get("kode") == "T" or "PERDAGANGAN" in b.get("nama_bidang", "").upper():
+    # Update Bidang Perdagangan.
+    # Fix audit §4c: kode perdagangan = "DD" (bukan "T" yang berarti STATISTIK).
+    consumer_substansi = bpom_usulan_list[2].get("substansi", "")
+    is_perdagangan = b.get("kode") == "DD" or "PERDAGANGAN" in b.get("nama_bidang", "").upper()
+    if is_perdagangan:
         print(f"Updating Bidang {b.get('kode')} - {b.get('nama_bidang')} with BPOM Consumer Protection Link...")
         existing_kl = b.setdefault("usulan_kl_bidang", [])
-        if not any("BPOM" in u.get("instansi", "").upper() for u in existing_kl):
+        # Dedup berbasis substansi (generator bisa sudah menaruh entri BPOM D.5 lain).
+        if not any(u.get("substansi") == consumer_substansi for u in existing_kl):
             existing_kl.append(bpom_usulan_list[2])
             b["usulan_kl_bidang"] = existing_kl
+    else:
+        # Bersihkan salinan salah tempat (mis. sisa bug "T" = STATISTIK).
+        existing_kl = b.get("usulan_kl_bidang", [])
+        if any(u.get("substansi") == consumer_substansi for u in existing_kl):
+            b["usulan_kl_bidang"] = [u for u in existing_kl if u.get("substansi") != consumer_substansi]
+            print(f"  [cleanup] removed misplaced BPOM consumer-protection entry from Bidang {b.get('kode')} - {b.get('nama_bidang')}")
 
 with open(MATRIKS_PATH, "w", encoding="utf-8") as f:
     json.dump(master_data, f, indent=2, ensure_ascii=False)

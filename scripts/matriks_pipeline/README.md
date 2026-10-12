@@ -14,6 +14,7 @@ Direktori terpusat untuk script mutasi `matriks_komparasi_lampiran_uu23.json`
 | 5 | enrich_ocr | `enrich_ocr_metadata.py` | enrich metadata OCR |
 | 6 | update_perumahan_kl | `update_perumahan_kl.py` | update usulan perumahan K/L |
 | 7 | audit_sampling | `audit_sampling_ocr.py` | audit sampling OCR (read-only) |
+| 8 | recount | `recount_metadata.py` | hitung ulang `metadata.total_usulan_kl`/`total_usulan_daerah` dari array (sinkronisasi counter — remediasi audit §4c) |
 | — | mapping | `map_all_sarmak_to_database.py` | util sinkronisasi sarmak ke DB (manual, bukan tahap rutin) |
 
 ## Menjalankan
@@ -48,4 +49,11 @@ python3 scripts/matriks_pipeline/run_pipeline.py inject_kalbar enrich_bpom
 | `pkp_usulan_D.json` | `update_perumahan_kl.py` | 1 butir usulan Kementerian PKP (Bidang D) |
 
 **Status (2026-10-12):** Keempat script ber-payload sudah 100% logika-murni (F-7 tahap 1 + tahap 2 selesai). `enrich_ocr_metadata.py` memang tanpa payload (transformasi murni atas `index_sarmak_pemda_gdrive.json`) — path-nya dikonstantakan di header script.
+
+## Riwayat Remediasi (traceability)
+
+| Tanggal | Temuan | Perubahan | Referensi |
+|---|---|---|---|
+| 2026-10-12 | §4c — usulan BPOM Perlindungan Konsumen mendarat di Bidang **T (STATISTIK)** karena `enrich_bpom_matriks.py` masih cek `kode == "T"` (skema lama), padahal PERDAGANGAN kini **"DD"** | Cek `kode == "DD"`; dedup berbasis `substansi`; tambah cleanup salinan salah tempat dari bidang non-perdagangan | `enrich_bpom_matriks.py` docstring; audit §4c/§4d |
+| 2026-10-12 | §4c — `metadata.total_usulan_kl`/`total_usulan_daerah` stale (ditulis sekali oleh generator, tidak diperbarui mutator hilir) | Tahap **recount** baru (`recount_metadata.py`) di akhir pipeline menghitung ulang counter dari array | `recount_metadata.py`; audit §4c/§4d |
 

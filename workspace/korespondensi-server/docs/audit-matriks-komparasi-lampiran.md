@@ -143,7 +143,7 @@
 | Total Sub-Urusan | 164 | ❌ key belum ditulis generator | fallback query DB | 164 rows | ✅ match JSON↔DB; metadata perlu ditambah |
 | Total Butir eksisting | 568 (`pusat`+`provinsi`+`kab_kota`) | ❌ key belum ditulis generator | fallback query DB | **565** rows (`kewenangan_butir`) | 🔴 **565 yang benar** — JSON drift +3 (detail §4b) |
 | Total Regulasi NSPK | 295 | `total_regulasi_nspk_rujukan` = 295 | ✅ baca key tsb | — | ✅ match (angka 849 dulu STALE, sudah dibuang) |
-| Total Usulan K/L | 436 aktual vs `total_usulan_kl` = 441 | `total_usulan_kl` | ✅ dinamis | — | 🔴 **436 yang benar** — 441 snapshot generation-time, stale (detail §4c) |
+| Total Usulan K/L | 436 aktual = metadata (pasca-fix) | `total_usulan_kl` = 436 | ✅ dinamis | — | ✅ FIXED §4d — metadata tersinkron (recount); 441 dibereskan |
 | Total Usulan Daerah | 240 aktual = metadata | `total_usulan_daerah` = 240 | ✅ dinamis | — | ✅ match (`total_enriched_usulan_daerah` = 308 adalah hitungan pra-dedup OCR) |
 
 ### 4b. Rekonsiliasi Butir: **565 adalah angka benar** (568 di JSON adalah drift)
@@ -175,6 +175,17 @@ Metode: (1) replay `resolve_bidang_code` atas `kompilasi_kementerian.json` (sumb
 | lainnya | tetap | tetap | 0 | — |
 
 Akar masalah: `metadata.total_usulan_kl`/`total_usulan_daerah` ditulis **sekali** oleh generator (`build_matriks_komparasi_uu23.py:288`), sementara 4+ script enrich/inject memutasi array sesudahnya **tanpa** menulis ulang counter. **Rekomendasi:** recompute counter di akhir `run_pipeline.py`, dan perbaiki `kode == "T"` → `"DD"`. (Catatan: `total_usulan_daerah` kebetulan masih 240 karena mutasi daerah bersifat replace/dedup dengan netto nol.)
+
+### 4d. Remediasi §4c (2026-10-12)
+
+Dua temuan §4c dieksekusi dengan dokumentasi agar terlacak:
+
+| # | Temuan | Perubahan kode | Bukti |
+|---|---|---|---|
+| 1 | Mis-route usulan BPOM Perlindungan Konsumen ke Bidang T (STATISTIK) | `scripts/matriks_pipeline/enrich_bpom_matriks.py`: cek `kode == "T"` → `kode == "DD"`; dedup berbasis `substansi`; tambah blok cleanup yang membuang salinan salah tempat dari bidang non-perdagangan | docstring script + komentar inline menandai "Fix audit §4c" |
+| 2 | Counter metadata stale (441 vs 436) | Tahap baru `scripts/matriks_pipeline/recount_metadata.py`, didaftarkan sebagai tahap terakhir di `run_pipeline.py`; menghitung ulang `total_usulan_kl`/`total_usulan_daerah` dari array + cap `counters_recomputed_at` | `run_pipeline.py` STAGES; `README.md` registry + tabel "Riwayat Remediasi" |
+
+Catatan verifikasi: menjalankan `enrich_bpom` dgn fix memindahkan 1 entri T→DD (netto 0, total tetap 436), lalu `recount` menyinkronkan `metadata.total_usulan_kl` 441→436. Sisa temuan yang **belum** diremediasi (butuh keputusan terpisah): drift butir eksisting B3/D2 (§4b — usul regenerate dari DB) dan +2 anomali N (§4c).
 
 ---
 

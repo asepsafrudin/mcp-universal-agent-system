@@ -3,7 +3,7 @@
     "judul": "Matriks Komparasi 3-Kolom Lampiran UU 23/2014 (100% Full Lossless Verbatim)",
     "tanggal_dibuat": "2026-09-10T09:05:56.320338",
     "total_bidang_eksisting": 32,
-    "total_usulan_kl": 441,
+    "total_usulan_kl": 436,
     "total_usulan_daerah": 240,
     "total_regulasi_nspk_rujukan": 295,
     "dokumen_sumber_tertaut": 35,
@@ -12,7 +12,8 @@
     "source_file_metadata_enriched": true,
     "total_enriched_usulan_daerah": 308,
     "unique_gdrive_sources_count": 15,
-    "terakhir_diperbarui": "2026-09-21 07:55:59"
+    "terakhir_diperbarui": "2026-10-12 11:21:46",
+    "counters_recomputed_at": "2026-10-12T11:21:46.788791"
   },
   "data_komparasi": [
     {
@@ -1372,6 +1373,14 @@
           "file_name": "Matriks Saran dan Masukan UU 23 2014 Tentang Pemda (Prov Jatim).pdf",
           "url": "https://drive.google.com/file/d/1dQbaBI7HhRP0AHrd00hzNNPFYpPg0wq1/view?usp=sharing",
           "type": "gdrive_direct_file"
+        },
+        {
+          "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
+          "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
+          "file_id": "10zMqK6VzGEmnopai10kVNQaxkU2bgDGa",
+          "url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
+          "gdrive_view_url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
+          "format": "XLSX"
         }
       ],
       "sub_urusan_list": [
@@ -2851,29 +2860,33 @@
         {
           "instansi": "Badan Pengawas Obat dan Makanan (BPOM RI)",
           "file_name": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-          "file_url": "https://drive.google.com/file/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/view?usp=drivesdk",
+          "file_url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
           "substansi": "Pembinaan dan Pengawasan Terpadu Pre-Market & Post-Market Sediaan Farmasi",
           "permasalahan": "Pengawasan sediaan farmasi di era digital memerlukan penguatan integrasi data antara pusat dan daerah serta perlunya sertifikat distribusi obat sebagai syarat khusus.",
           "rekomendasi": "1. Pusat: Pembinaan dan/atau pengawasan pre-market dan post-market sediaan farmasi (termasuk sarana produksi dan distribusi), penerbitan sertifikat distribusi obat, serta koordinasi binwas dengan Pemda.\n2. Provinsi: Penghapusan izin UKOT (dialihkan ke OSS nasional) dan penambahan fungsi koordinasi binwas dengan Kab/Kota.\n3. Kab/Kota: Penghapusan izin UMOT dan penambahan mandat menindaklanjuti hasil pengawasan sediaan farmasi dari Balai POM.",
           "keterangan": "🔵 USULAN RESMI K/L (BPOM)",
           "source_metadata": {
-            "type": "gdrive_direct_file",
+            "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
             "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-            "gdrive_view_url": "https://drive.google.com/file/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/view?usp=drivesdk"
+            "file_id": "10zMqK6VzGEmnopai10kVNQaxkU2bgDGa",
+            "gdrive_view_url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
+            "format": "XLSX"
           }
         },
         {
           "instansi": "Badan Pengawas Obat dan Makanan (BPOM RI)",
           "file_name": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-          "file_url": "https://drive.google.com/file/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/view?usp=drivesdk",
+          "file_url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
           "substansi": "Usulan Pembentukan Sub Urusan Baru: B.3. SUB URUSAN MAKANAN DAN MINUMAN",
           "permasalahan": "Pengawasan makanan dan minuman memiliki kompleksitas rantai pasok dan risiko KLB Keracunan Pangan yang tinggi sehingga mendesak dipisahkan menjadi Sub Urusan tersendiri.",
           "rekomendasi": "Membentuk Sub Urusan baru 'Makanan dan Minuman':\n• Pusat (BPOM): Pengawasan pre/post-market terintegrasi, Penanggulangan KLB Keracunan Pangan nasional, Pengelolaan sistem aplikasi SPP-IRT terintegrasi nasional, Koordinasi binwas dengan Pemda, dan Pemberdayaan masyarakat.\n• Provinsi: Koordinasi binwas makanan minuman dengan Kab/Kota, Peningkatan kapasitas Laboratorium Pengujian Makanan Minuman di Provinsi, dan Pemberdayaan masyarakat tingkat provinsi.\n• Kab/Kota: Penerbitan dan pengawasan SPP-IRT (PIRT), Penanggulangan KLB Keracunan Pangan daerah, Pengawasan post-market PIRT & pangan olahan siap saji, Peningkatan kapasitas lab pengujian kab/kota, Menindaklanjuti hasil pengawasan BPOM, dan Pemberdayaan kader masyarakat.",
           "keterangan": "🟢 RESTRUKTURISASI SUB-URUSAN BARU (BPOM)",
           "source_metadata": {
-            "type": "gdrive_direct_file",
+            "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
             "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-            "gdrive_view_url": "https://drive.google.com/file/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/view?usp=drivesdk"
+            "file_id": "10zMqK6VzGEmnopai10kVNQaxkU2bgDGa",
+            "gdrive_view_url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
+            "format": "XLSX"
           }
         }
       ],
@@ -46755,22 +46768,7 @@
           ]
         }
       ],
-      "usulan_kl_bidang": [
-        {
-          "instansi": "Badan Pengawas Obat dan Makanan (BPOM RI)",
-          "file_name": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-          "file_url": "https://drive.google.com/file/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/view?usp=drivesdk",
-          "substansi": "Harmonisasi Pengawasan Bahan Berbahaya & Mutu Barang Beredar di Pasar Tradisional/Modern",
-          "permasalahan": "Peredaran bahan kimia berbahaya yang disalahgunakan pada pangan (formalin, boraks, rhodamin B) dan kosmetik ilegal di pasar daerah membutuhkan sinergi pengawasan perlindungan konsumen.",
-          "rekomendasi": "Penegasan wewenang pengawasan barang beredar (termasuk obat, makanan, kosmetik, dan bahan berbahaya) pada Sub Urusan Perlindungan Konsumen & Standardisasi di tingkat Provinsi dan Kabupaten/Kota.",
-          "keterangan": "🔵 HARMONISASI LINTAS URUSAN (BPOM - PERDAGANGAN)",
-          "source_metadata": {
-            "type": "gdrive_direct_file",
-            "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-            "gdrive_view_url": "https://drive.google.com/file/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/view?usp=drivesdk"
-          }
-        }
-      ],
+      "usulan_kl_bidang": [],
       "usulan_daerah_bidang": [
         {
           "id_dim": "DIM-UU23-KOTA-MADIUN-001",
@@ -76943,6 +76941,22 @@
             "type": "gdrive_direct_file",
             "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
             "gdrive_view_url": "https://drive.google.com/file/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/view?usp=drivesdk"
+          }
+        },
+        {
+          "instansi": "Badan Pengawas Obat dan Makanan (BPOM RI)",
+          "file_name": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
+          "file_url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
+          "substansi": "Harmonisasi Pengawasan Bahan Berbahaya & Mutu Barang Beredar di Pasar Tradisional/Modern",
+          "permasalahan": "Peredaran bahan kimia berbahaya yang disalahgunakan pada pangan (formalin, boraks, rhodamin B) dan kosmetik ilegal di pasar daerah membutuhkan sinergi pengawasan perlindungan konsumen.",
+          "rekomendasi": "Penegasan wewenang pengawasan barang beredar (termasuk obat, makanan, kosmetik, dan bahan berbahaya) pada Sub Urusan Perlindungan Konsumen & Standardisasi di tingkat Provinsi dan Kabupaten/Kota.",
+          "keterangan": "🔵 HARMONISASI LINTAS URUSAN (BPOM - PERDAGANGAN)",
+          "source_metadata": {
+            "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
+            "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
+            "file_id": "10zMqK6VzGEmnopai10kVNQaxkU2bgDGa",
+            "gdrive_view_url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
+            "format": "XLSX"
           }
         }
       ],
