@@ -15,7 +15,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = Path(os.path.dirname(SCRIPT_DIR))
 
 ALLOWED_ROOT_FILES = {
-    "README.md", "TODO.md", "CLAIMED_BY_AGENT.md", "AGENT_RULES.md",
+    "README.md", "TODO.md", "CLAIMED_BY_AGENT.md", "AGENT_RULES.md", "AGENTS.md",
     ".gitignore", ".gitmodules", ".env", ".env.example", ".python-version",
     "manage_repos.sh", "pyrefly.toml", "pyrightconfig.json",
     "blackbox_mcp_settings.json", "cline_config.json", ".qualityrc",
