@@ -134,16 +134,47 @@
 
 ---
 
-## 4. Verifikasi Silang Angka
+## 4. Verifikasi Silang Angka (diperbarui 2026-10-12, sumber: master JSON aktual)
 
-| Angka | Hardcode Router | Metadata JSON | DB (tabel tersedia) | Status |
-|---|---|---|---|---|
-| Total Bidang | 32 | 32 | — (tabel `uu23_lampiran_bidang` tidak ada) | ✅ match, tapi sumber DB missing |
-| Total Sub-Urusan | 164 | ❌ tidak ada | — | 🔴 perlu diverifikasi |
-| Total Butir Kewenangan | 565 | ❌ tidak ada | — | 🔴 perlu diverifikasi |
-| Total Regulasi NSPK | 849 (fallback) | 295 | — | 🔴 **STALE**, beda jauh |
-| Total Usulan K/L | dinamis dari JSON | 441 | — | ✅ OK |
-| Total Usulan Daerah | dinamis dari JSON | 240 (308 enriched) | — | ✅ OK |
+| Angka | Master JSON (aktual) | Metadata key | Router `/summary` | DB (dry-test F-1) | Status |
+|---|---|---|---|---|---|
+| Total Bidang eksisting | 32 (kode A–FF) | `total_bidang_eksisting` = 32 | ✅ baca key tsb | 32 rows | ✅ match 3 arah |
+| Entri `data_komparasi` | 33 = 32 + 1 sintetis `LINTAS_BIDANG` (`is_new_bidang`, dibuat generator `:266-276`) | — | — | — | ✅ by design, bukan bidang UU |
+| Total Sub-Urusan | 164 | ❌ key belum ditulis generator | fallback query DB | 164 rows | ✅ match JSON↔DB; metadata perlu ditambah |
+| Total Butir eksisting | 568 (`pusat`+`provinsi`+`kab_kota`) | ❌ key belum ditulis generator | fallback query DB | **565** rows (`kewenangan_butir`) | 🔴 **565 yang benar** — JSON drift +3 (detail §4b) |
+| Total Regulasi NSPK | 295 | `total_regulasi_nspk_rujukan` = 295 | ✅ baca key tsb | — | ✅ match (angka 849 dulu STALE, sudah dibuang) |
+| Total Usulan K/L | 436 aktual vs `total_usulan_kl` = 441 | `total_usulan_kl` | ✅ dinamis | — | 🔴 **436 yang benar** — 441 snapshot generation-time, stale (detail §4c) |
+| Total Usulan Daerah | 240 aktual = metadata | `total_usulan_daerah` = 240 | ✅ dinamis | — | ✅ match (`total_enriched_usulan_daerah` = 308 adalah hitungan pra-dedup OCR) |
+
+### 4b. Rekonsiliasi Butir: **565 adalah angka benar** (568 di JSON adalah drift)
+
+Metode: hitung ulang dari 3 sumber independen — (1) query live `static.uu23_lampiran_kewenangan_butir`, (2) traverse JSON `data_komparasi[].sub_urusan_list[].kewenangan_eksisting{pusat,provinsi,kab_kota}.butir[]`, (3) laporan MD `matriks_komparasi_lampiran_uu23.md` yang di-generate bersamaan dengan JSON (`tanggal_dibuat` 2026-09-10). Diff set-based (kode, sub_urusan, lingkup, huruf, teks).
+
+| Sumber | Total | B3-pusat | D2 |
+|---|---|---|---|
+| DB live | 565 | a,b,c (3) | pusat a,b · provinsi a,b |
+| MD (output generator) | 565 | a,b,c (3) | pusat a,b · provinsi a,b (persis DB) |
+| JSON aktual | 568 | a,b,c,**d,e,f** (6) | pusat a,b · provinsi `teks_umum` · **kab_kota a,b** |
+
+Kesimpulan: **DB↔MD identik, JSON menyimpang** — jadi 565 yang benar. Dua patch pasca-generate:
+1. **D2 (net 0, relokasi):** `scripts/fix_json_matriks_komparasi.py` menimpa `kewenangan_eksisting` Sub-Urusan "Kawasan Permukiman": memindah 2 butir provinsi→kab_kota dan memecah 1 kalimat majemuk pusat-b menjadi butir + `teks_umum`. Jumlah netto tetap, tetapi lingkup wewenang tergeser.
+2. **B3 (+3, butir fiktif):** 3 butir pusat (d,e,f: "Pengawasan peredaran sediaan farmasi…", "Penyelenggaraan registrasi/izin edar…", "Pengawasan pre market dan post market…") **tidak ada di DB maupun MD**. Teksnya beraroma *usulan* BPOM yang keliru masuk ke kolom *eksisting*. Tidak ditemukan script penulis di repo → patch ad-hoc manual/agent. **Ini yang membuat 568≠565.**
+
+**Rekomendasi:** regenerate master dari DB (565) agar kolom eksisting kembali verbatim UU; audit ulang konten B3 d/e/f; bila `fix_json_matriks_komparasi.py` masih dipakai, jadikan migrasi DB, bukan patch JSON langsung.
+
+### 4c. Rekonsiliasi Usulan K/L: **436 adalah angka benar** (441 snapshot stale)
+
+Metode: (1) replay `resolve_bidang_code` atas `kompilasi_kementerian.json` (sumber), (2) ekstrak distribusi dari MD generation-time, (3) hitung aktual dari JSON kini.
+
+| Bidang | MD/generate (441) | Aktual (436) | Δ | Penyebab |
+|---|:---:|:---:|:---:|---|
+| B Kesehatan | 9 | 2 | −7 | `enrich_bpom_matriks.py:56-57` buang semua entry instansi-BPOM lalu sisipkan 2 kurasi → dedup disengaja |
+| D Perumahan | 2 | 1 | −1 | `update_perumahan_kl.py:28` **replace** `usulan_kl_bidang` bidang D dengan payload PKP (1 butir) |
+| N Kependudukan | 3 | 5 | +2 | 2 entry dari section "Keluarga Berencana dan Kesehatan" (route→B) malah muncul di N + `bidang_nama_asli` ditulis ulang → **tak terjelaskan, perlu audit** |
+| T Statistik | 0 | 1 | +1 | **BUG** — `enrich_bpom_matriks.py:69` masih cek `kode == "T"` (skema lama). Kini PERDAGANGAN=**DD**, jadi usulan BPOM "Perlindungan Konsumen" salah mendarat di STATISTIK; seharusnya `kode == "DD"` |
+| lainnya | tetap | tetap | 0 | — |
+
+Akar masalah: `metadata.total_usulan_kl`/`total_usulan_daerah` ditulis **sekali** oleh generator (`build_matriks_komparasi_uu23.py:288`), sementara 4+ script enrich/inject memutasi array sesudahnya **tanpa** menulis ulang counter. **Rekomendasi:** recompute counter di akhir `run_pipeline.py`, dan perbaiki `kode == "T"` → `"DD"`. (Catatan: `total_usulan_daerah` kebetulan masih 240 karena mutasi daerah bersifat replace/dedup dengan netto nol.)
 
 ---
 
