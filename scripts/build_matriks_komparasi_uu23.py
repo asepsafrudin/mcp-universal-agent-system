@@ -30,7 +30,12 @@ DB_HOST = os.getenv("PG_HOST", "localhost")
 DB_PORT = int(os.getenv("PG_PORT", "5433"))
 DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
 DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD", "")
+DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
+if not DB_PASS:
+    raise RuntimeError(
+        "DB credential missing: set PG_PASSWORD or POSTGRES_PASSWORD env variable. "
+        "See config/env/.env.core template."
+    )
 
 print("=" * 80)
 print("MEMBANGKITKAN MATRIKS KOMPARASI 100% UTUH & LOSSLESS (TANPA PEMOTONGAN TEKS)")
