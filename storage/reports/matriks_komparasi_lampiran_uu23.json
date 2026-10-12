@@ -12,8 +12,8 @@
     "source_file_metadata_enriched": true,
     "total_enriched_usulan_daerah": 308,
     "unique_gdrive_sources_count": 15,
-    "terakhir_diperbarui": "2026-10-12 11:21:46",
-    "counters_recomputed_at": "2026-10-12T11:21:46.788791"
+    "terakhir_diperbarui": "2026-10-12 11:50:03",
+    "counters_recomputed_at": "2026-10-12T11:50:03.844773"
   },
   "data_komparasi": [
     {
@@ -2205,18 +2205,6 @@
                 {
                   "huruf": "c",
                   "teks": "Pembinaan dan pengawasan industri, sarana produksi dan sarana distribusi sediaan farmasi, obat tradisional, alat kesehatan dan perbekalan kesehatan rumah tangga (PKRT), bahan obat, bahan baku alam yang terkait dengan kesehatan."
-                },
-                {
-                  "huruf": "d",
-                  "teks": "Pengawasan peredaran sediaan farmasi, alat kesehatan, dan perbekalan kesehatan rumah tangga (PKRT)."
-                },
-                {
-                  "huruf": "e",
-                  "teks": "Penyelenggaraan registrasi/izin edar obat, obat tradisional, kosmetika, suplemen kesehatan, makanan dan minuman, alat kesehatan dan PKRT."
-                },
-                {
-                  "huruf": "f",
-                  "teks": "Pengawasan pre market dan post market produk obat, obat tradisional, kosmetika, suplemen kesehatan, serta makanan dan minuman."
                 }
               ]
             },
@@ -2887,6 +2875,42 @@
             "file_id": "10zMqK6VzGEmnopai10kVNQaxkU2bgDGa",
             "gdrive_view_url": "https://docs.google.com/spreadsheets/d/10zMqK6VzGEmnopai10kVNQaxkU2bgDGa/edit?usp=sharing",
             "format": "XLSX"
+          }
+        },
+        {
+          "instansi": "Kementerian Kependudukan/BKKBN/Gabungan Lampiran_edit.pdf",
+          "subfolder": "Kementerian Kependudukan",
+          "file_name": "Gabungan Lampiran_edit.pdf",
+          "file_id": "1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh",
+          "file_url": "https://drive.google.com/file/d/1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh/view?usp=drivesdk",
+          "bidang_nama_asli": "Keluarga Berencana dan Kesehatan",
+          "bidang_kode": "B",
+          "substansi": "Penyusunan desain program dan pengelolaan advokasi, komunikasi, informasi dan edukasi (KIE) pengendalian penduduk.",
+          "permasalahan": "Terdapat penurunan kinerja program keluarga berencana (KB).",
+          "rekomendasi": "Pengelolaan dan penyediaan alat dan obat kontrasepsi untuk kebutuhan PUS nasional.",
+          "keterangan": "Pengendalian dan pendistribusian kebutuhan alat dan obat kontrasepsi serta pelaksanaan pelayanan KB di Daerah kabupaten/kota.",
+          "source_metadata": {
+            "type": "gdrive_direct_file",
+            "filename": "Gabungan Lampiran_edit.pdf",
+            "gdrive_view_url": "https://drive.google.com/file/d/1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh/view?usp=drivesdk"
+          }
+        },
+        {
+          "instansi": "Kementerian Kependudukan/BKKBN/Gabungan Lampiran_edit.pdf",
+          "subfolder": "Kementerian Kependudukan",
+          "file_name": "Gabungan Lampiran_edit.pdf",
+          "file_id": "1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh",
+          "file_url": "https://drive.google.com/file/d/1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh/view?usp=drivesdk",
+          "bidang_nama_asli": "Keluarga Berencana dan Kesehatan",
+          "bidang_kode": "B",
+          "substansi": "Pengembangan desain program pembangunan keluarga melalui pembinaan ketahanan dan kesejahteraan keluarga.",
+          "permasalahan": "Pemenuhan hak dasar keluarga, seperti partisipasi dalam pendidikan serta akses terhadap pelayanan kesehatan, perumahan, dan sosial, belum sepenuhnya tercapai.",
+          "rekomendasi": "Pelaksanaan pembangunan keluarga melalui pembinaan ketahanan dan kesejahteraan keluarga.",
+          "keterangan": "Pemberdayaan dan peningkatan peran serta organisasi kemasyarakatan tingkat nasional dalam pembangunan keluarga.",
+          "source_metadata": {
+            "type": "gdrive_direct_file",
+            "filename": "Gabungan Lampiran_edit.pdf",
+            "gdrive_view_url": "https://drive.google.com/file/d/1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh/view?usp=drivesdk"
           }
         }
       ],
@@ -9816,15 +9840,11 @@
                 },
                 {
                   "huruf": "b",
-                  "teks": "Penataan dan peningkatan kualitas kawasan permukiman kumuh dengan luas 15 (lima belas) ha atau lebih."
+                  "teks": "Penataan dan peningkatan kualitas kawasan permukiman kumuh dengan luas 15 (lima belas) ha atau lebih. Penataan dan peningkatan kualitas kawasan permukiman kumuh dengan luas 10 (sepuluh) ha sampai dengan di bawah 15 (lima belas) ha."
                 }
               ]
             },
             "provinsi": {
-              "teks_umum": "Penataan dan peningkatan kualitas kawasan permukiman kumuh dengan luas 10 (sepuluh) ha sampai dengan di bawah 15 (lima belas) ha.",
-              "butir": []
-            },
-            "kab_kota": {
               "teks_umum": "",
               "butir": [
                 {
@@ -9836,6 +9856,10 @@
                   "teks": "Penataan dan peningkatan kualitas kawasan permukiman kumuh dengan luas di bawah 10 (sepuluh) ha."
                 }
               ]
+            },
+            "kab_kota": {
+              "teks_umum": "",
+              "butir": []
             }
           },
           "usulan_daerah": [
@@ -34691,42 +34715,6 @@
             "type": "gdrive_direct_file",
             "filename": "Kajian Akademik Urusan Kependudukan dan Pembangunan Keluarga...pdf",
             "gdrive_view_url": "https://drive.google.com/file/d/1qQe8biPgckiKUh6u6XsvkmZbcBFQgfky/view?usp=drivesdk"
-          }
-        },
-        {
-          "instansi": "Kementerian Kependudukan/BKKBN/Gabungan Lampiran_edit.pdf",
-          "subfolder": "Kementerian Kependudukan",
-          "file_name": "Gabungan Lampiran_edit.pdf",
-          "file_id": "1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh",
-          "file_url": "https://drive.google.com/file/d/1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh/view?usp=drivesdk",
-          "bidang_nama_asli": "PENGENDALIAN PENDUDUK DAN KELUARGA BERENCANA",
-          "bidang_kode": "N",
-          "substansi": "Penyusunan desain program dan pengelolaan advokasi, komunikasi, informasi dan edukasi (KIE) pengendalian penduduk.",
-          "permasalahan": "Terdapat penurunan kinerja program keluarga berencana (KB).",
-          "rekomendasi": "Pengelolaan dan penyediaan alat dan obat kontrasepsi untuk kebutuhan PUS nasional.",
-          "keterangan": "Pengendalian dan pendistribusian kebutuhan alat dan obat kontrasepsi serta pelaksanaan pelayanan KB di Daerah kabupaten/kota.",
-          "source_metadata": {
-            "type": "gdrive_direct_file",
-            "filename": "Gabungan Lampiran_edit.pdf",
-            "gdrive_view_url": "https://drive.google.com/file/d/1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh/view?usp=drivesdk"
-          }
-        },
-        {
-          "instansi": "Kementerian Kependudukan/BKKBN/Gabungan Lampiran_edit.pdf",
-          "subfolder": "Kementerian Kependudukan",
-          "file_name": "Gabungan Lampiran_edit.pdf",
-          "file_id": "1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh",
-          "file_url": "https://drive.google.com/file/d/1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh/view?usp=drivesdk",
-          "bidang_nama_asli": "PENGENDALIAN PENDUDUK DAN KELUARGA BERENCANA",
-          "bidang_kode": "N",
-          "substansi": "Pengembangan desain program pembangunan keluarga melalui pembinaan ketahanan dan kesejahteraan keluarga.",
-          "permasalahan": "Pemenuhan hak dasar keluarga, seperti partisipasi dalam pendidikan serta akses terhadap pelayanan kesehatan, perumahan, dan sosial, belum sepenuhnya tercapai.",
-          "rekomendasi": "Pelaksanaan pembangunan keluarga melalui pembinaan ketahanan dan kesejahteraan keluarga.",
-          "keterangan": "Pemberdayaan dan peningkatan peran serta organisasi kemasyarakatan tingkat nasional dalam pembangunan keluarga.",
-          "source_metadata": {
-            "type": "gdrive_direct_file",
-            "filename": "Gabungan Lampiran_edit.pdf",
-            "gdrive_view_url": "https://drive.google.com/file/d/1eTidKz1TUutZc5tNRDFLiUqNjPA0xkWh/view?usp=drivesdk"
           }
         }
       ],

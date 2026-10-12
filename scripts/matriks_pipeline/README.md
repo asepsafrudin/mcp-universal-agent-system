@@ -50,10 +50,31 @@ python3 scripts/matriks_pipeline/run_pipeline.py inject_kalbar enrich_bpom
 
 **Status (2026-10-12):** Keempat script ber-payload sudah 100% logika-murni (F-7 tahap 1 + tahap 2 selesai). `enrich_ocr_metadata.py` memang tanpa payload (transformasi murni atas `index_sarmak_pemda_gdrive.json`) — path-nya dikonstantakan di header script.
 
+## Script Legacy / Out-of-Band (DEPRECATED)
+
+Mutator di luar `run_pipeline.py` yang ditinggalkan pasca audit §4b/§4c. Semuanya
+kini menolak jalan kecuali `MCP_ALLOW_LEGACY=1` diset (untuk migrasi darurat).
+
+| Script | Alasan deprecate |
+|---|---|
+| `../fix_json_matriks_komparasi.py` | Hand-patch `kewenangan_eksisting` D2 — penyebab drift butir eksisting (§4b). Sumber eksisting = DB. |
+| `../dedup_and_enrich_lampiran.py` | Mutasi sumber K/L out-of-band (tidak tercatat pipeline). |
+| `../sync_pemda_to_matriks_komparasi.py` | Mapping DIM pemda out-of-band. |
+
+## Utilitas (di luar STAGES, manual)
+
+| Script | Fungsi | Sifat |
+|---|---|---|
+| `migrate_reconcile_section4.py` | Rekonsiliasi sekali §4b (reset B3/D2 dari DB) + §4c (N→B). Idempoten. | butuh DB |
+| `audit_reproducibility.py` | Guard READ-ONLY: bandingkan entri K/L vs sumber (MISROUTE / LABEL-MISMATCH). | read-only |
+
 ## Riwayat Remediasi (traceability)
 
 | Tanggal | Temuan | Perubahan | Referensi |
 |---|---|---|---|
 | 2026-10-12 | §4c — usulan BPOM Perlindungan Konsumen mendarat di Bidang **T (STATISTIK)** karena `enrich_bpom_matriks.py` masih cek `kode == "T"` (skema lama), padahal PERDAGANGAN kini **"DD"** | Cek `kode == "DD"`; dedup berbasis `substansi`; tambah cleanup salinan salah tempat dari bidang non-perdagangan | `enrich_bpom_matriks.py` docstring; audit §4c/§4d |
 | 2026-10-12 | §4c — `metadata.total_usulan_kl`/`total_usulan_daerah` stale (ditulis sekali oleh generator, tidak diperbarui mutator hilir) | Tahap **recount** baru (`recount_metadata.py`) di akhir pipeline menghitung ulang counter dari array | `recount_metadata.py`; audit §4c/§4d |
+| 2026-10-12 | §4b — drift butir eksisting (JSON 568 vs DB/MD 565): B3 +3 butir fiktif, D2 relokasi | Migrasi bedah reset B3/D2 dari DB; `fix_json_matriks_komparasi.py` di-deprecate | `migrate_reconcile_section4.py`; audit §4b/§4e |
+| 2026-10-12 | §4c — +2 anomali usulan K/L Bidang N | Migrasi bedah mengembalikan 2 entri N→B + koreksi `bidang_nama_asli`; guard anti-berulang | `migrate_reconcile_section4.py`, `audit_reproducibility.py`; audit §4c/§4e |
+| 2026-10-12 | Bug laten terpicu clean re-run | `enrich_ocr_metadata.py`: akses field index robust (index tak punya key `size`) | `enrich_ocr_metadata.py`; audit §4e |
 

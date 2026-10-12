@@ -141,12 +141,12 @@
 | Total Bidang eksisting | 32 (kode A–FF) | `total_bidang_eksisting` = 32 | ✅ baca key tsb | 32 rows | ✅ match 3 arah |
 | Entri `data_komparasi` | 33 = 32 + 1 sintetis `LINTAS_BIDANG` (`is_new_bidang`, dibuat generator `:266-276`) | — | — | — | ✅ by design, bukan bidang UU |
 | Total Sub-Urusan | 164 | ❌ key belum ditulis generator | fallback query DB | 164 rows | ✅ match JSON↔DB; metadata perlu ditambah |
-| Total Butir eksisting | 568 (`pusat`+`provinsi`+`kab_kota`) | ❌ key belum ditulis generator | fallback query DB | **565** rows (`kewenangan_butir`) | 🔴 **565 yang benar** — JSON drift +3 (detail §4b) |
+| Total Butir eksisting | 565 (`pusat`+`provinsi`+`kab_kota`) | ❌ key belum ditulis generator | fallback query DB | 565 rows (`kewenangan_butir`) | ✅ **FIXED §4e** — 565 = JSON = DB = MD |
 | Total Regulasi NSPK | 295 | `total_regulasi_nspk_rujukan` = 295 | ✅ baca key tsb | — | ✅ match (angka 849 dulu STALE, sudah dibuang) |
 | Total Usulan K/L | 436 aktual = metadata (pasca-fix) | `total_usulan_kl` = 436 | ✅ dinamis | — | ✅ FIXED §4d — metadata tersinkron (recount); 441 dibereskan |
 | Total Usulan Daerah | 240 aktual = metadata | `total_usulan_daerah` = 240 | ✅ dinamis | — | ✅ match (`total_enriched_usulan_daerah` = 308 adalah hitungan pra-dedup OCR) |
 
-### 4b. Rekonsiliasi Butir: **565 adalah angka benar** (568 di JSON adalah drift)
+### 4b. Rekonsiliasi Butir: **565 adalah angka benar** (568 di JSON adalah drift) — ✅ FIXED §4e
 
 Metode: hitung ulang dari 3 sumber independen — (1) query live `static.uu23_lampiran_kewenangan_butir`, (2) traverse JSON `data_komparasi[].sub_urusan_list[].kewenangan_eksisting{pusat,provinsi,kab_kota}.butir[]`, (3) laporan MD `matriks_komparasi_lampiran_uu23.md` yang di-generate bersamaan dengan JSON (`tanggal_dibuat` 2026-09-10). Diff set-based (kode, sub_urusan, lingkup, huruf, teks).
 
@@ -170,7 +170,7 @@ Metode: (1) replay `resolve_bidang_code` atas `kompilasi_kementerian.json` (sumb
 |---|:---:|:---:|:---:|---|
 | B Kesehatan | 9 | 2 | −7 | `enrich_bpom_matriks.py:56-57` buang semua entry instansi-BPOM lalu sisipkan 2 kurasi → dedup disengaja |
 | D Perumahan | 2 | 1 | −1 | `update_perumahan_kl.py:28` **replace** `usulan_kl_bidang` bidang D dengan payload PKP (1 butir) |
-| N Kependudukan | 3 | 5 | +2 | 2 entry dari section "Keluarga Berencana dan Kesehatan" (route→B) malah muncul di N + `bidang_nama_asli` ditulis ulang → **tak terjelaskan, perlu audit** |
+| N Kependudukan | 3 | 5 → **3** | +2 → **0** | 2 entry dari section "Keluarga Berencana dan Kesehatan" (route→B) salah mendarat di N + `bidang_nama_asli` ditulis ulang → **✅ FIXED §4e** (dikembalikan ke B) |
 | T Statistik | 0 | 1 | +1 | **BUG** — `enrich_bpom_matriks.py:69` masih cek `kode == "T"` (skema lama). Kini PERDAGANGAN=**DD**, jadi usulan BPOM "Perlindungan Konsumen" salah mendarat di STATISTIK; seharusnya `kode == "DD"` |
 | lainnya | tetap | tetap | 0 | — |
 
@@ -185,7 +185,25 @@ Dua temuan §4c dieksekusi dengan dokumentasi agar terlacak:
 | 1 | Mis-route usulan BPOM Perlindungan Konsumen ke Bidang T (STATISTIK) | `scripts/matriks_pipeline/enrich_bpom_matriks.py`: cek `kode == "T"` → `kode == "DD"`; dedup berbasis `substansi`; tambah blok cleanup yang membuang salinan salah tempat dari bidang non-perdagangan | docstring script + komentar inline menandai "Fix audit §4c" |
 | 2 | Counter metadata stale (441 vs 436) | Tahap baru `scripts/matriks_pipeline/recount_metadata.py`, didaftarkan sebagai tahap terakhir di `run_pipeline.py`; menghitung ulang `total_usulan_kl`/`total_usulan_daerah` dari array + cap `counters_recomputed_at` | `run_pipeline.py` STAGES; `README.md` registry + tabel "Riwayat Remediasi" |
 
-Catatan verifikasi: menjalankan `enrich_bpom` dgn fix memindahkan 1 entri T→DD (netto 0, total tetap 436), lalu `recount` menyinkronkan `metadata.total_usulan_kl` 441→436. Sisa temuan yang **belum** diremediasi (butuh keputusan terpisah): drift butir eksisting B3/D2 (§4b — usul regenerate dari DB) dan +2 anomali N (§4c).
+Catatan verifikasi: menjalankan `enrich_bpom` dgn fix memindahkan 1 entri T→DD (netto 0, total tetap 436), lalu `recount` menyinkronkan `metadata.total_usulan_kl` 441→436.
+
+### 4e. Tahap 3 — Remediasi drift butir (§4b) & anomali N (§4c) — 2026-10-12
+
+**Jalur yang dicoba lebih dulu (clean re-run) & temuan:** menjalankan `run_pipeline.py` penuh memang memulihkan butir & K/L dari sumber (terbukti: butir 565, B=4, N=3, T=0, DD=8, ukl=436 — persis target), **tetapi** sekaligus mengembalikan `usulan_daerah` mentah **318** dari tangan sebelumnya **240** (42 duplikat). Reduksi 240 itu dilakukan dedup out-of-band yang tak dapat direproduksi pipeline sederhana (diuji: tak ada kunci dedup tunggal yang menghasilkan 240). Karena itu re-run **di-rollback** (kriteria rollback di plan terpenuhi) dan kedua temuan target dikerjakan **bedah** agar tidak meregresi `usulan_daerah`.
+
+**Perubahan final:**
+
+| # | Temuan | Aksi | Artefak |
+|---|---|---|---|
+| 1 | §4b — B3 pusat (+3 butir fiktif) & D2 (relokasi) | Reset `kewenangan_eksisting` B3 & D2 dari DB (otoritatif) | `scripts/matriks_pipeline/migrate_reconcile_section4.py` (idempoten) |
+| 2 | §4c — +2 anomali N | 2 entri N → B; `bidang_nama_asli` dikoreksi ke "Keluarga Berencana dan Kesehatan" | idem |
+| 3 | Pencegahan berulang | Guard read-only membandingkan entri K/L vs sumber (MISROUTE & LABEL-MISMATCH) | `scripts/matriks_pipeline/audit_reproducibility.py` |
+| 4 | Script patch out-of-band | DEPRECATED + guard `MCP_ALLOW_LEGACY=1` (tak ikut pipeline) | `fix_json_matriks_komparasi.py`, `dedup_and_enrich_lampiran.py`, `sync_pemda_to_matriks_komparasi.py` |
+| 5 | Bug laten terpicu re-run | `enrich_ocr_metadata.py`: akses field index dibuat robust (`.get` + fallback `size_formatted`/`size_bytes`); index tak punya key `size` | `enrich_ocr_metadata.py` |
+
+**Hasil terverifikasi pada master:** butir 565; B3 pusat 3; D2 = {pusat:2, provinsi:2, kab:0}; B=4, N=3, T=0, DD=8, D=1; ukl 436; **uda 240 (tidak regresi)**; metadata 436/240. Guard `audit_reproducibility.py` = **0 temuan** (sebelum fix: 2 temuan N).
+
+**Tindak lanjut (belum dikerjakan, butuh task terpisah):** pindahkan logika dedup `usulan_daerah` (yang dulu out-of-band) ke dalam pipeline agar clean re-run kelak menghasilkan 240 tanpa regresi — sehingga master sepenuhnya reprodusibel dari sumber.
 
 ---
 

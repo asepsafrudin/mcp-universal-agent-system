@@ -259,4 +259,9 @@ def sync_pemda_data():
     print(f"✅ Lampiran 32 Urusan diperbarui: {total_lamp_mapped} kartu usulan daerah terpetakan ke bidang & sub-urusan.")
 
 if __name__ == "__main__":
+    if os.environ.get("MCP_ALLOW_LEGACY") != "1":
+        raise SystemExit(
+            "[DEPRECATED] sync_pemda_to_matriks_komparasi.py adalah mutator out-of-band (audit §4b/§4c). "
+            "Gunakan scripts/matriks_pipeline/run_pipeline.py. Set MCP_ALLOW_LEGACY=1 untuk memaksa."
+        )
     sync_pemda_data()

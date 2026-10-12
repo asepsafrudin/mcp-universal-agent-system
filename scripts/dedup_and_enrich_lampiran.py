@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
 """
+DEPRECATED (audit §4b/§4c, 2026-10-12) — mutator out-of-band, BUKAN tahap pipeline.
+
 Memperbarui dan mendeduplikasi sumber dokumen pada matriks_komparasi_lampiran_uu23.json
 menggunakan master index Google Drive (24 K/L).
+
+Script ini berada di luar `run_pipeline.py`; andai dijalankan ia memutasi master
+tanpa tercatat di pipeline. Bila masih dibutuhkan, jalankan manual dgn
+MCP_ALLOW_LEGACY=1 dan commit hasilnya secara eksplisit.
 """
 import json
 import os
+
+if os.environ.get("MCP_ALLOW_LEGACY") != "1":
+    raise SystemExit(
+        "[DEPRECATED] dedup_and_enrich_lampiran.py adalah mutator out-of-band (audit §4b/§4c). "
+        "Gunakan scripts/matriks_pipeline/run_pipeline.py. Set MCP_ALLOW_LEGACY=1 untuk memaksa."
+    )
 
 INDEX_PATH = "/home/aseps/MCP/storage/reports/index_sarmak_kl_gdrive.json"
 LAMPIRAN_PATH = "/home/aseps/MCP/storage/reports/matriks_komparasi_lampiran_uu23.json"
