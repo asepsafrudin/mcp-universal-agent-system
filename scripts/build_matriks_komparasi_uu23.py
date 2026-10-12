@@ -7,7 +7,6 @@ Pipeline Terpadu (100% FULL UNTRUNCATED & LOSSLESS VERBATIM):
 """
 
 import os
-import sys
 import json
 import re
 import psycopg
@@ -127,40 +126,15 @@ with open(KL_JSON_PATH, "r", encoding="utf-8") as f:
 with open(DAERAH_JSON_PATH, "r", encoding="utf-8") as f:
     daerah_raw = json.load(f)
 
-BIDANG_SYNONYM_MAP = {
-    "PENDIDIKAN": "A", "PENDIDIKAN DAN KEBUDAYAAN": "A", "DIKDASMEN": "A",
-    "KESEHATAN": "B", "KESEHATAN MASYARAKAT": "B", "OBAT DAN MAKANAN": "B", "BPOM": "B",
-    "PEKERJAAN UMUM": "C", "PEKERJAAN UMUM DAN PENATAAN RUANG": "C", "PUPR": "C", "BINA MARGA": "C", "CIPTA KARYA": "C", "SDA": "C",
-    "PERUMAHAN": "D", "PERUMAHAN DAN KAWASAN PERMUKIMAN": "D", "PERUMAHAN RAKYAT": "D",
-    "KETENTERAMAN": "E", "KETENTERAMAN DAN KETERTIBAN UMUM": "E", "TRANTIBUM": "E", "POLPP": "E", "POLKAM": "E", "PERTAHANAN": "E",
-    "SOSIAL": "F", "KEMENSOS": "F",
-    "TENAGA KERJA": "G", "KETENAGAKERJAAN": "G", "VOKASI": "G", "PEKERJA MIGRAN": "G", "P2MI": "G",
-    "PEMBERDAYAAN PEREMPUAN": "H", "PEMBERDAYAAN PEREMPUAN DAN PERLINDUNGAN ANAK": "H", "PPPA": "H",
-    "PANGAN": "I", "KETAHANAN PANGAN": "I", "BAPANAS": "I", "CADANGAN PANGAN": "I",
-    "PERTANAHAN": "J", "AGRARIA": "J", "ATR/BPN": "J", "BPN": "J",
-    "LINGKUNGAN HIDUP": "K", "KEHUTANAN DAN LINGKUNGAN HIDUP": "K", "KLHK": "K", "PERSAMPAHAN": "K",
-    "ADMINISTRASI KEPENDUDUKAN": "L", "DUKCAPIL": "L",
-    "PEMBERDAYAAN MASYARAKAT": "M", "PEMBERDAYAAN MASYARAKAT DAN DESA": "M", "DESA": "M",
-    "PENGENDALIAN PENDUDUK": "N", "PENGENDALIAN PENDUDUK DAN KB": "N", "BKKBN": "N",
-    "PERHUBUNGAN": "O", "TRANSPORTASI": "O", "PERHUBUNGAN DARAT": "O", "PERHUBUNGAN LAUT": "O",
-    "KOMUNIKASI": "P", "KOMUNIKASI DAN INFORMATIKA": "P", "KOMDIGI": "P", "KOMINFO": "P", "SPBE": "P",
-    "KOPERASI": "Q", "KOPERASI DAN UKM": "Q", "KUKM": "Q", "UMKM": "Q",
-    "PENANAMAN MODAL": "R", "BKPM": "R", "INVESTASI": "R", "PTSP": "R",
-    "KEPEMUDAAN": "S", "KEPEMUDAAN DAN OLAHRAGA": "S", "KEMENPORA": "S", "OLAHRAGA": "S",
-    "STATISTIK": "T", "BPS": "T", "SATU DATA": "T",
-    "PERSANDIAN": "U", "BSSN": "U", "SIBER": "U", "KEAMANAN INFORMASI": "U",
-    "KEBUDAYAAN": "V", "WARISAN BUDAYA": "V",
-    "PERPUSTAKAAN": "W", "PERPUSNAS": "W",
-    "KEARSIPAN": "X", "ANRI": "X", "ARSIP": "X",
-    "KELAUTAN": "Y", "KELAUTAN DAN PERIKANAN": "Y", "KKP": "Y", "PERIKANAN": "Y",
-    "PARIWISATA": "Z", "WISATA": "Z", "EKONOMI KREATIF": "Z", "EKRAF": "Z",
-    "PERTANIAN": "AA", "KEMENTAN": "AA", "PETERNAKAN": "AA", "PERKEBUNAN": "AA",
-    "KEHUTANAN": "BB", "HUTAN": "BB", "TAMAN NASIONAL": "BB",
-    "ENERGI": "CC", "ENERGI DAN SUMBER DAYA MINERAL": "CC", "ESDM": "CC", "MINERBA": "CC", "LISTRIK": "CC",
-    "PERDAGANGAN": "DD", "KEMENDAG": "DD", "METROLOGI": "DD", "PASAR": "DD",
-    "PERINDUSTRIAN": "EE", "KEMENPERIN": "EE", "INDUSTRI": "EE",
-    "TRANSMIGRASI": "FF", "KAWASAN TRANSMIGRASI": "FF"
-}
+# Load bidang mapping from config file (F-6: extracted from inline dict)
+BIDANG_MAPPING_PATH = os.path.join(WORKSPACE_DIR, "configs", "bidang_mapping.json")
+BIDANG_SYNONYM_MAP = {}
+if os.path.exists(BIDANG_MAPPING_PATH):
+    with open(BIDANG_MAPPING_PATH, "r", encoding="utf-8") as f:
+        BIDANG_SYNONYM_MAP = json.load(f).get("mapping", {})
+    print(f"  ✅ Loaded {len(BIDANG_SYNONYM_MAP)} bidang mappings from {BIDANG_MAPPING_PATH}")
+else:
+    print(f"  ⚠️ WARNING: {BIDANG_MAPPING_PATH} not found. resolve_bidang_code() will return CROSS_CUTTING for all inputs.")
 
 def resolve_bidang_code(text):
     text_clean = re.sub(r'[^a-zA-Z0-9\s]', ' ', text).upper().strip()
@@ -309,6 +283,8 @@ with open(master_json_path, "w", encoding="utf-8") as f:
             "judul": "Matriks Komparasi 3-Kolom Lampiran UU 23/2014 (100% Full Lossless Verbatim)",
             "tanggal_dibuat": datetime.now().isoformat(),
             "total_bidang_eksisting": len(db_lampiran),
+            "total_sub_urusan": len(sub_rows),
+            "total_butir_kewenangan_eksisting": len(butir_rows),
             "total_usulan_kl": len(usulan_kl_flat),
             "total_usulan_daerah": len(usulan_daerah_flat),
             "total_regulasi_nspk_rujukan": len(nspk_structured["daftar_regulasi"]),

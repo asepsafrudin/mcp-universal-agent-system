@@ -16,12 +16,19 @@ import os
 import json
 import uuid
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional
 from fastapi import APIRouter, HTTPException, Query, Body
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 import psycopg
 from dotenv import load_dotenv
+
+# F-5: Schema contracts (Pydantic models for response validation & documentation)
+from ..schemas.evaluasi_uu23 import (
+    MatriksKomparasiResponse,
+    SummaryResponse,
+    BidangKomparasi,
+)
 
 router = APIRouter(prefix="/api/uu23", tags=["Evaluasi UU 23/2014"])
 
@@ -294,10 +301,13 @@ async def get_uu23_konsideran():
 @router.get("/summary")
 async def get_uu23_summary():
     """Mengambil statistik kuantitatif portal evaluasi UU 23."""
+    # Initialize with sentinel values (not magic numbers)
     total_usulan_kl = 0
     total_usulan_daerah = 0
-    total_bidang = 32
-    total_nspk = 849
+    total_bidang = 0
+    total_nspk = 0
+    total_sub_urusan = 0
+    total_butir = 0
     
     if os.path.exists(MASTER_JSON_PATH):
         with open(MASTER_JSON_PATH, "r", encoding="utf-8") as f:
@@ -305,8 +315,30 @@ async def get_uu23_summary():
             meta = m_data.get("metadata", {})
             total_usulan_kl = meta.get("total_usulan_kl", 0)
             total_usulan_daerah = meta.get("total_usulan_daerah", 0)
-            total_bidang = meta.get("total_bidang_eksisting", 32)
-            total_nspk = meta.get("total_regulasi_nspk_rujukan", 849)
+            total_bidang = meta.get("total_bidang_eksisting", 0)
+            total_nspk = meta.get("total_regulasi_nspk_rujukan", 0)
+            total_sub_urusan = meta.get("total_sub_urusan", 0)
+            total_butir = meta.get("total_butir_kewenangan_eksisting", 0)
+    
+    # Fallback: query DB live if metadata missing these fields
+    if total_sub_urusan == 0 or total_butir == 0 or total_bidang == 0:
+        try:
+            conn = get_db_conn()
+            cur = conn.cursor()
+            if total_bidang == 0:
+                cur.execute("SELECT COUNT(*) FROM uu23_lampiran_bidang;")
+                total_bidang = cur.fetchone()[0]
+            if total_sub_urusan == 0:
+                cur.execute("SELECT COUNT(*) FROM uu23_lampiran_sub_urusan;")
+                total_sub_urusan = cur.fetchone()[0]
+            if total_butir == 0:
+                cur.execute("SELECT COUNT(*) FROM uu23_lampiran_kewenangan_butir;")
+                total_butir = cur.fetchone()[0]
+            cur.close()
+            conn.close()
+        except Exception:
+            # DB unavailable — leave as 0 (frontend should handle gracefully)
+            pass
             
     submissions = load_client_submissions()
     pending_submissions = len([s for s in submissions if s.get("status") == "PENDING"])
@@ -316,8 +348,8 @@ async def get_uu23_summary():
         "status": "success",
         "data": {
             "total_bidang_lampiran": total_bidang,
-            "total_sub_urusan": 164,
-            "total_butir_kewenangan_eksisting": 565,
+            "total_sub_urusan": total_sub_urusan,
+            "total_butir_kewenangan_eksisting": total_butir,
             "total_usulan_kl": total_usulan_kl,
             "total_usulan_daerah": total_usulan_daerah,
             "total_usulan_terintegrasi": total_usulan_kl + total_usulan_daerah,
