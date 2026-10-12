@@ -1,5 +1,10 @@
 # Modular MCP Servers
 
+> **STATUS: ✅ AKTIF — target migrasi dari monolith.**
+> Suite modular kanonik `servers/` (`:8002–:8010`); menggantikan `core/mcp-unified` secara bertahap.
+> Stack legacy `services/modular-mcp/` berstatus **DEPRECATED** (tidak aktif di Cline).
+> Rujukan status lengkap: root [`README.md`](../README.md) → §Stack Kanonik. Phase 8–9 masih pending (lihat tabel Status).
+
 This directory contains the modular, independently-runnable MCP servers that replace the monolithic
 `core/mcp-unified` service. Each server owns a focused tool set and its own storage, and can be
 started on its own port.

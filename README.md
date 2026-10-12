@@ -37,6 +37,23 @@ mcp-universal-agent-system (hub)
 
 ---
 
+## 🧭 Stack Kanonik (Source of Truth)
+
+Tiga stack MCP hidup berdampingan di hub ini. Status resminya:
+
+| Stack | Path | Status | Peran |
+|-------|------|--------|-------|
+| **Monolithic MCP Unified** | `core/mcp-unified/` | ✅ **AKTIF — kanonik untuk IDE/agent** | Server utama Cline (stdio) + SSE `:8000`; ±145 tool / 16 domain (`.agents/AGENTS.md` §6, §11) |
+| **Modular Server Suite** | `servers/` | ✅ **AKTIF — target migrasi** | Suite modular lokal-first `:8002–:8010`; menggantikan monolith bertahap (Phase 8–9 pending, lihat [`servers/README.md`](./servers/README.md)) |
+| **Legacy Modular MCP** | `services/modular-mcp/` | ⛔ **DEPRECATED** | Digantikan `servers/`; **tidak aktif** di Cline (`.agents/AGENTS.md` §6) |
+
+Aturan:
+- **Jangan** menambah fitur baru di stack **DEPRECATED** — pindahkan/tambahkan di `servers/`.
+- `config/modular-servers.json` tetap **otoritatif** untuk port & proses `servers/`.
+- Bila menyentuh README stack di submodule (`core/`) atau subrepo git-ignored (`services/modular-mcp/`), sertakan banner status yang sama.
+
+---
+
 ## 🚀 Quick Start
 
 ```bash
@@ -95,8 +112,8 @@ Seluruh panduan teknis, arsitektur, dan SOP tersedia di folder **[`docs/`](./doc
 ### Services Utama
 - **AI Orchestrator** (`services/ai-orchestrator/`) — LangGraph + Groq + KB PUU RAG + ECC Personas
 - **WhatsApp Bot** (`services/whatsapp-bot-ai/`) — Baileys + durable/recent memory
-- **MCP Unified** (`core/mcp-unified/`) — Monolithic FastAPI server, WhatsApp bot listener, scheduler daemon (background communicate)
-- **Modular MCP Suite** (`services/modular-mcp/`) — Local-first SQLite + sqlite-vec (768-dim) servers (core, memory, knowledge, skills) used natively by Cursor, VSCode, and Agentic IDE
+- **MCP Unified** (`core/mcp-unified/`) — Monolithic FastAPI server, WhatsApp bot listener, scheduler daemon (background communicate); **kanonik untuk IDE/agent** (lihat §Stack Kanonik)
+- **Modular MCP Suite (kanonik)** (`servers/`) — 8 server modular lokal-first (`:8002–:8010`). Catatan: `services/modular-mcp/` bersifat **legacy/deprecated** (digantikan `servers/`).
 - **Agent Skills (ECC)** (`.agents/skills/`) — Integrated 12 ECC patterns (web apps, testing, sec)
 
 ---
