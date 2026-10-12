@@ -130,6 +130,7 @@ brain/*.sqlite
 test_*.py
 !tests/
 !tests/test_hooks_config.py
+!tests/test_tasks_manifest.py
 scratch_ltm*.py
 scratch_ltm*.json
 scratch_update_sync.py

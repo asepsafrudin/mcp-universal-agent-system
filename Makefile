@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check start stop restart status health logs clean generate-units check-ports
+.PHONY: help setup test lint format gate hooks-check tasks-check start stop restart status health logs clean generate-units check-ports
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -25,6 +25,7 @@ help:
 	@echo "  make format         - Format code with black"
 	@echo "  make gate           - Lint + tests in one command (local quality gate)"
 	@echo "  make hooks-check    - Verify Command Code hooks (config + offline behavior)"
+	@echo "  make tasks-check    - Verify tasks manifest matches task files on disk"
 	@echo ""
 	@echo "  make start          - Start all modular servers and verify /health"
 	@echo "  make stop           - Stop all modular servers"
@@ -49,15 +50,20 @@ test:
 	@echo "Running unit tests..."
 	$(PYTHON) -m pytest shared/tests/ servers/ -q
 
-# Local quality gate: lint + tests + hook config. Run before claiming done.
-gate: lint test hooks-check
-	@echo "Gate OK: lint + tests + hooks passed."
+# Local quality gate: lint + tests + config drift checks. Run before claiming done.
+gate: lint test hooks-check tasks-check
+	@echo "Gate OK: lint + tests + hooks + tasks passed."
 
 # Verify Command Code hooks: config drift-test + offline behavior test
 hooks-check:
 	@echo "Checking Command Code hooks (config + offline behavior)..."
 	$(PYTHON) -m pytest tests/test_hooks_config.py -q
 	bash scripts/test_hooks.sh
+
+# Verify tasks manifest matches the task files on disk
+tasks-check:
+	@echo "Checking tasks manifest drift..."
+	$(PYTHON) -m pytest tests/test_tasks_manifest.py -q
 
 # Lint with ruff (new code only: shared/, servers/, modular scripts)
 lint:

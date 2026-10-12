@@ -4,6 +4,8 @@ Version: 1.0 | Date: 2026-08-21
 > **Catatan:** File ini adalah kustomisasi Cursor IDE untuk workspace `/home/aseps/MCP`.
 > Aturan perilaku lengkap untuk Cline/Kimi ada di `/.clinerules`. Cursor IDE WAJIB mengikuti file ini terlebih dahulu, dan merujuk ke `.clinerules` jika ada konflik.
 
+> **DEPRECATED (2026-10-12):** `Serena` MCP telah **retired** — gunakan `symbol-indexer` / `semantic-tools` native di `mcp-unified` (lihat `.agents/AGENTS.md` §6 & §11). `OpenHands` telah digantikan **MAF** (TASK-132) — jalur coding: `run_ide_agent` / `call_ai_orchestrator_sync`. Rujukan ke keduanya di bawah bersifat historis.
+
 ---
 
 ## 🎯 CORE PRINCIPLES
@@ -75,8 +77,8 @@ Response follows `IDEResponse` schema:
 ## 🧑‍💻 WORKFLOW RULES
 
 1. **Before big changes**: read `docs/00-meta/02-agent-operational-rules.md` and `docs/00-meta/04-project-conventions.md`.
-2. **Before editing files >100 lines**: use semantic analysis (Serena MCP) first.
-3. **Complex coding**: delegate to OpenHands via `run_coding_task` instead of massive direct edits.
+2. **Before editing files >100 lines**: use semantic analysis (native `symbol-indexer`/`semantic-tools` di `mcp-unified`; Serena MCP sudah retired) first.
+3. **Complex coding**: delegasikan via `run_ide_agent` (OpenHands→MAF, TASK-132) alih-alih edit langsung massif.
 4. **After task completion**: save experience to LTM via `memory_save(namespace="...")`.
 5. **Secrets**: never hardcode secrets. Load from `config/env/` via wrapper scripts.
 6. **Tests**: run relevant tests after code changes.

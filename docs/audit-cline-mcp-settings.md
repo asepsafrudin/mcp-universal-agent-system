@@ -3,6 +3,8 @@
 > **Tanggal**: 2026-08-11 (Update)  
 > **Tujuan**: Memetakan konfigurasi MCP yang ada di Cline IDE settings vs service modular MCP yang tersedia di proyek.
 
+> **DEPRECATED (2026-10-12):** Ini snapshot **2026-08-11**. `Serena` MCP kini **retired** (lihat `.agents/AGENTS.md` §6) — baris "✅ Aktif" untuk `serena` di bawah bersifat historis; navigasi kode memakai `symbol-indexer`/`semantic-tools` native `mcp-unified`. Untuk stack aktif terbaru, rujuk `.agents/AGENTS.md` §6.
+
 ---
 
 ## 📋 Konfigurasi Aktual
