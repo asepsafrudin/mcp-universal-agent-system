@@ -80,7 +80,7 @@ Rasional: Command Code hanya memuat nama+deskripsi skill saat startup (progressi
 - `settings.json` dapat ditulis ulang proses auto-accept → `edit_file` bisa ditolak; kurasi permissions dilakukan via skrip + backup di `config/env/.backup-commandcode-*`.
 - **10 id task duplikat** lintas/dalam folder (TASK-107, 109, 115, 116, 031, 032, 029, 033, 040, 119) — ranah Supervisor Agent, belum dirapikan.
 - Manifest dimiliki Supervisor Agent; `tasks-check` akan menangkap drift bila generator Supervisor memakai skema berbeda.
-- Banner in-place stack di `core/mcp-unified/` (submodule, sudah kotor) & `services/modular-mcp/` (git-ignored) **belum** dipasang — aturan tercantum di root README.
+- Banner in-place stack **sudah dipasang** di `core/mcp-unified/README.md` (submodule) & `services/modular-mcp/README.md` (git-ignored) — keduanya di luar tree hub, jadi commit-nya dilakukan di **repo masing-masing**, bukan di hub ini.
 
 ## ✅ Verifikasi
 
