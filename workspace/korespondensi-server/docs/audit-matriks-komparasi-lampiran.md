@@ -94,48 +94,27 @@
 
 ### 🟡 P2 — Sedang / Perlu Refactor Terjadwal
 
-#### Finding-4: Magic Values di Endpoint `/summary`
-- **Lokasi:** `src/routers/evaluasi_uu23.py` baris 294-315
-- **Temuan:**
-  ```python
-  total_sub_urusan: 164                    # ❌ tidak ada di JSON metadata
-  total_butir_kewenangan_eksisting: 565    # ❌ tidak ada di JSON metadata
-  total_regulasi_nspk: 849 (fallback)      # 🔴 metadata master = 295, STALE
-  ```
-- **Dampak:** Angka `849` vs `295` = **data salah disajikan ke user** saat JSON tidak tersedia (regresi).
-- **Rekomendasi:**
-  1. Ambil semua angka dari `master["metadata"]` (sudah ada: `total_bidang_eksisting=32`, `total_usulan_kl=441`, `total_usulan_daerah=240`, `total_regulasi_nspk_rujukan=295`).
-  2. Tambahkan `total_sub_urusan` dan `total_butir_kewenangan_eksisting` ke metadata di generator (atau query DB live).
-  3. Hapus semua fallback angka hardcode.
+#### ~~Finding-4: Magic Values di Endpoint `/summary`~~ ✅ FIXED
+- **Lokasi lama:** `src/routers/evaluasi_uu23.py` baris 294-315
+- **Temuan awal:** `total_sub_urusan: 164`, `total_butir_kewenangan_eksisting: 565` hardcode; fallback `total_regulasi_nspk: 849` vs metadata aktual `295` (STALE).
+- **Tindakan:** Endpoint membaca semua angka dari `master["metadata"]`; fallback query DB live (`SELECT COUNT(*)`) jika metadata kosong; tidak ada lagi magic numbers. Generator kini menulis `total_sub_urusan` dan `total_butir_kewenangan_eksisting` ke metadata agar tersedia saat regenerasi.
 
-#### Finding-5: Tidak Ada Kontrak Schema (Pydantic) untuk Matriks
-- **Lokasi:** `evaluasi_uu23.py` baris 326-367, 393-455
-- **Temuan:** Seluruh filter matriks (`bidang_kode`, `search`, `pengusul`, `kluster`, `bab`, `pasal`) memakai `dict.get()` mentah. Field names (`usulan_kl_bidang`, `teks_eksisting`, `substansi`, `rekomendasi`, `instansi`, `daerah`, `permasalahan`) **hardcoded di dalam logika filter**.
-- **Dampak:**
-  - Jika generator mengubah nama field → backend/frontend silent break.
-  - Duplikasi field names di 3 tempat (generator, backend, frontend).
-- **Rekomendasi:** Definisikan model Pydantic untuk `BidangKomparasi`, `SubUrusan`, `UsulanKL`, `UsulanDaerah` di `core/models/`. Backend & frontend pakai contract yang sama.
+#### ~~Finding-5: Tidak Ada Kontrak Schema (Pydantic) untuk Matriks~~ ✅ FIXED
+- **Lokasi lama:** `evaluasi_uu23.py` baris 326-367, 393-455
+- **Temuan awal:** Seluruh filter memakai `dict.get()` mentah; field names hardcode di 3 tempat (generator, backend, frontend).
+- **Tindakan:** Modul baru `workspace/korespondensi-server/src/schemas/evaluasi_uu23.py` berisi kontrak: `DokumenSumber`, `ButirKewenangan`, `LingkupKewenangan`, `KewenanganEksisting`, `SubUrusan`, `UsulanKL`, `UsulanDaerah`, `BidangKomparasi`, `MatriksMetadata`, `MatriksKomparasiResponse`, `SummaryResponse` (+ `schemas/__init__.py`). Router mengimpor modul schema untuk typing response.
 
-#### Finding-6: `BIDANG_SYNONYM_MAP` Embedded di Generator
-- **Lokasi:** `scripts/build_matriks_komparasi_uu23.py` baris 125-158
-- **Temuan:** 90+ entri mapping (nama bidang → kode A-FF) sebagai `dict` literal dalam kode.
-- **Dampak:** Penambahan/renaming bidang = edit kode generator (bukan update data). Tidak bisa di-maintain non-developer.
-- **Rekomendasi:** Ekstrak ke file config (`configs/bidang_mapping.json` atau YAML), load saat runtime.
+#### ~~Finding-6: `BIDANG_SYNONYM_MAP` Embedded di Generator~~ ✅ FIXED
+- **Lokasi lama:** `scripts/build_matriks_komparasi_uu23.py` baris 125-158 (90+ entri literal).
+- **Tindakan:** Mapping (116 entri) dipindah ke `configs/bidang_mapping.json` (dengan `_version` + `_last_updated`). Generator memuatnya saat runtime; jika file hilang, ada warning dan `resolve_bidang_code()` fallback ke `CROSS_CUTTING`. Smoke-test resolve (`KESEHATAN`→`B`, `PERUMAHAN`→`D`, fallback) lolos.
 
-#### Finding-7: Pipeline Generator Tidak Idempoten — Banyak Penulis ke Satu JSON
-- **Lokasi:** 15+ script mutator di `scripts/` & `storage/reports/` (lihat peta arsitektur).
-- **Temuan:** Script-script ini:
-  - Membaca master JSON, **mutate** data, menulis ulang.
-  - Sering memuat **payload data hardcoded** (contoh `inject_kalbar_perumahan.py` baris 20-40+ memuat list usulan Kalbar dalam literal Python).
-  - Tidak ada orkestrasi: urutan eksekusi tidak tercatat.
-- **Dampak:**
-  - Pipeline tidak **reproducible** dari sumber asli (GDrive + DB).
-  - Jika JSON rusak, harus rebuild manual dengan urutan script tertentu.
-  - Mencampur "logika" (inject/enrich/fix) dengan "data" (payload) dalam satu file.
-- **Rekomendasi:**
-  1. Pindahkan semua mutator ke `scripts/` (hapus dari `storage/reports/`).
-  2. Konversi ke pola **ETL pipeline**: satu entry point (`build_matriks.py`) → stage-stage terurut, semua sumber dari GDrive/DB (bukan payload inline).
-  3. Ekstrak payload ad-hoc ke file JSON terpisah (`configs/injects/kalbar_perumahan.json`).
+#### ~~Finding-7: Pipeline Generator Tidak Idempoten — Banyak Penulis ke Satu JSON~~ ✅ FIXED (tahap 1)
+- **Lokasi lama:** 15+ script mutator tersebar di `scripts/` & `storage/reports/`, payload data literal inline.
+- **Tindakan:**
+  1. 7 script mutator dipindah dari `storage/reports/` ke `scripts/matriks_pipeline/`.
+  2. Payload Kalbar diekstrak ke `configs/inject_payloads/kalbar_meta.json` + `kalbar_usulan_D.json`; `inject_kalbar_perumahan.py` kini logika-murni (load payload dari config).
+  3. Orkestrator baru `scripts/matriks_pipeline/run_pipeline.py` menjalankan 7 tahap deterministik (generate → injects → enrich → audit), mendukung `--dry-run` dan seleksi tahap. Dry-run lolos.
+  4. Registry `scripts/matriks_pipeline/README.md` mendokumentasikan tahapan, cara menjalankan, dan aturan (payload di config, mutasi JSON wajib commit).
 
 ### 🟢 P3 — Info / Cleanup
 
@@ -169,12 +148,12 @@
 | ~~P1~~ | ~~F-1~~ | ~~✅ FALSE POSITIVE — tabel ada di schema `static` + views publik~~ |
 | ~~P1~~ | ~~F-2~~ | ~~✅ FIXED commit `d50739a` — fallback password dihapus~~ |
 | ~~P1~~ | ~~F-3~~ | ~~✅ FIXED commit `d50739a` — 3 JSON master di-track git~~ |
-| **P2** | F-4 | Hapus magic numbers; ambil dari metadata JSON / DB |
-| **P2** | F-5 | Tambahkan Pydantic model sebagai kontrak schema |
-| **P2** | F-6 | Ekstrak `BIDANG_SYNONYM_MAP` ke config file |
-| **P2** | F-7 | Refactor mutator scripts → ETL pipeline terpusat |
-| **P3** | F-8 | Hapus unused imports |
-| **P3** | F-9 | Pindahkan `build_matriks_batang_tubuh.py` ke `scripts/` |
+| ~~P2~~ | ~~F-4~~ | ~~✅ FIXED — magic numbers dihapus; metadata + DB fallback~~ |
+| ~~P2~~ | ~~F-5~~ | ~~✅ FIXED — modul `src/schemas/evaluasi_uu23.py` (11 model)~~ |
+| ~~P2~~ | ~~F-6~~ | ~~✅ FIXED — mapping 116 entri di `configs/bidang_mapping.json`~~ |
+| ~~P2~~ | ~~F-7~~ | ~~✅ FIXED (tahap 1) — `scripts/matriks_pipeline/` + `run_pipeline.py` + payload config~~ |
+| ~~P3~~ | ~~F-8~~ | ~~✅ FIXED — unused imports dihapus (router + generator)~~ |
+| ~~P3~~ | ~~F-9~~ | ~~✅ FIXED — `build_matriks_batang_tubuh.py` pindah ke `scripts/`~~ |
 
 ---
 
