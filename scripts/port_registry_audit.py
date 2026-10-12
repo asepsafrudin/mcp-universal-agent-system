@@ -191,8 +191,9 @@ def main():
             stale_registrations.append((port, reg))
             
     for port, act in active_ports.items():
-        # Exclude dynamic range (44000-46000) from being flagged as unregistered
-        if port >= 44000 and port <= 46000:
+        # Exclude dynamic/ephemeral range (44000-47000) from being flagged as
+        # unregistered — port OS-assigned (VS Code server dkk) berganti tiap sesi
+        if port >= 44000 and port <= 47000:
             continue
         # Exclude loopback temporary connections if not registered
         if port not in registry:
