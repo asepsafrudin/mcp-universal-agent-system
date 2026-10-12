@@ -16,6 +16,9 @@ Dokumentasi arsitektur untuk MCP Unified Server mencakup system design, data flo
 | [`15-sistem-evaluasi-uu23-portal.md`](./15-sistem-evaluasi-uu23-portal.md) | Arsitektur Sistem Informasi Evaluasi & Revisi UU 23/2014 (portal konsultasi & intelijen kebijakan) |
 | [`16-pemetaan-sotk-bangda-urusan-konkuren.md`](./16-pemetaan-sotk-bangda-urusan-konkuren.md) | Pemetaan SOTK Ditjen Bina Bangda terhadap 32 urusan pemerintahan konkuren |
 | [`17-lineage-modular-mcp-vs-kimi.md`](./17-lineage-modular-mcp-vs-kimi.md) | Lineage `services/modular-mcp` ↔ repo publik `multiple-mcp-server-by-kimi` (bukti, perbandingan 13 dimensi, cacat warisan) |
+| [`18-satria-activity-log-retention.md`](./18-satria-activity-log-retention.md) | Kebijakan retensi & akses log interaksi SATRIA (tool `read_activity_log`, TASK-157) |
+| [`19-korespondensi-dim-daerah-frontend.md`](./19-korespondensi-dim-daerah-frontend.md) | Integrasi frontend modul Sarmak Pemda (`evaluasi-uu23`): konsolidasi 16 baris, validasi skema & staleness, catatan nomor surat |
+| [`20-agentic-enforcement-hardening.md`](./20-agentic-enforcement-hardening.md) | Penguatan penegakan agentic coding: loader `AGENTS.md`, hook Command Code, gate `make gate`, drift-test manifest/hooks, stack kanonik (Fase 1–6) |
 
 ## 🏗️ System Overview
 

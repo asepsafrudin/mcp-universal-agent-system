@@ -1,27 +1,18 @@
 {
   "exclude": [
-    "bigquery-ai-ml",
-    "bigquery-bigframes",
-    "bigquery-graph",
-    "bigquery-sql",
-    "ml-best-practices",
-    "ecc-tdd-workflow",
-    "ecc-e2e-testing",
     "ecc-article-writing",
     "ecc-backend-patterns",
+    "ecc-coding-standards",
     "ecc-database-migrations",
     "ecc-deployment-patterns",
     "ecc-docker-patterns",
+    "ecc-e2e-testing",
     "ecc-frontend-patterns",
+    "ecc-mcp-server-patterns",
     "ecc-ocr-manager",
     "ecc-postgres-patterns",
     "ecc-security-review",
-    "cloudflare-tunnel-manager",
-    "mcp-etl-operator",
-    "port-registry-manager",
-    "ecc-coding-standards",
-    "ecc-mcp-server-patterns",
-    "frontend-dev",
-    "ssh-connection-manager"
+    "ecc-tdd-workflow",
+    "frontend-dev"
   ]
 }

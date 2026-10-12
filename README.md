@@ -84,6 +84,7 @@ Setiap AI Agent yang bekerja di repositori ini **WAJIB** mengikuti:
 3. **Namespace Isolation**: Selalu gunakan parameter `namespace` dalam setiap operasi memori.
 
 📖 **Detail Lengkap**: [docs/00-meta/02-agent-operational-rules.md](docs/00-meta/02-agent-operational-rules.md)
+🔧 **Penegakan (hooks/gates/stack kanonik)**: [docs/02-architecture/20-agentic-enforcement-hardening.md](docs/02-architecture/20-agentic-enforcement-hardening.md)
 
 ---
 
