@@ -108,13 +108,19 @@
 - **Lokasi lama:** `scripts/build_matriks_komparasi_uu23.py` baris 125-158 (90+ entri literal).
 - **Tindakan:** Mapping (116 entri) dipindah ke `configs/bidang_mapping.json` (dengan `_version` + `_last_updated`). Generator memuatnya saat runtime; jika file hilang, ada warning dan `resolve_bidang_code()` fallback ke `CROSS_CUTTING`. Smoke-test resolve (`KESEHATAN`→`B`, `PERUMAHAN`→`D`, fallback) lolos.
 
-#### ~~Finding-7: Pipeline Generator Tidak Idempoten — Banyak Penulis ke Satu JSON~~ ✅ FIXED (tahap 1)
+#### ~~Finding-7: Pipeline Generator Tidak Idempoten — Banyak Penulis ke Satu JSON~~ ✅ FIXED (tahap 1 + tahap 2 selesai)
 - **Lokasi lama:** 15+ script mutator tersebar di `scripts/` & `storage/reports/`, payload data literal inline.
-- **Tindakan:**
+- **Tindakan tahap 1:**
   1. 7 script mutator dipindah dari `storage/reports/` ke `scripts/matriks_pipeline/`.
   2. Payload Kalbar diekstrak ke `configs/inject_payloads/kalbar_meta.json` + `kalbar_usulan_D.json`; `inject_kalbar_perumahan.py` kini logika-murni (load payload dari config).
   3. Orkestrator baru `scripts/matriks_pipeline/run_pipeline.py` menjalankan 7 tahap deterministik (generate → injects → enrich → audit), mendukung `--dry-run` dan seleksi tahap. Dry-run lolos.
   4. Registry `scripts/matriks_pipeline/README.md` mendokumentasikan tahapan, cara menjalankan, dan aturan (payload di config, mutasi JSON wajib commit).
+- **Tindakan tahap 2 (2026-10-12):**
+  1. Payload Natuna → `natuna_meta.json` + `natuna_usulan_multi.json` (6 butir, 4 domain); `inject_natuna.py` logika-murni (routing domain tetap di kode).
+  2. Payload BPOM → `bpom_meta.json` + `bpom_usulan.json` (3 butir + 1 sub-level summary); blok `doc_sources.append` kini derive dari `bpom_meta`; dead code `import csv` + `BPOM_CSV` dihapus.
+  3. Payload PKP → `pkp_usulan_D.json` (1 butir); `update_perumahan_kl.py` penuh loader.
+  4. `enrich_ocr_metadata.py`: 2 path literal → konstanta `GDRIVE_INDEX_PATH` / `MASTER_JSON_PATH` (memang tanpa payload — transformasi murni).
+  5. Validasi: `py_compile` semua, smoke-test jumlah payload (kalbar=4, natuna=6, bpom=3+1, pkp=1), assert tidak ada literal tersisa, cek dead code bersih.
 
 ### 🟢 P3 — Info / Cleanup
 
@@ -151,7 +157,7 @@
 | ~~P2~~ | ~~F-4~~ | ~~✅ FIXED — magic numbers dihapus; metadata + DB fallback~~ |
 | ~~P2~~ | ~~F-5~~ | ~~✅ FIXED — modul `src/schemas/evaluasi_uu23.py` (11 model)~~ |
 | ~~P2~~ | ~~F-6~~ | ~~✅ FIXED — mapping 116 entri di `configs/bidang_mapping.json`~~ |
-| ~~P2~~ | ~~F-7~~ | ~~✅ FIXED (tahap 1) — `scripts/matriks_pipeline/` + `run_pipeline.py` + payload config~~ |
+| ~~P2~~ | ~~F-7~~ | ~~✅ FIXED (tahap 1+2) — `scripts/matriks_pipeline/` + `run_pipeline.py`; seluruh payload di `configs/inject_payloads/` (7 file)~~ |
 | ~~P3~~ | ~~F-8~~ | ~~✅ FIXED — unused imports dihapus (router + generator)~~ |
 | ~~P3~~ | ~~F-9~~ | ~~✅ FIXED — `build_matriks_batang_tubuh.py` pindah ke `scripts/`~~ |
 

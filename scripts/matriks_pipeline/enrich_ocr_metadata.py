@@ -2,9 +2,15 @@ import os
 import json
 import re
 
+# F-7: path source data sebagai konstanta (bukan literal inline dalam fungsi)
+WORKSPACE_DIR = os.environ.get("MCP_WORKSPACE_DIR", "/home/aseps/MCP")
+STORAGE_REPORTS_DIR = os.path.join(WORKSPACE_DIR, "storage", "reports")
+GDRIVE_INDEX_PATH = os.path.join(STORAGE_REPORTS_DIR, "index_sarmak_pemda_gdrive.json")
+MASTER_JSON_PATH = os.path.join(STORAGE_REPORTS_DIR, "matriks_komparasi_lampiran_uu23.json")
+
 def enrich_matriks_with_metadata():
     # 1. Load GDrive Index
-    index_file = '/home/aseps/MCP/storage/reports/index_sarmak_pemda_gdrive.json'
+    index_file = GDRIVE_INDEX_PATH
     with open(index_file, 'r', encoding='utf-8') as f:
         gdrive_index = json.load(f)
 
@@ -31,7 +37,7 @@ def enrich_matriks_with_metadata():
         return None
 
     # 2. Load Matriks Master
-    matriks_path = '/home/aseps/MCP/storage/reports/matriks_komparasi_lampiran_uu23.json'
+    matriks_path = MASTER_JSON_PATH
     with open(matriks_path, 'r', encoding='utf-8') as f:
         matriks_data = json.load(f)
 

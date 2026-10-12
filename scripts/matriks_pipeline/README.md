@@ -34,3 +34,18 @@ python3 scripts/matriks_pipeline/run_pipeline.py inject_kalbar enrich_bpom
 1. Payload data ad-hoc WAJIB disimpan di `configs/inject_payloads/*.json` — DILARANG literal data dalam kode.
 2. Script baru yang memutasi master JSON didaftarkan di `run_pipeline.py` + tabel di atas.
 3. Master JSON di-track git (`storage/reports/matriks_komparasi_lampiran_uu23.json`) — setiap run bermakna harus diikuti commit.
+
+## Inventory Payload (`configs/inject_payloads/`)
+
+| Payload File | Konsumen | Konten |
+|---|---|---|
+| `kalbar_meta.json` | `inject_kalbar_perumahan.py` | Meta 9 field dokumen Kalbar |
+| `kalbar_usulan_D.json` | `inject_kalbar_perumahan.py` | 4 butir usulan Bidang D |
+| `natuna_meta.json` | `inject_natuna.py` | Meta 9 field dokumen Natuna |
+| `natuna_usulan_multi.json` | `inject_natuna.py` | 6 butir dalam 4 domain (kelautan 1, pangan 1, naker 1, lintas 3) |
+| `bpom_meta.json` | `enrich_bpom_matriks.py` | Meta dokumen BPOM (instansi, GDrive ID/URL, format) |
+| `bpom_usulan.json` | `enrich_bpom_matriks.py` | 3 butir usulan + 1 sub-level summary |
+| `pkp_usulan_D.json` | `update_perumahan_kl.py` | 1 butir usulan Kementerian PKP (Bidang D) |
+
+**Status (2026-10-12):** Keempat script ber-payload sudah 100% logika-murni (F-7 tahap 1 + tahap 2 selesai). `enrich_ocr_metadata.py` memang tanpa payload (transformasi murni atas `index_sarmak_pemda_gdrive.json`) — path-nya dikonstantakan di header script.
+

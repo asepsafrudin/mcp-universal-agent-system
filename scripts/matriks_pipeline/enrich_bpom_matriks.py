@@ -1,91 +1,53 @@
 #!/usr/bin/env python3
 """
 Skrip Penyempurnaan Ekstraksi Dokumen BPOM
-Sumber:
-- Google Drive ID: 10zMqK6VzGEmnopai10kVNQaxkU2bgDGa
-- File Asli: MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx (.csv)
-- Target: Menyempurnakan usulan K/L resmi dari Badan Pengawas Obat dan Makanan (BPOM)
-  pada Bidang B (Kesehatan) dan Bidang Perdagangan di storage/reports/matriks_komparasi_lampiran_uu23.json
-"""
+Sumber: MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx (GDrive)
+Target: usulan K/L resmi BPOM pada Bidang B (Kesehatan) dan Perdagangan.
 
+F-7 refactor: payload dipindah ke:
+  configs/inject_payloads/bpom_meta.json
+  configs/inject_payloads/bpom_usulan.json (3 butir + sub-level summary)
+Catatan: import csv & BPOM_CSV lama ternyata dead code — dihapus.
+"""
 import os
 import json
-import csv
 
 MATRIKS_PATH = "/home/aseps/MCP/storage/reports/matriks_komparasi_lampiran_uu23.json"
-BPOM_CSV = "/home/aseps/MCP/storage/reports/bpom_matriks.csv"
-GDRIVE_FILE_ID = "10zMqK6VzGEmnopai10kVNQaxkU2bgDGa"
-GDRIVE_VIEW_URL = f"https://docs.google.com/spreadsheets/d/{GDRIVE_FILE_ID}/edit?usp=sharing"
+WORKSPACE_DIR = os.environ.get("MCP_WORKSPACE_DIR", "/home/aseps/MCP")
+PAYLOAD_DIR = os.path.join(WORKSPACE_DIR, "configs", "inject_payloads")
+
+def load_payload():
+    with open(os.path.join(PAYLOAD_DIR, "bpom_meta.json"), "r", encoding="utf-8") as f:
+        bpom_meta = json.load(f)
+    with open(os.path.join(PAYLOAD_DIR, "bpom_usulan.json"), "r", encoding="utf-8") as f:
+        bpom_payload = json.load(f)
+    for u in bpom_payload["usulan"]:
+        if u.get("source_metadata") == "META_REF:bpom":
+            u["source_metadata"] = bpom_meta
+    return bpom_meta, bpom_payload
+
+bpom_meta, bpom_payload = load_payload()
+bpom_usulan_list = bpom_payload["usulan"]
+GDRIVE_FILE_ID = bpom_meta["file_id"]
+GDRIVE_VIEW_URL = bpom_meta["gdrive_view_url"]
 
 with open(MATRIKS_PATH, "r", encoding="utf-8") as f:
     master_data = json.load(f)
-
-# Detail usulan BPOM hasil ekstraksi presisi
-bpom_usulan_list = [
-    {
-        "instansi": "Badan Pengawas Obat dan Makanan (BPOM RI)",
-        "file_name": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-        "file_url": GDRIVE_VIEW_URL,
-        "substansi": "Pembinaan dan Pengawasan Terpadu Pre-Market & Post-Market Sediaan Farmasi",
-        "permasalahan": "Pengawasan sediaan farmasi di era digital memerlukan penguatan integrasi data antara pusat dan daerah serta perlunya sertifikat distribusi obat sebagai syarat khusus.",
-        "rekomendasi": "1. Pusat: Pembinaan dan/atau pengawasan pre-market dan post-market sediaan farmasi (termasuk sarana produksi dan distribusi), penerbitan sertifikat distribusi obat, serta koordinasi binwas dengan Pemda.\n2. Provinsi: Penghapusan izin UKOT (dialihkan ke OSS nasional) dan penambahan fungsi koordinasi binwas dengan Kab/Kota.\n3. Kab/Kota: Penghapusan izin UMOT dan penambahan mandat menindaklanjuti hasil pengawasan sediaan farmasi dari Balai POM.",
-        "keterangan": "🔵 USULAN RESMI K/L (BPOM)",
-        "source_metadata": {
-            "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
-            "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-            "file_id": GDRIVE_FILE_ID,
-            "gdrive_view_url": GDRIVE_VIEW_URL,
-            "format": "XLSX"
-        }
-    },
-    {
-        "instansi": "Badan Pengawas Obat dan Makanan (BPOM RI)",
-        "file_name": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-        "file_url": GDRIVE_VIEW_URL,
-        "substansi": "Usulan Pembentukan Sub Urusan Baru: B.3. SUB URUSAN MAKANAN DAN MINUMAN",
-        "permasalahan": "Pengawasan makanan dan minuman memiliki kompleksitas rantai pasok dan risiko KLB Keracunan Pangan yang tinggi sehingga mendesak dipisahkan menjadi Sub Urusan tersendiri.",
-        "rekomendasi": "Membentuk Sub Urusan baru 'Makanan dan Minuman':\n• Pusat (BPOM): Pengawasan pre/post-market terintegrasi, Penanggulangan KLB Keracunan Pangan nasional, Pengelolaan sistem aplikasi SPP-IRT terintegrasi nasional, Koordinasi binwas dengan Pemda, dan Pemberdayaan masyarakat.\n• Provinsi: Koordinasi binwas makanan minuman dengan Kab/Kota, Peningkatan kapasitas Laboratorium Pengujian Makanan Minuman di Provinsi, dan Pemberdayaan masyarakat tingkat provinsi.\n• Kab/Kota: Penerbitan dan pengawasan SPP-IRT (PIRT), Penanggulangan KLB Keracunan Pangan daerah, Pengawasan post-market PIRT & pangan olahan siap saji, Peningkatan kapasitas lab pengujian kab/kota, Menindaklanjuti hasil pengawasan BPOM, dan Pemberdayaan kader masyarakat.",
-        "keterangan": "🟢 RESTRUKTURISASI SUB-URUSAN BARU (BPOM)",
-        "source_metadata": {
-            "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
-            "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-            "file_id": GDRIVE_FILE_ID,
-            "gdrive_view_url": GDRIVE_VIEW_URL,
-            "format": "XLSX"
-        }
-    },
-    {
-        "instansi": "Badan Pengawas Obat dan Makanan (BPOM RI)",
-        "file_name": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-        "file_url": GDRIVE_VIEW_URL,
-        "substansi": "Harmonisasi Pengawasan Bahan Berbahaya & Mutu Barang Beredar di Pasar Tradisional/Modern",
-        "permasalahan": "Peredaran bahan kimia berbahaya yang disalahgunakan pada pangan (formalin, boraks, rhodamin B) dan kosmetik ilegal di pasar daerah membutuhkan sinergi pengawasan perlindungan konsumen.",
-        "rekomendasi": "Penegasan wewenang pengawasan barang beredar (termasuk obat, makanan, kosmetik, dan bahan berbahaya) pada Sub Urusan Perlindungan Konsumen & Standardisasi di tingkat Provinsi dan Kabupaten/Kota.",
-        "keterangan": "🔵 HARMONISASI LINTAS URUSAN (BPOM - PERDAGANGAN)",
-        "source_metadata": {
-            "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
-            "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-            "file_id": GDRIVE_FILE_ID,
-            "gdrive_view_url": GDRIVE_VIEW_URL,
-            "format": "XLSX"
-        }
-    }
-]
 
 # Update Bidang B (Kesehatan)
 for b in master_data.get("data_komparasi", []):
     if b.get("kode") == "B" or "KESEHATAN" in b.get("nama_bidang", "").upper():
         print(f"Updating Bidang {b.get('kode')} - {b.get('nama_bidang')}...")
-        # Add GDrive source document if not present
+        # Add GDrive source document if not present (derived from bpom_meta payload)
         doc_sources = b.setdefault("dokumen_sumber_gdrive", [])
         if not any(d.get("file_id") == GDRIVE_FILE_ID for d in doc_sources):
             doc_sources.append({
-                "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
-                "filename": "MATRIKS USULAN PERUBAHAN UU 23 TAHUN 2014 BPOM_KIRIM.xlsx",
-                "file_id": GDRIVE_FILE_ID,
+                "instansi": bpom_meta["instansi"],
+                "filename": bpom_meta["filename"],
+                "file_id": bpom_meta["file_id"],
                 "url": GDRIVE_VIEW_URL,
                 "gdrive_view_url": GDRIVE_VIEW_URL,
-                "format": "XLSX"
+                "format": bpom_meta["format"]
             })
         
         # Replace or update BPOM usulan in usulan_kl_bidang
@@ -100,12 +62,7 @@ for b in master_data.get("data_komparasi", []):
             if "SEDIAAN FARMASI" in sub.get("nama_sub_urusan", "").upper() or "MAKANAN" in sub.get("nama_sub_urusan", "").upper():
                 sub_kl = sub.setdefault("usulan_kl", [])
                 sub_kl = [u for u in sub_kl if "BPOM" not in u.get("instansi", "").upper()]
-                sub_kl.append({
-                    "instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
-                    "substansi": "Pengawasan Pre-Post Market, Sertifikat Distribusi Obat & Pembentukan Sub-Urusan Makanan Minuman",
-                    "rekomendasi": "Penghapusan UKOT/UMOT, Pengelolaan SPP-IRT, dan Penanggulangan KLB Keracunan Pangan terintegrasi.",
-                    "gdrive_url": GDRIVE_VIEW_URL
-                })
+                sub_kl.append(bpom_payload['sub_level_summary'])
                 sub["usulan_kl"] = sub_kl
 
     # Update Bidang Perdagangan
