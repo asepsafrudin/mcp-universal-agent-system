@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T07:43:48+07:00",
+  "last_updated": "2026-10-13T07:46:50+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -284,18 +284,6 @@
       "id": "TASK-170",
       "title": "TASK-170: Tool `git_write` (commit/branch/push/PR) dengan Guardrails",
       "file": "tasks/04_backlog/TASK-170-tool-git-write-guardrails.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-172",
-      "title": "TASK-172: Wiring `FullstackAgenticWorkflow` ke Registry MCP + E2E Test",
-      "file": "tasks/04_backlog/TASK-172-wiring-fullstack-workflow-mcp.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-173",
-      "title": "TASK-173: Packaging `smolagents`/`langgraph`/`langchain` ke Requirements & Manifest",
-      "file": "tasks/04_backlog/TASK-173-packaging-smolagents-deps.md",
       "progress": ""
     },
     {
@@ -784,6 +772,18 @@
       "id": "TASK-171",
       "title": "TASK-171: Tool `edit_file_patch` (apply-diff/search-replace non-destruktif)",
       "file": "tasks/02_completed/TASK-171-tool-edit-file-patch.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-173",
+      "title": "TASK-173: Packaging `smolagents`/`langgraph`/`langchain` ke Requirements & Manifest",
+      "file": "tasks/02_completed/TASK-173-packaging-smolagents-deps.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-172",
+      "title": "TASK-172: Wiring `FullstackAgenticWorkflow` ke Registry MCP + E2E Test",
+      "file": "tasks/02_completed/TASK-172-wiring-fullstack-workflow-mcp.md",
       "progress": ""
     }
   ],
