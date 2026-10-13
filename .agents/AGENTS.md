@@ -1,6 +1,6 @@
 # Workspace Agent Rules — Protokol Operasional MCP Unified Hub
 
-> **Sumber aturan kanonik (Tier 2).** Rulebook lengkap 13 protokol wajib bagi seluruh
+> **Sumber aturan kanonik (Tier 2).** Rulebook lengkap 14 protokol wajib bagi seluruh
 > AI Agent di workspace `/home/aseps/MCP`. Dipakai Cline/Kimi/Cursor via symlink
 > (`AGENT_RULES.md`, `.kimi-code/AGENTS.md`, `.blackboxrules`), dan dimuat Command Code
 > melalui loader root [`AGENTS.md`](../AGENTS.md) (`@`-inline). Jangan membuat
@@ -330,3 +330,15 @@ Mulai sekarang, untuk setiap permintaan analisis gambar, ekstraksi teks, pembaca
 2. **Kesesuaian Endpoint**: Gunakan parameter/lingkungan `RUNPOD_OCR_ENDPOINT_ID` untuk OCR dokumen standar dan `RUNPOD_HEAVY_OCR_ENDPOINT_ID` untuk beban dokumen multi-halaman/tabel tebal.
 
 *Versi Aturan: 3.0 | Berlaku Sejak: 2026-10-02 (Integrasi Penuh RunPod OCR)*
+
+## 🧩 14. Protokol Pembuatan Agent Skill (Open Standard) — Wajib Rujuk
+
+Saat sebuah alur kerja berulang perlu dibakukan, seluruh AI Agent **WAJIB** mengabadikannya sebagai **Agent Skill** (standar terbuka https://agentskills.io), bukan menempelkan instruksi panjang di percakapan.
+
+1. **Satu skill = satu pekerjaan.** `SKILL.md` berisi frontmatter (`name` = nama folder; `description` memuat *apa* + *kapan dipakai* dengan kata pemicu) + body imperatif. Materi panjang → `references/`; kode → `scripts/`.
+2. **Lokasi & prioritas:** `.commandcode/skills/<nama>/` (proyek, prioritas tertinggi) · `.agents/skills/<nama>/` (lintas tool) · `~/.commandcode/skills` | `~/.agents/skills` (user). Mirror ke `.agents/` agar terdeteksi Cline/Kimi/Cursor.
+3. **Nama wajib** lowercase-huruf-angka-tanda-hubung (≤64), tanpa `-` di ujung/ganda, **sama persis dengan nama folder**.
+4. **Verifikasi sebelum selesai:** skill termuat tanpa warning, dipanggil minimal sekali, dan bila membawa `scripts/` jalankan uji nyata.
+5. **Prosedur lengkap + tabel frontmatter + contoh:** [`docs/00-meta/08-agent-skill-authoring.md`](../docs/00-meta/08-agent-skill-authoring.md).
+
+*Versi Aturan: 3.1 | Berlaku Sejak: 2026-10-13 (Protokol 14: Agent Skill Authoring)*

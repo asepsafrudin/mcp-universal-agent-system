@@ -30,6 +30,6 @@
 - Manifest otoritatif: `config/modular-servers.json` (jangan disalin manual).
 - Obat sertifikat skema/manifest: `python3 scripts/generate_systemd_units.py`.
 
-## Aturan lengkap (13 protokol)
+## Aturan lengkap (14 protokol)
 
 @.agents/AGENTS.md

@@ -16,6 +16,7 @@ Folder ini berisi "Source of Truth" mengenai bagaimana proyek ini diatur dan bag
 | [`04-project-conventions.md`](./04-project-conventions.md) | Konvensi penamaan kode, struktur folder, dan standar keamanan. |
 | [`05-human-interaction-protocol.md`](./05-human-interaction-protocol.md) | Protokol interaksi manusia-AI dalam fase kritis (Human-in-the-loop). |
 | [`07-agent-ltm-procedure.md`](./07-agent-ltm-procedure.md) | Prosedur pembuatan, penyimpanan, dan sinkronisasi Long Term Memory (LTM). |
+| [`08-agent-skill-authoring.md`](./08-agent-skill-authoring.md) | Prosedur baku membuat Agent Skill (Open Standard) yang dapat dipakai ulang lintas agent. |
 
 ---
 
