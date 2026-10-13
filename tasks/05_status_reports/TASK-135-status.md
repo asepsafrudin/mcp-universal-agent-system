@@ -33,7 +33,7 @@ Epik ditutup. Seluruh task anak (TASK-136–141) COMPLETED; keputusan arsitektur
 ## Catatan Penutupan (residual jujur)
 
 - **(environmental) Suite repo publik** masih 13 gagal `tests/servers/memory/test_engine.py` pasca-migrasi **PostgreSQL** upstream (`RuntimeError: DB_URL tidak ditemukan`). Ini **bukan cacat kode** dan bukan regresi dari pekerjaan ini; membutuhkan `DB_URL`/PostgreSQL di lingkungan test. `ruff` bersih.
-- **Tindakan user yang masih diperlukan:** **revoke** token Telegram (masih aktif) + rotasi **Groq key** — purge history tidak mematikan token yang sudah bocor.
+- **Tindakan user:** rotasi **Groq key** → ✅ selesai. **Revoke token Telegram → PENDING** (dicatat; token sudah **tidak ada** di history core, tinggal revoke di BotFather).
 
 ## Verification
 | Aspek | Status | Detail |
