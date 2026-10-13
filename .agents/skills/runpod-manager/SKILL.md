@@ -146,12 +146,17 @@ Tool khusus untuk memproses dokumen PDF berukuran besar / ratusan halaman (100�
 
 Semua kredensial dan konfigurasi tersimpan secara tersentralisasi di `config/env/.env.cloud` (tanpa hardcode di kode):
 
-| Variabel | Deskripsi | Default / Nilai Saat Ini |
+| Variabel | Deskripsi | Nilai (di `config/env/.env.cloud`) |
 |---|---|---|
-| `RUNPOD_API_KEY` | API Key Autentikasi RunPod REST & GraphQL | `rpa_DOIAKQ6...` |
+| `RUNPOD_API_KEY` | API Key **REST, endpoint-scoped** ke OCR (`s1dfdtqol2p7ix`) — TIDAK bisa akses/manage endpoint lain | `rpa_****` (REST OCR saja) |
+| `RUNPOD_VLLM_API_KEY` | API Key **account-level** — akses REST + **GraphQL manage SEMUA endpoint** (OCR + vLLM). Wajib untuk provisioning (§6) | `rpa_****` (account-level) |
 | `RUNPOD_ENDPOINT_ID` | Default Endpoint Serverless ID | `s1dfdtqol2p7ix` |
-| `RUNPOD_OCR_ENDPOINT_ID` | Endpoint Khusus Worker OCR (EasyOCR GPU) | `s1dfdtqol2p7ix` |
-| `RUNPOD_HEAVY_OCR_ENDPOINT_ID` | Endpoint Heavy-Duty Multi-Page Surya OCR | `s1dfdtqol2p7ix` |
+| `RUNPOD_OCR_ENDPOINT_ID` | Worker OCR (EasyOCR GPU) — healthy | `s1dfdtqol2p7ix` |
+| `RUNPOD_HEAVY_OCR_ENDPOINT_ID` | Heavy-Duty Multi-Page Surya OCR | *(disabled 2026-10-13 — `lhpduw3m4ro1w1` 404 stale, dikomentari)* |
+| `RUNPOD_VLLM_VISION_ENDPOINT_ID` | vLLM Vision (Qwen2.5-VL, kritik visual) — on-demand scale-to-zero | `qi2tml56v6cf1p` |
+| `RUNPOD_VLLM_MODEL` | Model vLLM vision | `qwen/qwen2.5-vl-7b-instruct` |
+| `RUNPOD_VLLM_TEXT_ENDPOINT_ID` | vLLM teks (strong model, reasoning) — OpenAI-compat path | `m1arai9rnwwau7` |
+| `RUNPOD_VLLM_TEXT_MODEL` | Model vLLM teks | `huihui-ai/deepseek-r1-distill-qwen-14b-abliterated` |
 
 
 ---
@@ -188,3 +193,46 @@ from integrations.runpod import runpod_check_health
 asyncio.run(runpod_check_health())
 "
 ```
+
+---
+
+## 🛠️ 6. Provisioning & Manajemen Endpoint (GraphQL)
+
+Endpoint serverless di-manage via **GraphQL** (bukan REST). WAJIB pakai **API key account-level** (`RUNPOD_VLLM_API_KEY`); key endpoint-scoped (`RUNPOD_API_KEY`) hanya REST OCR dan tidak bisa GraphQL.
+
+### Endpoint & Auth (sering salah)
+- **URL:** `https://api.runpod.io/graphql?api_key=<KEY>` — host `.io` (BUKAN `api.runpod.ai`), auth via **query param `?api_key=`** (BUKAN `Authorization: Bearer`). `api.runpod.ai/graphql` → 404; key endpoint-scoped → 401/403.
+
+### Worker states (`workersMin` / `workersMax`)
+| Config | Arti | Biaya |
+|---|---|---|
+| `workersMin:0, workersMax:0` | **Paused** — job ditolak `409 ENDPOINT_PAUSED` | 0 (idle) |
+| `workersMin:0, workersMax:N` | **Scale-to-zero on-demand** — provision saat ada job (cold start ~15s), turun ke 0 saat idle | per-job |
+| `workersMin:1, workersMax:N` | **Warm** — ≥1 worker selalu on, respon instan | idle GPU berjalan |
+
+### Cek status worker (REST)
+```bash
+curl -s -H "Authorization: Bearer $RUNPOD_VLLM_API_KEY" \
+  "https://api.runpod.ai/v2/<ENDPOINT_ID>/health"
+# workers: {idle, ready, running} — ready:0 = paused/tak ada worker
+```
+
+### Provision / resume worker (GraphQL `saveEndpoint`)
+```bash
+# 1 worker on-demand (scale-to-zero saat idle) — aman & hemat
+curl -s -X POST "https://api.runpod.io/graphql?api_key=$RUNPOD_VLLM_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"mutation { saveEndpoint(input: { id: \"<ENDPOINT_ID>\", gpuIds: \"<GPU>\", name: \"<NAME>\", templateId: \"<TMPL>\", workersMin: 0, workersMax: 1 }) { id workersMin workersMax } }"}'
+```
+Ambil `gpuIds`/`name`/`templateId` dari query read-only:
+```bash
+curl -s -X POST "https://api.runpod.io/graphql?api_key=$RUNPOD_VLLM_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"{ myself { endpoints { id name gpuIds templateId workersMin workersMax } } }"}'
+```
+`saveEndpoint` modify = **patch** (field yang tak disebut tetap). **Pause penuh (stop biaya):** `workersMin:0, workersMax:0`.
+
+### Catatan operasional
+- Setelah `saveEndpoint`, worker cold-start (~15s bila image/model ter-cache; bisa menit untuk model besar). Poll `/health` sampai `ready≥1`.
+- Endpoint vision `qi2tml56v6cf1p` (Qwen2.5-VL) diset **scale-to-zero on-demand** (`workersMin:0, workersMax:1`) — provision saat ada job vision, tanpa biaya idle.
+- Ref: https://docs.runpod.io/sdks/graphql/manage-endpoints

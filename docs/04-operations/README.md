@@ -14,6 +14,7 @@
 | [`04-wsl-server-hosting.md`](./04-wsl-server-hosting.md) | Konfigurasi khusus untuk menjalankan server pada lingkungan WSL (Always-on). |
 | [`05-persistent-service.md`](./05-persistent-service.md) | Konfigurasi systemd dan persistensi layanan latar belakang. |
 | [`06-audit-reconcile-and-registry-resolution.md`](./06-audit-reconcile-and-registry-resolution.md) | Sesi 2026-07-07: cleanup 25 audit issue + multi-registry Docker fallback pattern. |
+| [`llm-stack-httpx2-postmortem.md`](./llm-stack-httpx2-postmortem.md) | Postmortem 2026-10-13: fix stack LLM (`httpx2`/`openai` fork transport mismatch) — semua LLM HTTPS call broken; fix via injeksi real `httpx` client. |
 
 ---
 
@@ -53,4 +54,4 @@ Arsip laporan historis dan audit aktivasi:
 
 ---
 
-*Terakhir Diperbarui: 2026-07-07*
+*Terakhir Diperbarui: 2026-10-13*
