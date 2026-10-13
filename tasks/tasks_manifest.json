@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T11:36:38+07:00",
+  "last_updated": "2026-10-13T12:17:25+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -128,12 +128,6 @@
       "id": "TASK-107",
       "title": "TASK-107: Integrasi Redis MCP Server sebagai Short Term Memory",
       "file": "tasks/04_backlog/TASK-107-integrasi-redis-mcp.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-135",
-      "title": "TASK-135: Lineage Hardening — Modular MCP Suite & Repo Publik `multiple-mcp-server-by-kimi` (Epic)",
-      "file": "tasks/04_backlog/TASK-135-lineage-hardening-epic.md",
       "progress": ""
     },
     {
@@ -610,6 +604,12 @@
       "id": "TASK-134",
       "title": "TASK-134: Implementasi Autonomous Coder & Output Engine (MAF-Based)",
       "file": "tasks/02_completed/TASK-134-autonomous-coder-and-output-engine-maf.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-135",
+      "title": "TASK-135: Lineage Hardening — Modular MCP Suite & Repo Publik `multiple-mcp-server-by-kimi` (Epic)",
+      "file": "tasks/02_completed/TASK-135-lineage-hardening-epic.md",
       "progress": ""
     },
     {

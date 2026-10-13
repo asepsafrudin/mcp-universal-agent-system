@@ -1,6 +1,6 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-10-13 11:36:38  
+**Generated:** 2026-10-13 12:17:25  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
@@ -30,7 +30,6 @@ TASK LIST
   TASK-103: chunking ingestion improvements
   TASK-106: refactor mcp unified registry
   TASK-107: integrasi redis mcp
-  TASK-135: lineage hardening epic
   TASK-142: audit kimi action plan
   TASK-143: fix silent dummy mock orchestrator
   TASK-144: add license mit file
@@ -120,6 +119,7 @@ TASK LIST
   TASK-132: maf migration openhands replacement
   TASK-133: dual track legal agent framework maf
   TASK-134: autonomous coder and output engine maf
+  TASK-135: lineage hardening epic
   TASK-136: rotasi purge kredensial ltm publik
   TASK-137: gitleaks guard repo publik
   TASK-138: patch sandbox path is relative to
