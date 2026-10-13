@@ -22,18 +22,21 @@
 - [x] `smolagents`, `langgraph`, `langchain` (+ `langchain-core`, `langchain-openai`) tercatat & di-**pin** di `core/mcp-unified/requirements.txt`.
 - [x] Versi pin sesuai `.venv` yang terbukti jalan (smolagents 1.26.0, langgraph 1.2.9, langchain 1.3.11, langchain-core 1.5.2, langchain-openai 1.3.4).
 - [x] Smoke test in-place: `import smolagents, langgraph, langchain` berhasil.
+- [x] **Smoke test venv bersih dari nol** via `scripts/smoke_test_clean_venv.sh` (profil `agentic`): venv baru → install pin → versi cocok → import OK.
 - [x] `requirements-ci.txt` ditinjau: **sengaja TIDAK** ditambahi (file itu "deliberately lightweight" untuk CI server modular; tak mengeksekusi workflow) — didokumentasikan.
 - [x] Dokumentasi instalasi reproducible (tanpa `sudo`) di komentar berkas.
 
 ## Catatan Implementasi (deviasi jujur)
 
-- Smoke test **venv bersih dari nol** (install ulang penuh) **belum** dijalankan (berat/jaringan); verifikasi yang dilakukan = import in-place + pin sesuai `.venv`.
+- Smoke test **venv bersih** dijalankan via skrip (`scripts/smoke_test_clean_venv.sh`, profil `agentic`): venv baru + install pin → versi persis & import OK. Profil `full` (torch/doctr) tersedia namun tidak dijalankan (berat/jaringan).
+- Resolusi penuh `core/mcp-unified/requirements.txt` via `pip install --dry-run --ignore-installed` **lambat** (pip backtracking, `mcp>=1.0.0` belum di-pin) → tidak diselesaikan dalam uji ini; dicatat sebagai friksi (kandidat: pin `mcp`).
+- `diff` mengandalkan `git apply` (butuh target di dalam repo git workspace) — tidak relevan di sini.
 
 ## Subtasks
 
 - [x] 173-A: Inventarisasi semua modul pihak ketiga yang diimpor workflow/IDE router.
 - [x] 173-B: Pin versi + tambah ke `core/mcp-unified/requirements.txt`.
-- [ ] 173-C: (ditunda) smoke test instalasi bersih di venv sementara.
+- [x] 173-C: Smoke test instalasi bersih di venv sementara via `scripts/smoke_test_clean_venv.sh` (profil `agentic` lulus).
 - [x] 173-D: Sinkronkan dokumentasi instalasi (komentar requirements).
 
 ## Dependensi
@@ -62,3 +65,4 @@
 |---------|--------|------|---------|
 | 2026-10-12 | BACKLOG | Command Code Agent | Task dibuat dari audit Epic TASK-164 (temuan G8) |
 | 2026-10-12 | COMPLETED | Command Code Agent | Pin smolagents/langgraph/langchain (+core/openai) di `core/mcp-unified/requirements.txt`; `requirements-ci.txt` sengaja dikecualikan (didokumentasikan). Bukti: `tasks/05_status_reports/TASK-173-status.md` |
+| 2026-10-13 | COMPLETED | Command Code Agent | 173-C: smoke test venv bersih via `scripts/smoke_test_clean_venv.sh` (profil `agentic`) — venv baru + pin → versi persis & import OK. |
