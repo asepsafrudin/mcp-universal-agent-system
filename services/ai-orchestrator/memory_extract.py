@@ -19,6 +19,11 @@ import asyncio
 from typing import List, Dict, Any
 
 import httpx
+
+# TASK-188 stack fix: bypass broken httpx2 fork transport (shared real httpx clients).
+_MEM_HTTPX_SYNC = httpx.Client(timeout=30)
+_MEM_HTTPX_ASYNC = httpx.AsyncClient(timeout=30)
+
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -121,6 +126,8 @@ async def extract_facts_from_history(
             api_key=OPENAI_API_KEY,
             model="gpt-4o-mini",
             temperature=0.0,  # deterministik untuk extraction
+            http_client=_MEM_HTTPX_SYNC,
+            http_async_client=_MEM_HTTPX_ASYNC,
         )
         # Pakai replace() bukan .format() karena EXTRACT_PROMPT punya literal { } di JSON contoh
         prompt = EXTRACT_PROMPT.replace("{history_text}", history_text)

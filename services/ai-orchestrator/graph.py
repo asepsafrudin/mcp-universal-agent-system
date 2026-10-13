@@ -305,13 +305,75 @@ class AgentState(TypedDict):
     tool_domain: str  # e.g. "regulation", "document", "contact", "general"
 
 # --- LLM Initialization (Dynamic per Role & Platform) ---
-def get_llm(role: str, platform: str):
-    """Mendapatkan LLM berdasarkan peran node dan platform dengan fallback (OpenAI → Groq → Ollama)."""
+
+# TASK-188: Frontend Agent — persona frontend dirutekan ke model kuat (OpenRouter/Groq),
+# BUKAN rantai default (Groq mixtral/llama3 atau Ollama lokal) yang cenderung hasilkan "AI slop".
+FRONTEND_PERSONAS = {"frontend-designer", "frontend-critic"}
+
+
+def _frontend_llm(ecc_persona: str):
+    """Strong-model LLM untuk persona frontend.
+    OpenRouter primer: gemini-2.5-flash (vision critic) / qwen3-32b (designer) bila OPENROUTER_API_KEY;
+    fallback OpenAI gpt-4o. Return None jika gagal agar rantai default mengambil alih."""
+    or_key = os.getenv("OPENROUTER_API_KEY")
+    if or_key:
+        if ecc_persona == "frontend-critic":
+            model = os.getenv("FRONTEND_VISION_MODEL", "google/gemini-2.5-flash")
+        else:
+            model = os.getenv("FRONTEND_TEXT_MODEL", "qwen/qwen3-32b")
+        try:
+            return ChatOpenAI(
+                api_key=or_key,
+                base_url="https://openrouter.ai/api/v1",
+                model=model,
+                temperature=0.2,
+                timeout=60,
+                max_retries=2,
+                **_real_httpx_clients(60),
+            )
+        except Exception as e:
+            print(f"[LLM] OpenRouter frontend init failed: {e}")
+    oai = os.getenv("OPENAI_API_KEY")
+    if oai:
+        try:
+            return ChatOpenAI(api_key=oai, model="gpt-4o", temperature=0.2, timeout=30, max_retries=2, **_real_httpx_clients())
+        except Exception as e:
+            print(f"[LLM] OpenAI frontend init failed: {e}")
+    return None
+
+
+# TASK-188 stack fix: fork `httpx2` (dep openai 3.19.2) merusak transport — request.stream
+# gagal assert isinstance(...ByteStream). Bypass: injeksikan REAL httpx client (legacy path
+# didukung openai fork via is_legacy_httpx_*). Shared utk connection pooling.
+import httpx as _httpx
+
+_REAL_HTTPX_SYNC = None
+_REAL_HTTPX_ASYNC = None
+
+
+def _real_httpx_clients(timeout: int = 60):
+    global _REAL_HTTPX_SYNC, _REAL_HTTPX_ASYNC
+    if _REAL_HTTPX_SYNC is None:
+        _REAL_HTTPX_SYNC = _httpx.Client(timeout=timeout)
+    if _REAL_HTTPX_ASYNC is None:
+        _REAL_HTTPX_ASYNC = _httpx.AsyncClient(timeout=timeout)
+    return dict(http_client=_REAL_HTTPX_SYNC, http_async_client=_REAL_HTTPX_ASYNC)
+
+
+def get_llm(role: str, platform: str, ecc_persona: str = None):
+    """Mendapatkan LLM berdasarkan peran node dan platform dengan fallback (OpenAI → Groq → Ollama).
+    Persona frontend (frontend-designer/frontend-critic) dirutekan ke model kuat (TASK-188)."""
+    # TASK-188: persona frontend -> strong model (bukan rantai default)
+    if ecc_persona and ecc_persona in FRONTEND_PERSONAS:
+        fl = _frontend_llm(ecc_persona)
+        if fl is not None:
+            return fl
+        # gagal -> fall through ke rantai default
     # 1. Try OpenAI
     openai_key = os.getenv("OPENAI_API_KEY")
     if openai_key:
         try:
-            common = dict(api_key=openai_key, timeout=30, max_retries=2)
+            common = dict(api_key=openai_key, timeout=30, max_retries=2, **_real_httpx_clients())
             if role == "router":
                 return ChatOpenAI(**common, model="gpt-4o", temperature=0)
             elif role == "complex":
@@ -324,19 +386,19 @@ def get_llm(role: str, platform: str):
     groq_key = os.getenv("GROQ_API_KEY")
     if groq_key:
         try:
-            common = dict(api_key=groq_key, timeout=30, max_retries=2, base_url="https://api.groq.com/openai/v1")
+            common = dict(api_key=groq_key, timeout=30, max_retries=2, base_url="https://api.groq.com/openai/v1", **_real_httpx_clients())
             if role in ("router", "complex"):
-                model = "mixtral-8x7b-32768"
+                model = "llama-3.3-70b-versatile"
                 temperature = 0
             else:
-                model = "llama3-8b-8192"
+                model = "llama-3.1-8b-instant"
                 temperature = 0.7
             return ChatOpenAI(**common, model=model, temperature=temperature)
         except Exception as e:
             print(f"[LLM] Groq init failed: {e}, falling back to Ollama")
     # 3. Fallback to Ollama (local)
     try:
-        common = dict(timeout=30, max_retries=2, base_url="http://localhost:11434/v1")
+        common = dict(timeout=30, max_retries=2, base_url="http://localhost:11434/v1", **_real_httpx_clients())
         model = "llama3"
         temperature = 0 if role != "chat" else 0.7
         return ChatOpenAI(**common, model=model, temperature=temperature)
@@ -470,7 +532,7 @@ def general_chat_node(state: AgentState) -> AgentState:
     """Handles general conversational queries quickly."""
     print("[Agent] Masuk ke jalur General Chat")
     
-    llm = get_llm(role="chat", platform=state['platform'])
+    llm = get_llm(role="chat", platform=state['platform'], ecc_persona=state.get('ecc_persona'))
     if llm:
         try:
             # Dynamic persona from RBAC
@@ -510,7 +572,7 @@ def complex_task_node(state: AgentState) -> AgentState:
     print("[Agent] Masuk ke jalur Tugas Kompleks (MAF Engine Delegation)")
     last_message = state['messages'][-1].content.lower()
     
-    llm = get_llm(role="complex", platform=state['platform'])
+    llm = get_llm(role="complex", platform=state['platform'], ecc_persona=state.get('ecc_persona'))
     
     if llm:
         try:
@@ -834,7 +896,7 @@ async def generate_briefing(context: str = None) -> str:
         raise ValueError("LLM tidak tersedia. Pastikan OPENAI_API_KEY di .env.")
     
     # PATCH STABILITAS P1: timeout agar briefing tidak hang jika lambat
-    llm = ChatOpenAI(api_key=api_key, model="gpt-4o", temperature=0.7, timeout=30, max_retries=2)
+    llm = ChatOpenAI(api_key=api_key, model="gpt-4o", temperature=0.7, timeout=30, max_retries=2, **_real_httpx_clients())
     
     try:
         prompt = _truncate_prompt(prompt)
