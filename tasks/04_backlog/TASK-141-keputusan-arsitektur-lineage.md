@@ -61,3 +61,4 @@ Keputusan ini bersifat arsitektural sehingga berada pada domain user; agent hany
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-09-28 | BLOCKED | Cline IDE Agent | Task dibuat, menunggu keputusan arah arsitektur |
+| 2026-10-13 | BLOCKED | Command Code Agent | Draf ADR disiapkan: `docs/09-proposals/05-adr-lineage-hub-vs-repo-publik.md` (opsi A/B/C + rekomendasi A + prosedur sinkronisasi). Menunggu keputusan user (K1–K3). |
