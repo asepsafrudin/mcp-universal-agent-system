@@ -230,6 +230,7 @@ def generate_grand_master_dim_pemda():
             "provinsi": meta["provinsi"],
             "instansi_pengusul": f"Pemerintah {meta['daerah']}",
             "nomor_surat": meta["nomor_surat"],
+            "catatan": meta.get("catatan"),
             "tanggal_surat": meta["tanggal_surat"],
             "penandatangan": meta["penandatangan"],
             "pasal_terkait": c_info["lokus"],
@@ -267,6 +268,7 @@ def generate_grand_master_dim_pemda():
                     "nama_dokumen": meta["filename"],
                     "instansi": f"Pemerintah {meta['daerah']}",
                     "nomor_surat": meta["nomor_surat"],
+                    "catatan": meta.get("catatan"),
                     "penandatangan": meta["penandatangan"],
                     "gdrive_url": meta["gdrive_view_url"],
                     "gdrive_download_url": meta["gdrive_download_url"]
@@ -303,6 +305,7 @@ def generate_grand_master_dim_pemda():
                 "provinsi": "Kepulauan Riau",
                 "instansi_pengusul": "Pemerintah Kabupaten Natuna",
                 "nomor_surat": natuna_meta["nomor_surat"],
+                "catatan": natuna_meta.get("catatan"),
                 "tanggal_surat": natuna_meta["tanggal_surat"],
                 "penandatangan": natuna_meta["penandatangan"],
                 "pasal_terkait": n_item["pasal"],
@@ -340,6 +343,7 @@ def generate_grand_master_dim_pemda():
                         "nama_dokumen": natuna_meta["filename"],
                         "instansi": "Pemerintah Kabupaten Natuna",
                         "nomor_surat": natuna_meta["nomor_surat"],
+                        "catatan": natuna_meta.get("catatan"),
                         "penandatangan": natuna_meta["penandatangan"],
                         "gdrive_url": natuna_meta["gdrive_view_url"],
                         "gdrive_download_url": natuna_meta["gdrive_download_url"]

@@ -56,14 +56,14 @@ SES 19/1 PUU 20/1 (Pak Barjo)
 
 | File | Fungsi |
 |------|--------|
-| `mcp-unified/integrations/korespondensi/utils.py` | Fungsi `extract_puu_received_date()` |
+| `legacy_korespondensi_integration.utils` | Fungsi `extract_puu_received_date()` |
 | `scripts/etl_korespondensi_db_centric.py` | Proses ETL yang menggunakan fungsi tersebut |
 | `mcp-unified/migrations/007_add_tanggal_diterima_puu.sql` | Schema database |
 
 ### Fungsi Utama
 
 ```python
-from integrations.korespondensi.utils import extract_puu_received_date
+from legacy_korespondensi_integration.utils import extract_puu_received_date
 
 def extract_puu_received_date(posisi_str: str) -> Optional[str]:
 ***REMOVED***
@@ -199,7 +199,7 @@ WHERE tanggal_diterima_puu IS NOT NULL
 - Schema Database: `mcp-unified/migrations/005_korespondensi_db_centric.sql`
 - Migration: `mcp-unified/migrations/007_add_tanggal_diterima_puu.sql`
 - ETL Script: `scripts/etl_korespondensi_db_centric.py`
-- Parser Utils: `mcp-unified/integrations/korespondensi/utils.py`
+- Parser Utils: `legacy_korespondensi_integration.utils`
 
 ---
 

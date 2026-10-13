@@ -81,7 +81,7 @@ def update_vector_rag():
 
             pusat_str = format_kewenangan("Pemerintah Pusat", "pusat")
             prov_str = format_kewenangan("Pemerintah Provinsi", "provinsi")
-            kab_str = format_kewenangan("Pemerintah Kabupaten/Kota", "kabkot")
+            kab_str = format_kewenangan("Pemerintah Kabupaten/Kota", "kab_kota")
             
             content_str = (
                 f"UNDANG-UNDANG REPUBLIK INDONESIA NOMOR 23 TAHUN 2014 TENTANG PEMERINTAHAN DAERAH\n"
@@ -98,6 +98,8 @@ def update_vector_rag():
                 "lembaran_negara": "LNRI 2014 No. 244",
                 "bab_nomor": "LAMPIRAN",
                 "bab_judul": b_judul,
+                "kode_bidang": b_kode,
+                "kode_lampiran": b_kode,
                 "pasal_nomor": p_nomor,
                 "pasal_label": f"Sub Urusan {p_nama}",
                 "otentik_bpk": True,

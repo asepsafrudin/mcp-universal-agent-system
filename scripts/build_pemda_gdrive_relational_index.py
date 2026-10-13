@@ -6,6 +6,7 @@ Folder ID: 1Me3rq8ofC9ft5YcGCKQTv7Sn4-aZ3GCm
 """
 
 import os
+import re
 import sys
 import json
 import hashlib
@@ -374,6 +375,23 @@ def calculate_sha256(filepath):
             sha256_hash.update(byte_block)
     return sha256_hash.hexdigest()
 
+def split_annotation(nomor):
+    """Pisahkan anotasi di dalam tanda kurung dari nomor surat otentik.
+
+    Contoh:
+        "100/1108 (Lampiran Matriks)"          -> ("100/1108", "Lampiran Matriks")
+        "100.2.1/180/RO-PEM (Matriks Revisi)"  -> ("100.2.1/180/RO-PEM", "Matriks Revisi")
+
+    Mengembalikan (nomor_bersih, catatan) dengan catatan=None bila tak ada anotasi.
+    """
+    nomor = (nomor or "").strip()
+    match = re.search(r"\(([^()]*)\)\s*$", nomor)
+    if not match:
+        return nomor, None
+    catatan = match.group(1).strip() or None
+    clean = nomor[:match.start()].strip()
+    return clean, catatan
+
 def build_master_relational_index():
     print("=" * 80)
     print("MEMBANGUN MASTER DATA INDEX RELASI & CHANGE TRACKER GDrive SARMAK PEMDA")
@@ -398,6 +416,8 @@ def build_master_relational_index():
         
         size_str = f"{size_bytes / (1024*1024):.2f} MB" if size_bytes >= 1024*1024 else f"{size_bytes / 1024:.1f} KB"
 
+        nomor_clean, nomor_catatan = split_annotation(item["nomor_surat"])
+
         view_url = f"https://drive.google.com/file/d/{item['file_id']}/view?usp=sharing"
         download_url = f"https://drive.google.com/uc?id={item['file_id']}&export=download"
 
@@ -420,7 +440,8 @@ def build_master_relational_index():
             "gdrive_parent_url": GDRIVE_PARENT_URL,
             "gdrive_view_url": view_url,
             "gdrive_download_url": download_url,
-            "nomor_surat": item["nomor_surat"],
+            "nomor_surat": nomor_clean,
+            "catatan": nomor_catatan,
             "tanggal_surat": item["tanggal_surat"],
             "penandatangan": item["penandatangan"],
             "hal": item["hal"],
@@ -472,7 +493,12 @@ def build_master_relational_index():
             "kategori": "SARMAK_DAERAH",
             "kategori_label": f"Pemda ({item['tingkat']})",
             "dari": f"Pemerintah {item['daerah']}",
+            "daerah": item["daerah"],
+            "id_pemda": item["id_pemda"],
+            "filename": item["filename"],
+            "format": item["format"],
             "nomor_surat": item["nomor_surat"],
+            "catatan": item.get("catatan"),
             "tanggal_surat": item["tanggal_surat"],
             "tahun_arsip": item["tanggal_surat"][:4] if item["tanggal_surat"] else "2025",
             "penandatangan": item["penandatangan"],
@@ -534,6 +560,7 @@ def build_master_relational_index():
 - Master Relasi Lengkap: [`/home/aseps/MCP/storage/reports/master_index_relasi_pemda_gdrive.json`](file:///home/aseps/MCP/storage/reports/master_index_relasi_pemda_gdrive.json)
 - Index Korespondensi: [`/home/aseps/MCP/storage/reports/index_sarmak_daerah.json`](file:///home/aseps/MCP/storage/reports/index_sarmak_daerah.json)
 - Grand Master DIM Daerah (7 Pilar): [`/home/aseps/MCP/storage/reports/master_dim_pemda_uu23.json`](file:///home/aseps/MCP/storage/reports/master_dim_pemda_uu23.json)
+- Konsumen Frontend & Kontrak API: [`docs/02-architecture/19-korespondensi-dim-daerah-frontend.md`](../02-architecture/19-korespondensi-dim-daerah-frontend.md)
 """
 
     with open(META_DOC_PATH, "w", encoding="utf-8") as f:

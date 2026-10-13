@@ -41,6 +41,15 @@ BATANG_TUBUH_JSON_PATH = os.path.join(STORAGE_REPORTS_DIR, "matriks_komparasi_ba
 NASKAH_ASLI_JSON_PATH = os.path.join(STORAGE_REPORTS_DIR, "uu23_2014_naskah_asli.json")
 PDF_OFFICIAL_PATH = os.path.join(STORAGE_RAW_DIR, "UU_Nomor_23_Tahun_2014.pdf")
 PDF_PAGE_MAP_PATH = os.path.join(STORAGE_REPORTS_DIR, "uu23_pdf_page_map.json")
+MASTER_INDEX_RELASI_PEMDA_PATH = os.path.join(STORAGE_REPORTS_DIR, "master_index_relasi_pemda_gdrive.json")
+
+# Kontrak validasi index korespondensi Sarmak Daerah (index_sarmak_daerah.json)
+SARMAK_DAERAH_REQUIRED_KEYS = (
+    "id", "unique_id", "kategori", "dari", "nomor_surat",
+    "tanggal_surat", "hal", "dim_link", "butir_usulan",
+    "pasal_terdampak", "file_url",
+)
+SARMAK_DAERAH_STALENESS_DAYS = 30
 
 load_dotenv(os.path.join(WORKSPACE_DIR, "config/env/.env.core"))
 load_dotenv(os.path.join(WORKSPACE_DIR, ".env"))
@@ -540,6 +549,73 @@ async def get_batang_tubuh(pasal: Optional[int] = None, bab: Optional[str] = Non
     except Exception as e:
         return {"status": "success", "data": [], "message": f"Database fallback: {e}"}
 
+def _load_sarmak_daerah_index():
+    """Memuat & memvalidasi index korespondensi Sarmak Daerah.
+
+    Mengembalikan tuple ``(records, meta)``. ``meta`` memuat status validasi
+    (``ok``/``warning``/``error``), jumlah record, dan penanda sinkronisasi
+    (``terakhir_sinkronisasi`` + ``is_stale``) untuk deteksi index basi.
+    """
+    index_path = os.path.join(STORAGE_REPORTS_DIR, "index_sarmak_daerah.json")
+    meta = {
+        "status": "ok",
+        "total_records": 0,
+        "invalid_records": 0,
+        "terakhir_sinkronisasi": None,
+        "is_stale": None,
+        "staleness_days": SARMAK_DAERAH_STALENESS_DAYS,
+        "source_file": index_path,
+    }
+
+    if not os.path.exists(index_path):
+        meta["status"] = "error"
+        meta["message"] = "Index Sarmak Daerah tidak ditemukan."
+        return [], meta
+
+    try:
+        with open(index_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        records = data.get("records", []) if isinstance(data, dict) else []
+        if not isinstance(records, list):
+            raise ValueError("Struktur 'records' bukan list.")
+    except Exception as err:
+        meta["status"] = "error"
+        meta["message"] = f"Gagal membaca index Sarmak Daerah: {err}"
+        return [], meta
+
+    valid_records, invalid = [], 0
+    for rec in records:
+        if isinstance(rec, dict) and all(k in rec for k in SARMAK_DAERAH_REQUIRED_KEYS):
+            valid_records.append(rec)
+        else:
+            invalid += 1
+
+    # Penanda sinkronisasi: metadata master index relasi (utama) -> mtime file (fallback).
+    synced = None
+    if os.path.exists(MASTER_INDEX_RELASI_PEMDA_PATH):
+        try:
+            with open(MASTER_INDEX_RELASI_PEMDA_PATH, "r", encoding="utf-8") as f:
+                synced = (json.load(f).get("metadata") or {}).get("terakhir_sinkronisasi")
+        except Exception:
+            synced = None
+    if not synced:
+        synced = datetime.fromtimestamp(os.path.getmtime(index_path)).strftime("%Y-%m-%d %H:%M:%S")
+
+    meta["total_records"] = len(valid_records)
+    meta["invalid_records"] = invalid
+    meta["terakhir_sinkronisasi"] = synced
+    meta["status"] = "warning" if invalid else "ok"
+
+    try:
+        age_days = (datetime.now() - datetime.strptime(synced, "%Y-%m-%d %H:%M:%S")).days
+        meta["age_days"] = age_days
+        meta["is_stale"] = age_days > SARMAK_DAERAH_STALENESS_DAYS
+    except Exception:
+        meta["is_stale"] = None
+
+    return valid_records, meta
+
+
 @router.get("/korespondensi")
 async def get_korespondensi_uu23():
     """
@@ -619,16 +695,59 @@ async def get_korespondensi_uu23():
         except Exception as err:
             print(f"Error building sarmak KL korespondensi: {err}")
 
-    # 2. Add Sarmak Pemerintah Daerah (Provinsi / Kabupaten / Kota)
-    sarmak_daerah_index_path = os.path.join(STORAGE_REPORTS_DIR, "index_sarmak_daerah.json")
-    if os.path.exists(sarmak_daerah_index_path):
-        try:
-            with open(sarmak_daerah_index_path, "r", encoding="utf-8") as f:
-                d_data = json.load(f)
-                daerah_records = d_data.get("records", [])
-                result.extend(daerah_records)
-        except Exception as err:
-            print(f"Error loading sarmak daerah index: {err}")
+    # 2. Sarmak Pemerintah Daerah (Provinsi / Kabupaten / Kota)
+    #    Dikelompokkan per Pemda (pola `all_files` ala K/L): 19 berkas -> 16 baris.
+    daerah_records, sarmak_daerah_meta = _load_sarmak_daerah_index()
+    if sarmak_daerah_meta.get("status") == "error":
+        print(f"[korespondensi] {sarmak_daerah_meta.get('message')}")
+
+    grouped_daerah, daerah_order = {}, []
+    for rec in daerah_records:
+        key = rec.get("daerah") or (rec.get("dari", "") or "").replace("Pemerintah ", "").strip()
+        if key not in grouped_daerah:
+            grouped_daerah[key] = []
+            daerah_order.append(key)
+        grouped_daerah[key].append(rec)
+
+    for gidx, key in enumerate(daerah_order, 1):
+        files = grouped_daerah[key]
+        primary = files[0]
+        merged_butir = sorted({b for f in files for b in (f.get("butir_usulan") or [])})
+        merged_pasal = sorted({p for f in files for p in (f.get("pasal_terdampak") or [])})
+
+        result.append({
+            "id": f"sarmak-daerah-{gidx:02d}",
+            "unique_id": f"SARMAK-PEMDA-{gidx:03d}",
+            "kategori": "SARMAK_DAERAH",
+            "kategori_label": primary.get("kategori_label"),
+            "dari": primary.get("dari"),
+            "daerah": key,
+            "nomor_surat": primary.get("nomor_surat"),
+            "catatan": primary.get("catatan"),
+            "tanggal_surat": primary.get("tanggal_surat"),
+            "tahun_arsip": primary.get("tahun_arsip"),
+            "penandatangan": primary.get("penandatangan"),
+            "hal": primary.get("hal"),
+            "disposisi": primary.get("disposisi"),
+            "total_files": len(files),
+            "file_url": primary.get("file_url"),
+            "file_download_url": primary.get("file_download_url"),
+            "file_sha256": primary.get("file_sha256"),
+            "size": primary.get("size"),
+            "dim_link": primary.get("dim_link"),
+            "butir_usulan": merged_butir,
+            "pasal_terdampak": merged_pasal,
+            "all_files": [
+                {
+                    "filename": f.get("filename"),
+                    "tipe": f.get("format") or "PDF",
+                    "size": f.get("size"),
+                    "gdrive_url": f.get("file_url"),
+                    "gdrive_download_url": f.get("file_download_url"),
+                }
+                for f in files
+            ],
+        })
 
     # 3. Query Surat Masuk from PostgreSQL DB
     try:
@@ -665,6 +784,7 @@ async def get_korespondensi_uu23():
         "total_sarmak_kl": len([r for r in result if r.get("kategori") == "SARMAK_KL"]),
         "total_sarmak_daerah": len([r for r in result if r.get("kategori") == "SARMAK_DAERAH"]),
         "total_surat_eksternal": len([r for r in result if r.get("kategori") == "SURAT_EKSTERNAL"]),
+        "sarmak_daerah_meta": sarmak_daerah_meta,
         "data": result
     }
 

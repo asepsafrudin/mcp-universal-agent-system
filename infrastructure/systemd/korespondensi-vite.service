@@ -1,0 +1,26 @@
+[Unit]
+Description=Korespondensi Server Frontend — Vite Dev Server
+Documentation=file:///home/aseps/MCP/workspace/korespondensi-server/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=aseps
+WorkingDirectory=/home/aseps/MCP/workspace/korespondensi-server/frontend
+Environment="NODE_ENV=development"
+Environment="DISABLE_HMR=false"
+# Use nvm/node from PATH
+ExecStart=/usr/bin/npx vite --port=3005 --host=0.0.0.0
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/aseps/MCP/workspace/korespondensi-server/logs/vite.log
+StandardError=append:/home/aseps/MCP/workspace/korespondensi-server/logs/vite.log
+SyslogIdentifier=korespondensi-vite
+
+# Resource limits
+MemoryMax=512M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target
