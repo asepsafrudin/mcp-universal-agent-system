@@ -24,14 +24,14 @@ Saat ini satu-satunya cara mengubah berkas adalah `write_file` (tulis ulang penu
   - **`diff`**: menerapkan unified diff (via `git apply`).
   - **`search_replace`**: mengganti `old_string` → `new_string`, **wajib unik** (tolak bila >1 kecocokan kecuali `replace_all=true`).
 - [x] Penulisan **atomik** (temp file + rename); line-ending (LF/CRLF) dipertahankan (baca/tulis dengan `newline=""`).
-- [ ] (ditunda) Tolak bila berkas berubah di disk setelah dibaca (deteksi via hash) — **belum diimplementasi**.
+- [x] Tolak bila berkas berubah di disk setelah dibaca (deteksi via hash) — via parameter `expected_sha256`.
 - [x] Path divalidasi di dalam `WORKSPACE_ROOT` + tolak root-spill (deviasi: lebih luas dari `ALLOWED_DIRECTORIES` write-list).
 - [x] Mengembalikan ringkasan + jumlah penggantian (`replacements`).
-- [x] Unit test: mode diff, search-replace, ambigu, replace_all, no-match, tolak luar workspace, tolak root (7/7).
+- [x] Unit test: mode diff, search-replace, ambigu, replace_all, no-match, tolak luar workspace, tolak root, guard hash (9/9).
 
 ## Catatan Implementasi (deviasi jujur)
 
-- **Deteksi perubahan eksternal (hash) belum ada** — item AC ini ditandai belum selesai; pengaman tambahan yang disarankan.
+- Deteksi perubahan eksternal (hash) **sudah ada** via `expected_sha256` (mengembalikan status `conflict` bila SHA-256 berkas di disk tak cocok).
 - BOM dibaca apa adanya (utf-8); belum ada penanganan BOM khusus.
 - `diff` mengandalkan `git apply` (butuh target di dalam repo git workspace).
 
@@ -39,7 +39,7 @@ Saat ini satu-satunya cara mengubah berkas adalah `write_file` (tulis ulang penu
 
 - [x] 171-A: Rancang kontrak (input: `path`, `mode`, `diff`|`old_string`/`new_string`, `replace_all`).
 - [x] 171-B: Implementasi apply-diff & search-replace (atomik, preservasi line-ending).
-- [ ] 171-C: (ditunda) Guard perubahan eksternal (hash); validasi allowlist **selesai**.
+- [x] 171-C: Guard perubahan eksternal (hash) via `expected_sha256`; validasi allowlist selesai.
 - [x] 171-D: Registrasi (auto-discovery) + dokumentasi (docstring).
 - [x] 171-E: Test unit & integrasi.
 
@@ -69,3 +69,4 @@ Saat ini satu-satunya cara mengubah berkas adalah `write_file` (tulis ulang penu
 |---------|--------|------|---------|
 | 2026-10-12 | BACKLOG | Command Code Agent | Task dibuat dari audit Epic TASK-164 (temuan G6) |
 | 2026-10-12 | COMPLETED | Command Code Agent | Implementasi `execution/tools/edit_tools.py` (`edit_file_patch`): search_replace (unik/replace_all) + diff (git apply), tulis atomik. 7/7 test pass, ruff clean, tool terdaftar. Item tertunda (hash anti-race) dicatat. Bukti: `tasks/05_status_reports/TASK-171-status.md` |
+| 2026-10-13 | COMPLETED | Command Code Agent | Guard anti-race hash via `expected_sha256` (status `conflict` bila tak cocok); 9/9 test pass. |

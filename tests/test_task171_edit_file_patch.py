@@ -84,3 +84,28 @@ def test_rejects_outside_workspace():
 def test_rejects_root_spill():
     res = json.loads(edit_file_patch(path="/home/aseps/MCP/AGENTS.md", old_string="a", new_string="b"))
     assert res["status"] == "rejected"
+
+
+def test_hash_guard_rejects_on_mismatch():
+    f = _make_file("f.txt", "hello\n")
+    try:
+        res = json.loads(edit_file_patch(path=str(f), old_string="hello", new_string="hi", expected_sha256="deadbeef"))
+        assert res["status"] == "conflict"
+        assert f.read_text(encoding="utf-8") == "hello\n"  # unchanged
+    finally:
+        shutil.rmtree(FIXTURES, ignore_errors=True)
+
+
+def test_hash_guard_passes_on_match_and_returns_new_hash():
+    import hashlib
+
+    f = _make_file("g.txt", "hello\n")
+    try:
+        sha = hashlib.sha256(f.read_bytes()).hexdigest()
+        res = json.loads(edit_file_patch(path=str(f), old_string="hello", new_string="hi", expected_sha256=sha))
+        assert res["status"] == "ok"
+        assert res["sha256_before"] == sha
+        assert res["sha256_after"] == hashlib.sha256(f.read_bytes()).hexdigest()
+        assert f.read_text(encoding="utf-8") == "hi\n"
+    finally:
+        shutil.rmtree(FIXTURES, ignore_errors=True)
