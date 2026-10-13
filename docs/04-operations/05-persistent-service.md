@@ -110,7 +110,7 @@ docker start mcp-pg  # jika stopped
 Jika Anda mendapati `ModuleNotFoundError` saat plugin discovery (seperti `No module named 'services.correspondence_dashboard'` atau `orchestration.antigravity_ledger`), pastikan langkah berikut:
 1. **Sikronisasi Path**: PYTHONPATH dalam unit `/etc/systemd/system/mcp-unified.service` harus mengarah ke `/home/aseps/MCP/core/mcp-unified`.
 2. **Eviksi Path Shadowing**: Editable installation lama (`/home/aseps/MCP/mcp-unified`) di `site-packages` terkadang mendominasi pencarian import. Lakukan pembersihan path di `sys.path` di awal modul entri (`mcp_server_sse.py`) untuk memprioritaskan `/home/aseps/MCP/core/mcp-unified`.
-3. **Validasi Package Init**: Pastikan folder sub-package krusial (seperti `plugins/tools/`, `integrations/korespondensi/`, `skills/monitoring/`) memiliki berkas `__init__.py` yang valid agar dikenali sebagai modul Python resmi.
+3. **Validasi Package Init**: Pastikan folder sub-package krusial (seperti `plugins/tools/`, `legacy_korespondensi_integration/`, `skills/monitoring/`) memiliki berkas `__init__.py` yang valid agar dikenali sebagai modul Python resmi.
 4. **Pembersihan Cache**: Jalankan penghapusan cache Python lama jika file-file `.pyc` lawas masih membayangi:
    ```bash
    find /home/aseps/MCP/core/mcp-unified -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null

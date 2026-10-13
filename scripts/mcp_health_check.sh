@@ -7,6 +7,8 @@
 #
 # v2.1 (2026-07-08): Tambah --json mode untuk output programmatic,
 #                    fail-fast untuk env var kosong (no hardcoded passwords).
+# v2.4 (2026-10-12): Isolasi Serena dari radar (migrasi Symbol Indexer
+#                    TASK-123); whitelist root .env (config via config/env/).
 # ==========================================
 
 # ── 1. Dynamic Directory Resolution ──────────────────────────
@@ -50,10 +52,10 @@ print(json.dumps(data))
 }
 
 if [ "$JSON_MODE" = true ]; then
-    echo "{\"project_root\": \"$PROJECT_ROOT\", \"version\": \"2.3\", \"mode\": \"json\"}"
+    echo "{\"project_root\": \"$PROJECT_ROOT\", \"version\": \"2.4\", \"mode\": \"json\"}"
 else
     echo "=========================================="
-    echo "🛡️  MCP-UNIFIED Health Check v2.3"
+    echo "🛡️  MCP-UNIFIED Health Check v2.4"
     echo "=========================================="
     echo "[*] Project Root: $PROJECT_ROOT"
     echo ""
@@ -81,8 +83,10 @@ load_env() {
             fi
         done < "$env_file"
     else
-        echo "⚠️  .env file not found at $env_file, using default values."
-        WARNINGS=$((WARNINGS + 1))
+        # WHITELISTED (2026-10-12, TASK health follow-up): Root .env sengaja
+        # TIDAK ada — konfigurasi mengikuti config/env/.env.<domain> sesuai
+        # aturan "satu kunci satu tempat" (TASK-154). Tidak dihitung warning.
+        echo "[i] Root .env tidak ditemukan - WHITELISTED (menggunakan config/env/ + default values)."
     fi
 }
 
@@ -315,27 +319,14 @@ else
     WARNINGS=$((WARNINGS + 1))
 fi
 
-# ── 12. Cek Serena MCP Server ──────────────────────────────────────
+# ── 12. Serena MCP Server (DIISOLIRKAN dari health radar) ───────────
+# Konteks (2026-10-12): Serena MCP dimigrasi ke Symbol Indexer Suite
+# (TASK-123, Agu 2026). Status server TIDAK lagi menjadi indikator
+# kesehatan ekosistem — check diisolasi agar tidak memunculkan warning
+# noise. Audit on-demand tetap tersedia via scripts/serena_health_check.py.
 echo ""
-echo "[9/12] Memeriksa Serena MCP Server..."
-SERENA_STATUS_CMD="$PROJECT_ROOT/scripts/serena_manager.sh"
-if [ -f "$SERENA_STATUS_CMD" ]; then
-    set +e
-    SERENA_INFO=$(bash "$SERENA_STATUS_CMD" status 2>/dev/null | tr -d '\0')
-    echo "$SERENA_INFO" | grep -q "RUNNING"
-    SERENA_ACTIVE=$?
-    set -e
-    
-    if [ $SERENA_ACTIVE -eq 0 ]; then
-        echo "  ✅ Serena MCP Server - RUNNING (Port 8009)"
-    else
-        echo "  ⚠️  Serena MCP Server - STOPPED (Opsional)"
-        WARNINGS=$((WARNINGS + 1))
-    fi
-else
-    echo "  ⚠️  serena_manager.sh tidak ditemukan. Skip Serena audit."
-    WARNINGS=$((WARNINGS + 1))
-fi
+echo "[9/12] Serena MCP Server - DIISOLIRKAN (deprecated, migrasi ke Symbol Indexer TASK-123)"
+echo "  ℹ️  Tidak lagi diperiksa otomatis. Audit on-demand: scripts/serena_health_check.py"
 
 # ── 12b. Cek Port Registry ──────────────────────────────────────────
 echo ""
@@ -427,7 +418,7 @@ if [ "$JSON_MODE" = true ]; then
   "errors": $ERRORS,
   "warnings": $WARNINGS,
   "project_root": "$PROJECT_ROOT",
-  "version": "2.3"
+  "version": "2.4"
 }
 EOF
     exit $EXIT_CODE
