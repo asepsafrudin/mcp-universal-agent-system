@@ -131,7 +131,7 @@ for env_f in ['/home/aseps/MCP/config/env/.env.core', '/home/aseps/MCP/config/en
         load_dotenv(env_f)
 
 pg_host = os.getenv('POSTGRES_HOST', 'localhost')
-pg_port = os.getenv('POSTGRES_PORT', '5432')
+pg_port = os.getenv('POSTGRES_PORT', '5433')
 pg_db = os.getenv('POSTGRES_DB', 'mcp_knowledge')
 pg_user = os.getenv('POSTGRES_USER', 'postgres')
 pg_pass = os.getenv('POSTGRES_PASSWORD', 'postgres')

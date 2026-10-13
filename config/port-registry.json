@@ -3,7 +3,7 @@
   "title": "MCP Unified Port Registry",
   "description": "Official registry of port allocations across the MCP Unified ecosystem to prevent port conflicts.",
   "version": "1.2",
-  "last_updated": "2026-10-12",
+  "last_updated": "2026-10-13",
   "allocations": [
     {
       "port": 22,
@@ -58,16 +58,16 @@
       "protocol": "tcp",
       "service": "postgresql-main",
       "owner": "root / postgres",
-      "path": "system (Docker: mcp-pg)",
-      "description": "Primary PostgreSQL database server"
+      "path": "system (Docker: mcp-postgres, image pgvector/pgvector:pg15)",
+      "description": "PostgreSQL utama WSL (db 'mcp', user 'aseps'). Dipakai tooling deployment WSL; BUKAN database yang dipakai mcp-unified."
     },
     {
       "port": 5433,
       "protocol": "tcp",
       "service": "postgresql-secondary",
       "owner": "postgres",
-      "path": "system",
-      "description": "Secondary/Local PostgreSQL database instance"
+      "path": "system (native PostgreSQL 16, /var/lib/postgresql/16/main)",
+      "description": "Database sumber mcp-unified (db 'mcp_knowledge', user 'mcp_user'). Dipilih via config/env POSTGRES_PORT=5433."
     },
     {
       "port": 6379,

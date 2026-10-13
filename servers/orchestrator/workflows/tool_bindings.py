@@ -70,7 +70,7 @@ def search_knowledge(query: str, namespace: str = "default") -> str:
         import psycopg
         db_params = {
             'host': os.getenv('POSTGRES_HOST', 'localhost'),
-            'port': int(os.getenv('POSTGRES_PORT', '5432')),
+            'port': int(os.getenv('POSTGRES_PORT', '5433')),
             'dbname': os.getenv('POSTGRES_DB', 'mcp_knowledge'),
             'user': os.getenv('POSTGRES_USER', 'mcp_user'),
             'password': os.getenv('POSTGRES_PASSWORD', ''),
@@ -101,7 +101,7 @@ def recall_memory(query: str, namespace: str = "antigravity") -> str:
         import psycopg
         db_params = {
             'host': os.getenv('POSTGRES_HOST', 'localhost'),
-            'port': int(os.getenv('POSTGRES_PORT', '5432')),
+            'port': int(os.getenv('POSTGRES_PORT', '5433')),
             'dbname': os.getenv('POSTGRES_DB', 'mcp_knowledge'),
             'user': os.getenv('POSTGRES_USER', 'mcp_user'),
             'password': os.getenv('POSTGRES_PASSWORD', ''),
@@ -132,7 +132,7 @@ def store_memory(content: str, namespace: str = "antigravity") -> str:
         import psycopg
         db_params = {
             'host': os.getenv('POSTGRES_HOST', 'localhost'),
-            'port': int(os.getenv('POSTGRES_PORT', '5432')),
+            'port': int(os.getenv('POSTGRES_PORT', '5433')),
             'dbname': os.getenv('POSTGRES_DB', 'mcp_knowledge'),
             'user': os.getenv('POSTGRES_USER', 'mcp_user'),
             'password': os.getenv('POSTGRES_PASSWORD', ''),

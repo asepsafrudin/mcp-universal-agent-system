@@ -44,9 +44,9 @@ from psycopg2.extras import RealDictCursor
 # Configuration
 DB_CONFIG = {
     "host": os.getenv("POSTGRES_SERVER", "localhost"),
-    "port": os.getenv("POSTGRES_PORT", "5432"),
-    "database": os.getenv("POSTGRES_DB", "mcp"),
-    "user": os.getenv("POSTGRES_USER", "aseps"),
+    "port": os.getenv("POSTGRES_PORT", "5433"),
+    "database": os.getenv("POSTGRES_DB", "mcp_knowledge"),
+    "user": os.getenv("POSTGRES_USER", "mcp_user"),
     "password": os.getenv("POSTGRES_PASSWORD", "")
 }
 
@@ -219,232 +219,233 @@ class LTMSync:
     
     def update_project_memories(self, tasks: Dict[str, List[Dict[str, Any]]]) -> bool:
         """Update project_memories table."""
-        """
-            # Get active tasks summary
-            active_tasks = tasks.get("active", [])
-            completed_tasks = tasks.get("completed", [])
-            
-            # Build content
-            content = {
-                "engine": "MCP Task Manager",
-                "status": "OPERATIONAL",
-                "last_sync": datetime.now().isoformat(),
-                "metrics": {
-                    "active_tasks": len(active_tasks),
-                    "completed_tasks": len(completed_tasks),
-                    "total_tasks": len(active_tasks) + len(completed_tasks)
-                },
-                "current_tasks": [
-                    f"{t['id']}: {t['title'][:50]} ({t['progress']}%)"
-                    for t in active_tasks[:5]
-                ]
-            }
-            
-            # Update database
-            self.cursor.execute("""
-                INSERT INTO project_memories (project_name, memory_type, content, updated_at)
-                VALUES ('MCP Unified Tasks', 'task_status', %s, CURRENT_TIMESTAMP)
-                ON CONFLICT (project_name) DO UPDATE SET
-                    content = EXCLUDED.content,
-                    updated_at = CURRENT_TIMESTAMP
+        # Get active tasks summary
+        active_tasks = tasks.get("active", [])
+        completed_tasks = tasks.get("completed", [])
+
+        # Build content
+        content = {
+            "engine": "MCP Task Manager",
+            "status": "OPERATIONAL",
+            "last_sync": datetime.now().isoformat(),
+            "metrics": {
+                "active_tasks": len(active_tasks),
+                "completed_tasks": len(completed_tasks),
+                "total_tasks": len(active_tasks) + len(completed_tasks)
+            },
+            "current_tasks": [
+                f"{t['id']}: {t['title'][:50]} ({t['progress']}%)"
+                for t in active_tasks[:5]
+            ]
+        }
+
+        # Update database
+        self.cursor.execute("""
+            INSERT INTO project_memories (project_name, memory_type, content, updated_at)
+            VALUES ('MCP Unified Tasks', 'task_status', %s, CURRENT_TIMESTAMP)
+            ON CONFLICT (project_name) DO UPDATE SET
+                content = EXCLUDED.content,
+                updated_at = CURRENT_TIMESTAMP
+        """, (json.dumps(content),))
+
         try:
-            
             self.conn.commit()
             print(f"✅ Updated project_memories: {len(active_tasks)} active, {len(completed_tasks)} completed")
             return True
-            
+
         except Exception as e:
             print(f"❌ Error updating project_memories: {e}")
             self.conn.rollback()
-            """
+            return False
     
     def update_ltm_memory(self, tasks: Dict[str, List[Dict[str, Any]]]) -> bool:
         """Update ltm_memory table."""
-        """
-            active_tasks = tasks.get("active", [])
-            completed_tasks = tasks.get("completed", [])
-            
-            data = {
-                "active_tasks": [
-                    {
-                        "id": t["id"],
-                        "name": t["title"][:100],
-                        "progress": t["progress"],
-                        "status": t["status"],
-                        "priority": t["priority"]
-                    }
-                    for t in active_tasks
-                ],
-                "completed_tasks": [
-                    {
-                        "id": t["id"],
-                        "name": t["title"][:100],
-                        "completed_at": t.get("updated", datetime.now().isoformat())
-                    }
-                    for t in completed_tasks[-5:]  # Last 5 completed
-                ],
-                "notes": [
-                    f"Active: {len(active_tasks)} tasks in progress",
-                    f"Completed: {len(completed_tasks)} tasks done",
-                    f"Last sync: {datetime.now().isoformat()}"
-                ],
-                "last_sync": datetime.now().isoformat()
-            }
-            
-            self.cursor.execute("""
-                INSERT INTO ltm_memory (session_id, project, status, timestamp, data)
-                VALUES ('mcp_task_sync', 'MCP Unified', 'ACTIVE', CURRENT_TIMESTAMP, %s)
-                ON CONFLICT (session_id) DO UPDATE SET
-                    project = EXCLUDED.project,
-                    status = EXCLUDED.status,
-                    timestamp = CURRENT_TIMESTAMP,
-                    data = EXCLUDED.data
+        active_tasks = tasks.get("active", [])
+        completed_tasks = tasks.get("completed", [])
+
+        data = {
+            "active_tasks": [
+                {
+                    "id": t["id"],
+                    "name": t["title"][:100],
+                    "progress": t["progress"],
+                    "status": t["status"],
+                    "priority": t["priority"]
+                }
+                for t in active_tasks
+            ],
+            "completed_tasks": [
+                {
+                    "id": t["id"],
+                    "name": t["title"][:100],
+                    "completed_at": t.get("updated", datetime.now().isoformat())
+                }
+                for t in completed_tasks[-5:]  # Last 5 completed
+            ],
+            "notes": [
+                f"Active: {len(active_tasks)} tasks in progress",
+                f"Completed: {len(completed_tasks)} tasks done",
+                f"Last sync: {datetime.now().isoformat()}"
+            ],
+            "last_sync": datetime.now().isoformat()
+        }
+
+        self.cursor.execute("""
+            INSERT INTO ltm_memory (session_id, project, status, timestamp, data)
+            VALUES ('mcp_task_sync', 'MCP Unified', 'ACTIVE', CURRENT_TIMESTAMP, %s)
+            ON CONFLICT (session_id) DO UPDATE SET
+                project = EXCLUDED.project,
+                status = EXCLUDED.status,
+                timestamp = CURRENT_TIMESTAMP,
+                data = EXCLUDED.data
+        """, (json.dumps(data),))
+
         try:
-            
             self.conn.commit()
-            print(f"✅ Updated ltm_memory: session 'mcp_task_sync'")
+            print("✅ Updated ltm_memory: session 'mcp_task_sync'")
             return True
-            
+
         except Exception as e:
             print(f"❌ Error updating ltm_memory: {e}")
             self.conn.rollback()
-            """
+            return False
     
     def update_memories(self, tasks: Dict[str, List[Dict[str, Any]]]) -> bool:
         """Update memories table."""
-        """
-            active_tasks = tasks.get("active", [])
-            
-            for task in active_tasks[:3]:  # Top 3 active tasks
-                content = f"""
+        active_tasks = tasks.get("active", [])
+
+        for task in active_tasks[:3]:  # Top 3 active tasks
+            content = f"""
 Task {task['id']}: {task['title']}
 Status: {task['status']} | Progress: {task['progress']}% | Priority: {task['priority']}
 Location: {task['path']}
-                """.strip()
-                
-                metadata = {
-                    "task_id": task["id"],
-                    "progress": task["progress"],
-                    "status": task["status"],
-                    "priority": task["priority"],
-                    "category": task["category"],
-                    "last_sync": datetime.now().isoformat()
-                }
-                
-                self.cursor.execute("""
-                    INSERT INTO memories (namespace, key, content, metadata)
-                    VALUES ('mcp_tasks', %s, %s, %s)
-                    ON CONFLICT (namespace, key) DO UPDATE SET
-                        content = EXCLUDED.content,
-                        metadata = EXCLUDED.metadata,
-                        created_at = CURRENT_TIMESTAMP
-                        """, (task["id"], content, json.dumps(metadata)))
-            
-            # Update system overview
-            system_content = f"""
-MCP Task System Overview ({datetime.now().strftime('%Y-%m-%d %H:%M')})
-Active Tasks: {len(active_tasks)}
-Completed Tasks: {len(tasks.get('completed', []))}
-Backlog: {len(tasks.get('backlog', []))}
             """.strip()
-            
+
+            metadata = {
+                "task_id": task["id"],
+                "progress": task["progress"],
+                "status": task["status"],
+                "priority": task["priority"],
+                "category": task["category"],
+                "last_sync": datetime.now().isoformat()
+            }
+
             self.cursor.execute("""
                 INSERT INTO memories (namespace, key, content, metadata)
-                VALUES ('mcp_system', 'task_overview', %s, %s)
+                VALUES ('mcp_tasks', %s, %s, %s)
                 ON CONFLICT (namespace, key) DO UPDATE SET
                     content = EXCLUDED.content,
                     metadata = EXCLUDED.metadata,
                     created_at = CURRENT_TIMESTAMP
+                    """, (task["id"], content, json.dumps(metadata)))
+
+        # Update system overview
+        system_content = f"""
+MCP Task System Overview ({datetime.now().strftime('%Y-%m-%d %H:%M')})
+Active Tasks: {len(active_tasks)}
+Completed Tasks: {len(tasks.get('completed', []))}
+Backlog: {len(tasks.get('backlog', []))}
+        """.strip()
+
+        self.cursor.execute("""
+            INSERT INTO memories (namespace, key, content, metadata)
+            VALUES ('mcp_system', 'task_overview', %s, %s)
+            ON CONFLICT (namespace, key) DO UPDATE SET
+                content = EXCLUDED.content,
+                metadata = EXCLUDED.metadata,
+                created_at = CURRENT_TIMESTAMP
+        """, (system_content, json.dumps({"last_sync": datetime.now().isoformat()})))
+
         try:
-            
             self.conn.commit()
             print(f"✅ Updated memories: {len(active_tasks)} task records")
             return True
-            
+
         except Exception as e:
             print(f"❌ Error updating memories: {e}")
             self.conn.rollback()
-            """
+            return False
     
     def quick_sync(self, tasks: Dict[str, List[Dict[str, Any]]]) -> bool:
         """Quick sync - update only essential data."""
-        """
-            # Update only ltm_memory dengan data minimal
-            active_tasks = tasks.get("active", [])
-            
-            data = {
-                "active_count": len(active_tasks),
-                "top_task": active_tasks[0]["title"] if active_tasks else "None",
-                "last_sync": datetime.now().isoformat()
-            }
-            
-            self.cursor.execute("""
-                UPDATE ltm_memory 
-                SET data = data || %s::jsonb,
-                    timestamp = CURRENT_TIMESTAMP
-                WHERE session_id = 'mcp_task_sync'
+        # Update only ltm_memory dengan data minimal
+        active_tasks = tasks.get("active", [])
+
+        data = {
+            "active_count": len(active_tasks),
+            "top_task": active_tasks[0]["title"] if active_tasks else "None",
+            "last_sync": datetime.now().isoformat()
+        }
+
+        self.cursor.execute("""
+            UPDATE ltm_memory 
+            SET data = data || %s::jsonb,
+                timestamp = CURRENT_TIMESTAMP
+            WHERE session_id = 'mcp_task_sync'
+        """, (json.dumps(data),))
+
         try:
-            
             self.conn.commit()
-            print(f"✅ Quick sync completed")
+            print("✅ Quick sync completed")
             return True
-            
+
         except Exception as e:
             print(f"❌ Error quick sync: {e}")
             self.conn.rollback()
-            """
+            return False
     
     def verify_sync(self) -> bool:
         """Verifikasi konsistensi data LTM."""
-        """
-            checks = []
-            
-            # Check project_memories
-            self.cursor.execute("""
-                SELECT COUNT(*) as count FROM project_memories 
-                WHERE project_name = 'MCP Unified Tasks'
-                """)
-            result = self.cursor.fetchone()
-            checks.append(("project_memories", result["count"] > 0))
-            
-            # Check ltm_memory
-            self.cursor.execute("""
-                SELECT COUNT(*) as count FROM ltm_memory 
-                WHERE session_id = 'mcp_task_sync'
-                """)
-            result = self.cursor.fetchone()
-            checks.append(("ltm_memory", result["count"] > 0))
-            
-            # Check memories
-            self.cursor.execute("""
-                SELECT COUNT(*) as count FROM memories 
-                WHERE namespace = 'mcp_tasks'
-                """)
-            result = self.cursor.fetchone()
-            checks.append(("memories (mcp_tasks)", result["count"] > 0))
-            
-            # Check last update time
-            self.cursor.execute("""
-                SELECT MAX(updated_at) as last_update FROM project_memories
-                WHERE project_name = 'MCP Unified Tasks'
+        checks = []
+
+        # Check project_memories
+        self.cursor.execute("""
+            SELECT COUNT(*) as count FROM project_memories 
+            WHERE project_name = 'MCP Unified Tasks'
+            """)
+        result = self.cursor.fetchone()
+        checks.append(("project_memories", result["count"] > 0))
+
+        # Check ltm_memory
+        self.cursor.execute("""
+            SELECT COUNT(*) as count FROM ltm_memory 
+            WHERE session_id = 'mcp_task_sync'
+            """)
+        result = self.cursor.fetchone()
+        checks.append(("ltm_memory", result["count"] > 0))
+
+        # Check memories
+        self.cursor.execute("""
+            SELECT COUNT(*) as count FROM memories 
+            WHERE namespace = 'mcp_tasks'
+            """)
+        result = self.cursor.fetchone()
+        checks.append(("memories (mcp_tasks)", result["count"] > 0))
+
+        # Check last update time
+        self.cursor.execute("""
+            SELECT MAX(updated_at) as last_update FROM project_memories
+            WHERE project_name = 'MCP Unified Tasks'
+        """)
+
         try:
             result = self.cursor.fetchone()
             last_update = result["last_update"]
-            
+
             print("\n📊 LTM Sync Verification:")
             print("-" * 40)
             for name, status in checks:
                 icon = "✅" if status else "❌"
                 print(f"{icon} {name}: {'OK' if status else 'MISSING'}")
-            
+
             if last_update:
                 print(f"\n🕐 Last update: {last_update}")
-            
+
             return all(status for _, status in checks)
-            
+
         except Exception as e:
             print(f"❌ Error verifying sync: {e}")
-            """
+            return False
 
 
 def main():
