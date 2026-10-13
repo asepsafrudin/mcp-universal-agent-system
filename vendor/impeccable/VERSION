@@ -1,0 +1,10 @@
+# Impeccable engine — pinned provenance (TASK-188 Fase 1)
+# Sumber upstream : https://github.com/pbakaus/impeccable (Apache-2.0)
+npm_platform_package=@impeccable/cli-linux-x64@0.1.14
+tarball_url=https://registry.npmjs.org/@impeccable/cli-linux-x64/-/cli-linux-x64-0.1.14.tgz
+engine_version=4.0.0
+binary_sha256=3d31ec1a664ac35c815ea1d7c10abad1155ce364d0f461157eb837a34368efb6
+tarball_sha256=246a35ffa0cc76f69ef5ccaea822d08b9444a6a9ba62af84c80c8420ddc03cf1
+arch=linux-x64
+runtime_deps=none (static-pie ELF, no node, no cargo)
+vendored=2026-10-13
