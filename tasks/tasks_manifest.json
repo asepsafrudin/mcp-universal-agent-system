@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T07:41:48+07:00",
+  "last_updated": "2026-10-13T07:43:48+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -284,12 +284,6 @@
       "id": "TASK-170",
       "title": "TASK-170: Tool `git_write` (commit/branch/push/PR) dengan Guardrails",
       "file": "tasks/04_backlog/TASK-170-tool-git-write-guardrails.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-171",
-      "title": "TASK-171: Tool `edit_file_patch` (apply-diff/search-replace non-destruktif)",
-      "file": "tasks/04_backlog/TASK-171-tool-edit-file-patch.md",
       "progress": ""
     },
     {
@@ -784,6 +778,12 @@
       "id": "TASK-168",
       "title": "TASK-168: Tool `dependency_install` (pip/npm/pnpm) dengan Sandbox & No-Sudo",
       "file": "tasks/02_completed/TASK-168-tool-dependency-install.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-171",
+      "title": "TASK-171: Tool `edit_file_patch` (apply-diff/search-replace non-destruktif)",
+      "file": "tasks/02_completed/TASK-171-tool-edit-file-patch.md",
       "progress": ""
     }
   ],
