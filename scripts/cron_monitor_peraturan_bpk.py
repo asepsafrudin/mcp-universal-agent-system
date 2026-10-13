@@ -37,6 +37,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 if str(REPO_ROOT / "core" / "mcp-unified") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
+if str(REPO_ROOT / "services" / "ai-orchestrator") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "services" / "ai-orchestrator"))
 
 from scripts.load_env import load_env
 load_env(verbose=False)
@@ -45,7 +47,7 @@ load_env(verbose=False)
 STATE_FILE = REPO_ROOT / "storage" / "admin_data" / "peraturan_bpk_state.json"
 PDF_DIR    = REPO_ROOT / "storage" / "documents" / "peraturan_bpk"
 LOG_FILE   = REPO_ROOT / "logs" / "cron_monitor_peraturan_bpk.log"
-NAMESPACE  = "legal_regulations_2025_2026"
+NAMESPACE  = "puu:regulasi:pencari"
 
 # Setup Logger & Dirs
 LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -138,37 +140,56 @@ class PeraturanBPKMonitor:
             return ""
 
     def search_regulations(self, year: int) -> List[Dict[str, str]]:
-        """Mencari daftar regulasi yang terbit pada tahun target."""
-        url = f"https://peraturan.bpk.go.id/Search?tahun={year}"
-        logger.info(f"Scanning portal BPK untuk tahun {year}: {url}")
-        html = self._fetch_html(url)
-        if not html:
-            return []
-
-        if BeautifulSoup is None:
-            return []
-
-        soup = BeautifulSoup(html, "html.parser")
-        items = []
+        """Mencari daftar regulasi yang terbit pada tahun target (Mendukung Deep Pagination)."""
+        base_urls = [
+            f"https://peraturan.bpk.go.id/Search?tahun={year}",
+            f"https://peraturan.bpk.go.id/Search?q=Peraturan+Menteri&tahun={year}"
+        ]
+        
+        all_items = []
         seen_hrefs = set()
 
-        for a in soup.find_all("a", href=True):
-            href = a["href"]
-            if "/Details/" in href and href not in seen_hrefs:
-                seen_hrefs.add(href)
-                title = a.get_text(strip=True)
-                if len(title) > 3:
-                    reg_id = href.strip("/").split("/")[1] if len(href.strip("/").split("/")) > 1 else href
-                    full_url = f"https://peraturan.bpk.go.id{href if href.startswith('/') else '/' + href}"
-                    items.append({
-                        "id": reg_id,
-                        "title": title,
-                        "url": full_url,
-                        "year": year
-                    })
+        for base_url in base_urls:
+            page = 1
+            while True:
+                url = f"{base_url}&p={page}"
+                logger.info(f"Scanning portal BPK tahun {year} (Hal {page}): {url}")
+                html = self._fetch_html(url)
+                if not html or BeautifulSoup is None:
+                    break
 
-        logger.info(f"Ditemukan {len(items)} regulasi pada halaman pencarian tahun {year}")
-        return items
+                soup = BeautifulSoup(html, "html.parser")
+                detail_links_count = 0
+                new_items_count = 0
+                
+                for a in soup.find_all("a", href=True):
+                    href = a["href"]
+                    if "/Details/" in href:
+                        detail_links_count += 1
+                        if href not in seen_hrefs:
+                            seen_hrefs.add(href)
+                            new_items_count += 1
+                            title = a.get_text(strip=True)
+                            if len(title) > 3:
+                                reg_id = href.strip("/").split("/")[1] if len(href.strip("/").split("/")) > 1 else href
+                                full_url = f"https://peraturan.bpk.go.id{href if href.startswith('/') else '/' + href}"
+                                all_items.append({
+                                    "id": reg_id,
+                                    "title": title,
+                                    "url": full_url,
+                                    "year": year
+                                })
+
+                # Berhenti jika: halaman kosong, seluruh item duplikat, atau batas wajar
+                # (mencegah infinite loop & base_url kedua yang hasilnya duplikat penuh)
+                if detail_links_count == 0 or new_items_count == 0 or page >= 100:
+                    break
+                    
+                page += 1
+                time.sleep(1) # Jeda ringan anti-rate-limit
+
+        logger.info(f"Total Ditemukan: {len(all_items)} regulasi unik pada tahun {year}")
+        return all_items
 
     def extract_regulation_detail(self, item: Dict[str, Any]) -> Dict[str, Any]:
         """Mengekstrak informasi mendalam dari halaman detail regulasi."""
@@ -330,7 +351,7 @@ class PeraturanBPKMonitor:
             )
             dur = round(time.time() - t0, 2)
             if res_6d.get("success") and res_6d.get("analysis_6d"):
-                return res_6d["analysis_6d"], res_6d.get("model_used", model_used), dur
+                return res_6d["analysis_6d"], res_6d.get("model_used", "vane_fallback"), dur
         except Exception as e:
             logger.warning(f"Synthesis failed for {detail.get('id')}: {e}")
 
@@ -357,26 +378,22 @@ class PeraturanBPKMonitor:
         )[:1000]
 
         try:
-            from memory.longterm import memory_save
-            import asyncio
-            asyncio.run(memory_save(
-                key=f"bpk_reg:{reg_id}",
-                content=content,
-                metadata={
-                    "source": "peraturan_bpk_cron",
-                    "year": year,
-                    "reg_id": reg_id,
-                    "url": detail.get("url"),
-                    "pdf_url": detail.get("pdf_url"),
-                    "pdf_pages": pdf_info.get("page_count", 0),
-                    "timestamp": datetime.now().isoformat()
-                },
-                namespace=NAMESPACE
-            ))
-            logger.info(f"Saved to pgvector namespace '{NAMESPACE}': {title[:50]}...")
-        except Exception as e:
-            logger.warning(f"pgvector save skipped: {e}")
+            from memory.native_memory_client import memory_client
+            
+            # Tambahkan metadata ke dalam konten agar terkandung saat dikuantisasi
+            content_with_meta = content + f"\n\nSource: peraturan_bpk_cron, Reg_ID: {reg_id}, PDF_Pages: {pdf_info.get('page_count', 0)}"
 
+            memory_client.remember_sync(
+                content=content_with_meta,
+                agent_name="regulasi_pencari",
+                importance=0.9,
+                namespace=NAMESPACE
+            )
+            logger.info(f"Saved via MemForge Native namespace '{NAMESPACE}': {title[:50]}...")
+        except Exception as e:
+            logger.warning(f"MemForge Native save skipped: {e}")
+
+        time.sleep(1.5) # Prevent connection pool exhaustion when inserting batch
         return round(time.time() - t0, 2)
 
     def send_telegram_alert(self, detail: Dict[str, Any], summary: str):
