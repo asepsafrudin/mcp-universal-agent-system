@@ -111,9 +111,44 @@ grep -rInE 'postgresql://[a-z_]+:[^@]+@' --include='*.py' . \
 
 Rekomendasi: **Opsi A** dipadukan TASK-138 (patch keamanan bersama), sambil mengadopsi dari repo publik hanya tiga hal yang benar-benar bernilai: `servers/document/`, pola spesifikasi task `tasks/01-10_*.md`, dan blueprint MAF/SemIf/Hindsight **tanpa** kode stub-nya.
 
+> **UPDATE 2026-09-30:** Opsi A telah dieksekusi. Lihat §10 di bawah.
+
 ## 9. Referensi
 
 - Epic tindak lanjut: [TASK-135](../../tasks/04_backlog/TASK-135-lineage-hardening-epic.md)
 - Audit sebelumnya (scope 2 repo): [TASK-090](../../tasks/04_backlog/TASK-090-rag-retrieval-hardening-epic.md), [TASK-091](../../tasks/02_completed/TASK-091-secrets-purge-repo-hygiene.md)
 - Kebijakan kredensial: [SECURITY_NOTICE.md](../00-meta/SECURITY_NOTICE.md)
 - Aturan operasional agent: [02-agent-operational-rules.md](../00-meta/02-agent-operational-rules.md)
+
+---
+
+## 10. Serena Decommissioned — Document Server Now Hub-Native (2026-09-30)
+
+### Keputusan
+Serena service **dihapus** dari ekosistem hub. Semua fungsi yang bernilai telah dimigrasikan ke komponen hub-native.
+
+### Komponen yang Dimigrasikan
+
+| Sumber Serena | Target Hub-Native | Status |
+|---|---|---|
+| `servers/document/` (OCR + PDF) | `servers/document/tools/` → didaftarkan di `core/mcp-unified/core/bootstrap.py` (§5k1) via `servers.base.discover_tools` | ✅ Aktif |
+| Instance pool + status tool | Dihapus — tidak diperlukan karena document tools berjalan in-process di orchestrator | ✅ Dihapus |
+| SSE endpoint remote (Colab) | Dihapus — RunPod serverless OCR menggantikan kebutuhan GPU remote | ✅ Dihapus |
+
+### Artefak yang Didecommission
+
+| Artefak | Tindakan |
+|---|---|
+| `core/mcp-unified/tools/serena/` (serena_status_tool, instance_pool) | Import dihapus dari `tools/__init__.py` |
+| Crontab entry `uv run serena-mcp-server` (Jumat 21:00) | Dihapus dari crontab system + `config/cron-registry.json` |
+| `config/local/blackbox_mcp_settings.json` entry `serena` | Dihapus |
+| `config/env/.env.core` PYTHONPATH entry `connectors/services/serena/src` | Dihapus |
+| `config/env/.env.ai` `SERENA_API_TOKEN` + `SERENA_SSE_URL` | Di-comment (deprecated) |
+| `.serena/` config dirs | Tetap di-preserve (tidak mengganggu operasi) |
+| `deployments/services/serena/` | Tetap di-preserve sebagai arsip referensi |
+
+### Dampak
+- **Tidak ada breaking change** pada AI Orchestrator, WhatsApp bot, atau dashboard.
+- Document tools (`ocr_extract_text`, `ocr_parse_document`) kini berjalan in-process saat `initialize_all_components()` dipanggil, menghilangkan overhead network hop ke Serena instance.
+- Port 9121/24282 yang sebelumnya dialokasikan Serena kini bebas.
+

@@ -2,7 +2,7 @@
 
 > **Folder Sumber Google Drive:** [Sarmak Pemerintah Daerah (ID: `1Me3rq8ofC9ft5YcGCKQTv7Sn4-aZ3GCm`)](https://drive.google.com/drive/folders/1Me3rq8ofC9ft5YcGCKQTv7Sn4-aZ3GCm)  
 > **Direktori Penyimpanan Lokal:** [`/home/aseps/MCP/storage/reports/gdrive_materi_uu23/Sarmak Pemerintah Daerah/`](file:///home/aseps/MCP/storage/reports/gdrive_materi_uu23/Sarmak%20Pemerintah%20Daerah/)  
-> **Terakhir Diperbarui:** 21 September 2026  
+> **Terakhir Diperbarui:** 12 October 2026  
 > **Total Entitas Pemda:** 16 Daerah (6 Provinsi, 6 Kabupaten, 4 Kota)  
 > **Total Berkas Otentik:** 19 Berkas (17 PDF, 2 DOCX)  
 > **Status Integritas:** 100% Terverifikasi SHA-256 Checksum
@@ -51,3 +51,4 @@
 - Master Relasi Lengkap: [`/home/aseps/MCP/storage/reports/master_index_relasi_pemda_gdrive.json`](file:///home/aseps/MCP/storage/reports/master_index_relasi_pemda_gdrive.json)
 - Index Korespondensi: [`/home/aseps/MCP/storage/reports/index_sarmak_daerah.json`](file:///home/aseps/MCP/storage/reports/index_sarmak_daerah.json)
 - Grand Master DIM Daerah (7 Pilar): [`/home/aseps/MCP/storage/reports/master_dim_pemda_uu23.json`](file:///home/aseps/MCP/storage/reports/master_dim_pemda_uu23.json)
+- Konsumen Frontend & Kontrak API: [`docs/02-architecture/19-korespondensi-dim-daerah-frontend.md`](../02-architecture/19-korespondensi-dim-daerah-frontend.md)

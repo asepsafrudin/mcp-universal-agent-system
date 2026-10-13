@@ -7,7 +7,7 @@
 ## Root Cause yang Ditemukan
 1. **Editable Package Path Shadowing**: Instalasi pip editable (`mcp-unified` di `/home/aseps/MCP/mcp-unified`) membayangi modul di bawah `/home/aseps/MCP/core/mcp-unified` karena berkas `.pth` bawaan virtual environment.
 2. **Hardcoded sys.path inserts**: Ada module (misalnya `ai_semantic_analyzer.py` dan `performance_optimization.py`) yang melakukan `sys.path.insert(0, '/home/aseps/MCP/mcp-unified')` secara langsung di module-level, sehingga meracuni `sys.path` kembali saat proses *discovery* melintasi module tersebut.
-3. **Missing Package Init Files**: Kurangnya berkas `__init__.py` di beberapa folder krusial (`plugins/tools/`, `integrations/korespondensi/`, `skills/monitoring/`, dll.) yang mencegah import sub-modul yang valid ketika berada di lingkungan systemd.
+3. **Missing Package Init Files**: Kurangnya berkas `__init__.py` di beberapa folder krusial (`plugins/tools/`, `legacy_korespondensi_integration/`, `skills/monitoring/`, dll.) yang mencegah import sub-modul yang valid ketika berada di lingkungan systemd.
 
 ## Perbaikan yang Dilakukan
 | File / Aksi | Deskripsi Perubahan |

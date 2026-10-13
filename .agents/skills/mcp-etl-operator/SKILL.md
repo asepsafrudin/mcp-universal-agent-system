@@ -167,7 +167,7 @@ google-auth-oauthlib
 ### Korespondensi Integration Module
 Pipeline ETL korespondensi menggunakan utilities dari core:
 ```python
-from integrations.korespondensi.utils import (
+from legacy_korespondensi_integration.utils import (
     extract_puu_received_date,
     determine_refined_status
 )
