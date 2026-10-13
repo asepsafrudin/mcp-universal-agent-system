@@ -21,22 +21,23 @@ Ada ketidakcocokan antara nama tool yang diharapkan kode dan nama yang benar-ben
 
 - [x] Perbaiki ketidakcocokan `semantic_*` di `code_agent.py` → `semantic_analyze_file`, `find_references`, `get_code_context` (selaras registry).
 - [x] Test regresi sumber: nama usang tidak ada lagi; nama benar hadir (CI-friendly, tanpa jaringan).
-- [ ] (sebagian) Verifikasi whitelist terhadap **registry live** — yang dilakukan = scan sumber (bukan registry runtime).
-- [ ] (ditunda) Audit seluruh modul bridge (`registry_bridge.py` dkk) — belum menyeluruh.
-- [ ] (ditunda) Bersihkan anomali env-var nama pada `semantic_tools.py` + urutan `import os`/docstring.
+- [x] Verifikasi whitelist terhadap **registry live**: nama `semantic_*` hadir di `tools.base.tool_registry` (in-process) dan kini dijembatani ke `execution.registry`.
+- [x] Audit modul bridge (terbatas grup **coding/filesystem**): ditemukan **gap** — `tools/code/semantic_tools.py` (class-based) tak ter-expose ke `execution.registry`; ditutup via `tools/code/semantic_bridge.py` + wiring `bootstrap.py`/`server.py`.
+- [x] Bersihkan anomali env-var nama pada `semantic_tools.py` + urutan `import`/docstring.
 
 ## Catatan Implementasi (deviasi jujur)
 
-- Perbaikan difokuskan pada **ketidakcocokan nama `semantic_*`** (temuan utama) + guard regresi sumber.
-- Audit bridge menyeluruh & kerapian `semantic_tools.py` = **item lanjutan**.
+- `execution/discovery.py` hanya memindai `plugins/`, `execution/tools/`, `memory/`, `intelligence/`, `messaging/` — **bukan `tools/`**. Jadi **semua** tool class-based di `tools/**` butuh bridge eksplisit; audit ini menutup grup coding (semantic), grup lain (office/media/admin) menyusul bila perlu.
+- `semantic_tools.py`: 5 lint **E402 pra-existing** (import setelah `sys.path.insert`) — sengaja tidak diubah.
+- `semantic_bridge.py`: `ai_semantic_analyze` hanya terdaftar bila AI analyzer tersedia (degradasi anggun).
 
 ## Subtasks
 
 - [x] 175-A: Inventarisasi nama tool yang dirujuk `code_agent.py` vs registry.
 - [x] 175-B: Selaraskan nama `semantic_*` di `code_agent.py`.
-- [ ] 175-C: (ditunda) Audit & lengkapi coverage bridge registry.
+- [x] 175-C: Audit & lengkapi coverage bridge (grup coding) — `tools/code/semantic_bridge.py` + wiring bootstrap/server.
 - [x] 175-D: Test konsistensi nama (regresi sumber).
-- [ ] 175-E: (ditunda) Rapikan anomali env-var & docstring `semantic_tools.py`.
+- [x] 175-E: Rapikan anomali env-var nama & docstring/import `semantic_tools.py`.
 
 ## Dependensi
 
@@ -64,3 +65,4 @@ Ada ketidakcocokan antara nama tool yang diharapkan kode dan nama yang benar-ben
 |---------|--------|------|---------|
 | 2026-10-12 | BACKLOG | Command Code Agent | Task dibuat dari audit Epic TASK-164 (temuan G10) |
 | 2026-10-12 | COMPLETED | Command Code Agent | Selaraskan 3 nama `semantic_*` di `code_agent.py` + test regresi sumber (7 test gabungan TASK-175/176). Item lanjutan (audit bridge, docstring semantic_tools) dicatat. Bukti: `tasks/05_status_reports/TASK-175-status.md` |
+| 2026-10-13 | COMPLETED | Command Code Agent | 175-C: temukan & tutup gap bridge semantic (`tools/code/semantic_bridge.py` + wiring bootstrap/server). 175-E: rapikan env-var nama & docstring/import `semantic_tools.py`. 175-C/175-E tuntas. |
