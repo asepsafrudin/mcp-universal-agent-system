@@ -1,7 +1,6 @@
 # TASK-136: Rotasi & Penghapusan Kredensial dari LTM Publik dan Ruang Kerja
 
-## Status
-⏸ BLOCKED
+**Status:** ACTIVE 🟡
 
 ## Ringkasan
 Task ini menyelesaikan rotasi password `mcp_user` di hub dan penghapusan semua kredensial sensitif dari LTM publik (cache) dan ruang kerja lokal. Task ini **hanya bisa dilakukan setelah** `mcp_user` password dirotasi di hub, karena kita harus memastikan bahwa kredensial baru tidak lagi terkait dengan data publik.

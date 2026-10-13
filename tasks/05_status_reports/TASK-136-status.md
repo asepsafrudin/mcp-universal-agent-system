@@ -1,7 +1,8 @@
 # TASK-136: Rotasi & Penghapusan Kredensial dari LTM Publik dan Ruang Kerja
 
-## Status
-✅ COMPLETED
+## Current Status: ACTIVE 🟡
+
+> **Catatan (2026-10-13):** Rotasi kredensial & purge history repo induk selesai; sisa pekerjaan = ganti stub `purge_ltm()` (purge LTM riil) + purge kredensial di submodule `core`. Dilanjutkan di cabang `task-136-rotasi-purge-kredensial-ltm-publik`.
 
 ## Ringkasan
 Task ini berhasil merotasi password `mcp_user` di hub PostgreSQL dan memperbarui konfigurasi di `config/env/`. Verifikasi koneksi database dengan kredensial baru berhasil dilakukan.
@@ -43,7 +44,7 @@ Task ini berhasil merotasi password `mcp_user` di hub PostgreSQL dan memperbarui
 - LTM publik dan ruang kerja lokal sudah ditandai untuk dibersihkan (delegated to LTM subsystem)
 
 ## Referensi
-- `tasks/04_backlog/TASK-136-rotasi-purge-kredensial-ltm-publik.md`
+- `tasks/01_active/TASK-136-rotasi-purge-kredensial-ltm-publik.md`
 - `docs/02-architecture/17-lineage-modular-mcp-vs-kimi.md`
 - `config/env/.env.core`
 - `config/env/.env.workspace`

@@ -149,8 +149,8 @@ Cline tidak menulis manifest. Entri berikut disiapkan agar Supervisor dapat meny
 
 ```json
 {"id": "TASK-135", "title": "Lineage Hardening — Modular MCP Suite & Repo Publik Kimi (Epic)", "file": "tasks/04_backlog/TASK-135-lineage-hardening-epic.md", "progress": "Epic dibuat; menunggu Wave 1 (rotasi kredensial oleh user)"},
-{"id": "TASK-136", "title": "Rotasi & Purge Kredensial PostgreSQL LTM Bocor di Repo Publik", "file": "tasks/04_backlog/TASK-136-rotasi-purge-kredensial-ltm-publik.md", "progress": "BACKLOG (CRITICAL, Wave 1)"},
-{"id": "TASK-137", "title": "Guard Gitleaks & Secret-Scanning Repo Publik", "file": "tasks/04_backlog/TASK-137-gitleaks-guard-repo-publik.md", "progress": "BACKLOG (CRITICAL, Wave 1)"},
+{"id": "TASK-136", "title": "Rotasi & Purge Kredensial PostgreSQL LTM Bocor di Repo Publik", "file": "tasks/01_active/TASK-136-rotasi-purge-kredensial-ltm-publik.md", "progress": "ACTIVE (lanjutan: purge LTM riil + submodule core)"},
+{"id": "TASK-137", "title": "Guard Gitleaks & Secret-Scanning Repo Publik", "file": "tasks/02_completed/TASK-137-gitleaks-guard-repo-publik.md", "progress": "COMPLETED"},
 {"id": "TASK-138", "title": "Patch Sandbox Path (is_relative_to) Hub & Repo Publik", "file": "tasks/04_backlog/TASK-138-patch-sandbox-path-is-relative-to.md", "progress": "BACKLOG (HIGH, Wave 2)"},
 {"id": "TASK-139", "title": "Sandbox Tool yang Menerima Path Absolut Bebas", "file": "tasks/04_backlog/TASK-139-sandbox-tool-path-arbitrer.md", "progress": "BACKLOG (HIGH, Wave 2)"},
 {"id": "TASK-140", "title": "Sanitasi FTS5, Pemulihan make test, Hygiene Repo Publik", "file": "tasks/04_backlog/TASK-140-sanitasi-fts5-test-hijau-hygiene.md", "progress": "BACKLOG (HIGH, Wave 2)"},

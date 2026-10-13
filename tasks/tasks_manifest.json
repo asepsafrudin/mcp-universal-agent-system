@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T07:54:32+07:00",
+  "last_updated": "2026-10-13T09:45:06+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -18,6 +18,12 @@
       "id": "TASK-115",
       "title": "TASK-115: Foundation & Shared Infra for Modular MCP",
       "file": "tasks/01_active/TASK-115-modular-foundation.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-136",
+      "title": "TASK-136: Rotasi & Penghapusan Kredensial dari LTM Publik dan Ruang Kerja",
+      "file": "tasks/01_active/TASK-136-rotasi-purge-kredensial-ltm-publik.md",
       "progress": ""
     },
     {
@@ -134,18 +140,6 @@
       "id": "TASK-135",
       "title": "TASK-135: Lineage Hardening — Modular MCP Suite & Repo Publik `multiple-mcp-server-by-kimi` (Epic)",
       "file": "tasks/04_backlog/TASK-135-lineage-hardening-epic.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-136",
-      "title": "TASK-136: Rotasi & Penghapusan Kredensial dari LTM Publik dan Ruang Kerja",
-      "file": "tasks/04_backlog/TASK-136-rotasi-purge-kredensial-ltm-publik.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-137",
-      "title": "TASK-137: Guard Gitleaks & Secret-Scanning pada Repo Publik Lineage",
-      "file": "tasks/04_backlog/TASK-137-gitleaks-guard-repo-publik.md",
       "progress": ""
     },
     {
@@ -655,6 +649,12 @@
       "progress": ""
     },
     {
+      "id": "TASK-137",
+      "title": "TASK-137: Guard Gitleaks & Secret-Scanning pada Repo Publik Lineage",
+      "file": "tasks/02_completed/TASK-137-gitleaks-guard-repo-publik.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-138",
       "title": "TASK-138: Patch Sandbox Path (`is_relative_to`) di Hub & Repo Publik Lineage",
       "file": "tasks/02_completed/TASK-138-patch-sandbox-path-is-relative-to.md",
@@ -739,6 +739,12 @@
       "progress": ""
     },
     {
+      "id": "TASK-177",
+      "title": "TASK-177: Rekonsiliasi ID Duplikat, Reklasifikasi Task Stale, & Sinkronisasi Manifest",
+      "file": "tasks/02_completed/TASK-177-rekonsiliasi-id-duplikat-reklasifikasi.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-178",
       "title": "TASK-178: Phase 8 - Advanced Orchestration & Soft Launch Preparation",
       "file": "tasks/02_completed/TASK-178-phase8-complete.md",
@@ -784,12 +790,6 @@
       "id": "TASK-187",
       "title": "TASK-187: Modular Prompt System (core/balanced/complete)",
       "file": "tasks/02_completed/TASK-187-improve-mcp-server-quality.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-177",
-      "title": "TASK-177: Rekonsiliasi ID Duplikat, Reklasifikasi Task Stale, & Sinkronisasi Manifest",
-      "file": "tasks/02_completed/TASK-177-rekonsiliasi-id-duplikat-reklasifikasi.md",
       "progress": ""
     }
   ],

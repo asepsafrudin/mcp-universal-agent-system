@@ -1,7 +1,6 @@
 # TASK-137: Guard Gitleaks & Secret-Scanning pada Repo Publik Lineage
 
-## Status
-⏸ BLOCKED
+**Status:** COMPLETED ✅
 
 ## Ringkasan
 Task ini mencegah kebocoran kredensial berikutnya di repo publik `multiple-mcp-server-by-kimi` dengan menerapkan sistem pencegahan otomatis. Task ini **hanya bisa dilakukan setelah** TASK-136 selesai, karena kita harus memastikan bahwa kredensial yang sudah bocor telah dirotasi dan dihapus.
@@ -20,7 +19,7 @@ Task ini mencegah kebocoran kredensial berikutnya di repo publik `multiple-mcp-s
 
 ## Referensi
 - `tasks/04_backlog/TASK-135-lineage-hardening-epic.md`
-- `tasks/04_backlog/TASK-136-rotasi-purge-kredensial-ltm-publik.md`
+- `tasks/01_active/TASK-136-rotasi-purge-kredensial-ltm-publik.md`
 - `docs/02-architecture/17-lineage-modular-mcp-vs-kimi.md`
 - `.gitleaks.toml`
 - `.pre-commit-config.yaml`

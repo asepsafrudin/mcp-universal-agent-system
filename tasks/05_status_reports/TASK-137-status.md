@@ -1,7 +1,6 @@
 # TASK-137: Guard Gitleaks & Secret-Scanning pada Repo Publik Lineage
 
-## Status
-✅ COMPLETED
+## Current Status: COMPLETED
 
 ## Ringkasan
 Task ini berhasil memasang sistem pencegahan otomatis untuk kebocoran kredensial di repo publik `multiple-mcp-server-by-kimi`. Setelah TASK-136 selesai (rotasi + purge), TASK-137 ajoute tindakan preventif dengan gitleaks guard.
@@ -38,7 +37,7 @@ Task ini berhasil memasang sistem pencegahan otomatis untuk kebocoran kredensial
 - CI gate akan memblokir push/PR yang mengandung credential patterns
 
 ## Referensi
-- `tasks/04_backlog/TASK-137-gitleaks-guard-repo-publik.md`
+- `tasks/02_completed/TASK-137-gitleaks-guard-repo-publik.md`
 - `docs/02-architecture/17-lineage-modular-mcp-vs-kimi.md`
 - `/home/aseps/reviews/multiple-mcp-server-by-kimi/.gitleaks.toml`
 - `/home/aseps/reviews/multiple-mcp-server-by-kimi/.pre-commit-config.yaml`
