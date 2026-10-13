@@ -1,6 +1,6 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-10-13 10:48:48  
+**Generated:** 2026-10-13 10:52:13  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
@@ -50,7 +50,6 @@ TASK LIST
   TASK-161: satria generate draft naskah tool
   TASK-162: satria dashboard observabilitas feedback
   TASK-164: fullstack agentic coding readiness epic
-  TASK-170: tool git write guardrails
 
 🔨 ACTIVE:
   TASK-108: waha to baileys migration
@@ -135,6 +134,7 @@ TASK LIST
   TASK-167: tool run tests
   TASK-168: tool dependency install
   TASK-169: tool build lint format
+  TASK-170: tool git write guardrails
   TASK-171: tool edit file patch
   TASK-172: wiring fullstack workflow mcp
   TASK-173: packaging smolagents deps
