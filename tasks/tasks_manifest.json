@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T07:39:27+07:00",
+  "last_updated": "2026-10-13T07:41:48+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -278,12 +278,6 @@
       "id": "TASK-164",
       "title": "TASK-164: Kesiap-siagaan Fullstack Agentic Coding di MCP Unified (Epic)",
       "file": "tasks/04_backlog/TASK-164-fullstack-agentic-coding-readiness-epic.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-168",
-      "title": "TASK-168: Tool `dependency_install` (pip/npm/pnpm) dengan Sandbox & No-Sudo",
-      "file": "tasks/04_backlog/TASK-168-tool-dependency-install.md",
       "progress": ""
     },
     {
@@ -784,6 +778,12 @@
       "id": "TASK-169",
       "title": "TASK-169: Tool `build_and_lint` (ruff/black/eslint/prettier/tsc/vite build)",
       "file": "tasks/02_completed/TASK-169-tool-build-lint-format.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-168",
+      "title": "TASK-168: Tool `dependency_install` (pip/npm/pnpm) dengan Sandbox & No-Sudo",
+      "file": "tasks/02_completed/TASK-168-tool-dependency-install.md",
       "progress": ""
     }
   ],
