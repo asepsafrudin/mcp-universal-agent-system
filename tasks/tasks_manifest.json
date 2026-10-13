@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T11:16:07+07:00",
+  "last_updated": "2026-10-13T11:28:30+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -134,12 +134,6 @@
       "id": "TASK-135",
       "title": "TASK-135: Lineage Hardening — Modular MCP Suite & Repo Publik `multiple-mcp-server-by-kimi` (Epic)",
       "file": "tasks/04_backlog/TASK-135-lineage-hardening-epic.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-139",
-      "title": "TASK-139: Sandbox untuk Tool yang Menerima Path Absolut Bebas",
-      "file": "tasks/04_backlog/TASK-139-sandbox-tool-path-arbitrer.md",
       "progress": ""
     },
     {
@@ -640,6 +634,12 @@
       "id": "TASK-138",
       "title": "TASK-138: Patch Sandbox Path (`is_relative_to`) di Hub & Repo Publik Lineage",
       "file": "tasks/02_completed/TASK-138-patch-sandbox-path-is-relative-to.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-139",
+      "title": "TASK-139: Sandbox untuk Tool yang Menerima Path Absolut Bebas",
+      "file": "tasks/02_completed/TASK-139-sandbox-tool-path-arbitrer.md",
       "progress": ""
     },
     {
