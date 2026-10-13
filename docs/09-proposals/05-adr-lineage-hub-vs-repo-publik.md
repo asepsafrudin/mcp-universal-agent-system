@@ -1,6 +1,6 @@
 # ADR — Lineage Hub `aseps/MCP` ↔ Repo Publik `multiple-mcp-server-by-kimi`
 
-> **Status:** 🟡 **DRAFT — menunggu keputusan user** (TASK-141)
+> **Status:** ✅ **ACCEPTED — 2026-10-13** (TASK-141) · arah: **Opsi A**
 > **Tanggal:** 2026-10-13
 > **Konteks teknis:** [`docs/02-architecture/17-lineage-modular-mcp-vs-kimi.md`](../02-architecture/17-lineage-modular-mcp-vs-kimi.md)
 > **Epic:** [`TASK-135`](../../tasks/04_backlog/TASK-135-lineage-hardening-epic.md)
@@ -46,9 +46,9 @@ Hub `/home/aseps/MCP` dan repo publik `asepsafrudin/multiple-mcp-server-by-kimi`
 
 ## 5. Keputusan yang diminta dari user
 
-- [ ] **K1** — Konfirmasi arah: **Opsi A** (default) / B / C.
-- [ ] **K2** — Setujui daftar adopsi selektif (butir §4) **dan** tegas **larangan membawa kode stub** (MAF/SemIf/Hindsight).
-- [ ] **K3** — Setujui **prosedur sinkronisasi patch** (§6) + kadens review (mis. per sesi hardening / bulanan).
+- [x] **K1** — Arah: **Opsi A** (hub = induk; repo publik = downstream distribusi ringan). *Diputuskan 2026-10-13.*
+- [x] **K2** — Adopsi selektif (§4) **disetujui** **dan** **larangan membawa kode stub** (MAF/SemIf/Hindsight). *Disetujui 2026-10-13.*
+- [x] **K3** — Prosedur sinkronisasi patch (§6) **disetujui**; kadens review = **per sesi hardening**. *Disetujui 2026-10-13.*
 
 ## 6. Prosedur sinkronisasi patch (usulan)
 
@@ -87,3 +87,4 @@ Hub `/home/aseps/MCP` dan repo publik `asepsafrudin/multiple-mcp-server-by-kimi`
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-10-13 | DRAFT | Command Code Agent | Draf ADR disusun untuk TASK-141; menunggu keputusan user (K1–K3). |
+| 2026-10-13 | ACCEPTED | user + Command Code Agent | Disetujui: **K1=Opsi A**, **K2=adopsi selektif + larangan stub**, **K3=prosedur §6 + review per sesi**. |

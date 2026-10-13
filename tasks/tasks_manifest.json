@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T11:28:30+07:00",
+  "last_updated": "2026-10-13T11:36:38+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -134,12 +134,6 @@
       "id": "TASK-135",
       "title": "TASK-135: Lineage Hardening — Modular MCP Suite & Repo Publik `multiple-mcp-server-by-kimi` (Epic)",
       "file": "tasks/04_backlog/TASK-135-lineage-hardening-epic.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-141",
-      "title": "TASK-141: Keputusan Arsitektur Lineage & Adopsi Selektif Fitur",
-      "file": "tasks/04_backlog/TASK-141-keputusan-arsitektur-lineage.md",
       "progress": ""
     },
     {
@@ -646,6 +640,12 @@
       "id": "TASK-140",
       "title": "TASK-140: Sanitasi FTS5, Pemulihan `make test`, dan Hygiene Repo Publik",
       "file": "tasks/02_completed/TASK-140-sanitasi-fts5-test-hijau-hygiene.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-141",
+      "title": "TASK-141: Keputusan Arsitektur Lineage & Adopsi Selektif Fitur",
+      "file": "tasks/02_completed/TASK-141-keputusan-arsitektur-lineage.md",
       "progress": ""
     },
     {

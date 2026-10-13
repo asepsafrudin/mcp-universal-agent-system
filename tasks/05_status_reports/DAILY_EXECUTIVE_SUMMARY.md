@@ -1,6 +1,6 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-10-13 11:28:30  
+**Generated:** 2026-10-13 11:36:38  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
@@ -31,7 +31,6 @@ TASK LIST
   TASK-106: refactor mcp unified registry
   TASK-107: integrasi redis mcp
   TASK-135: lineage hardening epic
-  TASK-141: keputusan arsitektur lineage
   TASK-142: audit kimi action plan
   TASK-143: fix silent dummy mock orchestrator
   TASK-144: add license mit file
@@ -126,6 +125,7 @@ TASK LIST
   TASK-138: patch sandbox path is relative to
   TASK-139: sandbox tool path arbitrer
   TASK-140: sanitasi fts5 test hijau hygiene
+  TASK-141: keputusan arsitektur lineage
   TASK-147: complete orchestrator workflow todos
   TASK-155: vane agentic search enhancement
   TASK-164: fullstack agentic coding readiness epic

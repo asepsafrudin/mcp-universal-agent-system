@@ -101,17 +101,21 @@ grep -rInE 'postgresql://[a-z_]+:[^@]+@' --include='*.py' . \
   | grep -v '\.venv\|node_modules'
 ```
 
-## 8. Rekomendasi Keputusan Arsitektur
+## 8. Keputusan Arsitektur
 
-| Opsi | Konsekuensi |
+> **KEPUTUSAN (2026-10-13): Opsi A** — hub sebagai induk; repo publik sebagai downstream distribusi ringan. Diformalisasi via ADR [`../09-proposals/05-adr-lineage-hub-vs-repo-publik.md`](../09-proposals/05-adr-lineage-hub-vs-repo-publik.md) (K1–K3 disetujui user).
+
+| Opsi | Status |
 |---|---|
-| **A. Hub sebagai induk, repo publik sebagai downstream distribusi ringan** | Paling murah; duplikasi `shared/` tetap ada namun patch keamanan disinkronkan sekali |
-| **B. Migrasi fitur bernilai (document server, Docker sandbox, spesifikasi `tasks/01-10`) ke hub, lalu arsipkan repo publik** | Satu sumber kebenaran; kehilangan kanal distribusi publik |
-| **C. Divergen bebas, hanya menyatukan `shared/security.py`** | Paling cepat; risiko drift berlanjut |
+| **A. Hub sebagai induk, repo publik sebagai downstream distribusi ringan** | ✅ **DIPILIH** — patch keamanan bersama disinkronkan (prosedur ADR §6); `shared/` tetap diduplikasi |
+| **B. Migrasi fitur bernilai (document server, Docker sandbox, spesifikasi `tasks/01-10`) ke hub, lalu arsipkan repo publik** | ❌ ditolak — kehilangan kanal distribusi publik |
+| **C. Divergen bebas, hanya menyatukan `shared/security.py`** | ❌ ditolak — risiko drift berlanjut |
 
-Rekomendasi: **Opsi A** dipadukan TASK-138 (patch keamanan bersama), sambil mengadopsi dari repo publik hanya tiga hal yang benar-benar bernilai: `servers/document/`, pola spesifikasi task `tasks/01-10_*.md`, dan blueprint MAF/SemIf/Hindsight **tanpa** kode stub-nya.
+**Adopsi selektif (disetujui):** `servers/document/` (sudah hub-native, §10), pola spesifikasi task `tasks/01-10_*.md`, dan blueprint MAF/SemIf/Hindsight **tanpa kode stub**-nya.
 
-> **UPDATE 2026-09-30:** Opsi A telah dieksekusi. Lihat §10 di bawah.
+**Prosedur sinkronisasi patch (disetujui):** lihat ADR §6 — patch dikerjakan di hub lalu disalin **selektif per-region** ke repo publik (jangan `cp` buta; repo publik bisa **lebih baru**), commit menyertakan `Refs: TASK-{NNN}`, dan **review per sesi hardening** (checklist: md5 `shared/security.py` kedua repo identik).
+
+> **Riwayat:** Opsi A dieksekusi 2026-09-30 (§10); diformalisasi sebagai keputusan pada 2026-10-13 (TASK-141).
 
 ## 9. Referensi
 

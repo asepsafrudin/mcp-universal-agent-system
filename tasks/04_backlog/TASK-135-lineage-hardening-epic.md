@@ -170,3 +170,4 @@ Semua temuan di epic ini dapat direproduksi ulang dengan perintah pada Langkah 3
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-09-28 | BACKLOG | Cline IDE Agent | Epic + 5 task anak dibuat dari review lineage; dokumen arsitektur 17 ditambahkan |
+| 2026-10-13 | BACKLOG | Command Code Agent | **Wave 1–3 selesai** (TASK-136,137,138,139,140,141 → COMPLETED). Keputusan arsitektur = Opsi A (ADR `docs/09-proposals/05-adr-lineage-hub-vs-repo-publik.md`). **Residual DoD (epik belum ditutup):** (a) `pytest` repo publik masih merah pasca-migrasi PostgreSQL (13 gagal `memory/test_engine.py`, pra-existing/environmental); (b) scan F7 (hostname/IP infra internal di repo publik) belum dijalankan; (c) verifikasi gitleaks lintas `core/`, `deployments/`, `services/modular-mcp/`. |
