@@ -1,7 +1,7 @@
 # TASK-164: Kesiap-siagaan Fullstack Agentic Coding di MCP Unified (Epic)
 
 **Dibuat:** 2026-10-12
-**Status:** BACKLOG
+**Status:** COMPLETED ✅
 **Priority:** HIGH
 **Assignee:** TBD
 **Parent Epic:** -
@@ -91,16 +91,16 @@ Setiap task **wajib** menyertakan bukti eksekusi (perintah + keluaran ringkas) d
 
 ## Definition of Done (Epic)
 
-- [ ] Tidak ada jalur kode yang melaporkan `SUCCESS`/`deployed` tanpa eksekusi nyata (G1, G2, G12 tertutup, termasuk banner formatter).
-- [ ] Terdapat tool terdaftar & teruji untuk: `run_tests`, `dependency_install`, `build_and_lint`, `git_write`, `edit_file_patch`.
-- [ ] `fullstack_run` (atau nama final) terdaftar sebagai MCP tool dan lolos e2e test dengan mock LLM deterministik.
-- [ ] `smolagents` (+ `langgraph`, `langchain`) tercatat & ter-pin di `requirements.txt`; instalasi dari nol reproducible.
-- [ ] Bootstrap menyediakan jalur fail-fast + laporan degradasi yang dapat dilihat klien (registry health).
-- [ ] Tidak ada ketidakcocokan nama tool antara whitelist agent dan hasil registrasi.
-- [ ] Tool coding ter-advertise pada profil MCP yang relevan (bukan hanya 29 tool default).
-- [ ] Status setiap task anak tercatat di `tasks/05_status_reports/`; manifest disinkronkan oleh Supervisor.
-- [ ] Tidak ada `sudo`, `.venv` baru, atau residu berkas di root (patuh AGENTS.md §4, §7).
-- [ ] Drift dokumen G13 tertutup: `02-agent-operational-rules.md`, `03-workflows/openhands-antigravity-bridge.md`, dan `docs/README.md` selaras dengan realitas (MAF sebagai eksekutor; status `SKIPPED` terdokumentasi).
+- [x] Tidak ada jalur kode yang melaporkan `SUCCESS`/`deployed` tanpa eksekusi nyata (G1, G2, G12 tertutup, termasuk banner formatter).
+- [x] Terdapat tool terdaftar & teruji untuk: `run_tests`, `dependency_install`, `build_and_lint`, `git_write`, `edit_file_patch`.
+- [x] `fullstack_run` (atau nama final) terdaftar sebagai MCP tool dan lolos e2e test dengan mock LLM deterministik.
+- [x] `smolagents` (+ `langgraph`, `langchain`) tercatat & ter-pin di `requirements.txt`; instalasi dari nol reproducible (smoke venv bersih, profil `agentic`).
+- [x] Bootstrap menyediakan jalur fail-fast + laporan degradasi yang dapat dilihat klien (registry health, disertakan pada `/health`).
+- [x] Tidak ada ketidakcocokan nama tool antara whitelist agent dan hasil registrasi (+ bridge semantic).
+- [x] Tool coding ter-advertise pada profil MCP yang relevan (bukan hanya 29 tool default).
+- [x] Status setiap task anak tercatat di `tasks/05_status_reports/`; manifest disinkronkan oleh Supervisor.
+- [x] Tidak ada `sudo`, `.venv` baru, atau residu berkas di root (patuh AGENTS.md §4, §7).
+- [x] Drift dokumen G13 tertutup: `02-agent-operational-rules.md`, `03-workflows/openhands-antigravity-bridge.md`, dan `docs/README.md` selaras dengan realitas (MAF sebagai eksekutor; status `SKIPPED` terdokumentasi).
 
 ---
 
@@ -153,3 +153,4 @@ Audit ini memverifikasi temuan langsung pada berkas sumber (bukan hanya dokument
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-10-12 | BACKLOG | Command Code Agent | Epic + 12 task anak dibuat dari audit kesiapan fullstack agentic coding |
+| 2026-10-13 | COMPLETED | Command Code Agent | Seluruh 12 task anak (165–176) COMPLETED; DoD epic terpenuhi (G1/G2/G12/G13 tertutup; tool perkakas terdaftar & teruji; registry health; packaging; discoverability). Epic ditutup → `02_completed`. |

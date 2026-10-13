@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T11:02:34+07:00",
+  "last_updated": "2026-10-13T11:16:07+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -242,12 +242,6 @@
       "id": "TASK-162",
       "title": "TASK-162: Dashboard Observabilitas & Feedback Loop SATRIA",
       "file": "tasks/04_backlog/TASK-162-satria-dashboard-observabilitas-feedback.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-164",
-      "title": "TASK-164: Kesiap-siagaan Fullstack Agentic Coding di MCP Unified (Epic)",
-      "file": "tasks/04_backlog/TASK-164-fullstack-agentic-coding-readiness-epic.md",
       "progress": ""
     }
   ],
@@ -664,6 +658,12 @@
       "id": "TASK-155",
       "title": "TASK-155: Pengembangan dan Peningkatan Fungsi Vane Agentic Search Engine berbasis Pembaruan Arsitektur MCP Unified & Upstream Alignment",
       "file": "tasks/02_completed/TASK-155-vane-agentic-search-enhancement.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-164",
+      "title": "TASK-164: Kesiap-siagaan Fullstack Agentic Coding di MCP Unified (Epic)",
+      "file": "tasks/02_completed/TASK-164-fullstack-agentic-coding-readiness-epic.md",
       "progress": ""
     },
     {
