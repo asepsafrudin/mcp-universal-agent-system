@@ -4,7 +4,10 @@ import os
 # Ensure we can import from core/mcp-unified
 sys.path.append(os.path.join(os.path.dirname(__file__), '../../core/mcp-unified'))
 
-from memory.token_tracker import track_tokens
+try:
+    from memory.token_tracker import track_tokens
+except ImportError:
+    def track_tokens(*args, **kwargs): pass
 from langchain_core.callbacks.base import BaseCallbackHandler
 from langchain_core.outputs import LLMResult
 from typing import Any, Dict, List

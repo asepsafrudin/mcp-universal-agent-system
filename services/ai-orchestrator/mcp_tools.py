@@ -1944,3 +1944,284 @@ def sync_supabase_to_ghs() -> str:
             return f"❌ Sinkronisasi Supabase gagal (exit code {res.returncode}):\n{res.stderr}"
     except Exception as e:
         return f"❌ Error executing Supabase sync script: {e}"
+
+# =============================================================================
+# PHASE 1 (Roadmap Modernisasi): HYBRID SQL + RAG TOOL
+# Mengatasi "partial data retrieval" dari audit percakapan SATRIA (September 2026).
+# SQL search digunakan untuk query spesifik (nomor pasal, nama urusan, kewenangan
+# spesifik). Jika SQL gagal/kosong, fallback ke vector similarity (search_mcp_knowledge).
+# =============================================================================
+
+@tool
+def search_regulation_sql(query: str, regulation_type: str = "uu23", limit: int = 5) -> str:
+    """Cari pasal, ayat, dan kewenangan dari UU 23/2014 Pemerintahan Daerah langsung
+    dari database SQL terstruktur. Lebih akurat dari pencarian semantik untuk pertanyaan
+    tentang nomor pasal spesifik, urusan pemerintahan, atau matriks kewenangan.
+    Gunakan ini jika user menyebut nomor pasal/ayat atau nama urusan yang spesifik.
+
+    Args:
+        query: Kata kunci pencarian (nomor pasal, nama urusan, topik kewenangan).
+        regulation_type: Tipe regulasi ['uu23']. Default: 'uu23'.
+        limit: Jumlah hasil yang dikembalikan (default 5).
+    """
+    import json
+    try:
+        results = []
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                # ─── Strategy 1: Pasal exact match ────────────────────────────────
+                pasal_nums = _extract_pasal_numbers(query)
+                if pasal_nums:
+                    pasal_clauses = " OR ".join(
+                        [f"CAST(p.nomor_pasal AS TEXT) = %s" for _ in pasal_nums]
+                    )
+                    cur.execute(f"""
+                        SELECT p.nomor_pasal, p.judul_pasal, p.teks, 'pasal' as sumber
+                        FROM uu23_pasal p
+                        WHERE {pasal_clauses}
+                        LIMIT %s
+                    """, pasal_nums + [limit])
+                    for row in cur.fetchall():
+                        results.append({
+                            "sumber": "Pasal",
+                            "referensi": f"Pasal {row[0]}",
+                            "judul": row[1] or "",
+                            "teks": (row[2] or "")[:600],
+                        })
+
+                # ─── Strategy 2: Kewenangan urusan full-text search ───────────────
+                if len(results) < limit:
+                    need = limit - len(results)
+                    like_query = f"%{query}%"
+                    cur.execute("""
+                        SELECT
+                            lsu.nama_sub_urusan,
+                            lb.nama_bidang,
+                            lk.lingkup_kewenangan,
+                            lk.teks_umum,
+                            'kewenangan' as sumber
+                        FROM uu23_lampiran_kewenangan lk
+                        JOIN uu23_lampiran_sub_urusan lsu ON lk.sub_urusan_id = lsu.id
+                        JOIN uu23_lampiran_bidang lb ON lsu.bidang_id = lb.id
+                        WHERE
+                            lk.teks_umum ILIKE %s
+                            OR lsu.nama_sub_urusan ILIKE %s
+                            OR lb.nama_bidang ILIKE %s
+                        LIMIT %s
+                    """, (like_query, like_query, like_query, need))
+                    for row in cur.fetchall():
+                        results.append({
+                            "sumber": "Lampiran Kewenangan",
+                            "referensi": f"{row[1]} → {row[0]}",
+                            "judul": f"Lingkup: {row[2]}",
+                            "teks": (row[3] or "")[:600],
+                        })
+
+                # ─── Strategy 3: Butir kewenangan keyword search ─────────────────
+                if len(results) < limit:
+                    need = limit - len(results)
+                    like_query = f"%{query}%"
+                    cur.execute("""
+                        SELECT
+                            lsu.nama_sub_urusan,
+                            lk.lingkup_kewenangan,
+                            lkb.huruf,
+                            lkb.teks,
+                            'butir_kewenangan' as sumber
+                        FROM uu23_lampiran_kewenangan_butir lkb
+                        JOIN uu23_lampiran_kewenangan lk ON lkb.kewenangan_id = lk.id
+                        JOIN uu23_lampiran_sub_urusan lsu ON lk.sub_urusan_id = lsu.id
+                        WHERE lkb.teks ILIKE %s
+                        LIMIT %s
+                    """, (like_query, need))
+                    for row in cur.fetchall():
+                        results.append({
+                            "sumber": "Butir Kewenangan",
+                            "referensi": f"{row[0]} → {row[1]} huruf {row[2]}",
+                            "judul": f"Butir {row[2]}",
+                            "teks": (row[3] or "")[:500],
+                        })
+
+        if not results:
+            return (
+                "⚠️ Tidak ditemukan hasil SQL untuk query ini. "
+                "Coba gunakan `search_mcp_knowledge` untuk pencarian semantik/vector."
+            )
+
+        output = f"📋 *HASIL PENCARIAN REGULASI (SQL — {len(results)} item ditemukan)*\n"
+        output += f"📌 Query: `{query}`\n"
+        output += "━━━━━━━━━━━━━━━━━━━━\n\n"
+        for i, r in enumerate(results, 1):
+            output += f"*{i}. [{r['sumber']}] {r['referensi']}*\n"
+            if r["judul"]:
+                output += f"📖 {r['judul']}\n"
+            output += f"{r['teks']}\n\n"
+        output += "━━━━━━━━━━━━━━━━━━━━\n"
+        output += "💡 Gunakan `search_mcp_knowledge` untuk pencarian semantik yang lebih luas."
+        return output
+
+    except Exception as e:
+        return f"❌ Error searching regulation SQL: {e}"
+
+
+# =============================================================================
+# PHASE 2 (Roadmap Modernisasi): DOCX GENERATOR via MCP Unified Office Suite
+# Konversi respons AI menjadi dokumen Word (.docx) menggunakan tools/office/ MCP.
+# Aktivasi: user menyebut "buat surat", "buat dokumen", "nota dinas", "generate docx".
+# =============================================================================
+
+@tool
+def generate_docx_from_response(
+    title: str,
+    body_text: str,
+    filename: str = "output.docx",
+    output_dir: str = "/home/aseps/MCP/storage/reports",
+) -> str:
+    """
+    Mengkonversi teks respons AI menjadi dokumen Word (.docx) menggunakan MCP Office Suite.
+    Gunakan ini saat user meminta: 'buat surat', 'generate dokumen', 'bikin nota dinas',
+    'export ke Word', atau 'simpan sebagai DOCX'.
+
+    Args:
+        title: Judul dokumen (akan menjadi heading H1).
+        body_text: Isi dokumen lengkap (paragraf, poin-poin, dll.).
+        filename: Nama file output .docx (default: output.docx).
+        output_dir: Direktori output (default: storage/reports/).
+    """
+    import sys
+    import os
+    try:
+        mcp_path = "/home/aseps/MCP/core/mcp-unified"
+        if mcp_path not in sys.path:
+            sys.path.insert(0, mcp_path)
+
+        from tools.office.docx_tools import write_docx
+
+        if not filename.endswith(".docx"):
+            filename += ".docx"
+
+        os.makedirs(output_dir, exist_ok=True)
+        output_path = os.path.join(output_dir, filename)
+
+        # Bangun konten dokumen
+        content = {
+            "title": title,
+            "paragraphs": []
+        }
+
+        # Heading
+        content["paragraphs"].append({"type": "heading", "level": 1, "text": title})
+
+        # Split body ke paragraf
+        for para in body_text.strip().split("\n\n"):
+            para = para.strip()
+            if not para:
+                continue
+            if para.startswith("- ") or para.startswith("• "):
+                # Konversi list ke paragraf dengan bullet
+                items = [line.lstrip("- •").strip() for line in para.split("\n") if line.strip()]
+                for item in items:
+                    content["paragraphs"].append({"type": "paragraph", "text": f"• {item}"})
+            else:
+                content["paragraphs"].append({"type": "paragraph", "text": para})
+
+        # Tulis dokumen via MCP tool
+        import asyncio
+
+        async def _write():
+            return await write_docx(file_path=output_path, content=content)
+
+        try:
+            loop = asyncio.get_event_loop()
+            if loop.is_running():
+                import concurrent.futures
+                with concurrent.futures.ThreadPoolExecutor() as pool:
+                    future = pool.submit(asyncio.run, _write())
+                    result = future.result(timeout=30)
+            else:
+                result = loop.run_until_complete(_write())
+        except RuntimeError:
+            result = asyncio.run(_write())
+
+        return (
+            f"✅ *Dokumen berhasil dibuat!*\n"
+            f"📄 File: `{output_path}`\n"
+            f"📋 Judul: {title}\n"
+            f"📊 Ukuran konten: {len(body_text)} karakter\n\n"
+            f"💡 File tersimpan di server. Hubungi admin untuk mengunduh atau akses via GDrive."
+        )
+
+    except Exception as e:
+        return (
+            f"⚠️ Gagal membuat dokumen DOCX: {e}\n"
+            f"💡 Pastikan MCP Office Suite aktif dan direktori storage/reports/ tersedia."
+        )
+
+
+# =============================================================================
+# PHASE 2 (Roadmap Modernisasi): EMAIL DISPATCH via MCP Gmail Bridge
+# Kirim email dengan konten terformat dan optional lampiran DOCX.
+# Aktivasi: user menyebut "kirim email", "send ke", "email ke", "balas via email".
+# =============================================================================
+
+@tool
+def send_email_via_mcp(
+    to_email: str,
+    subject: str,
+    body_text: str,
+    attachment_path: str = "",
+) -> str:
+    """
+    Mengirim email menggunakan Gmail Bridge yang terintegrasi di MCP Unified.
+    Gunakan ini saat user meminta: 'kirim email ke', 'send ke', 'balas via email',
+    atau 'forward dokumen ini ke [email]'.
+
+    Args:
+        to_email: Alamat email tujuan.
+        subject: Subjek email.
+        body_text: Isi email (teks atau HTML).
+        attachment_path: Path file lampiran (opsional, kosong jika tidak ada).
+    """
+    import sys
+    try:
+        mcp_path = "/home/aseps/MCP/core/mcp-unified"
+        if mcp_path not in sys.path:
+            sys.path.insert(0, mcp_path)
+
+        from tools.communication_tools import gmail_send_message
+        import asyncio
+
+        async def _send():
+            return await gmail_send_message(
+                to=to_email,
+                subject=subject,
+                body=body_text,
+                attachment_path=attachment_path if attachment_path else None,
+            )
+
+        try:
+            loop = asyncio.get_event_loop()
+            if loop.is_running():
+                import concurrent.futures
+                with concurrent.futures.ThreadPoolExecutor() as pool:
+                    future = pool.submit(asyncio.run, _send())
+                    result = future.result(timeout=30)
+            else:
+                result = loop.run_until_complete(_send())
+        except RuntimeError:
+            result = asyncio.run(_send())
+
+        return (
+            f"✅ *Email berhasil dikirim!*\n"
+            f"📧 Ke: {to_email}\n"
+            f"📋 Subjek: {subject}\n"
+            f"{'📎 Lampiran: ' + attachment_path if attachment_path else '📝 Tanpa lampiran'}\n"
+            f"🕒 Waktu kirim: {__import__('datetime').datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
+        )
+
+    except Exception as e:
+        return (
+            f"⚠️ Gagal mengirim email: {e}\n"
+            f"💡 Pastikan Gmail Bridge aktif dan OAuth sudah terkonfigurasi di MCP Unified."
+        )
+

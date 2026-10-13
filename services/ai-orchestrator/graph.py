@@ -8,6 +8,18 @@ except Exception:
         def count_tokens(self, text): return max(1, len(text or "") // 4)
     token_manager = _FallbackTM()
 import json
+
+# TASK-116 Epic 3 (116-K): MemForge Native Hooks
+# Import dengan graceful fallback agar graph.py tidak crash jika paket belum tersedia
+try:
+    from memory.hooks import remember_result_background, recall_context_sync
+    _MEMFORGE_HOOKS_AVAILABLE = True
+except ImportError as _e:
+    print(f"[MemForge] Hooks tidak tersedia (non-fatal): {_e}")
+    _MEMFORGE_HOOKS_AVAILABLE = False
+    def remember_result_background(*args, **kwargs): pass
+    def recall_context_sync(*args, **kwargs): return ""
+
 from typing import TypedDict, Annotated, Sequence
 import operator
 
@@ -163,6 +175,23 @@ CONTACT_KEYWORDS = [
 _CONTACT_PATTERN = _re_module.compile("|".join(CONTACT_KEYWORDS), _re_module.IGNORECASE)
 def detect_contact_keywords(text): return bool(_CONTACT_PATTERN.search(text)) if text else False
 
+# PHASE 2: Document & Email keyword detectors
+DOCUMENT_KEYWORDS = [
+    r"\bbuat\s+surat\b", r"\bbuat\s+dokumen\b", r"\bnota\s+dinas\b", r"\bgenerate\s+docx\b",
+    r"\bexport\s+ke\s+word\b", r"\bsimpan\s+sebagai\b", r"\bdocx\b", r"\bword\s+dokumen\b",
+    r"\blaporan\s+word\b", r"\bbuatkan\s+draft\b", r"\bbuatkan\s+surat\b",
+    r"\bsurat\s+resmi\b", r"\bdraf\s+surat\b", r"\btemplate\s+surat\b",
+]
+_DOCUMENT_PATTERN = _re_module.compile("|".join(DOCUMENT_KEYWORDS), _re_module.IGNORECASE)
+def detect_document_keywords(text): return bool(_DOCUMENT_PATTERN.search(text)) if text else False
+
+EMAIL_KEYWORDS = [
+    r"\bkirim\s+email\b", r"\bsend\s+email\b", r"\bemail\s+ke\b", r"\bforward\s+ke\b",
+    r"\bbalas\s+via\s+email\b", r"\bkirim\s+ke\b.*\@", r"\bsend\s+ke\b",
+]
+_EMAIL_PATTERN = _re_module.compile("|".join(EMAIL_KEYWORDS), _re_module.IGNORECASE)
+def detect_email_keywords(text): return bool(_EMAIL_PATTERN.search(text)) if text else False
+
 
 from mcp_tools import (
     search_mcp_knowledge,
@@ -199,6 +228,10 @@ from mcp_tools import (
     get_family_location,
     sync_supabase_to_ghs,
     search_ghs_rules,
+    # ROADMAP MODERNISASI — Phase 1 & 2
+    search_regulation_sql,     # Hybrid SQL+RAG (Phase 1)
+    generate_docx_from_response,  # DOCX Generator (Phase 2)
+    send_email_via_mcp,        # Email Dispatch (Phase 2)
 )
 # QUICK WIN #2: Import legal analysis tools yang sebelumnya tidak pernah
 # diekspos ke ReAct agent WhatsApp. Aktif saat keyword regulasi terdeteksi
@@ -267,6 +300,9 @@ class AgentState(TypedDict):
     group_name: str
     conversation_id: str
     ecc_persona: str
+    # PHASE 3 (Roadmap Modernisasi): Context memory field
+    # Menyimpan domain tools yang digunakan dalam sesi ini untuk LTM.
+    tool_domain: str  # e.g. "regulation", "document", "contact", "general"
 
 # --- LLM Initialization (Dynamic per Role & Platform) ---
 def get_llm(role: str, platform: str):
@@ -443,7 +479,21 @@ def general_chat_node(state: AgentState) -> AgentState:
             persona = get_persona_for_user(effective_user_id, state['platform'], sender_name=state.get('sender_name'))
             persona = apply_ecc_persona(persona, state.get('ecc_persona'))
                 
-            sys_msg = SystemMessage(content=persona)
+            # TASK-116 Epic 3 (116-K): Injeksi Konteks MemForge untuk General Chat
+            memforge_context = ""
+            if _MEMFORGE_HOOKS_AVAILABLE and state.get('messages'):
+                try:
+                    last_msg = state['messages'][-1].content
+                    memforge_context = recall_context_sync(
+                        user_message=last_msg,
+                        tool_domain="general",
+                        user_id=effective_user_id
+                    )
+                except Exception:
+                    pass
+
+            mem_section = f"\n{memforge_context}" if memforge_context else ""
+            sys_msg = SystemMessage(content=f"{persona}{mem_section}")
             cb = TokenTrackerCallback(task_id=state.get('conversation_id', 'unknown'), agent_id=effective_user_id, model_name=getattr(llm, 'model_name', 'unknown'))
             res = llm.invoke([sys_msg] + state['messages'], config={"callbacks": [cb]})
             response = res.content
@@ -559,15 +609,19 @@ def complex_task_node(state: AgentState) -> AgentState:
                 keluarga_detected = detect_keluarga_keywords(last_user_msg)
                 contact_detected = detect_contact_keywords(last_user_msg)
             
+            # PHASE 2: detect document/email intent
+            document_detected = detect_document_keywords(last_user_msg)
+            email_detected = detect_email_keywords(last_user_msg)
+
             # Base/Public tools (accessible by everyone)
             tools = [get_current_time, search_web, summarize_url, search_social_media, get_backend_status]
-            
-            # Tambahkan tools dinamis dari mcp-unified
+
+            # Tambahkan tools dinamis dari mcp-unified SESUAI ROLE (Phase 1 upgrade)
             try:
-                # Menggunakan lru_cache di mcp_bridge.py
-                dynamic_tools = get_dynamic_mcp_tools()
+                # Role-aware loading: setiap segment mendapat subset tools yang relevan
+                dynamic_tools = get_dynamic_mcp_tools(user_segment=user_segment)
                 tools.extend(dynamic_tools)
-                print(f"[Agent] Loaded {len(dynamic_tools)} dynamic MCP tools.")
+                print(f"[Agent] Loaded {len(dynamic_tools)} dynamic MCP tools for segment='{user_segment}'.")
             except Exception as e:
                 print(f"[Agent] Error loading dynamic tools: {e}")
             
@@ -583,18 +637,22 @@ def complex_task_node(state: AgentState) -> AgentState:
                 if keluarga_detected:
                     tools.extend([manage_family_reminders, get_family_location])
                 if keyword_detected:
-                    tools.append(search_mcp_knowledge)
-                    # QUICK WIN #2: Aktifkan legal analysis tools saat keyword regulasi muncul.
-                    # Sebelumnya tools ini ada di MCP Unified tapi tidak pernah diekspos ke bot.
+                    # PHASE 1: Hybrid SQL + RAG — search_regulation_sql diutamakan
+                    tools.extend([search_regulation_sql, search_mcp_knowledge])
                     if legal_evaluate_doctrine_tool:
                         tools.append(legal_evaluate_doctrine_tool)
                     if legal_analyze_dependencies_tool:
                         tools.append(legal_analyze_dependencies_tool)
                 if ghs_rules_detected:
                     tools.extend([
-                        sync_ghs_document, get_ghs_dues, update_ghs_dues, get_ronda_schedule, update_ghs_ronda, get_ghs_announcements, add_ghs_announcement, sync_supabase_to_ghs,
-                        search_ghs_rules
+                        sync_ghs_document, get_ghs_dues, update_ghs_dues, get_ronda_schedule, update_ghs_ronda,
+                        get_ghs_announcements, add_ghs_announcement, sync_supabase_to_ghs, search_ghs_rules
                     ])
+                # PHASE 2: Document & Email tools untuk superadmin
+                if document_detected:
+                    tools.append(generate_docx_from_response)
+                if email_detected:
+                    tools.append(send_email_via_mcp)
             elif user_segment == "kantor":
                 tools.extend([
                     find_contact_by_name, get_recent_messages,
@@ -604,12 +662,17 @@ def complex_task_node(state: AgentState) -> AgentState:
                 if memory_detected:
                     tools.extend([search_ltm_memory, list_durable_memory, search_whatsapp_memory])
                 if keyword_detected:
-                    tools.append(search_mcp_knowledge)
-                    # Pengguna kantor juga mendapat akses legal tools untuk evaluasi draf regulasi & doktrin
+                    # PHASE 1: Kantor juga dapat Hybrid SQL
+                    tools.extend([search_regulation_sql, search_mcp_knowledge])
                     if legal_evaluate_doctrine_tool:
                         tools.append(legal_evaluate_doctrine_tool)
                     if legal_analyze_dependencies_tool:
                         tools.append(legal_analyze_dependencies_tool)
+                # PHASE 2: Document generation untuk kantor
+                if document_detected:
+                    tools.append(generate_docx_from_response)
+                if email_detected:
+                    tools.append(send_email_via_mcp)
             elif user_segment == "keluarga":
                 tools.extend([
                     search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,
@@ -664,7 +727,21 @@ def complex_task_node(state: AgentState) -> AgentState:
                     print(f"[Agent] GHS rules keyword detected in: '{last_user_msg[:80]}...' — adding tool instruction")
                     tool_instructions += f"\n{build_ghs_rules_injection()}"
 
-            sys_msg = SystemMessage(content=f"{persona}\n{group_context}\n{tool_instructions}")
+            # TASK-116 Epic 3 (116-K): Injeksi Konteks MemForge Native via recall_context_sync
+            memforge_context = ""
+            if _MEMFORGE_HOOKS_AVAILABLE and last_user_msg:
+                try:
+                    resolved_domain = "regulation" if keyword_detected else ("document" if document_detected else ("kantor" if kantor_detected else ("keluarga" if keluarga_detected else "general")))
+                    memforge_context = recall_context_sync(
+                        user_message=last_user_msg,
+                        tool_domain=resolved_domain,
+                        user_id=effective_user_id
+                    )
+                except Exception as _rce:
+                    print(f"[MemForge] recall_context_sync non-fatal: {_rce}")
+
+            mem_section = f"\n{memforge_context}" if memforge_context else ""
+            sys_msg = SystemMessage(content=f"{persona}\n{group_context}\n{tool_instructions}{mem_section}")
             messages_for_agent = [sys_msg] + list(state['messages'])
 
             # SmartTokenManager Integration: Trim history to fit token budget
@@ -777,6 +854,81 @@ workflow.add_node("general_chat_agent", general_chat_node)
 workflow.add_node("fast_greeting_agent", fast_greeting_node)
 workflow.add_node("complex_task_agent", complex_task_node)
 
+
+# =============================================================================
+# PHASE 3 (Roadmap Modernisasi): CONTEXT MEMORY NODE
+# Setelah setiap sesi complex_task selesai, simpan ringkasan ke LTM dengan
+# format JSON padat sesuai protokol LTM (AGENTS.md §5).
+# =============================================================================
+def context_memory_node(state: AgentState) -> AgentState:
+    """Menyimpan ringkasan interaksi kompleks ke Long-Term Memory (LTM).
+    Hanya aktif untuk sesi yang menggunakan tool domain regulasi/dokumen/kontak.
+    Tidak memblokir pipeline — error diabaikan (fire-and-forget).
+
+    TASK-116 (116-K): Augmented dengan MemForge Native hooks untuk
+    menyimpan memori ke namespace terisolasi per domain (background).
+    """
+    tool_domain = state.get("tool_domain", "general")
+    final_response = state.get("final_response", "")
+    user_id = state.get("user_id", "unknown")
+    sender_name = state.get("sender_name", "")
+    conversation_id = state.get("conversation_id", "")
+    last_msg = state["messages"][-1].content if state.get("messages") else ""
+
+    # Hanya simpan untuk domain yang substantif
+    if tool_domain in ("general", "") or not final_response:
+        return state
+
+    try:
+        import json as _json
+        import datetime as _dt
+
+        # Format quantized LTM per protokol AGENTS.md §5
+        ltm_content = _json.dumps({
+            "dense_content": f"[{tool_domain.upper()}] User {sender_name or user_id} bertanya: "
+                             f"{last_msg[:200]}. Respons AI: {final_response[:300]}",
+            "entities": [user_id, tool_domain, sender_name or ""],
+            "facts": [
+                f"Domain: {tool_domain}",
+                f"Timestamp: {_dt.datetime.now().isoformat()}",
+            ],
+            "outcome": "success" if final_response and not final_response.startswith("❌") else "fail",
+        }, ensure_ascii=False)
+
+        # Simpan ke LTM via tool langsung (sync call, non-blocking try)
+        save_ltm_memory.invoke({
+            "key": f"{tool_domain}_{user_id}_{_dt.datetime.now().strftime('%Y%m%d_%H%M%S')}",
+            "dense_content": ltm_content[:1800],
+            "entities": _json.dumps([user_id, tool_domain]),
+            "facts": _json.dumps([f"domain:{tool_domain}"]),
+            "outcome": "success",
+        })
+        print(f"[ContextMemory] LTM saved for user={user_id}, domain={tool_domain}")
+    except Exception as e:
+        print(f"[ContextMemory] Gagal simpan LTM (non-fatal): {e}")
+
+    # TASK-116 (116-K): MemForge Native background remember
+    # Menyimpan ke namespace terisolasi per domain via agent_remember tool.
+    # Fire-and-forget — tidak blocking, tidak raise exception.
+    if _MEMFORGE_HOOKS_AVAILABLE:
+        try:
+            remember_result_background(
+                user_message=last_msg,
+                final_response=final_response,
+                tool_domain=tool_domain,
+                user_id=user_id,
+                sender_name=sender_name,
+                conversation_id=conversation_id or "",
+            )
+        except Exception as _mfe:
+            print(f"[MemForge] remember_result_background non-fatal: {_mfe}")
+
+    return state
+
+
+
+workflow.add_node("context_memory", context_memory_node)
+
 # Add Edges
 workflow.set_entry_point("router")
 workflow.add_conditional_edges(
@@ -790,7 +942,9 @@ workflow.add_conditional_edges(
 )
 workflow.add_edge("general_chat_agent", END)
 workflow.add_edge("fast_greeting_agent", END)
-workflow.add_edge("complex_task_agent", END)
+# PHASE 3: complex_task_agent → context_memory → END
+workflow.add_edge("complex_task_agent", "context_memory")
+workflow.add_edge("context_memory", END)
 
 # Compile
 os.makedirs("brain", exist_ok=True)
@@ -859,7 +1013,8 @@ async def run_orchestrator(
         "conversation_id": conversation_id,
         "ecc_persona": persona,
         "intent": "",
-        "final_response": ""
+        "final_response": "",
+        "tool_domain": "general",  # PHASE 3: context memory domain tracking
     }
 
     # Eksekusi graph (compiled once at module load)
@@ -870,3 +1025,4 @@ async def run_orchestrator(
     # Catatan: butuh langgraph versi modern (>=0.2). Cek: pip show langgraph
     result = await compiled_app.ainvoke(initial_state)
     return result["final_response"]
+

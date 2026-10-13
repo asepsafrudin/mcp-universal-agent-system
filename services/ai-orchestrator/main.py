@@ -577,13 +577,44 @@ async def memory_extract_endpoint(req: ExtractRequest, x_webhook_secret: str = H
 
 @app.get("/metrics")
 async def prometheus_metrics():
-    """Endpoint Prometheus metrics untuk scraping circuit breaker & SATRIA adapter telemetry."""
+    """Endpoint Prometheus metrics untuk scraping SATRIA adapter & MemForge telemetry."""
+    metrics_parts = []
+    
+    # 1. SATRIA timeout guard metrics
     try:
         from integrations.whatsapp.timeout_guard import satria_timeout_guard
-        metrics_text = satria_timeout_guard.export_prometheus_metrics()
-        return Response(content=metrics_text, media_type="text/plain; version=0.0.4; charset=utf-8")
+        metrics_parts.append(satria_timeout_guard.export_prometheus_metrics())
     except Exception as e:
-        return Response(content=f"# Error generating metrics: {e}\n", status_code=500, media_type="text/plain")
+        metrics_parts.append(f"# SATRIA metrics error: {e}\n")
+
+    # 2. TASK-116 Epic 3 (116-M): MemForge Native Memory telemetry
+    try:
+        from memory.metrics import memforge_metrics
+        memforge_text = memforge_metrics.export_prometheus_metrics()
+        if memforge_text.strip():
+            metrics_parts.append(memforge_text)
+    except Exception as e:
+        metrics_parts.append(f"# MemForge metrics error: {e}\n")
+
+    full_text = "\n".join(metrics_parts)
+    return Response(content=full_text, media_type="text/plain; version=0.0.4; charset=utf-8")
+
+
+@app.get("/api/v1/memory/stats")
+async def get_memforge_memory_stats():
+    """
+    TASK-116 Epic 3 (116-M): Endpoint status & observability MemForge Native Memory.
+    Menyajikan metrik operasional in-memory dan ringkasan namespace memori.
+    """
+    try:
+        from memory.metrics import memforge_metrics
+        from memory.namespace_map import list_registered_agents, NAMESPACE_MAP
+        summary = memforge_metrics.get_summary()
+        summary["registered_agents"] = list_registered_agents()
+        summary["total_namespaces"] = len(NAMESPACE_MAP)
+        return summary
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch memory stats: {e}")
 
 
 if __name__ == "__main__":

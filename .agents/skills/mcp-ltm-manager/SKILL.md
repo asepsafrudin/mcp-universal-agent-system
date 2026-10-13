@@ -90,46 +90,101 @@ result = await bridge.query(
 )
 ```
 
-Referensi lengkap: lihat `docs/06-database/05-knowledge-rag-deep-dive.md`
+### 2.3 Agentic Memory Functions (MemForge Native API — TASK-116)
+
+Untuk interaksi memori tingkat agen dengan kuantisasi otomatis dan isolasi domain, gunakan tools `agent_*` dari `tools/agent_memory_tools.py`:
+
+| Tool | Deskripsi | Parameter Kunci |
+|---|---|---|
+| `agent_remember` | Kuantisasi JSON otomatis, scoring importance, embedding vector 384-dim, simpan ke PostgreSQL | `namespace`, `content`, `importance`, `memory_type`, `agent_id` |
+| `agent_recall` | Hybrid search (Cosine distance pgvector + heuristic importance + keyword fallback) | `namespace`, `query`, `token_budget`, `top_k`, `strategy` |
+| `agent_forget` | Hapus memori berdasarkan UUID dan bersihkan entitas graf Apache AGE | `memory_id`, `namespace`, `agent_id` |
+| `agent_memory_stats` | Statistik agregasi memori per namespace (total, avg importance, per-type count) | `namespace` |
+
+**Contoh Pemanggilan via Native Memory Client (ai-orchestrator):**
+```python
+from memory.native_memory_client import NativeMemoryClient
+
+# Inisialisasi client dengan ID agen pemanggil
+client = NativeMemoryClient(caller_agent_id="pencari")
+
+# Simpan memori dengan auto-quantization
+await client.remember(
+    content="Permendagri 83/2022 mengatur tata naskah dinas dengan kop kementerian standar.",
+    agent_name="pencari",
+    importance=0.85,
+    memory_type="semantic"
+)
+
+# Recall memori relevan (siap diinjeksi ke prompt LLM)
+context_doc = await client.recall(
+    query="format tata naskah dinas permendagri",
+    agent_name="pencari",
+    token_budget=500
+)
+```
+
+Referensi lengkap: lihat `docs/04-operations/task116-memforge-runbook.md`
 
 ---
 
-## 3. Namespace Protocol
+## 3. Namespace Protocol & Taksonomi Resmi
 
 ### Aturan WAJIB
-1. **Selalu gunakan parameter `namespace`** dalam setiap operasi memory. JANGAN pernah menggunakan namespace `default` kecuali untuk testing.
-2. **Gunakan nama folder proyek** sebagai namespace (misal: `mcp_unified`, `korespondensi`, `dashtu_supd_ii`)
-3. **Namespace `shared_*`** hanya untuk data yang boleh diakses lintas-agent:
-   - `shared_legal` — Regulasi dan hukum
+1. **Selalu sertakan parameter `namespace`** dalam setiap operasi memori. DILARANG menggunakan namespace `default`.
+2. **Taksonomi Agentic Memory Resmi (`puu:{domain}:{agent}`):**
+   - `puu:regulasi:pencari` — Agen Pencari & Analisis Regulasi (UU 23/2014, Permendagri)
+   - `puu:dokumen:verifikator` — Agen Verifikasi & Uji Sahih Dokumen
+   - `puu:naskah:penyusun` — Agen Perancang Naskah Dinas & Legal Drafter
+   - `puu:korespondensi:koordinator` — Agen Tata Persuratan & Srikandi Bridge
+   - `puu:legal:analyst` — Agen Ahli Hukum Madya (6 Dimensi BPHN & 7 Pilar DIM)
+   - `puu:system:orchestrator` — Supervisor Orchestrator (akses supervisi lintas namespace)
+3. **Zero-Leakage Policy:** Agen domain regulasi dilarang membaca atau menulis memori agen korespondensi/verifikator.
+4. **Namespace Bersama (`shared_*`):**
+   - `shared_legal` — Regulasi dan hukum publik
    - `shared_admin` — Administrasi umum
-   - `shared_tech` — Teknis dan infrastruktur
-   - `shared_general` — Umum
+   - `shared_tech` — Konfigurasi teknis dan tools
+   - `shared_general` — Informasi umum organisasi
 
 ### Validasi Namespace
 ```python
 import re
-def sanitize_namespace(namespace: str) -> str:
-    """Hanya izinkan alfanumerik, hyphen, dan underscore."""
-    return re.sub(r'[^a-zA-Z0-9_-]', '', namespace)
+
+def is_valid_agent_namespace(namespace: str) -> bool:
+    """Validasi namespace puu:{domain}:{agent} atau shared_*."""
+    pattern = r"^(puu:[a-z0-9_-]+:[a-z0-9_-]+|shared_[a-z0-9_-]+|[a-zA-Z0-9_-]+)$"
+    return bool(re.match(pattern, namespace))
 ```
 
-### Schema Database
+### Schema Database Aktual (PostgreSQL 16 + pgvector)
 ```sql
--- Tabel memories (LTM)
+-- Tabel memories (LTM + MemForge Native)
 CREATE TABLE memories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    namespace TEXT NOT NULL DEFAULT 'default',
-    key TEXT NOT NULL,
+    namespace VARCHAR(255) NOT NULL,
+    key VARCHAR(512) NOT NULL,
     content TEXT NOT NULL,
     metadata JSONB,
     embedding vector(384),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    importance FLOAT DEFAULT 0.5,
+    memory_type VARCHAR(50) DEFAULT 'episodic',
+    agent_id VARCHAR(100),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_memories_ns_key UNIQUE(namespace, key)
 );
 
--- Index untuk namespace isolation
-CREATE INDEX memories_namespace_idx ON memories (namespace);
-CREATE INDEX memories_namespace_key_idx ON memories (namespace, key);
+-- Index untuk performa & isolasi
+CREATE INDEX idx_memories_ns_importance ON memories(namespace, importance DESC);
+CREATE INDEX idx_memories_hnsw ON memories USING hnsw (embedding vector_cosine_ops);
 ```
+
+### 3.1 Snapshot & Storage Isolation
+Untuk mengekspor seluruh memori aktif ke format terkompresi `.json.gz` sesuai prinsip Storage Isolation:
+```bash
+/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/export_ltm_snapshots.py
+```
+Output tersimpan di: `storage/admin_data/ltm_snapshots/` dengan rotasi otomatis 30 hari.
 
 ---
 
