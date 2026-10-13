@@ -1,7 +1,7 @@
 # Taste
 - Wants an explicit written plan (proposal/plan mode) presented and approved before non-trivial implementation begins, instead of jumping straight into code changes. Confidence: 0.9
 - Wants the agent to stop at the planning stage and NOT implement until given an explicit go-ahead — even if plan mode exits or auto-accepts, do not treat that as approval to proceed. Confidence: 0.8
-- Delivers work in explicit numbered phases, giving brief go-aheads ("oke lanjut ke fase 2", "jalankan Fase 1", "ya kita lanjut ke sesi 3") to start the next phase after reviewing the previous one. Confidence: 0.7
+- Delivers work in explicit numbered phases, giving brief go-aheads ("oke lanjut ke fase 2", "jalankan Fase 1", "ya kita lanjut ke sesi 3", "lanjut ke Fase 5") to start the next phase after reviewing the previous one, without adding new instructions or scope. Confidence: 0.75
 - Wants completed work committed (git commit) before moving on to the next phase/step, rather than deferring commits until the end of a long run ("add commit dulu, baru lanjut fase 4"; "ya commit fase 4 kemudian lanjut ke fase 5"). Confidence: 0.7
 - Wants finished work pushed to the remote, not left sitting as local-only commits — asks for the push explicitly once the commit(s) are done ("push commit"; "ya lakukan push"). Confidence: 0.6
 - Expects a push request to cover every affected repo in the workspace, not just the one at hand — names the parent and its submodules together ("push semua commit (induk + core + deployments)") and wants them all synced to origin (ahead/behind 0/0). Confidence: 0.5
