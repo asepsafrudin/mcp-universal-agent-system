@@ -62,7 +62,8 @@ Seluruh AI Agent yang bekerja di repositori ini **WAJIB** mengikuti protokol Bla
 ### 3. Arsitektur 4-Layer
 - Agent harus mematuhi hierarki dependensi: `Agents` ➔ `Skills` ➔ `Tools` ➔ `Core`.
 - Dilarang memanggil `Tools` langsung jika ada `Skills` yang merepresentasikan fungsi tersebut.
-- OpenHands bertindak sebagai **Primary Execution Engine** di level `Tools/Skills` untuk tugas otonom.
+- **Microsoft Agent Framework (MAF)** bertindak sebagai **Primary Execution Engine** di level `Tools/Skills` untuk tugas otonom (`MAFCodeAgent`, `core/agent-framework/code_agent.py`).
+- Integrasi **OpenHands** telah di-*deprecate* sejak TASK-132. Bridge Antigravity (`integrations/openhands/`) hanya menyediakan sandbox Docker opsional; jalur fallback **DILARANG** mengklaim `SUCCESS` tanpa eksekusi nyata (TASK-165) — gunakan `SKIPPED`/`FAILED` bila prasyarat tidak terpenuhi.
 
 ---
 

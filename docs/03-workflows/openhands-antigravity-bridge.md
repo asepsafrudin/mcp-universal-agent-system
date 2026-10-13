@@ -1,12 +1,14 @@
 # 🤖 Workflow: OpenHands Antigravity Bridge & Output Integration
 
-> Panduan operasional integrasi OpenHands Autonomous Coding Agent dengan Google Antigravity Chat IDE dan Brain Artifacts.
+> Panduan operasional integrasi runner coding otonom (OpenHands Docker sandbox / MAF in-process) dengan Google Antigravity Chat IDE dan Brain Artifacts.
+>
+> ⚠️ **Pembaruan TASK-165:** integrasi OpenHands telah di-*deprecate* (TASK-132). Jalur fallback **DILARANG** melaporkan `SUCCESS` tanpa eksekusi nyata — bila prasyarat (Docker/registry/LLM key) tidak terpenuhi dan MAF tak tersedia, status adalah `SKIPPED` (bukan sukses palsu).
 
 ---
 
 ## 📌 Ringkasan
 
-Workflow ini memungkinkan Antigravity Agent mendelegasikan tugas pengkodean otonom (multi-file refactoring, analisis arsitektur, implementasi modul baru) ke engine **OpenHands** (Docker sandbox atau local runner), serta secara otomatis:
+Workflow ini memungkinkan Antigravity Agent mendelegasikan tugas pengkodean otonom (multi-file refactoring, analisis arsitektur, implementasi modul baru) ke engine runner coding (**OpenHands** Docker sandbox bila prasyarat tersedia; jika tidak, **MAF** in-process; jika keduanya tidak tersedia → status **SKIPPED** yang jujur, bukan sukses palsu), serta secara otomatis:
 1. Menghasilkan artefak Markdown interaktif di direktori Antigravity Brain (`~/.gemini/antigravity-ide/brain/<conversation-id>/`).
 2. Menampilkan ringkasan eksekutif, status badge, daftar file terdampak, dan tautan clickable langsung di jendela Chat IDE.
 3. Menyinkronkan perubahan ke `walkthrough.md` untuk transparansi audit.
@@ -21,12 +23,12 @@ sequenceDiagram
     actor User as Pengguna di IDE
     participant AGY as Antigravity Agent
     participant MCP as MCP Unified Server
-    participant OH as OpenHands Engine
+    participant OH as Coding Engine (OpenHands/MAF)
     participant Brain as Brain Artifacts Panel
 
     User->>AGY: Berikan instruksi tugas coding
     AGY->>MCP: Panggil tool openhands_run_task()
-    MCP->>OH: Jalankan OpenHands runner (Docker / Fallback)
+    MCP->>OH: Jalankan runner (Docker → MAF → SKIPPED)
     OH->>Brain: Tulis openhands_{task_id}.md & walkthrough.md
     OH-->>MCP: Kembalikan eksekusi status & diff
     MCP-->>AGY: Kembalikan chat_summary & artifact_path
@@ -69,7 +71,7 @@ Setiap tugas yang dieksekusi akan menghasilkan file artefak di:
 `~/.gemini/antigravity-ide/brain/<conversation_id>/openhands_{task_id}.md`
 
 Dokumen ini memuat:
-* **Badge Status:** `🟢 COMPLETED`, `🟡 IN PROGRESS`, `🔴 FAILED`, `🟠 TIMEOUT`.
+* **Badge Status:** `🟢 COMPLETED`, `🟡 IN PROGRESS`, `🔴 FAILED`, `🟠 TIMEOUT`, `⚪ SKIPPED` (prasyarat tak terpenuhi — bukan sukses palsu).
 * **Execution Metrics:** Waktu eksekusi, durasi, total langkah.
 * **File Changes:** Tabel interaktif file yang dibuat dan diubah dengan link clickable `file://`.
 * **Code Diff:** Syntax highlighted diff block untuk review cepat.
@@ -86,4 +88,4 @@ Dokumen ini memuat:
 
 ---
 
-*Versi: 1.0 | Terakhir Diperbarui: 2026-08-28 | Dokumen Terkait: TASK-124*
+*Versi: 1.1 | Terakhir Diperbarui: 2026-10-12 | Dokumen Terkait: TASK-124, TASK-132 (deprecate OpenHands), TASK-165 (anti-deception)*

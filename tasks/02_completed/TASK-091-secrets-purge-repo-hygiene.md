@@ -1,7 +1,7 @@
 # TASK-091: Purge Secrets & Repo Hygiene (Keamanan)
 
 **Dibuat:** 2026-07-17  
-**Status:** ✅ COMPLETED (091-A, 091-B, 091-C, 091-D selesai; 091-E manual oleh user)  
+**Status:** COMPLETED ✅ (091-A, 091-B, 091-C, 091-D selesai; 091-E manual oleh user)  
 **Priority:** CRITICAL  
 **Assignee:** TBD
 

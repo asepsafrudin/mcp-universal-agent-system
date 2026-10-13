@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-12T16:48:04+07:00",
+  "last_updated": "2026-10-13T07:39:27+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -19,12 +19,6 @@
       "title": "TASK-115: Foundation & Shared Infra for Modular MCP",
       "file": "tasks/01_active/TASK-115-modular-foundation.md",
       "progress": "Phase 1 complete: shared/ (config_loader, embedding_client, cache), Makefile, 8 server skeletons, unit tests 17/17 pass, lint clean, proposal updated. Phase 2 complete: Core Server (port 8002) 12 tools. Phase 3 complete: Memory Server (port 8004) SQLite + sqlite-vec WAL, 6 tools. Phase 4 complete: Knowledge Server (port 8005) file indexing/chunking/hybrid search/incremental SHA256 sync, 5 tools. Phase 5 complete: Skills Server (port 8006) SQLite skill registry WAL, 7 tools. Phase 6 complete: Document Server (port 8007) docTR OCR integration, 2 tools, large-PDF chunking. Phase 7 complete: Bridge Server (port 8008) 17 tools across Gemini/Telegram/Gmail/Vision/MikroTik with redaction-first credential layer. Base classes in servers/base.py for per-server registry isolation. Ports 8002/8004/8005/8006/8007/8008 registered. Phase 8 complete: Decision Server (port 8009) real ML inference per TASK-146 Opsi A (TF-IDF+LogReg, 220-sample bilingual dataset, 90.9% stratified 5-fold CV accuracy, ~1.1ms measured latency, 6 tools) + Orchestrator Server (port 8010) fail-fast per TASK-143 pattern (planning via Decision Server, retry + fallback chain, 5 tools, live end-to-end verified). Ports 8009/8010 registered. Test suite now 64/64 (shared + decision 30 + orchestrator 17). SECURITY: legacy Gemini stdio bridge leaked its API key (rotated 2026-09-29); gmail token lacks Gmail scope (user consent pending)."
-    },
-    {
-      "id": "TASK-116",
-      "title": "TASK-116: Integrasi Native MemForge ke MCP Unified Hub (Triple-Layer Memory)",
-      "file": "tasks/01_active/TASK-116-memforge-native-integration.md",
-      "progress": ""
     }
   ],
   "backlog_tasks": [
@@ -278,6 +272,66 @@
       "id": "TASK-163",
       "title": "TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot",
       "file": "tasks/04_backlog/TASK-163-satria-tata-kelola-pdp-rbac.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-164",
+      "title": "TASK-164: Kesiap-siagaan Fullstack Agentic Coding di MCP Unified (Epic)",
+      "file": "tasks/04_backlog/TASK-164-fullstack-agentic-coding-readiness-epic.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-168",
+      "title": "TASK-168: Tool `dependency_install` (pip/npm/pnpm) dengan Sandbox & No-Sudo",
+      "file": "tasks/04_backlog/TASK-168-tool-dependency-install.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-170",
+      "title": "TASK-170: Tool `git_write` (commit/branch/push/PR) dengan Guardrails",
+      "file": "tasks/04_backlog/TASK-170-tool-git-write-guardrails.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-171",
+      "title": "TASK-171: Tool `edit_file_patch` (apply-diff/search-replace non-destruktif)",
+      "file": "tasks/04_backlog/TASK-171-tool-edit-file-patch.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-172",
+      "title": "TASK-172: Wiring `FullstackAgenticWorkflow` ke Registry MCP + E2E Test",
+      "file": "tasks/04_backlog/TASK-172-wiring-fullstack-workflow-mcp.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-173",
+      "title": "TASK-173: Packaging `smolagents`/`langgraph`/`langchain` ke Requirements & Manifest",
+      "file": "tasks/04_backlog/TASK-173-packaging-smolagents-deps.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-174",
+      "title": "TASK-174: Bootstrap Fail-Fast + Registry Health (Anti Silent Degradation)",
+      "file": "tasks/04_backlog/TASK-174-bootstrap-fail-fast-registry-health.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-175",
+      "title": "TASK-175: Konsistensi Nama Tool & Bridge Coverage Registry",
+      "file": "tasks/04_backlog/TASK-175-konsistensi-nama-bridge-registry.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-176",
+      "title": "TASK-176: Perluas Profil `tool_dump` (Discoverability Tool Coding via MCP)",
+      "file": "tasks/04_backlog/TASK-176-profil-tool-dump-discoverability.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-177",
+      "title": "TASK-177: Rekonsiliasi ID Duplikat, Reklasifikasi Task Stale, & Sinkronisasi Manifest",
+      "file": "tasks/04_backlog/TASK-177-rekonsiliasi-id-duplikat-reklasifikasi.md",
       "progress": ""
     }
   ],
@@ -706,6 +760,30 @@
       "id": "TASK-155",
       "title": "TASK-155: Pengembangan dan Peningkatan Fungsi Vane Agentic Search Engine berbasis Pembaruan Arsitektur MCP Unified & Upstream Alignment",
       "file": "tasks/02_completed/TASK-155-vane-agentic-search-enhancement.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-165",
+      "title": "TASK-165: Hapus Silent-Success Fallback pada OpenHands Local Runner",
+      "file": "tasks/02_completed/TASK-165-hapus-silent-success-openhands-fallback.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-166",
+      "title": "TASK-166: Implementasi Nyata atau Deklarasi Eksplisit Stub `generate_app`/`deploy_app`",
+      "file": "tasks/02_completed/TASK-166-deploy-generate-app-nyata-atau-stub.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-167",
+      "title": "TASK-167: Tool `run_tests` (pytest/jest/npm test) untuk Runner MCP",
+      "file": "tasks/02_completed/TASK-167-tool-run-tests.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-169",
+      "title": "TASK-169: Tool `build_and_lint` (ruff/black/eslint/prettier/tsc/vite build)",
+      "file": "tasks/02_completed/TASK-169-tool-build-lint-format.md",
       "progress": ""
     }
   ],

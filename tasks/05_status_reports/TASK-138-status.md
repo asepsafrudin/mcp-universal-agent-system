@@ -1,5 +1,9 @@
 # TASK-138: Patch Sandbox Path (`is_relative_to`) di Hub & Repo Publik Lineage
 
+## Current Status: BACKLOG
+
+> ℹ️ Header distandarkan oleh Supervisor Agent agar terparsing `task-manager.py`. Status deklaratif task file = BACKLOG; isi laporan menunjukkan pekerjaan selesai — reklasifikasi diusulkan via TASK-177.
+
 ## Status
 ✅ COMPLETED
 

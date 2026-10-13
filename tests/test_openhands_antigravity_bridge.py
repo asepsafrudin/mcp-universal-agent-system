@@ -1,10 +1,10 @@
 """
-Unit tests for OpenHands Antigravity Bridge (TASK-124).
-Tests context resolver, markdown artifact formatter, bridge execution, and MCP tools.
+Unit tests for OpenHands Antigravity Bridge (TASK-124 + hardening TASK-165).
+
+Covers the context resolver, the markdown formatter (including the
+anti-deception banner), and the Mode B fail-fast / MAF behavior introduced by
+TASK-165. The Mode B tests intentionally avoid touching a real Docker daemon.
 """
-import asyncio
-import os
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -15,22 +15,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core" / "mcp-unifi
 
 import pytest
 
-from integrations.openhands.context import (
-    AntigravityContext,
-    get_antigravity_context,
-)
+from integrations.openhands.context import get_antigravity_context
 from integrations.openhands.formatter import (
     OpenHandsArtifactFormatter,
     OpenHandsTaskReport,
 )
-from integrations.openhands.bridge import (
-    OpenHandsAntigravityBridge,
-)
-from integrations.openhands.tools import (
-    openhands_run_task,
-    openhands_get_artifact,
-    openhands_list_runs,
-)
+from integrations.openhands import bridge as bridge_module
+from integrations.openhands.bridge import OpenHandsAntigravityBridge
 
 
 @pytest.fixture
@@ -46,7 +37,8 @@ def test_context_resolution(temp_brain_dir, monkeypatch):
     assert ctx.workspace_dir == Path("/home/aseps/MCP")
 
 
-def test_formatter_markdown_output():
+def test_formatter_docker_success_banner():
+    """A SUCCESS from the Docker sandbox may claim sandbox verification."""
     report = OpenHandsTaskReport(
         task_id="task-test01",
         title="Refactor Database Models",
@@ -63,12 +55,14 @@ def test_formatter_markdown_output():
             {"action": "Inspect Schema", "description": "Checked existing tables", "status": "DONE"}
         ],
         raw_logs="[OpenHands] Task completed successfully.",
+        execution_mode="docker",
     )
 
     markdown = OpenHandsArtifactFormatter.render_markdown_artifact(report)
     assert "# 🤖 OpenHands Execution Report: Refactor Database Models" in markdown
     assert "task-test01" in markdown
     assert "[!TIP]" in markdown
+    assert "OpenHands Docker sandbox" in markdown
     assert "user.py" in markdown
     assert "```diff" in markdown
     assert "flowchart TD" in markdown
@@ -78,29 +72,87 @@ def test_formatter_markdown_output():
     assert "user.py" in chat_summary
 
 
+def test_formatter_skipped_is_not_a_success_claim():
+    """TASK-165: a SKIPPED run must never render a sandbox-verified success claim."""
+    report = OpenHandsTaskReport(
+        task_id="task-skip",
+        title="Skipped Task",
+        status="SKIPPED",
+        prompt="do something",
+        summary="skipped",
+        started_at="2026-08-28T10:00:00Z",
+        execution_mode="skipped",
+        error_message="Prasyarat eksekusi tidak terpenuhi: Docker daemon",
+    )
+    markdown = OpenHandsArtifactFormatter.render_markdown_artifact(report)
+    assert "⚪ **SKIPPED**" in markdown
+    assert "[!WARNING]" in markdown
+    assert "Sandbox" not in markdown  # must not claim sandbox verification
+    assert OpenHandsArtifactFormatter.format_status_badge("SKIPPED") == "⚪ **SKIPPED**"
+
+
 @pytest.mark.asyncio
-async def test_bridge_execution_and_tools():
-    conv_id = "test-bridge-session-999"
-    result = await openhands_run_task(
-        prompt="Audit dependencies in core/mcp-unified",
-        title="Dependency Audit Task",
-        conversation_id=conv_id,
-        sync_to_walkthrough=True,
+async def test_mode_b_skipped_without_prerequisites(monkeypatch):
+    """TASK-165 regression: no prerequisites => SKIPPED, never a fake SUCCESS."""
+    monkeypatch.setattr(bridge_module, "is_docker_running", lambda: False)
+    monkeypatch.setattr(bridge_module, "pick_reachable_registry", lambda: None)
+    for key in ("LLM_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(OpenHandsAntigravityBridge, "_get_maf_agent", lambda self: None)
+
+    bridge = OpenHandsAntigravityBridge()
+    result = await bridge.execute_task(
+        prompt="do something",
+        title="Skip Test",
+        conversation_id="test-skip-conv",
     )
 
-    assert result["status"] in ("SUCCESS", "COMPLETED")
-    assert result["task_id"].startswith("task-")
-    assert Path(result["artifact_path"]).exists()
+    assert result["status"] == "SKIPPED"
+    assert result["status"] not in ("SUCCESS", "COMPLETED")
+    assert "Prasyarat" in (result["report"].error_message or "")
+    assert result["report"].execution_mode == "skipped"
 
-    # Test artifact retrieval tool
-    artifact_res = await openhands_get_artifact(
-        task_id=result["task_id"],
-        conversation_id=conv_id,
-    )
-    assert artifact_res["found"] is True
-    assert "Dependency Audit Task" in artifact_res["content"]
+    # The removed deception inserted two synthetic steps; ensure they are gone.
+    actions = [step.get("action") for step in result["report"].steps_executed]
+    assert "Context Initialization" not in actions
+    assert "Task Inspection" not in actions
 
-    # Test list runs tool
-    runs = await openhands_list_runs()
-    assert len(runs) >= 1
-    assert any(r["task_id"] == result["task_id"] for r in runs)
+
+@pytest.mark.asyncio
+async def test_mode_b_delegates_to_maf_when_available(monkeypatch):
+    """TASK-165 option A: when Docker is unavailable but MAF exists, run MAF in-process."""
+
+    class _FakeMAF:
+        async def execute_task(self, prompt, title=None, timeout_seconds=300):
+            return {"status": "COMPLETED", "chat_summary": "did work"}
+
+    monkeypatch.setattr(bridge_module, "is_docker_running", lambda: False)
+    monkeypatch.setattr(bridge_module, "pick_reachable_registry", lambda: None)
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setattr(OpenHandsAntigravityBridge, "_get_maf_agent", lambda self: _FakeMAF())
+
+    bridge = OpenHandsAntigravityBridge()
+    result = await bridge.execute_task(prompt="do", title="MAF Test", conversation_id="test-maf-conv")
+
+    assert result["status"] == "SUCCESS"
+    assert result["report"].execution_mode == "maf"
+
+
+@pytest.mark.asyncio
+async def test_mode_b_maf_failure_is_reported_failed(monkeypatch):
+    """A MAF failure must surface as FAILED, not SUCCESS."""
+
+    class _FakeMAF:
+        async def execute_task(self, prompt, title=None, timeout_seconds=300):
+            return {"status": "FAILED", "error": "boom"}
+
+    monkeypatch.setattr(bridge_module, "is_docker_running", lambda: False)
+    monkeypatch.setattr(bridge_module, "pick_reachable_registry", lambda: None)
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setattr(OpenHandsAntigravityBridge, "_get_maf_agent", lambda self: _FakeMAF())
+
+    bridge = OpenHandsAntigravityBridge()
+    result = await bridge.execute_task(prompt="do", title="MAF Fail", conversation_id="test-maf-fail")
+
+    assert result["status"] == "FAILED"
+    assert "boom" in (result["report"].error_message or "")

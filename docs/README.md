@@ -10,7 +10,7 @@ Dokumentasi ini diorganisir dengan numerik prefix untuk urutan logis pembacaan:
 
 | Folder | Kategori | Deskripsi |
 |--------|----------|-----------|
-| [`00-meta/`](./00-meta/) | Meta | Aturan agent, standar dokumentasi, & OpenHands SOP |
+| [`00-meta/`](./00-meta/) | Meta | Aturan agent, standar dokumentasi, & SOP runner coding (MAF; OpenHands deprecated) |
 | [`01-getting-started/`](./01-getting-started/) | Getting Started | Onboarding, setup, dan quick start |
 | [`02-architecture/`](./02-architecture/) | Arsitektur | System design dan data flow |
 | [`03-development/`](./03-development/) | Development | Panduan dev, backlog, dan riset |
@@ -126,7 +126,7 @@ Kebijakan ini **wajib** untuk semua AI agent yang bekerja pada scope `mcp/`.
 4. Wajib menjaga konsistensi struktur dokumentasi dan standar teknis project.
 5. Wajib menjaga kebersihan root `mcp/` agar tidak ada file residu; setiap file harus ditempatkan pada folder yang semestinya sesuai struktur project.
 
-6. **OpenHands Standard**: Semua tugas coding yang didelegasikan harus mengikuti [03-openhands-work-standard.md](./00-meta/03-openhands-work-standard.md).
+6. **Coding Runner Standard**: Delegasi tugas coding mengikuti [03-openhands-work-standard.md](./00-meta/03-openhands-work-standard.md). Sejak TASK-132 runner utama adalah **MAF** (`MAFCodeAgent`); integrasi OpenHands deprecated dan jalur fallback dilarang mengklaim sukses tanpa eksekusi nyata (TASK-165).
 
 ### Checklist Kepatuhan
 - [ ] Task dipahami dan ruang lingkup `mcp/` tervalidasi
