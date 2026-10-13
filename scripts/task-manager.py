@@ -24,6 +24,35 @@ TASKS_DIR = BASE_DIR / "tasks"
 STATUS_DIR = TASKS_DIR / "05_status_reports"
 DOCS_DIR = BASE_DIR / "docs"
 
+# Parser status multi-format (selaras dengan scripts/task_health.py)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    from task_health import normalize_status  # type: ignore
+except ImportError:  # fallback bila scripts/ tak ada di path
+    def normalize_status(raw_status: str) -> str:
+        return (raw_status or "").strip().upper() or "UNKNOWN"
+
+
+def _extract_declared_status(text: str) -> str:
+    """Ambil status dari task file (format '**Status:** X' atau '## Status\\n X')."""
+    m = re.search(r"\*\*Status:\*\*\s*(.+)", text)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"## Status\s*\n\s*([^\n]+)", text)
+    return m.group(1).strip() if m else ""
+
+
+def _extract_status_file_status(text: str) -> str:
+    """Ambil status dari status report ('## Current Status: X', '## Status\\n X', atau '**Status:** X')."""
+    m = re.search(r"## Current Status:\s*(.+)", text)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"## Status\s*\n\s*([^\n]+)", text)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"\*\*Status:\*\*\s*(.+)", text)
+    return m.group(1).strip() if m else ""
+
 
 def get_task_file(task_num: int) -> Path:
     """Find task file by number."""
@@ -83,9 +112,9 @@ def show_status(task_num: int):
     task_file = get_task_file(task_num)
     status_file = get_status_file(task_num)
     
-    print(f"=" * 60)
+    print("=" * 60)
     print(f"TASK-{task_num:03d} STATUS")
-    print(f"=" * 60)
+    print("=" * 60)
     
     if task_file:
         print(f"\n📄 Task File: {task_file.relative_to(BASE_DIR)}")
@@ -98,21 +127,21 @@ def show_status(task_num: int):
         if title_match:
             print(f"   Title: {title_match.group(1)}")
         
-        # Extract status from task file
-        status_match = re.search(r"\*\*Status:\*\*\s*(\w+)", content)
-        if status_match:
-            print(f"   Declared Status: {status_match.group(1)}")
+        # Extract status from task file (multi-format)
+        declared_status = _extract_declared_status(content)
+        if declared_status:
+            print(f"   Declared Status: {declared_status}")
     else:
-        print(f"\n❌ Task file not found")
+        print("\n❌ Task file not found")
     
     if status_file.exists():
         print(f"\n📊 Status File: {status_file.relative_to(BASE_DIR)}")
         content = status_file.read_text()
         
-        # Extract current status
-        status_match = re.search(r"## Current Status:\s*(.+)", content)
-        if status_match:
-            print(f"   Current Status: {status_match.group(1).strip()}")
+        # Extract current status (multi-format)
+        current_status = _extract_status_file_status(content)
+        if current_status:
+            print(f"   Current Status: {current_status}")
         
         # Extract last updated
         updated_match = re.search(r"\*\*Last Updated:\*\*\s*(.+)", content)
@@ -254,30 +283,35 @@ def audit_tasks(json_output: bool = False):
             task_num = int(match.group(1))
             content = task_file.read_text()
             
-            # Check declared status
-            declared_match = re.search(r"\*\*Status:\*\*\s*(\w+)", content)
-            declared_status = declared_match.group(1) if declared_match else "UNKNOWN"
-            
+            # Check declared status (dukung '**Status:** X' dan '## Status\\n X')
+            declared_status = _extract_declared_status(content)
+
             # Check if status file exists
             status_file = get_status_file(task_num)
             if not status_file.exists():
                 issues.append({"task": f"TASK-{task_num:03d}", "issue": "Missing status file"})
                 continue
-            
-            # Check status file content
-            status_content = status_file.read_text()
-            status_match = re.search(r"## Current Status:\s*(.+)", status_content)
-            current_status = status_match.group(1).strip() if status_match else "UNKNOWN"
 
-            # Normalize: strip emoji (✅, ❌, dll) untuk perbandingan
-            _emoji_pat = r'[\U0001F000-\U0001FFFF✅❌☑️✔️🟢🟡🔴⚪⚫🟣🔵🟠🟤⬛⬜🟥🟧🟨🟩🟦🟪🟫]'
-            _norm = lambda s: re.sub(_emoji_pat, '', s).strip().upper()
-            if _norm(declared_status) != _norm(current_status):
+            # Check status file content (dukung '## Current Status: X' dan '## Status\\n X')
+            status_content = status_file.read_text()
+            current_status = _extract_status_file_status(status_content)
+
+            declared_norm = normalize_status(declared_status) if declared_status else "UNKNOWN"
+            current_norm = normalize_status(current_status) if current_status else "UNKNOWN"
+
+            if declared_norm == "UNKNOWN" or current_norm == "UNKNOWN":
+                issues.append({
+                    "task": f"TASK-{task_num:03d}",
+                    "issue": "Status tidak terbaca (format tak dikenali)",
+                    "declared": declared_status or "(kosong)",
+                    "current": current_status or "(kosong)",
+                })
+            elif declared_norm != current_norm:
                 issues.append({
                     "task": f"TASK-{task_num:03d}",
                     "issue": "Status mismatch",
                     "declared": declared_status,
-                    "current": current_status
+                    "current": current_status,
                 })
     
     if json_output:
