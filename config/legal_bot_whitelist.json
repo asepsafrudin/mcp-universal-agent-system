@@ -420,6 +420,84 @@
       "nip": "199108132025211018",
       "pangkat_golongan": "IX",
       "tim_kerja": "Dit. SUPD II - Penanggung Jawab Tim Kerja Sinkronisasi Urusan Perumahan dan Kawasan (Penanggung Jawab)"
+    },
+    {
+      "user_id": "rendy_arief_rakhman",
+      "phone_number": "+6288291774892",
+      "phone_aliases": [
+        "44933998239853@lid",
+        "+6288291774892",
+        "44933998239853",
+        "6288291774892@s.whatsapp.net"
+      ],
+      "full_name": "RENDY ARIEF RAKHMAN, S.SOS.",
+      "jabatan": "PENATA LAYANAN OPERASIONAL",
+      "unit_kerja": "SUPD_I",
+      "role": "REGIONAL_SUPPORT",
+      "permissions": [
+        "full_audit",
+        "view_precedents",
+        "spm_verification",
+        "regional_compliance",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ],
+      "nip": "198010052025211022",
+      "pangkat_golongan": "IX",
+      "tim_kerja": "Dit. SUPD IV - Anggota Tim Kerja (Anggota)"
+    },
+    {
+      "user_id": "bayu_picandra_skom",
+      "phone_number": "+6281327982636",
+      "phone_aliases": [
+        "+6281327982636",
+        "136189252259961",
+        "136189252259961@lid",
+        "6281327982636@s.whatsapp.net"
+      ],
+      "full_name": "BAYU PICANDRA, S.KOM",
+      "jabatan": "PENATA LAYANAN OPERASIONAL",
+      "unit_kerja": "SUPD_I",
+      "role": "REGIONAL_SUPPORT",
+      "permissions": [
+        "full_audit",
+        "view_precedents",
+        "spm_verification",
+        "regional_compliance",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ],
+      "nip": "198910212025211014",
+      "pangkat_golongan": "IX",
+      "tim_kerja": "Dit. SUPD IV - Ketua Tim Kerja Wilayah II (Ketua Tim)"
+    },
+    {
+      "user_id": "andi",
+      "phone_number": "+62818860659",
+      "phone_aliases": [
+        "92926029910231",
+        "+62818860659",
+        "62818860659@s.whatsapp.net",
+        "92926029910231@lid"
+      ],
+      "full_name": "ANDI, S.E",
+      "jabatan": "PENATA LAYANAN OPERASIONAL",
+      "unit_kerja": "SUPD_I",
+      "role": "REGIONAL_SUPPORT",
+      "permissions": [
+        "full_audit",
+        "view_precedents",
+        "spm_verification",
+        "regional_compliance",
+        "correspondence_tracking",
+        "disposisi_check",
+        "general_consultation"
+      ],
+      "nip": "198012072025211019",
+      "pangkat_golongan": "IX",
+      "tim_kerja": "Dit. SUPD IV - Anggota Tim Kerja (Anggota)"
     }
   ]
 }

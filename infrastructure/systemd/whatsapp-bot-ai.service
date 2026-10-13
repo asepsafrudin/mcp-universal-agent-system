@@ -14,11 +14,12 @@ EnvironmentFile=/home/aseps/MCP/config/env/.env.core
 EnvironmentFile=/home/aseps/MCP/config/env/.env.ai
 EnvironmentFile=/home/aseps/MCP/config/env/.env.messaging
 # Legacy: kept for compatibility, can be removed after 2026-10
-EnvironmentFile=/home/aseps/MCP/config/env/.env.workspace
-EnvironmentFile=/home/aseps/MCP/config/env/.env.cloud
-EnvironmentFile=/home/aseps/MCP/config/env/.env.integrations
-EnvironmentFile=/home/aseps/MCP/config/env/.env.openhands
-EnvironmentFile=/home/aseps/MCP/config/env/.env.remote-access
+# Awalan '-' SETELAH '=' = opsional (tidak gagal jika file tidak ada).
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.workspace
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.cloud
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.integrations
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.openhands
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.remote-access
 StandardOutput=journal
 StandardError=journal
 
