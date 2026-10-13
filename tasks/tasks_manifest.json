@@ -1,24 +1,42 @@
 {
-  "last_updated": "2026-10-13T07:50:31+07:00",
+  "last_updated": "2026-10-13T07:54:32+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
       "id": "TASK-108",
       "title": "TASK-108: Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)",
       "file": "tasks/01_active/TASK-108-waha-to-baileys-migration.md",
-      "progress": "108-A..D selesai + review-fix + DB wiring (opsi A); 108-E verifikasi 3 hari berjalan"
+      "progress": ""
     },
     {
       "id": "TASK-109",
       "title": "TASK-109: Audit Keamanan Komprehensif DASHTU-SUPD-II",
       "file": "tasks/01_active/TASK-109-audit-dashtu-supd-ii.md",
-      "progress": "ACTIVE (Audit temuan auth & broken access control selesai, menunggu mitigasi JWT)"
+      "progress": ""
     },
     {
       "id": "TASK-115",
       "title": "TASK-115: Foundation & Shared Infra for Modular MCP",
       "file": "tasks/01_active/TASK-115-modular-foundation.md",
-      "progress": "Phase 1 complete: shared/ (config_loader, embedding_client, cache), Makefile, 8 server skeletons, unit tests 17/17 pass, lint clean, proposal updated. Phase 2 complete: Core Server (port 8002) 12 tools. Phase 3 complete: Memory Server (port 8004) SQLite + sqlite-vec WAL, 6 tools. Phase 4 complete: Knowledge Server (port 8005) file indexing/chunking/hybrid search/incremental SHA256 sync, 5 tools. Phase 5 complete: Skills Server (port 8006) SQLite skill registry WAL, 7 tools. Phase 6 complete: Document Server (port 8007) docTR OCR integration, 2 tools, large-PDF chunking. Phase 7 complete: Bridge Server (port 8008) 17 tools across Gemini/Telegram/Gmail/Vision/MikroTik with redaction-first credential layer. Base classes in servers/base.py for per-server registry isolation. Ports 8002/8004/8005/8006/8007/8008 registered. Phase 8 complete: Decision Server (port 8009) real ML inference per TASK-146 Opsi A (TF-IDF+LogReg, 220-sample bilingual dataset, 90.9% stratified 5-fold CV accuracy, ~1.1ms measured latency, 6 tools) + Orchestrator Server (port 8010) fail-fast per TASK-143 pattern (planning via Decision Server, retry + fallback chain, 5 tools, live end-to-end verified). Ports 8009/8010 registered. Test suite now 64/64 (shared + decision 30 + orchestrator 17). SECURITY: legacy Gemini stdio bridge leaked its API key (rotated 2026-09-29); gmail token lacks Gmail scope (user consent pending)."
+      "progress": ""
+    },
+    {
+      "id": "TASK-156",
+      "title": "TASK-156: Aktivasi & Hardening Session Persistence + Memori Preferensi Lintas Sesi SATRIA",
+      "file": "tasks/01_active/TASK-156-satria-session-persistence-preferensi.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-157",
+      "title": "TASK-157: MCP Tool `read_activity_log` + Registrasi Hub & Kebijakan Retensi",
+      "file": "tasks/01_active/TASK-157-mcp-tool-read-activity-log.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-163",
+      "title": "TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot",
+      "file": "tasks/01_active/TASK-163-satria-tata-kelola-pdp-rbac.md",
+      "progress": ""
     }
   ],
   "backlog_tasks": [
@@ -131,21 +149,9 @@
       "progress": ""
     },
     {
-      "id": "TASK-138",
-      "title": "TASK-138: Patch Sandbox Path (`is_relative_to`) di Hub & Repo Publik Lineage",
-      "file": "tasks/04_backlog/TASK-138-patch-sandbox-path-is-relative-to.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-139",
       "title": "TASK-139: Sandbox untuk Tool yang Menerima Path Absolut Bebas",
       "file": "tasks/04_backlog/TASK-139-sandbox-tool-path-arbitrer.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-140",
-      "title": "TASK-140: Sanitasi FTS5, Pemulihan `make test`, dan Hygiene Repo Publik",
-      "file": "tasks/04_backlog/TASK-140-sanitasi-fts5-test-hijau-hygiene.md",
       "progress": ""
     },
     {
@@ -227,18 +233,6 @@
       "progress": ""
     },
     {
-      "id": "TASK-156",
-      "title": "TASK-156: Aktivasi & Hardening Session Persistence + Memori Preferensi Lintas Sesi SATRIA",
-      "file": "tasks/04_backlog/TASK-156-satria-session-persistence-preferensi.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-157",
-      "title": "TASK-157: MCP Tool `read_activity_log` + Registrasi Hub & Kebijakan Retensi",
-      "file": "tasks/04_backlog/TASK-157-mcp-tool-read-activity-log.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-158",
       "title": "TASK-158: Ekspansi Namespace RAG SATRIA + Citation Enforcement (Anti-Halusinasi)",
       "file": "tasks/04_backlog/TASK-158-satria-rag-namespace-citation.md",
@@ -269,12 +263,6 @@
       "progress": ""
     },
     {
-      "id": "TASK-163",
-      "title": "TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot",
-      "file": "tasks/04_backlog/TASK-163-satria-tata-kelola-pdp-rbac.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-164",
       "title": "TASK-164: Kesiap-siagaan Fullstack Agentic Coding di MCP Unified (Epic)",
       "file": "tasks/04_backlog/TASK-164-fullstack-agentic-coding-readiness-epic.md",
@@ -284,12 +272,6 @@
       "id": "TASK-170",
       "title": "TASK-170: Tool `git_write` (commit/branch/push/PR) dengan Guardrails",
       "file": "tasks/04_backlog/TASK-170-tool-git-write-guardrails.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-177",
-      "title": "TASK-177: Rekonsiliasi ID Duplikat, Reklasifikasi Task Stale, & Sinkronisasi Manifest",
-      "file": "tasks/04_backlog/TASK-177-rekonsiliasi-id-duplikat-reklasifikasi.md",
       "progress": ""
     }
   ],
@@ -387,12 +369,6 @@
     {
       "id": "TASK-029",
       "title": "TASK-029: Phase 8 - Advanced Orchestration & Soft Launch Preparation",
-      "file": "tasks/02_completed/TASK-029-phase8-complete.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-029",
-      "title": "TASK-029: Phase 8 - Advanced Orchestration & Soft Launch Preparation",
       "file": "tasks/02_completed/TASK-029-phase8-advanced-orchestration.md",
       "progress": ""
     },
@@ -418,12 +394,6 @@
       "id": "TASK-033",
       "title": "TASK-033: MCP Multi-Talent System Expansion (Phase 1: Communications & Integration)",
       "file": "tasks/02_completed/TASK-033-multi-talent-expansion.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-033",
-      "title": "TODO: Finalisasi TASK-033 Multi-Talent Expansion ke 100%",
-      "file": "tasks/02_completed/TASK-033-finalization-TODO.md",
       "progress": ""
     },
     {
@@ -454,12 +424,6 @@
       "id": "TASK-040",
       "title": "TASK-040: OCR & ETL Pipeline Hardening (PUU Vault)",
       "file": "tasks/02_completed/TASK-040-ocr-pipeline-hardening.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-040",
-      "title": "TASK-040: OpenHands Service Registry",
-      "file": "tasks/02_completed/TASK-040-openhands-service-registry.md",
       "progress": ""
     },
     {
@@ -547,18 +511,6 @@
       "progress": ""
     },
     {
-      "id": "TASK-107",
-      "title": "TASK-107: Anti-Ban Hygiene — Send Queue Rate-Limit & Jitter (Baileys)",
-      "file": "tasks/02_completed/TASK-107-antiban-send-queue.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-109",
-      "title": "TASK-109: Deaktivasi WAHA + Monitoring isLatest Baileys",
-      "file": "tasks/02_completed/TASK-109-deaktivasi-waha-monitoring-islatest.md",
-      "progress": "ACTIVE (Audit temuan auth & broken access control selesai, menunggu mitigasi JWT)"
-    },
-    {
       "id": "TASK-110",
       "title": "TASK-110: Upgrade Terkontrol Baileys 6.7.9 → 7.x",
       "file": "tasks/02_completed/TASK-110-upgrade-baileys-7.md",
@@ -589,15 +541,9 @@
       "progress": ""
     },
     {
-      "id": "TASK-115",
-      "title": "TASK-115: Pendaftaran Custom MCP Server ke Konfigurasi Antigravity",
-      "file": "tasks/02_completed/TASK-115-pendaftaran-mcp-custom.md",
-      "progress": "Phase 1 complete: shared/ (config_loader, embedding_client, cache), Makefile, 8 server skeletons, unit tests 17/17 pass, lint clean, proposal updated. Phase 2 complete: Core Server (port 8002) 12 tools. Phase 3 complete: Memory Server (port 8004) SQLite + sqlite-vec WAL, 6 tools. Phase 4 complete: Knowledge Server (port 8005) file indexing/chunking/hybrid search/incremental SHA256 sync, 5 tools. Phase 5 complete: Skills Server (port 8006) SQLite skill registry WAL, 7 tools. Phase 6 complete: Document Server (port 8007) docTR OCR integration, 2 tools, large-PDF chunking. Phase 7 complete: Bridge Server (port 8008) 17 tools across Gemini/Telegram/Gmail/Vision/MikroTik with redaction-first credential layer. Base classes in servers/base.py for per-server registry isolation. Ports 8002/8004/8005/8006/8007/8008 registered. Phase 8 complete: Decision Server (port 8009) real ML inference per TASK-146 Opsi A (TF-IDF+LogReg, 220-sample bilingual dataset, 90.9% stratified 5-fold CV accuracy, ~1.1ms measured latency, 6 tools) + Orchestrator Server (port 8010) fail-fast per TASK-143 pattern (planning via Decision Server, retry + fallback chain, 5 tools, live end-to-end verified). Ports 8009/8010 registered. Test suite now 64/64 (shared + decision 30 + orchestrator 17). SECURITY: legacy Gemini stdio bridge leaked its API key (rotated 2026-09-29); gmail token lacks Gmail scope (user consent pending)."
-    },
-    {
       "id": "TASK-116",
-      "title": "TASK-116: Perbaikan Pendaftaran MCP mcp-unified (Isu Stdout Pollution)",
-      "file": "tasks/02_completed/TASK-116-perbaikan-mcp-unified-stdout.md",
+      "title": "TASK-116: Integrasi Native MemForge ke MCP Unified Hub (Triple-Layer Memory)",
+      "file": "tasks/02_completed/TASK-116-memforge-native-integration.md",
       "progress": ""
     },
     {
@@ -614,15 +560,9 @@
     },
     {
       "id": "TASK-119",
-      "title": "TASK-119: Modular Prompt System (core/balanced/complete)",
-      "file": "tasks/02_completed/TASK-119-improve-mcp-server-quality.md",
-      "progress": "100% (Selesai: 3-tier prompt system diterapkan, 11/11 unit tests berlulus, lint clean, vendor-neutral, siap untuk MCPIe. Sisa 119-E: verifikasi eksternal LLM, namun struktur sudah valid)"
-    },
-    {
-      "id": "TASK-119",
       "title": "TASK-119: Implementasi Modular MCP Server (Mode Hybrid)",
       "file": "tasks/02_completed/TASK-119-modular-mcp-hybrid-migration.md",
-      "progress": "100% (Selesai: 3-tier prompt system diterapkan, 11/11 unit tests berlulus, lint clean, vendor-neutral, siap untuk MCPIe. Sisa 119-E: verifikasi eksternal LLM, namun struktur sudah valid)"
+      "progress": ""
     },
     {
       "id": "TASK-120",
@@ -700,19 +640,31 @@
       "id": "TASK-132",
       "title": "TASK-132: Migrasi & Penggantian OpenHands dengan Microsoft Agent Framework (MAF)",
       "file": "tasks/02_completed/TASK-132-maf-migration-openhands-replacement.md",
-      "progress": "100% (Selesai: Kontrak Pydantic, Middleware Allowlist/No-Sudo, Sandbox Deterministik, SATRIA Report Service, 3 MCP Tools, 6/6 Tests Passed)"
+      "progress": ""
     },
     {
       "id": "TASK-133",
       "title": "TASK-133: Implementasi Dual-Track Legal Agent Framework (Perancang PUU & Analis Hukum) di atas Microsoft Agent Framework (MAF)",
       "file": "tasks/02_completed/TASK-133-dual-track-legal-agent-framework-maf.md",
-      "progress": "100% (Selesai: Fase 1 Core & Intent Router, Fase 2 Track A Drafting Suite, Fase 3 Track B Advocacy Suite, Fase 4 Bidirectional MCP & 7/7 Test Suites Passed)"
+      "progress": ""
     },
     {
       "id": "TASK-134",
       "title": "TASK-134: Implementasi Autonomous Coder & Output Engine (MAF-Based)",
       "file": "tasks/02_completed/TASK-134-autonomous-coder-and-output-engine-maf.md",
-      "progress": "100% (Selesai: Kontrak Pydantic, Middleware Allowlist/No-Sudo, Sandbox Deterministik, SATRIA Report Service, 3 MCP Tools, 6/6 Tests Passed)"
+      "progress": ""
+    },
+    {
+      "id": "TASK-138",
+      "title": "TASK-138: Patch Sandbox Path (`is_relative_to`) di Hub & Repo Publik Lineage",
+      "file": "tasks/02_completed/TASK-138-patch-sandbox-path-is-relative-to.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-140",
+      "title": "TASK-140: Sanitasi FTS5, Pemulihan `make test`, dan Hygiene Repo Publik",
+      "file": "tasks/02_completed/TASK-140-sanitasi-fts5-test-hijau-hygiene.md",
+      "progress": ""
     },
     {
       "id": "TASK-155",
@@ -739,15 +691,15 @@
       "progress": ""
     },
     {
-      "id": "TASK-169",
-      "title": "TASK-169: Tool `build_and_lint` (ruff/black/eslint/prettier/tsc/vite build)",
-      "file": "tasks/02_completed/TASK-169-tool-build-lint-format.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-168",
       "title": "TASK-168: Tool `dependency_install` (pip/npm/pnpm) dengan Sandbox & No-Sudo",
       "file": "tasks/02_completed/TASK-168-tool-dependency-install.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-169",
+      "title": "TASK-169: Tool `build_and_lint` (ruff/black/eslint/prettier/tsc/vite build)",
+      "file": "tasks/02_completed/TASK-169-tool-build-lint-format.md",
       "progress": ""
     },
     {
@@ -757,15 +709,15 @@
       "progress": ""
     },
     {
-      "id": "TASK-173",
-      "title": "TASK-173: Packaging `smolagents`/`langgraph`/`langchain` ke Requirements & Manifest",
-      "file": "tasks/02_completed/TASK-173-packaging-smolagents-deps.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-172",
       "title": "TASK-172: Wiring `FullstackAgenticWorkflow` ke Registry MCP + E2E Test",
       "file": "tasks/02_completed/TASK-172-wiring-fullstack-workflow-mcp.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-173",
+      "title": "TASK-173: Packaging `smolagents`/`langgraph`/`langchain` ke Requirements & Manifest",
+      "file": "tasks/02_completed/TASK-173-packaging-smolagents-deps.md",
       "progress": ""
     },
     {
@@ -785,25 +737,79 @@
       "title": "TASK-176: Perluas Profil `tool_dump` (Discoverability Tool Coding via MCP)",
       "file": "tasks/02_completed/TASK-176-profil-tool-dump-discoverability.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-178",
+      "title": "TASK-178: Phase 8 - Advanced Orchestration & Soft Launch Preparation",
+      "file": "tasks/02_completed/TASK-178-phase8-complete.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-181",
+      "title": "TODO: Finalisasi TASK-033 Multi-Talent Expansion ke 100%",
+      "file": "tasks/02_completed/TASK-181-finalization-TODO.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-182",
+      "title": "TASK-182: OpenHands Service Registry",
+      "file": "tasks/02_completed/TASK-182-openhands-service-registry.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-183",
+      "title": "TASK-183: Anti-Ban Hygiene — Send Queue Rate-Limit & Jitter (Baileys)",
+      "file": "tasks/02_completed/TASK-183-antiban-send-queue.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-184",
+      "title": "TASK-184: Deaktivasi WAHA + Monitoring isLatest Baileys",
+      "file": "tasks/02_completed/TASK-184-deaktivasi-waha-monitoring-islatest.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-185",
+      "title": "TASK-185: Pendaftaran Custom MCP Server ke Konfigurasi Antigravity",
+      "file": "tasks/02_completed/TASK-185-pendaftaran-mcp-custom.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-186",
+      "title": "TASK-186: Perbaikan Pendaftaran MCP mcp-unified (Isu Stdout Pollution)",
+      "file": "tasks/02_completed/TASK-186-perbaikan-mcp-unified-stdout.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-187",
+      "title": "TASK-187: Modular Prompt System (core/balanced/complete)",
+      "file": "tasks/02_completed/TASK-187-improve-mcp-server-quality.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-177",
+      "title": "TASK-177: Rekonsiliasi ID Duplikat, Reklasifikasi Task Stale, & Sinkronisasi Manifest",
+      "file": "tasks/02_completed/TASK-177-rekonsiliasi-id-duplikat-reklasifikasi.md",
+      "progress": ""
     }
   ],
   "archived_tasks": [
     {
-      "id": "TASK-031",
-      "title": "TASK-031: Implementasi Hybrid Storage untuk Vision Results",
-      "file": "tasks/03_archive/TASK-031-hybrid-vision-storage.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-032",
-      "title": "TASK-032: Web Scraping Knowledge Bridge untuk Agent Legal",
-      "file": "tasks/03_archive/TASK-032-web-scraping-knowledge-bridge.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-038",
       "title": "TASK-038: OpenHands Admin UI Integration — Service Webserver Setup",
       "file": "tasks/03_archive/TASK-038-openhands-admin-ui-integration.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-179",
+      "title": "TASK-179: Implementasi Hybrid Storage untuk Vision Results",
+      "file": "tasks/03_archive/TASK-179-hybrid-vision-storage.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-180",
+      "title": "TASK-180: Web Scraping Knowledge Bridge untuk Agent Legal",
+      "file": "tasks/03_archive/TASK-180-web-scraping-knowledge-bridge.md",
       "progress": ""
     }
   ]

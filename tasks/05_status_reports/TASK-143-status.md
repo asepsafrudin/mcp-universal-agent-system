@@ -1,12 +1,12 @@
 # TASK-143 Status
 
 **Task:** [Remove Silent Dummy Mock Fallback in Orchestrator](../04_backlog/TASK-143-fix-silent-dummy-mock-orchestrator.md)
-**Last Updated:** 2026-09-29 08:15 WIB
+**Last Updated:** 2026-10-05 11:29
 **Updated By:** Cline IDE Agent
 
 ---
 
-## Current Status: COMPLETED ✅ (verified)
+## Current Status: BACKLOG
 
 > **Correction notice.** An earlier revision of this file reported COMPLETED
 > based only on a syntax check and a claimed "6 tests". That was overclaiming:

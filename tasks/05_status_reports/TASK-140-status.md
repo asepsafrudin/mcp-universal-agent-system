@@ -1,6 +1,6 @@
 # TASK-140: Sanitasi FTS5, Pemulihan `make test`, dan Hygiene Repo Publik
 
-## Current Status: BACKLOG
+## Current Status: COMPLETED
 
 > ℹ️ Header distandarkan oleh Supervisor Agent agar terparsing `task-manager.py`. Status deklaratif task file = BACKLOG; isi laporan menunjukkan pekerjaan selesai — reklasifikasi diusulkan via TASK-177.
 

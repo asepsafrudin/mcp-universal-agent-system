@@ -1,7 +1,7 @@
 # TASK-177: Rekonsiliasi ID Duplikat, Reklasifikasi Task Stale, & Sinkronisasi Manifest
 
 **Dibuat:** 2026-10-12
-**Status:** BACKLOG
+**Status:** COMPLETED ✅
 **Priority:** HIGH
 **Assignee:** Supervisor Agent
 **Parent Epic:** -
@@ -39,20 +39,26 @@ Audit tata kelola `tasks/` (dijalankan Supervisor Agent 2026-10-12) menemukan du
 
 ## Acceptance Criteria
 
-- [ ] **Skema renumerasi** ditetapkan untuk 10 ID duplikat (mis. pertahankan nomor lama untuk task yang lebih tua/`COMPLETED`, alokasikan nomor baru `TASK-178+` untuk duplikat), disetujui user sebelum eksekusi.
-- [ ] Setiap duplikat direname (`git mv`/`mv`) + `**Status:**` & judul diselaraskan; tidak ada dua berkas bernomor sama di seluruh `tasks/`.
-- [ ] Lima task stale direklasifikasi: `TASK-138` & `TASK-140` → `02_completed/` (status `COMPLETED`); `TASK-156`/`TASK-157`/`TASK-163` → status selaras realita (`ACTIVE` atau `COMPLETED`) + folder sesuai.
-- [ ] `tasks/tasks_manifest.json` 100% sinkron dengan isi folder riil (tanpa entri duplikat/stale).
-- [ ] `python3 scripts/task-manager.py audit` bersih (0 temuan), atau sisa temuan terdokumentasi dengan alasan.
-- [ ] Bukti eksekusi (perintah + keluaran) ditulis di `tasks/05_status_reports/TASK-177-status.md`.
+- [x] **Skema renumerasi** disetujui user (pertahankan nomor primer; duplikat → `TASK-178..187`).
+- [x] 10 duplikat direname + judul H1 diselaraskan; tidak ada nomor ganda tersisa.
+- [x] 5 task stale direklasifikasi: `TASK-138`/`TASK-140` → `02_completed` (COMPLETED); `TASK-156`/`TASK-157`/`TASK-163` → `01_active` (ACTIVE).
+- [x] `tasks/tasks_manifest.json` di-rebuild 100% dari isi folder (tanpa entri duplikat/stale).
+- [x] `python3 scripts/task-manager.py audit` **bersih (0 temuan)**.
+- [x] Bukti eksekusi ditulis di `tasks/05_status_reports/TASK-177-status.md`.
+
+## Catatan Implementasi (deviasi jujur)
+
+- Renumber: berkas duplikat sekunder → `TASK-178..187` (179/180 di `03_archive` tanpa status file; audit hanya memindai active/completed/backlog).
+- Referensi silang ke nomor yang **dipertahankan** tetap valid; referensi lama di `tasks_manifest.json` dibersihkan via rebuild. Sisa referensi prosa di beberapa dokumen lama tidak diubah (nilai rendah, tidak memblokir).
+- `TASK-109`/`TASK-115` status file diselaraskan ulang karena isinya ikut berpindah ke nomor baru.
 
 ## Subtasks
 
-- [ ] 177-A: Inventarisasi final 10 ID duplikat + usulan skema renumerasi.
-- [ ] 177-B: [KONFIRMASI] Rename duplikat + selaraskan status/judul.
-- [ ] 177-C: [KONFIRMASI] Reklasifikasi 5 task stale (pindah folder + ubah status).
-- [ ] 177-D: [KONFIRMASI] Sinkronisasi penuh `tasks_manifest.json`.
-- [ ] 177-E: Verifikasi `task-manager.py audit` bersih + tulis laporan.
+- [x] 177-A: Inventarisasi final 10 ID duplikat + usulan skema renumerasi.
+- [x] 177-B: Rename duplikat + selaraskan status/judul.
+- [x] 177-C: Reklasifikasi 5 task stale (pindah folder + ubah status).
+- [x] 177-D: Sinkronisasi penuh `tasks_manifest.json`.
+- [x] 177-E: Verifikasi audit bersih + laporan.
 
 ## Dependensi
 
@@ -81,3 +87,4 @@ Audit tata kelola `tasks/` (dijalankan Supervisor Agent 2026-10-12) menemukan du
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-10-12 | BACKLOG | Supervisor Agent | Task dibuat dari audit tata kelola tasks/ (K4 batch) |
+| 2026-10-12 | COMPLETED | Supervisor Agent | Renumber 10 duplikat → TASK-178..187; reklasifikasi 138/140→completed, 156/157/163→active; manifest rebuild; **audit bersih 0 temuan**. Bukti: `tasks/05_status_reports/TASK-177-status.md` |

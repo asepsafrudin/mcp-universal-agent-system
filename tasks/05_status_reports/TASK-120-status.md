@@ -1,12 +1,12 @@
 # TASK-120 Status
 
 **Task:** [Integrasi LangGraph ke Agentic IDE (Hybrid Router)](../01_active/TASK-120-langgraph-ide-integration.md)  
-**Last Updated:** 2026-08-21 11:35  
+**Last Updated:** 2026-10-05 11:29
 **Updated By:** Kimi Code CLI
 
 ---
 
-## Current Status: ACTIVE (Completed, awaiting Supervisor move)
+## Current Status: COMPLETED
 
 ## Progress Checklist
 - [x] 120-A: Endpoint sync `/api/v1/chat/sync` di ai-orchestrator

@@ -1,6 +1,6 @@
 # STATUS REPORT — TASK-163
 
-## Current Status: BACKLOG
+## Current Status: ACTIVE
 
 > ℹ️ Header distandarkan oleh Supervisor Agent agar terparsing `task-manager.py`. Status deklaratif task file = BACKLOG; isi laporan menunjukkan implementasi selesai — reklasifikasi diusulkan via TASK-177.
 

@@ -1,7 +1,7 @@
-# TASK-109: Deaktivasi WAHA + Monitoring isLatest Baileys
+# TASK-184: Deaktivasi WAHA + Monitoring isLatest Baileys
 
 **Dibuat:** 2026-07-19  
-**Status:** ✅ COMPLETED  
+**Status:** COMPLETED ✅
 **Priority:** MEDIUM  
 **Assignee:** TBD
 

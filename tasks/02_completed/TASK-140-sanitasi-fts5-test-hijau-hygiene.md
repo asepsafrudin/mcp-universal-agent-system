@@ -1,7 +1,7 @@
 # TASK-140: Sanitasi FTS5, Pemulihan `make test`, dan Hygiene Repo Publik
 
 **Dibuat:** 2026-09-28
-**Status:** BACKLOG
+**Status:** COMPLETED ✅
 **Priority:** HIGH
 **Assignee:** Cline IDE Agent
 

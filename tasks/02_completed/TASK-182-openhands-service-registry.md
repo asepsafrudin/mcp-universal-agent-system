@@ -1,4 +1,4 @@
-# TASK-040: OpenHands Service Registry
+# TASK-182: OpenHands Service Registry
 
 **Dibuat:** 2026-04-09  
 **Status:** COMPLETED ✅  

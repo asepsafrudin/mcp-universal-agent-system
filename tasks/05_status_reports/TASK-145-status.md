@@ -1,12 +1,12 @@
 # TASK-145 Status
 
 **Task:** [Setup CI/CD Pipeline](../04_backlog/TASK-145-setup-ci-cd-pipeline.md)
-**Last Updated:** 2026-09-29 08:15 WIB
+**Last Updated:** 2026-10-05 11:29
 **Updated By:** Cline IDE Agent
 
 ---
 
-## Current Status: COMPLETED ✅ (verified — after a fix cycle)
+## Current Status: BACKLOG
 
 > **Correction notice.** The first revision of TASK-145 was reported as
 > "4 CI/CD files, YAML valid" and done. That was wrong on two counts:

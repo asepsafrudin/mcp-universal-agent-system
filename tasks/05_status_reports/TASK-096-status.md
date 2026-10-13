@@ -1,12 +1,12 @@
 # TASK-096 Status
 
 **Task:** [TASK-096: Authz Admin GHS Berbasis Segment (Bukan Substring Nama Profil)](../01_active/TASK-096-authz-admin-ghs-segment.md)  
-**Last Updated:** 2026-07-17 17:20
+**Last Updated:** 2026-10-05 11:29
 **Updated By:** agent
 
 ---
 
-## Current Status: COMPLETED
+## Current Status: BACKLOG
 
 ## Progress Checklist
 - [ ] Subtask A

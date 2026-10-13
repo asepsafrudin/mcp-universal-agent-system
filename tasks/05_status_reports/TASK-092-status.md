@@ -1,12 +1,12 @@
 # TASK-092 Status
 
 **Task:** [TASK-092: Fix Filter Namespace di knowledge_service Telegram](../01_active/TASK-092-fix-namespace-filter-telegram.md)  
-**Last Updated:** 2026-07-17 17:20
+**Last Updated:** 2026-10-05 11:29
 **Updated By:** agent
 
 ---
 
-## Current Status: COMPLETED
+## Current Status: BACKLOG
 
 ## Progress Checklist
 - [ ] Subtask A
