@@ -5,6 +5,7 @@
 - Wants completed work committed (git commit) before moving on to the next phase/step, rather than deferring commits until the end of a long run ("add commit dulu, baru lanjut fase 4"; "ya commit fase 4 kemudian lanjut ke fase 5"). Confidence: 0.7
 - Wants finished work pushed to the remote, not left sitting as local-only commits — asks for the push explicitly once the commit(s) are done ("push commit"; "ya lakukan push"). Confidence: 0.6
 - Expects a push request to cover every affected repo in the workspace, not just the one at hand — names the parent and its submodules together ("push semua commit (induk + core + deployments)") and wants them all synced to origin (ahead/behind 0/0). Confidence: 0.5
+- Separates committing from pushing: wants each phase committed as it finishes, but prefers to finish the whole remaining plan (e.g. the last phase) before pushing, rather than pushing mid-plan — when offered "push now or continue", chooses to complete the outstanding phases first and push everything afterward ("diselesaikan Fase terakhir barulah kemudian dipus komit"). Confidence: 0.55
 - Prefers deprecating legacy/out-of-band scripts (deprecated header + runtime guard, e.g. env-flag bypass) over deleting them, so the trail stays traceable. Confidence: 0.5
 - Expects code changes and fixes to be accompanied by documentation (docstrings/comments, README registries, and a traceability log of what changed, why, and with what evidence). Confidence: 0.8
 - Communicates in Indonesian and expects responses/commits in Indonesian. Confidence: 0.75
