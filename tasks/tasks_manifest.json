@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T07:46:50+07:00",
+  "last_updated": "2026-10-13T07:50:31+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -284,24 +284,6 @@
       "id": "TASK-170",
       "title": "TASK-170: Tool `git_write` (commit/branch/push/PR) dengan Guardrails",
       "file": "tasks/04_backlog/TASK-170-tool-git-write-guardrails.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-174",
-      "title": "TASK-174: Bootstrap Fail-Fast + Registry Health (Anti Silent Degradation)",
-      "file": "tasks/04_backlog/TASK-174-bootstrap-fail-fast-registry-health.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-175",
-      "title": "TASK-175: Konsistensi Nama Tool & Bridge Coverage Registry",
-      "file": "tasks/04_backlog/TASK-175-konsistensi-nama-bridge-registry.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-176",
-      "title": "TASK-176: Perluas Profil `tool_dump` (Discoverability Tool Coding via MCP)",
-      "file": "tasks/04_backlog/TASK-176-profil-tool-dump-discoverability.md",
       "progress": ""
     },
     {
@@ -784,6 +766,24 @@
       "id": "TASK-172",
       "title": "TASK-172: Wiring `FullstackAgenticWorkflow` ke Registry MCP + E2E Test",
       "file": "tasks/02_completed/TASK-172-wiring-fullstack-workflow-mcp.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-174",
+      "title": "TASK-174: Bootstrap Fail-Fast + Registry Health (Anti Silent Degradation)",
+      "file": "tasks/02_completed/TASK-174-bootstrap-fail-fast-registry-health.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-175",
+      "title": "TASK-175: Konsistensi Nama Tool & Bridge Coverage Registry",
+      "file": "tasks/02_completed/TASK-175-konsistensi-nama-bridge-registry.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-176",
+      "title": "TASK-176: Perluas Profil `tool_dump` (Discoverability Tool Coding via MCP)",
+      "file": "tasks/02_completed/TASK-176-profil-tool-dump-discoverability.md",
       "progress": ""
     }
   ],
