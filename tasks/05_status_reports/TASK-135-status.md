@@ -26,13 +26,13 @@ Epik ditutup. Seluruh task anak (TASK-136–141) COMPLETED; keputusan arsitektur
 | `gitleaks detect` bersih (hub/core/deployments/modular-mcp) | ✅ |
 | `shared/security.py` hub↔publik identik (md5) + `is_relative_to` | ✅ |
 | Semua tool path menolak di luar `ALLOWED_DIRECTORIES` | ✅ |
-| `pytest` repo publik hijau tanpa `--ignore`; ruff bersih | ⚠️ **environmental** (lihat catatan) |
+| `pytest` repo publik hijau tanpa `--ignore`; ruff bersih | ✅ **diselesaikan** (PostgreSQL test via `scripts/test_with_postgres.sh` + service CI) |
 | Tidak ada hostname/IP infra internal di repo publik | ✅ |
 | Status anak + manifest tersinkron | ✅ |
 
 ## Catatan Penutupan (residual jujur)
 
-- **(environmental) Suite repo publik** masih 13 gagal `tests/servers/memory/test_engine.py` pasca-migrasi **PostgreSQL** upstream (`RuntimeError: DB_URL tidak ditemukan`). Ini **bukan cacat kode** dan bukan regresi dari pekerjaan ini; membutuhkan `DB_URL`/PostgreSQL di lingkungan test. `ruff` bersih.
+- **(DISELESAIKAN) Suite repo publik:** dulu 13 gagal `memory/test_engine.py` (butuh PostgreSQL). Kini disediakan **DB_URL via PostgreSQL test**: `scripts/test_with_postgres.sh` (container `pgvector/pgvector:pg15` sekali-pakai, auto-cleanup) + **service postgres di CI** + perbaikan `pg_engine` (cast `%s::vector`, timestamp ISO) + `conftest` (patch embedding pg_engine, truncate per-test, ensure extension) + rewrite test usang. Bukti: **166 passed** (dgn `DB_URL`), **153 passed + 13 skipped** (tanpa).
 - **Tindakan user:** rotasi **Groq key** → ✅ selesai. **Revoke token Telegram → PENDING** (dicatat; token sudah **tidak ada** di history core, tinggal revoke di BotFather).
 
 ## Verification
