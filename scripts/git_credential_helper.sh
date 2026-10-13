@@ -41,8 +41,9 @@ fi
 token=""
 for f in "${candidates[@]}"; do
     [[ -f "$f" ]] || continue
-    # -m1 so a duplicate cannot leak a second value.
-    token="$(grep -m1 '^GITHUB_PAT=' "$f" 2>/dev/null | cut -d= -f2-)"
+    # -m1 so a duplicate cannot leak a second value. Tolerate "KEY = value" spacing.
+    token="$(grep -m1 -E '^[[:space:]]*GITHUB_PAT[[:space:]]*=' "$f" 2>/dev/null | cut -d= -f2-)"
+    token="$(printf '%s' "${token}" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
     if [[ -n "${token}" ]]; then
         break
     fi
