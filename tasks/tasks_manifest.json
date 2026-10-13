@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T12:17:25+07:00",
+  "last_updated": "2026-10-13T19:57:01+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -790,6 +790,12 @@
       "id": "TASK-187",
       "title": "TASK-187: Modular Prompt System (core/balanced/complete)",
       "file": "tasks/02_completed/TASK-187-improve-mcp-server-quality.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-188",
+      "title": "TASK-188: Frontend Agent Profesional (Anti \"AI Slop\") — Adopsi Selektif Impeccable",
+      "file": "tasks/02_completed/TASK-188-frontend-agent-impeccable.md",
       "progress": ""
     }
   ],
