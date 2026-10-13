@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core" / "mcp-unifi
 
 import pytest
 
-from execution.registry_health import EXPECTED_CORE_TOOLS, snapshot, verify_after_bootstrap
+from execution.registry_health import EXPECTED_CORE_TOOLS, safe_snapshot, snapshot, verify_after_bootstrap
 
 
 class _FakeRegistry:
@@ -47,3 +47,20 @@ def test_verify_passes_when_all_expected_present(monkeypatch):
     reg = _FakeRegistry(EXPECTED_CORE_TOOLS)
     snap = verify_after_bootstrap(reg)  # must not raise
     assert snap["expected_missing"] == []
+
+
+class _BrokenRegistry:
+    def list_tools(self, slim=False):
+        raise RuntimeError("registry unavailable")
+
+
+def test_safe_snapshot_ok():
+    snap = safe_snapshot(_FakeRegistry(["read_file"]))
+    assert snap["total_tools"] == 1
+    assert "error" not in snap
+
+
+def test_safe_snapshot_never_raises():
+    snap = safe_snapshot(_BrokenRegistry())
+    assert "error" in snap
+    assert "registry unavailable" in snap["error"]

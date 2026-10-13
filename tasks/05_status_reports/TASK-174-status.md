@@ -1,8 +1,8 @@
 # TASK-174 Status
 
 **Task:** [TASK-174: Bootstrap Fail-Fast + Registry Health (Anti Silent Degradation)](../02_completed/TASK-174-bootstrap-fail-fast-registry-health.md)
-**Last Updated:** 2026-10-12 20:35
-**Updated By:** Command Code Agent (Supervisor-orchestrated)
+**Last Updated:** 2026-10-13 09:55
+**Updated By:** Command Code Agent
 
 ---
 
@@ -10,29 +10,32 @@
 
 ## Ringkasan
 
-Ditambahkan `execution/registry_health.py` (snapshot + `verify_after_bootstrap`) dan tool MCP
+Ditambahkan `execution/registry_health.py` (snapshot + `verify_after_bootstrap` + `safe_snapshot`) dan tool MCP
 `registry_health` (kategori `ops`). `bootstrap.py` memanggil verifikasi pasca-bootstrap; fail-fast
-**opt-in** via `ENFORCE_REGISTRY=1`/`ORCH_REQUIRE_DEPS=true` (default permisif).
+**opt-in** via `ENFORCE_REGISTRY=1`/`ORCH_REQUIRE_DEPS=true` (default permisif). Ringkasan registry kini
+disertakan pada endpoint `/health` (SSE/HTTP) via `safe_snapshot()`.
 
 ## Perubahan
 
 | # | File | Perubahan |
 |---|------|-----------|
-| A | `core/mcp-unified/execution/registry_health.py` | **Baru** — snapshot kesehatan + verify fail-fast opt-in |
-| B | `core/mcp-unified/execution/tools/registry_health_tools.py` | **Baru** — tool `registry_health` |
+| A | `core/mcp-unified/execution/registry_health.py` | Snapshot kesehatan + verify fail-fast opt-in + `safe_snapshot` (tak pernah raise) |
+| B | `core/mcp-unified/execution/tools/registry_health_tools.py` | Tool `registry_health` |
 | C | `core/mcp-unified/core/bootstrap.py` | Panggil `verify_after_bootstrap(registry)` di akhir init |
-| D | `tests/test_task174_registry_health.py` | **Baru** — 4 test |
+| D | `core/mcp-unified/core/server.py` | Endpoint `/health` menyertakan ringkasan registry via `safe_snapshot()` |
+| E | `tests/test_task174_registry_health.py` | 6 test (snapshot/verify + `safe_snapshot`) |
 
 ## Deviasi / Item Lanjutan (jujur)
 
 - Verifikasi pasca-bootstrap (bukan instrumentasi 30 blok `try/except`).
-- Integrasi ringkasan ke `/health` HTTP **ditunda**.
+- Integrasi ringkasan ke `/health` HTTP **selesai** (via `safe_snapshot()`).
 - `bootstrap.py`: 13 F401 pra-existing (import side-effect) — sengaja tidak di-auto-fix.
+- `server.py`: 7 lint pra-existing (E722/E402) di luar area perubahan.
 
 ## Bukti Verifikasi
 
 ```
-$ pytest tests/test_task174_registry_health.py -q → 4 passed
+$ pytest tests/test_task174_registry_health.py -q → 6 passed
 $ PYTHONPATH=core/mcp-unified python3 -c "...registry.get_tool('registry_health')... "
 registry_health registered: True
 ```
@@ -41,8 +44,8 @@ registry_health registered: True
 
 | Aspek | Status | Detail |
 |-------|--------|--------|
-| Code | ✅ | registry_health + verify |
-| Tests | ✅ | 4/4 |
+| Code | ✅ | registry_health + verify + /health |
+| Tests | ✅ | 6/6 |
 | Governance | ✅ | fail-fast opt-in; tanpa mock |
 
 ## Blockers

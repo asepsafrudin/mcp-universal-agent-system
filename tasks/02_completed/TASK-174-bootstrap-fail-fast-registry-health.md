@@ -21,7 +21,7 @@
 
 - [x] Fail-fast **opt-in**: `ENFORCE_REGISTRY=1` atau `ORCH_REQUIRE_DEPS=true` → `verify_after_bootstrap` raise `RuntimeError` bila tool inti hilang; default permisif (hanya log).
 - [x] Tool `registry_health` (kategori `ops`) mengembalikan: total tool, jumlah per kategori, daftar tool inti yang hilang, dan flag enforce.
-- [ ] (ditunda) Health endpoint SSE/HTTP menyertakan ringkasan — belum diintegrasikan ke `/health`.
+- [x] Health endpoint SSE/HTTP menyertakan ringkasan registry (`safe_snapshot()`) pada `/health`.
 - [x] Test: default tidak raise; enforce raise; semua-ada tidak raise (4/4).
 - [x] Fail-fast konsisten TASK-143 (fail loud, tanpa mock).
 
@@ -34,7 +34,7 @@
 
 - [x] 174-A: Inventarisasi blok `try/except` di `core/bootstrap.py`.
 - [x] 174-B: Implementasi pelacakan/snapshot kesehatan (`execution/registry_health.py`).
-- [x] 174-C: Implementasi tool `registry_health` (integrasi `/health` **ditunda**).
+- [x] 174-C: Implementasi tool `registry_health` + integrasi ringkasan ke `/health`.
 - [x] 174-D: Rancang flag `ENFORCE_REGISTRY`/`ORCH_REQUIRE_DEPS` + wiring pasca-bootstrap.
 - [x] 174-E: Test unit.
 
@@ -64,3 +64,4 @@
 |---------|--------|------|---------|
 | 2026-10-12 | BACKLOG | Command Code Agent | Task dibuat dari audit Epic TASK-164 (temuan G9) |
 | 2026-10-12 | COMPLETED | Command Code Agent | `execution/registry_health.py` + tool `registry_health` + wiring pasca-bootstrap (fail-fast opt-in). 4/4 test pass. Integrasi `/health` & F401 pra-existing dicatat. Bukti: `tasks/05_status_reports/TASK-174-status.md` |
+| 2026-10-13 | COMPLETED | Command Code Agent | Integrasi ringkasan registry ke `/health` via `safe_snapshot()`; 6/6 test pass (2 baru). |
