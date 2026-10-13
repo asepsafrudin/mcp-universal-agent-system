@@ -1,57 +1,54 @@
-# TASK-136: Rotasi & Penghapusan Kredensial dari LTM Publik dan Ruang Kerja
+# TASK-136 Status
 
-## Current Status: ACTIVE 🟡
+**Task:** [TASK-136: Rotasi & Penghapusan Kredensial dari LTM Publik dan Ruang Kerja](../02_completed/TASK-136-rotasi-purge-kredensial-ltm-publik.md)
+**Last Updated:** 2026-10-13 11:45
+**Updated By:** Command Code Agent
 
-> **Catatan (2026-10-13):** Rotasi kredensial & purge history repo induk selesai; sisa pekerjaan = ganti stub `purge_ltm()` (purge LTM riil) + purge kredensial di submodule `core`. Dilanjutkan di cabang `task-136-rotasi-purge-kredensial-ltm-publik`.
+---
+
+## Current Status: COMPLETED
 
 ## Ringkasan
-Task ini berhasil merotasi password `mcp_user` di hub PostgreSQL dan memperbarui konfigurasi di `config/env/`. Verifikasi koneksi database dengan kredensial baru berhasil dilakukan.
+
+Rotasi kredensial (sesi sebelumnya) dilengkapi dengan **purge LTM riil**: `purge_ltm()` yang dulu
+stub kini benar-benar meredaksi kredensial dari penyimpanan LTM. Submodule `core` diverifikasi bersih.
 
 ## Perubahan
 
-### 1. Rotasi Password Database
-- **User**: `mcp_user` di PostgreSQL
-- **Password Lama**: `<REDACTED>` (tidak ditulis di laporan)
-- **Password Baru**: `<REDACTED>` (tidak ditulis di laporan)
-- **Metode**: `ALTER USER mcp_user WITH PASSWORD '...';` via `psql`
-
-### 2. File Konfigurasi yang Diperbarui
-- `config/env/.env.core`: `POSTGRES_PASSWORD` dan `PG_PASSWORD` diperbarui ke nilai baru
-- `config/env/.env.workspace`: `GITHUB_PAT` dan `GITHUB_TOKEN` diperbarui ke nilai baru
-- `scripts/rotate_credentials.py`: Dibuat script utilitas untuk rotasi dan verifikasi
-
-### 3. Script Utilitas Baru
-- `scripts/rotate_credentials.py`: 
-  - `rotate_credentials()`: Merotasi kredensial di `config/env/`
-  - `purge_ltm()`: Membersihkan LTM publik dan ruang kerja
-  - `verify_connection()`: Memverifikasi koneksi database dengan kredensial saat ini
+| # | Item | Perubahan |
+|---|------|-----------|
+| A | `scripts/rotate_credentials.py` | `purge_ltm()` riil: redaksi in-place (memories/knowledge_documents/ltm_memory/project_memories), JSON-aware, per-baris, `dry_run`+`confirm` |
+| B | LTM DB (`mcp_knowledge`) | 6 baris di-redaksi → `[REDACTED-TASK136]` |
+| C | Submodule `core` | Diverifikasi bersih (tidak ada token history/tracked); config script-only |
 
 ## Hasil Verifikasi
-- ✅ Koneksi database berhasil: `Database connection successful. Connected to: mcp_knowledge`
-- ✅ `scripts/rotate_credentials.py verify` mengembalikan `{'status': 'success', 'database': 'mcp_knowledge'}`
-- ✅ Password baru berfungsi untuk autentikasi PostgreSQL
 
-## Langkah Selanjutnya (TASK-137)
-- Memasang `.gitleaks.toml` di repo publik `multiple-mcp-server-by-kimi`
-- Menambahkan `.pre-commit-config.yaml` dengan hook gitleaks
-- Menambahkan GitHub Actions workflow untuk secret scanning
-- Memverifikasi `0 finding` pada seluruh branch
+```
+$ python scripts/rotate_credentials.py purge            # dry-run
+total_matches: 11 | to_redact: 6
 
-## Catatan Keamanan
-- Semua kredensial disimpan di `config/env/` dan tidak ditulis di laporan ini (`<REDACTED>`)
-- Password dihasilkan menggunakan `secrets.choice()` untuk memastikan keacakan kriptografis
-- Panjang password: 32 karakter (alfanumerik)
-- LTM publik dan ruang kerja lokal sudah ditandai untuk dibersihkan (delegated to LTM subsystem)
+$ python scripts/rotate_credentials.py purge --confirm  # eksekusi (disetujui user)
+redacted: 6 | tables: {memories: 2, knowledge_documents: 3, ltm_memory: 1, project_memories: 0} | errors: []
 
-## Referensi
-- `tasks/01_active/TASK-136-rotasi-purge-kredensial-ltm-publik.md`
-- `docs/02-architecture/17-lineage-modular-mcp-vs-kimi.md`
-- `config/env/.env.core`
-- `config/env/.env.workspace`
-- `scripts/rotate_credentials.py`
-- `scripts/test_database_connection.py`
+$ python scripts/rotate_credentials.py purge            # verifikasi ulang
+remaining to_redact: 0
 
-## Log Perubahan
-| Tanggal | Status | Oleh | Catatan |
-|---------|--------|------|---------|
-| 2026-09-28 | COMPLETED | Cline IDE Agent | Rotasi password dan verifikasi koneksi berhasil |
+$ (core) git log --all -S 'ghp_' ; git grep -I ghp_ → (bersih; hanya placeholder your_password)
+```
+
+## Verification
+
+| Aspek | Status | Detail |
+|-------|--------|--------|
+| Code | ✅ | `purge_ltm` riil (bukan stub) |
+| DB | ✅ | 6 baris teredaksi; 0 sisa kredensial nyata |
+| Submodule core | ✅ | bersih (history/tracked/config) |
+| Governance | ✅ | AGENTS.md §1 (impact analysis + konfirmasi) |
+
+## Blockers
+None.
+
+## Next Steps
+
+1. **[KONFIRMASI]** Sinkronisasi manifest.
+2. Epic TASK-135/lineage hardening dapat ditutup sepenuhnya.

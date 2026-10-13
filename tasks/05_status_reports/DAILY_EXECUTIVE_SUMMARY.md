@@ -1,6 +1,6 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-10-13 10:52:13  
+**Generated:** 2026-10-13 11:02:34  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
@@ -55,7 +55,6 @@ TASK LIST
   TASK-108: waha to baileys migration
   TASK-109: audit dashtu supd ii
   TASK-115: modular foundation
-  TASK-136: rotasi purge kredensial ltm publik
   TASK-156: satria session persistence preferensi
   TASK-157: mcp tool read activity log
   TASK-163: satria tata kelola pdp rbac
@@ -124,6 +123,7 @@ TASK LIST
   TASK-132: maf migration openhands replacement
   TASK-133: dual track legal agent framework maf
   TASK-134: autonomous coder and output engine maf
+  TASK-136: rotasi purge kredensial ltm publik
   TASK-137: gitleaks guard repo publik
   TASK-138: patch sandbox path is relative to
   TASK-140: sanitasi fts5 test hijau hygiene
