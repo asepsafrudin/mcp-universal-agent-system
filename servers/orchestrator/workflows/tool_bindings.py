@@ -222,3 +222,27 @@ def run_sandbox_command(command: str) -> str:
         return "Perintah dihentikan karena melebihi batas waktu (timeout 45 detik)."
     except Exception as e:
         return f"Eksekusi shell gagal: {e}"
+
+
+# =============================================================================
+# 5. TEST RUNNER TOOL (Wave 1: run_tests)
+# =============================================================================
+@tool
+def run_tests(path: str, framework: str = "auto", pattern: str = "") -> str:
+    """Menjalankan test suite proyek (pytest/npm) via tool MCP Wave 1 `run_tests`.
+
+    Args:
+        path: Direktori/berkas target test relatif workspace (mis. 'servers' atau 'tests').
+        framework: 'auto' | 'pytest' | 'npm' (default 'auto').
+        pattern: Pola/berkas test opsional (mis. nama test).
+    """
+    try:
+        from execution.tools.test_runner_tools import run_tests as _run_tests
+    except Exception as e:
+        return f"Tool run_tests tidak tersedia: {e}"
+    kwargs = {"path": path}
+    if framework:
+        kwargs["framework"] = framework
+    if pattern:
+        kwargs["pattern"] = pattern
+    return _run_tests(**kwargs)

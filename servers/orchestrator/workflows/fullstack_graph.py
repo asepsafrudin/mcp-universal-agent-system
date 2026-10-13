@@ -142,7 +142,8 @@ class FullstackAgenticWorkflow:
             f"Tugas Proyek: {state.task_description}\n\n"
             f"File Backend:\n{state.backend_summary}\n\n"
             f"File Frontend:\n{state.frontend_summary}\n\n"
-            "Tugas: Uji sintaks kode menggunakan run_sandbox_command (misal: 'python3 -m py_compile ...' atau syntax check). "
+            "Tugas: Jalankan test suite via tool `run_tests` (pytest/npm) pada direktori relevan; "
+            "bila tak ada konfigurasi test, fallback ke run_sandbox_command (syntax check). "
             "Jika ada error, laporkan detailnya. Jika lolos, panggil store_memory untuk mencatat sukses ke LTM."
         )
 

@@ -26,6 +26,7 @@ from servers.orchestrator.workflows.tool_bindings import (
     read_workspace_file,
     write_workspace_file,
     run_sandbox_command,
+    run_tests,
 )
 
 load_env()
@@ -157,14 +158,16 @@ def create_qa_agent(model=None) -> ToolCallingAgent:
         Semua kode Backend dan Frontend sudah ditulis sebelumnya. Tugas Anda adalah melakukan TEST.
         
         ATURAN KETAT:
-        1. Panggil `run_sandbox_command` untuk menjalankan uji kompilasi / syntax check.
-           (Misal: python syntax check, npm run lint, atau pytest).
-        2. Jika TERJADI ERROR: Analisis error, panggil `store_memory` untuk mencatat
+        1. Panggil `run_tests` (tool MCP Wave 1) untuk menjalankan test suite proyek
+           (pytest/npm) pada direktori yang relevan (mis. 'servers' atau 'tests').
+        2. Jika `run_tests` tak menemukan konfigurasi test, gunakan `run_sandbox_command`
+           sebagai fallback (uji kompilasi/syntax: `python -m py_compile ...`, `npm run lint`).
+        3. Jika TERJADI ERROR: Analisis error, panggil `store_memory` untuk mencatat
            Lesson Learned, dan berikan balasan detail error untuk perbaikan.
-        3. Jika SUKSES: Panggil `store_memory` untuk mencatat metrik keberhasilan, lalu tandai DONE.
+        4. Jika SUKSES: Panggil `store_memory` untuk mencatat metrik keberhasilan, lalu tandai DONE.
     """)
     return ToolCallingAgent(
-        tools=[run_sandbox_command, store_memory],
+        tools=[run_tests, run_sandbox_command, store_memory],
         model=active_model,
         instructions=prompt,
         name="QA_Agent",

@@ -1,6 +1,6 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-10-13 09:45:06  
+**Generated:** 2026-10-13 10:48:48  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
@@ -38,7 +38,6 @@ TASK LIST
   TASK-144: add license mit file
   TASK-145: setup ci cd pipeline
   TASK-146: decision server real or stub
-  TASK-147: complete orchestrator workflow todos
   TASK-148: improve type hints ruff strict
   TASK-149: sandbox path hardening
   TASK-150: error rate limit circuit breaker
@@ -129,6 +128,7 @@ TASK LIST
   TASK-137: gitleaks guard repo publik
   TASK-138: patch sandbox path is relative to
   TASK-140: sanitasi fts5 test hijau hygiene
+  TASK-147: complete orchestrator workflow todos
   TASK-155: vane agentic search enhancement
   TASK-165: hapus silent success openhands fallback
   TASK-166: deploy generate app nyata atau stub

@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T09:45:06+07:00",
+  "last_updated": "2026-10-13T10:48:48+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -182,12 +182,6 @@
       "id": "TASK-146",
       "title": "TASK-146: Decision Server — Implement Real ML atau Rename ke decision-stub",
       "file": "tasks/04_backlog/TASK-146-decision-server-real-or-stub.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-147",
-      "title": "TASK-147: Complete Orchestrator Workflow TODOs (Architect/Backend/Frontend/QA)",
-      "file": "tasks/04_backlog/TASK-147-complete-orchestrator-workflow-todos.md",
       "progress": ""
     },
     {
@@ -664,6 +658,12 @@
       "id": "TASK-140",
       "title": "TASK-140: Sanitasi FTS5, Pemulihan `make test`, dan Hygiene Repo Publik",
       "file": "tasks/02_completed/TASK-140-sanitasi-fts5-test-hijau-hygiene.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-147",
+      "title": "TASK-147: Complete Orchestrator Workflow TODOs (Architect/Backend/Frontend/QA)",
+      "file": "tasks/02_completed/TASK-147-complete-orchestrator-workflow-todos.md",
       "progress": ""
     },
     {

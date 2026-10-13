@@ -1,8 +1,8 @@
 # TASK-172 Status
 
 **Task:** [TASK-172: Wiring `FullstackAgenticWorkflow` ke Registry MCP + E2E Test](../02_completed/TASK-172-wiring-fullstack-workflow-mcp.md)
-**Last Updated:** 2026-10-12 20:15
-**Updated By:** Command Code Agent (Supervisor-orchestrated)
+**Last Updated:** 2026-10-13 11:05
+**Updated By:** Command Code Agent
 
 ---
 
@@ -10,45 +10,47 @@
 
 ## Ringkasan
 
-`FullstackAgenticWorkflow` (smolagents) kini dapat dipanggil via MCP: tool `fullstack_run`
+`FullstackAgenticWorkflow` (smolagents) dapat dipanggil via MCP: tool `fullstack_run`
 (`core/mcp-unified/execution/tools/fullstack_tools.py`, auto-discovery) membungkus state machine
-ARCHITECT→BACKEND→FRONTEND→QA. E2E test deterministik (agen dipatch) membuktikan seluruh fase berjalan.
+ARCHITECT→BACKEND→FRONTEND→QA. Fase QA kini memakai tool Wave 1 `run_tests`. Drift TASK-147 ditutup.
 
 ## Perubahan (TASK-172)
 
 | # | File | Perubahan |
 |---|------|-----------|
-| A | `core/mcp-unified/execution/tools/fullstack_tools.py` | **Baru** — `fullstack_run(task_description, hitl_enabled, dry_run)`: lazy-load workflow, jalankan, kembalikan ringkasan JSON |
-| B | `tests/test_orchestrator_fullstack.py` | **Baru** — 5 test (semif gate, 4 fase e2e, dry-run, reject pendek, eksekusi tool) |
+| A | `core/mcp-unified/execution/tools/fullstack_tools.py` | **Baru** — `fullstack_run(task_description, hitl_enabled, dry_run)` |
+| B | `servers/orchestrator/workflows/tool_bindings.py` | Tambah binding `@tool run_tests` (delegasi ke tool MCP Wave 1) |
+| C | `servers/orchestrator/workflows/fullstack_agents.py` | QA agent memakai `run_tests` (fallback `run_sandbox_command`) |
+| D | `servers/orchestrator/workflows/fullstack_graph.py` | Prompt fase QA memakai `run_tests` |
+| E | `tests/test_orchestrator_fullstack.py` | +1 test wiring QA→run_tests (total 6) |
+| F | `tasks/02_completed/TASK-147-...` | Drift ditutup (TASK-147 → COMPLETED) |
 
 ## Deviasi / Item Lanjutan (jujur)
 
 - "Mock LLM" = **patch factory agen** (deterministik, tanpa jaringan).
 - Registrasi via auto-discovery (bukan entri bootstrap).
-- **Belum:** integrasi `run_tests` ke fase QA; penutupan penuh drift TASK-147; uji manual MCP client.
+- Uji manual MCP client belum dilakukan (smoke registry + e2e sudah).
 
 ## Bukti Verifikasi
 
 ```
 $ /home/aseps/MCP/.venv/bin/pytest tests/test_orchestrator_fullstack.py -q
-.....                                                                    [100%]
-5 passed in 1.55s
+6 passed
 
-$ /home/aseps/MCP/.venv/bin/ruff check core/mcp-unified/execution/tools/fullstack_tools.py tests/test_orchestrator_fullstack.py
+$ /home/aseps/MCP/.venv/bin/ruff check servers/orchestrator/workflows/tool_bindings.py \
+    servers/orchestrator/workflows/fullstack_agents.py \
+    servers/orchestrator/workflows/fullstack_graph.py tests/test_orchestrator_fullstack.py
 All checks passed!
-
-$ PYTHONPATH=core/mcp-unified python3 -c "from execution.tools import fullstack_tools; from execution.registry import registry; print(registry.get_tool('fullstack_run') is not None)"
-fullstack_run registered: True
 ```
 
 ## Verification
 
 | Aspek | Status | Detail |
 |-------|--------|--------|
-| Code | ✅ | `fullstack_run` terdaftar & menjalankan workflow |
-| Tests | ✅ | 5/5 passed (e2e 4 fase) |
+| Code | ✅ | `fullstack_run` + QA pakai `run_tests` |
+| Tests | ✅ | 6/6 passed (e2e 4 fase + wiring) |
 | Lint | ✅ | ruff clean |
-| Governance | ✅ | fail-fast `unavailable`/`rejected`/`error` |
+| Governance | ✅ | fail-fast; drift TASK-147 ditutup |
 
 ## Blockers
 
@@ -56,6 +58,5 @@ None.
 
 ## Next Steps
 
-1. **[KONFIRMASI]** Pindahkan `TASK-172` ke `02_completed/` + sinkronisasi manifest.
-2. Item lanjutan: integrasi `run_tests` ke fase QA; tutup drift TASK-147.
-3. Wave 3 tersisa: TASK-174/175/176; TASK-170 blocked TASK-137.
+1. **[KONFIRMASI]** Sinkronisasi manifest.
+2. Adopsi produksi workflow fullstack.

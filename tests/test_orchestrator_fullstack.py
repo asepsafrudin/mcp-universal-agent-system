@@ -64,3 +64,14 @@ def test_fullstack_run_tool_executes_with_patched_agents(monkeypatch):
     assert res["status"] == "ok"
     assert res["current_phase"] == "DONE"
     assert res["errors"] == []
+
+
+def test_qa_phase_wired_to_run_tests():
+    # 172-D: fase QA memakai tool Wave 1 `run_tests`
+    from servers.orchestrator.workflows import tool_bindings as tb
+
+    assert hasattr(tb, "run_tests")
+    agents_src = Path("/home/aseps/MCP/servers/orchestrator/workflows/fullstack_agents.py").read_text(encoding="utf-8")
+    graph_src = Path("/home/aseps/MCP/servers/orchestrator/workflows/fullstack_graph.py").read_text(encoding="utf-8")
+    assert "run_tests" in agents_src  # agent QA memakai run_tests
+    assert "run_tests" in graph_src   # prompt fase QA menyebut run_tests
