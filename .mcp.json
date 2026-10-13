@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "mcp-unified": {
+      "transport": "stdio",
+      "enabled": true,
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": ["/home/aseps/MCP/scripts/run_mcp_unified_stdio.py"]
+    }
+  }
+}

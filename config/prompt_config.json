@@ -1,0 +1,33 @@
+{
+  "_comment": "Configuration for modular prompt tiers (core/balanced/complete). Consumed by shared/prompt_tiers.py.",
+  "version": "1.0.0",
+  "default_level": "balanced",
+  "levels": {
+    "core": {
+      "description": "Minimal prompt for token efficiency; only essential instructions",
+      "max_tokens": 500,
+      "prune_xml": true,
+      "prune_mcp_specific": true,
+      "include_examples": false,
+      "template": "prompts/core.md"
+    },
+    "balanced": {
+      "description": "Balanced prompt with moderate detail and examples",
+      "max_tokens": 2000,
+      "prune_xml": true,
+      "prune_mcp_specific": false,
+      "include_examples": true,
+      "template": "prompts/balanced.md"
+    },
+    "complete": {
+      "description": "Full prompt with all details and comprehensive instructions",
+      "max_tokens": 8000,
+      "prune_xml": false,
+      "prune_mcp_specific": false,
+      "include_examples": true,
+      "template": "prompts/complete.md"
+    }
+  },
+  "vendor_neutral": true,
+  "fallback_on_invalid": "balanced"
+}
