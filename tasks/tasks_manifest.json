@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-14T09:21:41+07:00",
+  "last_updated": "2026-10-14T09:42:28+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -242,6 +242,12 @@
       "id": "TASK-193",
       "title": "TASK-193: Rotasi Kredensial Terekspos dari Config Antigravity (RunPod/GitHub/Supabase/PG-Legacy)",
       "file": "tasks/04_backlog/TASK-193-rotasi-kredensial-antigravity-terekspos.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-194",
+      "title": "TASK-194: Kendalikan Perilaku Agent IDE Antigravity via Config Native (GEMINI.md + Skills)",
+      "file": "tasks/04_backlog/TASK-194-kontrol-perilaku-agent-antigravity-native-config.md",
       "progress": ""
     }
   ],
