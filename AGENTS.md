@@ -29,6 +29,9 @@
 - Health check: `bash scripts/mcp_health_check.sh`.
 - Manifest otoritatif: `config/modular-servers.json` (jangan disalin manual).
 - Obat sertifikat skema/manifest: `python3 scripts/generate_systemd_units.py`.
+- Config global Antigravity (`~/.gemini`): sumber kanonik `config/global/*`; deploy
+  `python3 scripts/sync_global_agent_config.py`; drift-gate `make global-rules-check`
+  (lihat `docs/00-meta/09-antigravity-native-config.md`).
 
 ## Aturan lengkap (14 protokol)
 

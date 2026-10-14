@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check start stop restart status health logs clean generate-units check-ports
+.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check antigravity-verify start stop restart status health logs clean generate-units check-ports
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/mcp_servers.py scripts/mcp_health_gate.py scripts/generate_systemd_units.py
+MODULAR_SCRIPTS = scripts/mcp_servers.py scripts/mcp_health_gate.py scripts/generate_systemd_units.py scripts/sync_global_agent_config.py scripts/check_antigravity_rules_injection.py scripts/audit_antigravity_skills.py
 
 # Default target
 help:
@@ -26,6 +26,8 @@ help:
 	@echo "  make gate           - Lint + tests in one command (local quality gate)"
 	@echo "  make hooks-check    - Verify Command Code hooks (config + offline behavior)"
 	@echo "  make tasks-check    - Verify tasks manifest matches task files on disk"
+	@echo "  make global-rules-check - Verify global Antigravity config (~/.gemini) matches repo source"
+	@echo "  make antigravity-verify - Bukti injeksi rules + audit skill Antigravity (mesin-lokal)"
 	@echo ""
 	@echo "  make start          - Start all modular servers and verify /health"
 	@echo "  make stop           - Stop all modular servers"
@@ -51,8 +53,8 @@ test:
 	$(PYTHON) -m pytest shared/tests/ servers/ -q
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint test hooks-check tasks-check
-	@echo "Gate OK: lint + tests + hooks + tasks passed."
+gate: lint test hooks-check tasks-check global-rules-check
+	@echo "Gate OK: lint + tests + hooks + tasks + global-rules passed."
 
 # Verify Command Code hooks: config drift-test + offline behavior test
 hooks-check:
@@ -64,6 +66,19 @@ hooks-check:
 tasks-check:
 	@echo "Checking tasks manifest drift..."
 	$(PYTHON) -m pytest tests/test_tasks_manifest.py -q
+
+# Verify global Antigravity config (~/.gemini) stays in sync with repo source
+global-rules-check:
+	@echo "Checking global agent config drift (GEMINI.md + skills.json)..."
+	$(PYTHON) -m pytest tests/test_global_agent_config.py -q
+
+# Bukti empiris (mesin-lokal, butuh sesi Antigravity): injeksi rules + audit skill exclude
+antigravity-verify:
+	@echo "Bukti injeksi rules Antigravity..."
+	$(PYTHON) scripts/check_antigravity_rules_injection.py
+	@echo ""
+	@echo "Audit skill excluded vs disuntik..."
+	$(PYTHON) scripts/audit_antigravity_skills.py
 
 # Lint with ruff (new code only: shared/, servers/, modular scripts)
 lint:

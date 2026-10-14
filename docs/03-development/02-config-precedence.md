@@ -62,6 +62,7 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 - Dokumen ini mengatur cara membaca dan memprioritaskan konfigurasi.
 - Dokumen ini tidak menggantikan kebijakan keamanan/operasional yang sudah ada.
 - **Antigravity IDE**: config MCP otoritatifnya adalah `~/.gemini/config/mcp_config.json` (key `mcpServers`) — dibuktikan dari transkrip IDE (2026-10-14). `.gemini/settings.json` **proyek** (key `servers`) bukan config MCP IDE; ia hanya profil compatibility/fallback. Sanitasi env & entrypoint-nya tetap dilakukan sebagai higiene (lihat TASK-191/TASK-192).
+- **Antigravity IDE — Rules & Skills**: IDE membaca `GEMINI.md` **dan** `AGENTS.md` secara hierarkis (CWD → root repo) plus `.agents/rules/*.md`, serta skill dari `.agents/skills/` (proyek) dan `~/.gemini/config/skills/` (global). Aturan global `~/.gemini/GEMINI.md` **di-generate** dari sumber kanonik repo `config/global/GEMINI.md` (anti-drift) — lihat [`docs/00-meta/09-antigravity-native-config.md`](../00-meta/09-antigravity-native-config.md) dan `scripts/sync_global_agent_config.py`.
 
 ---
 

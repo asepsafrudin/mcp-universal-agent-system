@@ -69,6 +69,8 @@ bash scripts/test_hooks.sh               # uji hook offline (12 kasus)
 ### Skills — kebijakan enable/disable
 Satu daftar diterapkan **dua** mekanisme agar tidak drift: Cline/Kimi lewat `.agents/skills.json` → `exclude`; Command Code lewat `.commandcode/settings.json` → `disabledSkills`. Keduanya kini **identik (14)** = `ecc-*` (13) + `frontend-dev`.
 
+**Antigravity IDE** (TASK-194) juga menghormati `.agents/skills.json → exclude` **dan** config global `~/.gemini/config/skills.json → exclude` (sisi global menyembunyikan bundle GCP/Datacloud). `exclude` bentuk top-level **terbukti dihormati** (uji 6/6 poin, 2026-10-14). Skill dari `builtin/` & `plugins/` tidak diatur `skills.json`. Detail: [`docs/00-meta/09-antigravity-native-config.md`](./../00-meta/09-antigravity-native-config.md).
+
 **Aktif (13, pengetahuan spesifik proyek):** `cloudflare-tunnel-manager`, `dual-track-legal-governance`, `legal-6-dimensions-evaluator`, `legal-7-pillars`, `mcp-etl-operator`, `mcp-ltm-manager`, `mcp-unified-operations`, `nd-laporan-generator`, `port-registry-manager`, `runpod-manager`, `serena-orchestrator-manager`, `srikandi-automation`, `ssh-connection-manager`.
 
 Rasional: Command Code hanya memuat nama+deskripsi skill saat startup (progressive disclosure), jadi menahan skill domain nyaris tanpa biaya konteks namun menyimpan playbook berharga. Ubah dengan menyunting **kedua** file agar tetap sinkron.

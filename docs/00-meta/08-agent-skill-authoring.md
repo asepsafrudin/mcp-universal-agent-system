@@ -106,6 +106,7 @@ Skill repo ini dibangun dengan prosedur di atas:
 
 ## ⚠️ Catatan Operasional
 
+- **Antigravity IDE** memuat skill otomatis dari `.agents/skills/<nama>/SKILL.md` (proyek) dan `~/.gemini/config/skills/` (global) dengan *progressive disclosure*; penyaringan nama diatur `skills.json`. Detail mekanisme & anti-drift config global: [`09-antigravity-native-config.md`](./09-antigravity-native-config.md).
 - **Skill vs Taste**: Skill = playbook eksplisit yang ditulis/dibagikan; Taste = preferensi implisit yang dipelajari otomatis. Untuk "selalu lakukan X", pakai Taste; untuk "cara melakukan X", pakai Skill.
 - Skill = instruksi **+ kode**, jadi peninjauan sebelum dipercaya (bagi konsumen eksternal).
 - Simpan di Git (`.commandcode/skills/`, `.agents/skills/`) agar versionable & shareable.

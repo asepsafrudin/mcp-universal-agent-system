@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-14T09:42:28+07:00",
+  "last_updated": "2026-10-14T14:30:00+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -243,15 +243,21 @@
       "title": "TASK-193: Rotasi Kredensial Terekspos dari Config Antigravity (RunPod/GitHub/Supabase/PG-Legacy)",
       "file": "tasks/04_backlog/TASK-193-rotasi-kredensial-antigravity-terekspos.md",
       "progress": ""
-    },
-    {
-      "id": "TASK-194",
-      "title": "TASK-194: Kendalikan Perilaku Agent IDE Antigravity via Config Native (GEMINI.md + Skills)",
-      "file": "tasks/04_backlog/TASK-194-kontrol-perilaku-agent-antigravity-native-config.md",
-      "progress": ""
     }
   ],
   "completed_tasks": [
+    {
+      "id": "TASK-196",
+      "title": "TASK-196: Dekomposisi Monolit `Pengaturan.tsx` ke Sub-Komponen Tab Modular",
+      "file": "tasks/02_completed/TASK-196-dekomposisi-pengaturan-page.md",
+      "progress": "100% Selesai: Pengaturan.tsx dipangkas dari 1738 ke 74 baris, 12 modul terisolasi, seluruh fetch/getAuthHeaders manual diganti api.ts, lint 0 error, build 7.68s, slop-check 0 findings"
+    },
+    {
+      "id": "TASK-195",
+      "title": "TASK-195: Audit Frontend Korespondensi Server (React 19 + Tailwind v4)",
+      "file": "tasks/02_completed/TASK-195-audit-frontend-korespondensi-server.md",
+      "progress": "100% Selesai: 17 dead code dihapus (-260KB), 18 design tokens di index.css, build sukses (5.21s), Impeccable gate Exit Code 0 (0 Slop Tells)"
+    },
     {
       "id": "TASK-001",
       "title": "TASK-001: Autonomous Task Scheduler for MCP",
@@ -832,6 +838,12 @@
       "id": "TASK-192",
       "title": "TASK-192: Sanitasi Config MCP Global Antigravity (~/.gemini) & Purge Backup Basi",
       "file": "tasks/02_completed/TASK-192-sanitasi-config-mcp-global-antigravity.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-194",
+      "title": "TASK-194: Kendalikan Perilaku Agent IDE Antigravity via Config Native (GEMINI.md + Skills)",
+      "file": "tasks/02_completed/TASK-194-kontrol-perilaku-agent-antigravity-native-config.md",
       "progress": ""
     }
   ],
