@@ -12,7 +12,7 @@
           "PYTHONPATH": "/home/aseps/MCP/core/mcp-unified",
           "MCP_SERVER_MODE": "true",
           "POSTGRES_USER": "aseps",
-          "POSTGRES_PASSWORD": "secure123",
+          "POSTGRES_PASSWORD": "<REDACTED>",
           "POSTGRES_SERVER": "localhost",
           "POSTGRES_PORT": "5432",
           "POSTGRES_DB": "mcp",
