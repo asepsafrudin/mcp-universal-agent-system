@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-13T19:57:01+07:00",
+  "last_updated": "2026-10-14T08:33:36+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -224,6 +224,18 @@
       "id": "TASK-162",
       "title": "TASK-162: Dashboard Observabilitas & Feedback Loop SATRIA",
       "file": "tasks/04_backlog/TASK-162-satria-dashboard-observabilitas-feedback.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-189",
+      "title": "TASK-189: Triage skill legacy `frontend-dev` & selaraskan penamaan skill (§14)",
+      "file": "tasks/04_backlog/TASK-189-triage-skill-legacy-frontend-dev.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-190",
+      "title": "TASK-190: Inventarisasi allow-list `Shell(...)` `.commandcode/settings.json` (read-only, tanpa ubah izin)",
+      "file": "tasks/04_backlog/TASK-190-inventarisasi-allowlist-shell-commandcode.md",
       "progress": ""
     }
   ],
