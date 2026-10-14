@@ -23,17 +23,16 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 5. Runtime Python environment:
    - `.venv/pyvenv.cfg`
    - executable pada `.venv/bin/*`
-6. Konfigurasi internal Serena (referensi implementasi):
-   - `serena/` (symlink ke `services/serena/src/serena`)
+6. ~~Konfigurasi internal Serena~~ **RETIRED (2026-10-12)** — Serena MCP diisolasi/dipensiunkan; navigasi kode memakai `symbol-indexer`/`semantic-tools` native `mcp-unified`. Lihat `.agents/AGENTS.md` §6.
 
 ## Baseline yang Harus Dipatuhi
 
 1. Root workspace: `/home/aseps/MCP`
 2. Python environment default: `/home/aseps/MCP/.venv`
 3. MCP server baseline:
-   - `mcp-unified` via `mcp-unified/mcp_server.py`
-   - `serena` MCP aktif
-   - `rust-mcp-filesystem` aktif
+   - `mcp-unified` via `scripts/run_mcp_unified_stdio.py` (launcher kanonik — memuat `config/env/` hierarkis & menetapkan `PYTHONPATH` penuh)
+   - `rust-mcp-filesystem` aktif (scope terbatas: `/home/aseps`)
+   - ~~`serena`~~ **RETIRED (2026-10-12)** → digantikan `symbol-indexer`/`semantic-tools`
 4. Untuk scope `korespondensi-server`, referensi tambahan boleh memakai entry di `.cursor/mcp.json`.
 
 ## Aturan Sinkronisasi
@@ -62,7 +61,8 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 
 - Dokumen ini mengatur cara membaca dan memprioritaskan konfigurasi.
 - Dokumen ini tidak menggantikan kebijakan keamanan/operasional yang sudah ada.
+- **Antigravity IDE**: config MCP otoritatifnya adalah `~/.gemini/config/mcp_config.json` (key `mcpServers`) — dibuktikan dari transkrip IDE (2026-10-14). `.gemini/settings.json` **proyek** (key `servers`) bukan config MCP IDE; ia hanya profil compatibility/fallback. Sanitasi env & entrypoint-nya tetap dilakukan sebagai higiene (lihat TASK-191/TASK-192).
 
 ---
 
-Last Updated: 2026-04-09
+Last Updated: 2026-10-14
