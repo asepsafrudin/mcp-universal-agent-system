@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-14T08:33:36+07:00",
+  "last_updated": "2026-10-14T09:21:41+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -236,6 +236,12 @@
       "id": "TASK-190",
       "title": "TASK-190: Inventarisasi allow-list `Shell(...)` `.commandcode/settings.json` (read-only, tanpa ubah izin)",
       "file": "tasks/04_backlog/TASK-190-inventarisasi-allowlist-shell-commandcode.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-193",
+      "title": "TASK-193: Rotasi Kredensial Terekspos dari Config Antigravity (RunPod/GitHub/Supabase/PG-Legacy)",
+      "file": "tasks/04_backlog/TASK-193-rotasi-kredensial-antigravity-terekspos.md",
       "progress": ""
     }
   ],
@@ -808,6 +814,18 @@
       "id": "TASK-188",
       "title": "TASK-188: Frontend Agent Profesional (Anti \"AI Slop\") — Adopsi Selektif Impeccable",
       "file": "tasks/02_completed/TASK-188-frontend-agent-impeccable.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-191",
+      "title": "TASK-191: Sanitasi & Sinkronisasi Config MCP Antigravity Tingkat Repo (.gemini/.vscode/.cursor)",
+      "file": "tasks/02_completed/TASK-191-sanitasi-config-mcp-antigravity-repo.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-192",
+      "title": "TASK-192: Sanitasi Config MCP Global Antigravity (~/.gemini) & Purge Backup Basi",
+      "file": "tasks/02_completed/TASK-192-sanitasi-config-mcp-global-antigravity.md",
       "progress": ""
     }
   ],
