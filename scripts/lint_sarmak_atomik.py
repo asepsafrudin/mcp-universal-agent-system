@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""
+Validator Kanonik untuk Data Olahan Atomik Saran/Masukan UU 23/2014.
+
+Dua lapis pemeriksaan:
+1. Kepatuhan Skema kanonik (`config/schemas/sarmak_atomik.schema.json`), ditegakkan penuh via
+   jsonschema Draft-07: `required`, `minLength`, `enum`, `pattern`, `type`, dan aturan `anyOf`
+   konten substantif (anti baris kosong/header). Setiap pelanggaran dilaporkan per baris
+   beserta rekap per field, dan proses keluar dengan status bukan-nol.
+2. Guard Kelengkapan Entitas (Zero Entity Loss): setiap entitas bernomor pada matriks usulan
+   sumber (kolom "No." + label Sub Urusan/Pasal) wajib terwakili di rekaman output dokumen
+   tersebut. Mencegah kasus sub-urusan/baris yang hilang saat atomisasi
+   (lihat .agents/skills/universal-document-extractor/references/atomization_quality_sop.md).
+
+Bila berkas skema tidak tersedia (atau `jsonschema` absen), validator jatuh ke pemeriksaan
+legacy (pola ID, enum tipe, konten substantif) DAN mencetak peringatan mode ke stderr — agar
+klaim "lolos" tidak pernah diam-diam melemah.
+
+Pemakaian:
+    python3 scripts/lint_sarmak_atomik.py <berkas.jsonl> [--lenient] [--no-entity-guard]
+"""
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+try:
+    from jsonschema import Draft7Validator
+except ImportError:  # pragma: no cover - jalur fallback legacy
+    Draft7Validator = None
+
+SCHEMA_PATH = Path("/home/aseps/MCP/config/schemas/sarmak_atomik.schema.json")
+ALLOWED_TIPES = {
+    "MODIFIKASI",
+    "PENAMBAHAN_AYAT",
+    "PENAMBAHAN_PASAL",
+    "PENAMBAHAN_BARU",
+    "PENGHAPUSAN",
+    "TETAP_DIPERTAHANKAN",
+    "RESTRUKTURISASI_SUBBIDANG",
+    "HARMONISASI_REGULASI",
+    "HARMONISASI_PUTUSAN_MK"
+}
+ID_PATTERN = re.compile(r"^SARM-(DAERAH|KL)-\d{2}-\d{3}$")
+
+# Direktori kanonik berkas sumber ekstraksi (md) per kategori.
+SOURCE_DIRS = {
+    "KL": Path("/home/aseps/MCP/storage/reports/saran_masukan_kl_extracted"),
+    "DAERAH": Path("/home/aseps/MCP/storage/reports/saran_masukan_daerah_extracted"),
+}
+
+# Penanda entitas bernomor pada kolom pertama tabel (mis. "1.", "2)", "**3.**").
+_ROW_MARKER_RE = re.compile(r"^\*{0,2}(\d{1,3})[\.\)]\*{0,2}$")
+
+# Kata kunci header yang menandai tabel "matriks usulan" (bukan daftar tim/hadir).
+# Hanya tabel relevan yang dihitung sebagai entitas (mencegah false positive daftar nama/jabatan).
+_USULAN_HEADER_KEYWORDS = (
+    "suburusan", "usulan", "rumusan", "semula", "menjadi", "masukan",
+    "pasal", "substansi", "perubahan", "rekomendasi", "penguatan", "masalah",
+)
+
+
+def _norm_header(value: str) -> str:
+    value = re.sub(r"<[^>]+>", "", value or "")
+    return re.sub(r"[^a-z0-9]", "", value.lower())
+
+
+def _table_is_usulan(header) -> bool:
+    joined = " ".join(_norm_header(c) for c in header)
+    return any(k in joined for k in _USULAN_HEADER_KEYWORDS)
+
+
+def _is_separator(line: str) -> bool:
+    s = line.strip()
+    return bool(s) and "-" in s and re.fullmatch(r"[\s\|:\-]+", s) is not None
+
+
+def _split_row(line: str):
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|"):
+        s = s[:-1]
+    return [c.strip() for c in s.split("|")]
+
+
+# Nama kolom yang memuat label/judul entitas (Sub Urusan, Pasal, dst.).
+_LABEL_COLUMN_KEYWORDS = ("suburusan", "pasal", "substansi", "materi", "judul", "bidang")
+
+
+def _label_column_index(header):
+    for idx, cell in enumerate(header):
+        if idx == 0:
+            continue
+        if any(k in _norm_header(cell) for k in _LABEL_COLUMN_KEYWORDS):
+            return idx
+    return None
+
+
+def _source_entity_labels(text: str):
+    """Ambil (nomor, label) setiap entitas bernomor pada tabel matriks usulan.
+
+    Hanya tabel yang memiliki kolom label (Sub Urusan/Pasal/Substansi/...) yang diperiksa,
+    sehingga daftar tim/hadir dan tabel naratif tidak memicu temuan palsu.
+    """
+    labels, lines, i = [], text.splitlines(), 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("|") and i + 1 < len(lines) and _is_separator(lines[i + 1]):
+            header = _split_row(lines[i])
+            relevant = _table_is_usulan(header)
+            lcol = _label_column_index(header)
+            i += 2
+            while i < len(lines) and lines[i].lstrip().startswith("|"):
+                if not _is_separator(lines[i]):
+                    cells = _split_row(lines[i])
+                    if relevant and lcol is not None and cells and lcol < len(cells):
+                        if _ROW_MARKER_RE.match(cells[0].strip()):
+                            norm_label = _norm_header(cells[lcol])
+                            if len(norm_label) >= 8:
+                                labels.append((cells[0].strip(), cells[lcol].strip()))
+                i += 1
+        else:
+            i += 1
+    return labels
+
+
+def _source_entity_labels_for(dokumen_sumber: str, source_dir: Path):
+    if not dokumen_sumber:
+        return None
+    p = source_dir / dokumen_sumber
+    if not p.exists():
+        return None
+    try:
+        text = p.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return None
+    return _source_entity_labels(text)
+
+
+def _record_blob_norm(records) -> str:
+    return _norm_header(json.dumps(records, ensure_ascii=False))
+
+
+def find_entity_loss(records) -> dict:
+    """Deteksi entitas sumber yang tidak terwakili di rekaman output.
+
+    Returns:
+        Dict {dokumen_sumber: [label_hilang, ...]}. Kosong berarti tidak ada kehilangan entitas.
+    """
+    by_doc = {}
+    for rec in records:
+        doc = rec.get("dokumen_sumber")
+        if doc:
+            by_doc.setdefault(doc, []).append(rec)
+    result = {}
+    for doc, recs in sorted(by_doc.items()):
+        prefix = "DAERAH" if recs[0].get("id_usulan", "").startswith("SARM-DAERAH") else "KL"
+        labels = _source_entity_labels_for(doc, SOURCE_DIRS[prefix])
+        if not labels:
+            continue
+        blob = _record_blob_norm(recs)
+        missing = [raw for _, raw in labels if _norm_header(raw) not in blob]
+        if missing:
+            result[doc] = missing
+    return result
+
+
+def _load_validator():
+    """Bangun validator Draft-07 dari skema kanonik; None bila skema/perpustakaan tak tersedia."""
+    if Draft7Validator is None or not SCHEMA_PATH.exists():
+        return None
+    try:
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        Draft7Validator.check_schema(schema)
+    except Exception as exc:
+        print(f"⚠️  Skema kanonik tidak dapat dimuat ({exc}).", file=sys.stderr)
+        return None
+    return Draft7Validator(schema)
+
+
+def _schema_messages(validator, rec):
+    """Daftar pasangan (lokasi, pesan) pelanggaran skema untuk satu record."""
+    out = []
+    for err in sorted(validator.iter_errors(rec), key=lambda e: (list(map(str, e.path)), e.message)):
+        loc = "/".join(str(part) for part in err.path) or "<root>"
+        out.append((loc, err.message))
+    return out
+
+
+def _legacy_messages(rec):
+    """Pemeriksaan cadangan yang dipakai hanya bila skema kanonik tidak tersedia."""
+    out = []
+    usulan_id = rec.get("id_usulan", "")
+    if not ID_PATTERN.match(usulan_id):
+        out.append(("id_usulan", f"id_usulan '{usulan_id}' tidak sesuai pola SARM-(DAERAH|KL)-XX-YYY"))
+    tipe = rec.get("tipe_perubahan", "")
+    if tipe not in ALLOWED_TIPES:
+        out.append(("tipe_perubahan", f"tipe_perubahan '{tipe}' tidak ada dalam enum resmi"))
+    substantive = [rec.get("pokok_masalah"), rec.get("bunyi_rekomendasi_saran"), rec.get("usulan_norma_baru")]
+    if not any(x and len(str(x).strip()) > 2 for x in substantive):
+        out.append(("<root>", "Baris kosong/header terdeteksi! Ketiganya (pokok_masalah, bunyi_rekomendasi_saran, usulan_norma_baru) kosong."))
+    return out
+
+
+def validate_file(jsonl_path, entity_guard: bool = True, lenient: bool = False):
+    p = Path(jsonl_path)
+    if not p.exists():
+        print(f"❌ File tidak ditemukan: {p}")
+        return False
+
+    validator = _load_validator()
+    if validator is None:
+        print("⚠️  Mode legacy: skema kanonik tidak tersedia (atau `jsonschema` absen) — "
+              "hanya pola ID, enum tipe, dan konten substantif yang ditegakkan.", file=sys.stderr)
+
+    errors = []
+    warnings = []
+    line_num = 0
+    valid_count = 0
+    records = []
+    tally = Counter()
+
+    with open(p, "r", encoding="utf-8") as f:
+        for line in f:
+            line_num += 1
+            line = line.strip()
+            if not line:
+                continue
+
+            try:
+                rec = json.loads(line)
+            except Exception as e:
+                errors.append(f"Baris {line_num}: Format JSON rusak ({e})")
+                tally["<json>"] += 1
+                continue
+
+            usulan_id = rec.get("id_usulan", "?")
+            violations = _schema_messages(validator, rec) if validator is not None else _legacy_messages(rec)
+            for loc, msg in violations:
+                errors.append(f"Baris {line_num} ({usulan_id}) [{loc}]: {msg}")
+                tally[loc] += 1
+
+            records.append(rec)
+            valid_count += 1
+
+    # 4. Entity Completeness Guard (Zero Entity Loss)
+    #    Setiap entitas bernomor (label) pada matriks usulan sumber wajib hadir di rekaman output.
+    if entity_guard:
+        for doc, missing in find_entity_loss(records).items():
+            ids = sorted(r.get("id_usulan", "?") for r in records if r.get("dokumen_sumber") == doc)
+            msg = (f"[ZERO ENTITY LOSS] '{doc}': {len(missing)} entitas sumber tidak terwakili "
+                   f"di rekaman output (rekaman: {ids}). Label hilang: {missing[:6]}")
+            (warnings if lenient else errors).append(msg)
+
+    if errors:
+        print(f"\n❌ Ditemukan {len(errors)} kesalahan pada {p.name}:")
+        for err in errors[:20]:
+            print(f"  - {err}")
+        if len(errors) > 20:
+            print(f"  ... dan {len(errors) - 20} kesalahan lainnya.")
+        if tally:
+            rekap = ", ".join(f"{k}={v}" for k, v in tally.most_common())
+            print(f"  📊 Rekap pelanggaran per field: {rekap}")
+        return False
+
+    if warnings:
+        print(f"\n⚠️  {len(warnings)} peringatan pada {p.name}:")
+        for w in warnings[:20]:
+            print(f"  - {w}")
+
+    extra = f" ({len(warnings)} peringatan)" if warnings else ""
+    print(f"✅ {p.name}: Seluruh {valid_count} record LOLOS validasi skema kanonik{extra}!")
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Validator skema + guard kelengkapan entitas atomisasi SARM.")
+    ap.add_argument("jsonl", nargs="?",
+                    default="/home/aseps/MCP/storage/processed/saran_masukan_atomik/json/batch_daerah_squad1.jsonl",
+                    help="Berkas .jsonl hasil atomisasi.")
+    ap.add_argument("--lenient", action="store_true",
+                    help="Jadikan temuan Zero Entity Loss sebagai peringatan (tidak menggagalkan).")
+    ap.add_argument("--no-entity-guard", action="store_true",
+                    help="Matikan pemeriksaan kelengkapan entitas.")
+    args = ap.parse_args()
+    ok = validate_file(args.jsonl, entity_guard=not args.no_entity_guard, lenient=args.lenient)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

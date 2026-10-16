@@ -1,0 +1,118 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mcp-unified.internal/schemas/sarmak_atomik.schema.json",
+  "title": "SaranMasukanAtomik",
+  "description": "Skema kanonik data olahan atomik saran dan masukan revisi UU 23/2014 (Golden Standard Dual-Format)",
+  "type": "object",
+  "required": [
+    "id_usulan",
+    "kategori_sumber",
+    "asal_instansi",
+    "dokumen_sumber",
+    "target_uu23",
+    "tipe_perubahan",
+    "isu_strategis"
+  ],
+  "properties": {
+    "id_usulan": {
+      "type": "string",
+      "pattern": "^SARM-(DAERAH|KL)-\\d{2}-\\d{3}$",
+      "description": "Identifier atomik unik berkas (e.g. SARM-DAERAH-02-045 atau SARM-KL-01-003)"
+    },
+    "kategori_sumber": {
+      "type": "string",
+      "enum": ["DAERAH", "K/L"]
+    },
+    "asal_instansi": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Nama resmi instansi pemerintah pengusul"
+    },
+    "dokumen_sumber": {
+      "type": "string",
+      "description": "Nama berkas markdown hasil ekstraksi hulu"
+    },
+    "halaman_sumber": {
+      "type": ["string", "null"],
+      "description": "Rujukan nomor halaman fisik atau cetak berkas sumber"
+    },
+    "target_uu23": {
+      "type": "string",
+      "enum": ["BATANG_TUBUH", "LAMPIRAN_URUSAN", "KETENTUAN_UMUM", "KAJIAN_NARATIF"]
+    },
+    "rujukan_pasal": {
+      "type": ["string", "null"],
+      "description": "Pasal/Ayat sasaran jika target_uu23 adalah BATANG_TUBUH"
+    },
+    "bidang_urusan": {
+      "type": ["string", "null"],
+      "description": "Bidang urusan konkuren jika target_uu23 adalah LAMPIRAN_URUSAN"
+    },
+    "sub_bidang_urusan": {
+      "type": ["string", "null"],
+      "description": "Sub-urusan spesifik jika target_uu23 adalah LAMPIRAN_URUSAN"
+    },
+    "substansi_sumber": {
+      "type": ["string", "null"],
+      "description": "Teks kolom substansi/pasal eksisting dari matriks sumber"
+    },
+    "pokok_masalah": {
+      "type": ["string", "null"],
+      "description": "Kendala pelaksanaan, gap yuridis, atau dasar pertimbangan empiris"
+    },
+    "bunyi_rekomendasi_saran": {
+      "type": ["string", "null"],
+      "description": "Arahan kebijakan, rekomendasi tertulis, atau bunyi kolom saran pengusul"
+    },
+    "usulan_norma_baru": {
+      "type": ["string", "null"],
+      "description": "Teks rumusan norma hukum verbatim siap disahkan (drafting ready)"
+    },
+    "kewenangan_pusat": {
+      "type": ["string", "null"],
+      "description": "Usulan rumusan kewenangan Pemerintah Pusat"
+    },
+    "kewenangan_provinsi": {
+      "type": ["string", "null"],
+      "description": "Usulan rumusan kewenangan Pemerintah Daerah Provinsi"
+    },
+    "kewenangan_kab_kota": {
+      "type": ["string", "null"],
+      "description": "Usulan rumusan kewenangan Pemerintah Daerah Kab/Kota"
+    },
+    "keterangan": {
+      "type": ["string", "null"],
+      "description": "Catatan kaki, dasar regulasi sektoral penguat (UU Ciptaker, PP, Perpres)"
+    },
+    "tipe_perubahan": {
+      "type": "string",
+      "enum": [
+        "MODIFIKASI",
+        "PENAMBAHAN_AYAT",
+        "PENAMBAHAN_PASAL",
+        "PENAMBAHAN_BARU",
+        "PENGHAPUSAN",
+        "TETAP_DIPERTAHANKAN",
+        "RESTRUKTURISASI_SUBBIDANG",
+        "HARMONISASI_REGULASI",
+        "HARMONISASI_PUTUSAN_MK"
+      ]
+    },
+    "isu_strategis": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tagging kata kunci tematik urusan"
+    },
+    "kolom_tambahan": {
+      "type": ["string", "null"],
+      "description": "Field fleksibilitas untuk kolom ke-6 atau keterangan khusus"
+    }
+  },
+  "anyOf": [
+    { "required": ["pokok_masalah"], "properties": { "pokok_masalah": { "type": "string", "minLength": 3 } } },
+    { "required": ["bunyi_rekomendasi_saran"], "properties": { "bunyi_rekomendasi_saran": { "type": "string", "minLength": 3 } } },
+    { "required": ["usulan_norma_baru"], "properties": { "usulan_norma_baru": { "type": "string", "minLength": 3 } } }
+  ]
+}
