@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-14T14:30:00+07:00",
+  "last_updated": "2026-10-17T00:19:28+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -243,21 +243,21 @@
       "title": "TASK-193: Rotasi Kredensial Terekspos dari Config Antigravity (RunPod/GitHub/Supabase/PG-Legacy)",
       "file": "tasks/04_backlog/TASK-193-rotasi-kredensial-antigravity-terekspos.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-206",
+      "title": "TASK-206: Remediasi Konformansi Atomik Ekstraksi Kewenangan UU 23/2014 (Gerbang Ketat ≥ 0.90)",
+      "file": "tasks/04_backlog/TASK-206-remediasi-konformansi-atomik-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-207",
+      "title": "TASK-207: Redefinisi Metrik Gerbang Konformansi Atomik (3 Kelas) — Lampiran UU 23/2014",
+      "file": "tasks/04_backlog/TASK-207-redefinisi-metrik-gerbang-konformansi.md",
+      "progress": ""
     }
   ],
   "completed_tasks": [
-    {
-      "id": "TASK-196",
-      "title": "TASK-196: Dekomposisi Monolit `Pengaturan.tsx` ke Sub-Komponen Tab Modular",
-      "file": "tasks/02_completed/TASK-196-dekomposisi-pengaturan-page.md",
-      "progress": "100% Selesai: Pengaturan.tsx dipangkas dari 1738 ke 74 baris, 12 modul terisolasi, seluruh fetch/getAuthHeaders manual diganti api.ts, lint 0 error, build 7.68s, slop-check 0 findings"
-    },
-    {
-      "id": "TASK-195",
-      "title": "TASK-195: Audit Frontend Korespondensi Server (React 19 + Tailwind v4)",
-      "file": "tasks/02_completed/TASK-195-audit-frontend-korespondensi-server.md",
-      "progress": "100% Selesai: 17 dead code dihapus (-260KB), 18 design tokens di index.css, build sukses (5.21s), Impeccable gate Exit Code 0 (0 Slop Tells)"
-    },
     {
       "id": "TASK-001",
       "title": "TASK-001: Autonomous Task Scheduler for MCP",
@@ -845,6 +845,72 @@
       "title": "TASK-194: Kendalikan Perilaku Agent IDE Antigravity via Config Native (GEMINI.md + Skills)",
       "file": "tasks/02_completed/TASK-194-kontrol-perilaku-agent-antigravity-native-config.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-195",
+      "title": "TASK-195: Audit Frontend Korespondensi Server (React 19 + Tailwind v4)",
+      "file": "tasks/02_completed/TASK-195-audit-frontend-korespondensi-server.md",
+      "progress": "100% Selesai: 17 dead code dihapus (-260KB), 18 design tokens di index.css, build sukses (5.21s), Impeccable gate Exit Code 0 (0 Slop Tells)"
+    },
+    {
+      "id": "TASK-196",
+      "title": "TASK-196: Dekomposisi Monolit `Pengaturan.tsx` ke Sub-Komponen Tab Modular",
+      "file": "tasks/02_completed/TASK-196-dekomposisi-pengaturan-page.md",
+      "progress": "100% Selesai: Pengaturan.tsx dipangkas dari 1738 ke 74 baris, 12 modul terisolasi, seluruh fetch/getAuthHeaders manual diganti api.ts, lint 0 error, build 7.68s, slop-check 0 findings"
+    },
+    {
+      "id": "TASK-197",
+      "title": "TASK-197: Agent Skill & Tooling `kl-revision-extractor` untuk Rekonstruksi Presisi Dokumen Masukan K/L Revisi UU 23/2014",
+      "file": "tasks/02_completed/TASK-197-agent-skill-kl-revision-extractor.md",
+      "progress": "100% Selesai: Skill kl-revision-extractor, engine PyMuPDF style-aware, tools kl_extract_revision_document & kl_audit_document_style terdaftar dan tervalidasi di Berkas 12 & 15"
+    },
+    {
+      "id": "TASK-198",
+      "title": "TASK-198: Standardisasi & Unifikasi Universal Document Extractor (Lossless, Verbatim, Visual Semantics, & Multi-Archetype Pipeline)",
+      "file": "tasks/02_completed/TASK-198-universal-document-extractor.md",
+      "progress": "100% Selesai: Skill universal-document-extractor, 5 arketipe dokumen, format adapters (PDF, DOCX, PPTX, XLSX), MCP tools terdaftar dan tervalidasi 100%"
+    },
+    {
+      "id": "TASK-199",
+      "title": "TASK-199: Peresmian Core Agent Persona `document-extractor` (Senior Data Analyst & Autonomous Pipeline Operator)",
+      "file": "tasks/02_completed/TASK-199-core-agent-persona-document-extractor.md",
+      "progress": "100% Selesai: Persona document-extractor, integrasi document_intelligence.py, bound skill universal-document-extractor, uji faktual lulus"
+    },
+    {
+      "id": "TASK-200",
+      "title": "TASK-200: Code Refactoring & Hardening Universal Document Extractor (Resource Management, Hybrid Page Handling, and Strict Edge-Case Sanitization)",
+      "file": "tasks/02_completed/TASK-200-code-refactoring-and-hardening.md",
+      "progress": "100% Selesai: close()/context manager adapter, hybrid page PDF, merged cell DOCX, regex precompiled, newline/encoding aman, fix false-positive gate; FD stabil, gate 100%"
+    },
+    {
+      "id": "TASK-201",
+      "title": "TASK-201: Legacy Format Converters, Synthetic Label Purge, & LibreOffice MCP Integration",
+      "file": "tasks/02_completed/TASK-201-legacy-converters-and-synthetic-label-purge.md",
+      "progress": "100% Selesai: Purge Kolom N, LibreOffice terpasang (/usr/bin/libreoffice), converter DOC/PPT, XLS via xlrd, CSV, MCP tool libreoffice_convert_document terdaftar, 23 pytest passed"
+    },
+    {
+      "id": "TASK-202",
+      "title": "TASK-202: Hybrid PDF Real-Document Validation, OCR Auto-Deskew Integration, & Test Suite Migration",
+      "file": "tasks/02_completed/TASK-202-hybrid-pdf-validation-and-ocr-deskew.md",
+      "progress": "100% Selesai: 25 halaman campuran pedoman.pdf terverifikasi utuh (skor 100%), auto-deskew OSD terhubung di OCRScanAdapter, pytest suite terintegrasi"
+    },
+    {
+      "id": "TASK-203",
+      "title": "TASK-203: MCP Core Hardening & Persona Agentic IDE Dual-Track Architecture",
+      "file": "tasks/02_completed/TASK-203-mcp-core-hardening-and-dual-persona.md",
+      "progress": "100% Selesai: ProcessGuard anti-hang subprocess, DependencyChecker preflight OS, TokenBudgetSlicer, alias document_quality_gate MCP, Protokol 16 micro-precision, 33 pytest passed"
+    },
+    {
+      "id": "TASK-204",
+      "title": "TASK-204: Audit Forensik & Verifikasi Lossless Ekstraksi Batang Tubuh dan Lampiran UU 23/2014",
+      "file": "tasks/02_completed/TASK-204-audit-ekstraksi-uu23-2014.md",
+      "progress": "100% Selesai: 27 Bab, 411 Pasal, 32 Bidang, 164 Sub-Urusan terverifikasi otentik; 195 kebocoran catchwords lembaran negara dibersihkan total (0 leaks); 41 ayat DB tersanitasi; markdown naskah lengkap terkompilasi ulang"
+    },
+    {
+      "id": "TASK-205",
+      "title": "TASK-205: Audit Konformansi Atomik Kewenangan Lampiran UU 23/2014 (Baseline ↔ Ekstraksi Saran/Masukan)",
+      "file": "tasks/02_completed/TASK-205-audit-konformansi-atomik-lampiran-uu23.md",
+      "progress": "100% Selesai: indeks 492 atom terbentuk; konformansi per atom ketat 30.7% / longgar 54.3% (140 komparabel); drift 4; cross-check PG 492 baris + 11 mismatch → keputusan NO-GO (remediasi ekstraksi dulu). Artefak: scripts/audit_atom_lampiran_uu23.py + JSON + laporan MD"
     }
   ],
   "archived_tasks": [

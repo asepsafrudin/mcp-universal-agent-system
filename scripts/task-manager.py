@@ -169,9 +169,10 @@ def create_status_file(task_num: int):
     # Get current date
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     
+    task_dir = task_file.parent.name  # 01_active | 04_backlog | 02_completed
     status_content = f"""# TASK-{task_num:03d} Status
 
-**Task:** [{title}](../01_active/{task_file.name})  
+**Task:** [{title}](../{task_dir}/{task_file.name})  
 **Last Updated:** {now}  
 **Updated By:** agent
 
