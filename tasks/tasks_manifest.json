@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-17T15:24:52+07:00",
+  "last_updated": "2026-10-17T15:32:29+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -284,6 +284,18 @@
       "id": "TASK-213",
       "title": "TASK-213: Perbaikan Scanner `task_health.py` — `status_mismatch` Palsu & Regex AC Tanpa MULTILINE",
       "file": "tasks/04_backlog/TASK-213-perbaikan-scanner-task-health.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-214",
+      "title": "TASK-214: HTML Matriks — Render Tabel per-Dokumen (Read-Only; Contoh: Kulon Progo)",
+      "file": "tasks/04_backlog/TASK-214-html-matriks-render-tabel.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-215",
+      "title": "TASK-215: Cabang Desain \"Arah Pindah\" — Enum `RELOKASI` + Field `pindah_ke` (Bahan Putusan + Implementasi Bergerbang)",
+      "file": "tasks/04_backlog/TASK-215-arah-pindah-enum-relokasi.md",
       "progress": ""
     }
   ],
