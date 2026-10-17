@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-17T01:02:31+07:00",
+  "last_updated": "2026-10-17T15:24:52+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -37,6 +37,24 @@
       "title": "TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot",
       "file": "tasks/01_active/TASK-163-satria-tata-kelola-pdp-rbac.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-208",
+      "title": "TASK-208: Versi HTML per Dokumen Saran/Masukan (Read-Only + Indeks)",
+      "file": "tasks/01_active/TASK-208-html-per-dokumen-saran-masukan.md",
+      "progress": "Fase 0 & 1 selesai; Fase 2 & 3 dialihkan ke TASK-209"
+    },
+    {
+      "id": "TASK-209",
+      "title": "TASK-209: Server Statis Proyek Evaluasi UU 23 2014 (Kanal Baca Terpadu)",
+      "file": "tasks/01_active/TASK-209-server-statis-evaluasi-uu23.md",
+      "progress": "Fase 2' & 3' selesai; menunggu konfirmasi pemilik (Windows)"
+    },
+    {
+      "id": "TASK-211",
+      "title": "TASK-211: Verifikasi Manual Pelipatan Berkas Sumber Tanpa Record (11 Berkas)",
+      "file": "tasks/01_active/TASK-211-verifikasi-manual-folding-11-berkas-sumber.md",
+      "progress": "Bahan & bukti siap (11/11 berkas rows=0 && folded=True via scripts/audit_folding_sumber.py); menunggu verifikasi manual pemilik"
     }
   ],
   "backlog_tasks": [
@@ -257,9 +275,15 @@
       "progress": ""
     },
     {
-      "id": "TASK-208",
-      "title": "TASK-208: Versi HTML per Dokumen Saran/Masukan (Read-Only + Indeks, Kanal `/public`)",
-      "file": "tasks/04_backlog/TASK-208-html-per-dokumen-saran-masukan.md",
+      "id": "TASK-212",
+      "title": "TASK-212: Investigasi & Remediasi Record Ganda pada Dataset Atomik SARM (KL-17 & KL-26)",
+      "file": "tasks/04_backlog/TASK-212-investigasi-record-ganda-dataset-atomik.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-213",
+      "title": "TASK-213: Perbaikan Scanner `task_health.py` — `status_mismatch` Palsu & Regex AC Tanpa MULTILINE",
+      "file": "tasks/04_backlog/TASK-213-perbaikan-scanner-task-health.md",
       "progress": ""
     }
   ],
@@ -917,6 +941,12 @@
       "title": "TASK-205: Audit Konformansi Atomik Kewenangan Lampiran UU 23/2014 (Baseline ↔ Ekstraksi Saran/Masukan)",
       "file": "tasks/02_completed/TASK-205-audit-konformansi-atomik-lampiran-uu23.md",
       "progress": "100% Selesai: indeks 492 atom terbentuk; konformansi per atom ketat 30.7% / longgar 54.3% (140 komparabel); drift 4; cross-check PG 492 baris + 11 mismatch → keputusan NO-GO (remediasi ekstraksi dulu). Artefak: scripts/audit_atom_lampiran_uu23.py + JSON + laporan MD"
+    },
+    {
+      "id": "TASK-210",
+      "title": "TASK-210: Review Manual Berkas Klaster Nol-Record (SARM_KL_02_Kemhan & SARM_KL_14_Kemenhub_Suplemen)",
+      "file": "tasks/02_completed/TASK-210-review-manual-berkas-nol-record.md",
+      "progress": "100% Selesai. Fase A: KL-02 = ada-terlewat, KL-14 = nol-butir sah. Fase B: KL-02 dipromosikan ke produksi (#23; generator deterministik scripts/batch_extract_pertahanan.py + batch_kl_pertahanan.jsonl; master 837→839, diff +2, lint hijau, baseline PG 492 terjaga); KL-14 didaftarkan nol-butir via registry NOL_BUTIR di build_doc_manifest.py (#24; dokumen_nol_butir, merujuk_ke KL_15). Kanal publik redline disegerkan ke 839 (public/assets + arsip serve/); output harness uji diisolasi ke test_output/"
     }
   ],
   "archived_tasks": [

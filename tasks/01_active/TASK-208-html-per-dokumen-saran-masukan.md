@@ -1,7 +1,11 @@
-# TASK-208: Versi HTML per Dokumen Saran/Masukan (Read-Only + Indeks, Kanal `/public`)
+# TASK-208: Versi HTML per Dokumen Saran/Masukan (Read-Only + Indeks)
+
+> **Revisi 2026-10-17:** kanal publikasi **dialihkan** dari `/public` (korespondensi-server) ke
+> **server statis proyek** — lihat [TASK-209](TASK-209-server-statis-evaluasi-uu23.md) & keputusan **#22**.
+> Generator (`scripts/build_doc_html.py`) tetap milik TASK-208; penerbitan & keterjangkauan pindah ke TASK-209.
 
 **Dibuat:** 2026-10-16
-**Status:** BACKLOG
+**Status:** ACTIVE
 **Priority:** MEDIUM (P2 — alat baca; **tidak** memblokir gerbang data TASK-206/207)
 **Assignee:** TBD
 **Inisiatif:** Legal Regulatory Intelligence — Komparasi 3-Tingkat Kewenangan (Pusat/Provinsi/Kab-Kota)
@@ -66,33 +70,41 @@ dinavigasi, dapat dibuka dari sisi **Windows** lewat `/public`, dan menampilkan 
 
 ## 5. Rencana Kerja Bertahap (tiap fase bergate, diff < 300 baris)
 
-### Fase 0 — Rekon read-only (**mulai dari sini**, tanpa perubahan apa pun)
-- [ ] 0.1 Bangun tabel **berkas klaster ⇄ `dokumen_sumber`**. Peta ini **tidak 1:1**: `05` & `29`
+### Fase 0 — Rekon read-only (**mulai dari sini**, tanpa perubahan apa pun) — SELESAI
+- [x] 0.1 Bangun tabel **berkas klaster ⇄ `dokumen_sumber`**. Peta ini **tidak 1:1**: `05` & `29`
       terkonsolidasi (tak punya berkas sendiri, `dikonolidasi_ke` → `DAERAH_06` / `KL_28`), sedangkan
       `SARM_KL_02_Kemhan` & `SARM_KL_14_Kemenhub_Suplemen` **ada di klaster walau nol record**.
-- [ ] 0.2 Baca `build_review_page.py` + `render_matriks_html.py`; putuskan titik reuse (generator baru
+- [x] 0.2 Baca `build_review_page.py` + `render_matriks_html.py`; putuskan titik reuse (generator baru
       `scripts/build_doc_html.py` **atau** mode `--view` pada harness) tanpa menduplikasi parser.
-- [ ] 0.3 Verifikasi rute `/public` + pola penamaan `public/assets/`; catat ukuran terbesar
+- [x] 0.3 Verifikasi rute `/public` + pola penamaan `public/assets/`; catat ukuran terbesar
       (`SARM_KL_35_BKKBN` 888 KB md, `SARM_DAERAH_06`/`08` 261 KB) untuk anggaran ukuran.
 - **Gate Fase 0:** catatan reuse + tabel pemetaan + daftar berkas yang akan disentuh. **Nol perubahan.**
+  Hasil: 43 berkas klaster (26 K/L + 17 Daerah); 41 unik dirujuk manifest; 2 terkonsolidasi
+  (`SARM_DAERAH_06_Kalbar`, `SARM_KL_28_Perumahan_Suplemen`); 2 nol-record (`KL_02_Kemhan`,
+  `KL_14_Kemenhub_Suplemen`). Titik reuse = `render_matriks_html.py` (`build_toc`/`postprocess`/`redact_pii`),
+  generator baru `scripts/build_doc_html.py` (bukan mode `--view` di harness).
 
-### Fase 1 — Generator + indeks untuk 1 keluarga (`NARATIF_TANPA_MATRIKS`, 10 dok/79 rec)
-- [ ] 1.1 Generator → `storage/reports/saran_masukan_html/SARM_*.html` + `index.html`.
-- [ ] 1.2 Indeks: daftar + pencarian client-side + navigasi; **0 rujukan jaringan**; print-friendly.
-- [ ] 1.3 **Verbatim check otomatis**: bandingkan teks HTML vs md sumber → laporkan 0 baris substantif hilang.
+### Fase 1 — Generator + indeks untuk 1 keluarga (`NARATIF_TANPA_MATRIKS`, 10 dok/79 rec) — SELESAI
+- [x] 1.1 Generator → `storage/reports/saran_masukan_html/SARM_*.html` + `index.html`.
+- [x] 1.2 Indeks: daftar + pencarian client-side + navigasi; **0 rujukan jaringan**; print-friendly.
+- [x] 1.3 **Verbatim check otomatis**: bandingkan teks HTML vs md sumber → laporkan 0 baris substantif hilang.
 - **Gate Fase 1:** 10 halaman + indeks; verbatim check lulus (angka 10/10); `ruff` bersih; ukuran per halaman.
+  Hasil: `scripts/build_doc_html.py` (reuse `render_matriks_html.py`) → 10 halaman + `index.html`
+  (**11 berkas**, total 409,9 KB; terbesar `SARM_KL_17_Bappenas` 127,6 KB). Verbatim check **10/10 LULUS**
+  (token tingkat-dokumen + cakupan baris). 0 rujukan aset eksternal (tautan Google Drive = konten verbatim).
+  `ruff` bersih; `make tasks-check` hijau. Mode `--verify`/`--redact` tersedia (redaksi menyala di Fase 3).
 
-### Fase 2 — Bukti keterjangkauan via `/public` (P0)
-- [ ] 2.1 Salin hasil ke `public/assets/saran-masukan/`.
-- [ ] 2.2 **Minta pemilik** membuka dari sisi Windows dan mengonfirmasi.
-- [ ] 2.3 Catat URL + hasil verifikasi.
-- **Gate Fase 2:** bukti URL + konfirmasi pemilik. Bila gagal → STOP + laporan (jangan lanjut).
+### Fase 2 — ~~Bukti keterjangkauan via `/public`~~ DIALIHKAN ke TASK-209 (2026-10-17)
+- Pilot `/public` (`saran-masukan-pilot-kl13`) sudah **direvert**: entri manifest dihapus, aset
+  `public/assets/saran-masukan/` dihapus, `public/index.html` diregenerasi (kembali 7 artefak, index bersih).
+- Keterjangkauan kini diuji lewat **server statis proyek** `:8085` → lihat TASK-209 Fase 2'.
+- **Gate Fase 2 dipindahkan** ke TASK-209 (URL + konfirmasi pemilik dari Windows).
 
-### Fase 3 — Redaksi PII + publikasi bertahap seluruh keluarga
-- [ ] 3.1 Terapkan redaksi (rujuk util `redact_pii` yang ada) + terbitkan **daftar redaksi**.
-- [ ] 3.2 Lanjutkan: `MATRIKS_USULAN_SAJA` (25 dok) → `ADA_KOLOM_EKSISTING` + `REDLINE` (8 dok, 472 rec).
-- [ ] 3.3 Indeks akhir memuat seluruh 43 berkas + penanda keluarga format.
-- **Gate Fase 3:** 43 halaman + indeks; laporan redaksi; ukuran total dilaporkan.
+### Fase 3 — Redaksi PII + publikasi bertahap seluruh keluarga (DIALIHKAN ke TASK-209 Fase 3')
+- [~] 3.1 Redaksi (util `redact_pii`) + daftar redaksi → dikerjakan di TASK-209.
+- [~] 3.2 Lanjut keluarga `MATRIKS_USULAN_SAJA` → `ADA_KOLOM_EKSISTING` + `REDLINE` → di TASK-209.
+- [~] 3.3 Indeks akhir 43 berkas + penanda keluarga → di TASK-209.
+- **Catatan:** generator TASK-208 sudah siap (`--all --redact --out …`); eksekusi penuh di TASK-209.
 
 ---
 
@@ -109,8 +121,8 @@ dinavigasi, dapat dibuka dari sisi **Windows** lewat `/public`, dan menampilkan 
 
 ## 7. Subtasks
 
-- [ ] TASK-208-A: Fase 0 — rekon read-only + tabel pemetaan berkas ⇄ dokumen (Fase 0).
-- [ ] TASK-208-B: Generator + indeks untuk keluarga `NARATIF_TANPA_MATRIKS` (Fase 1).
+- [x] TASK-208-A: Fase 0 — rekon read-only + tabel pemetaan berkas ⇄ dokumen (Fase 0).
+- [x] TASK-208-B: Generator + indeks untuk keluarga `NARATIF_TANPA_MATRIKS` (Fase 1).
 - [ ] TASK-208-C: Bukti keterjangkauan `/public` dari sisi Windows (Fase 2, prasyarat P0).
 - [ ] TASK-208-D: Redaksi PII + publikasi bertahap seluruh keluarga (Fase 3).
 
@@ -175,3 +187,7 @@ ukuran md terbesar: 888 KB (`SARM_KL_35_BKKBN`), 261 KB (`SARM_DAERAH_06`, `SARM
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-10-16 | BACKLOG | Command Code Agent | Dibuat atas permintaan pemilik; brief disusun setelah sesi "cabang pemikiran" (pendapat agen + keputusan D1–D5) |
+| 2026-10-17 | ACTIVE | Command Code Agent | Fase 0 (rekon read-only) selesai: tabel pemetaan 43 berkas ⇄ manifest, titik reuse `render_matriks_html.py`, verifikasi rute `/public`. Nol perubahan. Mulai Fase 1. |
+| 2026-10-17 | ACTIVE | Command Code Agent | Fase 1 selesai: `scripts/build_doc_html.py` → 10 halaman + `index.html` (NARATIF_TANPA_MATRIKS); verbatim check 10/10; 0 rujukan aset; ruff bersih. |
+| 2026-10-17 | ACTIVE | Command Code Agent | Fase 2 (2.1) selesai: pilot redaksi `SARM_KL_13_Kemenko_Perekonomian` diterbitkan ke `public/assets/saran-masukan/` (via `publish_public.py`, terdaftar di `public/manifest.json`, PII scan bersih); tersaji HTTP 200 di :8082. Menunggu konfirmasi pemilik (2.2). |
+| 2026-10-17 | ACTIVE | Command Code Agent | **Pivot pemilik**: kanal publikasi dialihkan ke server statis proyek (**TASK-209**, keputusan #22). Pilot `/public` direvert. Fase 2 & 3 TASK-208 dialihkan ke TASK-209. |
