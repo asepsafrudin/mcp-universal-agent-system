@@ -1,43 +1,47 @@
 # TASK-211 Status
 
-**Task:** [TASK-211: Verifikasi Manual Pelipatan Berkas Sumber Tanpa Record (11 Berkas)](../01_active/TASK-211-verifikasi-manual-folding-11-berkas-sumber.md)  
-**Last Updated:** 2026-10-17 13:35  
+**Task:** [TASK-211: Verifikasi Manual Pelipatan Berkas Sumber Tanpa Record (11 Berkas)](../02_completed/TASK-211-verifikasi-manual-folding-11-berkas-sumber.md)  
+**Last Updated:** 2026-10-17  
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — bahan & bukti siap; menunggu verifikasi manual pemilik
+## Current Status: COMPLETED
 
 ## Progress Checklist
 - [x] Persiapan sesi: handoff `docs/sesi-verifikasi-folding-11-berkas.md` + generator bukti `scripts/audit_folding_sumber.py`
-- [ ] Fase A — Rekon read-only 11 berkas + klasifikasi (menunggu pemilik)
-- [ ] Fase B — Tindak lanjut terpilih (menunggu go-ahead)
+- [x] Fase A — Rekon read-only 11 berkas + klasifikasi
+- [x] Fase B — Tindak lanjut: atestasi; registry `NOL_BUTIR` tidak diperluas
 
-## Bukti precompute (read-only)
-Dijalankan `scripts/audit_folding_sumber.py`: **11/11 berkas** `rows=0` && `folded=True` (0 baris tabel
-usulan; teks muncul di `clean.md` container). Temuan: `25_Kemenekraf` ditandai **entri duplikat** di hulu.
+## Hasil verifikasi 7 berkas sisa
 
-| Container | Berkas sumber yang dilipat | Rec container |
-| :--- | :--- | ---: |
-| `SARM_KL_09_Bapanas_clean.md` | `08_Badan_Pangan_Nasional_…` | 5 |
-| `SARM_KL_14_Kemenhub_Suplemen_clean.md` | `14_…Surat_Rakomendasi…` (nol-butir, #24) | 0 |
-| `SARM_DAERAH_16_Kulon_Progo_clean.md` | `15_Kab_Kulon_Progo_Surat_Pengantar…` | 22 |
-| `SARM_KL_17_Bappenas_clean.md` | `16_Bappenas_B-16849_…` | 22 |
-| `SARM_KL_19_Kemenpora_clean.md` | `20/21/22_Kementerian_Pemuda_dan_Olahraga_…` | 3 |
-| `SARM_KL_26_Kemenekraf_clean.md` | `25_Kementerian_Ekonomi_Kreatif_…` | 6 |
-| `SARM_KL_31_BPOM_clean.md` | `32_BPOM_Surat_Masukan_…` | 9 |
-| `SARM_KL_35_BKKBN_clean.md` | `34_…Kajian_Akademik…`, `36_…BKKBN_jawaban…` | 9 |
+| Berkas | Temuan fakta | Klasifikasi |
+| :--- | :--- | :--- |
+| `20_Kemenpora_matriks` | frontmatter: **DUPLIKAT** entri GDrive dari Berkas 19; stub tanpa butir | `by-design (duplikat hulu)` |
+| `21_Kemenpora_…nama_p` | surat penunjukan pejabat tim penyusun | `by-design (front)` |
+| `22_Kemenpora_…masuka` | surat pengantar induk; matriks di Berkas 19 | `by-design (front)` |
+| `25_Kemenekraf` | frontmatter: **DUPLIKAT** Berkas 26; 1.975 char vs 6.695 char | `by-design (duplikat hulu)` |
+| `32_BPOM` | surat pengantar; matriks di Berkas 31 | `by-design (front)` |
+| `34_BKKBN_kajian` | kajian akademik 230 hal; `Tabel 3.1–3.25`, `Alternatif 3`, `BAB VI` terbukti di container | `by-design (narrative)` |
+| `36_BKKBN_jawaban` | surat jawaban; menunjuk Berkas 34/35 | `by-design (front)` |
+
+**Total 11/11 `by-design`** (4 berkas sebelumnya + 7 di atas). **0 `ada-terlewat`.**
+
+## Bukti
+
+| Aspek | Detail |
+| :--- | :--- |
+| Generator bukti | `scripts/audit_folding_sumber.py` → **11/11** `rows=0` && `folded=True` |
+| Probe teks khas | Ditemukan di container masing-masing (termasuk isi body 36 dan Tabel 3.1–3.25 pada 34) |
+| Atestasi | `storage/attestations/TASK-211_folding_11_berkas.jsonl` — 11 entri, sha256 sumber + container |
+| Keputusan | `docs/keputusan.md` **#26** |
 
 ## Verification
 | Aspek | Status | Detail |
 |-------|--------|--------|
-| Code | ✅ | `workspace/evaluasi-uu23-2014/scripts/audit_folding_sumber.py` (read-only, ruff bersih) |
-| Data | ✅ | master **839** · manifest **44 dok / 297 lampiran** · `nol_butir: 1` |
-| Docs | ✅ | handoff + task + status + `docs/keputusan.md` #24/#25 |
+| Data | ✅ | **Nol mutasi** — master tetap 839 · manifest 44 dok / 297 lampiran · PG tidak disentuh |
+| Snapshot | ✅ | Tidak perlu `stage_inputs.py` (tidak ada perubahan dataset) |
+| Docs | ✅ | Keputusan #26 + task diarsipkan + status report |
 
 ## Blockers
-Menunggu **verifikasi manual pemilik** (per berkas) — bukan blocker teknis.
-
-## Next Steps
-1. Pemilik: jalankan `scripts/audit_folding_sumber.py`, buka 11 berkas, konfirmasi `by-design (folding)`.
-2. Bila disetujui → Fase B: opsi perluas registry `NOL_BUTIR` agar berkas `front`/`narrative` terdaftar eksplisit.
+None.

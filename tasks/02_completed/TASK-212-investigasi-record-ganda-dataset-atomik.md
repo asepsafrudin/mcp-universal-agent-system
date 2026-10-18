@@ -1,7 +1,7 @@
 # TASK-212: Investigasi & Remediasi Record Ganda pada Dataset Atomik SARM (KL-17 & KL-26)
 
 **Dibuat:** 2026-10-17
-**Status:** BACKLOG
+**Status:** COMPLETED
 **Priority:** HIGH (P1 — integritas data; menginflasi baseline record kanonik & seluruh turunannya)
 **Assignee:** (agent — investigasi; remediasi menunggu go-ahead pemilik)
 **Inisiatif:** Legal Regulatory Intelligence — Komparasi 3-Tingkat Kewenangan (Pusat/Provinsi/Kab-Kota)
@@ -80,36 +80,37 @@ perubahan skema keempat.
 
 ## 6. Fase Kerja (bergate)
 
-### Fase A — Investigasi akar (read-only)
-- [ ] A.1 Telusuri mekanisme `scripts/atomize_saran_kl_squad2.py` yang bisa meng-*emit* ganda untuk dokumen berbasis heading.
-- [ ] A.2 Telusuri artefak batch/eksekusi multi-agen (Squad 1/2/3 + Antigravity) yang tersedia; cari bukti penulisan ganda
+### Fase A — Investigasi akar (read-only) — SELESAI 2026-10-17
+- [x] A.1 Telusuri mekanisme `scripts/atomize_saran_kl_squad2.py` yang bisa meng-*emit* ganda untuk dokumen berbasis heading.
+- [x] A.2 Telusuri artefak batch/eksekusi multi-agen (Squad 1/2/3 + Antigravity) yang tersedia; cari bukti penulisan ganda
       (mis. batch yang memuat dokumen sama dua kali, atau tulis *append*).
-- [ ] A.3 Bandingkan karakteristik `KL-17`/`KL-26` (terduplikasi) vs `KL-09`/`KL-31`/`KL-35` (tidak) → tetapkan pembeda yang menentukan.
-- [ ] A.4 Petakan **semua** dokumen yang berpotensi terduplikasi (bukan hanya 14 yang terbukti), termasuk duplikat parsial.
+- [x] A.3 Bandingkan karakteristik `KL-17`/`KL-26` (terduplikasi) vs `KL-09`/`KL-31`/`KL-35` (tidak) → tetapkan pembeda yang menentukan.
+- [x] A.4 Petakan **semua** dokumen yang berpotensi terduplikasi (bukan hanya 14 yang terbukti), termasuk duplikat parsial.
 - **Gate A:** laporan akar penyebab (mekanisme) + daftar terdampak. **Nol perubahan.**
+  → [`workspace/evaluasi-uu23-2014/docs/investigasi-record-ganda.md`](../../workspace/evaluasi-uu23-2014/docs/investigasi-record-ganda.md)
 
-### Fase B — Keputusan & remediasi (menunggu go-ahead pemilik)
-- [ ] B.1 Dedup deterministik (idempoten, **tanpa append**) atas 14 record berlebih pada `sarmak_master_atomik.{json,jsonl}`.
-- [ ] B.2 Regenerasi container `*_clean.md` (`KL_17`, `KL_26`) & ringkasan manifest; selaraskan hitungan.
-- [ ] B.3 Re-baseline: master `839` → `~825`; segarkan snapshot `inputs/` (via `scripts/stage_inputs.py`) + kanal publik (matriks redline / arsip `serve/`).
-- [ ] B.4 Jalankan gate: lint kanonik **hijau**, baseline PG terjaga (492 / 164-164-164), drift/manifest sinkron.
-- **Gate B:** bukti (0 duplikat, lint hijau, diff terbatas) + keputusan tercatat di `docs/keputusan.md`.
+### Fase B — Keputusan & remediasi — SELESAI 2026-10-17
+- [x] B.1 Dedup deterministik (idempoten, **tanpa append**) atas 14 record berlebih pada `sarmak_master_atomik.{json,jsonl}`.
+- [x] B.2 Regenerasi container `*_clean.md` (`KL_17`, `KL_26`) & ringkasan manifest; selaraskan hitungan.
+- [x] B.3 Re-baseline: master `839` → **`825`**; segarkan snapshot `inputs/` (via `scripts/stage_inputs.py`) + kanal publik (matriks redline / arsip `serve/`).
+- [x] B.4 Jalankan gate: lint kanonik **hijau**, baseline PG terjaga (492 / 164-164-164), drift/manifest sinkron.
+- **Gate B:** bukti (0 duplikat, lint hijau, diff terbatas) + keputusan tercatat di `docs/keputusan.md` (**#27**).
 
 ---
 
 ## 7. Acceptance Criteria (Definisi Selesai, terukur)
 
-- [ ] **Akar penyebab teridentifikasi** (mekanisme konkret + bukti), bukan hipotesis.
-- [ ] **Duplikat penuh = 0** di master (bukti: skrip deteksi, output `0 grup`).
-- [ ] Master diremajakan ke **~825** record (839 − 14) dengan **diff terbatas hanya pada 14 baris duplikat** (bukti `git`/diff JSON).
-- [ ] **Lint kanonik hijau** (`scripts/lint_sarmak_atomik.py`) & baseline PG terjaga (492 / 164-164-164).
-- [ ] Snapshot `inputs/` + kanal publik disegerkan; manifest `sync_tasks_manifest`/manifest dokumen sinkron.
-- [ ] Gate repo hijau: `pytest tests/test_tasks_manifest.py` + lint.
+- [x] **Akar penyebab teridentifikasi** (mekanisme konkret + bukti), bukan hipotesis.
+- [x] **Duplikat penuh = 0** di master (bukti: `audit_record_ganda.py` → **0 grup**, exit 0).
+- [x] Master diremajakan ke **825** record (839 − 14) dengan **diff terbatas hanya pada 14 baris duplikat** (added=0, removed=14, changed=0).
+- [x] **Lint kanonik hijau** (`825 LOLOS`) & baseline PG terjaga (492 / 164-164-164).
+- [x] Snapshot `inputs/` + kanal publik disegerkan; manifest dokumen sinkron (**44 dok / 825 record / 297 lampiran**).
+- [x] Gate repo hijau: `pytest tests/test_tasks_manifest.py` + lint.
 
 ## 8. Subtasks
 
-- [ ] TASK-212-A: Investigasi akar record ganda (Fase A).
-- [ ] TASK-212-B: Dedup deterministik + re-baseline + penyegaran turunan (Fase B).
+- [x] TASK-212-A: Investigasi akar record ganda (Fase A).
+- [x] TASK-212-B: Dedup deterministik + re-baseline + penyegaran turunan (Fase B).
 
 ## 9. Dependensi
 
@@ -138,3 +139,5 @@ perubahan skema keempat.
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-10-17 | BACKLOG | Command Code Agent | Dibuat dari temuan verifikasi TASK-211 (berkas `16_Bappenas`): 14 grup duplikat penuh (KL-17 ×11, KL-26 ×3) menginflasi master 839; akar penyebab & remediasi disiapkan bergerbang |
+| 2026-10-17 | ACTIVE | Command Code Agent | **Fase A SELESAI (read-only).** Akar = fallback `build()` mengiterasi `atomize + narrative` tanpa dedup; KL-17/KL-26 terdaftar di kedua daftar dan extractor primernya kosong ⇒ pass kedua menerbitkan ID baru (012–022 / 004–006). Tulis batch mode `"w"` ⇒ dugaan eksekusi ganda/append tidak terbukti & tidak diperlukan. Auditor baru `scripts/audit_record_ganda.py` (exit 1). Laporan: `docs/investigasi-record-ganda.md`. Temuan samping: `DAERAH-19-001/009` bukan duplikat, melainkan cacat pemetaan kolom (di luar lingkup). **Fase B menunggu go-ahead.** |
+| 2026-10-17 | COMPLETED | Command Code Agent | **Fase B SELESAI (go-ahead pemilik).** Fix: `fallback_files = dict.fromkeys(atomize+narrative)` di `build()`. Kontrol determinisme: squad2/5 identik; squad3 −3 (`KL-26-004/005/006`), squad4 −11 (`KL-17-012…022`), 0 added/changed. Regenerasi hanya mengubah 2 container (`KL_17`, `KL_26`). Master **839 → 825** (`added=0`, `removed=14`, `changed=0`); target **445 BATANG / 297 LAMPIRAN / 83 KAJIAN**; lint **825 LOLOS**; PG **492 · 164/164/164**; manifest **44 dok / 825 rec / 297 lampiran**; snapshot COPY 8; kanal publik (**825 butir**) & 43 halaman dokumen disegarkan; auditor duplikat **exit 0**. Keputusan **#27**. |

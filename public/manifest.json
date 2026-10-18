@@ -1,6 +1,6 @@
 {
-  "_version": "1.0.0",
-  "_updated": "2026-10-12",
+  "_version": "1.0.1",
+  "_updated": "2026-10-18",
   "_note": "Registry materi publik (keluar). Ini SUMBER KEBENARAN daftar artefak yang boleh tampil ke pihak luar. Setiap artefak publik WAJIB terdaftar di sini. Jangan menaruh data pribadi di folder public/.",
   "items": [
     {
@@ -12,7 +12,10 @@
       "publish_to": "assets/satria-dashboard.html",
       "owner": "satria",
       "status": "active",
-      "tags": ["dashboard", "observability"]
+      "tags": [
+        "dashboard",
+        "observability"
+      ]
     },
     {
       "id": "matriks-komparasi-uu23",
@@ -23,7 +26,28 @@
       "publish_to": "assets/matriks-komparasi-uu23.html",
       "owner": "evaluasi-uu23",
       "status": "active",
-      "tags": ["matriks", "uu23"]
+      "tags": [
+        "matriks",
+        "uu23"
+      ]
+    },
+    {
+      "id": "matriks-komparasi-perubahan-uu23-redline",
+      "title": "Matriks Komparasi Perubahan UU 23/2014 (Sanding Redline v4)",
+      "summary": "Persandingan redline 787 butir usulan perubahan (batang tubuh + lampiran 32 urusan konkuren) berbasis Golden Dataset atomik dari K/L & Pemerintah Daerah. Bernavigasi: sidebar TOC + pencarian baris.",
+      "type": "html",
+      "source": "storage/reports/matriks-komparasi-perubahan-uu23-redline.html",
+      "publish_to": "assets/matriks-komparasi-perubahan-uu23-redline.html",
+      "owner": "evaluasi-uu23",
+      "status": "active",
+      "tags": [
+        "matriks",
+        "uu23",
+        "redline",
+        "atomik"
+      ],
+      "sha256": "2b948fab4d9944fd4797a21c94399b435097ecfeebf2c1b8860b96fa75ee4dce",
+      "bytes": 1402488
     },
     {
       "id": "policy-brief-regulasi",
@@ -34,7 +58,9 @@
       "publish_to": "assets/policy-brief-regulasi.html",
       "owner": "evaluasi-uu23",
       "status": "active",
-      "tags": ["policy-brief"]
+      "tags": [
+        "policy-brief"
+      ]
     },
     {
       "id": "laporan-eksekutif",
@@ -45,7 +71,10 @@
       "publish_to": "assets/laporan-eksekutif.html",
       "owner": "reports",
       "status": "active",
-      "tags": ["laporan", "eksekutif"]
+      "tags": [
+        "laporan",
+        "eksekutif"
+      ]
     },
     {
       "id": "frontend-korespondensi",
@@ -55,7 +84,10 @@
       "source": "workspace/korespondensi-server/frontend/dist/index.html",
       "owner": "korespondensi-server",
       "status": "active",
-      "tags": ["frontend", "build-output"]
+      "tags": [
+        "frontend",
+        "build-output"
+      ]
     },
     {
       "id": "frontend-dashtu-supd-ii",
@@ -65,7 +97,10 @@
       "source": "workspace/DASHTU-SUPD-II/dist/index.html",
       "owner": "dashtu",
       "status": "active",
-      "tags": ["frontend", "build-output"]
+      "tags": [
+        "frontend",
+        "build-output"
+      ]
     }
   ]
 }

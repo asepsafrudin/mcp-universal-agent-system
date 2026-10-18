@@ -1,7 +1,7 @@
 # TASK-214: HTML Matriks — Render Tabel per-Dokumen (Read-Only; Contoh: Kulon Progo)
 
 **Dibuat:** 2026-10-17
-**Status:** BACKLOG
+**Status:** COMPLETED
 **Priority:** MEDIUM (kanal baca — keterbacaan manusia)
 **Assignee:** (agent)
 **Inisiatif:** Legal Regulatory Intelligence — kanal baca dokumen saran/masukan.
@@ -31,31 +31,32 @@ Menyediakan tampilan HTML **read-only** yang merender **tabel matriks** dokumen 
 
 ## 4. Fase Kerja (bergate)
 
-### Fase A — Recon (read-only)
-- [ ] A.1 Inventaris dokumen bertipe matriks + lokasi tabel markdown sumbernya.
-- [ ] A.2 Periksa `build_doc_html.py` (TASK-208): bagaimana ia membaca sumber & menata halaman.
+### Fase A — Recon (read-only) — SELESAI 2026-10-17
+- [x] A.1 Inventaris dokumen bertipe matriks + lokasi tabel markdown sumbernya.
+- [x] A.2 Periksa `build_doc_html.py` (TASK-208): bagaimana ia membaca sumber & menata halaman.
 - **Gate A:** daftar dokumen + titik sisip render tabel. **Nol perubahan.**
 
-### Fase B — Render + contoh
-- [ ] B.1 Tambah mode render tabel (read-only) pada generator.
-- [ ] B.2 Hasilkan halaman contoh **Kulon Progo**; uji verbatim vs tabel sumber.
-- [ ] B.3 Sajikan lewat kanal baca proyek (:8085) + dokumentasikan (README/serve) & daftarkan skrip.
+### Fase B — Render + contoh — SELESAI 2026-10-17
+- [x] B.1 Tambah mode render tabel (read-only) pada generator (`--source-tables`).
+- [x] B.2 Hasilkan halaman contoh **Kulon Progo**; uji verbatim vs tabel sumber.
+- [x] B.3 Sajikan lewat kanal baca proyek (:8085) + dokumentasikan (README/serve) & daftarkan skrip.
 - **Gate B:** halaman ter-render, tabel utuh, tanpa rujukan jaringan; lint bersih.
 
 ---
 
 ## 5. Acceptance Criteria (Definisi Selesai, terukur)
 
-- [ ] Halaman HTML Kulon Progo menampilkan tabel matriks (5 kolom) **utuh & verbatim**.
-- [ ] Sumber render = tabel markdown **berkas sumber** (bukan rekayasa dari record).
-- [ ] Read-only; **tanpa** layanan/port baru; tanpa dependensi jaringan.
-- [ ] Terjangkau dari kanal baca proyek (:8085) + didokumentasikan + terdaftar di registry skrip.
-- [ ] Gate repo hijau (`make tasks-check`/`lint`).
+- [x] Halaman HTML Kulon Progo menampilkan tabel matriks (5 kolom) **utuh & verbatim**
+      (verifikasi: **3 blok tabel · 39 baris · 116 sel OK**).
+- [x] Sumber render = tabel markdown **berkas sumber** (bukan rekayasa dari record).
+- [x] Read-only; **tanpa** layanan/port baru; tanpa dependensi jaringan.
+- [x] Terjangkau dari kanal baca proyek (:8085) + didokumentasikan (`README.md` §7, `serve/README.md`).
+- [x] Gate repo hijau (`make tasks-check`/`lint`; `ruff` bersih).
 
 ## 6. Subtasks
 
-- [ ] TASK-214-A: Recon dokumen matriks + periksa generator (Fase A).
-- [ ] TASK-214-B: Implementasi render tabel + contoh Kulon Progo (Fase B).
+- [x] TASK-214-A: Recon dokumen matriks + periksa generator (Fase A).
+- [x] TASK-214-B: Implementasi render tabel + contoh Kulon Progo (Fase B).
 
 ## 7. Dependensi
 
@@ -80,3 +81,4 @@ Menyediakan tampilan HTML **read-only** yang merender **tabel matriks** dokumen 
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-10-17 | BACKLOG | Command Code Agent | Dibuat dari usul pemilik saat verifikasi TASK-211 (isi matriks Kulon Progo tersaji sebagai record, bukan tabel) |
+| 2026-10-17 | COMPLETED | Command Code Agent | Fase A+B selesai. `scripts/build_doc_html.py` mendapat flag `--source-tables` (render tabel markdown **berkas sumber**, bukan record) + verifikasi sel tabel di `--verify`. Bukti Kulon Progo: **3 blok · 39 baris · 116 sel OK**; halaman teredaksi di `storage/reports/saran_masukan_html_publik/`, `GET :8085/dokumen/SARM_DAERAH_16_Kulon_Progo.html` → **HTTP 200**; `ruff` bersih. Dokumentasi: `README.md` §7 + `serve/README.md`. |

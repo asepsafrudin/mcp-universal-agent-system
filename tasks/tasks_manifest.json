@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-17T15:32:29+07:00",
+  "last_updated": "2026-10-18T16:43:27+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -49,12 +49,6 @@
       "title": "TASK-209: Server Statis Proyek Evaluasi UU 23 2014 (Kanal Baca Terpadu)",
       "file": "tasks/01_active/TASK-209-server-statis-evaluasi-uu23.md",
       "progress": "Fase 2' & 3' selesai; menunggu konfirmasi pemilik (Windows)"
-    },
-    {
-      "id": "TASK-211",
-      "title": "TASK-211: Verifikasi Manual Pelipatan Berkas Sumber Tanpa Record (11 Berkas)",
-      "file": "tasks/01_active/TASK-211-verifikasi-manual-folding-11-berkas-sumber.md",
-      "progress": "Bahan & bukti siap (11/11 berkas rows=0 && folded=True via scripts/audit_folding_sumber.py); menunggu verifikasi manual pemilik"
     }
   ],
   "backlog_tasks": [
@@ -266,36 +260,6 @@
       "id": "TASK-206",
       "title": "TASK-206: Remediasi Konformansi Atomik Ekstraksi Kewenangan UU 23/2014 (Gerbang Ketat ≥ 0.90)",
       "file": "tasks/04_backlog/TASK-206-remediasi-konformansi-atomik-uu23.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-207",
-      "title": "TASK-207: Redefinisi Metrik Gerbang Konformansi Atomik (3 Kelas) — Lampiran UU 23/2014",
-      "file": "tasks/04_backlog/TASK-207-redefinisi-metrik-gerbang-konformansi.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-212",
-      "title": "TASK-212: Investigasi & Remediasi Record Ganda pada Dataset Atomik SARM (KL-17 & KL-26)",
-      "file": "tasks/04_backlog/TASK-212-investigasi-record-ganda-dataset-atomik.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-213",
-      "title": "TASK-213: Perbaikan Scanner `task_health.py` — `status_mismatch` Palsu & Regex AC Tanpa MULTILINE",
-      "file": "tasks/04_backlog/TASK-213-perbaikan-scanner-task-health.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-214",
-      "title": "TASK-214: HTML Matriks — Render Tabel per-Dokumen (Read-Only; Contoh: Kulon Progo)",
-      "file": "tasks/04_backlog/TASK-214-html-matriks-render-tabel.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-215",
-      "title": "TASK-215: Cabang Desain \"Arah Pindah\" — Enum `RELOKASI` + Field `pindah_ke` (Bahan Putusan + Implementasi Bergerbang)",
-      "file": "tasks/04_backlog/TASK-215-arah-pindah-enum-relokasi.md",
       "progress": ""
     }
   ],
@@ -955,10 +919,70 @@
       "progress": "100% Selesai: indeks 492 atom terbentuk; konformansi per atom ketat 30.7% / longgar 54.3% (140 komparabel); drift 4; cross-check PG 492 baris + 11 mismatch → keputusan NO-GO (remediasi ekstraksi dulu). Artefak: scripts/audit_atom_lampiran_uu23.py + JSON + laporan MD"
     },
     {
+      "id": "TASK-207",
+      "title": "TASK-207: Redefinisi Metrik Gerbang Konformansi Atomik (3 Kelas) — Lampiran UU 23/2014",
+      "file": "tasks/02_completed/TASK-207-redefinisi-metrik-gerbang-konformansi.md",
+      "progress": "100% Selesai: metrik M2 3 kelas diimplementasikan (classify_cell sumber tunggal); klasifikasi 891 sel = 61/42/6/453/329; denominator 75 atom; quote-fidelity 100,0% (75/75), strict 56,0% (42/75); metrik lama identik (30,7% / 54,3% / 140); keputusan #29 = GO, tahanan Fase 5 TASK-206 dilepas"
+    },
+    {
       "id": "TASK-210",
       "title": "TASK-210: Review Manual Berkas Klaster Nol-Record (SARM_KL_02_Kemhan & SARM_KL_14_Kemenhub_Suplemen)",
       "file": "tasks/02_completed/TASK-210-review-manual-berkas-nol-record.md",
       "progress": "100% Selesai. Fase A: KL-02 = ada-terlewat, KL-14 = nol-butir sah. Fase B: KL-02 dipromosikan ke produksi (#23; generator deterministik scripts/batch_extract_pertahanan.py + batch_kl_pertahanan.jsonl; master 837→839, diff +2, lint hijau, baseline PG 492 terjaga); KL-14 didaftarkan nol-butir via registry NOL_BUTIR di build_doc_manifest.py (#24; dokumen_nol_butir, merujuk_ke KL_15). Kanal publik redline disegerkan ke 839 (public/assets + arsip serve/); output harness uji diisolasi ke test_output/"
+    },
+    {
+      "id": "TASK-211",
+      "title": "TASK-211: Verifikasi Manual Pelipatan Berkas Sumber Tanpa Record (11 Berkas)",
+      "file": "tasks/02_completed/TASK-211-verifikasi-manual-folding-11-berkas-sumber.md",
+      "progress": "Bahan & bukti siap (11/11 berkas rows=0 && folded=True via scripts/audit_folding_sumber.py); menunggu verifikasi manual pemilik"
+    },
+    {
+      "id": "TASK-212",
+      "title": "TASK-212: Investigasi & Remediasi Record Ganda pada Dataset Atomik SARM (KL-17 & KL-26)",
+      "file": "tasks/02_completed/TASK-212-investigasi-record-ganda-dataset-atomik.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-213",
+      "title": "TASK-213: Perbaikan Scanner `task_health.py` — `status_mismatch` Palsu & Regex AC Tanpa MULTILINE",
+      "file": "tasks/02_completed/TASK-213-perbaikan-scanner-task-health.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-214",
+      "title": "TASK-214: HTML Matriks — Render Tabel per-Dokumen (Read-Only; Contoh: Kulon Progo)",
+      "file": "tasks/02_completed/TASK-214-html-matriks-render-tabel.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-215",
+      "title": "TASK-215: Cabang Desain \"Arah Pindah\" — Enum `RELOKASI` + Field `pindah_ke` (Bahan Putusan + Implementasi Bergerbang)",
+      "file": "tasks/02_completed/TASK-215-arah-pindah-enum-relokasi.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-216",
+      "title": "TASK-216: Pemetaan Sub-Urusan Baseline & Makna Kolom Naskah Asli pada Matriks Redline UU 23/2014",
+      "file": "tasks/02_completed/TASK-216-pemetaan-sub-urusan-baseline-dan-makna-kolom-matriks.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-217",
+      "title": "TASK-217: Audit & Re-ekstraksi KL-28 (Perumahan) — Fragmen OCR",
+      "file": "tasks/02_completed/TASK-217-audit-re-ekstraksi-kl-28-perumahan.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-218",
+      "title": "TASK-218: Analisis & Pemetaan Residu Bagian III Matriks Redline UU 23/2014",
+      "file": "tasks/02_completed/TASK-218-analisis-pemetaan-residu-bagian-iii.md",
+      "progress": "SELESAI: 242/242 disposisi; 114 MAPPED_PASAL; residu 242→128; koreksi audit; Gate 4 terbit"
+    },
+    {
+      "id": "TASK-219",
+      "title": "TASK-219: Remediasi Fragmen Record Master SARM (Kontaminasi Tabel, Truncation & Record Terbelah)",
+      "file": "tasks/02_completed/TASK-219-remediasi-fragmen-record-master-sarm.md",
+      "progress": ""
     }
   ],
   "archived_tasks": [
