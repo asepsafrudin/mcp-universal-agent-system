@@ -1317,11 +1317,13 @@ async def get_dim_items(
                 
                 return {
                     "status": "success",
+                    "total": total_records,
                     "total_records": total_records,
                     "page": page_num,
                     "page_size": p_size,
                     "total_pages": ((total_records + p_size - 1) // p_size) if p_size > 0 else 1,
-                    "data": items
+                    "data": items,
+                    "source": "postgresql"
                 }
     except Exception as db_err:
         # 2. Fallback to Master JSON if DB error
@@ -1492,7 +1494,91 @@ async def get_dim_daerah_items(
 ):
     """
     Mengambil butir-butir DIM Daerah dengan filter daerah, pilar 7, disposisi, dan pencarian teks.
+    Prioritas: Database PostgreSQL `dim_uu23_konsolidasi` (fallback ke master JSON jika offline).
     """
+    # 1. Prioritaskan kueri dari database PostgreSQL
+    try:
+        with get_db_conn() as conn:
+            with conn.cursor() as cur:
+                where_clauses = ["(id_dim LIKE 'DIM-UU23-KAB-%%' OR id_dim LIKE 'DIM-UU23-KOTA-%%' OR id_dim LIKE 'DIM-UU23-PROV-%%')"]
+                params = []
+
+                if daerah:
+                    where_clauses.append("instansi ILIKE %s")
+                    params.append(f"%{daerah}%")
+                if disposisi:
+                    where_clauses.append("status_inventarisasi ILIKE %s")
+                    params.append(f"%{disposisi}%")
+                if pilar:
+                    where_clauses.append("pilar_dim ILIKE %s")
+                    params.append(f"%{pilar}%")
+                if search:
+                    where_clauses.append("(pokok_substansi ILIKE %s OR permasalahan ILIKE %s OR usulan_perubahan ILIKE %s OR instansi ILIKE %s)")
+                    s_param = f"%{search}%"
+                    params.extend([s_param, s_param, s_param, s_param])
+
+                where_sql = " AND ".join(where_clauses)
+                count_query = f"SELECT count(*) FROM dim_uu23_konsolidasi WHERE {where_sql};"
+                cur.execute(count_query, params)
+                total_filtered = cur.fetchone()[0]
+
+                if total_filtered > 0:
+                    data_query = f"""
+                        SELECT 
+                            id_dim, instansi as daerah, instansi as instansi_pengusul,
+                            nomor_surat, tanggal_surat, penandatangan, pasal_terkait,
+                            pokok_substansi, permasalahan, usulan_perubahan, pilar_dim,
+                            kategori_aksi, status_inventarisasi, gdrive_url, sumber_kutipan
+                        FROM dim_uu23_konsolidasi
+                        WHERE {where_sql}
+                        ORDER BY id ASC
+                    """
+                    if page_size > 0:
+                        offset = (page - 1) * page_size
+                        data_query += f" LIMIT {page_size} OFFSET {offset};"
+                        cur.execute(data_query, params)
+                    else:
+                        cur.execute(data_query, params)
+
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+                    db_items = []
+                    for r in rows:
+                        item_dict = dict(zip(columns, r))
+                        kutipan = item_dict.get("sumber_kutipan")
+                        if isinstance(kutipan, str):
+                            try:
+                                kutipan = json.loads(kutipan)
+                            except Exception:
+                                pass
+                        if isinstance(kutipan, dict):
+                            item_dict["disposisi_kode"] = kutipan.get("disposisi_kode", "APPROVED")
+                            item_dict["status_rekomendasi"] = kutipan.get("status_rekomendasi", "✅ Disetujui (Approved)")
+                            item_dict["bidang_urusan"] = kutipan.get("bidang_urusan", "")
+                            item_dict["sub_urusan"] = kutipan.get("sub_urusan", "")
+                            item_dict["tingkat_wilayah"] = kutipan.get("tingkat_wilayah", "")
+                            item_dict["provinsi"] = kutipan.get("provinsi", "")
+                            item_dict["filename"] = kutipan.get("filename", "")
+                            item_dict["sumber_kutipan"] = kutipan.get("raw_kutipan", [])
+                        else:
+                            item_dict["disposisi_kode"] = "APPROVED"
+                            item_dict["status_rekomendasi"] = "✅ Disetujui (Approved)"
+                        db_items.append(item_dict)
+
+                    return {
+                        "status": "success",
+                        "total": total_filtered,
+                        "total_records": total_filtered,
+                        "page": page,
+                        "page_size": page_size,
+                        "total_pages": ((total_filtered + page_size - 1) // page_size) if page_size > 0 else 1,
+                        "data": db_items,
+                        "source": "postgresql"
+                    }
+    except Exception as db_err:
+        print(f"[dim-daerah] PostgreSQL fallback to JSON: {db_err}")
+
+    # 2. Fallback aman ke master JSON
     if not os.path.exists(MASTER_DIM_PEMDA_JSON_PATH):
         raise HTTPException(status_code=404, detail="Master DIM Daerah belum tersedia.")
     
@@ -1536,7 +1622,8 @@ async def get_dim_daerah_items(
         "total": total_filtered,
         "page": page,
         "page_size": page_size,
-        "data": paginated_items
+        "data": paginated_items,
+        "source": "json_fallback"
     }
 
 

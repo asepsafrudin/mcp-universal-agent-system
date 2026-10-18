@@ -77,7 +77,7 @@ ROUTING: dict[str, str] = {
     "PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK": ".env.ai",
     "GEMINI_API_KEY_HAIDIR": ".env.ai",
     "HF_TOKEN": ".env.ai",
-    "OPENAI_API_KEY_AGENTIC_SHEDULER": ".env.ai",
+    "OPENAI_API_KEY_AGENTIC_SCHEDULER": ".env.ai",
     # --- integrations -------------------------------------------------------
     "GDRIVE_CREDENTIALS_PATH": ".env.integrations",
     "GDRIVE_FOLDER_ID": ".env.integrations",
@@ -130,14 +130,10 @@ def parse_env(path: Path) -> dict[str, str]:
 def replace_value(line: str, key: str, new_value: str) -> str:
     """Rewrite a KEY=VALUE line, keeping any leading 'export ' and indentation."""
     prefix = ""
-    body = line
     stripped = line.lstrip()
     indent = line[: len(line) - len(stripped)]
     if stripped.startswith("export "):
         prefix = "export "
-        body = stripped[len("export ") :]
-    else:
-        body = stripped
     return f"{indent}{prefix}{key}={new_value}"
 
 

@@ -163,6 +163,32 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 
 
+FRAGMENT_MIN_CHARS = 20
+FRAGMENT_FIELD_MIN = 8
+
+
+def is_fragment_row(sub, pus, pro, kab, ket):
+    """Deteksi baris fragmen OCR (mis. KL-28 lama: satu kata per record).
+
+    Baris dianggap sah bila memiliki salah satu jangkar struktur:
+    - label sub-urusan minimal 8 karakter (mis. "PERUMAHAN"),
+    - kolom keterangan yang bermakna,
+    - minimal dua kolom kewenangan terisi, atau
+    - satu kolom kewenangan dengan teks panjang (>= 40 karakter).
+    Selain itu (mis. hanya "DAN"/"PERMUKIMAN") dianggap fragmen.
+    """
+    if norm(ket):
+        return False
+    if len(norm(sub)) >= FRAGMENT_FIELD_MIN:
+        return False
+    levels = [norm(x) for x in (pus, pro, kab) if norm(x)]
+    if len(levels) >= 2:
+        return False
+    if levels and len(levels[0]) >= FRAGMENT_MIN_CHARS * 2:
+        return False
+    return True
+
+
 def is_sep(line):
     s = line.strip()
     return bool(s) and "-" in s and re.fullmatch(r"[\s\|:\-]+", s) is not None
@@ -368,6 +394,8 @@ def atomize_range(no, out, lines, t, f, start_seq):
         if is_lamp:
             sub = g(r["sub"]) or cur_sub
             pus, pro, kab, ket = g(r["pus"]), g(r["pro"]), g(r["kab"]), g(r["ket"])
+            if is_fragment_row(sub, pus, pro, kab, ket):
+                continue
             mapped = {i for i in (r["sub"], r["pus"], r["pro"], r["kab"], r["ket"], r.get("substansi")) if i is not None}
             extras = [clean_cell(row[i]) for i in range(len(row)) if i not in mapped and clean_cell(row[i])]
             extras = [e for e in extras if len(norm(e)) >= 3 and not re.fullmatch(r"\d+[\.\)]?", e.strip())]
@@ -537,13 +565,14 @@ def build(cfg):
         seq += len(nn)
         records.extend(nn)
 
+    fallback_files = list(dict.fromkeys(out["atomize"] + out["narrative"]))
     if not records:
-        for f in out["atomize"] + out["narrative"]:
+        for f in fallback_files:
             nr = atomize_narrative_numbered(out["no"], out, lines_of[f], f, seq)
             seq += len(nr)
             records.extend(nr)
     if not records:
-        for f in out["atomize"] + out["narrative"]:
+        for f in fallback_files:
             sr = atomize_sections(out["no"], out, lines_of[f], f, seq)
             seq += len(sr)
             records.extend(sr)
@@ -592,6 +621,8 @@ def render(out):
         L.append(f"- **Asal Instansi**: {it['asal_instansi']}")
         L.append(f"- **Rujukan Sumber**: `{it['dokumen_sumber']}` ({it['halaman_sumber'] or '-'})")
         L.append(f"- **Tipe Perubahan**: `{it['tipe_perubahan']}`")
+        if it.get("pindah_ke"):
+            L.append(f"- **Arah Pindah**: {it['pindah_ke']}")
         if it["isu_strategis"]:
             L.append("- **Isu Strategis**: " + ", ".join(f"`{x}`" for x in it["isu_strategis"]))
         L.append("")

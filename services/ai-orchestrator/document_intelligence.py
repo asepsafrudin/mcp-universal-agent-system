@@ -16,6 +16,18 @@ MAX_DOC_SIZE = int(os.getenv("DOC_MAX_SIZE_BYTES", str(20 * 1024 * 1024)))
 MAX_EXTRACTED_CHARS = int(os.getenv("DOC_MAX_CHARS", "6000"))
 MAX_TABLE_ROWS = int(os.getenv("DOC_MAX_TABLE_ROWS", "30"))
 
+# Import UniversalDocumentExtractor dari skill universal-document-extractor
+UNIVERSAL_EXTRACTOR_AVAILABLE = False
+try:
+    import sys
+    _skill_scripts_dir = "/home/aseps/MCP/.agents/skills/universal-document-extractor/scripts"
+    if _skill_scripts_dir not in sys.path:
+        sys.path.insert(0, _skill_scripts_dir)
+    from universal_extractor_engine import UniversalDocumentExtractor
+    UNIVERSAL_EXTRACTOR_AVAILABLE = True
+except Exception as _ue_err:
+    print(f"[DocIntel] UniversalDocumentExtractor tidak tersedia, fallback ke legacy: {_ue_err}")
+
 
 def _clean_text(text: str) -> str:
     if not text:
@@ -180,6 +192,48 @@ def _extract_spreadsheet(file_path: str, ext: str) -> dict:
         return {"success": False, "text": "", "error": str(e)}
 
 
+def _build_enriched_response(
+    message: str,
+    file_name: str,
+    file_size: int,
+    raw_text: str,
+    doc_type: str,
+    meta_str: str,
+    max_chars: int,
+) -> Tuple[str, dict]:
+    truncated_text, was_truncated = _truncate(raw_text, max_chars)
+    trunc_note = f" │ ⚠️ Dipotong di {max_chars} karakter" if was_truncated else ""
+    if doc_type == "txt":
+        header = _format_letter_block(file_name, file_size, trunc_note)
+    else:
+        header = (
+            f"╔══════════════════════════════════════════\n"
+            f"║ 📄 DOKUMEN TERLAMPIR: {file_name}\n"
+            f"║ Tipe: {doc_type.upper()} {meta_str}\n"
+            f"║ Ukuran: {file_size // 1024} KB{trunc_note}\n"
+            f"╚══════════════════════════════════════════\n\n"
+        )
+    footer = "\n\n══════════════════════════════════════════\n"
+
+    if message and message.strip():
+        doc_block = header + truncated_text + footer + f"\nPertanyaan/instruksi user: {message}"
+    else:
+        doc_block = (
+            header + truncated_text + footer +
+            "\nTolong baca dan rangkum isi dokumen di atas secara singkat dalam bahasa Indonesia."
+        )
+
+    print(
+        f"[DocIntel] ✅ {file_name} | {doc_type} | "
+        f"{len(raw_text)} → {len(truncated_text)} chars (truncated={was_truncated})"
+    )
+    return doc_block, {
+        "had_document": True, "type": doc_type, "file_name": file_name,
+        "truncated": was_truncated, "extracted_chars": len(raw_text),
+        "injected_chars": len(truncated_text), "success": True,
+    }
+
+
 def enrich_message_with_document(
     message: str,
     media_path: Optional[str],
@@ -209,6 +263,27 @@ def enrich_message_with_document(
     file_name = os.path.basename(media_path)
     result = None
     doc_type = "unknown"
+
+    # 1. Coba ekstraksi via UniversalDocumentExtractor berpresisi tinggi jika tersedia
+    if UNIVERSAL_EXTRACTOR_AVAILABLE and ext in (".pdf", ".docx", ".doc", ".xlsx", ".xls", ".csv", ".pptx", ".ppt"):
+        try:
+            extractor = UniversalDocumentExtractor(media_path)
+            res = extractor.extract_document(
+                instansi="Dokumen Terlampir User",
+                perihal=file_name,
+            )
+            if res.get("success") and res.get("markdown_content"):
+                return _build_enriched_response(
+                    message=message,
+                    file_name=file_name,
+                    file_size=file_size,
+                    raw_text=res["markdown_content"],
+                    doc_type=ext.lstrip("."),
+                    meta_str=f"({res.get('total_pages', 1)} hal, {res.get('table_count', 0)} tabel, Gate: {res.get('quality_gate', {}).get('status', 'OK')})",
+                    max_chars=max_chars,
+                )
+        except Exception as ue_exc:
+            print(f"[DocIntel] UniversalDocumentExtractor warning: {ue_exc}, fallback ke legacy...")
 
     if ext == ".pdf":
         doc_type = "pdf"
@@ -261,8 +336,6 @@ def enrich_message_with_document(
         )
         return enriched, {"had_document": True, "type": doc_type, "is_scanned": is_scanned, "text_empty": True}
 
-    truncated_text, was_truncated = _truncate(raw_text, max_chars)
-
     # Metadata header
     if doc_type == "pdf":
         meta_str = f"({result.get('page_count', '?')} halaman, via {result.get('method', '?')})"
@@ -271,33 +344,12 @@ def enrich_message_with_document(
     else:
         meta_str = ""
 
-    trunc_note = f" │ ⚠️ Dipotong di {max_chars} karakter" if was_truncated else ""
-    if doc_type == "txt":
-        header = _format_letter_block(file_name, file_size, trunc_note)
-    else:
-        header = (
-            f"╔══════════════════════════════════════════\n"
-            f"║ 📄 DOKUMEN TERLAMPIR: {file_name}\n"
-            f"║ Tipe: {doc_type.upper()} {meta_str}\n"
-            f"║ Ukuran: {file_size // 1024} KB{trunc_note}\n"
-            f"╚══════════════════════════════════════════\n\n"
-        )
-    footer = "\n\n══════════════════════════════════════════\n"
-
-    if message and message.strip():
-        doc_block = header + truncated_text + footer + f"\nPertanyaan/instruksi user: {message}"
-    else:
-        doc_block = (
-            header + truncated_text + footer +
-            "\nTolong baca dan rangkum isi dokumen di atas secara singkat dalam bahasa Indonesia."
-        )
-
-    print(
-        f"[DocIntel] ✅ {file_name} | {doc_type} | "
-        f"{len(raw_text)} → {len(truncated_text)} chars (truncated={was_truncated})"
+    return _build_enriched_response(
+        message=message,
+        file_name=file_name,
+        file_size=file_size,
+        raw_text=raw_text,
+        doc_type=doc_type,
+        meta_str=meta_str,
+        max_chars=max_chars,
     )
-    return doc_block, {
-        "had_document": True, "type": doc_type, "file_name": file_name,
-        "truncated": was_truncated, "extracted_chars": len(raw_text),
-        "injected_chars": len(truncated_text), "success": True,
-    }

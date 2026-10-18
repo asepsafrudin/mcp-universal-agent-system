@@ -57,10 +57,10 @@ def _run_local_fallback() -> int:
 
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S %Z")
     sections: list[str] = []
-    sections.append(f"# 📚 Docs & LTM Sync Report\n")
+    sections.append("# 📚 Docs & LTM Sync Report\n")
     sections.append(f"**Generated:** {timestamp}  ")
-    sections.append(f"**Mode:** LOCAL_FALLBACK (Docker registry tidak reachable)  ")
-    sections.append(f"**Persona:** [`05-docs-maintainer-persona.md`](../../docs/00-meta/05-docs-maintainer-persona.md)\n")
+    sections.append("**Mode:** LOCAL_FALLBACK (Docker registry tidak reachable)  ")
+    sections.append("**Persona:** [`05-docs-maintainer-persona.md`](../../docs/00-meta/05-docs-maintainer-persona.md)\n")
 
     # 1. Audit git diff 7 hari terakhir
     print("🔍 Checking git diff (HEAD~7)...")
@@ -126,9 +126,9 @@ def main():
     print("📚 Starting Docs & LTM Maintainer Agent...")
 
     # 1. Read API Key (opsional di fallback mode)
-    api_key = get_env_var("OPENAI_API_KEY_AGENTIC_SHEDULER")
+    api_key = get_env_var("OPENAI_API_KEY_AGENTIC_SCHEDULER")
     if not api_key:
-        print("⚠️  OPENAI_API_KEY_AGENTIC_SHEDULER not found in .env — fallback mode akan jalan tanpa LLM.")
+        print("⚠️  OPENAI_API_KEY_AGENTIC_SCHEDULER not found in .env — fallback mode akan jalan tanpa LLM.")
 
     # 2. Read Persona
     try:

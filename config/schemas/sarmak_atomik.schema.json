@@ -95,8 +95,15 @@
         "TETAP_DIPERTAHANKAN",
         "RESTRUKTURISASI_SUBBIDANG",
         "HARMONISASI_REGULASI",
-        "HARMONISASI_PUTUSAN_MK"
+        "HARMONISASI_PUTUSAN_MK",
+        "RELOKASI"
       ]
+    },
+    "pindah_ke": {
+      "type": ["string", "null"],
+      "maxLength": 200,
+      "pattern": "^(?:Pasal |Lampiran |Sub Bidang |Sub Urusan )",
+      "description": "Alamat tujuan relokasi dalam ruang UU 23/2014 (wajib bila tipe_perubahan=RELOKASI). Instrumen luar UU 23 tetap di keterangan, bukan di sini."
     },
     "isu_strategis": {
       "type": "array",
@@ -108,6 +115,22 @@
     "kolom_tambahan": {
       "type": ["string", "null"],
       "description": "Field fleksibilitas untuk kolom ke-6 atau keterangan khusus"
+    },
+    "sub_urusan_baseline": {
+      "type": ["string", "null"],
+      "description": "Nama sub-urusan baseline resmi UU 23/2014 untuk pemetaan tampilan matriks (opsional; null bila tidak ada padanan tunggal)"
+    },
+    "naskah_asli_ref": {
+      "type": ["object", "null"],
+      "description": "Referensi ke baseline lampiran; teks 3 tingkat diambil saat render, tidak diduplikasi di master",
+      "properties": {
+        "sumber": { "type": "string" },
+        "bidang_kode": { "type": "string", "pattern": "^[A-Z]{1,2}$" },
+        "sub_urusan": { "type": "string", "minLength": 3 },
+        "catatan": { "type": ["string", "null"] }
+      },
+      "required": ["bidang_kode", "sub_urusan"],
+      "additionalProperties": false
     }
   },
   "anyOf": [

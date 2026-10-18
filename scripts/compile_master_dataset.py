@@ -8,7 +8,7 @@ Mode operasi:
 - Default (TANPA `--apply`): **INDEX-only, non-mutasi.** Membaca master kanonik yang sudah ada,
   menjalankan linter kanonik secara read-only, lalu menulis ulang `INDEX.md` agar metrik dan
   klaim gerbangnya jujur. Dataset master TIDAK disentuh.
-- `--apply`: jalur MUTASI penuh (merge 8 batch → tulis master → enrichment → reklasifikasi).
+- `--apply`: jalur MUTASI penuh (merge 9 batch → tulis master → enrichment → reklasifikasi).
   Wajib dipilih eksplisit; mengikuti kebijakan gerbang proyek (dry-run default + `--apply`
   + persetujuan pemilik). Variabel `SARM_SKIP_ENRICH=1` tetap dihormati untuk mematikan tail
   enrichment/reklasifikasi pada mode ini.
@@ -38,6 +38,7 @@ BATCH_FILES = [
     "batch_kl_squad4.jsonl",
     "batch_kl_infrastruktur_digital.jsonl",
     "batch_kl_pu_perumahan.jsonl",
+    "batch_kl_pertahanan.jsonl",
     "pilot_sarmak_atomik.jsonl"
 ]
 
@@ -253,6 +254,15 @@ def main():
         if reklas.exists():
             print("→ Menjalankan reklasifikasi lampiran…")
             subprocess.run([sys.executable, str(reklas), "--apply"], check=False)
+        arah = Path(__file__).resolve().parent / "enrich_arah_pindah.py"
+        if arah.exists():
+            print("→ Menjalankan enrichment arah pindah…")
+            subprocess.run([sys.executable, str(arah), "--apply"], check=False)
+
+    # INDEX di atas dibuat dari master pra-pascaproses; regenerasi dari master final
+    # agar metrik (termasuk distribusi tipe) tidak menyesatkan.
+    print("→ Regenerasi INDEX dari master final…")
+    subprocess.run([sys.executable, str(Path(__file__).resolve())], check=False)
     return 0
 
 

@@ -6,9 +6,9 @@ Handles task parsing, health checks, and action determination
 
 import re
 import json
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Optional, Any
 
 BASE_DIR = Path("/home/aseps/MCP")
 TASKS_DIR = BASE_DIR / "tasks"
@@ -106,7 +106,7 @@ class Task:
                 self.created_date = created_match.group(1)
                 try:
                     self.last_updated = datetime.strptime(self.created_date, "%Y-%m-%d")
-                except:
+                except Exception:
                     pass
                     
             # Try multiple status formats
@@ -140,7 +140,7 @@ class Task:
             if assignee_match:
                 self.assignee = assignee_match.group(1).strip()
                 
-            ac_matches = re.findall(r"^- \[[ x]\] (.+)", self.content)
+            ac_matches = re.findall(r"^- \[[ x]\] (.+)", self.content, re.MULTILINE)
             if ac_matches:
                 self.acceptance_criteria = [ac.strip() for ac in ac_matches]
                 
@@ -219,11 +219,14 @@ class Task:
             try:
                 self.status_file_content = status_file.read_text(encoding='utf-8')
                 # Try multiple patterns
-                status_match = re.search(r"## Current Status:\\s*(.+)", self.status_file_content)
+                # Status file status must stay on one line: [ \t] never crosses newline.
+                status_match = re.search(r"## Current Status:[ \t]*(.+)", self.status_file_content)
                 if not status_match:
-                    status_match = re.search(r"## Status\s*\n\s*(.+)", self.status_file_content)
+                    status_match = re.search(r"## Status[ \t]*\n[ \t]*(.+)", self.status_file_content)
+                if not status_match:
+                    status_match = re.search(r"\*\*Status:\*\*[ \t]*(.+)", self.status_file_content)
                 self.status_file_status = status_match.group(1).strip() if status_match else "UNKNOWN"
-            except:
+            except Exception:
                 self.status_file_status = "ERROR_READING"
         else:
             self.status_file_status = "MISSING"
@@ -265,10 +268,6 @@ class Task:
                 "task_id": f"TASK-{self.task_num:03d}"
             })
         elif hasattr(self, 'status_file_status'):
-            def normalize_status(s):
-                s = re.sub(r'[\U0001F000-\U0001FFFF]', '', s or '').strip()
-                return s.strip().upper()
-                
             declared_norm = normalize_status(self.status)
             current_norm = normalize_status(self.status_file_status)
             

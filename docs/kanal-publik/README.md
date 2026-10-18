@@ -39,6 +39,7 @@
 |---|---|---|
 | Dashboard SATRIA | `scripts/generate_satria_dashboard.py` | `public/assets/satria-dashboard.html` |
 | Matriks Komparasi UU23 | `scripts/build_matriks_komparasi_uu23.py` (+ pipeline) | `public/assets/matriks-komparasi-uu23.html` |
+| Matriks Komparasi Perubahan UU23 (redline v4) | `scripts/enrich_sarmak_bidang.py` → `workspace/korespondensi-server/scripts/generate_matriks_komparasi_redline_v4.py` → `scripts/render_matriks_html.py` (lihat `workspace/korespondensi-server/docs/PIPELINE_MATRIKS_KOMPARASI_REDLINE.md`) | `public/assets/matriks-komparasi-perubahan-uu23-redline.html` |
 | Policy brief / laporan | `scripts/render_formal_report.py` | `public/assets/*.html` |
 
 ## Verifikasi

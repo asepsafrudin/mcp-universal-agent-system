@@ -42,9 +42,38 @@ ALLOWED_TIPES = {
     "TETAP_DIPERTAHANKAN",
     "RESTRUKTURISASI_SUBBIDANG",
     "HARMONISASI_REGULASI",
-    "HARMONISASI_PUTUSAN_MK"
+    "HARMONISASI_PUTUSAN_MK",
+    "RELOKASI"
 }
 ID_PATTERN = re.compile(r"^SARM-(DAERAH|KL)-\d{2}-\d{3}$")
+
+# --- Guard "arah pindah" (TASK-215) -----------------------------------------
+TIPE_RELOKASI = "RELOKASI"
+PINDAH_PREFIXES = ("Pasal ", "Lampiran ", "Sub Bidang ", "Sub Urusan ")
+INSTRUMEN_LUAR_RE = re.compile(
+    r"\b(?:UU|Undang-Undang|Perppu|PP|Peraturan Pemerintah|Perpres|Permen|Perda)\b",
+    re.IGNORECASE,
+)
+
+
+def _arah_pindah_messages(rec):
+    """Empat guard arah pindah: wajib isi, prefiks alamat, larangan instrumen luar, field nyasar."""
+    out = []
+    tipe = rec.get("tipe_perubahan")
+    pindah = rec.get("pindah_ke")
+    has_value = isinstance(pindah, str) and pindah.strip() != ""
+    if tipe == TIPE_RELOKASI and not has_value:
+        out.append(("pindah_ke", "WAJIB diisi bila tipe_perubahan=RELOKASI"))
+        return out
+    if has_value and tipe != TIPE_RELOKASI:
+        out.append(("pindah_ke", f"hanya boleh diisi untuk RELOKASI (tipe sekarang: {tipe})"))
+    if has_value:
+        value = pindah.strip()
+        if not value.startswith(PINDAH_PREFIXES):
+            out.append(("pindah_ke", "harus diawali 'Pasal ', 'Lampiran ', 'Sub Bidang ', atau 'Sub Urusan '"))
+        if INSTRUMEN_LUAR_RE.search(value):
+            out.append(("pindah_ke", "dilarang memuat instrumen luar UU 23 — pindahkan ke keterangan"))
+    return out
 
 # Direktori kanonik berkas sumber ekstraksi (md) per kategori.
 SOURCE_DIRS = {
@@ -239,6 +268,7 @@ def validate_file(jsonl_path, entity_guard: bool = True, lenient: bool = False):
 
             usulan_id = rec.get("id_usulan", "?")
             violations = _schema_messages(validator, rec) if validator is not None else _legacy_messages(rec)
+            violations += _arah_pindah_messages(rec)
             for loc, msg in violations:
                 errors.append(f"Baris {line_num} ({usulan_id}) [{loc}]: {msg}")
                 tally[loc] += 1
