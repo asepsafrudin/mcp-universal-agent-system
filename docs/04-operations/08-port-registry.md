@@ -33,6 +33,7 @@ Layanan inti dan port yang dialokasikan saat ini adalah sebagai berikut:
 | **8001** | TCP | `mcp-unified-gateway` | `aseps` | [`core/mcp-unified/`](../../core/mcp-unified/) | Uvicorn Gateway API |
 | **8022** | TCP | `antigravity-ssh` | `aseps` | [`/home/aseps/MCP`](../../) | Akses remote SSH Antigravity |
 | **8082** | TCP | `korespondensi-server` | `aseps` | [`workspace/korespondensi-server/`](../../workspace/korespondensi-server/) | Server Manajemen Surat |
+| **8085** | TCP | `evaluasi-uu23-serve` | `aseps` | [`workspace/evaluasi-uu23-2014/serve/`](../../workspace/evaluasi-uu23-2014/serve/) | Kanal baca statis read-only Evaluasi UU 23 2014 |
 | **8090** | TCP | `doctr-ocr-server` | `aseps` | [`/home/aseps/doctr-env/`](/home/aseps/doctr-env/) | Server docTR OCR Engine |
 | **8091** | TCP | `reserved-system` | `root` | System | Port utility OCR root |
 | **11434** | TCP | `ollama` | `ollama` | System | Engine Model LLM Lokal |

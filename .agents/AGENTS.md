@@ -342,3 +342,48 @@ Saat sebuah alur kerja berulang perlu dibakukan, seluruh AI Agent **WAJIB** meng
 5. **Prosedur lengkap + tabel frontmatter + contoh:** [`docs/00-meta/08-agent-skill-authoring.md`](../docs/00-meta/08-agent-skill-authoring.md).
 
 *Versi Aturan: 3.1 | Berlaku Sejak: 2026-10-13 (Protokol 14: Agent Skill Authoring)*
+
+---
+
+## 🏛️ 15. Protokol Ekstraksi & Rekonstruksi Dokumen Masukan Daerah (Wajib)
+
+Saat memproses dokumen saran dan masukan revisi UU Pemerintahan Daerah dari Pemerintah Daerah (Provinsi, Kabupaten, atau Kota), seluruh AI Agent **WAJIB** mematuhi ketentuan berikut:
+
+1. **Larangan Vektorisasi Prematur (Strict No-Naive-Vectorization)**:
+   - **DILARANG KERAS** menjalankan sinkronisasi pgvector, embedding teks buta, atau menyimpan ke database pengetahuan sebelum seluruh isi dokumen selesai diekstraksi ke dalam berkas kanonik markdown yang bersih, human-readable, dan disetujui pengguna secara visual.
+2. **Prinsip Schema Agility Multi-OPD**:
+   - Sadari bahwa dokumen daerah adalah naskah hibrida multi-OPD. Agent wajib mendeteksi dan mengakomodasi pergeseran jumlah kolom (5, 6, atau 7 kolom) antar-bidang dinas pengusul tanpa memaksakan pemotongan atau penambahan kolom kosong secara seragam.
+3. **Penyambungan Lintas Batas (Cross-Boundary Stitching)**:
+   - Seluruh baris sel tabel dan kalimat naskah hukum yang terpotong garis halaman (*page break*) wajib disambungkan kembali menjadi satu entitas semantik yang utuh di baris/paragraf yang sama.
+   - Paragraf yang menyeberang ke halaman berikutnya sebelum judul bab baru wajib diserap kembali ke bab asalnya.
+4. **Preservasi Kata Asli & Otentisitas**:
+   - Kesalahan ketik (*typo*) dari naskah asli birokrasi dipertahankan di dalam teks utama dengan penjelasan pada catatan kaki atau metadata, demi menjaga otentisitas dokumen resmi negara.
+5. **Rujukan Prosedur Lengkap**:
+   - Gunakan skill resmi `daerah-revision-extractor` (`.agents/skills/daerah-revision-extractor/SKILL.md`) untuk panduan 6 zona kanonik dan checklist verifikasi visual.
+
+*Versi Aturan: 3.2 | Berlaku Sejak: 2026-10-15 (Protokol 15: Ekstraksi Dokumen Masukan Daerah)*
+
+---
+
+## 🔬 16. Protokol Rekayasa Mikro & Ketahanan Eksekusi (Micro-Precision Engineering) — Wajib
+
+Berdasarkan audit empiris siklus kerja multi-model (TASK-200 s.d. TASK-203), seluruh AI Agent **WAJIB** menerapkan standar ketelitian mikroskopis dan pencegahan deadlock berikut:
+
+1. **CommonMark Strict Whitespace Isolation**:
+   - Dilarang membungkus teks dengan spasi di dalam tag penegas (misal: `**kata **` akan ditolak CommonMark). Selalu pisahkan spasi: `leading_ws + **kata** + trailing_ws`.
+2. **Normalisasi Newline & Encoding Aman**:
+   - Selalu bersihkan varian Windows newline (`\r\n` / `\r` $\rightarrow$ `\n`). Saat operasi file teks, gunakan `encoding="utf-8", errors="replace"`.
+3. **Pencegahan Resource/FD Leak**:
+   - Objek stream dokumen (PyMuPDF `fitz`, `openpyxl`, DB pool) wajib ditutup menggunakan context manager `with` atau blok `finally: obj.close()`.
+4. **Subprocess Anti-Hang & Pre-flight Diagnostics**:
+   - Eksekusi binari sistem eksternal wajib dibungkus `ProcessGuard` dengan batas timeout terikat dan pembunuhan process group (`os.killpg`) jika timeout.
+   - Panggil `DependencyChecker.require()` sebelum menjalankan tool yang bergantung pada utilitas OS (seperti LibreOffice, OCR).
+5. **Prinsip "Audit the Gate First" (Anti-False-Positive)**:
+   - Jika gate/test suite gagal, jangan langsung memodifikasi kode produksi. Audit terlebih dahulu kode assertion alat uji untuk memastikan tidak ada asumsi yang keliru (seperti penghapusan baris kosong batas tabel).
+6. **Task Chunking Protocol (<300 Baris Diff)**:
+   - Jika modifikasi diperkirakan menyentuh >3 berkas atau >300 baris diff, pecah tugas menjadi sub-fase bernomor untuk mencegah *context exhaustion*.
+7. **Rujukan Aturan Lengkap**:
+   - Rujuk file kanonik [`.agents/rules/micro_precision_engineering.md`](rules/micro_precision_engineering.md).
+
+*Versi Aturan: 3.3 | Berlaku Sejak: 2026-10-16 (Protokol 16: Micro-Precision Engineering)*
+

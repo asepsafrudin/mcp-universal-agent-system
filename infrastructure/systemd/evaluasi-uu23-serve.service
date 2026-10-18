@@ -1,0 +1,24 @@
+[Unit]
+Description=Evaluasi UU 23 2014 — Kanal Baca Statis (read-only)
+Documentation=file:///home/aseps/MCP/workspace/evaluasi-uu23-2014/serve/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=aseps
+Group=aseps
+WorkingDirectory=/home/aseps/MCP/workspace/evaluasi-uu23-2014
+Environment=PYTHONPATH=/home/aseps/MCP/workspace/evaluasi-uu23-2014
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/aseps/MCP/.venv/bin/python -m uvicorn serve.serve_reports:app --host 0.0.0.0 --port 8085
+# Fail loudly if the port never binds or the app dies on import.
+ExecStartPost=/usr/bin/curl -sf http://127.0.0.1:8085/health
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=evaluasi-uu23-serve
+
+[Install]
+WantedBy=multi-user.target

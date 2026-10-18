@@ -3,7 +3,7 @@
   "title": "MCP Unified Port Registry",
   "description": "Official registry of port allocations across the MCP Unified ecosystem to prevent port conflicts.",
   "version": "1.2",
-  "last_updated": "2026-10-13",
+  "last_updated": "2026-10-17",
   "allocations": [
     {
       "port": 22,
@@ -288,6 +288,14 @@
       "owner": "aseps",
       "path": "/home/aseps/MCP/workspace/satria-bot/src/main.py",
       "description": "Satria Cognitive Webhook (FastAPI, Layer 5). Bind 127.0.0.1. Mode shadow: menerima payload Baileys lalu proxy ke ai-orchestrator :8001"
+    },
+    {
+      "port": 8085,
+      "protocol": "tcp",
+      "service": "evaluasi-uu23-serve",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/evaluasi-uu23-2014/serve/serve_reports.py",
+      "description": "Kanal baca statis read-only proyek Evaluasi UU 23 2014 (saran/masukan + arsip teredaksi + harness review). Bind 0.0.0.0."
     },
     {
       "port": 42215,

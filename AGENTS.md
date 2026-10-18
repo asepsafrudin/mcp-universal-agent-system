@@ -33,6 +33,6 @@
   `python3 scripts/sync_global_agent_config.py`; drift-gate `make global-rules-check`
   (lihat `docs/00-meta/09-antigravity-native-config.md`).
 
-## Aturan lengkap (14 protokol)
+## Aturan lengkap (16 protokol)
 
 @.agents/AGENTS.md

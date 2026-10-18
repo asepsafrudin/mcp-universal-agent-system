@@ -1,0 +1,30 @@
+{
+  "archetypes": {
+    "TYPE_A_COVER_LETTER": {
+      "name": "Surat Dinas Pengantar",
+      "typical_page_count": [1, 2],
+      "mandatory_headers": ["Nomor", "Sifat", "Lampiran", "Hal", "Yth."],
+      "has_signature": true,
+      "output_pattern": "surat_dinas_with_cross_ref"
+    },
+    "TYPE_B_MATRIX_TABLE": {
+      "name": "Matriks Pembagian Urusan Konkuren",
+      "typical_page_count": [2, 35],
+      "column_patterns": [
+        ["No", "Sub Urusan", "Pemerintah Pusat", "Daerah Provinsi", "Daerah Kab/Kota"],
+        ["No", "Ketentuan Eksisting", "Usulan Perubahan", "Keterangan"],
+        ["No", "URAIAN", "KETERANGAN"],
+        ["No", "KEWENANGAN PEMERINTAH PUSAT", "KEWENANGAN PEMERINTAH PROVINSI", "KEWENANGAN PEMERINTAH DAERAH"]
+      ],
+      "supports_continuous_numbering": true,
+      "output_pattern": "markdown_table_continuous"
+    },
+    "TYPE_C_LEGAL_ANALYSIS": {
+      "name": "Telaah Singkat & Naskah Akademik",
+      "typical_page_count": [3, 20],
+      "structural_elements": ["Bab", "Latar Belakang", "Kondisi Eksisting", "Dampak", "Studi Kasus", "Rekomendasi Kebijakan"],
+      "requires_nested_indentation": true,
+      "output_pattern": "hierarchical_narrative_markdown"
+    }
+  }
+}

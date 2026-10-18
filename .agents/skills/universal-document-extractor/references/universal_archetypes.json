@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universal Document Archetypes Taxonomy",
+  "version": "1.0.0",
+  "archetypes": {
+    "ARCHETYPE_1_CORRESPONDENCE": {
+      "name": "Naskah Dinas & Korespondensi Resmi",
+      "description": "Dokumen komunikasi formal kedinasan, disposisi, instruksi, surat keputusan, atau nota dinas.",
+      "subtypes": [
+        "Surat Dinas Resmi",
+        "Nota Dinas",
+        "Telaahan Staf",
+        "Keputusan / Instruksi Pejabat",
+        "Surat Pengantar (Cover Letter)",
+        "Lembar Disposisi Pimpinan"
+      ],
+      "canonical_fields": [
+        "kop_instansi",
+        "nomor_surat",
+        "tanggal_surat",
+        "sifat",
+        "lampiran",
+        "perihal",
+        "tujuan_yth",
+        "pejabat_penandatangan",
+        "nip_pangkat",
+        "tembusan"
+      ],
+      "extraction_rules": [
+        "Pisahkan metadata kop, nomor, dan tanggal ke dalam YAML frontmatter.",
+        "DILARANG mencampur teks lembar disposisi perantara sebagai isi utama surat.",
+        "Tautkan lampiran teknis menggunakan field 'relasi_berkas'."
+      ]
+    },
+    "ARCHETYPE_2_COMPLEX_TABULAR": {
+      "name": "Tabular Kompleks & Matriks Kebijakan/DIM",
+      "description": "Tabel multi-kolom yang memuat komparasi norma, inventarisasi masalah, pembagian kewenangan, atau matriks rencana aksi.",
+      "subtypes": [
+        "Matriks DIM (Daftar Inventarisasi Masalah)",
+        "Matriks Pembagian Urusan Konkuren (UU 23/2014)",
+        "Tabel Komparasi Semula vs Menjadi",
+        "Matriks Rencana Aksi & Evaluasi Sektoral",
+        "Tabel Alokasi Multi-Kolom (5, 6, 7, 8 Kolom)"
+      ],
+      "column_schemata": [
+        {
+          "columns": 5,
+          "headers": ["No", "Sub Urusan / Pasal", "Pemerintah Pusat", "Daerah Provinsi", "Daerah Kab/Kota"]
+        },
+        {
+          "columns": 5,
+          "headers": ["No", "Substansi Undang-Undang", "Permasalahan", "Rekomendasi/Usul Perubahan", "Keterangan"]
+        },
+        {
+          "columns": 6,
+          "headers": ["No", "Sub Urusan", "Pemerintah Pusat", "Provinsi", "Kab/Kota", "Saran dan Masukan"]
+        },
+        {
+          "columns": 7,
+          "headers": ["No", "Sub Urusan Eksisting", "Sub Urusan Usulan", "Pusat Eksisting", "Pusat Usulan", "Provinsi Eksisting", "Provinsi Usulan"]
+        },
+        {
+          "columns": 8,
+          "headers": ["No", "Ketentuan UU Eksisting", "Usulan Perubahan Norma", "Pemerintah Pusat Eksisting", "Pusat Usulan", "Provinsi Eksisting", "Provinsi Usulan", "Urgensi/Keterangan"]
+        }
+      ],
+      "extraction_rules": [
+        "Prinsip Rigid Grid Boundary: koordinat batas kolom bersifat mutlak, dilarang geser data antar-kolom.",
+        "Prinsip Cross-Boundary Stitching: baris kelanjutan tanpa nomor urut digabungkan ke sel baris induk di atasnya.",
+        "Hapus header kolom berulang di setiap awal halaman baru tanpa memecah tabel.",
+        "Fusi token terfragmentasi per kata pada kolom sempit menjadi kalimat utuh."
+      ]
+    },
+    "ARCHETYPE_3_NARRATIVE_POLICY": {
+      "name": "Dokumen Naratif Regulasi, Kebijakan & Naskah Akademik",
+      "description": "Naskah naratif berstruktur perundang-undangan atau kajian akademik yang memuat bab, konsiderans, dan pasal.",
+      "subtypes": [
+        "Peraturan Perundang-undangan (UU, PP, Perpres, Permen, Perda, Perkada)",
+        "Naskah Akademik (RUU / Raperda)",
+        "Policy Paper / Policy Brief",
+        "Laporan Hasil Evaluasi / Akuntabilitas Kinerja",
+        "Kajian Yuridis Sektoral & Risalah Rapat"
+      ],
+      "canonical_structure": [
+        "Judul Peraturan / Dokumen",
+        "Konsiderans (Menimbang, Mengingat, Menetapkan)",
+        "Batang Tubuh (Bab, Bagian, Paragraf, Pasal, Ayat, Huruf, Angka)",
+        "Penjelasan (Umum dan Pasal demi Pasal)",
+        "Lampiran Naratif"
+      ],
+      "extraction_rules": [
+        "Pertahankan hierarki indentasi hingga 6 tingkat (Bab -> Angka -> Huruf -> Kurung -> Bullet).",
+        "Sambungkan kalimat terputus di dasar halaman secara mulus ke paragraf halaman berikutnya.",
+        "Preservasi kesalahan ketik (typo) asli birokrasi di teks utama, berikan catatan koreksi di footnotes."
+      ]
+    },
+    "ARCHETYPE_4_PRESENTATION_SLIDES": {
+      "name": "Dokumen Paparan & Presentasi Visual",
+      "description": "Slide deck presentasi, bahan briefing eksekutif, atau infografis kebijakan berbentuk landscape.",
+      "subtypes": [
+        "Slide Deck PPTX / Keynote",
+        "Bahan Paparan Rapat PDF (Landscape 16:9 / 4:3)",
+        "Executive Briefing Cards",
+        "Infografis Ringkasan Kebijakan"
+      ],
+      "canonical_elements": [
+        "Nomor Slide / Index Halaman",
+        "Judul Slide / Header Topik",
+        "Kartu Visual / Callout Box",
+        "Daftar Poin Bertingkat (Bullet Hierarchy)",
+        "Komparasi 2-3 Pilar Berdampingan",
+        "Catatan Presenter (Speaker Notes)",
+        "Diagram Alur / Urutan Proses"
+      ],
+      "extraction_rules": [
+        "Bungkus tiap slide dalam seksi markdown jelas: '## Slide {N}: {Judul}'.",
+        "Ekstraksi teks kotak berdampingan (side-by-side cards) ke dalam sub-heading atau tabel komparasi terstruktur.",
+        "Simpan speaker notes di bawah tag blockquote ('> **Speaker Notes:** ...').",
+        "Pertahankan alur narasi dari kiri ke kanan dan atas ke bawah."
+      ]
+    },
+    "ARCHETYPE_5_SPREADSHEETS": {
+      "name": "Lembar Kerja & Data Numerik",
+      "description": "Berkas spreadsheet berbasis tabel data masif, pagu anggaran, atau matriks terdistribusi multi-lembar.",
+      "subtypes": [
+        "Workbook Excel (XLSX / XLS)",
+        "CSV Data Pool",
+        "Lembar Kerja Pagu Anggaran (APBN / APBD)",
+        "Tabel Data Kuantitatif Lampiran Peraturan"
+      ],
+      "canonical_elements": [
+        "Nama Sheet / Lembar Kerja",
+        "Header Baris & Kolom Bertingkat",
+        "Merged Cells (Sel Gabungan)",
+        "Nilai Komputasi Formula (Calculated Values)",
+        "Footnotes / Keterangan Sumber Data Bawah Tabel"
+      ],
+      "extraction_rules": [
+        "Ekstrak tiap sheet sebagai seksi markdown tersendiri.",
+        "Lakukan resolusi sel gabungan (unmerge cells) dengan menduplikasi nilai header ke seluruh sel anak.",
+        "Gunakan nilai hasil evaluasi formula (calculated values), bukan string formula mentah.",
+        "Pertahankan format angka desimal dan mata uang secara presisi."
+      ]
+    }
+  }
+}

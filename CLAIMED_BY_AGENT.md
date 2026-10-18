@@ -1,10 +1,12 @@
-# Task Claim: Runtime Hardening — MCP Native Config & Ops Gate
+# Task Claim: TASK-203 — MCP Core Hardening & Dual-Track Persona
 
-- **Agent**: Command Code (CommandCodeBot)
+- **Agent**: Antigravity / Gemini
 - **Task**:
-  1. Gate `no_ship` bebas false-positive (self-match) — `f19934d`.
-  2. Port registry audit abaikan rentang ephemeral 44000-47000 — `a83f18c`.
-  3. Workspace hygiene: allowlist `AGENTS.md` + pulihkan berkas klaim ini.
-  4. Registrasi MCP native (`.mcp.json`, stdio `mcp-unified`) — terverifikasi 256 tools.
-- **Status**: ✅ COMPLETED
-- **Timestamp**: 2026-10-12 17:50 (Local)
+  1. ProcessGuard anti-hang & anti-deadlock subprocess runner.
+  2. DependencyChecker preflight OS dependencies (LibreOffice, OCR).
+  3. TokenBudgetSlicer token-aware text and table pagination.
+  4. Promosi document_quality_gate ke core MCP Unified.
+  5. Pengesahan Protokol 16 (.agents/rules/micro_precision_engineering.md).
+- **Status**: ✅ COMPLETED (33 pytest passed 100%)
+- **Timestamp**: 2026-10-16 09:29 (Local)
+

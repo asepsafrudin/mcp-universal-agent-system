@@ -27,9 +27,20 @@ Jika task mewajibkan Anda untuk commit atau push kode:
 - Jika memodifikasi kode (contoh: Python, Node, dll.), jalankan tool linter atau semantic_analyze_file (jika file >100 baris) sebelum mengklaim kode valid.
 - Pastikan tidak merusak komponen terkait lainnya.
 
+### 4. Protokol Task Chunking (<300 Baris Diff) & Anti-Token Exhaustion
+- Jika implementasi diperkirakan menyentuh lebih dari 3 berkas atau menghasilkan lebih dari 300 baris diff:
+  - Agen **WAJIB** memecah tugas ke dalam sub-fase bernomor (Fase 1, 2, 3) di dalam berkas task.
+  - Setiap fase mikro dieksekusi dan diverifikasi secara independen sebelum beralih ke fase berikutnya.
+  - Hal ini wajib ditaati untuk mencegah *context window exhaustion* dan kegagalan eksekusi mendadak.
+
 ## 📝 Format Pelaporan Penyelesaian (Walkthrough)
-Setelah verifikasi sukses, tuliskan laporan di log (mis. `walkthrough.md`) dengan menyertakan:
-1. Tindakan apa saja yang dilakukan.
-2. Bukti command / tool verification yang mendukung keberhasilan tindakan tersebut.
+Setelah verifikasi sukses, tuliskan laporan dengan menyertakan:
+1. **Tindakan & Perubahan Riil:** Rangkuman berkas yang dimodifikasi.
+2. **Bukti Verifikasi Faktual:** Output pytest/linter/gate asli (exit code 0).
+3. **Matriks Cakupan Tanpa Filter (Unfiltered Coverage Matrix):**
+   - *Status Teruji Riil:* Fitur/alur yang sudah dieksekusi pada data nyata.
+   - *Status Mock/Simulasi:* Fitur yang baru teruji secara sintesis.
+   - *Batasan Nyata:* Area yang belum teruji beserta alasannya.
 
 Jika verifikasi ini gagal dilakukan, subtask atau task tersebut **TIDAK BOLEH** dilaporkan selesai.
+
