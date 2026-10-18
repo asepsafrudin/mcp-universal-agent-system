@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-18T16:43:27+07:00",
+  "last_updated": "2026-10-18T17:18:30+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -260,6 +260,12 @@
       "id": "TASK-206",
       "title": "TASK-206: Remediasi Konformansi Atomik Ekstraksi Kewenangan UU 23/2014 (Gerbang Ketat ≥ 0.90)",
       "file": "tasks/04_backlog/TASK-206-remediasi-konformansi-atomik-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-220",
+      "title": "TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru",
+      "file": "tasks/04_backlog/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md",
       "progress": ""
     }
   ],
