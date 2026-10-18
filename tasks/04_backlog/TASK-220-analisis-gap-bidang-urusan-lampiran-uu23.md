@@ -1,7 +1,7 @@
 # TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru
 
 **Dibuat:** 2026-10-18
-**Status:** BACKLOG (Fase 0 selesai; **D1–D4 disetujui**; Fase 1 siap dijalankan di sesi baru)
+**Status:** REVIEW OWNER (Fase 1–4 selesai; laporan terbit; menunggu persetujuan Gate 4)
 **Priority:** HIGH (P1 — kelengkapan cakupan lampiran; menentukan apakah ruang kosong itu nyata atau artefak pemetaan)
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Kelengkapan Lampiran & Usulan Urusan Baru
@@ -69,47 +69,72 @@ penilaian konformansi kutipan (itu TASK-206/207); record batang tubuh atau kajia
 - **Gate 0:** artefak inventaris tersedia; nol mutasi.
 
 ### Fase 1 — Rekonsiliasi tiga sudut pandang
-- [ ] 1.1 Bandingkan `kelas_lampiran` pipeline lama vs pencocokan nama vs resolver baseline
+- [x] 1.1 Bandingkan `kelas_lampiran` pipeline lama vs pencocokan nama vs resolver baseline
   (`generate_matriks_komparasi_redline_v4.py`: `resolve_bidang`/`lookup_sub`).
-- [ ] 1.2 Putuskan aturan pemetaan (D1) dan normalisasi nama sub-urusan.
-- [ ] 1.3 Hitung ulang coverage dengan aturan final; tandai setiap konflik.
+- [x] 1.2 Putuskan aturan pemetaan (D1) dan normalisasi nama sub-urusan.
+- [x] 1.3 Hitung ulang coverage dengan aturan final; tandai setiap konflik.
 - **Gate 1:** satu tabel 274 record dengan status pemetaan konsisten + daftar konflik.
 
 ### Fase 2 — Verifikasi gap (164/164)
-- [ ] 2.1 Untuk setiap sub-urusan tanpa record, cek sumber hulu (mungkin masukannya ada
+- [x] 2.1 Untuk setiap sub-urusan tanpa record, cek sumber hulu (mungkin masukannya ada
   tetapi tersegmentasi ke sub lain).
-- [ ] 2.2 Uji sampel acak + uji seluruh bidang kosong (7 bidang).
+- [x] 2.2 Uji sampel acak + uji seluruh bidang kosong (7 bidang).
 - **Gate 2:** 164/164 sub-urusan berstatus `ADA_MASUKAN` / `TANPA_MASUKAN` / `TIDAK_RELEVAN`
   dengan bukti.
 
 ### Fase 3 — Katalog usulan urusan baru
-- [ ] 3.1 Klasifikasi setiap usulan tak terpetakan: `BARU` / `VARIAN_NOMENKLATUR` /
+- [x] 3.1 Klasifikasi setiap usulan tak terpetakan: `BARU` / `VARIAN_NOMENKLATUR` /
   `SALAH_SEGMENTASI` (nama berupa kalimat, penanda halaman, `<span>`).
-- [ ] 3.2 Untuk status `BARU`: kutipan verbatim + bidang induk + instansi pengusul.
-- [ ] 3.3 Susun matriks disposisi usulan baru.
+- [x] 3.2 Untuk status `BARU`: kutipan verbatim + bidang induk + instansi pengusul.
+- [x] 3.3 Susun matriks disposisi usulan baru.
 - **Gate 3:** setiap usulan punya status + bukti; nol usulan menggantung.
 
 ### Fase 4 — Laporan & bahan keputusan
-- [ ] 4.1 Laporan gap + katalog (`storage/reports/gap_lampiran_uu23.md`).
-- [ ] 4.2 Decision paper: sub-urusan mana yang diusulkan diisi/diubah.
+- [x] 4.1 Laporan gap + katalog (`storage/reports/gap_lampiran_uu23.md`).
+- [x] 4.2 Decision paper: sub-urusan mana yang diusulkan diisi/diubah.
 - **Gate 4:** laporan disetujui owner; publikasi (bila ada) lewat gate + backup.
+
+### Hasil eksekusi (2026-10-18)
+
+| Metrik | Hasil |
+| :--- | ---: |
+| Record terpetakan / terklasifikasi | **227 / 47** dari 274 |
+| Status record | 166 `TERPETAKAN`, 7 `KONFLIK_TERSELESAIKAN`, 26 `VARIAN`, 43 `SALAH_SEGMENTASI`, 32 `BARU` |
+| Sub-urusan | 145 `ADA_MASUKAN` (104 record + 41 hulu), 19 `TANPA_MASUKAN`, 0 `TIDAK_RELEVAN` |
+| Bidang nol record | 3 (H, I, R) — semuanya punya bukti hulu |
+| Katalog | 101 record: 32 `BARU`/30 kelompok, 26 `VARIAN`/20 target, 43 `SALAH_SEGMENTASI` |
+| Disposisi BARU | 8 `DIUSULKAN_PRIORITAS`, 15 `DIUSULKAN`, 7 `PARKING_LOT` |
+| Menggantung | 0 |
+| Mutasi dataset | 0 |
 
 ## 5. Acceptance Criteria
 
-- [ ] **164/164** sub-urusan baseline memiliki status akhir + bukti.
-- [ ] Seluruh **274** record lampiran terpetakan atau terklasifikasi (nol menggantung).
-- [ ] Setiap usulan urusan/sub-urusan baru berstatus `BARU`/`VARIAN`/`SALAH_SEGMENTASI`
+- [x] **164/164** sub-urusan baseline memiliki status akhir + bukti.
+- [x] Seluruh **274** record lampiran terpetakan atau terklasifikasi (nol menggantung).
+- [x] Setiap usulan urusan/sub-urusan baru berstatus `BARU`/`VARIAN`/`SALAH_SEGMENTASI`
   dengan kutipan verbatim.
-- [ ] Konflik antar-sudut pandang didokumentasikan dan diselesaikan dengan aturan tertulis.
-- [ ] Nol mutasi dataset tanpa persetujuan eksplisit + backup.
+- [x] Konflik antar-sudut pandang didokumentasikan dan diselesaikan dengan aturan tertulis.
+- [x] Nol mutasi dataset tanpa persetujuan eksplisit + backup.
+
+## 5a. Artefak hasil
+
+- Laporan: `storage/reports/gap_lampiran_uu23.md`
+- Decision paper: `storage/reports/decision-paper-gap-lampiran-uu23.md`
+- Rekonsiliasi: `storage/reports/rekonsiliasi_gap_lampiran_uu23.{json,csv,md}`
+- Status sub: `storage/reports/status_sub_urusan_uu23.{json,csv,md}`
+- Katalog: `storage/reports/katalog_usulan_lampiran_uu23.{json,csv,md}`
+- Overlay keputusan: `storage/reports/gap_lampiran_uu23_keputusan.json`
+- Bukti hulu: `storage/reports/gap_lampiran_uu23_bukti_hulu.json`
+- Pemindaian hulu: `storage/reports/verifikasi_gap_lampiran_uu23_hulu.{json,md}`
+- Skrip: `workspace/evaluasi-uu23-2014/scripts/{reconcile_gap_lampiran,verify_gap_lampiran,status_sub_urusan,catalog_usulan_lampiran,build_laporan_gap}.py`
 
 ## 6. Subtasks
 
 - [x] TASK-220-A: Inventaris read-only (Fase 0).
-- [ ] TASK-220-B: Rekonsiliasi tiga sudut pandang (Fase 1).
-- [ ] TASK-220-C: Verifikasi gap 164/164 (Fase 2).
-- [ ] TASK-220-D: Katalog usulan baru (Fase 3).
-- [ ] TASK-220-E: Laporan & decision paper (Fase 4).
+- [x] TASK-220-B: Rekonsiliasi tiga sudut pandang (Fase 1).
+- [x] TASK-220-C: Verifikasi gap 164/164 (Fase 2).
+- [x] TASK-220-D: Katalog usulan baru (Fase 3).
+- [x] TASK-220-E: Laporan & decision paper (Fase 4 — menunggu persetujuan owner).
 
 ## 7. Keputusan (DISETUJUI 2026-10-18)
 
@@ -126,7 +151,7 @@ Fase 1 dapat dimulai tanpa pertanyaan terbuka.
 
 - Depends on: TASK-219 (selesai — dataset 787, P1 0).
 - Terkait: TASK-206/207 (konformansi & metrik lampiran).
-- Blocks: keputusan apakah ada bidang/sub-urusan yang perlu diusulkan dalam revisi UU.
+- Blocks: [TASK-221](TASK-221-atomisasi-hulu-gap-lampiran-uu23.md) (atomisasi hulu), [TASK-222](TASK-222-remediasi-salah-segmentasi-lampiran-uu23.md) (remediasi segmentasi), [TASK-223](TASK-223-katalog-usulan-baru-dan-resolver-uu23.md) (katalog + resolver).
 
 ## 9. Risiko & Mitigasi
 
@@ -150,3 +175,5 @@ Fase 1 dapat dimulai tanpa pertanyaan terbuka.
 |---------|--------|------|---------|
 | 2026-10-18 | BACKLOG | Command Code Agent | Fase 0 selesai: baseline 33 bidang/164 sub; 274 record (181/44/49); pencocokan nama 152 terpetakan/122 tidak; 75 sub tanpa record; 7 bidang kosong; 11 nama bidang di luar baseline. Fase 1+ menunggu keputusan D1–D4. |
 | 2026-10-18 | SIAP FASE 1 | Command Code Agent | D1–D4 disetujui: strict + `TIDAK_RELEVAN`; temuan + catatan per bidang; katalog read-only; markdown internal. Brief sesi: `workspace/evaluasi-uu23-2014/docs/sesi-gap-bidang-urusan-lampiran.md`. |
+| 2026-10-18 | REVIEW OWNER | Command Code Agent | Fase 1–4 selesai. 274/274 record terpetakan/terklasifikasi; 164/164 sub berstatus (145 ADA: 104 record + 41 hulu; 19 TANPA; 0 TIDAK_RELEVAN). Tiga bidang nol record (H/I/R) terbukti punya bukti hulu. Katalog 101 record: 32 BARU/30 kelompok, 26 VARIAN, 43 SALAH_SEGMENTASI; 0 menggantung. Laporan + decision paper terbit. Audit `--strict` P1=0; nol mutasi dataset. |
+| 2026-10-18 | TINDAK LANJUT | Command Code Agent | Owner menyetujui rekomendasi; tindak lanjut dipecah menjadi TASK-221 (atomisasi hulu), TASK-222 (remediasi 43 `SALAH_SEGMENTASI`), TASK-223 (katalog BARU + resolver). Brief: `workspace/evaluasi-uu23-2014/docs/sesi-22{1,2,3}-*.md`. |

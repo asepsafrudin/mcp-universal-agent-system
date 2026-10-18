@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-18T17:18:30+07:00",
+  "last_updated": "2026-10-18T19:33:04+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -266,6 +266,12 @@
       "id": "TASK-220",
       "title": "TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru",
       "file": "tasks/04_backlog/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-221",
+      "title": "TASK-221: Atomisasi Hulu Gap Lampiran UU 23/2014 (41 Sub Prioritas)",
+      "file": "tasks/04_backlog/TASK-221-atomisasi-hulu-gap-lampiran-uu23.md",
       "progress": ""
     }
   ],
@@ -988,6 +994,18 @@
       "id": "TASK-219",
       "title": "TASK-219: Remediasi Fragmen Record Master SARM (Kontaminasi Tabel, Truncation & Record Terbelah)",
       "file": "tasks/02_completed/TASK-219-remediasi-fragmen-record-master-sarm.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-222",
+      "title": "TASK-222: Remediasi 43 Record `SALAH_SEGMENTASI` Lampiran UU 23/2014",
+      "file": "tasks/02_completed/TASK-222-remediasi-salah-segmentasi-lampiran-uu23.md",
+      "progress": "SELESAI: 28 remap/44 field; 15 keputusan eksplisit; 787 record; 0 teks berubah; target 28/28; audit P1=0"
+    },
+    {
+      "id": "TASK-223",
+      "title": "TASK-223: Katalog Usulan BARU & Perbaikan Resolver Lampiran UU 23/2014",
+      "file": "tasks/02_completed/TASK-223-katalog-usulan-baru-dan-resolver-uu23.md",
       "progress": ""
     }
   ],
