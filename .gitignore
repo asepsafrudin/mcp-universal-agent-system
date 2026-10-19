@@ -136,6 +136,7 @@ test_*.py
 !tests/test_task_228_fragmen_p.py
 !tests/test_task_229_fragmen_mbb.py
 !tests/test_task_230_pengelolaan_hutan.py
+!tests/test_task_231_ee_perindustrian.py
 scratch_ltm*.py
 scratch_ltm*.json
 scratch_update_sync.py

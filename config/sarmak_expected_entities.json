@@ -1,0 +1,47 @@
+{
+  "_note": "Expected-entity manifest untuk guard lint TASK-231. required = wajib muncul di record; allow_missing = gap pre-existing yang diparkir dengan alasan.",
+  "_version": "1.0.0",
+  "docs": {
+    "08_Prov_Sulawesi_Selatan_Surat_Penyampaian_Usulan_UU_Pemda.md": {
+      "required": [
+        "Perencanaan Pembangunan Industri",
+        "Perizinan",
+        "Sistim Informasi Industri Nasional",
+        "Perwilayahan Industri",
+        "Pengembangan Sumber Daya Industri",
+        "Infrastruktur Industri",
+        "Pemberdayaan Industri",
+        "Penanaman Modal Bidang Industri",
+        "Fasilitasi Industri",
+        "Pengawasan dan Pengendallian Industri"
+      ],
+      "allow_missing": [
+        "Hubungan Industrial",
+        "Infrastruktur dan jaringan TIK Daerah",
+        "Manajemen aplikasi layanan publik",
+        "Statistik sektoral daerah",
+        "keamanan informasi dan persandian"
+      ],
+      "notes": {
+        "Hubungan Industrial": "Baris matriks G bernilai 'Tidak Ada' — tidak ada usulan, bukan entity loss.",
+        "Infrastruktur dan jaringan TIK Daerah": "Gap pre-existing section P/Kominfo; diparkir di luar TASK-231.",
+        "Manajemen aplikasi layanan publik": "Gap pre-existing section P/Kominfo; diparkir.",
+        "Statistik sektoral daerah": "Gap pre-existing section P/Kominfo; diparkir.",
+        "keamanan informasi dan persandian": "Gap pre-existing section P/Kominfo; diparkir."
+      }
+    },
+    "02_Provinsi_Jawa_Timur_Matriks_Saran_dan_Masukan_UU_23_2014.md": {
+      "allow_missing": [
+        "Aplikasi Informatika",
+        "Manajemen Pendidikan",
+        "Kurikulum",
+        "Pendidik dan Tenaga Kependidikan",
+        "Perizinan Pendidikan",
+        "Bahasa dan Sastra"
+      ],
+      "notes": {
+        "_global": "Gap pre-existing dok 02; diparkir di luar TASK-231."
+      }
+    }
+  }
+}

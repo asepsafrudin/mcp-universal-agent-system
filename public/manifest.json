@@ -1,5 +1,5 @@
 {
-  "_version": "1.0.6",
+  "_version": "1.0.7",
   "_updated": "2026-10-19",
   "_note": "Registry materi publik (keluar). Ini SUMBER KEBENARAN daftar artefak yang boleh tampil ke pihak luar. Setiap artefak publik WAJIB terdaftar di sini. Jangan menaruh data pribadi di folder public/.",
   "items": [
@@ -34,7 +34,7 @@
     {
       "id": "matriks-komparasi-perubahan-uu23-redline",
       "title": "Matriks Komparasi Perubahan UU 23/2014 (Sanding Redline v4)",
-      "summary": "Persandingan redline 776 butir usulan aktif (787 total; 3 catatan DIGABUNG, 8 fragmen non-usulan) batang tubuh + lampiran 32 urusan konkuren berbasis Golden Dataset atomik dari K/L & Pemerintah Daerah. Bernavigasi: sidebar TOC + pencarian baris.",
+      "summary": "Persandingan redline 776 butir usulan aktif (788 total; 4 catatan DIGABUNG, 8 fragmen non-usulan) batang tubuh + lampiran 32 urusan konkuren berbasis Golden Dataset atomik dari K/L & Pemerintah Daerah. Bernavigasi: sidebar TOC + pencarian baris.",
       "type": "html",
       "source": "storage/reports/matriks-komparasi-perubahan-uu23-redline.html",
       "publish_to": "assets/matriks-komparasi-perubahan-uu23-redline.html",
@@ -46,8 +46,8 @@
         "redline",
         "atomik"
       ],
-      "sha256": "0e12cb12550dff67d64f3e375ec41a546de00db426c0e70b4f2771ff635eac7c",
-      "bytes": 1400903
+      "sha256": "d454b2641f16f0c47c125b23bac12b09527a6c9a8b4705bffa4795d967f7f282",
+      "bytes": 1410153
     },
     {
       "id": "policy-brief-regulasi",

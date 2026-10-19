@@ -58,7 +58,9 @@ Owner: “oke siapkan task-229, dan jalankan di sesi ini”
 - `08-177` keyakinan lebih rendah; siap dikoreksi bila ada bukti section BB yang lebih kuat.
 - TASK-230 memperluas `08-094` sehingga kata “Pemanfaatan” tidak lagi unik di section BB;
   heuristic uniqueness dihapus dari script, mapping `08-177 → 08-095` tetap berlabel low confidence.
-- `08-178` tetap di luar scope (incomplete note).
+- `08-178` diselesaikan **TASK-231**: `DIGABUNG` ke `08-110`; note 2 ke `08-111`.
+- **TASK-231** menambah `08-179` (Infrastruktur) dan mengembalikan `08-115..120` ke matriks;
+  total kini **788** (776 aktif, 4 DIGABUNG, 8 FRAGMEN).
 - `08-078/079` dirender di bucket “belum terpetakan” karena gap resolver lama; di luar scope.
 
 ## Blockers

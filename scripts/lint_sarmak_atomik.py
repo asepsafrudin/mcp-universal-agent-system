@@ -162,6 +162,9 @@ SOURCE_DIRS = {
 
 # Penanda entitas bernomor pada kolom pertama tabel (mis. "1.", "2)", "**3.**").
 _ROW_MARKER_RE = re.compile(r"^\*{0,2}(\d{1,3})[\.\)]\*{0,2}$")
+# Tabel Lampiran sering memakai nomor polos ("| 1 |"), bukan "1."/"1)".
+_BARE_ROW_MARKER_RE = re.compile(r"^\*{0,2}(\d{1,3})\*{0,2}$")
+EXPECTED_ENTITIES_PATH = Path("/home/aseps/MCP/config/sarmak_expected_entities.json")
 
 # Kata kunci header yang menandai tabel "matriks usulan" (bukan daftar tim/hadir).
 # Hanya tabel relevan yang dihitung sebagai entitas (mencegah false positive daftar nama/jabatan).
@@ -179,6 +182,13 @@ def _norm_header(value: str) -> str:
 def _table_is_usulan(header) -> bool:
     joined = " ".join(_norm_header(c) for c in header)
     return any(k in joined for k in _USULAN_HEADER_KEYWORDS)
+
+
+def _table_is_lampiran_usulan(header) -> bool:
+    """Tabel Lampiran: punya SUB URUSAN dan kolom pemerintah pusat/daerah."""
+    joined = " ".join(_norm_header(c) for c in header)
+    return ("suburusan" in joined
+            and ("pemerintahpusat" in joined or "daerahprovinsi" in joined or "daerahkabupatenkota" in joined))
 
 
 def _is_separator(line: str) -> bool:
@@ -219,16 +229,18 @@ def _source_entity_labels(text: str):
         if lines[i].lstrip().startswith("|") and i + 1 < len(lines) and _is_separator(lines[i + 1]):
             header = _split_row(lines[i])
             relevant = _table_is_usulan(header)
+            lampiran_table = _table_is_lampiran_usulan(header)
             lcol = _label_column_index(header)
             i += 2
             while i < len(lines) and lines[i].lstrip().startswith("|"):
                 if not _is_separator(lines[i]):
                     cells = _split_row(lines[i])
                     if relevant and lcol is not None and cells and lcol < len(cells):
-                        if _ROW_MARKER_RE.match(cells[0].strip()):
+                        marker = cells[0].strip()
+                        if _ROW_MARKER_RE.match(marker) or (lampiran_table and _BARE_ROW_MARKER_RE.match(marker)):
                             norm_label = _norm_header(cells[lcol])
                             if len(norm_label) >= 8:
-                                labels.append((cells[0].strip(), cells[lcol].strip()))
+                                labels.append((marker, cells[lcol].strip()))
                 i += 1
         else:
             i += 1
@@ -252,6 +264,16 @@ def _record_blob_norm(records) -> str:
     return _norm_header(json.dumps(records, ensure_ascii=False))
 
 
+def _load_expected_entities():
+    if not EXPECTED_ENTITIES_PATH.exists():
+        return {}
+    try:
+        data = json.loads(EXPECTED_ENTITIES_PATH.read_text(encoding="utf-8"))
+        return data.get("docs", {})
+    except Exception:
+        return {}
+
+
 def find_entity_loss(records) -> dict:
     """Deteksi entitas sumber yang tidak terwakili di rekaman output.
 
@@ -263,14 +285,25 @@ def find_entity_loss(records) -> dict:
         doc = rec.get("dokumen_sumber")
         if doc:
             by_doc.setdefault(doc, []).append(rec)
+    expected = _load_expected_entities()
     result = {}
     for doc, recs in sorted(by_doc.items()):
         prefix = "DAERAH" if recs[0].get("id_usulan", "").startswith("SARM-DAERAH") else "KL"
-        labels = _source_entity_labels_for(doc, SOURCE_DIRS[prefix])
-        if not labels:
+        labels = _source_entity_labels_for(doc, SOURCE_DIRS[prefix]) or []
+        cfg = expected.get(doc, {})
+        required = cfg.get("required", [])
+        if not labels and not required:
             continue
         blob = _record_blob_norm(recs)
-        missing = [raw for _, raw in labels if _norm_header(raw) not in blob]
+        allow = {_norm_header(x) for x in cfg.get("allow_missing", [])}
+        missing = [raw for _, raw in labels
+                   if _norm_header(raw) not in blob and _norm_header(raw) not in allow]
+        missing_norm = {_norm_header(x) for x in missing}
+        for label in required:
+            n = _norm_header(label)
+            if n not in blob and n not in missing_norm:
+                missing.append(label)
+                missing_norm.add(n)
         if missing:
             result[doc] = missing
     return result

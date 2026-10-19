@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-19T10:42:13+07:00",
+  "last_updated": "2026-10-19T11:21:09+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1048,6 +1048,12 @@
       "id": "TASK-230",
       "title": "TASK-230: Rekonstruksi Lintas-Halaman Baris Pengelolaan Hutan (08-094) & Baseline BB",
       "file": "tasks/02_completed/TASK-230-rekonstruksi-pengelolaan-hutan-08-094-baseline-bb.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-231",
+      "title": "TASK-231: Rekonstruksi Matriks EE Perindustrian & Rekonsiliasi Catatan DD (08-178)",
+      "file": "tasks/02_completed/TASK-231-rekonstruksi-matriks-ee-perindustrian-dan-catatan-dd.md",
       "progress": ""
     }
   ],

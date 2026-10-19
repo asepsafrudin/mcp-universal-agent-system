@@ -77041,16 +77041,31 @@
           "nama_sub_urusan": "Perencanaan Pembangunan Industri",
           "kewenangan_eksisting": {
             "pusat": {
-              "teks_umum": "Penetapan rencana induk pembangunan industri nasional. Penetapan rencana pembangunan industri provinsi. Penetapan rencana pembangunan industri kabupaten/kota.",
-              "butir": []
+              "teks_umum": "",
+              "butir": [
+                {
+                  "huruf": "a",
+                  "teks": "Penetapan rencana induk pembangunan industri nasional."
+                }
+              ]
             },
             "provinsi": {
               "teks_umum": "",
-              "butir": []
+              "butir": [
+                {
+                  "huruf": "a",
+                  "teks": "Penetapan rencana pembangunan industri provinsi."
+                }
+              ]
             },
             "kab_kota": {
               "teks_umum": "",
-              "butir": []
+              "butir": [
+                {
+                  "huruf": "a",
+                  "teks": "Penetapan rencana pembangunan industri kabupaten/kota."
+                }
+              ]
             }
           },
           "usulan_perubahan_kewenangan": [
@@ -77128,7 +77143,15 @@
                 },
                 {
                   "huruf": "b",
-                  "teks": "Penerbitan IPUI bagi: 1) industri yang berdampak besar pada lingkungan;"
+                  "teks": "Penerbitan IPUI bagi: 1) industri yang berdampak besar pada lingkungan; 2) industri minuman beralkohol; dan 3) industri strategis;"
+                },
+                {
+                  "huruf": "c",
+                  "teks": "Penerbitan IUKI dan IPKI yang lokasinya lintas provinsi."
+                },
+                {
+                  "huruf": "d",
+                  "teks": "Penerbitan IUI/IUKI dan IPUI/IPKI yang merupakan penanaman modal asing dan penanam modal yang menggunakan modal asing, yang berasal dari pemerintah negara lain, yang didasarkan perjanjian yang dibuat oleh Pemerintah Pusat dan pemerintah negara lain."
                 }
               ]
             },
@@ -77234,16 +77257,31 @@
           "nama_sub_urusan": "Sistem Informasi Industri Nasional",
           "kewenangan_eksisting": {
             "pusat": {
-              "teks_umum": "Pembangunan dan pengembangan sistem informasi industri nasional. Penyampaian laporan informasi industri untuk: - IUI Besar dan Izin perluasannya; dan - IUKI dan IPKI yang lokasinya lintas Daerah kabupaten/kota. Penyampaian laporan informasi industri untuk: - IUI Kecil dan Izin Perluasannya; - IUI Menengah dan Izin Perluasannya; dan - IUKI dan IPKI yang lokasinya di Daerah kabupaten/kota.",
-              "butir": []
+              "teks_umum": "",
+              "butir": [
+                {
+                  "huruf": "a",
+                  "teks": "Pembangunan dan pengembangan sistem informasi industri nasional."
+                }
+              ]
             },
             "provinsi": {
               "teks_umum": "",
-              "butir": []
+              "butir": [
+                {
+                  "huruf": "a",
+                  "teks": "Penyampaian laporan informasi industri untuk: - IUI Besar dan Izin perluasannya; dan - IUKI dan IPKI yang lokasinya lintas Daerah kabupaten/kota."
+                }
+              ]
             },
             "kab_kota": {
               "teks_umum": "",
-              "butir": []
+              "butir": [
+                {
+                  "huruf": "a",
+                  "teks": "Penyampaian laporan informasi industri untuk: - IUI Kecil dan Izin Perluasannya; - IUI Menengah dan Izin Perluasannya; dan - IUKI dan IPKI yang lokasinya di Daerah kabupaten/kota."
+                }
+              ]
             }
           },
           "usulan_daerah": [

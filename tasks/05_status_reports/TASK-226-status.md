@@ -100,7 +100,7 @@ Keputusan tambahan saat Gate 1:
 1. Tindak lanjut kandidat duplikat di luar G (9 grup) bila owner menghendaki.
 2. Perbaiki fragmen `08-171/172/177` dan 5 record `FIX_FIELDS`.
 3. Entity guard ANRI 03: **diselesaikan TASK-227** (linter penuh 0 temuan).
-4. Fragmen section P/M/BB (`08-170..177`): **TASK-228/229**; aktif kini **776** (3 DIGABUNG, 8 FRAGMEN).
+4. Fragmen section P/M/BB (`08-170..177`): **TASK-228/229**; **TASK-231** menambah `08-179` dan mereklasifikasi `08-115..120`; total kini **788** (776 aktif, 4 DIGABUNG, 8 FRAGMEN).
 
 ## Blockers
 

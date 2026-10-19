@@ -57,7 +57,9 @@ Owner: “siap, buatlah task-230. nampaknya sesi ini memiliki konteks memory cuk
 ## Residual
 
 - Baris stray 576 dan baris 4–5 Kehutanan di section CC belum diperbaiki (task stitching terpisah).
-- `08-178` tetap di luar scope.
+- `08-178` diselesaikan **TASK-231** (`DIGABUNG` ke `08-110`); EE direkonstruksi 10 baris.
+- **TASK-231** mengubah total menjadi **788** (776 aktif, 4 DIGABUNG, 8 FRAGMEN); angka 787
+  di atas adalah titik-waktu TASK-230.
 
 ## Blockers
 
