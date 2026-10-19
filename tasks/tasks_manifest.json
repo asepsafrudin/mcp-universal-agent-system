@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-19T07:37:56+07:00",
+  "last_updated": "2026-10-19T08:12:05+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -272,6 +272,12 @@
       "id": "TASK-221",
       "title": "TASK-221: Atomisasi Hulu Gap Lampiran UU 23/2014 (41 Sub Prioritas)",
       "file": "tasks/04_backlog/TASK-221-atomisasi-hulu-gap-lampiran-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-226",
+      "title": "TASK-226: Rekonsiliasi Matriks–Catatan Permasalahan (Anti-Double-Counting) UU 23/2014",
+      "file": "tasks/04_backlog/TASK-226-rekonsiliasi-matriks-catatan-pokok-masalah-uu23.md",
       "progress": ""
     }
   ],
