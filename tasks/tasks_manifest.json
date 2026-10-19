@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-19T05:53:22+07:00",
+  "last_updated": "2026-10-19T07:13:32+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -272,12 +272,6 @@
       "id": "TASK-221",
       "title": "TASK-221: Atomisasi Hulu Gap Lampiran UU 23/2014 (41 Sub Prioritas)",
       "file": "tasks/04_backlog/TASK-221-atomisasi-hulu-gap-lampiran-uu23.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-224",
-      "title": "TASK-224: Penerapan Remap PDO & Publikasi Matriks Lampiran UU 23/2014",
-      "file": "tasks/04_backlog/TASK-224-penerapan-pdo-dan-publikasi-matriks-uu23.md",
       "progress": ""
     }
   ],
@@ -1012,6 +1006,12 @@
       "id": "TASK-223",
       "title": "TASK-223: Katalog Usulan BARU & Perbaikan Resolver Lampiran UU 23/2014",
       "file": "tasks/02_completed/TASK-223-katalog-usulan-baru-dan-resolver-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-224",
+      "title": "TASK-224: Penerapan Remap PDO & Publikasi Matriks Lampiran UU 23/2014",
+      "file": "tasks/02_completed/TASK-224-penerapan-pdo-dan-publikasi-matriks-uu23.md",
       "progress": ""
     }
   ],
