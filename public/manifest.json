@@ -1,6 +1,6 @@
 {
   "_version": "1.0.1",
-  "_updated": "2026-10-18",
+  "_updated": "2026-10-19",
   "_note": "Registry materi publik (keluar). Ini SUMBER KEBENARAN daftar artefak yang boleh tampil ke pihak luar. Setiap artefak publik WAJIB terdaftar di sini. Jangan menaruh data pribadi di folder public/.",
   "items": [
     {
@@ -46,8 +46,8 @@
         "redline",
         "atomik"
       ],
-      "sha256": "2b948fab4d9944fd4797a21c94399b435097ecfeebf2c1b8860b96fa75ee4dce",
-      "bytes": 1402488
+      "sha256": "43544cef5941f6196c6c0dc2ad830dd89a3097bb5bdb8b2292b4f050d4bfae02",
+      "bytes": 1411103
     },
     {
       "id": "policy-brief-regulasi",

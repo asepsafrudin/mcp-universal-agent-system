@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-19T07:13:32+07:00",
+  "last_updated": "2026-10-19T07:37:56+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1012,6 +1012,12 @@
       "id": "TASK-224",
       "title": "TASK-224: Penerapan Remap PDO & Publikasi Matriks Lampiran UU 23/2014",
       "file": "tasks/02_completed/TASK-224-penerapan-pdo-dan-publikasi-matriks-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-225",
+      "title": "TASK-225: Audit & Regenerasi HTML Arsip Matriks — Klaster 2 Huruf G Tenaga Kerja",
+      "file": "tasks/02_completed/TASK-225-audit-regenerasi-html-klaster2-huruf-g-uu23.md",
       "progress": ""
     }
   ],
