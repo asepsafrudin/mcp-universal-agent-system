@@ -340,6 +340,19 @@ def is_atomizable(header):
     return r["masalah"] is not None and r["saran"] is not None
 
 
+def table_target(header, *, is_lamp, is_ting, is_pasal, batang):
+    """Target kanonik tabel: rekomendasi naratif bukan matriks lampiran."""
+    hdr = " ".join(header).upper()
+    narrative = (
+        "GAMBARAN MASALAH" in hdr
+        or "RUMUSAN PENGUATAN" in hdr
+        or "URGENSI KEMENDESAKAN" in hdr
+    ) and not (is_lamp or is_ting or is_pasal or batang)
+    if narrative:
+        return "KAJIAN_NARATIF"
+    return "BATANG_TUBUH" if (is_pasal or batang) else "LAMPIRAN_URUSAN"
+
+
 def rec(no, seq, dokumen, asal, **kw):
     return {
         "id_usulan": f"{KODE}-{no}-{seq:03d}",
@@ -459,7 +472,8 @@ def atomize_range(no, out, lines, t, f, start_seq):
                     continue
             seq += 1
             records.append(rec(no, seq, f, out["instansi"], halaman=hal,
-                               target="BATANG_TUBUH" if batang else "LAMPIRAN_URUSAN",
+                               target=table_target(t["header"], is_lamp=is_lamp, is_ting=is_ting,
+                                                   is_pasal=is_pasal, batang=batang),
                                bidang=bidang, sub=cur_sub,
                                rujukan_pasal=((substansi_val or masalah or "").strip() or None) if batang else None,
                                substansi=(substansi_val or cur_sub),

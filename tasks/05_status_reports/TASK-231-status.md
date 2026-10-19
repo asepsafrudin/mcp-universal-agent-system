@@ -68,3 +68,10 @@ Owner: `SETUJU TASK-231 <token>`
 ## Blockers
 
 Tidak ada.
+
+## Follow-up
+
+**TASK-232 (2026-10-19):** 10 record naratif KL-07 dipindahkan ke `KAJIAN_NARATIF`.
+Angka G 21/9, target 444/269/63, dan lampiran 281/269 di atas adalah kondisi saat
+TASK-231. Kondisi terkini: G **11/7**; target **444/259/73**; lampiran **271/259**;
+total/aktif tetap **788/776**.

@@ -131,3 +131,11 @@ halaman 106–117 menunjukkan tiga masalah terpisah:
 |---------|--------|------|---------|
 | 2026-10-19 | ACTIVE | Command Code Agent | Fase 0 read-only selesai; inventaris EE/DD/guard; menunggu Gate 0. |
 | 2026-10-19 | COMPLETED | Command Code Agent | **Selesai (token `SETUJU TASK-231 <token>`).** EE direkonstruksi 10 baris: 08-116/117/118 dilengkapi; 08-179 Infrastruktur ditambah; 08-115..120 dikembalikan ke LAMPIRAN; 08-113 bidang dikoreksi; baseline baris 1–3 diperbaiki; 08-178 DIGABUNG ke 08-110 + note 2 ke 08-111; guard `| 1 |` + expected-entity manifest. Counts **788/776/4/8**; target 444/269/63; 0 record lain berubah; entity guard 0; EE 10 baris/7 warning; G 21/9; HTML publik = arsip `d454b264…`; PII 0; snapshot disegarkan; gate repo hijau. |
+
+---
+
+> **Catatan lanjutan (TASK-232, 2026-10-19):** 10 record naratif KL-07 (Kemnaker)
+> dipindahkan dari `LAMPIRAN_URUSAN` ke `KAJIAN_NARATIF`. Angka pada laporan ini
+> (G 21/9; target 444/269/63; lampiran 281/269) adalah kondisi **saat TASK-231**.
+> Kondisi terkini: G **11/7**; target **444/259/73**; lampiran **271/259**;
+> total/aktif tetap **788/776** (4 DIGABUNG, 8 FRAGMEN).
