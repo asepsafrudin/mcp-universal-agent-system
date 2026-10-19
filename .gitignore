@@ -133,6 +133,7 @@ test_*.py
 !tests/test_hooks_config.py
 !tests/test_tasks_manifest.py
 !tests/test_task_226_merge_matriks_catatan.py
+!tests/test_task_228_fragmen_p.py
 scratch_ltm*.py
 scratch_ltm*.json
 scratch_update_sync.py

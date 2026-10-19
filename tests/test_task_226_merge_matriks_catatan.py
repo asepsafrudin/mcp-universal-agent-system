@@ -95,6 +95,7 @@ def test_generator_filters_digabung():
     assert gen.is_active_record({}) is True
     assert gen.is_active_record({"status_record": "AKTIF"}) is True
     assert gen.is_active_record({"status_record": "DIGABUNG"}) is False
+    assert gen.is_active_record({"status_record": "FRAGMEN"}) is False
 
 
 def test_atomizer_narrative_does_not_triplicate():

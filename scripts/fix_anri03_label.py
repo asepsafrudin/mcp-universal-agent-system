@@ -48,8 +48,9 @@ NEW_REF = {
     "catatan": "Label sumber baris 1 dipetakan ke baseline Pengelolaan Arsip (TASK-227).",
 }
 EXPECTED_TOTAL = 787
-EXPECTED_ACTIVE = 784
+EXPECTED_ACTIVE = 780
 EXPECTED_DIGABUNG = 3
+EXPECTED_FRAGMEN = 4
 
 
 def _load(path, name):
@@ -72,7 +73,7 @@ def sha256_file(path):
 
 
 def is_active(rec):
-    return (rec.get("status_record") or "AKTIF").upper() != "DIGABUNG"
+    return (rec.get("status_record") or "AKTIF").upper() not in ("DIGABUNG", "FRAGMEN")
 
 
 def plan_fix(records):
@@ -185,8 +186,9 @@ def main():
 
     active = sum(1 for r in records if is_active(r))
     digabung = sum(1 for r in records if (r.get("status_record") or "AKTIF") == "DIGABUNG")
-    if active != EXPECTED_ACTIVE or digabung != EXPECTED_DIGABUNG:
-        ap.error(f"status record tidak sesuai: aktif={active} digabung={digabung}")
+    fragmen = sum(1 for r in records if (r.get("status_record") or "AKTIF") == "FRAGMEN")
+    if active != EXPECTED_ACTIVE or digabung != EXPECTED_DIGABUNG or fragmen != EXPECTED_FRAGMEN:
+        ap.error(f"status record tidak sesuai: aktif={active} digabung={digabung} fragmen={fragmen}")
 
     plan = plan_fix(records)
     if "error" in plan:
@@ -206,6 +208,7 @@ def main():
         "fields_changed": len(plan["changes"]),
         "active": active,
         "digabung": digabung,
+        "fragmen": fragmen,
         "guard_before": len(before_guard),
         "guard_after": len(after_guard),
         "guard_anri_before": SOURCE_DOC in before_guard,
@@ -281,8 +284,9 @@ def main():
         "total_787": len(after_records) == EXPECTED_TOTAL and total == EXPECTED_TOTAL,
         "id_unik_787": len({r.get("id_usulan") for r in after_records}) == EXPECTED_TOTAL,
         "jsonl_sinkron": [r.get("id_usulan") for r in after_records] == [r.get("id_usulan") for r in after_jsonl],
-        "aktif_784": sum(1 for r in after_records if is_active(r)) == EXPECTED_ACTIVE,
+        "aktif_780": sum(1 for r in after_records if is_active(r)) == EXPECTED_ACTIVE,
         "digabung_3": sum(1 for r in after_records if (r.get("status_record") or "AKTIF") == "DIGABUNG") == EXPECTED_DIGABUNG,
+        "fragmen_4": sum(1 for r in after_records if (r.get("status_record") or "AKTIF") == "FRAGMEN") == EXPECTED_FRAGMEN,
         "sub_label_baru": target.get("sub_bidang_urusan") == NEW_SUB,
         "naskah_ref_baru": target.get("naskah_asli_ref") == NEW_REF,
         "tidak_ada_record_lain_berubah": not other_changed,

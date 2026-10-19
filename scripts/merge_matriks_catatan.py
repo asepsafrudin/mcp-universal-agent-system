@@ -98,7 +98,7 @@ def is_triple(rec):
 
 
 def is_active(rec):
-    return (rec.get("status_record") or "AKTIF").upper() != "DIGABUNG"
+    return (rec.get("status_record") or "AKTIF").upper() not in ("DIGABUNG", "FRAGMEN")
 
 
 def clean_note_text(value):
@@ -322,6 +322,7 @@ def _summary(records, plan):
     apply_plan(simulated, plan)
     active_after = sum(1 for r in simulated if is_active(r))
     digabung_after = sum(1 for r in simulated if (r.get("status_record") or "AKTIF") == "DIGABUNG")
+    fragmen_after = sum(1 for r in simulated if (r.get("status_record") or "AKTIF") == "FRAGMEN")
     return {
         "records_total": len(records),
         "records_changed": len({c["id_usulan"] for c in plan["changes"]}),
@@ -330,6 +331,8 @@ def _summary(records, plan):
         "active_after": active_after,
         "digabung_before": sum(1 for r in records if (r.get("status_record") or "AKTIF") == "DIGABUNG"),
         "digabung_after": digabung_after,
+        "fragmen_before": sum(1 for r in records if (r.get("status_record") or "AKTIF") == "FRAGMEN"),
+        "fragmen_after": fragmen_after,
         "pairs_planned": len(plan["pairs"]),
         "conflicts": len(plan["conflicts"]),
     }

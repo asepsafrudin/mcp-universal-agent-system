@@ -51,6 +51,11 @@ Entity guard ANRI 03 ditutup dengan perbaikan label + pin baseline. Linter penuh
 Owner: “ya buat task baru sekalian kita bukan sesi baru”
 (SHA256 `1a2845d2fcbb878ba135464e8572fc867ee6c483198f5a2f5dac62bdeb2dbce7`).
 
+## Tindak lanjut
+
+- **TASK-228** (2026-10-19) mereklasifikasi 4 fragmen section P (`08-173..176`); aktif kini **780**
+  (3 DIGABUNG, 4 FRAGMEN). Perbaikan ANRI 03 tetap valid; entity guard tetap 0 temuan.
+
 ## Blockers
 
 Tidak ada.

@@ -76,20 +76,22 @@ def _arah_pindah_messages(rec):
     return out
 
 
-# --- Guard status rekonsiliasi matriks–catatan (TASK-226) --------------------
-STATUS_RECORD_VALUES = {"AKTIF", "DIGABUNG"}
+# --- Guard status rekonsiliasi matriks–catatan (TASK-226/228) ----------------
+STATUS_RECORD_VALUES = {"AKTIF", "DIGABUNG", "FRAGMEN"}
 
 
 def _status_record_messages(rec):
-    """Guard provenance merge: status DIGABUNG wajib punya tujuan valid dan konsisten."""
+    """Guard provenance merge/fragmen: status wajib konsisten dengan field tujuan."""
     out = []
     status = rec.get("status_record")
     digabung = rec.get("digabung_ke")
+    fragmen = rec.get("fragmen_dari")
     sumber = rec.get("pokok_masalah_sumber")
     butir = rec.get("catatan_butir")
     own_id = rec.get("id_usulan", "")
 
     has_digabung = isinstance(digabung, str) and digabung.strip() != ""
+    has_fragmen = isinstance(fragmen, str) and fragmen.strip() != ""
     has_sumber = isinstance(sumber, str) and sumber.strip() != ""
     has_butir = isinstance(butir, str) and butir.strip() != ""
 
@@ -106,6 +108,16 @@ def _status_record_messages(rec):
     elif has_digabung:
         out.append(("digabung_ke", "hanya boleh diisi bila status_record=DIGABUNG"))
 
+    if status == "FRAGMEN":
+        if not has_fragmen:
+            out.append(("fragmen_dari", "WAJIB diisi bila status_record=FRAGMEN"))
+        elif not ID_PATTERN.match(fragmen.strip()):
+            out.append(("fragmen_dari", "harus sesuai pola SARM-(DAERAH|KL)-XX-YYY"))
+        elif fragmen.strip() == own_id:
+            out.append(("fragmen_dari", "tidak boleh menunjuk record sendiri"))
+    elif has_fragmen:
+        out.append(("fragmen_dari", "hanya boleh diisi bila status_record=FRAGMEN"))
+
     if has_sumber and not ID_PATTERN.match(sumber.strip()):
         out.append(("pokok_masalah_sumber", "harus sesuai pola SARM-(DAERAH|KL)-XX-YYY"))
     if has_sumber and not (rec.get("pokok_masalah") and str(rec.get("pokok_masalah")).strip()):
@@ -116,23 +128,30 @@ def _status_record_messages(rec):
 
 
 def _status_relation_messages(records):
-    """Guard lintas-record: tujuan DIGABUNG harus ada, aktif, dan menunjuk balik ke sumber."""
+    """Guard lintas-record: tujuan DIGABUNG/FRAGMEN harus ada dan bukan record non-aktif."""
     by_id = {r.get("id_usulan"): r for r in records}
     out = []
     for rec in records:
-        if rec.get("status_record") != "DIGABUNG":
-            continue
+        status = rec.get("status_record")
         rid = rec.get("id_usulan", "?")
-        target_id = str(rec.get("digabung_ke") or "").strip()
-        target = by_id.get(target_id)
-        if target is None:
-            out.append((rid, f"digabung_ke '{target_id}' tidak ditemukan di berkas"))
-            continue
-        if target.get("status_record") == "DIGABUNG":
-            out.append((rid, f"digabung_ke '{target_id}' juga berstatus DIGABUNG (rantai tidak valid)"))
-        sumber = str(target.get("pokok_masalah_sumber") or "").strip()
-        if sumber and sumber != rid:
-            out.append((rid, f"record tujuan '{target_id}' menunjuk sumber '{sumber}', bukan '{rid}'"))
+        if status == "DIGABUNG":
+            target_id = str(rec.get("digabung_ke") or "").strip()
+            target = by_id.get(target_id)
+            if target is None:
+                out.append((rid, f"digabung_ke '{target_id}' tidak ditemukan di berkas"))
+                continue
+            if target.get("status_record") in ("DIGABUNG", "FRAGMEN"):
+                out.append((rid, f"digabung_ke '{target_id}' juga non-aktif (rantai tidak valid)"))
+            sumber = str(target.get("pokok_masalah_sumber") or "").strip()
+            if sumber and sumber != rid:
+                out.append((rid, f"record tujuan '{target_id}' menunjuk sumber '{sumber}', bukan '{rid}'"))
+        elif status == "FRAGMEN":
+            target_id = str(rec.get("fragmen_dari") or "").strip()
+            target = by_id.get(target_id)
+            if target is None:
+                out.append((rid, f"fragmen_dari '{target_id}' tidak ditemukan di berkas"))
+            elif target.get("status_record") in ("DIGABUNG", "FRAGMEN"):
+                out.append((rid, f"fragmen_dari '{target_id}' juga non-aktif (rantai tidak valid)"))
     return out
 
 # Direktori kanonik berkas sumber ekstraksi (md) per kategori.

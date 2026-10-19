@@ -107,13 +107,18 @@
     },
     "status_record": {
       "type": "string",
-      "enum": ["AKTIF", "DIGABUNG"],
-      "description": "Status rekonsiliasi record. Tidak ada field = AKTIF. DIGABUNG berarti catatan naratif telah dipindahkan ke pokok_masalah record matriks dan tidak dihitung sebagai usulan aktif."
+      "enum": ["AKTIF", "DIGABUNG", "FRAGMEN"],
+      "description": "Status rekonsiliasi record. Tidak ada field = AKTIF. DIGABUNG = catatan dipindahkan ke pokok_masalah matriks. FRAGMEN = potongan sel/notes-block yang bukan usulan mandiri."
     },
     "digabung_ke": {
       "type": ["string", "null"],
       "pattern": "^SARM-(DAERAH|KL)-\\d{2}-\\d{3}$",
       "description": "ID record matriks tujuan penggabungan; wajib bila status_record=DIGABUNG."
+    },
+    "fragmen_dari": {
+      "type": ["string", "null"],
+      "pattern": "^SARM-(DAERAH|KL)-\\d{2}-\\d{3}$",
+      "description": "ID record matriks asal potongan sel/notes-block; wajib bila status_record=FRAGMEN."
     },
     "pokok_masalah_sumber": {
       "type": ["string", "null"],

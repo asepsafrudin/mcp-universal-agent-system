@@ -123,10 +123,13 @@ def main():
         print(f"→ Mode INDEX-only (tanpa mutasi): membaca master kanonik ({len(sorted_records)} records).")
 
     # Statistik deskriptif — dihitung dari data, bukan literal.
-    # TASK-226: metrik usulan hanya menghitung record AKTIF; DIGABUNG dilaporkan terpisah.
+    # TASK-226/228: metrik usulan hanya menghitung record AKTIF; DIGABUNG/FRAGMEN terpisah.
     active_records = [r for r in sorted_records
-                      if (r.get("status_record") or "AKTIF").upper() != "DIGABUNG"]
-    n_digabung = len(sorted_records) - len(active_records)
+                      if (r.get("status_record") or "AKTIF").upper() not in ("DIGABUNG", "FRAGMEN")]
+    n_digabung = sum(1 for r in sorted_records
+                     if (r.get("status_record") or "").upper() == "DIGABUNG")
+    n_fragmen = sum(1 for r in sorted_records
+                    if (r.get("status_record") or "").upper() == "FRAGMEN")
     kat_counts = Counter(r["kategori_sumber"] for r in active_records)
     target_counts = Counter(r["target_uu23"] for r in active_records)
     tipe_counts = Counter(r["tipe_perubahan"] for r in active_records)
@@ -157,7 +160,7 @@ def main():
         "",
         f"> **Status Gerbang**: {status_line}",
         f"> **Tanggal Kompilasi**: `{now}`",
-        f"> **Total Record Kanonik**: **{len(sorted_records)}** ({n_digabung} DIGABUNG)",
+        f"> **Total Record Kanonik**: **{len(sorted_records)}** ({n_digabung} DIGABUNG, {n_fragmen} FRAGMEN)",
         f"> **Total Butir Usulan Aktif**: **{len(active_records)} butir atomik**",
         "> **Standar Arsitektur**: 3-Bagian Verbatim (Formalitas, Butir Atomik, Naskah Bebas/Kajian Yuridis)",
         "> **Integritas Skema**: diverifikasi dengan menjalankan `scripts/lint_sarmak_atomik.py` "
@@ -169,9 +172,10 @@ def main():
         "",
         "| Parameter | Metrik | Keterangan |",
         "| :--- | :---: | :--- |",
-        f"| **Total Record Kanonik** | **{len(sorted_records)}** | Termasuk {n_digabung} record DIGABUNG (provenance, bukan usulan) |",
-        f"| **Total Butir Usulan Aktif** | **{len(active_records)}** | Hanya record AKTIF (DIGABUNG dikecualikan) |",
+        f"| **Total Record Kanonik** | **{len(sorted_records)}** | Termasuk {n_digabung} DIGABUNG + {n_fragmen} FRAGMEN (provenance, bukan usulan) |",
+        f"| **Total Butir Usulan Aktif** | **{len(active_records)}** | Hanya record AKTIF (DIGABUNG/FRAGMEN dikecualikan) |",
         f"| **Record DIGABUNG** | **{n_digabung}** | Catatan naratif yang dipindahkan ke pokok_masalah matriks |",
+        f"| **Record FRAGMEN** | **{n_fragmen}** | Potongan sel/notes-block yang bukan usulan mandiri |",
         f"| **Klaster K/L (Pusat)** | **{kat_counts.get('K/L', 0)} butir** | Dari {n_docs_kl} dokumen K/L terpetakan ({len(kl_md_files)} berkas Markdown bersih) |",
         f"| **Klaster Daerah (Pemda)** | **{kat_counts.get('DAERAH', 0)} butir** | Dari {n_docs_daerah} dokumen Pemda terpetakan ({len(daerah_md_files)} berkas Markdown bersih) |",
         f"| **Target Batang Tubuh** | **{target_counts.get('BATANG_TUBUH', 0)} butir** | Siap-petakan ke Pasal UU 23/2014 |",
