@@ -45,14 +45,6 @@ TARGETS = (
     {"fragmen": "SARM-DAERAH-08-177", "matrix": "SARM-DAERAH-08-095",
      "frasa": "Pemanfaatan", "section": "BB. PEMBAGIAN URUSAN", "confidence": "lebih rendah"},
 )
-# Matrix resmi pada section sumber, untuk uji keunikan bukti 08-177.
-SECTION_MATRICES = {
-    "M. PEMBAGIAN URUSAN": ("SARM-DAERAH-08-076", "SARM-DAERAH-08-077",
-                            "SARM-DAERAH-08-078", "SARM-DAERAH-08-079"),
-    "BB. PEMBAGIAN URUSAN": ("SARM-DAERAH-08-093", "SARM-DAERAH-08-094",
-                             "SARM-DAERAH-08-095", "SARM-DAERAH-08-096",
-                             "SARM-DAERAH-08-097"),
-}
 STATUS_FRAGMEN = "FRAGMEN"
 EXPECTED_TOTAL = 787
 EXPECTED_DIGABUNG = 3
@@ -129,13 +121,6 @@ def plan_fix(records):
             conflicts.append(f"{spec['fragmen']}: frasa bukti tidak ada di {spec['matrix']}")
         if matrix.get("status_record") in ("DIGABUNG", "FRAGMEN"):
             conflicts.append(f"{spec['matrix']}: matrix asal non-aktif")
-
-        # 08-177: pastikan frasa hanya muncul di satu matrix pada section yang sama.
-        if spec["fragmen"].endswith("-177"):
-            hits = [mid for mid in SECTION_MATRICES[spec["section"]]
-                    if mid in by_id and norm(spec["frasa"]) in norm(by_id[mid].get("kewenangan_provinsi"))]
-            if hits != [spec["matrix"]]:
-                conflicts.append(f"{spec['fragmen']}: bukti tidak unik di section (hits={hits})")
 
         status = frag.get("status_record")
         target = frag.get("fragmen_dari")

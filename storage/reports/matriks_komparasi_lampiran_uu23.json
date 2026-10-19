@@ -69222,6 +69222,10 @@
                 {
                   "huruf": "f",
                   "teks": "Penyelenggaraan pengolahan dan penatausahaan hasil hutan."
+                },
+                {
+                  "huruf": "g",
+                  "teks": "Penyelenggaraan pengelolaan kawasan hutan dengan tujuan khusus (KHDTK)."
                 }
               ]
             },
@@ -69238,7 +69242,27 @@
                 },
                 {
                   "huruf": "c",
-                  "teks": "Pelaksanaan pemanfaatan hutan di kawasan hutan produksi dan hutan lindung, meliputi: 1) Pemanfaatan kawasan hutan; 2) Pemanfaatan hasil hutan bukan kayu;"
+                  "teks": "Pelaksanaan pemanfaatan hutan di kawasan hutan produksi dan hutan lindung, meliputi: 1) Pemanfaatan kawasan hutan; 2) Pemanfaatan hasil hutan bukan kayu; 3) Pemungutan hasil hutan; 4) Pemanfaatan jasa lingkungan kecuali pemanfaatan penyimpanan dan/atau penyerapan karbon."
+                },
+                {
+                  "huruf": "d",
+                  "teks": "Pelaksanaan rehabilitasi di luar kawasan hutan negara."
+                },
+                {
+                  "huruf": "e",
+                  "teks": "Pelaksanaan perlindungan hutan di hutan lindung, dan hutan produksi."
+                },
+                {
+                  "huruf": "f",
+                  "teks": "Pelaksanaan pengolahan hasil hutan bukan kayu."
+                },
+                {
+                  "huruf": "g",
+                  "teks": "Pelaksanaan pengolahan hasil hutan kayu dengan kapasitas produksi < 6000 m³/tahun."
+                },
+                {
+                  "huruf": "h",
+                  "teks": "Pelaksanaan pengelolaan KHDTK untuk kepentingan religi."
                 }
               ]
             },

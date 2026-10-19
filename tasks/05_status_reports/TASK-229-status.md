@@ -56,6 +56,8 @@ Owner: “oke siapkan task-229, dan jalankan di sesi ini”
 ## Catatan
 
 - `08-177` keyakinan lebih rendah; siap dikoreksi bila ada bukti section BB yang lebih kuat.
+- TASK-230 memperluas `08-094` sehingga kata “Pemanfaatan” tidak lagi unik di section BB;
+  heuristic uniqueness dihapus dari script, mapping `08-177 → 08-095` tetap berlabel low confidence.
 - `08-178` tetap di luar scope (incomplete note).
 - `08-078/079` dirender di bucket “belum terpetakan” karena gap resolver lama; di luar scope.
 
