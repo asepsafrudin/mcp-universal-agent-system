@@ -75,6 +75,66 @@ def _arah_pindah_messages(rec):
             out.append(("pindah_ke", "dilarang memuat instrumen luar UU 23 — pindahkan ke keterangan"))
     return out
 
+
+# --- Guard status rekonsiliasi matriks–catatan (TASK-226) --------------------
+STATUS_RECORD_VALUES = {"AKTIF", "DIGABUNG"}
+
+
+def _status_record_messages(rec):
+    """Guard provenance merge: status DIGABUNG wajib punya tujuan valid dan konsisten."""
+    out = []
+    status = rec.get("status_record")
+    digabung = rec.get("digabung_ke")
+    sumber = rec.get("pokok_masalah_sumber")
+    butir = rec.get("catatan_butir")
+    own_id = rec.get("id_usulan", "")
+
+    has_digabung = isinstance(digabung, str) and digabung.strip() != ""
+    has_sumber = isinstance(sumber, str) and sumber.strip() != ""
+    has_butir = isinstance(butir, str) and butir.strip() != ""
+
+    if status is not None and status not in STATUS_RECORD_VALUES:
+        out.append(("status_record", f"nilai '{status}' tidak ada dalam enum {sorted(STATUS_RECORD_VALUES)}"))
+
+    if status == "DIGABUNG":
+        if not has_digabung:
+            out.append(("digabung_ke", "WAJIB diisi bila status_record=DIGABUNG"))
+        elif not ID_PATTERN.match(digabung.strip()):
+            out.append(("digabung_ke", "harus sesuai pola SARM-(DAERAH|KL)-XX-YYY"))
+        elif digabung.strip() == own_id:
+            out.append(("digabung_ke", "tidak boleh menunjuk record sendiri"))
+    elif has_digabung:
+        out.append(("digabung_ke", "hanya boleh diisi bila status_record=DIGABUNG"))
+
+    if has_sumber and not ID_PATTERN.match(sumber.strip()):
+        out.append(("pokok_masalah_sumber", "harus sesuai pola SARM-(DAERAH|KL)-XX-YYY"))
+    if has_sumber and not (rec.get("pokok_masalah") and str(rec.get("pokok_masalah")).strip()):
+        out.append(("pokok_masalah_sumber", "record sumber wajib memiliki pokok_masalah terisi"))
+    if has_butir and len(butir.strip()) > 20:
+        out.append(("catatan_butir", "maksimal 20 karakter"))
+    return out
+
+
+def _status_relation_messages(records):
+    """Guard lintas-record: tujuan DIGABUNG harus ada, aktif, dan menunjuk balik ke sumber."""
+    by_id = {r.get("id_usulan"): r for r in records}
+    out = []
+    for rec in records:
+        if rec.get("status_record") != "DIGABUNG":
+            continue
+        rid = rec.get("id_usulan", "?")
+        target_id = str(rec.get("digabung_ke") or "").strip()
+        target = by_id.get(target_id)
+        if target is None:
+            out.append((rid, f"digabung_ke '{target_id}' tidak ditemukan di berkas"))
+            continue
+        if target.get("status_record") == "DIGABUNG":
+            out.append((rid, f"digabung_ke '{target_id}' juga berstatus DIGABUNG (rantai tidak valid)"))
+        sumber = str(target.get("pokok_masalah_sumber") or "").strip()
+        if sumber and sumber != rid:
+            out.append((rid, f"record tujuan '{target_id}' menunjuk sumber '{sumber}', bukan '{rid}'"))
+    return out
+
 # Direktori kanonik berkas sumber ekstraksi (md) per kategori.
 SOURCE_DIRS = {
     "KL": Path("/home/aseps/MCP/storage/reports/saran_masukan_kl_extracted"),
@@ -269,12 +329,18 @@ def validate_file(jsonl_path, entity_guard: bool = True, lenient: bool = False):
             usulan_id = rec.get("id_usulan", "?")
             violations = _schema_messages(validator, rec) if validator is not None else _legacy_messages(rec)
             violations += _arah_pindah_messages(rec)
+            violations += _status_record_messages(rec)
             for loc, msg in violations:
                 errors.append(f"Baris {line_num} ({usulan_id}) [{loc}]: {msg}")
                 tally[loc] += 1
 
             records.append(rec)
             valid_count += 1
+
+    # 3b. Guard relasi status_record/DIGABUNG (lintas-record).
+    for rid, msg in _status_relation_messages(records):
+        errors.append(f"[{rid}] [status_record]: {msg}")
+        tally["status_record"] += 1
 
     # 4. Entity Completeness Guard (Zero Entity Loss)
     #    Setiap entitas bernomor (label) pada matriks usulan sumber wajib hadir di rekaman output.

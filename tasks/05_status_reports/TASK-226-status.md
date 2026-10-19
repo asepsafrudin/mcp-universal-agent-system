@@ -1,77 +1,106 @@
 # TASK-226 Status
 
-**Task:** [TASK-226: Rekonsiliasi Matriks–Catatan Permasalahan (Anti-Double-Counting) UU 23/2014](../04_backlog/TASK-226-rekonsiliasi-matriks-catatan-pokok-masalah-uu23.md)
+**Task:** [TASK-226: Rekonsiliasi Matriks–Catatan Permasalahan (Anti-Double-Counting) UU 23/2014](../02_completed/TASK-226-rekonsiliasi-matriks-catatan-pokok-masalah-uu23.md)
 **Last Updated:** 2026-10-19
 **Updated By:** Command Code Agent
 
 ---
 
-## Current Status: BACKLOG
+## Current Status: COMPLETED
 
-Task dan sesi baru sudah disiapkan. **Belum ada mutasi** pada master, batch, skema, Markdown,
-HTML, maupun manifest. Sesi eksekusi harus berhenti di Gate 0 sampai owner menjawab D1–D6 dan
-memberikan token.
+Pilot G diterapkan dan seluruh artefak turunan diregenerasi. Total record tetap **787**;
+record aktif **784**; **3** catatan `DIGABUNG`. Tidak ada teks yang hilang.
 
 ## Progress Checklist
-- [ ] Fase 0 — Audit pairing 787 record & katalog keputusan (read-only)
-- [ ] Fase 1 — Skema/linter + merge script + perbaikan atomizer (dry-run)
-- [ ] Fase 2 — Apply pilot G ke master/JSONL
-- [ ] Fase 3 — Regenerasi Markdown/HTML/publikasi/arsip/manifest
-- [ ] Fase 4 — Laporan, dokumentasi, papan task, gate repo
-
-## Preaudit read-only (2026-10-19)
-
-- Master kanonik: **787** record; SHA256 `9dcf195cec1927c2f9e301672d52363476d739942e05406461c1437f3b66e1f8`.
-- JSONL kanonik: **787** baris; SHA256 `15615a6a6c8d51d1…`.
-- Distribusi target: **444** batang tubuh, **274** lampiran urusan, **69** kajian naratif.
-- **285** record punya `kewenangan_*`; **188** `LAMPIRAN_URUSAN` di antaranya belum punya `pokok_masalah`.
-- **91** record `pokok_masalah == usulan_norma_baru`; **98** record `pokok_masalah == bunyi_rekomendasi_saran`.
-- **37** record `LAMPIRAN_URUSAN` tanpa `kewenangan_*`.
-- Pasangan ketat (dokumen + sub-urusan sama): **3**, yaitu trio G.
-- Snapshot beku `workspace/evaluasi-uu23-2014/inputs/master/`: 787 ID sama, tetapi **35 record**
-  berbeda pada `bidang_urusan`/`sub_bidang_urusan`/`sub_urusan_multi` (stale, belum memuat remap TASK-222/223/224).
-
-### Trio G
-
-| Matriks | Record matriks | Catatan | Record catatan |
-| :--- | :--- | :--- | :--- |
-| Pelatihan Kerja | `SARM-DAERAH-08-067` | butir 4) | `SARM-DAERAH-08-160` |
-| Penempatan Tenaga Kerja | `SARM-DAERAH-08-068` | butir 5) | `SARM-DAERAH-08-161` |
-| Pengawasan Ketenagakerjaan | `SARM-DAERAH-08-069` | butir 6) | `SARM-DAERAH-08-162` |
-
-Record matriks: `pokok_masalah = None`, `kewenangan_provinsi` terisi.
-Record catatan: `pokok_masalah == bunyi_rekomendasi_saran == usulan_norma_baru`, `kewenangan_* = None`.
-
-## Akar masalah
-
-`scripts/atomize_saran_daerah_squad1.py:526–560` membuat record baru untuk setiap butir catatan
-dengan tiga field sekaligus diisi teks yang sama. Generator Markdown lalu menampilkan
-`usulan_norma_baru` lebih dulu (`generate_matriks_komparasi_redline_v4.py:525–542`), sehingga
-catatan muncul di kolom Rumusan Usulan dan record menjadi usulan kedua.
+- [x] Fase 0 — Audit pairing 787 record & katalog keputusan (read-only)
+- [x] Fase 1 — Skema/linter + merge script + perbaikan atomizer (dry-run)
+- [x] Fase 2 — Apply pilot G ke master/JSONL
+- [x] Fase 3 — Regenerasi Markdown/HTML/publikasi/arsip/manifest
+- [x] Fase 4 — Laporan, dokumentasi, papan task, gate repo
 
 ## Keputusan Gate 0 (D1–D6)
 
-| Kode | Pertanyaan | Rekomendasi |
+| Kode | Keputusan | Status |
 | :--- | :--- | :--- |
-| D1 | Cakupan apply | Audit 787/787; **apply pilot G 3 pasang dulu**; kandidat lain diparkir |
-| D2 | Semantik merge | Catatan → `pokok_masalah` matriks; record catatan tetap ada dengan `status_record=DIGABUNG` + `digabung_ke`; total 787, aktif 784 |
-| D3 | Field provenance | `status_record`, `digabung_ke`, `pokok_masalah_sumber`, `catatan_butir` |
-| D4 | Akar masalah | Perbaiki atomizer **dan** tambahkan tahap merge deterministik di compiler |
-| D5 | Re-baseline | Regenerasi Markdown/HTML/publikasi/arsip/manifest + refresh snapshot + rekonsiliasi angka turunan |
-| D6 | Token | `SETUJU TASK-226 <token>`; berhenti setelah Fase 0 tanpa token |
+| D1 | Audit 787/787 + apply pilot G; kandidat lain diparkir | **DISETUJUI** |
+| D2 | Catatan → `pokok_masalah`; record catatan `DIGABUNG` + `digabung_ke`; total 787, aktif 784 | **DISETUJUI** |
+| D3 | Field `status_record`, `digabung_ke`, `pokok_masalah_sumber`, `catatan_butir` | **DISETUJUI** |
+| D4 | Perbaiki atomizer + merge stage deterministik di compiler | **DISETUJUI** |
+| D5 | Re-baseline Markdown/HTML/publikasi/arsip/manifest + refresh snapshot + rekonsiliasi angka | **DISETUJUI** |
+| D6 | Token `SETUJU TASK-226 <token>` | **DITERIMA LITERAL**; SHA256 `c00b6a8ce066ec42924be2157bd691ac916f3179d6551c65f84965ef1b2ff65c` |
 
-## Basis data
+Keputusan tambahan saat Gate 1:
 
-- Preaudit: `storage/reports/task-226_preaudit_pairs.json`
-- Brief sesi: `workspace/evaluasi-uu23-2014/docs/prompt-sesi-226-rekonsiliasi-matriks-catatan.md`
-- Task: `tasks/04_backlog/TASK-226-rekonsiliasi-matriks-catatan-pokok-masalah-uu23.md`
+- Huruf G: **21 baris / 9 warning** (3 catatan `DIGABUNG` tidak dirender), menggantikan gate 24/9 yang tidak konsisten dengan D2.
+- Entity guard ANRI 03: **diparkir** ke task terpisah; bukan akibat pilot G.
+
+## Hasil Fase 0 (read-only)
+
+- Hash master/JSONL/Markdown/HTML arsip/HTML publik **cocok** dengan baseline; snapshot stale 35 record.
+- **787/787** record berdisposisi tertutup; **0 AMBIGUOUS**.
+- Disposisi: **694** `KEEP_MATRIX`, **85** `KEEP_NOTE`, **3** `MERGE_INTO_MATRIX`, **5** `FIX_FIELDS`.
+- Pasangan pilot G terverifikasi: `08-160→08-067`, `08-161→08-068`, `08-162→08-069`; bukti baris sumber 342/343/345 dan 351/352/353 (Halaman 79).
+- Struktur sumber 08: **8** matriks+catatan, **4** matriks saja, **8** catatan saja, **10** catatan hilang/tergabung, **2** tanpa usulan.
+- Temuan diparkir: 9 grup duplikat teks kuat (8 pasangan `05↔06` Kalbar + `KL-24-007/008`), 3 kandidat pasangan sub mirip, 3 fragmen catatan, 5 `FIX_FIELDS`.
+- Artefak: `storage/reports/task-226_pair_inventory.json` / `.md`.
+
+## Hasil Fase 1–2 (apply pilot G)
+
+- Skema + mirror diperbarui; linter menegakkan provenance per-record + lintas-record.
+- `scripts/merge_matriks_catatan.py`: dry-run default, token gate, backup, idempoten.
+- Atomizer `build_narrative_record()` tidak lagi mengisi `bunyi_rekomendasi_saran`/`usulan_norma_baru`.
+- Compiler mendukung `--merge-catatan`; generator menyaring `DIGABUNG`.
+- Apply: **6 record / 18 field**; **787 total / 784 aktif / 3 DIGABUNG**; **0 teks hilang**; hash teks terlindungi tetap.
+- Idempotensi: dry-run kedua **0 record / 0 field**.
+
+## Hasil Fase 3 (render & publikasi)
+
+| Artefak | Sebelum | Sesudah |
+| :--- | :--- | :--- |
+| Master JSON | `9dcf195c…b66e1f8` | `ec829463…24da4065` |
+| Master JSONL | `15615a6a…bb49bf` | `43f40cbd…59c0b89` |
+| Markdown | `feaddcae…adddd4` | `f347347f…c07683` |
+| HTML storage/publik/arsip | `43544cef…bfae02` | `d3cf8706…e608e` |
+| Bytes HTML | 1.411.103 | 1.406.854 |
+
+- Huruf G: **21 baris / 9 warning**; 3 baris matriks G memuat teks catatan; `08-160/161/162` tidak tampil sebagai baris usulan.
+- Total butir aktif dan ID unik HTML: **784**.
+- `public/assets` = arsip = `storage/reports`; `public/manifest.json` sha/bytes diperbarui.
+- PII scan: **0 email, 0 telepon, 0 NIK**.
+
+## Rekonsiliasi angka turunan
+
+- `INDEX.md`: 787 total / **784 aktif / 3 DIGABUNG**; target 444/271/69.
+- `manifests/dokumen_sumber.json`: 787 total / **784 aktif / 3 DIGABUNG**; lampiran 274 total / 271 aktif.
+- `README.md`: status dan tabel per-artefak diselaraskan ke 787/274.
+- `public/manifest.json`: **784 butir aktif (787 total, 3 DIGABUNG)**.
+- Snapshot `inputs/master` disegarkan; hash sama dengan master kanonik (`ec829463…` / `43f40cbd…`).
+
+## Gate repo
+
+| Pemeriksaan | Hasil |
+| :--- | :--- |
+| Test regresi TASK-226 | **8 passed** |
+| `make tasks-check` | **3 passed** |
+| `make lint` | **All checks passed** |
+| Linter skema 787 | **LOLOS** |
+| Entity guard penuh | **1 temuan pre-existing ANRI** — diparkir |
+
+## Artefak
+
+- `storage/reports/task-226_pair_inventory.{json,md}`
+- `storage/reports/task-226_merge_dryrun.json`
+- `storage/reports/task-226_merge_manifest.json`
+- `storage/reports/task-226_audit_report.md`
+- `storage/backups/task-226-master-20261019-085721/`
+- `workspace/evaluasi-uu23-2014/docs/sesi-226-hasil.md`
 
 ## Next Steps
 
-1. Owner membaca brief sesi dan menjawab D1–D6 + token.
-2. Fase 0 read-only: katalog 787/787 + manifest keputusan.
-3. Fase 1 dry-run; Fase 2 apply pilot G; Fase 3 regenerasi; Fase 4 laporan/gate.
+1. Tindak lanjut kandidat duplikat di luar G (9 grup) bila owner menghendaki.
+2. Perbaiki fragmen `08-171/172/177` dan 5 record `FIX_FIELDS`.
+3. Selesaikan entity guard ANRI 03 di task terpisah.
 
 ## Blockers
 
-Menunggu keputusan D1–D6 dan token owner sebelum mutasi.
+Tidak ada. Task selesai; kandidat di luar pilot G tetap diparkir sesuai D1.

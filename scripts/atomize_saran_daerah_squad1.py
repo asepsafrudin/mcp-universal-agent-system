@@ -362,6 +362,41 @@ def extract_narrative_list(lines, table_line_set, fence_idx):
     return items
 
 
+def build_narrative_record(no, seq, instansi, fname, sec_title, nit):
+    """Bangun record catatan naratif tanpa menduplikasi teks ke kolom usulan.
+
+    Catatan permasalahan adalah `pokok_masalah`, bukan rumusan norma. Mengisi
+    `bunyi_rekomendasi_saran` dan `usulan_norma_baru` dengan teks yang sama
+    menyebabkan triple duplication dan double counting (TASK-226).
+    """
+    nbody = "\n".join(nit["body"])
+    m_bidang = re.search(r"BIDANG\s+([A-Z0-9 ,/&-]+?)(?:\s*\(|\s*$)", sec_title, re.IGNORECASE)
+    bidang_name = m_bidang.group(1).strip() if m_bidang else None
+    target = "LAMPIRAN_URUSAN" if bidang_name else "BATANG_TUBUH"
+    return {
+        "id_usulan": f"SARM-DAERAH-{no}-{seq:03d}",
+        "kategori_sumber": "DAERAH",
+        "asal_instansi": instansi,
+        "dokumen_sumber": fname,
+        "halaman_sumber": sec_title,
+        "target_uu23": target,
+        "rujukan_pasal": parse_rujukan(nbody) if target == "BATANG_TUBUH" else None,
+        "bidang_urusan": bidang_name,
+        "sub_bidang_urusan": nit["title"][:100] if target == "LAMPIRAN_URUSAN" else None,
+        "substansi_sumber": nit["title"],
+        "pokok_masalah": nbody,
+        "bunyi_rekomendasi_saran": None,
+        "usulan_norma_baru": None,
+        "kewenangan_pusat": None,
+        "kewenangan_provinsi": None,
+        "kewenangan_kab_kota": None,
+        "keterangan": None,
+        "tipe_perubahan": guess_tipe(nbody),
+        "isu_strategis": [bidang_name] if bidang_name else [],
+        "kolom_tambahan": None,
+    }
+
+
 # --------------------------------------------------------------------------- #
 # Per-document processing
 # --------------------------------------------------------------------------- #
@@ -528,36 +563,10 @@ def process_doc(no, short, fname, instansi):
         nbody = "\n".join(nit["body"])
         if not is_substantive_text(nbody):
             continue
-            
+
         seq += 1
-        sec_title = nit.get("sec_title", "")
-        m_bidang = re.search(r"BIDANG\s+([A-Z0-9 ,/&-]+?)(?:\s*\(|\s*$)", sec_title, re.IGNORECASE)
-        bidang_name = m_bidang.group(1).strip() if m_bidang else None
-        
-        target = "LAMPIRAN_URUSAN" if bidang_name else "BATANG_TUBUH"
-        
-        records.append({
-            "id_usulan": f"SARM-DAERAH-{no}-{seq:03d}",
-            "kategori_sumber": "DAERAH",
-            "asal_instansi": instansi,
-            "dokumen_sumber": fname,
-            "halaman_sumber": sec_title,
-            "target_uu23": target,
-            "rujukan_pasal": parse_rujukan(nbody) if target == "BATANG_TUBUH" else None,
-            "bidang_urusan": bidang_name,
-            "sub_bidang_urusan": nit["title"][:100] if target == "LAMPIRAN_URUSAN" else None,
-            "substansi_sumber": nit["title"],
-            "pokok_masalah": nbody,
-            "bunyi_rekomendasi_saran": nbody,
-            "usulan_norma_baru": nbody,
-            "kewenangan_pusat": None,
-            "kewenangan_provinsi": None,
-            "kewenangan_kab_kota": None,
-            "keterangan": None,
-            "tipe_perubahan": guess_tipe(nbody),
-            "isu_strategis": [bidang_name] if bidang_name else [],
-            "kolom_tambahan": None,
-        })
+        records.append(build_narrative_record(
+            no, seq, instansi, fname, nit.get("sec_title", ""), nit))
 
     return {
         "no": no,

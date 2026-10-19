@@ -8,10 +8,11 @@ Mode operasi:
 - Default (TANPA `--apply`): **INDEX-only, non-mutasi.** Membaca master kanonik yang sudah ada,
   menjalankan linter kanonik secara read-only, lalu menulis ulang `INDEX.md` agar metrik dan
   klaim gerbangnya jujur. Dataset master TIDAK disentuh.
-- `--apply`: jalur MUTASI penuh (merge 9 batch → tulis master → enrichment → reklasifikasi).
-  Wajib dipilih eksplisit; mengikuti kebijakan gerbang proyek (dry-run default + `--apply`
-  + persetujuan pemilik). Variabel `SARM_SKIP_ENRICH=1` tetap dihormati untuk mematikan tail
-  enrichment/reklasifikasi pada mode ini.
+- `--apply`: jalur MUTASI penuh (merge 9 batch → tulis master → enrichment → reklasifikasi →
+  merge stage TASK-226). Wajib dipilih eksplisit; mengikuti kebijakan gerbang proyek
+  (dry-run default + `--apply` + persetujuan pemilik). Merge stage TASK-226 berjalan otomatis
+  dan idempoten; nonaktifkan dengan `--no-merge-catatan`. Variabel `SARM_SKIP_ENRICH=1` tetap
+  dihormati untuk mematikan tail enrichment/reklasifikasi pada mode ini.
 """
 
 import argparse
@@ -78,6 +79,11 @@ def main():
     ap.add_argument("--apply", action="store_true",
                     help="Jalur MUTASI: merge batch, tulis master, enrichment, reklasifikasi. "
                          "Tanpa flag ini skrip hanya me-regenerate INDEX.md (non-mutasi).")
+    ap.add_argument("--merge-catatan", dest="merge_catatan", action="store_true", default=True,
+                    help="Jalankan merge stage deterministik matriks–catatan TASK-226 setelah "
+                         "enrichment (default aktif; idempoten, hanya pilot G).")
+    ap.add_argument("--no-merge-catatan", dest="merge_catatan", action="store_false",
+                    help="Nonaktifkan merge stage TASK-226 pada jalur --apply.")
     args = ap.parse_args()
 
     master_jsonl = JSON_DIR / "sarmak_master_atomik.jsonl"
@@ -117,12 +123,16 @@ def main():
         print(f"→ Mode INDEX-only (tanpa mutasi): membaca master kanonik ({len(sorted_records)} records).")
 
     # Statistik deskriptif — dihitung dari data, bukan literal.
-    kat_counts = Counter(r["kategori_sumber"] for r in sorted_records)
-    target_counts = Counter(r["target_uu23"] for r in sorted_records)
-    tipe_counts = Counter(r["tipe_perubahan"] for r in sorted_records)
+    # TASK-226: metrik usulan hanya menghitung record AKTIF; DIGABUNG dilaporkan terpisah.
+    active_records = [r for r in sorted_records
+                      if (r.get("status_record") or "AKTIF").upper() != "DIGABUNG"]
+    n_digabung = len(sorted_records) - len(active_records)
+    kat_counts = Counter(r["kategori_sumber"] for r in active_records)
+    target_counts = Counter(r["target_uu23"] for r in active_records)
+    tipe_counts = Counter(r["tipe_perubahan"] for r in active_records)
 
     doc_kat = {}
-    for r in sorted_records:
+    for r in active_records:
         doc_kat.setdefault(r.get("dokumen_sumber"), r.get("kategori_sumber"))
     n_docs_kl = sum(1 for k, v in doc_kat.items() if v == "K/L")
     n_docs_daerah = sum(1 for k, v in doc_kat.items() if v == "DAERAH")
@@ -147,7 +157,8 @@ def main():
         "",
         f"> **Status Gerbang**: {status_line}",
         f"> **Tanggal Kompilasi**: `{now}`",
-        f"> **Total Butir Usulan**: **{len(sorted_records)} butir atomik**",
+        f"> **Total Record Kanonik**: **{len(sorted_records)}** ({n_digabung} DIGABUNG)",
+        f"> **Total Butir Usulan Aktif**: **{len(active_records)} butir atomik**",
         "> **Standar Arsitektur**: 3-Bagian Verbatim (Formalitas, Butir Atomik, Naskah Bebas/Kajian Yuridis)",
         "> **Integritas Skema**: diverifikasi dengan menjalankan `scripts/lint_sarmak_atomik.py` "
         "atas `config/schemas/sarmak_atomik.schema.json` (lihat Status Gerbang di atas).",
@@ -158,7 +169,9 @@ def main():
         "",
         "| Parameter | Metrik | Keterangan |",
         "| :--- | :---: | :--- |",
-        f"| **Total Butir Usulan Atomik** | **{len(sorted_records)}** | Rekor atomik unik (deduplicated & canonical) |",
+        f"| **Total Record Kanonik** | **{len(sorted_records)}** | Termasuk {n_digabung} record DIGABUNG (provenance, bukan usulan) |",
+        f"| **Total Butir Usulan Aktif** | **{len(active_records)}** | Hanya record AKTIF (DIGABUNG dikecualikan) |",
+        f"| **Record DIGABUNG** | **{n_digabung}** | Catatan naratif yang dipindahkan ke pokok_masalah matriks |",
         f"| **Klaster K/L (Pusat)** | **{kat_counts.get('K/L', 0)} butir** | Dari {n_docs_kl} dokumen K/L terpetakan ({len(kl_md_files)} berkas Markdown bersih) |",
         f"| **Klaster Daerah (Pemda)** | **{kat_counts.get('DAERAH', 0)} butir** | Dari {n_docs_daerah} dokumen Pemda terpetakan ({len(daerah_md_files)} berkas Markdown bersih) |",
         f"| **Target Batang Tubuh** | **{target_counts.get('BATANG_TUBUH', 0)} butir** | Siap-petakan ke Pasal UU 23/2014 |",
@@ -173,7 +186,7 @@ def main():
     ]
 
     for t, cnt in tipe_counts.most_common():
-        pct = (cnt / len(sorted_records)) * 100
+        pct = (cnt / len(active_records)) * 100
         lines.append(f"| `{t}` | {cnt} | {pct:.1f}% |")
 
     lines.extend([
@@ -258,6 +271,32 @@ def main():
         if arah.exists():
             print("→ Menjalankan enrichment arah pindah…")
             subprocess.run([sys.executable, str(arah), "--apply"], check=False)
+
+    if args.merge_catatan:
+        import importlib.util
+        merge_path = Path(__file__).resolve().parent / "merge_matriks_catatan.py"
+        spec = importlib.util.spec_from_file_location("merge_matriks_catatan", merge_path)
+        merge = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(merge)
+        records = merge.read_json(merge.MASTER_JSON)
+        pilot_ids = {s["note"] for s in merge.PILOT_PAIRS} | {s["matrix"] for s in merge.PILOT_PAIRS}
+        present = {r.get("id_usulan") for r in records}
+        if not pilot_ids <= present:
+            print("→ Merge stage TASK-226 dilewati: record pilot G tidak lengkap pada master.")
+        else:
+            plan = merge.plan_merge(records)
+            if plan["conflicts"]:
+                print("❌ Merge stage TASK-226 dibatalkan: konflik pasangan.")
+                for conflict in plan["conflicts"]:
+                    print(f"  - {conflict['pair_id']}: {'; '.join(conflict['problems'])}")
+                return 1
+            if plan["changes"]:
+                merge.apply_plan(records, plan)
+                merge.write_master(records)
+                print(f"→ Merge stage TASK-226: {len(plan['changes'])} record diperbarui "
+                      f"({len({c['id_usulan'] for c in plan['changes']})} unik).")
+            else:
+                print("→ Merge stage TASK-226: sudah diterapkan (NOOP).")
 
     # INDEX di atas dibuat dari master pra-pascaproses; regenerasi dari master final
     # agar metrik (termasuk distribusi tipe) tidak menyesatkan.
