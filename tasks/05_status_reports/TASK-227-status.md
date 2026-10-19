@@ -53,8 +53,8 @@ Owner: “ya buat task baru sekalian kita bukan sesi baru”
 
 ## Tindak lanjut
 
-- **TASK-228** (2026-10-19) mereklasifikasi 4 fragmen section P (`08-173..176`); aktif kini **780**
-  (3 DIGABUNG, 4 FRAGMEN). Perbaikan ANRI 03 tetap valid; entity guard tetap 0 temuan.
+- **TASK-228/229** (2026-10-19) mereklasifikasi 8 fragmen section P/M/BB; aktif kini **776**
+  (3 DIGABUNG, 8 FRAGMEN). Perbaikan ANRI 03 tetap valid; entity guard tetap 0 temuan.
 
 ## Blockers
 

@@ -54,8 +54,13 @@ Owner: “jika sesi ini masih mampu menampung konteks memory, silahakan buat tas
 
 ## Catatan
 
-- Fragmen `08-171`, `08-172`, `08-177` (section lain) tetap diparkir.
+- Fragmen `08-171`, `08-172`, `08-177` (section lain) diselesaikan **TASK-229**; `08-178` tetap di luar scope.
 - Record fragmen tidak dihapus; teks asli tetap tersedia di master dan sumber.
+
+## Tindak lanjut
+
+- **TASK-229** (2026-10-19) mereklasifikasi 4 fragmen lanjutan section M/BB (`08-170/171/172/177`);
+  aktif kini **776** (3 DIGABUNG, 8 FRAGMEN). `08-178` tetap di luar scope.
 
 ## Blockers
 

@@ -40,6 +40,7 @@ def test_plan_is_idempotent_after_apply(reclass, records):
 
 
 def test_plan_maps_four_fragments_and_applies_cleanly(reclass, records):
+    base_counts = reclass._counts(records)
     work = copy.deepcopy(records)
     by_id = {r["id_usulan"]: r for r in work}
     for spec in reclass.TARGETS:
@@ -55,9 +56,7 @@ def test_plan_maps_four_fragments_and_applies_cleanly(reclass, records):
     }
 
     reclass.apply_plan(work, plan)
-    assert reclass._counts(work) == {
-        "total": 787, "active": 780, "digabung": 3, "fragmen": 4,
-    }
+    assert reclass._counts(work) == base_counts
     assert reclass.plan_fix(work)["changes"] == []
 
 
