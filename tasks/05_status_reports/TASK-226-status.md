@@ -84,7 +84,7 @@ Keputusan tambahan saat Gate 1:
 | `make tasks-check` | **3 passed** |
 | `make lint` | **All checks passed** |
 | Linter skema 787 | **LOLOS** |
-| Entity guard penuh | **1 temuan pre-existing ANRI** — diparkir |
+| Entity guard penuh | 1 temuan pre-existing ANRI saat TASK-226 — **ditutup TASK-227** (0 temuan) |
 
 ## Artefak
 
@@ -99,7 +99,7 @@ Keputusan tambahan saat Gate 1:
 
 1. Tindak lanjut kandidat duplikat di luar G (9 grup) bila owner menghendaki.
 2. Perbaiki fragmen `08-171/172/177` dan 5 record `FIX_FIELDS`.
-3. Selesaikan entity guard ANRI 03 di task terpisah.
+3. Entity guard ANRI 03: **diselesaikan TASK-227** (linter penuh 0 temuan).
 
 ## Blockers
 
