@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-20T08:31:22+07:00",
+  "last_updated": "2026-10-20T09:17:19+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -272,12 +272,6 @@
       "id": "TASK-221",
       "title": "TASK-221: Atomisasi Hulu Gap Lampiran UU 23/2014 (41 Sub Prioritas)",
       "file": "tasks/04_backlog/TASK-221-atomisasi-hulu-gap-lampiran-uu23.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-235",
-      "title": "TASK-235: Normalisasi 16 Residual Baseline Relasional UU 23/2014 (Flag `kosong`, D/3–D/4, Order-Only)",
-      "file": "tasks/04_backlog/TASK-235-normalisasi-residual-baseline-relasional-uu23.md",
       "progress": ""
     }
   ],
@@ -1078,6 +1072,12 @@
       "id": "TASK-234",
       "title": "TASK-234: Hardening Retrieval pgvector — HNSW + Filter Namespace (pgvector 0.6.0)",
       "file": "tasks/02_completed/TASK-234-hardening-retrieval-pgvector-hnsw-filter.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-235",
+      "title": "TASK-235: Normalisasi 16 Residual Baseline Relasional UU 23/2014 (Flag `kosong`, D/3–D/4, Order-Only)",
+      "file": "tasks/02_completed/TASK-235-normalisasi-residual-baseline-relasional-uu23.md",
       "progress": ""
     }
   ],

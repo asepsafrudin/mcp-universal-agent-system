@@ -23,9 +23,9 @@ Pipeline data lampiran matriks pembagian urusan konkuren UU 23/2014 beroperasi d
 ```
 
 ### Aturan Ketat Integritas (Guardrails):
-1. **JSON adalah Master Kanonik**: File `storage/reports/matriks_komparasi_lampiran_uu23.json` (SHA256: `3276e03c96594e39d0cdbd22e2176af0d656c46d75de6a12abd058222272d1fe`) berstatus *read-only*. Database dilarang menimpa file ini.
+1. **JSON adalah Master Kanonik**: File `storage/reports/matriks_komparasi_lampiran_uu23.json` (SHA256 pasca-TASK-235: `85ca0e867fe1a63146f3966520bbf65e9433fe299ae377df432639c33f2cf703`) berstatus *read-only*. Database dilarang menimpa file ini.
 2. **Dilarang TRUNCATE**: Skrip lama `load_uu23_to_postgres.py` dilarang digunakan karena melakukan `TRUNCATE` dan merujuk file JSON berbeda.
-3. **Pemberian Token Eksplisit**: Mutasi database hanya dapat dijalankan dengan perintah `--apply` yang menyertakan token otorisasi Owner (`--token "SETUJU TASK-233 <token>"`).
+3. **Pemberian Token Eksplisit**: Mutasi database hanya dapat dijalankan dengan perintah `--apply` yang menyertakan token otorisasi Owner (`--token "SETUJU TASK-<id> <token>"`).
 4. **Snapshot Otomatis**: Setiap operasi apply secara otomatis mengambil snapshot baris terdampak ke `storage/backups/task-233-relational-<timestamp>/` lengkap dengan SHA256 manifest.
 
 ---
@@ -77,30 +77,21 @@ Pasca rekonstruksi hulu pada TASK-230 (Kehutanan BB) dan TASK-231 (Perindustrian
 
 ---
 
-## 5. Residual Pra-Eksisting (Di Luar Scope TASK-233)
+## 5. Status Residual Pasca-TASK-235
 
-Loader hanya menargetkan 9 atom di atas. Audit independen 2026-10-20 menemukan 8 atom lain
-yang masih berbeda dari JSON dan **tidak** diubah:
+TASK-235 menyelesaikan 16 atom residual:
+- D/3 pusat & provinsi: JSON `'---'` → `''` (2 patch).
+- D/4 pusat/provinsi/kab/kota: teks dipisah/diisi (3 update DB).
+- 8 flag `kosong=True` basi → `False`.
+- O/1, Y/2, FF/3: NO_OP (multiset butir identik).
 
-| Atom | ID | Sifat | Status |
-| :--- | ---: | :--- | :--- |
-| D/3/pemerintah_pusat | 70 | JSON placeholder `---` vs DB kosong | Menunggu keputusan representasi |
-| D/3/daerah_provinsi | 71 | JSON placeholder `---` vs DB kosong | Menunggu keputusan representasi |
-| D/4/pemerintah_pusat | 73 | DB menumpuk 3 kolom di `teks_umum`; JSON memisah | Perlu re-mapping data |
-| D/4/daerah_provinsi | 74 | Teks ada di JSON, kosong di DB | Perlu re-mapping data |
-| D/4/daerah_kabupaten_kota | 75 | Teks ada di JSON, kosong di DB | Perlu re-mapping data |
-| O/1/daerah_kabupaten_kota | 243 | Multiset butir sama; urutan berbeda | Tidak perlu mutasi |
-| Y/2/daerah_kabupaten_kota | 378 | Multiset butir sama; urutan berbeda | Tidak perlu mutasi |
-| FF/3/daerah_kabupaten_kota | 492 | Multiset butir sama; urutan berbeda | Tidak perlu mutasi |
+Hasil verifikasi:
+- Paritas **konten** 492/492 atom (teks_umum + multiset butir), 0 diff.
+- Audit presence mismatch **0**.
+- Count tetap 32/164/492/579; butir **0 berubah**.
+- **162 flag `kosong=False` dengan teks/butir kosong tetap dipertahankan** sesuai scope A
+  (bukan bagian residual 16 atom). Karena itu, “492/492” hanya berlaku untuk konten,
+  bukan konsistensi formula `kosong`.
 
-Test `tests/uu23_relational_parity_test.py` memeriksa seluruh 492 atom dan hanya mengizinkan
-5 residual representasi D/3–D/4; drift baru di luar daftar tersebut akan menggagalkan gate
-`make test-uu23-parity`.
-
-Audit forensik atom juga mencatat **10 mismatch presence** akibat flag `kosong` basi
-(DB berisi teks/butir tetapi `kosong=true`): 2 overlap dengan D/4 dan 8 atom tambahan
-(L/Pencatatan Sipil, BB/Perencanaan Hutan, BB/Pendidikan…, Y/Pengolahan, U/Akreditasi,
-R/Kerja Sama, L/Pendaftaran Penduduk, Y/Pengembangan SDM). Total atom residual unik: **16**.
-Normalisasi flag ini belum dilakukan dan perlu keputusan owner. Tindak lanjut: **TASK-235**
-(`tasks/04_backlog/TASK-235-normalisasi-residual-baseline-relasional-uu23.md`) menargetkan
-16 atom residual, paritas 492/492, dan flag `kosong` konsisten 492/492.
+Test `tests/uu23_relational_parity_test.py` kini menjalankan **6 test**: paritas konten 492 atom,
+guard flag `kosong` 16 atom inventory TASK-235, dan idempotensi loader.

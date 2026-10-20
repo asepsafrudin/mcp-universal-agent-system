@@ -35,12 +35,23 @@ LEVEL_TO_LINGKUP = {
     "kab_kota": "daerah_kabupaten_kota"
 }
 
-SECONDARY_RESIDUALS = {
-    ("D", 3, "pemerintah_pusat"),
-    ("D", 3, "daerah_provinsi"),
-    ("D", 4, "pemerintah_pusat"),
-    ("D", 4, "daerah_provinsi"),
-    ("D", 4, "daerah_kabupaten_kota"),
+TASK235_KOSONG = {
+    ("BB", 1, "pemerintah_pusat"): False,
+    ("BB", 4, "daerah_provinsi"): False,
+    ("L", 1, "pemerintah_pusat"): False,
+    ("L", 2, "pemerintah_pusat"): False,
+    ("R", 2, "pemerintah_pusat"): False,
+    ("U", 2, "pemerintah_pusat"): False,
+    ("Y", 5, "pemerintah_pusat"): False,
+    ("Y", 7, "pemerintah_pusat"): False,
+    ("D", 3, "pemerintah_pusat"): True,
+    ("D", 3, "daerah_provinsi"): True,
+    ("D", 4, "pemerintah_pusat"): False,
+    ("D", 4, "daerah_provinsi"): False,
+    ("D", 4, "daerah_kabupaten_kota"): False,
+    ("O", 1, "daerah_kabupaten_kota"): False,
+    ("Y", 2, "daerah_kabupaten_kota"): False,
+    ("FF", 3, "daerah_kabupaten_kota"): False,
 }
 
 
@@ -138,6 +149,23 @@ def test_uu23_9_atoms_parity_with_json(db_conn, kanonik_data):
     cur.close()
 
 
+def test_task235_inventory_kosong_flags(db_conn):
+    """16 atom inventory TASK-235 harus memiliki flag kosong sesuai disposisi scope A."""
+    with db_conn.cursor() as cur:
+        for key, expected in TASK235_KOSONG.items():
+            kode, nomor, lingkup = key
+            cur.execute("""
+                SELECT k.kosong
+                FROM uu23_lampiran_bidang b
+                JOIN uu23_lampiran_sub_urusan s ON s.bidang_id = b.id
+                JOIN uu23_lampiran_kewenangan k ON k.sub_urusan_id = s.id
+                WHERE b.kode = %s AND s.nomor = %s AND k.lingkup_kewenangan = %s;
+            """, (kode, nomor, lingkup))
+            row = cur.fetchone()
+            assert row is not None, f"Atom {key} tidak ditemukan"
+            assert bool(row[0]) is expected, f"Flag kosong {key}: DB={row[0]} expected={expected}"
+
+
 def test_drift_detector_bites_on_simulated_drift():
     """Verifikasi bahwa logika pendeteksi drift menggigit (fail/catch) jika isi butir disimpangkan."""
     db_butir_mock = [("a", "Teks asli UU"), ("b", "Teks asli butir b")]
@@ -151,11 +179,11 @@ def test_drift_detector_bites_on_simulated_drift():
     assert len(db_butir_mock) != len(json_butir_missing)
 
 
-def test_uu23_all_492_atoms_parity_except_documented_residuals(db_conn, kanonik_data):
-    """Paritas isi seluruh 492 atom; hanya residual pra-eksisting yang diizinkan berbeda.
+def test_uu23_all_492_atoms_perfect_parity(db_conn, kanonik_data):
+    """Paritas isi seluruh 492 atom 100% identik tanpa residual (TASK-235).
 
-    Residual D/3–D/4 adalah perbedaan representasi lama (placeholder '---' dan teks
-    tiga kolom yang ditumpuk di teks_umum pusat) dan sengaja tidak diubah oleh TASK-233.
+    Setelah normalisasi D/3 dan D/4, tidak ada lagi perbedaan representasi antara
+    matriks_komparasi_lampiran_uu23.json dan database PostgreSQL.
     Butir dibandingkan sebagai multiset (urutan rendering tidak semantik).
     """
     json_atoms = {}
@@ -204,8 +232,7 @@ def test_uu23_all_492_atoms_parity_except_documented_residuals(db_conn, kanonik_
         elif expected["butir"] != sorted(actual["butir"]):
             diffs.add(key)
 
-    unknown = diffs - SECONDARY_RESIDUALS
-    assert not unknown, f"Drift baru di luar residual terdokumentasi: {sorted(unknown)}"
+    assert len(diffs) == 0, f"Drift terdeteksi antara JSON kanonik dan DB: {sorted(diffs)}"
 
 
 def test_sync_script_is_idempotent():

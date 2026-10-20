@@ -9916,11 +9916,11 @@
           "nama_sub_urusan": "Perumahan dan Kawasan Permukiman Kumuh",
           "kewenangan_eksisting": {
             "pusat": {
-              "teks_umum": "---",
+              "teks_umum": "",
               "butir": []
             },
             "provinsi": {
-              "teks_umum": "---",
+              "teks_umum": "",
               "butir": []
             },
             "kab_kota": {

@@ -25,7 +25,7 @@ from dotenv import load_dotenv
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 JSON_PATH = REPO_ROOT / "storage" / "reports" / "matriks_komparasi_lampiran_uu23.json"
-EXPECTED_SHA256 = "3276e03c96594e39d0cdbd22e2176af0d656c46d75de6a12abd058222272d1fe"
+EXPECTED_SHA256 = "85ca0e867fe1a63146f3966520bbf65e9433fe299ae377df432639c33f2cf703"
 
 TARGET_ATOMS = [
     ("BB", 2, "pemerintah_pusat"),
