@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check antigravity-verify start stop restart status health logs clean generate-units check-ports
+.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -27,6 +27,8 @@ help:
 	@echo "  make hooks-check    - Verify Command Code hooks (config + offline behavior)"
 	@echo "  make tasks-check    - Verify tasks manifest matches task files on disk"
 	@echo "  make global-rules-check - Verify global Antigravity config (~/.gemini) matches repo source"
+	@echo "  make test-uu23-parity   - Verify UU 23/2014 relational baseline parity with kanonik JSON"
+	@echo "  make test-pgvector-retrieval - Verify pgvector index hygiene, zero-result, recall, isolation, consumer runtime"
 	@echo "  make antigravity-verify - Bukti injeksi rules + audit skill Antigravity (mesin-lokal)"
 	@echo ""
 	@echo "  make start          - Start all modular servers and verify /health"
@@ -53,8 +55,8 @@ test:
 	$(PYTHON) -m pytest shared/tests/ servers/ -q
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint test hooks-check tasks-check global-rules-check
-	@echo "Gate OK: lint + tests + hooks + tasks + global-rules passed."
+gate: lint test hooks-check tasks-check global-rules-check test-uu23-parity test-pgvector-retrieval
+	@echo "Gate OK: lint + tests + hooks + tasks + global-rules + uu23-parity + pgvector-retrieval passed."
 
 # Verify Command Code hooks: config drift-test + offline behavior test
 hooks-check:
@@ -71,6 +73,15 @@ tasks-check:
 global-rules-check:
 	@echo "Checking global agent config drift (GEMINI.md + skills.json)..."
 	$(PYTHON) -m pytest tests/test_global_agent_config.py -q
+
+# Verify UU 23/2014 relational baseline parity with kanonik JSON (TASK-233)
+test-uu23-parity:
+	@echo "Checking UU 23/2014 relational baseline parity with kanonik JSON..."
+	$(PYTHON) -m pytest tests/uu23_relational_parity_test.py -q
+
+test-pgvector-retrieval:
+	@echo "Checking pgvector filtered retrieval hardening (index hygiene, zero-result, recall, isolation, consumer runtime)..."
+	$(PYTHON) -m pytest tests/pgvector_filtered_retrieval_test.py -q
 
 # Bukti empiris (mesin-lokal, butuh sesi Antigravity): injeksi rules + audit skill exclude
 antigravity-verify:

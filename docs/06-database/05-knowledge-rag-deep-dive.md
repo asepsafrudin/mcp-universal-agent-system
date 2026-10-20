@@ -453,13 +453,18 @@ CREATE TABLE knowledge_documents (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_knowledge_namespace 
+CREATE INDEX IF NOT EXISTS idx_knowledge_documents_namespace
 ON knowledge_documents(namespace);
 
-CREATE INDEX idx_knowledge_embedding 
-ON knowledge_documents 
-USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS idx_knowledge_documents_hnsw
+ON knowledge_documents
+USING hnsw (embedding vector_cosine_ops)
+WITH (m = 16, ef_construction = 64);
 ```
+
+> **TASK-234:** Index duplikat `idx_knowledge_namespace` dan `idx_knowledge_embedding` sudah
+> dihapus dan tidak boleh dibuat ulang. Query terfilter namespace wajib menjalankan
+> `SET LOCAL hnsw.ef_search = 200` di dalam transaksi (nilai dari `PGVECTOR_EF_SEARCH`).
 
 ## 🔧 Prerequisites
 

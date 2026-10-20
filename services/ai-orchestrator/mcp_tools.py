@@ -209,61 +209,71 @@ def search_mcp_knowledge(query: str, namespace: str = "") -> str:
     # 3. Cari di PostgreSQL
     try:
         with psycopg.connect(DATABASE_URL) as conn:
-            with conn.cursor() as cur:
-                # Ekstrak kata kunci entitas untuk hybrid search
-                stop_words = {
-                    "terkait", "revisi", "saran", "masukan", "sarmak", "evaluasi", "pemda", "tentang",
-                    "dokumen", "surat", "file", "tampilkan", "minta", "berkas", "undang", "undang-undang",
-                    "pemerintah", "pemerintahan", "daerah", "indonesia", "republik", "kementerian", "lembaga",
-                    "provinsi", "kabupaten", "kota", "untuk", "dari", "dan", "yang", "pada", "oleh", "ke",
-                    "di", "ini", "itu", "atau", "adalah", "sebagai", "dalam", "dengan", "atas", "mohon", "bisa", "tolong"
-                }
-                entity_keywords = [w.strip() for w in re.split(r'\W+', query) if len(w.strip()) >= 3 and w.strip().lower() not in stop_words]
+            with conn.transaction():
+                with conn.cursor() as cur:
+                    ef_search = int(os.getenv("PGVECTOR_EF_SEARCH", "200"))
+                    cur.execute(f"SET LOCAL hnsw.ef_search = {ef_search};")
 
-                # Bangun filter ILIKE dan ORDER BY boost untuk entitas jika ada
-                entity_filter = ""
-                order_boost = ""
-                extra_params = []
-                order_params = []
-                if entity_keywords:
-                    kw_patterns = [f"%{kw}%" for kw in entity_keywords[:3]]
-                    or_clauses = " OR ".join(["metadata::text ILIKE %s" for _ in kw_patterns] + ["content ILIKE %s" for _ in kw_patterns])
-                    entity_filter = f" OR ({or_clauses})"
-                    extra_params = kw_patterns * 2
-                    order_boost = f"CASE WHEN ({or_clauses}) THEN 0 ELSE 1 END, "
-                    order_params = kw_patterns * 2
+                    # Ekstrak kata kunci entitas untuk hybrid search
+                    stop_words = {
+                        "terkait", "revisi", "saran", "masukan", "sarmak", "evaluasi", "pemda", "tentang",
+                        "dokumen", "surat", "file", "tampilkan", "minta", "berkas", "undang", "undang-undang",
+                        "pemerintah", "pemerintahan", "daerah", "indonesia", "republik", "kementerian", "lembaga",
+                        "provinsi", "kabupaten", "kota", "untuk", "dari", "dan", "yang", "pada", "oleh", "ke",
+                        "di", "ini", "itu", "atau", "adalah", "sebagai", "dalam", "dengan", "atas", "mohon", "bisa", "tolong"
+                    }
+                    entity_keywords = [w.strip() for w in re.split(r'\W+', query) if len(w.strip()) >= 3 and w.strip().lower() not in stop_words]
 
-                if namespace and namespace.strip() and namespace.strip().upper() not in ("ALL", "*"):
-                    sql = f"""
-                        SELECT
-                            content,
-                            metadata,
-                            namespace,
-                            1 - (embedding <=> %s::vector) AS similarity
-                        FROM knowledge_documents
-                        WHERE (1 - (embedding <=> %s::vector) >= 0.45 {entity_filter})
-                          AND namespace = %s
-                        ORDER BY {order_boost} embedding <=> %s::vector
-                        LIMIT 50
-                    """
-                    query_params = [embedding_str, embedding_str] + extra_params + [namespace] + order_params + [embedding_str]
-                    cur.execute(sql, query_params)
-                else:
-                    sql = f"""
-                        SELECT
-                            content,
-                            metadata,
-                            namespace,
-                            1 - (embedding <=> %s::vector) AS similarity
-                        FROM knowledge_documents
-                        WHERE (1 - (embedding <=> %s::vector) >= 0.45 {entity_filter})
-                        ORDER BY {order_boost} embedding <=> %s::vector
-                        LIMIT 50
-                    """
-                    query_params = [embedding_str, embedding_str] + extra_params + order_params + [embedding_str]
-                    cur.execute(sql, query_params)
+                    # Bangun filter ILIKE dan ORDER BY boost untuk entitas jika ada
+                    entity_filter = ""
+                    order_boost = ""
+                    extra_params = []
+                    order_params = []
+                    if entity_keywords:
+                        kw_patterns = [f"%{kw}%" for kw in entity_keywords[:3]]
+                        or_clauses = " OR ".join(["metadata::text ILIKE %s" for _ in kw_patterns] + ["content ILIKE %s" for _ in kw_patterns])
+                        entity_filter = f" OR ({or_clauses})"
+                        extra_params = kw_patterns * 2
+                        order_boost = f"CASE WHEN ({or_clauses}) THEN 0 ELSE 1 END, "
+                        order_params = kw_patterns * 2
 
-                rows = cur.fetchall()
+                    if namespace and namespace.strip() and namespace.strip().upper() not in ("ALL", "*"):
+                        sql = f"""
+                            SELECT
+                                content,
+                                metadata,
+                                namespace,
+                                1 - (embedding <=> %s::vector) AS similarity
+                            FROM knowledge_documents
+                            WHERE (1 - (embedding <=> %s::vector) >= 0.45 {entity_filter})
+                              AND namespace = %s
+                            ORDER BY {order_boost} embedding <=> %s::vector
+                            LIMIT 50
+                        """
+                        query_params = [embedding_str, embedding_str] + extra_params + [namespace] + order_params + [embedding_str]
+                        cur.execute(sql, query_params)
+                    else:
+                        sql = f"""
+                            SELECT
+                                content,
+                                metadata,
+                                namespace,
+                                1 - (embedding <=> %s::vector) AS similarity
+                            FROM knowledge_documents
+                            WHERE (1 - (embedding <=> %s::vector) >= 0.45 {entity_filter})
+                            ORDER BY {order_boost} embedding <=> %s::vector
+                            LIMIT 50
+                        """
+                        query_params = [embedding_str, embedding_str] + extra_params + order_params + [embedding_str]
+                        cur.execute(sql, query_params)
+
+                    rows = cur.fetchall()
+
+                    # TASK-234: Fallback exact scan cerdas hanya bila hasil HNSW kosong (0 baris)
+                    if len(rows) == 0:
+                        cur.execute("SET LOCAL enable_indexscan = off; SET LOCAL enable_bitmapscan = off;")
+                        cur.execute(sql, query_params)
+                        rows = cur.fetchall()
 
                 # TASK-066: Boost dokumen dengan pasal yang cocok ke posisi teratas
                 rows = _boost_pasal_matches(rows, pasal_numbers, boost_top_n=5)

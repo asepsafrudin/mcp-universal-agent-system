@@ -15,6 +15,7 @@
 | [`05-knowledge-rag-deep-dive.md`](./05-knowledge-rag-deep-dive.md) | Detail teknis integrasi RAG (Retrieval-Augmented Generation) dan LTM. |
 | [`06-ula-surat-luar-relation-fix.md`](./06-ula-surat-luar-relation-fix.md) | Solusi pemulihan mandiri (self-healing) untuk relasi disposisi eksternal ULA & lampiran Drive. |
 | [`07-ocr-maturity-audit.md`](./07-ocr-maturity-audit.md) | Analisis kuantitatif kedewasaan, akurasi, tingkat koreksi, dan keandalan data docTR vs Google Vision. |
+| [`pipeline_uu23_relational_baseline.md`](./pipeline_uu23_relational_baseline.md) | Pipeline satu arah JSON kanonik → tabel relasional Lampiran UU 23/2014, termasuk residual pra-eksisting. |
 
 ---
 
@@ -38,4 +39,4 @@ Hasil audit dan investigasi database historis:
 
 ---
 
-*Terakhir Diperbarui: 2026-05-18*
+*Terakhir Diperbarui: 2026-10-20*
