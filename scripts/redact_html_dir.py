@@ -35,8 +35,10 @@ SB = _load(SIDEBAR_PATH, "uu23_sidebar")
 
 PII_PATTERNS = {
     "NIP/NIK/rekening (16–19 digit)": re.compile(r"\b\d{16,19}\b"),
+    "NIP berspasi (18 digit)": re.compile(r"\b\d{8}[\s.]?\d{6}[\s.]?\d[\s.]?\d{3}\b"),
     "email": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
-    "telepon": re.compile(r"(?<![\d/])(?:\+62|62|0)8\d{7,12}(?!\d)"),
+    "telepon seluler": re.compile(r"(?<![\d/])(?:\+62|62|0)8\d{7,12}(?!\d)"),
+    "telepon kantor": re.compile(r"\(\d{3,4}\)\s*\d{3,6}(?:[-\s]?\d{3,4})?(?!\d)"),
 }
 
 
@@ -44,21 +46,24 @@ def pii_counts(text):
     return {label: len(pat.findall(text)) for label, pat in PII_PATTERNS.items()}
 
 
-def build_index(files):
-    links = "".join(f'<li><a href="{f.name}">{f.name}</a></li>' for f in files)
+def build_index(files, empty_note="", title="Indeks halaman (teredaksi PII)"):
+    if files:
+        body = "<ul>" + "".join(f'<li><a href="{f.name}">{f.name}</a></li>' for f in files) + "</ul>"
+    else:
+        body = f"<p>{empty_note or 'Tidak ada berkas.'}</p>"
     return (
         "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-        "<title>Indeks (teredaksi)</title>"
+        f"<title>{title}</title>"
         "<style>body{font-family:system-ui,Arial,sans-serif;margin:2rem auto;padding:0 1rem;"
         "color:#1f2937}li{margin:.25rem 0}a{color:#1b4965}</style></head>"
-        f"<body><h1>Indeks halaman (teredaksi PII)</h1><ul>{links}</ul>"
+        f"<body><h1>{title}</h1>{body}"
         "<footer><small>Dihasilkan <code>scripts/redact_html_dir.py</code>.</small></footer>"
         "</body></html>"
     )
 
 
-def build_panels(doc_dir, arsip_dir, review_dir):
+def build_panels(doc_dir, arsip_dir, review_dir, current=None):
     """Panel menu lengkap (Dokumen · Arsip · Review) dari direktori sumber."""
     panels = []
     for title, key, d, search in [
@@ -66,6 +71,8 @@ def build_panels(doc_dir, arsip_dir, review_dir):
         ("Arsip", "arsip", arsip_dir, False),
         ("Review", "review", review_dir, False),
     ]:
+        if key == current:
+            continue
         links = SB.scan(d, f"/{key}/")
         if not links:
             continue
@@ -79,6 +86,7 @@ def main():
     ap.add_argument("--src", required=True, help="Direktori sumber (mis. review/out atau public/assets).")
     ap.add_argument("--dst", required=True, help="Direktori tujuan (hasil teredaksi + ber-sidebar).")
     ap.add_argument("--section", default="review", help="Seksi sidebar aktif (default: review).")
+    ap.add_argument("--title", help="Judul index (default per section).")
     ap.add_argument("--doc-dir", default="/home/aseps/MCP/storage/reports/saran_masukan_html_publik")
     ap.add_argument("--arsip-dir", default="/home/aseps/MCP/public/assets")
     ap.add_argument("--review-dir", default="/home/aseps/MCP/storage/reports/review_html_publik")
@@ -90,7 +98,7 @@ def main():
         return 2
     redact_pii = load_redact()
     dst.mkdir(parents=True, exist_ok=True)
-    panels = build_panels(args.doc_dir, args.arsip_dir, args.review_dir)
+    panels = build_panels(args.doc_dir, args.arsip_dir, args.review_dir, current=args.section)
 
     files = sorted(src.glob("*.html"))
     grand = 0
@@ -105,8 +113,16 @@ def main():
         page = SB.inject(redact_pii(text), args.section, panels)
         (dst / f.name).write_text(page, encoding="utf-8")
         print(f"  • {f.name:<46} {total:>4} penggantian")
+    note = ('Tidak ada antrean review. Halaman terverifikasi dipindahkan ke '
+            '<a href="/review/riwayat/">arsip review</a>.') if args.section == "review" else ""
+    if args.section == "review":
+        title = args.title or "Antrean Review HITL (teredaksi PII)"
+    elif args.section == "arsip":
+        title = args.title or "Arsip UU 23 (teredaksi PII)"
+    else:
+        title = args.title or "Indeks halaman (teredaksi PII)"
     (dst / "index.html").write_text(
-        SB.inject(build_index(files), args.section, panels), encoding="utf-8")
+        SB.inject(build_index(files, note, title), args.section, panels), encoding="utf-8")
     print("-" * 70)
     print(f"  {len(files)} berkas -> {dst} | total {grand} penggantian | sidebar: {args.section} | panel: {len(panels)}")
     return 0

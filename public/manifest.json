@@ -1,6 +1,6 @@
 {
   "_version": "1.0.8",
-  "_updated": "2026-10-19",
+  "_updated": "2026-10-20",
   "_note": "Registry materi publik (keluar). Ini SUMBER KEBENARAN daftar artefak yang boleh tampil ke pihak luar. Setiap artefak publik WAJIB terdaftar di sini. Jangan menaruh data pribadi di folder public/.",
   "items": [
     {
@@ -34,7 +34,7 @@
     {
       "id": "matriks-komparasi-perubahan-uu23-redline",
       "title": "Matriks Komparasi Perubahan UU 23/2014 (Sanding Redline v4)",
-      "summary": "Persandingan redline 776 butir usulan aktif (788 total; 4 catatan DIGABUNG, 8 fragmen non-usulan) batang tubuh + lampiran 32 urusan konkuren berbasis Golden Dataset atomik dari K/L & Pemerintah Daerah. Bernavigasi: sidebar TOC + pencarian baris.",
+      "summary": "Struktur strict TASK-238: redline normatif I (158) + II (206) dan kajian K1 (75) + K2 (116) + K3 (99) + K4 (124) = 778 butir aktif (791 total; 4 DIGABUNG, 9 fragmen). Berbasis Golden Dataset atomik K/L & Pemerintah Daerah; bernavigasi sidebar TOC + pencarian baris.",
       "type": "html",
       "source": "storage/reports/matriks-komparasi-perubahan-uu23-redline.html",
       "publish_to": "assets/matriks-komparasi-perubahan-uu23-redline.html",
@@ -46,8 +46,26 @@
         "redline",
         "atomik"
       ],
-      "sha256": "a466ab1942ef01642f5194be5ce4efed0f1c41044d8a7adc6782beb2226a3d02",
-      "bytes": 1405016
+      "sha256": "a31edaf17b51496b16b7784280594114d0accec659e0c7ea3aba717901e9446f",
+      "bytes": 1147551
+    },
+    {
+      "id": "metadata-zona1-sarm-daerah-07",
+      "title": "Metadata Zona I — SARM-DAERAH-07 (Kaltara)",
+      "summary": "Metadata surat, aktor, entitas regulasi, pemetaan wilayah, dan usulan atomik Kaltara dengan provenance dan varian OCR; PII diredaksi.",
+      "type": "html",
+      "source": "storage/reports/metadata/SARM-DAERAH-07_Kaltara_metadata.html",
+      "publish_to": "assets/metadata-zona1-sarm-daerah-07.html",
+      "owner": "evaluasi-uu23",
+      "status": "active",
+      "tags": [
+        "metadata",
+        "zona1",
+        "uu23",
+        "kaltara"
+      ],
+      "sha256": "caee2b9e8c0965d213bff5513aeafa54b0c08dd214776e51c9ff6732fdf83045",
+      "bytes": 14061
     },
     {
       "id": "policy-brief-regulasi",

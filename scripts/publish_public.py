@@ -23,8 +23,10 @@ INDEX_PATH = os.path.join(PUBLIC_DIR, "index.html")
 
 PII_PATTERNS = {
     "email": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
-    "telepon_id": re.compile(r"(?:\+62|62|0)8[0-9]{7,12}"),
+    "telepon_seluler": re.compile(r"(?:\+62|62|0)8[0-9]{7,12}"),
+    "telepon_kantor": re.compile(r"\(\d{3,4}\)\s*\d{3,6}(?:[-\s]?\d{3,4})?(?!\d)"),
     "nik_16_digit": re.compile(r"\b[0-9]{16}\b"),
+    "nip_berspasi": re.compile(r"\b\d{8}[\s.]?\d{6}[\s.]?\d[\s.]?\d{3}\b"),
 }
 
 

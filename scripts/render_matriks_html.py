@@ -76,6 +76,14 @@ TEMPLATE = """<!DOCTYPE html>
   td:first-child,th:first-child{text-align:center;white-space:nowrap}
   code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:12px;color:#0f3d5c}
   em{color:var(--muted)}
+  .kartu{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);
+       border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0}
+  .kartu p{margin:4px 0;font-size:13px}
+  .kartu .kartu-judul{font-size:14px;color:var(--brand);font-weight:700;margin-bottom:6px}
+  .kartu .kartu-src{color:var(--muted);font-size:12px;border-top:1px dashed var(--line);padding-top:6px}
+  .lokus-head{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:0 6px 6px 0;
+       padding:6px 10px;margin:18px 0 6px;font-size:13px;color:var(--ink)}
+  .lokus-head .n{float:right;color:var(--muted);font-size:12px;font-weight:400}
   #totop{position:fixed;right:18px;bottom:18px;background:var(--brand);color:#fff;border:0;border-radius:50%;
        width:42px;height:42px;font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;z-index:40}
   #totop.show{display:block}
@@ -156,6 +164,7 @@ FOOTER = """
     <li><b>Sumber usulan (atomik):</b> <code>storage/processed/saran_masukan_atomik/json/sarmak_master_atomik.json</code> (__TOTAL__ butir; dari batch JSONL K/L &amp; Daerah).</li>
     <li><b>Enrichment bidang:</b> <code>scripts/enrich_sarmak_bidang.py</code> (turunan bidang_urusan; laporan <code>storage/reports/audit_derivasi_bidang_v4.md</code>). Dipanggil otomatis pasca <code>scripts/compile_master_dataset.py</code>.</li>
     <li><b>Generator Markdown:</b> <code>workspace/korespondensi-server/scripts/generate_matriks_komparasi_redline_v4.py</code> → <code>workspace/korespondensi-server/docs/matriks-komparasi-perubahan-uu23-redline.md</code>.</li>
+    <li><b>Peta presentasi strict:</b> <code>workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl</code> — struktur I/II (redline normatif) + K1–K4 (kajian), rekonsiliasi 778 = 778; record dipindah, bukan dihapus.</li>
     <li><b>Renderer HTML (berkas ini):</b> <code>scripts/render_matriks_html.py</code>.</li>
     <li><b>Publikasi:</b> <code>public/manifest.json</code> (id <code>matriks-komparasi-perubahan-uu23-redline</code>) → <code>public/assets/matriks-komparasi-perubahan-uu23-redline.html</code>, via <code>python3 scripts/publish_public.py</code>.</li>
   </ol>
@@ -187,10 +196,13 @@ def postprocess(html):
 
 
 def redact_pii(html):
-    """Redaksi PII untuk kanal publik: NIP/NIK/rekening (16+ digit), email, & telepon."""
+    """Redaksi PII untuk kanal publik: NIP/NIK/rekening (16+ digit atau berspasi),
+    email, telepon seluler, dan telepon kantor berkode area."""
     html = re.sub(r"\b\d{16,19}\b", "«NIP/NIK teredaksi»", html)
+    html = re.sub(r"\b\d{8}[\s.]?\d{6}[\s.]?\d[\s.]?\d{3}\b", "«NIP/NIK teredaksi»", html)
     html = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "«email teredaksi»", html)
     html = re.sub(r"(?<![\d/])(?:\+62|62|0)8\d{7,12}(?!\d)", "«telepon teredaksi»", html)
+    html = re.sub(r"\(\d{3,4}\)\s*\d{3,6}(?:[-\s]?\d{3,4})?(?!\d)", "«telepon teredaksi»", html)
     return html
 
 
@@ -199,9 +211,11 @@ def main():
     ap = argparse.ArgumentParser(description="Render HTML ber-navigasi untuk Matriks Komparasi UU 23/2014.")
     ap.add_argument("--no-redact", action="store_true",
                     help="Jangan redaksi PII (untuk peninjauan internal saja, bukan untuk publik).")
+    ap.add_argument("--src", default=SRC_MD, help="Markdown sumber (default: matriks terbit).")
+    ap.add_argument("--out", default=OUT_HTML, help="Berkas HTML keluaran.")
     args = ap.parse_args()
 
-    with open(SRC_MD, "r", encoding="utf-8") as f:
+    with open(args.src, "r", encoding="utf-8") as f:
         text = f.read()
 
     md = markdown.Markdown(extensions=["tables", "attr_list", "sane_lists", "toc", "md_in_html"])
@@ -222,10 +236,10 @@ def main():
             .replace("__BODY____FOOTER__", body + footer))
     if not args.no_redact:
         html = redact_pii(html)
-    os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
-    with open(OUT_HTML, "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"✅ HTML ditulis: {OUT_HTML} ({len(html)/1024:.0f} KB) | urusan={n_bagian2} | "
+    print(f"✅ HTML ditulis: {args.out} ({len(html)/1024:.0f} KB) | urusan={n_bagian2} | "
           f"baris tabel≈{n_rows} | redaksi PII={'nonaktif' if args.no_redact else 'aktif'}")
 
 

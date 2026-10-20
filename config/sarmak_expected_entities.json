@@ -31,17 +31,19 @@
       }
     },
     "02_Provinsi_Jawa_Timur_Matriks_Saran_dan_Masukan_UU_23_2014.md": {
-      "allow_missing": [
-        "Aplikasi Informatika",
-        "Manajemen Pendidikan",
-        "Kurikulum",
-        "Pendidik dan Tenaga Kependidikan",
-        "Perizinan Pendidikan",
-        "Bahasa dan Sastra"
-      ],
-      "notes": {
-        "_global": "Gap pre-existing dok 02; diparkir di luar TASK-231."
-      }
+     "allow_missing": [
+      "Aplikasi Informatika",
+      "Akreditasi",
+      "Manajemen Pendidikan",
+      "Kurikulum",
+      "Pendidik dan Tenaga Kependidikan",
+      "Perizinan Pendidikan",
+      "Bahasa dan Sastra"
+     ],
+     "notes": {
+      "_global": "Gap pre-existing dok 02; diparkir di luar TASK-231.",
+      "Akreditasi": "Baris tabel Pendidikan bernilai kosong pada kolom Pusat/Provinsi/Kab-Kota (tanpa usulan) — bukan entity loss."
+     }
     }
   }
 }

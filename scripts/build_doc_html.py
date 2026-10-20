@@ -36,7 +36,7 @@ MANIFEST = PROJECT / "manifests/dokumen_sumber.json"
 SRC_DIR = ROOT / "storage/processed/saran_masukan_atomik/markdown"
 OUT_DIR = ROOT / "storage/reports/saran_masukan_html"
 PUBLIK_DIR = ROOT / "storage/reports/saran_masukan_html_publik"
-ARSIP_SRC = ROOT / "public/assets"
+ARSIP_SRC = ROOT / "storage/reports/arsip_html_publik"
 ARSIP_DIR = ROOT / "storage/reports/arsip_html_publik"
 REVIEW_DIR = ROOT / "storage/reports/review_html_publik"
 RENDERER = PROJECT / "tools/upstream/render_matriks_html.py"
@@ -79,12 +79,14 @@ def load_sidebar():
 SB = load_sidebar()
 
 
-def sidebar_panels(all_docs, current_slug=None):
+def sidebar_panels(all_docs, current_slug=None, include_docs=True):
     """Panel menu lengkap: Dokumen (cari) · Arsip · Review."""
     doc_items = [(f"{d['slug']}.html", d["slug"], d["family"]) for d in all_docs]
     cur = f"{current_slug}.html" if current_slug else None
-    panels = [{"title": f"Dokumen ({len(all_docs)})",
-               "links": SB.links(doc_items, "/dokumen/", current=cur), "search": True}]
+    panels = []
+    if include_docs:
+        panels.append({"title": f"Dokumen ({len(all_docs)})",
+                       "links": SB.links(doc_items, "/dokumen/", current=cur), "search": True})
     arsip = SB.scan(ARSIP_SRC, "/arsip/")
     if arsip:
         n = len([p for p in ARSIP_SRC.glob("*.html") if p.name != "index.html"])
@@ -244,7 +246,10 @@ def render_doc(doc, all_docs=None, redact=False):
 </table>
 <p class="warn">Halaman statis read-only (verbatim, tanpa paraphrase). Sumber teks:
 <code>storage/processed/saran_masukan_atomik/markdown/</code>.
-{'<b>Redaksi PII aktif</b> (kanal publik).' if redact else 'Tanpa redaksi (salinan kerja internal).'}</p>"""
+{'<b>Redaksi PII aktif</b> (kanal publik).' if redact else 'Tanpa redaksi (salinan kerja internal).'}</p>
+<p class="warn">Lampiran atomik di halaman ini adalah <b>snapshot hasil ekstraksi</b>. Status kanonik
+terkini (target, bidang, label, fragmen) diverifikasi lewat <a href="/review/">Harness Review HITL</a>
+dan matriks arsip; nilainya dapat berbeda dari snapshot ini.</p>"""
 
     footer = f"""
 <footer id="jejak">
@@ -274,8 +279,10 @@ def render_doc(doc, all_docs=None, redact=False):
 
 PII_PATTERNS = {
     "NIP/NIK/rekening (16–19 digit)": re.compile(r"\b\d{16,19}\b"),
+    "NIP berspasi (18 digit)": re.compile(r"\b\d{8}[\s.]?\d{6}[\s.]?\d[\s.]?\d{3}\b"),
     "email": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
-    "telepon": re.compile(r"(?<![\d/])(?:\+62|62|0)8\d{7,12}(?!\d)"),
+    "telepon seluler": re.compile(r"(?<![\d/])(?:\+62|62|0)8\d{7,12}(?!\d)"),
+    "telepon kantor": re.compile(r"\(\d{3,4}\)\s*\d{3,6}(?:[-\s]?\d{3,4})?(?!\d)"),
 }
 
 
@@ -292,21 +299,26 @@ def write_redaksi_report(rows, path):
         "**Dasar:** keputusan #21/D4 (kanal publik) — util `redact_pii` "
         "(`tools/upstream/render_matriks_html.py`).",
         "",
-        "Pola yang diganti: NIP/NIK/rekening (16–19 digit) · email · telepon (08/+62).",
+        "Pola yang diganti: NIP/NIK/rekening (16–19 digit) · NIP berspasi · email · "
+        "telepon seluler (08/+62) · telepon kantor (kode area).",
         "Pengganti: `«NIP/NIK teredaksi»`, `«email teredaksi»`, `«telepon teredaksi»`.",
         "Klaster markdown tetap menjadi **sumber verbatim** (salinan internal tanpa redaksi).",
         "",
         f"**Total penggantian:** {total} pada {sum(1 for r in rows if sum(r['pii'].values()))} dokumen.",
         "",
-        "| Dokumen | Keluarga | NIP/NIK | Email | Telepon | Total |",
-        "| :--- | :--- | ---: | ---: | ---: | ---: |",
+        "| Dokumen | Keluarga | NIP/NIK | NIP berspasi | Email | Telp seluler | Telp kantor | Total |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for r in sorted(rows, key=lambda x: -sum(x["pii"].values())):
         p = r["pii"]
         t = sum(p.values())
         if t:
-            lines.append(f"| `{r['slug']}` | {r['family']} | "
-                         f"{p['NIP/NIK/rekening (16–19 digit)']} | {p['email']} | {p['telepon']} | {t} |")
+            lines.append(
+                f"| `{r['slug']}` | {r['family']} | "
+                f"{p.get('NIP/NIK/rekening (16–19 digit)', 0)} | "
+                f"{p.get('NIP berspasi (18 digit)', 0)} | "
+                f"{p.get('email', 0)} | {p.get('telepon seluler', 0)} | "
+                f"{p.get('telepon kantor', 0)} | {t} |")
     lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
     return total
@@ -327,7 +339,7 @@ def build_index(docs, all_docs=None):
         )
     families = sorted({d["family"] for d in docs}, key=lambda f: FAMILY_ORDER.index(f) if f in FAMILY_ORDER else 99)
     opts = "".join(f'<option value="{f}">{f}</option>' for f in families)
-    sidebar = SB.render("dokumen", sidebar_panels(all_docs))
+    sidebar = SB.render("dokumen", sidebar_panels(all_docs, include_docs=False))
     return (INDEX_TEMPLATE
             .replace("__SB_CSS__", SB.CSS)
             .replace("__SB_JS__", SB.JS)
@@ -522,6 +534,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);
     border-radius:8px;padding:4px 10px;min-width:240px}
   .search input{border:0;background:transparent;outline:none;font-size:13px;width:100%;color:var(--ink)}
+  .qcount{color:var(--muted);font-size:11.5px;white-space:nowrap}
   .layout{display:flex;align-items:flex-start}
   __SB_CSS__
   main#doc{flex:1;min-width:0;padding:22px 26px 120px;max-width:1100px}
@@ -567,7 +580,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <h1>__HEADING__</h1>
   <span class="meta">__META__</span>
   <span class="grow"></span>
-  <label class="search"><input id="q" type="search" placeholder="Saring daftar isi…"></label>
+  <label class="search"><input id="q" type="search" placeholder="Cari judul / baris tabel…" aria-label="Cari judul atau baris tabel"><span id="qcount" class="qcount"></span></label>
 </header>
 <div class="layout">
   __SIDEBAR__
@@ -577,15 +590,36 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <script>
 (function(){
   var q=document.getElementById('q');
+  var badge=document.getElementById('qcount');
+  var toc=document.querySelector('#sbnav .sb-toc');
+  var tocPanel=toc?toc.closest('details'):null;
+  var rows=[].slice.call(document.querySelectorAll('main#doc table:not(.info) tbody tr'));
+  var blocks=[].slice.call(document.querySelectorAll('main#doc p, main#doc li, main#doc pre, main#doc blockquote'));
+  var jumped=false;
   function filter(){
     var s=(q.value||'').trim().toLowerCase();
+    var nt=0, nr=0, nb=0;
     document.querySelectorAll('#sbnav .sb-toc a').forEach(function(a){
-      a.classList.toggle('hidden', !!s && a.textContent.toLowerCase().indexOf(s)<0);
+      var hit=!s||a.textContent.toLowerCase().indexOf(s)>-1;
+      a.classList.toggle('hidden', !hit); if(hit) nt++;
     });
+    rows.forEach(function(tr){
+      var hit=!s||tr.innerText.toLowerCase().indexOf(s)>-1;
+      tr.classList.toggle('hidden', !hit); if(hit) nr++;
+    });
+    blocks.forEach(function(el){
+      var hit=!s||el.innerText.toLowerCase().indexOf(s)>-1;
+      el.classList.toggle('hidden', !hit); if(hit) nb++;
+    });
+    if(!s){ if(badge) badge.textContent=''; jumped=false; return; }
+    if(badge) badge.textContent = (nt||nr||nb) ? (nt+' judul · '+nr+' baris · '+nb+' blok') : 'tidak ada hasil';
+    if(tocPanel && !jumped){ tocPanel.open=true; tocPanel.scrollIntoView({block:'nearest'}); jumped=true; }
   }
-  q&&q.addEventListener('input', filter);
+  if(q){ q.addEventListener('input', filter); }
   document.addEventListener('keydown', function(e){
+    if(!q) return;
     if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}
+    if(e.key==='Escape'&&document.activeElement===q){q.value='';filter();q.blur();}
   });
   var links=[].slice.call(document.querySelectorAll('#sbnav .sb-toc a'));
   var map={}; links.forEach(function(a){var id=a.getAttribute('href').slice(1); if(id) map[id]=a;});
