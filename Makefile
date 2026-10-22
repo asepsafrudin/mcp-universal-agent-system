@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval
+.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval test-bagian-i
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -28,6 +28,7 @@ help:
 	@echo "  make tasks-check    - Verify tasks manifest matches task files on disk"
 	@echo "  make global-rules-check - Verify global Antigravity config (~/.gemini) matches repo source"
 	@echo "  make test-uu23-parity   - Verify UU 23/2014 relational baseline parity with kanonik JSON"
+	@echo "  make test-bagian-i      - Gate bertingkat Bagian I (FAIL blokir, WARN telaah)"
 	@echo "  make test-pgvector-retrieval - Verify pgvector index hygiene, zero-result, recall, isolation, consumer runtime"
 	@echo "  make antigravity-verify - Bukti injeksi rules + audit skill Antigravity (mesin-lokal)"
 	@echo ""
@@ -54,9 +55,14 @@ test:
 	@echo "Running unit tests..."
 	$(PYTHON) -m pytest shared/tests/ servers/ -q
 
+# Gate Bagian I (TASK-262 fase 3): strict = FAIL memblokir + WARN baru di luar baseline memblokir.
+test-bagian-i:
+	$(PYTHON) workspace/evaluasi-uu23-2014/scripts/validate_bagian_i.py --mode strict \
+		--baseline storage/reports/bagian_i_gate_baseline.json
+
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint test hooks-check tasks-check global-rules-check test-uu23-parity test-pgvector-retrieval
-	@echo "Gate OK: lint + tests + hooks + tasks + global-rules + uu23-parity + pgvector-retrieval passed."
+gate: lint test hooks-check tasks-check global-rules-check test-uu23-parity test-pgvector-retrieval test-bagian-i
+	@echo "Gate OK: lint + tests + hooks + tasks + global-rules + uu23-parity + pgvector-retrieval + bagian-i passed."
 
 # Verify Command Code hooks: config drift-test + offline behavior test
 hooks-check:

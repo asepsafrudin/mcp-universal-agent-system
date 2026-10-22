@@ -74,13 +74,63 @@ TEMPLATE = """<!DOCTYPE html>
   tbody tr:nth-child(even){background:#fbfcfe}
   tbody tr:hover{background:var(--hover)}
   td:first-child,th:first-child{text-align:center;white-space:nowrap}
-  code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:12px;color:#0f3d5c}
+  code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:12px;color:#0f3d5c;overflow-wrap:anywhere}
   em{color:var(--muted)}
-  .kartu{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);
-       border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0}
-  .kartu p{margin:4px 0;font-size:13px}
-  .kartu .kartu-judul{font-size:14px;color:var(--brand);font-weight:700;margin-bottom:6px}
-  .kartu .kartu-src{color:var(--muted);font-size:12px;border-top:1px dashed var(--line);padding-top:6px}
+  .k1-table{table-layout:fixed;min-width:1180px;width:100%}
+  .k1-table th:nth-child(1){width:7%}
+  .k1-table th:nth-child(2){width:15%}
+  .k1-table th:nth-child(3){width:26%}
+  .k1-table th:nth-child(4){width:34%}
+  .k1-table th:nth-child(5){width:18%}
+  .k1-table td{font-size:12.5px;overflow-wrap:anywhere}
+  .k1-table td:first-child{white-space:normal}
+  .k1-table tr{break-inside:avoid}
+  details.kutipan{display:block}
+  details.kutipan summary{cursor:pointer;color:var(--brand);list-style:none}
+  details.kutipan summary::-webkit-details-marker{display:none}
+  details.kutipan summary::before{content:"▸ ";color:var(--muted)}
+  details.kutipan[open] summary::before{content:"▾ "}
+  details.kutipan .kutipan-full{display:block;margin-top:5px;padding:6px 8px;background:var(--bg);
+       border-left:2px solid var(--line);border-radius:4px}
+  a.ref-internal{color:var(--brand);text-decoration:underline dotted;text-underline-offset:2px}
+  a.ref-internal:hover{background:var(--brand-soft)}
+  [id^="i-"], [id^="ii-"]{scroll-margin-top:72px}
+  tr.baris-target td{background:#fff3cd !important;box-shadow:inset 0 0 0 2px var(--brand);
+       transition:background .3s ease}
+  .k1-no{display:block;font-weight:700;color:var(--brand);font-size:13px}
+  .k1-badge{display:inline-block;margin-top:5px;background:#fff4e5;color:#8a5a00;border:1px solid #f0d9b5;
+       border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:600;white-space:normal;
+       text-align:center;line-height:1.25}
+  .k1-reason{display:block;margin-top:5px;color:var(--muted);font-size:10.5px;overflow-wrap:anywhere}
+  .k1-kode{display:inline-block;background:#eef2f7;color:#0f3d5c;border-radius:4px;padding:0 5px;
+       font-weight:700;font-size:11px}
+  .k1-lokus b{display:block;margin-top:4px;font-size:12px;line-height:1.35}
+  .k1-pasal{color:var(--brand);font-weight:600;margin-top:4px}
+  .k1-sub-label{color:var(--muted);margin-top:4px;font-size:11.5px}
+  .k1-status{display:inline-block;margin-top:6px;border:1px dashed var(--line);border-radius:999px;
+       padding:0 6px;font-size:10.5px;color:var(--muted)}
+  .k1-tipe{display:inline-block;margin-top:5px;background:#eef2f7;color:#3b4452;border-radius:999px;
+       padding:0 6px;font-size:10.5px}
+  .k1-sub{margin-bottom:8px;border-left:2px solid var(--line);padding-left:7px}
+  .k1-sub>b{font-size:11.5px;color:var(--ink)}
+  .k1-tier{font-size:11.5px;margin:2px 0;line-height:1.4}
+  .k1-tier-n{display:inline-block;min-width:82px;font-weight:600;color:var(--muted)}
+  .k1-tier.k1-target{background:#eef7ee;border-radius:4px;padding:1px 4px}
+  .k1-target .k1-tier-n{color:#1f6b2d}
+  .kajian-table th:nth-child(1){width:8%}
+  .kajian-table th:nth-child(2){width:18%}
+  .kajian-table th:nth-child(3){width:24%}
+  .kajian-table th:nth-child(4){width:32%}
+  .kajian-table th:nth-child(5){width:18%}
+  .k1-pasal-teks{font-size:11.5px;line-height:1.5}
+  .k1-subsum{color:var(--muted);font-size:11px;margin:1px 0 3px}
+  .k1-void{color:#8a5a00;background:#fff8e6;border-radius:4px;padding:0 5px;font-size:11px}
+  .k1-details,.k1-asli{margin-top:4px}
+  .k1-details summary{cursor:pointer;color:var(--brand);font-size:11px}
+  .k1-asli summary{cursor:pointer;color:var(--brand);font-size:11.5px;font-weight:600}
+  .k1-kolom{white-space:pre-wrap;font-size:11.5px}
+  .k1-src-line{margin:2px 0;font-size:11.5px}
+  .k1-id{font-size:10.5px}
   .lokus-head{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:0 6px 6px 0;
        padding:6px 10px;margin:18px 0 6px;font-size:13px;color:var(--ink)}
   .lokus-head .n{float:right;color:var(--muted);font-size:12px;font-weight:400}
@@ -88,6 +138,16 @@ TEMPLATE = """<!DOCTYPE html>
        width:42px;height:42px;font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;z-index:40}
   #totop.show{display:block}
   .hidden{display:none !important}
+  @media (max-width:1180px){
+    .k1-table{min-width:0;width:100%;table-layout:auto}
+    .k1-table thead{display:none}
+    .k1-table tbody{display:block;width:100%}
+    .k1-table tbody tr{display:block;width:100%;border:1px solid var(--line);border-radius:8px;
+       margin:10px 0;padding:8px 10px;background:var(--panel)}
+    .k1-table td{display:block;width:auto;max-width:100%;border:0;padding:5px 2px}
+    .k1-table td::before{content:attr(data-label);display:block;font-weight:700;color:var(--brand);
+       font-size:10.5px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:3px}
+  }
   @media (max-width:900px){
     nav#toc{display:none} main#doc{padding:16px}
     thead th{position:static}
@@ -96,6 +156,9 @@ TEMPLATE = """<!DOCTYPE html>
     header.topbar,nav#toc,#totop{display:none}
     main#doc{padding:0;max-width:none} .tablewrap{border:0;overflow:visible}
     thead th{position:static}
+    .k1-table{min-width:0;table-layout:auto}
+    details{display:block}
+    details>summary{list-style:none}
   }
 </style>
 </head>
@@ -150,6 +213,19 @@ TEMPLATE = """<!DOCTYPE html>
   var top=document.getElementById('totop');
   window.addEventListener('scroll', function(){ top.classList.toggle('show', window.scrollY>500); });
   top.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+
+  function sorotTarget(){
+    var id=decodeURIComponent((location.hash||'').slice(1)); if(!id) return;
+    var el=document.getElementById(id); if(!el) return;
+    var tr=el.closest('tr')||el;
+    tr.classList.add('baris-target');
+    setTimeout(function(){ tr.classList.remove('baris-target'); }, 2600);
+  }
+  window.addEventListener('hashchange', sorotTarget);
+  document.querySelectorAll('a.ref-internal').forEach(function(a){
+    a.addEventListener('click', function(){ setTimeout(sorotTarget, 60); });
+  });
+  if(location.hash) sorotTarget();
 })();
 </script>
 </body>
@@ -158,6 +234,7 @@ TEMPLATE = """<!DOCTYPE html>
 
 
 FOOTER = """
+<!-- INTERNAL-ONLY-START -->
 <footer id="jejak" style="margin-top:44px;padding-top:16px;border-top:2px solid #e3e7ee;color:#5b6472;font-size:12.5px">
   <h3 style="color:#1b4965;margin:0 0 8px">🧭 Jejak Dokumentasi &amp; Pipeline (untuk agen lain)</h3>
   <ol style="margin:6px 0 10px;padding-left:20px;line-height:1.7">
@@ -172,6 +249,7 @@ FOOTER = """
   <p style="margin:4px 0"><b>Rute baca:</b> dari <code>public/index.html</code> → <code>assets/matriks-komparasi-perubahan-uu23-redline.html</code>. <b>Dokumentasi pipeline lengkap:</b> <code>workspace/korespondensi-server/docs/PIPELINE_MATRIKS_KOMPARASI_REDLINE.md</code>.</p>
   <p style="margin:4px 0"><b>Digenerate:</b> __WHEN__ · Dokumen sumber __SRCLINES__ baris · Rekonsiliasi zero-entity-loss.</p>
 </footer>
+<!-- INTERNAL-ONLY-END -->
 """
 
 
@@ -192,7 +270,7 @@ def build_toc(toc_tokens):
 
 def postprocess(html):
     """Bungkus setiap <table> dalam .tablewrap agar bisa digulir horizontal."""
-    return re.sub(r"(<table>)", r'<div class="tablewrap">\1', html).replace("</table>", "</table></div>")
+    return re.sub(r"(<table\b[^>]*>)", r'<div class="tablewrap">\1', html).replace("</table>", "</table></div>")
 
 
 def redact_pii(html):
@@ -225,7 +303,7 @@ def main():
 
     n_bagian2 = len(re.findall(r"^#### <a id='huruf", text, re.M))
     n_rows = body.count("<tr>")
-    ids = set(re.findall(r"`ID: (SARM-[^`]+)`", text))
+    ids = set(re.findall(r"ID: (SARM-[A-Z0-9\-]+)", text))
     footer = (FOOTER.replace("__TOTAL__", str(len(ids) or "-"))
               .replace("__SRCLINES__", str(len(text.splitlines())))
               .replace("__WHEN__", f"{datetime.datetime.now():%Y-%m-%d %H:%M}"))

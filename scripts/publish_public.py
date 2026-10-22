@@ -29,6 +29,21 @@ PII_PATTERNS = {
     "nip_berspasi": re.compile(r"\b\d{8}[\s.]?\d{6}[\s.]?\d[\s.]?\d{3}\b"),
 }
 
+INTERNAL_BLOCK_RE = re.compile(
+    r"<!--\s*INTERNAL-ONLY-START\s*-->.*?<!--\s*INTERNAL-ONLY-END\s*-->\s*", re.S)
+
+
+def copy_for_public(src, dst):
+    """Salin artefak; untuk HTML buang blok internal (footer pipeline)."""
+    if dst.lower().endswith((".html", ".htm")):
+        with open(src, "r", encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        text = INTERNAL_BLOCK_RE.sub("", text)
+        with open(dst, "w", encoding="utf-8") as f:
+            f.write(text)
+    else:
+        shutil.copyfile(src, dst)
+
 
 def load_manifest():
     with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
@@ -46,7 +61,7 @@ def publish_assets(manifest):
         if item.get("publish_to"):
             dst = os.path.join(PUBLIC_DIR, item["publish_to"])
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(src, dst)
+            copy_for_public(src, dst)
             item["_href"] = item["publish_to"]
         else:
             item["_href"] = os.path.relpath(src, PUBLIC_DIR)
