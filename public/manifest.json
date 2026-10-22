@@ -1,6 +1,6 @@
 {
   "_version": "1.0.8",
-  "_updated": "2026-10-21",
+  "_updated": "2026-10-22",
   "_note": "Registry materi publik (keluar). Ini SUMBER KEBENARAN daftar artefak yang boleh tampil ke pihak luar. Setiap artefak publik WAJIB terdaftar di sini. Jangan menaruh data pribadi di folder public/.",
   "items": [
     {
@@ -34,7 +34,7 @@
     {
       "id": "matriks-komparasi-perubahan-uu23-redline",
       "title": "Matriks Komparasi Perubahan UU 23/2014 (Sanding Redline v4)",
-      "summary": "Struktur strict TASK-238 (diperbarui TASK-258/259/260/261/262): redline normatif I (83) + II (224) dan kajian K1 (75) + K2 (196) + K3 (99) + K4 (101) = 778 butir aktif (791 total; 4 DIGABUNG, 9 fragmen). Kutipan panjang dapat diekspand; rujukan internal tertaut dan menyorot baris tujuan; bernavigasi sidebar TOC + pencarian baris.",
+      "summary": "Struktur strict TASK-238 (diperbarui TASK-258/259/260/261/262/263): redline normatif I (83) + II (224) dan kajian K1 (75) + K2 (196) + K3 (99) + K4 (101) = 778 butir aktif (791 total; 4 DIGABUNG, 9 fragmen). Naskah hukum dirapikan: soft-wrap ekstraksi disambung, hierarki ayat/huruf/angka ber-indentasi menggantung, teks redline dipertahankan; kutipan panjang dapat diekspand dan rujukan internal tertaut.",
       "type": "html",
       "source": "storage/reports/matriks-komparasi-perubahan-uu23-redline.html",
       "publish_to": "assets/matriks-komparasi-perubahan-uu23-redline.html",
@@ -46,8 +46,8 @@
         "redline",
         "atomik"
       ],
-      "sha256": "c1e353737b7fcb5eec5ef3c29a93b859d208959e6371e29f4a14da274bf15138",
-      "bytes": 2492831
+      "sha256": "976889e6232d15d7925f3a1d7c72cb25b33b90ed543093d2233406c7cea911f3",
+      "bytes": 3506619
     },
     {
       "id": "metadata-zona1-sarm-daerah-07",

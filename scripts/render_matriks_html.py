@@ -128,7 +128,33 @@ TEMPLATE = """<!DOCTYPE html>
   .k1-details,.k1-asli{margin-top:4px}
   .k1-details summary{cursor:pointer;color:var(--brand);font-size:11px}
   .k1-asli summary{cursor:pointer;color:var(--brand);font-size:11.5px;font-weight:600}
-  .k1-kolom{white-space:pre-wrap;font-size:11.5px}
+  .k1-kolom{white-space:normal;font-size:11.5px}
+  /* Naskah hukum: paragraf menggantung bertingkat (Word-like typography) */
+  td .nk{display:block;text-align:left;hyphens:auto;
+       overflow-wrap:break-word;line-height:1.62;margin:0 0 .34em;padding-left:0;text-indent:0}
+  td .nk:last-child{margin-bottom:0}
+  /* Daftar: marker & isi di dua kolom grid agar baris lanjutan segaris vertikal */
+  td .nk-list{display:grid;grid-template-columns:2.4em minmax(0,1fr);column-gap:.4em;
+       align-items:start;padding-left:0;text-indent:0}
+  td .nk-list.nk-l1{padding-left:1.9em}
+  td .nk-list.nk-l2{padding-left:3.8em}
+  td .nk-list.nk-l3{padding-left:5.7em}
+  td .nk-list.nk-l4{padding-left:7.6em}
+  td .nk-marker{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td .nk-body{min-width:0}
+  td .nk-aktor{grid-template-columns:7.2em minmax(0,1fr)}
+  td .nk-aktor .nk-marker{text-align:left;white-space:normal;font-weight:600}
+  td .nk-aktor.nk-aktor-long{grid-template-columns:minmax(0,1fr)}
+  td .nk-aktor.nk-aktor-long .nk-marker{margin-bottom:.12em}
+  td .nk-bab,td .nk-bagian,td .nk-paragraf,td .nk-pasal,td .nk-judul{
+       text-align:center;text-indent:0;padding-left:0;font-weight:700;margin:.75em 0 .4em}
+  td .nk-bab{font-size:13px;letter-spacing:.02em}
+  td .nk-pasal{font-size:13px}
+  td .nk-paragraf,td .nk-bagian{font-style:italic}
+  td .nk-teks{text-indent:0}
+  td .nk-label{text-indent:0;padding-left:0;text-align:left;margin-top:.5em}
+  td .nk-label strong{font-weight:600}
+  td .nk sup,td .nk sub{font-size:75%;line-height:0}
   .k1-src-line{margin:2px 0;font-size:11.5px}
   .k1-id{font-size:10.5px}
   .lokus-head{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:0 6px 6px 0;
@@ -147,6 +173,11 @@ TEMPLATE = """<!DOCTYPE html>
     .k1-table td{display:block;width:auto;max-width:100%;border:0;padding:5px 2px}
     .k1-table td::before{content:attr(data-label);display:block;font-weight:700;color:var(--brand);
        font-size:10.5px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:3px}
+    td .nk-list{grid-template-columns:2em minmax(0,1fr)}
+    td .nk-list.nk-l1{padding-left:1.2em}
+    td .nk-list.nk-l2{padding-left:2.4em}
+    td .nk-list.nk-l3{padding-left:3.4em}
+    td .nk-list.nk-l4{padding-left:4.4em}
   }
   @media (max-width:900px){
     nav#toc{display:none} main#doc{padding:16px}
@@ -159,6 +190,8 @@ TEMPLATE = """<!DOCTYPE html>
     .k1-table{min-width:0;table-layout:auto}
     details{display:block}
     details>summary{list-style:none}
+    td .nk{orphans:3;widows:3;break-inside:avoid}
+    tr{break-inside:avoid}
   }
 </style>
 </head>

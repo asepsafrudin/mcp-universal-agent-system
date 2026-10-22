@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-21T00:00:00+07:00",
+  "last_updated": "2026-10-22T12:19:55+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -148,7 +148,7 @@
     },
     {
       "id": "TASK-253",
-      "title": "TASK-253: Lokus Klaster Ekonomi Digital (Kemenko Perekonomian)",
+      "title": "TASK-253: Lokus Klaster \"Ekonomi Digital\" (Kemenko Perekonomian)",
       "file": "tasks/01_active/TASK-253-lokus-ekonomi-digital.md",
       "progress": "13-005/006/007 → lokus Kominfo (LOKUS_INFERENSI); K2 121 · K4 101 · 778; pytest 33; menunggu verifikasi owner"
     },
@@ -199,6 +199,12 @@
       "title": "TASK-261: Renderer — Kutipan Ekspand & Tautan Rujukan Internal",
       "file": "tasks/01_active/TASK-261-renderer-kutipan-dan-rujukan.md",
       "progress": "102 kutipan dapat diekspand · jangkar i-/ii- · rujukan 08-026 → 08-003 · 50 tes; terbit"
+    },
+    {
+      "id": "TASK-263",
+      "title": "TASK-263: Rapikan Naskah Matriks — Reflow, Hierarki, dan Hanging Indent",
+      "file": "tasks/01_active/TASK-263-rapikan-naskah-hierarki-html.md",
+      "progress": ""
     }
   ],
   "backlog_tasks": [
