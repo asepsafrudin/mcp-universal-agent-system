@@ -295,7 +295,7 @@
       "service": "evaluasi-uu23-serve",
       "owner": "aseps",
       "path": "/home/aseps/MCP/workspace/evaluasi-uu23-2014/serve/serve_reports.py",
-      "description": "Kanal baca statis read-only proyek Evaluasi UU 23 2014 (saran/masukan + arsip teredaksi + harness review). Bind 0.0.0.0."
+      "description": "Kanal baca proyek Evaluasi UU 23 2014. `/` = peta substansi pengguna akhir (data live; drill-down `/api/usulan`, detail `/api/usulan/{id}`), `/internal` = dashboard QA internal, plus dokumen/arsip/review teredaksi. Hanya berkas HTML yang disajikan (PDF sumber & openapi diblokir). Bind 0.0.0.0."
     },
     {
       "port": 42215,
