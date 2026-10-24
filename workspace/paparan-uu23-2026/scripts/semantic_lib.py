@@ -12,10 +12,20 @@ import re
 import unicodedata
 from difflib import SequenceMatcher
 
-NUMBER_RE = re.compile(r"\d{1,4}(?:[.,]\d+)?")
+NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
+URL_RE = re.compile(
+    r"\b(?:https?://|www\.)?[\w.-]+\.(?:com|co\.id|go\.id|or\.id|ac\.id|net|org|id)/\S+",
+    re.IGNORECASE,
+)
 YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 LEGAL_RE = re.compile(r"\bUU\s+(?:Nomor|No\.?)\s*\d{1,3}\s+Tahun\s+\d{4}", re.IGNORECASE)
 PASAL_RE = re.compile(r"\bPasal\s+\d{1,3}[A-Z]?(?:\s+ayat\s*\(\d+\))?", re.IGNORECASE)
+LEGAL_REF_RE = re.compile(
+    r"\b(?:UU|Perppu|PP|Perpres|Permenko(?:\s+Polkam)?)\s+(?:No\.?|Nomor)?\s*\d{1,3}"
+    r"\s*(?:Tahun\s*\d{4}|/\s*\d{4})",
+    re.IGNORECASE,
+)
+PASAL_CITE_RE = re.compile(r"\bPasal\s+\d{1,3}[A-Z]?", re.IGNORECASE)
 DOCNUM_RE = re.compile(r"\b(?:[A-Z]{1,5}[-.]?\d{1,4}|\d{1,4}(?:\.\d{1,4}){1,4})/[A-Za-z0-9][\w./-]{3,}")
 LIST_RE = re.compile(r"^\s*(\d{1,2})\.\s+\S")
 QUOTE_ARTIFACT_RE = re.compile(r"[|*#<>]")
@@ -140,7 +150,16 @@ def normalize_number(token: str) -> str:
 
 
 def extract_numbers(text: str) -> set[str]:
-    return {normalize_number(m.group(0)) for m in NUMBER_RE.finditer(text or "")}
+    cleaned = URL_RE.sub(" ", text or "")
+    return {normalize_number(m.group(0)) for m in NUMBER_RE.finditer(cleaned)}
+
+
+def extract_content_numbers(text: str) -> set[str]:
+    """Angka isi kartu: rujukan hukum (UU/Pasal) tidak dihitung sebagai data."""
+    cleaned = URL_RE.sub(" ", text or "")
+    cleaned = LEGAL_REF_RE.sub(" ", cleaned)
+    cleaned = PASAL_CITE_RE.sub(" ", cleaned)
+    return {normalize_number(m.group(0)) for m in NUMBER_RE.finditer(cleaned)}
 
 
 def list_lengths(page_text: str) -> list[int]:
@@ -229,7 +248,7 @@ def verify_card(card: dict, page_text: str, slug: str | None = None,
     page_refs = extract_refs(page_text)
     text = card_text(card)
 
-    for number in extract_numbers(text):
+    for number in extract_content_numbers(text):
         if number not in allowed:
             findings.append({"gate": "semantic_number", "severity": "WARNING",
                              "message": f"angka '{number}' tidak ada di halaman/daftar"})

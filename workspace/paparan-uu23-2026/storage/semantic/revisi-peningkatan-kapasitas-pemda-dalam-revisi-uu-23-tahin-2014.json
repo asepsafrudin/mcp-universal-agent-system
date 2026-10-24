@@ -782,22 +782,11 @@
           "Law Enforcement yang lemah atas pelanggaran manajemen ASN khususnya oleh Pembina Kepegawaian."
         ]
       },
-      "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '23' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2014' tidak ada di halaman/daftar"
-        }
-      ],
+      "findings": [],
       "engine": "qwen2.5-vl-7b (pilot)",
       "endpoint": "qi2tml56v6cf1p",
       "ts": "2026-10-24T10:03:16",
-      "status_verifikasi": "draft"
+      "status_verifikasi": "terverifikasi"
     },
     "30": {
       "card": {
@@ -819,22 +808,11 @@
         "anomali": [],
         "confidence": 1
       },
-      "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '23' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2014' tidak ada di halaman/daftar"
-        }
-      ],
+      "findings": [],
       "engine": "qwen2.5-vl-7b (pilot)",
       "endpoint": "qi2tml56v6cf1p",
       "ts": "2026-10-24T10:03:22",
-      "status_verifikasi": "draft"
+      "status_verifikasi": "terverifikasi"
     },
     "31": {
       "card": {
@@ -890,16 +868,6 @@
         ]
       },
       "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '23' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2014' tidak ada di halaman/daftar"
-        },
         {
           "gate": "semantic_quote",
           "severity": "INFO",

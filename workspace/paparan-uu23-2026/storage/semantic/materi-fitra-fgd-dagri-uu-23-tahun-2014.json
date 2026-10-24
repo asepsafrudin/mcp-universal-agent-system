@@ -216,17 +216,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '148' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
           "message": "angka '274' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '562' tidak ada di halaman/daftar"
+          "message": "angka '479' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
@@ -236,7 +231,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '479' tidak ada di halaman/daftar"
+          "message": "angka '562' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '148' tidak ada di halaman/daftar"
         }
       ],
       "engine": "qwen2.5-vl-7b (pilot)",
@@ -348,7 +348,27 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
+          "message": "angka '353912' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '11682' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '254075' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
           "message": "angka '5967' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '851004' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
@@ -363,32 +383,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '254075' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '11682' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '353912' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
           "message": "angka '147' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
           "message": "angka '48' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '851004' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_quote",

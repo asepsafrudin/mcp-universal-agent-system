@@ -20,6 +20,19 @@ def test_verify_card_menolak_angka_di_luar_halaman():
     assert not any("19" in f["message"] for f in findings)
 
 
+def test_extract_numbers_lima_digit_dan_url():
+    assert sl.extract_numbers("42.000 dan 16000") == {"42000", "16000"}
+    assert sl.extract_numbers("print.kompas.com/baca/2015/11/09") == set()
+
+
+def test_extract_content_numbers_mengabaikan_rujukan_hukum():
+    numbers = sl.extract_content_numbers("UU 23/2014 dan Pasal 158 ayat (1)")
+    assert "2014" not in numbers
+    assert "158" not in numbers
+    assert sl.extract_content_numbers("tahun 2014") == {"2014"}
+    assert sl.extract_numbers("UU 23/2014") == {"23", "2014"}
+
+
 def test_verify_card_kutipan_harus_verbatim():
     ok = sl.verify_card({"kutipan": ["19 K/L dan 15 Pemda"]}, PAGE)
     assert not [f for f in ok if f["gate"] == "semantic_quote"]

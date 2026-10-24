@@ -137,22 +137,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '2787' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
           "message": "angka '19' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '1750' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '8' tidak ada di halaman/daftar"
+          "message": "angka '2787' tidak ada di halaman/daftar"
         }
       ],
       "engine": "qwen2.5-vl-7b (pilot)",

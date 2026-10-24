@@ -1,6 +1,6 @@
 # Validasi Rujukan Hukum
 
-Dibuat: 2026-10-24T14:53:40
+Dibuat: 2026-10-24T15:13:30
 
 Mesin: `legal_citations` (parser sitasi → atribusi → resolver).
 ERROR = pasal tidak ada pada hukum yang pasti; WARNING = hukum belum terdaftar,

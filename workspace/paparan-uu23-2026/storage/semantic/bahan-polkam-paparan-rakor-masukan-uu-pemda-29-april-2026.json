@@ -273,27 +273,11 @@
           "Ketergantungan tinggi pada dana transfer pusat (TKD). Kontribusi PAD kecil dan struktur belanja didominasi belanja pegawai."
         ]
       },
-      "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '4200' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '1600' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '0' tidak ada di halaman/daftar"
-        }
-      ],
+      "findings": [],
       "engine": "qwen2.5-vl-7b (pilot)",
       "endpoint": "qi2tml56v6cf1p",
       "ts": "2026-10-24T09:43:43",
-      "status_verifikasi": "draft"
+      "status_verifikasi": "terverifikasi"
     },
     "9": {
       "card": {

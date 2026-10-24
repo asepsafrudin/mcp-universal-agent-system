@@ -45,6 +45,8 @@ $V scripts/build_legal_registry.py              # registry hukum (UU 23, UUD 194
 $V scripts/build_semantic_seed.py --only <slug> # seed L3 per halaman (deterministik)
 $V scripts/run_semantic.py --only <slug> --pages 4,5,8 --endpoint <id>  # kartu L3 (model)
 $V scripts/run_semantic.py --merge-only         # gabung anomali deterministik, tanpa model
+$V scripts/build_l3_digest.py                   # digest L3 (status terverifikasi/draft)
+$V scripts/build_number_review.py               # antrean review angka L3 (report-only)
 $V scripts/build_index.py               # INDEX.md + indeks per dokumen (dari normalized)
 $V scripts/verify_output.py             # verifikasi silang manifest/INDEX/verdict
 $V scripts/build_page_diff_html.py      # diff per halaman (storage/diff/)

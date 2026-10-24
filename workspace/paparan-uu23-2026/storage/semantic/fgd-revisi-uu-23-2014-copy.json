@@ -388,12 +388,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '2016' tidak ada di halaman/daftar"
+          "message": "angka '2018' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '2018' tidak ada di halaman/daftar"
+          "message": "angka '2019' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
@@ -408,7 +408,7 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '2019' tidak ada di halaman/daftar"
+          "message": "angka '2016' tidak ada di halaman/daftar"
         }
       ],
       "engine": "qwen2.5-vl-7b (pilot)",
@@ -469,12 +469,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '1700' tidak ada di halaman/daftar"
+          "message": "angka '9016' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '9016' tidak ada di halaman/daftar"
+          "message": "angka '1700' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
@@ -602,36 +602,6 @@
       },
       "findings": [
         {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '11' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '23' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2015' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2004' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2014' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '0' tidak ada di halaman/daftar"
-        },
-        {
           "gate": "semantic_quote",
           "severity": "INFO",
           "code": "KUTIPAN_PARAFRASE",
@@ -681,7 +651,7 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '2025' tidak ada di halaman/daftar"
+          "message": "angka '2024' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
@@ -691,7 +661,7 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '2024' tidak ada di halaman/daftar"
+          "message": "angka '2025' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",

@@ -456,12 +456,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '1.4' tidak ada di halaman/daftar"
+          "message": "angka '1.6' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '1.6' tidak ada di halaman/daftar"
+          "message": "angka '1.4' tidak ada di halaman/daftar"
         }
       ],
       "engine": "qwen2.5-vl-7b (pilot)",
@@ -525,16 +525,6 @@
         ]
       },
       "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '23' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2014' tidak ada di halaman/daftar"
-        },
         {
           "gate": "semantic_quote",
           "severity": "INFO",

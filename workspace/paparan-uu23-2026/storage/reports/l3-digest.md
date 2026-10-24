@@ -314,7 +314,6 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - 15,7: Ranperda yang selaras dengan kebijakan nasional
   - 42000: Regulasi
   - 16000: Perda
-- Temuan: 0 ERROR, 3 WARNING
 
 ### hlm 9 — Detail Isu Strategis Perubahan Regulasi Sektoral 01
 - Inti: Beberapa ketentuan dalam UU Nomor 23 Tahun 2014 telah mengalami perubahan atau penyesuaian melalui berbagai undang-undang sektoral baru.
@@ -656,7 +655,7 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - Ditjen Otda berkollaborasi dengan Ditjen Bina Bangda
   - Inventarisasi masukan dan Saran serta pembahasan pembagian urusan pemerintahan
   - Merumuskan Perubahan Pasal/Lampiran Pembagian Urusan pemerintahan
-- Temuan: 0 ERROR, 3 WARNING
+- Temuan: 0 ERROR, 2 WARNING
 - Parafrase: 2 (bukan kutipan verbatim)
 
 ### hlm 21 — Tujuan dan Output Kegiatan
@@ -1001,7 +1000,7 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - [Abuse of Power regime] memuluskan proses politik yang lebih luas
   - [Kemandirian lokal lemah (tidak prioritas)] Otda menjadi mati sempurna di-intervensi dari hulu hilir bahkan melalui Oligarki meski ekonomi tumbuh dan terdapat dampak positif Pembangunan.
   - [Bad governance] Pebisnis lokal dan nasional tumbuh terutama yang dekat politisi nasional dan lokal.
-- Temuan: 0 ERROR, 6 WARNING
+- Temuan: 0 ERROR, 0 WARNING
 - Parafrase: 2 (bukan kutipan verbatim)
 
 ### hlm 16 — lanjutan
@@ -1586,7 +1585,7 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - 278.7: Jumlah penduduk NKRI
   - 1340: Jumlah suku bangsa di NKRI
   - 245: Jumlah aliran kepercayaan di NKRI
-- Temuan: 0 ERROR, 4 WARNING
+- Temuan: 0 ERROR, 2 WARNING
 
 ### hlm 5 — TANTANGAN PELAKSANAAN DESENTRALISASI DI INDONESIA
 - Inti: Kemampuan fiskal daerah masih rendah dan terbatas.
@@ -1720,7 +1719,6 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - 15,7: Ranperda yang selaras dengan kebijakan nasional
   - 42000: Regulasi
   - 16000: Perda
-- Temuan: 0 ERROR, 3 WARNING
 
 ### hlm 9 — Detail Isu Strategis 01 Perubahan Regulasi Sektoral
 - Inti: Beberapa ketentuan dalam UU Nomor 23 Tahun 2014 telah mengalami perubahan atau penyesuaian melalui berbagai undang-undang sektoral baru.
@@ -2379,7 +2377,6 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - Career Planning dan Career Development yang kurang jelas bagi ASN
   - Remunerasi yang timpang khususnya terkait dengan Tunkin sehingga menimbulkan exclusivisme kedaerahan.
   - Law Enforcement yang lemah atas pelanggaran manajemen ASN khususnya oleh Pembina Kepegawaian.
-- Temuan: 0 ERROR, 2 WARNING
 
 ### hlm 30 — SOLUSI PENATAAN PERSONIL (ASN) DALAM KONTEKS REVISI UU 23/2014
 - Inti: Penataan ASN berbasis meritokrasi dan peningkatan kompetensi serta manajemen yang efektif.
@@ -2394,7 +2391,6 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - Adanya sanksi yang tegas kepada Pembina Kepegawaian (Kepala Daerah) dalam hal melanggar manajemen ASN
   - Adanya pengaturan Tunkin yang adil untuk mencegah ekskusivisme Daerah
   - Adanya mutasi ASN dari Daerah ke Pusat dan Antar Daerah
-- Temuan: 0 ERROR, 2 WARNING
 
 ### hlm 31 — PERBEDAAN ANTARA PEJABAT POLITIK DAN KARIR STRATEGIC APEX KEPALA DAERAH DPRD
 - Inti: Perbedaan antara pejabat politik dan karir strategis apex kepala daerah DPRD.
@@ -2418,7 +2414,7 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - Untuk mengurangi tekanan fiskal sebaiknya Daerah fokus pada pelayanan dasar saja. Untuk mengerjakan urusan-urusan Pusat dapat memanfaatkan azas Tugas Pembantuan.
 - Data:
   - 50%: APBD untuk menutup Gaji ASN khususnya di Kab/Kota
-- Temuan: 0 ERROR, 2 WARNING
+- Temuan: 0 ERROR, 0 WARNING
 - Parafrase: 1 (bukan kutipan verbatim)
 
 ### hlm 33 — SOLUSI :
@@ -3059,31 +3055,31 @@ sebagai bukti. Kartu bukan kutipan resmi dan tidak otoritatif.
   - 2: Reformulasi Pembagian Urusan yang Diferensiatif dan Berbasis Kinerja
   - 3: Penguatan Desentralisasi Fiskal Asimetris Berbasis Kinerja dan Diversifikasi Sumber Pendanaan
   - 4: Penguatan Tata Kelola Kolaboratif dan Berbasis Kinerja
-- Temuan: 0 ERROR, 2 WARNING
+- Temuan: 0 ERROR, 0 WARNING
 - Parafrase: 1 (bukan kutipan verbatim)
 
 ## Ringkasan
 
 - Kartu: **231**
-- Status: **157 terverifikasi**, **74 draft**
-- Temuan: **0 ERROR**, **90 WARNING**, **94 INFO**
+- Status: **161 terverifikasi**, **70 draft**
+- Temuan: **0 ERROR**, **67 WARNING**, **94 INFO**
 
 | Dokumen | Kartu | Temuan |
 | :--- | ---: | ---: |
-| fgd-revisi-uu-23-2014-copy | 44 | 44 |
-| bahan-sekretaris-29-april-2026 | 15 | 30 |
-| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 35 | 18 |
+| fgd-revisi-uu-23-2014-copy | 44 | 38 |
+| bahan-sekretaris-29-april-2026 | 15 | 29 |
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 9 | 17 |
 | pengantar-diskusi-uu-23 | 5 | 13 |
-| share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi | 10 | 11 |
+| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 35 | 12 |
 | revisi-strategi-penguatan-urusan-keuangan-dan-binwas-pemda | 11 | 10 |
-| bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 19 | 8 |
-| menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 8 | 7 |
+| share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi | 10 | 9 |
 | bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2 | 12 | 6 |
 | share-bahan-paparan-pkdtkd-rekomendasi-revisi-uu-23-tahun-2014 | 8 | 6 |
-| paparan-rakor-uu-pemda-2026 | 19 | 5 |
+| bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 19 | 5 |
+| menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 8 | 5 |
 | evaluasi-uu-23-tahun-2014 | 8 | 3 |
 | rekomendasi-penataan-desentralisasi-dan-kewenangan | 15 | 3 |
 | diskusi-kemendagri-9-maret-2026 | 4 | 2 |
+| paparan-rakor-uu-pemda-2026 | 19 | 2 |
 | 20260714sdp-iipg-sinkronisasi-kemendagri-2026 | 7 | 1 |
 | 0583-surat-ke-uke-i-lingkup-kemendagri-dan-bnpp-terkait-rekomendasi-ar | 2 | 0 |

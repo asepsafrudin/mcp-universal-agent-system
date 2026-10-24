@@ -1,8 +1,8 @@
 # L3 — Kartu Semantik per Halaman
 
-Dibuat: 2026-10-24T13:47:56 · endpoint `merge-only (tanpa model)`
+Dibuat: 2026-10-24T15:12:14 · endpoint `merge-only (tanpa model)`
 
-Hasil: **231/231 kartu** berhasil, **184 temuan verifikasi**.
+Hasil: **231/231 kartu** berhasil, **161 temuan verifikasi**.
 
 | Dokumen | Hlm | Status | Temuan |
 | :--- | ---: | :--- | ---: |
@@ -32,7 +32,7 @@ Hasil: **231/231 kartu** berhasil, **184 temuan verifikasi**.
 | bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 5 | ok | 4 |
 | bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 6 | ok | 0 |
 | bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 7 | ok | 0 |
-| bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 8 | ok | 3 |
+| bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 8 | ok | 0 |
 | bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 9 | ok | 0 |
 | bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 10 | ok | 0 |
 | bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 11 | ok | 0 |
@@ -59,7 +59,7 @@ Hasil: **231/231 kartu** berhasil, **184 temuan verifikasi**.
 | bahan-sekretaris-29-april-2026 | 15 | ok | 1 |
 | bahan-sekretaris-29-april-2026 | 16 | ok | 0 |
 | bahan-sekretaris-29-april-2026 | 17 | ok | 0 |
-| bahan-sekretaris-29-april-2026 | 19 | ok | 5 |
+| bahan-sekretaris-29-april-2026 | 19 | ok | 4 |
 | bahan-sekretaris-29-april-2026 | 21 | ok | 0 |
 | diskusi-kemendagri-9-maret-2026 | 2 | ok | 1 |
 | diskusi-kemendagri-9-maret-2026 | 3 | ok | 0 |
@@ -84,7 +84,7 @@ Hasil: **231/231 kartu** berhasil, **184 temuan verifikasi**.
 | fgd-revisi-uu-23-2014-copy | 10 | ok | 5 |
 | fgd-revisi-uu-23-2014-copy | 11 | ok | 6 |
 | fgd-revisi-uu-23-2014-copy | 13 | ok | 1 |
-| fgd-revisi-uu-23-2014-copy | 15 | ok | 8 |
+| fgd-revisi-uu-23-2014-copy | 15 | ok | 2 |
 | fgd-revisi-uu-23-2014-copy | 16 | ok | 8 |
 | fgd-revisi-uu-23-2014-copy | 17 | ok | 0 |
 | fgd-revisi-uu-23-2014-copy | 18 | ok | 0 |
@@ -128,7 +128,7 @@ Hasil: **231/231 kartu** berhasil, **184 temuan verifikasi**.
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 12 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 2 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 3 | ok | 0 |
-| menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 4 | ok | 4 |
+| menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 4 | ok | 2 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 5 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 6 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 7 | ok | 0 |
@@ -139,7 +139,7 @@ Hasil: **231/231 kartu** berhasil, **184 temuan verifikasi**.
 | paparan-rakor-uu-pemda-2026 | 5 | ok | 0 |
 | paparan-rakor-uu-pemda-2026 | 6 | ok | 0 |
 | paparan-rakor-uu-pemda-2026 | 7 | ok | 0 |
-| paparan-rakor-uu-pemda-2026 | 8 | ok | 3 |
+| paparan-rakor-uu-pemda-2026 | 8 | ok | 0 |
 | paparan-rakor-uu-pemda-2026 | 9 | ok | 0 |
 | paparan-rakor-uu-pemda-2026 | 10 | ok | 0 |
 | paparan-rakor-uu-pemda-2026 | 11 | ok | 0 |
@@ -193,10 +193,10 @@ Hasil: **231/231 kartu** berhasil, **184 temuan verifikasi**.
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 26 | ok | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 27 | ok | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 28 | ok | 0 |
-| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 29 | ok | 2 |
-| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 30 | ok | 2 |
+| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 29 | ok | 0 |
+| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 30 | ok | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 31 | ok | 0 |
-| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 32 | ok | 3 |
+| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 32 | ok | 1 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 33 | ok | 1 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 34 | ok | 1 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 36 | ok | 0 |
@@ -236,4 +236,4 @@ Hasil: **231/231 kartu** berhasil, **184 temuan verifikasi**.
 | share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi | 8 | ok | 0 |
 | share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi | 9 | ok | 2 |
 | share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi | 10 | ok | 0 |
-| share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi | 11 | ok | 3 |
+| share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi | 11 | ok | 1 |

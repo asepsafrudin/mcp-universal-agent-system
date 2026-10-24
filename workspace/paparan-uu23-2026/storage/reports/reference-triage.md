@@ -396,3 +396,45 @@ per halaman; `context-rules.json` hanya untuk pengecualian.
   dihitung sebagai pasal UU perubahan).
 - `make legal-registry-check` → spec=8, registry, sources, tests, `verify_output` lolos.
 
+---
+
+## 14. Review angka kartu L3 (2026-10-24)
+
+Tindak lanjut pasca-Langkah G: angka model adalah sisa risiko kualitas terbesar
+(sebelumnya 71 WARNING, 74 kartu draft).
+
+### Perbaikan verifier (deterministik)
+
+1. `NUMBER_RE` kini menangkap angka **5+ digit**; sebelumnya `42.000` terbaca `4200`.
+2. Angka di dalam **URL** diabaikan (`print.kompas.com/baca/2015/11/09`).
+3. **Rujukan hukum** (`UU 23/2014`, `Pasal 158`) tidak dihitung sebagai angka data
+   pada kartu; halaman tetap permisif agar tahun yang hanya muncul di rujukan hukum
+   tidak hilang dari daftar angka yang sah.
+
+Ketiga perbaikan menurunkan WARNING angka **71 → 48** tanpa menghapus temuan nyata.
+
+### Antrean review
+
+- `scripts/build_number_review.py` → `storage/reports/review-angka-l3.md`.
+- 48 baris: **2** `desimal_geser` (dugaan koma bergeser), **9** `tahun`,
+  **37** `perlu_review`.
+- Antrean **tidak** mengubah kartu; setiap baris harus diputuskan: koreksi angka,
+  tandai turunan/hitungan, atau pindahkan ke `anomali`.
+
+### Status L3 setelah perbaikan
+
+| Metrik | Sebelum | Sesudah |
+| :--- | ---: | ---: |
+| Temuan | 184 | **161** |
+| ERROR | 0 | **0** |
+| WARNING | 90 | **67** |
+| INFO | 94 | **94** |
+| Kartu terverifikasi / draft | 157 / 74 | **161 / 70** |
+
+Sisa 37 baris `perlu_review` adalah pekerjaan peninjauan manual, bukan cacat mesin.
+
+### Verifikasi
+
+- `pytest tests -q` → **162 passed** (2 tes baru: angka 5 digit/URL, rujukan hukum).
+- `run_semantic.py --merge-only` → 231/231 kartu, **161 temuan**.
+

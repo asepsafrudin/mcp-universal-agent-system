@@ -31,8 +31,8 @@ Rincian kode:
 | PASAL_SISIPAN | 2 |
 | RUJUKAN_TANPA_KONTEKS | 2 |
 
-Tes: `151 passed`. L3: 231 kartu, 184 temuan (0 ERROR, 90 WARNING, 94 INFO);
-157 kartu `terverifikasi`, 74 `draft`.
+Tes: `162 passed`. L3: 231 kartu, 161 temuan (0 ERROR, 67 WARNING, 94 INFO);
+161 kartu `terverifikasi`, 70 `draft`.
 
 ## Yang sudah diselesaikan pada sesi ini
 
@@ -212,6 +212,16 @@ Tes: `pytest` **141 passed** (2 tes wiring: konteks halaman dan errata kartu).
   lengkap.
 - Log bukti: `storage/reports/resolusi-konflik-angka.md`; sintesis §4, §7, §11–§13
   diperbarui.
+
+### Tindak lanjut pasca-G — review angka L3 (2026-10-24)
+
+- Verifier diperbaiki: angka 5+ digit (42.000), angka di URL, dan rujukan hukum
+  (UU/Pasal) tidak lagi dihitung sebagai angka data. WARNING angka **71 → 48**.
+- Antrean review reproducible: `scripts/build_number_review.py` →
+  `storage/reports/review-angka-l3.md` (48 baris: 2 desimal, 9 tahun, 37 manual).
+- L3: 184 → **161 temuan**; kartu terverifikasi **161**, draft **70**; tes **162 passed**.
+- **Sisa:** 37 baris `perlu_review` harus diputuskan peninjau (koreksi angka,
+  tandai turunan, atau pindahkan ke `anomali`). Rincian: `reference-triage.md` §14.
 
 ### Langkah H — SELESAI 2026-10-24 (housekeeping)
 

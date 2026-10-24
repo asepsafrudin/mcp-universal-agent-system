@@ -445,12 +445,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '11' tidak ada di halaman/daftar"
+          "message": "angka '1002' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '1002' tidak ada di halaman/daftar"
+          "message": "angka '11' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_legal",
@@ -965,11 +965,6 @@
         ]
       },
       "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2014' tidak ada di halaman/daftar"
-        },
         {
           "gate": "semantic_legal",
           "severity": "WARNING",

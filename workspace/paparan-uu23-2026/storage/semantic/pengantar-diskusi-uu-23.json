@@ -268,12 +268,7 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '39' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '33' tidak ada di halaman/daftar"
+          "message": "angka '35' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
@@ -283,12 +278,17 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '36' tidak ada di halaman/daftar"
+          "message": "angka '34' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '34' tidak ada di halaman/daftar"
+          "message": "angka '38' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '33' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
@@ -298,12 +298,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '35' tidak ada di halaman/daftar"
+          "message": "angka '36' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '38' tidak ada di halaman/daftar"
+          "message": "angka '39' tidak ada di halaman/daftar"
         },
         {
           "gate": "legal_citation",
