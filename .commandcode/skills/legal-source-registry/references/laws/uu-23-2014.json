@@ -1,0 +1,42 @@
+{
+  "law_id": "UU-23-2014",
+  "jenis": "UU",
+  "nomor": "23",
+  "tahun": "2014",
+  "judul": "Pemerintahan Daerah",
+  "status": "berlaku",
+  "source": {
+    "penerbit": "Badan Pemeriksa Keuangan RI (peraturan.bpk.go.id)",
+    "detail_url": "https://peraturan.bpk.go.id/Details/38685/uu-no-23-tahun-2014",
+    "local_path": "storage/reports/uu23_2014_naskah_resmi_lengkap.md",
+    "path_root": "repo",
+    "variant": "Naskah resmi dalam markdown kerja proyek (turunan PDF BPK)",
+    "notes": "Parser memakai format markdown-uu23 dengan heading tingkat empat."
+  },
+  "parsing": {
+    "format": "markdown-uu23",
+    "heading_pattern": "^####\\s+Pasal\\s+([0-9]+[A-Z]?)\\s*$",
+    "stop_markers": ["PENJELASAN", "ATURAN PERALIHAN", "ATURAN TAMBAHAN"],
+    "body_cap": 6000
+  },
+  "expectations": {
+    "pasal_count": 411,
+    "required_pasal": ["1", "285", "325"],
+    "require_contiguous": true,
+    "notes": "27 BAB; angka pasal kontinu 1-411."
+  },
+  "insertions": {
+    "292A": {
+      "oleh": "UU-6-2023",
+      "sumber": "UU 6/2023 hlm 729 (angka 6): 'Di antara Pasal 292 dan Pasal 293 disisipkan 1 (satu) Pasal yakni Pasal 292A'; https://peraturan.go.id/files/uu-no-6-tahun-2023.pdf",
+      "teks": "(1) Dalam hal penyederhanaan perizinan dan pelaksanaan Perizinan Berusaha oleh Pemerintah Daerah sebagaimana dimaksud dalam Undang-Undang ini menyebabkan berkurangnya pendapatan asli Daerah, Pemerintah Pusat memberikan dukungan insentif anggaran. (2) Pemberian anggaran sebagaimana dimaksud pada ayat (1) diatur dalam Peraturan Pemerintah.",
+      "sha256_sumber": "590093603e55b1564cc94e016a8d98b453a86fca0db0df49e4579035caaa776f"
+    },
+    "402A": {
+      "oleh": "UU-6-2023",
+      "sumber": "UU 6/2023 hlm 731-732 (angka 10): 'Di antara Pasal 402 dan 403 disisipkan 1 (satu) pasal yakni Pasal 402A'; https://peraturan.go.id/files/uu-no-6-tahun-2023.pdf",
+      "teks": "Pembagian urusan pemerintahan konkuren antara Pemerintah Pusat dan Pemerintah Daerah provinsi serta Pemerintah Daerah kabupaten/kota sebagaimana tercantum dalam Lampiran Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah sebagaimana telah diubah terakhir dengan Undang-Undang Nomor 9 Tahun 2015 tentang Perubahan Kedua atas Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah harus dibaca dan dimaknai sesuai dengan ketentuan yang diatur dalam Peraturan Pemerintah Pengganti Undang-Undang ini.",
+      "sha256_sumber": "590093603e55b1564cc94e016a8d98b453a86fca0db0df49e4579035caaa776f"
+    }
+  }
+}

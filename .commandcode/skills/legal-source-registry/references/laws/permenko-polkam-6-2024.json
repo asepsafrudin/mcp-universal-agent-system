@@ -1,0 +1,34 @@
+{
+  "law_id": "PERMENKO-6-2024",
+  "jenis": "Permenko",
+  "nomor": "6",
+  "tahun": "2024",
+  "judul": "Organisasi dan Tata Kerja Kementerian Koordinator Bidang Politik dan Keamanan",
+  "status": "berlaku",
+  "source": {
+    "penerbit": "Badan Pemeriksa Keuangan RI (detail) + peraturan.go.id (berkas)",
+    "detail_url": "https://peraturan.bpk.go.id/Details/327246/permenko-polkam-no-6-tahun-2024",
+    "file_url": "https://peraturan.go.id/files/permenko-polhukam-no-6-tahun-2024.pdf",
+    "filename": "permenko-polkam-6-2024.pdf",
+    "local_path": "storage/raw_documents/legal/permenko-polkam-6-2024.pdf",
+    "path_root": "project",
+    "variant": "Salinan Peraturan Menteri Koordinator Bidang Politik dan Keamanan Nomor 6 Tahun 2024",
+    "related_urls": {
+      "bpk_read": "https://peraturan.bpk.go.id/Read/389054/Permenko%20Polkam%20Nomor%206%20Tahun%202024.pdf",
+      "peraturan_go_id": "https://peraturan.go.id/id/permenkopolkam-no-6-tahun-2024"
+    },
+    "notes": "Dasar: Perpres 141/2024 Pasal 45 ayat (1) huruf b. Pasal 68 mengatur fungsi Asdep Koordinasi Desentralisasi dan Otonomi Daerah."
+  },
+  "parsing": {
+    "format": "markdown-law",
+    "heading_pattern": "^(?:pasal|pasa[1li\\]])\\s*(.+)$",
+    "stop_markers": ["PENJELASAN", "ATURAN PERALIHAN", "ATURAN TAMBAHAN"],
+    "body_cap": 6000
+  },
+  "expectations": {
+    "pasal_count": 355,
+    "required_pasal": ["1", "67", "68", "69", "355"],
+    "require_contiguous": true,
+    "notes": "84 halaman; Pasal 68 = fungsi Asdep Desentralisasi dan Otonomi Daerah."
+  }
+}

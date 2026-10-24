@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcp.local/schemas/sources.schema.json",
+  "title": "Manifest sumber hukum resmi",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "kebijakan", "sources"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "generated_at": {"type": "string", "minLength": 10},
+    "kebijakan": {"type": "string", "minLength": 20},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "law_id", "judul", "varian", "penerbit", "detail_url",
+          "retrieved_at", "path", "sha256", "bytes", "pages", "empty_pages",
+          "chars", "markdown", "markdown_sha256", "catatan"
+        ],
+        "properties": {
+          "law_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"},
+          "judul": {"type": "string", "minLength": 3},
+          "varian": {"type": "string", "minLength": 3},
+          "penerbit": {"type": "string", "minLength": 3},
+          "detail_url": {"type": "string", "pattern": "^https://"},
+          "file_url": {"type": "string", "pattern": "^https://"},
+          "related_urls": {
+            "type": "object",
+            "additionalProperties": {"type": "string", "pattern": "^https://"}
+          },
+          "retrieved_at": {"type": "string", "minLength": 10},
+          "path": {"type": "string", "pattern": "^storage/"},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "bytes": {"type": "integer", "minimum": 1000},
+          "pages": {"type": "integer", "minimum": 1},
+          "empty_pages": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 1}
+          },
+          "chars": {"type": "integer", "minimum": 1},
+          "markdown": {"type": "string", "pattern": "^storage/"},
+          "markdown_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "catatan": {"type": "string"}
+        }
+      }
+    }
+  }
+}

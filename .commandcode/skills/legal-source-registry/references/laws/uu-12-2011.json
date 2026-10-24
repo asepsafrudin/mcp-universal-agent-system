@@ -1,0 +1,38 @@
+{
+  "law_id": "UU-12-2011",
+  "jenis": "UU",
+  "nomor": "12",
+  "tahun": "2011",
+  "judul": "Pembentukan Peraturan Perundang-undangan",
+  "status": "diubah",
+  "source": {
+    "penerbit": "Badan Pemeriksa Keuangan RI (peraturan.bpk.go.id)",
+    "detail_url": "https://peraturan.bpk.go.id/Details/39188/uu-no-12-tahun-2011",
+    "local_path": "storage/raw_documents/legal/uu-12-2011.pdf",
+    "path_root": "project",
+    "variant": "Naskah resmi UU Nomor 12 Tahun 2011 (LN 2011 No. 82, TLN No. 5234) dari katalog BPK ID 39188",
+    "notes": "PDF berasal dari katalog crawler BPK (ID 39188) saat portal detail dalam pemeliharaan. Perubahan UU 15/2019 dan UU 13/2022 belum diimpor."
+  },
+  "parsing": {
+    "format": "markdown-law",
+    "heading_pattern": "^(?:pasal|pasa[1li\\]])\\s+(.+)$",
+    "stop_markers": ["PENJELASAN", "ATURAN PERALIHAN", "ATURAN TAMBAHAN"],
+    "body_cap": 6000
+  },
+  "expectations": {
+    "pasal_count": 104,
+    "required_pasal": ["1", "6", "102", "104"],
+    "require_contiguous": true,
+    "notes": "Batang tubuh berakhir Pasal 104 (hlm 50); Penjelasan hlm 52; Lampiran hlm 77+ di luar registry."
+  },
+  "revocations": {
+    "enabled": true,
+    "source_pasal": "102",
+    "ayat": "",
+    "phrase": "dicabut dan dinyatakan tidak berlaku",
+    "whole_laws": [
+      {"nomor": "10", "tahun": "2004"}
+    ],
+    "article_targets": []
+  }
+}

@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval test-bagian-i
+.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -31,6 +31,8 @@ help:
 	@echo "  make test-bagian-i      - Gate bertingkat Bagian I (FAIL blokir, WARN telaah)"
 	@echo "  make test-pgvector-retrieval - Verify pgvector index hygiene, zero-result, recall, isolation, consumer runtime"
 	@echo "  make antigravity-verify - Bukti injeksi rules + audit skill Antigravity (mesin-lokal)"
+	@echo "  make legal-registry-check - Validate skill legal-source-registry + registry + project tests"
+	@echo "  make reference-check - Validate legal citations across L0/L3 (report-only)"
 	@echo ""
 	@echo "  make start          - Start all modular servers and verify /health"
 	@echo "  make stop           - Stop all modular servers"
@@ -59,6 +61,32 @@ test:
 test-bagian-i:
 	$(PYTHON) workspace/evaluasi-uu23-2014/scripts/validate_bagian_i.py --mode strict \
 		--baseline storage/reports/bagian_i_gate_baseline.json
+
+# Gate skill legal-source-registry (TASK-275): paket + spec + registry + test proyek
+legal-registry-check:
+	@echo "Checking legal-source-registry package, specs, registry, and project tests..."
+	$(PYTHON) .commandcode/skills/legal-source-registry/scripts/check_skill_package.py
+	$(PYTHON) .commandcode/skills/legal-source-registry/scripts/validate_legal_specs.py \
+		--registry workspace/paparan-uu23-2026/storage/legal/registry.json \
+		--sources workspace/paparan-uu23-2026/storage/legal/sources.json
+	$(PYTHON) .commandcode/skills/legal-source-registry/scripts/legal_source.py registry verify \
+		--registry workspace/paparan-uu23-2026/storage/legal/registry.json \
+		--sources workspace/paparan-uu23-2026/storage/legal/sources.json \
+		--project-root workspace/paparan-uu23-2026 --repo-root .
+	$(PYTHON) -m pytest workspace/paparan-uu23-2026/tests -q
+	$(PYTHON) workspace/paparan-uu23-2026/scripts/verify_output.py
+
+# Audit rujukan hukum L0 + L3 (TASK-276): laporan, bukan gate blokir.
+reference-check:
+	@echo "Validating legal citations across L0/L3..."
+	$(PYTHON) .commandcode/skills/legal-source-registry/scripts/validate_citations.py \
+		--registry workspace/paparan-uu23-2026/storage/legal/registry.json \
+		--documents workspace/paparan-uu23-2026/storage/normalized \
+		--semantic workspace/paparan-uu23-2026/storage/semantic \
+		--errata workspace/paparan-uu23-2026/storage/legal/errata.json \
+		--context-rules workspace/paparan-uu23-2026/storage/legal/context-rules.json \
+		--out workspace/paparan-uu23-2026/storage/reports/reference-validation.md \
+		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
 gate: lint test hooks-check tasks-check global-rules-check test-uu23-parity test-pgvector-retrieval test-bagian-i

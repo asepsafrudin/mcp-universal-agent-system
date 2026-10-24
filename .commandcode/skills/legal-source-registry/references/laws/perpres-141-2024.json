@@ -1,0 +1,50 @@
+{
+  "law_id": "PERPRES-141-2024",
+  "jenis": "Perpres",
+  "nomor": "141",
+  "tahun": "2024",
+  "judul": "Kementerian Koordinator Bidang Politik dan Keamanan",
+  "status": "berlaku",
+  "source": {
+    "penerbit": "Badan Pemeriksa Keuangan RI (detail) + peraturan.go.id (berkas)",
+    "detail_url": "https://peraturan.bpk.go.id/Details/306461/perpres-no-141-tahun-2024",
+    "file_url": "https://peraturan.go.id/files/perpres-no-141-tahun-2024.pdf",
+    "filename": "perpres-141-2024.pdf",
+    "local_path": "storage/raw_documents/legal/perpres-141-2024.pdf",
+    "path_root": "project",
+    "variant": "Salinan Peraturan Presiden Nomor 141 Tahun 2024 (LN 2024 No. 337)",
+    "related_urls": {
+      "bpk_read": "https://peraturan.bpk.go.id/Read/366704/Perpres%20Nomor%20141%20Tahun%202024.pdf",
+      "peraturan_go_id": "https://peraturan.go.id/id/perpres-no-141-tahun-2024"
+    },
+    "notes": "Portal BPK sedang pemeliharaan; berkas diunduh dari peraturan.go.id. Pasal 54 mencabut Perpres 73/2020."
+  },
+  "parsing": {
+    "format": "markdown-law",
+    "heading_pattern": "^(?:pasal|pasa[1li\\]])\\s*(.+)$",
+    "stop_markers": ["PENJELASAN", "ATURAN PERALIHAN", "ATURAN TAMBAHAN"],
+    "body_cap": 6000
+  },
+  "expectations": {
+    "pasal_count": 55,
+    "required_pasal": ["1", "2", "54", "55"],
+    "require_contiguous": true,
+    "notes": "23 halaman; batang tubuh berakhir Pasal 55, tanpa Penjelasan."
+  },
+  "revocations": {
+    "enabled": true,
+    "source_pasal": "54",
+    "ayat": "",
+    "phrase": "dicabut dan dinyatakan tidak berlaku",
+    "whole_laws": [
+      {
+        "nomor": "73",
+        "tahun": "2020",
+        "law_id": "PERPRES-73-2020",
+        "jenis_label": "Peraturan Presiden",
+        "rujukan": "Peraturan Presiden Nomor 73 Tahun 2020"
+      }
+    ],
+    "article_targets": []
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "law_id": "UU-1-2022",
+  "jenis": "UU",
+  "nomor": "1",
+  "tahun": "2022",
+  "judul": "Hubungan Keuangan antara Pemerintah Pusat dan Pemerintahan Daerah",
+  "status": "berlaku",
+  "source": {
+    "penerbit": "Badan Pemeriksa Keuangan RI (peraturan.bpk.go.id)",
+    "detail_url": "https://peraturan.bpk.go.id/Details/195696/uu-no-1-tahun-2022",
+    "file_url": "https://peraturan.bpk.go.id/Download/189520/UU%20Nomor%201%20Tahun%202022.pdf",
+    "filename": "uu-1-2022-hkpd.pdf",
+    "local_path": "storage/raw_documents/legal/uu-1-2022-hkpd.pdf",
+    "path_root": "project",
+    "variant": "Naskah resmi UU Nomor 1 Tahun 2022 (LN 2022 No. 4, TLN No. 6757)",
+    "notes": "Layer teks berasal dari OCR penerbit; galat glyph dinormalisasi hanya saat mengenali penanda pasal."
+  },
+  "parsing": {
+    "format": "markdown-law",
+    "heading_pattern": "^(?:pasal|pasa[1li\\]])\\s+(.+)$",
+    "stop_markers": ["PENJELASAN", "ATURAN PERALIHAN", "ATURAN TAMBAHAN"],
+    "body_cap": 6000
+  },
+  "expectations": {
+    "pasal_count": 193,
+    "required_pasal": ["1", "189", "193"],
+    "require_contiguous": true,
+    "notes": "Pasal 189 memuat klausa pencabutan."
+  },
+  "revocations": {
+    "enabled": true,
+    "source_pasal": "189",
+    "ayat": "1",
+    "phrase": "dicabut dan dinyatakan tidak berlaku",
+    "whole_laws": [
+      {"nomor": "33", "tahun": "2004"},
+      {"nomor": "28", "tahun": "2009"}
+    ],
+    "article_targets": [
+      {
+        "law_id": "UU-23-2014",
+        "marker": "c.",
+        "nomor": "23",
+        "tahun": "2014",
+        "expected_pasal": ["1", "245", "279", "285", "288", "289", "290", "291", "296", "302", "324", "325"]
+      },
+      {
+        "law_id": "UU-11-2020",
+        "marker": "d.",
+        "nomor": "11",
+        "tahun": "2020",
+        "expected_pasal": ["114", "176"],
+        "perlu_tinjau_manual": true
+      }
+    ]
+  }
+}

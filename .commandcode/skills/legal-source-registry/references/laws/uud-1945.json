@@ -1,0 +1,37 @@
+{
+  "law_id": "UUD-1945",
+  "jenis": "UUD",
+  "nomor": "-",
+  "tahun": "1945",
+  "judul": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+  "status": "berlaku",
+  "source": {
+    "penerbit": "Sekretariat Jenderal MPR RI, dipublikasikan portal BPK RI",
+    "detail_url": "https://peraturan.bpk.go.id/Details/101646/uud-no---uud-1945-dan-amandemen",
+    "file_url": "https://peraturan.bpk.go.id/Download/92288/UUD45_SatuNaskah.pdf",
+    "filename": "uud-1945-konsolidasi.pdf",
+    "local_path": "storage/raw_documents/legal/uud-1945-konsolidasi.pdf",
+    "path_root": "project",
+    "variant": "Naskah satu (konsolidasi Perubahan Pertama s.d. Keempat)",
+    "related_urls": {
+      "naskah_asli": "https://peraturan.bpk.go.id/Download/92283/UUD45.pdf",
+      "perubahan_1": "https://peraturan.bpk.go.id/Download/92284/UUD45_perubahan1.pdf",
+      "perubahan_2": "https://peraturan.bpk.go.id/Download/92285/UUD45_perubahan2.pdf",
+      "perubahan_3": "https://peraturan.bpk.go.id/Download/92286/UUD45_perubahan3.pdf",
+      "perubahan_4": "https://peraturan.bpk.go.id/Download/92287/UUD45_perubahan4.pdf"
+    },
+    "notes": "Naskah konsolidasi; pasal hasil amandemen ditandai bintang pada naskah asli."
+  },
+  "parsing": {
+    "format": "markdown-law",
+    "heading_pattern": "^(?:pasal|pasa[1li\\]])\\s+(.+)$",
+    "stop_markers": ["PENJELASAN", "ATURAN PERALIHAN", "ATURAN TAMBAHAN"],
+    "body_cap": 6000
+  },
+  "expectations": {
+    "pasal_count": 72,
+    "required_pasal": ["1", "18A", "18B", "37"],
+    "require_contiguous": true,
+    "notes": "37 pasal + 35 pasal hasil amandemen (termasuk 6A, 18A/18B, 28A-28J)."
+  }
+}
