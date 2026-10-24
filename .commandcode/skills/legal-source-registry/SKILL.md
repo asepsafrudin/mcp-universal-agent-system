@@ -104,6 +104,11 @@ Atribusi dapat dipaksa lewat `--context-rules` (`default_law` dan `pasal_map`,
 termasuk `UUD-1945`). Aturan ber-`pages` mengalahkan default tingkat dokumen.
 Mesin yang sama dipakai L0 dan kartu L3 (`legal_registry.check_card_text`).
 
+Atribusi struktural otomatis: `scripts/legal_tables.py` membaca tabel markdown
+(kolom ber-header hukum, tabel amandemen berkolom “Perubahan”) dan blok daftar
+paralel (header hukum + run bernomor berulang). Pasal yang muncul di lebih dari
+satu hukum dibuang; `context-rules.json` tetap menang sebagai override teraudit.
+
 Peringatan pencabutan menyebut pelaku pencabutan dari graf relasi registry, mis.
 “berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1)”.
 

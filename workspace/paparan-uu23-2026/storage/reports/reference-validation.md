@@ -1,6 +1,6 @@
 # Validasi Rujukan Hukum
 
-Dibuat: 2026-10-24T13:49:11
+Dibuat: 2026-10-24T14:13:29
 
 Mesin: `legal_citations` (parser sitasi → atribusi → resolver).
 ERROR = pasal tidak ada pada hukum yang pasti; WARNING = hukum belum terdaftar,
@@ -9,7 +9,7 @@ pasal belum dapat divalidasi, konteks ambigu, atau pasal dicabut; INFO = errata 
 ## Ringkasan
 
 - Sumber dipindai: **17**
-- Sitasi ditemukan: **564**
+- Sitasi ditemukan: **565**
 - Temuan: **50** (0 ERROR, 43 WARNING, 7 INFO)
 
 | Kode | Jumlah |
@@ -27,7 +27,7 @@ pasal belum dapat divalidasi, konteks ambigu, atau pasal dicabut; INFO = errata 
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | bahan-sekretaris-29-april-2026 | 37 | 63 | 0 | 24 | 0 |
 | pengantar-diskusi-uu-23 | 11 | 79 | 0 | 12 | 0 |
-| evaluasi-uu-23-tahun-2014 | 18 | 61 | 0 | 3 | 1 |
+| evaluasi-uu-23-tahun-2014 | 18 | 62 | 0 | 3 | 1 |
 | fgd-revisi-uu-23-2014-copy | 94 | 58 | 0 | 2 | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 76 | 9 | 0 | 1 | 0 |
 | revisi-strategi-penguatan-urusan-keuangan-dan-binwas-pemda | 26 | 7 | 0 | 1 | 0 |

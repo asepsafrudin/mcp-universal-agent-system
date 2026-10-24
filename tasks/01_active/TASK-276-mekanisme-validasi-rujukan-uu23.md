@@ -1,7 +1,7 @@
 # TASK-276: Mekanisme Validasi Rujukan Hukum UU 23/2014
 
 **Dibuat:** 2026-10-24
-**Status:** SELESAI — fase 1–4 (mesin, L3, ayat/cakupan, graf relasi); impor pasal-level & parser tabel di backlog
+**Status:** SELESAI — fase 1–4 + 2b (mesin, L3, ayat/cakupan, graf relasi, parser tabel); sisa impor pasal-level UU 6/2023/1/2026/9/2015
 **Priority:** HIGH (kualitas rujukan menentukan kredibilitas bahan paparan)
 **Inisiatif:** Pipeline Paparan UU 23/2014 (L0–L3)
 **Terkait:** TASK-274, TASK-275, `workspace/paparan-uu23-2026`
@@ -101,7 +101,10 @@ tidak boleh menghasilkan ERROR.
   ≥0.95 (kandidat 70–140% panjang, tanpa artefak) dengan catatan `kutipan_perbaikan`,
   parafrase dipisah + INFO `KUTIPAN_PARAFRASE`, `status_verifikasi` draft bila ada
   parafrase. Kartu L3: ERROR **159 → 0**, 184 temuan, 157 terverifikasi / 74 draft.
-- Tes: **151 passed**. Rincian: `storage/reports/reference-triage.md` §8–§11.
+- **Fase 2b — parser tabel/kolom:** `legal_tables.py` membaca tabel dua kolom,
+  tabel amandemen, dan blok daftar paralel; `context-rules` menang sebagai override.
+  Tiga peta manual dihapus, diff temuan 0 hilang/0 baru, sitasi 564 → 565.
+- Tes: **159 passed**. Rincian: `storage/reports/reference-triage.md` §8–§12.
 
 ## 5. Backlog
 
@@ -110,11 +113,13 @@ tidak boleh menghasilkan ERROR.
   tuning atribusi; ukur perubahan temuan L3 dan perbarui `semantic.md`.
 - Pertahankan kompatibilitas pesan/severity untuk test lama.
 
-### Fase 2b — parser tabel/kolom generik
+### Fase 2b — parser tabel/kolom generik (selesai 2026-10-24)
 - Aturan konteks halaman sudah menangani 3 tabel/kartu saat ini. Untuk dokumen baru,
   bangun parser kolom generik (bukan peta manual) dan pertahankan `context-rules.json`
   sebagai override yang diaudit.
-- `Pasal 292A` (sisipan UU 6/2023) tetap ambigu sampai UU 6/2023 diimpor pasal-level.
+- **Hasil:** `legal_tables.py` (tabel dua kolom, tabel amandemen, daftar paralel);
+  3 peta manual dihapus, 1 override dipertahankan, diff temuan 0.
+- `Pasal 292A` (sisipan UU 6/2023) tetap INFO sampai UU 6/2023 diimpor pasal-level.
 
 ### Fase 3 — validasi ayat/huruf/angka (selesai 2026-10-24)
 - Parse struktur `(1)`, `a.`, `1.` dari teks pasal dan simpan di registry.

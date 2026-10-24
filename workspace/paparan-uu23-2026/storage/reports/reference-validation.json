@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-10-24T13:49:11",
+ "generated_at": "2026-10-24T14:13:29",
  "summary": {
   "sources": 17,
-  "citations": 564,
+  "citations": 565,
   "findings": 50,
   "by_severity": {
    "INFO": 7,
@@ -68,7 +68,7 @@
   },
   "evaluasi-uu-23-tahun-2014": {
    "pages": 10,
-   "citations": 61,
+   "citations": 62,
    "errors": 0,
    "warnings": 3,
    "infos": 1,

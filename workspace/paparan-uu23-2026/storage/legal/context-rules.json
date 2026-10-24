@@ -3,48 +3,6 @@
   "generated_at": "2026-10-24",
   "rules": [
     {
-      "documents": ["evaluasi-uu-23-tahun-2014"],
-      "pages": [3],
-      "pasal_map": {
-        "14": "UU-12-2011",
-        "15": "UU-12-2011",
-        "32": "UU-12-2011",
-        "39": "UU-12-2011",
-        "56": "UU-12-2011",
-        "63": "UU-12-2011",
-        "75": "UU-12-2011",
-        "86": "UU-12-2011",
-        "92": "UU-12-2011",
-        "236": "UU-23-2014",
-        "239": "UU-23-2014",
-        "240": "UU-23-2014",
-        "241": "UU-23-2014",
-        "242": "UU-23-2014",
-        "243": "UU-23-2014",
-        "244": "UU-23-2014",
-        "245": "UU-23-2014"
-      },
-      "catatan": "Tabel dua kolom: kolom kiri UU 12/2011, kolom kanan UU 23/2014. Peta dibaca manual dari naskah, bukan tebakan."
-    },
-    {
-      "documents": ["evaluasi-uu-23-tahun-2014"],
-      "pages": [8],
-      "pasal_map": {
-        "16": "UU-23-2014",
-        "238": "UU-23-2014",
-        "250": "UU-23-2014",
-        "251": "UU-23-2014",
-        "252": "UU-23-2014",
-        "260": "UU-23-2014",
-        "292A": "UU-23-2014",
-        "300": "UU-23-2014",
-        "349": "UU-23-2014",
-        "350": "UU-23-2014",
-        "402A": "UU-23-2014"
-      },
-      "catatan": "Halaman amandemen: pasal yang disebut adalah pasal UU 23/2014 yang diubah/disisipkan, bukan pasal UU 6/2023."
-    },
-    {
       "documents": ["bahan-sekretaris-29-april-2026"],
       "pages": [13],
       "default_law": "UU-23-2014",
@@ -63,28 +21,12 @@
       "catatan": "Kartu ringkasan Prolegnas/BUMD merujuk pasal UU 23/2014."
     },
     {
-      "documents": ["bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2"],
+      "documents": ["evaluasi-uu-23-tahun-2014"],
       "pages": [8],
       "pasal_map": {
-        "16": "UU-23-2014",
-        "63": "UU-23-2014",
-        "65": "UU-23-2014",
-        "66": "UU-23-2014",
-        "88": "UU-23-2014",
-        "101": "UU-23-2014",
-        "154": "UU-23-2014",
-        "238": "UU-23-2014",
-        "250": "UU-23-2014",
-        "251": "UU-23-2014",
-        "252": "UU-23-2014",
-        "260": "UU-23-2014",
-        "292A": "UU-23-2014",
-        "300": "UU-23-2014",
-        "349": "UU-23-2014",
-        "350": "UU-23-2014",
-        "402A": "UU-23-2014"
+        "251": "UU-23-2014"
       },
-      "catatan": "Tabel amandemen: seluruh pasal di kolom perubahan adalah pasal UU 23/2014 yang diubah/disisipkan oleh UU 2/2015, UU 9/2015, UU 6/2023, atau UU 1/2026."
+      "catatan": "Kartu hlm 8 menyebut Perppu 2/2022 dan Pasal 251; Pasal 251 adalah pasal UU 23/2014 yang diubah, bukan pasal Perppu."
     },
     {
       "documents": ["pengantar-diskusi-uu-23"],

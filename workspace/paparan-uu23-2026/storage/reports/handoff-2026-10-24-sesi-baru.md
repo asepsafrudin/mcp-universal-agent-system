@@ -4,8 +4,8 @@ Tanggal: 2026-10-24
 Proyek: `/home/aseps/MCP/workspace/paparan-uu23-2026`
 Cabang: `task-136-rotasi-purge-kredensial-ltm-publik`
 Status: pekerjaan belum di-commit; tidak ada proses latar berjalan.
-Langkah A–E dan housekeeping (H) **selesai** 2026-10-24. Sisa: Langkah F–G
-(lihat `reference-triage.md` §8–§11).
+Langkah A–E, Fase 2b, dan housekeeping (H) **selesai** 2026-10-24.
+Sisa: Langkah F–G + impor pasal-level (lihat `reference-triage.md` §8–§12).
 
 ## Ringkasan keadaan sekarang
 
@@ -14,7 +14,7 @@ TASK-276 (mesin validasi rujukan), bukan ekstraksi/OCR/L4.
 
 Hasil pemindaian terakhir:
 
-- 17 dokumen, 563 sitasi.
+- 17 dokumen, 565 sitasi.
 - 50 temuan: **0 ERROR, 43 WARNING, 7 INFO**.
 - 0 `RUJUKAN_AMBIGU`.
 - 0 `PASAL_TIDAK_DAPAT_DIVALIDASI`.
@@ -173,6 +173,17 @@ Tes: `pytest` **141 passed** (2 tes wiring: konteks halaman dan errata kartu).
   74 `draft`. 71 angka model tetap WARNING (tidak dapat diperbaiki tanpa mengubah makna).
 - Tes **151 passed** (termasuk idempotensi & status draft); rincian
   `reference-triage.md` §11. Sitasi L0/L3 tetap 564.
+
+### Fase 2b — SELESAI 2026-10-24 (parser tabel/kolom generik)
+
+- `legal_tables.py`: tabel dua kolom, tabel amandemen (target “... Atas UU ...”,
+  fallback target dominan), dan blok daftar paralel; pasal ambigu dibuang.
+- `scan_text` menggabungkan peta struktural; `context-rules.json` menang sebagai override.
+- Tiga `pasal_map` manual dihapus (evaluasi 3, evaluasi 8, bahan-dir 8); satu
+  override dipertahankan (kartu evaluasi hlm 8, Pasal 251).
+- `REF_RE`/`normalize_jenis` menerima varian OCR “Undang- Undang”.
+- Diff temuan vs baseline: 0 hilang, 0 baru; sitasi 564 → **565**.
+- Tes **159 passed**. Rincian: `reference-triage.md` §12.
 
 ### Langkah F — import hukum
 

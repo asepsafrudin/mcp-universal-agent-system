@@ -200,6 +200,11 @@ def test_context_for_mendahulukan_aturan_halaman():
     assert context_for("lain", 2, rules) == (None, None)
 
 
+def test_rujukan_undang_undang_dengan_spasi_ocr():
+    findings = lc.validate_text(REGISTRY, "Pasal 251 Undang- Undang Nomor 23 Tahun 2014.")
+    assert not any(item["code"] == "RUJUKAN_TANPA_KONTEKS" for item in findings)
+
+
 def test_pasal_sisipan_dikenali_sebagai_info():
     assert lr.pasal_status(REGISTRY, "UU-23-2014", "292A") == "SISIPAN"
     findings = lc.validate_text(

@@ -22,6 +22,7 @@ from pathlib import Path
 
 from legal_citations import extract_law_refs, extract_pasal_refs, validate_text
 from legal_core import strip_frontmatter
+from legal_tables import structural_pasal_map
 
 PAGE_RE = re.compile(r"^<!--\s*halaman\s+(\d+)\s*-->$")
 
@@ -123,8 +124,10 @@ def scan_text(registry: dict, source: str, page: int | None, label: str, text: s
               errata: list[dict], context_rules: list[dict] | None = None) -> tuple[int, list[dict]]:
     corrected, errata_findings = apply_errata(text, source, page, errata)
     default_law, pasal_map = context_for(source, page, context_rules or [])
+    merged_map = structural_pasal_map(registry, corrected)
+    merged_map.update(pasal_map or {})
     citations = len(extract_law_refs(corrected)) + len(extract_pasal_refs(corrected))
-    findings = errata_findings + validate_text(registry, corrected, default_law, pasal_map)
+    findings = errata_findings + validate_text(registry, corrected, default_law, merged_map)
     for finding in findings:
         finding["source"] = label
         finding["snippet"] = snippet(corrected, finding)

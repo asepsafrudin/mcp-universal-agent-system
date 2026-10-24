@@ -305,7 +305,8 @@ kutipan parafrase; `terverifikasi` hanya bila tidak ada satu pun.
 - Empat perbaikan otomatis pada percobaan pertama dibatalkan saat evaluasi ulang:
   satu terpotong pada “No.” (kini parafrase) dan tiga tidak lolos batas panjang
   baru. Tidak ada kutipan yang diklaim verbatim padahal tidak.
-- Sitasi L0/L3 tetap **564** (parafrase ikut dipindai, tidak ada duplikasi ganda).
+- Sitasi L0/L3 **564** (parafrase ikut dipindai, tidak ada duplikasi ganda);
+  menjadi **565** setelah Fase 2b (§12).
 
 ### Verifikasi
 
@@ -314,4 +315,47 @@ kutipan parafrase; `terverifikasi` hanya bila tidak ada satu pun.
 - `run_semantic.py --merge-only` dijalankan dua kali → hasil identik:
   231/231 kartu, **184 temuan**, 14 perbaikan, 382 kutipan, 91 parafrase.
 - `make reference-check` → 564 sitasi, 50 temuan (0 ERROR, 43 WARNING, 7 INFO).
+
+---
+
+## 12. Fase 2b — parser tabel/kolom generik (2026-10-24)
+
+Tujuan: atribusi hukum pada tabel/kolom tidak lagi bergantung pada peta manual
+per halaman; `context-rules.json` hanya untuk pengecualian.
+
+### Yang ditambahkan
+
+1. **`legal_tables.py`** (skill):
+   - **Tabel dua kolom** — header kolom memuat satu hukum → pasal di kolom itu
+     dipetakan ke hukum header.
+   - **Tabel amandemen** — kolom “Perubahan”/“Ketentuan”; target diambil dari
+     “... Atas UU ...” pada sel hukum, atau hukum yang disebut di sel target.
+     Baris tanpa target memakai target dominan tabel (hanya bila dominan tunggal).
+   - **Blok daftar paralel** — beberapa header hukum diikuti run bernomor 1..N
+     yang berulang; jumlah run harus sama dengan jumlah hukum.
+   - Hanya hukum `PASAL_LEVEL` yang dipakai; pasal yang muncul di lebih dari satu
+     hukum dibuang (ambigu).
+2. **Integrasi** — `scan_text` menggabungkan peta struktural dengan
+   `context-rules`; aturan manual **menang** sebagai override.
+3. **Normalisasi rujukan** — `REF_RE` menerima varian OCR “Undang- Undang”
+   (hyphen + spasi), dan `normalize_jenis` menormalkannya.
+
+### Bukti
+
+- Parser memetakan **2 halaman** yang sebelumnya manual:
+  `bahan-dir… hlm 8` (17 pasal, tabel amandemen) dan `evaluasi… hlm 3`
+  (16 pasal, daftar paralel). `evaluasi… hlm 8` ternyata teks datar, bukan tabel,
+  sehingga diselesaikan lewat toleransi OCR + satu override.
+- Tiga `pasal_map` manual dihapus (evaluasi hlm 3, evaluasi hlm 8, bahan-dir hlm 8);
+  satu override dipertahankan: kartu `evaluasi` hlm 8 → `Pasal 251` = UU 23/2014
+  (kartu menyebut Perppu 2/2022, sedangkan pasalnya milik UU 23/2014).
+- Diff temuan terhadap commit baseline: **0 hilang, 0 baru** (50 temuan,
+  0 ERROR, 43 WARNING, 7 INFO).
+- Sitasi **564 → 565**: satu rujukan “Undang- Undang Nomor 23 Tahun 2014”
+  (evaluasi hlm 8) yang sebelumnya tidak terbaca kini dikenali.
+
+### Verifikasi
+
+- `pytest tests -q` → **159 passed** (8 tes tabel/daftar + 1 tes varian OCR).
+- `make reference-check` → 565 sitasi, 50 temuan (0 ERROR, 43 WARNING, 7 INFO).
 

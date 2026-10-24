@@ -16,8 +16,8 @@ from pathlib import Path
 REF_RE = re.compile(
     r"\b(Permenko(?:\s+Polkam)?|"
     r"Peraturan\s+Menteri\s+Koordinator(?:\s+Bidang\s+Politik\s+dan\s+Keamanan)?|"
-    r"Perppu|Peraturan\s+Pemerintah\s+Pengganti\s+Undang[- ]Undang|"
-    r"UU|(?<!Pengganti )Undang[- ]Undang|PP|Peraturan\s+Pemerintah|Perpres|Peraturan\s+Presiden)"
+    r"Perppu|Peraturan\s+Pemerintah\s+Pengganti\s+Undang\s*[-\u2013\u2014]?\s*Undang|"
+    r"UU|(?<!Pengganti )Undang\s*[-\u2013\u2014]?\s*Undang|PP|Peraturan\s+Pemerintah|Perpres|Peraturan\s+Presiden)"
     r"\s+(?:No\.?|Nomor)\s*(\d{1,3})\s+Tahun\s+(\d{4})",
     re.IGNORECASE,
 )
@@ -53,7 +53,10 @@ def load(path: Path) -> dict | None:
 
 
 def normalize_jenis(raw: str) -> str:
-    return JENIS_MAP.get(re.sub(r"\s+", " ", raw.strip().lower()), raw.strip())
+    """Normalisasi jenis hukum, termasuk varian OCR “Undang- Undang”."""
+    key = re.sub(r"\s*[-\u2013\u2014]\s*", "-", raw.strip().lower())
+    key = re.sub(r"\s+", " ", key)
+    return JENIS_MAP.get(key, raw.strip())
 
 
 def law_id(jenis: str, nomor: str, tahun: str) -> str:
