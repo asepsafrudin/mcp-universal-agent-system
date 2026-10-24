@@ -1,0 +1,249 @@
+{
+  "slug": "diskusi-kemendagri-9-maret-2026",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "Arus Balik Desentralisasi UU APBN 2026 Irasional",
+        "inti_pesan": "Desentralisasi UU APBN 2026 dianggap irasional.",
+        "poin": [
+          "UU APBN 2026",
+          "Desentralisasi",
+          "Irasional"
+        ],
+        "data": [
+          {
+            "nilai": "2026",
+            "konteks": "Tahun UU APBN yang disebutkan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "parafrase": [
+          "‘Penataan desentralisasi dan otonomi daerah menjadi instrumen kebijakan dalam rangka meningkatkan kualitas tata kelola pemerintah daerah yang dilakukan melalui harmonisasi hubungan pusat dan daerah, penguatan kapasitas kelembagaan dan sumber daya manusia pemerintah daerah, dan penguatan fondasi keuangan daerah’."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): ‘Penataan desentralisasi dan otonomi daerah menjadi instrume"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:18",
+      "status_verifikasi": "draft"
+    },
+    "3": {
+      "card": {
+        "judul": "BENCANA EKOLOGIS SUMATERA",
+        "inti_pesan": "Paradoks hubungan pusat-daerah dalam penanganan bencana ekologis di Sumatera.",
+        "poin": [
+          "Daerah berada di garis depan risiko dan dampak",
+          "Pusat memegang kendali sumber daya dan kebijakan strategis",
+          "Tanpa penyelarasan/pembenahan kewenangan, penanganan bencana akan tetap reaktif dan tidak berkelanjutan"
+        ],
+        "data": [
+          {
+            "nilai": "Kapasitas Fiskal Rendah",
+            "konteks": "Anggaran Bencana menjadi Belanja Tidak Terduga"
+          },
+          {
+            "nilai": "Alokasi dan Pemangkasan DBH",
+            "konteks": "tidak kompatibel dengan beban daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Bencana Ekologis di Sumatera menegaskan paradoks hubungan pusat–daerah: Daerah berada di garis depan risiko dan dampak, tetapi Pusat memegang kendali sumber daya dan kebijakan strategis. Tanpa penyelarasan/pembenahan kewenangan urusan pemerintahan, keuangan, dan pembinaanpengawasan , penanganan bencana akan tetap reaktif dan tidak berkelanjutan"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:24",
+      "status_verifikasi": "terverifikasi"
+    },
+    "5": {
+      "card": {
+        "judul": "KERANGKA BERPIKIR DESENTRALISASI & OTONOMI DAERAH",
+        "inti_pesan": "Menggambarkan kerangka berpikir desentralisasi dan otonomi daerah dengan tujuan meningkatkan kesejahteraan masyarakat melalui desentralisasi ekonomi, politik, dan administrasi.",
+        "poin": [
+          "Ultimate Goal: Kesejahteraan Masyarakat",
+          "Intermediate Goal: Desentralisasi Ekonomi, Politik, dan Administrasi",
+          "Stakeholder: Pemerintah, Sektor Swasta, Masyarakat",
+          "Dimensi Desentralisasi: Fiskal, Politik, Administrasi",
+          "Prasyarat: Kerangka kebijakan, kepemimpinan politik, hubungan pusat dan daerah, kapasitas lokal"
+        ],
+        "data": [
+          {
+            "nilai": "2018",
+            "konteks": "Tahun pelaksanaan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "parafrase": [
+          "Kerangka kebijakan, kepemimpinan politik, hubungan pusat dan daerah, kapasitas lokal"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Kerangka kebijakan, kepemimpinan politik, hubungan pusat dan"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:30",
+      "status_verifikasi": "draft"
+    },
+    "6": {
+      "card": {
+        "judul": "DUA DEKADE OTDA: CATATAN KEMAJUAN",
+        "inti_pesan": "Pengaruh desentralisasi dan transformasi daerah",
+        "poin": [
+          "Level Prakondisi: ruang yang lebih luas dalam mengurus dan mengatur daerah; pemimpin tranformatif; peran TKED menguat",
+          "Rute Desentralisasi: kebijakan inovatif-berdaya saing; ada daerah yang mandiri (fiskal), perbaikan pendidikan, PAD dan DBH berpengaruh terhadap pertumbuhan ekonomi; pilkada langsung",
+          "Ultimate Goal: kemiskinan menurun, ketimpangan pendapatan antar-daerah menurun"
+        ],
+        "data": [],
+        "anomali": [],
+        "confidence": 1
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:36",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Arus Balik Desentralisasi UU APBN 2026 Irasional",
+      "text_chars": 826,
+      "numbers": [
+        "1",
+        "2025",
+        "2026",
+        "2029"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2025",
+          "2026",
+          "2029"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CHART",
+      "title_hint": "**BENCANA EKOLOGIS SUMATERA Paradoks Bencana Ekologis di Sumatera menegaskan paradoks hubungan pusat",
+      "text_chars": 663,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            507.3599853515625,
+            1.6799888610839844,
+            959.760009765625,
+            59.519989013671875
+          ],
+          "area_ratio": 0.05,
+          "aspect": 7.822,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CHART",
+      "title_hint": "KERANGKA BERPIKIR DESENTRALISASI & OTONOMI DAERAH",
+      "text_chars": 151,
+      "numbers": [
+        "2018"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2018"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            298.79998779296875,
+            9.840015411376953,
+            959.760009765625,
+            56.6400146484375
+          ],
+          "area_ratio": 0.06,
+          "aspect": 14.123,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART",
+      "title_hint": "**DUA DEKADE OTDA: CATATAN KEMAJUAN 01 Level Prakondisi:** daerah memiliki ruang yang lebih luas dal",
+      "text_chars": 451,
+      "numbers": [
+        "1",
+        "2",
+        "3"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            436.79998779296875,
+            3.839996337890625,
+            959.760009765625,
+            57.1199951171875
+          ],
+          "area_ratio": 0.054,
+          "aspect": 9.815,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

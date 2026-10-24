@@ -1,0 +1,606 @@
+{
+  "slug": "evaluasi-uu-23-tahun-2014",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah memiliki irisan dengan Undang-Undang Nomor 12 Tahun 2011",
+        "inti_pesan": "Irisan antara dua undang-undang",
+        "poin": [
+          "Pembentukan Peraturan"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Tahun Undang-Undang Nomor 23"
+          },
+          {
+            "nilai": "2011",
+            "konteks": "Tahun Undang-Undang Nomor 12"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah memiliki irisan dengan Undang-Undang Nomor 12 Tahun 2011 dalam hal pengaturan mengenai pembentukan Peraturan"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:42",
+      "status_verifikasi": "terverifikasi"
+    },
+    "3": {
+      "card": {
+        "judul": "Undang-Undang Nomor 12 Tahun 2011 Undang-Undang Nomor 23 Tahun 2014",
+        "inti_pesan": "Materi dan tahapan pembentukan Peraturan Daerah (Perda)",
+        "poin": [
+          "Materi muatan Perda Provinsi dan Perda Kabupaten/Kota",
+          "Perencanaan Peraturan Daerah Provinsi dan Peraturan Daerah Kabupaten/Kota",
+          "Penyusunan Perda Provinsi dan Perda Kabupaten/Kota",
+          "Pembahasan dan Penetapan Rancangan Perda Provinsi dan Perda Kabupaten/Kota",
+          "Pengundangan Perda Provinsi dan Perda Kabupaten/Kota",
+          "Penyebarluasan Prolegda, Rancangan Perda Provinsi atau Perda Kabupaten/Kota, dan Perda Provinsi atau Perda Kabupaten/ Kota",
+          "Pelibatan Perancang, peneliti dan tenaga ahli dalam pembentukan Peraturan Daerah"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Materi muatan Perda Provinsi dan Perda Kabupaten/Kota"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Perencanaan Peraturan Daerah Provinsi dan Peraturan Daerah Kabupaten/Kota"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Penyusunan Perda Provinsi dan Perda Kabupaten/Kota"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Pembahasan dan Penetapan Rancangan Perda Provinsi dan Perda Kabupaten/Kota"
+          },
+          {
+            "nilai": "5",
+            "konteks": "Pengundangan Perda Provinsi dan Perda Kabupaten/Kota"
+          },
+          {
+            "nilai": "6",
+            "konteks": "Penyebarluasan Prolegda, Rancangan Perda Provinsi atau Perda Kabupaten/Kota, dan Perda Provinsi atau Perda Kabupaten/ Kota"
+          },
+          {
+            "nilai": "7",
+            "konteks": "Pelibatan Perancang, peneliti dan tenaga ahli dalam pembentukan Peraturan Daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.8,
+        "parafrase": [
+          "[tidak terbaca]"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): [tidak terbaca]"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:53",
+      "status_verifikasi": "draft"
+    },
+    "4": {
+      "card": {
+        "judul": "Pada dasarnya, kedua UU ini mengatur materi muatan dan tahapan yang sama. UU Pemerintahan Daerah,",
+        "inti_pesan": "Kedua UU ini memiliki struktur yang mirip dalam hal materi muatan dan tahapan, meskipun UU Pemerintahan Daerah sering memberikan detail tambahan.",
+        "poin": [
+          "Materi muatan dan tahapan yang sama",
+          "UU Pemerintahan Daerah memberikan detail tambahan",
+          "UU Pemerintahan Daerah merujuk pada UU PPP"
+        ],
+        "data": [
+          {
+            "nilai": "UU PPP",
+            "konteks": "UU Pemerintahan Daerah merujuk pada UU PPP"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "UU Pemerintahan Daerah, terkadang memberi pengaturan yang lebih mendetail, namun tidak berbeda."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:59",
+      "status_verifikasi": "terverifikasi"
+    },
+    "5": {
+      "card": {
+        "judul": "Perbedaan istilah instrumen perencanaan pembentukan Perda",
+        "inti_pesan": "Perbedaan istilah instrumen perencanaan pembentukan Perda antara Undang-Undang Nomor 12 Tahun 2011 dan UU Pemerintahan Daerah.",
+        "poin": [
+          "Program Legislasi Daerah (Prolegda)",
+          "Program Perencanaan Pembentukan peraturan Daerah (Propemperda)"
+        ],
+        "data": [
+          {
+            "nilai": "12",
+            "konteks": "Nomor Undang-Undang"
+          },
+          {
+            "nilai": "2011",
+            "konteks": "Tahun Undang-Undang"
+          },
+          {
+            "nilai": "5",
+            "konteks": "Nomor UU Pemerintahan Daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Undang-Undang Nomor 12 Tahun 2011 menggunakan istilah Program Legislasi Daerah (Prolegda), sedangkan UU Pemerintahan Daerah menggunakan istilah Program Perencanaan Pembentukan peraturan Daerah (Propemperda)."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:05",
+      "status_verifikasi": "terverifikasi"
+    },
+    "6": {
+      "card": {
+        "judul": "Penambahan tahap permohonan nomor register Perda kepada Menteri Dalam Negeri",
+        "inti_pesan": "Gubernur dan Bupati/Walikota wajib menyampaikan rancangan Perda kepada Menteri Dalam Negeri untuk mendapatkan nomor register Perda.",
+        "poin": [
+          "Gubernur wajib menyampaikan rancangan Perda kepada Menteri Dalam Negeri paling lambat 3 hari setelah menerima rancangan dari DPRD provinsi.",
+          "Bupati/Walikota wajib menyampaikan rancangan Perda kepada Gubernur sebagai wakil Pemerintah Pusat paling lambat 7 hari setelah menerima rancangan dari DPRD kabupaten/kota."
+        ],
+        "data": [
+          {
+            "nilai": "3",
+            "konteks": "Masa penyampaian rancangan Perda kepada Menteri Dalam Negeri"
+          },
+          {
+            "nilai": "7",
+            "konteks": "Masa penyampaian rancangan Perda kepada Gubernur sebagai wakil Pemerintah Pusat"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Pasal 242 ayat (3) UU Pemerintahan Daerah menyatakan bahwa Gubernur wajib menyampaikan rancangan Perda Provinsi yang telah disetujui bersama oleh DPRD kepada Menteri paling lama 3 (tiga) Hari terhitung sejak Kepala Daerah menerima rancangan Perda Provinsi dari pimpinan DPRD provinsi untuk mendapatkan nomor register Perda."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:11",
+      "status_verifikasi": "terverifikasi"
+    },
+    "7": {
+      "card": {
+        "judul": "c.. Evaluasi Rancangan Perda",
+        "inti_pesan": "Rancangan Perda Provinsi yang mengatur tentang RPJPD, RPJMD, APBD, perubahan APBD, pertanggungjawaban pelaksanaan APBD, pajak daerah, retribusi daerah dan tata ruang daerah harus mendapat evaluasi Menteri sebelum ditetapkan oleh gubernur.",
+        "poin": [
+          "Rancangan Perda Provinsi",
+          "RPJPD, RPJMD, APBD, perubahan APBD, pertanggungjawaban pelaksanaan APBD, pajak daerah, retribusi daerah dan tata ruang daerah",
+          "evaluasi Menteri",
+          "gubernur"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Tahun Undang-Undang 23"
+          },
+          {
+            "nilai": "23",
+            "konteks": "Undang-Undang 23"
+          },
+          {
+            "nilai": "245",
+            "konteks": "Pasal 245"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Pasal 245 Undang-Undang 23 Tahun 2014 tentang Pemerintahan Daerah mengatur bahwa Rancangan Perda Provinsi yang mengatur tentang RPJPD, RPJMD, APBD, perubahan APBD, pertanggungjawaban pelaksanaan APBD, pajak daerah, retribusi daerah dan tata ruang daerah harus mendapat **evaluasi** Menteri sebelum ditetapkan oleh gubernur."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "legal_citation",
+          "severity": "WARNING",
+          "code": "PASAL_SEBAGIAN_DICABUT",
+          "message": "Pasal 245 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah)",
+          "citation": {
+            "raw": "Pasal 245",
+            "pasal": "245",
+            "ayat": null,
+            "huruf": null,
+            "angka": null,
+            "span": [
+              497,
+              506
+            ],
+            "attribution": "default",
+            "law_id": "UU-23-2014",
+            "jenis": "UU",
+            "nomor": "23",
+            "tahun": "2014",
+            "law_raw": "UU-23-2014"
+          }
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:16",
+      "status_verifikasi": "draft"
+    },
+    "8": {
+      "card": {
+        "judul": "Undang-Undang Nomor 6 tahun 2023 tentang penetapan Peraturan Pemerintah Pengganti Undang-Undang Nomor 2 Tahun 2022 tentang Cipta Kerja",
+        "inti_pesan": "Mengubah Pasal 251 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah",
+        "poin": [
+          "Mengubah Pasal 251",
+          "Tidak bertentangan dengan peraturan perundang-undangan yang lebih tinggi",
+          "Asas pembentukan peraturan perundang-undangan yang baik",
+          "Asas materi muatan peraturan perundang-undangan",
+          "Putusan pengadilan",
+          "Penyusunan Perda dan Perkada berkoordinasi dengan kementerian",
+          "Melibatkan ahli dan/atau instansi vertikal"
+        ],
+        "data": [
+          {
+            "nilai": "251",
+            "konteks": "Pasal yang diubah"
+          },
+          {
+            "nilai": "23",
+            "konteks": "Undang-Undang Nomor 23 Tahun 2014"
+          },
+          {
+            "nilai": "2022",
+            "konteks": "Tahun Undang-Undang Nomor 2 Tahun 2022"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "agar tidak bertentangan dengan ketentuan peraturan perundang- undangan yang lebih tinggi, asas pembentukan peraturan perundang- undangan yang baik, asas materi muatan peraturan perundang- undangan, dan putusan pengadilan, penyusunan Perda dan Perkada berkoordinasi dengan kementerian yang membidangi urusan pemerintahan dalam negeri dan melibatkan ahli dan/atau instansi vertikal di daerah yang menyelenggarakan urusan pemerintahan di bidang pembentukan peraturan perundang-undangan"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "legal_citation",
+          "severity": "INFO",
+          "code": "ERRATA_TERKOREKSI",
+          "message": "ERR-002: 'Tahun Undang-Undang Nomor 2 Tahun 2022' dikoreksi menjadi 'Tahun Perppu Nomor 2 Tahun 2022'",
+          "errata_id": "ERR-002",
+          "citation": {
+            "raw": "Tahun Undang-Undang Nomor 2 Tahun 2022",
+            "span": [
+              600,
+              638
+            ],
+            "attribution": "errata"
+          }
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:22",
+      "status_verifikasi": "terverifikasi"
+    },
+    "9": {
+      "card": {
+        "judul": "Naskah Akademik Dalam Pembentukan Peraturan Perundang-undangan",
+        "inti_pesan": "Naskah Akademik penting dalam pembentukan peraturan perundang-undangan.",
+        "poin": [
+          "Naskah Akademik adalah hasil penelitian hukum yang dapat dipertanggungjawabkan.",
+          "Naskah Akademik diperlukan untuk Rancangan Undang-Undang, Rancangan Peraturan Daerah Provinsi, dan Rancangan Peraturan Daerah Kabupaten/Kota."
+        ],
+        "data": [
+          {
+            "nilai": "11",
+            "konteks": "Pasal 1 angka 11"
+          },
+          {
+            "nilai": "43",
+            "konteks": "Pasal 43 ayat(3)"
+          },
+          {
+            "nilai": "56",
+            "konteks": "Pasal 56 ayat (2)"
+          },
+          {
+            "nilai": "63",
+            "konteks": "Pasal 63"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Naskah Akademik adalah naskah hasil penelitian atau pengkajian hukum dan hasil penelitian lainnya terhadap suatu masalah tertentu yang dapat dipertanggungjawabkan secara ilmiah mengenai pengaturan masalah tersebut dalam suatu Rancangan Undang- Undang (Pasal 43 ayat(3)), Rancangan Peraturan Daerah Provinsi (Pasal 56 ayat (2)), atau Rancangan Peraturan Daerah Kabupaten/Kota (Pasal 63) sebagai solusi terhadap permasalahan dan kebutuhan hukum masyarakat."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:28",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "SPARSE",
+      "title_hint": "**Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah memiliki irisan dengan Undang-Undang",
+      "text_chars": 177,
+      "numbers": [
+        "12",
+        "2",
+        "2011",
+        "2014",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2011",
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**Undang-Undang Nomor 12 Tahun 2011 Undang-Undang Nomor 23 Tahun 2014",
+      "text_chars": 982,
+      "numbers": [
+        "1",
+        "12",
+        "14",
+        "15",
+        "2",
+        "2011",
+        "2014",
+        "23",
+        "236",
+        "238",
+        "239",
+        "240",
+        "241",
+        "242",
+        "243",
+        "244",
+        "245",
+        "3",
+        "32",
+        "38",
+        "39",
+        "4",
+        "41",
+        "5",
+        "56",
+        "6",
+        "63",
+        "7",
+        "75",
+        "80",
+        "86",
+        "92",
+        "93"
+      ],
+      "list_lengths": [
+        7
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 14",
+          "Pasal 15",
+          "Pasal 236",
+          "Pasal 239",
+          "Pasal 240",
+          "Pasal 241",
+          "Pasal 242",
+          "Pasal 244",
+          "Pasal 245",
+          "Pasal 32",
+          "Pasal 39",
+          "Pasal 56",
+          "Pasal 63",
+          "Pasal 75",
+          "Pasal 86",
+          "Pasal 92"
+        ],
+        "document": [],
+        "temporal": [
+          "2011",
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**Pada dasarnya, kedua UU ini mengatur materi muatan dan tahapan yang sama. UU Pemerintahan Daerah, ",
+      "text_chars": 478,
+      "numbers": [
+        "240",
+        "241",
+        "4"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 240",
+          "Pasal 241"
+        ],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "SPARSE",
+      "title_hint": "a. Perbedaan istilah instrumen perencanaan pembentukan Perda",
+      "text_chars": 276,
+      "numbers": [
+        "12",
+        "2011",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2011"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "b. Penambahan tahap permohonan nomor register Perda kepada Menteri Dalam Negeri",
+      "text_chars": 889,
+      "numbers": [
+        "242",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 242 ayat (3)",
+          "Pasal 242 ayat (4)",
+          "Pasal 242 ayat (5)"
+        ],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 7,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "c.. Evaluasi Rancangan Perda",
+      "text_chars": 359,
+      "numbers": [
+        "2014",
+        "23",
+        "245",
+        "7"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 245"
+        ],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**Undang-Undang Nomor 6 tahun 2023 tentang penetapan Peraturan Pemerintah Pengganti Undang-Undang No",
+      "text_chars": 758,
+      "numbers": [
+        "2",
+        "2014",
+        "2022",
+        "2023",
+        "23",
+        "251",
+        "6",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 251"
+        ],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2022",
+          "2023"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 9,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Naskah Akademik Dalam Pembentukan Peraturan Perundang-undangan",
+      "text_chars": 768,
+      "numbers": [
+        "1",
+        "11",
+        "2",
+        "3",
+        "43",
+        "56",
+        "63",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 1",
+          "Pasal 43 ayat(3)",
+          "Pasal 56 ayat (2)",
+          "Pasal 63"
+        ],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

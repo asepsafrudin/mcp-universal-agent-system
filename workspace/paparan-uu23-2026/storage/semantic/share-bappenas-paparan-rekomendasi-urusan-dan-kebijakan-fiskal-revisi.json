@@ -1,0 +1,1201 @@
+{
+  "slug": "share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "PEMBELAJARAN DARI EVOLUSI UU 22/1999 – UU 32/2004 – UU 23/2014",
+        "inti_pesan": "Pembelajaran dari evolusi UU 22/1999, UU 32/2004, dan UU 23/2014 tentang desentralisasi, konsolidasi otonomi, standarisasi nasional, dan pembagian urusan pemerintahan.",
+        "poin": [
+          "Desentralisasi Luas",
+          "Konsolidasi Otonomi",
+          "Standarisasi Nasional",
+          "Pembagian Urusan Pemerintahan",
+          "Penguatan Pelayanan Dasar bagi Masyarakat",
+          "Peran Provinsi yang Efektif dalam Koordinasi Wilayah"
+        ],
+        "data": [
+          {
+            "nilai": "UU 22/1999",
+            "konteks": "Desentralisasi Luas"
+          },
+          {
+            "nilai": "UU 32/2004",
+            "konteks": "Penataan Hubungan Pusat - Daerah"
+          },
+          {
+            "nilai": "UU 23/2014",
+            "konteks": "Standar dan Pengawasan Pusat"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Desentralisasi yang Seimbang dan Adaptif",
+          "Pembagian Urusan yang Jelas",
+          "Penguatan Standar Pelayanan Dasar (SPM)",
+          "Memperkuat keterkaitan antara pembagian urusan pemerintahan dengan dukungan pendanaan, kelembagaan, dan kapasitas sumber daya daerah"
+        ],
+        "parafrase": [
+          "Penguatan Peran Gubernur sebagai simpul koordinasi"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Penguatan Peran Gubernur sebagai simpul koordinasi"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:07:38",
+      "status_verifikasi": "draft"
+    },
+    "3": {
+      "card": {
+        "judul": "CRITICAL SUCCESS FACTORS PENYELENGGARAAN BIDANG OTONOMI DAERAH",
+        "inti_pesan": "Penguatan sistem kebijakan, tata kelola pemerintahan daerah, dan fondasi sistem desentralisasi dan otonomi daerah.",
+        "poin": [
+          "Kualitas regulasi daerah yang harmonis dan adaptif",
+          "Penguatan tata kelola daerah bersifat kekhususan dan keistimewaan",
+          "Penataan daerah yang efektif dan berkelanjutan",
+          "Kelembagaan pemerintah daerah yang efektif",
+          "Hubungan pusat – daerah yang harmonis dan koordinatif",
+          "Kemitraan kelembagaan KDH-WKDH-DPRD yang konstruktif",
+          "Kinerja penyelenggaraan pemerintahan daerah",
+          "Kejelasan pembagian kewenangan pemerintahan",
+          "Kapasitas fiskal daerah yang memadai"
+        ],
+        "data": [
+          {
+            "nilai": "Permendagri Pembentukan Produk Hukum Daerah",
+            "konteks": "Kualitas regulasi daerah yang harmonis dan adaptif"
+          },
+          {
+            "nilai": "Kebijakan Otsus dan Keistimewaan",
+            "konteks": "Penguatan tata kelola daerah bersifat kekhususan dan keistimewaan"
+          },
+          {
+            "nilai": "Kebijakan Penataan Daerah dan DOB",
+            "konteks": "Penataan daerah yang efektif dan berkelanjutan"
+          },
+          {
+            "nilai": "PP Perangkat Daerah",
+            "konteks": "Kelembagaan pemerintah daerah yang efektif"
+          },
+          {
+            "nilai": "PP GWPP",
+            "konteks": "Hubungan pusat – daerah yang harmonis dan koordinatif"
+          },
+          {
+            "nilai": "UU Pemerintahan Daerah",
+            "konteks": "Kejelasan pembagian kewenangan pemerintahan"
+          },
+          {
+            "nilai": "UU HKPD",
+            "konteks": "Kapasitas fiskal daerah yang memadai"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "parafrase": [
+          "[tidak terbaca]"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): [tidak terbaca]"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:07:49",
+      "status_verifikasi": "draft"
+    },
+    "4": {
+      "card": {
+        "judul": "IMPLEMENTASI DESENTRALISASI DI INDONESIA DIHADAPKAN PADA DINAMIKA YANG KOMPLEKS",
+        "inti_pesan": "Desentralisasi Asimetris Tujuan Utama",
+        "poin": [
+          "Otonomi Khusus",
+          "Tipologi Wilayah Desentralisasi",
+          "Pilkada",
+          "DPRD",
+          "Dekonsentrasi",
+          "Tugas Pembantuan",
+          "NSPK",
+          "APBD",
+          "Transfer ke Daerah",
+          "Investasi (OSS -> UU Ciptaker)",
+          "Pergeseran Implementasi",
+          "Inpres & Keputusan Pusat",
+          "Top-down Implementation",
+          "Diskresi Daerah",
+          "Pusat sebagai Decision Maker",
+          "Daerah sebagai Implementator",
+          "Ruang Daerah semakin terbatas",
+          "Ketergantungan Terhadap Pusat",
+          "Gejolak Dinamika Fiskal Pemerintah Daerah"
+        ],
+        "data": [
+          {
+            "nilai": "2026",
+            "konteks": "Tahun terakhir data yang tersedia"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Menegaskan kembali keseimbangan antara percepatan kebijakan nasional dan prinsip Otonomi Daerah"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:07:56",
+      "status_verifikasi": "terverifikasi"
+    },
+    "5": {
+      "card": {
+        "judul": "FRAMEWORK OF CHANGE Reformulasi Desentralisasi dan Otonomi Daerah",
+        "inti_pesan": "Melalui penguatan Desentralisasi yang lebih asimetris dan berbasis kapasitas wilayah",
+        "poin": [
+          "Hubungan pusat-Daerah (hierarkis & belum kolaboratif)",
+          "Pembagian urusan rigid & seragam",
+          "Kapasitas Kelembagaan daerah belum merata",
+          "Keuangan Daerah tergantung pusat"
+        ],
+        "data": [
+          {
+            "nilai": "Hierarkis, top-down",
+            "konteks": "Reposisi Hubungan Pusat - Daerah"
+          },
+          {
+            "nilai": "Fleksibel, asimetris, berbasis kapasitas",
+            "konteks": "Reformulasi Pembagian Kewenangan"
+          },
+          {
+            "nilai": "Organisasi adaptif dan berbasis fungsi",
+            "konteks": "Penguatan Kelembagaan Pemda"
+          },
+          {
+            "nilai": "Strategis, berbasis kebutuhan dan kinerja",
+            "konteks": "Transformasi Manajemen ASN Daerah"
+          },
+          {
+            "nilai": "Mandiri, produktif, dan inovatif",
+            "konteks": "Reformasi Keuangan Daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Sinkronisasi kebijakan pusat-daerah yang lebih kuat",
+          "Pembagian kewenangan yang lebih adaptif",
+          "Kelembagaan daerah yang lebih efektif",
+          "ASN yang lebih profesional dan merata",
+          "Keuangan daerah yang lebih sehat dan produktif",
+          "Fragmentasi Tata Kelola",
+          "Ketidaksesuaian desain kebijakan simetris & rigid",
+          "Kesenjangan Kapasitas Daerah",
+          "Keterbatasan integrasi system"
+        ],
+        "parafrase": [
+          "Tata Kelola Pemerintahan Daerah yang adaptif, kolaboratif, dan berorientasi kinerja Melalui penguatan Desentralisasi yang lebih asimetris dan berbasis kapasitas wilayah"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Tata Kelola Pemerintahan Daerah yang adaptif, kolaboratif, d"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:08:08",
+      "status_verifikasi": "draft"
+    },
+    "6": {
+      "card": {
+        "judul": "KONSEP TIPOLOGI WILAYAH DALAM PENERAPAN SPM PESAN KUNCI",
+        "inti_pesan": "SPM perlu diimplementasikan dengan mempertimbangkan keberagaman karakteristik daerah, sehingga pendekatan tipologi wilayah menjadi instrumen strategis.",
+        "poin": [
+          "Tipologi wilayah bukan mengubah standar SPM, melainkan cara, prioritas, dan intensitas pencapainnya.",
+          "Kepadatan penduduk rendah, akses terbatas, Wilayah tersebar di pulau – pulau akses transportasi & layanan.",
+          "Kepadatan penduduk tinggi, aktivitas ekonomi.",
+          "Bebatasan langsung, Tingkat risiko bencana.",
+          "Melalui strategi yang berbeda (****differented pathway****) dengan negara lain, akses dan infrastruktur tinggi, membutuhkan ketergantungan sector tinggi, infrastruktur mitigasi khusus.",
+          "Prioritas kebijakan & alokasi sumber daya yang lebih tepat sasaran.",
+          "Mengurangi kesenjangan capaian SPM antar wilayah.",
+          "Setiap daerah sesuai karakter daerahnya akan mempunyai prioritas yang berbeda."
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "UU 23/2014 tentang Pemerintahan Daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "SPM sebagai standar minimum nasional perlu diimplementasikan dengan mempertimbangkan keberagaman karakteristik daerah, sehingga pendekatan tipologi wilayah menjadi instrument strategis",
+          "Tipologi wilayah bukan mengubah standar SPM, melainkan cara, prioritas, dan intensitas pencapaiannya",
+          "Kepadatan penduduk rendah, akses terbatas, Wilayah tersebar di pulau – pulau akses transportasi & layanan",
+          "Kepadatan penduduk tinggi, aktivitas ekonomi",
+          "Mengurangi kesenjangan capaian SPM antar wilayah",
+          "Setiap daerah sesuai karakter daerahnya akan mempunyai prioritas yang berbeda"
+        ],
+        "parafrase": [
+          "Bebatasan langsung, Tingkat risiko bencana",
+          "Melalui strategi yang berbeda (****differented pathway****) dengan negara lain, akses dan infrastruktur tinggi, membutuhkan ketergantungan sector tinggi, infrastruktur mitigasi khusus",
+          "Prioritas kebijakan & alokasi sumber daya yang lebih tepat sasaran"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Bebatasan langsung, Tingkat risiko bencana"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Melalui strategi yang berbeda (****differented pathway****) "
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Prioritas kebijakan & alokasi sumber daya yang lebih tepat s"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:08:19",
+      "status_verifikasi": "draft"
+    },
+    "7": {
+      "card": {
+        "judul": "PENERAPAN SPM BERBASIS TIPOLOGI WILAYAH Strategi Implementasi untuk Layanan Dasar",
+        "inti_pesan": "Penerapan SPM berbasis tipologi wilayah memastikan setiap warga negara memperoleh layanan dasar yang setara, meskipun Melalui pendekatan yang berbeda sesuai karakteristik wilayahnya",
+        "poin": [
+          "PERAN KUNCI PEMERINTAH PUSAT",
+          "KERANGKA KONSEPTUAL",
+          "PEMERINTAH DAERAH",
+          "CONTOH PENDEKATAN PERKOTAAN",
+          "PERDESAAN",
+          "KEPULAUAN",
+          "TAPD",
+          "PERBATASAN",
+          "RAWAN BENCANA"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Digitalisasi"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Monitoring SPM dalam APBD"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Sinkronisasi kuat Kepala Daerah dan DPRD"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Koordinasi wilayah: aksesibilitas, kepadatan, risiko bencana"
+          },
+          {
+            "nilai": "5",
+            "konteks": "Kapasitas wilayah berdasarkan karakteristik dan kinerja"
+          },
+          {
+            "nilai": "6",
+            "konteks": "Penentuan tipe OPD pengampu SPM"
+          },
+          {
+            "nilai": "7",
+            "konteks": "Penguatan daerah, lintas sektor, dan masyarakat"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "SATU STANDAR, BERBEDA PENDEKATAN, SETARA KUALITAS – BERSAMA WUJUDKAN YANDAS"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:08:24",
+      "status_verifikasi": "terverifikasi"
+    },
+    "8": {
+      "card": {
+        "judul": "DAERAH BERKEMBANG DUKUNGAN INSTRUMEN shared authority (ko-governance pusat–daerah)",
+        "inti_pesan": "Pembagian urusan pemerintahan dalam bingkai desentralisasi asimetris dengan fokus pada urusan wajib non-pelayanan dasar dan urusan pilihan, serta implementasi instrumen shared authority.",
+        "poin": [
+          "Asimetri fleksibel berbasis potensi daerah",
+          "Asimetri selektif berbasis kapasitas",
+          "Diferensiasi kewenangan berbasis keunggulan komparatif & kompetitif daerah",
+          "Kapasitas fiscal daerah",
+          "Kapasitas kelembagaan",
+          "Kompleksitas wilayah",
+          "Penentuan prioritas sektor",
+          "Model pengelolaan dan kemitraan",
+          "Earned autonomy",
+          "Penugasan berbasis output",
+          "Asymmetric functional assignment",
+          "Incentif fiskal berbasis kinerja sektor unggulan",
+          "Skema pembiayaan inovatif",
+          "Penguatan rantai nilai",
+          "Conditional delegation",
+          "Monitoring, evaluasi, dan koreksi pusat",
+          "Authority follows function, responsibility follows authority",
+          "Evaluasi kinerja daerah (EPPD)",
+          "Money follows function",
+          "Desentralisasi asimetris pada urusan non-pelayanan dasar dan urusan pilihan"
+        ],
+        "data": [
+          {
+            "nilai": "8",
+            "konteks": "Angka yang mewakili jumlah daerah berkembang yang mendapatkan dukungan instrumen shared authority."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "authority follows function, responsibility follows authority",
+          "evaluasi kinerja daerah (EPPD) sebagai basis pemberian kewenangan kebijakan fiskal (UU HKPD)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:08:30",
+      "status_verifikasi": "terverifikasi"
+    },
+    "9": {
+      "card": {
+        "judul": "Provinsi 84,3****% Tingkat Kab/Kota",
+        "inti_pesan": "Tantangan desentralisasi fiskal di daerah dengan rendahnya kemandirian fiskal dan keterbatasan ruang fiskal.",
+        "poin": [
+          "Rata-rata proporsi pendapatan daerah",
+          "Rata-rata proporsi belanja daerah",
+          "Rata-rata proporsi TKD terhadap total",
+          "Rasio kapasitas fiskal daerah",
+          "Rata-rata rasio pajak daerah terhadap PDRB"
+        ],
+        "data": [
+          {
+            "nilai": "84,3****%",
+            "konteks": "Tingkat Kab/Kota"
+          },
+          {
+            "nilai": "57,3****%",
+            "konteks": "Tingkat Provinsi"
+          },
+          {
+            "nilai": "1,600,0",
+            "konteks": "Rata-rata proporsi pendapatan daerah"
+          },
+          {
+            "nilai": "1,400,0",
+            "konteks": "Rata-rata proporsi belanja daerah"
+          },
+          {
+            "nilai": "12,46%",
+            "konteks": "Rata-rata proporsi TKD terhadap total"
+          },
+          {
+            "nilai": "13,18%",
+            "konteks": "Rasio kapasitas fiskal daerah"
+          },
+          {
+            "nilai": "1,16%",
+            "konteks": "Rata-rata rasio pajak daerah terhadap PDRB"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "warna merah",
+            "deskripsi": "Menunjukkan kondisi relatif rendah kemandirian fiskal daerah dan keterbatasan ruang fiskal."
+          },
+          {
+            "jenis": "warna merah",
+            "deskripsi": "Menunjukkan kinerja pemungutan pajak daerah yang mendukung pertumbuhan ekonomi belum optimal."
+          },
+          {
+            "jenis": "warna merah",
+            "deskripsi": "Proporsi belanja pegawai meningkat."
+          },
+          {
+            "jenis": "warna merah",
+            "deskripsi": "Potensi penurunan rata-rata proporsi belanja modal."
+          }
+        ],
+        "confidence": 0.85,
+        "kutipan": [
+          "<span style=\"color:red\">Kondisi ini menunjukkan relatif rendahnya kemandirian fiskal daerah</span>",
+          "<span style=\"color:red\">Banyak daerah yang masih memiliki keterbatasan ruang fiskal</span>",
+          "<span style=\"color:red\">Proporsi Belanja Pegawai meningkat</span>",
+          "<span style=\"color:red\">Potensi Penurunan Rata-Rata Proporsi Belanja Modal</span>"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '1.4' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '1.6' tidak ada di halaman/daftar"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:08:41",
+      "status_verifikasi": "draft"
+    },
+    "10": {
+      "card": {
+        "judul": "MENINGKATKAN UPAYA SINERGI PENDANAAN PUSAT DAN DAERAH",
+        "inti_pesan": "Sinergi antar sumber pendanaan diperlukan untuk mencapai sasaran pembangunan nasional.",
+        "poin": [
+          "Sinergi antar sumber pendanaan",
+          "Pencapaian sasaran pembangunan nasional"
+        ],
+        "data": [],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "sinergi antar sumber pendanaan"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:08:47",
+      "status_verifikasi": "terverifikasi"
+    },
+    "11": {
+      "card": {
+        "judul": "CATATAN PENUTUP",
+        "inti_pesan": "Penegasan desentralisasi yang seimbang dan adaptif, reformulasi pembagian urusan berbasis kinerja, penguatan desentralisasi fiskal asimetris, dan tata kelola kolaboratif.",
+        "poin": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Penegasan Desentralisasi yang Seimbang dan Adaptif"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Reformulasi Pembagian Urusan yang Diferensiatif dan Berbasis Kinerja"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Penguatan Desentralisasi Fiskal Asimetris Berbasis Kinerja dan Diversifikasi Sumber Pendanaan"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Penguatan Tata Kelola Kolaboratif dan Berbasis Kinerja"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "parafrase": [
+          "Revisi UU 23 Tahun 2014 perlu menegaskan kembali arah desentralisasi yang tidak seragam, tetapi adaptif terhadap kapasitas dan karakteristik wilayah, guna menjaga keseimbangan antara kepentingan nasional dan ruang otonomi daerah."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '23' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2014' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Revisi UU 23 Tahun 2014 perlu menegaskan kembali arah desent"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:08:53",
+      "status_verifikasi": "draft"
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "CHART",
+      "title_hint": "**PEMBELAJARAN DARI EVOLUSI UU 22/1999 – UU 32/2004 – UU 23/2014 UU 22/1999 UU 32/2004 UU 23/2014 De",
+      "text_chars": 821,
+      "numbers": [
+        "1999",
+        "2",
+        "2004",
+        "2014",
+        "2026",
+        "22",
+        "23",
+        "32"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "1999",
+          "2004",
+          "2014",
+          "2026"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            45.119998931884766,
+            226.07998657226562,
+            945.719970703125,
+            340.79998779296875
+          ],
+          "area_ratio": 0.199,
+          "aspect": 7.85,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            230.39999389648438,
+            223.0780029296875,
+            763.5599365234375,
+            268.55999755859375
+          ],
+          "area_ratio": 0.047,
+          "aspect": 11.722,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CHART",
+      "title_hint": "**CRITICAL SUCCESS FACTORS PENYELENGGARAAN BIDANG OTONOMI DAERAH PENGUATAN SISTEM KEBIJAKAN Penguata",
+      "text_chars": 829,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            370.20001220703125,
+            124.19998168945312,
+            620.1600341796875,
+            265.0799865722656
+          ],
+          "area_ratio": 0.068,
+          "aspect": 1.774,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            622.5599975585938,
+            122.04000854492188,
+            872.52001953125,
+            262.9200134277344
+          ],
+          "area_ratio": 0.068,
+          "aspect": 1.774,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            117.72000122070312,
+            126.3599853515625,
+            367.67999267578125,
+            267.3599853515625
+          ],
+          "area_ratio": 0.068,
+          "aspect": 1.773,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            597.239990234375,
+            407.52001953125,
+            942.9599609375,
+            492.60101318359375
+          ],
+          "area_ratio": 0.057,
+          "aspect": 4.063,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            42.2400016784668,
+            409.9200134277344,
+            387.9599914550781,
+            495.0010070800781
+          ],
+          "area_ratio": 0.057,
+          "aspect": 4.063,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CHART",
+      "title_hint": "IMPLEMENTASI DESENTRALISASI DI INDONESIA DIHADAPKAN PADA DINAMIKA YANG KOMPLEKS Desentralisasi Asime",
+      "text_chars": 929,
+      "numbers": [
+        "2026",
+        "4"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2026"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            18.84000015258789,
+            95.6399917602539,
+            322.79998779296875,
+            179.51998901367188
+          ],
+          "area_ratio": 0.049,
+          "aspect": 3.624,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            27.0,
+            102.0,
+            315.0,
+            174.0
+          ],
+          "area_ratio": 0.04,
+          "aspect": 4.0,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            555.5999755859375,
+            62.52100372314453,
+            946.0799560546875,
+            157.44000244140625
+          ],
+          "area_ratio": 0.071,
+          "aspect": 4.114,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            564.0,
+            68.0,
+            938.0,
+            152.0
+          ],
+          "area_ratio": 0.061,
+          "aspect": 4.452,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            527.760009765625,
+            168.95899963378906,
+            945.9600219726562,
+            264.0
+          ],
+          "area_ratio": 0.077,
+          "aspect": 4.4,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            536.0,
+            174.0,
+            938.0,
+            259.0
+          ],
+          "area_ratio": 0.066,
+          "aspect": 4.729,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            18.84000015258789,
+            193.19998168945312,
+            322.79998779296875,
+            277.0799865722656
+          ],
+          "area_ratio": 0.049,
+          "aspect": 3.624,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            27.0,
+            199.0,
+            315.0,
+            272.0
+          ],
+          "area_ratio": 0.041,
+          "aspect": 3.945,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            18.84000015258789,
+            291.718994140625,
+            322.79998779296875,
+            375.47998046875
+          ],
+          "area_ratio": 0.049,
+          "aspect": 3.629,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            27.0,
+            298.0,
+            315.0,
+            370.0
+          ],
+          "area_ratio": 0.04,
+          "aspect": 4.0,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            18.84000015258789,
+            393.6000061035156,
+            322.79998779296875,
+            477.4800109863281
+          ],
+          "area_ratio": 0.049,
+          "aspect": 3.624,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            27.0,
+            399.0,
+            315.0,
+            472.0
+          ],
+          "area_ratio": 0.041,
+          "aspect": 3.945,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            320.0400085449219,
+            179.75999450683594,
+            509.52001953125,
+            369.239990234375
+          ],
+          "area_ratio": 0.069,
+          "aspect": 1.0,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            327.0,
+            186.0,
+            503.0,
+            363.0
+          ],
+          "area_ratio": 0.06,
+          "aspect": 0.994,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            527.6400146484375,
+            373.6800231933594,
+            954.239990234375,
+            456.60101318359375
+          ],
+          "area_ratio": 0.068,
+          "aspect": 5.145,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            314.760009765625,
+            457.55950927734375,
+            915.239990234375,
+            533.4005126953125
+          ],
+          "area_ratio": 0.088,
+          "aspect": 7.918,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            325.0,
+            463.0,
+            905.0,
+            528.0
+          ],
+          "area_ratio": 0.073,
+          "aspect": 8.923,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            513.1199951171875,
+            243.0010223388672,
+            954.3599853515625,
+            301.08001708984375
+          ],
+          "area_ratio": 0.049,
+          "aspect": 7.597,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            497.2799987792969,
+            300.2409973144531,
+            941.280029296875,
+            367.67999267578125
+          ],
+          "area_ratio": 0.058,
+          "aspect": 6.584,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CHART",
+      "title_hint": "FRAMEWORK OF CHANGE Reformulasi Desentralisasi dan Otonomi Daerah KONDISI AWAL PILAR TRANSFORMASI",
+      "text_chars": 1917,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            22.0,
+            64.0,
+            216.0,
+            273.0
+          ],
+          "area_ratio": 0.078,
+          "aspect": 0.928,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            18.0,
+            299.0,
+            212.0,
+            496.0
+          ],
+          "area_ratio": 0.074,
+          "aspect": 0.985,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            253.0,
+            72.0,
+            353.0,
+            492.0
+          ],
+          "area_ratio": 0.081,
+          "aspect": 0.238,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            362.0,
+            326.0,
+            953.0,
+            413.0
+          ],
+          "area_ratio": 0.099,
+          "aspect": 6.793,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART",
+      "title_hint": "KONSEP TIPOLOGI WILAYAH DALAM PENERAPAN SPM PESAN KUNCI",
+      "text_chars": 1977,
+      "numbers": [
+        "2014",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 7,
+      "archetype": "CHART",
+      "title_hint": "PENERAPAN SPM BERBASIS TIPOLOGI WILAYAH Strategi Implementasi untuk Layanan Dasar",
+      "text_chars": 1899,
+      "numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "list_lengths": [
+        2
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "CHART",
+      "title_hint": "DAERAH BERKEMBANG DUKUNGAN INSTRUMEN shared authority (ko-governance pusat–daerah)",
+      "text_chars": 2109,
+      "numbers": [
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 9,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Provinsi 84,3****% Tingkat Kab/Kota",
+      "text_chars": 2220,
+      "numbers": [
+        "0",
+        "1",
+        "1.16",
+        "1000",
+        "12.46",
+        "1200",
+        "13.18",
+        "1400",
+        "15",
+        "1600",
+        "19.2",
+        "2.9",
+        "200",
+        "2021",
+        "2022",
+        "2025",
+        "2026",
+        "2027",
+        "21.9",
+        "22",
+        "29.6",
+        "3",
+        "30",
+        "30.23",
+        "30.3",
+        "300",
+        "33.8",
+        "34.9",
+        "36.3",
+        "4.7",
+        "40",
+        "40.21",
+        "400",
+        "41.4",
+        "5",
+        "5.5",
+        "57.3",
+        "59.7",
+        "600",
+        "65",
+        "67.67",
+        "71.36",
+        "800",
+        "84.3",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2021",
+          "2022",
+          "2025",
+          "2026",
+          "2027"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 10,
+      "archetype": "SPARSE",
+      "title_hint": "MENINGKATKAN UPAYA SINERGI PENDANAAN PUSAT DAN DAERAH",
+      "text_chars": 211,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 11,
+      "archetype": "CHART",
+      "title_hint": "CATATAN PENUTUP",
+      "text_chars": 1759,
+      "numbers": [
+        "1",
+        "10",
+        "2",
+        "2025",
+        "2029",
+        "3",
+        "4"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2025",
+          "2029"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            32.279998779296875,
+            196.56097412109375,
+            934.43994140625,
+            292.91998291015625
+          ],
+          "area_ratio": 0.168,
+          "aspect": 9.362,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            33.47999954223633,
+            298.198974609375,
+            935.760009765625,
+            394.67999267578125
+          ],
+          "area_ratio": 0.168,
+          "aspect": 9.352,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            34.31999969482422,
+            91.91899108886719,
+            936.47998046875,
+            188.39999389648438
+          ],
+          "area_ratio": 0.168,
+          "aspect": 9.351,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            33.47999954223633,
+            397.79998779296875,
+            935.760009765625,
+            494.281005859375
+          ],
+          "area_ratio": 0.168,
+          "aspect": 9.352,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

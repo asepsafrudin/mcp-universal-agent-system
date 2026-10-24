@@ -1,0 +1,628 @@
+{
+  "slug": "menyoal-otonomindaerah-setelah-13-tahun-uu-pemda",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "Isu Desentralisasi",
+        "inti_pesan": "Desentralisasi menjadi isu hangat karena fenomena seperti pemecatan korupsi dan pilkada.",
+        "poin": [
+          "Pemecatan korupsi",
+          "Pilkada",
+          "Manfaat dari otonomi daerah"
+        ],
+        "data": [
+          {
+            "nilai": "Banyak",
+            "konteks": "fenomena yang terjadi"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "Tidak Terbaca",
+            "deskripsi": "Terlepas dari sistem pemerintahan di daerah."
+          }
+        ],
+        "confidence": 0.85,
+        "kutipan": [
+          "Meski tidak sedikit ekses dari pelaksanaan otonomi daerah, namun tidak bisa dipungkiri bahwa banyak pula manfaat yang diperoleh dari kebijakan tersebut."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:25",
+      "status_verifikasi": "terverifikasi",
+      "kutipan_perbaikan": [
+        {
+          "asli": "Meski tidak sedikit efek dari pelaksanaan otonomi daerah, namun tidak bisa dipungkiri bahwa banyak pula manfaat yang diperoleh dari kebijakan tersebut.",
+          "verbatim": "Meski tidak sedikit ekses dari pelaksanaan otonomi daerah, namun tidak bisa dipungkiri bahwa banyak pula manfaat yang diperoleh dari kebijakan tersebut.",
+          "kemiripan": 0.983
+        }
+      ]
+    },
+    "3": {
+      "card": {
+        "judul": "PRINSIP OTDA DI NKRI (UNITARY STATE)",
+        "inti_pesan": "PEMDA BAGIAN DARI PEMERINTAHAN NEGARA INDONESIA. TIDAK ADA NEGARA DALAM NEGARA, \"RAJA-RAJA KECIL\". PEMERINTAHAN INDONESIA BERSIFAT MULTI LEVEL.",
+        "poin": [
+          "PEMDA BAGIAN DARI PEMERINTAHAN NEGARA INDONESIA.",
+          "TIDAK ADA NEGARA DALAM NEGARA, \"RAJA-RAJA KECIL\".",
+          "PEMERINTAHAN INDONESIA BERSIFAT MULTI LEVEL."
+        ],
+        "data": [
+          {
+            "nilai": "PEMPUS",
+            "konteks": "PEMPUS MELAKUKAN KORBINWAS TERHADAP PEMDA YG MENERIMA KEWENANGAN (PROV/KAB/KOTA)."
+          },
+          {
+            "nilai": "PEMDA",
+            "konteks": "PEMDA MEMBUAT REGULASI LOKAL, TAPI TIDAK BOLEH BERTENTANGAN DGN PUU YANG LEBIH TINGGI."
+          },
+          {
+            "nilai": "PEMDA",
+            "konteks": "PEMDA TIDAK BOLEH MELAKSANAKAN KEWENANGAN YG TIDAK DISERAHKAN KEPADANYA."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "PEMDA BAGIAN DARI PEMERINTAHAN NEGARA INDONESIA.",
+          "TIDAK ADA NEGARA DLM NEGARA, “RAJA- RAJA KECIL”.",
+          "PEMERINTAHAN INDONESIA BERSIFAT MULTI LEVEL"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:33",
+      "status_verifikasi": "terverifikasi",
+      "kutipan_perbaikan": [
+        {
+          "asli": "TIDAK ADA NEGARA DALAM NEGARA, \"RAJA-RAJA KECIL\".",
+          "verbatim": "TIDAK ADA NEGARA DLM NEGARA, “RAJA- RAJA KECIL”.",
+          "kemiripan": 0.969
+        },
+        {
+          "asli": "PEMERINTAHAN INDONESIA BERSIFAT MULTI LEVEL.",
+          "verbatim": "PEMERINTAHAN INDONESIA BERSIFAT MULTI LEVEL",
+          "kemiripan": 0.989
+        }
+      ]
+    },
+    "4": {
+      "card": {
+        "judul": "ASPEK TATA KELOLA PEMERINTAHAN",
+        "inti_pesan": "Pemerintahan Daerah: Lebih efisien, efektif, transparan, akuntabel, dan partisipatif; Lebih kreatif dan inovatif (DGS), demokratis; dan Public services lebih baik.",
+        "poin": [
+          "Lebih efisien",
+          "Lebih efektif",
+          "Transparan",
+          "Akuntabel",
+          "Partisipatif",
+          "Lebih kreatif",
+          "Inovatif",
+          "Demokratis",
+          "Public services lebih baik"
+        ],
+        "data": [
+          {
+            "nilai": "1.9",
+            "konteks": "Luas daratan NKRI"
+          },
+          {
+            "nilai": "17508",
+            "konteks": "Jumlah pulau di NKRI"
+          },
+          {
+            "nilai": "278.7",
+            "konteks": "Jumlah penduduk NKRI"
+          },
+          {
+            "nilai": "1340",
+            "konteks": "Jumlah suku bangsa di NKRI"
+          },
+          {
+            "nilai": "245",
+            "konteks": "Jumlah aliran kepercayaan di NKRI"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Pemerintahan Daerah: Lebih efisien,efektif,transparan,akuntabel,dan partisipatif;Lebih kreatif dan inovatif(DGS),dandemokratis; dan Public services lebih baik."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2787' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '19' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '1750' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '8' tidak ada di halaman/daftar"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:40",
+      "status_verifikasi": "draft",
+      "kutipan_perbaikan": [
+        {
+          "asli": "Pemerintahan Daerah: Lebih efisien, efektif, transparan, akuntabel, dan partisipatif; Lebih kreatif dan inovatif (DGS), demokratis; dan Public services lebih baik.",
+          "verbatim": "Pemerintahan Daerah: Lebih efisien,efektif,transparan,akuntabel,dan partisipatif;Lebih kreatif dan inovatif(DGS),dandemokratis; dan Public services lebih baik.",
+          "kemiripan": 0.969
+        }
+      ]
+    },
+    "5": {
+      "card": {
+        "judul": "TANTANGAN PELAKSANAAN DESENTRALISASI DI INDONESIA",
+        "inti_pesan": "Kemampuan fiskal daerah masih rendah dan terbatas.",
+        "poin": [
+          "Gantung pada dana transfer",
+          "Pendapatan Asli Daerah (PAD) belum memadai",
+          "Regulasi mengurangi otonomi daerah"
+        ],
+        "data": [
+          {
+            "nilai": "5",
+            "konteks": "Undang-Undang yang berdampak pada pelaksanaan Undang-Undang Pemerintahan Daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Lahirnya Regulasi yang terkesan mereduksi otonomi daerah: Sekurang-kurangnya ada 5 (lima) undang- Undang yang berdampak pada pelaksanaan Undang- Undang Pemerintahan Daerah."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:46",
+      "status_verifikasi": "terverifikasi",
+      "kutipan_perbaikan": [
+        {
+          "asli": "Lahirnya Regulasi yang terkesan mereduksi otonomi daerah: Sekurang-kurangnya ada 5 (lima) undang-Undang yang berdampak pada pelaksanaan Undang-Undang Pemerintahan Daerah.",
+          "verbatim": "Lahirnya Regulasi yang terkesan mereduksi otonomi daerah: Sekurang-kurangnya ada 5 (lima) undang- Undang yang berdampak pada pelaksanaan Undang- Undang Pemerintahan Daerah.",
+          "kemiripan": 0.994
+        }
+      ]
+    },
+    "6": {
+      "card": {
+        "judul": "Kekuasaan yang terdesentralisasi terkadang disalahgunakan oleh elite lokal",
+        "inti_pesan": "Kekuasaan desentralisasi sering disalahgunakan oleh elite lokal dan lemahnya koordinasi antara pemerintah pusat dan daerah memicu praktik korupsi dan hambatan efektivitas pelayanan publik.",
+        "poin": [
+          "Kekuasaan desentralisasi sering disalahgunakan oleh elite lokal",
+          "Lemahnya koordinasi antara pemerintah pusat dan daerah memicu praktik korupsi",
+          "Lemahnya koordinasi antara pemerintah pusat dan daerah menghambat efektivitas pelayanan publik"
+        ],
+        "data": [
+          {
+            "nilai": "Kekuasaan desentralisasi",
+            "konteks": "sering disalahgunakan oleh elite lokal"
+          },
+          {
+            "nilai": "Lemahnya koordinasi",
+            "konteks": "antara pemerintah pusat dan daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Kekuasaan yang terdesentralisasi terkadang disalahgunakan oleh elite lokal,"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:52",
+      "status_verifikasi": "terverifikasi"
+    },
+    "7": {
+      "card": {
+        "judul": "Penataan Daerah dan Pembentukan DOB",
+        "inti_pesan": "Sampai saat ini belum terbit PP tentang Desertada dan adanya kebijakan moratorium pembentukan DOB.",
+        "poin": [
+          "PP Penataan Daerah dan PP Desertada belum terbit",
+          "Kewenangan ditarik ke pemerintah provinsi atau pusat",
+          "GWPP termasuk ketidakhadiran dana",
+          "Tidak efektifnya Urusan Pemerintahan Umum",
+          "Dinamika perbedaan parpol kepala daerah",
+          "Pelaksanaan Dekon/TP tanpa diketahui oleh Pemprov"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Sampai saat ini belum terbit PP tentang Desertada dan adanya kebijakan moratorium pembentukan DOB."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Sampai saat ini belum terbit PP tentang Desertada dan adanya ‘kebijakan’ moratorium pembentukan DOB."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:57",
+      "status_verifikasi": "terverifikasi"
+    },
+    "8": {
+      "card": {
+        "judul": "UU No.1/2022 ttg HKPD meniadakan batas minimal alokasi DAU ke daerah; kewenangan daerah utk sumber p.",
+        "inti_pesan": "UU No.1/2022 menghapus batas minimal alokasi Dana Alokasi Umum (DAU) ke daerah dan memberikan kewenangan daerah untuk sumber pendapatan.",
+        "poin": [
+          "UU No.1/2022 meniadakan batas minimal alokasi DAU ke daerah",
+          "Memberikan kewenangan daerah untuk sumber pendapatan"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Nomor undang-undang"
+          },
+          {
+            "nilai": "2022",
+            "konteks": "Tahun peraturan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "UU No.1/2022 ttg HKPD meniadakan batas minimal alokasi DAU ke daerah; kewenangan daerah utk sumber pendapatan"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:56:03",
+      "status_verifikasi": "terverifikasi",
+      "kutipan_perbaikan": [
+        {
+          "asli": "UU No.1/2022 ttg HKPD meniadakan batas minimal alokasi DAU ke daerah; kewenangan daerah utk sumber p.",
+          "verbatim": "UU No.1/2022 ttg HKPD meniadakan batas minimal alokasi DAU ke daerah; kewenangan daerah utk sumber pendapatan",
+          "kemiripan": 0.952
+        }
+      ]
+    },
+    "9": {
+      "card": {
+        "judul": "PEMERINTAHAN DAERAH",
+        "inti_pesan": "Revisi undang-undang pemerintahan daerah untuk meningkatkan desentralisasi dan kesejahteraan rakyat.",
+        "poin": [
+          "Meninjau kembali moratorium pembentukan DOB",
+          "Pembentukan DOB secara selektif dan terukur",
+          "Mengembalikan kewenangan pertambangan, kehutanan, dan kelautan ke pemerintah daerah",
+          "Dilibatkan dalam kebijakan PSN"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Tahun Undang-Undang Nomor 23 Tahun 2014"
+          },
+          {
+            "nilai": "23",
+            "konteks": "Nomor Undang-Undang Nomor 23 Tahun 2014"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "parafrase": [
+          "Meninjau kembali adanya moratorium pembentukan DOB sebagai wujud penerimaan aspirasi dan melakukan pembentukan DOB secara selektif dan terukur dalam bingkai NKRI",
+          "Mengembalikan sejumlah kewenangan yang selama ini ditarik ke pusat seperti kewenangan pertambangan, kehutanan, dan kelautan ke pemerintah daerah",
+          "Pada saat yang sama daerah dilibatkan pada kebijakan Program Strategis Nasional (PSN)"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Meninjau kembali adanya moratorium pembentukan DOB sebagai w"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Mengembalikan sejumlah kewenangan yang selama ini ditarik ke"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Pada saat yang sama daerah dilibatkan pada kebijakan Program"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:56:10",
+      "status_verifikasi": "draft"
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Isu desentralisasiselalu menjadi perbincangan dibeberapa kalangan. Menghangatnya",
+      "text_chars": 690,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CHART",
+      "title_hint": "PRINSIP OTDA DI NKRI (UNITARY STATE)",
+      "text_chars": 986,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            16.724000930786133,
+            84.33099365234375,
+            857.4520263671875,
+            784.7999877929688
+          ],
+          "area_ratio": 0.505,
+          "aspect": 1.2,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            942.093994140625,
+            33.53401184082031,
+            1389.06103515625,
+            219.5150146484375
+          ],
+          "area_ratio": 0.071,
+          "aspect": 2.403,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            0.36899998784065247,
+            759.1740112304688,
+            1439.60400390625,
+            809.9429931640625
+          ],
+          "area_ratio": 0.063,
+          "aspect": 28.349,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CHART",
+      "title_hint": "ASPEK TATA KELOLA PEMERINTAHAN",
+      "text_chars": 771,
+      "numbers": [
+        "1.9",
+        "1340",
+        "17508",
+        "18",
+        "18.18",
+        "1945",
+        "2",
+        "245",
+        "278.7",
+        "6"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 18"
+        ],
+        "document": [],
+        "temporal": [
+          "1945"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            1011.7979736328125,
+            593.3770141601562,
+            1416.0179443359375,
+            794.35302734375
+          ],
+          "area_ratio": 0.07,
+          "aspect": 2.011,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "TANTANGAN PELAKSANAAN DESENTRALISASI DI INDONESIA Kemampuan Fiskal daerah:",
+      "text_chars": 929,
+      "numbers": [
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Kekuasaan yang terdesentralisasi terkadang disalahgunakan oleh elite lokal,",
+      "text_chars": 664,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 7,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**1.****Penataan Daerah dan Pembentukan DOB.** Sampai saat ini belum terbit PP tentang Desertada dan",
+      "text_chars": 855,
+      "numbers": [
+        "1",
+        "2",
+        "3"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "UU No.1/2022 ttg HKPD meniadakan batas minimal alokasi DAU ke daerah; kewenangan daerah utk sumber p",
+      "text_chars": 484,
+      "numbers": [
+        "1",
+        "2022"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2022"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 9,
+      "archetype": "CHART",
+      "title_hint": "PEMERINTAHAN DAERAH",
+      "text_chars": 1043,
+      "numbers": [
+        "10",
+        "2014",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            788.0029907226562,
+            117.89299011230469,
+            1423.218994140625,
+            303.8739929199219
+          ],
+          "area_ratio": 0.101,
+          "aspect": 3.415,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            907.6539916992188,
+            67.1240234375,
+            1285.6259765625,
+            287.60302734375
+          ],
+          "area_ratio": 0.071,
+          "aspect": 1.714,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            839.6500244140625,
+            185.04600524902344,
+            1354.110107421875,
+            371.7640075683594
+          ],
+          "area_ratio": 0.082,
+          "aspect": 2.755,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            770.7969970703125,
+            370.969970703125,
+            1423.2760009765625,
+            607.9459838867188
+          ],
+          "area_ratio": 0.133,
+          "aspect": 2.753,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            924.8599853515625,
+            370.97003173828125,
+            1251.8359375,
+            658.2050170898438
+          ],
+          "area_ratio": 0.081,
+          "aspect": 1.138,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

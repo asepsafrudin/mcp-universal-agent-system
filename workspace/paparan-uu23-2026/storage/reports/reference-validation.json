@@ -1,0 +1,1325 @@
+{
+ "generated_at": "2026-10-24T13:49:11",
+ "summary": {
+  "sources": 17,
+  "citations": 564,
+  "findings": 50,
+  "by_severity": {
+   "INFO": 7,
+   "WARNING": 43
+  },
+  "by_code": {
+   "PASAL_SISIPAN": 2,
+   "ERRATA_TERKOREKSI": 5,
+   "PASAL_SEBAGIAN_DICABUT": 19,
+   "PASAL_DICABUT": 15,
+   "HUKUM_TIDAK_TERDAFTAR": 7,
+   "RUJUKAN_TANPA_KONTEKS": 2
+  }
+ },
+ "per_source": {
+  "0583-surat-ke-uke-i-lingkup-kemendagri-dan-bnpp-terkait-rekomendasi-ar": {
+   "pages": 2,
+   "citations": 8,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "cards": 2
+  },
+  "20260714sdp-iipg-sinkronisasi-kemendagri-2026": {
+   "pages": 9,
+   "citations": 10,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "cards": 7
+  },
+  "bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2": {
+   "pages": 13,
+   "citations": 89,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 2,
+   "cards": 12
+  },
+  "bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026": {
+   "pages": 22,
+   "citations": 43,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 2,
+   "cards": 19
+  },
+  "bahan-sekretaris-29-april-2026": {
+   "pages": 22,
+   "citations": 63,
+   "errors": 0,
+   "warnings": 24,
+   "infos": 0,
+   "cards": 15
+  },
+  "diskusi-kemendagri-9-maret-2026": {
+   "pages": 11,
+   "citations": 0,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "cards": 4
+  },
+  "evaluasi-uu-23-tahun-2014": {
+   "pages": 10,
+   "citations": 61,
+   "errors": 0,
+   "warnings": 3,
+   "infos": 1,
+   "cards": 8
+  },
+  "fgd-revisi-uu-23-2014-copy": {
+   "pages": 50,
+   "citations": 58,
+   "errors": 0,
+   "warnings": 2,
+   "infos": 0,
+   "cards": 44
+  },
+  "materi-fitra-fgd-dagri-uu-23-tahun-2014": {
+   "pages": 12,
+   "citations": 18,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "cards": 9
+  },
+  "menyoal-otonomindaerah-setelah-13-tahun-uu-pemda": {
+   "pages": 8,
+   "citations": 9,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "cards": 8
+  },
+  "paparan-rakor-uu-pemda-2026": {
+   "pages": 22,
+   "citations": 46,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 2,
+   "cards": 19
+  },
+  "pengantar-diskusi-uu-23": {
+   "pages": 6,
+   "citations": 79,
+   "errors": 0,
+   "warnings": 12,
+   "infos": 0,
+   "cards": 5
+  },
+  "rekomendasi-penataan-desentralisasi-dan-kewenangan": {
+   "pages": 25,
+   "citations": 21,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "cards": 15
+  },
+  "revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014": {
+   "pages": 41,
+   "citations": 9,
+   "errors": 0,
+   "warnings": 1,
+   "infos": 0,
+   "cards": 35
+  },
+  "revisi-strategi-penguatan-urusan-keuangan-dan-binwas-pemda": {
+   "pages": 15,
+   "citations": 7,
+   "errors": 0,
+   "warnings": 1,
+   "infos": 0,
+   "cards": 11
+  },
+  "share-bahan-paparan-pkdtkd-rekomendasi-revisi-uu-23-tahun-2014": {
+   "pages": 11,
+   "citations": 23,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "cards": 8
+  },
+  "share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi": {
+   "pages": 12,
+   "citations": 20,
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "cards": 10
+  }
+ },
+ "findings": [
+  {
+   "gate": "legal_citation",
+   "severity": "INFO",
+   "code": "PASAL_SISIPAN",
+   "message": "Pasal 292A pada UU-23-2014 adalah sisipan oleh UU-6-2023",
+   "citation": {
+    "raw": "Pasal 292A",
+    "pasal": "292A",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     1167,
+     1177
+    ],
+    "attribution": "context",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2 hlm 8",
+   "snippet": "Menjadi Undang-Undang | Pasal 16, Pasal 250, Pasal 251, Pasal 252, Pasal 260, Penyisipan Pasal 292A, Pasal 300 dihapus, Pasal 349, Pasal 350, Penyisipan Pasal 402A, | | 4. | UU No 1 Tahun 2"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "INFO",
+   "code": "PASAL_SISIPAN",
+   "message": "Pasal 402A pada UU-23-2014 adalah sisipan oleh UU-6-2023",
+   "citation": {
+    "raw": "Pasal 402A",
+    "pasal": "402A",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     1231,
+     1241
+    ],
+    "attribution": "context",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2 hlm 8",
+   "snippet": "52, Pasal 260, Penyisipan Pasal 292A, Pasal 300 dihapus, Pasal 349, Pasal 350, Penyisipan Pasal 402A, | | 4. | UU No 1 Tahun 2026 Tentang Penyesuaian Pidana | Perubahan terhadap Pasal 238 da"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "INFO",
+   "code": "ERRATA_TERKOREKSI",
+   "message": "ERR-001: 'Pasal 68 Perpres No. 141 Tahun 2024' dikoreksi menjadi 'Pasal 68 Permenko Polkam No. 6 Tahun 2024'",
+   "errata_id": "ERR-001",
+   "citation": {
+    "raw": "Pasal 68 Perpres No. 141 Tahun 2024",
+    "span": [
+     62,
+     97
+    ],
+    "attribution": "errata"
+   },
+   "source": "bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 hlm 3",
+   "snippet": "## Fungsi Asdep Desentralisasi & Otonomi Daerah Berdasarkan Pasal 68 Permenko Polkam No. 6 Tahun 2024, Asisten Deputi Koordinasi Desentralisasi dan Otonomi Daerah menyelenggarakan fungs"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "Pasal 1 angka 30",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": "30",
+    "span": [
+     2027,
+     2043
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "elenggaraan pemerintahan daerah??? **Dengan ditetapkannya UU No. 1 Tahun 2022, ketentuan Pasal 1 angka 30, Pasal 1 angka 38, Pasal L angka 47 sampai dengan angka 49, Pasal 245 sepanjang terkait d"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "Pasal 1 angka 38",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": "38",
+    "span": [
+     2045,
+     2061
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "ntahan daerah??? **Dengan ditetapkannya UU No. 1 Tahun 2022, ketentuan Pasal 1 angka 30, Pasal 1 angka 38, Pasal L angka 47 sampai dengan angka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "Pasal L angka 47",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": "47",
+    "span": [
+     2063,
+     2079
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "**Dengan ditetapkannya UU No. 1 Tahun 2022, ketentuan Pasal 1 angka 30, Pasal 1 angka 38, Pasal L angka 47 sampai dengan angka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah dan Retribusi Dae"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 245 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah)",
+   "citation": {
+    "raw": "Pasal 245",
+    "pasal": "245",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     2104,
+     2113
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "2, ketentuan Pasal 1 angka 30, Pasal 1 angka 38, Pasal L angka 47 sampai dengan angka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah, Pasal 279, Pasal 285 ayat (2)"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 279 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 279",
+    "pasal": "279",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     2174,
+     2183
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "ai dengan angka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah, Pasal 279, Pasal 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 285 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: ayat (2) huruf a angka 1 sampai dengan angka 4)",
+   "citation": {
+    "raw": "Pasal 285 ayat (2) huruf a angka 1",
+    "pasal": "285",
+    "ayat": "2",
+    "huruf": "a",
+    "angka": "1",
+    "span": [
+     2185,
+     2219
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "ngka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah, Pasal 279, Pasal 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 288 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 288",
+    "pasal": "288",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     2243,
+     2252
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "an Retribusi Daerah, Pasal 279, Pasal 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nom"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 291 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 291",
+    "pasal": "291",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     2267,
+     2276
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "al 279, Pasal 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 296 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 296",
+    "pasal": "296",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     2278,
+     2287
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "al 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintah"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 302 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 302",
+    "pasal": "302",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     2289,
+     2298
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "(2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah d"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 324 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 324",
+    "pasal": "324",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     2300,
+     2309
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah dicabut dan"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 325 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 325",
+    "pasal": "325",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     2315,
+     2324
+    ],
+    "attribution": "paragraph",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "Undang-Undang Nomor 23 Tahun 2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 hlm 13",
+   "snippet": "i dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah dicabut dan dinyatakan tida"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 245 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah)",
+   "citation": {
+    "raw": "Pasal 245",
+    "pasal": "245",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     968,
+     977
+    ],
+    "attribution": "context",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "evaluasi-uu-23-tahun-2014 hlm 3",
+   "snippet": "41) 5. Penetapan (Pasal 242-243) 6. Pengundangan (Pasal 244) 7. Evaluasi Rancangan Perda (Pasal 245)** 3"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 245 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah)",
+   "citation": {
+    "raw": "Pasal 245",
+    "pasal": "245",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     34,
+     43
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "evaluasi-uu-23-tahun-2014 hlm 7",
+   "snippet": "## c.. Evaluasi Rancangan Perda Pasal 245 Undang-Undang 23 Tahun 2014 tentang Pemerintahan Daerah mengatur bahwa Rancangan Perda Pr"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "pasal l",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     3630,
+     3637
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "fgd-revisi-uu-23-2014-copy hlm 48",
+   "snippet": "yentuh ke desain kelembagaan atau didorong menjadi UU perkotaan sendiri selaras Terdapat pasal lanjutan sampai di 359."
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 279 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 279",
+    "pasal": "279",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     444,
+     453
+    ],
+    "attribution": "inherited",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "fgd-revisi-uu-23-2014-copy hlm 50",
+   "snippet": "H, jika perubahan maksimal maka diubah menjadi PERIMBANGAN KEMBALI dan konsisten. Daerah Pasal 279 sd pasal 330 ### BAHKAN DIKUATKAN DENGAN UU TERSENDIRI ### UNDANG-UNDANG REPUBLIK INDON"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "INFO",
+   "code": "ERRATA_TERKOREKSI",
+   "message": "ERR-001: 'Pasal 68 Perpres No. 141 Tahun 2024' dikoreksi menjadi 'Pasal 68 Permenko Polkam No. 6 Tahun 2024'",
+   "errata_id": "ERR-001",
+   "citation": {
+    "raw": "Pasal 68 Perpres No. 141 Tahun 2024",
+    "span": [
+     55,
+     90
+    ],
+    "attribution": "errata"
+   },
+   "source": "paparan-rakor-uu-pemda-2026 hlm 3",
+   "snippet": "## Asdep Desentralisasi & Otonomi Daerah Berdasarkan Pasal 68 Permenko Polkam No. 6 Tahun 2024, Asisten Deputi Koordinasi Desentralisasi dan Otonomi Daerah menyelenggarakan fungs"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "HUKUM_TIDAK_TERDAFTAR",
+   "message": "UU 1/1945 tidak terdaftar di katalog/registry (belum terverifikasi)",
+   "citation": {
+    "raw": "UU 1/1945",
+    "law_id": "UU-1-1945",
+    "jenis": "UU",
+    "nomor": "1",
+    "tahun": "1945",
+    "span": [
+     1746,
+     1755
+    ],
+    "attribution": "explicit"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 2",
+   "snippet": "an-satuan pemerintahan daerah yang bersifat khusus atau bersifat istimewa yang diatur ## UU 1/1945 ttg Kedudukan Komite dengan Undang-undang.**) 2) Negara mengakui dan menghormati kesatua"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "HUKUM_TIDAK_TERDAFTAR",
+   "message": "UU 2/1948 tidak terdaftar di katalog/registry (belum terverifikasi)",
+   "citation": {
+    "raw": "UU 2/1948",
+    "law_id": "UU-2-1948",
+    "jenis": "UU",
+    "nomor": "2",
+    "tahun": "1948",
+    "span": [
+     2105,
+     2114
+    ],
+    "attribution": "explicit"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 2",
+   "snippet": "at dan prinsip Negara Kesatuan Republik Indonesia, yang diatur dalam undangundang. **) **UU 2/1948 Ttg Pemerintahan Daerah UU 23/2014 ttg Pemerintahan Daerah (Mengatur pembagian urusan <sp"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "HUKUM_TIDAK_TERDAFTAR",
+   "message": "UU 5/1974 tidak terdaftar di katalog/registry (belum terverifikasi)",
+   "citation": {
+    "raw": "UU 5/1974",
+    "law_id": "UU-5-1974",
+    "jenis": "UU",
+    "nomor": "5",
+    "tahun": "1974",
+    "span": [
+     2391,
+     2400
+    ],
+    "attribution": "explicit"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 2",
+   "snippet": "ala daerah menjadi Pilkada langsung, Diubah dua kali: UU 22/1999 ttg Pemerintahan Daerah. UU 5/1974 ttg UU 18/1965 ttg Pokok-Pokok Pemerintahan di Daerah (Sentralistik, Pokok-Pokok Pemerint"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "HUKUM_TIDAK_TERDAFTAR",
+   "message": "UU 18/1965 tidak terdaftar di katalog/registry (belum terverifikasi)",
+   "citation": {
+    "raw": "UU 18/1965",
+    "law_id": "UU-18-1965",
+    "jenis": "UU",
+    "nomor": "18",
+    "tahun": "1965",
+    "span": [
+     2405,
+     2415
+    ],
+    "attribution": "explicit"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 2",
+   "snippet": "jadi Pilkada langsung, Diubah dua kali: UU 22/1999 ttg Pemerintahan Daerah. UU 5/1974 ttg UU 18/1965 ttg Pokok-Pokok Pemerintahan di Daerah (Sentralistik, Pokok-Pokok Pemerintahan (pasca-Ref"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "HUKUM_TIDAK_TERDAFTAR",
+   "message": "UU 1/1957 tidak terdaftar di katalog/registry (belum terverifikasi)",
+   "citation": {
+    "raw": "UU 1/1957",
+    "law_id": "UU-1-1957",
+    "jenis": "UU",
+    "nomor": "1",
+    "tahun": "1957",
+    "span": [
+     2534,
+     2543
+    ],
+    "attribution": "explicit"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 2",
+   "snippet": "di Daerah (Sentralistik, Pokok-Pokok Pemerintahan (pasca-Reformasi, diiringi dg lahirnya UU 1/1957 ttg pemerintahan (absolut, konkuren ,pilihan), SPM, RPJPD/RPJMD, struktur DPRD Pokok-Poko"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "HUKUM_TIDAK_TERDAFTAR",
+   "message": "UU No. 8/2005 tidak terdaftar di katalog/registry (belum terverifikasi)",
+   "citation": {
+    "raw": "UU No. 8/2005",
+    "law_id": "UU-8-2005",
+    "jenis": "UU",
+    "nomor": "8",
+    "tahun": "2005",
+    "span": [
+     2782,
+     2795
+    ],
+    "attribution": "explicit"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 2",
+   "snippet": "PKI) UU 25/1999 ttg Perimbangan Keu Era Orde Baru, berlaku 25 tahun) Perpu No. 3/2005 jo. UU No. 8/2005 dan UU No. 12/2008 )**"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "HUKUM_TIDAK_TERDAFTAR",
+   "message": "UU No. 12/2008 tidak terdaftar di katalog/registry (belum terverifikasi)",
+   "citation": {
+    "raw": "UU No. 12/2008",
+    "law_id": "UU-12-2008",
+    "jenis": "UU",
+    "nomor": "12",
+    "tahun": "2008",
+    "span": [
+     2800,
+     2814
+    ],
+    "attribution": "explicit"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 2",
+   "snippet": "g Perimbangan Keu Era Orde Baru, berlaku 25 tahun) Perpu No. 3/2005 jo. UU No. 8/2005 dan UU No. 12/2008 )**"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "pasal l",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     465,
+     472
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 4",
+   "snippet": "Prolegnas Prioritas 2025/2026) | Bab XII BUMD (Psl. 331–343), serta tersebar di beberapa pasal lain seperti Psl. 1 angka 40, Psl. 134 ayat (1) huruf c, dan Psl. 298 ayat (5) huruf c; Bab"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 285 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: ayat (2) huruf a angka 1 sampai dengan angka 4)",
+   "citation": {
+    "raw": "Pasal 285",
+    "pasal": "285",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     585,
+     594
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "pengantar-diskusi-uu-23 hlm 4",
+   "snippet": "a 40, Psl. 134 ayat (1) huruf c, dan Psl. 298 ayat (5) huruf c; Bab VIII Keuangan Daerah (Pasal 285–309); Bab X Perencanaan Pembangunan Daerah | | 2. | RUU 1/2015 ttg Pilkada dan RUU 7/2017"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "RUJUKAN_TANPA_KONTEKS",
+   "message": "Rujukan 'Pasal 22' tidak dapat dipastikan hukumnya",
+   "citation": {
+    "raw": "Pasal 22",
+    "pasal": "22",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     968,
+     976
+    ],
+    "attribution": "none"
+   },
+   "source": "revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 hlm 25",
+   "snippet": "andian; 17. Kebudayaan; 18. Perpustakaan; dan 19. Kearsiapan. dan 8. transmigrasi.** 25 Pasal 22"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "RUJUKAN_TANPA_KONTEKS",
+   "message": "Rujukan 'Pasal 22' tidak dapat dipastikan hukumnya",
+   "citation": {
+    "raw": "Pasal 22",
+    "pasal": "22",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     967,
+     975
+    ],
+    "attribution": "none"
+   },
+   "source": "revisi-strategi-penguatan-urusan-keuangan-dan-binwas-pemda hlm 8",
+   "snippet": "sandian; 17. Kebudayaan; 18. Perpustakaan; dan 19. Kearsiapan. dan 8. transmigrasi.** 8 Pasal 22"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "INFO",
+   "code": "ERRATA_TERKOREKSI",
+   "message": "ERR-001: 'Pasal 68 Perpres No. 141 Tahun 2024' dikoreksi menjadi 'Pasal 68 Permenko Polkam No. 6 Tahun 2024'",
+   "errata_id": "ERR-001",
+   "citation": {
+    "raw": "Pasal 68 Perpres No. 141 Tahun 2024",
+    "span": [
+     279,
+     314
+    ],
+    "attribution": "errata"
+   },
+   "source": "bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 kartu hlm 3",
+   "snippet": "bijakan Pemantauan, Evaluasi & Pelaporan 141 Nomor Perpres 2024 Tahun Perpres Berdasarkan Pasal 68 Permenko Polkam No. 6 Tahun 2024, Asisten Deputi Koordinasi Desentralisasi dan Otonomi Daerah menyelenggarakan fungs"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "Pasal 1 angka 30",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": "30",
+    "span": [
+     763,
+     779
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "enyelenggaraan pemerintahan daerah??? Dengan ditetapkannya UU No. 1 Tahun 2022, ketentuan Pasal 1 angka 30, Pasal 1 angka 38, Pasal 1 angka 47 sampai dengan angka 49, Pasal 245 sepanjang terkait d"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "Pasal 1 angka 38",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": "38",
+    "span": [
+     781,
+     797
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "erintahan daerah??? Dengan ditetapkannya UU No. 1 Tahun 2022, ketentuan Pasal 1 angka 30, Pasal 1 angka 38, Pasal 1 angka 47 sampai dengan angka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "Pasal 1 angka 47",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": "47",
+    "span": [
+     799,
+     815
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "? Dengan ditetapkannya UU No. 1 Tahun 2022, ketentuan Pasal 1 angka 30, Pasal 1 angka 38, Pasal 1 angka 47 sampai dengan angka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah dan Retribusi Dae"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 245 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah)",
+   "citation": {
+    "raw": "Pasal 245",
+    "pasal": "245",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     840,
+     849
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "2, ketentuan Pasal 1 angka 30, Pasal 1 angka 38, Pasal 1 angka 47 sampai dengan angka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah, Pasal 279, Pasal 285 ayat (2)"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 279 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 279",
+    "pasal": "279",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     910,
+     919
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "ai dengan angka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah, Pasal 279, Pasal 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 285 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: ayat (2) huruf a angka 1 sampai dengan angka 4)",
+   "citation": {
+    "raw": "Pasal 285 ayat (2) huruf a angka 1",
+    "pasal": "285",
+    "ayat": "2",
+    "huruf": "a",
+    "angka": "1",
+    "span": [
+     921,
+     955
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "ngka 49, Pasal 245 sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah, Pasal 279, Pasal 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 288 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 288",
+    "pasal": "288",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     979,
+     988
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "an Retribusi Daerah, Pasal 279, Pasal 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nom"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 291 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 291",
+    "pasal": "291",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     1003,
+     1012
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "al 279, Pasal 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 296 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 296",
+    "pasal": "296",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     1014,
+     1023
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "al 285 ayat (2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintah"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 302 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 302",
+    "pasal": "302",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     1025,
+     1034
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "(2) huruf a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah d"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 324 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 324",
+    "pasal": "324",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     1036,
+     1045
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "a angka 1 sampai dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah dicabut dan"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_DICABUT",
+   "message": "Pasal 325 pada UU-23-2014 berstatus DICABUT — dicabut oleh UU-1-2022 Pasal 189 ayat (1)",
+   "citation": {
+    "raw": "Pasal 325",
+    "pasal": "325",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     1051,
+     1060
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "bahan-sekretaris-29-april-2026 kartu hlm 13",
+   "snippet": "i dengan angka 4, Pasal 288 sampai dengan Pasal 291, Pasal 296, Pasal 302, Pasal 324, dan Pasal 325 Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah dicabut dan dinyatakan tida"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 245 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: sepanjang terkait dengan Pajak Daerah dan Retribusi Daerah)",
+   "citation": {
+    "raw": "Pasal 245",
+    "pasal": "245",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     497,
+     506
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "evaluasi-uu-23-tahun-2014 kartu hlm 7",
+   "snippet": "uang daerah evaluasi Menteri gubernur 2014 Tahun Undang-Undang 23 23 Undang-Undang 23 245 Pasal 245 Pasal 245 Undang-Undang 23 Tahun 2014 tentang Pemerintahan Daerah mengatur bahwa Rancanga"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "INFO",
+   "code": "ERRATA_TERKOREKSI",
+   "message": "ERR-002: 'Tahun Undang-Undang Nomor 2 Tahun 2022' dikoreksi menjadi 'Tahun Perppu Nomor 2 Tahun 2022'",
+   "errata_id": "ERR-002",
+   "citation": {
+    "raw": "Tahun Undang-Undang Nomor 2 Tahun 2022",
+    "span": [
+     600,
+     638
+    ],
+    "attribution": "errata"
+   },
+   "source": "evaluasi-uu-23-tahun-2014 kartu hlm 8",
+   "snippet": "an/atau instansi vertikal 251 Pasal yang diubah 23 Undang-Undang Nomor 23 Tahun 2014 2022 Tahun Perppu Nomor 2 Tahun 2022 agar tidak bertentangan dengan ketentuan peraturan perundang- undangan yang lebih tinggi, asas p"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "INFO",
+   "code": "ERRATA_TERKOREKSI",
+   "message": "ERR-001: 'Pasal 68 Perpres No. 141 Tahun 2024' dikoreksi menjadi 'Pasal 68 Permenko Polkam No. 6 Tahun 2024'",
+   "errata_id": "ERR-001",
+   "citation": {
+    "raw": "Pasal 68 Perpres No. 141 Tahun 2024",
+    "span": [
+     263,
+     298
+    ],
+    "attribution": "errata"
+   },
+   "source": "paparan-rakor-uu-pemda-2026 kartu hlm 3",
+   "snippet": "Evaluasi & Pelaporan 141 Perpres No. 141 Tahun 2024 2014 UU No. 23 Tahun 2014 Berdasarkan Pasal 68 Permenko Polkam No. 6 Tahun 2024, Asisten Deputi Koordinasi Desentralisasi dan Otonomi Daerah menyelenggarakan fungs"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "pasal l",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     821,
+     828
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "pengantar-diskusi-uu-23 kartu hlm 4",
+   "snippet": "– Prolegnas Prioritas 2025/2026) Bab XII BUMD (Psl. 331–343), serta tersebar di beberapa pasal lain seperti Psl. 1 angka 40, Psl. 134 ayat (1) huruf c, dan Psl. 298 ayat (5) huruf c; Bab"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 285 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: ayat (2) huruf a angka 1 sampai dengan angka 4)",
+   "citation": {
+    "raw": "Pasal 285",
+    "pasal": "285",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     941,
+     950
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "pengantar-diskusi-uu-23 kartu hlm 4",
+   "snippet": "a 40, Psl. 134 ayat (1) huruf c, dan Psl. 298 ayat (5) huruf c; Bab VIII Keuangan Daerah (Pasal 285–309); Bab X Perencanaan Pembangunan Daerah RUU 1/2015 ttg Pilkada dan RUU 7/2017 ttg Pemi"
+  },
+  {
+   "gate": "legal_citation",
+   "severity": "WARNING",
+   "code": "PASAL_SEBAGIAN_DICABUT",
+   "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+   "citation": {
+    "raw": "Pasal 1",
+    "pasal": "1",
+    "ayat": null,
+    "huruf": null,
+    "angka": null,
+    "span": [
+     230,
+     237
+    ],
+    "attribution": "default",
+    "law_id": "UU-23-2014",
+    "jenis": "UU",
+    "nomor": "23",
+    "tahun": "2014",
+    "law_raw": "UU-23-2014"
+   },
+   "source": "pengantar-diskusi-uu-23 kartu hlm 5",
+   "snippet": "Pembagian wilayah negara Kekuasaan pemerintahan Urusan pemerintahan di daerah provinsi 1 Pasal 1 3 Pasal 3 4 Pasal 4 5 Pasal 5 18 Pasal 18 21 Pasal 21 22 Pasal 22 26 Pasal 26 27 Pasal 27"
+  }
+ ]
+}

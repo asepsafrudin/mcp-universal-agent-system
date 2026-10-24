@@ -1,0 +1,913 @@
+{
+  "slug": "bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "RUU tentang Perubahan Keempat Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah",
+        "inti_pesan": "RUU tersebut telah masuk dalam Daftar Prolegnas RUU Jangka Menengah Tahun 2025-2029 nomor urut 103 sebagai Prakarsa DPR/DPD",
+        "poin": [
+          "RUU tentang Perubahan Keempat Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah",
+          "telah masuk dalam Daftar Prolegnas RUU Jangka Menengah Tahun 2025-2029",
+          "nomor urut 103 sebagai Prakarsa DPR/DPD"
+        ],
+        "data": [
+          {
+            "nilai": "103",
+            "konteks": "nomor urut dalam Daftar Prolegnas RUU Jangka Menengah Tahun 2025-2029"
+          },
+          {
+            "nilai": "2025-2029",
+            "konteks": "Tahun Jangka Menengah dalam Daftar Prolegnas"
+          }
+        ],
+        "anomali": [],
+        "confidence": 1,
+        "kutipan": [
+          "RUU tentang Perubahan Keempat Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah, telah masuk dalam Daftar Prolegnas RUU Jangka Menengah Tahun 2025-2029 nomor urut 103 sebagai Prakarsa DPR/DPD (SK DPR Nomor: 9/DPR RI/II/2025-2029);"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:44",
+      "status_verifikasi": "terverifikasi"
+    },
+    "3": {
+      "card": {
+        "judul": "Posisi RUU Perubahan Keempat UU Nomor 23 Tahun 2014",
+        "inti_pesan": "RUU Perubahan Keempat UU Nomor 23 Tahun 2014 tentang Pemerintahan Daerah belum ada progress",
+        "poin": [
+          "RUU Perubahan Keempat UU Nomor 23 Tahun 2014",
+          "belum ada progress"
+        ],
+        "data": [
+          {
+            "nilai": "Terdaftar di Prolegnas",
+            "konteks": "Proses Legislatif"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Jika dilihat dari website resmi DPR (www.dpr.go.id) posisi RUU Perubahan Keempat UU Nomor 23 Tahun 2014 tentang Pemerintahan Daerah belum ada progress:"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:51",
+      "status_verifikasi": "terverifikasi"
+    },
+    "4": {
+      "card": {
+        "judul": "Perubahan Inisiatif Sebelum Usulan",
+        "inti_pesan": "Perubahan inisiatif diperlukan sebelum usulan menjadi inisiatif pemerintah.",
+        "poin": [
+          "Perubahan inisiatif diperlukan sebelum usulan menjadi inisiatif pemerintah."
+        ],
+        "data": [
+          {
+            "nilai": "15 April 2026",
+            "konteks": "Tanggal rapat koordinasi dengan Baleg DPR"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "**sementara Rapat Koordinasi dengan Baleg DPR terkait evaluasi Prolegnas Prioiritas telah dilaksanakan pada hari Rabu, 15 April 2026**"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:57",
+      "status_verifikasi": "terverifikasi"
+    },
+    "5": {
+      "card": {
+        "judul": "Mengingat UU ini sudah diimplementasikan, perlu kiranya dukungan dokumen kajian berupa :",
+        "inti_pesan": "Dukungan dokumen kajian untuk mendukung implementasi UU Nomor 23 Tahun 2014 tentang Pemerintahan Daerah.",
+        "poin": [
+          "Hasil pemantauan dan peninjauan terhadap UU Nomor 23 Tahun 2014 tentang Pemerintahan Daerah (UU Eksisting);",
+          "Kajian Dampak rencana perubahan UU ini, sebagai dokumen pendukung dalam panyusunan NA RUU (dapat menggunakan RIA (**Regulatory Impact Assessment**) sebagai landasan argumentatif urgensi dilakukannya perubahan terhadap UU tersebut)"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Hasil pemantauan dan peninjauan terhadap UU Nomor 23 Tahun 2014 tentang Pemerintahan Daerah (UU Eksisting)"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Kajian Dampak rencana perubahan UU ini, sebagai dokumen pendukung dalam panyusunan NA RUU"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "dapat menggunakan RIA (**Regulatory Impact Assessment**) sebagai landasan argumentatif urgensi dilakukannya perubahan terhadap UU tersebut)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:47:04",
+      "status_verifikasi": "terverifikasi"
+    },
+    "6": {
+      "card": {
+        "judul": "Syarat untuk dapat masuk dalam Daftar Prolegnas RUU Prioritas",
+        "inti_pesan": "Syarat untuk dapat masuk dalam Daftar Prolegnas RUU Prioritas",
+        "poin": [
+          "Sudah ada Naskah Akademik",
+          "Sudah ada Draft RUU",
+          "Sudah selesai tahap Panitia Antar Kementerian (PAK)",
+          "Sudah selesai Penyelarasan Naskah Akademik",
+          "Sudah selesai Harmonisasi"
+        ],
+        "data": [],
+        "anomali": [],
+        "confidence": 1.0,
+        "parafrase": [
+          "Sudah ada Naskah Akademik",
+          "Sudah ada Draft RUU",
+          "Sudah selesai tahap Panitia Antar Kementerian (PAK)",
+          "Sudah selesai Penyelarasan Naskah Akademik",
+          "Sudah selesai Harmonisasi"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Sudah ada Naskah Akademik"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Sudah ada Draft RUU"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Sudah selesai tahap Panitia Antar Kementerian (PAK)"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Sudah selesai Penyelarasan Naskah Akademik"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Sudah selesai Harmonisasi"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:47:11",
+      "status_verifikasi": "draft"
+    },
+    "7": {
+      "card": {
+        "judul": "Perubahan UU No. 23/2014 tentang Pemda",
+        "inti_pesan": "UU No. 23/2014 tentang Pemda telah mengalami 3 kali perubahan.",
+        "poin": [
+          "UU No. 23/2014",
+          "3 kali perubahan"
+        ],
+        "data": [],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "UU No. 23/2014 tentang Pemda telah mengalami perubahan sebanyak 3 kali, yaitu terhadap pasal-pasal sebagai berikut:"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:47:17",
+      "status_verifikasi": "terverifikasi"
+    },
+    "8": {
+      "card": {
+        "judul": "Terhadap UU No. 23/2014 tentang Pemda ini juga terdapat putusan MK, yaitu:",
+        "inti_pesan": "Tidak terdapat informasi spesifik tentang putusan MK.",
+        "poin": [],
+        "data": [],
+        "anomali": [],
+        "confidence": 0.5
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:47:23",
+      "status_verifikasi": "terverifikasi"
+    },
+    "9": {
+      "card": {
+        "judul": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+        "inti_pesan": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+        "poin": [
+          "Pembatalan pasal-pasal tertentu oleh MK",
+          "Kewenangan pengesahan Perda",
+          "Pemilihan serentak DPRD dan kepala daerah"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Membatalkan Pasal 158 ayat (1)"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Membatalkan Pasal 251 ayat (2), ayat (3), ayat (4) dan ayat (8)"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Membatalkan Pasal 251 ayat (1), ayat (4), ayat (7), dan ayat (5)"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Pasal 122 ayat (4)"
+          },
+          {
+            "nilai": "5",
+            "konteks": "Pasal 193 ayat (2) huruf I"
+          },
+          {
+            "nilai": "6",
+            "konteks": "Terkait pemilihan serentak DPRD Prov/Kab/Kota dan Gubernur/Wabup/Wali Kota/Wakil Wali Kota"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Putusan MA No 7/PUU-XIII/2015",
+          "Putusan MK No 137/PUU-XIII/2015",
+          "Putusan MK No 56/PUU-XIV/2016",
+          "Putusan MK No 31/PUU-XX/2022",
+          "Putusan MK No 88/PUU-XXI/2023",
+          "Putusan MK No 135/PUU-XXII/2024"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:47:34",
+      "status_verifikasi": "terverifikasi"
+    },
+    "10": {
+      "card": {
+        "judul": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+        "inti_pesan": "Perbedaan perspektif pengaturan Perda antara UU 23/2014 dan UU 12/2011 serta implikasi pelibatan Kanwil Kemenkum dalam Propemperda.",
+        "poin": [
+          "Perbedaan perspektif pengaturan Perda",
+          "Propemperda",
+          "Pelibatan Kanwil Kemenkum dalam penyusunan Propemperda"
+        ],
+        "data": [
+          {
+            "nilai": "UU 23/2014",
+            "konteks": "Mengatur Perda sebagai bagian dari penyelenggaraan otonomi daerah (lebih poli_s-administra_f)"
+          },
+          {
+            "nilai": "UU 12/2011",
+            "konteks": "Mengatur Perda dalam kerangka hierarki dan teknik pembentukan peraturan perundang-undangan (lebih norma_f-formal)"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "UU 23/2014: Mengatur Perda sebagai bagian dari penyelenggaraan otonomi daerah (lebih poli_s-administra_f). UU 12/2011: Mengatur Perda dalam kerangka hierarki dan teknik pembentukan peraturan perundang-undangan (lebih norma_f-formal). ➡ perbedaan penekanan antara aspek “kebutuhan daerah” vs “standar pembentukan hukum nasional”."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:47:39",
+      "status_verifikasi": "terverifikasi"
+    },
+    "11": {
+      "card": {
+        "judul": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+        "inti_pesan": "Isu-isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda berkaitan dengan pelibatan Kanwil Kemenkum dalam penyusunan Propemperda.",
+        "poin": [
+          "Pelibatan Kanwil Kemenkum dalam penyusunan Propemperda",
+          "Kurangnya koordinasi institusional",
+          "Tidak mengikatnya rekomendasi"
+        ],
+        "data": [
+          {
+            "nilai": "pelibatan terlambat",
+            "konteks": "Kanwil sering baru dilibatkan saat harmonisasi Raperda bukan saat perencanaan."
+          },
+          {
+            "nilai": "kurangnya koordinasi institusional",
+            "konteks": "Tidak ada mekanisme baku yang mengharuskan forum bersama Pemda + DPRD + Kanwil."
+          },
+          {
+            "nilai": "tidak mengikatnya rekomendasi",
+            "konteks": "Masukan Kanwil sering hanya bersifat rekomendasi dan bisa diabaikan oleh Pemda/DPRD."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "b. Pelibatan Terlambat (Late Involvement) Kanwil sering baru dilibatkan saat harmonisasi Raperda bukan saat perencanaan. ➡ Akibat: tensi masalah substansi sudah terlanjur masuk Propemperda, sehingga sulit mengoreksi arah kebijakan.<br>c. Kurangnya Koordinasi Ins_tusional Tidak ada mekanisme baku yang mengharuskan: forum bersama Pemda + DPRD + Kanwil ➡ Dampak: komunikasi bersifat ad hoc • masukan Kanwil _dak sistema_s •<br>d. Tidak Mengikatnya Rekomendasi Jika Kanwil dilibatkan: masukannya sering hanya bersifat rekomendasi ➡ bisa diabaikan oleh Pemda/DPRD"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:47:50",
+      "status_verifikasi": "terverifikasi"
+    },
+    "12": {
+      "card": {
+        "judul": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+        "inti_pesan": "Isu-isu permasalahan dalam UU 23/2014 terkait pembentukan Perda",
+        "poin": [
+          "Tahapan Pembentukan",
+          "Fungsi dan Kewenangan",
+          "Fasilitasi dan Harmonisasi RPerda"
+        ],
+        "data": [
+          {
+            "nilai": "UU 12/2011",
+            "konteks": "Menetapkan tahapan baku: dimulai dari Perencanaan, Penyusunan, Pembahasan, Pengesahan/penetapan, Pengundangan"
+          },
+          {
+            "nilai": "UU 23/2014",
+            "konteks": "Mengatur tahapan juga, tetapi lebih fokus pada relasi kepala daerah dan DPRD"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "Perbedaan prosedur teknis",
+            "deskripsi": "Ada potensi perbedaan prosedur teknis. Tidak semua detail teknis di UU 12/2011 diadopsi secara konsisten dalam prak_k berdasarkan UU 23/2014"
+          },
+          {
+            "jenis": "Ketidaksesuaian standar teknis",
+            "deskripsi": "Daerah kadang mengikuti UU 23/2014 tanpa memenuhi standar teknis UU 12/2011 (misalnya naskah akademik _dak op_mal)"
+          },
+          {
+            "jenis": "Duplikasi proses pemeriksaan substansi",
+            "deskripsi": "Sering terjadi duplikasi proses pemeriksaan substansi"
+          }
+        ],
+        "confidence": 0.85,
+        "kutipan": [
+          "UU 12/2011: Menetapkan tahapan baku: dimulai dari Perencanaan, Penyusunan, Pembahasan, Pengesahan/penetapan, Pengundangan UU 23/2014: Mengatur tahapan juga, tetapi lebih fokus pada relasi kepala daerah dan DPRD."
+        ],
+        "parafrase": [
+          "UU 12/2011 mengatur lebih rinci soal: teknik penyusunan, naskah akademik, par_sipasi masyarakat UU 23/2014 menegaskan peran kepala daerah dan DPRD sebagai pembentuk Perda."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): UU 12/2011 mengatur lebih rinci soal: teknik penyusunan, nas"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:01",
+      "status_verifikasi": "draft"
+    },
+    "13": {
+      "card": {
+        "judul": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+        "inti_pesan": "Isu-isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda berkaitan dengan pembentukan Perda, termasuk masalah harmonisasi dan fasilitasi, waktu dan prosedur, serta solusi-solusi yang direkomendasikan.",
+        "poin": [
+          "Perbedaan Standar Penilaian Harmonisasi dan Fasilitasi RPerda",
+          "Masalah Waktu dan Prosedur",
+          "Pertimbangan solusi",
+          "Urgensi Pelibatan Sejak Awal"
+        ],
+        "data": [
+          {
+            "nilai": "10",
+            "konteks": "Urgensi Pelibatan Sejak Awal"
+          },
+          {
+            "nilai": "9",
+            "konteks": "Pertimbangan solusi"
+          },
+          {
+            "nilai": "8",
+            "konteks": "Masalah Waktu dan Prosedur"
+          },
+          {
+            "nilai": "7",
+            "konteks": "Perbedaan Standar Penilaian Harmonisasi dan Fasilitasi RPerda"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Kemenkum: • fokus pada kesesuaian dengan teknik perundang-undangan o harmonisasi dengan regulasi yang lebih _nggi o Kemendagri: • fokus pada kepen_ngan umum dan kebijakan pemerintahan daerah o ➡ Satu Raperda bisa Lolos harmonisasi Kemenkumham tetapi dikoreksi saat fasilitasi oleh Kemendagri (atau sebaliknya) o Akibat: inkonsistensi / kebingungan bagi pemerintah daerah",
+          "Harmonisasi dilakukan sebelum RPerda disampaikan ke DPR untuk dibahas. o Fasilitasi dilakukan setelah RPerda disetujui Bersama antara Pemda dan DPRD, pada saat mengajukan o no registrasi sebelum ditetapkan. ➡ Adakalanya pengecekan substansi yang berulang, sehingga _dak efisien."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:48:12",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "CHART",
+      "title_hint": "RUU tentang Perubahan Keempat Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah, telah m",
+      "text_chars": 246,
+      "numbers": [
+        "103",
+        "2014",
+        "2025",
+        "2029",
+        "23",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2025",
+          "2029"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            84.52008056640625,
+            93.0,
+            404.52008056640625,
+            305.9454040527344
+          ],
+          "area_ratio": 0.058,
+          "aspect": 1.503,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            86.3331527709961,
+            406.0,
+            404.5200500488281,
+            639.1375122070312
+          ],
+          "area_ratio": 0.064,
+          "aspect": 1.365,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CHART",
+      "title_hint": "Jika dilihat dari website resmi DPR (www.dpr.go.id) posisi RUU Perubahan Keempat UU Nomor 23 Tahun 2",
+      "text_chars": 151,
+      "numbers": [
+        "2014",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU Nomor 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            102.0,
+            258.9374694824219,
+            1362.0,
+            722.9998779296875
+          ],
+          "area_ratio": 0.501,
+          "aspect": 2.715,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Jika akan diusulkan menjadi inisiatif pemerintah harus dilakukan perubahan inisiatif terlebih dahulu",
+      "text_chars": 349,
+      "numbers": [
+        "15",
+        "2026"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2026"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CHART",
+      "title_hint": "Mengingat UU ini sudah diimplementasikan, perlu kiranya dukungan dokumen kajian berupa :",
+      "text_chars": 434,
+      "numbers": [
+        "1",
+        "2",
+        "2014",
+        "23"
+      ],
+      "list_lengths": [
+        2
+      ],
+      "refs": {
+        "legal": [
+          "UU Nomor 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            939.6810913085938,
+            273.75982666015625,
+            1362.31884765625,
+            536.2401123046875
+          ],
+          "area_ratio": 0.095,
+          "aspect": 1.61,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART",
+      "title_hint": "Syarat untuk dapat masuk dalam Daftar Prolegnas RUU Prioritas",
+      "text_chars": 316,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            -27.50210952758789,
+            235.14691162109375,
+            315.5455017089844,
+            463.8453063964844
+          ],
+          "area_ratio": 0.067,
+          "aspect": 1.5,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            861.4843139648438,
+            178.8516845703125,
+            1090.136962890625,
+            521.8306884765625
+          ],
+          "area_ratio": 0.067,
+          "aspect": 0.667,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            590.2802124023438,
+            235.99200439453125,
+            828.0302124023438,
+            459.5342102050781
+          ],
+          "area_ratio": 0.046,
+          "aspect": 1.064,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            861.5,
+            178.9,
+            1090.1,
+            521.8
+          ],
+          "callout_bbox": [
+            899.1,
+            536.5,
+            1070.5,
+            572.9
+          ],
+          "side": "bawah",
+          "gap": 14.6,
+          "callout_excerpt": "Penyelarasan"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 7,
+      "archetype": "SPARSE",
+      "title_hint": "UU No. 23/2014 tentang Pemda telah mengalami perubahan sebanyak 3 kali, yaitu terhadap pasal-pasal s",
+      "text_chars": 115,
+      "numbers": [
+        "2014",
+        "23",
+        "3"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Terhadap UU No. 23/2014 tentang Pemda ini juga terdapat putusan MK, yaitu:",
+      "text_chars": 1507,
+      "numbers": [
+        "1",
+        "101",
+        "154",
+        "16",
+        "2",
+        "2014",
+        "2015",
+        "2022",
+        "2023",
+        "2026",
+        "23",
+        "238",
+        "250",
+        "251",
+        "252",
+        "260",
+        "292",
+        "3",
+        "300",
+        "349",
+        "350",
+        "4",
+        "402",
+        "6",
+        "63",
+        "65",
+        "66",
+        "88",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU No 1 Tahun 2026",
+          "UU No 2 Tahun 2015",
+          "UU No 23 Tahun 2014",
+          "UU No 6 Tahun 2023",
+          "UU No 9 Tahun 2015"
+        ],
+        "pasal": [
+          "Pasal 101",
+          "Pasal 101 ayat (1)",
+          "Pasal 154",
+          "Pasal 154 ayat (1)",
+          "Pasal 16",
+          "Pasal 238",
+          "Pasal 250",
+          "Pasal 251",
+          "Pasal 252",
+          "Pasal 260",
+          "Pasal 292A",
+          "Pasal 300",
+          "Pasal 349",
+          "Pasal 350",
+          "Pasal 402A",
+          "Pasal 63",
+          "Pasal 65",
+          "Pasal 66",
+          "Pasal 88"
+        ],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2015",
+          "2022",
+          "2023",
+          "2026"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 9,
+      "archetype": "TABLE_DENSE",
+      "title_hint": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+      "text_chars": 1232,
+      "numbers": [
+        "1",
+        "122",
+        "135",
+        "137",
+        "158",
+        "193",
+        "2",
+        "2014",
+        "2015",
+        "2016",
+        "2022",
+        "2023",
+        "2024",
+        "23",
+        "251",
+        "3",
+        "31",
+        "4",
+        "5",
+        "56",
+        "6",
+        "7",
+        "8",
+        "88"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 122 ayat (4)",
+          "Pasal 158 ayat (1)",
+          "Pasal 193 ayat (2)",
+          "Pasal 251 ayat (1)",
+          "Pasal 251 ayat (2)"
+        ],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2015",
+          "2016",
+          "2022",
+          "2023",
+          "2024"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 10,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+      "text_chars": 1156,
+      "numbers": [
+        "1",
+        "12",
+        "2",
+        "2011",
+        "2014",
+        "23",
+        "3"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2011",
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 11,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+      "text_chars": 779,
+      "numbers": [
+        "2014",
+        "23",
+        "3"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 12,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+      "text_chars": 1140,
+      "numbers": [
+        "12",
+        "2011",
+        "2014",
+        "23",
+        "4",
+        "5",
+        "6"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2011",
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 13,
+      "archetype": "TABLE_DENSE",
+      "title_hint": "Beberapa isu permasalahan dalam UU 23 Tahun 2014 tentang Pemda, terkait pengaturan pembentukan Perda",
+      "text_chars": 1632,
+      "numbers": [
+        "10",
+        "12",
+        "14",
+        "2011",
+        "2014",
+        "23",
+        "5",
+        "7",
+        "8",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2011",
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

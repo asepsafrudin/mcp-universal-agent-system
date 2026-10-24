@@ -97,7 +97,11 @@ tidak boleh menghasilkan ERROR.
   (4 `amends`, 2 `alias_of`, 6 `revokes` turunan; inverse otomatis). Pesan pencabutan
   menyebut pelaku (“dicabut oleh UU-1-2022 Pasal 189 ayat (1)”). `context_for`
   mendahulukan aturan halaman di atas default dokumen.
-- Tes: **146 passed**. Rincian: `storage/reports/reference-triage.md` §8–§10.
+- **E — kualitas kartu L3:** normalisasi kutipan bertingkat, perbaikan deterministik
+  ≥0.95 (kandidat 70–140% panjang, tanpa artefak) dengan catatan `kutipan_perbaikan`,
+  parafrase dipisah + INFO `KUTIPAN_PARAFRASE`, `status_verifikasi` draft bila ada
+  parafrase. Kartu L3: ERROR **159 → 0**, 184 temuan, 157 terverifikasi / 74 draft.
+- Tes: **151 passed**. Rincian: `storage/reports/reference-triage.md` §8–§11.
 
 ## 5. Backlog
 

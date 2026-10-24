@@ -1,0 +1,710 @@
+{
+  "slug": "20260714sdp-iipg-sinkronisasi-kemendagri-2026",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "Sidik Pramono Karier Dosen Departemen Ilmu Administrasi Negara",
+        "inti_pesan": "Profil karier dan pendidikan Sidik Pramono.",
+        "poin": [
+          "Dosen Departemen Ilmu Administrasi Negara",
+          "Managing Director Indonesian Institute for Public Governance",
+          "Staf Khusus Menteri PPN/Kepala Bappenas",
+          "Ketua Tim Komunikasi/juru bicara Ibu Kota Negara (IKN) Nusantara",
+          "Pendidikan Pekerja Profesional",
+          "Pengajar di STAN, Universitas Budi Luhur, Universitas Bakrie, LSPR",
+          "Co-founder & Chief Operating Officer, Suar.id",
+          "Jurnalis, Harian Kompas"
+        ],
+        "data": [
+          {
+            "nilai": "1999",
+            "konteks": "Sarjana Teknik Pertambangan"
+          },
+          {
+            "nilai": "2013",
+            "konteks": "Magister Administrasi dan Kebijakan Publik"
+          },
+          {
+            "nilai": "2022",
+            "konteks": "Doktor Ilmu Administrasi"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "parafrase": [
+          "[tidak terbaca]"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): [tidak terbaca]"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:45:58",
+      "status_verifikasi": "draft"
+    },
+    "3": {
+      "card": {
+        "judul": "Aktivitas Utama Governance & Legal Coaching Training (Reguler dan In-House) Riset Public Governance",
+        "inti_pesan": "YPTKI didirikan pada 2017 untuk mendukung transformasi sektor publik di Indonesia.",
+        "poin": [
+          "Governance & Legal Coaching",
+          "Training (Reguler dan In-House)",
+          "Riset",
+          "Public Governance Conference & Award"
+        ],
+        "data": [
+          {
+            "nilai": "2017",
+            "konteks": "Tahun didirikan YPTKI"
+          },
+          {
+            "nilai": "9",
+            "konteks": "Perguruan tinggi terkemuka di Indonesia"
+          }
+        ],
+        "anomali": [],
+        "confidence": 1.0,
+        "kutipan": [
+          "Didirikan oleh 9 perguruan tinggi terkemuka di Indonesia seperti"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:04",
+      "status_verifikasi": "terverifikasi"
+    },
+    "4": {
+      "card": {
+        "judul": "! ! Problematika UU No. 23 Tahun 2014 tentang Pemerintahan Daerah Paradigma",
+        "inti_pesan": "Perbandingan paradigma desentralisasi uniform dan desentralisasi asymetris dalam konteks beragam bentuk daerah di Indonesia",
+        "poin": [
+          "Desentralisasi Uniform",
+          "Desentralisasi Asimetris"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Tahun penegakan UU No. 23 Tahun 2014"
+          },
+          {
+            "nilai": "23",
+            "konteks": "Nomor UU No. 23 Tahun 2014"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Beragam bentuk daerah dengan karakteristik berbeda"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:11",
+      "status_verifikasi": "terverifikasi"
+    },
+    "5": {
+      "card": {
+        "judul": "Kritik terhadap UU No. 23 Tahun 2014",
+        "inti_pesan": "Kritik terhadap UU No. 23 Tahun 2014 yang menyoroti kewenangan yang berbeda seharusnya diikuti kapasitas fiskal yang berbeda.",
+        "poin": [
+          "Kejelasan konsep Asimetri Fiskal",
+          "Pendekatan Equal Treatment",
+          "Kebutuhan desain kelembagaan: pemerintahan dan fiskal"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Tahun penegakan UU No. 23 Tahun 2014"
+          },
+          {
+            "nilai": "23",
+            "konteks": "Nomor UU No. 23 Tahun 2014"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Kewenangan yang berbeda seharusnya diikuti kapasitas fiskal yang berbeda",
+          "Perbedaan biaya nyata pelayanan publik",
+          "Kebutuhan desain kelembagaan: pemerintahan dan fiskal"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:17",
+      "status_verifikasi": "terverifikasi"
+    },
+    "6": {
+      "card": {
+        "judul": "Tantangan Asimetri Fiskal",
+        "inti_pesan": "kesenjangan pelayanan dasar dan ketersediaan sumberdaya manusia; ketergantungan pada transfer pemerintah pusat",
+        "poin": [
+          "Asimetri belum berbasis kebutuhan pelayanan publik, tetapi lebih pada status daerah",
+          "Ketiadaan indikator objektif dalam pemberian perlakuan khusus, menjadikan asimetri lebih karena pertimbangan politik",
+          "Asimetri fiskal sinkronkah dengan outcome?",
+          "Adakah exit strategy dalam desain fiskal?"
+        ],
+        "data": [],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Asimetri belum berbasis kebutuhan pelayanan publik, tetapi lebih pada status daerah",
+          "Ketiadaan indikator objektif dalam pemberian perlakuan khusus, menjadikan asimetri lebih karena pertimbangan politik",
+          "Asimetri fiskal sinkronkah dengan outcome?",
+          "Adakah exit strategy dalam desain fiskal?"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:23",
+      "status_verifikasi": "terverifikasi"
+    },
+    "7": {
+      "card": {
+        "judul": "Asimetri Fiskal sebagai Instrument Kebijakan",
+        "inti_pesan": "Asimetri fiskal harus dilihat sebagai instrumen kebijakan.",
+        "poin": [
+          "Mengakomodasi keragaman dan kebutuhan wilayah",
+          "Bisa meningkatkan efisiensi alokasi sumberdaya",
+          "Meningkatkan kualitas pelayanan publik",
+          "Mendorong inovasi kebijakan daerah",
+          "Memperkuat akuntabilitas pemerintah daerah"
+        ],
+        "data": [
+          {
+            "nilai": "Berisiko memperlebar ketimpangan fiskal antardaerah",
+            "konteks": "Ketimpangan fiskal antardaerah"
+          },
+          {
+            "nilai": "Berpotensi memicu tuntutan status khusus dari daerah lain",
+            "konteks": "Tuntutan status khusus"
+          },
+          {
+            "nilai": "Koordinasi kebijakan nasional menjadi lebih kompleks",
+            "konteks": "Kompleksitas koordinasi"
+          },
+          {
+            "nilai": "Ketergantungan pada transfer pusat",
+            "konteks": "Transfer pusat"
+          },
+          {
+            "nilai": "Inefisiensi, moral hazard, dan potensi penyalahgunaan anggaran",
+            "konteks": "Kualitas anggaran"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Asimetri fiskal harus dilihat sebagai instrumen kebijakan"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:30",
+      "status_verifikasi": "terverifikasi"
+    },
+    "8": {
+      "card": {
+        "judul": "Rekomendasi Perubahan Asimetri fiskal berbasis kebutuhan dan kinerja serta bersifat dinamis 3",
+        "inti_pesan": "Pertimbangan indikator sesuai karakteristik daerah, seperti soal indeks kemahalan layanan dasar, kondisi geografis dan risiko bencana.",
+        "poin": [
+          "Kerangka tata kelola yang asymmetric",
+          "Kejelasan urusan/Kewenangan dan Keuangan (Money follows Function)",
+          "Asimetri fiskal berbasis kebutuhan dan kinerja serta bersifat dinamis",
+          "Integrasi peraturan perundang-undangan"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Kerangka tata kelola yang asymmetric"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Kejelasan urusan/Kewenangan dan Keuangan (Money follows Function)"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Asimetri fiskal berbasis kebutuhan dan kinerja serta bersifat dinamis"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Integrasi peraturan perundang-undangan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Transfer khusus tidak semata didasarkan pada status, tetapi performance-based",
+          "Status 'khusus' tidak permanen, tetapi perlu evaluasi berkala",
+          "Setiap urusan diikuti penyesuaian aspek fiskal, sumber daya manusia dan kelembagaan"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:46:36",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "CHART",
+      "title_hint": "**Sidik Pramono Karier Dosen Departemen Ilmu Administrasi Negara** Fakultas Ilmu Administrasi, Unive",
+      "text_chars": 805,
+      "numbers": [
+        "1999",
+        "2001",
+        "2013",
+        "2014",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "1999",
+          "2001",
+          "2013",
+          "2014",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            56.92300033569336,
+            33.11000061035156,
+            204.1330108642578,
+            188.7100067138672
+          ],
+          "area_ratio": 0.079,
+          "aspect": 0.946,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            249.83999633789062,
+            30.480010986328125,
+            520.0799560546875,
+            112.92001342773438
+          ],
+          "area_ratio": 0.076,
+          "aspect": 3.278,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CHART",
+      "title_hint": "Aktivitas Utama Governance & Legal Coaching Training (Reguler dan  In-House) Riset Public Governance",
+      "text_chars": 578,
+      "numbers": [
+        "2017",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2017"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            47.45899963378906,
+            101.53999328613281,
+            156.30899047851562,
+            295.0
+          ],
+          "area_ratio": 0.072,
+          "aspect": 0.563,
+          "kind": "embedded_scan"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            47.5,
+            101.5,
+            156.3,
+            295.0
+          ],
+          "callout_bbox": [
+            63.5,
+            313.2,
+            146.4,
+            326.3
+          ],
+          "side": "bawah",
+          "gap": 18.2,
+          "callout_excerpt": "Informasi lebih lanjut"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CHART",
+      "title_hint": "! ! Problematika UU No. 23 Tahun 2014 tentang Pemerintahan Daerah Paradigma",
+      "text_chars": 353,
+      "numbers": [
+        "2014",
+        "23",
+        "3"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU No. 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            81.5999984741211,
+            22.79700469970703,
+            639.239990234375,
+            69.60000610351562
+          ],
+          "area_ratio": 0.09,
+          "aspect": 11.915,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            164.89999389648438,
+            160.2247314453125,
+            555.1099853515625,
+            405.9447326660156
+          ],
+          "area_ratio": 0.329,
+          "aspect": 1.588,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CHART",
+      "title_hint": "**Kritik terhadap UU No. 23 Tahun 2014 Kewenangan yang berbeda seharusnya diikuti kapasitas fiskal y",
+      "text_chars": 314,
+      "numbers": [
+        "2014",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU No. 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            155.75999450683594,
+            11.879989624023438,
+            572.8800048828125,
+            133.67999267578125
+          ],
+          "area_ratio": 0.174,
+          "aspect": 3.425,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART",
+      "title_hint": "**Tantangan Asimetri Fiskal Dampak terhadap pelayanan publik**: kesenjangan pelayanan dasar dan kete",
+      "text_chars": 484,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            90.83999633789062,
+            44.639984130859375,
+            542.8800048828125,
+            127.07998657226562
+          ],
+          "area_ratio": 0.128,
+          "aspect": 5.483,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            32.63999938964844,
+            157.68002319335938,
+            162.1199951171875,
+            325.08001708984375
+          ],
+          "area_ratio": 0.074,
+          "aspect": 0.773,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            163.8000030517578,
+            157.6800079345703,
+            293.2799987792969,
+            376.9200134277344
+          ],
+          "area_ratio": 0.097,
+          "aspect": 0.591,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            295.0799865722656,
+            157.67999267578125,
+            424.55999755859375,
+            303.1199951171875
+          ],
+          "area_ratio": 0.065,
+          "aspect": 0.89,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            426.3599853515625,
+            157.67999267578125,
+            555.8399658203125,
+            303.1199951171875
+          ],
+          "area_ratio": 0.065,
+          "aspect": 0.89,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            559.4400024414062,
+            52.800018310546875,
+            688.9199829101562,
+            339.4800109863281
+          ],
+          "area_ratio": 0.127,
+          "aspect": 0.452,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            32.6,
+            157.7,
+            162.1,
+            325.1
+          ],
+          "callout_bbox": [
+            203.4,
+            179.0,
+            270.5,
+            353.1
+          ],
+          "side": "kanan",
+          "gap": 41.3,
+          "callout_excerpt": "Ketiadaan indikator objektif dalam pemberian perlakuan khusus, menjadikan asimetri lebih karena pertimbangan politik"
+        },
+        {
+          "image_bbox": [
+            163.8,
+            157.7,
+            293.3,
+            376.9
+          ],
+          "callout_bbox": [
+            55.7,
+            186.6,
+            136.8,
+            288.7
+          ],
+          "side": "kiri",
+          "gap": 27.0,
+          "callout_excerpt": "Asimetri belum berbasis kebutuhan pelayanan publik, tetapi lebih pada status daerah"
+        },
+        {
+          "image_bbox": [
+            295.1,
+            157.7,
+            424.6,
+            303.1
+          ],
+          "callout_bbox": [
+            203.4,
+            179.0,
+            270.5,
+            353.1
+          ],
+          "side": "kiri",
+          "gap": 24.6,
+          "callout_excerpt": "Ketiadaan indikator objektif dalam pemberian perlakuan khusus, menjadikan asimetri lebih karena pertimbangan politik"
+        },
+        {
+          "image_bbox": [
+            426.4,
+            157.7,
+            555.8,
+            303.1
+          ],
+          "callout_bbox": [
+            585.0,
+            91.1,
+            663.3,
+            279.6
+          ],
+          "side": "kanan",
+          "gap": 29.1,
+          "callout_excerpt": "Dampak terhadap pelayanan publik: kesenjangan pelayanan dasar dan ketersediaan sumberdaya manusia; ketergantungan pada t"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 7,
+      "archetype": "CHART",
+      "title_hint": "**Desain kelembagaan yang jelas Asimetri fiskal harus dilihat sebagai instrumen kebijakan Prasyarat ",
+      "text_chars": 726,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            46.08000183105469,
+            246.3599853515625,
+            254.40000915527344,
+            335.6409912109375
+          ],
+          "area_ratio": 0.064,
+          "aspect": 2.333,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            404.8800048828125,
+            224.2790069580078,
+            676.4400024414062,
+            269.1600036621094
+          ],
+          "area_ratio": 0.042,
+          "aspect": 6.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            404.8800048828125,
+            268.55999755859375,
+            676.4400024414062,
+            313.4410095214844
+          ],
+          "area_ratio": 0.042,
+          "aspect": 6.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            404.8800048828125,
+            312.8399963378906,
+            676.4400024414062,
+            357.72100830078125
+          ],
+          "area_ratio": 0.042,
+          "aspect": 6.051,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "CHART",
+      "title_hint": "Rekomendasi Perubahan Asimetri fiskal berbasis kebutuhan dan kinerja serta bersifat dinamis 3",
+      "text_chars": 803,
+      "numbers": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            103.08000183105469,
+            23.399993896484375,
+            334.67999267578125,
+            128.39999389648438
+          ],
+          "area_ratio": 0.083,
+          "aspect": 2.206,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

@@ -57,6 +57,7 @@ def card_text(card: dict) -> str:
         if isinstance(item, dict):
             parts.append(str(item.get("deskripsi", "")))
     parts += [str(quote) for quote in card.get("kutipan", []) or []]
+    parts += [str(quote) for quote in card.get("parafrase", []) or []]
     return "\n".join(parts)
 
 

@@ -1,0 +1,169 @@
+{
+  "slug": "0583-surat-ke-uke-i-lingkup-kemendagri-dan-bnpp-terkait-rekomendasi-ar",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "1": {
+      "card": {
+        "judul": "KEMENTERIAN DALAM NEGERI",
+        "inti_pesan": "Rekomendasi arah kebijakan penyelenggaraan otonomi daerah dalam perubahan Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah",
+        "poin": [
+          "Revisi Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah ditetapkan sebagai Program Legislasi Nasional Rancangan Undang-Undang Prioritas Tahun 2025",
+          "Permintaan saran dan masukan rekomendasi arah kebijakan penyelenggaraan otonomi daerah",
+          "Permintaan nama pejabat sebagai tim penyusun rekomendasi arah kebijakan penyelenggaraan otonomi daerah",
+          "Informasi lebih lanjut dapat menghubungi Saudari Dadek Meilinda dan Saudara Dinta Nugraha"
+        ],
+        "data": [
+          {
+            "nilai": "100.2.1.1/0583/OTDA",
+            "konteks": "Nomor Dokumen"
+          },
+          {
+            "nilai": "64/DPR RI/I/2024-2025",
+            "konteks": "Nomor Keputusan DPR RI"
+          },
+          {
+            "nilai": "0856 761 7012",
+            "konteks": "Nomor Telepon Dadek Meilinda"
+          },
+          {
+            "nilai": "0859 5033 5456",
+            "konteks": "Nomor Telepon Dinta Nugraha"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah.",
+          "Berdasarkan Keputusan DPR RI Nomor 64/DPR RI/I/2024-2025 tentang Program Legislasi Nasional Rancangan Undang-Undang Prioritas Tahun 2025 dan Program Legislasi Nasional Rancangan Undang-Undang Tahun 2025-2029"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:45:46",
+      "status_verifikasi": "terverifikasi"
+    },
+    "2": {
+      "card": {
+        "judul": "Lampiran : Surat Direktur Jenderal Otonomi Daerah Nomor : 100.2.1.1/0583/OTDA Tanggal : 23 April 2025",
+        "inti_pesan": "Surat ini ditujukan kepada beberapa direktur jenderal dan kepala badan administrasi.",
+        "poin": [
+          "Surat ini ditujukan kepada beberapa direktur jenderal dan kepala badan administrasi."
+        ],
+        "data": [
+          {
+            "nilai": "100.2.1.1/0583/OTDA",
+            "konteks": "Nomor dokumen"
+          },
+          {
+            "nilai": "23 April 2025",
+            "konteks": "Tanggal"
+          }
+        ],
+        "anomali": [],
+        "confidence": 1,
+        "kutipan": [
+          "Yth: 1. Sekretaris Jenderal; 2. Inspektur Jenderal; 3. Direktur Jenderal Politik dan Pemerintahan Umum; 4. Direktur Jenderal Bina Administrasi Kewilayahan; 5. Direktur Jenderal Bina Pembangunan Daerah; 6. Direktur Jenderal Bina Pemerintahan Desa; 7. Direktur Jenderal Bina Keuangan Daerah; 8. Direktur Jenderal Kependudukan dan Pencatatan Sipil; 9. Sekretaris Badan Nasional Pengelola Perbatasan; 10. Kepala Badan Strategi Kebijakan Dalam Negeri; dan 11. Kepala Badan Pengembangan Sumber Daya Manusia."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:45:51",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 1,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "KEMENTERIAN DALAM NEGERI",
+      "text_chars": 2355,
+      "numbers": [
+        "1",
+        "1002",
+        "11",
+        "14",
+        "2",
+        "2014",
+        "2024",
+        "2025",
+        "2029",
+        "21",
+        "23",
+        "3",
+        "3453",
+        "4",
+        "5033",
+        "510",
+        "5456",
+        "583",
+        "64",
+        "7",
+        "7012",
+        "761",
+        "8",
+        "856",
+        "859"
+      ],
+      "list_lengths": [
+        1
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [
+          "100.2.1.1/0583/OTDA"
+        ],
+        "temporal": [
+          "2014",
+          "2024",
+          "2025",
+          "2029"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 2,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Lampiran : Surat Direktur Jenderal Otonomi Daerah Nomor : 100.2.1.1/0583/OTDA Tanggal : 23 April 202",
+      "text_chars": 615,
+      "numbers": [
+        "1",
+        "10",
+        "1002",
+        "11",
+        "2",
+        "2025",
+        "23",
+        "3",
+        "4",
+        "5",
+        "583",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "list_lengths": [
+        1
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [
+          "100.2.1.1/0583/OTDA"
+        ],
+        "temporal": [
+          "2025"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

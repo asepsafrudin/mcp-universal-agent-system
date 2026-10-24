@@ -1,0 +1,4055 @@
+{
+  "slug": "fgd-revisi-uu-23-2014-copy",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "Pendahuluan",
+        "inti_pesan": "Setiap kebijakan dipengaruhi oleh dua faktor utama: ELEMEN CONTENTS dan CONTEXT.",
+        "poin": [
+          "ELEMEN CONTENTS",
+          "CONTEXT"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Undang-undang 23 Tahun 2014"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Menurut Grindle (pakar Kebijakan Publik Internasional), setiap kebijakan dipengaruhi oleh dua faktor utama (1) ELEMEN CONTENTS DAN (2) CONTEXT dari Kebijakan tersebut."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:34",
+      "status_verifikasi": "terverifikasi"
+    },
+    "3": {
+      "card": {
+        "judul": "lanjutan",
+        "inti_pesan": "kebijakan yang dimaksud dapat berupa berbagai hal terkait struktur politik nasional, pemahaman berbagai stakeholder mengenai otonomi dan pemerintahan daerah, kontur dan perilaku birokrasi nasional, hubungan-hubungan yang terjalin menyangkut komunikasi, kapasitas kelembagaan, dan nilai-nilai yang melingkupi jalannya otonomi dan pemerintahan daerah baik nasional maupun lokal.",
+        "poin": [
+          "kebijakan yang dimaksud dapat berupa berbagai hal terkait struktur politik nasional, pemahaman berbagai stakeholder mengenai otonomi dan pemerintahan daerah, kontur dan perilaku birokrasi nasional, hubungan-hubungan yang terjalin menyangkut komunikasi, kapasitas kelembagaan, dan nilai-nilai yang melingkupi jalannya otonomi dan pemerintahan daerah baik nasional maupun lokal."
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "kebijakan yang termaktub dalam UU 23/2014 itu sendiri"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "parafrase": [
+          "kebijakan yang dimaksud dapat berupa berbagai hal terkait struktur politik nasional, pemahaman berbagai stakeholder mengenai otonomi dan pemerintahan daerah, kontur dan perilaku birokrasi nasional, hubungan-hubungan yang terjalin menyangkut komunikasi, kapasitas kelembagaan, dan nilai-nilai yang melingkupi jalannya otonomi dan pemerintahan daerah baik nasional maupun lokal."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): kebijakan yang dimaksud dapat berupa berbagai hal terkait st"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:39",
+      "status_verifikasi": "draft"
+    },
+    "4": {
+      "card": {
+        "judul": "TUJUAN UTAMA OTONOMI DAERAH",
+        "inti_pesan": "Menggambarkan tujuan utama otonomi daerah melalui tiga aspek: kesejahteraan, daya saing, dan pelayanan publik.",
+        "poin": [
+          "Kesejahteraan",
+          "Daya Saing",
+          "Pelayanan Publik"
+        ],
+        "data": [
+          {
+            "nilai": "Tingkat Pertumbuhan Ekonomi",
+            "konteks": "1."
+          },
+          {
+            "nilai": "Indeks Pembangunan Manusia (IPM)",
+            "konteks": "2."
+          },
+          {
+            "nilai": "Tingkat Pengangguran Terbuka",
+            "konteks": "3."
+          },
+          {
+            "nilai": "Tingkat Kemiskinan",
+            "konteks": "4."
+          },
+          {
+            "nilai": "Pemerataan Pembangunan",
+            "konteks": "5."
+          },
+          {
+            "nilai": "Pendapatan Perkapita",
+            "konteks": "6."
+          },
+          {
+            "nilai": "Investasi dan Iklim Usaha",
+            "konteks": "1."
+          },
+          {
+            "nilai": "Pendapatan Asli Daerah (PAD)",
+            "konteks": "2."
+          },
+          {
+            "nilai": "Inovasi Daerah",
+            "konteks": "3."
+          },
+          {
+            "nilai": "Kualitas dan Kuantitas Infrastruktur",
+            "konteks": "1."
+          },
+          {
+            "nilai": "Aksesibilitas Pelayanan Publik",
+            "konteks": "2."
+          },
+          {
+            "nilai": "Efisiensi dan Efektivitas Pelayanan",
+            "konteks": "3."
+          },
+          {
+            "nilai": "Ketersediaan Aparatur yang Kompeten",
+            "konteks": "4."
+          }
+        ],
+        "anomali": [],
+        "confidence": 1.0,
+        "kutipan": [
+          "Cheka V: 2025 (Dirjen Otda)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:51",
+      "status_verifikasi": "terverifikasi"
+    },
+    "5": {
+      "card": {
+        "judul": "OTONOMI/KEMANDIRIAN",
+        "inti_pesan": "Pembahasan tentang dimensi raihan tujuan-tujuan desentralisasi.",
+        "poin": [
+          "Otonomi/Kemandirian",
+          "Efisiensi dan Efektivitas Administrasi Pemerintahan",
+          "Local Democracy",
+          "Nation Building (Nation Unity)",
+          "Economic and Social Development"
+        ],
+        "data": [],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "(HOESSEIN: 2011)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:49:57",
+      "status_verifikasi": "terverifikasi"
+    },
+    "6": {
+      "card": {
+        "judul": "TREN PERSENTASE PENDUDUK MISKIN (P0)",
+        "inti_pesan": "Tren persentase penduduk miskin dari tahun 2004 hingga 2024.",
+        "poin": [
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024"
+        ],
+        "data": [
+          {
+            "nilai": "45,00",
+            "konteks": "Persentase penduduk miskin pada tahun 2025"
+          },
+          {
+            "nilai": "40,00",
+            "konteks": "Persentase penduduk miskin pada tahun 2004"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "2025 (Dirjen Otda)",
+          "45,00",
+          "40,00"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:02",
+      "status_verifikasi": "terverifikasi"
+    },
+    "7": {
+      "card": {
+        "judul": "TREN PENDAPATAN PER KAPITA",
+        "inti_pesan": "Perkembangan pendapatan per kapita dari tahun 2000 hingga 2024.",
+        "poin": [
+          "Pendapatan per kapita meningkat seiring waktu",
+          "Tren positif dalam peningkatan pendapatan per kapita"
+        ],
+        "data": [
+          {
+            "nilai": "250.000,0",
+            "konteks": "Pendapatan per kapita pada tahun 2025"
+          },
+          {
+            "nilai": "200.000,0",
+            "konteks": "Pendapatan per kapita pada tahun 2000"
+          },
+          {
+            "nilai": "150.000,0",
+            "konteks": "Pendapatan per kapita pada tahun 2003"
+          },
+          {
+            "nilai": "100.000,0",
+            "konteks": "Pendapatan per kapita pada tahun 2006"
+          },
+          {
+            "nilai": "50.000,0",
+            "konteks": "Pendapatan per kapita pada tahun 2009"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "250.000,0",
+          "200.000,0",
+          "150.000,0",
+          "100.000,0",
+          "50.000,0"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:08",
+      "status_verifikasi": "terverifikasi"
+    },
+    "8": {
+      "card": {
+        "judul": "TREN OTONOMI DAERAH 3 ASPEK 2020-2024",
+        "inti_pesan": "Analisis tren otonomi daerah dari 2020 hingga 2024 berdasarkan tiga aspek.",
+        "poin": [
+          "Pertumbuhan Ekonomi",
+          "Lama Sekolah",
+          "Angka Harapan Hidup"
+        ],
+        "data": [
+          {
+            "nilai": "8,48",
+            "konteks": "Pertumbuhan Ekonomi"
+          },
+          {
+            "nilai": "71,5",
+            "konteks": "Lama Sekolah"
+          },
+          {
+            "nilai": "69,5",
+            "konteks": "Angka Harapan Hidup"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "Data Tidak Terkait",
+            "deskripsi": "- 2,0 3 200 0 201 0 202 4 2005 2015 2020"
+          }
+        ],
+        "confidence": 0.8,
+        "kutipan": [
+          "Cheka V: 2025 (Dirjen Otda)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:14",
+      "status_verifikasi": "terverifikasi"
+    },
+    "9": {
+      "card": {
+        "judul": "TREN RUMAH TANGGA MEMILIKI AKSES AIR MINUM LAYAK",
+        "inti_pesan": "Perkembangan persentase rumah tangga yang memiliki akses air minum layak dari tahun 2000 hingga 2024.",
+        "poin": [
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2007",
+          "2009",
+          "2010",
+          "2021",
+          "2022",
+          "2023",
+          "2024"
+        ],
+        "data": [
+          {
+            "nilai": "10",
+            "konteks": "Persentase rumah tangga yang memiliki akses air minum layak pada tahun 2000."
+          },
+          {
+            "nilai": "90",
+            "konteks": "Persentase rumah tangga yang memiliki akses air minum layak pada tahun 2024."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Cheka V: 2025 (Dirjen Otda)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:19",
+      "status_verifikasi": "terverifikasi"
+    },
+    "10": {
+      "card": {
+        "judul": "EASE OF DOING BUSINESS SCORE OF INDONESIA 2014-2020",
+        "inti_pesan": "Prestasi Indonesia dalam rangking mudah berbisnis dari tahun 2014 hingga 2020.",
+        "poin": [
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020"
+        ],
+        "data": [
+          {
+            "nilai": "72",
+            "konteks": "2014"
+          },
+          {
+            "nilai": "70",
+            "konteks": "2015"
+          },
+          {
+            "nilai": "68",
+            "konteks": "2016"
+          },
+          {
+            "nilai": "66",
+            "konteks": "2017"
+          },
+          {
+            "nilai": "64",
+            "konteks": "2018"
+          },
+          {
+            "nilai": "62",
+            "konteks": "2019"
+          },
+          {
+            "nilai": "60",
+            "konteks": "2020"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.8,
+        "kutipan": [
+          "Cheka V: 2025 (Dirjen Otda)"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2016' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2018' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2015' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2017' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2019' tidak ada di halaman/daftar"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:25",
+      "status_verifikasi": "draft"
+    },
+    "11": {
+      "card": {
+        "judul": "Lonjakan Investasi Pasca Reformasi Kelembagaan DPMPTSP",
+        "inti_pesan": "Tren Realisasi Investasi Nasional (2019-2024)",
+        "poin": [
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024"
+        ],
+        "data": [
+          {
+            "nilai": "809.6",
+            "konteks": "Investor realisasi investasi nasional"
+          },
+          {
+            "nilai": "826.3",
+            "konteks": "Investor realisasi investasi nasional"
+          },
+          {
+            "nilai": "901.6",
+            "konteks": "Investor realisasi investasi nasional"
+          },
+          {
+            "nilai": "1207.2",
+            "konteks": "Investor realisasi investasi nasional"
+          },
+          {
+            "nilai": "1418.9",
+            "konteks": "Investor realisasi investasi nasional"
+          },
+          {
+            "nilai": "1700",
+            "konteks": "Investor realisasi investasi nasional"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "parafrase": [
+          "Reformasi kelembagaan melalui Lemendagri 25/2021 hanya mengatur struktur, juga memberikan dampak nyata terhadap kepercayaan investor dari realisasi investasi nasional"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '8263' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '1700' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '9016' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '12072' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '14189' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Reformasi kelembagaan melalui Lemendagri 25/2021 hanya menga"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:31",
+      "status_verifikasi": "draft"
+    },
+    "13": {
+      "card": {
+        "judul": "DIMENSI RAIHAN TUJUAN-TUJUAN DESENTRALISASI",
+        "inti_pesan": "Analisis dimensi tujuan-tujuan desentralisasi berdasarkan aspek otonomi/kemandirian, efisiensi dan efektivitas administrasi pemerintahan, pembangunan lokal demokrasi, pembangunan nasional, dan pembangunan ekonomi dan sosial.",
+        "poin": [
+          "OTDA",
+          "EF ADM",
+          "NB",
+          "ES DEV",
+          "LOC DEM"
+        ],
+        "data": [
+          {
+            "nilai": "0.5",
+            "konteks": "OTDA"
+          },
+          {
+            "nilai": "4",
+            "konteks": "EF ADM"
+          },
+          {
+            "nilai": "5",
+            "konteks": "NB"
+          },
+          {
+            "nilai": "8",
+            "konteks": "ES DEV"
+          },
+          {
+            "nilai": "8",
+            "konteks": "LOC DEM"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "1. OTDA = 0.5",
+          "2. EF ADM = 4",
+          "3. NB = 5",
+          "4. ES DEV = 8 (DOMINASI NASIONAL)"
+        ],
+        "parafrase": [
+          "5. LOC DEM = 8 (DOMINASI NASIONAL)"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): 5. LOC DEM = 8 (DOMINASI NASIONAL)"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:38",
+      "status_verifikasi": "draft"
+    },
+    "15": {
+      "card": {
+        "judul": "PERGESERAN PILKADA MENJADI SERENTAK ODASIOS REFORM",
+        "inti_pesan": "Pergeseran Pilkada menjadi serentak sebagai bagian dari reformasi Odasios.",
+        "poin": [
+          "Tak diduga bermasalah",
+          "Intervensi Pusat makin menjadi besar dengan Plt",
+          "Abuse of Power regime memuluskan proses politik yang lebih luas",
+          "Persoalan pelantikan kepala daerah yang carut marut",
+          "Konflik berkepanjangan diperkirakan menyambung secara nasional",
+          "Efisiensi tak teraih juga",
+          "Otda menjadi mati sempurna di-intervensi dari hulu hilir bahkan melalui Oligarki meski ekonomi tumbuh dan terdapat dampak positif Pembangunan. Kemandirian lokal lemah (tidak prioritas).",
+          "Pebisnis lokal dan nasional tumbuh terutama yang dekat politisi nasional dan lokal. Bad governance"
+        ],
+        "data": [
+          {
+            "nilai": "UU 32/2004",
+            "konteks": "Pembenahan melalui UU 32/2004"
+          },
+          {
+            "nilai": "UU 23/2014",
+            "konteks": "Pembenahan melalui UU 23/2014"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "Abuse of Power regime",
+            "deskripsi": "memuluskan proses politik yang lebih luas"
+          },
+          {
+            "jenis": "Kemandirian lokal lemah (tidak prioritas)",
+            "deskripsi": "Otda menjadi mati sempurna di-intervensi dari hulu hilir bahkan melalui Oligarki meski ekonomi tumbuh dan terdapat dampak positif Pembangunan."
+          },
+          {
+            "jenis": "Bad governance",
+            "deskripsi": "Pebisnis lokal dan nasional tumbuh terutama yang dekat politisi nasional dan lokal."
+          }
+        ],
+        "confidence": 0.9,
+        "parafrase": [
+          "\"Pilkada Serentak, Reformasi Odasios, Opini Irfan Ridwan Maksum\"",
+          "print.kompas.com/baca/2015/11/0..."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '11' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '23' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2015' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2004' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2014' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '0' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): \"Pilkada Serentak, Reformasi Odasios, Opini Irfan Ridwan Mak"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): print.kompas.com/baca/2015/11/0..."
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:50",
+      "status_verifikasi": "draft"
+    },
+    "16": {
+      "card": {
+        "judul": "lanjutan",
+        "inti_pesan": "Analisis PDRB dan IPM provinsi Indonesia tahun 2022.",
+        "poin": [
+          "Diagram Scatter PDRB dan IPM pada 38 Provinsi di Indonesia tahun 2022",
+          "Jakarta memiliki PDRB tertinggi dan IPM tertinggi",
+          "Tren IPM dan PDRB berbeda-beda antar provinsi"
+        ],
+        "data": [
+          {
+            "nilai": "DKI Jakarta",
+            "konteks": "Provinsi dengan PDRB tertinggi dan IPM tertinggi"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "parafrase": [
+          "Jakarta's exact positions and scores in key 2025 city indexes are as follows:",
+          "- Global City Index (Kearney) 2023/2024: Rank: 74th out of 156 cities",
+          "- Key dimension trends: Declined slightly in Human Resources and Cultural Experiences, with slight decreases in Business Activity."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2023' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2025' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '74' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2024' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '156' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Jakarta's exact positions and scores in key 2025 city indexe"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): - Global City Index (Kearney) 2023/2024: Rank: 74th out of 1"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): - Key dimension trends: Declined slightly in Human Resources"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:50:56",
+      "status_verifikasi": "draft"
+    },
+    "17": {
+      "card": {
+        "judul": "Diagram Scatter PDRB dan IPM pada 38",
+        "inti_pesan": "Perbandingan antara Pendapatan Domestik Regional Bruto (PDRB) dan Indeks Pembangunan Manusia (IPM) di berbagai provinsi Indonesia pada tahun 2023 dan 2024.",
+        "poin": [
+          "Pendapatan per kapita",
+          "Indeks Pembangunan Manusia"
+        ],
+        "data": [
+          {
+            "nilai": "250,000,000",
+            "konteks": "Pendapatan per kapita"
+          },
+          {
+            "nilai": "200,000,000",
+            "konteks": "Pendapatan per kapita"
+          },
+          {
+            "nilai": "150,000,000",
+            "konteks": "Pendapatan per kapita"
+          },
+          {
+            "nilai": "100,000,000",
+            "konteks": "Pendapatan per kapita"
+          },
+          {
+            "nilai": "50,000,000",
+            "konteks": "Pendapatan per kapita"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Rp250,000,000",
+          "Rp200,000,000",
+          "Rp150,000,000",
+          "Rp100,000,000",
+          "Rp50,000,000"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:02",
+      "status_verifikasi": "terverifikasi"
+    },
+    "18": {
+      "card": {
+        "judul": "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di tahun 2022",
+        "inti_pesan": "Perbandingan PDRB dan IPM antara 30 kabupaten/kota teratas, sedang, dan terendah pada tahun 2022.",
+        "poin": [
+          "PDRB",
+          "IPM"
+        ],
+        "data": [
+          {
+            "nilai": "Rp600,000.00",
+            "konteks": "PDRB tertinggi"
+          },
+          {
+            "nilai": "Rp500,000.00",
+            "konteks": "PDRB sedang"
+          },
+          {
+            "nilai": "Rp400,000.00",
+            "konteks": "PDRB terendah"
+          },
+          {
+            "nilai": "Rp300,000.00",
+            "konteks": "IPM tertinggi"
+          },
+          {
+            "nilai": "Rp200,000.00",
+            "konteks": "IPM sedang"
+          },
+          {
+            "nilai": "Rp100,000.00",
+            "konteks": "IPM terendah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di tahun 2022"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:08",
+      "status_verifikasi": "terverifikasi"
+    },
+    "19": {
+      "card": {
+        "judul": "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di tahun 2023",
+        "inti_pesan": "Perbandingan PDRB dan IPM antara 30 kabupaten/kota tertinggi, sedang, dan terendah pada tahun 2023.",
+        "poin": [
+          "PDRB",
+          "IPM"
+        ],
+        "data": [
+          {
+            "nilai": "Rp600,000.00",
+            "konteks": "PDRB tertinggi"
+          },
+          {
+            "nilai": "Rp100,000.00",
+            "konteks": "PDRB terendah"
+          },
+          {
+            "nilai": "55,55",
+            "konteks": "IPM tertinggi"
+          },
+          {
+            "nilai": "45",
+            "konteks": "IPM terendah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di tahun 2023"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '55.55' tidak ada di halaman/daftar"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:14",
+      "status_verifikasi": "draft"
+    },
+    "20": {
+      "card": {
+        "judul": "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di tahun 2024",
+        "inti_pesan": "Perbandingan PDRB dan IPM antara 30 kabupaten/kota teratas, sedang, dan terendah pada tahun 2024.",
+        "poin": [
+          "PDRB",
+          "IPM"
+        ],
+        "data": [
+          {
+            "nilai": "Rp600,000.00",
+            "konteks": "PDRB tertinggi"
+          },
+          {
+            "nilai": "Rp173,48",
+            "konteks": "IPM tertinggi"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di tahun 2024"
+        ],
+        "parafrase": [
+          "2024; terendah-sedang-tertinggi"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '173.48' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): 2024; terendah-sedang-tertinggi"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:20",
+      "status_verifikasi": "draft"
+    },
+    "21": {
+      "card": {
+        "judul": "Grafik 3 Tahun Terakhir PDRB 38",
+        "inti_pesan": "Perbandingan PDRB 38 di berbagai provinsi selama 3 tahun terakhir.",
+        "poin": [
+          "PDRB 38",
+          "Perbandingan antar provinsi",
+          "Tren PDRB 38"
+        ],
+        "data": [
+          {
+            "nilai": "0.00",
+            "konteks": "PDRB 38 di Provinsi Aceh pada tahun 2022"
+          },
+          {
+            "nilai": "50.00",
+            "konteks": "PDRB 38 di Provinsi Aceh pada tahun 2023"
+          },
+          {
+            "nilai": "100.00",
+            "konteks": "PDRB 38 di Provinsi Aceh pada tahun 2024"
+          },
+          {
+            "nilai": "150.00",
+            "konteks": "PDRB 38 di Provinsi Banten pada tahun 2022"
+          },
+          {
+            "nilai": "200.00",
+            "konteks": "PDRB 38 di Provinsi Banten pada tahun 2023"
+          },
+          {
+            "nilai": "250.00",
+            "konteks": "PDRB 38 di Provinsi Banten pada tahun 2024"
+          },
+          {
+            "nilai": "300.00",
+            "konteks": "PDRB 38 di Provinsi Jawa Tengah pada tahun 2022"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:26",
+      "status_verifikasi": "terverifikasi"
+    },
+    "22": {
+      "card": {
+        "judul": "<span style=\"color:red\">LEMAH…..</span>",
+        "inti_pesan": "Analisis tentang kelemahan dalam berbagai aspek pemerintahan dari tahun 2004 hingga 2021.",
+        "poin": [
+          "Korupsi",
+          "Input Organisasi",
+          "Kapasitas SDM",
+          "Bad Governance",
+          "Kerusakan Lingkungan",
+          "Fiskal",
+          "Atmosfer",
+          "Sistem Hukum",
+          "Struktur Politik",
+          "Kultur",
+          "Sistem Birokrasi",
+          "Kemampuan Mengatur dan Mengurus Sendiri",
+          "Sosial-Budaya",
+          "Ekonim",
+          "Daya Serap Anggaran",
+          "Mesin Birokrasi",
+          "Set Up/Design Kelembagaan",
+          "Ketidak-Tepatan Asas",
+          "Dekonsentrasi dan Pelaksanaannya",
+          "Penggunaan Sistem",
+          "Kualitas Pilkada",
+          "Pembagian Urusan",
+          "Hubungan Provinsi",
+          "Kualitas Pelayanan Publik",
+          "Tekanan Politik Luar",
+          "Ekonomi Internasional"
+        ],
+        "data": [
+          {
+            "nilai": "120",
+            "konteks": "(Pada 2022, disebut2 120 T masih DI BANK)"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "(Pada 2022, disebut2 120 T masih DI BANK)",
+          "INTEREST GLOBAL:",
+          "SERAGAM/ LEBIH MENYUKAI SEBAGAI PENJAGA PROYEK NASIONAL (PUSAT/ ATAS-NYA)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:31",
+      "status_verifikasi": "terverifikasi"
+    },
+    "23": {
+      "card": {
+        "judul": "PROVINSI DAN KAB/KOTA TA 2025",
+        "inti_pesan": "Analisis kapasitas fiskal provinsi, kabupaten/kota pada tahun 2025.",
+        "poin": [
+          "Kapasitas fiskal lemah",
+          "Kapasitas fiskal sedang",
+          "Kapasitas fiskal kuat"
+        ],
+        "data": [
+          {
+            "nilai": "546",
+            "konteks": "Jumlah daerah"
+          },
+          {
+            "nilai": "38",
+            "konteks": "Jumlah provinsi"
+          },
+          {
+            "nilai": "415",
+            "konteks": "Jumlah kabupaten"
+          },
+          {
+            "nilai": "93",
+            "konteks": "Jumlah kota"
+          },
+          {
+            "nilai": "493",
+            "konteks": "Jumlah daerah dengan kapasitas fiskal lemah"
+          },
+          {
+            "nilai": "26",
+            "konteks": "Jumlah daerah dengan kapasitas fiskal kuat"
+          },
+          {
+            "nilai": "27",
+            "konteks": "Jumlah daerah dengan kapasitas fiskal sedang"
+          },
+          {
+            "nilai": "11",
+            "konteks": "Jumlah provinsi dengan kapasitas fiskal kuat"
+          },
+          {
+            "nilai": "12",
+            "konteks": "Jumlah provinsi dengan kapasitas fiskal sedang"
+          },
+          {
+            "nilai": "15",
+            "konteks": "Jumlah provinsi dengan kapasitas fiskal lemah"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Jumlah kabupaten dengan kapasitas fiskal kuat"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Jumlah kabupaten dengan kapasitas fiskal sedang"
+          },
+          {
+            "nilai": "407",
+            "konteks": "Jumlah kabupaten dengan kapasitas fiskal lemah"
+          },
+          {
+            "nilai": "11",
+            "konteks": "Jumlah kota dengan kapasitas fiskal kuat"
+          },
+          {
+            "nilai": "12",
+            "konteks": "Jumlah kota dengan kapasitas fiskal sedang"
+          },
+          {
+            "nilai": "70",
+            "konteks": "Jumlah kota dengan kapasitas fiskal lemah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Dari 38 Provinsi terdapat 11 Provinsi (29%) dengan kapasitas fiskal kuat, 12 Provinsi (32%) dengan kapasitas fiskal sedang, dan 15 Provinsi (39%) dengan kapasitas fiskal lemah."
+        ],
+        "parafrase": [
+          "Dari 415 Kabupaten, terdapat 4 Kabupaten (1%) dengan kapasitas fiskal kuat, 4 Kabupaten (1%) dengan kapasitas fiskal sedang, dan 407 Kabupaten (98%) dengan kapasitas fiskal lemah.",
+          "Dari 93 Kota, terdapat 11 Kota (12%) dengan kapasitas fiskal kuat, 12 Kota (13%) dengan kapasitas fiskal sedang, dan 70 Kota (75%) dengan kapasitas fiskal lemah."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Dari 415 Kabupaten, terdapat 4 Kabupaten (1%) dengan kapasit"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Dari 93 Kota, terdapat 11 Kota (12%) dengan kapasitas fiskal"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:42",
+      "status_verifikasi": "draft"
+    },
+    "24": {
+      "card": {
+        "judul": "BEBERAPA CAPAIAN OTONOMI DAERAH",
+        "inti_pesan": "Penjelasan tentang beberapa capaian otonomi daerah.",
+        "poin": [
+          "Desentralisasi Kewenangan",
+          "Demokratisasi & Kepemimpinan Daerah",
+          "Peningkatan Layanan Publik & Pembangunan",
+          "Perimbangan Keuangan Pusat-Daerah",
+          "Penguatan Inovasi Daerah"
+        ],
+        "data": [
+          {
+            "nilai": "75,02",
+            "konteks": "Indeks Pembangunan Manusia (IPM) pada tahun 2024"
+          },
+          {
+            "nilai": "8,47%",
+            "konteks": "Persentase penduduk miskin pada tahun 2025"
+          },
+          {
+            "nilai": "23,85 juta jiwa",
+            "konteks": "Jumlah penduduk miskin pada tahun 2025"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "parafrase": [
+          "Pemilihan kepala daerah langsung sejak 2005 mendorong demokrasi lokal dan melahirkan banyak pemimpin nasional dari daerah",
+          "Adanya Kejelasan Pembagian Urusan Pemerintah Antara Pemerintah Pusat, Daerah Provinsi dan Daerah Kabupaten/Kota (pembagian urusan wajib dan urusan pilihan diatur dalam UU)"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Pemilihan kepala daerah langsung sejak 2005 mendorong demokr"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Adanya Kejelasan Pembagian Urusan Pemerintah Antara Pemerint"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:49",
+      "status_verifikasi": "draft"
+    },
+    "25": {
+      "card": {
+        "judul": "PEMBELAJARAN DARI OTONOMI DAERAH",
+        "inti_pesan": "Meningkatkan responsivitas pemerintah daerah melalui desentralisasi fiskal, inovasi, dan akuntabilitas.",
+        "poin": [
+          "Desentralisasi memperkuat demokrasi lokal",
+          "Peningkatan responsivitas pemerintah daerah",
+          "Desentralisasi fiskal meningkatkan kemandirian sebagian daerah",
+          "Inovasi dan kompetisi antar daerah",
+          "Binwas dan akuntabilitas"
+        ],
+        "data": [
+          {
+            "nilai": "2025",
+            "konteks": "(Dirjen Otda)"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "parafrase": [
+          "Pemilihan kepala daerah secara langsung meningkatkan legitimasi gubernur/wakil gubernur, bupati/wakil bupati, dan walikota/wakil walikota.",
+          "Demokrasi local dapat memperkuat akuntabilitas publik."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Pemilihan kepala daerah secara langsung meningkatkan legitim"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Demokrasi local dapat memperkuat akuntabilitas publik."
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:51:55",
+      "status_verifikasi": "draft"
+    },
+    "26": {
+      "card": {
+        "judul": "Ketimpangan Kapasitas Politik Lokal dan Dinasti Ketergantungan Fiskal Kualitas Tata Kelola dan Ant.",
+        "inti_pesan": "Ketimpangan antara kapasitas lokal dan dinasti politik, serta ketergantungan fiskal daerah terhadap transfer pusat.",
+        "poin": [
+          "Kemampuan daerah dalam mengelola pemerintahan",
+          "Tidak semua daerah memiliki sumber daya untuk peningkatan PAD",
+          "Pemilihan kepala daerah yang tidak berdasarkan kapasitas",
+          "Gangguan dalam sistem merit",
+          "Kepala daerah yang terpilih karena dinasti politik atau politik uang",
+          "Bergantung pada transfer pusat untuk membiayai urusan pemerintahan",
+          "Kondisi daerah di kota dan pedesaan sangat berbeda",
+          "Keterbatasan SDM dan rekrutmen berbasis politik",
+          "Lemahnya perencanaan, pelaksanaan, dan inovasi",
+          "Budaya transaksional dan lemahnya kesadaran politik masyarakat"
+        ],
+        "data": [
+          {
+            "nilai": "2025",
+            "konteks": "Tahun yang ditargetkan oleh Dirjen Otda"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Cheka V: 2025 (Dirjen Otda)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:01",
+      "status_verifikasi": "terverifikasi"
+    },
+    "27": {
+      "card": {
+        "judul": "Tantangan Otonomi Daerah",
+        "inti_pesan": "Penarikan Kewenangan oleh Korupsi dan lemah Akuntabilitas Publik Pelaksanaan Urusan Tidak Pemerintah Pusat Maksimal Utama",
+        "poin": [
+          "Pelaksanaan urusan pemerintahan yang di laksanakan oleh daerah tidak maksimal",
+          "Urusan Pemerintahan Tidak dapat dilaksanakan dengan maksimal karena kurangnya anggaran dalam APBD",
+          "Tingginya potensi praktik korupsi dalam pengelolaan keuangan, perizinan, dan pengadaan barang/jasa dan sulit mengakses informasi tentang penggunaan anggaran atau kebijakan daerah"
+        ],
+        "data": [
+          {
+            "nilai": "2025",
+            "konteks": "(Dirjen Otda)"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Pemerintah Pusat beranggapan daerah tidak mampu melaksanakan urusan dan urusan tertentu dianggap sebagai kepentingan strategis."
+        ],
+        "parafrase": [
+          "Sebagian besar APBD sudah habis untuk belanja Pegawai, terbatasnya daerah untuk memungut Pajak Daerah",
+          "Biaya Politik sangat tinggi, Budaya politik transaksional dll"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Sebagian besar APBD sudah habis untuk belanja Pegawai, terba"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Biaya Politik sangat tinggi, Budaya politik transaksional dl"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:07",
+      "status_verifikasi": "draft"
+    },
+    "28": {
+      "card": {
+        "judul": "HUBUNGAN WEWENANG ANTARA PUSAT DAN DAERAH",
+        "inti_pesan": "Menguraikan hubungan wewenang antara pusat dan daerah dalam konteks otonomi daerah.",
+        "poin": [
+          "Otonomi daerah",
+          "Pembentukan lembaga perwakilan rakyat",
+          "Pemilihan kepala daerah",
+          "Pembentukan mekanisme pengawasan peraturan daerah"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "HUBUNGAN WEWENANG ANTARA PUSAT DAN DAERAH"
+          },
+          {
+            "nilai": "3",
+            "konteks": "MEKANISME PENGISIAN ANGGOTA LEMBAGA PERWAKILAN RAKYAT"
+          },
+          {
+            "nilai": "5",
+            "konteks": "TATA CARA PEMILIHAN"
+          },
+          {
+            "nilai": "6",
+            "konteks": "MEKANISME PENGAWASAN PERATURAN DAERAH"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "parafrase": [
+          "[tidak terbaca]"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): [tidak terbaca]"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:12",
+      "status_verifikasi": "draft"
+    },
+    "29": {
+      "card": {
+        "judul": "DESENTRALISASI",
+        "inti_pesan": "Desentralisasi adalah penyerahan urusan pemerintahan oleh Pemerintah Pusat kepada daerah otonom berdasarkan Asas Otonomi.",
+        "poin": [
+          "Desentralisasi adalah penyerahan urusan pemerintahan oleh Pemerintah Pusat kepada daerah otonom berdasarkan Asas Otonomi.",
+          "Asas Otonomi adalah prinsip dasar penyelenggaraan Pemerintahan Daerah berdasarkan Otonomi Daerah.",
+          "Pemerintahan Daerah adalah penyelenggaraan urusan pemerintahan oleh pemerintah daerah dan dewan perwakilan rakyat daerah menurut asas otonomi dan tugas pembantuan dengan prinsip otonomi seluas-luasnya dalam sistem dan prinsip Negara Kesatuan Republik Indonesia sebagaimana dimaksud dalam Undang-Undang Dasar Negara Republik Indonesia Tahun 1945."
+        ],
+        "data": [
+          {
+            "nilai": "1945",
+            "konteks": "Tahun Undang-Undang Dasar Negara Republik Indonesia"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Asas Otonomi adalah prinsip dasar penyelenggaraan Pemerintahan Daerah berdasarkan Otonomi Daerah.",
+          "Pemerintahan Daerah adalah penyelenggaraan urusan pemerintahan oleh pemerintah daerah dan dewan perwakilan rakyat daerah menurut asas otonomi dan tugas pembantuan dengan prinsip otonomi seluas-luasnya dalam sistem dan prinsip Negara Kesatuan Republik Indonesia sebagaimana dimaksud dalam Undang-Undang Dasar Negara Republik Indonesia Tahun 1945."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:24",
+      "status_verifikasi": "terverifikasi"
+    },
+    "30": {
+      "card": {
+        "judul": "Gradasi REVISI Kebijakan",
+        "inti_pesan": "Penyusunan gradasi revisi kebijakan dengan mempertimbangkan kedalaman revisi dan jumlah aspek.",
+        "poin": [
+          "Sedikit aspek maksimal 3 dari 8 atau 8 aspek semua tetapi dengan kedalaman revisi yang rendah",
+          "Evaluasi kebijakan otonomi dan pemerintahan daerah",
+          "Maksimum 6 aspek dalam cakupan yang",
+          "Semua aspek mendalam dan menyeluruh"
+        ],
+        "data": [
+          {
+            "nilai": "3, 8",
+            "konteks": "Jumlah aspek maksimal"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Sedikit aspek maksimal 3 dari 8 atau 8 aspek semua tetapi dengan kedalaman revisi yang rendah"
+        ],
+        "parafrase": [
+          "[tidak terbaca]",
+          "Maksimum 6 aspek dalam cakupan yang"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): [tidak terbaca]"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Maksimum 6 aspek dalam cakupan yang"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:30",
+      "status_verifikasi": "draft"
+    },
+    "31": {
+      "card": {
+        "judul": "CENTRAL LOCAL",
+        "inti_pesan": "Pola distribusi wewenang antara pusat dan daerah.",
+        "poin": [
+          "Design/ Pola distribusi wewenang",
+          "Perbedaan antara kompetensi formal dan materiil",
+          "Resim specific functions/ ultra vires/ ajaran materiil membatasi daerah"
+        ],
+        "data": [
+          {
+            "nilai": "0 1 2 3 4 5 5 4 3 2 1",
+            "konteks": "Indikator 1: Hubungan antara pusat dan daerah."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.8,
+        "kutipan": [
+          "DIPILIH REZIM SPECIFIC FUNCTIONS/ ULTRA VIRES/ AJARAN MATERIIL MEMBATASI DAERAH MESKI DIBUKA DAFTAR BESAR dan PANJANG, WAJIB DAN SUKARELA REZIM INI MENENTUKAN BERIKUTNYA RUANG OTONOMI, KEUANGAN DAN KELEMBAGAA DAN LEBIH TERKENDALI DARI PUSAT"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:35",
+      "status_verifikasi": "terverifikasi"
+    },
+    "32": {
+      "card": {
+        "judul": "Pola Penempatan Tanggapan Pemerintah Pusat di Daerah",
+        "inti_pesan": "Pemerintah pusat di daerah terdapat dua pola penempatan tanggapan, yaitu Prefectoral System dan Functional System. Prefectoral System diterapkan dengan wakil pemimpin yang memiliki dual role, sedangkan Functional System tidak memiliki wakil pemimpin.",
+        "poin": [
+          "Pemerintah pusat di daerah terdapat dua pola penempatan tanggapan",
+          "Prefectoral System: ada wakil pemimpin dengan dual role",
+          "Functional System: tidak ada wakil pemimpin",
+          "Sistem Prefectoral diterapkan dengan wakil pemimpin yang memiliki dual role",
+          "Sistem Functional tidak diterapkan secara konsisten"
+        ],
+        "data": [
+          {
+            "nilai": "Prefectoral System",
+            "konteks": "ada wakil pemimpin dengan dual role"
+          },
+          {
+            "nilai": "Functional System",
+            "konteks": "tidak ada wakil pemimpin"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "warna merah",
+            "deskripsi": "menunjukkan peringatan atau informasi penting"
+          }
+        ],
+        "confidence": 0.8,
+        "kutipan": [
+          "DIPILIH SYSTEM PREFEKTUR TERINTEGRASI DENGAN ADANYA WAKIL PEMEIRNTAH DI TANGAN GUBERNUR YANG JUGA KEPALA DAERAH (DUAL ROLE), disamping penempatan instansi vertikal di daerah."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:41",
+      "status_verifikasi": "terverifikasi"
+    },
+    "34": {
+      "card": {
+        "judul": "Subordinations (Intra-organization) Supervision (Hybrid)",
+        "inti_pesan": "Struktur subordinasi dalam lingkungan organisasi dan pengawasan hibrida.",
+        "poin": [
+          "Pengawasan hibrida",
+          "Subordinasi dalam organisasi",
+          "Regulasi fungsi antar organisasi"
+        ],
+        "data": [
+          {
+            "nilai": "General to Functional",
+            "konteks": "Kontrol dari umum ke fungsional"
+          },
+          {
+            "nilai": "Dual Extent of control intra- to inter- organizational",
+            "konteks": "Kontrol dual dari dalam ke luar organisasi"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "<span style=\"color:red\">Matrix: Four Traditional approaches to Local Governance: A Conceptual Framework</span>",
+          "<span style=\"color:red\">ERO-KONYTINENT</span>",
+          "<span style=\"color:red\">ANGLO-SAXON</span>"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:47",
+      "status_verifikasi": "terverifikasi"
+    },
+    "35": {
+      "card": {
+        "judul": "KEMDAGRI K/L K/L",
+        "inti_pesan": "Penjelasan tentang bentuk IPS dan peraturan yang berlaku.",
+        "poin": [
+          "Bentuk IPS berlaku nasional",
+          "Bentuk IPS konsisten di luar Jakarta",
+          "Pasal 10 dan 19 UU/23",
+          "Pasal 25 dan 91 terintegrasi",
+          "Instansi vertikal",
+          "Perangkat PUM tersendiri (ASN Pusat)",
+          "Perpanjangan di kabupaten/kota",
+          "Versi Juknis"
+        ],
+        "data": [
+          {
+            "nilai": "10, 19, 23, 25, 91",
+            "konteks": "Pasal yang berlaku dalam konteks IPS"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "penekanan",
+            "deskripsi": "Terlebihan penekanan pada pasal 10 dan 19 UU/23"
+          },
+          {
+            "jenis": "kontradiksi",
+            "deskripsi": "Kontradiksi antara Pasal 25 dan 91 terintegrasi"
+          },
+          {
+            "jenis": "penekanan",
+            "deskripsi": "Penekanan pada instansi vertikal"
+          },
+          {
+            "jenis": "penekanan",
+            "deskripsi": "Penekanan pada perangkat PUM tersendiri (ASN Pusat)"
+          },
+          {
+            "jenis": "penekanan",
+            "deskripsi": "Penekanan pada perpanjangan di kabupaten/kota"
+          },
+          {
+            "jenis": "penekanan",
+            "deskripsi": "Penekanan pada versi Juknis"
+          }
+        ],
+        "confidence": 0.8,
+        "kutipan": [
+          "SEHARUSNYA PUTUS-PUTUS BUPATI WALIKOTA BUKAN WAKIL PEMERINTAH HANYA KAB/KOTA DINYATAKAN SEBAGAI WILAYAH ADMINISTRATIVE KEMBALI. (ANEH)"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:52",
+      "status_verifikasi": "terverifikasi"
+    },
+    "36": {
+      "card": {
+        "judul": "KEMDAGRI K/L K/L",
+        "inti_pesan": "Penjelasan tentang peraturan dan implementasi sistem prefektur berbasis pengelolaan administrasi yang terintegrasi.",
+        "poin": [
+          "Hanya ke Instansi Vertikal",
+          "PERANGKAT PUM tersendiri (ASN Pusat)",
+          "terintegrasi PILIHAN PREFEKTUR TAK TERINTEGRASI",
+          "PERPANJANGAN DI KABUPATEN/ KOTA"
+        ],
+        "data": [
+          {
+            "nilai": "10, 19",
+            "konteks": "Pasal 10 dan 19 Hanya ke Instansi Vertikal"
+          },
+          {
+            "nilai": "25, 91, 92",
+            "konteks": "Pasal 25 dan 91, 92 terintegrasi PILIHAN PREFEKTUR TAK TERINTEGRASI"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "PREF PUM EK",
+          "PERANGKAT PUM tersendiri (ASN Pusat)",
+          "PERSPEKTIF UN-****INTEGRATED PREFECTORAL SYSTEM BERBASIS INTEGRATED FIELD ADMINISTRATION"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:52:58",
+      "status_verifikasi": "terverifikasi"
+    },
+    "37": {
+      "card": {
+        "judul": "CENTRAL LOCAL",
+        "inti_pesan": "Pemilihan tata cara kerja antara pusat dan daerah dengan dominasi bottom up.",
+        "poin": [
+          "TOP DOWN/ OBLIGATORY",
+          "BOTTOM UP/ VOLUNTARY",
+          "HYBRID"
+        ],
+        "data": [
+          {
+            "nilai": "Hybrid dengan dominasi Bottom UP",
+            "konteks": "Pemilihan tata cara kerja antara pusat dan daerah dengan dominasi bottom up."
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "Teks berwarna merah",
+            "deskripsi": "Teks berwarna merah mungkin menunjukkan pentingnya informasi tersebut."
+          }
+        ],
+        "confidence": 0.8,
+        "kutipan": [
+          "MUNCUL MORATORIUM setelah massif dan dinilai LEMAH DAERAH OTONOM BARU atau INDUKNYA Menambah BEBAN ANGGARAN dan TAK SIGNIFIKAN HASIL-HASIL (KINERJA) PEMERINTAHAN DAERAH BARU"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:04",
+      "status_verifikasi": "terverifikasi"
+    },
+    "38": {
+      "card": {
+        "judul": "TERDAPAT UU PILEG",
+        "inti_pesan": "Pola ruang otonomi politik dan administratif di rumuskan oleh UU Pileg.",
+        "poin": [
+          "OTONOMI POLITIK",
+          "OTONOMI ADMINISTRATIF"
+        ],
+        "data": [
+          {
+            "nilai": "0 1 2 3 4 5 5 4 3 2 1",
+            "konteks": "Perbandingan antara otonomi politik dan administratif."
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "penekanan",
+            "deskripsi": "Penekanan pada otonomi administratif lebih dominan dibandingkan otonomi politik."
+          }
+        ],
+        "confidence": 0.8,
+        "kutipan": [
+          "<span style=\"color:red\">OTONOMI ADMINISTRATIF LEbih DOMINAN, DIMANA POLITIK NASIONAL MENGINTERVENSI (MENCAMPUR POLITIK LOKAL.</span>",
+          "<span style=\"color:red\">POLITIK LOKAL ADALAH WADAH BAGI KEPENTINGAN LOKAL PERLU ADA RUANG MUNCULNYA PARTAI LOKAL DAN JALUR INDEPENDEN SEBAGAI SALURAN.</span>",
+          "<span style=\"color:red\">RUANG OTONOMI POLITIK SEHARUSNYA MUNCUL GENUINE BUKAN BAGIAN DARI POLITIK NASIONAL.</span>",
+          "<span style=\"color:red\">SEHINGGA DEWAN PERWAKILAN RAKYAT DAERAH SECARA POLITIK MURNI CERMINAN POLITIK LOKAL</span>"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:10",
+      "status_verifikasi": "terverifikasi"
+    },
+    "39": {
+      "card": {
+        "judul": "TERDAPAT UU PILKADA",
+        "inti_pesan": "Pola ruang otonomi politik dan administratif di Indonesia.",
+        "poin": [
+          "Otonomi politik",
+          "Otonomi administratif"
+        ],
+        "data": [
+          {
+            "nilai": "0 1 2 3 4 5 5 4 3 2 1",
+            "konteks": "Skor otonomi politik dan administratif."
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "penekanan",
+            "deskripsi": "Penekanan pada otonomi administratif yang lebih dominan."
+          }
+        ],
+        "confidence": 0.8,
+        "kutipan": [
+          "<span style=\"color:red\">OTONOMI ADMINISTRATIF LEBIH DOMINAN, DIMANA POLITIK NASIONAL MENGINTERVENSI (MENCAM POLITIK LOKAL.</span>",
+          "<span style=\"color:red\">POLITIK LOKAL ADALAH WADAH BAGI KEPENTINGAN LOKAL PERLU ADA RUANG MUNCULNYA PARTAI LOKAL DAN JALUR INDEPENDEN SEBAGAI SALURAN RUANG OTONOMI POLITIK SEHARUSNYA MUNCUL GENUINE BUKAN BAGIAN DARI POLITIK NASIONAL SEHINGGA MEMUNGKINKAN PEMILIHAN KEPALA DAERAH BERVARIASI TERGANTUNG POLITIK LOKALN</span>"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:16",
+      "status_verifikasi": "terverifikasi"
+    },
+    "40": {
+      "card": {
+        "judul": "CENTRAL LOCAL",
+        "inti_pesan": "SISTEM INI dikenali dengan membaca mekansime/ DESAIN PENGAWASAN PERATURAN DERAH yang terdiri dari tiga pola:",
+        "poin": [
+          "DESIGN/ POLA PENGAW",
+          "REPRESIF",
+          "PREVENTIF",
+          "HYBRID"
+        ],
+        "data": [
+          {
+            "nilai": "0 1 2 3 4 5 5 4 3 2 1",
+            "konteks": "SISTEM INI dikenali dengan membaca mekansime/ DESAIN PENGAWASAN PERATURAN DERAH yang terdiri dari tiga pola:"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.8,
+        "kutipan": [
+          "<span style=\"color:red\">REZIM PREVENTIF</span> UTAMA DAN AKHIRNYA TOTAL, walau secara normative disebut HYBRI MEMBATASI DAERAH MESKI DAPAT DIPERSILAHKAN BOTTOM UP TETAPI RIGID DAN DETA PUSAT MENGONTROL SEJAK AWAL. REZIM INI MENENTUKAN RUANG OTONOMI SECARA MASSIF DARI PUSAT."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:21",
+      "status_verifikasi": "terverifikasi"
+    },
+    "41": {
+      "card": {
+        "judul": "CENTRAL LOCAL",
+        "inti_pesan": "Penentuan tata kelola keuangan daerah di Indonesia dipengaruhi oleh rezim hubungan keuangan.",
+        "poin": [
+          "Rezim perimbangan keuangan",
+          "Rezim hubungan keuangan"
+        ],
+        "data": [
+          {
+            "nilai": "0 1 2 3 4 5 5 4 3 2 1",
+            "konteks": "Angka-angka tersebut mungkin merujuk pada skor atau prioritas."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.8,
+        "kutipan": [
+          "REZIM HUBUNGAN KEUANGAN LEBIH DIPILIH MEMBATASI DAERAH MESKI TERDAPAT TRANSFER DAERAH DARI BERBAGAI MACAM SUM TAMPAK SUMBER PENDAPATAN ASLI DIBUAT DAFTAR RINCIAN TERBATAS REZIM INI MEMBUKA PELUANG BESAR PUSAT LEBIH MENENTUKAN RUANG OTONOMI DAN KELEMBAGAAN DAERAH OTONOM"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:27",
+      "status_verifikasi": "terverifikasi"
+    },
+    "42": {
+      "card": {
+        "judul": "SUB INDIKATOR: 1. PERSPEKTIF TATAKELOLA SDM OTONOMI 2. KELEMBAGAAN 3. PROSES",
+        "inti_pesan": "Pola manajemen nasional personel dalam suatu negara ditentukan oleh sistem manajemen personelnya. Indonesia memilih sistem integrasi dengan tingkat otonomi daerah yang terbatas.",
+        "poin": [
+          "Pola manajemen nasional personel",
+          "Sistem manajemen personel",
+          "Indonesia memilih sistem integrasi",
+          "Tingkat otonomi daerah yang terbatas"
+        ],
+        "data": [
+          {
+            "nilai": "0 1 2 3 4 5 5 4 3 2 1",
+            "konteks": "Angka-angka tersebut mungkin merujuk pada skor atau indeks berkaitan dengan sistem manajemen personel."
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "Gambar tanpa layer teks",
+            "deskripsi": "Halaman 43 berisi gambar tanpa layer teks yang perlu dilakukan OCR atau penggunaan teknologi vision untuk membaca konten."
+          }
+        ],
+        "confidence": 0.75,
+        "kutipan": [
+          "INDONESIA MEMILIH INTEGRATED SYSTEM, CAMPUR TANBGAN PEMERINTAH PUSAT SANGAT TINGGI, TUJUANNYA MERIT SYSTEM MEMBATASI DAERAH MESKI TERDAPAT SEMACAM OTONOMI MENGUSULKAN FORMASI DAN DESAIN ORG TETAPI SANGAT TERKONTROL DARI PUSAT REZIM INI MENENTUKAN RUANG OTONOMI DAN KELEMBAGAANNYA SECARA TERKENDALI DARI PUSAT"
+        ],
+        "parafrase": [
+          "[tidak terbaca]"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): [tidak terbaca]"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:33",
+      "status_verifikasi": "draft"
+    },
+    "44": {
+      "card": {
+        "judul": "PENUTUP: PILIHAN REVISI",
+        "inti_pesan": "Pilihan revisi UU 23/2014 untuk memperkuat otonomi dan pemerintahan daerah.",
+        "poin": [
+          "Pilihan revisi UU 23/2014",
+          "Pilihan moderat pada semua aspek",
+          "Putusan MK terkait PEMILU",
+          "Independensi KPUD terhadap KPU Pusat"
+        ],
+        "data": [
+          {
+            "nilai": "5-6",
+            "konteks": "Aspek yang perlu diperhatikan dalam revisi"
+          },
+          {
+            "nilai": "2014",
+            "konteks": "Tahun UU 23/2014"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Adalah pilihan moderat.",
+          "Pilihan moderat dapat dilakukan pada semua aspek namun tidak perlu secara maksimal cukup sedang-sedang saja, tetapi menjadi revisi menyeluruh pada setiap aspeknya."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:39",
+      "status_verifikasi": "terverifikasi"
+    },
+    "45": {
+      "card": {
+        "judul": "Dekonsentrasi adalah pelimpahan sebagian Urusan Pemerintahan yang menjadi kewenangan Pemerintah Pusat",
+        "inti_pesan": "Pemerintah Pusat melimpahkan wewenang ke gubernur dan instansi vertikal di wilayah tertentu.",
+        "poin": [
+          "Pelimpahan wewenang ke gubernur sebagai wakil Pemerintah Pusat",
+          "Pelimpahan wewenang ke instansi vertikal di wilayah tertentu",
+          "Pelimpahan wewenang ke gubernur dan bupati/wali kota"
+        ],
+        "data": [
+          {
+            "nilai": "10",
+            "konteks": "Pasal 10 ayat (2)"
+          },
+          {
+            "nilai": "19",
+            "konteks": "Pasal 19 (1)"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Dalam menyelenggarakan urusan pemerintahan absolut sebagaimana dimaksud pada ayat (1), Pemerintah Pusat: a. melaksanakan sendiri; atau b. melimpahkan wewenang kepada Instansi Vertikal yang ada di Daerah atau gubernur sebagai wakil Pemerintah Pusat berdasarkan asas Dekonsentrasi."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:44",
+      "status_verifikasi": "terverifikasi"
+    },
+    "46": {
+      "card": {
+        "judul": "lanjutan",
+        "inti_pesan": "Pembagian urusan pusat dan daerah otonom, serta peran KEMENDAGRI dalam tatakelola ASN.",
+        "poin": [
+          "Pembagian urusan pusat dan daerah otonom",
+          "Peran KEMENDAGRI dalam tatakelola ASN",
+          "KEMENPAN RB dan BKN mengurusi ASN nasional saja"
+        ],
+        "data": [
+          {
+            "nilai": "KEMENDAGRI",
+            "konteks": "Garda PENJAGA segala tatakelola ASN Daerah"
+          },
+          {
+            "nilai": "KEMENPAN RB",
+            "konteks": "Mengurusi ASN nasional saja"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Pembagian Urusan secara rinci dapat dipastikan mana saja yang menjadi urusan pusat dan mana menjadi urusan daerah otonom. Selanjutnya dapat bertambah jika dimungkinkan untuk daerah otonom dengan cara riil."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:50",
+      "status_verifikasi": "terverifikasi"
+    },
+    "48": {
+      "card": {
+        "judul": "Urusan Pemerintahan Umum",
+        "inti_pesan": "Pasal 25 mengatur urusan pemerintahan umum yang mencakup pembinaan wawasan kebangsaan, persatuan bangsa, kerukunan antarsuku, penanganan konflik sosial, dan koordinasi pelaksanaan tugas antarinstansi.",
+        "poin": [
+          "Pembinaan wawasan kebangsaan dan ketahanan nasional",
+          "Persatuan dan kesatuan bangsa",
+          "Kerukunan antarsuku dan intrasuku",
+          "Penanganan konflik sosial",
+          "Koordinasi pelaksanaan tugas antarinstansi"
+        ],
+        "data": [
+          {
+            "nilai": "1945",
+            "konteks": "Pelaksanaan Undang-Undang Dasar Negara Republik Indonesia Tahun 1945"
+          },
+          {
+            "nilai": "Kesatuan Republik Indonesia",
+            "konteks": "Pemertahanan dan pemeliharaan keutuhan Negara Kesatuan Republik Indonesia"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "pembinaan wawasan kebangsaan dan ketahanan nasional dalam rangka memantapkan pengamalan Pancasila, pelaksanaan UndangUndang Dasar Negara Republik Indonesia Tahun 1945, pelestarian Bhinneka Tunggal Ika serta pemertahanan dan pemeliharaan keutuhan Negara Kesatuan Republik Indonesia"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:53:56",
+      "status_verifikasi": "terverifikasi"
+    },
+    "49": {
+      "card": {
+        "judul": "BAB IX PERDA DAN PERKADA",
+        "inti_pesan": "Pengawasan Peraturan Daerah melibatkan campuran preventif dan represif, namun preventif lebih dominan.",
+        "poin": [
+          "Pengawasan Peraturan Daerah melibatkan campuran preventif dan represif",
+          "Preventif lebih banyak digunakan dalam praktik",
+          "Dorongan pada fleksibilitas daerah otonom"
+        ],
+        "data": [
+          {
+            "nilai": "236",
+            "konteks": "Umum Pasal 236 sd pasal 277"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "INI harus ditegakkan konsistensinya dan fleksibilitas daerah otonom lebih didorong, mungkin juga dengan digitalisasi lebih membantu."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:54:01",
+      "status_verifikasi": "terverifikasi"
+    },
+    "50": {
+      "card": {
+        "judul": "BAB XI KEUANGAN DAERAH",
+        "inti_pesan": "Perubahan regulasi keuangan daerah dari UU 23/2014 menjadi UU 1/2022 yang mengarah pada perimbangan kembali dan otonomi daerah.",
+        "poin": [
+          "UU 23/2014 menjadi paradigma sentralisme",
+          "UU 1/2022 mengarah pada perimbangan kembali",
+          "UU 1/2022 memberikan keleluasaan kepada daerah"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Tahun penetapan UU 23/2014"
+          },
+          {
+            "nilai": "2022",
+            "konteks": "Tahun penetapan UU 1/2022"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Daerah otonom lebih didorong memiliki “keleluasaan” bukan semakin diikat"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:54:07",
+      "status_verifikasi": "terverifikasi",
+      "kutipan_perbaikan": [
+        {
+          "asli": "Daerah otonom lebih didorong memiliki ‘keleluasaan’ bukan semakin diikat",
+          "verbatim": "Daerah otonom lebih didorong memiliki “keleluasaan” bukan semakin diikat",
+          "kemiripan": 0.972
+        }
+      ]
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**Pendahuluan**",
+      "text_chars": 1773,
+      "numbers": [
+        "1",
+        "2",
+        "2014",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**lanjutan**",
+      "text_chars": 746,
+      "numbers": [
+        "2014",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CHART",
+      "title_hint": "**TUJUAN UTAMA OTONOMI DAERAH Kesejahteraan Daya Saing Pelayanan Publik 1.Tingkat Pertumbuhan Ekonom",
+      "text_chars": 492,
+      "numbers": [
+        "1",
+        "2",
+        "2025",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2025"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            70.29900360107422,
+            234.39700317382812,
+            890.2770385742188,
+            365.5559997558594
+          ],
+          "area_ratio": 0.207,
+          "aspect": 6.252,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            70.29900360107422,
+            199.3610076904297,
+            817.2000122070312,
+            285.3070068359375
+          ],
+          "area_ratio": 0.124,
+          "aspect": 8.69,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            820.176025390625,
+            -0.02899169921875,
+            959.9520263671875,
+            197.12100219726562
+          ],
+          "area_ratio": 0.053,
+          "aspect": 0.709,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            0.0,
+            -0.02899169921875,
+            139.7760009765625,
+            197.12100219726562
+          ],
+          "area_ratio": 0.053,
+          "aspect": 0.709,
+          "kind": "embedded_scan"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "SPARSE",
+      "title_hint": "OTONOMI/ KEMANDIRIAN",
+      "text_chars": 273,
+      "numbers": [
+        "2011"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2011"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART",
+      "title_hint": "TREN PERSENTASE PENDUDUK MISKIN (P0)",
+      "text_chars": 751,
+      "numbers": [
+        "0",
+        "10",
+        "15",
+        "20",
+        "2004",
+        "2005",
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 7,
+      "archetype": "CHART",
+      "title_hint": "TREN PENDAPATAN PER KAPITA",
+      "text_chars": 906,
+      "numbers": [
+        "0",
+        "100000",
+        "150000",
+        "2000",
+        "200000",
+        "2001",
+        "2002",
+        "2003",
+        "2004",
+        "2005",
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "250000",
+        "50000"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "SPARSE",
+      "title_hint": "TREN OTONOMI DAERAH 3 ASPEK 2020-2024",
+      "text_chars": 295,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "200",
+        "2005",
+        "201",
+        "2015",
+        "202",
+        "2020",
+        "2024",
+        "2025",
+        "26",
+        "3",
+        "4",
+        "5",
+        "6",
+        "66.4",
+        "68",
+        "69.5",
+        "7",
+        "7.4",
+        "7.8",
+        "70.8",
+        "71.5",
+        "8",
+        "8.48"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2005",
+          "2015",
+          "2020",
+          "2024",
+          "2025"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 9,
+      "archetype": "CHART",
+      "title_hint": "TREN RUMAH TANGGA MEMILIKI AKSES AIR MINUM LAYAK",
+      "text_chars": 840,
+      "numbers": [
+        "0",
+        "10",
+        "20",
+        "200",
+        "2000",
+        "2001",
+        "2002",
+        "2003",
+        "2007",
+        "2008",
+        "2009",
+        "2010",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "30",
+        "4",
+        "40",
+        "5",
+        "50",
+        "6",
+        "60",
+        "70",
+        "80",
+        "90"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 10,
+      "archetype": "SPARSE",
+      "title_hint": "EASE OF DOING BUSINESS SCORE OF INDONESIA 2014- 2020",
+      "text_chars": 193,
+      "numbers": [
+        "0",
+        "201",
+        "2014",
+        "202",
+        "2020",
+        "2025",
+        "4",
+        "5",
+        "56",
+        "58",
+        "6",
+        "60",
+        "62",
+        "64",
+        "66",
+        "68",
+        "7",
+        "70",
+        "72",
+        "8",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2020",
+          "2025"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 11,
+      "archetype": "CHART",
+      "title_hint": "Tren Realisasi lnvestasi Nasional (2019-2024)",
+      "text_chars": 897,
+      "numbers": [
+        "0",
+        "1",
+        "1000",
+        "1400",
+        "1600",
+        "1800",
+        "2",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "25",
+        "5",
+        "800",
+        "8096"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            99.94999694824219,
+            26.417999267578125,
+            935.9440307617188,
+            100.43099975585938
+          ],
+          "area_ratio": 0.119,
+          "aspect": 11.295,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            198.90699768066406,
+            166.81900024414062,
+            639.9500122070312,
+            439.90899658203125
+          ],
+          "area_ratio": 0.232,
+          "aspect": 1.615,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 13,
+      "archetype": "CHART",
+      "title_hint": "OTONOMI/ KEMANDIRIAN",
+      "text_chars": 443,
+      "numbers": [
+        "1",
+        "2",
+        "2011",
+        "3",
+        "4",
+        "5",
+        "8"
+      ],
+      "list_lengths": [
+        5
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2011"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            680.4849853515625,
+            184.4499969482422,
+            950.7679443359375,
+            423.1839904785156
+          ],
+          "area_ratio": 0.124,
+          "aspect": 1.132,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 15,
+      "archetype": "CHART",
+      "title_hint": "PERGESERAN PILKADA MENJADI SERENTAK **<span style=\"color:red\">ODASIOS REFORM</span>**",
+      "text_chars": 955,
+      "numbers": [
+        "1",
+        "2",
+        "20",
+        "3",
+        "32",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "list_lengths": [
+        8
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            19.81399917602539,
+            296.9580078125,
+            491.1309814453125,
+            511.739013671875
+          ],
+          "area_ratio": 0.195,
+          "aspect": 2.194,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 16,
+      "archetype": "CHART",
+      "title_hint": "lanjutan",
+      "text_chars": 921,
+      "numbers": [
+        "0",
+        "100",
+        "120",
+        "140",
+        "160",
+        "180",
+        "20",
+        "200",
+        "2022",
+        "38",
+        "40",
+        "500",
+        "550",
+        "60",
+        "600",
+        "650",
+        "700",
+        "750",
+        "80",
+        "800",
+        "850"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2022"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            1.1619999408721924,
+            129.14599609375,
+            454.9889831542969,
+            539.9429931640625
+          ],
+          "area_ratio": 0.36,
+          "aspect": 1.105,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 17,
+      "archetype": "CHART",
+      "title_hint": "Diagram Scatter PDRB dan IPM pada 38",
+      "text_chars": 1582,
+      "numbers": [
+        "0",
+        "100",
+        "150",
+        "200",
+        "2023",
+        "2024",
+        "250",
+        "38",
+        "50",
+        "500",
+        "550",
+        "600",
+        "650",
+        "700",
+        "750",
+        "800",
+        "850"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2023",
+          "2024"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 18,
+      "archetype": "CHART",
+      "title_hint": "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di",
+      "text_chars": 567,
+      "numbers": [
+        "0",
+        "100",
+        "200",
+        "2022",
+        "30",
+        "300",
+        "400",
+        "50",
+        "500",
+        "55",
+        "60",
+        "600",
+        "65",
+        "70",
+        "75",
+        "80",
+        "85",
+        "90"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2022"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            684.4819946289062,
+            47.11199951171875,
+            952.1290283203125,
+            493.8240051269531
+          ],
+          "area_ratio": 0.231,
+          "aspect": 0.599,
+          "kind": "embedded_scan"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            684.5,
+            47.1,
+            952.1,
+            493.8
+          ],
+          "callout_bbox": [
+            522.7,
+            174.6,
+            669.7,
+            212.8
+          ],
+          "side": "kiri",
+          "gap": 14.8,
+          "callout_excerpt": "Kota SurabayaKota Jakarta SelatanKota Jakarta Pusat"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 19,
+      "archetype": "CHART",
+      "title_hint": "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di",
+      "text_chars": 579,
+      "numbers": [
+        "0",
+        "100",
+        "200",
+        "2023",
+        "30",
+        "300",
+        "400",
+        "45",
+        "50",
+        "500",
+        "55",
+        "60",
+        "600",
+        "65",
+        "70",
+        "75",
+        "80",
+        "85",
+        "90"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2023"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            691.6820068359375,
+            13.4639892578125,
+            943.9089965820312,
+            527.6690063476562
+          ],
+          "area_ratio": 0.25,
+          "aspect": 0.491,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 20,
+      "archetype": "CHART",
+      "title_hint": "PDRB & IPM 30 kab/kota tertinggi, sedang, dan terendah di",
+      "text_chars": 567,
+      "numbers": [
+        "0",
+        "100",
+        "200",
+        "2024",
+        "30",
+        "300",
+        "400",
+        "45",
+        "50",
+        "500",
+        "55",
+        "60",
+        "600",
+        "65",
+        "70",
+        "75",
+        "80",
+        "85",
+        "90"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2024"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            694.1199951171875,
+            13.4639892578125,
+            946.3469848632812,
+            527.6690063476562
+          ],
+          "area_ratio": 0.25,
+          "aspect": 0.491,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 21,
+      "archetype": "CHART",
+      "title_hint": "0.00 50.00 100.00 150.00 200.00 250.00 300.00",
+      "text_chars": 671,
+      "numbers": [
+        "0",
+        "1",
+        "10000",
+        "15000",
+        "2",
+        "20000",
+        "2022",
+        "2023",
+        "2024",
+        "25000",
+        "3",
+        "30000",
+        "38",
+        "4",
+        "5",
+        "5000",
+        "6",
+        "7"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2022",
+          "2023",
+          "2024"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 22,
+      "archetype": "CHART",
+      "title_hint": "<span style=\"color:red\">LEMAH…..</span>",
+      "text_chars": 1335,
+      "numbers": [
+        "1",
+        "120",
+        "150",
+        "2",
+        "2004",
+        "2021",
+        "2022",
+        "22",
+        "3",
+        "310",
+        "4",
+        "5",
+        "6"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2004",
+          "2021",
+          "2022"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 23,
+      "archetype": "CHART",
+      "title_hint": "PROVINSI DAN KAB/KOTA TA 2025",
+      "text_chars": 1292,
+      "numbers": [
+        "1",
+        "11",
+        "12",
+        "13",
+        "15",
+        "2025",
+        "26",
+        "27",
+        "29",
+        "32",
+        "38",
+        "39",
+        "4",
+        "407",
+        "415",
+        "493",
+        "5",
+        "546",
+        "70",
+        "75",
+        "90",
+        "93",
+        "98"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2025"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 24,
+      "archetype": "CHART",
+      "title_hint": "**Perimbangan Keuangan Peningkatan Layanan Publik Penguatan Inovasi Desentralisasi Kewenangan Demokr",
+      "text_chars": 2216,
+      "numbers": [
+        "1",
+        "2",
+        "2005",
+        "2024",
+        "2025",
+        "23.85",
+        "3",
+        "4",
+        "5",
+        "75.02",
+        "8.47"
+      ],
+      "list_lengths": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2005",
+          "2024",
+          "2025"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            4.988999843597412,
+            141.958984375,
+            209.96200561523438,
+            409.9179992675781
+          ],
+          "area_ratio": 0.106,
+          "aspect": 0.765,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            7.001999855041504,
+            143.97097778320312,
+            207.97799682617188,
+            409.94598388671875
+          ],
+          "area_ratio": 0.103,
+          "aspect": 0.756,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            6.008999824523926,
+            143.97201538085938,
+            203.9810028076172,
+            403.93701171875
+          ],
+          "area_ratio": 0.099,
+          "aspect": 0.762,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            211.01100158691406,
+            141.958984375,
+            409.9750061035156,
+            522.9349975585938
+          ],
+          "area_ratio": 0.146,
+          "aspect": 0.522,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            212.9949951171875,
+            143.97097778320312,
+            403.9649963378906,
+            516.9539794921875
+          ],
+          "area_ratio": 0.137,
+          "aspect": 0.512,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            431.00799560546875,
+            139.97500610351562,
+            613.9840087890625,
+            405.95001220703125
+          ],
+          "area_ratio": 0.094,
+          "aspect": 0.688,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            435.0050048828125,
+            140.96697998046875,
+            609.988037109375,
+            397.927978515625
+          ],
+          "area_ratio": 0.087,
+          "aspect": 0.681,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            629.0079956054688,
+            140.96701049804688,
+            790.97998046875,
+            471.94000244140625
+          ],
+          "area_ratio": 0.103,
+          "aspect": 0.489,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            629.0079956054688,
+            140.96701049804688,
+            790.97998046875,
+            455.9530029296875
+          ],
+          "area_ratio": 0.098,
+          "aspect": 0.514,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            633.0050048828125,
+            141.958984375,
+            786.9830322265625,
+            464.9389953613281
+          ],
+          "area_ratio": 0.096,
+          "aspect": 0.477,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            792.0,
+            136.97000122070312,
+            954.9639892578125,
+            450.93499755859375
+          ],
+          "area_ratio": 0.099,
+          "aspect": 0.519,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            792.9920043945312,
+            136.97000122070312,
+            953.9719848632812,
+            434.947998046875
+          ],
+          "area_ratio": 0.093,
+          "aspect": 0.54,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            795.9970092773438,
+            137.96200561523438,
+            950.967041015625,
+            443.9339904785156
+          ],
+          "area_ratio": 0.091,
+          "aspect": 0.506,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            5.0,
+            142.0,
+            210.0,
+            409.9
+          ],
+          "callout_bbox": [
+            221.4,
+            297.6,
+            399.6,
+            458.9
+          ],
+          "side": "kanan",
+          "gap": 11.5,
+          "callout_excerpt": "2.Partisipasi Masyarkat keterlibatan dalam daerah)3.Kepala daerah yang terpilihsecara langsung lebih bertanggung jawab k"
+        },
+        {
+          "image_bbox": [
+            7.0,
+            144.0,
+            208.0,
+            409.9
+          ],
+          "callout_bbox": [
+            221.4,
+            297.6,
+            399.6,
+            458.9
+          ],
+          "side": "kanan",
+          "gap": 13.5,
+          "callout_excerpt": "2.Partisipasi Masyarkat keterlibatan dalam daerah)3.Kepala daerah yang terpilihsecara langsung lebih bertanggung jawab k"
+        },
+        {
+          "image_bbox": [
+            6.0,
+            144.0,
+            204.0,
+            403.9
+          ],
+          "callout_bbox": [
+            221.4,
+            297.6,
+            399.6,
+            458.9
+          ],
+          "side": "kanan",
+          "gap": 17.5,
+          "callout_excerpt": "2.Partisipasi Masyarkat keterlibatan dalam daerah)3.Kepala daerah yang terpilihsecara langsung lebih bertanggung jawab k"
+        },
+        {
+          "image_bbox": [
+            431.0,
+            140.0,
+            614.0,
+            406.0
+          ],
+          "callout_bbox": [
+            640.7,
+            164.0,
+            782.5,
+            390.8
+          ],
+          "side": "kanan",
+          "gap": 26.7,
+          "callout_excerpt": "Dana DaerahuntukmempercepatPembangunan daerah,memperbaiki infrastruktur, meningkatkan pelayanan public dan mengurangi ke"
+        },
+        {
+          "image_bbox": [
+            435.0,
+            141.0,
+            610.0,
+            397.9
+          ],
+          "callout_bbox": [
+            640.7,
+            164.0,
+            782.5,
+            390.8
+          ],
+          "side": "kanan",
+          "gap": 30.7,
+          "callout_excerpt": "Dana DaerahuntukmempercepatPembangunan daerah,memperbaiki infrastruktur, meningkatkan pelayanan public dan mengurangi ke"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 25,
+      "archetype": "CHART",
+      "title_hint": "**Binwas dan Akuntabiltas Inovasi dan Kompetisi Desentralisasi Fiskal Peningkatan Responsivitas Peme",
+      "text_chars": 1360,
+      "numbers": [
+        "2025"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2025"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            212.9949951171875,
+            96.97299194335938,
+            402.9729919433594,
+            436.9320068359375
+          ],
+          "area_ratio": 0.125,
+          "aspect": 0.559,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            208.00599670410156,
+            92.97601318359375,
+            411.98699951171875,
+            366.94500732421875
+          ],
+          "area_ratio": 0.108,
+          "aspect": 0.745,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            411.98699951171875,
+            94.96099853515625,
+            589.9459838867188,
+            433.9280090332031
+          ],
+          "area_ratio": 0.116,
+          "aspect": 0.525,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            406.0060119628906,
+            89.97100830078125,
+            599.9810180664062,
+            382.9320068359375
+          ],
+          "area_ratio": 0.11,
+          "aspect": 0.662,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            15.987000465393066,
+            97.96499633789062,
+            206.95700073242188,
+            437.92401123046875
+          ],
+          "area_ratio": 0.125,
+          "aspect": 0.562,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            10.005999565124512,
+            93.968017578125,
+            215.9709930419922,
+            367.93701171875
+          ],
+          "area_ratio": 0.109,
+          "aspect": 0.752,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            597.0050048828125,
+            90.9639892578125,
+            776.9769897460938,
+            430.9230041503906
+          ],
+          "area_ratio": 0.118,
+          "aspect": 0.529,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            594.9920043945312,
+            85.9739990234375,
+            785.9620361328125,
+            341.9429931640625
+          ],
+          "area_ratio": 0.094,
+          "aspect": 0.746,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            778.989013671875,
+            88.97998046875,
+            951.958984375,
+            428.9389953613281
+          ],
+          "area_ratio": 0.113,
+          "aspect": 0.509,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            777.0050048828125,
+            84.98300170898438,
+            959.9810180664062,
+            415.95599365234375
+          ],
+          "area_ratio": 0.117,
+          "aspect": 0.553,
+          "kind": "embedded_scan"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            213.0,
+            97.0,
+            403.0,
+            436.9
+          ],
+          "callout_bbox": [
+            20.5,
+            178.9,
+            206.0,
+            196.6
+          ],
+          "side": "kiri",
+          "gap": 7.0,
+          "callout_excerpt": "Pemilihan kepala daerah"
+        },
+        {
+          "image_bbox": [
+            208.0,
+            93.0,
+            412.0,
+            366.9
+          ],
+          "callout_bbox": [
+            20.5,
+            178.9,
+            206.0,
+            196.6
+          ],
+          "side": "kiri",
+          "gap": 2.0,
+          "callout_excerpt": "Pemilihan kepala daerah"
+        },
+        {
+          "image_bbox": [
+            406.0,
+            90.0,
+            600.0,
+            382.9
+          ],
+          "callout_bbox": [
+            218.7,
+            177.9,
+            401.8,
+            195.6
+          ],
+          "side": "kiri",
+          "gap": 4.2,
+          "callout_excerpt": "Pemerintah Daerah lebih"
+        },
+        {
+          "image_bbox": [
+            16.0,
+            98.0,
+            207.0,
+            437.9
+          ],
+          "callout_bbox": [
+            218.7,
+            177.9,
+            401.8,
+            195.6
+          ],
+          "side": "kanan",
+          "gap": 11.7,
+          "callout_excerpt": "Pemerintah Daerah lebih"
+        },
+        {
+          "image_bbox": [
+            10.0,
+            94.0,
+            216.0,
+            367.9
+          ],
+          "callout_bbox": [
+            218.7,
+            197.1,
+            401.7,
+            291.9
+          ],
+          "side": "kanan",
+          "gap": 2.7,
+          "callout_excerpt": "dekat dengan Masyarakat sehingga dapat merespon kebutuhan local dengan lebih cepatDesentralisasi membuka"
+        },
+        {
+          "image_bbox": [
+            595.0,
+            86.0,
+            786.0,
+            341.9
+          ],
+          "callout_bbox": [
+            788.4,
+            188.1,
+            946.4,
+            341.2
+          ],
+          "side": "kanan",
+          "gap": 2.4,
+          "callout_excerpt": "memperkuatdanpembinaan pengawasan (mekanisme pengawasan DPRD,Inspektoratmembaik)Transparasi"
+        },
+        {
+          "image_bbox": [
+            777.0,
+            85.0,
+            960.0,
+            416.0
+          ],
+          "callout_bbox": [
+            605.5,
+            152.4,
+            776.4,
+            247.0
+          ],
+          "side": "kiri",
+          "gap": 0.6,
+          "callout_excerpt": "daerah daerahuntuk menciptakan pelayanan publik.Terjadi kompetisi sehat"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 26,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**Ketimpangan Kapasitas Politik Lokal dan Dinasti Ketergantungan Fiskal Kualitas Tata Kelola dan Ant",
+      "text_chars": 1963,
+      "numbers": [
+        "2025"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2025"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 27,
+      "archetype": "CHART",
+      "title_hint": "**Penarikan Kewenangan Oleh Korupsi dan lemah Akuntabilitas Publik Pelaksanaan Urusan Tidak Pemerint",
+      "text_chars": 1524,
+      "numbers": [
+        "2025"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2025"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            334.99798583984375,
+            137.96200561523438,
+            582.9730224609375,
+            362.947998046875
+          ],
+          "area_ratio": 0.108,
+          "aspect": 1.102,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            79.00199890136719,
+            135.9779815673828,
+            301.9750061035156,
+            375.958984375
+          ],
+          "area_ratio": 0.103,
+          "aspect": 0.929,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 28,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "1. HUBUNGAN WEWENANG ANTARA PUSAT DAN DAERAH",
+      "text_chars": 467,
+      "numbers": [
+        "1",
+        "2",
+        "3",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 29,
+      "archetype": "CHART",
+      "title_hint": "DESENTRALISA SI",
+      "text_chars": 899,
+      "numbers": [
+        "1",
+        "1945",
+        "2",
+        "7",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 1"
+        ],
+        "document": [],
+        "temporal": [
+          "1945"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            246.95399475097656,
+            126.87899780273438,
+            603.0709838867188,
+            352.2330017089844
+          ],
+          "area_ratio": 0.155,
+          "aspect": 1.58,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 30,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Gradasi REVISI Kebijakan",
+      "text_chars": 357,
+      "numbers": [
+        "3",
+        "6",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 31,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "CENTRAL LOCAL",
+      "text_chars": 849,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 32,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "0 1 2 3 4 5 5 4 3 2 1",
+      "text_chars": 900,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "list_lengths": [
+        2
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 34,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Subordinations (Intra- organization) Supervision (Hybrid)",
+      "text_chars": 860,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 35,
+      "archetype": "CHART",
+      "title_hint": "KEMDAGRI K/L K/L",
+      "text_chars": 1030,
+      "numbers": [
+        "10",
+        "19",
+        "2014",
+        "23",
+        "25",
+        "3",
+        "91"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal  25",
+          "Pasal 10",
+          "Pasal 25",
+          "Pasal 91"
+        ],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 36,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "KEMDAGRI K/L K/L",
+      "text_chars": 546,
+      "numbers": [
+        "10",
+        "19",
+        "25",
+        "91",
+        "92"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal  25",
+          "Pasal 10"
+        ],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 37,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "CENTRAL LOCAL",
+      "text_chars": 815,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 38,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "TERDAPAT UU PILEG",
+      "text_chars": 1014,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 39,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "TERDAPAT UU PILKADA",
+      "text_chars": 878,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 40,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "CENTRAL LOCAL",
+      "text_chars": 612,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 41,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "CENTRAL LOCAL",
+      "text_chars": 791,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 42,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "SUB INDIKATOR: 1. PERSPEKTIF TATAKELOLA SDM OTONOMI 2. KELEMBAGAAN 3. PROSES",
+      "text_chars": 755,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "43",
+        "5",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 44,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "PENUTUP: PILIHAN REVISI",
+      "text_chars": 1214,
+      "numbers": [
+        "2014",
+        "23",
+        "5",
+        "6",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 45,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Dekonsentrasi adalah pelimpahan sebagian Urusan Pemerintahan yang menjadi kewenangan Pemerintah Pusa",
+      "text_chars": 1232,
+      "numbers": [
+        "1",
+        "10",
+        "19",
+        "2",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 1",
+          "Pasal 10",
+          "Pasal 10 ayat  (2)",
+          "Pasal 19"
+        ],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 46,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**lanjutan**",
+      "text_chars": 1616,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 48,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**lanjutan**",
+      "text_chars": 3658,
+      "numbers": [
+        "1",
+        "1945",
+        "2",
+        "25",
+        "3",
+        "355",
+        "359",
+        "5",
+        "9",
+        "91"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 25",
+          "Pasal 355",
+          "Pasal 9",
+          "Pasal 9 ayat (5)",
+          "pasal 25",
+          "pasal 91"
+        ],
+        "document": [],
+        "temporal": [
+          "1945"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 49,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "BAB IX PERDA DAN PERKADA",
+      "text_chars": 447,
+      "numbers": [
+        "1",
+        "236",
+        "277"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 236",
+          "pasal\n\n277"
+        ],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 50,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "BAB XI KEUANGAN DAERAH",
+      "text_chars": 959,
+      "numbers": [
+        "1",
+        "2014",
+        "2022",
+        "23",
+        "279",
+        "330"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 279",
+          "pasal 330"
+        ],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2022"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

@@ -1,0 +1,714 @@
+{
+  "slug": "pengantar-diskusi-uu-23",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "Disahkan Tgl.18 Agustus 2000)",
+        "inti_pesan": "Pemerintahan daerah diatur dengan undang-undang dan memiliki otonomi.",
+        "poin": [
+          "Pemerintahan daerah provinsi, kabupaten, dan kota memiliki DPRD yang dipilih melalui pemilihan umum.",
+          "Gubernur, Bupati, dan Walikota dipilih secara demokratis.",
+          "Pemerintah daerah berhak menetapkan peraturan daerah dan peraturan lain untuk melaksanakan otonomi.",
+          "Hubungan antara pemerintah pusat dan daerah diatur dengan undang-undang."
+        ],
+        "data": [
+          {
+            "nilai": "18",
+            "konteks": "Tanggal disahkan amanat UUD 1945"
+          },
+          {
+            "nilai": "2000",
+            "konteks": "Tahun disahkan amanat UUD 1945"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "parafrase": [
+          "Negara mengakui dan menghormati satuan-satuan pemerintahan daerah yang bersifat khusus atau bersifat istimewa yang diatur dengan Undang-undang."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Negara mengakui dan menghormati satuan-satuan pemerintahan d"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:58:31",
+      "status_verifikasi": "draft"
+    },
+    "3": {
+      "card": {
+        "judul": "UU 1/2022 UU 23/2014 UU 23/2014 HKPD TENTANG PEMERINTAHAN TENTANG PEMERINTAHAN DAERAH DAERAH UU 17/2",
+        "inti_pesan": "Perubahan dalam UU 23/2014 dan UU 1/2022 mengubah kewenangan pemerintah daerah.",
+        "poin": [
+          "Peralihan kewenangan perizinan ke Pemerintah Pusat",
+          "Pembagian urusan pemerintahan",
+          "Mencabut pembagian urusan pemerintahan bidang ESDM sub urusan geologi"
+        ],
+        "data": [
+          {
+            "nilai": "1/2022",
+            "konteks": "UU 1/2022 mengubah kewenangan perizinan ke Pemerintah Pusat"
+          },
+          {
+            "nilai": "23/2014",
+            "konteks": "UU 23/2014 mengubah kewenangan perizinan ke Pemerintah Pusat"
+          },
+          {
+            "nilai": "2014",
+            "konteks": "Tahun UU 23/2014 diberlakukan"
+          },
+          {
+            "nilai": "2022",
+            "konteks": "Tahun UU 1/2022 diberlakukan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Peralihan beberapa kewenangan perizinan ke Pemerintah Pusat",
+          "Mencabut pembagian urusan pemerintahan bidang ESDM sub urusan geologi"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:58:37",
+      "status_verifikasi": "terverifikasi"
+    },
+    "4": {
+      "card": {
+        "judul": "KETERKAITAN REVISI UU 23/2014 DENGAN RUU PROLEGNAS PRIORITAS TAHUN 2025 DAN 2026",
+        "inti_pesan": "Keterkaitan antara revisi UU 23/2014 dengan RUU Prolegnas Prioritas tahun 2025 dan 2026.",
+        "poin": [
+          "RUU BUMD (RUU Baru, inisiatif Baleg DPR – Prolegnas Prioritas 2025/2026)",
+          "RUU 1/2015 ttg Pilkada dan RUU 7/2017 ttg Pemilu (RUU Eksisting, inisiatif Baleg DPR- Prolegnas Prioritas 2025/2026)",
+          "RUU ttg Daerah Kepulauan (RUU Baru, Insiatif DPD RI - Prolegnas Prioritas 2025/2026)",
+          "RUU 18/2012 ttg Pangan (RUU eksisiting, inisiatif Komisi IV DPR RI-Prolegnas Priorities 2025/2026)",
+          "RUU BUMD (RUU baru, inisiatif Baleg DPR RI -Prolegnas Prioritas 2025/2026)",
+          "RUU 17/2023 ttg Kesehatan (Omnibus, inisiatif DPR-Prolegnas 2025 – 2029)"
+        ],
+        "data": [
+          {
+            "nilai": "RUU BUMD (RUU Baru, inisiatif Baleg DPR – Prolegnas Prioritas 2025/2026)",
+            "konteks": "Bab XII BUMD (Psl. 331–343), serta tersebar di beberapa pasal lain seperti Psl. 1 angka 40, Psl. 134 ayat (1) huruf c, dan Psl. 298 ayat (5) huruf c; Bab VIII Keuangan Daerah (Pasal 285–309); Bab X Perencanaan Pembangunan Daerah"
+          },
+          {
+            "nilai": "RUU 1/2015 ttg Pilkada dan RUU 7/2017 ttg Pemilu (RUU Eksisting, inisiatif Baleg DPR- Prolegnas Prioritas 2025/2026)",
+            "konteks": "Bab VI (Psl. 59-78) KDH/WKDH; Bab VII DPRD; Bab XXV Ketentuan Peralihan; Bab XXVI Ketentuan Penutup ;"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "RUU BUMD (RUU Baru, inisiatif Baleg DPR – Prolegnas Prioritas 2025/2026)",
+          "RUU 1/2015 ttg Pilkada dan RUU 7/2017 ttg Pemilu (RUU Eksisting, inisiatif Baleg DPR- Prolegnas Prioritas 2025/2026)"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "legal_citation",
+          "severity": "WARNING",
+          "code": "PASAL_SEBAGIAN_DICABUT",
+          "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+          "citation": {
+            "raw": "pasal l",
+            "pasal": "1",
+            "ayat": null,
+            "huruf": null,
+            "angka": null,
+            "span": [
+              821,
+              828
+            ],
+            "attribution": "default",
+            "law_id": "UU-23-2014",
+            "jenis": "UU",
+            "nomor": "23",
+            "tahun": "2014",
+            "law_raw": "UU-23-2014"
+          }
+        },
+        {
+          "gate": "legal_citation",
+          "severity": "WARNING",
+          "code": "PASAL_SEBAGIAN_DICABUT",
+          "message": "Pasal 285 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: ayat (2) huruf a angka 1 sampai dengan angka 4)",
+          "citation": {
+            "raw": "Pasal 285",
+            "pasal": "285",
+            "ayat": null,
+            "huruf": null,
+            "angka": null,
+            "span": [
+              941,
+              950
+            ],
+            "attribution": "default",
+            "law_id": "UU-23-2014",
+            "jenis": "UU",
+            "nomor": "23",
+            "tahun": "2014",
+            "law_raw": "UU-23-2014"
+          }
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:12:04",
+      "status_verifikasi": "draft"
+    },
+    "5": {
+      "card": {
+        "judul": "Di Laut dan Daerah Provinsi",
+        "inti_pesan": "Penjelasan tentang pembagian wilayah negara, kekuasaan pemerintahan, dan urusan pemerintahan di daerah provinsi.",
+        "poin": [
+          "Pembagian wilayah negara",
+          "Kekuasaan pemerintahan",
+          "Urusan pemerintahan di daerah provinsi"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Pasal 1"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Pasal 3"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Pasal 4"
+          },
+          {
+            "nilai": "5",
+            "konteks": "Pasal 5"
+          },
+          {
+            "nilai": "18",
+            "konteks": "Pasal 18"
+          },
+          {
+            "nilai": "21",
+            "konteks": "Pasal 21"
+          },
+          {
+            "nilai": "22",
+            "konteks": "Pasal 22"
+          },
+          {
+            "nilai": "26",
+            "konteks": "Pasal 26"
+          },
+          {
+            "nilai": "27",
+            "konteks": "Pasal 27"
+          },
+          {
+            "nilai": "28",
+            "konteks": "Pasal 28"
+          },
+          {
+            "nilai": "31",
+            "konteks": "Pasal 31"
+          },
+          {
+            "nilai": "32",
+            "konteks": "Pasal 32"
+          },
+          {
+            "nilai": "33",
+            "konteks": "Pasal 33"
+          },
+          {
+            "nilai": "34",
+            "konteks": "Pasal 34"
+          },
+          {
+            "nilai": "35",
+            "konteks": "Pasal 35"
+          },
+          {
+            "nilai": "36",
+            "konteks": "Pasal 36"
+          },
+          {
+            "nilai": "37",
+            "konteks": "Pasal 37"
+          },
+          {
+            "nilai": "38",
+            "konteks": "Pasal 38"
+          },
+          {
+            "nilai": "39",
+            "konteks": "Pasal 39"
+          },
+          {
+            "nilai": "40",
+            "konteks": "Pasal 40"
+          },
+          {
+            "nilai": "41",
+            "konteks": "Pasal 41"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "parafrase": [
+          "Pembagian wilayah negara, kekuasaan pemerintahan, dan urusan pemerintahan di daerah provinsi."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '39' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '33' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '41' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '36' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '34' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '32' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '35' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '38' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "legal_citation",
+          "severity": "WARNING",
+          "code": "PASAL_SEBAGIAN_DICABUT",
+          "message": "Pasal 1 pada UU-23-2014 berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1) (cakupan: angka 30; angka 38; angka 47 sampai dengan angka 49)",
+          "citation": {
+            "raw": "Pasal 1",
+            "pasal": "1",
+            "ayat": null,
+            "huruf": null,
+            "angka": null,
+            "span": [
+              230,
+              237
+            ],
+            "attribution": "default",
+            "law_id": "UU-23-2014",
+            "jenis": "UU",
+            "nomor": "23",
+            "tahun": "2014",
+            "law_raw": "UU-23-2014"
+          }
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Pembagian wilayah negara, kekuasaan pemerintahan, dan urusan"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:59:04",
+      "status_verifikasi": "draft"
+    },
+    "6": {
+      "card": {
+        "judul": "5 (lima) alasan utama mengapa revisi ini harus segera dilakukan",
+        "inti_pesan": "Revisi UU No. 23 Tahun 2014 tentang Pemerintahan Daerah diperlukan untuk mengembalikan semangat desentralisasi yang seimbang, menjamin efektivitas pelayanan publik, mendorong pemerataan pembangunan dan kemandirian daerah, serta mengantisipasi dinamika nasional dan global.",
+        "poin": [
+          "Mengembalikan Semangat Desentralisasi yang Seimbang",
+          "Menjamin Efektivitas Pelayanan Publik",
+          "Mendorong Pemerataan Pembangunan dan Kemandirian Daerah",
+          "Mengantisipasi Dinamika Nasional dan Global"
+        ],
+        "data": [
+          {
+            "nilai": "2026",
+            "konteks": "RUU sudah resmi masuk Program Legislasi Nasional Prioritas 2026"
+          },
+          {
+            "nilai": "1945",
+            "konteks": "Bab VI Pemerintah Daerah dalam UUD 1945"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Revisi diperlukan untuk menegaskan kembali prinsip otonomi daerah yang luas, nyata, dan bertanggung jawab, sebagaimana diamanatkan dalam Bab VI Pemerintah Daerah dalam UUD 1945."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:59:10",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Disahkan Tgl.18 Agustus 2000)",
+      "text_chars": 2817,
+      "numbers": [
+        "1",
+        "12",
+        "18",
+        "1945",
+        "1948",
+        "1957",
+        "1965",
+        "1974",
+        "1999",
+        "2",
+        "2000",
+        "2004",
+        "2005",
+        "2008",
+        "2014",
+        "2026",
+        "22",
+        "23",
+        "25",
+        "3",
+        "30",
+        "32",
+        "4",
+        "5",
+        "6",
+        "8",
+        "81"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 18",
+          "Pasal 18A",
+          "Pasal 18B"
+        ],
+        "document": [],
+        "temporal": [
+          "1945",
+          "1948",
+          "1957",
+          "1965",
+          "1974",
+          "1999",
+          "2000",
+          "2004",
+          "2005",
+          "2008",
+          "2014",
+          "2026"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CHART",
+      "title_hint": "UU 1/2022 UU 23/2014 UU 23/2014 HKPD TENTANG PEMERINTAHAN TENTANG PEMERINTAHAN DAERAH DAERAH UU 17/2",
+      "text_chars": 2840,
+      "numbers": [
+        "1",
+        "135",
+        "158",
+        "17",
+        "18",
+        "193",
+        "2",
+        "2014",
+        "2019",
+        "2020",
+        "2022",
+        "2023",
+        "2024",
+        "23",
+        "251",
+        "27",
+        "3",
+        "37",
+        "4",
+        "40",
+        "411",
+        "5",
+        "6",
+        "8",
+        "88",
+        "89"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 193 ayat (2)"
+        ],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2019",
+          "2020",
+          "2022",
+          "2023",
+          "2024"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "TABLE_DENSE",
+      "title_hint": "MATERI BATANG TUBUH (27 BAB & 411 PASAL) DAN",
+      "text_chars": 2520,
+      "numbers": [
+        "1",
+        "134",
+        "17",
+        "18",
+        "198",
+        "1999",
+        "2",
+        "20",
+        "2003",
+        "2012",
+        "2014",
+        "2015",
+        "2017",
+        "2023",
+        "2025",
+        "2026",
+        "2029",
+        "21",
+        "23",
+        "27",
+        "285",
+        "298",
+        "3",
+        "309",
+        "32",
+        "331",
+        "343",
+        "37",
+        "4",
+        "40",
+        "41",
+        "411",
+        "5",
+        "52",
+        "59",
+        "6",
+        "7",
+        "78",
+        "8",
+        "89"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 285"
+        ],
+        "document": [],
+        "temporal": [
+          "1999",
+          "2003",
+          "2012",
+          "2014",
+          "2015",
+          "2017",
+          "2023",
+          "2025",
+          "2026",
+          "2029"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CHART_AND_LIST",
+      "title_hint": "Di Laut dan Daerah Provinsi",
+      "text_chars": 3362,
+      "numbers": [
+        "1",
+        "10",
+        "11",
+        "13",
+        "150",
+        "17",
+        "18",
+        "2",
+        "20",
+        "2014",
+        "2015",
+        "2019",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026",
+        "2029",
+        "207",
+        "208",
+        "21",
+        "22",
+        "23",
+        "235",
+        "236",
+        "257",
+        "258",
+        "26",
+        "27",
+        "278",
+        "279",
+        "28",
+        "3",
+        "30",
+        "31",
+        "330",
+        "331",
+        "343",
+        "344",
+        "353",
+        "354",
+        "355",
+        "359",
+        "360",
+        "362",
+        "363",
+        "37",
+        "370",
+        "371",
+        "372",
+        "373",
+        "383",
+        "384",
+        "385",
+        "386",
+        "390",
+        "391",
+        "395",
+        "396",
+        "397",
+        "398",
+        "399",
+        "4",
+        "40",
+        "400",
+        "401",
+        "402",
+        "403",
+        "411",
+        "5",
+        "52",
+        "56",
+        "57",
+        "6",
+        "7",
+        "8",
+        "89",
+        "9"
+      ],
+      "list_lengths": [
+        3,
+        2
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal\n\n28",
+          "Pasal\n\n3",
+          "Pasal\n\n5"
+        ],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2015",
+          "2019",
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026",
+          "2029"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART",
+      "title_hint": "**5 (lima) alasan utama** mengapa revisi ini harus segera dilakukan:",
+      "text_chars": 2345,
+      "numbers": [
+        "1",
+        "15",
+        "19",
+        "1945",
+        "2",
+        "20",
+        "2014",
+        "2026",
+        "23",
+        "3",
+        "4",
+        "5",
+        "68"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU No. 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "1945",
+          "2014",
+          "2026"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

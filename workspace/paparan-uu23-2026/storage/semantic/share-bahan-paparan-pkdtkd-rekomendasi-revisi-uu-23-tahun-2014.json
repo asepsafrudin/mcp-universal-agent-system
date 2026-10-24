@@ -1,0 +1,864 @@
+{
+  "slug": "share-bahan-paparan-pkdtkd-rekomendasi-revisi-uu-23-tahun-2014",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "2": {
+      "card": {
+        "judul": "URGENSI REVISI UU NO. 23 TAHUN 2014 TENTANG PEMERINTAHAN DAERAH",
+        "inti_pesan": "Perlu revisi UU No. 23 Tahun 2014 untuk mengatasi tantangan strategis dan kebutuhan perubahan regulasi.",
+        "poin": [
+          "Regulasi baru mengubah kewenangan daerah sejak 2014",
+          "Kesenjangan fiskal dan kelembagaan semakin lebar",
+          "Amanat RPJPN 2025–2045 dan RPJMN 2025–2029 melalui game changer",
+          "Penguatan hubungan pusat–daerah untuk keseimbangan kewenangan",
+          "Kualitas layanan dasar belum merata dan belum mencapai standar minimal",
+          "Pembagian urusan untuk menjawab asimetris desentralisasi",
+          "Didukung Rincian Output Prioritas Nasional",
+          "Keselarasan dan kesinambungan antarregulasi",
+          "Regulasi yang lebih adaptif, asimetris, dan responsif",
+          "Memperhatikan kerangka pembangunan jangka panjang",
+          "Kebutuhan Desain Besar Penataan Daerah"
+        ],
+        "data": [
+          {
+            "nilai": "2023",
+            "konteks": "Hasil Evaluasi Desentralisasi"
+          },
+          {
+            "nilai": "2025",
+            "konteks": "RPJPN 2025–2045"
+          },
+          {
+            "nilai": "2029",
+            "konteks": "RPJMN 2025–2029"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Sejak 2014, banyak regulasi baru yang mengubah kewenangan daerah: **UU Cipta Kerja**, **UU HKPD**, **UU ASN**, rencana revisi **UU SPPN,** termasuk pelaksanaan kebijakan Direktif Presiden melalui Inpres."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:06:11",
+      "status_verifikasi": "terverifikasi"
+    },
+    "3": {
+      "card": {
+        "judul": "TANTANGAN IMPLEMENTASI DESENTRALISASI DAN OTONOMI DAERAH",
+        "inti_pesan": "Dinamika pembagian kewenangan antar tingkat pemerintahan, variasi kapasitas kelembagaan dan sumber daya manusia, efektivitas struktur organisasi perangkat daerah, pengelolaan dan pembinaan daerah otonom baru, dinamika hubungan kerja antara Kepala Daerah, Wakil Kepala Daerah, dan DPRD, kualitas produk hukum daerah, serta mismatch antara transfer sumber daya dan transfer kewenangan.",
+        "poin": [
+          "Dinamika pembagian kewenangan antar tingkat pemerintahan",
+          "Variasi kapasitas kelembagaan dan sumber daya manusia",
+          "Efektivitas struktur organisasi perangkat daerah",
+          "Pengelolaan dan pembinaan daerah otonom baru",
+          "Dinamika hubungan kerja antara Kepala Daerah, Wakil Kepala Daerah, dan DPRD",
+          "Kualitas produk hukum daerah",
+          "Mismatch antara transfer sumber daya dan transfer kewenangan"
+        ],
+        "data": [
+          {
+            "nilai": "2026",
+            "konteks": "Tahun pelaksanaan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 1.0,
+        "kutipan": [
+          "Dinamika pembagian kewenangan antar tingkat pemerintahan, seiring perkembangan regulasi sektoral yang memerlukan konsistensi dan harmonisasi dalam kerangka kebijakan desentralisasi.",
+          "Variasi kapasitas kelembagaan dan sumber daya manusia pemerintah daerah, yang berdampak pada perbedaan kinerja penyelenggaraan pemerintahan daerah antar wilayah.",
+          "Efektivitas struktur organisasi perangkat daerah yang masih memerlukan penyesuaian agar lebih responsif terhadap kebutuhan pelayanan publik dan karakteristik wilayah.",
+          "Pengelolaan dan pembinaan daerah otonom baru (DOB) yang masih memerlukan penguatan kebijakan penataan daerah guna memastikan peningkatan kualitas tata kelola dan pelayanan publik.",
+          "Dinamika hubungan kerja antara Kepala Daerah, Wakil Kepala Daerah, dan DPRD, yang di beberapa daerah masih memerlukan penguatan mekanisme kemitraan dan koordinasi agar penyelenggaraan pemerintahan daerah berjalan lebih efektif dan kondusif.",
+          "Kualitas produk hukum daerah yang bervariasi, sehingga diperlukan penguatan harmonisasi dan sinkronisasi regulasi daerah dengan kebijakan nasional. (Misal dengan UU Cipta Kerja)",
+          "Mismatch antara Transfer Sumber Daya dan Transfer Kewenangan. Pemberian kewenangan yang tidak diimbangi dengan kemampuan fiskal yang memadai."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:06:22",
+      "status_verifikasi": "terverifikasi"
+    },
+    "4": {
+      "card": {
+        "judul": "Arah Kebijakan Umum: Ekosistem Percepatan Pembangunan Daerah Intervensi Kebijakan",
+        "inti_pesan": "Penataan desentralisasi dan otonomi daerah menjadi instrumen kebijakan dalam rangka meningkatkan kualitas tata kelola pemerintah daerah.",
+        "poin": [
+          "Penataan otonomi daerah yang mewujudkan harmonisasi antara regulasi pusat dan daerah; kebijakan kerjasama antar multiaktor; peningkatan kapasitas dan tata kelola sumber daya manusia pemerintah daerah, kelembagaan daerah, dan keuangan daerah.",
+          "Penguatan fondasi keuangan daerah melalui optimalisasi Pajak Daerah dan Retribusi Daerah, peningkatan kualitas belanja daerah, serta perluasan sumber dan pengembangan inovasi pendanaan alternatif di daerah."
+        ],
+        "data": [
+          {
+            "nilai": "2025-2029",
+            "konteks": "Prioritas Nasional 7"
+          },
+          {
+            "nilai": "2024-2029",
+            "konteks": "Visi dan Misi Presiden dan Wakil Presiden"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "parafrase": [
+          "Penataan desentralisasi dan otonomi daerah menjadi instrumen kebijakan dalam rangka meningkatkan kualitas tata kelola pemerintah daerah yang dilakukan melalui: (a)harmonisasi hubungan pusat dan daerah (b)penguatan kapasitas kelembagaan dan sumber daya manusia pemerintah daerah, serta (c)penguatan fondasi keuangan daerah"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Penataan desentralisasi dan otonomi daerah menjadi instrumen"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:06:34",
+      "status_verifikasi": "draft"
+    },
+    "5": {
+      "card": {
+        "judul": "MENDUKUNG PRIORITAS NASIONAL 7 Program Prioritas 9: Penataan Desentralisasi dan Otonomi Daerah Sas.",
+        "inti_pesan": "Program Prioritas 9 fokus pada penataan desentralisasi dan otonomi daerah dengan tujuan meningkatkan kualitas tata kelola pemerintah daerah.",
+        "poin": [
+          "Harmonisasi kewenangan antar tingkat pemerintahan",
+          "Penguatan kapasitas kelembagaan dan sumber daya manusia",
+          "Penguatan fondasi keuangan daerah"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Indeks Kinerja Gubernur sebagai Wakil Pemerintah Pusat"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Indeks Penerapan Standar Pelayanan Minimal (SPM)"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Rasio Penerimaan Pajak Daerah terhadap PDRB (Local Tax Ratio)"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Terwujudnya harmonisasi pembagian kewenangan antar tingkat pemerintahan dengan",
+          "Sector A memperhatikan tipologi kewilayahan serta penguatan fondasi keuangan daerah dalam",
+          "rangka meningkatkan kualitas tata kelola pemerintah daerah",
+          "Kegiatan Prioritas 2 Penguatan Kapasitas Kelembagaan dan Sumber Daya Manusia Pemerintah Daerah",
+          "Kegiatan Prioritas 1 Harmonisasi Hubungan Pusat dan Daerah",
+          "Kegiatan Prioritas 3 Penguatan Fondasi Keuangan Daerah",
+          "Sasaran KP : Terwujudnya Keuangan Daerah dengan Pendapatan Daerah yang Optimal, Belanja Daerah yang Berkualitas dan Pemanfaatan Pendanaan Alternatif yang Meningkat.",
+          "Sasaran KP : Meningkatnya Kapasitas Tata Kelola Pemerintah Daerah dengan Memperhatikan Tipologi Kewilayahan",
+          "Indikator KP : <span style=\"color:red\">1. Provinsi dengan Indeks Penerapan Standar Pelayanan</span>",
+          "Indikator KP : <span style=\"color:red\">1.Jumlah Daerah dengan Proporsi Pajak Daaerah terhadap PAD Minimal (SPM) berkategori Tuntas Paripurna",
+          "2. Kabupaten/Kota dengan Indeks Penerapan Standar Pemerintah Pusat berkategori Sangat Baik Meningkat 2.Jumlah Daerah dengan Proporsi Retribusi Daerah tehadap PAD Pelayanan Minimal (SPM) Setidaknya berkategori Tuntas Madya",
+          "3. Daerah dengan Indeks Inovasi Daerah (IID) berkategori Meningkat 3.Pertumbuhan Penerimaan Pajak Daerah 4.Jumlah Provinsi yang memenuhi Belanja Infrastruktur</span>",
+          "Sangat Inovatif (Prov,Kab,Kota) Pelayanan Publik 5.Jumlah Daerah yang memanfaatkan Instrumen Pendanaan Alternatif"
+        ],
+        "parafrase": [
+          "Sasaran KP : Terwujudnya Harmonisasi Kewenangan Pusat dan Daerah yang Optimal",
+          "Indikator KP : <span style=\"color:red\">1. Provinsi dengan Indeks Kinerja Gubernur sebagai Wakil</span>"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Sasaran KP : Terwujudnya Harmonisasi Kewenangan Pusat dan Da"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Indikator KP : <span style=\"color:red\">1. Provinsi dengan In"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:06:45",
+      "status_verifikasi": "draft"
+    },
+    "6": {
+      "card": {
+        "judul": "ProP 2 : Penguatan Kolaborasi Multi Aktor di Daerah",
+        "inti_pesan": "Penguatan kolaborasi multi aktor di daerah untuk mendukung pertumbuhan ekonomi dan harmonisasi hubungan pusat dan daerah.",
+        "poin": [
+          "Daerah yang melaksanakan kerjasama daerah dalam penyediaan pelayanan publik",
+          "Daerah yang diterapkan sebagai pilot kerja sama antar daerah untuk mendukung pusat pertumbuhan di Wilayah Metropolitan",
+          "Penguatan Kerja Sama Pembangunan lintas batas negara di bidang ekonomi, sosial, dan budaya",
+          "Daerah yang difasilitasi dalam Penerapan Pilot Project Inovasi Tematik",
+          "Rekomendasi perencanaan pembangunan daerah yang menerapkan partisipasi Masyarakat",
+          "Rancangan Peraturan Pemerintah mengenai Kawasan Aglomerasi",
+          "Sinkronisasi Perencanaan Pembangunan Daerah dalam Rangka Mendukung Pertumbuhan Ekonomi di Daerah",
+          "Penataan kewilayahan kawasan perbatasan dan wilayah metropolitan dalam rangka pertumbuhan ekonomi 8%",
+          "Penataan kewilayahan dalam Negeri dalam rangka pertumbuhan ekonomi 8%",
+          "Dukungan Penguatan Terhadap Tata Kelola Koperasi Merah Putih",
+          "Fasilitasi Penyelenggaraan MBG di Daerah",
+          "Daerah yang menerapkan SIPD bidang perencanaan pembangunan daerah",
+          "Optimalisasi Penerapan SIPD sebagai Platform Tunggal Pemerintahan di Daerah",
+          "Daerah yang memiliki angka indeks GW..."
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Provinsi dengan Indeks Kinerja Gubernur sebagai Wakil Pemerintah Pusat berkategori Sangat Baik"
+          },
+          {
+            "nilai": "2014",
+            "konteks": "Tahun 2014 tentang Pemerintahan Daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Sector A",
+          "Tahun 2014"
+        ],
+        "parafrase": [
+          "[tidak terbaca]"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): [tidak terbaca]"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:06:56",
+      "status_verifikasi": "draft"
+    },
+    "8": {
+      "card": {
+        "judul": "PEMBELAJARAN DARI EVOLUSI UU 22/1999 – UU 32/2004 – UU 23/2014",
+        "inti_pesan": "Pembelajaran dari evolusi UU 22/1999, UU 32/2004, dan UU 23/2014 tentang desentralisasi, konsolidasi otonomi, standarisasi nasional, dan pengawasan pusat.",
+        "poin": [
+          "Keseimbangan otonomi daerah dan kepentingan nasional",
+          "Kejelasan pembagian urusan pemerintahan",
+          "Penguatan pelayanan dasar bagi masyarakat",
+          "Peran provinsi yang efektif dalam koordinasi wilayah"
+        ],
+        "data": [
+          {
+            "nilai": "UU 22/1999",
+            "konteks": "Desentralisasi Luas"
+          },
+          {
+            "nilai": "UU 32/2004",
+            "konteks": "Konsolidasi Otonomi"
+          },
+          {
+            "nilai": "UU 23/2014",
+            "konteks": "Standarisasi Nasional"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Desentralisasi yang seimbang dan adaptif",
+          "Pembagian urusan yang jelas",
+          "Penguatan standar pelayanan dasar (SPM)",
+          "Memperkuat keterkaitan antara pembagian urusan pemerintahan dengan dukungan pendanaan, kelembagaan, dan kapasitas sumber daya daerah"
+        ],
+        "parafrase": [
+          "Penguatan peran gubernur sebagai simpul koordinasi"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Penguatan peran gubernur sebagai simpul koordinasi"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:07:03",
+      "status_verifikasi": "draft"
+    },
+    "9": {
+      "card": {
+        "judul": "CRITICAL SUCCESS FACTORS PENYELENGGARAAN OTONOMI DAERAH",
+        "inti_pesan": "Penguatan sistem kebijakan dan tata kelola pemerintahan daerah.",
+        "poin": [
+          "Kualitas regulasi daerah yang harmonis dan adaptif",
+          "Penguatan tata kelola daerah bersifat kekhususan dan keistimewaan",
+          "Penataan daerah yang efektif dan berkelanjutan",
+          "Kelembagaan pemerintah daerah yang efektif",
+          "Hubungan pusat – daerah yang harmonis dan koordinatif",
+          "Kemitraan kelembagaan KDH-WKDHPRD yang konstruktif",
+          "Kinerja penyelenggaraan pemerintahan daerah",
+          "Kejelasan pembagian kewenangan pemerintahan",
+          "Kapasitas fiskal daerah yang memadai"
+        ],
+        "data": [
+          {
+            "nilai": "Permendagri Pembentukan Produk Hukum Daerah",
+            "konteks": "Kualitas regulasi daerah yang harmonis dan adaptif"
+          },
+          {
+            "nilai": "Kebijakan Otsus dan Keistimewaan",
+            "konteks": "Penguatan tata kelola daerah bersifat kekhususan dan keistimewaan"
+          },
+          {
+            "nilai": "Kebijakan Penataan Daerah dan DOB",
+            "konteks": "Penataan daerah yang efektif dan berkelanjutan"
+          },
+          {
+            "nilai": "PP Perangkat Daerah",
+            "konteks": "Kelembagaan pemerintah daerah yang efektif"
+          },
+          {
+            "nilai": "PP GWPP",
+            "konteks": "Hubungan pusat – daerah yang harmonis dan koordinatif"
+          },
+          {
+            "nilai": "UU Pemerintahan Daerah",
+            "konteks": "Kejelasan pembagian kewenangan pemerintahan"
+          },
+          {
+            "nilai": "UU HKPD",
+            "konteks": "Kapasitas fiskal daerah yang memadai"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "parafrase": [
+          "[tidak terbaca]"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): [tidak terbaca]"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:07:14",
+      "status_verifikasi": "draft"
+    },
+    "10": {
+      "card": {
+        "judul": "REKOMENDASI MUATAN REVISI UU NO. 23 TAHUN 2014 TENTANG PEMERINTAHAN DAERAH",
+        "inti_pesan": "Penguatan kerangka desentralisasi dan otonomi daerah perlu terus dilakukan melalui harmonisasi kewenangan pusat–daerah, peningkatan kapasitas kelembagaan dan SDM, serta perbaikan fondasi keuangan daerah agar tata kelola pemerintahan lebih efektif mendukung percepatan pembangunan wilayah.",
+        "poin": [
+          "Reformulasi urusan konkuren berbasis tipologi wilayah, kapasitas fiskal, dan kelembagaan.",
+          "Potensi penambahan layanan dasar (persampahan, jalan, dll) dalam SPM.",
+          "Penguatan DPOD",
+          "Pembentukan perangkat khusus GWPP yang terpisah dari perangkat gubernur.",
+          "Optimalisasi Struktur Kelembagaan Pemda, termasuk peran camat dan kelembagaan metropolitan/aglomerasi.",
+          "Sinkronisasi perencanaan nasional–daerah dengan pendekatan tematik, holistik, integratif, spasial.",
+          "Penguatan koordinasi antara pusat dan daerah dalam monev dan pengendalian pembangunan berbasis MRPN.",
+          "Penyelarasan target pembangunan untuk mencapai visi Indonesia Emas 2045.",
+          "Penguatan SIPD",
+          "Sistem tata kelola keuangan yang transparan."
+        ],
+        "data": [
+          {
+            "nilai": "10",
+            "konteks": "Kementerian PPN/Bappenas"
+          },
+          {
+            "nilai": "2026",
+            "konteks": "Tahun"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "\"Penguatan kerangka desentralisasi dan otonomi daerah perlu terus dilakukan melalui harmonisasi kewenangan pusat–daerah, peningkatan kapasitas kelembagaan dan SDM, serta perbaikan fondasi keuangan daerah agar tata kelola pemerintahan lebih efektif mendukung percepatan pembangunan wilayah.\""
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T10:07:26",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 2,
+      "archetype": "CHART",
+      "title_hint": "**URGENSI REVISI UU NO. 23 TAHUN 2014 TENTANG PEMERINTAHAN DAERAH Kebutuhan Perubahan Regulasi dan T",
+      "text_chars": 1418,
+      "numbers": [
+        "2",
+        "2014",
+        "2023",
+        "2025",
+        "2029",
+        "2045",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU NO. 23 TAHUN 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2023",
+          "2025",
+          "2029",
+          "2045"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 3,
+      "archetype": "CHART",
+      "title_hint": "**TANTANGAN IMPLEMENTASI DESENTRALISASI DAN OTONOMI DAERAH Dinamika pembagian kewenangan antar tingk",
+      "text_chars": 1377,
+      "numbers": [
+        "2026",
+        "3"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2026"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            7.920000076293945,
+            62.6410026550293,
+            949.2000122070312,
+            123.72000122070312
+          ],
+          "area_ratio": 0.111,
+          "aspect": 15.411,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            7.920000076293945,
+            118.55900573730469,
+            949.2000122070312,
+            182.8800048828125
+          ],
+          "area_ratio": 0.117,
+          "aspect": 14.634,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            7.920000076293945,
+            179.041015625,
+            949.2000122070312,
+            248.760009765625
+          ],
+          "area_ratio": 0.127,
+          "aspect": 13.501,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            7.920000076293945,
+            244.08099365234375,
+            949.2000122070312,
+            313.79998779296875
+          ],
+          "area_ratio": 0.127,
+          "aspect": 13.501,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            7.920000076293945,
+            312.72100830078125,
+            949.2000122070312,
+            382.44000244140625
+          ],
+          "area_ratio": 0.127,
+          "aspect": 13.501,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            7.920000076293945,
+            379.55999755859375,
+            949.2000122070312,
+            449.27899169921875
+          ],
+          "area_ratio": 0.127,
+          "aspect": 13.501,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            11.279999732971191,
+            446.3999938964844,
+            952.56005859375,
+            505.1990051269531
+          ],
+          "area_ratio": 0.107,
+          "aspect": 16.008,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CHART",
+      "title_hint": "Arah Kebijakan Umum: Ekosistem Percepatan Pembangunan Daerah Intervensi Kebijakan",
+      "text_chars": 1965,
+      "numbers": [
+        "1",
+        "2",
+        "2024",
+        "2025",
+        "2029",
+        "7"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2024",
+          "2025",
+          "2029"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            8.15999984741211,
+            301.32000732421875,
+            518.6400146484375,
+            511.67999267578125
+          ],
+          "area_ratio": 0.207,
+          "aspect": 2.427,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            6.960000038146973,
+            301.32000732421875,
+            522.0,
+            516.1199951171875
+          ],
+          "area_ratio": 0.213,
+          "aspect": 2.398,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            0.0,
+            251.63900756835938,
+            522.47998046875,
+            308.6400146484375
+          ],
+          "area_ratio": 0.057,
+          "aspect": 9.166,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            517.2000122070312,
+            289.0799865722656,
+            944.8800048828125,
+            463.67999267578125
+          ],
+          "area_ratio": 0.144,
+          "aspect": 2.449,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            515.0399780273438,
+            300.3599853515625,
+            946.6799926757812,
+            457.44000244140625
+          ],
+          "area_ratio": 0.131,
+          "aspect": 2.748,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            510.3599853515625,
+            250.4399871826172,
+            947.4000244140625,
+            307.67999267578125
+          ],
+          "area_ratio": 0.048,
+          "aspect": 7.635,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "**MENDUKUNG PRIORITAS NASIONAL 7 Program Prioritas 9: Penataan Desentralisasi dan Otonomi Daerah Sas",
+      "text_chars": 3022,
+      "numbers": [
+        "1",
+        "13",
+        "2",
+        "29",
+        "3",
+        "4",
+        "44",
+        "5",
+        "6",
+        "7",
+        "9"
+      ],
+      "list_lengths": [
+        3,
+        3
+      ],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART_AND_LIST",
+      "title_hint": "ProP 2 : Penguatan Kolaborasi Multi Aktor di Daerah",
+      "text_chars": 3355,
+      "numbers": [
+        "1",
+        "10",
+        "11",
+        "19",
+        "2",
+        "2014",
+        "2026",
+        "23",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "list_lengths": [
+        5,
+        5,
+        2,
+        7
+      ],
+      "refs": {
+        "legal": [
+          "UU No. 23\n\nTahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2026"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "CHART",
+      "title_hint": "**PEMBELAJARAN DARI EVOLUSI UU 22/1999 – UU 32/2004 – UU 23/2014 UU 22/1999 UU 32/2004 UU 23/2014 De",
+      "text_chars": 3032,
+      "numbers": [
+        "1999",
+        "2004",
+        "2014",
+        "2026",
+        "22",
+        "23",
+        "32",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "1999",
+          "2004",
+          "2014",
+          "2026"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            45.119998931884766,
+            226.07998657226562,
+            945.719970703125,
+            340.79998779296875
+          ],
+          "area_ratio": 0.199,
+          "aspect": 7.85,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            230.39999389648438,
+            223.0780029296875,
+            763.5599365234375,
+            268.55999755859375
+          ],
+          "area_ratio": 0.047,
+          "aspect": 11.722,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 9,
+      "archetype": "CHART",
+      "title_hint": "**CRITICAL SUCCESS FACTORS PENYELENGGARAAN OTONOMI DAERAH PENGUATAN SISTEM KEBIJAKAN Penguatan tata ",
+      "text_chars": 822,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            370.20001220703125,
+            124.19998168945312,
+            620.1600341796875,
+            265.0799865722656
+          ],
+          "area_ratio": 0.068,
+          "aspect": 1.774,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            622.5599975585938,
+            122.04000854492188,
+            872.52001953125,
+            262.9200134277344
+          ],
+          "area_ratio": 0.068,
+          "aspect": 1.774,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            117.72000122070312,
+            126.3599853515625,
+            367.67999267578125,
+            267.3599853515625
+          ],
+          "area_ratio": 0.068,
+          "aspect": 1.773,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            597.239990234375,
+            407.52001953125,
+            942.9599609375,
+            492.60101318359375
+          ],
+          "area_ratio": 0.057,
+          "aspect": 4.063,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            42.2400016784668,
+            409.9200134277344,
+            387.9599914550781,
+            495.0010070800781
+          ],
+          "area_ratio": 0.057,
+          "aspect": 4.063,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 10,
+      "archetype": "CHART",
+      "title_hint": "REKOMENDASI MUATAN REVISI UU NO. 23 TAHUN 2014 TENTANG PEMERINTAHAN DAERAH",
+      "text_chars": 1930,
+      "numbers": [
+        "10",
+        "2014",
+        "2026",
+        "2045",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU NO. 23 TAHUN 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2026",
+          "2045"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            31.559999465942383,
+            435.3600158691406,
+            946.6799926757812,
+            494.0400085449219
+          ],
+          "area_ratio": 0.104,
+          "aspect": 15.595,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

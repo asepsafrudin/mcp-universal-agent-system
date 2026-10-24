@@ -1,0 +1,818 @@
+{
+  "slug": "materi-fitra-fgd-dagri-uu-23-tahun-2014",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "3": {
+      "card": {
+        "judul": "Mengapa UU 23/2014 Perlu Direvisi?",
+        "inti_pesan": "UU 23/2014 perlu direvisi karena perubahan lingkungan hukum dan ekonomi, pergeseran titik berat otonomi, dan tuntutan keterbukaan dan pelayanan publik.",
+        "poin": [
+          "UU pemda telah berjalan lebih dari 12 tahun",
+          "Terbitnya UU HKPD dan UU Cipta Kerja mengubah lanskap hubungan fiskal pusat-daerah",
+          "Dan lahirnya berbagai regulasi sectoral seperti Sumber Daya Air, UU Minerba dan putusan MK",
+          "Terjadi pergeseran titik berat otonomi semakin kepusat (UU 32/2004 ke UU 23/2014)",
+          "Tuntutan keterbukaan dan pelayanan publik semakin tinggi"
+        ],
+        "data": [
+          {
+            "nilai": "12",
+            "konteks": "tahun"
+          },
+          {
+            "nilai": "2004",
+            "konteks": "tahun"
+          },
+          {
+            "nilai": "2014",
+            "konteks": "tahun"
+          },
+          {
+            "nilai": "2022",
+            "konteks": "tahun"
+          },
+          {
+            "nilai": "2023",
+            "konteks": "tahun"
+          },
+          {
+            "nilai": "23",
+            "konteks": "nomor UU"
+          },
+          {
+            "nilai": "6",
+            "konteks": "nomor UU"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "UU pemda telah berjalan lebih dari 12 tahun",
+          "Terbitnya UU HKPD dan UU Cipta Kerja mengubah lanskap hubungan fiskal pusat-daerah",
+          "Dan lahirnya berbagai regulasi sectoral seperti Sumber Daya Air, UU Minerba dan putusan MK",
+          "Terjadi pergeseran titik berat otonomi semakin kepusat (UU 32/2004 ke UU 23/2014)",
+          "Tuntutan keterbukaan dan pelayanan publik semakin tinggi"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:54:18",
+      "status_verifikasi": "terverifikasi"
+    },
+    "4": {
+      "card": {
+        "judul": "Tantangan Utama Pemerintah Daerah",
+        "inti_pesan": "Pemerintah Daerah menghadapi berbagai tantangan, termasuk ruang fiskal yang sempit, ketergantungan pada TKD, pemangkasan transfer ke daerah, PAD yang tidak memadai, ruang inovasi terbatas, dan kewajiban menjalankan Program Strategis Nasional.",
+        "poin": [
+          "Ruang fiskal semakin sempit",
+          "Ketergantungan terhadap TKD masih tinggi",
+          "Pemangkasan Transfer ke Daerah",
+          "PAD belum mampu menopang kebutuhan pelayanan publik",
+          "Ruang inovasi dan kewenangan daerah semakin terbatas akibat berbagai regulasi sektoral",
+          "Kewajiban menjalankan Program Strategis Nasional"
+        ],
+        "data": [],
+        "anomali": [],
+        "confidence": 0.85
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:54:25",
+      "status_verifikasi": "terverifikasi"
+    },
+    "5": {
+      "card": {
+        "judul": "Pemerintah Bakal Longgarkan Batas Belanja Pegawai",
+        "inti_pesan": "Pemerintah mempertimbangkan untuk memberikan relaksasi ambang batas belanja pegawai 30 persen untuk tahun 2027 sebagai antisipasi kekurangan pembayaran gaji pegawai di daerah.",
+        "poin": [
+          "Ketergantungan fiskal tinggi",
+          "Krisis kas daerah",
+          "Relaksasi batas belanja pegawai"
+        ],
+        "data": [
+          {
+            "nilai": "30 persen",
+            "konteks": "Ambang batas belanja pegawai"
+          },
+          {
+            "nilai": "2027",
+            "konteks": "Tahun"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "parafrase": [
+          "Pemerintah mempertimbangkan untuk memberikan relaksasi ambang batas belanja pegawai 30 persen untuk tahun 2027 sebagai antisipasi kekurangan pembayaran gaji pegawai di daerah."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '2027' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Pemerintah mempertimbangkan untuk memberikan relaksasi amban"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:54:31",
+      "status_verifikasi": "draft"
+    },
+    "6": {
+      "card": {
+        "judul": "UU 23/2014: Menata Ulang Otonomi Daerah dan Kewenangan Lingkungan",
+        "inti_pesan": "UU 23/2014 mengalihkan sejumlah kewenangan strategis dari kabupaten/kota ke provinsi maupun pemerintah pusat, terutama pada sektor: Kehutanan, Energi dan sumber daya mineral dan Lingkungan hidup",
+        "poin": [
+          "Mengalihkan kewenangan strategis",
+          "Terutama pada sektor: Kehutanan, Energi dan sumber daya mineral dan Lingkungan hidup",
+          "Studi kasus di provinsi Riau dan Sumatera Selatan: Perhutanan Sosial",
+          "Izin pengelolaan hutan sosial memerlukan proses birokrasi yang panjang",
+          "Banyak usulan masyarakat tertunda",
+          "Konflik antara masyarakat dengan perusahaan meningkat",
+          "Desa kesulitan memperoleh modal pengelolaan hutan",
+          "Ruang inovasi daerah menyempit",
+          "Respons terhadap kebutuhan lokal menjadi lebih lambat",
+          "Pengelolaan berbasis karakteristik wilayah"
+        ],
+        "data": [
+          {
+            "nilai": "2019",
+            "konteks": "(Permendagri Nomor 90 Tahun 2019)"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Izin pengelolaan hutan sosial memerlukan proses birokrasi yang panjang.",
+          "Banyak usulan masyarakat tertunda.",
+          "Konflik antara masyarakat dengan perusahaan meningkat (hilangnya kontrol daerah dan dominasi perusahaan)",
+          "Desa kesulitan memperoleh modal pengelolaan hutan"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:54:43",
+      "status_verifikasi": "terverifikasi"
+    },
+    "7": {
+      "card": {
+        "judul": "Target efisiensi perjalanan dinas sebesar 50 persen, namun realisasi di NTB pada APBD Perubahan 2025 hanya mencapai 14,8 persen.",
+        "inti_pesan": "Realisasi efisiensi perjalanan dinas di NTB rendah dibandingkan target.",
+        "poin": [
+          "Realisasi efisiensi perjalanan dinas di NTB hanya 14,8 persen.",
+          "Belanja konsumsi rapat meningkat 47,9 persen.",
+          "Belanja iklan dan publikasi meningkat 90 persen.",
+          "Tunjangan anggota DPRD NTB sebesar 27,4 persen atau Rp11,43 miliar.",
+          "Pendapatan turun dari Rp6,49 triliun pada 2025 menjadi Rp5,62 triliun atau sebesar Rp867 miliar pada 2026."
+        ],
+        "data": [
+          {
+            "nilai": "14.8",
+            "konteks": "Realisasi efisiensi perjalanan dinas di NTB pada APBD Perubahan 2025"
+          },
+          {
+            "nilai": "47.9",
+            "konteks": "Peningkatan belanja konsumsi rapat"
+          },
+          {
+            "nilai": "90",
+            "konteks": "Peningkatan belanja iklan dan publikasi"
+          },
+          {
+            "nilai": "27.4",
+            "konteks": "Tunjangan anggota DPRD NTB"
+          },
+          {
+            "nilai": "6.49",
+            "konteks": "Pendapatan pada tahun 2025"
+          },
+          {
+            "nilai": "5.62",
+            "konteks": "Pendapatan pada tahun 2026"
+          },
+          {
+            "nilai": "867",
+            "konteks": "Perbedaan pendapatan antara tahun 2025 dan 2026"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Target efisiensi perjalanan dinas sebesar 50 persen, namun realisasi di NTB pada APBD Perubahan 2025 hanya mencapai 14,8 persen.",
+          "Belanja konsumsi rapat meningkat hingga 47,9 persen.",
+          "Belanja iklan dan publikasi meningkat hingga 90 persen.",
+          "Tunjangan anggota DPRD NTB sebesar 27,4 persen atau Rp11,43 miliar.",
+          "Pendapatan turun dari Rp6,49 triliun pada 2025 menjadi Rp5,62 triliun atau sebesar Rp867 miliar pada 2026."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '148' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '274' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '562' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '649' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '479' tidak ada di halaman/daftar"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:54:55",
+      "status_verifikasi": "draft"
+    },
+    "8": {
+      "card": {
+        "judul": "Indeks Keterbukaan Informasi Publik (IKIP) 2025",
+        "inti_pesan": "Skor IKIP 2025 turun dari 75,65 menjadi 66,43.",
+        "poin": [
+          "Tren kenaikan skor IKIP terputus.",
+          "Kemunduran capaian IKIP.",
+          "Penurunan skor pada semua dimensi."
+        ],
+        "data": [
+          {
+            "nilai": "66,43",
+            "konteks": "Skor IKIP 2025"
+          },
+          {
+            "nilai": "75,65",
+            "konteks": "Skor IKIP 2024"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "penurunan",
+            "deskripsi": "Skor IKIP 2025 turun dari 75,65 menjadi 66,43."
+          }
+        ],
+        "confidence": 0.9,
+        "kutipan": [
+          "Skor Indeks Keterbukaan Informasi Publik (IKIP) 2025 tercatat 66,43, turun signifikan dibanding 2024 yang mencapai 75,65.",
+          "Hasil IKIP 2025 memutus tren kenaikan skor yang sempat konsisten sejak 2021 hingga 2024. Hal ini menandai kemunduran capaian IKIP sebagai dampak dinamika politik dan situasi nasional",
+          "Seluruh dimensi mengalami penurunan skor dengan kemerosotan terjadi pada dimensi fisik politik (-"
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:01",
+      "status_verifikasi": "terverifikasi"
+    },
+    "10": {
+      "card": {
+        "judul": "Isu Strategis: Tata Kelola Pemerintahan Daerah",
+        "inti_pesan": "Meningkatkan transparansi dan partisipasi publik dalam tata kelola pemerintahan daerah.",
+        "poin": [
+          "Transparansi",
+          "Partisipasi Publik"
+        ],
+        "data": [
+          {
+            "nilai": "Kewajiban publikasi data anggaran, kinerja, dan layanan publik secara terbuka.",
+            "konteks": "Usulan"
+          },
+          {
+            "nilai": "Menjamin partisipasi publik yang bermakna pada seluruh siklus kebijakan.",
+            "konteks": "Usulan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Informasi perencanaan dan penganggaran sulit diakses masyarakat<br>• Keterbukaan data pembangunan belum standar nasional.<br>• Banyak daerah hanya memenuhi kewajiban administratif tanpa membuka informasi yang mudah dipahami publik.<br>• Minim transparansi atas perubahan APBD, realokasi anggaran, serta pelaksanaan proyek strategis."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:07",
+      "status_verifikasi": "terverifikasi"
+    },
+    "11": {
+      "card": {
+        "judul": "Praktik baik Kemendagri dalam mendorong keterbukaan dan meningkatkan pengawasan publik",
+        "inti_pesan": "Kemendagri mendorong keterbukaan dan pengawasan publik melalui sistem informasi pemerintahan daerah.",
+        "poin": [
+          "Memperkuat akuntabilitas fiskal berbasis hasil atau kinerja",
+          "Penguatan kemandirian fiskal daerah",
+          "Optimalisasi PAD",
+          "Fleksibilitas fiskal",
+          "Perluasan ruang inovasi",
+          "Pembagian kewenangan lebih jelas"
+        ],
+        "data": [
+          {
+            "nilai": "Rp11.682.353.912.048,00",
+            "konteks": "Total anggaran untuk urusan pemerintahan wajib yang berkaitan dengan pelayanan dasar"
+          },
+          {
+            "nilai": "Rp5.967.254.075.147,00",
+            "konteks": "Total anggaran untuk urusan pemerintahan wajib yang tidak berkaitan dengan pelayanan dasar"
+          },
+          {
+            "nilai": "Rp851.004.281.029,00",
+            "konteks": "Total anggaran untuk urusan pemerintahan pilihan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "parafrase": [
+          "Monitoring alokasi anggaran per urusan pemerintahan"
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '5967' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '0' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '281029' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '254075' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '11682' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '353912' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '147' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '48' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '851004' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Monitoring alokasi anggaran per urusan pemerintahan"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:13",
+      "status_verifikasi": "draft"
+    },
+    "12": {
+      "card": {
+        "judul": "Penutup",
+        "inti_pesan": "Revisi UU No. 23 Tahun 2014 bukan sekadar memperbaiki pembagian kewenangan antara pusat dan daerah, tetapi menjadi momentum membangun tata kelola pemerintahan daerah yang lebih transparan, partisipatif, akuntabel, dan memiliki kemandirian fiskal untuk meningkatkan kualitas pelayanan publik serta memperkuat demokrasi lokal.",
+        "poin": [
+          "memperbaiki pembagian kewenangan",
+          "momentum membangun tata kelola pemerintahan daerah",
+          "transparan",
+          "partisipatif",
+          "akuntabel",
+          "kemandirian fiskal",
+          "meningkatkan kualitas pelayanan publik",
+          "memperkuat demokrasi lokal"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Tahun Revisi UU No. 23"
+          },
+          {
+            "nilai": "23",
+            "konteks": "Nomor UU No. 23"
+          }
+        ],
+        "anomali": [],
+        "confidence": 1.0,
+        "kutipan": [
+          "Revisi UU No. 23 Tahun 2014 bukan sekadar memperbaiki pembagian kewenangan antara pusat dan daerah, tetapi menjadi momentum membangun tata kelola pemerintahan daerah yang lebih transparan, partisipatif, akuntabel, dan memiliki kemandirian fiskal untuk meningkatkan kualitas pelayanan publik serta memperkuat demokrasi lokal."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:55:19",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 3,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Mengapa UU 23/2014 Perlu Direvisi?",
+      "text_chars": 747,
+      "numbers": [
+        "1",
+        "12",
+        "2004",
+        "2014",
+        "2022",
+        "2023",
+        "23",
+        "32",
+        "6"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2004",
+          "2014",
+          "2022",
+          "2023"
+        ]
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CHART",
+      "title_hint": "Tantangan Utama Pemerintah Daerah",
+      "text_chars": 358,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            561.7130126953125,
+            0.67999267578125,
+            885.9959716796875,
+            721.2470092773438
+          ],
+          "area_ratio": 0.451,
+          "aspect": 0.45,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CHART",
+      "title_hint": "Sumber: https://www.insta gram.com/p/DNX 2YJFSPxE/",
+      "text_chars": 295,
+      "numbers": [
+        "2",
+        "30",
+        "3031",
+        "320",
+        "359"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            17.575000762939453,
+            16.97900390625,
+            458.6180114746094,
+            232.7239990234375
+          ],
+          "area_ratio": 0.184,
+          "aspect": 2.044,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            17.575000762939453,
+            239.10202026367188,
+            457.6820068359375,
+            451.75701904296875
+          ],
+          "area_ratio": 0.181,
+          "aspect": 2.07,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            470.15399169921875,
+            265.4639892578125,
+            743.98095703125,
+            523.4169921875
+          ],
+          "area_ratio": 0.136,
+          "aspect": 1.062,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART",
+      "title_hint": "Sumber: https://fitrariau.org/editorial/revisi-uu-23-2014-menat a-ulang-otonomi-daerah-dan-kewenanga",
+      "text_chars": 831,
+      "numbers": [
+        "2014",
+        "2019",
+        "23",
+        "90"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2019"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            409.52099609375,
+            38.069000244140625,
+            781.7949829101562,
+            224.41900634765625
+          ],
+          "area_ratio": 0.134,
+          "aspect": 1.998,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 7,
+      "archetype": "CHART",
+      "title_hint": "- Target efisiensi perjalanan dinas sebesar 50 persen, namun realisasi di NTB pada APBD Perubahan 20",
+      "text_chars": 1246,
+      "numbers": [
+        "10",
+        "11",
+        "11.43",
+        "14.8",
+        "2.2",
+        "2025",
+        "2026",
+        "2045",
+        "2060",
+        "25",
+        "27.4",
+        "3",
+        "47.9",
+        "5.62",
+        "50",
+        "6.49",
+        "8.1",
+        "867",
+        "90"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2025",
+          "2026",
+          "2045",
+          "2060"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            42.00899887084961,
+            28.147994995117188,
+            419.1300048828125,
+            197.14999389648438
+          ],
+          "area_ratio": 0.123,
+          "aspect": 2.231,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            497.82000732421875,
+            -17.462005615234375,
+            1095.8170166015625,
+            356.25799560546875
+          ],
+          "area_ratio": 0.431,
+          "aspect": 1.6,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "CHART",
+      "title_hint": "- **Skor Indeks Keterbukaan Informasi Publik (IKIP) 2025 tercatat 66,43, turun signifikan dibanding ",
+      "text_chars": 412,
+      "numbers": [
+        "2021",
+        "2024",
+        "2025",
+        "66.43",
+        "75.65"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2021",
+          "2024",
+          "2025"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            41.13100051879883,
+            289.3330078125,
+            511.4840087890625,
+            496.68701171875
+          ],
+          "area_ratio": 0.188,
+          "aspect": 2.268,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            41.13100051879883,
+            43.20001220703125,
+            513.2130126953125,
+            280.34600830078125
+          ],
+          "area_ratio": 0.216,
+          "aspect": 1.991,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            522.8499755859375,
+            71.12098693847656,
+            913.9459838867188,
+            215.9429931640625
+          ],
+          "area_ratio": 0.109,
+          "aspect": 2.701,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 10,
+      "archetype": "CONTENT_DENSE",
+      "title_hint": "Isu Strategis: Tata Kelola Pemerintahan Daerah",
+      "text_chars": 868,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 11,
+      "archetype": "CHART",
+      "title_hint": "Praktik baik Kemendagri dalam mendorong keterbukaan dan meningkatkan pengawasan publik",
+      "text_chars": 733,
+      "numbers": [],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            43.569000244140625,
+            169.02999877929688,
+            349.3139953613281,
+            489.3450012207031
+          ],
+          "area_ratio": 0.189,
+          "aspect": 0.955,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            352.7430114746094,
+            134.41799926757812,
+            960.633056640625,
+            514.3460083007812
+          ],
+          "area_ratio": 0.446,
+          "aspect": 1.6,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 12,
+      "archetype": "CHART",
+      "title_hint": "**Penutup**",
+      "text_chars": 337,
+      "numbers": [
+        "2014",
+        "23"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU No. 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            510.8599853515625,
+            76.87600708007812,
+            912.8409423828125,
+            478.85699462890625
+          ],
+          "area_ratio": 0.312,
+          "aspect": 1.0,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}

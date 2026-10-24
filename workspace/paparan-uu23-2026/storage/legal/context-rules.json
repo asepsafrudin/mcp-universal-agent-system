@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-24",
+  "rules": [
+    {
+      "documents": ["evaluasi-uu-23-tahun-2014"],
+      "pages": [3],
+      "pasal_map": {
+        "14": "UU-12-2011",
+        "15": "UU-12-2011",
+        "32": "UU-12-2011",
+        "39": "UU-12-2011",
+        "56": "UU-12-2011",
+        "63": "UU-12-2011",
+        "75": "UU-12-2011",
+        "86": "UU-12-2011",
+        "92": "UU-12-2011",
+        "236": "UU-23-2014",
+        "239": "UU-23-2014",
+        "240": "UU-23-2014",
+        "241": "UU-23-2014",
+        "242": "UU-23-2014",
+        "243": "UU-23-2014",
+        "244": "UU-23-2014",
+        "245": "UU-23-2014"
+      },
+      "catatan": "Tabel dua kolom: kolom kiri UU 12/2011, kolom kanan UU 23/2014. Peta dibaca manual dari naskah, bukan tebakan."
+    },
+    {
+      "documents": ["evaluasi-uu-23-tahun-2014"],
+      "pages": [8],
+      "pasal_map": {
+        "16": "UU-23-2014",
+        "238": "UU-23-2014",
+        "250": "UU-23-2014",
+        "251": "UU-23-2014",
+        "252": "UU-23-2014",
+        "260": "UU-23-2014",
+        "292A": "UU-23-2014",
+        "300": "UU-23-2014",
+        "349": "UU-23-2014",
+        "350": "UU-23-2014",
+        "402A": "UU-23-2014"
+      },
+      "catatan": "Halaman amandemen: pasal yang disebut adalah pasal UU 23/2014 yang diubah/disisipkan, bukan pasal UU 6/2023."
+    },
+    {
+      "documents": ["bahan-sekretaris-29-april-2026"],
+      "pages": [13],
+      "default_law": "UU-23-2014",
+      "catatan": "Kartu menggabungkan daftar pencabutan dengan hukum penecabut; halaman sumber sudah diatribusikan ke UU 23/2014."
+    },
+    {
+      "documents": ["pengantar-diskusi-uu-23"],
+      "pages": [3],
+      "default_law": "UU-23-2014",
+      "catatan": "Halaman berjudul 'Ketentuan dalam UU 23/2014 yang sebagian telah diubah UU sektor dan putusan MK'; pasal 193 adalah pasal UU 23/2014."
+    },
+    {
+      "documents": ["pengantar-diskusi-uu-23"],
+      "pages": [4],
+      "default_law": "UU-23-2014",
+      "catatan": "Kartu ringkasan Prolegnas/BUMD merujuk pasal UU 23/2014."
+    },
+    {
+      "documents": ["bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2"],
+      "pages": [8],
+      "pasal_map": {
+        "16": "UU-23-2014",
+        "63": "UU-23-2014",
+        "65": "UU-23-2014",
+        "66": "UU-23-2014",
+        "88": "UU-23-2014",
+        "101": "UU-23-2014",
+        "154": "UU-23-2014",
+        "238": "UU-23-2014",
+        "250": "UU-23-2014",
+        "251": "UU-23-2014",
+        "252": "UU-23-2014",
+        "260": "UU-23-2014",
+        "292A": "UU-23-2014",
+        "300": "UU-23-2014",
+        "349": "UU-23-2014",
+        "350": "UU-23-2014",
+        "402A": "UU-23-2014"
+      },
+      "catatan": "Tabel amandemen: seluruh pasal di kolom perubahan adalah pasal UU 23/2014 yang diubah/disisipkan oleh UU 2/2015, UU 9/2015, UU 6/2023, atau UU 1/2026."
+    },
+    {
+      "documents": ["pengantar-diskusi-uu-23"],
+      "pages": [2],
+      "pasal_map": {
+        "18A": "UUD-1945",
+        "18B": "UUD-1945"
+      },
+      "catatan": "Halaman 'Amanat UUD 1945 (Perubahan ke-2)': Pasal 18A dan 18B adalah pasal UUD 1945, bukan warisan UU 23/2014."
+    },
+    {
+      "documents": ["pengantar-diskusi-uu-23"],
+      "pages": [5],
+      "default_law": "UU-23-2014",
+      "catatan": "Halaman 'Peta UU 23/2014 (27 Bab dan 411 Pasal)'; kartu merangkum rentang pasal tiap bab UU 23/2014."
+    },
+    {
+      "documents": ["evaluasi-uu-23-tahun-2014"],
+      "pages": [4, 6, 7],
+      "default_law": "UU-23-2014",
+      "catatan": "Perbandingan UU PPP vs UU Pemerintahan Daerah; Pasal 240-245 yang dibahas adalah pasal UU 23/2014."
+    },
+    {
+      "documents": ["evaluasi-uu-23-tahun-2014"],
+      "pages": [9],
+      "default_law": "UU-12-2011",
+      "catatan": "Halaman Naskah Akademik: Pasal 1 angka 11, 43 ayat (3), 56 ayat (2), dan 63 adalah pasal UU 12/2011."
+    },
+    {
+      "documents": ["bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2"],
+      "pages": [9],
+      "default_law": "UU-23-2014",
+      "catatan": "Tabel putusan MA/MK yang membatalkan pasal UU 23/2014; kartu menyalin tabel yang sama."
+    },
+    {
+      "documents": ["fgd-revisi-uu-23-2014-copy"],
+      "pages": [29, 35, 36, 45, 48, 49],
+      "default_law": "UU-23-2014",
+      "catatan": "Materi FGD membahas pasal UU 23/2014; hlm 35 bahkan menulis 'Pasal 10 dan 19 UU/23'."
+    },
+    {
+      "documents": ["rekomendasi-penataan-desentralisasi-dan-kewenangan"],
+      "pages": [5, 6, 7, 14, 27],
+      "default_law": "UUD-1945",
+      "catatan": "Rujukan Pasal 18 dan Pasal 4 adalah pasal UUD 1945 (desentralisasi politik dan kekuasaan pemerintahan), bukan pasal UU 23/2014."
+    },
+    {
+      "documents": ["rekomendasi-penataan-desentralisasi-dan-kewenangan"],
+      "pages": [28, 29],
+      "default_law": "UU-23-2014",
+      "catatan": "Asas penyelenggaraan (Pasal 58), sumpah kepala daerah (Pasal 61), kewajiban (Pasal 67), dan sanksi PSN (Pasal 68) adalah pasal UU 23/2014."
+    },
+    {
+      "documents": ["revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014"],
+      "pages": [10, 12],
+      "default_law": "UUD-1945",
+      "catatan": "Halaman mengutip BAB VI Pasal 18 dan BAB III Pasal 4 UUD 1945 beserta catatan perubahan (**)."
+    },
+    {
+      "documents": ["revisi-strategi-penguatan-urusan-keuangan-dan-binwas-pemda"],
+      "pages": [4],
+      "default_law": "UUD-1945",
+      "catatan": "Halaman mengutip BAB VI Pasal 18 UUD 1945 beserta catatan perubahan (**)."
+    }
+  ]
+}

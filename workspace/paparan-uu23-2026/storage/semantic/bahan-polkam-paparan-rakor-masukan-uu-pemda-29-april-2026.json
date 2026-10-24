@@ -1,0 +1,2307 @@
+{
+  "slug": "bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026",
+  "generated_at": "2026-10-24T09:24:27",
+  "model_cards": {
+    "3": {
+      "card": {
+        "judul": "Fungsi Asdep Desentralisasi & Otonomi Daerah",
+        "inti_pesan": "Asisten Deputi Koordinasi Desentralisasi dan Otonomi Daerah menyelenggarakan tiga fungsi utama.",
+        "poin": [
+          "Penyiapan Sinkronisasi & Koordinasi",
+          "Perumusan Kebijakan",
+          "Pemantauan, Evaluasi & Pelaporan"
+        ],
+        "data": [
+          {
+            "nilai": "141",
+            "konteks": "Nomor Perpres"
+          },
+          {
+            "nilai": "2024",
+            "konteks": "Tahun Perpres"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Berdasarkan Pasal 68 Perpres No. 141 Tahun 2024, Asisten Deputi Koordinasi Desentralisasi dan Otonomi Daerah menyelenggarakan fungsi:",
+          "Penyiapan sinkronisasi dan koordinasi perumusan, penetapan, dan pelaksanaan kebijakan kementerian/lembaga yang terkait dengan isu dan agenda pembangunan nasional di bidang desentralisasi dan otonomi daerah.",
+          "Penyiapan perumusan kebijakan dalam rangka sinkronisasi dan koordinasi kebijakan kementerian/lembaga yang terkait dengan isu dan agenda pembangunan nasional di bidang desentralisasi dan otonomi daerah.",
+          "Pelaksanaan pemantauan, analisis, evaluasi, dan pelaporan di bidang desentralisasi dan otonomi daerah untuk memastikan efektivitas penyelenggaraan pemerintahan daerah."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "legal_citation",
+          "severity": "INFO",
+          "code": "ERRATA_TERKOREKSI",
+          "message": "ERR-001: 'Pasal 68 Perpres No. 141 Tahun 2024' dikoreksi menjadi 'Pasal 68 Permenko Polkam No. 6 Tahun 2024'",
+          "errata_id": "ERR-001",
+          "citation": {
+            "raw": "Pasal 68 Perpres No. 141 Tahun 2024",
+            "span": [
+              279,
+              314
+            ],
+            "attribution": "errata"
+          }
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:43:06",
+      "status_verifikasi": "terverifikasi"
+    },
+    "4": {
+      "card": {
+        "judul": "Otonomi Daerah dalam Astacita",
+        "inti_pesan": "Prioritas Nasional Nomor 7: Memperkuat reformasi politik, hukum, dan birokrasi, serta memperkuat pencegahan dan pemberantasan korupsi, narkoba, judi, dan penyelundupan.",
+        "poin": [
+          "Peningkatan Sinergi Kewenangan Pusat dan Daerah",
+          "Penguatan Kapasitas & Kinerja Pemerintahan Daerah",
+          "Penyiapan Revisi UU No. 23 Tahun 2014"
+        ],
+        "data": [
+          {
+            "nilai": "2014",
+            "konteks": "Tahun penyiapan revisi UU No. 23"
+          },
+          {
+            "nilai": "23",
+            "konteks": "Nomor UU yang akan direvisi"
+          },
+          {
+            "nilai": "7",
+            "konteks": "Nomor prioritas nasional"
+          }
+        ],
+        "anomali": [],
+        "confidence": 1.0,
+        "kutipan": [
+          "Memperkuat reformasi politik, hukum, dan birokrasi, serta memperkuat pencegahan dan pemberantasan korupsi, narkoba, judi, dan penyelundupan."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:43:12",
+      "status_verifikasi": "terverifikasi"
+    },
+    "5": {
+      "card": {
+        "judul": "Isu Strategis & Arah Kebijakan",
+        "inti_pesan": "Terdapat ketidaksinkronan regulasi dan tumpang tindih kewenangan yang menghambat efektivitas pemerintahan.",
+        "poin": [
+          "Hubungan Pusat-Daerah Belum Optimal",
+          "Kesenjangan Kapasitas Daerah",
+          "Ketergantungan Fiskal Tinggi",
+          "Kualitas Belanja Belum Efektif"
+        ],
+        "data": [
+          {
+            "nilai": "83%",
+            "konteks": "Rata-rata proporsi TKD terhadap pendapatan daerah"
+          },
+          {
+            "nilai": "17,04%",
+            "konteks": "Proporsi belanja modal"
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "Kesenjangan Kapasitas Daerah",
+            "deskripsi": "Disparitas kapasitas kelembagaan, kualitas SDM, dan kemampuan keuangan antar daerah yang masih lebar."
+          },
+          {
+            "jenis": "Ketergantungan Fiskal Tinggi",
+            "deskripsi": "Rata-rata proporsi TKD terhadap pendapatan daerah mencapai 83% (2018-2024), menunjukkan kemandirian fiskal yang rendah."
+          },
+          {
+            "jenis": "Kualitas Belanja Belum Efektif",
+            "deskripsi": "Proporsi belanja modal rendah (rata-rata 17,04%), didominasi belanja pegawai dan operasional rutin."
+          }
+        ],
+        "confidence": 0.9,
+        "parafrase": [
+          "Harmonisasi Hubungan Pusat-Daerah: Penyelarasan regulasi dan pembagian urusan pemerintahan yang lebih jelas untuk meningkatkan sinergi.",
+          "Penguatan Kapasitas Kelembagaan & SDM: Peningkatan kompetensi aparatur dan tata kelola pemerintahan yang adaptif, meritokratis, dan berbasis kinerja.",
+          "Penguatan Fondasi Keuangan Daerah: Reformulasi kebijakan fiskal untuk meningkatkan PAD dan efektivitas belanja daerah yang berkualitas.",
+          "Intervensi Kebijakan Terintegrasi: Penataan desentralisasi sebagai instrumen untuk meningkatkan kualitas layanan publik dan kesejahteraan masyarakat."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Harmonisasi Hubungan Pusat-Daerah: Penyelarasan regulasi dan"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Penguatan Kapasitas Kelembagaan & SDM: Peningkatan kompetens"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Penguatan Fondasi Keuangan Daerah: Reformulasi kebijakan fis"
+        },
+        {
+          "gate": "semantic_quote",
+          "severity": "INFO",
+          "code": "KUTIPAN_PARAFRASE",
+          "message": "parafrase (bukan kutipan verbatim): Intervensi Kebijakan Terintegrasi: Penataan desentralisasi s"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:43:24",
+      "status_verifikasi": "draft"
+    },
+    "6": {
+      "card": {
+        "judul": "Evaluasi UU 23/2014 Evaluasi Pelaksanaan Otonomi Daerah",
+        "inti_pesan": "Perkembangan sosial, ekonomi, dan politik dalam kurun waktu satu dekade terakhir mengharuskan adanya evaluasi menyeluruh terhadap kerangka regulasi pemerintahan daerah.",
+        "poin": [
+          "Kebutuhan Penyesuaian Dinamika Zaman",
+          "Disharmoni Regulasi Sektoral",
+          "Implikasi Pembagian Kewenangan"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Kebutuhan Penyesuaian Dinamika Zaman"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Disharmoni Regulasi Sektoral"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Implikasi Pembagian Kewenangan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "UU 23/2014 telah berlaku lebih dari 10 tahun. Dinamika penyelenggaraan pemerintahan yang berkembang pesat menuntut revisi agar undang-undang tetap relevan dan mampu menjawab tantangan masa depan."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:43:31",
+      "status_verifikasi": "terverifikasi"
+    },
+    "7": {
+      "card": {
+        "judul": "Tujuan Otonomi Daerah Politik & Integrasi Layanan & Kesejahteraan 3. Mendekatkan Pelayanan Publik",
+        "inti_pesan": "Memangkas birokrasi agar pemerintah lebih responsif dan cepat dalam memenuhi kebutuhan masyarakat di tingkat lokal, membawa negara hadir lebih dekat dengan rakyat.",
+        "poin": [
+          "Memperkuat Integrasi Nasional",
+          "Mendorong Demokratisasi",
+          "Mendekatkan Pelayanan Publik",
+          "Meningkatkan Kesejahteraan"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Memperkuat Integrasi Nasional"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Mendorong Demokratisasi"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Mendekatkan Pelayanan Publik"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Meningkatkan Kesejahteraan"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Memberikan ruang partisipasi daerah dalam pembangunan nasional secara adil untuk mencegah ketidakpuasan daerah terhadap pusat dan menjaga keutuhan NKRI.",
+          "Memberikan kewenangan dan kepercayaan kepada rakyat daerah untuk mengatur serta mengurus urusan pemerintahan sendiri sesuai dengan aspirasi masyarakat lokal."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:43:37",
+      "status_verifikasi": "terverifikasi"
+    },
+    "8": {
+      "card": {
+        "judul": "Identifikasi 9 Isu Utama Otonomi Daerah Hasil Identifikasi Permasalahan Strategis",
+        "inti_pesan": "Hasil identifikasi permasalahan strategis berdasarkan rapat koordinasi dan sinkronisasi bersama pemerintah daerah.",
+        "poin": [
+          "Disharmoni Regulasi & Kewenangan",
+          "Sinkronisasi Perencanaan Lemah",
+          "Kapasitas Fiskal Terbatas",
+          "Ketidakadilan Fiskal (DBH)",
+          "Tata Kelola & SDM Timpang",
+          "Relasi Kepala Daerah & DPRD",
+          "Kerja Sama Antar Daerah",
+          "Obesitas Regulasi Daerah",
+          "Ketiadaan Aturan Pelaksana"
+        ],
+        "data": [
+          {
+            "nilai": "15,7",
+            "konteks": "Ranperda yang selaras dengan kebijakan nasional"
+          },
+          {
+            "nilai": "42000",
+            "konteks": "Regulasi"
+          },
+          {
+            "nilai": "16000",
+            "konteks": "Perda"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Tumpang tindih norma akibat perubahan UU sektoral (Cipta Kerja, HKPD, Minerba) dan penarikan kewenangan ke pusat yang membatasi inovasi daerah.",
+          "Mismatch antara perencanaan pusat dan daerah mengakibatkan inefisiensi.",
+          "Ketergantungan tinggi pada dana transfer pusat (TKD). Kontribusi PAD kecil dan struktur belanja didominasi belanja pegawai."
+        ]
+      },
+      "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '4200' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '1600' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '0' tidak ada di halaman/daftar"
+        }
+      ],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:43:43",
+      "status_verifikasi": "draft"
+    },
+    "9": {
+      "card": {
+        "judul": "Detail Isu Strategis Perubahan Regulasi Sektoral 01",
+        "inti_pesan": "Beberapa ketentuan dalam UU Nomor 23 Tahun 2014 telah mengalami perubahan atau penyesuaian melalui berbagai undang-undang sektoral baru.",
+        "poin": [
+          "UU 6/2023 Cipta Kerja",
+          "UU 1/2022 HKPD",
+          "UU 3/2020 Minerba",
+          "UU 17/2019 SDA",
+          "Putusan MK"
+        ],
+        "data": [
+          {
+            "nilai": "9",
+            "konteks": "Sumber: Analisis Regulasi & Masukan Pemerintah Daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Perubahan regulasi menimbulkan disharmoni dan ketidakjelasan pembagian urusan pemerintahan. Terdapat kecenderungan penarikan kewenangan daerah ke pusat pada sektor strategis yang membatasi ruang gerak daerah."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:43:50",
+      "status_verifikasi": "terverifikasi"
+    },
+    "10": {
+      "card": {
+        "judul": "Detail Isu Strategis Ketidaksinkronan Perencanaan & Penganggaran 02",
+        "inti_pesan": "Masih ditemukan ketidaksinkronan antara prioritas pembangunan nasional dengan program daerah.",
+        "poin": [
+          "Ketidaksinkronan antara perencanaan dan penganggaran pusat dengan daerah serta sistem pengawasan yang belum terintegrasi mengakibatkan inefisiensi pelaksanaan program pembangunan."
+        ],
+        "data": [
+          {
+            "nilai": "15,7%",
+            "konteks": "Hanya sebagian kecil Ranperda yang dinilai sesuai dengan arah kebijakan nasional berdasarkan data hasil evaluasi Kemendagri."
+          }
+        ],
+        "anomali": [
+          {
+            "jenis": "Ketidaksinkronan",
+            "deskripsi": "Antara prioritas pembangunan nasional dengan program daerah"
+          },
+          {
+            "jenis": "Keterbatasan koordinasi",
+            "deskripsi": "Keterbatasan mekanisme koordinasi serta belum terintegrasinya sistem pemantauan dan evaluasi (Monev) antarlevel pemerintahan."
+          }
+        ],
+        "confidence": 0.85,
+        "kutipan": [
+          "Hanya sebagian kecil Ranperda yang dinilai sesuai dengan arah kebijakan nasional berdasarkan data hasil evaluasi Kemendagri."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:43:56",
+      "status_verifikasi": "terverifikasi"
+    },
+    "11": {
+      "card": {
+        "judul": "Detail Isu Strategis Ketergantungan Tinggi pada Transfer ke Daerah (TKD) 03",
+        "inti_pesan": "Keterbatasan kapasitas fiskal dan kemandirian daerah",
+        "poin": [
+          "Mayoritas pendapatan daerah bersumber dari DAU, DAK, dan DBH",
+          "Kontribusi PAD masih relatif kecil",
+          "Belanja pegawai dan operasional dominasi APBD",
+          "Ketergantungan tinggi terhadap dana transfer",
+          "Kemampuan keuangan mandiri rendah"
+        ],
+        "data": [
+          {
+            "nilai": "~83%",
+            "konteks": "Proporsi TKD"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Sebagian besar daerah masih memiliki tingkat ketergantungan yang sangat tinggi terhadap dana transfer dari pusat, sementara kemampuan keuangan mandiri masih rendah."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:44:02",
+      "status_verifikasi": "terverifikasi"
+    },
+    "12": {
+      "card": {
+        "judul": "Detail Isu Strategis Basis Perhitungan DBH SDA 04",
+        "inti_pesan": "Perhitungan DBH saat ini lebih banyak didasarkan pada PNBP seperti royalti dan iuran tetap, bukan pada total nilai ekonomi dari aktivitas ekstraksi sumber daya alam.",
+        "poin": [
+          "Basis Perhitungan DBH SDA",
+          "Pajak Pusat Tak Terbagi",
+          "Domisili Kantor Pusat Perusahaan"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Perhitungan DBH saat ini lebih banyak didasarkan pada PNBP seperti royalti dan iuran tetap, bukan pada total nilai ekonomi dari aktivitas ekstraksi sumber daya alam."
+          },
+          {
+            "nilai": "2",
+            "konteks": "Sebagian besar penerimaan negara strategis seperti PPN, PPh Badan, dan Bea Keluar dari hasil bumi daerah tidak dibagi secara langsung kembali ke daerah penghasil."
+          },
+          {
+            "nilai": "4",
+            "konteks": "Banyak perusahaan besar yang beroperasi di daerah memiliki kantor pusat dan NPWP yang terdaftar di Jakarta, sehingga daerah operasi kehilangan potensi pajak daerah dan retribusi yang signifikan."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Mekanisme Dana Bagi Hasil (DBH) dinilai belum mencerminkan keadilan fiskal bagi daerah, terutama daerah penghasil sumber daya alam yang menanggung dampak lingkungan namun menerima bagi hasil yang minim."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:44:08",
+      "status_verifikasi": "terverifikasi"
+    },
+    "13": {
+      "card": {
+        "judul": "Detail Isu Strategis Kesenjangan Kapasitas Teknis 05",
+        "inti_pesan": "Beberapa daerah masih menghadapi keterbatasan kapasitas aparatur yang signifikan dalam bidang perencanaan pembangunan, pengelolaan keuangan daerah, serta pengawasan internal (APIP).",
+        "poin": [
+          "Kesenjangan Kapasitas Teknis",
+          "Digitalisasi Belum Optimal",
+          "Politisasi Birokrasi & Sistem Merit"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Kesenjangan Kapasitas Teknis"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Digitalisasi Belum Optimal"
+          },
+          {
+            "nilai": "5",
+            "konteks": "Politisasi Birokrasi & Sistem Merit"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Beberapa daerah masih menghadapi keterbatasan kapasitas aparatur yang signifikan dalam bidang perencanaan pembangunan, pengelolaan keuangan daerah, serta pengawasan internal (APIP).",
+          "Pemanfaatan teknologi informasi dalam penyelenggaraan pemerintahan daerah (SPBE) belum merata dan belum terintegrasi secara optimal untuk mendukung efisiensi layanan publik.",
+          "Masih adanya potensi politisasi birokrasi dan praktik patronase dalam pengisian jabatan. Penerapan sistem merit dalam manajemen Aparatur Sipil Negara (ASN) di daerah belum konsisten dan sering terganggu intervensi politik."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:44:14",
+      "status_verifikasi": "terverifikasi"
+    },
+    "14": {
+      "card": {
+        "judul": "Detail Isu Strategis Dinamika Politik Transaksional 06",
+        "inti_pesan": "Proses pembahasan kebijakan daerah dan anggaran sering menjadi ajang negosiasi kepentingan pragmatis, bukan fokus pada kebutuhan pembangunan daerah.",
+        "poin": [
+          "Dinamika Politik Transaksional",
+          "Fungsi Pengawasan DPRD Lemah",
+          "Praktik Patronase & Intervensi"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Proses pembahasan kebijakan daerah dan anggaran sering menjadi ajang negosiasi kepentingan pragmatis, bukan fokus pada kebutuhan pembangunan daerah."
+          },
+          {
+            "nilai": "4",
+            "konteks": "Fungsi kontrol DPRD terhadap kinerja kepala daerah belum maksimal. Pengawasan sering kali tumpul karena adanya kompromi politik atau justru digunakan sebagai alat tawar untuk kepentingan kelompok tertentu."
+          },
+          {
+            "nilai": "6",
+            "konteks": "Masih maraknya praktik patronase politik, seperti intervensi dalam penempatan jabatan strategis, alokasi proyek daerah, atau 'pokir' yang tidak sesuai prioritas pembangunan."
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Proses pembahasan kebijakan daerah dan anggaran (APBD) sering kali menjadi ajang negosiasi kepentingan pragmatis, bukan fokus pada kebutuhan pembangunan daerah. Hubungan bersifat 'saling menguntungkan' secara politik jangka pendek.",
+          "Fungsi kontrol DPRD terhadap kinerja kepala daerah belum maksimal. Pengawasan sering kali tumpul karena adanya kompromi politik atau justru digunakan sebagai alat tawar untuk kepentingan kelompok tertentu.",
+          "Masih maraknya praktik patronase politik, seperti intervensi dalam penempatan jabatan strategis, alokasi proyek daerah, atau 'pokir' (pokok pikiran) yang tidak sesuai prioritas pembangunan."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:44:26",
+      "status_verifikasi": "terverifikasi"
+    },
+    "15": {
+      "card": {
+        "judul": "Detail Isu Strategis Kolaborasi Lintas Wilayah Terbatas 07",
+        "inti_pesan": "Kolaborasi lintas wilayah dalam penyelesaian isu-isu strategis masih minim, dan peran provinsi belum optimal.",
+        "poin": [
+          "Kolaborasi lintas wilayah masih minim",
+          "Belum terbentuk mekanisme koordinasi KAD yang kuat",
+          "Peran provinsi belum optimal"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Kolaborasi lintas wilayah masih minim"
+          },
+          {
+            "nilai": "5",
+            "konteks": "Belum terbentuk mekanisme koordinasi KAD yang kuat"
+          },
+          {
+            "nilai": "16",
+            "konteks": "Peran provinsi belum optimal"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.9,
+        "kutipan": [
+          "Sinergi pembangunan lintas wilayah seringkali terhambat oleh ego sektoral, sementara peran provinsi sebagai koordinator belum berjalan maksimal."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:44:32",
+      "status_verifikasi": "terverifikasi"
+    },
+    "16": {
+      "card": {
+        "judul": "Detail Isu Strategis Beban Regulasi yang Tinggi 08",
+        "inti_pesan": "Jumlah regulasi yang sangat besar menimbulkan tantangan signifikan dalam proses harmonisasi dan sinkronisasi kebijakan.",
+        "poin": [
+          ">42.000 ~16.000 Total Regulasi di Indonesia Peraturan Daerah (Perda)",
+          "Hambatan Proses & Keterbatasan SDM"
+        ],
+        "data": [
+          {
+            "nilai": ">42.000",
+            "konteks": "Total Regulasi di Indonesia"
+          },
+          {
+            "nilai": "~16.000",
+            "konteks": "Peraturan Daerah (Perda)"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Proses pembentukan regulasi daerah dinilai terlalu panjang, birokratis, dan seringkali tumpang tindih."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:44:38",
+      "status_verifikasi": "terverifikasi"
+    },
+    "17": {
+      "card": {
+        "judul": "Detail Isu Strategis Aturan Turunan Belum Lengkap & Selaras 09",
+        "inti_pesan": "Ketidakefisienan dalam pengambilan keputusan strategis akibat ketidaklengkapan dan ketidaksinkronan regulasi teknis.",
+        "poin": [
+          "Kekosongan hukum teknis di lapangan",
+          "Perbedaan penafsiran kebijakan antar instansi dan daerah",
+          "Stagnasi program pembangunan"
+        ],
+        "data": [
+          {
+            "nilai": "1",
+            "konteks": "Pemda"
+          },
+          {
+            "nilai": "18",
+            "konteks": "Analisis Regulasi & Masukan Pemerintah Daerah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Banyak peraturan pelaksana (PP/Perpres/Permen) dari undang-undang utama belum diterbitkan atau disesuaikan, menciptakan kekosongan hukum teknis di lapangan.",
+          "Tanpa panduan teknis yang jelas, terjadi perbedaan penafsiran kebijakan antar instansi dan daerah. Hal ini menyebabkan ketidakefisienan dalam pengambilan keputusan strategis."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:44:45",
+      "status_verifikasi": "terverifikasi"
+    },
+    "18": {
+      "card": {
+        "judul": "Rekomendasi Revisi UU 23/2014 Pemda",
+        "inti_pesan": "Memastikan pengaturan desentralisasi yang seimbang sesuai amanat UUD 1945 (Pasal 18, 18A, 18B) untuk mendorong kemandirian daerah yang nyata dan bertanggung jawab.",
+        "poin": [
+          "Penguatan Prinsip Desentralisasi",
+          "Reformulasi Pembagian Urusan",
+          "Harmonisasi Regulasi Sektoral",
+          "Percepatan Aturan Pelaksana"
+        ],
+        "data": [
+          {
+            "nilai": "12",
+            "konteks": "Aspek strategis dalam penyempurnaan substansi"
+          },
+          {
+            "nilai": "1945",
+            "konteks": "Amanat UUD 1945 Pasal 18, 18A, 18B"
+          },
+          {
+            "nilai": "2014",
+            "konteks": "UU 23/2014"
+          },
+          {
+            "nilai": "2023",
+            "konteks": "UU 6/2023"
+          },
+          {
+            "nilai": "23",
+            "konteks": "UU 23/2014"
+          },
+          {
+            "nilai": "6",
+            "konteks": "UU 6/2023"
+          },
+          {
+            "nilai": "8",
+            "konteks": "Aspek strategis dalam penyempurnaan substansi"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Memastikan pengaturan desentralisasi yang seimbang sesuai amanat UUD 1945 (Pasal 18, 18A, 18B) untuk mendorong kemandirian daerah yang nyata dan bertanggung jawab."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:44:56",
+      "status_verifikasi": "terverifikasi"
+    },
+    "19": {
+      "card": {
+        "judul": "Isu Prioritas & Kajian Lanjutan",
+        "inti_pesan": "Isu Strategis yang Perlu Dikaji Lebih Lanjut",
+        "poin": [
+          "Kewenangan ASN Eselon II",
+          "Sentralisasi Kebijakan",
+          "Implikasi Pemisahan Pemilu",
+          "Over Kapasitas Belanja Pegawai"
+        ],
+        "data": [
+          {
+            "nilai": "0",
+            "konteks": "Kewenangan ASN Eselon II"
+          },
+          {
+            "nilai": "1",
+            "konteks": "Sentralisasi Kebijakan"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Implikasi Pemisahan Pemilu"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Over Kapasitas Belanja Pegawai"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.85,
+        "kutipan": [
+          "Wacana penarikan kewenangan pengangkatan dan pemindahan ASN eselon II ke atas oleh pemerintah pusat. Hal ini berpotensi mengurangi fleksibilitas daerah dalam manajemen SDM strategis namun bertujuan untuk meritokrasi.",
+          "Kecenderungan kebijakan yang kembali sentralistik (re-sentralisasi) pada beberapa sektor strategis, yang dinilai sebagai pelemahan semangat desentralisasi dan otonomi daerah yang telah berjalan.",
+          "Dampak Putusan Mahkamah Konstitusi terkait pemisahan penyelenggaraan Pemilu Nasional dan Pemilu Lokal (Pilkada) terhadap stabilitas pemerintahan daerah, masa jabatan kepala daerah, dan perencanaan pembangunan jangka menengah.",
+          "Masih tingginya proporsi belanja pegawai di banyak daerah yang melebihi batas 30% sesuai mandat UU HKPD. Kondisi ini mempersempit ruang fiskal untuk belanja publik dan infrastruktur layanan dasar."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:45:08",
+      "status_verifikasi": "terverifikasi"
+    },
+    "20": {
+      "card": {
+        "judul": "Strategi Tindak Lanjut Kemenko Polkam (Bagian 1) Strategi Implementasi Revisi UU Pemerintahan Daerah",
+        "inti_pesan": "Dua strategi utama untuk mendorong efektivitas proses revisi Undang-Undang Pemerintahan Daerah",
+        "poin": [
+          "Penguatan Kolaborasi Antar K/L",
+          "Mendorong Partisipasi Aktif Pemda"
+        ],
+        "data": [
+          {
+            "nilai": "0",
+            "konteks": "Penguatan Kolaborasi Antar K/L"
+          },
+          {
+            "nilai": "1",
+            "konteks": "Penguatan Kolaborasi Antar K/L"
+          },
+          {
+            "nilai": "0",
+            "konteks": "Mendorong Partisipasi Aktif Pemda"
+          },
+          {
+            "nilai": "2",
+            "konteks": "Mendorong Partisipasi Aktif Pemda"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Kemenko Polkam bersama Kementerian Dalam Negeri telah menginisiasi koordinasi dan kolaborasi untuk menghimpun masukan dari pemerintah daerah di berbagai wilayah sebagai bahan pengayaan substansi revisi UU Pemerintahan Daerah.",
+          "Pemerintah daerah perlu terus didorong untuk menyampaikan masukan tertulis terkait berbagai kendala implementasi UU Nomor 23 Tahun 2014, termasuk isu pembagian kewenangan, desentralisasi fiskal, pelayanan publik, serta dinamika tata kelola daerah."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:45:14",
+      "status_verifikasi": "terverifikasi"
+    },
+    "21": {
+      "card": {
+        "judul": "Strategi Tindak Lanjut Kemenko Polkam (Bagian 2) Strategi Pengawalan & Inisiatif Pemerintah",
+        "inti_pesan": "Dua strategi lanjutan untuk memastikan kelancaran dan kesuksesan proses revisi UU Pemerintahan Daerah",
+        "poin": [
+          "Penguatan Pengawalan Substansi Revisi",
+          "Mendorong Penguatan Inisiatif Pemerintah"
+        ],
+        "data": [
+          {
+            "nilai": "0",
+            "konteks": "Monitoring & Evaluasi"
+          },
+          {
+            "nilai": "3",
+            "konteks": "Penguatan Pengawalan Substansi Revisi"
+          },
+          {
+            "nilai": "0",
+            "konteks": "Monitoring & Evaluasi"
+          },
+          {
+            "nilai": "4",
+            "konteks": "Mendorong Penguatan Inisiatif Pemerintah"
+          }
+        ],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Kemenko Polkam telah menyusun sejumlah rekomendasi strategis terkait revisi UU Nomor 23 Tahun 2014 dan akan terus mengawal proses revisi sesuai mekanisme dan ketentuan peraturan perundang-undangan.",
+          "Apabila dipandang perlu dari sisi urgensi dan percepatan, mendukung pemerintah (dalam hal ini Kementerian Dalam Negeri) untuk menjadi inisiator pengusulan revisi UU Pemerintahan Daerah sebagai inisiatif pemerintah, mengingat saat ini revisi masih berada dalam usulan DPR melalui Prolegnas."
+        ]
+      },
+      "findings": [],
+      "engine": "qwen2.5-vl-7b (pilot)",
+      "endpoint": "qi2tml56v6cf1p",
+      "ts": "2026-10-24T09:45:20",
+      "status_verifikasi": "terverifikasi"
+    }
+  },
+  "seeds": [
+    {
+      "page": 3,
+      "archetype": "CHART",
+      "title_hint": "Fungsi Asdep Desentralisasi & Otonomi Daerah",
+      "text_chars": 969,
+      "numbers": [
+        "141",
+        "2014",
+        "2024",
+        "23",
+        "3",
+        "68"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU No. 23 Tahun 2014"
+        ],
+        "pasal": [
+          "Pasal 68"
+        ],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2024"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            622.5170288085938,
+            277.4830017089844,
+            997.4560546875,
+            577.4169921875
+          ],
+          "area_ratio": 0.217,
+          "aspect": 1.25,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            105.10900115966797,
+            163.13400268554688,
+            854.8159790039062,
+            253.81399536132812
+          ],
+          "area_ratio": 0.131,
+          "aspect": 8.268,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            105.10900115966797,
+            268.80999755859375,
+            854.8159790039062,
+            359.489990234375
+          ],
+          "area_ratio": 0.131,
+          "aspect": 8.268,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            105.10900115966797,
+            374.5989990234375,
+            854.8159790039062,
+            465.27899169921875
+          ],
+          "area_ratio": 0.131,
+          "aspect": 8.268,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 4,
+      "archetype": "CHART",
+      "title_hint": "**Otonomi Daerah dalam Astacita <span style=\"color:red\">Prioritas Nasional Nomor 7</span> \"Memperkua",
+      "text_chars": 526,
+      "numbers": [
+        "2014",
+        "23",
+        "4",
+        "7"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU No. 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            697.5499877929688,
+            277.4549865722656,
+            997.541015625,
+            577.4459838867188
+          ],
+          "area_ratio": 0.174,
+          "aspect": 1.0,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            60.09400177001953,
+            140.5989990234375,
+            899.8579711914062,
+            258.43499755859375
+          ],
+          "area_ratio": 0.191,
+          "aspect": 7.127,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            54.45399856567383,
+            306.93499755859375,
+            333.2130126953125,
+            439.4830017089844
+          ],
+          "area_ratio": 0.071,
+          "aspect": 2.103,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            340.7239990234375,
+            306.93499755859375,
+            619.4830322265625,
+            439.4830017089844
+          ],
+          "area_ratio": 0.071,
+          "aspect": 2.103,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            626.9949951171875,
+            306.93499755859375,
+            905.7540283203125,
+            439.4830017089844
+          ],
+          "area_ratio": 0.071,
+          "aspect": 2.103,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 5,
+      "archetype": "CHART",
+      "title_hint": "**Isu Strategis & Arah Kebijakan Isu Strategis Arah Kebijakan <span style=\"color:red\">Hubungan Pusat",
+      "text_chars": 1418,
+      "numbers": [
+        "17.04",
+        "2018",
+        "2024",
+        "2025",
+        "5",
+        "83"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2018",
+          "2024",
+          "2025"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            45.013999938964844,
+            132.94500732421875,
+            435.0050048828125,
+            210.1610107421875
+          ],
+          "area_ratio": 0.058,
+          "aspect": 5.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            45.013999938964844,
+            221.4420166015625,
+            435.0050048828125,
+            298.65802001953125
+          ],
+          "area_ratio": 0.058,
+          "aspect": 5.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            45.013999938964844,
+            309.99700927734375,
+            435.0050048828125,
+            387.2130126953125
+          ],
+          "area_ratio": 0.058,
+          "aspect": 5.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            45.013999938964844,
+            398.4939880371094,
+            435.0050048828125,
+            475.7099914550781
+          ],
+          "area_ratio": 0.058,
+          "aspect": 5.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            525.0330200195312,
+            132.94500732421875,
+            915.0240478515625,
+            210.1610107421875
+          ],
+          "area_ratio": 0.058,
+          "aspect": 5.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            525.0330200195312,
+            221.4420166015625,
+            915.0240478515625,
+            298.65802001953125
+          ],
+          "area_ratio": 0.058,
+          "aspect": 5.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            525.0330200195312,
+            309.99700927734375,
+            915.0240478515625,
+            387.2130126953125
+          ],
+          "area_ratio": 0.058,
+          "aspect": 5.051,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            525.0900268554688,
+            398.4939880371094,
+            914.967041015625,
+            492.57598876953125
+          ],
+          "area_ratio": 0.071,
+          "aspect": 4.144,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 6,
+      "archetype": "CHART",
+      "title_hint": "Evaluasi UU 23/2014 Evaluasi Pelaksanaan Otonomi Daerah",
+      "text_chars": 977,
+      "numbers": [
+        "1",
+        "10",
+        "2",
+        "2014",
+        "23",
+        "3",
+        "6",
+        "7"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            45.013999938964844,
+            212.93800354003906,
+            319.9460144042969,
+            464.9100036621094
+          ],
+          "area_ratio": 0.134,
+          "aspect": 1.091,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            342.510009765625,
+            212.93800354003906,
+            617.4420166015625,
+            464.9100036621094
+          ],
+          "area_ratio": 0.134,
+          "aspect": 1.091,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            640.0059814453125,
+            212.93800354003906,
+            914.93798828125,
+            464.9100036621094
+          ],
+          "area_ratio": 0.134,
+          "aspect": 1.091,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 7,
+      "archetype": "CHART",
+      "title_hint": "**Tujuan Otonomi Daerah Politik & Integrasi Layanan & Kesejahteraan 3. Mendekatkan Pelayanan Publik*",
+      "text_chars": 978,
+      "numbers": [
+        "1",
+        "2",
+        "23",
+        "3",
+        "4",
+        "7",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            45.07099914550781,
+            150.7460174560547,
+            434.947998046875,
+            285.08001708984375
+          ],
+          "area_ratio": 0.101,
+          "aspect": 2.902,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            45.07099914550781,
+            300.07501220703125,
+            434.947998046875,
+            434.40899658203125
+          ],
+          "area_ratio": 0.101,
+          "aspect": 2.902,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            525.0330200195312,
+            150.74600219726562,
+            915.0240478515625,
+            265.9179992675781
+          ],
+          "area_ratio": 0.087,
+          "aspect": 3.386,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            525.0900268554688,
+            280.91302490234375,
+            914.967041015625,
+            415.24700927734375
+          ],
+          "area_ratio": 0.101,
+          "aspect": 2.902,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 8,
+      "archetype": "CHART",
+      "title_hint": "Identifikasi 9 Isu Utama Otonomi Daerah Hasil Identifikasi Permasalahan Strategis",
+      "text_chars": 1779,
+      "numbers": [
+        "1",
+        "15.7",
+        "16000",
+        "2",
+        "2014",
+        "23",
+        "3",
+        "4",
+        "42000",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            40.98899841308594,
+            136.31900024414062,
+            331.76702880859375,
+            256.8760070800781
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            334.7430114746094,
+            136.31900024414062,
+            625.52099609375,
+            256.8760070800781
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            628.4979858398438,
+            136.31900024414062,
+            919.2760009765625,
+            256.8760070800781
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            40.98899841308594,
+            260.0789794921875,
+            331.76702880859375,
+            380.635986328125
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            334.7430114746094,
+            260.0789794921875,
+            625.52099609375,
+            380.635986328125
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            628.4979858398438,
+            260.0789794921875,
+            919.2760009765625,
+            380.635986328125
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            40.98899841308594,
+            383.86798095703125,
+            331.76702880859375,
+            504.42498779296875
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            334.7430114746094,
+            383.86798095703125,
+            625.52099609375,
+            504.42498779296875
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            628.4979858398438,
+            383.86798095703125,
+            919.2760009765625,
+            504.42498779296875
+          ],
+          "area_ratio": 0.068,
+          "aspect": 2.412,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 9,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Perubahan Regulasi Sektoral 01",
+      "text_chars": 1056,
+      "numbers": [
+        "1",
+        "10",
+        "17",
+        "2014",
+        "2019",
+        "2020",
+        "2022",
+        "2023",
+        "23",
+        "3",
+        "6",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU Nomor 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2019",
+          "2020",
+          "2022",
+          "2023"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            83.45199584960938,
+            318.52899169921875,
+            487.9840087890625
+          ],
+          "area_ratio": 0.222,
+          "aspect": 0.703,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.6059875488281,
+            97.45500946044922,
+            914.967041015625,
+            220.39401245117188
+          ],
+          "area_ratio": 0.137,
+          "aspect": 4.696,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            239.21600341796875,
+            914.9949951171875,
+            347.5559997558594
+          ],
+          "area_ratio": 0.121,
+          "aspect": 5.33,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            83.5,
+            318.5,
+            488.0
+          ],
+          "callout_bbox": [
+            45.0,
+            520.2,
+            917.8,
+            530.7
+          ],
+          "side": "bawah",
+          "gap": 32.3,
+          "callout_excerpt": "Sumber: Analisis Regulasi & Masukan Pemerintah Daerah10"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 10,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Ketidaksinkronan Perencanaan & Penganggaran 02",
+      "text_chars": 1232,
+      "numbers": [
+        "0",
+        "1",
+        "11",
+        "15.7",
+        "2"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            76.05401611328125,
+            318.52899169921875,
+            491.8110046386719
+          ],
+          "area_ratio": 0.228,
+          "aspect": 0.684,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            90.05699157714844,
+            914.9949951171875,
+            183.76998901367188
+          ],
+          "area_ratio": 0.104,
+          "aspect": 6.162,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            198.82200622558594,
+            914.9949951171875,
+            292.5350036621094
+          ],
+          "area_ratio": 0.104,
+          "aspect": 6.162,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            76.1,
+            318.5,
+            491.8
+          ],
+          "callout_bbox": [
+            45.0,
+            522.0,
+            920.4,
+            532.5
+          ],
+          "side": "bawah",
+          "gap": 30.2,
+          "callout_excerpt": "Sumber: Hasil Evaluasi Kemendagri & Identifikasi Rakor11"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 11,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Ketergantungan Tinggi pada Transfer ke Daerah (TKD) 03",
+      "text_chars": 1178,
+      "numbers": [
+        "1",
+        "12",
+        "3",
+        "83"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            65.7919921875,
+            318.52899169921875,
+            496.54498291015625
+          ],
+          "area_ratio": 0.236,
+          "aspect": 0.661,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.54998779296875,
+            79.822998046875,
+            915.0239868164062,
+            247.03900146484375
+          ],
+          "area_ratio": 0.186,
+          "aspect": 3.453,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            262.0630187988281,
+            914.9949951171875,
+            370.40301513671875
+          ],
+          "area_ratio": 0.121,
+          "aspect": 5.33,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            65.8,
+            318.5,
+            496.5
+          ],
+          "callout_bbox": [
+            45.0,
+            524.4,
+            918.6,
+            534.8
+          ],
+          "side": "bawah",
+          "gap": 27.8,
+          "callout_excerpt": "Sumber: Analisis Data Keuangan Daerah & Evaluasi Kemendagri12"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 12,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Basis Perhitungan DBH SDA 04",
+      "text_chars": 1241,
+      "numbers": [
+        "1",
+        "13",
+        "2",
+        "4"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            79.822998046875,
+            318.52899169921875,
+            489.5429992675781
+          ],
+          "area_ratio": 0.225,
+          "aspect": 0.694,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            93.85600280761719,
+            914.9949951171875,
+            187.56900024414062
+          ],
+          "area_ratio": 0.104,
+          "aspect": 6.162,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.635009765625,
+            202.64898681640625,
+            914.9390258789062,
+            280.60198974609375
+          ],
+          "area_ratio": 0.087,
+          "aspect": 7.406,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.635009765625,
+            295.59698486328125,
+            914.9390258789062,
+            373.54998779296875
+          ],
+          "area_ratio": 0.087,
+          "aspect": 7.406,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            79.8,
+            318.5,
+            489.5
+          ],
+          "callout_bbox": [
+            349.5,
+            434.8,
+            878.1,
+            458.4
+          ],
+          "side": "kanan",
+          "gap": 30.9,
+          "callout_excerpt": "Diperlukan reformulasi kebijakan DBH yang lebih adil dengan memperluas basis bagi hasil dan mempertimbangkan eksternalit"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 13,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Kesenjangan Kapasitas Teknis 05",
+      "text_chars": 1221,
+      "numbers": [
+        "1",
+        "14",
+        "3",
+        "5"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            73.218994140625,
+            318.52899169921875,
+            492.7179870605469
+          ],
+          "area_ratio": 0.23,
+          "aspect": 0.678,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            87.22201538085938,
+            914.9949951171875,
+            171.95001220703125
+          ],
+          "area_ratio": 0.094,
+          "aspect": 6.815,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            186.94400024414062,
+            914.9949951171875,
+            271.6719970703125
+          ],
+          "area_ratio": 0.094,
+          "aspect": 6.815,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.54998779296875,
+            286.75299072265625,
+            915.0239868164062,
+            387.2409973144531
+          ],
+          "area_ratio": 0.112,
+          "aspect": 5.747,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            73.2,
+            318.5,
+            492.7
+          ],
+          "callout_bbox": [
+            45.0,
+            522.6,
+            917.7,
+            533.1
+          ],
+          "side": "bawah",
+          "gap": 29.9,
+          "callout_excerpt": "Sumber: Identifikasi Permasalahan Kapasitas Daerah14"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 14,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Dinamika Politik Transaksional 06",
+      "text_chars": 1307,
+      "numbers": [
+        "1",
+        "15",
+        "4",
+        "6"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            54.907012939453125,
+            318.52899169921875,
+            516.3870239257812
+          ],
+          "area_ratio": 0.253,
+          "aspect": 0.617,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.54998779296875,
+            68.9389877319336,
+            915.0239868164062,
+            172.79998779296875
+          ],
+          "area_ratio": 0.116,
+          "aspect": 5.56,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.54998779296875,
+            187.82400512695312,
+            915.0239868164062,
+            291.68499755859375
+          ],
+          "area_ratio": 0.116,
+          "aspect": 5.56,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.54998779296875,
+            306.6809997558594,
+            915.0239868164062,
+            410.5419921875
+          ],
+          "area_ratio": 0.116,
+          "aspect": 5.56,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            54.9,
+            318.5,
+            516.4
+          ],
+          "callout_bbox": [
+            45.0,
+            524.1,
+            918.6,
+            534.6
+          ],
+          "side": "bawah",
+          "gap": 7.7,
+          "callout_excerpt": "Sumber: Evaluasi Hubungan Eksekutif-Legislatif Daerah15"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 15,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Kolaborasi Lintas Wilayah Terbatas 07",
+      "text_chars": 1082,
+      "numbers": [
+        "1",
+        "16",
+        "5",
+        "7"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            83.45199584960938,
+            318.52899169921875,
+            487.9840087890625
+          ],
+          "area_ratio": 0.222,
+          "aspect": 0.703,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            97.45501708984375,
+            914.9949951171875,
+            205.79501342773438
+          ],
+          "area_ratio": 0.121,
+          "aspect": 5.33,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            224.61700439453125,
+            914.9949951171875,
+            332.9570007324219
+          ],
+          "area_ratio": 0.121,
+          "aspect": 5.33,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            83.5,
+            318.5,
+            488.0
+          ],
+          "callout_bbox": [
+            45.0,
+            520.2,
+            918.2,
+            530.7
+          ],
+          "side": "bawah",
+          "gap": 32.3,
+          "callout_excerpt": "Sumber: Evaluasi Kerja Sama Daerah & Peran GWPP16"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 16,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Beban Regulasi yang Tinggi 08",
+      "text_chars": 1081,
+      "numbers": [
+        "1",
+        "16000",
+        "17",
+        "42000",
+        "6",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            55.04901123046875,
+            318.52899169921875,
+            501.56201171875
+          ],
+          "area_ratio": 0.245,
+          "aspect": 0.637,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.54998779296875,
+            69.08099365234375,
+            915.0239868164062,
+            244.60198974609375
+          ],
+          "area_ratio": 0.196,
+          "aspect": 3.29,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.5780029296875,
+            263.3390197753906,
+            914.9949951171875,
+            371.67901611328125
+          ],
+          "area_ratio": 0.121,
+          "aspect": 5.33,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            55.0,
+            318.5,
+            501.6
+          ],
+          "callout_bbox": [
+            45.0,
+            526.9,
+            918.4,
+            537.4
+          ],
+          "side": "bawah",
+          "gap": 25.3,
+          "callout_excerpt": "Sumber: Analisis Regulasi & Masukan Pemerintah Daerah17"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 17,
+      "archetype": "CHART",
+      "title_hint": "Detail Isu Strategis Aturan Turunan Belum Lengkap & Selaras 09",
+      "text_chars": 990,
+      "numbers": [
+        "1",
+        "18",
+        "2014",
+        "2023",
+        "23",
+        "6",
+        "7",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2023"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            34.01599884033203,
+            83.45199584960938,
+            318.52899169921875,
+            487.9840087890625
+          ],
+          "area_ratio": 0.222,
+          "aspect": 0.703,
+          "kind": "embedded_scan"
+        },
+        {
+          "bbox": [
+            337.6059875488281,
+            97.45500946044922,
+            914.967041015625,
+            220.39401245117188
+          ],
+          "area_ratio": 0.137,
+          "aspect": 4.696,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            337.54998779296875,
+            239.21600341796875,
+            915.0239868164062,
+            330.69000244140625
+          ],
+          "area_ratio": 0.102,
+          "aspect": 6.313,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [
+        {
+          "image_bbox": [
+            34.0,
+            83.5,
+            318.5,
+            488.0
+          ],
+          "callout_bbox": [
+            45.0,
+            520.2,
+            918.0,
+            530.7
+          ],
+          "side": "bawah",
+          "gap": 32.3,
+          "callout_excerpt": "Sumber: Analisis Regulasi & Masukan Pemerintah Daerah18"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "page": 18,
+      "archetype": "CHART",
+      "title_hint": "Rekomendasi Revisi UU 23/2014 Pemda Penguatan Prinsip Desentralisasi Reformulasi Pembagian Urusan",
+      "text_chars": 1071,
+      "numbers": [
+        "1",
+        "12",
+        "18",
+        "1945",
+        "2014",
+        "2023",
+        "23",
+        "6",
+        "8"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [
+          "Pasal 18"
+        ],
+        "document": [],
+        "temporal": [
+          "1945",
+          "2014",
+          "2023"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            39.99700164794922,
+            86.45700073242188,
+            476.0220031738281,
+            200.01300048828125
+          ],
+          "area_ratio": 0.096,
+          "aspect": 3.84,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            484.3559875488281,
+            86.45700073242188,
+            920.3809814453125,
+            200.01300048828125
+          ],
+          "area_ratio": 0.096,
+          "aspect": 3.84,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            39.99700164794922,
+            208.71499633789062,
+            476.0220031738281,
+            322.27099609375
+          ],
+          "area_ratio": 0.096,
+          "aspect": 3.84,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            484.3559875488281,
+            208.71499633789062,
+            920.3809814453125,
+            322.27099609375
+          ],
+          "area_ratio": 0.096,
+          "aspect": 3.84,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            39.51499938964844,
+            341.6880187988281,
+            920.4949951171875,
+            516.926025390625
+          ],
+          "area_ratio": 0.298,
+          "aspect": 5.027,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 19,
+      "archetype": "CHART",
+      "title_hint": "Isu Prioritas & Kajian Lanjutan <span style=\"color:red\">Isu Strategis yang Perlu Dikaji Lebih Lanjut",
+      "text_chars": 1342,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "20",
+        "3",
+        "30",
+        "4",
+        "9"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [],
+        "pasal": [],
+        "document": [],
+        "temporal": []
+      },
+      "images": [
+        {
+          "bbox": [
+            33.98699951171875,
+            121.43600463867188,
+            482.031005859375,
+            327.2030029296875
+          ],
+          "area_ratio": 0.178,
+          "aspect": 2.177,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            478.34600830078125,
+            121.43600463867188,
+            926.3900146484375,
+            327.2030029296875
+          ],
+          "area_ratio": 0.178,
+          "aspect": 2.177,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            33.98699951171875,
+            323.2630310058594,
+            482.031005859375,
+            529.030029296875
+          ],
+          "area_ratio": 0.178,
+          "aspect": 2.177,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            478.34600830078125,
+            323.2630310058594,
+            926.3900146484375,
+            529.030029296875
+          ],
+          "area_ratio": 0.178,
+          "aspect": 2.177,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 20,
+      "archetype": "CHART",
+      "title_hint": "Strategi Tindak Lanjut Kemenko Polkam (Bagian 1) Strategi Implementasi Revisi UU Pemerintahan Daerah",
+      "text_chars": 1177,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "20",
+        "2014",
+        "2024",
+        "23",
+        "3"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU Nomor 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2024"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            33.47700119018555,
+            167.697998046875,
+            480.21697998046875,
+            484.69598388671875
+          ],
+          "area_ratio": 0.273,
+          "aspect": 1.409,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            479.7070007324219,
+            167.697998046875,
+            926.447021484375,
+            484.69598388671875
+          ],
+          "area_ratio": 0.273,
+          "aspect": 1.409,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    },
+    {
+      "page": 21,
+      "archetype": "CHART",
+      "title_hint": "Strategi Tindak Lanjut Kemenko Polkam (Bagian 2) Strategi Pengawalan & Inisiatif Pemerintah",
+      "text_chars": 1369,
+      "numbers": [
+        "0",
+        "1",
+        "2",
+        "20",
+        "2014",
+        "2024",
+        "23",
+        "3",
+        "4"
+      ],
+      "list_lengths": [],
+      "refs": {
+        "legal": [
+          "UU Nomor 23 Tahun 2014"
+        ],
+        "pasal": [],
+        "document": [],
+        "temporal": [
+          "2014",
+          "2024"
+        ]
+      },
+      "images": [
+        {
+          "bbox": [
+            33.50600051879883,
+            141.56301879882812,
+            482.5420227050781,
+            494.5610046386719
+          ],
+          "area_ratio": 0.306,
+          "aspect": 1.272,
+          "kind": "figure"
+        },
+        {
+          "bbox": [
+            477.864990234375,
+            141.56301879882812,
+            926.9010009765625,
+            494.5610046386719
+          ],
+          "area_ratio": 0.306,
+          "aspect": 1.272,
+          "kind": "figure"
+        }
+      ],
+      "pairs": [],
+      "anomalies": []
+    }
+  ]
+}
