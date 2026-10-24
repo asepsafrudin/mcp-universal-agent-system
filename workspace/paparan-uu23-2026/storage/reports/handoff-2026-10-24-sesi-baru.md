@@ -4,9 +4,9 @@ Tanggal: 2026-10-24
 Proyek: `/home/aseps/MCP/workspace/paparan-uu23-2026`
 Cabang: `task-136-rotasi-purge-kredensial-ltm-publik`
 Status: pekerjaan belum di-commit; tidak ada proses latar berjalan.
-Langkah A–F, Fase 2b, dan housekeeping (H) **selesai** 2026-10-24.
-Sisa: Langkah G + impor pasal-level UU 6/2023/1/2026/9/2015
-(lihat `reference-triage.md` §8–§13).
+Langkah A–G, Fase 2b, dan housekeeping (H) **selesai** 2026-10-24.
+Sisa: impor pasal-level UU 6/2023/1/2026/9/2015 (opsional) dan L4 (di luar lingkup).
+Rincian: `reference-triage.md` §8–§13 dan `resolusi-konflik-angka.md`.
 
 ## Ringkasan keadaan sekarang
 
@@ -199,10 +199,19 @@ Tes: `pytest` **141 passed** (2 tes wiring: konteks halaman dan errata kartu).
 - Pemindaian rujukan tetap 565 sitasi / 50 temuan; tes **160 passed**.
 - Rincian: `reference-triage.md` §13.
 
-### Langkah G — konflik sintesis
+### Langkah G — SELESAI 2026-10-24 (resolusi konflik angka)
 
-Masih C/X: 40 vs 38 institusi; 50% vs 70% APBD ASN; kemiskinan 45% vs 8,47%;
-daftar pasal MK.
+- **40 vs 38 institusi:** 38 institusi (23 K/L + 15 Pemda); 2 UKE I menambah menjadi
+  40 entri. Bukan kontradiksi.
+- **APBD 50% vs 70%:** beda cakupan — 50% gaji ASN saja, 70% gaji + overhead.
+- **Kemiskinan 45% vs 8,47%:** “45” adalah tick sumbu Y grafik (X); nilai sah 8,47%
+  (2025, FG hlm 24).
+- **Daftar pasal MK:** diverifikasi ke salinan resmi. Koreksi: 7/2015 adalah **MK**
+  (Pasal 158 ayat (1) huruf c); 31/2022 menyangkut Pasal **112** ayat (4), bukan 122;
+  amar 137/2015 dan 56/2016 dirinci. Amar 88/2023 dan tahapan 135/2024 belum dikutip
+  lengkap.
+- Log bukti: `storage/reports/resolusi-konflik-angka.md`; sintesis §4, §7, §11–§13
+  diperbarui.
 
 ### Langkah H — SELESAI 2026-10-24 (housekeeping)
 
