@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-22T12:19:55+07:00",
+  "last_updated": "2026-10-24T13:01:12+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -205,6 +205,30 @@
       "title": "TASK-263: Rapikan Naskah Matriks — Reflow, Hierarki, dan Hanging Indent",
       "file": "tasks/01_active/TASK-263-rapikan-naskah-hierarki-html.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-267",
+      "title": "TASK-267: Hardening Header, Rate Limit & Observabilitas",
+      "file": "tasks/01_active/TASK-267-hardening-observabilitas-uu23.md",
+      "progress": "header/rate/robots selesai; alert menunggu D4/D5"
+    },
+    {
+      "id": "TASK-269",
+      "title": "TASK-269: Bahan Pendanaan: Narasi Nilai & Bukti (Vendor-Neutral)",
+      "file": "tasks/01_active/TASK-269-bahan-pendanaan-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-270",
+      "title": "TASK-270: Runbook Take-Down & Bukti Pelaksanaan",
+      "file": "tasks/01_active/TASK-270-runbook-take-down-uu23.md",
+      "progress": "runbook+timer; drill pending"
+    },
+    {
+      "id": "TASK-276",
+      "title": "TASK-276: Mekanisme Validasi Rujukan Hukum UU 23/2014",
+      "file": "tasks/01_active/TASK-276-mekanisme-validasi-rujukan-uu23.md",
+      "progress": "fase 1–3 selesai; fase 2b & 4 (graf/katalog) pending"
     }
   ],
   "backlog_tasks": [
@@ -1241,6 +1265,60 @@
       "title": "TASK-235: Normalisasi 16 Residual Baseline Relasional UU 23/2014 (Flag `kosong`, D/3–D/4, Order-Only)",
       "file": "tasks/02_completed/TASK-235-normalisasi-residual-baseline-relasional-uu23.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-268",
+      "title": "TASK-268: Dokumentasi Resmi: Spesifikasi, Alur Kerja, Kesiapan Audit Forensik",
+      "file": "tasks/02_completed/TASK-268-dokumentasi-resmi-uu23.md",
+      "progress": "3 dokumen"
+    },
+    {
+      "id": "TASK-264",
+      "title": "TASK-264: Audit PII & Kesiapan Publik Pra-Eksposur",
+      "file": "tasks/02_completed/TASK-264-audit-pra-publikasi-uu23.md",
+      "progress": "1 tinggi, 3 rendah"
+    },
+    {
+      "id": "TASK-272",
+      "title": "TASK-272: Netralisasi Tautan & Fragmen NIP pada HTML Publik",
+      "file": "tasks/02_completed/TASK-272-netralisasi-tautan-html-publik.md",
+      "progress": "1.011 tautan, 1 NIP"
+    },
+    {
+      "id": "TASK-271",
+      "title": "TASK-271: Sinkronisasi strict-presentasi Setelah Pemecahan KL-17-002",
+      "file": "tasks/02_completed/TASK-271-sinkronisasi-strict-presentasi-uu23.md",
+      "progress": "769 baris, 21 KL-17"
+    },
+    {
+      "id": "TASK-265",
+      "title": "TASK-265: Pemisahan Rute Publik dan Internal",
+      "file": "tasks/02_completed/TASK-265-pemisahan-rute-publik-internal-uu23.md",
+      "progress": "opsi A, 21/21 rute"
+    },
+    {
+      "id": "TASK-266",
+      "title": "TASK-266: Operasional Service & Transport TLS",
+      "file": "tasks/02_completed/TASK-266-operasional-transport-uu23.md",
+      "progress": "aktif OTP Gmail; take-down 2026-10-24 11:16"
+    },
+    {
+      "id": "TASK-273",
+      "title": "TASK-273: Akses Web Berbasis Nomor HP + OTP Satria (Registrasi NIP/Nama)",
+      "file": "tasks/02_completed/TASK-273-akses-web-satria-otp-uu23.md",
+      "progress": "aktif; uji nyata + hotfix normalisasi nomor"
+    },
+    {
+      "id": "TASK-274",
+      "title": "TASK-274: Pelengkapan Registry Hukum — UU 1/2022 (HKPD) & UUD 1945",
+      "file": "tasks/02_completed/TASK-274-pelengkapan-registry-hukum-uu23.md",
+      "progress": "selesai 2026-10-23"
+    },
+    {
+      "id": "TASK-275",
+      "title": "TASK-275: Produksi Agent Skill `legal-source-registry`",
+      "file": "tasks/02_completed/TASK-275-produksi-skill-legal-source-registry.md",
+      "progress": "selesai 2026-10-24 (fase 0–6)"
     }
   ],
   "archived_tasks": [
