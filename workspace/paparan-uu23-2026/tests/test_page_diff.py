@@ -1,0 +1,58 @@
+import build_page_diff_html as bd
+
+
+def test_clean_display_text_membuang_tag_inline():
+    text = 'A <span style="color:red">B</span><br>C &amp; D'
+    assert bd.clean_display_text(text) == "A B\nC & D"
+
+
+def test_clean_display_text_membuang_script_dan_komentar():
+    text = "awal <script>x()</script><!-- catatan -->akhir"
+    assert " ".join(bd.clean_display_text(text).split()) == "awal akhir"
+
+
+def test_clean_display_text_mempertahankan_perbandingan():
+    assert bd.clean_display_text("jika a < b dan c > d") == "jika a < b dan c > d"
+
+
+def test_clean_display_text_membuang_bold_lintas_baris():
+    text = "**Indikator PP\n1. Satu\n2. Dua**"
+    cleaned = bd.clean_display_text(text)
+    assert "**" not in cleaned
+    assert "Indikator PP" in cleaned and "2. Dua" in cleaned
+
+
+def test_segment_pages_mendukung_penanda_pdf_dan_slide():
+    pdf = "<!-- halaman 1 -->\nalpha\n<!-- halaman 2 -->\nbeta"
+    assert bd.segment_pages(pdf) == {1: "alpha", 2: "beta"}
+    slides = "## Slide 1\ngamma\n## Slide 2\ndelta"
+    assert bd.segment_pages(slides) == {1: "gamma", 2: "delta"}
+
+
+def test_render_findings_memuat_filter_snippet_dan_sorotan():
+    html = bd.render_findings([{
+        "severity": "warning", "code": "PASAL_DICABUT", "message": "pesan",
+        "origin": "kartu", "raw": "Pasal 1", "snippet": "konteks halaman",
+    }])
+    assert "data-severity='warning'" in html
+    assert "data-origin='kartu'" in html
+    assert 'data-highlight="Pasal 1"' in html
+    assert "konteks halaman" in html
+
+
+def test_page_chips_menautkan_halaman_bermasalah():
+    chips = bd.page_chips({
+        "slug": "dok", "issue_pages": [2], "page_levels": {2: "error"},
+        "weak_pages": [3], "ocr_pages": [4], "vision_pages": [],
+    })
+    assert "dok.html#pg2" in chips and "chip error" in chips
+    assert "dok.html#pg3" in chips and "chip warn" in chips
+    assert "dok.html#pg4" in chips and "chip info" in chips
+
+
+def test_render_card_membersihkan_tag_bocor():
+    html = bd.render_card({"card": {"judul": 'A <span style="color:red">B</span>',
+                                    "kutipan": ['<span style="color:red">kutipan</span>']}})
+    assert "&lt;span" not in html
+    assert "color:red" not in html
+    assert "A B" in html and "kutipan" in html

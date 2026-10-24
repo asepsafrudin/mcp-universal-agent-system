@@ -276,13 +276,38 @@ terhadap PPTX. Nomor slide = nomor halaman pada dokumen terkonversi.
 Keuntungan: penanda halaman, deteksi tabel (PyMuPDF), deteksi halaman gambar, dan cakupan
 halaman kini seragam untuk 17 dokumen; `build_page_diff_html.py` pun tidak perlu soffice lagi.
 
-## Diff per halaman (verifikasi manual)
+## Diff per halaman (alat review visual)
 
-`scripts/build_page_diff_html.py` menghasilkan satu halaman per dokumen di `storage/diff/`:
-**kiri** gambar halaman/slide sumber, **kanan** teks hasil ekstraksi yang diatribusikan ke
-halaman itu (dari `storage/normalized/`, dipotong memakai penanda `<!-- halaman N -->`).
-Halaman yang hanya berupa gambar menampilkan teks OCR/Vision berlabel "belum diverifikasi".
+`scripts/build_page_diff_html.py` menghasilkan `storage/diff/index.html` + satu halaman
+per dokumen. Setiap halaman memuat:
+
+- **kiri**: citra halaman/slide sumber (lazy-load, zoom, buka ukuran penuh);
+- **kanan**: tab **Teks ekstraksi**, **Kartu L3**, dan **Temuan** (rujukan + gerbang kartu,
+  sudah dideduplikasi);
+- **kepala halaman**: jumlah temuan, arketipe, kata/karakter, penanda cakupan lemah;
+- **teks bersih**: tag inline bocor (`<span style="color:red">`, `<br>`, `<div>`, dst.)
+  dan penanda bold lintas-baris dibuang untuk tampilan, `<br>` menjadi baris baru;
+  data ekstraksi/kartu tidak diubah;
+- **kontrol**: pilih dokumen, lompat halaman, prev/next, filter “hanya bertemuan”,
+  pintasan `←` `→` dan `f`; filter temuan (severity + asal halaman/kartu);
+- **temuan actionable**: snippet konteks, tombol **“Sorot di teks”** yang menyorot
+  sitasi di tab teks, dan asal temuan (halaman vs kartu);
+- **indeks**: chip halaman “perlu dilihat” (temuan/cakupan lemah/OCR/vision) yang
+  menaut langsung ke `#pgN`, plus sortir warning/halaman/cakupan.
+
+`index.html` memberi ringkasan 17 dokumen (halaman, verdict, E/W/I, cakupan, halaman lemah,
+OCR/Vision) dengan filter pencarian, verdict, temuan, dan cakupan lemah. Halaman tanpa layer
+teks menampilkan OCR/Vision berlabel “belum diverifikasi manusia”; teks dicari di kedua
+bucket (`pdf_pages` dan `slides`) sehingga dokumen PPTX tetap menampilkan OCR meski citranya
+berasal dari PDF pasangan.
+
+Gunakan `--reuse-images` untuk membangun ulang HTML tanpa merender ulang PNG.
+Untuk dokumen PPTX, bila ada **PDF pasangan bernama sama** di folder sumber, diff memakai
+PDF itu sebagai citra (hasil ekspor PowerPoint lebih rapi daripada konversi soffice).
+Pipeline tetap **17 dokumen**: PDF pasangan diabaikan `discover_sources`.
 Gambar disimpan di `storage/diff/<slug>/pNNN.png` (110 dpi). Total ±118 MB.
+Aset tampilan: `storage/diff/_assets/{style.css,app.js}`; catatan desain:
+`docs/design-review-diff.md`.
 
 ## Normalisasi struktur (point 2)
 

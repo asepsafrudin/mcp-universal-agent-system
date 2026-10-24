@@ -25,6 +25,8 @@ kebijakan; analisis yuridis berada di `workspace/evaluasi-uu23-2014`.
 
 - Sumber dibaca dari symlink `workspace/bahan-paparan-uu23` → folder Downloads pengguna.
 - Berkas sumber **tidak boleh** disalin, diubah, atau dihapus. Hanya dibaca.
+- PDF yang berpasangan nama dengan PPTX di folder sumber hanya dipakai untuk **tampilan
+  diff**; pipeline tetap memproses 17 berkas (PPTX sebagai sumber resmi).
 - Symlink bersifat sementara; hapus pada akhir pekerjaan bila diminta.
 
 ## Perintah kanonik
@@ -49,7 +51,7 @@ $V scripts/build_l3_digest.py                   # digest L3 (status terverifikas
 $V scripts/build_number_review.py               # antrean review angka L3 (report-only)
 $V scripts/build_index.py               # INDEX.md + indeks per dokumen (dari normalized)
 $V scripts/verify_output.py             # verifikasi silang manifest/INDEX/verdict
-$V scripts/build_page_diff_html.py      # diff per halaman (storage/diff/)
+$V scripts/build_page_diff_html.py      # alat review visual (storage/diff/index.html)
 $V -m pytest tests -q                   # unit test
 make -C /home/aseps/MCP legal-registry-check  # paket skill + spec + registry + test
 make -C /home/aseps/MCP reference-check       # audit rujukan L0/L3 (report-only)
