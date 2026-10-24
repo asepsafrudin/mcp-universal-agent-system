@@ -293,7 +293,14 @@ per dokumen. Setiap halaman memuat:
 - **temuan actionable**: snippet konteks, tombol **“Sorot di teks”** yang menyorot
   sitasi di tab teks, dan asal temuan (halaman vs kartu);
 - **indeks**: chip halaman “perlu dilihat” (temuan/cakupan lemah/OCR/vision) yang
-  menaut langsung ke `#pgN`, plus sortir warning/halaman/cakupan.
+  menaut langsung ke `#pgN`, plus sortir warning/halaman/cakupan;
+- **Beda token**: tab per halaman yang membandingkan token teks sumber (baseline PDF/PPTX)
+  dengan teks ekstraksi — persentase cakupan, daftar token hilang/tambahan, dan teks
+  baseline lengkap;
+- **riwayat perbaikan kutipan**: tab Kartu menampilkan `kutipan_perbaikan`
+  (asli → verbatim + skor kemiripan);
+- **aksesibilitas**: skip link, tab `aria-controls`/`aria-labelledby` dengan navigasi
+  panah, fokus terlihat, dan `prefers-reduced-motion`.
 
 `index.html` memberi ringkasan 17 dokumen (halaman, verdict, E/W/I, cakupan, halaman lemah,
 OCR/Vision) dengan filter pencarian, verdict, temuan, dan cakupan lemah. Halaman tanpa layer
@@ -302,6 +309,8 @@ bucket (`pdf_pages` dan `slides`) sehingga dokumen PPTX tetap menampilkan OCR me
 berasal dari PDF pasangan.
 
 Gunakan `--reuse-images` untuk membangun ulang HTML tanpa merender ulang PNG.
+`--only <slug>` hanya membangun HTML dokumen yang cocok, tetapi **indeks tetap lengkap**
+17 dokumen; `--force` merender ulang semua citra (mengalahkan `--reuse-images`).
 Untuk dokumen PPTX, bila ada **PDF pasangan bernama sama** di folder sumber, diff memakai
 PDF itu sebagai citra (hasil ekspor PowerPoint lebih rapi daripada konversi soffice).
 Pipeline tetap **17 dokumen**: PDF pasangan diabaikan `discover_sources`.

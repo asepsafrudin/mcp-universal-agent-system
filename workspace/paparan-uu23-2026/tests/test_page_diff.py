@@ -50,6 +50,56 @@ def test_page_chips_menautkan_halaman_bermasalah():
     assert "dok.html#pg4" in chips and "chip info" in chips
 
 
+def test_token_diff_menghitung_hilang_dan_tambahan():
+    info = bd.token_diff("kewenangan daerah fiskal 2024", "kewenangan daerah 2024 tambahan")
+    assert info["coverage"] == 75
+    assert info["missing"] == ["fiskal"]
+    assert info["extra"] == ["tambahan"]
+
+
+def test_page_block_menampilkan_tab_beda_token():
+    info = {"coverage": 90, "missing": ["fiskal"], "extra": [], "baseline_text": "fiskal"}
+    html = bd.page_block("dok", 1, "p001.png", "Teks halaman", {"card": {}}, [], {}, {}, info)
+    assert "Beda token (90%)" in html
+    assert "Token sumber tidak ditemukan" in html
+
+
+def test_page_block_punya_aria_tab_dan_skip_target():
+    html = bd.page_block("dok", 1, "p001.png", "Teks halaman", {"card": {}}, [], {}, {})
+    assert "aria-controls='pane-1-text'" in html
+    assert "id='pane-1-card'" in html and "aria-labelledby='tab-1-card'" in html
+    assert "tabindex='-1'" in html
+
+
+def test_build_index_menulis_semua_dokumen(tmp_path, monkeypatch):
+    def summary(slug, warnings=0):
+        return {
+            "slug": slug, "file": f"{slug}.pdf", "pages": 2, "verdict": "PASS",
+            "counts": {"error": 0, "warning": warnings, "info": 0},
+            "weak": 0, "ocr": 0, "vision": 0, "ratio": 1.0,
+            "issue_pages": [1] if warnings else [], "page_levels": {1: "warning"} if warnings else {},
+            "weak_pages": [], "ocr_pages": [], "vision_pages": [],
+        }
+
+    monkeypatch.setattr(bd, "DIFF_DIR", tmp_path)
+    bd.build_index([summary("dok-a", 2), summary("dok-b")])
+    html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "dok-a" in html and "dok-b" in html
+    assert html.count("<tr data-issues=") == 2
+    assert "Lompat ke konten" in html and "id='main'" in html
+
+
+def test_render_card_menampilkan_riwayat_perbaikan():
+    html = bd.render_card({
+        "card": {"judul": "Kartu"},
+        "kutipan_perbaikan": [{"asli": "Dari 38 instansi", "verbatim": "Dari 38 instansi:",
+                               "kemiripan": 0.97}],
+    })
+    assert "Perbaikan kutipan" in html
+    assert "kemiripan 0.97" in html
+    assert "Dari 38 instansi" in html
+
+
 def test_render_card_membersihkan_tag_bocor():
     html = bd.render_card({"card": {"judul": 'A <span style="color:red">B</span>',
                                     "kutipan": ['<span style="color:red">kutipan</span>']}})

@@ -49,6 +49,10 @@ h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weigh
 a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
 a:hover{color:var(--accent-ink,#0a4f49)}
 .wrap{max-width:1560px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--surface);color:var(--ink);
+  padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-sm)}
+.skip:focus{left:12px;top:12px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .topbar{position:sticky;top:0;z-index:30;background:rgba(251,253,252,.96);
   border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 .topbar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
@@ -139,6 +143,27 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   border-radius:var(--radius-sm);font-size:13.5px}
 .quote.parafrase{border-color:#e4cfa6;background:var(--warn-soft)}
 .quote .tag{display:block;font-size:11px;letter-spacing:.5px;color:var(--muted);margin-bottom:2px}
+.repairs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.repair{border:1px solid var(--line);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px 12px}
+.repair .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:4px}
+.repair p{margin:6px 0 0;font-size:13.5px;max-width:70ch}
+.repair p>span{display:block;font-size:11px;letter-spacing:.5px;color:var(--muted);margin-bottom:1px}
+.repair-asli{color:var(--muted)}
+.token-summary{margin:0 0 12px;font-size:14px}
+.warn-text{color:var(--warn);font-weight:600}
+.info-text{color:var(--info);font-weight:600}
+.tokengrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 14px}
+.tokengrid h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 6px}
+.tokens{display:flex;flex-wrap:wrap;gap:6px}
+.token{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink);overflow-wrap:anywhere}
+.token.missing{background:var(--warn-soft);border-color:#e4cfa6;color:var(--warn)}
+.token.extra{background:var(--info-soft);border-color:#bcd0e5;color:var(--info)}
+.token.more{color:var(--muted)}
+.baseline-wrap{margin-top:10px}
+.baseline-wrap summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.baseline{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:10px 12px;max-height:420px;overflow:auto;white-space:pre-wrap;font-size:12.5px}
 .findings{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .finding{border:1px solid var(--line);padding:8px 12px;background:var(--surface-2);
   border-radius:var(--radius-sm)}
@@ -181,6 +206,7 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line-strong);border-botto
   .tablewrap table{min-width:820px}
   .scrollhint{display:block}
   .page{scroll-margin-top:210px}
+  .tokengrid{grid-template-columns:1fr}
 }
 @media print{
   .topbar,.toolbar,.pane-media .media-tools,.tabs{display:none}
@@ -188,18 +214,43 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line-strong);border-botto
   .split{grid-template-columns:1fr}
   .pane-media{border-right:none}
 }
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 """
 
 JS = """
 (function(){
   const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
   const $=(s,r=document)=>r.querySelector(s);
+  const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 
   function activateTab(page, name){
-    $$('.tab',page).forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===name)));
+    $$('.tab',page).forEach(t=>{
+      const selected=t.dataset.tab===name;
+      t.setAttribute('aria-selected',String(selected));
+      t.tabIndex=selected?0:-1;
+    });
     $$('.tabpane',page).forEach(p=>{p.hidden=p.dataset.pane!==name});
   }
   $$('.tab').forEach(tab=>tab.addEventListener('click',()=>activateTab(tab.closest('.page'),tab.dataset.tab)));
+  $$('.tabs').forEach(list=>{
+    const tabs=$$('.tab',list);
+    list.addEventListener('keydown',ev=>{
+      const index=tabs.indexOf(document.activeElement);
+      if(index<0) return;
+      let next=null;
+      if(ev.key==='ArrowRight') next=(index+1)%tabs.length;
+      else if(ev.key==='ArrowLeft') next=(index-1+tabs.length)%tabs.length;
+      else if(ev.key==='Home') next=0;
+      else if(ev.key==='End') next=tabs.length-1;
+      if(next===null) return;
+      ev.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    });
+  });
 
   function applyFilter(){
     const only=$('#only-issues');
@@ -234,7 +285,7 @@ JS = """
   const jump=$('#page-jump');
   if(jump) jump.addEventListener('change',()=>{
     const target=document.getElementById('pg'+jump.value);
-    if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(target) target.scrollIntoView({behavior:smooth,block:'start'});
   });
   const docSelect=$('#doc-select');
   if(docSelect) docSelect.addEventListener('change',()=>{
@@ -301,7 +352,7 @@ JS = """
     mark.className='hl';
     mark.appendChild(range.extractContents());
     range.insertNode(mark);
-    mark.scrollIntoView({behavior:'smooth',block:'center'});
+    mark.scrollIntoView({behavior:smooth,block:'center'});
     return true;
   }
   $$('[data-highlight]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -338,7 +389,7 @@ JS = """
     if(!active) return;
     const idx=pages.indexOf(active);
     const target=pages[Math.max(0,Math.min(pages.length-1,idx+delta))];
-    if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(target) target.scrollIntoView({behavior:smooth,block:'start'});
   }
   if(prev) prev.addEventListener('click',()=>move(-1));
   if(next) next.addEventListener('click',()=>move(1));
@@ -526,6 +577,36 @@ def clean_display_text(text: str) -> str:
     return cleaned.replace("\xa0", " ")
 
 
+WORD_RE = re.compile(r"[0-9A-Za-z\u00c0-\u024f]+")
+
+
+def review_tokens(text: str) -> set[str]:
+    tokens: set[str] = set()
+    for raw in WORD_RE.findall((text or "").lower()):
+        if raw.isdigit():
+            if len(raw) >= 2:
+                tokens.add(raw)
+        elif len(raw) >= 4 and raw not in common.STOPWORDS:
+            tokens.add(raw)
+    return tokens
+
+
+def token_diff(baseline_text: str, extract_text: str) -> dict | None:
+    baseline = review_tokens(baseline_text)
+    if not baseline:
+        return None
+    extract = review_tokens(extract_text)
+    missing = sorted(baseline - extract)
+    extra = sorted(extract - baseline)
+    return {
+        "coverage": round(len(baseline & extract) / len(baseline) * 100),
+        "missing": missing,
+        "extra": extra,
+        "baseline_chars": len(baseline_text or ""),
+        "baseline_text": baseline_text or "",
+    }
+
+
 def normalize_finding(finding: dict, origin: str) -> dict:
     citation = finding.get("citation") or {}
     return {
@@ -618,6 +699,21 @@ def render_card(entry: dict) -> str:
                      + "".join(f"<blockquote class='quote parafrase'><span class='tag'>bukan verbatim</span>{esc(quote)}</blockquote>"
                                for quote in paraphrases)
                      + "</section>")
+    repairs = [item for item in entry.get("kutipan_perbaikan") or [] if isinstance(item, dict)]
+    if repairs:
+        items = []
+        for repair in repairs:
+            similarity = repair.get("kemiripan")
+            score = badge("info", f"kemiripan {similarity}") if similarity is not None else ""
+            items.append(
+                "<li class='repair'>"
+                f"<div class='meta'>{score}<span>perbaikan otomatis</span></div>"
+                f"<p class='repair-asli'><span>asli</span>{esc(repair.get('asli', ''))}</p>"
+                f"<p class='repair-verbatim'><span>verbatim</span>{esc(repair.get('verbatim', ''))}</p>"
+                "</li>"
+            )
+        parts.append("<section class='card-section'><h4>Perbaikan kutipan</h4>"
+                     "<ul class='repairs'>" + "".join(items) + "</ul></section>")
     return "".join(parts)
 
 
@@ -651,6 +747,38 @@ def render_findings(findings: list[dict]) -> str:
             "<p class='empty findings-empty' hidden>Tidak ada temuan yang cocok dengan filter.</p>")
 
 
+def _token_chips(items: list[str], level: str, limit: int = 60) -> str:
+    if not items:
+        return "<span class='empty'>tidak ada</span>"
+    chips = "".join(f"<span class='token {level}'>{html.escape(item)}</span>" for item in items[:limit])
+    if len(items) > limit:
+        chips += f"<span class='token more'>+{len(items) - limit}</span>"
+    return chips
+
+
+def render_token_diff(info: dict) -> str:
+    coverage = info.get("coverage", 0)
+    missing = info.get("missing") or []
+    extra = info.get("extra") or []
+    summary = (
+        f"<p class='token-summary'><strong>{coverage}%</strong> token sumber ditemukan · "
+        f"<span class='warn-text'>{len(missing)} hilang</span> · "
+        f"<span class='info-text'>{len(extra)} tambahan</span></p>"
+    )
+    grid = (
+        "<div class='tokengrid'>"
+        "<section><h4>Token sumber tidak ditemukan</h4>"
+        f"<div class='tokens'>{_token_chips(missing, 'missing')}</div></section>"
+        "<section><h4>Token tambahan di ekstraksi</h4>"
+        f"<div class='tokens'>{_token_chips(extra, 'extra')}</div></section>"
+        "</div>"
+    )
+    baseline = html.escape(clean_display_text(str(info.get("baseline_text") or "")))
+    detail = ("<details class='baseline-wrap'><summary>Lihat teks baseline sumber</summary>"
+              f"<pre class='baseline'>{baseline}</pre></details>")
+    return summary + grid + detail
+
+
 HEADING_RE = re.compile(r"<h([1-6])([^>]*)>(.*?)</h\1>", re.DOTALL)
 
 
@@ -680,7 +808,8 @@ def render_extract(text: str) -> str:
 
 
 def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
-               findings: list[dict], l2: dict, weak: dict[int, float]) -> str:
+               findings: list[dict], l2: dict, weak: dict[int, float],
+               token_info: dict | None = None) -> str:
     counts = severity_counts(findings)
     issues = sum(counts.values())
     text = clean_display_text(text)
@@ -701,6 +830,11 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
     weak_note = ""
     if page in weak:
         weak_note = badge("warn", f"cakupan {weak[page]}")
+    token_note = ""
+    if token_info:
+        coverage = token_info.get("coverage", 0)
+        level = "ok" if coverage >= 95 else "warn" if coverage >= 85 else "error"
+        token_note = badge(level, f"token {coverage}%")
 
     if text.strip():
         body = f"<div class='extract'>{render_extract(text)}</div>"
@@ -718,20 +852,26 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
     tabs = [("text", "Teks ekstraksi", body)]
     tabs.append(("card", "Kartu L3", render_card(card_entry)))
     tabs.append(("findings", f"Temuan ({issues})", render_findings(findings)))
+    if token_info:
+        tabs.append(("tokens", f"Beda token ({token_info.get('coverage', 0)}%)",
+                     render_token_diff(token_info)))
 
     tab_buttons = "".join(
-        f"<button class='tab' role='tab' data-tab='{key}' aria-selected='{str(index == 0).lower()}'>"
-        f"{html.escape(label)}</button>" for index, (key, label, _) in enumerate(tabs)
+        f"<button class='tab' id='tab-{page}-{key}' role='tab' data-tab='{key}' "
+        f"aria-controls='pane-{page}-{key}' aria-selected='{str(index == 0).lower()}' "
+        f"tabindex='{0 if index == 0 else -1}'>{html.escape(label)}</button>"
+        for index, (key, label, _) in enumerate(tabs)
     )
     panes = "".join(
-        f"<section class='tabpane' data-pane='{key}' role='tabpanel' {'hidden' if index else ''}>"
+        f"<section class='tabpane' id='pane-{page}-{key}' data-pane='{key}' role='tabpanel' "
+        f"aria-labelledby='tab-{page}-{key}' tabindex='0' {'hidden' if index else ''}>"
         f"{content}</section>" for index, (key, _, content) in enumerate(tabs)
     )
 
     return (
         f"<article class='page' id='pg{page}' data-page='{page}' data-issues='{issues}'>"
         f"<div class='page-head'><h2>Halaman {page}</h2>{''.join(issue_badges)}"
-        f"<span class='badge neutral'>{html.escape(archetype)}</span>{weak_note}"
+        f"<span class='badge neutral'>{html.escape(archetype)}</span>{weak_note}{token_note}"
         f"<span class='spacer'></span><span class='badge neutral'>{words} kata · {chars} karakter</span></div>"
         f"<div class='toolbar'><div class='media-tools'>"
         f"<button data-zoom='-10' aria-label='Perkecil'>−</button>"
@@ -742,7 +882,8 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
         f"</div><span class='hint'>Klik tab untuk Teks / Kartu L3 / Temuan · <kbd>←</kbd> <kbd>→</kbd> pindah halaman · <kbd>f</kbd> filter</span></div>"
         f"<div class='split'><div class='pane-media'>"
         f"<img src='{html.escape(slug)}/{html.escape(image)}' alt='Halaman {page}' loading='lazy' decoding='async'>"
-        f"</div><div class='pane-body'><div class='tabs' role='tablist'>{tab_buttons}</div>{panes}</div></div>"
+        f"</div><div class='pane-body'><div class='tabs' role='tablist' "
+        f"aria-label='Tampilan halaman {page}'>{tab_buttons}</div>{panes}</div></div>"
         "</article>"
     )
 
@@ -755,26 +896,40 @@ def doc_nav(docs: list[dict], current: str) -> str:
     return f"<select id='doc-select' aria-label='Pilih dokumen'>{options}</select>"
 
 
-def build_doc(slug: str, meta: dict, fidelity: dict, docs: list[dict], ref_map: dict,
-              reuse: bool) -> dict | None:
+def select_source(meta: dict) -> Path | None:
+    """Citra: PDF pasangan PPTX > PDF turunan > sumber asli."""
     source = common.source_path(meta)
     converted = Path(meta["converted"]["pdf"]) if meta.get("converted") else None
     paired = common.paired_pdf(meta) if source.suffix.lower() == ".pptx" else None
     if paired:
-        source = paired
-    elif converted and converted.exists():
-        source = converted
-    if not source.exists():
-        return None
-    image_kind = "pdf" if source.suffix.lower() == ".pdf" else "pptx"
-    total, images = (render_pages_pdf(slug, source, reuse) if image_kind == "pdf"
-                     else render_pages_pptx(slug, source, reuse))
+        return paired
+    if converted and converted.exists():
+        return converted
+    return source if source.exists() else None
 
+
+def source_page_count(source: Path, item: dict, texts: dict[int, str]) -> int:
+    if source.suffix.lower() == ".pdf":
+        try:
+            import fitz
+
+            with fitz.open(str(source)) as doc:
+                return doc.page_count
+        except Exception:  # noqa: BLE001 - fallback ke metadata
+            pass
+    return int(item.get("pages") or (max(texts) if texts else 0))
+
+
+def collect_review(slug: str, meta: dict, fidelity: dict, ref_map: dict) -> dict | None:
+    """Kumpulkan data review tanpa merender HTML/citra (murah, untuk indeks)."""
+    source = select_source(meta)
+    if source is None:
+        return None
     texts = page_texts(slug)
     elements = elements_pages(slug)
     item = fidelity.get(slug, {})
-    verdict = item.get("verdict", "-")
-    weak = {}
+    total = source_page_count(source, item, texts)
+    weak: dict[int, object] = {}
     for entry in (item.get("coverage") or {}).get("weak_pages") or []:
         if isinstance(entry, dict) and "page" in entry:
             weak[int(entry["page"])] = entry.get("ratio")
@@ -782,7 +937,7 @@ def build_doc(slug: str, meta: dict, fidelity: dict, docs: list[dict], ref_map: 
         if isinstance(page, int):
             weak.setdefault(page, "?")
 
-    blocks = []
+    items: list[dict] = []
     all_findings: list[dict] = []
     issue_pages: set[int] = set()
     page_levels: dict[int, str] = {}
@@ -797,12 +952,54 @@ def build_doc(slug: str, meta: dict, fidelity: dict, docs: list[dict], ref_map: 
             page_levels[page] = ("error" if "error" in severities
                                  else "warning" if "warning" in severities else "info")
         all_findings.extend(findings)
-        blocks.append(page_block(
-            slug, page, images[page - 1], texts.get(page, ""), entry, findings,
-            elements.get(page, {}), weak,
-        ))
+        items.append({"page": page, "entry": entry, "findings": findings})
 
     counts = severity_counts(all_findings)
+    ocr_pages = sidecar_page_numbers(common.OCR_DIR, slug)
+    vision_pages = sidecar_page_numbers(common.VISION_DIR, slug)
+    return {
+        "slug": slug,
+        "file": meta["file"],
+        "pages": total,
+        "verdict": item.get("verdict", "-"),
+        "counts": counts,
+        "weak": len(weak),
+        "weak_map": weak,
+        "weak_pages": sorted(weak),
+        "ocr": len(ocr_pages),
+        "vision": len(vision_pages),
+        "ocr_pages": sorted(ocr_pages),
+        "vision_pages": sorted(vision_pages),
+        "ratio": (item.get("coverage") or {}).get("ratio"),
+        "issue_pages": sorted(issue_pages),
+        "page_levels": page_levels,
+        "source": source,
+        "texts": texts,
+        "elements": elements,
+        "items": items,
+    }
+
+
+def build_doc(slug: str, meta: dict, docs: list[dict], review: dict, reuse: bool) -> dict:
+    source = review["source"]
+    image_kind = "pdf" if source.suffix.lower() == ".pdf" else "pptx"
+    total, images = (render_pages_pdf(slug, source, reuse) if image_kind == "pdf"
+                     else render_pages_pptx(slug, source, reuse))
+
+    blocks = []
+    baseline_pages = common.baseline_pages(common.source_path(meta))
+    for item in review["items"]:
+        page = item["page"]
+        page_text = review["texts"].get(page, "")
+        baseline_text = baseline_pages[page - 1] if page - 1 < len(baseline_pages) else ""
+        info = token_diff(baseline_text, page_text) if page_text.strip() else None
+        blocks.append(page_block(
+            slug, page, images[page - 1], page_text, item["entry"], item["findings"],
+            review["elements"].get(page, {}), review["weak_map"], info,
+        ))
+
+    counts = review["counts"]
+    verdict = review["verdict"]
     subtitle = f"{total} halaman · {counts['error']} error · {counts['warning']} warning · {counts['info']} info"
     page_options = "".join(f"<option value='{i}'>{i}</option>" for i in range(1, total + 1))
     html_out = [
@@ -810,6 +1007,7 @@ def build_doc(slug: str, meta: dict, fidelity: dict, docs: list[dict], ref_map: 
         "<meta name='viewport' content='width=device-width, initial-scale=1'>",
         f"<title>Review — {html.escape(meta['file'])}</title>",
         "<link rel='stylesheet' href='_assets/style.css'></head><body>",
+        "<a class='skip' href='#main'>Lompat ke konten</a>",
         "<div class='topbar'><div class='wrap'>",
         f"<div class='brand'><strong>{html.escape(slug)}</strong><span>{html.escape(subtitle)} · verdict {html.escape(str(verdict))}</span></div>",
         "<div class='controls'>",
@@ -819,9 +1017,9 @@ def build_doc(slug: str, meta: dict, fidelity: dict, docs: list[dict], ref_map: 
         "<button id='prev-page' aria-label='Halaman sebelumnya'>←</button>",
         "<button id='next-page' aria-label='Halaman berikutnya'>→</button>",
         "<label class='control'><input type='checkbox' id='only-issues'> Hanya bertemuan</label>",
-        "<span class='badge neutral'><span id='visible-count'>" + str(total) + "</span> tampil</span>",
+        "<span class='badge neutral' aria-live='polite'><span id='visible-count'>" + str(total) + "</span> tampil</span>",
         "</div></div></div>",
-        "<main class='wrap'>",
+        "<main class='wrap' id='main'>",
         "<div class='filterstrip'><span>Filter temuan:</span>"
         "<label class='control'>Severity <select id='finding-severity' aria-label='Filter severity temuan'>"
         "<option value=''>semua</option><option value='error'>error</option>"
@@ -838,25 +1036,7 @@ def build_doc(slug: str, meta: dict, fidelity: dict, docs: list[dict], ref_map: 
         "</main><script src='_assets/app.js'></script></body></html>",
     ]
     (DIFF_DIR / f"{slug}.html").write_text("\n".join(html_out), encoding="utf-8")
-
-    ocr_pages = sidecar_page_numbers(common.OCR_DIR, slug)
-    vision_pages = sidecar_page_numbers(common.VISION_DIR, slug)
-    return {
-        "slug": slug,
-        "file": meta["file"],
-        "pages": total,
-        "verdict": verdict,
-        "counts": counts,
-        "weak": len(weak),
-        "ocr": len(ocr_pages),
-        "vision": len(vision_pages),
-        "ratio": (item.get("coverage") or {}).get("ratio"),
-        "issue_pages": sorted(issue_pages),
-        "page_levels": page_levels,
-        "weak_pages": sorted(weak),
-        "ocr_pages": sorted(ocr_pages),
-        "vision_pages": sorted(vision_pages),
-    }
+    return review
 
 
 def page_chips(doc: dict, limit: int = 12) -> str:
@@ -930,6 +1110,7 @@ def build_index(docs: list[dict]) -> None:
         "<meta name='viewport' content='width=device-width, initial-scale=1'>",
         "<title>Review hasil pemrosesan — Paparan UU 23/2014</title>",
         "<link rel='stylesheet' href='_assets/style.css'></head><body>",
+        "<a class='skip' href='#main'>Lompat ke konten</a>",
         "<div class='topbar'><div class='wrap'>",
         "<div class='brand'><strong>Review hasil pemrosesan</strong>"
         "<span>Paparan UU 23/2014 · 17 dokumen · sumber ↔ ekstraksi ↔ kartu ↔ temuan</span></div>",
@@ -945,7 +1126,7 @@ def build_index(docs: list[dict]) -> None:
         "<label class='control'><input type='checkbox' id='only-issues'> Hanya bertemuan</label>",
         "<label class='control'><input type='checkbox' id='only-weak'> Cakupan lemah</label>",
         "</div></div></div>",
-        "<main class='wrap'>",
+        "<main class='wrap' id='main'>",
         "<h1 style='font-size:30px;margin:26px 0 0'>Bahan review visual</h1>",
         "<p class='lede'>Setiap dokumen dibuka menjadi halaman per halaman: citra sumber di kiri, "
         "teks ekstraksi, kartu L3, dan temuan di kanan. Gunakan filter untuk menyorot dokumen "
@@ -994,43 +1175,48 @@ def build_index(docs: list[dict]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Review visual per halaman (sumber ↔ ekstraksi ↔ L3)")
-    parser.add_argument("--only", default=None)
-    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--only", default=None,
+                        help="Bangun HTML hanya untuk dokumen yang cocok; indeks tetap lengkap")
+    parser.add_argument("--force", action="store_true",
+                        help="Render ulang semua citra (mengalahkan --reuse-images)")
     parser.add_argument("--reuse-images", action="store_true", help="Pakai PNG yang sudah ada")
     args = parser.parse_args()
+    reuse = args.reuse_images and not args.force
 
     fidelity = (
         {item["slug"]: item for item in common.read_json(common.REPORT_DIR / "fidelity.json")["documents"]}
         if (common.REPORT_DIR / "fidelity.json").exists() else {}
     )
     ref_map = reference_findings()
-    docs: list[dict] = []
-    built: list[dict] = []
+    metas: dict[str, dict] = {}
+    reviews: dict[str, dict] = {}
     for meta_path in sorted(common.META_DIR.glob("*.meta.json")):
         meta = common.read_json(meta_path)
-        docs.append({"slug": meta["slug"], "file": meta["file"]})
-    docs.sort(key=lambda doc: doc["slug"])
+        slug = meta["slug"]
+        metas[slug] = meta
+        review = collect_review(slug, meta, fidelity, ref_map)
+        if review:
+            reviews[slug] = review
 
+    docs = [{"slug": slug, "file": reviews[slug]["file"]} for slug in sorted(reviews)]
+    built: list[dict] = []
     for doc in docs:
         if args.only and args.only.lower() not in doc["slug"]:
             continue
-        meta = common.read_json(common.META_DIR / f"{doc['slug']}.meta.json")
-        result = build_doc(doc["slug"], meta, fidelity, docs, ref_map, args.reuse_images)
-        if result:
-            built.append(result)
+        built.append(build_doc(doc["slug"], metas[doc["slug"]], docs, reviews[doc["slug"]], reuse))
 
     if RENDER_DIR.exists():
         shutil.rmtree(RENDER_DIR, ignore_errors=True)
     if not built:
-        print("⚠️  tidak ada yang dibangun")
+        print("⚠️  tidak ada dokumen yang cocok dengan --only")
         return 1
 
     ASSET_DIR.mkdir(parents=True, exist_ok=True)
     (ASSET_DIR / "style.css").write_text(CSS, encoding="utf-8")
     (ASSET_DIR / "app.js").write_text(JS, encoding="utf-8")
-    build_index(built)
+    build_index([reviews[doc["slug"]] for doc in docs])
 
-    print(f"✅ {len(built)} dokumen + indeks -> {DIFF_DIR}")
+    print(f"✅ {len(built)} dokumen dibangun, indeks {len(docs)} dokumen -> {DIFF_DIR}")
     print("   Buka: storage/diff/index.html")
     return 0
 

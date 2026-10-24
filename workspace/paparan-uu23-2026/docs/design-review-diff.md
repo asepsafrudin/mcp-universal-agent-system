@@ -23,8 +23,9 @@ tidak untuk tayang.
    halaman, prev/next, filter, jumlah tampil.
 3. **Blok halaman** — satu kartu per halaman:
    - kiri: citra sumber (sticky, lazy, zoom −/+/pas, buka penuh);
-   - kanan: tab Teks ekstraksi / Kartu L3 / Temuan;
-   - kepala: jumlah temuan, arketipe, kata/karakter, penanda cakupan lemah.
+   - kanan: tab Teks ekstraksi / Kartu L3 / Temuan / Beda token;
+   - kepala: jumlah temuan, arketipe, kata/karakter, penanda cakupan lemah,
+     badge cakupan token (hanya bila baseline tersedia).
 4. **Temuan** — digabung dari sidecar L3 dan laporan rujukan, dideduplikasi berdasarkan
    (severity, kode, pesan); asal ditandai “halaman”/“kartu”. Setiap temuan menampilkan
    snippet konteks dan tombol **“Sorot di teks”** (menyorot sitasi di tab teks). Filter
@@ -39,6 +40,13 @@ tidak untuk tayang.
 7. **Sumber citra PPTX** — bila ada PDF pasangan bernama sama di folder sumber, citra
    diambil dari PDF itu (ekspor PowerPoint lebih rapi daripada konversi soffice).
    Pipeline L0 tetap memakai PPTX; PDF pasangan diabaikan `discover_sources`.
+8. **Beda token** — `token_diff` membandingkan token halaman sumber (baseline PDF/PPTX)
+   dengan teks ekstraksi: cakupan %, token hilang, token tambahan, dan teks baseline.
+   Halaman tanpa baseline tidak menampilkan tab.
+9. **Riwayat perbaikan** — tab Kartu menampilkan `kutipan_perbaikan` (asli → verbatim,
+   skor kemiripan) agar keputusan perbaikan otomatis dapat diaudit.
+10. **CLI** — `--only <slug>` membangun HTML subset tetapi indeks tetap lengkap;
+    `--force` merender ulang citra (mengalahkan `--reuse-images`).
 
 ## 3. Token
 
@@ -66,7 +74,11 @@ Tipografi: judul `"Iowan Old Style","Palatino Linotype",Georgia,serif`; badan
 - **Kosong** — halaman tanpa teks: notice + ajakan periksa citra.
 - **OCR/Vision** — label sumber dan peringatan “belum diverifikasi manusia”.
 - **Temuan** — badge error/warning/info/bersih; daftar di tab Temuan.
-- **Filter** — “hanya bertemuan” menyembunyikan halaman bersih; jumlah tampil diperbarui.
+- **Filter** — “hanya bertemuan” menyembunyikan halaman bersih; jumlah tampil diperbarui;
+  filter severity/asal hanya menyaring daftar temuan.
+- **Beda token** — cakupan rendah ditandai badge; token hilang/tambahan dibatasi 60 +
+  ringkasan jumlah; baseline dapat dibuka sebagai teks lengkap.
+- **Perbaikan kutipan** — daftar asli → verbatim dengan skor kemiripan.
 - **Responsif** — ≤1080px split menjadi satu kolom; ≤720px statistik membungkus,
   tabel indeks dapat digeser horizontal (dengan petunjuk).
 - **Cetak** — topbar, toolbar, media tools, dan tab disembunyikan; kartu tidak terpotong.
@@ -74,7 +86,10 @@ Tipografi: judul `"Iowan Old Style","Palatino Linotype",Georgia,serif`; badan
 ## 5. Aksesibilitas
 
 - Hierarki heading: `h2` halaman → heading ekstraksi dinomori ulang mulai `h3` tanpa lompatan.
-- Tab memakai `role=tab`/`aria-selected`; tombol punya label.
+- Tab memakai `role=tab`, `aria-selected`, `aria-controls`/`aria-labelledby`, dan
+  roving `tabindex`; panah kiri/kanan, Home/End memindahkan fokus dan tab.
+- Skip link “Lompat ke konten”; fokus terlihat (`:focus-visible`).
+- `prefers-reduced-motion` mematikan smooth-scroll dan transisi.
 - Kontras teks ≥ WCAG AA; target sentuh ≥44px.
 - Navigasi keyboard: `←`/`→` pindah halaman, `f` filter.
 
@@ -83,11 +98,19 @@ Tipografi: judul `"Iowan Old Style","Palatino Linotype",Georgia,serif`; badan
 - `frontend_detect` `index.html`: **exit 0, 0 temuan**.
 - `frontend_detect` halaman dokumen: **exit 0**; hanya advisory `em-dash-overuse`
   dari teks sumber (bukan copy UI).
+- `pytest` proyek: **176 passed**.
 - Screenshot: `storage/reports/review-diff-shots/`
-  (`index-desktop.png`, `index-mobile.png`, `doc-desktop.png`, `doc-page6.png`).
+  (`index-desktop.png`, `index-mobile.png`, `doc-desktop.png`, `doc-page6.png`,
+  `review-highlight.png`, `review-index-chips2.png`, `review-ocr-fallback.png`,
+  `review-token-diff.png`).
 
 ## 7. Batasan yang diketahui
 
 - Tabel indeks butuh geser horizontal di layar <720px (disengaja; petunjuk ditampilkan).
 - Advisory em-dash berasal dari kutipan sumber, bukan gaya tulisan UI.
 - Citra halaman ±118 MB; gunakan `--reuse-images` saat hanya mengubah HTML.
+- Beda token memakai heuristik (kata ≥4 karakter tanpa stopword + angka ≥2 digit) dan
+  baseline PDF/PPTX; halaman tanpa baseline tidak punya tab ini. Selisih bisa berasal
+  dari perbedaan kualitas ekstraksi, bukan hanya kehilangan teks.
+- `--only` tetap mengumpulkan ringkasan seluruh dokumen (tanpa render) agar indeks utuh,
+  jadi biayanya bukan nol tetapi jauh lebih murah daripada render semua HTML.
