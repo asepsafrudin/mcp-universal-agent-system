@@ -297,6 +297,8 @@ per dokumen. Setiap halaman memuat:
 - **Beda token**: tab per halaman yang membandingkan token teks sumber (baseline PDF/PPTX)
   dengan teks ekstraksi — persentase cakupan, daftar token hilang/tambahan, dan teks
   baseline lengkap;
+- **Tata letak**: tab rekonstruksi kolom dari blok teks PDF (indikatif, header selebar
+  halaman dipisah); muncul hanya bila ≥2 kolom terdeteksi;
 - **riwayat perbaikan kutipan**: tab Kartu menampilkan `kutipan_perbaikan`
   (asli → verbatim + skor kemiripan);
 - **aksesibilitas**: skip link, tab `aria-controls`/`aria-labelledby` dengan navigasi

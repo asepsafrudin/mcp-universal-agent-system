@@ -50,6 +50,48 @@ def test_page_chips_menautkan_halaman_bermasalah():
     assert "dok.html#pg4" in chips and "chip info" in chips
 
 
+def _block(x0, y0, x1, y1, text):
+    return {"x0": x0, "y0": y0, "x1": x1, "y1": y1, "text": text}
+
+
+def test_cluster_layout_mengenali_dua_kolom_dan_header():
+    blocks = [
+        _block(0, 0, 700, 20, "Judul"),
+        _block(40, 40, 320, 60, "Kiri satu"),
+        _block(40, 70, 320, 90, "Kiri dua"),
+        _block(380, 40, 660, 60, "Kanan satu"),
+        _block(380, 70, 660, 90, "Kanan dua"),
+    ]
+    layout = bd.cluster_layout(blocks, 700)
+    assert layout["full_top"] == ["Judul"]
+    assert [column["blocks"] for column in layout["columns"]] == [
+        ["Kiri satu", "Kiri dua"], ["Kanan satu", "Kanan dua"],
+    ]
+
+
+def test_cluster_layout_menerima_satu_blok_besar_per_kolom():
+    blocks = [
+        _block(0, 0, 700, 20, "Judul"),
+        _block(40, 40, 320, 400, "A" * 90),
+        _block(380, 40, 660, 400, "B" * 90),
+    ]
+    layout = bd.cluster_layout(blocks, 700)
+    assert len(layout["columns"]) == 2
+
+
+def test_cluster_layout_satu_kolom_mengembalikan_none():
+    blocks = [_block(40, 20 * index, 320, 20 * index + 10, f"Baris {index}") for index in range(5)]
+    assert bd.cluster_layout(blocks, 700) is None
+
+
+def test_page_block_menampilkan_tab_tata_letak():
+    layout = {"columns": [{"x0": 0, "blocks": ["A"]}, {"x0": 400, "blocks": ["B"]}],
+              "full_top": ["Judul"], "full_bottom": []}
+    html = bd.page_block("dok", 1, "p001.png", "Teks", {"card": {}}, [], {}, {}, None, layout)
+    assert "Tata letak (2 kolom)" in html
+    assert "Kolom 1" in html and "Selebar halaman" in html
+
+
 def test_token_diff_menghitung_hilang_dan_tambahan():
     info = bd.token_diff("kewenangan daerah fiskal 2024", "kewenangan daerah 2024 tambahan")
     assert info["coverage"] == 75

@@ -164,6 +164,17 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .baseline-wrap summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .baseline{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
   padding:10px 12px;max-height:420px;overflow:auto;white-space:pre-wrap;font-size:12.5px}
+.layout-note{color:var(--muted);font-size:13px;margin:0 0 12px;max-width:72ch}
+.pane-title{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  font-size:19px;margin:0 0 8px}
+.layout-full{margin:0 0 14px}
+.layout-full h4,.layout-col h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--muted);margin:0 0 6px}
+.layout-cols{display:grid;gap:18px;align-items:start;margin:0 0 14px}
+.layout-col{min-width:0}
+.layout-block{border-bottom:1px solid var(--line);padding:0 0 8px;margin:0 0 8px;
+  white-space:pre-wrap;font-size:13.5px;overflow-wrap:anywhere;max-width:72ch}
+.layout-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
 .findings{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .finding{border:1px solid var(--line);padding:8px 12px;background:var(--surface-2);
   border-radius:var(--radius-sm)}
@@ -207,6 +218,7 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line-strong);border-botto
   .scrollhint{display:block}
   .page{scroll-margin-top:210px}
   .tokengrid{grid-template-columns:1fr}
+  .layout-cols{grid-template-columns:1fr!important}
 }
 @media print{
   .topbar,.toolbar,.pane-media .media-tools,.tabs{display:none}
@@ -607,6 +619,126 @@ def token_diff(baseline_text: str, extract_text: str) -> dict | None:
     }
 
 
+def cluster_layout(blocks: list[dict], page_width: float) -> dict | None:
+    """Kelompokkan blok teks PDF menjadi kolom berdasarkan tumpang-tindih x."""
+    if not blocks or page_width <= 0:
+        return None
+    full = [block for block in blocks if block["x1"] - block["x0"] >= 0.7 * page_width]
+    narrow = [block for block in blocks if block["x1"] - block["x0"] < 0.7 * page_width]
+    if len(narrow) < 2:
+        return None
+
+    parent = list(range(len(narrow)))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def union(left: int, right: int) -> None:
+        root_left, root_right = find(left), find(right)
+        if root_left != root_right:
+            parent[root_right] = root_left
+
+    for i in range(len(narrow)):
+        for j in range(i + 1, len(narrow)):
+            a, b = narrow[i], narrow[j]
+            overlap = min(a["x1"], b["x1"]) - max(a["x0"], b["x0"])
+            smallest = min(a["x1"] - a["x0"], b["x1"] - b["x0"])
+            if smallest > 0 and overlap > 0.3 * smallest:
+                union(i, j)
+
+    groups: dict[int, list[dict]] = {}
+    for index, block in enumerate(narrow):
+        groups.setdefault(find(index), []).append(block)
+
+    columns = []
+    for group in groups.values():
+        x0 = min(block["x0"] for block in group)
+        x1 = max(block["x1"] for block in group)
+        if x1 - x0 < 0.15 * page_width:
+            continue
+        if len(group) < 2 and sum(len(block["text"]) for block in group) < 60:
+            continue
+        ordered = sorted(group, key=lambda block: (round(block["y0"]), block["x0"]))
+        columns.append({"x0": x0, "blocks": [block["text"] for block in ordered]})
+    if len(columns) < 2:
+        return None
+    columns.sort(key=lambda column: column["x0"])
+
+    narrow_top = min(block["y0"] for block in narrow)
+    narrow_bottom = max(block["y1"] for block in narrow)
+    top: list[str] = []
+    middle: list[str] = []
+    bottom: list[str] = []
+    for block in sorted(full, key=lambda item: item["y0"]):
+        if block["y1"] <= narrow_top + 2:
+            top.append(block["text"])
+        elif block["y0"] >= narrow_bottom - 2:
+            bottom.append(block["text"])
+        else:
+            middle.append(block["text"])
+    top.extend(middle)
+    return {"columns": columns, "full_top": top, "full_bottom": bottom}
+
+
+def extract_layout(pdf: Path, total: int) -> dict[int, dict]:
+    """Ekstrak rekonstruksi kolom per halaman dari PDF (indikatif)."""
+    try:
+        import fitz
+
+        doc = fitz.open(str(pdf))
+    except Exception:  # noqa: BLE001 - PDF tak terbaca / fitz absen
+        return {}
+    layouts: dict[int, dict] = {}
+    with doc:
+        for index in range(min(total, doc.page_count)):
+            page = doc[index]
+            blocks = []
+            for raw in page.get_text("blocks"):
+                if len(raw) >= 7 and raw[6] != 0:
+                    continue
+                text = clean_display_text(str(raw[4])).strip()
+                if not text:
+                    continue
+                blocks.append({
+                    "x0": float(raw[0]), "y0": float(raw[1]),
+                    "x1": float(raw[2]), "y1": float(raw[3]), "text": text,
+                })
+            layout = cluster_layout(blocks, float(page.rect.width))
+            if layout:
+                layouts[index + 1] = layout
+    return layouts
+
+
+def render_layout(layout: dict) -> str:
+    def blocks_html(texts: list[str]) -> str:
+        return "".join(f"<div class='layout-block'>{html.escape(text)}</div>" for text in texts)
+
+    columns = layout.get("columns") or []
+    top = layout.get("full_top") or []
+    bottom = layout.get("full_bottom") or []
+    parts = [
+        "<h3 class='pane-title'>Tata letak halaman</h3>",
+        "<p class='layout-note'>Rekonstruksi indikatif dari blok teks PDF sumber; "
+        "baca kiri→kanan, atas→bawah.</p>",
+    ]
+    if top:
+        parts.append("<section class='layout-full'><h4>Selebar halaman (atas)</h4>"
+                     + blocks_html(top) + "</section>")
+    cols = "".join(
+        f"<section class='layout-col'><h4>Kolom {index}</h4>{blocks_html(column['blocks'])}</section>"
+        for index, column in enumerate(columns, start=1)
+    )
+    parts.append(f"<div class='layout-cols' style='grid-template-columns:repeat({len(columns)},minmax(0,1fr))'>"
+                 + cols + "</div>")
+    if bottom:
+        parts.append("<section class='layout-full'><h4>Selebar halaman (bawah)</h4>"
+                     + blocks_html(bottom) + "</section>")
+    return "".join(parts)
+
+
 def normalize_finding(finding: dict, origin: str) -> dict:
     citation = finding.get("citation") or {}
     return {
@@ -776,7 +908,7 @@ def render_token_diff(info: dict) -> str:
     baseline = html.escape(clean_display_text(str(info.get("baseline_text") or "")))
     detail = ("<details class='baseline-wrap'><summary>Lihat teks baseline sumber</summary>"
               f"<pre class='baseline'>{baseline}</pre></details>")
-    return summary + grid + detail
+    return ("<h3 class='pane-title'>Perbandingan token</h3>" + summary + grid + detail)
 
 
 HEADING_RE = re.compile(r"<h([1-6])([^>]*)>(.*?)</h\1>", re.DOTALL)
@@ -809,7 +941,7 @@ def render_extract(text: str) -> str:
 
 def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
                findings: list[dict], l2: dict, weak: dict[int, float],
-               token_info: dict | None = None) -> str:
+               token_info: dict | None = None, layout: dict | None = None) -> str:
     counts = severity_counts(findings)
     issues = sum(counts.values())
     text = clean_display_text(text)
@@ -850,6 +982,9 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
                     "<p class='empty'>Periksa citra di kiri.</p>")
 
     tabs = [("text", "Teks ekstraksi", body)]
+    if layout:
+        tabs.append(("layout", f"Tata letak ({len(layout.get('columns') or [])} kolom)",
+                     render_layout(layout)))
     tabs.append(("card", "Kartu L3", render_card(card_entry)))
     tabs.append(("findings", f"Temuan ({issues})", render_findings(findings)))
     if token_info:
@@ -879,7 +1014,7 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
         f"<button data-zoom='10' aria-label='Perbesar'>+</button>"
         f"<button data-zoom='0'>Pas</button>"
         f"<a class='btn' href='{html.escape(slug)}/{html.escape(image)}' target='_blank' rel='noreferrer'>Buka gambar</a>"
-        f"</div><span class='hint'>Klik tab untuk Teks / Kartu L3 / Temuan · <kbd>←</kbd> <kbd>→</kbd> pindah halaman · <kbd>f</kbd> filter</span></div>"
+        f"</div><span class='hint'>Klik tab untuk Teks / Tata letak / Kartu L3 / Temuan / Beda token · <kbd>←</kbd> <kbd>→</kbd> pindah halaman · <kbd>f</kbd> filter</span></div>"
         f"<div class='split'><div class='pane-media'>"
         f"<img src='{html.escape(slug)}/{html.escape(image)}' alt='Halaman {page}' loading='lazy' decoding='async'>"
         f"</div><div class='pane-body'><div class='tabs' role='tablist' "
@@ -988,6 +1123,7 @@ def build_doc(slug: str, meta: dict, docs: list[dict], review: dict, reuse: bool
 
     blocks = []
     baseline_pages = common.baseline_pages(common.source_path(meta))
+    layouts = extract_layout(source, total) if image_kind == "pdf" else {}
     for item in review["items"]:
         page = item["page"]
         page_text = review["texts"].get(page, "")
@@ -995,7 +1131,7 @@ def build_doc(slug: str, meta: dict, docs: list[dict], review: dict, reuse: bool
         info = token_diff(baseline_text, page_text) if page_text.strip() else None
         blocks.append(page_block(
             slug, page, images[page - 1], page_text, item["entry"], item["findings"],
-            review["elements"].get(page, {}), review["weak_map"], info,
+            review["elements"].get(page, {}), review["weak_map"], info, layouts.get(page),
         ))
 
     counts = review["counts"]
