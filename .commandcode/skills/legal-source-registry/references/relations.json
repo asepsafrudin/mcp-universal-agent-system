@@ -3,9 +3,26 @@
   "generated_at": "2026-10-24",
   "sumber": [
     "Tabel amandemen UU 23/2014 pada bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2 hlm 8",
-    "Sisipan Pasal 292A dan 402A pada UU 6/2023 hlm 729 dan 731-732 (storage/raw_documents/legal/uu-6-2023.pdf)"
+    "Sisipan Pasal 292A dan 402A pada UU 6/2023 hlm 729 dan 731-732 (storage/raw_documents/legal/uu-6-2023.pdf)",
+    "UU 15/2019 (BPK 121716) dan UU 13/2022 (BPK 212810) — perubahan UU 12/2011"
   ],
   "edges": [
+    {
+      "from": "UU-15-2019",
+      "to": "UU-12-2011",
+      "type": "amends",
+      "pasal": [],
+      "cakupan": "Perubahan atas UU 12/2011 (Pasal I)",
+      "sumber": "UU 15/2019 Pasal I (BPK 121716)"
+    },
+    {
+      "from": "UU-13-2022",
+      "to": "UU-12-2011",
+      "type": "amends",
+      "pasal": [],
+      "cakupan": "Perubahan kedua atas UU 12/2011 (Pasal I)",
+      "sumber": "UU 13/2022 Pasal I (BPK 212810)"
+    },
     {
       "from": "UU-2-2015",
       "to": "UU-23-2014",

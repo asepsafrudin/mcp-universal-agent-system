@@ -62,6 +62,10 @@ Aturan:
   (contoh UU 23/2014 memakai markdown di `storage/reports/`).
 - `parsing.format`: `markdown-law` untuk naskah umum; `markdown-uu23` untuk heading
   `#### Pasal N`.
+- `parsing.heading_pattern` dan `parsing.stop_markers` **dipakai parser**
+  (`parse_law_markdown`). Untuk UU perubahan, batasi pola ke angka Romawi:
+  `^(?:pasal)\s+([IVXLC]+)\s*$` — pasal bernomor di dalam Pasal I adalah kutipan
+  hukum yang diubah, bukan pasal UU perubahan itu sendiri.
 - `expectations` harus berasal dari batas naskah yang diperiksa, bukan dari hasil parser
   yang langsung dipercaya. Minimal: jumlah, pasal wajib, kontinuitas.
 - Bila ada daftar isi resmi, tambahkan `toc_pasal` (daftar lengkap) agar gerbang menolak

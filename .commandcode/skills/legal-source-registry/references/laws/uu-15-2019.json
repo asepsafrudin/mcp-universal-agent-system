@@ -1,0 +1,28 @@
+{
+  "law_id": "UU-15-2019",
+  "jenis": "UU",
+  "nomor": "15",
+  "tahun": "2019",
+  "judul": "Perubahan atas Undang-Undang Nomor 12 Tahun 2011 tentang Pembentukan Peraturan Perundang-undangan",
+  "status": "berlaku",
+  "source": {
+    "penerbit": "Badan Pemeriksa Keuangan RI (peraturan.bpk.go.id)",
+    "detail_url": "https://peraturan.bpk.go.id/Details/121716/uu-no-15-tahun-2019",
+    "local_path": "storage/raw_documents/legal/uu-15-2019.pdf",
+    "path_root": "project",
+    "variant": "Naskah resmi BPK, 20 halaman",
+    "notes": "Salinan dari katalog BPK 121716. Batang tubuh hanya memuat Pasal I dan Pasal II; pasal bernomor di dalamnya adalah kutipan UU 12/2011 yang diubah."
+  },
+  "parsing": {
+    "format": "markdown-law",
+    "heading_pattern": "^(?:pasal)\\s+([IVXLC]+)\\s*$",
+    "stop_markers": ["PENJELASAN", "ATURAN PERALIHAN", "ATURAN TAMBAHAN"],
+    "body_cap": 6000
+  },
+  "expectations": {
+    "pasal_count": 2,
+    "required_pasal": ["1", "2"],
+    "require_contiguous": true,
+    "notes": "Pasal I (perubahan) dan Pasal II (ketentuan penutup); batas Penjelasan di hlm 15."
+  }
+}

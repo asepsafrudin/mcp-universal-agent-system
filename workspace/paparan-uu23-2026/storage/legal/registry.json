@@ -1,20 +1,20 @@
 {
- "generated_at": "2026-10-24T13:26:25",
+ "generated_at": "2026-10-24T14:43:18",
  "coverage": {
   "pasal_level_laws": [
    "PERMENKO-6-2024",
    "PERPRES-141-2024",
    "UU-1-2022",
    "UU-12-2011",
+   "UU-13-2022",
+   "UU-15-2019",
    "UU-23-2014",
    "UUD-1945"
   ],
   "catalog_entries": 552,
   "constitutional_pasal": 72,
   "sources_manifest": "storage/legal/sources.json",
-  "missing_texts": [
-   "UU-13-2022 (PDF BPK tersedia, belum diimpor)"
-  ]
+  "missing_texts": []
  },
  "laws": {
   "PERMENKO-6-2024": {
@@ -3950,6 +3950,86 @@
      "pasal": "102",
      "ayat": ""
     }
+   }
+  },
+  "UU-13-2022": {
+   "law_id": "UU-13-2022",
+   "jenis": "UU",
+   "nomor": "13",
+   "tahun": "2022",
+   "judul": "Perubahan Kedua atas Undang-Undang Nomor 12 Tahun 2011 tentang Pembentukan Peraturan Perundang-undangan",
+   "status": "berlaku",
+   "source": {
+    "path": "/home/aseps/MCP/workspace/paparan-uu23-2026/storage/raw_documents/legal/uu-13-2022.md",
+    "sha256": "97e781164531479a93977a5d41663ae5e7ce1f07892ceafc6648fb13ad2567b3"
+   },
+   "pasal_count": 2,
+   "pasal": {
+    "1": {
+     "bab": "",
+     "bab_judul": "",
+     "teks": "Beberapa ketentuan dalam Undang-Undang Nomor 12\nTahun 2Ol1 tentang Pembentukan Peraturan Perundang-\nundangan (kmbaran Negara Republik Indonesia Tahun\n2O11 Nomor 82, Tambahan Lembaran Negara Republik\nIndonesia Nomor 5234) sebagaimana telah diubah dengan\nUndang-Undang Nomor 15 Tahun 2Ol9 tentang\nPerubahan atas Undang-Undang Nomor 12 Tahun 2011\ntenta-ng Pembentukan Peraturan Perundang-undangan\n(lembaran Negara Republik Indonesia Tahun 2019 Nomor\n183, Tambahan Lembaran Negara Republik Indonesia\nNomor 6398) diubah sebagai berikut:\nl. Penjelasan . . .\nSK No 144887A\n\n<!-- halaman 3 -->\n\nPRESIDEN\nREPUBLIK INDONESIA\n-3-\nl. Penjelasan Pasal 5 huruf g diubah sebagaimana\ntercantum dalam penjelasan.\n2. Ketentuan Pasal 9 diubah sehingga berbunyi sebagai\nberikut:\nPasal 9\n(1) Dalam hal suatu Undang-Undang diduga\nbertentangan dengan Undang-Undang Dasar\nNegara Republik Indonesia Tahun 1945,\npengujiannya dilakukan oleh Mahkamah\nKonstitusi.\n(2) Dalam hal suatu Peraturan Perundang-undangan\ndi bawah Undang-Undang diduga bertentangan\ndengan Undang-Undang, pengujiannya dilakukan\noleh Mahkamah Agung.\n(3) Penanganan pengujian terhadap Undang-Undang\ndi Mahkamah Konstitusi sebagaimana dimaksud\npada ayat (1) di lingkungan DPR dikoordinasikan\noleh alat kelengkapan DPR yang membahas\nRancangan Undang-Undang dengan melibatkan\nkomisi yang membidangi hukum dan perundang-\nundangan.\n(4) Dalam hal alat kelengkapan DPR sebagaimana\ndimaksud pada ayat (3) sudah tidak ada pada saat\nUndang-Undang diuji di Mahkamah Konstitusi\nsebagaimana dimaksud pada ayat (1), komisi yang\nmembidangi hukum dan perundang-undangan\nmenjadi kuasa DPR.\n(5) Penanganan pengujian terhadap Undang-Undang\ndi Mahkamah Konstitusi sebagaimana dimaksud\npada ayat (1) dan penanganan pengujian Peraturan\nPerundang-undangan di bawah Undang-Undang di\nMahkamah Agung sebagaimana dimaksud pada\nayat (2) di lingkungan Pemerintah dilaksanakan\noleh menteri atau kepala lembaga yang\nmenyelenggarakan urusan pemerintahan di bidang\nPembentukan Peraturan Perundang-undangan dan\nmelibatkan menteri atau kepala lembaga terkait.\n(6) Ketentuan lebih lanjut mengenai penanganan\npengujian sebagaimana dimaksud pada ayat (3) dan\nayat (41 diatur dalam Peraturan DPR serta\npenanganan pengujian sebagaimana dimaksud\npada ayat (5) diatur dalam Peraturan Presiden.\n3. Setelah. ..\nSK No 144888A\n\n<!-- halaman 4 -->\n\nPRESIDEN\nREPUBLIK INDONESIA\n-4-\n3. Setelah Bagian Keenam Bab IV ditambahkan I (satu)\nbagian, yakni Bagian Ketujuh sehingga berbunyi\nsebagai berikut:\nBagran Ketujuh\nPerencanaan Peraturan Perundang-undangan\nyang menggunakan Metode Omnibus\n4. Di antara Pasal 42 dan Pasal 43 disisipkan I (satu)\npasal, yakni Pasal 42A sehingga berbunyi sebagai\nberikut:\nPasal 42A\nPenggunaan metode omnibus dalam penyusunan suatu\nRancangan Peraturan Perundang-undangan harus\nditetapkan dalam dokumen perencanaan.\n5. Ketentuan ayat(21 Pasal 49 diubah sehingga berbunyi\nsebagai berikut:\nPasal 49\n(1) Rancangan Undang-Undang dari DPR disampaikan\ndengan surat pimpinan DPR kepada Presiden.\n(2) Presiden menugasi menteri yang mewakili untuk\nmembahas Rancangan Undang-Undang disertai\ndengan daftar inventarisasi masalah bersama DPR\ndalam jangka waktu paling lama 60 (enam puluh)\nhari terhitung sejak surat pimpinan DPR diterima.\n(3) Menteri sebagaimana dimaksud pada ayat (2)\npersiapan pembahasan dengan\nmenteri atau \nkepala lembaga yang\nmenyelenggarakan urusan pemerintahan di bidang\nPembentukan Peraturan Perundang-undangan.\n6. Ketentuan Pasal 58 diubah sehingga berbunyi sebagai\nberikut:\nPasal 58\n, pembulatan, dan pemantapan\nkonsepsi Rancangan Peraturan Daerah Provinsi\ndikoordinasikan oleh menteri atau kepala lembaga\nyang menyelenggarakan urusan pemerintahan di\nbidang Pembentukan Peraturan Perundang-\nundangan.\nSK No 144889A\n(1)\n(21\n\n<!-- halaman 5 -->\n\nPRESIDEN\nREPUELIK INDONESIA\n-5-\n(2) Pengharmonisasian, pembulatan, dan pemantapan\nkonsepsi Rancangan Peraturarr Daerah Provinsi\nsebagaimana dimaksud pada ayat (1) dilaksanakan\noleh instansi vertikal kementerian atau lembaga\nyang menyelenggarakan urusan pemerintahan di\nbidang Pembentukan Peraturan Perundang-\nundangan.\n7. Di antara ayat (1) dan ayat (2) Pasal 64 disisipkan\n2 (dua) ayat, yakni ayat (1a) dan ayat (1b) sehingga\nPasal 64 berbunyi sebagai berikut:\nPasal 64\n(1) Penrusunan Rancangan Peraturan Perundang-\nundangan dilakukan sesuai dengan teknik\npenJrusunan Peraturan Perundang-undangan.\n(1a) Penyusunan Rancangan Peraturan Perundang-\nundangan sebagaimana dimaksud pada ayat (l)\ndapat menggunakan metode omnibus.\n(lb) Metode omnibus sebagaimana dimalsud pada ayat\n(1a) merupakan metode penJrusunan Peraturan\nPerundang-undangan dengan:\na. memuat materi muatan baru;\nb. mengubah materi muatan yang memiliki\nketerkaitan dan/atau kebutuhan hukum yang\ndiatur dalam berbagai Peraturan Perundang-\nundangan yang jenis dan hierarkinya sama;\ndan/atau\nc. mencabut Peraturan Perundang-undangan yang\njenis dan hierarkinya sama,\ndengan menggabungkannya ke dalam satu\nPeraturan Pemndang-undangan untuk mencapai\ntqiuan tertentu.\n(2) Ketentuan mengenai teknik penyusunan Peraturan\nPerundang-undangan sebagaimana dimaksud pada\nayat (1) tercantum dalam Lampiran II yang\nmerupalan bagian tidak terpisahkan dari Undang-\nUndang ini.\n(3) Ketentuan mengenai perubahan terhadap teknik\npen5rusunan Peraturan Perundang-undangan\nsebagaimana dimaksud pada ayat (2) diatur dengan\nPeraturan Presiden.\nSK No 144890A\n8. Di antara . . .\n\n<!-- halaman 6 -->\n\nPRESIDEN\nREPUBLIK INDONESIA\n-6-\n8. Di antara ayat (l) dan ayat (2) Pasal 72 disisipkan\n2 (dua) ayat, yakni ayat (1a) dan ayat (lb) serta\nketentuan ayat (21 Pasal 72 diubah sehingga Pasal 72\nberbunyi sebagai berikut:\nPasalT2\n(1) Rancangan Undang-Undang yang telah disetujui\nbersama oleh DPR dan Presiden disampaikan oleh\npimpinan DPR kepada Presiden untuk disahkan\nmenjadi Undang-Undang.\n(1a) Dalam hal Rancangan Undang-Undang yang telah\ndisetujui bersama oleh DPR dan Presiden\nsebagaimana dimaksud pada ayat (1) masih terdapat\nkesalahan teknis penulisan, dilakukan perbaikan\noleh pimpina"
+    },
+    "2": {
+     "bab": "",
+     "bab_judul": "",
+     "teks": "Undang-Undang ini mulai berlaku pada tanggal\ndiundangkan.\nSK No 144897A\nAgar\n\n<!-- halaman 13 -->\n\nPRESIDEN\nREPUBLIK INDONESIA\n- 13-\nAgar setiap orang mengetahuinya,\npenempatannya\nIndonesia.\nUndang-Undang\ndalam lembaran\nmemerintahkan\nini \ndengan\nNegara Republik\nDisahkan di Jakarta\npada tanggal 16 Juni2O22\nPRESIDEN REPUBLIK INDONESIA,\nJOKO WIDODO\nDiundangkan di Jakarta\npada tanggal 16 Jtni2022\nMENTERI HUKUM DAN HAK ASASI MANUSIA\nREPUBLIK INDONESIA,\nYASONNA H. I,AOLY\nLEMBARAN NEGARA REPUBLIK INDONESIATAHUN 2022 NOMOR 143\nSalinan sesuai dengan aslinya\nKEMENTERIAN SEKRETARIAT NEGARA\nREPUBLIK INDONESIA\nPerundang-undangan\nHukum,\nttd\nttd\nSK No 133881A\nDjaman\n\n<!-- halaman 14 -->\n\nPRESIDEN\nREPUBLIK INDONESIA"
+    }
+   },
+   "parse_audit": {
+    "heading_ocr_variants": [
+     {
+      "terdeteksi": "1",
+      "baris": "Pasal I"
+     },
+     {
+      "terdeteksi": "2",
+      "baris": "Pasal II"
+     }
+    ],
+    "missing_numeric": [],
+    "lettered_pasal": [],
+    "body_stop_line": 613
+   }
+  },
+  "UU-15-2019": {
+   "law_id": "UU-15-2019",
+   "jenis": "UU",
+   "nomor": "15",
+   "tahun": "2019",
+   "judul": "Perubahan atas Undang-Undang Nomor 12 Tahun 2011 tentang Pembentukan Peraturan Perundang-undangan",
+   "status": "berlaku",
+   "source": {
+    "path": "/home/aseps/MCP/workspace/paparan-uu23-2026/storage/raw_documents/legal/uu-15-2019.md",
+    "sha256": "64772b5bb38b31a5b4e818b4d80be8635d689a0dd2a6f40de43bdcfc28e76357"
+   },
+   "pasal_count": 2,
+   "pasal": {
+    "1": {
+     "bab": "",
+     "bab_judul": "",
+     "teks": "Beberapa ketentuan dalam Undang-Undang Nomor 12\nTahun 2OIl tentang Pembentukan Peraturan Perundang-\nundangan (Lembaran Negara Republik Indonesia Tahun 2Oll\nNomor 82, Tambahan Lembaran Negara Republik Indonesia\nNomor 52341 diubah sebagai berikut:\nSK No 009087 A\n1. Ketentuan\n\n<!-- halaman 3 -->\n\nPRESIDEN\nREPUBLIK INDONESIA\n-3-\n1. Ketentuan Pasal 1 diubah sehingga berbunyi sebagai berikut:\nPasal 1\nDalam Undang-Undang ini yang dimaksud dengan:\n1. Pembentukan Peraturan Perundang-undangan adalah\npembuatan Peraturan Perundang-undangan yang\nmencakup tahapan perencanaan, pen5rusunan,\npembahasan, pengesahan atau \npenetapan,\npengundangan.\n2. Peraturan Perundang-undangan adalah peraturan\ntertulis yang memuat norrna hukum yang mengikat\nsecara umum dan dibentuk atau ditetapkan oleh\nlembaga negara atau pejabat yang berwenang melalui\nprosedur yang ditetapkan dalam Peraturan Perundang-\nundangan.\n3. Undang-Undang adalah Peraturan Perundang- undangan\nyang dibentuk oleh Dewan Perwakilan Rakyat dengan\npersetujuan bersama Presiden.\n4. Peraturan Pemerintah Pengganti Undang-Undang adalah\nPeraturan Perundang-undangan yang ditetapkan oleh\nPresiden dalam hal ihwal kegentingan yang memaksa.\n5. Peraturan Pemerintah adalah Peraturan Perundang-\nundangan yang ditetapkan oleh Presiden untuk\nmenj alankan Undang- Undan g sebagaimana me stinya.\n6. Peraturan Presiden adalah Peraturan Perundang-\nundangan yang ditetapkan oleh Presiden untuk\nmenjalankan perintah Peraturan Perundang-undangan\nyang lebih tinggr atau dalam menyelenggarakan\nkekuasaan pemerintahan.\n7. Peraturan Daerah Provinsi adalah Peraturan Perundang-\nundangan yang dibentuk oleh Dewan Perwakilan Ralryat\nDaerah Provinsi dengan persetujuan bersama Gubernur.\nSK No 009088 A\n8. Peraturan .\n\n<!-- halaman 4 -->\n\nFRESIDEN\nREPUBLIK INDONESIA\n-4-\n8. Peraturan Daerah Kabupaten/Kota adalah Peraturan\nPerundang-undangan yang dibentuk oleh Dewan\nPerwakilan Rakyat Daerah KabupatenlKota dengan\npersetujuan bersama Bupati/Walikota.\n9. Program Legislasi Nasional yang selanjutnya disebut\nProlegnas adalah instrumen perencanaan program\npembentukan Undang-Undang yang disusun secara\nterencana, terpadu, dan sistematis.\n1O. Program Legislasi Daerah yang selanjutnya disebut\nProlegda adalah instrumen perencanaan program\npembentukan Peraturan Daerah Provinsi atau Peraturan\nDaerah KabupatenlKota. yang disusun secara\nterencana, terpadu, dan sistematis.\nll.Naskah Akademik adalah naskah hasil penelitian atau\npengkajian hukum dan hasil penelitian lainnya terhadap\nsuatu \nmasalah tertentu yang \ndapat\ndipertanggungjawabkan secara ilmiah mengenai\npengaturan masalah tersebut dalam suatu Rancangan\nUndang-Undang, Rancangan Peraturan Daerah Provinsi,\natau Rancangan Peraturan Daerah KabupatenlKota\nsebagai solusi terhadap permasalahan dan kebutuhan\nhukum masyarakat.\n12. Pengundangan adalah penempatan Peraturan\nPerundang-undangan dalam Lembaran Negara Republik\nIndonesia, Tambahan Lembaran Negara Republik\nIndonesia, Berita Negara Republik Indonesia, Tambahan\nBerita Negara Republik Indonesia, Lembaran Daerah,\nTambahan Lembaran Daerah, atau Berita Daerah.\n13. Materi Muatan Peraturan Perundang-undangan\nadalah materi yang dimuat dalam Peraturan\nPerundang-undangan sesuai dengan jenis, fungsi, dan\nhierarki Peraturan Perundang-undangan.\nSK No 009068 A\n14. Pemantauan\n\n<!-- halaman 5 -->\n\nFRESIDEN\nREPUBLIK INDONESIA\n-5-\n14. Pemantauan dan Peninjauan adalah kegiatan untuk\nmengamati, mencatat, dan menilai atas pelaksanaan\nUndang-Undang yang berlaku sehingga diketahui\nketercapaian hasil yang direncanakan, dampak yang\nditimbulkan, dan kemanfaatannya bagi Negara\nKesatuan Republik Indonesia.\n15. Dewan Perwakilan Ralryat yang selanjutnya disingkat\nDPR adalah Dewan Perwakilan Ralryat sebagaimana\ndimaksud dalam Undang-Undang Dasar Negara\nRepublik Indonesia Tahun 1945.\n16. Dewan Perwakilan Daerah yang selanjutnya disingkat\nDPD adalah Dewan Perwakilan Daerah sebagaimana\ndimaksud dalam Undang-Undang Dasar Negara\nRepublik Indonesia Tahun 1945.\n17. Dewan Perwakilan Ralryat Daerah yang selanjutnya\ndisingkat DPRD adalah Dewan Perwakilan Ralryat\nDaerah sebagaimana dimaksud dalam Undang-\nUndang Dasar Negara Republik Indonesia Tahun\n1945.\n2. Ketentuan Pasal 20 diubah sehingga berbunyi sebagai\nberikut:\nPasal 20\n(1) Penyusunan Prolegnas dilaksanakan oleh DPR,\nDPD, dan Pemerintah.\n(2) Prolegnas ditetapkan untuk jangka menengah dan\ntahunan berdasarkan skala prioritas pembentukan\nRancangan Undang-Undang.\n(3) Penyusunan dan penetapan Prolegnas jangka\nmenengah dilakukan pada awal masa keanggotaan\nDPR sebagai Prolegnas untuk jangka waktu 5 (lima)\ntahun.\nSK No 009069 A\n(4) Sebelum .\n\n<!-- halaman 6 -->\n\nPRESIDEN\nREPUBLIK INDONESIA\n-6-\n(4) Sebelum men5rusun dan menetapkan Prolegnas jangka\nmenengah sebagaimana dimaksud pada ayat (3),\nDPR, DPD, dan Pemerintah melakukan evaluasi\nterhadap Prolegnas jangka menengah masa\nkeanggotaan DPR sebelumnya.\n(5) Prolegnas jangka menengah sebagaimana\ndimaksud pada ayat (3) dapat dievaluasi setiap\nakhir tahun bersamaan dengan penyusunan dan\npenetapan Prolegnas prioritas tahunan.\n(6) Penyusunan dan penetapan Prolegnas prioritas\ntahunan sebagai pelaksanaan Prolegnas jangka\nmenengah dilakukan setiap tahun sebelum penetapan\nRancangan Undang-Undang tentang Anggaran\nPendapatan dan Belanja Negara.\n3. Ketentuan ayat (4) Pasal 21 diubah sehingga Pasal 21\nberbunyi sebagai berikut:\nPasal 2 1\n(1) Penyusunan Prolegnas antara DPR dan Pemerintah\ndikoordinasikan oleh DPR melalui alat kelengkapan\nDPR yang khusus menangani bidang legislasi.\n(2) Penyusunan Prolegnas di \nlingkungan\ndikoordinasikan oleh alat kelengkapan DPR\nkhusus menangani bidang legislasi.\nDPR\nyang\n(3) Penyusunan Prolegnas di \nlingkungan DPR\nsebagaimana dimaksud pada ayat (2) dilakukan\ndengan mempertimbangkan usulan dari fraksi, komisi,\nanggota DPR, DPD, dan/atau masyarakat.\n(4) Penyusunan Prolegnas di lingkungan Pemerintah\ndikoordinasikan oleh menteri atau kepala lembaga\nyang menyelenggarakan urusan pemerintahan di\nbidang Pembentukan Peraturan Perundang-undangan.\nS"
+    },
+    "2": {
+     "bab": "",
+     "bab_judul": "",
+     "teks": "Undang-Undang ini mulai berlaku pada tanggal\ndiundangkan.\nSK No 012845 A\nAgar\n\n<!-- halaman 14 -->\n\nPRESIDEN\nREPUBLIK INDONESIA\n-14-\nAgar setiap orang mengetahuinya, memerintahkan\npengundangan Undang-Undang ini dengan penempatannya\ndalam Lembaran Negara Republik Indonesia.\nDisahkan di Jakarta\npada tanggal 2 Oktober 2019\nPRESIDEN REPUBLIK INDONESIA,\nJOKO WIDODO\nDiundangkan di Jakarta\npada tanggal 4 Oktober 2Ol9\nPLT. MENTERI HUKUM DAN HAK ASASI MANUSIA\nREPUBLIK INDONESIA\nTJAHJO KUMOLO\nLEMBARAN NEGARA REPUBLIK INDONESIA TAHUN 2OI9 NOMOR 183\nSalinan sesuai dengan aslinya\nKEMENTERIAN SEKRETARTAT NEGARA\nREPUBLIK INDONESIA\nBidang Hukum dan\nundangan,\nttd.\nttd\nSK No 012536 A\nvanna Djaman\n\n<!-- halaman 15 -->\n\nPRESIDEN\nREPUBLIK INDONESIA"
+    }
+   },
+   "parse_audit": {
+    "heading_ocr_variants": [
+     {
+      "terdeteksi": "1",
+      "baris": "Pasal I"
+     },
+     {
+      "terdeteksi": "2",
+      "baris": "Pasal II"
+     }
+    ],
+    "missing_numeric": [],
+    "lettered_pasal": [],
+    "body_stop_line": 527
    }
   },
   "UU-23-2014": {
@@ -11515,7 +11595,8 @@
  "relations": {
   "sumber": [
    "Tabel amandemen UU 23/2014 pada bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2 hlm 8",
-   "Sisipan Pasal 292A dan 402A pada UU 6/2023 hlm 729 dan 731-732 (storage/raw_documents/legal/uu-6-2023.pdf)"
+   "Sisipan Pasal 292A dan 402A pada UU 6/2023 hlm 729 dan 731-732 (storage/raw_documents/legal/uu-6-2023.pdf)",
+   "UU 15/2019 (BPK 121716) dan UU 13/2022 (BPK 212810) — perubahan UU 12/2011"
   ],
   "edges": [
    {
@@ -11633,6 +11714,22 @@
      "pasal": "102",
      "ayat": ""
     }
+   },
+   {
+    "from": "UU-13-2022",
+    "to": "UU-12-2011",
+    "type": "amends",
+    "pasal": [],
+    "cakupan": "Perubahan kedua atas UU 12/2011 (Pasal I)",
+    "sumber": "UU 13/2022 Pasal I (BPK 212810)"
+   },
+   {
+    "from": "UU-15-2019",
+    "to": "UU-12-2011",
+    "type": "amends",
+    "pasal": [],
+    "cakupan": "Perubahan atas UU 12/2011 (Pasal I)",
+    "sumber": "UU 15/2019 Pasal I (BPK 121716)"
    },
    {
     "from": "UU-2-2015",
@@ -11909,6 +12006,18 @@
       "sumber": "UU-12-2011 Pasal 102",
       "lingkup": "seluruh_undang_undang"
      }
+    ],
+    "amended_by": [
+     {
+      "from": "UU-13-2022",
+      "pasal": [],
+      "sumber": "UU 13/2022 Pasal I (BPK 212810)"
+     },
+     {
+      "from": "UU-15-2019",
+      "pasal": [],
+      "sumber": "UU 15/2019 Pasal I (BPK 121716)"
+     }
     ]
    },
    "UU-10-2004": {
@@ -11918,6 +12027,24 @@
       "pasal": [],
       "sumber": "UU-12-2011 Pasal 102",
       "lingkup": "seluruh_undang_undang"
+     }
+    ]
+   },
+   "UU-13-2022": {
+    "amends": [
+     {
+      "to": "UU-12-2011",
+      "pasal": [],
+      "sumber": "UU 13/2022 Pasal I (BPK 212810)"
+     }
+    ]
+   },
+   "UU-15-2019": {
+    "amends": [
+     {
+      "to": "UU-12-2011",
+      "pasal": [],
+      "sumber": "UU 15/2019 Pasal I (BPK 121716)"
      }
     ]
    },

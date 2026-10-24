@@ -359,3 +359,40 @@ per halaman; `context-rules.json` hanya untuk pengecualian.
 - `pytest tests -q` → **159 passed** (8 tes tabel/daftar + 1 tes varian OCR).
 - `make reference-check` → 565 sitasi, 50 temuan (0 ERROR, 43 WARNING, 7 INFO).
 
+---
+
+## 13. Langkah F — impor UU 15/2019 & UU 13/2022 (2026-10-24)
+
+### Sumber & spec
+
+- BPK 121716 (UU 15/2019, 20 hlm) dan BPK 212810 (UU 13/2022, 63 hlm) disalin dari
+  katalog resmi ke `storage/raw_documents/legal/`; `sources.json` mencatat sha256,
+  halaman, dan URL detail.
+- Keduanya **UU perubahan**: batang tubuh hanya Pasal I dan Pasal II. Pasal bernomor
+  di dalam Pasal I adalah kutipan UU 12/2011 yang diubah, bukan pasal UU perubahan.
+- Karena itu `heading_pattern` kedua spec dibatasi ke angka Romawi
+  (`^(?:pasal)\s+([IVXLC]+)\s*$`), dan `expectations.pasal_count` = **2**.
+
+### Perbaikan mesin
+
+- `parse_law_markdown` kini benar-benar memakai `heading_pattern` dan `stop_markers`
+  dari spec (sebelumnya kedua field itu hanya konfigurasi mati). Perilaku lama tetap
+  sebagai default bila field tidak diisi.
+
+### Hasil
+
+- Registry: **8 hukum** pasal-level; `UU-15-2019` 2 pasal, `UU-13-2022` 2 pasal,
+  `missing_numeric` kosong, Penjelasan tidak bocor (`body_stop_line` 527/613).
+- `coverage.missing_texts` **kosong**.
+- Graf relasi bertambah 2 edge `amends` → **14 edge**;
+  `UU-12-2011.amended_by = [UU-13-2022, UU-15-2019]`.
+- `verify_output.py` memeriksa pasal I–II dan entri `sources.json` kedua UU.
+- Pemindaian rujukan tidak berubah: **565 sitasi, 50 temuan** (tidak ada dokumen
+  yang mengutip kedua UU itu).
+
+### Verifikasi
+
+- `pytest tests -q` → **160 passed** (1 tes pola Romawi: kutipan “Pasal 9” tidak
+  dihitung sebagai pasal UU perubahan).
+- `make legal-registry-check` → spec=8, registry, sources, tests, `verify_output` lolos.
+

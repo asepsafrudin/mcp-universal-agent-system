@@ -101,6 +101,7 @@ Di luar ruang lingkup: scraping massal baru, vector DB, L4 pointer paparan (task
   `UU No. 1 Tahun 2022 tidak terdaftar` hilang dari kartu hlm 13. Temuan yang tersisa adalah
   kutipan/angka model yang memang tidak verbatim.
 
-**Catatan:** UU 12/2011 & UU 13/2022 (Fase B opsional) belum diimpor; PDF resminya sudah ada
-di `storage/documents/peraturan_bpk/{39188,212810}.pdf`. Keduanya tetap tercatat di
-`coverage.missing_texts` agar tidak lolos diam-diam.
+**Tindak lanjut 2026-10-24:** UU 15/2019 (BPK 121716) dan UU 13/2022 (BPK 212810)
+diimpor pasal-level lewat spec — masing-masing **2 pasal** (Pasal I–II, pola Romawi);
+pasal bernomor di dalam Pasal I adalah kutipan UU 12/2011. Registry kini 8 hukum dan
+`coverage.missing_texts` **kosong**. Rincian: `workspace/paparan-uu23-2026/storage/reports/reference-triage.md` §13.

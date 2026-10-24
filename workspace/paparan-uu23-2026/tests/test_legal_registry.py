@@ -235,6 +235,24 @@ def test_law_id_jenis_perpres_uppercase():
     assert lr.law_id("Perppu", "2", "2022") == "PERPPU-2-2022"
 
 
+def test_parse_law_markdown_pola_romawi_mengabaikan_pasal_kutipan(tmp_path):
+    md = tmp_path / "uu.md"
+    md.write_text(
+        "Pasal I\nKetentuan Pasal 9 diubah sehingga berbunyi:\n\nPasal 9\n(1) Isi kutipan.\n\n"
+        "Pasal II\nUndang-Undang ini mulai berlaku.\n\nPENJELASAN\nPasal I\nUraian penjelasan.\n",
+        encoding="utf-8",
+    )
+    hasil = blr.parse_law_markdown(
+        md, law_id="UU-9-2020", jenis="UU", nomor="9", tahun="2020", judul="Uji",
+        heading_pattern=r"^(?:pasal)\s+([IVXLC]+)\s*$", stop_markers=["PENJELASAN"],
+    )
+    assert hasil["pasal_count"] == 2
+    assert set(hasil["pasal"]) == {"1", "2"}
+    assert "Pasal 9" in hasil["pasal"]["1"]["teks"]
+    assert "mulai berlaku" in hasil["pasal"]["2"]["teks"]
+    assert "Uraian penjelasan" not in hasil["pasal"]["1"]["teks"]
+
+
 def test_parse_catalog_mengambil_nomor_dari_url(tmp_path):
     state = tmp_path / "state.json"
     state.write_text(

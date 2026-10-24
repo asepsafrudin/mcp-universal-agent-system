@@ -4,8 +4,9 @@ Tanggal: 2026-10-24
 Proyek: `/home/aseps/MCP/workspace/paparan-uu23-2026`
 Cabang: `task-136-rotasi-purge-kredensial-ltm-publik`
 Status: pekerjaan belum di-commit; tidak ada proses latar berjalan.
-Langkah A–E, Fase 2b, dan housekeeping (H) **selesai** 2026-10-24.
-Sisa: Langkah F–G + impor pasal-level (lihat `reference-triage.md` §8–§12).
+Langkah A–F, Fase 2b, dan housekeeping (H) **selesai** 2026-10-24.
+Sisa: Langkah G + impor pasal-level UU 6/2023/1/2026/9/2015
+(lihat `reference-triage.md` §8–§13).
 
 ## Ringkasan keadaan sekarang
 
@@ -185,11 +186,18 @@ Tes: `pytest` **141 passed** (2 tes wiring: konteks halaman dan errata kartu).
 - Diff temuan vs baseline: 0 hilang, 0 baru; sitasi 564 → **565**.
 - Tes **159 passed**. Rincian: `reference-triage.md` §12.
 
-### Langkah F — import hukum
+### Langkah F — SELESAI 2026-10-24 (impor UU 15/2019 & UU 13/2022)
 
-- UU 13/2022 dan UU 15/2019 (perubahan UU 12/2011).
-- UU 6/2023 hanya jika perlu tingkat pasal; saat ini cukup sebagai bukti
-  insertions.
+- Sumber resmi BPK 121716 dan 212810 disalin ke `storage/raw_documents/legal/`;
+  `sources.json` mencatat sha256 + halaman + URL detail.
+- Keduanya UU perubahan: `heading_pattern` dibatasi angka Romawi sehingga hanya
+  Pasal I–II yang dihitung (pasal bernomor di dalamnya adalah kutipan UU 12/2011).
+- `parse_law_markdown` kini benar-benar memakai `heading_pattern`/`stop_markers`
+  dari spec (sebelumnya config mati).
+- Registry 8 hukum; `coverage.missing_texts` kosong; graf relasi 14 edge
+  (`UU-12-2011.amended_by = [UU-13-2022, UU-15-2019]`).
+- Pemindaian rujukan tetap 565 sitasi / 50 temuan; tes **160 passed**.
+- Rincian: `reference-triage.md` §13.
 
 ### Langkah G — konflik sintesis
 

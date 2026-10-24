@@ -80,18 +80,35 @@ def heading_number(line: str) -> tuple[str, str] | None:
     return digits, normalized
 
 
+def _heading_from_pattern(pattern: re.Pattern, normalized: str) -> tuple[str, str] | None:
+    """Cocokkan heading dengan pola spec, lalu normalisasi token lewat heading_number."""
+    match = pattern.match(normalized)
+    if not match or not match.groups():
+        return None
+    detected = heading_number(f"Pasal {match.group(1)}")
+    return (detected[0], normalized) if detected else None
+
+
 def parse_law_markdown(path: Path, *, law_id: str, jenis: str, nomor: str, tahun: str, judul: str,
-                       status: str = "berlaku") -> dict:
-    """Baca batang tubuh menjadi pasal-level; berhenti di Penjelasan/Aturan Peralihan."""
+                       status: str = "berlaku", heading_pattern: str | None = None,
+                       stop_markers: list[str] | None = None) -> dict:
+    """Baca batang tubuh menjadi pasal-level; berhenti di Penjelasan/Aturan Peralihan.
+
+    `heading_pattern` dan `stop_markers` berasal dari spec. Untuk UU perubahan,
+    pola dapat dibatasi ke angka Romawi agar pasal kutipan (mis. “Pasal 9”) tidak
+    dianggap pasal UU perubahan itu sendiri.
+    """
     text = Path(path).read_text(encoding="utf-8")
     _, body = strip_frontmatter(text)
     lines = body.splitlines()
+    stops = {marker.upper() for marker in (stop_markers or STOP_MARKERS)}
+    pattern = re.compile(heading_pattern, re.IGNORECASE) if heading_pattern else None
 
     cut = len(lines)
     for index, line in enumerate(lines):
         normalized = normalize_line(line)
         upper = normalized.upper()
-        if normalized.isupper() and (upper in STOP_MARKERS or upper.startswith("PENJELASAN ATAS UNDANG-UNDANG")):
+        if normalized.isupper() and (upper in stops or upper.startswith("PENJELASAN ATAS UNDANG-UNDANG")):
             cut = index
             break
 
@@ -115,7 +132,7 @@ def parse_law_markdown(path: Path, *, law_id: str, jenis: str, nomor: str, tahun
 
     for line in lines[:cut]:
         normalized = normalize_line(line)
-        pasal_heading = heading_number(line)
+        pasal_heading = _heading_from_pattern(pattern, normalized) if pattern else heading_number(line)
         if pasal_heading:
             detected, raw_line = pasal_heading
             flush()

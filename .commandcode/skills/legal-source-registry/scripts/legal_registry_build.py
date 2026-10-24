@@ -141,6 +141,8 @@ def law_from_spec(spec: dict, project_root: Path, repo_root: Path) -> tuple[dict
             tahun=spec["tahun"],
             judul=spec["judul"],
             status=spec["status"],
+            heading_pattern=(spec.get("parsing") or {}).get("heading_pattern"),
+            stop_markers=(spec.get("parsing") or {}).get("stop_markers"),
         )
     else:
         raise ValueError(f"{spec['law_id']}: format parsing tidak dikenal: {fmt}")
