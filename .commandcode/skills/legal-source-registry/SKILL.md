@@ -100,9 +100,12 @@ Detail langkah, tabel kegagalan, dan checklist tinjauan ada di
 - INFO `PASAL_SISIPAN` — pasal sisipan (mis. Pasal 292A oleh UU 6/2023).
 - INFO `ERRATA_TERKOREKSI` — teks salah dikoreksi oleh `errata.json`.
 
-Atribusi dapat dipaksa per halaman lewat `--context-rules` (`default_law` dan
-`pasal_map`, termasuk `UUD-1945`). Mesin yang sama dipakai L0 dan kartu L3
-(`legal_registry.check_card_text`).
+Atribusi dapat dipaksa lewat `--context-rules` (`default_law` dan `pasal_map`,
+termasuk `UUD-1945`). Aturan ber-`pages` mengalahkan default tingkat dokumen.
+Mesin yang sama dipakai L0 dan kartu L3 (`legal_registry.check_card_text`).
+
+Peringatan pencabutan menyebut pelaku pencabutan dari graf relasi registry, mis.
+“berstatus SEBAGIAN — dicabut oleh UU-1-2022 Pasal 189 ayat (1)”.
 
 Laporan: `reference-validation.md` (ringkasan + per sumber + temuan) dan
 `reference-validation.json` (mesin). Gate repo: `make reference-check` (report-only,
@@ -132,7 +135,9 @@ tidak memblokir karena temuan sumber bisa disengaja/historis).
 
 - `storage/legal/sources.json` — manifest sumber (sha256, URL, halaman, markdown).
 - `storage/raw_documents/legal/` — PDF resmi + markdown berpenanda halaman.
-- `storage/legal/registry.json` — pasal-level + `revocations` + `coverage`.
+- `storage/legal/registry.json` — pasal-level + `revocations` + `relations` + `coverage`.
+- `references/relations.json` — edge `amends`/`alias_of` antar-hukum dengan provenance;
+  `revokes` diturunkan dari `revocations`, `amended_by`/`revoked_by` dari inversnya.
 - Laporan validasi di stdout; tidak menulis ke `scripts/`.
 
 ## Troubleshooting

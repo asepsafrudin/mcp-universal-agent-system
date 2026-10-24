@@ -12,11 +12,83 @@ from legal_core import parse_law_markdown, parse_revocations, parse_uu23, sha256
 from legal_specs import check_law, resolve_local_path
 
 CATALOG_OVERRIDES = Path(__file__).resolve().parents[1] / "references" / "catalog-overrides.json"
+RELATIONS_EDGES = Path(__file__).resolve().parents[1] / "references" / "relations.json"
+INVERSE_RELATIONS = {"amends": "amended_by", "revokes": "revoked_by"}
 
 
 def markdown_for(spec: dict, resolved_path: Path) -> Path:
     path = Path(resolved_path)
     return path.with_suffix(".md") if path.suffix.lower() == ".pdf" else path
+
+
+def _relation_edges(laws: dict[str, dict]) -> list[dict]:
+    """Gabungkan edge dari relations.json, insertions, dan revocations."""
+    payload = json.loads(RELATIONS_EDGES.read_text(encoding="utf-8")) if RELATIONS_EDGES.exists() else {}
+    edges = [dict(edge) for edge in payload.get("edges", [])]
+    for law_id, law in laws.items():
+        for pasal, insertion in (law.get("insertions") or {}).items():
+            oleh = insertion.get("oleh")
+            if not oleh:
+                continue
+            target = next((edge for edge in edges
+                           if edge.get("from") == oleh and edge.get("to") == law_id
+                           and edge.get("type") == "amends"), None)
+            if target is None:
+                target = {"from": oleh, "to": law_id, "type": "amends", "pasal": [],
+                          "sumber": insertion.get("sumber", "")}
+                edges.append(target)
+            if pasal not in target.setdefault("pasal", []):
+                target["pasal"].append(pasal)
+        revocations = law.get("revocations") or {}
+        source = revocations.get("sumber_pasal") or {}
+        for affect in revocations.get("affects", []):
+            pasal = sorted({item for entry in affect.get("pasal", [])
+                            for item in entry.get("pasal_terdampak", [])},
+                           key=lambda value: (len(value), value))
+            sumber = f"{source.get('law_id', law_id)} Pasal {source.get('pasal', '?')}"
+            if source.get("ayat"):
+                sumber += f" ayat ({source['ayat']})"
+            edges.append({
+                "from": law_id,
+                "to": affect["law_id"],
+                "type": "revokes",
+                "lingkup": affect.get("lingkup"),
+                "pasal": pasal,
+                "sumber": sumber,
+                "sumber_pasal": source,
+            })
+    edges.sort(key=lambda edge: (edge["from"], edge["to"], edge["type"]))
+    return edges
+
+
+def relation_index(edges: list[dict]) -> dict[str, dict]:
+    """Indeks dua arah: amends/amended_by, revokes/revoked_by, alias_of/aliases."""
+    by_law: dict[str, dict] = {}
+    for edge in edges:
+        detail = {key: edge[key] for key in ("pasal", "sumber", "lingkup") if key in edge}
+        source = by_law.setdefault(edge["from"], {})
+        if edge["type"] == "alias_of":
+            source["alias_of"] = edge["to"]
+        else:
+            source.setdefault(edge["type"], []).append({"to": edge["to"], **detail})
+        target = by_law.setdefault(edge["to"], {})
+        if edge["type"] == "alias_of":
+            target.setdefault("aliases", []).append(edge["from"])
+            continue
+        inverse = INVERSE_RELATIONS.get(edge["type"])
+        if inverse:
+            target.setdefault(inverse, []).append({"from": edge["from"], **detail})
+    return by_law
+
+
+def build_relations(laws: dict[str, dict]) -> dict:
+    payload = json.loads(RELATIONS_EDGES.read_text(encoding="utf-8")) if RELATIONS_EDGES.exists() else {}
+    edges = _relation_edges(laws)
+    return {
+        "sumber": payload.get("sumber", []),
+        "edges": edges,
+        "by_law": relation_index(edges),
+    }
 
 
 def verify_sources_payload(payload: dict, project_root: Path) -> list[str]:
@@ -146,6 +218,7 @@ def build_registry(
         "laws": laws,
         "catalog": catalog,
         "constitutional": constitutional,
+        "relations": build_relations(laws),
     }
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)

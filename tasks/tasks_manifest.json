@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-24T13:01:12+07:00",
+  "last_updated": "2026-10-24T13:31:11+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -228,7 +228,7 @@
       "id": "TASK-276",
       "title": "TASK-276: Mekanisme Validasi Rujukan Hukum UU 23/2014",
       "file": "tasks/01_active/TASK-276-mekanisme-validasi-rujukan-uu23.md",
-      "progress": "fase 1–3 selesai; fase 2b & 4 (graf/katalog) pending"
+      "progress": "fase 1–4 selesai; impor pasal-level UU 6/2023/1/2026/9/2015 & parser tabel pending"
     }
   ],
   "backlog_tasks": [

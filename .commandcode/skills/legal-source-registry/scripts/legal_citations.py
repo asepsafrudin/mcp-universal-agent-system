@@ -20,6 +20,7 @@ from legal_lookup import (
     UUD_RE,
     constitutional_status,
     law_id,
+    law_relations,
     law_status,
     normalize_jenis,
     pasal_ayats,
@@ -156,6 +157,14 @@ def _nearest_law(pasal: PasalRef, laws: list[LawRef]) -> tuple[LawRef | None, st
     return law, "nearest", True
 
 
+def _revocation_actor(registry: dict, law_id: str, pasal: str) -> str:
+    for entry in law_relations(registry, law_id).get("revoked_by") or []:
+        scope = entry.get("pasal")
+        if not scope or pasal in scope:
+            return str(entry.get("sumber") or entry.get("from") or "")
+    return ""
+
+
 def _resolve_pasal(registry: dict, pasal: PasalRef, law: LawRef | None, attribution: str) -> dict | None:
     if law is None:
         return _finding(
@@ -225,11 +234,12 @@ def _resolve_pasal(registry: dict, pasal: PasalRef, law: LawRef | None, attribut
     revoked = revocation_status(registry, law.law_id, pasal.pasal,
                                 pasal.ayat, pasal.huruf, pasal.angka)
     if revoked in {"DICABUT", "SEBAGIAN"}:
-        detail = ""
+        actor = _revocation_actor(registry, law.law_id, pasal.pasal)
+        detail = f" — dicabut oleh {actor}" if actor else ""
         if revoked == "SEBAGIAN":
             scopes = revocation_scopes(registry, law.law_id, pasal.pasal)
             if scopes:
-                detail = f" (cakupan: {'; '.join(scopes)})"
+                detail += f" (cakupan: {'; '.join(scopes)})"
         return _finding(
             "PASAL_DICABUT" if revoked == "DICABUT" else "PASAL_SEBAGIAN_DICABUT",
             "WARNING",

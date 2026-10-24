@@ -98,6 +98,9 @@ def apply_errata(text: str, source: str, page: int | None, entries: list[dict]) 
 
 
 def context_for(source: str, page: int | None, rules: list[dict]) -> tuple[str | None, dict[str, str] | None]:
+    """Aturan paling spesifik menang: aturan halaman mengalahkan default dokumen."""
+    best: dict | None = None
+    best_score = -1
     for rule in rules:
         documents = rule.get("documents") or []
         pages = rule.get("pages")
@@ -105,8 +108,14 @@ def context_for(source: str, page: int | None, rules: list[dict]) -> tuple[str |
             continue
         if pages and page not in pages:
             continue
-        return rule.get("default_law"), rule.get("pasal_map")
-    return None, None
+        score = 1 if pages else 0
+        if score > best_score:
+            best, best_score = rule, score
+            if score == 1:
+                break
+    if best is None:
+        return None, None
+    return best.get("default_law"), best.get("pasal_map")
 
 
 def scan_text(registry: dict, source: str, page: int | None, label: str, text: str,

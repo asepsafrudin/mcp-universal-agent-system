@@ -1,7 +1,7 @@
 # TASK-276: Mekanisme Validasi Rujukan Hukum UU 23/2014
 
 **Dibuat:** 2026-10-24
-**Status:** SELESAI — fase 1–3 (mesin, integrasi L3, ayat/cakupan); fase 2b & 4 di backlog
+**Status:** SELESAI — fase 1–4 (mesin, L3, ayat/cakupan, graf relasi); impor pasal-level & parser tabel di backlog
 **Priority:** HIGH (kualitas rujukan menentukan kredibilitas bahan paparan)
 **Inisiatif:** Pipeline Paparan UU 23/2014 (L0–L3)
 **Terkait:** TASK-274, TASK-275, `workspace/paparan-uu23-2026`
@@ -93,7 +93,11 @@ tidak boleh menghasilkan ERROR.
 - **C — ayat & cakupan:** `revocation_status` mencocokkan `cakupan`
   (`ayat`/`huruf`/`angka`), pesan menyebut cakupan, `AYAT_TIDAK_ADA` (WARNING),
   parser menerima “ayat N” tanpa kurung. Temuan **52 → 50**.
-- Tes: **143 passed**. Rincian: `storage/reports/reference-triage.md` §8–§9.
+- **D — graf relasi:** `references/relations.json` + blok `relations` di registry
+  (4 `amends`, 2 `alias_of`, 6 `revokes` turunan; inverse otomatis). Pesan pencabutan
+  menyebut pelaku (“dicabut oleh UU-1-2022 Pasal 189 ayat (1)”). `context_for`
+  mendahulukan aturan halaman di atas default dokumen.
+- Tes: **146 passed**. Rincian: `storage/reports/reference-triage.md` §8–§10.
 
 ## 5. Backlog
 
@@ -112,14 +116,17 @@ tidak boleh menghasilkan ERROR.
 - Parse struktur `(1)`, `a.`, `1.` dari teks pasal dan simpan di registry.
 - Validasi `ayat`, `huruf`, `angka`; saat ini baru dicatat, belum dinyatakan valid/tidak.
 
-### Fase 4 — cakupan & graf relasi
+### Fase 4 — cakupan & graf relasi (selesai 2026-10-24, sebagian)
 - Tambah pasal-level `UU 6/2023`, `UU 1/2026`, `UU 9/2015` (PDF sudah lokal) untuk
-  11 rujukan yang belum dapat divalidasi.
+  11 rujukan yang belum dapat divalidasi. → **ditunda**; 11 rujukan itu sudah
+  diselesaikan aturan konteks, impor pasal-level menunggu Langkah F.
 - Tambah katalog `Perppu 2/2014`, `UU 25/1999`, `UU 20/2023`, `UU 3/2024`, `UU 6/2014`
-  setelah metadata resmi diverifikasi.
+  setelah metadata resmi diverifikasi. → **selesai** (katalog 552 entri).
 - Model relasi `amends`/`amended_by`/`revokes`/`alias_of` agar rujukan ke pasal yang diubah
-  tidak disamakan dengan pasal yang dicabut.
-- Turunkan `RUJUKAN_TANPA_KONTEKS` dengan default hukum per dokumen.
+  tidak disamakan dengan pasal yang dicabut. → **selesai**: `references/relations.json`,
+  blok `relations` di registry (12 edge, inverse otomatis), pesan temuan menyebut pelaku.
+- Turunkan `RUJUKAN_TANPA_KONTEKS` dengan default hukum per dokumen. → **selesai**
+  (didahulukan aturan halaman; 90 → 2, sisa 2 disengaja).
 
 ## 6. Aturan
 

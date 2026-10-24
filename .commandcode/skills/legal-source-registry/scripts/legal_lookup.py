@@ -163,6 +163,12 @@ def _scope_matches(scope: str, ayat: str | None, huruf: str | None, angka: str |
     return True
 
 
+def law_relations(registry: dict, law_id: str) -> dict:
+    """Relasi tercatat untuk satu hukum (amends/amended_by/revokes/revoked_by/alias)."""
+    by_law = (registry.get("relations") or {}).get("by_law") or {}
+    return by_law.get(law_id) or {}
+
+
 def revocation_status(registry: dict, target_law: str, pasal: str,
                       ayat: str | None = None, huruf: str | None = None,
                       angka: str | None = None) -> str:

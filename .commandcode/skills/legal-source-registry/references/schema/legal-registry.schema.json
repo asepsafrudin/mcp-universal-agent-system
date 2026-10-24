@@ -183,6 +183,42 @@
           "items": {"type": "string", "pattern": "^[0-9]{1,3}[A-Z]?$"}
         }
       }
+    },
+    "relations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sumber", "edges", "by_law"],
+      "properties": {
+        "sumber": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 10}
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "type", "sumber"],
+            "properties": {
+              "from": {"type": "string", "minLength": 3},
+              "to": {"type": "string", "minLength": 3},
+              "type": {"enum": ["amends", "revokes", "alias_of"]},
+              "pasal": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1}
+              },
+              "lingkup": {"type": "string"},
+              "cakupan": {"type": "string"},
+              "sumber": {"type": "string", "minLength": 5},
+              "sumber_pasal": {"type": "object", "additionalProperties": true}
+            }
+          }
+        },
+        "by_law": {
+          "type": "object",
+          "additionalProperties": {"type": "object", "additionalProperties": true}
+        }
+      }
     }
   }
 }
