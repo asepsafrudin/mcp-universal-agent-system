@@ -51,8 +51,14 @@ def build_index(files, empty_note="", title="Indeks halaman (teredaksi PII)"):
         body = "<ul>" + "".join(f'<li><a href="{f.name}">{f.name}</a></li>' for f in files) + "</ul>"
     else:
         body = f"<p>{empty_note or 'Tidak ada berkas.'}</p>"
+    target = files[0].name if len(files) == 1 else ""
+    redirect_head = (
+        f'<meta http-equiv="refresh" content="0; url={target}">'
+        f'<script>window.location.replace("{target}");</script>'
+    ) if target else ""
     return (
         "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\">"
+        f"{redirect_head}"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         f"<title>{title}</title>"
         "<style>body{font-family:system-ui,Arial,sans-serif;margin:2rem auto;padding:0 1rem;"
@@ -67,9 +73,9 @@ def build_panels(doc_dir, arsip_dir, review_dir, current=None):
     """Panel menu lengkap (Dokumen · Arsip · Review) dari direktori sumber."""
     panels = []
     for title, key, d, search in [
-        ("Dokumen", "dokumen", doc_dir, True),
-        ("Arsip", "arsip", arsip_dir, False),
-        ("Review", "review", review_dir, False),
+        ("Dokumen Usulan", "dokumen", doc_dir, True),
+        ("Arsip Komparasi & Laporan", "arsip", arsip_dir, False),
+        ("Instrumen Telaah", "review", review_dir, False),
     ]:
         if key == current:
             continue

@@ -80,21 +80,13 @@ SB = load_sidebar()
 
 
 def sidebar_panels(all_docs, current_slug=None, include_docs=True):
-    """Panel menu lengkap: Dokumen (cari) · Arsip · Review."""
+    """Panel menu: Dokumen (cari)."""
     doc_items = [(f"{d['slug']}.html", d["slug"], d["family"]) for d in all_docs]
     cur = f"{current_slug}.html" if current_slug else None
     panels = []
     if include_docs:
         panels.append({"title": f"Dokumen ({len(all_docs)})",
                        "links": SB.links(doc_items, "/dokumen/", current=cur), "search": True})
-    arsip = SB.scan(ARSIP_SRC, "/arsip/")
-    if arsip:
-        n = len([p for p in ARSIP_SRC.glob("*.html") if p.name != "index.html"])
-        panels.append({"title": f"Arsip ({n})", "links": arsip})
-    review = SB.scan(REVIEW_DIR, "/review/")
-    if review:
-        n = len([p for p in REVIEW_DIR.glob("*.html") if p.name != "index.html"])
-        panels.append({"title": f"Review ({n})", "links": review})
     return panels
 
 
@@ -233,6 +225,7 @@ def render_doc(doc, all_docs=None, redact=False):
 
     n_lines = len(md_text.splitlines())
     sha = sha256_file(doc["md_path"])
+    review_ref = "instrumen telaah dan verifikasi" if redact else '<a href="/review/">Harness Review HITL</a>'
     header = f"""
 <h1>{htmllib.escape(instansi)}</h1>
 <table class="info">
@@ -243,12 +236,13 @@ def render_doc(doc, all_docs=None, redact=False):
 <tr><th>Jumlah butir usulan</th><td>{doc['n_record']}</td></tr>
 <tr><th>Berkas klaster</th><td><code>{htmllib.escape(doc['md_name'])}</code> &middot; {n_lines} baris</td></tr>
 <tr><th>sha256 sumber</th><td><code class="h">{sha}</code></td></tr>
+<tr><th>Preview Berkas Asli</th><td><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn-canvas-preview" href="/preview/canvas/{htmllib.escape(doc['slug'])}" target="_blank" rel="noopener noreferrer">📄 Buka Pratinjau Naskah Asli (Canvas)</a> <a class="btn-wa-satria" href="https://wa.me/6285217973038?text=Halo%20SATRIA,%20saya%20ingin%20preview%20PDF%20sumber%20kode:%20{htmllib.escape(doc['slug'])}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;padding:4px 9px;opacity:0.85">💬 Alternatif via WhatsApp</a></div></td></tr>
 </table>
 <p class="warn">Halaman statis read-only (verbatim, tanpa paraphrase). Sumber teks:
 <code>storage/processed/saran_masukan_atomik/markdown/</code>.
 {'<b>Redaksi PII aktif</b> (kanal publik).' if redact else 'Tanpa redaksi (salinan kerja internal).'}</p>
 <p class="warn">Lampiran atomik di halaman ini adalah <b>snapshot hasil ekstraksi</b>. Status kanonik
-terkini (target, bidang, label, fragmen) diverifikasi lewat <a href="/review/">Harness Review HITL</a>
+terkini (target, bidang, label, fragmen) diverifikasi lewat {review_ref}
 dan matriks arsip; nilainya dapat berbeda dari snapshot ini.</p>"""
 
     footer = f"""
@@ -330,11 +324,12 @@ def build_index(docs, all_docs=None):
     for d in docs:
         rows.append(
             f'<tr data-family="{d["family"]}" data-kategori="{d["kategori"]}">'
-            f'<td><a href="{d["slug"]}.html">{htmllib.escape(d["slug"])}</a></td>'
+            f'<td><a href="{d["slug"]}.html"><strong>{htmllib.escape(d["slug"])}</strong></a></td>'
             f'<td>{d["kategori"]}</td>'
             f'<td><span class="pill">{d["family"]}</span></td>'
             f'<td class="num">{d["n_record"]}</td>'
             f'<td class="nm">{htmllib.escape(", ".join(e.get("asal_instansi") or "-" for e in d["entri"]) or "-")}</td>'
+            f'<td><a href="/preview/canvas/{htmllib.escape(d["slug"])}" target="_blank" rel="noopener noreferrer" class="btn-canvas-sm">📄 Canvas PDF</a></td>'
             f'</tr>'
         )
     families = sorted({d["family"] for d in docs}, key=lambda f: FAMILY_ORDER.index(f) if f in FAMILY_ORDER else 99)
@@ -560,6 +555,13 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   table.info th{width:190px;background:var(--th)}
   table.info ul.src{margin:0;padding-left:18px}
   .pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:.25rem;padding:0 .4rem;font-size:11px}
+  .btn-canvas-preview{display:inline-flex;align-items:center;gap:6px;background:var(--brand,#1b4965);color:#fff !important;
+    text-decoration:none;padding:6px 14px;border-radius:6px;font-weight:700;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.15);
+    transition:background .15s ease}
+  .btn-canvas-preview:hover{background:#14374d}
+  .btn-wa-satria{display:inline-flex;align-items:center;gap:6px;background:#166534;color:#fff !important;
+    text-decoration:none;padding:5px 11px;border-radius:6px;font-weight:600;font-size:12.5px}
+  .btn-wa-satria:hover{background:#14532d}
   .warn{background:#fff8e6;border:1px solid #e6cf8a;padding:9px 12px;font-size:13px}
   section#matriks-sumber{margin-top:40px;padding-top:10px;border-top:2px solid var(--brand-soft)}
   .src-table{margin-top:18px}
@@ -665,6 +667,10 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   td.nm{color:#5b6472;font-size:12.5px}
   a{color:#1b4965}
   .pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:.25rem;padding:0 .4rem;font-size:11px}
+  .btn-canvas-sm{display:inline-flex;align-items:center;gap:4px;background:var(--brand,#1b4965);color:#fff !important;
+    text-decoration:none;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap;
+    box-shadow:0 1px 2px rgba(0,0,0,.1);transition:background .15s ease}
+  .btn-canvas-sm:hover{background:#14374d}
   .hidden{display:none !important}
   footer{margin-top:2rem;color:#6b7280;font-size:.8rem}
   @media print{.bar,#sbnav{display:none}th{position:static}}
@@ -682,7 +688,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <span class="count" id="count"></span>
   </div>
   <table>
-    <thead><tr><th>Kode</th><th>Kategori</th><th>Keluarga format</th><th>Butir</th><th>Instansi</th></tr></thead>
+    <thead><tr><th>Kode</th><th>Kategori</th><th>Keluarga format</th><th>Butir</th><th>Instansi</th><th>Naskah Asli</th></tr></thead>
     <tbody id="tb">
 __ROWS__
     </tbody>

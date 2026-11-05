@@ -22,6 +22,7 @@ import argparse
 import html
 import json
 import os
+from pathlib import Path
 import re
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
@@ -36,6 +37,7 @@ DAERAH_EXTRACTED_DIR = f"{BASE}/storage/reports/saran_masukan_daerah_extracted"
 OUTPUT_MD = f"{BASE}/workspace/korespondensi-server/docs/matriks-komparasi-perubahan-uu23-redline.md"
 OUTPUT_AUDIT_JSON = f"{BASE}/storage/reports/matriks_komparasi_strict_v4.json"
 STRICT_MAP = f"{BASE}/workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl"
+MANIFEST_DOKUMEN_SUMBER = f"{BASE}/workspace/evaluasi-uu23-2014/manifests/dokumen_sumber.json"
 
 
 def _load_naskah_hukum():
@@ -53,12 +55,12 @@ naskah_hukum = _load_naskah_hukum()
 
 # Struktur strict TASK-238: redline normatif (I/II) dipisah dari kajian (K1–K4).
 STRICT_SECTIONS = [
-    ("I_REDLINE_BATANG", "I — Redline Batang Tubuh"),
-    ("II_REDLINE_LAMPIRAN", "II — Redline Lampiran"),
-    ("K1_KAJIAN_EKSPLISIT", "K1 — Kajian Eksplisit"),
-    ("K2_KAJIAN_PERMASALAHAN", "K2 — Kajian Permasalahan"),
-    ("K3_HARMONISASI_KLARIFIKASI", "K3 — Harmonisasi & Klarifikasi"),
-    ("K4_STATUS_TINDAK_LANJUT", "K4 — Status & Tindak Lanjut"),
+    ("I_REDLINE_BATANG", "I — Persandingan Norma Batang Tubuh"),
+    ("II_REDLINE_LAMPIRAN", "II — Persandingan Pembagian Urusan Pemerintahan"),
+    ("K1_KAJIAN_EKSPLISIT", "K1 — Kajian Naratif & Pertimbangan Akademik"),
+    ("K2_KAJIAN_PERMASALAHAN", "K2 — Inventarisasi Masalah Yuridis & Evaluasi Empiris"),
+    ("K3_HARMONISASI_KLARIFIKASI", "K3 — Harmonisasi Hukum & Sinkronisasi Regulasi"),
+    ("K4_STATUS_TINDAK_LANJUT", "K4 — Status Rekomendasi & Tindak Lanjut Regulasi"),
 ]
 STRICT_LABEL = dict(STRICT_SECTIONS)
 STRICT_INDEX = {k: i for i, (k, _) in enumerate(STRICT_SECTIONS)}
@@ -396,6 +398,31 @@ def load_metadata():
             }
             entry.update({k: v for k, v in _parse_body_surat_meta(os.path.join(DAERAH_EXTRACTED_DIR, key)).items() if v})
             meta.setdefault(key, entry)
+
+    # TASK-300: Petakan dokumen_sumber -> slug kanal baca lokal teredaksi (/dokumen/{slug}.html)
+    if os.path.exists(MANIFEST_DOKUMEN_SUMBER):
+        try:
+            with open(MANIFEST_DOKUMEN_SUMBER, "r", encoding="utf-8") as f:
+                ds_manifest = json.load(f)
+            for d in ds_manifest.get("dokumen", []):
+                doc_src = d.get("dokumen_sumber")
+                clean_path = d.get("berkas_bersih") or ""
+                if doc_src and clean_path:
+                    stem = os.path.splitext(os.path.basename(clean_path))[0]
+                    slug = stem[:-6] if stem.endswith("_clean") else stem
+                    if doc_src in meta:
+                        meta[doc_src]["slug"] = slug
+                        meta[doc_src]["local_doc"] = f"/dokumen/{slug}.html"
+                    else:
+                        meta[doc_src] = {
+                            "instansi": d.get("asal_instansi", ""),
+                            "nomor_surat": "", "tanggal_surat": "", "penandatangan": "",
+                            "gdrive": "",
+                            "slug": slug,
+                            "local_doc": f"/dokumen/{slug}.html",
+                        }
+        except Exception as e:
+            print(f"Peringatan load MANIFEST_DOKUMEN_SUMBER: {e}")
     return meta
 
 
@@ -632,9 +659,11 @@ def verif_cell(rec, meta_map):
         parts.append(f"📄 Surat: `{m['nomor_surat']}`")
     if m.get("tanggal_surat"):
         parts.append(f"📅 {m['tanggal_surat']}")
-    if m.get("penandatangan"):
-        parts.append(f"✍️ {clean_pii_text(m['penandatangan'])}")
-    if m.get("gdrive", "").startswith("http"):
+    # TASK-300: Prioritaskan tautan lokal teredaksi (/dokumen/{slug}.html) & Canvas PDF
+    if m.get("local_doc"):
+        slug = Path(m["local_doc"]).stem
+        parts.append(f"[🔗 Naskah Dinas]({m['local_doc']}) · [📄 PDF Asli](/preview/canvas/{slug})")
+    elif m.get("gdrive", "").startswith("http"):
         parts.append(f"[🔗 Naskah]({m['gdrive']})")
     parts.append(f"`ID: {rec.get('id_usulan', '—')}`")
     return "<br>".join(parts)
@@ -764,14 +793,15 @@ def validate_strict(rows, records):
 # ============================================================
 K_INTRO = {
     "K3_HARMONISASI_KLARIFIKASI": (
-        "⚖️ BAGIAN K3 — HARMONISASI & KLARIFIKASI (SINKRONISASI REGULASI & PENEGASAN NORMA)",
-        "Catatan harmonisasi, rujukan lintas peraturan, dan usulan yang perlu klarifikasi sebelum "
-        "menjadi norma redline.",
+        "⚖️ BAGIAN K3 — HARMONISASI HUKUM & SINKRONISASI REGULASI (UJI MATERI MK & PERATURAN PERUNDANG-UNDANGAN)",
+        "Telaah harmonisasi vertikal/horizontal, rujukan keselarasan regulasi sektoral, putusan Mahkamah Konstitusi, "
+        "serta materi muatan yang memerlukan klarifikasi kebijakan sebelum diformulasikan ke dalam draf norma.",
     ),
     "K4_STATUS_TINDAK_LANJUT": (
-        "🗂️ BAGIAN K4 — STATUS & TINDAK LANJUT",
-        "Usulan yang tidak berubah, berpindah lokus, tanpa lokus, atau dikarantina karena data quality. "
-        "Tidak dihapus dari rekonsiliasi.",
+        "🗂️ BAGIAN K4 — STATUS REKOMENDASI & TINDAK LANJUT REGULASI",
+        "Inventarisasi materi muatan dengan rekomendasi tetap dipertahankan, restrukturisasi kewenangan sub-urusan, "
+        "relokasi pengaturan, maupun materi yang memerlukan pendalaman data empiris lebih lanjut. Seluruh aspirasi "
+        "tetap terakomodasi dalam kerangka akuntabilitas publik (Zero-Entity-Loss).",
     ),
 }
 
@@ -1038,8 +1068,12 @@ def k1_sumber_cell(rec, meta_map):
     lokasi = meaningful(rec.get("halaman_sumber"))
     if lokasi:
         out.append(f'<p class="k1-src-line">Lokasi sumber: {html.escape(lokasi)}</p>')
-    if str(meta.get("gdrive", "")).startswith("http"):
-        out.append(f'<p><a href="{html.escape(meta["gdrive"])}">Naskah sumber</a></p>')
+    # TASK-300: Prioritaskan tautan lokal teredaksi (/dokumen/{slug}.html) & Canvas PDF
+    if meta.get("local_doc"):
+        slug = Path(meta["local_doc"]).stem
+        out.append(f'<p><a href="{html.escape(meta["local_doc"])}">🔗 Naskah Dinas</a> · <a href="/preview/canvas/{html.escape(slug)}" target="_blank" rel="noopener noreferrer">📄 PDF Asli</a></p>')
+    elif str(meta.get("gdrive", "")).startswith("http"):
+        out.append(f'<p><a href="{html.escape(meta["gdrive"])}">🔗 Naskah sumber</a></p>')
     out.append(f'<p><code class="k1-id">ID: {html.escape(str(rec.get("id_usulan")))}</code></p>')
     return "".join(out)
 
@@ -1290,6 +1324,40 @@ def kajian_no_cell(idx, row, prefix):
     return "".join(parts)
 
 
+def _render_kajian_subtable(items_with_idx, prefix, col4_label, content_fn, by_id,
+                            bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble=None):
+    label = html.escape(col4_label)
+    lines = [
+        '<table class="k1-table kajian-table">',
+        '<thead><tr>',
+        '<th scope="col">No</th>',
+        '<th scope="col">Lokus Usulan</th>',
+        '<th scope="col">Naskah Asli Eksisting UU 23/2014</th>',
+        f'<th scope="col">{label}</th>',
+        '<th scope="col">Pengusul &amp; Sumber Verifikasi</th>',
+        '</tr></thead>',
+        '<tbody>',
+    ]
+    for idx, row, parts in items_with_idx:
+        rid = row["id_usulan"]
+        rec = by_id[rid]
+        lines.append(f'<tr id="{prefix}-{idx:03d}">')
+        lines.append(f'<td class="k1-c1" data-label="No">'
+                     f'<a id="{prefix}-{html.escape(rid)}"></a>'
+                     f'{kajian_no_cell(idx, row, prefix)}</td>')
+        lines.append(f'<td class="k1-c2" data-label="Lokus Usulan">'
+                     f'{k2_lokus_cell(parts, row)}</td>')
+        lines.append(f'<td class="k1-c3" data-label="Naskah Asli Eksisting UU 23/2014">'
+                     f'{k2_eksisting_cell(parts, bidang_map, canon_norm, pasal_map, bab_pasal, preamble)}</td>')
+        lines.append(f'<td class="k1-c4" data-label="{label}">'
+                     f'{content_fn(rec)}</td>')
+        lines.append(f'<td class="k1-c5" data-label="Pengusul &amp; Sumber Verifikasi">'
+                     f'{k1_sumber_cell(rec, meta_map)}</td>')
+        lines.append('</tr>')
+    lines += ['</tbody>', '</table>', '']
+    return lines
+
+
 def kajian_table(rows, prefix, col4_label, content_fn, by_id, bidang_map, canon_norm,
                  meta_map, pasal_map, bab_pasal, preamble=None):
     order = {bab: i for i, bab in enumerate(bab_pasal)}
@@ -1310,52 +1378,395 @@ def kajian_table(rows, prefix, col4_label, content_fn, by_id, bidang_map, canon_
             return (5, 0, p["teks"])
         return (6, 0, "")
 
-    label = html.escape(col4_label)
-    lines = [
-        '<table class="k1-table kajian-table">',
-        '<thead><tr>',
-        '<th scope="col">No</th>',
-        '<th scope="col">Lokus Usulan</th>',
-        '<th scope="col">Naskah Asli Eksisting UU 23/2014</th>',
-        f'<th scope="col">{label}</th>',
-        '<th scope="col">Pengusul &amp; Sumber Verifikasi</th>',
-        '</tr></thead>',
-        '<tbody>',
-    ]
+    items_with_idx = []
     for idx, row in enumerate(sorted(rows, key=sort_key), 1):
-        rid = row["id_usulan"]
-        rec = by_id[rid]
-        parts = k2_lokus_parts(row)
-        lines.append(f'<tr id="{prefix}-{idx:03d}">')
-        lines.append(f'<td class="k1-c1" data-label="No">'
-                     f'<a id="{prefix}-{html.escape(rid)}"></a>'
-                     f'{kajian_no_cell(idx, row, prefix)}</td>')
-        lines.append(f'<td class="k1-c2" data-label="Lokus Usulan">'
-                     f'{k2_lokus_cell(parts, row)}</td>')
-        lines.append(f'<td class="k1-c3" data-label="Naskah Asli Eksisting UU 23/2014">'
-                     f'{k2_eksisting_cell(parts, bidang_map, canon_norm, pasal_map, bab_pasal, preamble)}</td>')
-        lines.append(f'<td class="k1-c4" data-label="{label}">'
-                     f'{content_fn(rec)}</td>')
-        lines.append(f'<td class="k1-c5" data-label="Pengusul &amp; Sumber Verifikasi">'
-                     f'{k1_sumber_cell(rec, meta_map)}</td>')
-        lines.append('</tr>')
-    lines += ['</tbody>', '</table>', '']
-    return lines
+        items_with_idx.append((idx, row, k2_lokus_parts(row)))
+    return _render_kajian_subtable(items_with_idx, prefix, col4_label, content_fn, by_id,
+                                  bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble)
 
 
 def k2_table(k2_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble=None):
-    return kajian_table(k2_rows, "k2", "Kajian Permasalahan", k2_kajian_cell, by_id,
-                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble)
+    order = {bab: i for i, bab in enumerate(bab_pasal)}
+
+    def sort_key_bt(row):
+        p = k2_lokus_parts(row)
+        if p["jenis"] == "pasal":
+            return (0, p["nomor"], "")
+        if p["jenis"] == "bab":
+            return (1, order.get(p["bab"], 99), p["teks"])
+        return (2, 0, "")
+
+    rows_bt = []
+    rows_lampiran = []
+    for r in k2_rows:
+        p = k2_lokus_parts(r)
+        if p["jenis"] in ("pasal", "bab"):
+            rows_bt.append(r)
+        else:
+            rows_lampiran.append(r)
+
+    # Kelompok A: Batang Tubuh (94 butir)
+    items_a = []
+    global_idx = 1
+    for r in sorted(rows_bt, key=sort_key_bt):
+        items_a.append((global_idx, r, k2_lokus_parts(r)))
+        global_idx += 1
+
+    # Kelompok B: Lampiran Urusan (22 butir)
+    def get_lamp_kode(r):
+        p = k2_lokus_parts(r)
+        teks = p["teks"].replace("\n", " ")
+        m = re.search(r"HURUF\s+([A-Z]{1,2})\b", teks, re.I)
+        if m:
+            return m.group(1).upper()
+        head = teks.split(" / ")[0].strip()
+        return canon_norm.get(norm_key(head)) or ""
+
+    letter_order = ["C", "D", "J", "AA", "BB", "CC", "EE"]
+    groups_b = defaultdict(list)
+    for r in rows_lampiran:
+        kd = get_lamp_kode(r)
+        groups_b[kd].append(r)
+
+    klaster_names = {}
+    for kn in (1, 2, 3):
+        klaster_names.update(KLASTER_REGISTRY[kn]["names"])
+
+    items_b = {}
+    for h in letter_order:
+        raw_list = sorted(groups_b.get(h, []), key=lambda x: x["id_usulan"])
+        h_items = []
+        for r in raw_list:
+            h_items.append((global_idx, r, k2_lokus_parts(r)))
+            global_idx += 1
+        if h_items:
+            items_b[h] = h_items
+
+    lines = []
+    # Section Heading Kelompok A
+    lines.append("### <a id='k2-kelompok-a'></a>📜 KELOMPOK A — INVENTARISASI PERMASALAHAN NORMA BATANG TUBUH (PASAL & BAB) (94 Butir Usulan)")
+    lines.append("")
+    lines.append("> Inventarisasi permasalahan pelaksanaan norma Batang Tubuh UU No. 23 Tahun 2014 "
+                 "(47 butir pasal dan 47 butir penataan BAB). Materi muatan memotret kendala operasional "
+                 "kelembagaan, tata kelola pemerintahan daerah, forum koordinasi pimpinan daerah, serta "
+                 "pengaturan kepegawaian di lapangan.")
+    lines.append("")
+    lines.extend(_render_kajian_subtable(items_a, "k2", "Kajian Permasalahan", k2_kajian_cell, by_id,
+                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    lines.append("---")
+    lines.append("")
+
+    # Section Heading Kelompok B
+    lines.append("### <a id='k2-kelompok-b'></a>📑 KELOMPOK B — INVENTARISASI PERMASALAHAN PENYELENGGARAAN URUSAN PEMERINTAHAN KONKUREN (KENDALA IMPLEMENTASI & PENGATURAN KEWENANGAN PARSIAL) (22 Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Catatan Penjelasan Kedudukan Materi Muatan dan Dasar Pengelompokan:**  \n"
+                 "> 1. **Keterbatasan Format Distribusi Kewenangan Antartingkatan Pemerintahan:** Materi muatan usulan belum memenuhi kriteria rumusan pembagian urusan konkuren secara berjenjang dan komprehensif (Pusat, Provinsi, Kab/Kota). Sebagian besar substansi berupa pengaturan kewenangan sepihak/parsial tanpa menyandingkan pembagian tugas pada tingkatan lainnya, atau usulan deregulasi/penghapusan butir tanpa draf pengganti.  \n"
+                 "> 2. **Karakteristik Usulan Merefleksikan Hambatan Implementasi Kebijakan di Daerah:** Substansi materi bukan merupakan pertimbangan filosofis makro Naskah Akademik (K1), melainkan potret hambatan teknis-operasional penyelenggaraan otonomi di daerah (administrasi klasifikasi belanja daerah pada sistem informasi pemerintahan, ketiadaan standar teknis sektoral, serta friksi pembagian fungsi antarinstrumen perangkat daerah).  \n"
+                 "> 3. **Fungsi Strategis dalam Daftar Inventarisasi Masalah (DIM):** Memberikan pemetaan komprehensif kepada Tim Perancang mengenai titik sumbatan regulasi (*regulatory bottleneck*) di tingkat pelaksanaan yang memerlukan sinkronisasi kebijakan lintas kementerian/lembaga.")
+    lines.append("")
+
+    # Navigasi Cepat Kelompok B
+    lines.append("<p class='k1-subsum'><b>📌 Navigasi Cepat Urusan Kelompok B</b></p>")
+    lines.append("")
+    for h in letter_order:
+        cnt = len(items_b.get(h, []))
+        nama = klaster_names.get(h) or bidang_map.get(h, {}).get("nama", "")
+        if cnt:
+            lines.append(f"- [**Huruf {h} — {nama}**](#k2-huruf-{h.lower()}) `({cnt} butir)`")
+    lines.append("")
+
+    # Sub-tables per Urusan
+    for h in letter_order:
+        h_items = items_b.get(h, [])
+        if not h_items:
+            continue
+        nama = klaster_names.get(h) or bidang_map.get(h, {}).get("nama", "")
+        lines.append(f"#### <a id='k2-huruf-{h.lower()}'></a>Huruf {h}. Urusan Pemerintahan "
+                     f"Bidang {nama} (Kendala Implementasi & Kewenangan Parsial) `({len(h_items)} Butir Usulan)`")
+        lines.append("")
+        lines.extend(_render_kajian_subtable(h_items, "k2", "Kajian Permasalahan", k2_kajian_cell, by_id,
+                                            bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+
+    return lines
 
 
 def k3_table(k3_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble=None):
-    return kajian_table(k3_rows, "k3", "Harmonisasi & Klarifikasi", k3_content_cell, by_id,
-                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble)
+    order = {bab: i for i, bab in enumerate(bab_pasal)}
+
+    def sort_key(row):
+        p = k2_lokus_parts(row)
+        if p["jenis"] == "pasal":
+            return (0, p["nomor"], "")
+        if p["jenis"] == "bab":
+            return (1, order.get(p["bab"], 99), p["teks"])
+        if p["jenis"] == "bidang":
+            return (2, 0, p["teks"])
+        if p["jenis"] in ("lampiran", "lampiran-meta"):
+            return (3, 0, p["teks"])
+        if p["jenis"] == "dokumen":
+            return (4, 0, p["teks"])
+        if p["jenis"] == "preamble":
+            return (5, 0, p["teks"])
+        return (6, 0, "")
+
+    categories = [
+        ("GANTI_ISTILAH", r"diubah menjadi|diganti|berubah menjadi|perubahan .{0,40}menjadi|disesuaikan menjadi"),
+        ("PENAMBAHAN_KLAUSA", r"ditambah|ditambahkan|penambahan|disisip|menambahkan|perlu tambahan"),
+        ("PEMBATASAN_PENGURANGAN", r"dibatasi|membatasi|dikurangi|mengurangi|disederhanakan|tidak perlu|dihapus"),
+        ("KLARIFIKASI_PENEGASAN", r"diperjelas|kejelasan|klarifikasi|ditegaskan|ketegasan|mempertegas|penegasan"),
+        ("ANGKA_AMBANG_WAKTU", r"\b\d+\s*(bulan|tahun|hari|gt|kva|mw|persen|%)|paling lama|paling sedikit|paling rendah|paling tinggi"),
+        ("KELEMBAGAAN_NOMENKLATUR", r"nomenklatur|kelembagaan|dinas|badan|opd|urusan .{0,30}menjadi"),
+        ("HARMONISASI_REGULASI", r"\bpp\b|perpres|permen|uu\s*(no|nomor|\d)|cipta kerja|hkpd|putusan mk"),
+        ("PEMBAGIAN_KEWENANGAN", r"kewenangan|pusat|provinsi|kabupaten|kota"),
+    ]
+
+    def classify(r):
+        rec = by_id[r["id_usulan"]]
+        tipe = (rec.get("tipe_perubahan") or "").upper()
+        alasan = r.get("alasan")
+        p = k2_lokus_parts(r)
+        if tipe.startswith("HARMONISASI_PUTUSAN_MK"):
+            return "A"
+        if p["jenis"] in ("bidang", "lampiran"):
+            return "C"
+        if alasan in ("STRUKTUR", "CATATAN_TRANSISI"):
+            return "D"
+        if tipe.startswith("HARMONISASI"):
+            return "B"
+        text = " ".join(str(rec.get(f) or "") for f in
+                        ("pokok_masalah", "bunyi_rekomendasi_saran",
+                         "usulan_norma_baru", "keterangan")).lower()
+        cat = next((name for name, pattern in categories if re.search(pattern, text)), "LAINNYA")
+        if cat == "KLARIFIKASI_PENEGASAN":
+            return "D"
+        return "B"
+
+    k3_a = sorted([r for r in k3_rows if classify(r) == "A"], key=sort_key)
+    k3_b = sorted([r for r in k3_rows if classify(r) == "B"], key=sort_key)
+    k3_c = sorted([r for r in k3_rows if classify(r) == "C"], key=sort_key)
+    k3_d = sorted([r for r in k3_rows if classify(r) == "D"], key=sort_key)
+
+    global_idx = 1
+    items_a = []
+    for r in k3_a:
+        items_a.append((global_idx, r, k2_lokus_parts(r)))
+        global_idx += 1
+
+    items_b = []
+    for r in k3_b:
+        items_b.append((global_idx, r, k2_lokus_parts(r)))
+        global_idx += 1
+
+    # Kelompok C: Rincian per urusan
+    def get_k3_kode(r):
+        p = k2_lokus_parts(r)
+        teks = p["teks"].replace("\n", " ")
+        m = re.search(r"HURUF\s+([A-Z]{1,2})\b", teks, re.I)
+        if m:
+            return m.group(1).upper()
+        head = teks.split(" / ")[0].strip()
+        kd = canon_norm.get(norm_key(head))
+        return kd or "LAINNYA"
+
+    groups_c = defaultdict(list)
+    for r in k3_c:
+        groups_c[get_k3_kode(r)].append(r)
+
+    letter_order_k3 = ["B", "F", "G", "J", "K", "L", "N", "O", "V", "AA", "BB", "DD", "LAINNYA"]
+    klaster_names = {}
+    for kn in (1, 2, 3):
+        klaster_names.update(KLASTER_REGISTRY[kn]["names"])
+    klaster_names["LAINNYA"] = "Ekonomi Kreatif & Keamanan Siber"
+
+    items_c = {}
+    for h in letter_order_k3:
+        raw_list = sorted(groups_c.get(h, []), key=lambda x: x["id_usulan"])
+        h_items = []
+        for r in raw_list:
+            h_items.append((global_idx, r, k2_lokus_parts(r)))
+            global_idx += 1
+        if h_items:
+            items_c[h] = h_items
+
+    items_d = []
+    for r in k3_d:
+        items_d.append((global_idx, r, k2_lokus_parts(r)))
+        global_idx += 1
+
+    assert global_idx == len(k3_rows) + 1, f"K3 indexing mismatch: {global_idx - 1} != {len(k3_rows)}"
+
+    lines = []
+    # Heading Kelompok A
+    lines.append(f"### <a id='k3-kelompok-a'></a>🏛️ KELOMPOK A — KEPATUHAN PUTUSAN MAHKAMAH KONSTITUSI ({len(items_a)} Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+                 "> Menghimpun materi muatan Batang Tubuh yang bersinggungan langsung dengan putusan pengujian materiil "
+                 "Mahkamah Konstitusi (khususnya Pasal 251 UU 23/2014 terkait pembatalan Peraturan Daerah oleh Pemerintah Pusat/Gubernur "
+                 "yang telah dinyatakan bertentangan dengan UUD 1945 melalui Putusan MK No. 137/PUU-XIII/2015 dan No. 56/PUU-XIV/2016). "
+                 "Kelompok ini diposisikan prioritas guna menjamin kepatuhan konstitusional perancangan undang-undang.")
+    lines.append("")
+    lines.extend(_render_kajian_subtable(items_a, "k3", "Harmonisasi & Klarifikasi", k3_content_cell, by_id,
+                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    lines.append("---")
+    lines.append("")
+
+    # Heading Kelompok B
+    lines.append(f"### <a id='k3-kelompok-b'></a>⚖️ KELOMPOK B — HARMONISASI REGULASI SEKTORAL BATANG TUBUH ({len(items_b)} Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+                 "> Menghimpun usulan penyesuaian pasal Batang Tubuh yang memerlukan sinkronisasi horizontal terhadap undang-undang "
+                 "sektoral pasca-2014 (antara lain UU Cipta Kerja, UU Hubungan Keuangan Pusat-Daerah No. 1/2022, UU Pertambangan Mineral "
+                 "dan Batubara, dll.) demi menegakkan asas kepastian hukum dan ketiadaan tumpang tindih regulasi nasional.")
+    lines.append("")
+    lines.extend(_render_kajian_subtable(items_b, "k3", "Harmonisasi & Klarifikasi", k3_content_cell, by_id,
+                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    lines.append("---")
+    lines.append("")
+
+    # Heading Kelompok C
+    lines.append(f"### <a id='k3-kelompok-c'></a>📑 KELOMPOK C — HARMONISASI REGULASI SEKTORAL LAMPIRAN URUSAN ({sum(len(v) for v in items_c.values())} Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+                 "> Menghimpun usulan pembagian urusan konkuren pada Lampiran yang terdampak oleh terbitnya undang-undang sektoral baru, "
+                 "antara lain transformasi sektor kesehatan (UU 17/2023 yang menghapus kelas rumah sakit), penataan izin angkutan/helipad "
+                 "(sektor perhubungan), perizinan lingkungan hidup terintegrasi, serta pengelolaan kehutanan dan sumber daya alam. "
+                 "Disajikan per bidang urusan untuk memudahkan temu kembali data.")
+    lines.append("")
+    lines.append("<p class='k1-subsum'><b>📌 Navigasi Cepat Urusan Kelompok C</b></p>")
+    lines.append("")
+    for h in letter_order_k3:
+        cnt = len(items_c.get(h, []))
+        nama = klaster_names.get(h, "")
+        if cnt:
+            tag = f"Huruf {h}" if h != "LAINNYA" else "Urusan Penunjang"
+            lines.append(f"- [**{tag} — {nama}**](#k3-huruf-{h.lower()}) `({cnt} butir)`")
+    lines.append("")
+
+    for h in letter_order_k3:
+        h_items = items_c.get(h, [])
+        if not h_items:
+            continue
+        nama = klaster_names.get(h, "")
+        title_tag = f"Huruf {h}. Urusan Pemerintahan Bidang {nama}" if h != "LAINNYA" else f"Urusan Penunjang / Nomenklatur Baru ({nama})"
+        lines.append(f"#### <a id='k3-huruf-{h.lower()}'></a>{title_tag} (Harmonisasi Regulasi) `({len(h_items)} Butir Usulan)`")
+        lines.append("")
+        lines.extend(_render_kajian_subtable(h_items, "k3", "Harmonisasi & Klarifikasi", k3_content_cell, by_id,
+                                            bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    lines.append("---")
+    lines.append("")
+
+    # Heading Kelompok D
+    lines.append(f"### <a id='k3-kelompok-d'></a>🔍 KELOMPOK D — KLARIFIKASI PENAFSIRAN NORMA & KETENTUAN TRANSISI ({len(items_d)} Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+                 "> Menghimpun materi muatan yang membutuhkan penafsiran resmi (*authentieke interpretatie*), penegasan ambang batas "
+                 "angka/waktu operasional, usulan struktur kelembagaan baru (keamanan siber), serta perumusan aturan peralihan "
+                 "(*transitional provisions*) guna mencegah kekosongan hukum selama masa penyesuaian regulasi.")
+    lines.append("")
+    lines.extend(_render_kajian_subtable(items_d, "k3", "Harmonisasi & Klarifikasi", k3_content_cell, by_id,
+                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+
+    return lines
 
 
 def k4_table(k4_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble=None):
-    return kajian_table(k4_rows, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
-                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble)
+    order = {bab: i for i, bab in enumerate(bab_pasal)}
+
+    def sort_key(row):
+        p = k2_lokus_parts(row)
+        if p["jenis"] == "pasal":
+            return (0, p["nomor"], "")
+        if p["jenis"] == "bab":
+            return (1, order.get(p["bab"], 99), p["teks"])
+        if p["jenis"] == "bidang":
+            return (2, 0, p["teks"])
+        if p["jenis"] in ("lampiran", "lampiran-meta"):
+            return (3, 0, p["teks"])
+        if p["jenis"] == "dokumen":
+            return (4, 0, p["teks"])
+        if p["jenis"] == "preamble":
+            return (5, 0, p["teks"])
+        return (6, 0, "")
+
+    k4_a = sorted([r for r in k4_rows if r.get("alasan") == "RESTRUKTURISASI_SUBBIDANG"], key=sort_key)
+    k4_b = sorted([r for r in k4_rows if r.get("alasan") == "TETAP_DIPERTAHANKAN"], key=sort_key)
+    k4_c = sorted([r for r in k4_rows if r.get("alasan") == "RELOKASI"], key=sort_key)
+    k4_d = sorted([r for r in k4_rows if r.get("alasan") not in ("RESTRUKTURISASI_SUBBIDANG", "TETAP_DIPERTAHANKAN", "RELOKASI")], key=sort_key)
+
+    global_idx = 1
+    items_a = []
+    for r in k4_a:
+        items_a.append((global_idx, r, k2_lokus_parts(r)))
+        global_idx += 1
+
+    items_b = []
+    for r in k4_b:
+        items_b.append((global_idx, r, k2_lokus_parts(r)))
+        global_idx += 1
+
+    items_c = []
+    for r in k4_c:
+        items_c.append((global_idx, r, k2_lokus_parts(r)))
+        global_idx += 1
+
+    items_d = []
+    for r in k4_d:
+        items_d.append((global_idx, r, k2_lokus_parts(r)))
+        global_idx += 1
+
+    assert global_idx == len(k4_rows) + 1, f"K4 indexing mismatch: {global_idx - 1} != {len(k4_rows)}"
+
+    lines = []
+    # Heading Kelompok A
+    lines.append(f"### <a id='k4-kelompok-a'></a>🔄 KELOMPOK A — RESTRUKTURISASI SUB-BIDANG & NOMENKLATUR URUSAN ({len(items_a)} Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+                 "> Menghimpun usulan yang merekomendasikan penataan kembali, pemekaran, atau penyesuaian nomenklatur "
+                 "sub-urusan pada kementerian/lembaga teknis. Materi ini dipilah tersendiri karena penyelesaiannya tidak "
+                 "selalu menuntut revisi pasal undang-undang, melainkan dapat diakomodasi melalui revisi peraturan pelaksana sektoral.")
+    lines.append("")
+    lines.extend(_render_kajian_subtable(items_a, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
+                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    lines.append("---")
+    lines.append("")
+
+    # Heading Kelompok B
+    lines.append(f"### <a id='k4-kelompok-b'></a>⏸️ KELOMPOK B — KETENTUAN STATUS QUO / TETAP DIPERTAHANKAN ({len(items_b)} Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+                 "> Menghimpun pasal atau sub-urusan yang diusulkan oleh pihak tertentu namun berdasarkan hasil telaah mendalam "
+                 "disimpulkan bahwa norma eksisting UU 23/2014 masih sangat relevan, efektif, dan memadai (*status quo dipertahankan*). "
+                 "Dokumentasi ini penting sebagai pertanggungjawaban publik atas alasan penolakan perubahan norma.")
+    lines.append("")
+    lines.extend(_render_kajian_subtable(items_b, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
+                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    lines.append("---")
+    lines.append("")
+
+    # Heading Kelompok C
+    lines.append(f"### <a id='k4-kelompok-c'></a>↔️ KELOMPOK C — RELOKASI MATERI MUATAN & PENGATURAN ANTAR-KLASTER ({len(items_c)} Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+                 "> Menghimpun usulan perubahan struktur makro yang menghendaki pemindahan klausul kewenangan antar-bagian, "
+                 "antar-klaster pelayanan (misalnya usulan memasukkan persampahan ke urusan pekerjaan umum, atau memindahkan pangan "
+                 "menjadi pelayanan dasar). Memerlukan koordinasi kebijakan makro pada tingkat menteri koordinator.")
+    lines.append("")
+    lines.extend(_render_kajian_subtable(items_c, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
+                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    lines.append("---")
+    lines.append("")
+
+    # Heading Kelompok D
+    lines.append(f"### <a id='k4-kelompok-d'></a>📜 KELOMPOK D — KONSIDERANS PREAMBLE & ASPIRASI MAKRO EKSEKUTIF ({len(items_d)} Butir Usulan)")
+    lines.append("")
+    lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+                 "> Menghimpun masukan yang menyangkut filosofi bagian Menimbang (*considerans*) dan Mengingat (*desiderans*), "
+                 "serta rekomendasi manajerial eksekutif makro (seperti adopsi tata kelola berbasis jejaring dan simplifikasi pelaksanaan tanpa menunggu petunjuk teknis kementerian).")
+    lines.append("")
+    lines.extend(_render_kajian_subtable(items_d, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
+                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+
+    return lines
 
 
 def k3_composition(rows, by_id):
@@ -1396,7 +1807,7 @@ def k3_composition(rows, by_id):
     return counts
 
 
-def k1_table(k1_rows, by_id, bidang_map, canon_norm, meta_map):
+def _render_k1_subtable(items_with_idx, by_id, bidang_map, canon_norm, meta_map):
     lines = [
         '<table class="k1-table">',
         '<thead><tr>',
@@ -1408,10 +1819,8 @@ def k1_table(k1_rows, by_id, bidang_map, canon_norm, meta_map):
         '</tr></thead>',
         '<tbody>',
     ]
-    for idx, row in enumerate(k1_rows, 1):
+    for idx, row, lokus, rec in items_with_idx:
         rid = row["id_usulan"]
-        rec = by_id[rid]
-        lokus = k1_lokus(rec, canon_norm, bidang_map)
         lines.append(f'<tr id="k1-{idx:03d}">')
         lines.append(f'<td class="k1-c1" data-label="No">'
                      f'<a id="k1-{html.escape(rid)}"></a>{k1_no_cell(idx, row)}</td>')
@@ -1425,6 +1834,99 @@ def k1_table(k1_rows, by_id, bidang_map, canon_norm, meta_map):
                      f'{k1_sumber_cell(rec, meta_map)}</td>')
         lines.append('</tr>')
     lines += ['</tbody>', '</table>', '']
+    return lines
+
+
+def k1_table(k1_rows, by_id, bidang_map, canon_norm, meta_map):
+    k1_by_kode = defaultdict(list)
+    k1_tanpa = []
+    k1_pasal = []
+
+    for r in k1_rows:
+        rec = by_id[r["id_usulan"]]
+        lok = k1_lokus(rec, canon_norm, bidang_map)
+        st = lok["status"]
+        kd = lok["kode"]
+        if st == "INFERENSI-BIDANG" and kd:
+            k1_by_kode[kd].append((r, lok, rec))
+        elif st == "EKSPLISIT-PASAL":
+            k1_pasal.append((r, lok, rec))
+        else:
+            k1_tanpa.append((r, lok, rec))
+
+    global_idx = 1
+    klaster_items = {}
+    for k_num in [1, 2, 3]:
+        klaster_items[k_num] = {}
+        for h in KLASTER_REGISTRY[k_num]["huruf_list"]:
+            raw_items = sorted(k1_by_kode.get(h, []), key=lambda x: x[0]["id_usulan"])
+            indexed_items = []
+            for r, lok, rec in raw_items:
+                indexed_items.append((global_idx, r, lok, rec))
+                global_idx += 1
+            if indexed_items:
+                klaster_items[k_num][h] = indexed_items
+
+    pasal_items = []
+    for r, lok, rec in sorted(k1_pasal, key=lambda x: x[0]["id_usulan"]):
+        pasal_items.append((global_idx, r, lok, rec))
+        global_idx += 1
+
+    tanpa_items = []
+    for r, lok, rec in sorted(k1_tanpa, key=lambda x: x[0]["id_usulan"]):
+        tanpa_items.append((global_idx, r, lok, rec))
+        global_idx += 1
+
+    lines = []
+    lines.append("### 📌 Navigasi Cepat Kajian Urusan")
+    lines.append("")
+    for k_num in [1, 2, 3]:
+        for h in KLASTER_REGISTRY[k_num]["huruf_list"]:
+            cnt = len(klaster_items[k_num].get(h, []))
+            if cnt:
+                lines.append(f"- [**Huruf {h} — {KLASTER_REGISTRY[k_num]['names'][h]}**]"
+                             f"(#k1-huruf-{h.lower()}) `({cnt} butir)`")
+    if pasal_items:
+        lines.append(f"- [**Keterkaitan Batang Tubuh & Lampiran**](#k1-pasal) `({len(pasal_items)} butir)`")
+    if tanpa_items:
+        lines.append(f"- [**Lintas Bidang / Tanpa Lokus Tunggal**](#k1-lintas) `({len(tanpa_items)} butir)`")
+    lines.append("")
+    lines.append("---")
+    lines.append("")
+
+    for k_num in [1, 2, 3]:
+        cnt_k = sum(len(items) for items in klaster_items[k_num].values())
+        if not cnt_k:
+            continue
+        lines.append(f"### {KLASTER_REGISTRY[k_num]['title']} (KAJIAN AKADEMIK) `({cnt_k} Butir Usulan)`")
+        lines.append("")
+        for h in KLASTER_REGISTRY[k_num]["huruf_list"]:
+            items = klaster_items[k_num].get(h, [])
+            if not items:
+                continue
+            nama = KLASTER_REGISTRY[k_num]["names"][h]
+            lines.append(f"#### <a id='k1-huruf-{h.lower()}'></a>Huruf {h}. Urusan Pemerintahan "
+                         f"Bidang {nama} (Kajian Akademik) `({len(items)} Butir Usulan)`")
+            lines.append("")
+            lines.extend(_render_k1_subtable(items, by_id, bidang_map, canon_norm, meta_map))
+        lines.append("---")
+        lines.append("")
+
+    cnt_lintas = len(pasal_items) + len(tanpa_items)
+    if cnt_lintas:
+        lines.append(f"### 🌐 KLASTER LINTAS URUSAN & KETERKAITAN REGULASI (KAJIAN AKADEMIK) `({cnt_lintas} Butir Usulan)`")
+        lines.append("")
+        if pasal_items:
+            lines.append(f"#### <a id='k1-pasal'></a>Keterkaitan Batang Tubuh & Lampiran (Pasal 11, 12, 24) `({len(pasal_items)} Butir Usulan)`")
+            lines.append("")
+            lines.extend(_render_k1_subtable(pasal_items, by_id, bidang_map, canon_norm, meta_map))
+        if tanpa_items:
+            lines.append(f"#### <a id='k1-lintas'></a>Lintas Bidang / Tanpa Lokus Tunggal `({len(tanpa_items)} Butir Usulan)`")
+            lines.append("")
+            lines.extend(_render_k1_subtable(tanpa_items, by_id, bidang_map, canon_norm, meta_map))
+        lines.append("---")
+        lines.append("")
+
     return lines
 
 
@@ -1443,38 +1945,43 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
     transitions = Counter((old_bucket(r.get("old")), r["section"]) for r in rows)
 
     doc = []
-    doc.append("# Matriks Komparasi Usulan Perubahan UU No. 23 Tahun 2014 — Struktur Strict")
-    doc.append("## Pemisahan Redline Normatif (I/II) dan Kajian (K1–K4)")
+    doc.append("# Naskah Persandingan Materi Muatan UU No. 23 Tahun 2014 dan Harmonisasi Norma")
+    doc.append("## Klasifikasi Komparasi Normatif (Bagian I/II) dan Klaster Telaah Yuridis (Bagian K1–K4)")
     doc.append("")
     doc.append("> **Regulasi Rujukan:** Undang-Undang Republik Indonesia Nomor 23 Tahun 2014 tentang "
-               "Pemerintahan Daerah (LNRI Tahun 2014 Nomor 244)  ")
+               "Pemerintahan Daerah (Lembaran Negara Republik Indonesia Tahun 2014 Nomor 244)  ")
     doc.append("> **Landasan Data:** *Golden Dataset* atomik `sarmak_master_atomik.json` — konsolidasi "
-               "resmi Kementerian/Lembaga dan Pemerintah Daerah.  ")
-    doc.append("> **Peta presentasi:** `strict-presentasi.jsonl` — peta mesin yang direkonsiliasi "
-               "terhadap master aktif.  ")
-    doc.append("> **Prinsip:** record yang tidak lagi tampil di kolom redline **dipindah** ke "
-               "Bagian K1–K4, **bukan dihapus**.  ")
+               "resmi aspirasi kedinasan Kementerian/Lembaga dan Pemerintah Daerah.  ")
+    doc.append("> **Instrumen Inventarisasi:** `strict-presentasi.jsonl` — matriks klasifikasi dan "
+               "rekonsiliasi yuridis terhadap naskah aspirasi aktif.  ")
+    doc.append("> **Prinsip Akuntabilitas:** Materi muatan yang tidak diklasifikasikan sebagai norma persandingan "
+               "dialihkan ke Klaster Telaah Yuridis (Bagian K1–K4) guna menjamin keutuhan seluruh aspirasi "
+               "(Zero-Entity-Loss).  ")
+    doc.append("> **🛡️ Disclaimer Tata Kelola & Pelindungan Data Pribadi (UU No. 27/2022):** Seluruh tautan "
+               "naskah dinas dialihkan ke instrumen penyimpanan server internal terproteksi (`/dokumen/`) "
+               "yang telah disanitasi dari informasi data pribadi aparatur (NIP, kontak telepon, dan spesimen tanda tangan). "
+               "Akses berkas mentah PDF asli dibatasi khusus bagi pejabat verifikator dan tim kerja pembahas RUU.  ")
     doc.append("")
     doc.append("---")
     doc.append("")
 
-    doc.append("## 📊 Rekonsiliasi Eksekutif")
+    doc.append("## 📊 Konsolidasi Inventarisasi Masalah & Rekonsiliasi Yuridis")
     doc.append("")
-    doc.append(f"- Record aktif (master): **{len(records)}**")
-    doc.append(f"- Baris peta presentasi: **{total}**")
-    doc.append(f"- Selisih: **{total - len(records)}** · ID unik: **{len({r.get('id_usulan') for r in rows})}**")
+    doc.append(f"- Materi usulan aktif terhimpun: **{len(records)}**")
+    doc.append(f"- Baris matriks inventarisasi: **{total}**")
+    doc.append(f"- Selisih rekonsiliasi: **{total - len(records)}** · Entitas usulan unik: **{len({r.get('id_usulan') for r in rows})}**")
     doc.append("")
-    doc.append("### Sebaran bagian final")
+    doc.append("### Distribusi Klasifikasi Substansi Usulan")
     doc.append("")
-    doc.append("| Bagian | Butir |")
+    doc.append("| Klasifikasi Bagian | Jumlah Butir |")
     doc.append("| :--- | ---: |")
     for key, label in STRICT_SECTIONS:
         doc.append(f"| {label} | {counts.get(key, 0)} |")
-    doc.append(f"| **Total** | **{total}** |")
+    doc.append(f"| **Total Rekonsiliasi** | **{total}** |")
     doc.append("")
-    doc.append("### Perpindahan dari matriks terbit (dipindah, bukan dihapus)")
+    doc.append("### Matriks Pengalihan Klaster (Preservasi Penuh Aspirasi)")
     doc.append("")
-    doc.append("| Asal (matriks terbit) | I | II | K1 | K2 | K3 | K4 | Total |")
+    doc.append("| Asal Klasifikasi Awal | I | II | K1 | K2 | K3 | K4 | Total |")
     doc.append("| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for bucket in ("I", "II", "II-C", "III", "LAINNYA"):
         if not before.get(bucket):
@@ -1484,13 +1991,14 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
     doc.append("| **Total** | " + " | ".join(str(counts.get(k, 0)) for k, _ in STRICT_SECTIONS)
                + f" | **{total}** |")
     doc.append("")
-    doc.append("> **Gate I/II:** hanya rumusan normatif yang lolos klasifikasi. Teks rekomendasi, "
-               "kewenangan, dan pokok masalah tidak dijadikan fallback; seluruhnya berada di K1–K4.")
+    doc.append("> **Kriteria Verifikasi Normatif:** Hanya rumusan norma konkret yang dimasukkan ke dalam "
+               "matriks persandingan Bagian I dan II. Catatan pertimbangan, evaluasi implementasi, dan "
+               "permasalahan sosiologis-yuridis dihimpun secara utuh pada Klaster K1–K4.")
     doc.append("")
     tipe_counts = Counter((r.get("tipe_perubahan") or "").upper() for r in records)
-    doc.append("### Sebaran tipe perubahan norma")
+    doc.append("### Sebaran Karakteristik Tipologi Perubahan Norma")
     doc.append("")
-    doc.append("| Tipe Perubahan (Enum Resmi) | Jumlah Butir |")
+    doc.append("| Tipologi Perubahan Norma (Nomenklatur Resmi) | Jumlah Butir |")
     doc.append("| :--- | ---: |")
     for tipe, cnt in tipe_counts.most_common():
         doc.append(f"| `{tipe or '—'}` | {cnt} |")
@@ -1500,30 +2008,113 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
 
     # ===== BAGIAN I =====
     i_rows = [r for r in rows if r["section"] == "I_REDLINE_BATANG"]
-    doc.append("## <a id='bagian-i'></a>📜 BAGIAN I — REDLINE BATANG TUBUH")
+    doc.append("## <a id='bagian-i'></a>📜 BAGIAN I — PERSANDINGAN NORMA BATANG TUBUH")
     doc.append("")
     doc.append(f"> **{len(i_rows)} butir.** Hanya rumusan normatif yang lolos gate; tanpa teks "
                "rekomendasi, tanpa fallback kewenangan, dan tanpa label rekomendasi.")
     doc.append("")
-    doc.append("| No | Lokus Regulasi | Ketentuan Naskah Asli UU 23/2014 | Jenis Perubahan | "
-               "Rumusan Usulan Perubahan (Sanding Redline) | Pengusul & Sumber Verifikasi |")
-    doc.append("|:--:|:---|:---|:---:|:---|:---|")
-    pasal_of = {r["id_usulan"]: _pasal_of(r, by_id[r["id_usulan"]]) for r in i_rows}
-    i_sorted = sorted(i_rows, key=lambda r: (pasal_of[r["id_usulan"]] is None,
-                                             pasal_of[r["id_usulan"]] or 0, r["id_usulan"]))
-    ref_targets = build_ref_targets(rows, by_id, [r["id_usulan"] for r in i_sorted])
-    for idx, row in enumerate(i_sorted, 1):
-        rid = row["id_usulan"]
-        rec = by_id[rid]
-        pasal = pasal_of[rid]
-        teks_asli = (md_naskah_cell(pasal_map.get(pasal, "*(Teks Pasal Tidak Ditemukan)*"), limit=600)
-                     if pasal else "— *(tanpa pasal eksplisit)*")
-        doc.append(
-            f"| **{idx}** | {_pasal_lokus_cell(row)}<a id='i-{rid}'></a><br>`[{rid}]` "
-            f"| {teks_asli} | {action_label(rec.get('tipe_perubahan'))} "
-            f"| {link_refs(_norma_cell(row, rec), rec.get('dokumen_sumber'), rid, ref_targets)} "
-            f"| {verif_cell(rec, meta_map)} |")
+    doc.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+               "> Bagian I dikhususkan semata-mata untuk memuat usulan perubahan yang telah memenuhi kriteria "
+               "**rumusan norma hukum definitif (*redline drafting ready*)** pada tataran Batang Tubuh UU No. 23 Tahun 2014 "
+               "(Pasal 1 sampai dengan Pasal 409).  \n"
+               "> - **Kriteria Inklusi:** Materi muatan wajib memiliki lokus Pasal/Ayat yang eksplisit dan memuat redaksi teks "
+               "norma pengganti atau penyisip (*bukan berupa rekomendasi umum, catatan telaah, maupun pertimbangan kebijakan*).  \n"
+               "> - **Fungsi Legislatif:** Menjadi draf primer penyusunan batang tubuh Rancangan Undang-Undang (RUU) tentang "
+               "Perubahan UU Pemerintahan Daerah pada tahapan pembahasan antar-kementerian.")
     doc.append("")
+    ROMAN_ORDER = ['I', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
+                   'XI', 'XII', 'XIV', 'XVI', 'XVII', 'XIX', 'XX', 'XXI',
+                   'XXIII', 'XXIV', 'XXVII']
+
+    BAB_TITLES = {
+        'I': 'BAB I — KETENTUAN UMUM',
+        'III': 'BAB III — KEKUASAAN PEMERINTAHAN',
+        'IV': 'BAB IV — URUSAN PEMERINTAHAN',
+        'V': 'BAB V — KEWENANGAN DAERAH PROVINSI DI LAUT DAN DAERAH PROVINSI YANG BERCIRI KEPULAUAN',
+        'VI': 'BAB VI — PENATAAN DAERAH',
+        'VII': 'BAB VII — PENYELENGGARA PEMERINTAHAN DAERAH',
+        'VIII': 'BAB VIII — PERANGKAT DAERAH',
+        'IX': 'BAB IX — PERDA DAN PERKADA',
+        'X': 'BAB X — PEMBANGUNAN DAERAH',
+        'XI': 'BAB XI — KEUANGAN DAERAH',
+        'XII': 'BAB XII — BUMD',
+        'XIV': 'BAB XIV — PARTISIPASI MASYARAKAT',
+        'XVI': 'BAB XVI — KAWASAN KHUSUS DAN KAWASAN PERBATASAN NEGARA',
+        'XVII': 'BAB XVII — KERJA SAMA DAERAH DAN PERSELISIHAN',
+        'XIX': 'BAB XIX — PEMBINAAN DAN PENGAWASAN',
+        'XX': 'BAB XX — TINDAKAN HUKUM TERHADAP APARATUR SIPIL NEGARA DI INSTANSI DAERAH',
+        'XXI': 'BAB XXI — INOVASI DAERAH',
+        'XXIII': 'BAB XXIII — DEWAN PERTIMBANGAN OTONOMI DAERAH',
+        'XXIV': 'BAB XXIV — KETENTUAN PIDANA',
+        'XXVII': 'BAB XXVII — KETENTUAN PENUTUP',
+    }
+
+    def _bab_of(row, rec):
+        lokus = row.get("lokus", "")
+        m = re.search(r"BAB\s+([IVXLCDM]+)", lokus, re.I)
+        if m:
+            return m.group(1).upper()
+        for field in ("target_pasal_atau_bab", "bab", "rujukan_pasal"):
+            val = rec.get(field) or ""
+            m = re.search(r"BAB\s+([IVXLCDM]+)", val, re.I)
+            if m:
+                return m.group(1).upper()
+        return "LAINNYA"
+
+    pasal_of = {r["id_usulan"]: _pasal_of(r, by_id[r["id_usulan"]]) for r in i_rows}
+    bab_of_row = {r["id_usulan"]: _bab_of(r, by_id[r["id_usulan"]]) for r in i_rows}
+
+    bab_groups = defaultdict(list)
+    for r in i_rows:
+        b = bab_of_row[r["id_usulan"]]
+        bab_groups[b].append(r)
+
+    for b in bab_groups:
+        bab_groups[b].sort(key=lambda r: (pasal_of[r["id_usulan"]] is None,
+                                           pasal_of[r["id_usulan"]] or 0,
+                                           r["id_usulan"]))
+
+    doc.append("<p class='k1-subsum'><b>📌 Navigasi Cepat Daftar Bab (Batang Tubuh)</b></p>")
+    doc.append("")
+    for b in ROMAN_ORDER:
+        items = bab_groups.get(b, [])
+        if not items:
+            continue
+        title = BAB_TITLES.get(b, f"BAB {b}")
+        slug = f"i-bab-{b.lower()}"
+        doc.append(f"- [**{title}**](#{slug}) `({len(items)} butir)`")
+    doc.append("")
+
+    all_sorted_i = []
+    for b in ROMAN_ORDER:
+        all_sorted_i.extend(bab_groups.get(b, []))
+    ref_targets = build_ref_targets(rows, by_id, [r["id_usulan"] for r in all_sorted_i])
+
+    idx = 1
+    for b in ROMAN_ORDER:
+        items = bab_groups.get(b, [])
+        if not items:
+            continue
+        title = BAB_TITLES.get(b, f"BAB {b}")
+        slug = f"i-bab-{b.lower()}"
+        doc.append(f"### <a id='{slug}'></a>{title} ({len(items)} Butir Usulan)")
+        doc.append("")
+        doc.append("| No | Lokus Regulasi | Ketentuan Naskah Asli UU 23/2014 | Jenis Perubahan | "
+                   "Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |")
+        doc.append("|:--:|:---|:---|:---:|:---|:---|")
+        for row in items:
+            rid = row["id_usulan"]
+            rec = by_id[rid]
+            pasal = pasal_of[rid]
+            teks_asli = (md_naskah_cell(pasal_map.get(pasal, "*(Teks Pasal Tidak Ditemukan)*"), limit=600)
+                         if pasal else "— *(tanpa pasal eksplisit)*")
+            doc.append(
+                f"| **{idx}** | {_pasal_lokus_cell(row)}<a id='i-{rid}'></a><br>`[{rid}]` "
+                f"| {teks_asli} | {action_label(rec.get('tipe_perubahan'))} "
+                f"| {link_refs(_norma_cell(row, rec), rec.get('dokumen_sumber'), rid, ref_targets)} "
+                f"| {verif_cell(rec, meta_map)} |")
+            idx += 1
+        doc.append("")
     doc.append("---")
     doc.append("")
 
@@ -1538,10 +2129,19 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
         lampiran[kode or ""].append(row)
     n_lamp_unmapped = len(lampiran.get("", []))
 
-    doc.append("## <a id='bagian-ii'></a>📑 BAGIAN II — REDLINE LAMPIRAN (32 URUSAN KONKUREN)")
+    doc.append("## <a id='bagian-ii'></a>📑 BAGIAN II — PERSANDINGAN PEMBAGIAN URUSAN PEMERINTAHAN (32 URUSAN KONKUREN)")
     doc.append("")
     doc.append(f"> **{len(ii_rows)} butir.** Setiap baris memuat naskah asli eksisting sub-urusan "
                "dan rumusan normatif usulan. Teks rekomendasi/kajian tidak masuk bagian ini.")
+    doc.append("")
+    doc.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+               "> Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah memenuhi "
+               "**standar format distribusi urusan berjenjang secara tripartit (*Pemerintah Pusat, Daerah Provinsi, dan Daerah Kabupaten/Kota*)** "
+               "pada 32 Bidang Urusan Konkuren (Klaster 1 Pelayanan Dasar, Klaster 2 Non-Pelayanan Dasar, dan Klaster 3 Pilihan).  \n"
+               "> - **Kriteria Inklusi:** Usulan wajib menyandingkan ketentuan naskah asli eksisting sub-urusan dengan rumusan "
+               "redline usulan pembagian beban tugas yang jelas pada masing-masing tingkatan pemerintahan.  \n"
+               "> - **Fungsi Legislatif:** Menjadi materi teknis lampiran pembagian urusan konkuren RUU, menjamin kepastian pembagian "
+               "urusan konkuren guna mencegah terjadinya kekosongan hukum (*rechtsvacuum*) atau sengketa kewenangan antartingkat pemerintahan.")
     doc.append("")
     doc.append("### 📌 Navigasi Cepat Daftar Urusan")
     doc.append("")
@@ -1566,7 +2166,7 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
             if not items:
                 doc.append(f"#### <a id='huruf-{h.lower()}'></a>Huruf {h}. Urusan Pemerintahan "
                            f"Bidang {nama}")
-                doc.append("*Status: Nihil usulan redline (ketentuan naskah asli tetap "
+                doc.append("*Status: Nihil usulan perubahan (ketentuan naskah asli tetap "
                            "dipertahankan).*")
                 doc.append("")
                 continue
@@ -1574,7 +2174,7 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
                        f"Bidang {nama} `({len(items)} Butir Usulan)`")
             doc.append("")
             doc.append("| No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | "
-                       "Rumusan Usulan Perubahan (Sanding Redline) | Pengusul & Sumber Verifikasi |")
+                       "Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |")
             doc.append("|:--:|:---|:---|:---:|:---|:---|")
             for sub_idx, row in enumerate(sorted(items, key=lambda r: r["id_usulan"]), 1):
                 rid_i = row["id_usulan"]
@@ -1615,19 +2215,26 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
     k1_status = Counter(k1_lokus(by_id[r["id_usulan"]], canon_norm, bidang_map)["status"]
                         for r in k1_rows)
     doc.append("## <a id='bagian-k1-kajian-eksplisit'></a><a id='k1'></a>"
-               "🔎 BAGIAN K1 — KAJIAN EKSPLISIT (NARATIF LAMPIRAN)")
+               "🔎 BAGIAN K1 — KAJIAN NARATIF & PERTIMBANGAN AKADEMIK (LAMPIRAN URUSAN)")
     doc.append("")
     doc.append(f"> **{len(k1_rows)} butir.** Cakupan: "
-               f"**{k1_status.get('INFERENSI-BIDANG', 0)} bidang Lampiran** · "
-               f"{k1_status.get('TANPA-LOKUS', 0)} tanpa lokus · "
-               f"{k1_status.get('EKSPLISIT-PASAL', 0)} campuran batang tubuh + Lampiran "
-               "(Pasal 11/12/24). Matriks kajian 5 kolom: lokus usulan, naskah asli eksisting "
-               "UU 23/2014, pertimbangan pengusul, dan pengusul & sumber verifikasi. "
-               "Bagian ini **tidak menambah norma redline**.")
+               f"**{k1_status.get('INFERENSI-BIDANG', 0)} bidang urusan Lampiran** · "
+               f"{k1_status.get('TANPA-LOKUS', 0)} lintas bidang · "
+               f"{k1_status.get('EKSPLISIT-PASAL', 0)} keterkaitan Batang Tubuh & Lampiran "
+               "(Pasal 11/12/24). Matriks inventarisasi 5 kolom: lokus pengaturan, naskah asli eksisting "
+               "UU 23/2014, pertimbangan filosofis/sosiologis pengusul, serta pengusul & instrumen verifikasi. "
+               "Seluruh muatan dihimpun sebagai bahan penyusunan Naskah Akademik.")
+    doc.append("")
+    doc.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+               "> Bagian K1 menghimpun seluruh aspirasi perubahan Lampiran Urusan yang disampaikan oleh Kementerian/Lembaga "
+               "dan Pemerintah Daerah dalam bentuk **uraian pertimbangan filosofis, sosiologis, dan argumentasi akademis kebijakan (*naratif eksplisit*)**, "
+               "bukan rumusan norma redline matriks.  \n"
+               "> - **Kriteria Inklusi:** Usulan memiliki lokus urusan konkuren yang jelas, namun format teksnya berupa penjelasan latar belakang "
+               "rasionalitas kebutuhan daerah, urgensi faktual, atau landasan teoretis.  \n"
+               "> - **Fungsi Legislatif:** Dihimpun khusus sebagai **bahan baku penyusunan Naskah Akademik (khususnya Bab III Landasan Filosofis, "
+               "Sosiologis, dan Yuridis, serta Bab IV Jangkauan Materi Muatan RUU)** guna memperkuat dasar argumentasi pembagian urusan pemerintahan.")
     doc.append("")
     doc.extend(k1_table(k1_rows, by_id, bidang_map, canon_norm, meta_map))
-    doc.append("---")
-    doc.append("")
 
     # ===== K2 =====
     k2_rows = [r for r in rows if r["section"] == "K2_KAJIAN_PERMASALAHAN"]
@@ -1638,16 +2245,24 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
     n_lampiran = (k2_comp.get("bidang", 0) + k2_comp.get("lampiran", 0)
                   + k2_comp.get("lampiran-meta", 0))
     doc.append("## <a id='bagian-k2-kajian-permasalahan'></a><a id='k2'></a>"
-               "📚 BAGIAN K2 — KAJIAN PERMASALAHAN (BATANG TUBUH & LAMPIRAN)")
+               "📚 BAGIAN K2 — INVENTARISASI MASALAH YURIDIS & EVALUASI EMPIRIS (BATANG TUBUH & LAMPIRAN)")
     doc.append("")
-    doc.append(f"> **{len(k2_rows)} butir.** Cakupan: **{n_bt} batang tubuh** "
+    doc.append(f"> **{len(k2_rows)} butir.** Cakupan: **{n_bt} butir Batang Tubuh** "
                f"({k2_comp.get('pasal', 0)} pasal · {k2_comp.get('bab', 0)} BAB) · "
-               f"**{n_lampiran} Lampiran** ({k2_comp.get('bidang', 0)} bidang · "
-               f"{k2_comp.get('lampiran', 0)} lampiran huruf) · "
-               f"{k2_comp.get('tanpa', 0)} tanpa lokus. Matriks kajian 5 kolom: lokus usulan, "
-               "naskah asli eksisting, kajian permasalahan, dan pengusul & sumber verifikasi. "
-               "Bagian ini **tidak menambah norma redline**; baris BAB menampilkan konteks "
-               "struktural, bukan kutipan teks tunggal.")
+               f"**{n_lampiran} butir Urusan Konkuren Lampiran** ({k2_comp.get('bidang', 0)} bidang · "
+               f"{k2_comp.get('lampiran', 0)} lampiran huruf). Matriks inventarisasi 5 kolom: lokus regulasi, "
+               "naskah asli eksisting, kajian permasalahan empiris, serta pengusul & instrumen verifikasi. "
+               "Berfungsi sebagai dasar identifikasi kendala pelaksanaan otonomi daerah di lapangan.")
+    doc.append("")
+    doc.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+               "> Bagian K2 berfungsi sebagai **Daftar Inventarisasi Masalah (DIM) Penelaahan Kendala Faktual dan Evaluasi Penyelenggaraan Otonomi di Lapangan**, "
+               "menyandingkan masalah Batang Tubuh dan Lampiran Urusan secara komprehensif.  \n"
+               "> - **Kriteria Inklusi:** Memuat butir-butir yang belum memenuhi standar formulasi norma definitif, terbagi ke dalam 2 kelompok penelaahan utama:  \n"
+               ">   1. **Kelompok A (Norma Batang Tubuh - 94 Butir):** Identifikasi pasal dan BAB yang memicu kendala operasional kelembagaan, "
+               "pembentukan daerah, forkopimda, atau kepegawaian daerah di tingkat implementasi;  \n"
+               ">   2. **Kelompok B (Urusan Konkuren Lampiran - 22 Butir):** Kendala implementasi teknis-operasional (seperti tata kelola rekening belanja SIPD/hibah) "
+               "serta usulan kewenangan parsial yang belum memiliki persandingan tripartit berimbang.  \n"
+               "> - **Fungsi Legislatif:** Menjadi dasar bagi Tim Antar-Kementerian untuk merumuskan kebijakan penyelarasan operasional sebelum draf pasal difinalisasi.")
     doc.append("")
     doc.extend(k2_table(k2_rows, by_id, bidang_map, canon_norm, meta_map,
                         pasal_map, bab_pasal, preamble))
@@ -1665,6 +2280,16 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
     doc.append(f"## <a id='bagian-k3-harmonisasi-klarifikasi'></a><a id='k3'></a>{title}")
     doc.append("")
     doc.append(f"> **{len(k3_rows)} butir.** {intro}")
+    doc.append("")
+    doc.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+               "> Bagian K3 difokuskan pada materi muatan yang memerlukan **uji keselarasan asas hierarki perundang-undangan (Pasal 7 UU 12/2011 jo. UU 13/2022)** "
+               "serta kepatuhan terhadap putusan yudisial Mahkamah Konstitusi.  \n"
+               "> - **Kriteria Inklusi:** Materi usulan yang bersinggungan langsung dengan:  \n"
+               ">   1. Putusan Mahkamah Konstitusi (MK) terkait pengujian materiil pasal-pasal UU 23/2014;  \n"
+               ">   2. Sinkronisasi horizontal terhadap undang-undang sektoral pasca-2014 (antara lain UU Cipta Kerja, UU HKPD, UU Minerba, UU Kehutanan, dll.);  \n"
+               ">   3. Usulan yang memerlukan penegasan dan klarifikasi penafsiran norma (*authentieke interpretatie*) serta aturan transisi.  \n"
+               "> - **Fungsi Legislatif:** Menjadi instrumen kerja tim Panitia Antar-Kementerian (PAK) dalam melakukan kliring materi muatan "
+               "agar RUU tidak bertentangan dengan putusan peradilan konstitusi maupun regulasi payung nasional.")
     doc.append("")
     doc.append(f"> **Cakupan:** **{comp['regulasi'] + comp['mk']} harmonisasi** "
                f"({comp['regulasi']} regulasi · {comp['mk']} putusan MK) · "
@@ -1710,6 +2335,17 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
     doc.append(f"## <a id='bagian-k4-status-tindak-lanjut'></a><a id='k4'></a>{title}")
     doc.append("")
     doc.append(f"> **{len(k4_rows)} butir.** {intro}")
+    doc.append("")
+    doc.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
+               "> Bagian K4 disusun guna menegakkan **prinsip akuntabilitas publik dan asas pengayoman aspirasi daerah (*Zero-Entity-Loss Policy*)**, "
+               "di mana setiap aspirasi yang disampaikan tetap terdokumentasi pertanggungjawaban tindak lanjutnya.  \n"
+               "> - **Kriteria Inklusi:** Materi muatan usulan yang setelah diuji telaah diputuskan:  \n"
+               ">   1. Tetap mempertahankan ketentuan eksisting UU 23/2014 (*status quo* dipertahankan karena pertimbangan stabilitas otonomi);  \n"
+               ">   2. Diakomodasi ke dalam peraturan pelaksanaan turunan (Peraturan Pemerintah, Peraturan Presiden, atau Peraturan Daerah), bukan pada level undang-undang;  \n"
+               ">   3. Restrukturisasi nomenklatur sub-urusan internal kementerian/lembaga;  \n"
+               ">   4. Masukan pada bagian Konsiderans/Preamble.  \n"
+               "> - **Fungsi Legislatif:** Memberikan kepastian status hukum dan lembar disposisi resmi bagi instansi pengusul (K/L dan Pemda) "
+               "mengenai alasan mengapa materi tertentu tidak dimasukkan ke dalam revisi norma level undang-undang.")
     doc.append("")
     doc.append("> **Cakupan:** " + " · ".join(bits)
                + f" — lokus **{batang4} batang tubuh** ({lok4.get('pasal', 0)} pasal · "

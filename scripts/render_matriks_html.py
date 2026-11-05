@@ -7,7 +7,9 @@ Mengubah `matriks-komparasi-perubahan-uu23-redline.md` menjadi satu berkas HTML
 mandiri (self-contained) dengan:
 - Sidebar daftar isi (TOC) + scroll-spy (menyorot bagian aktif),
 - Kotak pencarian yang memfilter baris tabel secara langsung,
-- Tabel responsif (header lengket + gulir horizontal), ramah cetak.
+- Tabel responsif (header lengket + gulir horizontal), ramah cetak,
+- Redaksi PII dan netralisasi tautan keluar secara bawaan. Gunakan
+  `--no-redact` / `--no-neutralize` hanya untuk peninjauan internal.
 
 Pemakaian:
     /home/aseps/MCP/.venv/bin/python scripts/render_matriks_html.py
@@ -19,6 +21,18 @@ import re
 
 import markdown
 
+import sys
+from pathlib import Path
+
+_SCRIPTS_PATH = Path(__file__).resolve().parent
+if str(_SCRIPTS_PATH) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_PATH))
+_MCP_SCRIPTS = Path("/home/aseps/MCP/scripts")
+if str(_MCP_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_MCP_SCRIPTS))
+
+import netralisasi_tautan
+
 SRC_MD = "/home/aseps/MCP/workspace/korespondensi-server/docs/matriks-komparasi-perubahan-uu23-redline.md"
 OUT_HTML = "/home/aseps/MCP/storage/reports/matriks-komparasi-perubahan-uu23-redline.html"
 
@@ -27,7 +41,7 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matriks Komparasi Perubahan UU 23/2014</title>
+<title>Naskah Persandingan Materi Muatan UU No. 23 Tahun 2014 dan Harmonisasi Norma</title>
 <style>
   :root{
     --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#5b6472; --line:#e3e7ee;
@@ -48,16 +62,40 @@ TEMPLATE = """<!DOCTYPE html>
   .search input{border:0;background:transparent;outline:none;font-size:13px;width:100%;color:var(--ink)}
   .search .count{font-size:12px;color:var(--muted);white-space:nowrap}
   .layout{display:flex;align-items:flex-start}
-  nav#toc{position:sticky;top:49px;width:330px;min-width:330px;height:calc(100vh - 49px);overflow:auto;
-       background:var(--panel);border-right:1px solid var(--line);padding:12px 10px 40px}
-  nav#toc .grp{margin:6px 0}
-  nav#toc a{display:block;text-decoration:none;color:var(--muted);font-size:12.5px;padding:4px 8px;border-radius:6px;
-       border-left:2px solid transparent}
+  nav#toc{position:sticky;top:49px;width:340px;min-width:340px;height:calc(100vh - 49px);overflow-y:auto;overflow-x:hidden;
+       background:var(--panel);border-right:1px solid var(--line);padding:10px 8px 50px;display:flex;flex-direction:column}
+  .toc-toolbar{position:sticky;top:-10px;z-index:10;background:var(--panel);padding:2px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .toc-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .toc-title{font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.04em}
+  .toc-actions{display:flex;gap:4px}
+  .toc-btn{border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:2px 7px;border-radius:4px;
+       font-size:10.5px;font-weight:600;cursor:pointer;transition:all .15s ease}
+  .toc-btn:hover{background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
+  .toc-search-wrap{position:relative}
+  .toc-search-wrap input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 8px;
+       font-size:11.5px;color:var(--ink);outline:none;transition:border-color .15s ease}
+  .toc-search-wrap input:focus{border-color:var(--brand);background:#fff}
+  .toc-tree{flex:1;min-height:0}
+  .toc-node{margin:1px 0}
+  .toc-row{display:flex;align-items:flex-start;gap:2px}
+  .toc-toggle{background:none;border:0;padding:4px 2px;width:18px;min-width:18px;height:24px;cursor:pointer;
+       color:var(--muted);font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:3px;
+       user-select:none;transition:color .15s ease,background .15s ease}
+  .toc-toggle:hover{color:var(--brand);background:var(--brand-soft)}
+  .toc-arrow{display:inline-block;transition:transform .18s ease;font-size:9.5px;line-height:1}
+  .toc-spacer{width:18px;min-width:18px;display:inline-block}
+  nav#toc a{display:block;text-decoration:none;color:var(--muted);font-size:12px;padding:3px 6px;border-radius:4px;
+       border-left:2px solid transparent;flex:1;min-width:0;line-height:1.35;overflow-wrap:break-word}
   nav#toc a:hover{background:var(--hover);color:var(--ink)}
-  nav#toc a.lvl2{font-weight:700;color:var(--ink);margin-top:6px}
-  nav#toc a.lvl3{padding-left:20px}
-  nav#toc a.lvl4{padding-left:32px;font-size:12px}
-  nav#toc a.active{background:var(--brand-soft);color:var(--brand);border-left-color:var(--brand)}
+  nav#toc a.lvl2{font-weight:700;color:var(--ink);font-size:12px;margin:2px 0}
+  nav#toc a.lvl3{font-size:11.5px;color:#2c384a}
+  nav#toc a.lvl4{font-size:11px;color:var(--muted)}
+  nav#toc a.active{background:var(--brand-soft);color:var(--brand);border-left-color:var(--brand);font-weight:600}
+  .toc-branch > .toc-children{padding-left:10px;border-left:1px solid #edf0f5;margin-left:8px}
+  .toc-branch.collapsed > .toc-children{display:none}
+  .toc-branch.collapsed > .toc-row .toc-arrow{transform:rotate(-90deg)}
+  .toc-node.toc-hide{display:none !important}
+  .toc-node.toc-match > .toc-row a{background:#fff8e6;color:#8a5a00;font-weight:600}
   main#doc{flex:1;min-width:0;padding:22px 26px 120px;max-width:1500px}
   main#doc h2{font-size:19px;color:var(--brand);border-bottom:2px solid var(--brand-soft);padding-bottom:6px;margin-top:36px}
   main#doc h2:first-child{margin-top:6px}
@@ -197,7 +235,7 @@ TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <header class="topbar">
-  <h1>Matriks Komparasi Perubahan UU No. 23 Tahun 2014</h1>
+  <h1>Naskah Persandingan Materi Muatan UU No. 23 Tahun 2014 dan Harmonisasi Norma</h1>
   <span class="meta">__META__</span>
   <span class="grow"></span>
   <label class="search">
@@ -206,7 +244,23 @@ TEMPLATE = """<!DOCTYPE html>
   </label>
 </header>
 <div class="layout">
-  <nav id="toc">__TOC__</nav>
+  <nav id="toc" aria-label="Daftar Isi Naskah">
+    <div class="toc-toolbar">
+      <div class="toc-top-row">
+        <span class="toc-title">Navigasi Naskah</span>
+        <div class="toc-actions">
+          <button type="button" id="toc-btn-expand" class="toc-btn" title="Buka seluruh sub-bagian">Buka Semua</button>
+          <button type="button" id="toc-btn-collapse" class="toc-btn" title="Tutup seluruh sub-bagian">Tutup Semua</button>
+        </div>
+      </div>
+      <div class="toc-search-wrap">
+        <input id="toc-q" type="search" placeholder="Saring judul navigasi…" autocomplete="off" aria-label="Saring navigasi">
+      </div>
+    </div>
+    <div class="toc-tree">
+__TOC__
+    </div>
+  </nav>
   <main id="doc">__BODY____FOOTER__</main>
 </div>
 <button id="totop" title="Ke atas">↑</button>
@@ -226,22 +280,129 @@ TEMPLATE = """<!DOCTYPE html>
       var wrap=t.closest('.tablewrap');
       if(wrap) wrap.classList.toggle('hidden', s && vis===0);
     });
-    document.querySelectorAll('nav#toc a').forEach(function(a){
-      a.classList.toggle('hidden', !!s && a.textContent.toLowerCase().indexOf(s)<0);
-    });
     count.textContent = s ? (shown+' baris cocok') : '';
   }
   q.addEventListener('input', filter);
-  document.addEventListener('keydown', function(e){ if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();} });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='/'&&document.activeElement!==q&&document.activeElement!==document.getElementById('toc-q')){
+      e.preventDefault();q.focus();
+    }
+  });
+
+  // TOC Hierarchical Collapsible Engine
+  var tocBranches=[].slice.call(document.querySelectorAll('nav#toc .toc-branch'));
+  tocBranches.forEach(function(b){
+    var btn=b.querySelector(':scope > .toc-row .toc-toggle');
+    if(btn){
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        var isCol = b.classList.contains('collapsed');
+        b.classList.toggle('collapsed', !isCol);
+        b.classList.toggle('expanded', isCol);
+        btn.setAttribute('aria-expanded', isCol ? 'true' : 'false');
+      });
+    }
+  });
+
+  var btnExp=document.getElementById('toc-btn-expand');
+  if(btnExp){
+    btnExp.addEventListener('click', function(){
+      tocBranches.forEach(function(b){
+        b.classList.remove('collapsed');
+        b.classList.add('expanded');
+        var btn=b.querySelector(':scope > .toc-row .toc-toggle');
+        if(btn) btn.setAttribute('aria-expanded', 'true');
+      });
+    });
+  }
+
+  var btnCol=document.getElementById('toc-btn-collapse');
+  if(btnCol){
+    btnCol.addEventListener('click', function(){
+      tocBranches.forEach(function(b){
+        b.classList.add('collapsed');
+        b.classList.remove('expanded');
+        var btn=b.querySelector(':scope > .toc-row .toc-toggle');
+        if(btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // TOC Quick Filter
+  var tocQ=document.getElementById('toc-q');
+  if(tocQ){
+    tocQ.addEventListener('input', function(){
+      var s=(this.value||'').trim().toLowerCase();
+      var allNodes=[].slice.call(document.querySelectorAll('nav#toc .toc-node'));
+      if(!s){
+        allNodes.forEach(function(n){
+          n.classList.remove('toc-match', 'toc-hide');
+        });
+        document.querySelectorAll('nav#toc .toc-branch.lvl2').forEach(function(b){
+          b.classList.remove('collapsed'); b.classList.add('expanded');
+          var t=b.querySelector(':scope > .toc-row .toc-toggle'); if(t) t.setAttribute('aria-expanded', 'true');
+        });
+        document.querySelectorAll('nav#toc .toc-branch.lvl3').forEach(function(b){
+          b.classList.add('collapsed'); b.classList.remove('expanded');
+          var t=b.querySelector(':scope > .toc-row .toc-toggle'); if(t) t.setAttribute('aria-expanded', 'false');
+        });
+        return;
+      }
+      allNodes.forEach(function(n){
+        var a=n.querySelector(':scope > .toc-row a');
+        var hit=a && a.textContent.toLowerCase().indexOf(s)>-1;
+        n.classList.toggle('toc-match', hit);
+        n.classList.toggle('toc-hide', !hit);
+      });
+      document.querySelectorAll('nav#toc .toc-node.toc-match').forEach(function(m){
+        var p=m.parentElement ? m.parentElement.closest('.toc-branch') : null;
+        while(p && p.closest('nav#toc')){
+          p.classList.remove('toc-hide', 'collapsed');
+          p.classList.add('expanded');
+          var t=p.querySelector(':scope > .toc-row .toc-toggle');
+          if(t) t.setAttribute('aria-expanded', 'true');
+          p=p.parentElement ? p.parentElement.closest('.toc-branch') : null;
+        }
+      });
+    });
+  }
+
+  function expandAncestors(a){
+    if(!a) return;
+    var p=a.closest('.toc-branch');
+    while(p && p.closest('nav#toc')){
+      if(p.classList.contains('collapsed')){
+        p.classList.remove('collapsed');
+        p.classList.add('expanded');
+        var t=p.querySelector(':scope > .toc-row .toc-toggle');
+        if(t) t.setAttribute('aria-expanded', 'true');
+      }
+      p=p.parentElement ? p.parentElement.closest('.toc-branch') : null;
+    }
+  }
 
   var links=[].slice.call(document.querySelectorAll('nav#toc a'));
   var map={}; links.forEach(function(a){ var id=a.getAttribute('href').slice(1); if(id) map[id]=a; });
   var heads=[].slice.call(document.querySelectorAll('main#doc h2, main#doc h3, main#doc h4'));
   var io=new IntersectionObserver(function(es){
-    es.forEach(function(en){ if(en.isIntersecting){ links.forEach(function(l){l.classList.remove('active')});
-      var a=map[en.target.id]; if(a){ a.classList.add('active'); } } });
+    es.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach(function(l){l.classList.remove('active')});
+        var a=map[en.target.id];
+        if(a){
+          a.classList.add('active');
+          expandAncestors(a);
+        }
+      }
+    });
   },{rootMargin:'-50px 0px -70% 0px', threshold:0});
   heads.forEach(function(h){ if(h.id) io.observe(h); });
+
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      expandAncestors(a);
+    });
+  });
 
   var top=document.getElementById('totop');
   window.addEventListener('scroll', function(){ top.classList.toggle('show', window.scrollY>500); });
@@ -253,6 +414,12 @@ TEMPLATE = """<!DOCTYPE html>
     var tr=el.closest('tr')||el;
     tr.classList.add('baris-target');
     setTimeout(function(){ tr.classList.remove('baris-target'); }, 2600);
+    var a=map[id];
+    if(a){
+      links.forEach(function(l){l.classList.remove('active')});
+      a.classList.add('active');
+      expandAncestors(a);
+    }
   }
   window.addEventListener('hashchange', sorotTarget);
   document.querySelectorAll('a.ref-internal').forEach(function(a){
@@ -274,7 +441,7 @@ FOOTER = """
     <li><b>Sumber usulan (atomik):</b> <code>storage/processed/saran_masukan_atomik/json/sarmak_master_atomik.json</code> (__TOTAL__ butir; dari batch JSONL K/L &amp; Daerah).</li>
     <li><b>Enrichment bidang:</b> <code>scripts/enrich_sarmak_bidang.py</code> (turunan bidang_urusan; laporan <code>storage/reports/audit_derivasi_bidang_v4.md</code>). Dipanggil otomatis pasca <code>scripts/compile_master_dataset.py</code>.</li>
     <li><b>Generator Markdown:</b> <code>workspace/korespondensi-server/scripts/generate_matriks_komparasi_redline_v4.py</code> → <code>workspace/korespondensi-server/docs/matriks-komparasi-perubahan-uu23-redline.md</code>.</li>
-    <li><b>Peta presentasi strict:</b> <code>workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl</code> — struktur I/II (redline normatif) + K1–K4 (kajian), rekonsiliasi 778 = 778; record dipindah, bukan dihapus.</li>
+    <li><b>Peta presentasi strict:</b> <code>workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl</code> — struktur Bagian I/II (redline normatif) + Bagian K1–K4 (klaster telaah yuridis &amp; rekomendasi), rekonsiliasi 778 = 778 (zero-entity-loss).</li>
     <li><b>Renderer HTML (berkas ini):</b> <code>scripts/render_matriks_html.py</code>.</li>
     <li><b>Publikasi:</b> <code>public/manifest.json</code> (id <code>matriks-komparasi-perubahan-uu23-redline</code>) → <code>public/assets/matriks-komparasi-perubahan-uu23-redline.html</code>, via <code>python3 scripts/publish_public.py</code>.</li>
   </ol>
@@ -287,15 +454,47 @@ FOOTER = """
 
 
 def build_toc(toc_tokens):
-    """Bangun HTML sidebar dari token TOC Python-Markdown (level 2–4, rekursif)."""
-    out = []
+    """Bangun HTML sidebar dari token TOC Python-Markdown dengan hierarki collapsible (level 2–4)."""
+    def render_node(node):
+        lvl = node["level"]
+        nid = node["id"]
+        name = node["name"]
+        valid_children = [c for c in node.get("children", []) if 2 <= c["level"] <= 4]
 
+        if not valid_children:
+            return (
+                f'<div class="toc-node toc-leaf lvl{lvl}" data-id="{nid}">\n'
+                f'  <div class="toc-row">\n'
+                f'    <span class="toc-spacer"></span>\n'
+                f'    <a class="lvl{lvl}" href="#{nid}" title="{name}">{name}</a>\n'
+                f'  </div>\n'
+                f'</div>'
+            )
+        else:
+            default_state = "expanded" if lvl <= 2 else "collapsed"
+            aria_exp = "true" if default_state == "expanded" else "false"
+            child_html = "\n".join(render_node(c) for c in valid_children)
+            return (
+                f'<div class="toc-node toc-branch lvl{lvl} {default_state}" data-id="{nid}">\n'
+                f'  <div class="toc-row">\n'
+                f'    <button type="button" class="toc-toggle" aria-expanded="{aria_exp}" title="Buka/tutup sub-bagian">\n'
+                f'      <span class="toc-arrow">▾</span>\n'
+                f'    </button>\n'
+                f'    <a class="lvl{lvl}" href="#{nid}" title="{name}">{name}</a>\n'
+                f'  </div>\n'
+                f'  <div class="toc-children">\n'
+                f'{child_html}\n'
+                f'  </div>\n'
+                f'</div>'
+            )
+
+    out = []
     def walk(nodes):
-        for t in nodes:
-            if t["level"] >= 2:
-                lvl = "lvl2" if t["level"] <= 2 else f"lvl{t['level']}"
-                out.append(f'<a class="{lvl}" href="#{t["id"]}">{t["name"]}</a>')
-            walk(t.get("children", []))
+        for n in nodes:
+            if n["level"] < 2:
+                walk(n.get("children", []))
+            elif n["level"] <= 4:
+                out.append(render_node(n))
 
     walk(toc_tokens)
     return "\n".join(out)
@@ -322,6 +521,8 @@ def main():
     ap = argparse.ArgumentParser(description="Render HTML ber-navigasi untuk Matriks Komparasi UU 23/2014.")
     ap.add_argument("--no-redact", action="store_true",
                     help="Jangan redaksi PII (untuk peninjauan internal saja, bukan untuk publik).")
+    ap.add_argument("--no-neutralize", action="store_true",
+                    help="Jangan netralkan tautan keluar (untuk peninjauan internal saja).")
     ap.add_argument("--src", default=SRC_MD, help="Markdown sumber (default: matriks terbit).")
     ap.add_argument("--out", default=OUT_HTML, help="Berkas HTML keluaran.")
     args = ap.parse_args()
@@ -347,11 +548,16 @@ def main():
             .replace("__BODY____FOOTER__", body + footer))
     if not args.no_redact:
         html = redact_pii(html)
+    netral = {}
+    if not args.no_neutralize:
+        html, netral = netralisasi_tautan.neutralize(html)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(html)
+    detail = ", ".join(f"{k}={v}" for k, v in netral.items() if v) or "0"
     print(f"✅ HTML ditulis: {args.out} ({len(html)/1024:.0f} KB) | urusan={n_bagian2} | "
-          f"baris tabel≈{n_rows} | redaksi PII={'nonaktif' if args.no_redact else 'aktif'}")
+          f"baris tabel≈{n_rows} | redaksi PII={'nonaktif' if args.no_redact else 'aktif'} | "
+          f"netralisasi tautan={detail}")
 
 
 if __name__ == "__main__":
