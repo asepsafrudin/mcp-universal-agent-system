@@ -7,7 +7,7 @@ Dokumen ini menjadi rujukan resmi identitas pejabat dalam penyusunan naskah dina
 ## 1. Lingkup Direktorat Jenderal Bina Pembangunan Daerah
 
 ### A. Direktur Jenderal
-* **Nama Lengkap:** `Dr. Ir. Restuardy Daud, M.Sc., CGRE`
+* **Nama Lengkap:** `Dr. Ir. Restuardy Daud, M.Sc.` *(Catatan: gelar sertifikasi CGRE tidak dicantumkan pada naskah dinas resmi surat keluar)*
 * **Pangkat / Golongan Ruang:** `Pembina Utama (IV/e)`
 * **NIP:** `19671229 199303 1 001`
 * **Sebutan Resmi dalam Naskah:**
@@ -19,9 +19,9 @@ Dokumen ini menjadi rujukan resmi identitas pejabat dalam penyusunan naskah dina
 
 
 
-    Dr. Ir. Restuardy Daud, M.Sc., CGRE
+    Dr. Ir. Restuardy Daud, M.Sc.
     ```
-    *(Catatan Wajib: Pada Surat Dinas Eselon I kepada Menteri/Sekjen, TANPA PANGKAT/GOLONGAN dan TANPA NIP, sesuai preseden kanonik RPJPD NTT, Lampung, dan DKI).*
+    *(Aturan Baku: Ditulis rata kiri mepet indent kanan 3.8 inci, font Regular/Tidak Bold, TANPA PANGKAT/GOLONGAN, TANPA NIP, dan TANPA gelar CGRE, sesuai preseden kanonik RPJPD NTT, Lampung, dan DKI serta standar mutakhir 2026).*
 
 ### B. Sekretaris Direktorat Jenderal
 * **Nama Lengkap:** `Drs. Maddaremmeng, M.Si`

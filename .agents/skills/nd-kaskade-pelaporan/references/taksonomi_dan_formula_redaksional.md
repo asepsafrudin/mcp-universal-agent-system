@@ -25,7 +25,7 @@ Setiap tingkatan naskah dinas memiliki kode klasifikasi tersendiri sesuai unit k
 > *"Menindaklanjuti arahan Disposisi Bapak Direktur Jenderal tanggal {TANGGAL_DISPOSISI_DIRJEN} (Nomor Agenda: {AGENDA_DIRJEN}) atas Surat Kepala Biro Hukum Kementerian Dalam Negeri Nomor {NOMOR_SURAT} tanggal {TANGGAL_SURAT} perihal {PERIHAL_SURAT}, dengan hormat dilaporkan kepada Bapak Dirjen hal-hal sebagai berikut:"*
 
 ### C. Pola Surat Dinas Keluar (Dirjen ke Sekjen / K/L)
-> *"Berkenaan dengan Surat Edaran Menteri Dalam Negeri Nomor {NOMOR_SE} tanggal {TANGGAL_SE} perihal {PERIHAL_SE}, serta menindaklanjuti Surat Kepala Biro Hukum Nomor {NOMOR_SURAT} tanggal {TANGGAL_SURAT}, bersama ini dengan hormat disampaikan laporan inventarisasi produk hukum dan dokumen kebijakan di lingkungan Direktorat Jenderal Bina Pembangunan Daerah sebagai berikut:"*
+> *"Sehubungan dengan Surat Edaran Menteri Dalam Negeri Nomor {NOMOR_SE} tanggal {TANGGAL_SE} perihal {PERIHAL_SE} serta Surat Kepala Biro Hukum Nomor {NOMOR_SURAT} tanggal {TANGGAL_SURAT} hal dimaksud, dengan hormat dilaporkan beberapa hal sebagai berikut:"*
 
 ---
 
@@ -35,7 +35,7 @@ Setiap tingkatan naskah dinas memiliki kode klasifikasi tersendiri sesuai unit k
 | :--- | :--- |
 | **Tier 1 (PUU $\to$ Sesditjen)** | *"Berkenan dengan hal tersebut, bersama ini kami sampaikan konsep Nota Dinas Bapak Sekretaris Ditjen yang ditujukan kepada Bapak Direktur Jenderal untuk **mohon perkenan tanda tangan**, serta konsep Surat Direktur Jenderal kepada Sekretaris Jenderal untuk **paraf koordinasi**."* |
 | **Tier 2 (Sesditjen $\to$ Dirjen)** | *"Berkenaan dengan hal tersebut, terlampir kami sampaikan Konsep Surat Direktur Jenderal Bina Pembangunan Daerah yang ditujukan kepada Sekretaris Jenderal Kementerian Dalam Negeri perihal Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya beserta matriks lampirannya, untuk **mohon perkenan Bapak Dirjen menandatangani**."* |
-| **Tier 3 (Dirjen $\to$ Sekjen)** | *"Demikian disampaikan untuk menjadi periksa dan bahan pertimbangan lebih lanjut. Atas perhatian dan kerja sama yang baik, diucapkan terima kasih."* |
+| **Tier 3 (Dirjen $\to$ Sekjen)** | *"Berkenaan dengan hal tersebut, apabila Bapak Sekretaris Jenderal tidak berpendapat lain, terlampir disampaikan Laporan Inventarisasi dan Matriks Rekapitulasi 55 Berkas Produk Hukum/Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda untuk menjadi periksa.*<br><br>*Demikian dilaporkan dan mohon arahan Bapak Sekretaris Jenderal lebih lanjut."* |
 
 ---
 

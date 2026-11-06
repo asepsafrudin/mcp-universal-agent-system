@@ -55,21 +55,24 @@ Dalam tata kelola birokrasi kementerian (khususnya Ditjen Bina Pembangunan Daera
 
 ---
 
-## 📐 2. Spesifikasi Tipografi & Tata Letak Halaman (Page Setup)
+## 📐 2. Spesifikasi Tipografi & Tata Letak Halaman (Page Setup Kanonik)
 
-Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku:
+Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisasi operasional:
 
-| Parameter | Ukuran Baku Permendagri 1/2023 | Keterangan Implementasi |
-| :--- | :---: | :--- |
-| **Ukuran Kertas** | **A4** ($21.0\text{ cm} \times 29.7\text{ cm}$) | Standar seluruh naskah dinas pemerintahan |
-| **Margin Atas (*Top*)** | **$2.0\text{ cm}$** | Berjarak 2 spasi di bawah garis penutup kop dinas |
-| **Margin Bawah (*Bottom*)**| **$1.5\text{ cm}$** | Standar Ditjen Bangda untuk efisiensi blok tanda tangan |
-| **Margin Kiri (*Left*)** | **$2.5\text{ cm}$** | Standar penjilidan/lubang binder arsip dinas |
-| **Margin Kanan (*Right*)** | **$2.0\text{ cm}$** | Standar tepi kanan naskah dinas |
-| **Jenis Huruf (*Font*)** | **Arial** | Wajib seragam di seluruh paragraf dan tabel |
-| **Ukuran Huruf (*Size*)** | **12 pt** (Isi & Heading), **14 pt** (Judul ND/Surat), **10-11 pt** (Tabel) |
-| **Spasi Baris** | **1.15 line spacing** untuk isi; **Single (1.0)** untuk tabel header |
-| **Kop Surat Vektor** | Logo Garuda Emas + Garis Ganda | **Wajib dipertahankan** (`<w:drawing>`), dilarang dihapus |
+| Parameter | Ukuran Baku Surat Inti (Hal 1) | Ukuran Baku Lampiran (Hal 2+) | Keterangan Implementasi |
+| :--- | :---: | :---: | :--- |
+| **Ukuran Kertas** | **A4** ($21.0\text{ cm} \times 29.7\text{ cm}$) | **A4** ($21.0\text{ cm} \times 29.7\text{ cm}$) | Standar seluruh naskah dinas pemerintahan |
+| **Margin Atas (*Top*)** | **$4.0\text{ cm}$** ($113.4\text{ pt}$) | **$2.5\text{ cm}$** ($70.9\text{ pt}$) | Hal 1 mengakomodasi Kop Garuda Vektor; Hal 2+ untuk heading lampiran |
+| **Margin Bawah (*Bottom*)**| **$1.0\text{ cm}$** ($28.35\text{ pt}$) | **$1.0\text{ cm}$** ($28.35\text{ pt}$) | Standar Ditjen Bangda untuk efisiensi blok tanda tangan & tembusan |
+| **Margin Kiri (*Left*)** | **$2.5\text{ cm}$** ($70.9\text{ pt}$) | **$2.5\text{ cm}$** ($70.9\text{ pt}$) | Standar penjilidan/lubang binder arsip dinas |
+| **Margin Kanan (*Right*)** | **$2.0\text{ cm}$** ($56.7\text{ pt}$) | **$2.0\text{ cm}$** ($56.7\text{ pt}$) | Standar tepi kanan naskah dinas |
+| **Jenis Huruf (*Font*)** | **Arial** | **Arial** | Wajib seragam di seluruh paragraf dan tabel |
+| **Ukuran Huruf (*Size*)** | **11 pt** (Isi, Heading, & Tabel) | **11 pt** (Isi & Tabel Matriks) | Ditjen Bangda Gold Standard 2026 |
+| **Spasi Baris** | **1.06 ($254\text{ dxa}$)** | **Single (1.0)** untuk tabel | Proporsional, rapi, dan terkunci pas 1 halaman |
+| **Indentasi Paragraf** | First line **$24.0\text{ pt}$** ($0.85\text{ cm}$) | First line **$24.0\text{ pt}$** | Format lekuk alinea baku |
+| **Butir Daftar (*List*)** | Left **$23.8\text{ pt}$**, Hanging **$-23.8\text{ pt}$** | - | Format butir berpenomoran Word |
+| **Jarak Paragraf (*Spacing*)**| Space after **$6.0\text{ pt}$** ($2.0\text{ pt}$ penutup) | Space after **$6.0\text{ pt}$** | Spasi antar alinea tanpa baris kosong berlebih |
+| **Kop Surat Vektor** | Logo Garuda Emas + Garis Ganda | - | **Wajib dipertahankan** (`<w:drawing>`), dilarang dihapus |
 
 ---
 
@@ -81,14 +84,14 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku:
 | **Kop Naskah** | Kop Ditjen Bina Bangda | Kop Ditjen Bina Bangda | Kop Ditjen Bina Bangda |
 | **Kode Klasifikasi** | `100.4.4.1/      /PUU` | `100.4.2/      /Set/Bangda` | `100.4/      /Bangda` |
 | **Pejabat Pengirim** | Analis Hukum Ahli Madya | Sekretaris Ditjen | Direktur Jenderal |
-| **Pejabat Tujuan** | Bapak Sekretaris Ditjen | Bapak Dirjen Bina Bangda | Bapak Sekretaris Jenderal Kemendagri c.q. Kepala Biro Hukum |
-| **Tembusan** | `-` | `-` | 1. Bapak Menteri Dalam Negeri (sebagai laporan);<br>2. Bapak Dirjen Bina Bangda. |
-| **Sifat Surat** | Segera / Sangat Segera | Segera / Sangat Segera | Segera |
+| **Pejabat Tujuan** | Bapak Sekretaris Ditjen | Bapak Dirjen Bina Bangda | Yth. Bapak Sekretaris Jenderal |
+| **Tembusan** | `-` | `-` | 1. Bapak Menteri Dalam Negeri (sebagai laporan);<br>2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal). |
+| **Sifat Surat** | Segera / Sangat Segera | Segera / Sangat Segera | Biasa |
 | **Lampiran** | Satu berkas | Satu berkas | Satu berkas |
 | **Paragraf Pembuka** | Rujukan Disposisi Sesditjen atas surat pimpinan/Dirjen | Rujukan Disposisi Dirjen (No. Agenda) atas surat mandat/Biro Hukum | Rujukan Surat Edaran / Surat Permohonan Laporan dari Sekjen/Biro Hukum |
 | **Substansi Isi** | Memaparkan detail teknis penelusuran arsip, verifikasi, dan penyusunan draf | Memaparkan hasil eksekutif atas nama wewenang Sekretariat Ditjen (*no internal kitchen*) | Memaparkan kepatuhan regulasi, ringkasan eksekutif, dan poin-poin naskah yang dilaporkan |
 | **Permohonan Aksi** | Mohon perkenan tanda tangan ND Sesditjen ke Dirjen | Mohon perkenan tanda tangan Surat Dinas Dirjen ke Sekjen | Mohon perkenan penerimaan laporan dan arahan tindak lanjut |
-| **Blok Tanda Tangan** | Analis Hukum Ahli Madya,<br>`Lady Diana Handayani, MH`<br>Pembina Tk. I (IV/b) | Sekretaris Ditjen Bina Bangda,<br>`Drs. Maddaremmeng, M.Si`<br>Pembina Utama Madya (IV/d) | Direktur Jenderal Bina Bangda,<br>`Dr. Ir. Restuardy Daud, M.Sc., CGRE`<br>Pembina Utama (IV/e) |
+| **Blok Tanda Tangan** | Analis Hukum Ahli Madya,<br>`Lady Diana Handayani, MH`<br>Pembina Tk. I (IV/b)<br>NIP ... | Sekretaris Ditjen Bina Bangda,<br>`Drs. Maddaremmeng, M.Si`<br>Pembina Utama Madya (IV/d)<br>NIP ... | Direktur Jenderal<br>Bina Pembangunan Daerah,<br><br>`Dr. Ir. Restuardy Daud, M.Sc.`<br>*(TANPA gelar CGRE, TANPA pangkat, TANPA NIP, Regular/No Bold)* |
 
 ---
 
@@ -132,35 +135,36 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku:
 
 ---
 
-### C. Tier 3 (Surat Dinas Resmi Dirjen ke Sekjen / Biro Hukum)
-* **Kepala Surat Dinas Resmi:**
-  * Sisi Kiri:
-    * `Nomor` : `100.4/        /Bangda`
-    * `Sifat` : `Segera`
-    * `Lampiran` : `Satu berkas`
-    * `Hal` : **Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Direktorat Jenderal Bina Pembangunan Daerah**
-  * Sisi Kanan:
-    * Tanggal surat: `Jakarta,    November 2026`
-    * Alamat Tujuan:
-      ```text
-      Yth.
-      Sekretaris Jenderal Kementerian Dalam Negeri
-      c.q. Kepala Biro Hukum
-      di
-          Jakarta
-      ```
+### C. Tier 3 (Surat Dinas Resmi Dirjen ke Sekjen / Biro Hukum - Gold Standard)
+* **Tabel Header (5 Baris $\times$ 4 Kolom Borderless):**
+  * Baris 0: `Nomor` | `:` | `100.4/        /Bangda` | `Jakarta,   November 2026` (rata kanan)
+  * Baris 1: `Sifat` | `:` | `Biasa` | *(kosong)*
+  * Baris 2: `Lampiran` | `:` | `Satu berkas` | *(kosong)*
+  * Baris 3: `Hal` | `:` | *(Merge Col 2 & 3)*: **Penyampaian Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda**
+  * Baris 4: *(Merge Col 0, 1, 2)*: `Yth. Bapak Sekretaris Jenderal` | *(kosong)*
 * **Paragraf Pembuka:**
-  *"Berkenaan dengan Surat Edaran Menteri Dalam Negeri Nomor 100.4/8038/SJ tanggal 15 Oktober 2026 perihal Tertib Pembentukan Peraturan Menteri Dalam Negeri, Keputusan Menteri Dalam Negeri, Surat Edaran Menteri Dalam Negeri, dan Naskah Dinas Lainnya di Lingkungan Kementerian Dalam Negeri, serta menindaklanjuti Surat Kepala Biro Hukum Nomor 100.4/8365/SJ tanggal 20 Oktober 2026, bersama ini dengan hormat disampaikan laporan inventarisasi produk hukum dan dokumen kebijakan di lingkungan Direktorat Jenderal Bina Pembangunan Daerah sebagai berikut:"*
-* **Batang Tubuh:**
-  1. Komitmen Ditjen Bina Bangda dalam menegakkan tertib tata naskah dinas sesuai Permendagri No. 1 Tahun 2023.
-  2. Rekapitulasi jumlah dokumen yang telah diidentifikasi dan ditata ke dalam database (menyebutkan total dokumen dan sebaran tahun).
-  3. Klasifikasi bentuk naskah (Surat Edaran, Keputusan, Surat Dinas Pengaturan Kebijakan).
-  4. Penyampaian Matriks Lampiran resmi.
+  *"Sehubungan dengan Surat Edaran Menteri Dalam Negeri Nomor 100.4/8038/SJ tanggal 15 Oktober 2026 perihal Tertib Pembentukan Peraturan Menteri Dalam Negeri, Keputusan Menteri Dalam Negeri, Surat Edaran Menteri Dalam Negeri, dan Naskah Dinas Lainnya di Lingkungan Kementerian Dalam Negeri serta Surat Kepala Biro Hukum Nomor 100.4/8365/SJ tanggal 20 Oktober 2026 hal dimaksud, dengan hormat dilaporkan beberapa hal sebagai berikut:"*
+* **Batang Tubuh (Pola Butir Terindentasi Baku):**
+  * **Butir 1:** *"Direktorat Jenderal Bina Pembangunan Daerah berkomitmen penuh menegakkan tertib tata naskah dinas dan standardisasi bentuk produk hukum sesuai ketentuan Permendagri Nomor 1 Tahun 2023, serta telah melakukan penelusuran, inventarisasi, dan penataan menyeluruh terhadap seluruh dokumen kebijakan dan produk hukum yang diterbitkan oleh Pejabat Pimpinan Tinggi Madya kurun waktu tahun 2020 sampai dengan tahun 2026."*
+  * **Butir 2:** *"Hasil inventarisasi sebagaimana dimaksud pada angka 1 (satu), telah diidentifikasi dan diverifikasi keabsahannya sebanyak 55 (lima puluh lima) dokumen kebijakan yang telah tertata ke dalam pangkalan data naskah dinas Ditjen Bina Pembangunan Daerah, dengan rincian: Tahun 2026 (34 dokumen), Tahun 2025 (1 dokumen), Tahun 2022 (2 dokumen), Tahun 2021 (2 dokumen), dan Tahun 2020 (16 dokumen)."*
+* **Paragraf Penghubung:**
+  *"Berkenaan dengan hal tersebut, apabila Bapak Sekretaris Jenderal tidak berpendapat lain, terlampir disampaikan Laporan Inventarisasi dan Matriks Rekapitulasi 55 Berkas Produk Hukum/Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda untuk menjadi periksa."*
 * **Paragraf Penutup:**
-  *"Demikian disampaikan untuk menjadi periksa dan bahan kebijakan lebih lanjut. Atas perhatian dan kerja sama yang baik, diucapkan terima kasih."*
-* **Tembusan Resmi:**
-  1. Menteri Dalam Negeri (sebagai laporan);
-  2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal).
+  *"Demikian dilaporkan dan mohon arahan Bapak Sekretaris Jenderal lebih lanjut."*
+* **Blok Tanda Tangan Dirjen (Halaman 1):**
+  * Posisi: Indentasi kiri $3.8\text{ inci}$ ($273.6\text{ pt}$ / $5472\text{ dxa}$), rata kiri.
+  * Jabatan: `Direktur Jenderal\nBina Pembangunan Daerah,` (Regular / Tidak Bold).
+  * Jarak tanda tangan: Space after $28\text{ pt}$ ($560\text{ dxa}$).
+  * Nama: `Dr. Ir. Restuardy Daud, M.Sc.` (Regular / Tidak Bold, TANPA `, CGRE`, TANPA pangkat, TANPA NIP).
+* **Tembusan Resmi (Halaman 1):**
+  * `Tembusan:` (Bold, Arial 10 pt)
+  * `1. Bapak Menteri Dalam Negeri (sebagai laporan);` (Indent kiri 12 pt)
+  * `2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal).` (Indent kiri 12 pt)
+* **Lampiran Matriks Rekapitulasi (Halaman 2 s.d. 6):**
+  * Skema: **5 Kolom** (`No.`, `Nomor Naskah`, `Tanggal`, `Perihal Kebijakan`, `Tautan`).
+  * Style: `TableGridLight` dengan `cantSplit`.
+  * Tautan: Native Word Hyperlink aktif `Buka Berkas` berwarna biru bergaris bawah.
+  * Tanda Tangan Penutup: Identik dengan tanda tangan surat di akhir Halaman 6.
 
 ---
 

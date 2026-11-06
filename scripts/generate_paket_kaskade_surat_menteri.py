@@ -12,6 +12,7 @@ Target:
 import os
 import sqlite3
 import shutil
+import subprocess
 import docx
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -138,10 +139,11 @@ def add_hanging_bullet(doc, num_str, title_str, body_str, line_spacing=1.06, spa
     format_run(r_body, "Arial", 10.5)
     return p
 
-def add_signature_block_compact(doc, jabatan, nama, pangkat=None, nip=None, left_indent_in=3.8, sig_space_pt=36, lead_space_pt=4):
+def add_signature_block_compact(doc, jabatan, nama, pangkat=None, nip=None, left_indent_in=3.8, sig_space_pt=36, lead_space_pt=4, bold_signatory=True):
     """
-    Format blok tanda tangan presisi tanpa blank paragraphs:
-    Menggunakan space_after pada baris jabatan untuk ruang tanda tangan/stempel.
+    Format blok tanda tangan presisi:
+    - Jika Eselon I (Dirjen ke Menteri/Sekjen): bold_signatory=False, tanpa pangkat/NIP.
+    - Jika Eselon II / Fungsional: bold_signatory=True, dengan pangkat dan NIP.
     """
     p_jab = doc.add_paragraph()
     p_jab.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -150,7 +152,7 @@ def add_signature_block_compact(doc, jabatan, nama, pangkat=None, nip=None, left
     p_jab.paragraph_format.space_before = Pt(lead_space_pt)
     p_jab.paragraph_format.space_after = Pt(sig_space_pt)
     r_jab = p_jab.add_run(jabatan)
-    format_run(r_jab, "Arial", 10.5, bold=True)
+    format_run(r_jab, "Arial", 11.0, bold=bold_signatory)
 
     p_nama = doc.add_paragraph()
     p_nama.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -159,7 +161,7 @@ def add_signature_block_compact(doc, jabatan, nama, pangkat=None, nip=None, left
     p_nama.paragraph_format.space_before = Pt(0)
     p_nama.paragraph_format.space_after = Pt(1) if (pangkat or nip) else Pt(3)
     r_nama = p_nama.add_run(nama)
-    format_run(r_nama, "Arial", 10.5, bold=True)
+    format_run(r_nama, "Arial", 11.0, bold=bold_signatory)
 
     if pangkat:
         p_pkt = doc.add_paragraph()
@@ -452,10 +454,18 @@ def generate_naskah_2():
 # NASKAH 3: SURAT DINAS DIRJEN KE SEKJEN + MATRIKS 55 BERKAS
 # ==============================================================================
 def generate_naskah_3():
-    print("Generating Naskah 3: Surat Dirjen ke Sekjen (Strict One-Page Letter + Repeating Header Matrix)...")
+    print("Generating Naskah 3: Surat Dirjen ke Sekjen (Canonical Golden Standard)...")
     template_path = "/mnt/c/Users/aseps/OneDrive/PUU BANGDA/PUU 2026/keputusan bersama ruang bersama indonesia/Surat Sekretaris ke Kepala Biro Hukum - Masukan SKB RBI.docx"
     doc = docx.Document(template_path)
-    enforce_a4_and_margins(doc.sections[0], top_cm=1.6, bottom_cm=1.0, left_cm=2.5, right_cm=2.0)
+
+    # Section 0: Surat Inti (Margin Atas 4.0 cm untuk Kop Garuda Resmi)
+    sec0 = doc.sections[0]
+    sec0.page_width = Inches(8.27)
+    sec0.page_height = Inches(11.69)
+    sec0.top_margin = Inches(4.0 / 2.54)      # 113.4 pt
+    sec0.bottom_margin = Inches(1.0 / 2.54)   # 28.35 pt
+    sec0.left_margin = Inches(2.5 / 2.54)     # 70.9 pt
+    sec0.right_margin = Inches(2.0 / 2.54)    # 56.7 pt
 
     p0 = doc.paragraphs[0]
     p0_elem = p0._element
@@ -470,46 +480,55 @@ def generate_naskah_3():
     for elem in elements_to_remove:
         body_elem.remove(elem)
 
-    # 4-Column Clean Header Table (Borderless, No String Spacing Hack)
-    # Col 0: Label (0.85 in) | Col 1: Colon (0.15 in) | Col 2: Value (2.55 in) | Col 3: Right Block (2.75 in)
+    # Spacer after Kop
+    p_sp = doc.add_paragraph()
+    p_sp.paragraph_format.space_before = Pt(2)
+    p_sp.paragraph_format.space_after = Pt(0)
+
+    # 4-Column Clean Header Table (Borderless)
+    # Col 0: 61.2pt | Col 1: 10.8pt | Col 2: 183.6pt | Col 3: 198.0pt
     t_header = doc.add_table(rows=5, cols=4)
     t_header.alignment = WD_TABLE_ALIGNMENT.CENTER
     t_header.autofit = False
     make_table_borderless(t_header)
 
-    col_widths = [Inches(0.85), Inches(0.15), Inches(2.55), Inches(2.75)]
+    col_widths = [Pt(61.2), Pt(10.8), Pt(183.6), Pt(198.0)]
     for r in t_header.rows:
         for i, w in enumerate(col_widths):
             r.cells[i].width = w
             set_cell_margins(r.cells[i], top=10, bottom=10, left=15, right=15)
 
-    # Left Columns
+    # Row 0
     t_header.rows[0].cells[0].text = "Nomor"
     t_header.rows[0].cells[1].text = ":"
     t_header.rows[0].cells[2].text = "100.4/        /Bangda"
+    t_header.rows[0].cells[3].text = "Jakarta,   November 2026"
+    t_header.rows[0].cells[3].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
 
+    # Row 1
     t_header.rows[1].cells[0].text = "Sifat"
     t_header.rows[1].cells[1].text = ":"
-    t_header.rows[1].cells[2].text = "Segera"
+    t_header.rows[1].cells[2].text = "Biasa"
 
+    # Row 2
     t_header.rows[2].cells[0].text = "Lampiran"
     t_header.rows[2].cells[1].text = ":"
     t_header.rows[2].cells[2].text = "Satu berkas"
 
+    # Row 3 (Hal: Merge Col 2 & Col 3)
     t_header.rows[3].cells[0].text = "Hal"
     t_header.rows[3].cells[1].text = ":"
-    t_header.rows[3].cells[2].text = "Penyampaian Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda"
+    cell_hal = t_header.rows[3].cells[2]
+    cell_hal.merge(t_header.rows[3].cells[3])
+    cell_hal.text = "Penyampaian Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda"
 
-    t_header.rows[4].cells[0].text = ""
-    t_header.rows[4].cells[1].text = ""
-    t_header.rows[4].cells[2].text = ""
-
-    # Right Column (Col 3)
-    t_header.rows[0].cells[3].text = "Jakarta,    November 2026"
-    t_header.rows[1].cells[3].text = "Yth."
-    t_header.rows[2].cells[3].text = "Bapak Sekretaris Jenderal"
-    t_header.rows[3].cells[3].text = "Kementerian Dalam Negeri,"
-    t_header.rows[4].cells[3].text = "c.q. Kepala Biro Hukum\ndi\n    Jakarta"
+    # Row 4 (Tujuan: Merge Col 0, 1, 2)
+    cell_yth = t_header.rows[4].cells[0]
+    cell_yth.merge(t_header.rows[4].cells[1])
+    cell_yth.merge(t_header.rows[4].cells[2])
+    p_yth_blank = cell_yth.paragraphs[0]
+    p_yth_blank.text = ""
+    p_yth = cell_yth.add_paragraph("Yth. Bapak Sekretaris Jenderal")
 
     for r in t_header.rows:
         for c in r.cells:
@@ -519,208 +538,271 @@ def generate_naskah_3():
                 p.paragraph_format.space_after = Pt(1)
                 for run in p.runs:
                     run.font.name = "Arial"
-                    run.font.size = Pt(10.0)
+                    run.font.size = Pt(11.0)
 
-    p_space = doc.add_paragraph()
-    p_space.paragraph_format.space_before = Pt(2)
-    p_space.paragraph_format.space_after = Pt(0)
-
-    # Surat Dinas Body
-    add_body_paragraph(
-        doc,
+    # Surat Dinas Body (Golden Indentation & Spacing)
+    # P1: Pembuka
+    p1 = doc.add_paragraph()
+    p1.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p1.paragraph_format.first_line_indent = Pt(24.0)
+    p1.paragraph_format.line_spacing = 1.06
+    p1.paragraph_format.space_after = Pt(6.0)
+    p1.paragraph_format.space_before = Pt(0)
+    r1 = p1.add_run(
         "Sehubungan dengan Surat Edaran Menteri Dalam Negeri Nomor 100.4/8038/SJ "
         "tanggal 15 Oktober 2026 perihal Tertib Pembentukan Peraturan Menteri Dalam Negeri, "
         "Keputusan Menteri Dalam Negeri, Surat Edaran Menteri Dalam Negeri, dan Naskah Dinas "
         "Lainnya di Lingkungan Kementerian Dalam Negeri serta Surat Kepala Biro Hukum "
         "Nomor 100.4/8365/SJ tanggal 20 Oktober 2026 hal dimaksud, dengan hormat dilaporkan "
-        "beberapa hal sebagai berikut:",
-        line_spacing=1.06, space_after_pt=2
+        "beberapa hal sebagai berikut:"
     )
+    format_run(r1, "Arial", 11.0)
 
-    add_hanging_bullet(
-        doc, "1.", "",
-        "Direktorat Jenderal Bina Pembangunan Daerah berkomitmen penuh menegakkan tertib tata "
+    # P2: Butir 1 (List Paragraph Hanging Indent)
+    p2 = doc.add_paragraph()
+    p2.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p2.paragraph_format.left_indent = Pt(23.8)
+    p2.paragraph_format.first_line_indent = Pt(-23.8)
+    p2.paragraph_format.line_spacing = 1.06
+    p2.paragraph_format.space_after = Pt(6.0)
+    p2.paragraph_format.space_before = Pt(0)
+    r2 = p2.add_run(
+        "1.  Direktorat Jenderal Bina Pembangunan Daerah berkomitmen penuh menegakkan tertib tata "
         "naskah dinas dan standardisasi bentuk produk hukum sesuai ketentuan Permendagri Nomor 1 "
         "Tahun 2023, serta telah melakukan penelusuran, inventarisasi, dan penataan menyeluruh "
         "terhadap seluruh dokumen kebijakan dan produk hukum yang diterbitkan oleh Pejabat "
-        "Pimpinan Tinggi Madya kurun waktu tahun 2020 sampai dengan tahun 2026.",
-        line_spacing=1.06, space_after_pt=1.5
+        "Pimpinan Tinggi Madya kurun waktu tahun 2020 sampai dengan tahun 2026."
     )
+    format_run(r2, "Arial", 11.0)
 
-    add_hanging_bullet(
-        doc, "2.", "",
-        "Hasil inventarisasi sebagaimana dimaksud pada angka 1 (satu), telah diidentifikasi dan "
+    # P3: Butir 2 (List Paragraph Hanging Indent)
+    p3 = doc.add_paragraph()
+    p3.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p3.paragraph_format.left_indent = Pt(23.8)
+    p3.paragraph_format.first_line_indent = Pt(-23.8)
+    p3.paragraph_format.line_spacing = 1.06
+    p3.paragraph_format.space_after = Pt(6.0)
+    p3.paragraph_format.space_before = Pt(0)
+    r3 = p3.add_run(
+        "2.  Hasil inventarisasi sebagaimana dimaksud pada angka 1 (satu), telah diidentifikasi dan "
         "diverifikasi keabsahannya sebanyak 55 (lima puluh lima) dokumen kebijakan yang telah tertata "
         "ke dalam pangkalan data naskah dinas Ditjen Bina Pembangunan Daerah, dengan rincian: "
         "Tahun 2026 (34 dokumen), Tahun 2025 (1 dokumen), Tahun 2022 (2 dokumen), Tahun 2021 "
-        "(2 dokumen), dan Tahun 2020 (16 dokumen).",
-        line_spacing=1.06, space_after_pt=1.5
+        "(2 dokumen), dan Tahun 2020 (16 dokumen)."
     )
+    format_run(r3, "Arial", 11.0)
 
-    add_body_paragraph(
-        doc,
+    # P4: Paragraf Penghubung
+    p4 = doc.add_paragraph()
+    p4.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p4.paragraph_format.first_line_indent = Pt(24.0)
+    p4.paragraph_format.line_spacing = 1.06
+    p4.paragraph_format.space_after = Pt(6.0)
+    p4.paragraph_format.space_before = Pt(0)
+    r4 = p4.add_run(
         "Berkenaan dengan hal tersebut, apabila Bapak Sekretaris Jenderal tidak berpendapat lain, "
         "terlampir disampaikan Laporan Inventarisasi dan Matriks Rekapitulasi 55 Berkas Produk "
         "Hukum/Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda "
-        "untuk menjadi periksa.",
-        line_spacing=1.06, space_after_pt=2
+        "untuk menjadi periksa."
     )
+    format_run(r4, "Arial", 11.0)
 
-    add_body_paragraph(
-        doc,
-        "Demikian dilaporkan dan mohon arahan Bapak Sekretaris Jenderal lebih lanjut.",
-        line_spacing=1.06, space_after_pt=2
-    )
+    # P5: Penutup
+    p5 = doc.add_paragraph()
+    p5.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p5.paragraph_format.first_line_indent = Pt(24.0)
+    p5.paragraph_format.line_spacing = 1.06
+    p5.paragraph_format.space_after = Pt(2.0)
+    p5.paragraph_format.space_before = Pt(0)
+    r5 = p5.add_run("Demikian dilaporkan dan mohon arahan Bapak Sekretaris Jenderal lebih lanjut.")
+    format_run(r5, "Arial", 11.0)
 
-    # Signature Block: TANPA PANGKAT & TANPA NIP (Preseden RPJPD NTT, Lampung, DKI)
+    # Signature Block Halaman 1 (Tanda Tangan Eselon I: Tanpa Pangkat, Tanpa NIP, Regular/No Bold)
     add_signature_block_compact(
         doc,
         jabatan="Direktur Jenderal\nBina Pembangunan Daerah,",
-        nama="Dr. Ir. Restuardy Daud, M.Sc., CGRE",
+        nama="Dr. Ir. Restuardy Daud, M.Sc.",
         left_indent_in=3.8,
-        sig_space_pt=34,
-        lead_space_pt=2
+        sig_space_pt=28,
+        lead_space_pt=2,
+        bold_signatory=False
     )
 
-    # Tembusan (Tetap di Halaman 1!)
+    # Tembusan (Tetap di Halaman 1)
     p_tmb = doc.add_paragraph()
     p_tmb.paragraph_format.space_before = Pt(3)
     p_tmb.paragraph_format.space_after = Pt(1)
     r_tmb = p_tmb.add_run("Tembusan:")
-    format_run(r_tmb, "Arial", 9.5, bold=True)
+    format_run(r_tmb, "Arial", 10.0, bold=True)
 
     p_tmb1 = doc.add_paragraph()
     p_tmb1.paragraph_format.left_indent = Pt(12)
     p_tmb1.paragraph_format.space_after = Pt(0.5)
-    r1 = p_tmb1.add_run("1. Bapak Menteri Dalam Negeri (sebagai laporan);")
-    format_run(r1, "Arial", 9.0)
+    r_tmb1 = p_tmb1.add_run("1. Bapak Menteri Dalam Negeri (sebagai laporan);")
+    format_run(r_tmb1, "Arial", 10.0)
 
     p_tmb2 = doc.add_paragraph()
     p_tmb2.paragraph_format.left_indent = Pt(12)
     p_tmb2.paragraph_format.space_after = Pt(0)
-    r2 = p_tmb2.add_run("2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal).")
-    format_run(r2, "Arial", 9.0)
+    r_tmb2 = p_tmb2.add_run("2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal).")
+    format_run(r_tmb2, "Arial", 10.0)
 
     # =========================================================================
-    # LAMPIRAN: MATRIKS 55 BERKAS (HALAMAN 2+)
+    # LAMPIRAN: MATRIKS 55 BERKAS (SECTION BARU HALAMAN 2 S.D. 6)
     # =========================================================================
-    doc.add_page_break()
+    sec1 = doc.add_section(docx.enum.section.WD_SECTION.NEW_PAGE)
+    sec1.page_width = Inches(8.27)
+    sec1.page_height = Inches(11.69)
+    sec1.top_margin = Inches(2.5 / 2.54)      # 70.9 pt
+    sec1.bottom_margin = Inches(1.0 / 2.54)   # 28.35 pt
+    sec1.left_margin = Inches(2.5 / 2.54)     # 70.9 pt
+    sec1.right_margin = Inches(2.0 / 2.54)    # 56.7 pt
 
     p_lamp_title = doc.add_paragraph()
-    p_lamp_title.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     p_lamp_title.paragraph_format.space_after = Pt(2)
-    r_lt = p_lamp_title.add_run("LAMPIRAN SURAT DIREKTUR JENDERAL BINA PEMBANGUNAN DAERAH")
-    format_run(r_lt, "Arial", 9.0, bold=True)
+    r_lt = p_lamp_title.add_run("LAMPIRAN ")
+    format_run(r_lt, "Arial", 11.0)
 
-    p_lamp_meta = doc.add_paragraph()
-    p_lamp_meta.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    p_lamp_meta.paragraph_format.space_after = Pt(6)
-    r_lm = p_lamp_meta.add_run(
-        "Nomor     : 100.4/        /Bangda\n"
-        "Tanggal   :    November 2026\n"
-        "Hal       : Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan JPT Madya"
-    )
-    format_run(r_lm, "Arial", 8.0)
+    p_lamp_no = doc.add_paragraph()
+    p_lamp_no.paragraph_format.space_after = Pt(0)
+    r_lno = p_lamp_no.add_run("Nomor     : 100.4/        /Bangda")
+    format_run(r_lno, "Arial", 11.0)
+
+    p_lamp_tgl = doc.add_paragraph()
+    p_lamp_tgl.paragraph_format.space_after = Pt(0)
+    r_ltgl = p_lamp_tgl.add_run("Tanggal   : November 2026")
+    format_run(r_ltgl, "Arial", 11.0)
+
+    p_lamp_hal = doc.add_paragraph()
+    p_lamp_hal.paragraph_format.space_after = Pt(6)
+    p_lamp_hal.paragraph_format.left_indent = Pt(60.9)
+    p_lamp_hal.paragraph_format.first_line_indent = Pt(-60.9)
+    r_lhal = p_lamp_hal.add_run("Hal       \t: Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan JPT Madya")
+    format_run(r_lhal, "Arial", 11.0)
 
     p_matriks_hdr = doc.add_paragraph()
-    p_matriks_hdr.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_matriks_hdr.paragraph_format.space_after = Pt(6)
-    r_mh = p_matriks_hdr.add_run("MATRIKS REKAPITULASI INVENTARISASI PRODUK HUKUM DAN DOKUMEN KEBIJAKAN\nPEJABAT PIMPINAN TINGGI MADYA DIREKTORAT JENDERAL BINA PEMBANGUNAN DAERAH\nTAHUN 2020 S.D. 2026")
-    format_run(r_mh, "Arial", 10.0, bold=True)
+    r_mh = p_matriks_hdr.add_run(
+        "MATRIKS REKAPITULASI INVENTARISASI PRODUK HUKUM DAN DOKUMEN KEBIJAKAN "
+        "PEJABAT PIMPINAN TINGGI MADYA DIREKTORAT JENDERAL BINA PEMBANGUNAN DAERAH "
+        "TAHUN 2020 S.D. 2026"
+    )
+    format_run(r_mh, "Arial", 11.0, bold=True)
 
     # Query 55 records
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute("""
-        SELECT subfolder_tahun, nomor_surat_clean, tanggal_surat, hal, gdrive_link 
+        SELECT nomor_surat_clean, tanggal_surat, hal, gdrive_link 
         FROM surat_menteri_documents 
         ORDER BY subfolder_tahun DESC, tanggal_surat DESC
     """)
     rows = cur.fetchall()
     conn.close()
 
-    print(f"Injecting {len(rows)} records into attachment table with repeating headers...")
+    print(f"Injecting {len(rows)} records into 5-column attachment table...")
 
-    # Table: 6 Columns
-    t_matriks = doc.add_table(rows=1, cols=6)
+    # Table: 5 Columns (Canonical Standard Bangda)
+    # Col 0: No (35.2 pt) | Col 1: Nomor Naskah (127.6 pt) | Col 2: Tanggal (70.8 pt) | Col 3: Perihal (163.0 pt) | Col 4: Tautan (78.0 pt)
+    # Total = 474.6 pt (~6.59 in)
+    t_matriks = doc.add_table(rows=1, cols=5)
+    tblPr = t_matriks._element.xpath('w:tblPr')
+    if tblPr:
+        for s in tblPr[0].xpath('w:tblStyle'):
+            tblPr[0].remove(s)
+        tblPr[0].append(parse_xml(f'<w:tblStyle {nsdecls("w")} w:val="TableGridLight"/>'))
+        for w_elem in tblPr[0].xpath('w:tblW'):
+            tblPr[0].remove(w_elem)
+        tblPr[0].insert(0, parse_xml(f'<w:tblW {nsdecls("w")} w:w="0" w:type="auto"/>'))
+
+    # Strict tblGrid definition for exact column widths across Word & LibreOffice
+    tblGrid = t_matriks._tbl.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}tblGrid')
+    if tblGrid is not None:
+        t_matriks._tbl.remove(tblGrid)
+    new_grid = parse_xml(
+        f'<w:tblGrid {nsdecls("w")}>'
+        f'<w:gridCol w:w="704"/>'
+        f'<w:gridCol w:w="2552"/>'
+        f'<w:gridCol w:w="1417"/>'
+        f'<w:gridCol w:w="3260"/>'
+        f'<w:gridCol w:w="1560"/>'
+        f'</w:tblGrid>'
+    )
+    tblPr_elem = t_matriks._tbl.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}tblPr')
+    idx_pr = list(t_matriks._tbl).index(tblPr_elem)
+    t_matriks._tbl.insert(idx_pr + 1, new_grid)
+
     t_matriks.alignment = WD_TABLE_ALIGNMENT.CENTER
     t_matriks.autofit = False
-    set_table_borders(t_matriks, color="999999", sz="4")
 
-    # Column Widths optimized for A4 Portrait (Printable width: 8.27 - 0.98 - 0.79 = 6.5 in)
-    col_widths = [Inches(0.35), Inches(0.55), Inches(1.50), Inches(0.85), Inches(2.45), Inches(0.80)]
-    headers = ["No.", "Tahun", "Nomor Naskah", "Tanggal", "Perihal Kebijakan", "Tautan"]
+    col_widths = [Pt(35.2), Pt(127.6), Pt(70.85), Pt(163.0), Pt(78.0)]
+    headers = ["No.", "Nomor Naskah", "Tanggal", "Perihal Kebijakan", "Tautan"]
 
-    # Header Row with tblHeader and cantSplit
+    # Header Row
     hdr_row = t_matriks.rows[0]
     make_row_header_and_cant_split(hdr_row)
     for i, h_text in enumerate(headers):
         hdr_row.cells[i].text = h_text
         hdr_row.cells[i].width = col_widths[i]
-        set_cell_background(hdr_row.cells[i], "E6E6E6")
-        set_cell_margins(hdr_row.cells[i], top=60, bottom=60, left=50, right=50)
         p = hdr_row.cells[i].paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         for run in p.runs:
-            format_run(run, "Arial", 8.5, bold=True)
+            format_run(run, "Arial", 11.0, bold=True)
 
-    # Data Rows with cantSplit and Genuine Hyperlinks
+    # Data Rows
     for idx, row in enumerate(rows, start=1):
-        thn, no_srt, tgl, hal, link = row
+        no_srt, tgl, hal, link = row
         new_row = t_matriks.add_row()
         make_row_cant_split(new_row)
         row_cells = new_row.cells
 
-        # No
+        # 0: No
         row_cells[0].text = str(idx)
         row_cells[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-        # Tahun
-        row_cells[1].text = str(thn)
-        row_cells[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        # 1: Nomor Naskah
+        row_cells[1].text = str(no_srt) if no_srt else "-"
+        row_cells[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-        # Nomor Naskah
-        row_cells[2].text = str(no_srt) if no_srt else "-"
-        row_cells[2].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT
+        # 2: Tanggal
+        row_cells[2].text = str(tgl) if tgl else "-"
+        row_cells[2].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-        # Tanggal
-        row_cells[3].text = str(tgl) if tgl else "-"
-        row_cells[3].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        # 3: Perihal
+        row_cells[3].text = str(hal) if hal else "-"
+        row_cells[3].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-        # Perihal
-        row_cells[4].text = str(hal) if hal else "-"
-        row_cells[4].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-
-        # Tautan Hyperlink Asli Word
-        p_link = row_cells[5].paragraphs[0]
+        # 4: Tautan Hyperlink Asli Word
+        p_link = row_cells[4].paragraphs[0]
         p_link.alignment = WD_ALIGN_PARAGRAPH.CENTER
         if link:
             add_word_hyperlink(p_link, link, "Buka Berkas")
         else:
             r_dash = p_link.add_run("-")
-            format_run(r_dash, "Arial", 8.0)
+            format_run(r_dash, "Arial", 11.0)
 
         for c_idx, cell in enumerate(row_cells):
             cell.width = col_widths[c_idx]
-            set_cell_margins(cell, top=22, bottom=22, left=40, right=40)
             p = cell.paragraphs[0]
             p.paragraph_format.line_spacing = 1.0
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
             for run in p.runs:
-                if c_idx != 5:
-                    format_run(run, "Arial", 7.5)
+                if c_idx != 4:
+                    format_run(run, "Arial", 11.0)
 
-    # Closing Signature of Attachment
-    p_att_sig = doc.add_paragraph()
-    p_att_sig.paragraph_format.space_before = Pt(6)
+    # Closing Signature of Attachment (Halaman Terakhir)
+    p_att_sp = doc.add_paragraph()
+    p_att_sp.paragraph_format.space_before = Pt(6)
+
     add_signature_block_compact(
         doc,
         jabatan="Direktur Jenderal\nBina Pembangunan Daerah,",
-        nama="Dr. Ir. Restuardy Daud, M.Sc., CGRE",
+        nama="Dr. Ir. Restuardy Daud, M.Sc.",
         left_indent_in=3.8,
         sig_space_pt=28,
-        lead_space_pt=2
+        lead_space_pt=2,
+        bold_signatory=False
     )
 
     out_file = os.path.join(OUTPUT_DIR, "Surat_Dirjen_ke_Sekjen_Laporan_Inventarisasi_Produk_Hukum_2026.docx")
@@ -728,6 +810,16 @@ def generate_naskah_3():
     if os.path.exists(WIN_ONEDRIVE_DIR):
         shutil.copy2(out_file, os.path.join(WIN_ONEDRIVE_DIR, os.path.basename(out_file)))
     print(f"Saved & Overwritten: {out_file}")
+
+    # Generate PDF mirroring
+    try:
+        subprocess.run(["libreoffice", "--headless", "--convert-to", "pdf", out_file, "--outdir", OUTPUT_DIR], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        pdf_file = out_file.replace(".docx", ".pdf")
+        if os.path.exists(pdf_file) and os.path.exists(WIN_ONEDRIVE_DIR):
+            shutil.copy2(pdf_file, os.path.join(WIN_ONEDRIVE_DIR, os.path.basename(pdf_file)))
+        print(f"PDF Generated & Synced: {pdf_file}")
+    except Exception as e:
+        print(f"PDF generation warning: {e}")
 
 if __name__ == "__main__":
     generate_naskah_1()
