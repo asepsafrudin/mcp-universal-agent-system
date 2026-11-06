@@ -151,6 +151,47 @@ async def _run_orchestrator_for_request(req: ChatRequest) -> str:
             print(f"[DocIntel] ⚠️ Error during document enrichment (non-fatal): {doc_err}")
             # Non-fatal: continue with original message if extraction fails
 
+    # HasanahBot GHS Dispatcher (Pemisahan Domain Mutlak & Zero-Leakage ke Port 8088)
+    if req.platform.lower() == "whatsapp":
+        sender_phone = req.sender_id or req.user_id
+        is_group = bool((req.group_name and req.group_name.strip()) or req.user_id.endswith("@g.us"))
+        text_lower = req.message.lower().strip()
+        grp_lower = (req.group_name or "").lower()
+
+        is_ghs_group = any(k in grp_lower for k in ["griya hasanah", "ghs", "sukaasih"])
+        is_hasanah_cmd = any(k in text_lower for k in ["!hasanah", "@hasanah", "hasanahbot", "!hasanahbot", "!ghs"])
+        is_ghs_passthrough = any(text_lower.startswith(p) for p in [
+            "!hadir", "!alpha", "!tamu", "!patroli", "!mutasi", "!pindah", "!izin"
+        ])
+        is_ghs_private_cmd = any(text_lower.startswith(p) for p in [
+            "klaim ", "berhenti", "ghs ", "!tahan ", "!buka ", "setuju aud-", "tolak aud-", "jawab aud-"
+        ])
+
+        if is_hasanah_cmd or (is_group and (is_ghs_group or is_ghs_passthrough)) or (not is_group and is_ghs_private_cmd):
+            print(f"[DISPATCHER] 🏡 Routing GHS/HasanahBot message from {sender_phone} to GHS Backend Port 8088")
+            try:
+                clean_phone = sender_phone.replace("@c.us", "").replace("@s.whatsapp.net", "").replace("+", "").strip()
+                payload_ghs = {
+                    "sender": clean_phone,
+                    "is_group": is_group,
+                    "group_id": req.user_id if is_group else None,
+                    "group_name": req.group_name,
+                    "text": req.message,
+                    "image_url": req.media_path,
+                    "caption": req.message
+                }
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp_ghs = await client.post("http://127.0.0.1:8088/api/satria/webhook/incoming", json=payload_ghs)
+                    if resp_ghs.status_code == 200:
+                        ghs_data = resp_ghs.json()
+                        reply = ghs_data.get("reply") or ghs_data.get("message")
+                        if reply:
+                            return reply
+                        if ghs_data.get("action") == "IGNORED":
+                            return ""
+            except Exception as ghs_err:
+                print(f"[DISPATCHER] ⚠️ Gagal membelokkan pesan ke Backend GHS Port 8088: {ghs_err}")
+
     # Dual-Persona Routing: Private Chat Whitelist (SATRIA) vs Group Chat / General (Groq)
     if req.platform.lower() == "whatsapp":
         sender_phone = req.sender_id or req.user_id
@@ -164,9 +205,23 @@ async def _run_orchestrator_for_request(req: ChatRequest) -> str:
         if not is_group:
             try:
                 from integrations.whatsapp.whitelist_guard import get_whitelist_user, is_admin_user
-                from integrations.whatsapp.legal_madya_handler import legal_madya_handler
+                from integrations.whatsapp.pdf_archive_concierge import (
+                    is_pdf_archive_intent,
+                    intent_pdf_archive_request,
+                )
                 user = get_whitelist_user(sender_phone)
                 is_admin = is_admin_user(sender_phone)
+
+                # TASK-301: Prioritaskan SATRIA Archive Concierge (Preview PDF Sumber) bagi Admin maupun Non-Admin
+                if not req.media_path and is_pdf_archive_intent(sender_phone, req.message):
+                    print(f"[SATRIA_ARCHIVE_CONCIERGE] 📄 Routing PDF archive request from {sender_phone}")
+                    return await intent_pdf_archive_request(
+                        sender_phone=sender_phone,
+                        message_text=req.message,
+                        sender_name=(user.get("full_name") if user else req.sender_name),
+                    )
+
+                from integrations.whatsapp.legal_madya_handler import legal_madya_handler
                 
                 if user or is_admin:
                     # Pejabat Ditjen Bangda di chat pribadi default selalu SATRIA, kecuali minta eksplisit !groq
@@ -194,6 +249,17 @@ async def _run_orchestrator_for_request(req: ChatRequest) -> str:
                         stash_pending_query,
                         pop_pending_query
                     )
+
+                    # TASK-273 Fase 2: onboarding terpandu (NIP -> nama) + handoff web
+                    if os.getenv("SATRIA_ACCESS_V2", "0") == "1":
+                        from integrations.whatsapp.onboarding_manager import (
+                            handle_onboarding_message,
+                        )
+                        handled, reply = await handle_onboarding_message(
+                            sender_phone, req.sender_name, req.message
+                        )
+                        if handled:
+                            return reply
 
                     nip_candidate = extract_nip_from_text(req.message)
                     is_registration_attempt = bool(
@@ -323,12 +389,58 @@ async def process_ai_task_sync(req: ChatRequest) -> str:
     return await _run_orchestrator_for_request(req)
 
 
+def _extract_generated_document_attachment(response_text: str) -> tuple[str, Optional[str], Optional[str], Optional[str]]:
+    """
+    TASK-161: Mendeteksi keberadaan path berkas (.docx, .pdf, .xlsx) yang digenerasi di
+    /home/aseps/MCP/storage/ pada teks balasan AI.
+    Jika file tersebut ada di disk, kembalikan (cleaned_response_text, doc_path, doc_name, doc_mimetype).
+    """
+    if not response_text:
+        return response_text, None, None, None
+
+    import re as _re
+    m = _re.search(r"(/home/aseps/MCP/storage/[^\s`\"'\)]+\.(?:docx|pdf|xlsx))", response_text)
+    if not m:
+        return response_text, None, None, None
+
+    cand_path = m.group(1).strip()
+    if not os.path.isfile(cand_path):
+        return response_text, None, None, None
+
+    doc_name = os.path.basename(cand_path)
+    ext = os.path.splitext(doc_name)[1].lower()
+    mime_map = {
+        ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ".pdf": "application/pdf",
+        ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }
+    doc_mime = mime_map.get(ext, "application/octet-stream")
+
+    # Ganti baris `Path: /home/aseps/MCP/...` atau `File: /home/aseps/MCP/...` menjadi nama file yang rapi
+    cleaned_text = _re.sub(
+        r"(?:Path|File)\s*:\s*`?" + _re.escape(cand_path) + r"`?",
+        f"📎 Lampiran Berkas: `{doc_name}` *(dikirim otomatis di bawah pesan ini)*",
+        response_text,
+    )
+    return cleaned_text, cand_path, doc_name, doc_mime
+
+
 async def _deliver_response_with_retry(req: ChatRequest, response_text: str):
     """Kirim balasan ke platform dengan retry + exponential backoff.
 
     PATCH STABILITAS P1: sebelumnya hanya 1x percobaan — jika bot webhook sedang
     restart/reconnect, balasan hilang permanen dan user tidak menerima apa pun.
     """
+    # TASK-161: Auto-extract generated .docx/.pdf/.xlsx attachment dari response_text jika req.document_path kosong
+    if not getattr(req, "document_path", None):
+        cleaned_resp, auto_path, auto_name, auto_mime = _extract_generated_document_attachment(response_text)
+        if auto_path:
+            response_text = cleaned_resp
+            req.document_path = auto_path
+            req.document_name = auto_name
+            req.document_mimetype = auto_mime
+            print(f"[TASK-161] 📄 Auto-attaching generated document to webhook: {auto_name} ({auto_mime})")
+
     last_err = None
     for attempt in range(1, WEBHOOK_MAX_RETRY + 1):
         try:
