@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-10-24T14:13:05+07:00",
+  "last_updated": "2026-11-03T11:00:56+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -229,6 +229,48 @@
       "title": "TASK-276: Mekanisme Validasi Rujukan Hukum UU 23/2014",
       "file": "tasks/01_active/TASK-276-mekanisme-validasi-rujukan-uu23.md",
       "progress": "fase 1–4 + 2b selesai; impor pasal-level UU 6/2023/1/2026/9/2015 pending"
+    },
+    {
+      "id": "TASK-296",
+      "title": "TASK-296: Penerapan Tab \"✨ Sintesis Semantik\" Human-First Sebagai Tab Utama di Seluruh Dokumen Korpus Diff Viewer (17 Dokumen / 314 Halaman)",
+      "file": "tasks/01_active/TASK-296-sintesis-semantik-seluruh-dokumen-diff-viewer.md",
+      "progress": "Rencana kerja dibuat; siap eksekusi Fase 1"
+    },
+    {
+      "id": "TASK-297",
+      "title": "TASK-297: Kurasi Taksonomi Formal Pemerintahan pada Landing Page Evaluasi UU 23/2014",
+      "file": "tasks/01_active/TASK-297-kurasi-taksonomi-formal-landingpage.md",
+      "progress": "Selesai: landing-enduser.html, serve_reports.py, docs/pedoman, docs/keputusan #30; test passed"
+    },
+    {
+      "id": "TASK-298",
+      "title": "TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page",
+      "file": "tasks/01_active/TASK-298-integrasi-elegan-matriks-redline-landingpage.md",
+      "progress": "Selesai: Executive Showcase Card & Redline Snippet terintegrasi, contextual deep-linking & topnav aktif, test passed"
+    },
+    {
+      "id": "TASK-299",
+      "title": "TASK-299: Kurasi Taksonomi Formal Pemerintahan pada Dokumen Matriks Komparasi Redline UU 23/2014",
+      "file": "tasks/01_active/TASK-299-kurasi-taksonomi-formal-matriks-redline.md",
+      "progress": "Selesai: Taksonomi diksi diselaraskan dengan standar birokrasi, regenerasi Markdown & HTML berhasil, publikasi aset sinkron, test lulus"
+    },
+    {
+      "id": "TASK-300",
+      "title": "TASK-300: Migrasi Sumber Berkas Google Drive ke Sovereign Local Storage & Pemulihan Tautan Naskah Terproteksi",
+      "file": "tasks/01_active/TASK-300-migrasi-storage-naskah-terproteksi.md",
+      "progress": "Selesai: Seluruh tautan naskah dialihkan ke sovereign server storage /dokumen/{slug}.html teredaksi PII, disclaimer UU PDP No. 27/2022 aktif, tes passed"
+    },
+    {
+      "id": "TASK-301",
+      "title": "TASK-301: Integrasi SATRIA WhatsApp Concierge untuk Permohonan Berkas PDF Sumber & Whitelist Administrator",
+      "file": "tasks/01_active/TASK-301-satria-whatsapp-pdf-request-whitelist.md",
+      "progress": "Rencana kerja disesuaikan: Akses aman berbasis View-Only Canvas Preview (tanpa unduh eksplisit), whitelist admin 085717223889 aktif"
+    },
+    {
+      "id": "TASK-302",
+      "title": "TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)",
+      "file": "tasks/01_active/TASK-302-otomatisasi-integrasi-sikerja-kemendagri.md",
+      "progress": "Task diinisiasi: Audit lingkungan lokal Groq, persiapan tab November 2026, dan perancangan Zero-Input Logbook Srikandi"
     }
   ],
   "backlog_tasks": [
@@ -459,6 +501,24 @@
       "title": "TASK-262: Gate Validator Bagian I (Bertingkat: FAIL/WARN)",
       "file": "tasks/04_backlog/TASK-262-gate-validator-bagian-i.md",
       "progress": "SELESAI fase 1–3: validator FAIL/WARN, baseline 33 reviewed, make test-bagian-i strict (regression gate); 60 tes"
+    },
+    {
+      "id": "TASK-303",
+      "title": "TASK-303: Adopsi Arsitektur Hybrid Web Chat vs WhatsApp Baileys Bot (UX Feedback, Smart Export & Canvas Bridge)",
+      "file": "tasks/04_backlog/TASK-303-adopsi-arsitektur-hybrid-webchat-baileys.md",
+      "progress": "Task dibuat di backlog berdasarkan telaah dokumen Batasan Web Chat vs Baileys Bot.pdf"
+    },
+    {
+      "id": "TASK-304",
+      "title": "TASK-304: Transformasi Komprehensif SATRIA WhatsApp — Personal AI Companion Humanis, Multi-Skill & Precision Retrieval",
+      "file": "tasks/04_backlog/TASK-304-transformasi-persona-satria-whatsapp-companion.md",
+      "progress": "Selesai 100%: Persona Companion Humanis, Modular Prompts, Anti-Slop HTML (Exit 0), HyDE pgvector, Smart NL2SQL Trigram, & Multi-Hop ReAct Loop lulus uji 6 benchmark skenario."
+    },
+    {
+      "id": "TASK-307",
+      "title": "TASK-307: Telaah Yuridis Berita Acara Selesai PAK RPP Tata Cara Pengendalian dan Evaluasi Pelaksanaan Rencana Pembangunan",
+      "file": "tasks/01_active/TASK-307-telaah-pak-rpp-pengendalian-evaluasi-pembangunan.md",
+      "progress": "Inisialisasi & ekstraksi OCR berkas disposisi tuntas; konsep dan 5 poin posisi strategis Kemendagri terdokumentasi dan tersimpan di LTM."
     }
   ],
   "completed_tasks": [
@@ -1267,28 +1327,10 @@
       "progress": ""
     },
     {
-      "id": "TASK-268",
-      "title": "TASK-268: Dokumentasi Resmi: Spesifikasi, Alur Kerja, Kesiapan Audit Forensik",
-      "file": "tasks/02_completed/TASK-268-dokumentasi-resmi-uu23.md",
-      "progress": "3 dokumen"
-    },
-    {
       "id": "TASK-264",
       "title": "TASK-264: Audit PII & Kesiapan Publik Pra-Eksposur",
       "file": "tasks/02_completed/TASK-264-audit-pra-publikasi-uu23.md",
       "progress": "1 tinggi, 3 rendah"
-    },
-    {
-      "id": "TASK-272",
-      "title": "TASK-272: Netralisasi Tautan & Fragmen NIP pada HTML Publik",
-      "file": "tasks/02_completed/TASK-272-netralisasi-tautan-html-publik.md",
-      "progress": "1.011 tautan, 1 NIP"
-    },
-    {
-      "id": "TASK-271",
-      "title": "TASK-271: Sinkronisasi strict-presentasi Setelah Pemecahan KL-17-002",
-      "file": "tasks/02_completed/TASK-271-sinkronisasi-strict-presentasi-uu23.md",
-      "progress": "769 baris, 21 KL-17"
     },
     {
       "id": "TASK-265",
@@ -1301,6 +1343,24 @@
       "title": "TASK-266: Operasional Service & Transport TLS",
       "file": "tasks/02_completed/TASK-266-operasional-transport-uu23.md",
       "progress": "aktif OTP Gmail; take-down 2026-10-24 11:16"
+    },
+    {
+      "id": "TASK-268",
+      "title": "TASK-268: Dokumentasi Resmi: Spesifikasi, Alur Kerja, Kesiapan Audit Forensik",
+      "file": "tasks/02_completed/TASK-268-dokumentasi-resmi-uu23.md",
+      "progress": "3 dokumen"
+    },
+    {
+      "id": "TASK-271",
+      "title": "TASK-271: Sinkronisasi `strict-presentasi` Setelah Pemecahan KL-17-002",
+      "file": "tasks/02_completed/TASK-271-sinkronisasi-strict-presentasi-uu23.md",
+      "progress": "769 baris, 21 KL-17"
+    },
+    {
+      "id": "TASK-272",
+      "title": "TASK-272: Netralisasi Tautan & Fragmen NIP pada HTML Publik",
+      "file": "tasks/02_completed/TASK-272-netralisasi-tautan-html-publik.md",
+      "progress": "1.011 tautan, 1 NIP"
     },
     {
       "id": "TASK-273",
@@ -1319,6 +1379,138 @@
       "title": "TASK-275: Produksi Agent Skill `legal-source-registry`",
       "file": "tasks/02_completed/TASK-275-produksi-skill-legal-source-registry.md",
       "progress": "selesai 2026-10-24 (fase 0–6)"
+    },
+    {
+      "id": "TASK-277",
+      "title": "TASK-277: L4 Pointer Paparan — Tautan Bukti Kartu L3 ke L0/L1 dan Rujukan Hukum",
+      "file": "tasks/02_completed/TASK-277-pointer-paparan-l4-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-278",
+      "title": "TASK-278: L5 Rangkuman Pointer Paparan — Markdown Siap Baca dari Bukti L4",
+      "file": "tasks/02_completed/TASK-278-rangkuman-pointer-paparan-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-279",
+      "title": "TASK-279: Registry Sumber & Outline Paparan — Rekonstruksi Bahan Bertanda [SRC-xxx]",
+      "file": "tasks/02_completed/TASK-279-registry-sumber-dan-outline-paparan-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-280",
+      "title": "TASK-280: Diff Review L0–L4 — Bukti Pointer, Model Layout, dan Triage Defect",
+      "file": "tasks/02_completed/TASK-280-diff-review-l0-l4-dan-triage-defect.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-281",
+      "title": "TASK-281: Perbaikan Triage Defect (R1–R4) — Taksonomi, Identitas Item, Populasi, dan Catatan Audit",
+      "file": "tasks/02_completed/TASK-281-perbaikan-triage-r1-r4.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-282",
+      "title": "TASK-282: Kontrak Identitas v2 (PageModel & Evaluasi Lintas Versi) dan Perbaikan Alat Ukur Fidelity",
+      "file": "tasks/02_completed/TASK-282-kontrak-identitas-v2-dan-alat-ukur.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-283",
+      "title": "TASK-283: PageModel v2 Shadow Mode — Pohon Tata Letak Deterministik & Pembuktian Identitas Lintas Versi",
+      "file": "tasks/02_completed/TASK-283-pagemodel-v2-shadow.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-284",
+      "title": "TASK-284: Failure Mode — Alur Izin Eksekusi Shell Menggantung (agent tampak stuck)",
+      "file": "tasks/02_completed/TASK-284-failure-mode-alur-izin-eksekusi-shell.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-285",
+      "title": "TASK-285: PageModel v2 — Pengayaan Visual, Peran Kutipan, dan Pengalihan Pembaca (Fase P0.2)",
+      "file": "tasks/02_completed/TASK-285-pagemodel-v2-pengayaan-dan-cutover.md",
+      "progress": "Selesai penuh F1–F5: densitas vektor 838 figur, 1.369 sel gabungan pulih, role kutipan sinkron, pembaca dialihkan ke PageModel v2 (311/311 pass), SAME naik ke 77"
+    },
+    {
+      "id": "TASK-285",
+      "title": "TASK-285: PageModel v2 Pengayaan Visual, Penyelarasan Peran & Pengalihan Pembaca (Fase P0.2)",
+      "file": "tasks/02_completed/TASK-285-pagemodel-v2-enrichment-and-cutover.md",
+      "progress": "Selesai penuh F1–F5: densitas vektor 838 figur, 1.369 sel gabungan pulih, role kutipan sinkron, pembaca dialihkan ke PageModel v2 (311/311 pass), SAME naik ke 77"
+    },
+    {
+      "id": "TASK-286",
+      "title": "TASK-286: Resolver Semantik Berjenjang dan Rekonsiliasi Residual (Fase P0.3)",
+      "file": "tasks/02_completed/TASK-286-resolver-semantik-dan-rekonsiliasi-residual.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-287",
+      "title": "TASK-287: Integrasi PageModel v2 & Hasil Pencocokan Identitas ke Visualizer HTML Diff (storage/diff)",
+      "file": "tasks/02_completed/TASK-287-integrasi-pagemodel-v2-ke-diff-viewer.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-288",
+      "title": "TASK-288: Audit Visual Manual Halaman Berstatus Warning / Anomali (Sesi L14 / Human-in-the-Loop Review Diff)",
+      "file": "tasks/02_completed/TASK-288-audit-visual-manual-halaman-warn.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-289",
+      "title": "TASK-289: Penguatan Pengenalan Layout Infografis PageModel v2 (Timeline & Kuadran 2x2: Heuristik, Dataset Nyata & Sintetis)",
+      "file": "tasks/02_completed/TASK-289-pagemodel-v2-infographic-layout-dataset-dan-heuristik.md",
+      "progress": "fase F0-F3 selesai; 31 benchmark gold, 100 sampel sintetis, heurisitik F1 aktif, gate exit 0"
+    },
+    {
+      "id": "TASK-290",
+      "title": "TASK-290: Tindak Lanjut 11 Insight Audit Visual — Peningkatan Mesin Ekstraksi & Gate Regresi (Epic)",
+      "file": "tasks/02_completed/TASK-290-tindak-lanjut-insight-audit-visual-mesin.md",
+      "progress": "EPIC COMPLETED: Seluruh fase F0 (TASK-291), F1 (TASK-292), F2 (TASK-293), F3 (TASK-294), dan F4 (TASK-295) selesai 100%; 429 tests passed; audit_regression gate check exit 0 tanpa regresi; verify_output lolos"
+    },
+    {
+      "id": "TASK-291",
+      "title": "TASK-291: Baseline Beku & Harness Regresi Audit Visual 199 Halaman (F0)",
+      "file": "tasks/02_completed/TASK-291-baseline-beku-harness-regresi-audit.md",
+      "progress": "F0 selesai: baseline ba60a75e; 199 halaman / 17 dokumen; harness audit_regression.py; 291-F check pass 0 regresi"
+    },
+    {
+      "id": "TASK-292",
+      "title": "TASK-292: Remediasi Data & Errata Kartu L3 Hasil Audit Visual (F1)",
+      "file": "tasks/02_completed/TASK-292-remediasi-data-errata-kartu-l3.md",
+      "progress": "F1 selesai: R2/R3/R3b/R6 applied; R1/R5/R7/R8 deferred terjustifikasi; runner idempoten; audit-errata.json"
+    },
+    {
+      "id": "TASK-293",
+      "title": "TASK-293: Guardrail Integritas Semantik L3 — Rentang, Sitasi Hukum, Angka Grafik, Tabel Bersambung (F2)",
+      "file": "tasks/02_completed/TASK-293-guardrail-integritas-semantik-l3.md",
+      "progress": "F2 selesai: PASAL_RANGE_RE, canonical_legal_id, chart_annotation, CARD_PAGE_MISMATCH terintegrasi"
+    },
+    {
+      "id": "TASK-294",
+      "title": "TASK-294: PageModel v2 — Integrasi Arketipe, Sub-Cell BBox, Kolom, dan Span In-Line (F3)",
+      "file": "tasks/02_completed/TASK-294-pagemodel-v2-arketipe-dan-spasial.md",
+      "progress": "F3 selesai: PageModel v2.1.0; reading order band-column-rank; sub-cell bbox; interpolasi span ESTIMATED; viewer rendering"
+    },
+    {
+      "id": "TASK-295",
+      "title": "TASK-295: Pipeline OCR Selektif & Kontainer Visual — Scan Tempelan, Callout Merah, Dashboard UI (F4)",
+      "file": "tasks/02_completed/TASK-295-ocr-selektif-dan-kontainer-visual.md",
+      "progress": "F4 selesai: deteksi callout merah (vektor/raster), deteksi UI dashboard SIPD/SDPDN, pipeline region OCR bertag provenance, SHA-256 cache, ocr-usage report, viewer tab Teks Gambar, 429 tests passed, audit_regression exit 0"
+    },
+    {
+      "id": "TASK-305",
+      "title": "TASK-305: Agen Audit Kode Proyek & Audit Tampilan Anti-AI Slop",
+      "file": "tasks/02_completed/TASK-305-audit-kode-dan-ui-ghs-keuangan.md",
+      "progress": "Selesai: Persona, Skill, Runner, serta uji pilot dan remedi penuh pada ghs-keuangan (Skor 100/100, Exit 0)."
+    },
+    {
+      "id": "TASK-306",
+      "title": "TASK-306: Perbaikan Agen Dual-Audit (Koreksi Temuan Review TASK-305)",
+      "file": "tasks/02_completed/TASK-306-perbaikan-agen-dual-audit.md",
+      "progress": "F1-F5 selesai (waiver AuthGate, runner ProcessGuard+ruff+hygiene, screenshot, 12 test, dokumen selaras); F6 MCP tool/CI ke backlog"
     }
   ],
   "archived_tasks": [
