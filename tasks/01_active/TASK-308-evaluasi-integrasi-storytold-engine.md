@@ -1,7 +1,7 @@
 # TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter
 
 **Dibuat:** 2026-11-09  
-**Status:** IN_PROGRESS (FASE 3 SELESAI)  
+**Status:** IN_PROGRESS (FASE 4 SELESAI)  
 **Priority:** MEDIUM  
 **Assignee:** Antigravity / AI Agent  
 
@@ -59,9 +59,9 @@ Tujuan utama dari integrasi ini adalah meningkatkan efisiensi dan efektivitas pr
 - [x] **3.3**: Tambahkan validasi skema input, pengecekan path terisolasi, dan penanganan kegagalan (*graceful fallback* ke LibreOffice jika format belum didukung). Registered ke `core/mcp-unified/tools/office/__init__.py`.
 
 ### Fase 4: Pengujian Komparatif & Benchmark pada Naskah Dinas Nyata
-- [ ] **4.1**: Siapkan dokumen uji naskah dinas Kemendagri (Nota Dinas resmi, tabel matriks DIM UU 23/2014 berkolom banyak).
-- [ ] **4.2**: Uji ketepatan hasil pembacaan layout (margin, pagination, tabel multi-halaman).
-- [ ] **4.3**: Ukur benchmark performa (kecepatan eksekusi & penggunaan CPU/RAM) antara WordCraft vs LibreOffice.
+- [x] **4.1**: Siapkan dokumen uji naskah dinas Kemendagri (Nota Dinas resmi 6 halaman, Matriks DIM UU 23/2014 berkolom banyak 24 halaman, Surat Undangan).
+- [x] **4.2**: Uji ketepatan hasil pembacaan layout (margin, pagination, tabel multi-halaman). Dokumen 24 halaman matriks Bali terurai 100% dalam 62 ms.
+- [x] **4.3**: Ukur benchmark performa (kecepatan eksekusi & penggunaan CPU/RAM) antara WordCraft vs LibreOffice. Akselerasi terukur 23.9x s.d. 68.9x lebih cepat (rata-rata 20–50 ms vs 1.1–1.7 detik) dengan ukuran berkas PDF lebih ramping. Laporan terstruktur tersimpan di `storage/reports/storytold_wordcraft_benchmark.json`.
 
 ### Fase 5: Finalisasi Dokumentasi, SOP Skill & Penutupan Task
 - [ ] **5.1**: Catat temuan, limitasi format, dan panduan penggunaan di `docs/05-integrations/11-storytold-wordcraft-engine.md`.
