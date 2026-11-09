@@ -2,7 +2,7 @@
 
 **Task:** TASK-308 — Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter  
 **Tanggal:** 2026-11-09  
-**Status:** **IN_PROGRESS (FASE 1 SELESAI)**  
+**Status:** **IN_PROGRESS (FASE 2 SELESAI)**  
 **Penyusun:** Antigravity (Agentic AI)
 
 ---
@@ -23,7 +23,7 @@ Tujuan operasional utama adalah:
 | Fase | Fokus | Status | Target Keluaran |
 |---|---|---|---|
 | **Fase 1** | Asesmen Lingkungan & Penyediaan Biner Headless | **SELESAI (PASSED)** | Biner `storage/bin/wordcraft-cli` (v0.16.0) aktif, 0.02s konversi PDF, ldd bersih |
-| **Fase 2** | Audit Protokol MCP & Uji Handshake Stdio | Menunggu Go-Ahead | Handshake stdio `wordcraft-cli mcp` & validasi sandboxing |
+| **Fase 2** | Audit Protokol MCP & Uji Handshake Stdio | **SELESAI (PASSED)** | 17 tools aktif, handshake stdio lolos, proteksi sandbox `--automation-read/write-root` terbukti kedap |
 | **Fase 3** | Rancang Bangun Wrapper Adapter di MCP | Menunggu Go-Ahead | Modul `tools/office/wordcraft_adapter.py` |
 | **Fase 4** | Uji Komparatif & Benchmark Naskah Dinas | Menunggu Go-Ahead | Data uji format naskah dinas Kemendagri & benchmark kecepatan |
 | **Fase 5** | Finalisasi Dokumentasi, SOP & Penutupan | Menunggu Go-Ahead | Dokumentasi integrasi, manifest update, dan commit penutup |
