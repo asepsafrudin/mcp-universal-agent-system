@@ -1,7 +1,7 @@
 # TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter
 
 **Dibuat:** 2026-11-09  
-**Status:** PLANNING  
+**Status:** IN_PROGRESS (FASE 1 SELESAI)  
 **Priority:** MEDIUM  
 **Assignee:** Antigravity / AI Agent  
 
@@ -41,9 +41,9 @@ Tujuan utama dari integrasi ini adalah meningkatkan efisiensi dan efektivitas pr
 ## Rencana Fase Implementasi (Fase 1 s.d. 5)
 
 ### Fase 1: Asesmen Lingkungan & Penyediaan Biner Headless
-- [ ] **1.1**: Verifikasi arsitektur OS dan kernel WSL2 (`x86_64`).
-- [ ] **1.2**: Unduh rilis biner resmi `wordcraft-cli` Linux atau siapkan build pipeline lokal mandiri tanpa sudo di direktori `storage/bin/` atau `bin/`.
-- [ ] **1.3**: Uji eksekusi biner dasar (`wordcraft-cli --help`) dan pastikan seluruh *shared library* sistem terpenuhi.
+- [x] **1.1**: Verifikasi arsitektur OS dan kernel WSL2 (`x86_64 Ubuntu 24.04.3 LTS noble`).
+- [x] **1.2**: Unduh rilis biner resmi `wordcraft-cli` Linux di `storage/bin/wordcraft-cli` (v0.16.0, 89 MB, zero-sudo, kepemilikan `aseps:aseps`).
+- [x] **1.3**: Uji eksekusi biner dasar (`wordcraft-cli --help`, `info`, `convert`) dan pastikan seluruh *shared library* sistem terpenuhi (`ldd` 100% resolusi dinamis). Uji konversi DOCX->PDF mencatat rekor waktu 0.02 detik (31 MB RAM).
 
 ### Fase 2: Audit Protokol MCP & Uji Handshake Stdio
 - [ ] **2.1**: Uji kemampuan `wordcraft-cli mcp` dalam mode headless stdio.
@@ -73,3 +73,4 @@ Tujuan utama dari integrasi ini adalah meningkatkan efisiensi dan efektivitas pr
 
 - **Depends on:** None (dapat dijalankan paralel tanpa memutus pipeline aktif).
 - **Blocks:** None (bersifat modular tambahan/enhancement).
+

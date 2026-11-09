@@ -2,7 +2,7 @@
 
 **Task:** TASK-308 — Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter  
 **Tanggal:** 2026-11-09  
-**Status:** **PLANNING (DISETUJUI UNTUK PERENCANAAN)**  
+**Status:** **IN_PROGRESS (FASE 1 SELESAI)**  
 **Penyusun:** Antigravity (Agentic AI)
 
 ---
@@ -22,7 +22,7 @@ Tujuan operasional utama adalah:
 
 | Fase | Fokus | Status | Target Keluaran |
 |---|---|---|---|
-| **Fase 1** | Asesmen Lingkungan & Penyediaan Biner Headless | Menunggu Go-Ahead | Biner `wordcraft-cli` terverifikasi di Linux WSL2 (`storage/bin/`) |
+| **Fase 1** | Asesmen Lingkungan & Penyediaan Biner Headless | **SELESAI (PASSED)** | Biner `storage/bin/wordcraft-cli` (v0.16.0) aktif, 0.02s konversi PDF, ldd bersih |
 | **Fase 2** | Audit Protokol MCP & Uji Handshake Stdio | Menunggu Go-Ahead | Handshake stdio `wordcraft-cli mcp` & validasi sandboxing |
 | **Fase 3** | Rancang Bangun Wrapper Adapter di MCP | Menunggu Go-Ahead | Modul `tools/office/wordcraft_adapter.py` |
 | **Fase 4** | Uji Komparatif & Benchmark Naskah Dinas | Menunggu Go-Ahead | Data uji format naskah dinas Kemendagri & benchmark kecepatan |
@@ -35,3 +35,4 @@ Tujuan operasional utama adalah:
 - **Kepatuhan Workspace (Zero Sudo)**: Mesin tidak memiliki Cargo/Rust di PATH global. Penyediaan biner diprioritaskan menggunakan release biner resmi Linux x86_64 yang ditempatkan di direktori berizin `aseps:aseps` tanpa menyentuh direktori root `/usr/bin`.
 - **Storage Isolation**: Semua file uji coba, biner, dan artefak sementara wajib diarahkan ke direktori `storage/`.
 - **Preservasi Format Resmi**: Tidak ada penulisan ulang (*rewrite*) pada pustaka Python naskah dinas yang sudah berjalan di produksi. WordCraft difungsikan secara komplementer (*read-only layout inspection & converter*).
+
