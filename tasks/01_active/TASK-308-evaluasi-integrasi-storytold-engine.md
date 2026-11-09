@@ -1,7 +1,7 @@
 # TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter
 
 **Dibuat:** 2026-11-09  
-**Status:** IN_PROGRESS (FASE 2 SELESAI)  
+**Status:** IN_PROGRESS (FASE 3 SELESAI)  
 **Priority:** MEDIUM  
 **Assignee:** Antigravity / AI Agent  
 
@@ -51,11 +51,12 @@ Tujuan utama dari integrasi ini adalah meningkatkan efisiensi dan efektivitas pr
 - [x] **2.3**: Verifikasi parameter isolasi direktori (`--automation-read-root` & `--automation-write-root`) mengarah ke folder `storage/` (uji coba traversal ke `/etc/passwd` berhasil ditolak dengan `automation path rejected: outside the read root`).
 
 ### Fase 3: Rancang Bangun Wrapper Adapter di Ekosistem MCP
-- [ ] **3.1**: Bangun wrapper adapter Python di `tools/office/wordcraft_adapter.py` untuk membungkus pemanggilan biner / subproses MCP.
-- [ ] **3.2**: Implementasikan dua fungsi inti:
-  - `wordcraft_inspect_layout(docx_path: str) -> dict`: Mengambil JSON hierarki halaman dan letak elemen.
-  - `wordcraft_export_pdf(docx_path: str, output_pdf_path: str) -> bool`: Ekspor langsung cepat ke PDF.
-- [ ] **3.3**: Tambahkan validasi skema input dan penanganan kegagalan (*graceful fallback* ke LibreOffice jika format belum didukung).
+- [x] **3.1**: Bangun wrapper adapter Python di `core/mcp-unified/tools/office/wordcraft_tools.py` terintegrasi dengan decorator `@register_tool`.
+- [x] **3.2**: Implementasikan tiga fungsi inti:
+  - `wordcraft_inspect_document(docx_path: str, include_structure: bool = False) -> dict`: Mengambil JSON hierarki halaman dan letak elemen.
+  - `wordcraft_convert_to_pdf(docx_path: str, output_pdf_path: str, fallback_to_libreoffice: bool = True) -> dict`: Ekspor langsung cepat ke PDF (< 20ms).
+  - `wordcraft_render_page(docx_path: str, output_png_path: str, page: int = 1, scale: float = 1.0) -> dict`: Render visual halaman PNG.
+- [x] **3.3**: Tambahkan validasi skema input, pengecekan path terisolasi, dan penanganan kegagalan (*graceful fallback* ke LibreOffice jika format belum didukung). Registered ke `core/mcp-unified/tools/office/__init__.py`.
 
 ### Fase 4: Pengujian Komparatif & Benchmark pada Naskah Dinas Nyata
 - [ ] **4.1**: Siapkan dokumen uji naskah dinas Kemendagri (Nota Dinas resmi, tabel matriks DIM UU 23/2014 berkolom banyak).
