@@ -17,6 +17,8 @@
 | [`07-document-ai-integration.md`](./07-document-ai-integration.md) | Generic Multi-PDF Table Extraction via Google Cloud Document AI (dual-runtime: Colab + MCP). |
 | [`08-serena-orchestrator-guide.md`](./08-serena-orchestrator-guide.md) | Panduan Operasional Serena MCP (LSP & Symbol Intelligence) & Multi-Repo Instance Pool. |
 | [`09-authoritative-government-sources-registry.md`](./09-authoritative-government-sources-registry.md) | Standarisasi 5 Klaster Sumber Data Resmi Pemerintah (G2G & G2C) untuk Authoritative Grounding AI. |
+| [`10-srikandi-automation-and-crawler.md`](./10-srikandi-automation-and-crawler.md) | Integrasi, SOP Multi-Tenant Chatbot, dan Roadmap Perbaikan Srikandi Crawler. |
+| [`11-storytold-wordcraft-engine.md`](./11-storytold-wordcraft-engine.md) | Integrasi Engine Storytold (WordCraft) murni Rust untuk inspeksi visual layout dan konversi PDF instan (< 50ms). |
 
 ---
 

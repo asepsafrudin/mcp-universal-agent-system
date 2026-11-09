@@ -1,7 +1,7 @@
 # TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter
 
 **Dibuat:** 2026-11-09  
-**Status:** IN_PROGRESS (FASE 4 SELESAI)  
+**Status:** COMPLETED (SELESAI PENUH)  
 **Priority:** MEDIUM  
 **Assignee:** Antigravity / AI Agent  
 
@@ -20,21 +20,21 @@ Tujuan utama dari integrasi ini adalah meningkatkan efisiensi dan efektivitas pr
 
 ## Acceptance Criteria
 
-- [ ] **Kriteria Kebijakan & Higiene Workspace:**
-  - [ ] Tidak menggunakan `sudo` untuk instalasi biner atau kompilasi (menjaga kepemilikan file `aseps:aseps`).
-  - [ ] Mematuhi aturan *Storage Isolation*: seluruh biner, pengujian, berkas uji, dan output diletakkan di `storage/` atau `bin/` lokal terisolasi.
-  - [ ] Pesan commit dan dokumentasi menggunakan Bahasa Indonesia baku.
-- [ ] **Kriteria Fungsional Engine:**
-  - [ ] Biner headless `wordcraft-cli` terverifikasi dapat berjalan di lingkungan Linux WSL2 lokal.
-  - [ ] Handshake protokol MCP (`wordcraft-cli mcp`) teruji via `stdio` dengan restriksi keamanan path (`--automation-read-root` dan `--automation-write-root`).
-  - [ ] Tool `inspect_document` berhasil mengekstrak struktur tata letak dan pagination dokumen naskah dinas (.docx) ke format JSON.
-  - [ ] Tool ekspor PDF berhasil mengonversi dokumen dinas dengan kecepatan terukur signifikan lebih cepat dibandingkan konversi LibreOffice.
-- [ ] **Kriteria Integrasi MCP Unified:**
-  - [ ] Dibuatkan modul adapter Python (`tools/office/wordcraft_inspector.py` atau wrapper eksekusi aman) yang siap dipanggil oleh Agent.
-  - [ ] Ditambahkan tes otomatis dan benchmark perbandingan waktu render (WordCraft vs LibreOffice).
-- [ ] **Kriteria Pelaporan & Status:**
-  - [ ] Status report dibuat di `tasks/05_status_reports/TASK-308-status.md`.
-  - [ ] Berkas `tasks/tasks_manifest.json` diperbarui mencakup entri TASK-308.
+- [x] **Kriteria Kebijakan & Higiene Workspace:**
+  - [x] Tidak menggunakan `sudo` untuk instalasi biner atau kompilasi (menjaga kepemilikan file `aseps:aseps`).
+  - [x] Mematuhi aturan *Storage Isolation*: seluruh biner, pengujian, berkas uji, dan output diletakkan di `storage/` atau `bin/` lokal terisolasi.
+  - [x] Pesan commit dan dokumentasi menggunakan Bahasa Indonesia baku.
+- [x] **Kriteria Fungsional Engine:**
+  - [x] Biner headless `wordcraft-cli` terverifikasi dapat berjalan di lingkungan Linux WSL2 lokal.
+  - [x] Handshake protokol MCP (`wordcraft-cli mcp`) teruji via `stdio` dengan restriksi keamanan path (`--automation-read-root` dan `--automation-write-root`).
+  - [x] Tool `inspect_document` berhasil mengekstrak struktur tata letak dan pagination dokumen naskah dinas (.docx) ke format JSON.
+  - [x] Tool ekspor PDF berhasil mengonversi dokumen dinas dengan kecepatan terukur signifikan lebih cepat dibandingkan konversi LibreOffice (24x s.d. 69x lebih cepat).
+- [x] **Kriteria Integrasi MCP Unified:**
+  - [x] Dibuatkan modul adapter Python (`core/mcp-unified/tools/office/wordcraft_tools.py`) yang terdaftar di registry `@register_tool`.
+  - [x] Ditambahkan tes otomatis dan benchmark perbandingan waktu render (WordCraft vs LibreOffice) di `tests/wordcraft_benchmark_comparison.py`.
+- [x] **Kriteria Pelaporan & Status:**
+  - [x] Status report dibuat di `tasks/05_status_reports/TASK-308-status.md`.
+  - [x] Berkas `tasks/tasks_manifest.json` diperbarui mencakup entri TASK-308 (COMPLETED).
 
 ---
 
@@ -64,9 +64,9 @@ Tujuan utama dari integrasi ini adalah meningkatkan efisiensi dan efektivitas pr
 - [x] **4.3**: Ukur benchmark performa (kecepatan eksekusi & penggunaan CPU/RAM) antara WordCraft vs LibreOffice. Akselerasi terukur 23.9x s.d. 68.9x lebih cepat (rata-rata 20–50 ms vs 1.1–1.7 detik) dengan ukuran berkas PDF lebih ramping. Laporan terstruktur tersimpan di `storage/reports/storytold_wordcraft_benchmark.json`.
 
 ### Fase 5: Finalisasi Dokumentasi, SOP Skill & Penutupan Task
-- [ ] **5.1**: Catat temuan, limitasi format, dan panduan penggunaan di `docs/05-integrations/11-storytold-wordcraft-engine.md`.
-- [ ] **5.2**: Buat laporan status akhir di `tasks/05_status_reports/TASK-308-status.md`.
-- [ ] **5.3**: Perbarui status di `tasks/tasks_manifest.json` dan lakukan commit penutup secara bersih.
+- [x] **5.1**: Catat temuan, limitasi format, dan panduan penggunaan di `docs/05-integrations/11-storytold-wordcraft-engine.md`.
+- [x] **5.2**: Buat laporan status akhir di `tasks/05_status_reports/TASK-308-status.md`.
+- [x] **5.3**: Perbarui status di `tasks/tasks_manifest.json`, pindahkan task ke `tasks/02_completed/`, dan lakukan commit penutup secara bersih.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-09T09:29:19.829274+07:00",
+  "last_updated": "2026-11-09T09:40:12.804720+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -271,12 +271,6 @@
       "title": "TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)",
       "file": "tasks/01_active/TASK-302-otomatisasi-integrasi-sikerja-kemendagri.md",
       "progress": "Task diinisiasi: Audit lingkungan lokal Groq, persiapan tab November 2026, dan perancangan Zero-Input Logbook Srikandi"
-    },
-    {
-      "id": "TASK-308",
-      "title": "TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter",
-      "file": "tasks/01_active/TASK-308-evaluasi-integrasi-storytold-engine.md",
-      "progress": "FASE 4 SELESAI"
     }
   ],
   "backlog_tasks": [
@@ -1517,6 +1511,13 @@
       "title": "TASK-306: Perbaikan Agen Dual-Audit (Koreksi Temuan Review TASK-305)",
       "file": "tasks/02_completed/TASK-306-perbaikan-agen-dual-audit.md",
       "progress": "F1-F5 selesai (waiver AuthGate, runner ProcessGuard+ruff+hygiene, screenshot, 12 test, dokumen selaras); F6 MCP tool/CI ke backlog"
+    },
+    {
+      "id": "TASK-308",
+      "title": "TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter",
+      "file": "tasks/02_completed/TASK-308-evaluasi-integrasi-storytold-engine.md",
+      "progress": "COMPLETED",
+      "completed_date": "2026-11-09"
     }
   ],
   "archived_tasks": [
