@@ -1,0 +1,75 @@
+# TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter
+
+**Dibuat:** 2026-11-09  
+**Status:** PLANNING  
+**Priority:** MEDIUM  
+**Assignee:** Antigravity / AI Agent  
+
+---
+
+## Deskripsi
+
+Mengevaluasi dan mengintegrasikan engine dokumen open-source dari ekosistem Storytold (`storytold/wordcraft` dan `storytold/pdfcraft`) ke dalam ekosistem MCP Unified Hub (`/home/aseps/MCP`).
+
+Tujuan utama dari integrasi ini adalah meningkatkan efisiensi dan efektivitas proses kerja agen dalam pemrosesan naskah dinas dan dokumen hukum melalui dua kapabilitas kunci:
+1. **Visual Layout Inspection (`inspect_document`)**: Menyediakan kemampuan bagi AI Agent untuk memverifikasi struktur tata letak, pemotongan halaman (*pagination*), margin, dan mendeteksi tabel terpotong (*orphan rows/tables*) dalam bentuk pohon data terstruktur (JSON tree) tanpa beban berat *screenshot* vision.
+2. **Fast Native PDF Exporter**: Menyediakan alternatif ekspor PDF berkinerja tinggi murni berbasis Rust (`krilla` / `vello_cpu`) guna mengurangi ketergantungan pada daemon LibreOffice headless yang lambat dan memakan RAM besar di WSL2.
+3. **Preservasi Stabilitas**: Memastikan seluruh 42 tools pengolahan dokumen Python (`tools/office/`) yang sudah ada dan telah mematuhi SOP tata naskah dinas Kemendagri tetap menjadi fondasi utama (tidak digantikan, melainkan diperkaya sebagai *specialized sidecar engine*).
+
+---
+
+## Acceptance Criteria
+
+- [ ] **Kriteria Kebijakan & Higiene Workspace:**
+  - [ ] Tidak menggunakan `sudo` untuk instalasi biner atau kompilasi (menjaga kepemilikan file `aseps:aseps`).
+  - [ ] Mematuhi aturan *Storage Isolation*: seluruh biner, pengujian, berkas uji, dan output diletakkan di `storage/` atau `bin/` lokal terisolasi.
+  - [ ] Pesan commit dan dokumentasi menggunakan Bahasa Indonesia baku.
+- [ ] **Kriteria Fungsional Engine:**
+  - [ ] Biner headless `wordcraft-cli` terverifikasi dapat berjalan di lingkungan Linux WSL2 lokal.
+  - [ ] Handshake protokol MCP (`wordcraft-cli mcp`) teruji via `stdio` dengan restriksi keamanan path (`--automation-read-root` dan `--automation-write-root`).
+  - [ ] Tool `inspect_document` berhasil mengekstrak struktur tata letak dan pagination dokumen naskah dinas (.docx) ke format JSON.
+  - [ ] Tool ekspor PDF berhasil mengonversi dokumen dinas dengan kecepatan terukur signifikan lebih cepat dibandingkan konversi LibreOffice.
+- [ ] **Kriteria Integrasi MCP Unified:**
+  - [ ] Dibuatkan modul adapter Python (`tools/office/wordcraft_inspector.py` atau wrapper eksekusi aman) yang siap dipanggil oleh Agent.
+  - [ ] Ditambahkan tes otomatis dan benchmark perbandingan waktu render (WordCraft vs LibreOffice).
+- [ ] **Kriteria Pelaporan & Status:**
+  - [ ] Status report dibuat di `tasks/05_status_reports/TASK-308-status.md`.
+  - [ ] Berkas `tasks/tasks_manifest.json` diperbarui mencakup entri TASK-308.
+
+---
+
+## Rencana Fase Implementasi (Fase 1 s.d. 5)
+
+### Fase 1: Asesmen Lingkungan & Penyediaan Biner Headless
+- [ ] **1.1**: Verifikasi arsitektur OS dan kernel WSL2 (`x86_64`).
+- [ ] **1.2**: Unduh rilis biner resmi `wordcraft-cli` Linux atau siapkan build pipeline lokal mandiri tanpa sudo di direktori `storage/bin/` atau `bin/`.
+- [ ] **1.3**: Uji eksekusi biner dasar (`wordcraft-cli --help`) dan pastikan seluruh *shared library* sistem terpenuhi.
+
+### Fase 2: Audit Protokol MCP & Uji Handshake Stdio
+- [ ] **2.1**: Uji kemampuan `wordcraft-cli mcp` dalam mode headless stdio.
+- [ ] **2.2**: Uji handshake inisialisasi protokol MCP (`initialize`, `tools/list`) dan catat skema tool yang tersedia.
+- [ ] **2.3**: Verifikasi parameter isolasi direktori (`--automation-read-root` & `--automation-write-root`) mengarah ke folder `storage/`.
+
+### Fase 3: Rancang Bangun Wrapper Adapter di Ekosistem MCP
+- [ ] **3.1**: Bangun wrapper adapter Python di `tools/office/wordcraft_adapter.py` untuk membungkus pemanggilan biner / subproses MCP.
+- [ ] **3.2**: Implementasikan dua fungsi inti:
+  - `wordcraft_inspect_layout(docx_path: str) -> dict`: Mengambil JSON hierarki halaman dan letak elemen.
+  - `wordcraft_export_pdf(docx_path: str, output_pdf_path: str) -> bool`: Ekspor langsung cepat ke PDF.
+- [ ] **3.3**: Tambahkan validasi skema input dan penanganan kegagalan (*graceful fallback* ke LibreOffice jika format belum didukung).
+
+### Fase 4: Pengujian Komparatif & Benchmark pada Naskah Dinas Nyata
+- [ ] **4.1**: Siapkan dokumen uji naskah dinas Kemendagri (Nota Dinas resmi, tabel matriks DIM UU 23/2014 berkolom banyak).
+- [ ] **4.2**: Uji ketepatan hasil pembacaan layout (margin, pagination, tabel multi-halaman).
+- [ ] **4.3**: Ukur benchmark performa (kecepatan eksekusi & penggunaan CPU/RAM) antara WordCraft vs LibreOffice.
+
+### Fase 5: Finalisasi Dokumentasi, SOP Skill & Penutupan Task
+- [ ] **5.1**: Catat temuan, limitasi format, dan panduan penggunaan di `docs/05-integrations/11-storytold-wordcraft-engine.md`.
+- [ ] **5.2**: Buat laporan status akhir di `tasks/05_status_reports/TASK-308-status.md`.
+- [ ] **5.3**: Perbarui status di `tasks/tasks_manifest.json` dan lakukan commit penutup secara bersih.
+
+---
+
+## Dependensi
+
+- **Depends on:** None (dapat dijalankan paralel tanpa memutus pipeline aktif).
+- **Blocks:** None (bersifat modular tambahan/enhancement).
