@@ -2010,98 +2010,121 @@ def k4_table(k4_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pa
             return (5, 0, p["teks"], rid)
         return (6, 0, "", rid)
 
-    def _split_counts(grp_rows):
-        n_lamp = sum(
-            1 for r in grp_rows
-            if resolve_row_urusan(r, by_id.get(r["id_usulan"], {}), canon_norm, bidang_map)
-        )
-        return len(grp_rows) - n_lamp, n_lamp
-
     k4_a = sorted([r for r in k4_rows if r.get("alasan") == "RESTRUKTURISASI_SUBBIDANG"], key=sort_key)
     k4_b = sorted([r for r in k4_rows if r.get("alasan") == "TETAP_DIPERTAHANKAN"], key=sort_key)
     k4_c = sorted([r for r in k4_rows if r.get("alasan") == "RELOKASI"], key=sort_key)
     k4_d = sorted([r for r in k4_rows if r.get("alasan") not in ("RESTRUKTURISASI_SUBBIDANG", "TETAP_DIPERTAHANKAN", "RELOKASI")], key=sort_key)
 
-    bt_a, lp_a = _split_counts(k4_a)
-    bt_b, lp_b = _split_counts(k4_b)
-    bt_c, lp_c = _split_counts(k4_c)
-    bt_d, lp_d = _split_counts(k4_d)
-
     global_idx = 1
-    items_a = []
-    for r in k4_a:
-        items_a.append((global_idx, r, k2_lokus_parts(r)))
-        global_idx += 1
 
-    items_b = []
-    for r in k4_b:
-        items_b.append((global_idx, r, k2_lokus_parts(r)))
-        global_idx += 1
+    def _build_split_items(grp_rows):
+        nonlocal global_idx
+        bt_raw = [
+            r for r in grp_rows
+            if not resolve_row_urusan(r, by_id.get(r["id_usulan"], {}), canon_norm, bidang_map)
+        ]
+        lp_raw = [
+            r for r in grp_rows
+            if resolve_row_urusan(r, by_id.get(r["id_usulan"], {}), canon_norm, bidang_map)
+        ]
+        bt_items = []
+        for r in bt_raw:
+            bt_items.append((global_idx, r, k2_lokus_parts(r)))
+            global_idx += 1
+        lp_items = []
+        for r in lp_raw:
+            lp_items.append((global_idx, r, k2_lokus_parts(r)))
+            global_idx += 1
+        return bt_items, lp_items
 
-    items_c = []
-    for r in k4_c:
-        items_c.append((global_idx, r, k2_lokus_parts(r)))
-        global_idx += 1
+    bt_items_a, lp_items_a = _build_split_items(k4_a)
+    bt_items_b, lp_items_b = _build_split_items(k4_b)
+    bt_items_c, lp_items_c = _build_split_items(k4_c)
+    bt_items_d, lp_items_d = _build_split_items(k4_d)
 
-    items_d = []
-    for r in k4_d:
-        items_d.append((global_idx, r, k2_lokus_parts(r)))
-        global_idx += 1
+    bt_a, lp_a = len(bt_items_a), len(lp_items_a)
+    bt_b, lp_b = len(bt_items_b), len(lp_items_b)
+    bt_c, lp_c = len(bt_items_c), len(lp_items_c)
+    bt_d, lp_d = len(bt_items_d), len(lp_items_d)
 
     assert global_idx == len(k4_rows) + 1, f"K4 indexing mismatch: {global_idx - 1} != {len(k4_rows)}"
 
+    def _append_k4_split_subtables(target_lines, grp_letter, bt_items, lp_items, bt_label="Ketentuan Batang Tubuh"):
+        gl = grp_letter.lower()
+        target_lines.append(
+            f"<p class='k1-subsum'><b>📌 Navigasi Sub-Tabel Kelompok {grp_letter}:</b> "
+            f"<a href='#k4-kelompok-{gl}-bt'>Sub-Kelompok {grp_letter}.1 ({bt_label} · {len(bt_items)} butir)</a> · "
+            f"<a href='#k4-kelompok-{gl}-lampiran'>Sub-Kelompok {grp_letter}.2 (Lampiran Urusan Konkuren · {len(lp_items)} butir)</a></p>"
+        )
+        target_lines.append("")
+        if bt_items:
+            target_lines.append(
+                f"#### <a id='k4-kelompok-{gl}-bt'></a>📜 Sub-Kelompok {grp_letter}.1 — {bt_label} `({len(bt_items)} Butir Usulan)`"
+            )
+            target_lines.append("")
+            target_lines.extend(_render_kajian_subtable(
+                bt_items, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
+                bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble
+            ))
+        if lp_items:
+            target_lines.append(
+                f"#### <a id='k4-kelompok-{gl}-lampiran'></a>📑 Sub-Kelompok {grp_letter}.2 — Ketentuan Lampiran Urusan Konkuren `({len(lp_items)} Butir Usulan)`"
+            )
+            target_lines.append("")
+            target_lines.extend(_render_kajian_subtable(
+                lp_items, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
+                bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble
+            ))
+
     lines = []
     # Heading Kelompok A
-    lines.append(f"### <a id='k4-kelompok-a'></a>🔄 KELOMPOK A — RESTRUKTURISASI SUB-BIDANG & NOMENKLATUR URUSAN ({len(items_a)} Butir: {bt_a} Batang Tubuh · {lp_a} Lampiran Urusan)")
+    lines.append(f"### <a id='k4-kelompok-a'></a>🔄 KELOMPOK A — RESTRUKTURISASI SUB-BIDANG & NOMENKLATUR URUSAN ({bt_a + lp_a} Butir: {bt_a} Batang Tubuh · {lp_a} Lampiran Urusan)")
     lines.append("")
     lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
                  "> Menghimpun usulan yang merekomendasikan penataan kembali, pemekaran, atau penyesuaian nomenklatur "
                  "sub-urusan pada kementerian/lembaga teknis. Materi ini dipilah tersendiri karena penyelesaiannya tidak "
                  "selalu menuntut revisi pasal undang-undang, melainkan dapat diakomodasi melalui revisi peraturan pelaksana sektoral. "
-                 f"*(Disajikan berurutan: **{bt_a} butir Batang Tubuh** diikuti **{lp_a} butir Lampiran Urusan Huruf A–FF**).*")
+                 f"*(Dipisahkan ke dalam 2 sub-tabel mandiri: **{bt_a} butir Batang Tubuh** dan **{lp_a} butir Lampiran Urusan Huruf A–FF**).*")
     lines.append("")
-    lines.extend(_render_kajian_subtable(items_a, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
-                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    _append_k4_split_subtables(lines, "A", bt_items_a, lp_items_a)
     lines.append("---")
     lines.append("")
 
     # Heading Kelompok B
-    lines.append(f"### <a id='k4-kelompok-b'></a>⏸️ KELOMPOK B — KETENTUAN STATUS QUO / TETAP DIPERTAHANKAN ({len(items_b)} Butir: {bt_b} Batang Tubuh · {lp_b} Lampiran Urusan)")
+    lines.append(f"### <a id='k4-kelompok-b'></a>⏸️ KELOMPOK B — KETENTUAN STATUS QUO / TETAP DIPERTAHANKAN ({bt_b + lp_b} Butir: {bt_b} Batang Tubuh · {lp_b} Lampiran Urusan)")
     lines.append("")
     lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
                  "> Menghimpun pasal atau sub-urusan yang diusulkan oleh pihak tertentu namun berdasarkan hasil telaah mendalam "
                  "disimpulkan bahwa norma eksisting UU 23/2014 masih sangat relevan, efektif, dan memadai (*status quo dipertahankan*). "
                  "Dokumentasi ini penting sebagai pertanggungjawaban publik atas alasan penolakan perubahan norma. "
-                 f"*(Disajikan berurutan: **{bt_b} butir Batang Tubuh** diikuti **{lp_b} butir Lampiran Urusan Huruf A–FF**).*")
+                 f"*(Dipisahkan ke dalam 2 sub-tabel mandiri: **{bt_b} butir Batang Tubuh** dan **{lp_b} butir Lampiran Urusan Huruf A–FF**).*")
     lines.append("")
-    lines.extend(_render_kajian_subtable(items_b, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
-                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    _append_k4_split_subtables(lines, "B", bt_items_b, lp_items_b)
     lines.append("---")
     lines.append("")
 
     # Heading Kelompok C
-    lines.append(f"### <a id='k4-kelompok-c'></a>↔️ KELOMPOK C — RELOKASI MATERI MUATAN & PENGATURAN ANTAR-KLASTER ({len(items_c)} Butir: {bt_c} Batang Tubuh · {lp_c} Lampiran Urusan)")
+    lines.append(f"### <a id='k4-kelompok-c'></a>↔️ KELOMPOK C — RELOKASI MATERI MUATAN & PENGATURAN ANTAR-KLASTER ({bt_c + lp_c} Butir: {bt_c} Batang Tubuh · {lp_c} Lampiran Urusan)")
     lines.append("")
     lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
                  "> Menghimpun usulan perubahan struktur makro yang menghendaki pemindahan klausul kewenangan antar-bagian, "
                  "antar-klaster pelayanan (misalnya usulan memasukkan persampahan ke urusan pekerjaan umum, atau memindahkan pangan "
                  "menjadi pelayanan dasar). Memerlukan koordinasi kebijakan makro pada tingkat menteri koordinator. "
-                 f"*(Disajikan berurutan: **{bt_c} butir Batang Tubuh** diikuti **{lp_c} butir Lampiran Urusan Huruf A–FF**).*")
+                 f"*(Dipisahkan ke dalam 2 sub-tabel mandiri: **{bt_c} butir Batang Tubuh** dan **{lp_c} butir Lampiran Urusan Huruf A–FF**).*")
     lines.append("")
-    lines.extend(_render_kajian_subtable(items_c, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
-                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    _append_k4_split_subtables(lines, "C", bt_items_c, lp_items_c)
     lines.append("---")
     lines.append("")
 
     # Heading Kelompok D
-    lines.append(f"### <a id='k4-kelompok-d'></a>📜 KELOMPOK D — KONSIDERANS PREAMBLE & ASPIRASI MAKRO EKSEKUTIF ({len(items_d)} Butir: {bt_d} Batang Tubuh/Preamble · {lp_d} Lampiran Urusan)")
+    lines.append(f"### <a id='k4-kelompok-d'></a>📜 KELOMPOK D — KONSIDERANS PREAMBLE & ASPIRASI MAKRO EKSEKUTIF ({bt_d + lp_d} Butir: {bt_d} Batang Tubuh/Preamble · {lp_d} Lampiran Urusan)")
     lines.append("")
     lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
                  "> Menghimpun masukan yang menyangkut filosofi bagian Menimbang (*considerans*) dan Mengingat (*desiderans*), "
-                 "serta rekomendasi manajerial eksekutif makro (seperti adopsi tata kelola berbasis jejaring dan simplifikasi pelaksanaan tanpa menunggu petunjuk teknis kementerian).")
+                 "serta rekomendasi manajerial eksekutif makro (seperti adopsi tata kelola berbasis jejaring dan simplifikasi pelaksanaan tanpa menunggu petunjuk teknis kementerian). "
+                 f"*(Dipisahkan ke dalam 2 sub-tabel mandiri: **{bt_d} butir Konsiderans/Batang Tubuh** dan **{lp_d} butir Lampiran Urusan**).*")
     lines.append("")
-    lines.extend(_render_kajian_subtable(items_d, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
-                                        bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
+    _append_k4_split_subtables(lines, "D", bt_items_d, lp_items_d, bt_label="Konsiderans Preamble & Ketentuan Makro Batang Tubuh")
 
     return lines
 

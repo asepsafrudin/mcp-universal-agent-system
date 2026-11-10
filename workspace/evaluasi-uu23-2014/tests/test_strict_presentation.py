@@ -128,9 +128,12 @@ def test_k4_matriks_5_kolom(rendered):
     assert "tetap dipertahankan" in text
     assert text.count('<p class="lokus-head">') == 0
     sec = text.split("BAGIAN K4")[1]
-    assert sec.count('<table class="k1-table kajian-table">') == 4
+    assert sec.count('<table class="k1-table kajian-table">') == 8
     assert sec.count('<tr id="k4-') == 91
     assert sec.count('<td class="k1-c') == 91 * 5
+    for gl in ("a", "b", "c", "d"):
+        assert f"id='k4-kelompok-{gl}-bt'" in sec
+        assert f"id='k4-kelompok-{gl}-lampiran'" in sec
     for label in ("No", "Lokus Usulan", "Naskah Asli Eksisting UU 23/2014",
                   "Tindak Lanjut &amp; Substansi", "Pengusul &amp; Sumber Verifikasi"):
         assert f'<th scope="col">{label}</th>' in sec, label
