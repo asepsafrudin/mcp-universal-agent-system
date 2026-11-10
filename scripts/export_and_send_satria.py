@@ -246,16 +246,16 @@ def generate_html():
 
 def send_via_satria_bot(html_path: Path):
     caption_intro = (
-        "🏛️ *LAPORAN TELAAH KEBIJAKAN EKSEKUTIF (PILOT URUSAN C PUPR)*\n"
+        "🏛️ *RINGKASAN KEBIJAKAN EKSEKUTIF (PILOT URUSAN C PUPR)*\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        "Halo Pak Asep, berikut kami sampaikan ekspor resmi dokumen telaah kebijakan pimpinan hasil evaluasi "
-        "keselarasan NSPK sektoral terhadap pembagian urusan konkuren UU No. 23 Tahun 2014.\n\n"
-        "📊 *Indikator Tri-Fold Urusan C:*\n"
-        "• *Alignment Index (AI):* 33,33% (PP 34/2006 Jalan)\n"
-        "• *Autonomy Erosion (AES):* 33,33% (PP 21/2021 Penataan Ruang via OSS)\n"
-        "• *Unfunded Mandate (UMR):* 33,33% (Permen PUPR 13/2023 SPM APBD)\n\n"
-        "📄 *Berkas Lampiran:* Dokumen lengkap terlampir dalam format *HTML Standalone* (bisa langsung dibuka di browser HP/PC dan ramah cetak PDF).\n\n"
-        "_Sistem Data NSPK Ditjen Bina Pembangunan Daerah Kemendagri_"
+        "Halo Pak Asep, berikut disampaikan penyempurnaan resmi dokumen pengkajian kebijakan pimpinan hasil evaluasi "
+        "keselarasan regulasi sektoral terhadap pembagian urusan konkuren UU No. 23 Tahun 2014 (telah diselaraskan sesuai EYD V dan peristilahan baku pemerintahan).\n\n"
+        "📊 *Papan Pemantau Tiga Pilar Indikator Pokok Urusan C:*\n"
+        "• *Indeks Keselarasan (AI):* 33,33% (PP 34/2006 Jalan)\n"
+        "• *Indeks Erosi Otonomi (AES):* 33,33% (PP 21/2021 Penataan Ruang via OSS)\n"
+        "• *Rasio Mandat Tak Berdana (UMR):* 33,33% (Permen PUPR 13/2023 Beban Mandat Wajib APBD)\n\n"
+        "📄 *Berkas Lampiran:* Dokumen lengkap terlampir dalam format *HTML Standalone* (dapat langsung dibuka di peramban ponsel/komputer dan ramah cetak PDF).\n\n"
+        "_Sistem Data NSPK Direktorat Jenderal Bina Pembangunan Daerah Kemendagri_"
     )
 
     payload = {
@@ -288,3 +288,4 @@ def send_via_satria_bot(html_path: Path):
 if __name__ == "__main__":
     generated_path = generate_html()
     send_via_satria_bot(generated_path)
+
