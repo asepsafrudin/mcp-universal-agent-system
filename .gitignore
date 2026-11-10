@@ -1,8 +1,10 @@
 # Workspace & Operational Isolation (Machine / Engine Only)
 logs/
 logs/**
-workspace/
-workspace/**
+workspace/*
+!workspace/nspk-registry/
+workspace/nspk-registry/storage/
+workspace/nspk-registry/storage/**
 storage/
 storage/**
 *.env

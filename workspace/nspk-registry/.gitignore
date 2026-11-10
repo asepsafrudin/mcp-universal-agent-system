@@ -1,0 +1,7 @@
+# Local gitignore for nspk-registry
+storage/
+storage/**
+*.pdf
+__pycache__/
+*.pyc
+.pytest_cache/
