@@ -880,6 +880,13 @@ def lampiran_lokus_cell(row, rec, kode, bidang_map):
     text = norm_plain(row.get("lokus"))
     bidang, _, sub = text.partition(" / ")
     parts = [f"<strong>{md_naskah_cell(bidang)}</strong>"]
+    subs = bidang_map.get(kode, {}).get("subs", [])
+    sub_idx_map = {norm_sub(s["nama"]): (i + 1, s["nama"]) for i, s in enumerate(subs)}
+    sub_obj = lookup_sub(rec, kode, bidang_map)
+    if sub_obj and norm_sub(sub_obj["nama"]) in sub_idx_map:
+        s_no, s_nama = sub_idx_map[norm_sub(sub_obj["nama"])]
+        parts.append(f'<span class="k1-kode" title="Sub-Urusan Kanonik #{s_no} pada Huruf {html.escape(kode)}">'
+                     f'Sub #{s_no}: {html.escape(s_nama)}</span>')
     if sub:
         parts.append(md_naskah_cell(sub))
     multi = resolve_multi_sub(rec)
@@ -1365,6 +1372,52 @@ def resolve_row_urusan(row, rec, canon_norm, bidang_map) -> str:
         kode, _ = resolve_bidang(rec, canon_norm, bidang_map)
         return canon_norm.get(norm_key(head)) or kode or "LINTAS"
     return ""
+
+
+def canonical_urusan_index(kode):
+    """Indeks urutan kanonik 0..31 untuk Huruf A..FF, 32 untuk LINTAS, 99 lainnya."""
+    idx = 0
+    for kn in (1, 2, 3):
+        for h in KLASTER_REGISTRY[kn]["huruf_list"]:
+            if h == kode:
+                return idx
+            idx += 1
+    if kode == "LINTAS":
+        return 32
+    return 99
+
+
+def sub_urusan_sort_key(row, rec, kode, bidang_map):
+    """Kunci urut kanonik baris Bagian II & K1 di dalam satu Bidang Urusan (Huruf A-FF).
+
+    Mengelompokkan usulan dari berbagai K/L & Pemda yang menyasar Sub-Urusan yang
+    sama secara berdampingan sesuai urutan Sub-Urusan resmi di Lampiran UU 23/2014.
+    """
+    subs = bidang_map.get(kode, {}).get("subs", [])
+    sub_idx_map = {norm_sub(s["nama"]): i for i, s in enumerate(subs)}
+
+    multi = resolve_multi_sub(rec)
+    if multi:
+        first_sub = norm_sub(multi[0].get("sub_urusan"))
+        s_idx = sub_idx_map.get(first_sub, 800)
+        return (1, s_idx, first_sub, row.get("id_usulan") or "")
+
+    sub_obj = lookup_sub(rec, kode, bidang_map)
+    if sub_obj:
+        s_norm = norm_sub(sub_obj["nama"])
+        s_idx = sub_idx_map.get(s_norm, 500)
+        return (0, s_idx, s_norm, row.get("id_usulan") or "")
+
+    raw_lokus = norm_plain(row.get("lokus") or "")
+    _, _, lok_sub = raw_lokus.partition(" / ")
+    raw_sub = norm_sub(lok_sub or rec.get("sub_bidang_urusan") or "")
+    if raw_sub:
+        best = _best_sub(subs, raw_sub)
+        if best:
+            b_norm = norm_sub(best["nama"])
+            return (0, sub_idx_map.get(b_norm, 600), b_norm, row.get("id_usulan") or "")
+        return (2, 900, raw_sub, row.get("id_usulan") or "")
+    return (3, 999, "", row.get("id_usulan") or "")
 
 
 def build_urusan_matrix_stats(rows, by_id, canon_norm, bidang_map):
@@ -1920,24 +1973,39 @@ def k4_table(k4_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pa
 
     def sort_key(row):
         p = k2_lokus_parts(row)
+        rid = row.get("id_usulan") or ""
+        rec = by_id.get(rid, {})
         if p["jenis"] == "pasal":
-            return (0, p["nomor"], "")
+            return (0, p["nomor"], "", rid)
         if p["jenis"] == "bab":
-            return (1, order.get(p["bab"], 99), p["teks"])
-        if p["jenis"] == "bidang":
-            return (2, 0, p["teks"])
-        if p["jenis"] in ("lampiran", "lampiran-meta"):
-            return (3, 0, p["teks"])
+            return (1, order.get(p["bab"], 99), p["teks"], rid)
+        if p["jenis"] in ("bidang", "lampiran", "lampiran-meta"):
+            u_kode = resolve_row_urusan(row, rec, canon_norm, bidang_map)
+            u_idx = canonical_urusan_index(u_kode)
+            sub_key = sub_urusan_sort_key(row, rec, u_kode, bidang_map) if u_kode in bidang_map else (9, 999, "", rid)
+            return (2, u_idx, sub_key, rid)
         if p["jenis"] == "dokumen":
-            return (4, 0, p["teks"])
+            return (4, 0, p["teks"], rid)
         if p["jenis"] == "preamble":
-            return (5, 0, p["teks"])
-        return (6, 0, "")
+            return (5, 0, p["teks"], rid)
+        return (6, 0, "", rid)
+
+    def _split_counts(grp_rows):
+        n_lamp = sum(
+            1 for r in grp_rows
+            if resolve_row_urusan(r, by_id.get(r["id_usulan"], {}), canon_norm, bidang_map)
+        )
+        return len(grp_rows) - n_lamp, n_lamp
 
     k4_a = sorted([r for r in k4_rows if r.get("alasan") == "RESTRUKTURISASI_SUBBIDANG"], key=sort_key)
     k4_b = sorted([r for r in k4_rows if r.get("alasan") == "TETAP_DIPERTAHANKAN"], key=sort_key)
     k4_c = sorted([r for r in k4_rows if r.get("alasan") == "RELOKASI"], key=sort_key)
     k4_d = sorted([r for r in k4_rows if r.get("alasan") not in ("RESTRUKTURISASI_SUBBIDANG", "TETAP_DIPERTAHANKAN", "RELOKASI")], key=sort_key)
+
+    bt_a, lp_a = _split_counts(k4_a)
+    bt_b, lp_b = _split_counts(k4_b)
+    bt_c, lp_c = _split_counts(k4_c)
+    bt_d, lp_d = _split_counts(k4_d)
 
     global_idx = 1
     items_a = []
@@ -1964,12 +2032,13 @@ def k4_table(k4_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pa
 
     lines = []
     # Heading Kelompok A
-    lines.append(f"### <a id='k4-kelompok-a'></a>🔄 KELOMPOK A — RESTRUKTURISASI SUB-BIDANG & NOMENKLATUR URUSAN ({len(items_a)} Butir Usulan)")
+    lines.append(f"### <a id='k4-kelompok-a'></a>🔄 KELOMPOK A — RESTRUKTURISASI SUB-BIDANG & NOMENKLATUR URUSAN ({len(items_a)} Butir: {bt_a} Batang Tubuh · {lp_a} Lampiran Urusan)")
     lines.append("")
     lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
                  "> Menghimpun usulan yang merekomendasikan penataan kembali, pemekaran, atau penyesuaian nomenklatur "
                  "sub-urusan pada kementerian/lembaga teknis. Materi ini dipilah tersendiri karena penyelesaiannya tidak "
-                 "selalu menuntut revisi pasal undang-undang, melainkan dapat diakomodasi melalui revisi peraturan pelaksana sektoral.")
+                 "selalu menuntut revisi pasal undang-undang, melainkan dapat diakomodasi melalui revisi peraturan pelaksana sektoral. "
+                 f"*(Disajikan berurutan: **{bt_a} butir Batang Tubuh** diikuti **{lp_a} butir Lampiran Urusan Huruf A–FF**).*")
     lines.append("")
     lines.extend(_render_kajian_subtable(items_a, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
                                         bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
@@ -1977,12 +2046,13 @@ def k4_table(k4_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pa
     lines.append("")
 
     # Heading Kelompok B
-    lines.append(f"### <a id='k4-kelompok-b'></a>⏸️ KELOMPOK B — KETENTUAN STATUS QUO / TETAP DIPERTAHANKAN ({len(items_b)} Butir Usulan)")
+    lines.append(f"### <a id='k4-kelompok-b'></a>⏸️ KELOMPOK B — KETENTUAN STATUS QUO / TETAP DIPERTAHANKAN ({len(items_b)} Butir: {bt_b} Batang Tubuh · {lp_b} Lampiran Urusan)")
     lines.append("")
     lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
                  "> Menghimpun pasal atau sub-urusan yang diusulkan oleh pihak tertentu namun berdasarkan hasil telaah mendalam "
                  "disimpulkan bahwa norma eksisting UU 23/2014 masih sangat relevan, efektif, dan memadai (*status quo dipertahankan*). "
-                 "Dokumentasi ini penting sebagai pertanggungjawaban publik atas alasan penolakan perubahan norma.")
+                 "Dokumentasi ini penting sebagai pertanggungjawaban publik atas alasan penolakan perubahan norma. "
+                 f"*(Disajikan berurutan: **{bt_b} butir Batang Tubuh** diikuti **{lp_b} butir Lampiran Urusan Huruf A–FF**).*")
     lines.append("")
     lines.extend(_render_kajian_subtable(items_b, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
                                         bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
@@ -1990,12 +2060,13 @@ def k4_table(k4_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pa
     lines.append("")
 
     # Heading Kelompok C
-    lines.append(f"### <a id='k4-kelompok-c'></a>↔️ KELOMPOK C — RELOKASI MATERI MUATAN & PENGATURAN ANTAR-KLASTER ({len(items_c)} Butir Usulan)")
+    lines.append(f"### <a id='k4-kelompok-c'></a>↔️ KELOMPOK C — RELOKASI MATERI MUATAN & PENGATURAN ANTAR-KLASTER ({len(items_c)} Butir: {bt_c} Batang Tubuh · {lp_c} Lampiran Urusan)")
     lines.append("")
     lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
                  "> Menghimpun usulan perubahan struktur makro yang menghendaki pemindahan klausul kewenangan antar-bagian, "
                  "antar-klaster pelayanan (misalnya usulan memasukkan persampahan ke urusan pekerjaan umum, atau memindahkan pangan "
-                 "menjadi pelayanan dasar). Memerlukan koordinasi kebijakan makro pada tingkat menteri koordinator.")
+                 "menjadi pelayanan dasar). Memerlukan koordinasi kebijakan makro pada tingkat menteri koordinator. "
+                 f"*(Disajikan berurutan: **{bt_c} butir Batang Tubuh** diikuti **{lp_c} butir Lampiran Urusan Huruf A–FF**).*")
     lines.append("")
     lines.extend(_render_kajian_subtable(items_c, "k4", "Tindak Lanjut & Substansi", k4_content_cell, by_id,
                                         bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble))
@@ -2003,7 +2074,7 @@ def k4_table(k4_rows, by_id, bidang_map, canon_norm, meta_map, pasal_map, bab_pa
     lines.append("")
 
     # Heading Kelompok D
-    lines.append(f"### <a id='k4-kelompok-d'></a>📜 KELOMPOK D — KONSIDERANS PREAMBLE & ASPIRASI MAKRO EKSEKUTIF ({len(items_d)} Butir Usulan)")
+    lines.append(f"### <a id='k4-kelompok-d'></a>📜 KELOMPOK D — KONSIDERANS PREAMBLE & ASPIRASI MAKRO EKSEKUTIF ({len(items_d)} Butir: {bt_d} Batang Tubuh/Preamble · {lp_d} Lampiran Urusan)")
     lines.append("")
     lines.append("> ℹ️ **Dasar Penelaahan & Justifikasi Yuridis:**  \n"
                  "> Menghimpun masukan yang menyangkut filosofi bagian Menimbang (*considerans*) dan Mengingat (*desiderans*), "
@@ -2106,7 +2177,10 @@ def k1_table(k1_rows, by_id, bidang_map, canon_norm, meta_map):
     for k_num in [1, 2, 3]:
         klaster_items[k_num] = {}
         for h in KLASTER_REGISTRY[k_num]["huruf_list"]:
-            raw_items = sorted(k1_by_kode.get(h, []), key=lambda x: x[0]["id_usulan"])
+            raw_items = sorted(
+                k1_by_kode.get(h, []),
+                key=lambda x, _h=h: sub_urusan_sort_key(x[0], x[2], _h, bidang_map)
+            )
             indexed_items = []
             for r, lok, rec in raw_items:
                 indexed_items.append((global_idx, r, lok, rec))
@@ -2438,7 +2512,11 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
             doc.append("| No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | "
                        "Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |")
             doc.append("|:--:|:---|:---|:---:|:---|:---|")
-            for sub_idx, row in enumerate(sorted(items, key=lambda r: r["id_usulan"]), 1):
+            sorted_b2_items = sorted(
+                items,
+                key=lambda r, _h=h: sub_urusan_sort_key(r, by_id[r["id_usulan"]], _h, bidang_map)
+            )
+            for sub_idx, row in enumerate(sorted_b2_items, 1):
                 rid_i = row["id_usulan"]
                 rec = by_id[rid_i]
                 doc.append(

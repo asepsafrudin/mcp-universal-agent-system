@@ -294,4 +294,10 @@ def test_peta_klaster_32_urusan_dan_xbanner(rendered):
     assert text.count('class="urusan-xbanner"') == 32
     assert 'data-focus-urusan="A"' in text
     assert 'data-focus-urusan="FF"' in text
+    # P1: Badge Sub-Urusan Kanonik pada Bagian II
+    assert "Sub #1:" in text
+    # P2: Rincian Batang Tubuh vs Lampiran Urusan pada Kelompok K4
+    assert "9 Batang Tubuh · 34 Lampiran Urusan" in text
+    assert "23 Batang Tubuh · 8 Lampiran Urusan" in text
+
 
