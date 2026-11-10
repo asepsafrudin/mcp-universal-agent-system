@@ -13,6 +13,7 @@ Endpoints:
 """
 
 import os
+import sys
 import json
 import uuid
 from datetime import datetime
@@ -414,7 +415,20 @@ async def get_matriks_komparasi(
 
 @router.get("/nspk-inventory")
 async def get_nspk_inventory(bidang: Optional[str] = None, search: Optional[str] = None):
-    """Mengambil inventaris 849 regulasi pelaksana NSPK terdestilasi."""
+    """Mengambil inventaris regulasi pelaksana NSPK dari PostgreSQL nspk_regulasi_master (dengan fallback JSON)."""
+    # 1. Coba ambil dari living database modul nspk-registry
+    try:
+        nspk_registry_path = os.path.join(WORKSPACE_DIR, "workspace", "nspk-registry")
+        if nspk_registry_path not in sys.path:
+            sys.path.insert(0, nspk_registry_path)
+        from connectors.korespondensi_enricher import fetch_nspk_inventory_from_db
+        db_res = fetch_nspk_inventory_from_db(bidang=bidang, search=search, limit=500)
+        if db_res and db_res.get("total", 0) > 0:
+            return db_res
+    except Exception as e:
+        print(f"Fallback nspk JSON karena error DB: {e}")
+
+    # 2. Fallback ke file JSON statis jika DB kosong atau tidak terhubung
     if not os.path.exists(NSPK_JSON_PATH):
         raise HTTPException(status_code=404, detail="File inventaris NSPK belum tersedia.")
         

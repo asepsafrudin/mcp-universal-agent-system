@@ -5,6 +5,8 @@ workspace/*
 !workspace/nspk-registry/
 workspace/nspk-registry/storage/
 workspace/nspk-registry/storage/**
+!workspace/korespondensi-server/
+!workspace/paparan-uu23-2026/
 storage/
 storage/**
 *.env
