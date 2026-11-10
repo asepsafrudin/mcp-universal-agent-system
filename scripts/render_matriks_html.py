@@ -411,6 +411,7 @@ __TOC__
   var modalClose = document.getElementById('um-modal-close');
   var btnOpenPeta = document.getElementById('btn-open-peta');
   var activeUrusan = null;
+  var includeRelatedBT = false;
   var urusanMeta = {};
 
   // Ekstrak metadata statistik 32 urusan (+ LINTAS) dari tabel peta
@@ -463,6 +464,13 @@ __TOC__
       return;
     }
     el.setAttribute('data-uf-sec', curSec);
+    if(curSec === 'bagian-i' && el.classList.contains('tablewrap')){
+      el.querySelectorAll('tbody tr').forEach(function(tr){
+        tr.setAttribute('data-urusan', 'BT');
+        var aRel = tr.querySelector('a[data-related-urusan]');
+        if(aRel) tr.setAttribute('data-related-urusan', aRel.getAttribute('data-related-urusan'));
+      });
+    }
     if(curSec === 'bagian-ii'){
       if(el.tagName === 'H3'){
         curB2Urusan = null;
@@ -505,6 +513,14 @@ __TOC__
     }
   });
 
+  function countRelatedBTRows(kode){
+    var n = 0;
+    docMain.querySelectorAll('tr[data-related-urusan]').forEach(function(tr){
+      if(tr.getAttribute('data-related-urusan') === kode) n++;
+    });
+    return n;
+  }
+
   function updateSectionVisibilityForK(secName, kode){
     var secEls = children.filter(function(el){
       return el.getAttribute('data-uf-sec') === secName && el.id !== 'urusan-focus-bar' && el.id !== 'jejak';
@@ -519,7 +535,8 @@ __TOC__
         var visCount = 0;
         trs.forEach(function(tr){
           var u = tr.getAttribute('data-urusan') || '';
-          var match = (u === kode);
+          var rel = tr.getAttribute('data-related-urusan') || '';
+          var match = (u === kode) || (includeRelatedBT && rel === kode);
           tr.classList.toggle('uf-hide', !match);
           if(match) visCount++;
         });
@@ -569,6 +586,14 @@ __TOC__
       return '<button type="button" class="' + cls + '" data-uf-scroll="' + secKey + '">' + label + ': <b>' + cnt + '</b></button>';
     }
 
+    var relBtnHtml = '';
+    if(counts.relBT > 0){
+      var relLabel = includeRelatedBT
+        ? ('🔗 Sembunyikan Pasal Batang Tubuh Terkait (' + counts.relBT + ')')
+        : ('🔗 + Sertakan Pasal Batang Tubuh Terkait (' + counts.relBT + ')');
+      relBtnHtml = '<button type="button" class="uf-peta-btn" id="uf-btn-rel-bt">' + relLabel + '</button>';
+    }
+
     ufBar.innerHTML =
       '<div class="uf-info">' +
         '<div class="uf-title">' +
@@ -578,6 +603,7 @@ __TOC__
         '<div class="uf-sub">Menampilkan secara berurutan seluruh materi urusan ini dari <b>Bagian II (Redline)</b> hingga <b>Klaster K1, K2, K3, dan K4</b> dalam satu halaman.</div>' +
       '</div>' +
       '<div class="uf-jumps">' +
+        (includeRelatedBT && counts.I > 0 ? jumpBtn('bagian-i', '📜 Bag. I (Pasal)', counts.I) : '') +
         jumpBtn('bagian-ii', '📜 Bag. II', counts.II) +
         jumpBtn('k1', '🔎 Bag. K1', counts.K1) +
         jumpBtn('k2', '📚 Bag. K2', counts.K2) +
@@ -585,6 +611,7 @@ __TOC__
         jumpBtn('k4', '🗂️ Bag. K4', counts.K4) +
       '</div>' +
       '<div class="uf-actions">' +
+        relBtnHtml +
         '<button type="button" class="uf-peta-btn" id="uf-btn-peta">🗺️ Ganti Urusan</button>' +
         '<button type="button" class="uf-reset-btn" id="uf-btn-reset">✕ Tampilkan Seluruh Naskah (Esc)</button>' +
       '</div>';
@@ -594,6 +621,13 @@ __TOC__
     if(btnReset) btnReset.addEventListener('click', function(){ clearUrusanFocus(true); });
     var btnPeta = document.getElementById('uf-btn-peta');
     if(btnPeta) btnPeta.addEventListener('click', openPetaModal);
+    var btnRel = document.getElementById('uf-btn-rel-bt');
+    if(btnRel){
+      btnRel.addEventListener('click', function(){
+        includeRelatedBT = !includeRelatedBT;
+        setUrusanFocus(kode, includeRelatedBT ? 'bagian-i' : 'bagian-ii');
+      });
+    }
 
     ufBar.querySelectorAll('[data-uf-scroll]').forEach(function(btn){
       btn.addEventListener('click', function(){
@@ -605,7 +639,9 @@ __TOC__
 
   function scrollToFocusedSection(secKey){
     var targetEl = null;
-    if(secKey === 'ii' || secKey === 'bagian-ii'){
+    if(secKey === 'bagian-i'){
+      targetEl = docMain.querySelector('h2[data-uf-sec="bagian-i"]:not(.uf-hide)');
+    } else if(secKey === 'ii' || secKey === 'bagian-ii'){
       targetEl = docMain.querySelector('h2[data-uf-sec="bagian-ii"]:not(.uf-hide)');
     } else if(secKey === 'k1' || secKey === 'k2' || secKey === 'k3' || secKey === 'k4'){
       targetEl = docMain.querySelector('h2[data-uf-sec="' + secKey + '"]:not(.uf-hide)');
@@ -626,16 +662,23 @@ __TOC__
   function setUrusanFocus(kode, jumpSec){
     if(!kode) return;
     kode = kode.toUpperCase();
+    if(activeUrusan !== kode) includeRelatedBT = false;
     activeUrusan = kode;
     closePetaModal();
 
-    // 1. Sembunyikan seksi non-urusan (intro, rekonsiliasi, bagian-i)
+    // 1. Sembunyikan seksi non-urusan (intro, rekonsiliasi) & saring Bagian I bila includeRelatedBT aktif
     children.forEach(function(el){
       var sec = el.getAttribute('data-uf-sec');
-      if(sec === 'intro' || sec === 'rekonsiliasi' || sec === 'bagian-i'){
+      if(sec === 'intro' || sec === 'rekonsiliasi'){
         el.classList.add('uf-hide');
       }
     });
+    var cI = includeRelatedBT ? updateSectionVisibilityForK('bagian-i', kode) : 0;
+    if(!includeRelatedBT){
+      children.forEach(function(el){
+        if(el.getAttribute('data-uf-sec') === 'bagian-i') el.classList.add('uf-hide');
+      });
+    }
 
     // 2. Saring Bagian II
     var b2Count = 0;
@@ -670,12 +713,14 @@ __TOC__
     var cK4 = updateSectionVisibilityForK('k4', kode);
 
     var counts = {
+      I: cI,
       II: b2Count,
       K1: cK1,
       K2: cK2,
       K3: cK3,
       K4: cK4,
-      total: b2Count + cK1 + cK2 + cK3 + cK4
+      relBT: countRelatedBTRows(kode),
+      total: cI + b2Count + cK1 + cK2 + cK3 + cK4
     };
 
     renderFocusBar(kode, counts);

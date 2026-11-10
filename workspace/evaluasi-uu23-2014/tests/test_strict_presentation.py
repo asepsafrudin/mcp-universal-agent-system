@@ -299,5 +299,18 @@ def test_peta_klaster_32_urusan_dan_xbanner(rendered):
     # P2: Rincian Batang Tubuh vs Lampiran Urusan pada Kelompok K4
     assert "9 Batang Tubuh · 34 Lampiran Urusan" in text
     assert "23 Batang Tubuh · 8 Lampiran Urusan" in text
+    # P4: Tautan silang Pasal Batang Tubuh terkait Urusan Konkuren
+    assert "data-related-urusan=" in text
+
+
+def test_p5_kanonisasi_atribut_strict_presentasi(rows):
+    assert all("urusan_kode" in r and r["urusan_kode"] for r in rows)
+    bt_rows = [r for r in rows if r["urusan_kode"] == "BT"]
+    lamp_rows = [r for r in rows if r["urusan_kode"] != "BT"]
+    assert len(bt_rows) == 372
+    assert len(lamp_rows) == 397
+    assert sum(1 for r in bt_rows if r.get("related_urusan")) == 143
+    assert sum(1 for r in lamp_rows if r.get("sub_urusan_kanonik")) == 234
+
 
 

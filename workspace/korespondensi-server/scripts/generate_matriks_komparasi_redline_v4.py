@@ -1333,6 +1333,9 @@ def kajian_no_cell(idx, row, prefix):
 
 def resolve_row_urusan(row, rec, canon_norm, bidang_map) -> str:
     """Kembalikan kode urusan ('A'..'FF' atau 'LINTAS') untuk baris lampiran/urusan, atau '' untuk Batang Tubuh."""
+    if row.get("urusan_kode"):
+        uk = str(row["urusan_kode"]).strip().upper()
+        return "" if uk == "BT" else uk
     sec = row.get("section")
     if sec == "II_REDLINE_LAMPIRAN":
         kode, _ = resolve_bidang(rec, canon_norm, bidang_map)
@@ -1371,6 +1374,21 @@ def resolve_row_urusan(row, rec, canon_norm, bidang_map) -> str:
         head = teks.split(" / ")[0].strip()
         kode, _ = resolve_bidang(rec, canon_norm, bidang_map)
         return canon_norm.get(norm_key(head)) or kode or "LINTAS"
+    return ""
+
+
+def resolve_related_urusan_bt(row, rec, canon_norm, bidang_map) -> str:
+    """Untuk baris Batang Tubuh ('BT'), kembalikan kode urusan konkuren terkait ('A'..'FF') bila ada."""
+    if row.get("related_urusan"):
+        return str(row["related_urusan"]).strip().upper()
+    if resolve_row_urusan(row, rec, canon_norm, bidang_map):
+        return ""
+    bv = norm_key(rec.get("bidang_urusan"))
+    bk = canon_norm.get(bv) or BIDANG_ALIAS.get(bv)
+    if not bk:
+        bk = infer_bidang_keyword(rec)
+    if bk and bk in bidang_map:
+        return bk
     return ""
 
 
@@ -1640,7 +1658,9 @@ def _render_kajian_subtable(items_with_idx, prefix, col4_label, content_fn, by_i
         rid = row["id_usulan"]
         rec = by_id[rid]
         u_kode = resolve_row_urusan(row, rec, canon_norm, bidang_map) or "BT"
-        lines.append(f'<tr id="{prefix}-{idx:03d}" data-urusan="{html.escape(u_kode)}">')
+        rel_u = resolve_related_urusan_bt(row, rec, canon_norm, bidang_map) if u_kode == "BT" else ""
+        rel_attr = f' data-related-urusan="{html.escape(rel_u)}"' if rel_u else ""
+        lines.append(f'<tr id="{prefix}-{idx:03d}" data-urusan="{html.escape(u_kode)}"{rel_attr}>')
         lines.append(f'<td class="k1-c1" data-label="No">'
                      f'<a id="{prefix}-{html.escape(rid)}"></a>'
                      f'{kajian_no_cell(idx, row, prefix)}</td>')
@@ -2427,10 +2447,12 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
             rid = row["id_usulan"]
             rec = by_id[rid]
             pasal = pasal_of[rid]
+            rel_u = resolve_related_urusan_bt(row, rec, canon_norm, bidang_map)
+            rel_attr = f" data-related-urusan='{html.escape(rel_u)}'" if rel_u else ""
             teks_asli = (md_naskah_cell(pasal_map.get(pasal, "*(Teks Pasal Tidak Ditemukan)*"), limit=600)
                          if pasal else "— *(tanpa pasal eksplisit)*")
             doc.append(
-                f"| **{idx}** | {_pasal_lokus_cell(row)}<a id='i-{rid}'></a><br>`[{rid}]` "
+                f"| **{idx}** | {_pasal_lokus_cell(row)}<a id='i-{rid}'{rel_attr}></a><br>`[{rid}]` "
                 f"| {teks_asli} | {action_label(rec.get('tipe_perubahan'))} "
                 f"| {link_refs(_norma_cell(row, rec), rec.get('dokumen_sumber'), rid, ref_targets)} "
                 f"| {verif_cell(rec, meta_map)} |")
