@@ -1324,6 +1324,251 @@ def kajian_no_cell(idx, row, prefix):
     return "".join(parts)
 
 
+def resolve_row_urusan(row, rec, canon_norm, bidang_map) -> str:
+    """Kembalikan kode urusan ('A'..'FF' atau 'LINTAS') untuk baris lampiran/urusan, atau '' untuk Batang Tubuh."""
+    sec = row.get("section")
+    if sec == "II_REDLINE_LAMPIRAN":
+        kode, _ = resolve_bidang(rec, canon_norm, bidang_map)
+        return kode or "LINTAS"
+    if sec == "K1_KAJIAN_EKSPLISIT":
+        lok = k1_lokus(rec, canon_norm, bidang_map)
+        if lok["status"] == "INFERENSI-BIDANG" and lok["kode"]:
+            return lok["kode"]
+        return "LINTAS"
+    p = k2_lokus_parts(row)
+    if sec == "K2_KAJIAN_PERMASALAHAN":
+        if p["jenis"] in ("pasal", "bab"):
+            return ""
+        teks = p["teks"].replace("\n", " ")
+        m = re.search(r"HURUF\s+([A-Z]{1,2})\b", teks, re.I)
+        if m:
+            return m.group(1).upper()
+        head = teks.split(" / ")[0].strip()
+        return canon_norm.get(norm_key(head)) or "LINTAS"
+    if sec == "K3_HARMONISASI_KLARIFIKASI":
+        if p["jenis"] not in ("bidang", "lampiran"):
+            return ""
+        teks = p["teks"].replace("\n", " ")
+        m = re.search(r"HURUF\s+([A-Z]{1,2})\b", teks, re.I)
+        if m:
+            return m.group(1).upper()
+        head = teks.split(" / ")[0].strip()
+        return canon_norm.get(norm_key(head)) or "LINTAS"
+    if sec == "K4_STATUS_TINDAK_LANJUT":
+        if p["jenis"] not in ("bidang", "lampiran", "lampiran-meta"):
+            return ""
+        teks = p["teks"].replace("\n", " ")
+        m = re.search(r"HURUF\s+([A-Z]{1,2})\b", teks, re.I)
+        if m:
+            return m.group(1).upper()
+        head = teks.split(" / ")[0].strip()
+        kode, _ = resolve_bidang(rec, canon_norm, bidang_map)
+        return canon_norm.get(norm_key(head)) or kode or "LINTAS"
+    return ""
+
+
+def build_urusan_matrix_stats(rows, by_id, canon_norm, bidang_map):
+    """Hitung sebaran 32 urusan konkuren + LINTAS di Bagian II dan K1–K4."""
+    sec_key_map = {
+        "II_REDLINE_LAMPIRAN": "II",
+        "K1_KAJIAN_EKSPLISIT": "K1",
+        "K2_KAJIAN_PERMASALAHAN": "K2",
+        "K3_HARMONISASI_KLARIFIKASI": "K3",
+        "K4_STATUS_TINDAK_LANJUT": "K4",
+    }
+    stats = {}
+    for kn in (1, 2, 3):
+        for h in KLASTER_REGISTRY[kn]["huruf_list"]:
+            stats[h] = {
+                "kode": h,
+                "klaster": kn,
+                "nama": KLASTER_REGISTRY[kn]["names"][h],
+                "II": 0, "K1": 0, "K2": 0, "K3": 0, "K4": 0, "total": 0,
+            }
+    stats["LINTAS"] = {
+        "kode": "LINTAS",
+        "klaster": 0,
+        "nama": "Lintas Bidang / Nomenklatur Baru",
+        "II": 0, "K1": 0, "K2": 0, "K3": 0, "K4": 0, "total": 0,
+    }
+    for r in rows:
+        sk = sec_key_map.get(r.get("section"))
+        if not sk:
+            continue
+        rec = by_id[r["id_usulan"]]
+        u = resolve_row_urusan(r, rec, canon_norm, bidang_map)
+        if not u:
+            continue
+        if u not in stats:
+            u = "LINTAS"
+        stats[u][sk] += 1
+        stats[u]["total"] += 1
+    return stats
+
+
+def render_urusan_nav_matrix(urusan_stats):
+    """Render tabel Peta Sebaran & Navigasi Interaktif 32 Urusan Konkuren (II vs K1–K4)."""
+    lines = [
+        '<div class="urusan-matrix-panel" id="peta-klaster-urusan">',
+        '<div class="um-header">',
+        '<div class="um-title-wrap">',
+        '<strong>🗺️ Peta Sebaran &amp; Navigasi Klaster 32 Urusan Konkuren (Bagian II vs K1–K4)</strong>',
+        '<span class="um-subtitle">Klik <b>Nama Urusan</b> atau tombol <b>🗂️ Klaster Terpadu</b> '
+        'untuk menyaring &amp; mengumpulkan seluruh materi urusan tersebut (II + K1 + K2 + K3 + K4) '
+        'di layar baca. Klik angka pada kolom Bagian untuk langsung melompat ke irisan bagian terkait.</span>',
+        '</div>',
+        '</div>',
+        '<table class="urusan-matrix-table">',
+        '<thead><tr>',
+        '<th scope="col">Kode</th>',
+        '<th scope="col">Nama Urusan Pemerintahan</th>',
+        '<th scope="col" title="Bagian II — Persandingan Norma Redline Lampiran">Bag. II<br><small>Redline</small></th>',
+        '<th scope="col" title="Bagian K1 — Kajian Naratif &amp; Pertimbangan Akademik">Bag. K1<br><small>Akademik</small></th>',
+        '<th scope="col" title="Bagian K2 — Inventarisasi Masalah &amp; Kewenangan Parsial">Bag. K2<br><small>Masalah</small></th>',
+        '<th scope="col" title="Bagian K3 — Harmonisasi Regulasi Sektoral">Bag. K3<br><small>Harmonisasi</small></th>',
+        '<th scope="col" title="Bagian K4 — Status Rekomendasi &amp; Tindak Lanjut">Bag. K4<br><small>Tindak Lanjut</small></th>',
+        '<th scope="col" title="Gabungan seluruh butir Urusan di Bagian II, K1, K2, K3, dan K4">Klaster Terpadu<br><small>(II + K1..K4)</small></th>',
+        '</tr></thead>',
+        '<tbody>',
+    ]
+
+    def _cell(h, sec_code, val, tot):
+        low = h.lower()
+        if val > 0:
+            href_map = {
+                "II": f"#huruf-{low}" if h != "LINTAS" else "#bagian-ii",
+                "K1": f"#k1-huruf-{low}" if h != "LINTAS" else "#k1-pasal",
+                "K2": f"#k2-huruf-{low}" if h != "LINTAS" else "#k2-kelompok-b",
+                "K3": f"#k3-huruf-{low}" if h != "LINTAS" else "#k3-huruf-lainnya",
+                "K4": "#bagian-k4-status-tindak-lanjut",
+            }
+            return (f'<a href="{href_map[sec_code]}" class="um-cell-btn um-sec-{sec_code.lower()}" '
+                    f'data-focus-urusan="{html.escape(h)}" data-jump-sec="{sec_code.lower()}" '
+                    f'title="Tampilkan {val} butir {sec_code} pada Urusan {html.escape(h)}">{val}</a>')
+        if sec_code == "II" and tot > 0 and h != "LINTAS":
+            return (f'<span class="um-zero-warn" '
+                    f'title="Nihil di Bagian II, namun terdapat {tot} butir usulan di K1–K4">0*</span>')
+        return '<span class="um-zero">—</span>'
+
+    grand = {"II": 0, "K1": 0, "K2": 0, "K3": 0, "K4": 0, "total": 0}
+    for kn in (1, 2, 3):
+        k_title = KLASTER_REGISTRY[kn]["title"]
+        lines.append(f'<tr class="um-group-row"><td colspan="8">{html.escape(k_title)}</td></tr>')
+        for h in KLASTER_REGISTRY[kn]["huruf_list"]:
+            st = urusan_stats[h]
+            nama = st["nama"]
+            tot = st["total"]
+            for k in grand:
+                grand[k] += st[k]
+            lines.append(f'<tr class="um-row" data-urusan-row="{html.escape(h)}">')
+            lines.append(f'<td class="um-c-kode"><span class="k1-kode">{html.escape(h)}</span></td>')
+            lines.append(
+                f'<td class="um-c-nama">'
+                f'<a href="#klaster-{h.lower()}" class="um-name-link" '
+                f'data-focus-urusan="{html.escape(h)}" data-urusan-nama="{html.escape(nama)}" '
+                f'title="Fokuskan tampilan ke seluruh {tot} butir Urusan {html.escape(nama)}">'
+                f'{html.escape(nama)}</a></td>'
+            )
+            for sc in ("II", "K1", "K2", "K3", "K4"):
+                lines.append(f'<td class="um-c-num">{_cell(h, sc, st[sc], tot)}</td>')
+            lines.append(
+                f'<td class="um-c-tot">'
+                f'<button type="button" class="um-cluster-btn" '
+                f'data-focus-urusan="{html.escape(h)}" data-urusan-nama="{html.escape(nama)}" '
+                f'title="Kumpulkan seluruh {tot} butir Urusan {html.escape(nama)} dalam 1 tampilan">'
+                f'🗂️ {tot} Butir ▸</button></td>'
+            )
+            lines.append('</tr>')
+
+    st_l = urusan_stats.get("LINTAS")
+    if st_l and st_l["total"] > 0:
+        for k in grand:
+            grand[k] += st_l[k]
+        tot_l = st_l["total"]
+        nama_l = st_l["nama"]
+        lines.append('<tr class="um-group-row"><td colspan="8">🌐 KLASTER LINTAS BIDANG &amp; NOMENKLATUR BARU</td></tr>')
+        lines.append('<tr class="um-row" data-urusan-row="LINTAS">')
+        lines.append('<td class="um-c-kode"><span class="k1-kode">LINTAS</span></td>')
+        lines.append(
+            f'<td class="um-c-nama">'
+            f'<a href="#klaster-lintas" class="um-name-link" '
+            f'data-focus-urusan="LINTAS" data-urusan-nama="{html.escape(nama_l)}">'
+            f'{html.escape(nama_l)}</a></td>'
+        )
+        for sc in ("II", "K1", "K2", "K3", "K4"):
+            lines.append(f'<td class="um-c-num">{_cell("LINTAS", sc, st_l[sc], tot_l)}</td>')
+        lines.append(
+            f'<td class="um-c-tot">'
+            f'<button type="button" class="um-cluster-btn" '
+            f'data-focus-urusan="LINTAS" data-urusan-nama="{html.escape(nama_l)}">'
+            f'🗂️ {tot_l} Butir ▸</button></td>'
+        )
+        lines.append('</tr>')
+
+    lines.append(
+        f'<tr class="um-total-row">'
+        f'<td colspan="2"><b>Total Materi Lampiran 32 Urusan Konkuren</b></td>'
+        f'<td class="um-c-num"><b>{grand["II"]}</b></td>'
+        f'<td class="um-c-num"><b>{grand["K1"]}</b></td>'
+        f'<td class="um-c-num"><b>{grand["K2"]}</b></td>'
+        f'<td class="um-c-num"><b>{grand["K3"]}</b></td>'
+        f'<td class="um-c-num"><b>{grand["K4"]}</b></td>'
+        f'<td class="um-c-tot"><b>{grand["total"]} Butir</b></td>'
+        f'</tr>'
+    )
+    lines += ['</tbody>', '</table>', '</div>']
+    return lines
+
+
+def render_urusan_xbanner(h, nama, st):
+    """Pita navigasi silang per urusan di bawah heading Huruf A–FF Bagian II."""
+    low = h.lower()
+    tot = st["total"]
+    pills = [
+        f'<span class="ux-pill ux-ii">📜 Bag. II Redline: <b>{st["II"]}</b></span>'
+    ]
+    if st["K1"]:
+        pills.append(
+            f'<a href="#k1-huruf-{low}" class="ux-pill ux-k1" '
+            f'data-focus-urusan="{html.escape(h)}" data-jump-sec="k1">'
+            f'🔎 K1 Kajian Akademik: <b>{st["K1"]}</b></a>'
+        )
+    if st["K2"]:
+        pills.append(
+            f'<a href="#k2-huruf-{low}" class="ux-pill ux-k2" '
+            f'data-focus-urusan="{html.escape(h)}" data-jump-sec="k2">'
+            f'📚 K2 Masalah/Parsial: <b>{st["K2"]}</b></a>'
+        )
+    if st["K3"]:
+        pills.append(
+            f'<a href="#k3-huruf-{low}" class="ux-pill ux-k3" '
+            f'data-focus-urusan="{html.escape(h)}" data-jump-sec="k3">'
+            f'⚖️ K3 Harmonisasi: <b>{st["K3"]}</b></a>'
+        )
+    if st["K4"]:
+        pills.append(
+            f'<a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" '
+            f'data-focus-urusan="{html.escape(h)}" data-jump-sec="k4">'
+            f'🗂️ K4 Tindak Lanjut: <b>{st["K4"]}</b></a>'
+        )
+    action_btn = ""
+    if tot > st["II"]:
+        action_btn = (
+            f'<button type="button" class="ux-focus-btn" '
+            f'data-focus-urusan="{html.escape(h)}" data-urusan-nama="{html.escape(nama)}">'
+            f'🗂️ Kumpulkan Semua Materi {html.escape(nama)} ({tot} Butir)</button>'
+        )
+    return (
+        f'<div class="urusan-xbanner" data-urusan="{html.escape(h)}">'
+        f'<div class="ux-left">'
+        f'<span class="ux-label">📌 Klaster Urusan {html.escape(h)} ({tot} Butir):</span> '
+        f'{"".join(pills)}'
+        f'</div>'
+        f'{action_btn}'
+        f'</div>'
+    )
+
+
 def _render_kajian_subtable(items_with_idx, prefix, col4_label, content_fn, by_id,
                             bidang_map, canon_norm, meta_map, pasal_map, bab_pasal, preamble=None):
     label = html.escape(col4_label)
@@ -1341,7 +1586,8 @@ def _render_kajian_subtable(items_with_idx, prefix, col4_label, content_fn, by_i
     for idx, row, parts in items_with_idx:
         rid = row["id_usulan"]
         rec = by_id[rid]
-        lines.append(f'<tr id="{prefix}-{idx:03d}">')
+        u_kode = resolve_row_urusan(row, rec, canon_norm, bidang_map) or "BT"
+        lines.append(f'<tr id="{prefix}-{idx:03d}" data-urusan="{html.escape(u_kode)}">')
         lines.append(f'<td class="k1-c1" data-label="No">'
                      f'<a id="{prefix}-{html.escape(rid)}"></a>'
                      f'{kajian_no_cell(idx, row, prefix)}</td>')
@@ -1821,7 +2067,8 @@ def _render_k1_subtable(items_with_idx, by_id, bidang_map, canon_norm, meta_map)
     ]
     for idx, row, lokus, rec in items_with_idx:
         rid = row["id_usulan"]
-        lines.append(f'<tr id="k1-{idx:03d}">')
+        u_kode = lokus["kode"] if (lokus["status"] == "INFERENSI-BIDANG" and lokus["kode"]) else "LINTAS"
+        lines.append(f'<tr id="k1-{idx:03d}" data-urusan="{html.escape(u_kode)}">')
         lines.append(f'<td class="k1-c1" data-label="No">'
                      f'<a id="k1-{html.escape(rid)}"></a>{k1_no_cell(idx, row)}</td>')
         lines.append(f'<td class="k1-c2" data-label="Lokus Usulan">'
@@ -2128,6 +2375,7 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
         method_by_id[row["id_usulan"]] = method
         lampiran[kode or ""].append(row)
     n_lamp_unmapped = len(lampiran.get("", []))
+    urusan_stats = build_urusan_matrix_stats(rows, by_id, canon_norm, bidang_map)
 
     doc.append("## <a id='bagian-ii'></a>📑 BAGIAN II — PERSANDINGAN PEMBAGIAN URUSAN PEMERINTAHAN (32 URUSAN KONKUREN)")
     doc.append("")
@@ -2145,15 +2393,11 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
     doc.append("")
     doc.append("### 📌 Navigasi Cepat Daftar Urusan")
     doc.append("")
-    for k_num in [1, 2, 3]:
-        for h in KLASTER_REGISTRY[k_num]["huruf_list"]:
-            cnt = len(lampiran.get(h, []))
-            if cnt:
-                doc.append(f"- [**Huruf {h} — {KLASTER_REGISTRY[k_num]['names'][h]}**]"
-                           f"(#huruf-{h.lower()}) `({cnt} butir)`")
+    doc.extend(render_urusan_nav_matrix(urusan_stats))
+    doc.append("")
     if n_lamp_unmapped:
         doc.append(f"- [**⚠️ Belum Terpetakan ke 32 Urusan**](#bidang-baru) `({n_lamp_unmapped} butir)`")
-    doc.append("")
+        doc.append("")
     doc.append("---")
     doc.append("")
 
@@ -2163,15 +2407,33 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
         for h in KLASTER_REGISTRY[k_num]["huruf_list"]:
             items = lampiran.get(h, [])
             nama = KLASTER_REGISTRY[k_num]["names"][h]
+            u_st = urusan_stats[h]
             if not items:
                 doc.append(f"#### <a id='huruf-{h.lower()}'></a>Huruf {h}. Urusan Pemerintahan "
                            f"Bidang {nama}")
-                doc.append("*Status: Nihil usulan perubahan (ketentuan naskah asli tetap "
-                           "dipertahankan).*")
+                doc.append("")
+                doc.append(render_urusan_xbanner(h, nama, u_st))
+                doc.append("")
+                if u_st["total"] > 0:
+                    rincian_k = ", ".join(
+                        f"**{sc}: {u_st[sc]} butir**"
+                        for sc in ("K1", "K2", "K3", "K4") if u_st[sc] > 0
+                    )
+                    doc.append(
+                        f"*Status Bagian II: Nihil rumusan redline tripartit pada Bagian II, "
+                        f"namun terdapat **{u_st['total']} butir usulan aktif Bidang {nama}** "
+                        f"pada Klaster Telaah Yuridis ({rincian_k}). Gunakan tombol "
+                        f"**\"🗂️ Kumpulkan Semua Materi {nama}\"** di atas untuk menampilkannya secara terpadu.*"
+                    )
+                else:
+                    doc.append("*Status: Nihil usulan perubahan (ketentuan naskah asli tetap "
+                               "dipertahankan).*")
                 doc.append("")
                 continue
             doc.append(f"#### <a id='huruf-{h.lower()}'></a>Huruf {h}. Urusan Pemerintahan "
                        f"Bidang {nama} `({len(items)} Butir Usulan)`")
+            doc.append("")
+            doc.append(render_urusan_xbanner(h, nama, u_st))
             doc.append("")
             doc.append("| No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | "
                        "Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |")
@@ -2380,6 +2642,7 @@ def render_strict(records, pasal_map, bidang_map, canon_norm, sub2kode, meta_map
         "reasons": dict(Counter(r.get("alasan") for r in rows).most_common()),
         "method": dict(Counter(method_by_id.values())),
         "kualitas": {"i_ii_cue_rekomendasi": len(cue_ids), "ids": cue_ids},
+        "urusan_matrix": urusan_stats,
     }
     return doc, stats
 

@@ -31,7 +31,7 @@ _MCP_SCRIPTS = Path("/home/aseps/MCP/scripts")
 if str(_MCP_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_MCP_SCRIPTS))
 
-import netralisasi_tautan
+import netralisasi_tautan  # noqa: E402
 
 SRC_MD = "/home/aseps/MCP/workspace/korespondensi-server/docs/matriks-komparasi-perubahan-uu23-redline.md"
 OUT_HTML = "/home/aseps/MCP/storage/reports/matriks-komparasi-perubahan-uu23-redline.html"
@@ -202,6 +202,103 @@ TEMPLATE = """<!DOCTYPE html>
        width:42px;height:42px;font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;z-index:40}
   #totop.show{display:block}
   .hidden{display:none !important}
+  .uf-hide{display:none !important}
+  /* Tombol Peta 32 Urusan di Topbar */
+  .peta-top-btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:7px;
+       padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;
+       align-items:center;gap:6px;white-space:nowrap;transition:all .15s ease;box-shadow:0 1px 4px rgba(27,73,101,.18)}
+  .peta-top-btn:hover{background:#12354a;border-color:#12354a}
+  /* Panel Peta Sebaran & Navigasi Klaster 32 Urusan */
+  .urusan-matrix-panel{background:var(--panel);border:2px solid var(--brand-soft);border-radius:10px;
+       padding:14px 16px;margin:14px 0 22px;box-shadow:0 2px 10px rgba(27,73,101,.05)}
+  .um-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .um-title-wrap strong{display:block;font-size:14.5px;color:var(--brand);margin-bottom:4px}
+  .um-subtitle{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+  .urusan-matrix-panel .tablewrap{margin:8px 0 0;border-radius:8px;max-height:560px;overflow-y:auto}
+  .urusan-matrix-table{width:100%;border-collapse:collapse;font-size:12px}
+  .urusan-matrix-table thead th{position:sticky;top:0;z-index:8;background:#e5eef5;color:var(--brand);
+       text-align:center;padding:7px 6px;font-size:11.5px;line-height:1.25;border:1px solid #cfdbe6}
+  .urusan-matrix-table thead th:nth-child(2){text-align:left;min-width:210px}
+  .urusan-matrix-table thead th small{font-weight:500;color:var(--muted);font-size:10px}
+  .urusan-matrix-table td{padding:5px 7px;border:1px solid var(--line);vertical-align:middle}
+  .um-group-row td{background:#f0f5f9 !important;color:var(--brand);font-weight:700;font-size:11.5px;
+       text-align:left !important;padding:6px 10px;letter-spacing:.01em}
+  .um-row:hover td{background:#f3f8fc !important}
+  .um-row.um-active td{background:#fff8e6 !important;border-top:1.5px solid #d9822b;border-bottom:1.5px solid #d9822b}
+  .um-c-kode{text-align:center;width:54px}
+  .um-c-nama{text-align:left;font-weight:600}
+  .um-name-link{color:var(--ink) !important;text-decoration:none;display:block;padding:2px 0}
+  .um-name-link:hover{color:var(--brand) !important;text-decoration:underline}
+  .um-c-num{text-align:center;width:72px;font-variant-numeric:tabular-nums}
+  .um-c-tot{text-align:center;width:128px;white-space:nowrap}
+  .um-cell-btn{display:inline-block;min-width:30px;padding:2px 7px;border-radius:999px;font-weight:700;
+       font-size:11.5px;text-decoration:none !important;transition:transform .12s ease,box-shadow .12s ease}
+  .um-cell-btn:hover{transform:translateY(-1px);box-shadow:0 2px 5px rgba(0,0,0,.12)}
+  .um-sec-ii{background:#e3f2fd;color:#0d47a1;border:1px solid #bbdefb}
+  .um-sec-k1{background:#fff3e0;color:#b25000;border:1px solid #ffe0b2}
+  .um-sec-k2{background:#fce4ec;color:#ad1457;border:1px solid #f8bbd0}
+  .um-sec-k3{background:#e8f5e9;color:#1b5e20;border:1px solid #c8e6c9}
+  .um-sec-k4{background:#f3e5f5;color:#4a148c;border:1px solid #e1bee7}
+  .um-zero{color:#c0c7d1;font-size:11px}
+  .um-zero-warn{display:inline-block;background:#fff3cd;color:#8a5a00;border:1px solid #f0d9b5;
+       border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;cursor:help}
+  .um-cluster-btn{background:var(--brand-soft);color:var(--brand);border:1px solid #c2d6e5;
+       border-radius:6px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;
+       transition:all .15s ease;white-space:nowrap}
+  .um-cluster-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .um-total-row td{background:#e8f0f5 !important;color:var(--brand);font-size:12px;border-top:2px solid var(--brand)}
+  /* Cross-Link Banner di bawah Heading Huruf A-FF Bagian II */
+  .urusan-xbanner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+       background:#f8fafd;border:1px solid #d5e2ed;border-left:4px solid var(--brand);
+       border-radius:6px;padding:7px 11px;margin:8px 0 12px;font-size:12px}
+  .ux-left{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .ux-label{font-weight:700;color:var(--brand);margin-right:2px}
+  .ux-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+       font-size:11.5px;text-decoration:none !important;border:1px solid var(--line)}
+  .ux-ii{background:#e3f2fd;color:#0d47a1;border-color:#bbdefb}
+  .ux-k1{background:#fff3e0;color:#b25000;border-color:#ffe0b2}
+  .ux-k2{background:#fce4ec;color:#ad1457;border-color:#f8bbd0}
+  .ux-k3{background:#e8f5e9;color:#1b5e20;border-color:#c8e6c9}
+  .ux-k4{background:#f3e5f5;color:#4a148c;border-color:#e1bee7}
+  a.ux-pill:hover{filter:brightness(.95);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .ux-focus-btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:6px;
+       padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s ease}
+  .ux-focus-btn:hover{background:#12354a}
+  /* Sticky Focus Bar saat Mode Fokus Klaster Urusan Aktif */
+  .uf-bar{position:sticky;top:52px;z-index:25;background:#fff9eb;border:2px solid #e0a800;
+       border-radius:10px;padding:10px 14px;margin:0 0 18px;box-shadow:0 6px 18px rgba(0,0,0,.1);
+       display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .uf-info{display:flex;flex-direction:column;gap:4px;min-width:240px}
+  .uf-title{font-size:13.5px;font-weight:700;color:#5c3c00;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .uf-badge{background:var(--brand);color:#fff;padding:1px 8px;border-radius:999px;font-size:11.5px}
+  .uf-sub{font-size:11.5px;color:#6b531c}
+  .uf-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+  .uf-jump-btn{background:#fff;color:var(--brand);border:1px solid #d4c08b;border-radius:6px;
+       padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer;text-decoration:none !important;
+       transition:all .15s ease}
+  .uf-jump-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .uf-jump-btn.uf-empty{opacity:.45;cursor: default;pointer-events:none}
+  .uf-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .uf-peta-btn{background:#fff;color:var(--brand);border:1px solid var(--brand);border-radius:6px;
+       padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .uf-peta-btn:hover{background:var(--brand-soft)}
+  .uf-reset-btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;
+       padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(193,18,31,.25)}
+  .uf-reset-btn:hover{background:#9b0e18}
+  /* Modal Peta 32 Urusan */
+  .um-modal-backdrop{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);
+       display:flex;align-items:center;justify-content:center;padding:20px}
+  .um-modal{background:var(--panel);border-radius:12px;max-width:1180px;width:100%;max-height:88vh;
+       display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,.28);overflow:hidden}
+  .um-modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;
+       background:var(--brand);color:#fff}
+  .um-modal-head strong{font-size:14.5px}
+  .um-modal-close{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);
+       border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .um-modal-close:hover{background:rgba(255,255,255,.28)}
+  .um-modal-body{padding:14px 18px;overflow-y:auto;flex:1}
+  .um-modal-body .urusan-matrix-panel{margin:0;border:0;padding:0;box-shadow:none}
+  .um-modal-body .urusan-matrix-panel .tablewrap{max-height:68vh}
   @media (max-width:1180px){
     .k1-table{min-width:0;width:100%;table-layout:auto}
     .k1-table thead{display:none}
@@ -238,6 +335,7 @@ TEMPLATE = """<!DOCTYPE html>
   <h1>Naskah Persandingan Materi Muatan UU No. 23 Tahun 2014 dan Harmonisasi Norma</h1>
   <span class="meta">__META__</span>
   <span class="grow"></span>
+  <button type="button" id="btn-open-peta" class="peta-top-btn" title="Buka Peta Sebaran &amp; Navigasi Klaster 32 Urusan Konkuren">🗺️ Peta 32 Urusan</button>
   <label class="search">
     <input id="q" type="search" placeholder="Cari pasal / sub-urusan / instansi / kata kunci…">
     <span class="count" id="count"></span>
@@ -261,24 +359,38 @@ TEMPLATE = """<!DOCTYPE html>
 __TOC__
     </div>
   </nav>
-  <main id="doc">__BODY____FOOTER__</main>
+  <main id="doc"><div id="urusan-focus-bar" class="uf-bar uf-hide" role="region" aria-label="Filter Klaster Urusan Aktif"></div>__BODY____FOOTER__</main>
+</div>
+<div id="um-modal-backdrop" class="um-modal-backdrop uf-hide" role="dialog" aria-modal="true" aria-label="Peta Sebaran 32 Urusan Konkuren">
+  <div class="um-modal">
+    <div class="um-modal-head">
+      <strong>🗺️ Pilih Klaster Urusan Pemerintahan (Bagian II &amp; K1–K4)</strong>
+      <button type="button" id="um-modal-close" class="um-modal-close">✕ Tutup (Esc)</button>
+    </div>
+    <div id="um-modal-body" class="um-modal-body"></div>
+  </div>
 </div>
 <button id="totop" title="Ke atas">↑</button>
 <script>
 (function(){
   var q=document.getElementById('q'), count=document.getElementById('count');
-  var rows=[].slice.call(document.querySelectorAll('table tbody tr'));
-  var tables=[].slice.call(document.querySelectorAll('table'));
+  var rows=[].slice.call(document.querySelectorAll('main#doc table:not(.urusan-matrix-table) tbody tr'));
+  var tables=[].slice.call(document.querySelectorAll('main#doc table:not(.urusan-matrix-table)'));
   function filter(){
     var s=(q.value||'').trim().toLowerCase(); var shown=0;
     rows.forEach(function(tr){
+      if(tr.classList.contains('uf-hide')){
+        tr.classList.remove('hidden');
+        return;
+      }
       var hit = !s || tr.innerText.toLowerCase().indexOf(s)>-1;
       tr.classList.toggle('hidden', !hit); if(hit) shown++;
     });
     tables.forEach(function(t){
-      var vis=t.querySelectorAll('tbody tr:not(.hidden)').length;
       var wrap=t.closest('.tablewrap');
-      if(wrap) wrap.classList.toggle('hidden', s && vis===0);
+      if(!wrap || wrap.classList.contains('uf-hide')) return;
+      var vis=t.querySelectorAll('tbody tr:not(.hidden):not(.uf-hide)').length;
+      wrap.classList.toggle('hidden', !!s && vis===0);
     });
     count.textContent = s ? (shown+' baris cocok') : '';
   }
@@ -288,6 +400,382 @@ __TOC__
       e.preventDefault();q.focus();
     }
   });
+
+  // =========================================================================
+  // Klaster Urusan In-Place Focus Engine (Perilaku 1: Bagian II + K1..K4)
+  // =========================================================================
+  var docMain = document.getElementById('doc');
+  var ufBar = document.getElementById('urusan-focus-bar');
+  var modalBackdrop = document.getElementById('um-modal-backdrop');
+  var modalBody = document.getElementById('um-modal-body');
+  var modalClose = document.getElementById('um-modal-close');
+  var btnOpenPeta = document.getElementById('btn-open-peta');
+  var activeUrusan = null;
+  var urusanMeta = {};
+
+  // Ekstrak metadata statistik 32 urusan (+ LINTAS) dari tabel peta
+  document.querySelectorAll('#peta-klaster-urusan tr.um-row').forEach(function(tr){
+    var kd = tr.getAttribute('data-urusan-row');
+    if(!kd) return;
+    var link = tr.querySelector('.um-name-link');
+    var nama = link ? (link.getAttribute('data-urusan-nama') || link.textContent.trim()) : kd;
+    var nums = tr.querySelectorAll('td.um-c-num');
+    function parseCnt(td){
+      if(!td) return 0;
+      var b = td.querySelector('.um-cell-btn');
+      return b ? (parseInt(b.textContent.trim(), 10) || 0) : 0;
+    }
+    var cII = parseCnt(nums[0]), cK1 = parseCnt(nums[1]), cK2 = parseCnt(nums[2]),
+        cK3 = parseCnt(nums[3]), cK4 = parseCnt(nums[4]);
+    urusanMeta[kd] = {
+      kode: kd,
+      nama: nama,
+      II: cII, K1: cK1, K2: cK2, K3: cK3, K4: cK4,
+      total: cII + cK1 + cK2 + cK3 + cK4
+    };
+  });
+
+  // Tandai struktur DOM pada main#doc per seksi & per urusan di Bagian II
+  var curSec = 'intro';
+  var curB2Urusan = null;
+  var curB2KlasterH3 = null;
+  var b2KlasterMap = [];
+  var children = [].slice.call(docMain.children);
+  children.forEach(function(el){
+    if(el.id === 'urusan-focus-bar' || el.id === 'jejak') return;
+    if(el.tagName === 'H1'){
+      el.setAttribute('data-uf-sec', 'intro');
+      return;
+    }
+    if(el.tagName === 'H2'){
+      var h2txt = el.textContent || '';
+      if(el.querySelector('#bagian-i') || el.id === 'bagian-i') curSec = 'bagian-i';
+      else if(el.querySelector('#bagian-ii') || el.id === 'bagian-ii') curSec = 'bagian-ii';
+      else if(el.querySelector('#k1') || el.id.indexOf('bagian-k1') > -1) curSec = 'k1';
+      else if(el.querySelector('#k2') || el.id.indexOf('bagian-k2') > -1) curSec = 'k2';
+      else if(el.querySelector('#k3') || el.id.indexOf('bagian-k3') > -1) curSec = 'k3';
+      else if(el.querySelector('#k4') || el.id.indexOf('bagian-k4') > -1) curSec = 'k4';
+      else if(h2txt.indexOf('Konsolidasi Inventarisasi') > -1) curSec = 'rekonsiliasi';
+      else curSec = 'intro';
+      curB2Urusan = null;
+      curB2KlasterH3 = null;
+      el.setAttribute('data-uf-sec', curSec);
+      return;
+    }
+    el.setAttribute('data-uf-sec', curSec);
+    if(curSec === 'bagian-ii'){
+      if(el.tagName === 'H3'){
+        curB2Urusan = null;
+        if((el.textContent || '').indexOf('KLASTER ') > -1){
+          curB2KlasterH3 = {el: el, urusanSet: {}};
+          b2KlasterMap.push(curB2KlasterH3);
+          el.setAttribute('data-uf-b2-role', 'klaster-h3');
+        } else {
+          curB2KlasterH3 = null;
+          el.setAttribute('data-uf-b2-role', 'nav-h3');
+        }
+        return;
+      }
+      if(el.tagName === 'H4'){
+        var aHuruf = el.querySelector('a[id^="huruf-"]');
+        var mId = aHuruf ? aHuruf.id : (el.id || '');
+        var m = mId.match(/^huruf-([a-z]+)$/i);
+        if(m){
+          curB2Urusan = m[1].toUpperCase();
+          el.setAttribute('data-uf-b2-urusan', curB2Urusan);
+          if(curB2KlasterH3) curB2KlasterH3.urusanSet[curB2Urusan] = true;
+        }
+        return;
+      }
+      if(el.tagName === 'HR'){
+        curB2Urusan = null;
+        el.setAttribute('data-uf-b2-role', 'hr');
+        return;
+      }
+      if(curB2Urusan){
+        el.setAttribute('data-uf-b2-urusan', curB2Urusan);
+        if(el.classList.contains('tablewrap')){
+          el.querySelectorAll('tbody tr').forEach(function(tr){
+            tr.setAttribute('data-urusan', curB2Urusan);
+          });
+        }
+      } else {
+        el.setAttribute('data-uf-b2-role', 'intro');
+      }
+    }
+  });
+
+  function updateSectionVisibilityForK(secName, kode){
+    var secEls = children.filter(function(el){
+      return el.getAttribute('data-uf-sec') === secName && el.id !== 'urusan-focus-bar' && el.id !== 'jejak';
+    });
+    if(!secEls.length) return 0;
+    var totalMatchedRows = 0;
+
+    // 1. Saring baris tr dan .tablewrap di seksi ini
+    secEls.forEach(function(el){
+      if(el.classList.contains('tablewrap')){
+        var trs = [].slice.call(el.querySelectorAll('tbody tr'));
+        var visCount = 0;
+        trs.forEach(function(tr){
+          var u = tr.getAttribute('data-urusan') || '';
+          var match = (u === kode);
+          tr.classList.toggle('uf-hide', !match);
+          if(match) visCount++;
+        });
+        el.classList.toggle('uf-hide', visCount === 0);
+        totalMatchedRows += visCount;
+      }
+    });
+
+    // Jika seksi ini sama sekali tidak punya baris untuk urusan `kode`, sembunyikan seluruh seksi
+    if(totalMatchedRows === 0){
+      secEls.forEach(function(el){ el.classList.add('uf-hide'); });
+      return 0;
+    }
+
+    // 2. Sembunyikan elemen pengantar/navigasi/blockquote/hr/p di seksi K1..K4 saat mode fokus
+    secEls.forEach(function(el){
+      if(el.tagName === 'H2'){
+        el.classList.remove('uf-hide');
+      } else if(el.tagName === 'H3' || el.tagName === 'H4'){
+        el.classList.add('uf-hide');
+      } else if(!el.classList.contains('tablewrap')){
+        el.classList.add('uf-hide');
+      }
+    });
+
+    // 3. Tampilkan H3 dan H4 yang membawahi .tablewrap yang terlihat
+    var curH3 = null, curH4 = null;
+    secEls.forEach(function(el){
+      if(el.tagName === 'H3'){ curH3 = el; curH4 = null; }
+      else if(el.tagName === 'H4'){ curH4 = el; }
+      else if(el.classList.contains('tablewrap') && !el.classList.contains('uf-hide')){
+        if(curH3) curH3.classList.remove('uf-hide');
+        if(curH4) curH4.classList.remove('uf-hide');
+      }
+    });
+    return totalMatchedRows;
+  }
+
+  function renderFocusBar(kode, counts){
+    var meta = urusanMeta[kode] || {kode: kode, nama: kode, II: counts.II, K1: counts.K1, K2: counts.K2, K3: counts.K3, K4: counts.K4, total: counts.total};
+    var titleLabel = (kode === 'LINTAS')
+      ? '🌐 Klaster Lintas Bidang & Nomenklatur Baru'
+      : ('📌 Mode Fokus Klaster Urusan — Huruf ' + kode + ': Bidang ' + meta.nama);
+
+    function jumpBtn(secKey, label, cnt){
+      var cls = 'uf-jump-btn' + (cnt > 0 ? '' : ' uf-empty');
+      return '<button type="button" class="' + cls + '" data-uf-scroll="' + secKey + '">' + label + ': <b>' + cnt + '</b></button>';
+    }
+
+    ufBar.innerHTML =
+      '<div class="uf-info">' +
+        '<div class="uf-title">' +
+          '<span>' + titleLabel + '</span>' +
+          '<span class="uf-badge">' + counts.total + ' Butir Terkumpul</span>' +
+        '</div>' +
+        '<div class="uf-sub">Menampilkan secara berurutan seluruh materi urusan ini dari <b>Bagian II (Redline)</b> hingga <b>Klaster K1, K2, K3, dan K4</b> dalam satu halaman.</div>' +
+      '</div>' +
+      '<div class="uf-jumps">' +
+        jumpBtn('bagian-ii', '📜 Bag. II', counts.II) +
+        jumpBtn('k1', '🔎 Bag. K1', counts.K1) +
+        jumpBtn('k2', '📚 Bag. K2', counts.K2) +
+        jumpBtn('k3', '⚖️ Bag. K3', counts.K3) +
+        jumpBtn('k4', '🗂️ Bag. K4', counts.K4) +
+      '</div>' +
+      '<div class="uf-actions">' +
+        '<button type="button" class="uf-peta-btn" id="uf-btn-peta">🗺️ Ganti Urusan</button>' +
+        '<button type="button" class="uf-reset-btn" id="uf-btn-reset">✕ Tampilkan Seluruh Naskah (Esc)</button>' +
+      '</div>';
+    ufBar.classList.remove('uf-hide');
+
+    var btnReset = document.getElementById('uf-btn-reset');
+    if(btnReset) btnReset.addEventListener('click', function(){ clearUrusanFocus(true); });
+    var btnPeta = document.getElementById('uf-btn-peta');
+    if(btnPeta) btnPeta.addEventListener('click', openPetaModal);
+
+    ufBar.querySelectorAll('[data-uf-scroll]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var targetSec = btn.getAttribute('data-uf-scroll');
+        scrollToFocusedSection(targetSec);
+      });
+    });
+  }
+
+  function scrollToFocusedSection(secKey){
+    var targetEl = null;
+    if(secKey === 'ii' || secKey === 'bagian-ii'){
+      targetEl = docMain.querySelector('h2[data-uf-sec="bagian-ii"]:not(.uf-hide)');
+    } else if(secKey === 'k1' || secKey === 'k2' || secKey === 'k3' || secKey === 'k4'){
+      targetEl = docMain.querySelector('h2[data-uf-sec="' + secKey + '"]:not(.uf-hide)');
+    }
+    if(targetEl){
+      targetEl.scrollIntoView({behavior: 'smooth', block: 'start'});
+    } else {
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  }
+
+  function highlightActiveRowInMatrices(kode){
+    document.querySelectorAll('tr.um-row').forEach(function(tr){
+      tr.classList.toggle('um-active', !!kode && tr.getAttribute('data-urusan-row') === kode);
+    });
+  }
+
+  function setUrusanFocus(kode, jumpSec){
+    if(!kode) return;
+    kode = kode.toUpperCase();
+    activeUrusan = kode;
+    closePetaModal();
+
+    // 1. Sembunyikan seksi non-urusan (intro, rekonsiliasi, bagian-i)
+    children.forEach(function(el){
+      var sec = el.getAttribute('data-uf-sec');
+      if(sec === 'intro' || sec === 'rekonsiliasi' || sec === 'bagian-i'){
+        el.classList.add('uf-hide');
+      }
+    });
+
+    // 2. Saring Bagian II
+    var b2Count = 0;
+    children.forEach(function(el){
+      if(el.getAttribute('data-uf-sec') !== 'bagian-ii') return;
+      if(el.tagName === 'H2'){
+        el.classList.toggle('uf-hide', kode === 'LINTAS');
+        return;
+      }
+      var u = el.getAttribute('data-uf-b2-urusan');
+      if(u){
+        var match = (u === kode);
+        el.classList.toggle('uf-hide', !match);
+        if(el.classList.contains('tablewrap')){
+          el.querySelectorAll('tbody tr').forEach(function(tr){
+            tr.classList.toggle('uf-hide', !match);
+            if(match) b2Count++;
+          });
+        }
+      } else {
+        el.classList.add('uf-hide');
+      }
+    });
+    b2KlasterMap.forEach(function(kObj){
+      kObj.el.classList.toggle('uf-hide', !kObj.urusanSet[kode]);
+    });
+
+    // 3. Saring Bagian K1, K2, K3, K4
+    var cK1 = updateSectionVisibilityForK('k1', kode);
+    var cK2 = updateSectionVisibilityForK('k2', kode);
+    var cK3 = updateSectionVisibilityForK('k3', kode);
+    var cK4 = updateSectionVisibilityForK('k4', kode);
+
+    var counts = {
+      II: b2Count,
+      K1: cK1,
+      K2: cK2,
+      K3: cK3,
+      K4: cK4,
+      total: b2Count + cK1 + cK2 + cK3 + cK4
+    };
+
+    renderFocusBar(kode, counts);
+    highlightActiveRowInMatrices(kode);
+    filter(); // sinkronkan dengan kotak pencarian kata kunci bila ada
+
+    try {
+      history.replaceState(null, '', '#klaster-' + kode.toLowerCase());
+    } catch(err){}
+
+    if(jumpSec && jumpSec !== 'ii' && jumpSec !== 'bagian-ii'){
+      setTimeout(function(){ scrollToFocusedSection(jumpSec); }, 40);
+    } else {
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  }
+
+  function clearUrusanFocus(scrollToMatrix){
+    if(!activeUrusan) return;
+    activeUrusan = null;
+    ufBar.classList.add('uf-hide');
+    ufBar.innerHTML = '';
+
+    docMain.querySelectorAll('.uf-hide').forEach(function(el){
+      if(el.id !== 'urusan-focus-bar'){
+        el.classList.remove('uf-hide');
+      }
+    });
+    highlightActiveRowInMatrices(null);
+    filter();
+
+    try {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    } catch(err){}
+
+    if(scrollToMatrix){
+      var peta = document.getElementById('peta-klaster-urusan');
+      if(peta) peta.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+  }
+
+  function openPetaModal(){
+    if(!modalBackdrop || !modalBody) return;
+    var srcPanel = document.getElementById('peta-klaster-urusan');
+    if(srcPanel && !modalBody.children.length){
+      var clone = srcPanel.cloneNode(true);
+      clone.id = 'peta-klaster-urusan-modal';
+      modalBody.appendChild(clone);
+    }
+    highlightActiveRowInMatrices(activeUrusan);
+    modalBackdrop.classList.remove('uf-hide');
+  }
+
+  function closePetaModal(){
+    if(modalBackdrop) modalBackdrop.classList.add('uf-hide');
+  }
+
+  if(btnOpenPeta) btnOpenPeta.addEventListener('click', openPetaModal);
+  if(modalClose) modalClose.addEventListener('click', closePetaModal);
+  if(modalBackdrop){
+    modalBackdrop.addEventListener('click', function(e){
+      if(e.target === modalBackdrop) closePetaModal();
+    });
+  }
+
+  // Delegasi klik pada semua tombol/tautan [data-focus-urusan] (baik di halaman maupun di modal)
+  document.addEventListener('click', function(e){
+    var trigger = e.target.closest ? e.target.closest('[data-focus-urusan]') : null;
+    if(!trigger) return;
+    var kode = trigger.getAttribute('data-focus-urusan');
+    if(!kode) return;
+    e.preventDefault();
+    var jumpSec = trigger.getAttribute('data-jump-sec') || 'ii';
+    setUrusanFocus(kode, jumpSec);
+  });
+
+  // Bila pengguna mengklik tautan navigasi TOC di sidebar kiri saat mode fokus aktif,
+  // otomatis tampilkan kembali seluruh naskah agar target heading tidak tersembunyi.
+  document.querySelectorAll('nav#toc a').forEach(function(a){
+    a.addEventListener('click', function(){
+      if(activeUrusan) clearUrusanFocus(false);
+    });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if(modalBackdrop && !modalBackdrop.classList.contains('uf-hide')){
+        closePetaModal();
+      } else if(activeUrusan){
+        clearUrusanFocus(false);
+      }
+    }
+  });
+
+  // Dukungan deep-link URL hash #klaster-{kode} saat halaman dibuka
+  var initHash = decodeURIComponent((location.hash || '').slice(1));
+  var mKlaster = initHash.match(/^klaster-([a-z]+)$/i);
+  if(mKlaster){
+    setTimeout(function(){ setUrusanFocus(mKlaster[1].toUpperCase(), 'ii'); }, 50);
+  }
 
   // TOC Hierarchical Collapsible Engine
   var tocBranches=[].slice.call(document.querySelectorAll('nav#toc .toc-branch'));
