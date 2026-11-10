@@ -177,3 +177,4 @@ class NspkWriteGate:
             "user_role": user_role.value,
             "user_id": user_id
         }
+

@@ -66,3 +66,4 @@ Pertanyaan mendasar: *Apakah agen hanya bekerja di belakang layar (Back-Office) 
 2. **Fase Pasca-Rilis (Controlled Front-Office Q&A)**:
    - Agen penanya (*Inquiry Agent*) baru dibuka setelah terdapat minimal satu dataset resmi yang **berstatus `DITETAPKAN`**.
    - **Guardrail Keras**: Agen penanya hanya boleh mencari dan menjawab dari naskah berstatus `DITETAPKAN`, dengan pembatasan *temperature = 0.0*, kewajiban menyertakan kutipan nomor pasal, dan pencatatan riwayat percakapan (*audit trail*) untuk mendeteksi anomali.
+
