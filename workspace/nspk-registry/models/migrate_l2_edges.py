@@ -46,7 +46,10 @@ CREATE INDEX IF NOT EXISTS idx_edge_validasi ON nspk_edge_relasi(status_validasi
 CREATE INDEX IF NOT EXISTS idx_edge_rilis ON nspk_edge_relasi(nomor_rilis_dataset);
 
 -- 2. Lapisan L3: View Penurunan Kuadran K-1 s.d. K-4 secara Dinamis (Derived View)
-CREATE OR REPLACE VIEW vw_nspk_kuadran_derived AS
+DROP VIEW IF EXISTS vw_nspk_kuadran_derived CASCADE;
+DROP VIEW IF EXISTS vw_nspk_indikator_urusan CASCADE;
+
+CREATE VIEW vw_nspk_kuadran_derived AS
 SELECT 
     r.id AS regulasi_id,
     r.nomor,
@@ -58,34 +61,42 @@ SELECT
     COUNT(CASE WHEN e.tipe_relasi IN ('MENGGESER_FORMAL', 'MENGGESER_FUNGSIONAL') THEN 1 END) AS count_menggeser,
     COUNT(CASE WHEN e.tipe_relasi = 'MEMBEBANI' THEN 1 END) AS count_membebani,
     COUNT(CASE WHEN e.tipe_relasi = 'MENGAMANATKAN' THEN 1 END) AS count_mengamanatkan,
+    COUNT(CASE WHEN e.subtipe_beban = 'FINANSIAL_APBD' THEN 1 END) AS count_beban_apbd,
     CASE 
         WHEN COUNT(CASE WHEN e.tipe_relasi IN ('MENGGESER_FORMAL', 'MENGGESER_FUNGSIONAL') THEN 1 END) > 0 THEN 'K2_FRICTION'
-        WHEN COUNT(CASE WHEN e.tipe_relasi IN ('SEJALAN', 'MENGAMANATKAN') THEN 1 END) > 0 THEN 'K1_ALIGNED'
+        WHEN COUNT(CASE WHEN e.tipe_relasi IN ('SEJALAN', 'MENGAMANATKAN', 'MEMBEBANI') THEN 1 END) > 0 THEN 'K1_ALIGNED'
         WHEN COUNT(e.id) = 0 THEN 'K3_VACUUM_OR_UNINDEXED'
         ELSE 'K4_ORTHOGONAL'
-    END AS kuadran_status
+    END AS kuadran_status,
+    CASE 
+        WHEN COUNT(CASE WHEN e.tipe_relasi IN ('MENGGESER_FORMAL', 'MENGGESER_FUNGSIONAL') THEN 1 END) > 0 THEN 'EROSI_KEWENANGAN'
+        WHEN COUNT(CASE WHEN e.subtipe_beban = 'FINANSIAL_APBD' THEN 1 END) > 0 THEN 'BEBAN_MANDATORI_APBD'
+        WHEN COUNT(CASE WHEN e.tipe_relasi IN ('SEJALAN', 'MENGAMANATKAN') THEN 1 END) > 0 THEN 'HARMONIS_SEJALAN'
+        WHEN COUNT(e.id) = 0 THEN 'BELUM_TERINDAL'
+        ELSE 'REGULASI_UMUM'
+    END AS kategori_telaah_kebijakan
 FROM nspk_regulasi_master r
 LEFT JOIN nspk_klausul_pasal k ON r.id = k.regulasi_id
 LEFT JOIN nspk_edge_relasi e ON k.id = e.klausul_id
 GROUP BY r.id, r.nomor, r.tahun, r.judul, r.bidang_kode;
 
 -- 3. Lapisan L3: View Indikator Profil Urusan (AI, AES, Unfunded Mandate)
-CREATE OR REPLACE VIEW vw_nspk_indikator_urusan AS
+CREATE VIEW vw_nspk_indikator_urusan AS
 SELECT 
     b.kode AS bidang_kode,
     b.nama_bidang,
     COUNT(DISTINCT r.id) AS total_regulasi_terdaftar,
     COUNT(DISTINCT k.id) AS total_klausul_terekstrak,
     COUNT(DISTINCT e.id) AS total_edges_tervalidasi,
-    -- Alignment Index (AI): Persentase relasi sejalan
+    -- 1. Alignment Index (AI): Persentase relasi sejalan / mandat murni
     ROUND(
         COALESCE(
-            COUNT(CASE WHEN e.tipe_relasi = 'SEJALAN' THEN 1 END)::NUMERIC / 
+            COUNT(CASE WHEN e.tipe_relasi IN ('SEJALAN', 'MENGAMANATKAN') THEN 1 END)::NUMERIC / 
             NULLIF(COUNT(e.id), 0) * 100, 
             0
         ), 2
     ) AS alignment_index_pct,
-    -- Autonomy Erosion Score (AES): Persentase relasi pergeseran/penarikan kewenangan
+    -- 2. Autonomy Erosion Score (AES): Persentase pergeseran kewenangan
     ROUND(
         COALESCE(
             COUNT(CASE WHEN e.tipe_relasi IN ('MENGGESER_FORMAL', 'MENGGESER_FUNGSIONAL') THEN 1 END)::NUMERIC / 
@@ -93,7 +104,15 @@ SELECT
             0
         ), 2
     ) AS autonomy_erosion_score_pct,
-    -- Unfunded Mandate Count
+    -- 3. Unfunded Mandate Ratio (UMR): Persentase beban finansial APBD
+    ROUND(
+        COALESCE(
+            COUNT(CASE WHEN e.tipe_relasi = 'MEMBEBANI' THEN 1 END)::NUMERIC / 
+            NULLIF(COUNT(e.id), 0) * 100, 
+            0
+        ), 2
+    ) AS unfunded_mandate_ratio_pct,
+    -- Jumlah klausul beban langsung
     COUNT(CASE WHEN e.subtipe_beban = 'FINANSIAL_APBD' THEN 1 END) AS count_beban_apbd
 FROM static.uu23_lampiran_bidang b
 LEFT JOIN nspk_regulasi_master r ON b.kode = r.bidang_kode

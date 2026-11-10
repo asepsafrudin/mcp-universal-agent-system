@@ -39,8 +39,13 @@ $$AES = \frac{\sum \text{Edge } [MENGGESER\_FORMAL] + \sum \text{Edge } [MENGGES
 ### C. Rasio Beban Tanpa Dana (*Unfunded Mandate Ratio - $UMR$*)
 Mengukur perbandingan antara klausul yang mewajibkan penyediaan layanan baru oleh daerah terhadap ketiadaan kepastian sumber dana dari pusat:
 
-$$UMR = \frac{\sum \text{Edge } [MEMBEBANI \text{ dengan Subtipe } FINANSIAL\_APBD]}{\sum \text{Total Regulasi Aktif pada Bidang Tersebut}}$$
+$$UMR = \frac{\sum \text{Edge } [MEMBEBANI]}{\sum \text{Total Edge Aktif pada Urusan Terkait}} \times 100\%$$
 
+- **Sifat Keseimbangan Tri-Fold**:
+  $$\text{AI} + \text{AES} + \text{UMR} = 100\% \text{ dari total relasi terevaluasi}$$
+  - $AI$: Porsi klausul harmonis / sejalan.
+  - $AES$: Porsi klausul penarikan/pergeseran kewenangan.
+  - $UMR$: Porsi klausul beban mandatori APBD (SPM & teknis).
 - **Kegunaan Kebijakan**:
   - Menjadi dasar telaah bagi Ditjen Bina Keuangan Daerah dan Ditjen Bina Bangda dalam perumusan pagu indikatif Dana Alokasi Khusus (DAK) atau Dana Alokasi Umum (DAU) *earmarked*.
 
@@ -66,8 +71,13 @@ SELECT
     bidang_kode,
     nama_bidang,
     total_regulasi_terdaftar,
+    total_edges_tervalidasi,
     alignment_index_pct,
     autonomy_erosion_score_pct,
+    unfunded_mandate_ratio_pct,
+    count_beban_apbd
+FROM vw_nspk_indikator_urusan;
+```
     count_beban_apbd
 FROM vw_nspk_indikator_urusan;
 ```
