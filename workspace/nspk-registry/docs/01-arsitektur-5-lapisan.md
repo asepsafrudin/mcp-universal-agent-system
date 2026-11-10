@@ -87,3 +87,4 @@ graph TD
   - `workspace/evaluasi-uu23-2014`: Pengaya analisis sarmak daerah dan telaah redline UU 23.
   - `workspace/korespondensi-server`: API publik untuk dashboard frontend `NspkPage.tsx`.
   - Pimpinan Kemendagri: Executive Brief 1-halaman terstandarisasi.
+

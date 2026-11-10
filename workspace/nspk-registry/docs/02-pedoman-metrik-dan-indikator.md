@@ -72,3 +72,4 @@ SELECT
 FROM vw_nspk_indikator_urusan;
 ```
 Tampilan ini dapat difilter berdasarkan `nomor_rilis_dataset` untuk memastikan kajian komparatif lintas periode waktu tetap konsisten.
+

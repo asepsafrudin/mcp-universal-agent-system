@@ -24,6 +24,7 @@ Untuk rincian metodologi lengkap, baca:
 - 📖 [Dokumentasi Arsitektur 5 Lapisan](docs/01-arsitektur-5-lapisan.md)
 - 📊 [Pedoman Metrik & Indikator Kuantitatif L3](docs/02-pedoman-metrik-dan-indikator.md)
 - 💻 [Panduan Operasional Baris Perintah (CLI Guide)](docs/03-panduan-operasional-cli.md)
+- 🤖 [Tata Kelola Keagenan AI & RBAC State Machine](docs/04-tata-kelola-agen-dan-rbac.md)
 
 ---
 
