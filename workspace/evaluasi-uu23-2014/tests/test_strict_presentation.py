@@ -316,4 +316,20 @@ def test_p5_kanonisasi_atribut_strict_presentasi(rows):
     assert sum(1 for r in lamp_rows if r.get("sub_urusan_kanonik")) == 234
 
 
+def test_p5_modul_urusan_resolver_terpisah(gen):
+    resolver_path = BASE / "workspace/korespondensi-server/scripts/urusan_resolver.py"
+    assert resolver_path.exists()
+    spec = importlib.util.spec_from_file_location("urusan_resolver_test", resolver_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for sym in mod.__all__:
+        assert hasattr(mod, sym), f"Simbol {sym} tidak ada di urusan_resolver"
+        assert hasattr(gen, sym), f"Simbol {sym} tidak di-reexport di generator"
+    assert len(mod.KLASTER_REGISTRY) == 3
+    assert mod.canonical_urusan_index("A") == 0
+    assert mod.canonical_urusan_index("FF") == 31
+    assert mod.canonical_urusan_index("LINTAS") == 32
+
+
+
 

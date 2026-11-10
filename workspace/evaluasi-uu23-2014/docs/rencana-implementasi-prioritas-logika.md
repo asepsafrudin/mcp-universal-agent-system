@@ -6,7 +6,7 @@
 **Terkait:**  
 - [`justifikasi-taksonomi-matriks-komparasi-uu23.md`](file:///home/aseps/MCP/workspace/evaluasi-uu23-2014/docs/justifikasi-taksonomi-matriks-komparasi-uu23.md)  
 - [`rencana-detil-navigasi-k3-k4.md`](file:///home/aseps/MCP/workspace/evaluasi-uu23-2014/docs/rencana-detil-navigasi-k3-k4.md)  
-**Status Naskah:** SELESAI DIEKSEKUSI & TERVERIFIKASI (P1 – P5 LULUS 71/71 PYTEST GATE)
+**Status Naskah:** SELESAI DIEKSEKUSI & TERVERIFIKASI PENUH (P1 – P5 LULUS 72/72 PYTEST GATE)
 
 ---
 
@@ -67,9 +67,11 @@ Berdasarkan audit terhadap 91 baris `K4_STATUS_TINDAK_LANJUT`:
 #### B. Desain Solusi
 1. **Pengurutan Internal Kelompok K4 (`sort_key` di `k4_table`):**
    - Pastikan di dalam setiap tabel Kelompok A, B, C, dan D pada Bagian K4, seluruh butir **Batang Tubuh** (`Pasal` dan `BAB`) diurutkan lebih dulu secara kronologis nomor pasal/BAB, diikuti secara terstruktur oleh butir **Lampiran Urusan** yang diurutkan menurut urutan **Huruf Kanonik (`A` s.d. `FF`)** lalu `id_usulan` (bukan abjad mentah teks lokus).
-2. **Penandaan Visual & Navigasi Cepat Urusan K4:**
-   - Tambahkan ringkasan rincian jumlah `Batang Tubuh vs Lampiran Urusan` pada pengantar tiap Kelompok A–D di Bagian K4.
-   - Pertahankan jumlah `<table class="k1-table kajian-table">` tetap **4 tabel** di Bagian K4 agar kontrak `test_k4_matriks_5_kolom` (`sec.count('<table class="k1-table kajian-table">') == 4`) tetap terjaga 100%.
+2. **Pemisahan Fisik Sub-Tabel Mandiri (`####`) pada Bagian K4:**
+   - Memecah setiap Kelompok A, B, C, dan D pada Bagian K4 menjadi **2 sub-tabel fisik mandiri** dengan sub-heading `####`:
+     - `Sub-Kelompok {A..D}.1 — Ketentuan Batang Tubuh` (`#k4-kelompok-{a..d}-bt`)
+     - `Sub-Kelompok {A..D}.2 — Ketentuan Lampiran Urusan Konkuren` (`#k4-kelompok-{a..d}-lampiran`)
+   - Memperbarui kontrak `test_k4_matriks_5_kolom` (`sec.count('<table class="k1-table kajian-table">') == 8`) dengan total baris tetap `91` (`K4-001` s.d. `K4-091`).
 
 ---
 
@@ -120,6 +122,7 @@ saat ini berlabel `data-urusan="BT"` sehingga tidak terlihat saat tim substansi 
    - `"sub_urusan_kanonik"`: nama sub-urusan resmi sesuai baseline UU 23/2014 (bila ada)
    - `"related_urusan"`: daftar kode urusan terkait untuk baris Batang Tubuh.
 2. Menyederhanakan [`generate_matriks_komparasi_redline_v4.py`](file:///home/aseps/MCP/workspace/korespondensi-server/scripts/generate_matriks_komparasi_redline_v4.py) agar membaca `row.get("urusan_kode")` secara langsung sebagai prioritas pertama sebelum menjalankan *fallback* heuristik.
+3. Mengekstraksi seluruh kamus taksonomi 32 urusan (`KLASTER_REGISTRY`, `BIDANG_ALIAS`, `INSTANSI_BIDANG_OVERRIDE`, `BIDANG_KEYWORD`, `MULTI_SUB_REGISTRY`) dan fungsi heuristik resolusi ke modul kanonik mandiri [`urusan_resolver.py`](file:///home/aseps/MCP/workspace/korespondensi-server/scripts/urusan_resolver.py), dengan *re-export* penuh pada [`generate_matriks_komparasi_redline_v4.py`](file:///home/aseps/MCP/workspace/korespondensi-server/scripts/generate_matriks_komparasi_redline_v4.py) demi menjaga kompatibilitas mundur 100%.
 
 ---
 
