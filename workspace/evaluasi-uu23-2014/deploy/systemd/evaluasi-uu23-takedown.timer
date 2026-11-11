@@ -1,0 +1,10 @@
+[Unit]
+Description=Pengingat & take-down otomatis UU 23/2014 — 2026-10-24 11:16 WIB
+
+[Timer]
+OnCalendar=2026-10-24 11:16:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

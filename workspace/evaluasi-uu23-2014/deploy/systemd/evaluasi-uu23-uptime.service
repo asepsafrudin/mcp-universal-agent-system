@@ -1,0 +1,11 @@
+[Unit]
+Description=Cek uptime kanal baca UU 23/2014
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/aseps/MCP/workspace/evaluasi-uu23-2014
+Environment=UU23_HEALTH_URL=http://127.0.0.1:8085/health
+# Aktifkan setelah D4/D5 menetapkan penerima alert, contoh:
+# Environment="UU23_ALERT_CMD=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/mcp_alert.py --service evaluasi-uu23 --status down --message 'health gagal'"
+ExecStart=/home/aseps/MCP/.venv/bin/python scripts/uptime_check_uu23.py

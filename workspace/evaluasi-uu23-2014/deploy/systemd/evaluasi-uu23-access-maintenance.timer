@@ -1,0 +1,10 @@
+[Unit]
+Description=Purge harian data akses UU 23/2014 (03:30 WIB)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

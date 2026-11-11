@@ -1,0 +1,21 @@
+[Unit]
+Description=Akses Web UU 23/2014 — Satria access API (8106)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/aseps/MCP/workspace/satria-bot/src
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.core
+Environment=PYTHONPATH=/home/aseps/MCP/workspace/satria-bot/src
+Environment=ACCESS_DB_PATH=/home/aseps/MCP/storage/admin_data/satria_access.db
+ExecStart=/home/aseps/MCP/.venv/bin/python -m uvicorn access_app:app --host 127.0.0.1 --port 8106 --no-server-header
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=uu23-access
+
+[Install]
+WantedBy=default.target

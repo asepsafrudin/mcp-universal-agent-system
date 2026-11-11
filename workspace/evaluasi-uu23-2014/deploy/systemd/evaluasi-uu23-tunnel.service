@@ -1,0 +1,22 @@
+[Unit]
+Description=Cloudflare Tunnel — uu23.supd2.net → 127.0.0.1:8086
+Documentation=file:///home/aseps/MCP/workspace/evaluasi-uu23-2014/deploy/README.md
+After=network.target evaluasi-uu23-public.service
+Wants=evaluasi-uu23-public.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/aseps/MCP/workspace/evaluasi-uu23-2014
+EnvironmentFile=/home/aseps/MCP/config/env/.env.remote-access
+ExecStart=/home/aseps/MCP/workspace/DASHTU-SUPD-II/cloudflared tunnel run --token ${CF_TUNNEL_UU23_TOKEN}
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=uu23-tunnel
+
+[Install]
+WantedBy=default.target

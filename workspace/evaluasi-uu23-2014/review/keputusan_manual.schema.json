@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mcp-unified.internal/schemas/keputusan_manual.schema.json",
+  "title": "KeputusanManual",
+  "description": "Ledger keputusan manual verifikator/validator untuk kasus legal HITL.",
+  "type": "object",
+  "required": [
+    "id_usulan",
+    "keputusan",
+    "dasar",
+    "verifikator",
+    "validator",
+    "ts",
+    "status",
+    "dokumen_sumber",
+    "sha256_master",
+    "sha256_sumber"
+  ],
+  "properties": {
+    "id_usulan": {
+      "type": "string",
+      "pattern": "^SARM-(DAERAH|KL)-\\d{2}-\\d{3}$"
+    },
+    "keputusan": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "dasar": {
+      "type": "string",
+      "minLength": 10
+    },
+    "extra": {
+      "type": "object"
+    },
+    "verifikator": {
+      "type": "string",
+      "minLength": 2
+    },
+    "validator": {
+      "type": "string",
+      "minLength": 2
+    },
+    "ts": {
+      "type": "string",
+      "minLength": 10
+    },
+    "status": {
+      "type": "string",
+      "enum": ["DIPUTUSKAN", "MENUNGGU", "DITOLAK"]
+    },
+    "dokumen_sumber": {
+      "type": "string",
+      "minLength": 3
+    },
+    "sha256_master": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sha256_sumber": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

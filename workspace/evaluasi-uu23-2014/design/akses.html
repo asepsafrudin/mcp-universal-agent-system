@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akses — Evaluasi UU 23/2014</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--muted:#5b6472;--line:#e3e7ee;
+        --brand:#1b4965;--brand-soft:#e8f0f5;--ok:#166534;--bad:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       padding:24px;background:linear-gradient(160deg,#eef3f7,#f8fafc 55%,#eef3f7);
+       color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .card{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);
+        border-radius:16px;padding:26px 24px;box-shadow:0 18px 50px rgba(27,73,101,.10)}
+  .brand{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);font-weight:700}
+  h1{font-size:22px;margin:6px 0 4px;color:var(--brand)}
+  h2{font-size:18px;margin:0 0 6px;color:var(--brand)}
+  .sub,.note{color:var(--muted);font-size:13px}
+  label{display:block;margin:16px 0 6px;font-size:13px;font-weight:600}
+  input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;
+        font-size:16px;color:var(--ink);background:#fbfcfd}
+  input:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  button{width:100%;margin-top:12px;padding:11px 14px;border:0;border-radius:9px;
+         background:var(--brand);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.55;cursor:default}
+  button.ghost{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .spinner{width:26px;height:26px;margin:18px auto 4px;border:3px solid var(--brand-soft);
+           border-top-color:var(--brand);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .privacy{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line);
+           color:var(--muted);font-size:11.5px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">Evaluasi UU 23/2014</div>
+  <h1>Akses kanal baca</h1>
+  <p class="sub">Masuk dengan nomor WhatsApp yang terdaftar.</p>
+
+  <section id="step-phone">
+    <label for="phone">Nomor WhatsApp</label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx">
+    <button id="btn-start">Lanjutkan</button>
+    <p class="note">Belum terdaftar? Setelah nomor dikirim, Satria akan membimbing registrasi
+    lewat WhatsApp: kirim NIP 18 digit, lalu nama lengkap.</p>
+  </section>
+
+  <section id="step-wait" hidden>
+    <h2>Cek WhatsApp Anda</h2>
+    <p>Panduan registrasi dikirim ke <b id="wait-phone">nomor Anda</b>.</p>
+    <p class="note">Kirim NIP 18 digit, lalu nama lengkap sesuai data kepegawaian.
+    Halaman ini akan menampilkan langkah berikutnya setelah registrasi selesai.</p>
+    <div class="spinner" aria-label="Menunggu registrasi"></div>
+    <button id="btn-recheck" class="ghost">Sudah registrasi? Coba masuk</button>
+  </section>
+
+  <section id="step-otp" hidden>
+    <h2>Masukkan kode OTP</h2>
+    <p>Kode dikirim ke WhatsApp <b id="otp-phone"></b>.</p>
+    <input id="otp-code" inputmode="numeric" maxlength="6" placeholder="6 digit" autocomplete="one-time-code">
+    <button id="btn-otp">Masuk</button>
+    <button id="btn-resend" class="ghost" disabled>Kirim ulang</button>
+  </section>
+
+  <section id="step-code" hidden>
+    <h2>Registrasi berhasil</h2>
+    <p>Masukkan kode 6 digit dari WhatsApp, atau buka tautan akses yang kami kirim.</p>
+    <input id="code-input" inputmode="numeric" maxlength="6" placeholder="6 digit">
+    <button id="btn-code">Buka kanal</button>
+  </section>
+
+  <section id="step-error" hidden>
+    <h2>Tidak dapat melanjutkan</h2>
+    <p id="error-text" class="note"></p>
+    <button id="btn-restart">Mulai ulang</button>
+  </section>
+
+  <p class="privacy">Data nomor WhatsApp, NIP, nama, dan aktivitas login digunakan untuk
+  autentikasi dan peningkatan layanan. Data disimpan terbatas sesuai kebijakan retensi;
+  hubungi admin untuk akses, koreksi, atau penghapusan.</p>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const steps = ["step-phone", "step-wait", "step-otp", "step-code", "step-error"];
+  const params = new URLSearchParams(location.search);
+  const safeNext = (() => {
+    const n = params.get("next") || "/";
+    return n.startsWith("/") && !n.startsWith("//") ? n : "/";
+  })();
+  const flowParam = params.get("flow") || "";
+  const handoff = params.get("handoff") || "";
+  let flowId = flowParam;
+  let phone = "";
+  let pollTimer = null;
+  let polls = 0;
+
+  const show = (step) => steps.forEach((s) => { $(s).hidden = s !== step; });
+  const showError = (message) => { $("error-text").textContent = message; show("step-error"); };
+  const stopPoll = () => { if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; } };
+
+  async function api(path, body) {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    });
+    let data = {};
+    try { data = await response.json(); } catch (e) { /* ignore */ }
+    if (!response.ok) throw new Error(data.detail || "access_failed");
+    return data;
+  }
+
+  async function start() {
+    phone = $("phone").value.trim();
+    if (!phone) { $("phone").focus(); return; }
+    $("btn-start").disabled = true;
+    try {
+      const data = await api("/api/akses/start", { phone });
+      flowId = data.flow_id || "";
+      if (data.mode === "login") {
+        await api("/api/akses/otp/request", { phone });
+        $("otp-phone").textContent = phone;
+        show("step-otp");
+        $("otp-code").focus();
+      } else {
+        $("wait-phone").textContent = phone;
+        show("step-wait");
+        poll();
+      }
+    } catch (e) {
+      showError("Layanan akses belum siap. Coba lagi beberapa saat.");
+    } finally {
+      $("btn-start").disabled = false;
+    }
+  }
+
+  async function poll() {
+    if (!flowId) { showError("Sesi registrasi tidak ditemukan."); return; }
+    polls += 1;
+    if (polls > 100) { showError("Waktu tunggu registrasi habis. Mulai ulang."); return; }
+    try {
+      const response = await fetch(`/api/akses/flow/${encodeURIComponent(flowId)}`);
+      const data = await response.json();
+      if (data.status === "REGISTERED") { show("step-code"); $("code-input").focus(); return; }
+      if (data.status === "LOCKED") { showError("Percobaan terlalu banyak. Hubungi admin."); return; }
+      if (data.status === "EXPIRED") { showError("Sesi registrasi berakhir. Mulai ulang."); return; }
+    } catch (e) { /* lanjut polling */ }
+    pollTimer = setTimeout(poll, 3000);
+  }
+
+  async function verifyOtp() {
+    const code = $("otp-code").value.trim();
+    if (!code) return;
+    try {
+      await api("/api/akses/otp/verify", { phone, code });
+      location.href = safeNext;
+    } catch (e) {
+      showError("Kode tidak valid atau kedaluwarsa.");
+    }
+  }
+
+  async function completeCode() {
+    const code = $("code-input").value.trim();
+    if (!flowId || !code) return;
+    try {
+      await api("/api/akses/complete", { flow_id: flowId, code });
+      location.href = safeNext;
+    } catch (e) {
+      showError("Kode handoff tidak valid atau kedaluwarsa.");
+    }
+  }
+
+  async function completeHandoff() {
+    try {
+      await api("/api/akses/complete", { flow_id: flowParam, code: handoff });
+      location.href = safeNext;
+    } catch (e) {
+      showError("Tautan akses tidak valid atau sudah kedaluwarsa.");
+    }
+  }
+
+  let resendLeft = 0;
+  function startResendCooldown() {
+    resendLeft = 60;
+    $("btn-resend").disabled = true;
+    const timer = setInterval(() => {
+      resendLeft -= 1;
+      if (resendLeft <= 0) {
+        clearInterval(timer);
+        $("btn-resend").disabled = false;
+        $("btn-resend").textContent = "Kirim ulang";
+      } else {
+        $("btn-resend").textContent = `Kirim ulang (${resendLeft}s)`;
+      }
+    }, 1000);
+  }
+
+  $("btn-start").addEventListener("click", start);
+  $("btn-recheck").addEventListener("click", () => { stopPoll(); start(); });
+  $("btn-otp").addEventListener("click", verifyOtp);
+  $("btn-code").addEventListener("click", completeCode);
+  $("btn-restart").addEventListener("click", () => { stopPoll(); location.href = "/akses"; });
+  $("btn-resend").addEventListener("click", async () => {
+    if (!phone) return;
+    try { await api("/api/akses/otp/request", { phone }); startResendCooldown(); } catch (e) { /* ignore */ }
+  });
+  $("phone").addEventListener("keydown", (e) => { if (e.key === "Enter") start(); });
+  $("otp-code").addEventListener("keydown", (e) => { if (e.key === "Enter") verifyOtp(); });
+  $("code-input").addEventListener("keydown", (e) => { if (e.key === "Enter") completeCode(); });
+
+  if (handoff && flowParam) completeHandoff();
+  else if (flowParam) { show("step-wait"); poll(); }
+  else show("step-phone");
+})();
+</script>
+</body>
+</html>

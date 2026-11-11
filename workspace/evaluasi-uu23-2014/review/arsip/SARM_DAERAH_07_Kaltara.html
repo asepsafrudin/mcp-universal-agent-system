@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARM_DAERAH_07_Kaltara — Review HITL</title>
+<style>
+ :root { --bd:#d6d9de; --mut:#5b6472; --acc:#1f5fa8; --flag:#b4470f; }
+ * { box-sizing:border-box; }
+ body { margin:0; padding:24px; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:#1b1f24; background:#f6f7f9; }
+ h1 { font-size:21px; margin:0 0 6px; } h3 { font-size:15px; margin:0 0 4px; font-family:ui-monospace,monospace; }
+ .wrap { max-width:1080px; margin:0 auto; }
+ table.info { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--bd); margin:12px 0; }
+ table.info th { text-align:left; width:210px; padding:7px 10px; background:#f0f2f5; border-bottom:1px solid var(--bd); font-weight:600; font-size:13px; }
+ table.info td { padding:7px 10px; border-bottom:1px solid var(--bd); }
+ code { font-family:ui-monospace,monospace; font-size:12.5px; background:#eef1f4; padding:1px 4px; border-radius:3px; }
+ code.h { background:none; padding:0; font-size:11.5px; word-break:break-all; color:var(--mut); }
+ .warn { background:#fff8e6; border:1px solid #e6cf8a; padding:9px 12px; font-size:13.5px; }
+ .bar { position:sticky; top:0; z-index:5; background:#fff; border:1px solid var(--bd); padding:10px 12px;
+        display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:14px 0; }
+ .bar input[type=text] { padding:6px 8px; border:1px solid var(--bd); border-radius:4px; }
+ button { padding:7px 12px; border:1px solid var(--bd); background:#fff; border-radius:5px; cursor:pointer; font-size:13.5px; }
+ button.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+ .progress { margin-left:auto; font-size:13px; color:var(--mut); }
+ .card { background:#fff; border:1px solid var(--bd); padding:14px 16px; margin:14px 0; }
+ .card header { border-bottom:1px solid var(--bd); padding-bottom:8px; margin-bottom:10px; }
+ .meta { font-size:12.5px; color:var(--mut); }
+ details.sumber { margin-bottom:10px; } details.sumber summary { cursor:pointer; font-size:13px; color:var(--acc); }
+ details.sumber pre { background:#f7f8fa; border:1px solid var(--bd); padding:9px; white-space:pre-wrap; font-size:12.5px; max-height:300px; overflow:auto; }
+ .field { border-left:3px solid #e3e6ea; padding:6px 0 6px 10px; margin:10px 0; }
+ .fhead { font-size:12.5px; margin-bottom:4px; }
+ .badge { font-size:11px; color:var(--mut); }
+ .mesin { white-space:pre-wrap; margin:4px 0 8px; background:#fbfcfd; border:1px dashed var(--bd); padding:7px 9px; font-size:13.5px; }
+ .kosong { color:#98a0ab; font-style:italic; }
+ .verdicts { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; margin-bottom:6px; }
+ .verdicts label { cursor:pointer; }
+ .field textarea, .field input.catatan { width:100%; font:13.5px/1.5 inherit; padding:6px 8px; border:1px solid var(--bd); border-radius:4px; margin-top:5px; }
+ .field.selesai { border-left-color:#2e7d32; }
+ .field.flag { border-left-color:var(--flag); background:#fff6f1; }
+ .field.koreksi { border-left-color:var(--acc); }
+</style></head><body><div class="wrap">
+
+<h1>Review HITL — SARM_DAERAH_07_Kaltara</h1>
+<table class="info">
+<tr><th>Dokumen sumber</th><td><code>07_Prov_Kalimantan_Utara_Usulan_Perubahan_UU_Pemda.md</code></td></tr>
+<tr><th>Kategori / instansi</th><td>DAERAH &middot; Pemerintah Provinsi Kalimantan Utara</td></tr>
+<tr><th>Artefak komparasi</th><td><code>NARATIF_TANPA_MATRIKS</code>
+  &middot; redline per-sel mungkin: <b>tidak</b></td></tr>
+<tr><th>Record / field diperiksa</th><td>1 record &middot; 5 keputusan</td></tr>
+<tr><th>sha256 master</th><td><code class="h">0e8ebb1e9ed6841c23fe48e2f939a416d6e7340c8d30ebac50b8fe26a67f99af</code></td></tr>
+<tr><th>sha256 sumber</th><td><code class="h">2ab4447d577151a96f1e1d41f43ea13514d58f049c80e3a4c417787675a6e617</code></td></tr>
+</table>
+<p class="warn">Halaman statis. Verdict disimpan di browser-mu dan diekspor sebagai JSONL.
+Atestasi <b>ditolak</b> bila hash di atas tidak lagi cocok dengan snapshot bahan.</p>
+<div class="bar">
+  <label>Reviewer <input type="text" id="reviewer" placeholder="nama" size="14"></label>
+  <button id="allsame">Tandai semua SETUJU</button>
+  <button class="primary" id="export">Ekspor atestasi JSONL</button>
+  <button id="copy">Salin ke papan klip</button>
+  <span class="progress" id="prog"></span>
+</div>
+
+  <article class="card">
+    <header>
+      <h3>SARM-DAERAH-07-001</h3>
+      <div class="meta">target: <code>BATANG_TUBUH</code>
+        &middot; tipe: <code>HARMONISASI_REGULASI</code>
+        &middot; bidang: -</div>
+    </header>
+    <details class="sumber"><summary>Kutipan blok sumber (verifikasi verbatim)</summary>
+      <pre>### 📌 [SARM-DAERAH-07-001] Batang Tubuh: **BAB II**&lt;br&gt;*(Pembagian Wilayah Negara)*&lt;br&gt;&lt;br&gt;jo.&lt;br&gt;&lt;br&gt;**BAB VI**&lt;br&gt;*(Penataan Daerah)* **1. Dualisme Payung Hukum Batas Wilayah:**&lt;br&gt;Pengaturan batas wilayah saat ini terbelah ke dalam 2 rezim regulasi:&lt;br&gt;• Batas Daerah (Provinsi, Kab/Kota) mengacu pada UU 23/2014.&lt;br&gt;• Batas Desa mengacu pada UU 6/2014 tentang Desa.&lt;br&gt;&lt;br&gt;**2. Fragmentasi Regulasi Turunan:**&lt;br&gt;Peraturan pelaksana menjadi tidak terpadu dan saling bertabrakan, yaitu:&lt;br&gt;• Permendagri No. 141/2017 (Batas Daerah) vs&lt;br&gt;• Permendagri No. 45/2016 (Batas Desa).&lt;br&gt;&lt;br&gt;**3. Kekosongan Hukum Batas Kecamatan &amp; Kelurahan:**&lt;br&gt;Hingga saat ini belum terdapat dasar hukum Permendagri yang spesifik untuk tata cara penetapan batas wilayah Kecamatan dan Kelurahan.
+- **Asal Instansi**: Pemerintah Provinsi Kalimantan Utara
+- **Rujukan Sumber**: `07_Prov_Kalimantan_Utara_Usulan_Perubahan_UU_Pemda.md` (-)
+- **Tipe Perubahan**: `HARMONISASI_REGULASI`
+
+#### Substansi Sumber (Verbatim)
+**BAB II**&lt;br&gt;*(Pembagian Wilayah Negara)*&lt;br&gt;&lt;br&gt;jo.&lt;br&gt;&lt;br&gt;**BAB VI**&lt;br&gt;*(Penataan Daerah)*
+
+#### 1. Pokok Permasalahan &amp; Urgensi
+**1. Dualisme Payung Hukum Batas Wilayah:**&lt;br&gt;Pengaturan batas wilayah saat ini terbelah ke dalam 2 rezim regulasi:&lt;br&gt;• Batas Daerah (Provinsi, Kab/Kota) mengacu pada UU 23/2014.&lt;br&gt;• Batas Desa mengacu pada UU 6/2014 tentang Desa.&lt;br&gt;&lt;br&gt;**2. Fragmentasi Regulasi Turunan:**&lt;br&gt;Peraturan pelaksana menjadi tidak terpadu dan saling bertabrakan, yaitu:&lt;br&gt;• Permendagri No. 141/2017 (Batas Daerah) vs&lt;br&gt;• Permendagri No. 45/2016 (Batas Desa).&lt;br&gt;&lt;br&gt;**3. Kekosongan Hukum Batas Kecamatan &amp; Kelurahan:**&lt;br&gt;Hingga saat ini belum terdapat dasar hukum Permendagri yang spesifik untuk tata cara penetapan batas wilayah Kecamatan dan Kelurahan.
+
+#### 2. Bunyi Rekomendasi / Saran Kebijakan
+**Integrasi Pengaturan Batas Wilayah:**&lt;br&gt;&lt;br&gt;Mendorong agar seluruh pengaturan batas wilayah administrasi pemerintahan (meliputi Provinsi, Kabupaten/Kota, Kecamatan, Kelurahan, dan Desa) **diintegrasikan ke dalam satu payung hukum tunggal**, yakni melalui Revisi UU No. 23 Tahun 2014 atau dimandatkan dalam satu Peraturan Pemerintah/Permendagri turunan yang komprehensif.
+
+---
+
+## BAGIAN III: NASKAH KAJIAN, TELAAH YURIDIS &amp; NARASI BEBAS (VERBATIM)</pre>
+    </details>
+    
+      <div class="field" data-id="SARM-DAERAH-07-001" data-field="pokok_masalah">
+        <div class="fhead"><code>pokok_masalah</code>
+          <span class="badge">terisi</span></div>
+        <p class="mesin">**1. Dualisme Payung Hukum Batas Wilayah:**
+Pengaturan batas wilayah saat ini terbelah ke dalam 2 rezim regulasi:
+• Batas Daerah (Provinsi, Kab/Kota) mengacu pada UU 23/2014.
+• Batas Desa mengacu pada UU 6/2014 tentang Desa.
+
+**2. Fragmentasi Regulasi Turunan:**
+Peraturan pelaksana menjadi tidak terpadu dan saling bertabrakan, yaitu:
+• Permendagri No. 141/2017 (Batas Daerah) vs
+• Permendagri No. 45/2016 (Batas Desa).
+
+**3. Kekosongan Hukum Batas Kecamatan &amp; Kelurahan:**
+Hingga saat ini belum terdapat dasar hukum Permendagri yang spesifik untuk tata cara penetapan batas wilayah Kecamatan dan Kelurahan.</p>
+        <div class="verdicts"><label><input type="radio" name="v|SARM-DAERAH-07-001|pokok_masalah" value="SETUJU"> SETUJU</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|pokok_masalah" value="KOREKSI"> KOREKSI</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|pokok_masalah" value="KOSONGKAN"> KOSONGKAN</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|pokok_masalah" value="FLAG"> FLAG</label></div>
+        <textarea class="koreksi" rows="3" placeholder="Nilai koreksi (wajib bila KOREKSI; verbatim dari sumber)"></textarea>
+        <input class="catatan" type="text" placeholder="Catatan (opsional)">
+      </div>
+      <div class="field" data-id="SARM-DAERAH-07-001" data-field="bunyi_rekomendasi_saran">
+        <div class="fhead"><code>bunyi_rekomendasi_saran</code>
+          <span class="badge">terisi</span></div>
+        <p class="mesin">**Integrasi Pengaturan Batas Wilayah:**
+
+Mendorong agar seluruh pengaturan batas wilayah administrasi pemerintahan (meliputi Provinsi, Kabupaten/Kota, Kecamatan, Kelurahan, dan Desa) **diintegrasikan ke dalam satu payung hukum tunggal**, yakni melalui Revisi UU No. 23 Tahun 2014 atau dimandatkan dalam satu Peraturan Pemerintah/Permendagri turunan yang komprehensif.</p>
+        <div class="verdicts"><label><input type="radio" name="v|SARM-DAERAH-07-001|bunyi_rekomendasi_saran" value="SETUJU"> SETUJU</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|bunyi_rekomendasi_saran" value="KOREKSI"> KOREKSI</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|bunyi_rekomendasi_saran" value="KOSONGKAN"> KOSONGKAN</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|bunyi_rekomendasi_saran" value="FLAG"> FLAG</label></div>
+        <textarea class="koreksi" rows="3" placeholder="Nilai koreksi (wajib bila KOREKSI; verbatim dari sumber)"></textarea>
+        <input class="catatan" type="text" placeholder="Catatan (opsional)">
+      </div>
+      <div class="field" data-id="SARM-DAERAH-07-001" data-field="rujukan_pasal">
+        <div class="fhead"><code>rujukan_pasal</code>
+          <span class="badge">terisi</span></div>
+        <p class="mesin">BAB II jo. BAB VI</p>
+        <div class="verdicts"><label><input type="radio" name="v|SARM-DAERAH-07-001|rujukan_pasal" value="SETUJU"> SETUJU</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|rujukan_pasal" value="KOREKSI"> KOREKSI</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|rujukan_pasal" value="KOSONGKAN"> KOSONGKAN</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|rujukan_pasal" value="FLAG"> FLAG</label></div>
+        <textarea class="koreksi" rows="3" placeholder="Nilai koreksi (wajib bila KOREKSI; verbatim dari sumber)"></textarea>
+        <input class="catatan" type="text" placeholder="Catatan (opsional)">
+      </div>
+      <div class="field" data-id="SARM-DAERAH-07-001" data-field="substansi_sumber">
+        <div class="fhead"><code>substansi_sumber</code>
+          <span class="badge">terisi</span></div>
+        <p class="mesin">**BAB II**
+*(Pembagian Wilayah Negara)*
+
+jo.
+
+**BAB VI**
+*(Penataan Daerah)*</p>
+        <div class="verdicts"><label><input type="radio" name="v|SARM-DAERAH-07-001|substansi_sumber" value="SETUJU"> SETUJU</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|substansi_sumber" value="KOREKSI"> KOREKSI</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|substansi_sumber" value="KOSONGKAN"> KOSONGKAN</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|substansi_sumber" value="FLAG"> FLAG</label></div>
+        <textarea class="koreksi" rows="3" placeholder="Nilai koreksi (wajib bila KOREKSI; verbatim dari sumber)"></textarea>
+        <input class="catatan" type="text" placeholder="Catatan (opsional)">
+      </div>
+      <div class="field" data-id="SARM-DAERAH-07-001" data-field="keterangan">
+        <div class="fhead"><code>keterangan</code>
+          <span class="badge">terisi</span></div>
+        <p class="mesin">Menghilangkan dualisme regulasi, menciptakan sinkronisasi kebijakan tata ruang dan batas wilayah, serta memberikan kepastian hukum terpadu bagi daerah perbatasan dan pemekaran wilayah di Kalimantan Utara.</p>
+        <div class="verdicts"><label><input type="radio" name="v|SARM-DAERAH-07-001|keterangan" value="SETUJU"> SETUJU</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|keterangan" value="KOREKSI"> KOREKSI</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|keterangan" value="KOSONGKAN"> KOSONGKAN</label>
+<label><input type="radio" name="v|SARM-DAERAH-07-001|keterangan" value="FLAG"> FLAG</label></div>
+        <textarea class="koreksi" rows="3" placeholder="Nilai koreksi (wajib bila KOREKSI; verbatim dari sumber)"></textarea>
+        <input class="catatan" type="text" placeholder="Catatan (opsional)">
+      </div>
+  </article>
+<pre id="out" hidden></pre>
+<script>
+const CFG = {"doc": "07_Prov_Kalimantan_Utara_Usulan_Perubahan_UU_Pemda.md", "slug": "SARM_DAERAH_07_Kaltara", "sha256_master": "0e8ebb1e9ed6841c23fe48e2f939a416d6e7340c8d30ebac50b8fe26a67f99af", "sha256_sumber": "2ab4447d577151a96f1e1d41f43ea13514d58f049c80e3a4c417787675a6e617", "n_record": 1, "n_field": 5, "fields": ["pokok_masalah", "bunyi_rekomendasi_saran", "rujukan_pasal", "substansi_sumber", "keterangan"]};
+const VERD = ["SETUJU","KOREKSI","KOSONGKAN","FLAG"];
+function fields(){ return [...document.querySelectorAll('.field')]; }
+function verdictOf(el){
+  const id = el.dataset.id, f = el.dataset.field;
+  const r = document.querySelector(`input[name="v|${id}|${f}"]:checked`);
+  return r ? r.value : null;
+}
+function refresh(){
+  let done = 0;
+  fields().forEach(el => {
+    const v = verdictOf(el);
+    el.classList.remove('selesai','flag','koreksi');
+    if (v) { done++; el.classList.add(v === 'FLAG' ? 'flag' : v === 'KOREKSI' ? 'koreksi' : 'selesai'); }
+  });
+  document.getElementById('prog').textContent = done + ' / ' + fields().length + ' keputusan';
+}
+document.addEventListener('change', refresh);
+document.getElementById('allsame').onclick = () => {
+  fields().forEach(el => {
+    const id = el.dataset.id, f = el.dataset.field;
+    const r = document.querySelector(`input[name="v|${id}|${f}"][value="SETUJU"]`);
+    if (r) r.checked = true;
+  });
+  refresh();
+};
+function buildRows(){
+  const reviewer = document.getElementById('reviewer').value.trim();
+  const rows = [], errs = [];
+  const ts = new Date().toISOString().slice(0,19);
+  fields().forEach(el => {
+    const id = el.dataset.id, f = el.dataset.field, v = verdictOf(el);
+    const kor = el.querySelector('.koreksi').value;
+    const cat = el.querySelector('.catatan').value;
+    if (!v) { errs.push(`${id} / ${f}: verdict belum dipilih`); return; }
+    if (v === 'KOREKSI' && kor.trim().length < 3) { errs.push(`${id} / ${f}: KOREKSI wajib nilai_koreksi`); return; }
+    if (reviewer.length < 2) { errs.push('reviewer wajib diisi (min 2 huruf)'); return; }
+    rows.push({ id_usulan:id, field:f, verdict:v,
+      nilai_koreksi: v === 'KOREKSI' ? kor : null,
+      catatan: cat || "", reviewer, ts,
+      sha256_master: CFG.sha256_master, sha256_sumber: CFG.sha256_sumber });
+  });
+  return {rows, errs};
+}
+document.getElementById('export').onclick = () => {
+  const {rows, errs} = buildRows();
+  if (errs.length) { alert('Belum selesai:\n- ' + [...new Set(errs)].slice(0,10).join('\n- ')); return; }
+  const text = rows.map(r => JSON.stringify(r)).join('\n') + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:'application/x-ndjson'}));
+  a.download = CFG.slug + '.jsonl'; a.click();
+  document.getElementById('out').hidden = false;
+  document.getElementById('out').textContent = text;
+};
+document.getElementById('copy').onclick = async () => {
+  const {rows, errs} = buildRows();
+  if (errs.length) { alert('Belum selesai:\n- ' + [...new Set(errs)].slice(0,10).join('\n- ')); return; }
+  await navigator.clipboard.writeText(rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+  alert('Atestasi disalin (' + rows.length + ' baris).');
+};
+refresh();
+</script></div></body></html>

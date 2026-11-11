@@ -1,0 +1,11 @@
+# Contoh konfigurasi Cloudflare Tunnel — TASK-266.
+# Salin ke ~/.cloudflared/config.yml setelah D3 (host) dan kredensial tunnel tersedia.
+# Jangan commit berkas kredensial.
+
+tunnel: GANTI-TUNNEL-ID
+credentials-file: /home/aseps/.cloudflared/GANTI-TUNNEL-ID.json
+
+ingress:
+  - hostname: ganti-host.example
+    service: http://127.0.0.1:8086
+  - service: http_status:404

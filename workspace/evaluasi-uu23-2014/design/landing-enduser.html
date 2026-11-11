@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Informasi Pemetaan Usulan Perubahan UU No. 23 Tahun 2014</title>
+<meta name="description" content="Sistem Informasi Konsolidasi Aspirasi dan Pemetaan Usulan Perubahan Materi Muatan Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah.">
+<style>
+:root{
+  --bg:#f6f8fa; --panel:#ffffff; --ink:#101c28; --muted:#52606f;
+  --line:#dde4ec; --line-strong:#c6d2df;
+  --brand:#10405e; --brand-2:#1c6d92; --brand-soft:#e9f1f6;
+  --accent:#a35a12; --accent-soft:#fdf3e6;
+  --ok:#14624a; --ok-soft:#e8f5ef;
+  --radius:10px;
+  --maxw:1180px;
+  --shadow:0 1px 2px rgba(16,28,40,.05), 0 4px 14px rgba(16,28,40,.045);
+}
+* {box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+a{color:var(--brand-2)}
+a:hover{color:var(--brand)}
+:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px;border-radius:4px}
+
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:100;
+  background:var(--brand);color:#fff;padding:12px 18px;border-radius:0 0 8px 0;font-weight:600
+}
+.skip:focus{left:0;color:#fff}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+.site-header{
+  position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)
+}
+.site-header .inner{
+  max-width:var(--maxw);margin:0 auto;padding:10px 24px;
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap
+}
+.brand{display:flex;flex-direction:column;line-height:1.25;text-decoration:none;color:var(--ink);margin-right:auto}
+.brand b{font-size:15px;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.topnav{display:flex;gap:4px;flex-wrap:wrap}
+.topnav a{
+  display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:7px;
+  text-decoration:none;color:var(--muted);font-size:14px;font-weight:500
+}
+.topnav a:hover{background:var(--brand-soft);color:var(--brand)}
+.topnav a[aria-current="true"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
+
+.hero{padding:44px 0 8px}
+section[id]{scroll-margin-top:74px}
+.eyebrow{
+  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--brand-2);background:var(--brand-soft);padding:4px 10px;border-radius:999px;margin-bottom:14px
+}
+h1{font-size:clamp(1.75rem,3.2vw,2.55rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px;max-width:26ch}
+.lead{font-size:1.0625rem;color:var(--muted);max-width:68ch;margin:0 0 22px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;
+  text-decoration:none;font-weight:600;font-size:15px
+}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:#0b3249;color:#fff}
+.btn-ghost{background:#fff;color:var(--brand);border:1px solid var(--line-strong)}
+.btn-ghost:hover{background:var(--brand-soft);color:var(--brand)}
+
+.statrow{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  padding:18px 0 6px;border-top:1px solid var(--line)
+}
+.stat{padding:2px 0}
+.stat dt{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.stat dd{margin:2px 0 0;font-size:1.75rem;font-weight:750;color:var(--brand);letter-spacing:-.02em}
+.stat dd small{font-size:.8125rem;font-weight:500;color:var(--muted);letter-spacing:0;display:block;margin-top:2px}
+
+section.block{padding:38px 0;border-top:1px solid var(--line)}
+.block-head{margin-bottom:18px}
+.block-head h2{font-size:1.375rem;letter-spacing:-.015em;margin:0 0 6px}
+.block-head p{margin:0;color:var(--muted);max-width:70ch;font-size:.9375rem}
+.head-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.layer{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 18px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column
+}
+.layer .tag{
+  align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--brand);background:var(--brand-soft);padding:3px 8px;border-radius:5px
+}
+.layer .num{font-size:2rem;font-weight:750;letter-spacing:-.03em;color:var(--brand);margin:10px 0 0;line-height:1}
+.layer .num small{font-size:.8125rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:4px}
+.layer h3{font-size:.9375rem;margin:8px 0 4px}
+.layer p{margin:0;font-size:.875rem;color:var(--muted)}
+.layer .split{
+  margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)
+}
+.layer .split b{color:var(--ink);font-weight:600}
+
+.table-scroll{overflow-x:auto;border-radius:var(--radius)}
+.bab-table{width:100%;min-width:0;border-collapse:collapse;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.bab-table caption{
+  caption-side:top;text-align:left;padding:0 0 10px;font-size:.8125rem;color:var(--muted)
+}
+.bab-table th,.bab-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.bab-table thead th{
+  background:#eef3f7;color:var(--brand);font-size:11.5px;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:700;white-space:nowrap
+}
+.bab-table tbody tr:last-child td{border-bottom:0}
+.bab-table tbody tr:hover{background:#fafcfe}
+.bab-no{font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand);white-space:nowrap}
+.bab-judul{font-size:.875rem;font-weight:600;line-height:1.35}
+.bab-judul span{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:1px}
+.num-cell{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.bar-track{position:relative;background:#eef2f6;border-radius:999px;height:10px;min-width:90px}
+.bar-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand-2),var(--brand))}
+.bar-cell{width:26%}
+.bar-cell .lbl{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px}
+.density{font-size:12px;color:var(--muted);white-space:nowrap}
+.density b{color:var(--ink)}
+.row-hot td{background:#f7fbfd}
+
+.heat-scroll{overflow-x:auto;padding-bottom:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.heat{min-width:660px;padding:16px}
+.heat-row{display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:start;margin-bottom:7px}
+.heat-bab{font-size:11.5px;color:var(--muted);line-height:1.3;padding-top:2px}
+.heat-bab b{color:var(--brand);font-variant-numeric:tabular-nums}
+.heat-cells{display:flex;flex-wrap:wrap;gap:2px}
+.heat-cells i{
+  width:13px;height:16px;border-radius:2px;display:block;background:#f4f6f9;
+  border:1px solid #e4eaf0
+}
+.heat-cells i[data-l="1"]{background:#d3e2ec;border-color:#c2d6e3}
+.heat-cells i[data-l="2"]{background:#a8c8da;border-color:#95bbd0}
+.heat-cells i[data-l="3"]{background:#74a4bf;border-color:#5f95b4}
+.heat-cells i[data-l="4"]{background:#3d7897;border-color:#2f6b8a}
+.heat-cells i[data-l="5"]{background:var(--brand);border-color:var(--brand)}
+.heat-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:12px}
+.heat-legend .sw{width:13px;height:13px;border-radius:2px;display:inline-block;border:1px solid #d8e0e8}
+.heat-note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+.cards2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.pasal-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px
+}
+.pasal-card header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pasal-card h3{margin:0;font-size:1.0625rem;letter-spacing:-.01em}
+.pill{
+  display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand);white-space:nowrap
+}
+.pill-warn{background:var(--accent-soft);color:var(--accent)}
+.pasal-card .quote{
+  margin:0;font-size:.875rem;color:#22303d;border-left:3px solid var(--line-strong);padding-left:11px
+}
+.pasal-card .meta{font-size:12px;color:var(--muted);margin:0}
+.pasal-card .meta b{color:var(--ink);font-weight:600}
+
+.tipe-list{display:flex;flex-direction:column;gap:9px;max-width:760px}
+.tipe-row{display:grid;grid-template-columns:190px 1fr 92px;gap:12px;align-items:center}
+.tipe-name{font-size:.875rem;font-weight:600}
+.tipe-name span{font-weight:400;color:var(--muted);font-size:12px;display:block}
+.tipe-bar{background:#eef2f6;border-radius:999px;height:12px;overflow:hidden}
+.tipe-bar b{display:block;height:100%;border-radius:999px;background:var(--brand-2)}
+.tipe-bar b.alt{background:#8aa8b9}
+.tipe-val{font-size:12.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tipe-val strong{color:var(--ink)}
+
+.two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+.split-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.sum-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;box-shadow:var(--shadow)
+}
+.sum-card .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.sum-card .big{font-size:1.75rem;font-weight:750;color:var(--brand);letter-spacing:-.02em;line-height:1.15;margin:3px 0 2px}
+.sum-card .big small{font-size:.8125rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:5px}
+.sum-card .sub{font-size:12.5px;color:var(--muted);margin:0}
+
+.table-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow)
+}
+.table-card h3{
+  margin:0;padding:13px 16px;border-bottom:1px solid var(--line);font-size:.9375rem;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;letter-spacing:-.01em
+}
+.badge{
+  font-size:11.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);
+  padding:2px 9px;border-radius:999px;letter-spacing:.01em
+}
+.stat-table{width:100%;border-collapse:collapse;font-size:.875rem}
+.stat-table caption{
+  caption-side:top;text-align:left;padding:10px 16px 0;font-size:12px;color:var(--muted)
+}
+.stat-table th,.stat-table td{padding:9px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.stat-table thead th{
+  background:#eef3f7;color:var(--brand);font-size:11.5px;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:700;white-space:nowrap
+}
+.stat-table tbody tr:last-child td{border-bottom:0}
+.stat-table tbody tr:hover{background:#fafcfe}
+.stat-table .rank{width:48px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;padding-right:4px}
+.stat-table .nm{line-height:1.35}
+.stat-table .nm em{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}
+.stat-table .doc{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-table .cnt{
+  text-align:right;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.prop{display:flex;align-items:center;gap:9px}
+.prop .track{flex:1;background:#eef2f6;border-radius:999px;height:8px;min-width:54px}
+.prop .fill{display:block;height:100%;border-radius:999px;background:var(--brand-2)}
+.prop .pct{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;width:38px;text-align:right}
+.stat-table tfoot td{
+  padding:10px 16px;font-weight:700;background:#f7fafc;border-top:1px solid var(--line-strong);
+  border-bottom:0;font-size:.875rem
+}
+.stat-table tfoot .cnt{font-weight:750}
+.tag-new,.tag-adj{
+  display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;
+  white-space:nowrap
+}
+.tag-new{color:var(--accent);background:var(--accent-soft)}
+.tag-adj{color:var(--muted);background:#eef2f6}
+.legend-note{
+  margin:0;padding:10px 16px 14px;font-size:12.5px;line-height:1.5;color:var(--muted);
+  border-top:1px solid var(--line);background:#fbfcfd
+}
+.legend-note .tag-new{margin-right:6px}
+.stat-table .nm .tag-new{margin-left:8px}
+.stat-table .kw-zero{color:var(--muted)}
+
+.callout{
+  background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:var(--radius);padding:16px 18px
+}
+.callout h3{margin:0 0 8px;font-size:.9375rem;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.callout ul{margin:0;padding-left:18px;font-size:.875rem;color:#22303d}
+.callout li{margin:6px 0}
+.callout li b{color:var(--ink)}
+
+.notice{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px
+}
+.notice div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.notice strong{display:block;font-size:1.25rem;color:var(--brand);font-variant-numeric:tabular-nums;line-height:1.2}
+.notice span{font-size:12px;color:var(--muted)}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+tr.clickable,.pasal-card.clickable{cursor:pointer}
+tr.clickable:hover td{background:#f2f8fc}
+tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
+.pasal-card.clickable:hover{border-color:var(--brand-2)}
+.heat-cells i{cursor:pointer}
+.heat-cells i:hover{outline:2px solid var(--brand-2);outline-offset:1px}
+.th-sort{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;
+  display:inline-flex;align-items:baseline;gap:3px;text-align:left}
+.th-sort:hover{text-decoration:underline}
+.th-sort .arrow{font-size:9px;opacity:.85}
+.dbtn{margin-top:6px;background:var(--brand-soft);border:1px solid var(--line-strong);color:var(--brand);
+  font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;cursor:pointer}
+.dbtn:hover{background:#dceaf3}
+.kembali{background:none;border:0;color:var(--brand-2);font:inherit;font-size:13px;font-weight:600;
+  cursor:pointer;padding:6px 0}
+.kembali:hover{text-decoration:underline}
+.det dl{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;margin:10px 0 14px;font-size:13px}
+.det dt{color:var(--muted)}
+.det dd{margin:0}
+.det h4{margin:14px 0 4px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)}
+.det p{margin:0 0 9px;font-size:.9rem;line-height:1.65;white-space:pre-line;color:#22303d}
+.det .li{margin:0 0 6px;padding-left:1.15em;text-indent:-1.15em;font-size:.9rem;
+  line-height:1.65;color:#22303d}
+.det .li.num{padding-left:1.7em;text-indent:-1.7em}
+.det p,.det .li,.det dd{overflow-wrap:anywhere}
+.ditem p,.ditem .hal,.ditem .lokasi{overflow-wrap:anywhere}
+.det .li:last-child{margin-bottom:9px}
+.det .pill{margin:0 4px 4px 0}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,96vw);background:var(--panel);
+  border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(16,28,40,.16);
+  display:flex;flex-direction:column;z-index:80;transform:translateX(100%);
+  transition:transform .18s ease;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:14px 16px;border-bottom:1px solid var(--line);background:var(--brand-soft)}
+.drawer-head b{font-size:.95rem;color:var(--brand)}
+.drawer-head .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.drawer-tools{display:flex;gap:8px;align-items:center}
+.drawer-tools select{font-size:12.5px;padding:4px 6px;border:1px solid var(--line-strong);
+  border-radius:6px;background:#fff}
+.drawer-close{border:1px solid var(--line-strong);background:#fff;border-radius:6px;width:30px;
+  height:30px;font-size:16px;line-height:1;cursor:pointer;color:var(--muted)}
+.drawer-body{overflow:auto;padding:6px 16px 24px}
+.ditem{padding:11px 0;border-bottom:1px solid var(--line)}
+.ditem:last-child{border-bottom:0}
+.ditem .inst{font-size:.9375rem;font-weight:650;line-height:1.35;color:var(--ink)}
+.ditem .id{font-size:11.5px;color:var(--brand-2);font-weight:600;letter-spacing:.02em;margin-top:2px}
+.ditem .lokasi{font-size:12px;color:var(--muted);margin:1px 0 7px}
+.ditem p{margin:0 0 6px;font-size:.875rem;line-height:1.6;color:#22303d;white-space:pre-line}
+.ditem .hal{font-size:11.5px;color:var(--muted)}
+.dkosong{padding:18px 0;color:var(--muted);font-size:.9rem}
+@media(max-width:760px){
+  .drawer{top:auto;left:0;right:0;bottom:0;width:auto;height:80vh;border-left:0;
+    border-top:1px solid var(--line);border-radius:14px 14px 0 0;transform:translateY(100%)}
+  .drawer.open{transform:none}
+}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+.site-footer{border-top:1px solid var(--line);padding:26px 0 40px;margin-top:12px}
+.footer-grid{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
+.footer-note{font-size:12.5px;color:var(--muted);max-width:62ch;margin:0}
+.footer-note code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:12px}
+.status-chip{
+  display:inline-flex;align-items:center;gap:7px;background:var(--ok-soft);color:var(--ok);
+  border:1px solid #c6e5d7;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600
+}
+.status-chip.warn{background:var(--accent-soft);color:var(--accent);border-color:#f0dcc2}
+.status-chip.warn .dot{background:var(--accent)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+
+@media (max-width:1024px){
+  .statrow{grid-template-columns:repeat(2,1fr);gap:14px}
+  .layers{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .cards2{grid-template-columns:1fr}
+  .notice{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .site-header .inner{padding:8px 16px;gap:8px}
+  section[id]{scroll-margin-top:116px}
+  .brand{margin-right:0;width:100%}
+  .topnav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .topnav a{white-space:nowrap;font-size:13px;padding:0 10px}
+  .hero{padding:26px 0 4px}
+  h1{max-width:none}
+  section.block{padding:28px 0}
+  .tipe-row{grid-template-columns:1fr;gap:4px}
+  .tipe-val{text-align:left}
+  .bab-table th,.bab-table td{padding:8px 9px}
+  .bab-table .density,.bab-table thead th:nth-child(4){display:none}
+  .bab-table thead th{white-space:normal}
+  .bar-track{min-width:0}
+  .bar-cell{width:30%}
+  .heat{min-width:560px;padding:12px}
+  .heat-row{grid-template-columns:96px 1fr;gap:8px}
+  .heat-cells i{width:11px;height:14px}
+  .notice{grid-template-columns:1fr 1fr}
+  .stat-table thead th:nth-child(5),.stat-table td:nth-child(5){display:none}
+  .stat-table th,.stat-table td{padding:8px 10px}
+  .stat-table .rank{width:34px}
+  .split-summary{grid-template-columns:1fr}
+}
+@media (max-width:420px){
+  .statrow{grid-template-columns:1fr 1fr}
+  .stat dd{font-size:1.5rem}
+  .bab-table .bab-judul span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
+/* TASK-298: Executive Showcase & Redline Snippet Styling */
+.matriks-showcase{
+  background:linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
+  border:1px solid var(--line-strong);border-radius:var(--radius);
+  padding:24px 26px;box-shadow:var(--shadow);margin-top:14px;
+}
+.matriks-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:20px;flex-wrap:wrap;margin-bottom:18px;
+}
+.matriks-header h3{
+  margin:6px 0 8px;font-size:1.25rem;color:var(--brand);letter-spacing:-.015em;
+}
+.matriks-header p{
+  margin:0;color:var(--muted);font-size:.9375rem;max-width:68ch;
+}
+.matriks-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:4px}
+.btn-redline{
+  background:var(--brand);color:#fff;border:1px solid #0c334d;box-shadow:0 2px 6px rgba(16,64,94,.18);
+}
+.btn-redline:hover{background:#0b2e44;color:#fff}
+.redline-grid-preview{
+  background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  margin:18px 0 14px;box-shadow:0 1px 3px rgba(16,28,40,.04);
+}
+.preview-bar{
+  background:#edf3f8;padding:8px 14px;border-bottom:1px solid var(--line);
+  font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.04em;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.preview-bar span.tag{
+  background:#fff;color:var(--brand-2);border:1px solid #c8d8e4;
+  padding:2px 8px;border-radius:4px;font-weight:600;
+}
+.table-preview{
+  width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.5;
+}
+.table-preview th{
+  background:#f4f7fa;color:var(--brand);font-size:11.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border-bottom:1px solid var(--line);
+  text-align:left;
+}
+.table-preview td{
+  padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;
+}
+.table-preview tr:last-child td{border-bottom:0}
+.table-preview .col-no{width:36px;text-align:center;font-weight:700;color:var(--muted)}
+.table-preview .col-lokus{width:160px}
+.table-preview .col-asli{width:26%}
+.table-preview .col-sanding{background:#fafcfb}
+.table-preview .col-pengusul{width:190px;font-size:12px}
+.table-preview del{
+  background:#fde8e8;color:#9b1c1c;text-decoration:line-through;
+  padding:1px 3px;border-radius:3px;
+}
+.table-preview ins{
+  background:#def7ec;color:#03543f;text-decoration:none;font-weight:600;
+  padding:1px 3px;border-radius:3px;
+}
+.preview-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:#f9fafb;border-top:1px dashed var(--line);
+  font-size:12px;color:var(--muted);flex-wrap:wrap;gap:8px;
+}
+.preview-footer a{font-weight:600;text-decoration:none}
+.preview-footer a:hover{text-decoration:underline}
+.pasal-card .card-actions{
+  margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.link-redline{
+  font-size:12px;font-weight:600;color:var(--brand-2);text-decoration:none;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.link-redline:hover{color:var(--brand);text-decoration:underline}
+.topnav a.nav-external{
+  color:var(--brand);font-weight:600;border:1px solid #d0deea;
+  background:linear-gradient(180deg, #f3f7fa 0%, #e8f0f6 100%);
+  margin-left:4px;
+}
+.topnav a.nav-external:hover{
+  background:#dbe7f1;border-color:var(--brand-2);
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#konten">Lewati ke konten utama</a>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="#atas">
+      <b>Evaluasi Kebijakan UU No. 23/2014</b>
+      <span>Pusat Inventarisasi &amp; Pemetaan Usulan Perubahan Regulasi</span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="#struktur">Anatomi Regulasi</a>
+      <a href="#matriks-redline">Matriks Persandingan</a>
+      <a href="#peta-pasal">Matriks Pasal</a>
+      <a href="#pasal-ramai">Klaster Prioritas</a>
+      <a href="#pola">Karakteristik Norma</a>
+      <a href="#lampiran">Urusan Konkuren</a>
+      <a href="#pengusul">Pemangku Kepentingan</a>
+      <a class="nav-external" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html" target="_blank" rel="noreferrer" title="Buka Dokumen Naskah Komparasi Lengkap (3,4 MB)">Naskah Sanding ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="konten">
+<div class="wrap">
+
+  <section class="hero" id="atas">
+    <span class="eyebrow">DOKUMEN EVALUASI YURIDIS · 27 BAB · 411 PASAL · LAMPIRAN URUSAN KONKUREN</span>
+    <h1>Pemetaan Komprehensif Usulan Perubahan Materi Muatan Undang-Undang Nomor 23 Tahun 2014</h1>
+    <p class="lead">
+      Konsolidasi resmi terhadap <span id="hUsulan">778</span> materi usulan aktif yang dihimpun dari <span id="hInstansi">40</span> instansi pemerintah,
+      terdiri atas <span id="hPemda">16</span> Pemerintah Daerah dan <span id="hKl">24</span> Kementerian/Lembaga
+      melalui <span id="hDokumen">44</span> dokumen masukan kedinasan. Seluruh substansi disinkronkan ke dalam sistematika resmi naskah
+      UU No. 23/2014. Dari total <span id="hTotal">793</span> data terhimpun, sebanyak <span id="hNonaktif">15</span> catatan
+      konsolidasi/fragmen dikecualikan guna menjaga akuntabilitas analisis. Portal ini menyajikan distribusi pembahasan per Bab,
+      konsentrasi pasal prioritas, tipologi materi muatan, serta rekapitulasi aspirasi institusional.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#struktur">Telaah Distribusi per BAB</a>
+      <a class="btn btn-ghost" href="#matriks-redline">Instrumen Matriks Persandingan ↗</a>
+      <a class="btn btn-ghost" href="#peta-pasal">Peta Matriks 411 Pasal</a>
+    </div>
+
+    <dl class="statrow">
+      <div class="stat"><dt>Total Materi Usulan</dt><dd><span id="sUsulan">778</span><small id="sUsulanNote">usulan aktif · 15 konsolidasi/fragmen dikecualikan</small></dd></div>
+      <div class="stat"><dt>Pemangku Kepentingan</dt><dd><span id="sInstansi">40</span><small><span id="sPemda">16</span> Pemerintah Daerah · <span id="sKl">24</span> K/L · <span id="sDokumen">44</span> Dokumen</small></dd></div>
+      <div class="stat"><dt>Cakupan Pasal Terdampak</dt><dd><span id="sPasal">153</span><small>dari 411 pasal Batang Tubuh UU 23/2014</small></dd></div>
+      <div class="stat"><dt>Cakupan Sistematika Bab</dt><dd id="statBab">27<small>100% BAB UU 23/2014 Terinventarisasi</small></dd></div>
+    </dl>
+  </section>
+
+  <section class="block" id="struktur">
+    <div class="block-head">
+      <h2>Anatomi dan Klasifikasi Objek Perubahan Regulasi</h2>
+      <p>Sistematika UU No. 23 Tahun 2014 terbagi ke dalam tiga tingkatan materi: <b>Batang Tubuh</b> (norma pengaturan pokok),
+      <b>Lampiran Pembagian Urusan</b> (matriks kewenangan konkuren Pusat, Provinsi, dan Kabupaten/Kota),
+      serta <b>Kajian Akademik/Naratif</b> (pertimbangan latar belakang dan penjelasan filosofis-sosiologis). Setiap aspirasi
+      dikelompokkan berdasarkan objek pengaturannya guna mempermudah perumusan norma pengganti.</p>
+    </div>
+    <div class="layers" id="layers"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head head-row">
+      <div>
+        <h2>Distribusi Usulan Berdasarkan Sistematika Bab</h2>
+        <p>Disusun menurut tata urutan resmi Bab I sampai dengan Bab XXVII mengikuti sistematika Undang-Undang.
+        Indikator pasal terdampak merefleksikan sebaran norma hukum di dalam bab bersangkutan;
+        sorotan khusus menandai tiga bab dengan konsentrasi telaah tertinggi.</p>
+      </div>
+    </div>
+    <div class="table-scroll">
+    <table class="bab-table" id="babTable">
+      <caption>Tabel 1. Matriks Rekapitulasi Sebaran Usulan pada 27 Bab UU No. 23/2014 (Bab I–XXVII).</caption>
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col" aria-sort="ascending"><button type="button" class="th-sort" data-table="babTable" data-key="no" data-num="1">BAB<span class="arrow"> ▲</span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="babTable" data-key="judul">Judul Bab<span class="arrow"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="babTable" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="babTable" data-key="pasal" data-num="1">Pasal Terdampak<span class="arrow"></span></button></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- TASK-298: Executive Instrument Showcase Card (Matriks Persandingan) -->
+  <section class="block" id="matriks-redline">
+    <div class="block-head">
+      <span class="eyebrow" style="background:#e8f0f6;color:var(--brand);margin-bottom:8px">INSTRUMEN TELAAH LEGISLATIF · SISTEMATIKA BAKU (BAGIAN I/II &amp; K1–K4)</span>
+      <h2>Naskah Persandingan Regulasi dan Harmonisasi Norma UU No. 23/2014</h2>
+      <p>Dokumen komparasi analitis yang memetakan persandingan pasal eksisting, rumusan usulan perubahan (naskah sanding), pokok permasalahan yuridis, dan rekomendasi tindak lanjut legislasi secara verbatim dan terstruktur.</p>
+    </div>
+
+    <div class="matriks-showcase">
+      <div class="matriks-header">
+        <div>
+          <span class="badge" style="background:#def7ec;color:#03543f">Artefak Resmi Evaluasi Yuridis</span>
+          <h3>Matriks Sanding 5 Kolom: Batang Tubuh &amp; Lampiran Pembagian Urusan Konkuren</h3>
+          <p>
+            Dirancang khusus untuk mendukung perumusan Naskah Akademik dan Draf Rancangan Undang-Undang (RUU). 
+            Menyajikan komparasi komprehensif norma hukum secara granular (Bagian I: Batang Tubuh Pasal per Pasal; 
+            Bagian II: Lampiran Pembagian Urusan Klaster 1 s.d. 3; serta Bagian III: Residu Pertimbangan Makro).
+          </p>
+        </div>
+        <div class="matriks-actions">
+          <a class="btn btn-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html" target="_blank" rel="noreferrer">
+            Buka Matriks Komparasi Penuh (3,4 MB) ↗
+          </a>
+          <a class="btn btn-ghost" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#toc" target="_blank" rel="noreferrer">
+            Navigasi Daftar Isi ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Cuplikan Miniatur Interaktif (Sample Redline Snippet) -->
+      <div class="redline-grid-preview">
+        <div class="preview-bar">
+          <span>IKHTISAR PERSANDINGAN NORMA HUKUM (CUPLIKAN SISTEMATIKA)</span>
+          <span class="tag">Format Baku Matriks Persandingan 5 Kolom</span>
+        </div>
+        <div class="table-scroll">
+          <table class="table-preview">
+            <thead>
+              <tr>
+                <th class="col-no">No</th>
+                <th class="col-lokus">Lokus Regulasi</th>
+                <th class="col-asli">Ketentuan Asli UU 23/2014</th>
+                <th class="col-sanding">Rumusan Usulan Perubahan Norma</th>
+                <th class="col-pengusul">Pengusul &amp; Sumber Verifikasi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-no">32</td>
+                <td class="col-lokus"><strong>Pasal 12</strong><br><code>[SARM-KL-06-001]</code></td>
+                <td class="col-asli">
+                  (2) Urusan Pemerintahan Wajib yang tidak berkaitan dengan Pelayanan Dasar sebagaimana dimaksud dalam Pasal 11 ayat (2) meliputi:...<br>
+                  o. persandian;...
+                </td>
+                <td class="col-sanding">
+                  Pasal 12 ayat (2) huruf o diubah menjadi:<br>
+                  o. <ins>keamanan siber dan</ins> persandian.<br><br>
+                  <em>Rekomendasi:</em> Mengubah nomenklatur urusan dari semula <del>persandian</del> menjadi <ins>keamanan siber dan persandian</ins> guna sinkronisasi UU PDP (UU 27/2022) &amp; Perpres 28/2021.
+                </td>
+                <td class="col-pengusul">
+                  <strong>Badan Siber dan Sandi Negara</strong><br>
+                  📄 Surat: <code>6597/BSSN/SU/KS...</code><br>
+                  <a class="link-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-u-urusan-pemerintahan-bidang-persandian-5-butir-usulan" target="_blank" rel="noreferrer">Telusuri di Dokumen ↗</a>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-no">73</td>
+                <td class="col-lokus"><strong>Pasal 27</strong><br><code>[SARM-DAERAH-02-012]</code></td>
+                <td class="col-asli">
+                  (1) Daerah provinsi diberi kewenangan untuk mengelola sumber daya alam di laut yang ada di wilayahnya.<br>
+                  (3) Kewenangan Daerah provinsi untuk mengelola sumber daya alam di laut... paling jauh 12 mil laut...
+                </td>
+                <td class="col-sanding">
+                  Penyederhanaan alur perizinan budidaya laut (PKKPRL) bagi pembudidaya ikan skala kecil.<br>
+                  <ins>Penegasan kewenangan pembinaan pembudidaya laut</ins> pada perairan 0–12 mil tetap pada Daerah Provinsi dan Kabupaten/Kota, serta perlindungan hukum bagi nelayan lokal.
+                </td>
+                <td class="col-pengusul">
+                  <strong>Pemerintah Provinsi Jawa Timur</strong><br>
+                  📄 Dokumen Matriks Komparasi Daerah<br>
+                  <a class="link-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-y-urusan-pemerintahan-bidang-kelautan-dan-perikanan-17-butir-usulan" target="_blank" rel="noreferrer">Telusuri di Dokumen ↗</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="preview-footer">
+          <span>💡 <b>Catatan Analitis:</b> Cuplikan di atas hanya menyajikan 2 percontohan dari total 778 butir usulan komparasi yang tertuang utuh dalam dokumen naskah persandingan.</span>
+          <a class="link-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html" target="_blank" rel="noreferrer">Buka Lembar Kerja Matriks Lengkap (7.949 Baris HTML) ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="peta-pasal">
+    <div class="block-head">
+      <h2>Matriks Densitas Perubahan Pasal Batang Tubuh (Pasal 1–411)</h2>
+      <p>Representasi visual spasial atas pasal 1 sampai dengan pasal 411 Batang Tubuh. Intensitas warna mencerminkan
+      tingkat frekuensi penyebutan pasal di dalam dokumen usulan resmi para pemangku kepentingan.</p>
+    </div>
+    <figure class="heat-scroll" style="margin:0">
+      <div class="heat" id="heat" role="img" aria-label="Peta sebaran usulan per pasal, dikelompokkan menurut BAB"></div>
+      <div class="heat" style="padding-top:0">
+        <div class="heat-legend" aria-hidden="true">
+          <span>Skala Frekuensi:</span>
+          <span class="sw" style="background:#f4f6f9"></span><span>0</span>
+          <span class="sw" style="background:#d3e2ec"></span><span>1</span>
+          <span class="sw" style="background:#a8c8da"></span><span>2–3</span>
+          <span class="sw" style="background:#74a4bf"></span><span>4–6</span>
+          <span class="sw" style="background:#3d7897"></span><span>7–11</span>
+          <span class="sw" style="background:#10405e"></span><span>12+</span>
+        </div>
+        <p class="heat-note" id="heatNote"></p>
+      </div>
+      <figcaption class="heat-note" style="padding:0 16px 14px">
+        Matriks spasial ini merepresentasikan <b><span id="cHeatPasal">316</span> materi usulan</b> yang mencantumkan rujukan nomor pasal secara definitif.
+        Usulan yang merujuk tingkat Bab atau bersifat pertimbangan umum diklasifikasikan secara terpisah.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="block" id="pasal-ramai">
+    <div class="block-head">
+      <h2>Klaster Prioritas Materi Muatan Pasal Krusial</h2>
+      <p>Inventarisasi 5 (lima) pasal dengan konsentrasi telaah tertinggi, dilengkapi identifikasi pokok permasalahan yuridis dari instansi pengusul.</p>
+    </div>
+    <div class="cards2" id="pasalCards"></div>
+  </section>
+
+  <section class="block" id="pola">
+    <div class="block-head">
+      <h2>Tipologi dan Karakteristik Usulan Perubahan Norma</h2>
+      <p>Distribusi karakteristik usulan legislatif yang didominasi oleh penyempurnaan rumusan norma eksisting (amendemen) dibandingkan introduksi pasal baru.</p>
+    </div>
+    <div class="tipe-list" id="tipeList"></div>
+  </section>
+
+  <section class="block" id="lampiran">
+    <div class="block-head">
+      <h2>Harmonisasi Pembagian Urusan Pemerintahan Konkuren (Matriks Lampiran)</h2>
+      <p>Evaluasi terhadap <span id="lamN">313</span> usulan pembagian kewenangan konkuren Pusat, Provinsi, dan Kabupaten/Kota pada <span id="lamBidang">33</span> bidang urusan.
+      Berbeda dengan Batang Tubuh, telaah materi Lampiran berfokus pada delineasi kewenangan per sub-bidang urusan pemerintahan.</p>
+    </div>
+
+    <div class="table-card">
+      <h3>Distribusi Usulan per Bidang Urusan Konkuren <span class="badge" id="badgeBidang"></span></h3>
+      <div class="table-scroll">
+        <table class="stat-table" id="tblBidang">
+          <caption>Tabel 2. Rekapitulasi materi usulan per bidang urusan Lampiran UU No. 23/2014, diurutkan berdasarkan volume usulan. Baris bertanda <i>Bidang baru</i> menunjukkan usulan penambahan nomenklatur urusan di luar 32 bidang kanonik.</caption>
+          <thead>
+            <tr>
+          <th scope="col">#</th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblBidang" data-key="nama">Bidang Urusan<span class="arrow"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblBidang" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
+          <th scope="col">Proporsi Relatif</th>
+        </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="legend-note"><span class="tag-new">Bidang baru</span> menandai usulan atas bidang
+      yang tidak ada dalam 32 bidang resmi Lampiran UU 23/2014 — kemungkinan bidang baru atau
+      penamaan berbeda. Ini sengaja dibiarkan terbuka, bukan ditebak.</p>
+    </div>
+
+    <div class="table-card">
+      <h3>Usulan sub-urusan baru <span class="badge" id="badgeSubBaru"></span></h3>
+      <div class="table-scroll">
+        <table class="stat-table" id="tblSubBaru">
+          <caption>Tabel 3. Usulan sub-urusan baru. <span id="cSubBaruN">Sembilan</span> di antaranya belum ada dalam Lampiran UU 23/2014; <span id="cSubAdjN">empat</span> sisanya penambahan pada sub-urusan yang sudah ada.</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Sub-urusan</th>
+              <th scope="col">Jenis</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h3>Usulan perubahan sub-urusan <span class="badge" id="badgeSubUbah"></span></h3>
+      <div class="table-scroll">
+        <table class="stat-table" id="tblSubUbah">
+          <caption>Tabel 4. Sepuluh sub-urusan dengan usulan perubahan terbanyak.</caption>
+          <thead>
+            <tr>
+          <th scope="col">#</th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblSubUbah" data-key="nama">Sub-urusan<span class="arrow"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblSubUbah" data-key="usulan" data-num="1">Usulan perubahan<span class="arrow"></span></button></th>
+        </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="legend-note" id="subScopeNote"></p>
+    </div>
+
+    <div class="table-card">
+      <h3>Bidang tanpa usulan Lampiran <span class="badge" id="badgeKosong"></span></h3>
+      <div class="table-scroll" id="kosongWrap">
+        <table class="stat-table" id="tblKosong">
+          <caption>Tabel 5. Bidang resmi yang belum punya usulan Lampiran terpetakan.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Bidang resmi</th>
+              <th scope="col">Usulan Lampiran</th>
+              <th scope="col">Usulan lapisan lain</th>
+              <th scope="col">Lampiran yang menyebut</th>
+              <th scope="col">Usulan di matriks pembanding</th>
+              <th scope="col">Sesuai bidang</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="legend-note" id="kosongNote">Kolom “Usulan Lampiran” bernilai nol berarti tidak ada usulan Lampiran
+      yang bidang urusannya terisi nama bidang itu — <b>bukan</b> berarti tidak ada usulan sama sekali.
+      “Usulan lapisan lain” menghitung usulan Kajian Naratif atau Batang Tubuh yang menyandang
+      bidang tersebut. “Usulan di matriks pembanding” adalah isi kelompok bidang itu pada tabel
+      perbandingan antara usulan dan naskah resmi; kolom <b>Sesuai bidang</b> menunjukkan berapa
+      di antaranya yang benar-benar membahas bidang itu — sisanya tercatat di kelompok yang salah.</p>
+      <p class="legend-note" id="kosongEmpty" hidden></p>
+    </div>
+
+    <div class="callout" style="margin-top:4px">
+      <h3>Catatan pemetaan bidang</h3>
+      <ul>
+        <li id="cCoverage"><b><span id="cResmi">30</span> dari <span id="cTotal">32</span></b> bidang resmi Lampiran UU 23/2014
+        punya usulan Lampiran dengan bidang urusan yang cocok.
+        <span id="cSisaBidang">Dua bidang</span> lain tidak punya:
+        <b id="cSisaNama">Pemberdayaan Perempuan dan Pelindungan Anak, Penanaman Modal</b>.
+        “Tidak tersentuh” di sini berarti tidak ada usulan Lampiran yang terpetakan ke bidang itu —
+        <b>bukan</b> berarti tidak ada usulan sama sekali (rincian di Tabel 5).</li>
+        <li id="cLainKalimat">Bidang-bidang tersebut masih punya jejak di lapisan lain atau di teks usulan.</li>
+        <li id="cBucket">Kelompok bidang itu di matriks pembanding <b>tidak bisa dipakai langsung</b>: dari
+        <span id="cBaseTotal">16</span> usulan di dalamnya, hanya <b><span id="cBaseOn">2</span></b> yang
+        benar-benar membahas bidang tersebut. Sisanya milik bidang lain yang tercatat di kelompok yang salah.</li>
+        <li>Nama bidang pada dokumen sumber tidak seragam. Ada delapan penggabungan: tujuh varian
+        penulisan nama bidang (misalnya <i>Kepemudaan</i>, <i>Keolahragaan</i>, dan <i>Kepramukaan</i>
+        digabung ke Kepemudaan dan Olahraga), dan satu sub-urusan (<i>Penanggulangan Bencana</i>)
+        yang dinaikkan ke bidang induknya, Ketenteraman dan Ketertiban Umum serta Pelindungan Masyarakat.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="pengusul">
+    <div class="block-head">
+      <h2>Rekapitulasi Aspirasi Pemangku Kepentingan (K/L dan Pemda)</h2>
+      <p>Inventarisasi kontribusi institusional Kementerian/Lembaga dan Pemerintah Daerah dalam evaluasi implementasi UU No. 23/2014.
+      Satu instansi dapat menyampaikan lebih dari satu dokumen dinas resmi; seluruh data diolah berdasarkan agregasi dokumen penerimaan.</p>
+    </div>
+
+    <div class="split-summary" id="splitSummary"></div>
+
+    <div class="table-card">
+      <h3>Pemerintah Daerah (Provinsi / Kabupaten / Kota) <span class="badge" id="badgeDaerah"></span></h3>
+      <div class="table-scroll">
+        <table class="stat-table" id="tblDaerah">
+          <caption>Tabel 6. Rekapitulasi materi usulan Pemerintah Daerah (16 instansi daerah, 624 materi usulan).</caption>
+          <thead>
+            <tr>
+          <th scope="col">#</th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblDaerah" data-key="nama">Nama Instansi Daerah<span class="arrow"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblDaerah" data-key="dok" data-num="1">Dokumen Dinas<span class="arrow"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblDaerah" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
+          <th scope="col">Proporsi Relatif</th>
+        </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h3>Kementerian dan Lembaga Pemerintah Non-Kementerian <span class="badge" id="badgeKl"></span></h3>
+      <div class="table-scroll">
+        <table class="stat-table" id="tblKl">
+          <caption>Tabel 7. Rekapitulasi materi usulan Kementerian dan Lembaga (24 instansi pusat, 167 materi usulan).</caption>
+          <thead>
+            <tr>
+          <th scope="col">#</th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="nama">Nama Kementerian/Lembaga<span class="arrow"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="dok" data-num="1">Dokumen Dinas<span class="arrow"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
+          <th scope="col">Proporsi Relatif</th>
+        </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:18px">
+      <div class="callout">
+        <h3>Pedoman Penafsiran Data dan Inventarisasi Masalah</h3>
+        <ul>
+          <li><b><span id="cRecord">778</span> materi usulan aktif</b> terhimpun dari <b><span id="cDokumen">44</span> dokumen dinas resmi</b> yang disampaikan oleh <span id="cInstansi">40</span> instansi pemerintah.</li>
+          <li><b><span id="cPasalRef">316</span> usulan</b> merujuk pasal Batang Tubuh secara definitif, <b><span id="cBabOnly">65</span> usulan</b> merujuk pada tingkat Bab.</li>
+          <li><b><span id="cTanpaRujukan">410</span> usulan</b> merupakan usulan yang tidak merujuk langsung penomoran pasal Batang Tubuh; dari jumlah tersebut,
+          <b><span id="cLamCount">313</span> usulan</b> merupakan usulan Lampiran Urusan Konkuren yang memiliki lokus definitif pada bidang dan sub-bidang urusan,
+          dan <b><span id="cSisaTanpa">97</span> usulan</b> berupa kajian pertimbangan akademik dan evaluasi filosofis.</li>
+          <li>Konsolidasi nomenklatur instansi diselaraskan sesuai struktur kabinet dan regulasi kelembagaan terkini.</li>
+          <li>Penomoran pasal sepenuhnya berpedoman pada naskah otentik UU No. 23 Tahun 2014 (Pasal 1 s.d. Pasal 411).</li>
+        </ul>
+      </div>
+      <div>
+        <div class="notice" id="notice"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <p class="footer-note">
+        <b>Kertas Kerja Evaluasi Kebijakan Peraturan Perundang-Undangan.</b> Disajikan untuk mendukung perumusan telaah,
+        penyusunan Naskah Akademik, dan penyiapan materi revisi regulasi pemerintahan daerah.<br>
+        Basis Data per <span id="fTanggal">—</span> · Master Data Hash <code id="fHash">—</code> ·
+        <a href="/internal">Dashboard Internal</a>
+      </p>
+      <div>
+        <span class="status-chip" id="lintChip"><span class="dot"></span><span id="lintText">Data Terverifikasi · Bebas PII</span></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawerTitle">
+  <div class="drawer-head">
+    <div><b id="drawerTitle">Detail</b><span class="sub" id="drawerSub" aria-live="polite"></span></div>
+    <div class="drawer-tools">
+      <label class="sr-only" for="drawerSort">Urutkan usulan</label>
+      <select id="drawerSort">
+        <option value="instansi">Urut: instansi</option>
+        <option value="tipe">Urut: tipe perubahan</option>
+        <option value="id">Urut: ID usulan</option>
+      </select>
+      <button class="drawer-close" id="drawerClose" aria-label="Tutup panel">×</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script>
+const DATA = {"generated_at":"2026-10-22T18:41:24","master_sha256":"06b9256c30f68a5f","total_record":814,"total_aktif":769,"n_nonaktif":45,"n_digabung":6,"n_fragmen":39,"total_dokumen":44,"total_instansi":40,"n_daerah":16,"n_kl":24,"n_daerah_kat":581,"n_kl_kat":188,"record_pasal":315,"record_bab_only":41,"record_tanpa_rujukan":413,"pasal_unik":153,"pasal_max":23,"bab_total":27,"lapisan":{"BATANG_TUBUH":372,"LAMPIRAN_URUSAN":322,"KAJIAN_NARATIF":75},"tipe":{"MODIFIKASI":578,"RESTRUKTURISASI_SUBBIDANG":45,"HARMONISASI_REGULASI":37,"TETAP_DIPERTAHANKAN":31,"PENAMBAHAN_AYAT":28,"PENAMBAHAN_BARU":17,"RELOKASI":11,"PENAMBAHAN_PASAL":9},"bab":[{"no":"I","judul":"KETENTUAN UMUM","n_pasal":1,"lo":1,"hi":1,"n_usulan":10,"n_pasal_tersentuh":1},{"no":"II","judul":"PEMBAGIAN WILAYAH NEGARA","n_pasal":3,"lo":2,"hi":4,"n_usulan":5,"n_pasal_tersentuh":0},{"no":"III","judul":"KEKUASAAN PEMERINTAHAN","n_pasal":4,"lo":5,"hi":8,"n_usulan":8,"n_pasal_tersentuh":3},{"no":"IV","judul":"URUSAN PEMERINTAHAN","n_pasal":18,"lo":9,"hi":26,"n_usulan":91,"n_pasal_tersentuh":17},{"no":"V","judul":"KEWENANGAN DAERAH PROVINSI DI LAUT DAN DAERAH PROVINSI YANG BERCIRI KEPULAUAN","n_pasal":4,"lo":27,"hi":30,"n_usulan":25,"n_pasal_tersentuh":4},{"no":"VI","judul":"PENATAAN DAERAH","n_pasal":26,"lo":31,"hi":56,"n_usulan":6,"n_pasal_tersentuh":3},{"no":"VII","judul":"PENYELENGGARA PEMERINTAHAN DAERAH","n_pasal":151,"lo":57,"hi":207,"n_usulan":43,"n_pasal_tersentuh":29},{"no":"VIII","judul":"PERANGKAT DAERAH","n_pasal":28,"lo":208,"hi":235,"n_usulan":26,"n_pasal_tersentuh":13},{"no":"IX","judul":"PERDA DAN PERKADA","n_pasal":22,"lo":236,"hi":257,"n_usulan":29,"n_pasal_tersentuh":14},{"no":"X","judul":"PEMBANGUNAN DAERAH","n_pasal":21,"lo":258,"hi":278,"n_usulan":17,"n_pasal_tersentuh":17},{"no":"XI","judul":"KEUANGAN DAERAH","n_pasal":52,"lo":279,"hi":330,"n_usulan":39,"n_pasal_tersentuh":18},{"no":"XII","judul":"BUMD","n_pasal":13,"lo":331,"hi":343,"n_usulan":4,"n_pasal_tersentuh":2},{"no":"XIII","judul":"PELAYANAN PUBLIK","n_pasal":10,"lo":344,"hi":353,"n_usulan":10,"n_pasal_tersentuh":5},{"no":"XIV","judul":"PARTISIPASI MASYARAKAT","n_pasal":1,"lo":354,"hi":354,"n_usulan":3,"n_pasal_tersentuh":1},{"no":"XV","judul":"PERKOTAAN","n_pasal":5,"lo":355,"hi":359,"n_usulan":2,"n_pasal_tersentuh":1},{"no":"XVI","judul":"KAWASAN KHUSUS DAN KAWASAN PERBATASAN NEGARA","n_pasal":3,"lo":360,"hi":362,"n_usulan":7,"n_pasal_tersentuh":2},{"no":"XVII","judul":"KERJA SAMA DAERAH DAN PERSELISIHAN","n_pasal":8,"lo":363,"hi":370,"n_usulan":15,"n_pasal_tersentuh":5},{"no":"XVIII","judul":"DESA","n_pasal":2,"lo":371,"hi":372,"n_usulan":2,"n_pasal_tersentuh":1},{"no":"XIX","judul":"PEMBINAAN DAN PENGAWASAN","n_pasal":11,"lo":373,"hi":383,"n_usulan":9,"n_pasal_tersentuh":5},{"no":"XX","judul":"TINDAKAN HUKUM TERHADAP APARATUR SIPIL NEGARA DI INSTANSI DAERAH","n_pasal":2,"lo":384,"hi":385,"n_usulan":6,"n_pasal_tersentuh":2},{"no":"XXI","judul":"INOVASI DAERAH","n_pasal":5,"lo":386,"hi":390,"n_usulan":11,"n_pasal_tersentuh":5},{"no":"XXII","judul":"INFORMASI PEMERINTAHAN DAERAH","n_pasal":5,"lo":391,"hi":395,"n_usulan":3,"n_pasal_tersentuh":1},{"no":"XXIII","judul":"DEWAN PERTIMBANGAN OTONOMI DAERAH","n_pasal":2,"lo":396,"hi":397,"n_usulan":4,"n_pasal_tersentuh":1},{"no":"XXIV","judul":"KETENTUAN PIDANA","n_pasal":1,"lo":398,"hi":398,"n_usulan":3,"n_pasal_tersentuh":1},{"no":"XXV","judul":"KETENTUAN LAIN-LAIN","n_pasal":2,"lo":399,"hi":400,"n_usulan":3,"n_pasal_tersentuh":0},{"no":"XXVI","judul":"KETENTUAN PERALIHAN","n_pasal":2,"lo":401,"hi":402,"n_usulan":2,"n_pasal_tersentuh":0},{"no":"XXVII","judul":"KETENTUAN PENUTUP","n_pasal":9,"lo":403,"hi":411,"n_usulan":8,"n_pasal_tersentuh":2}],"pasal_hist":{"1":7,"5":2,"7":2,"8":2,"9":10,"10":10,"11":8,"12":23,"13":10,"14":14,"15":3,"16":6,"17":3,"18":4,"19":4,"20":2,"21":1,"23":3,"24":1,"25":9,"26":3,"27":22,"28":3,"29":1,"30":1,"31":1,"33":1,"49":1,"57":1,"62":3,"65":4,"69":1,"70":3,"71":2,"75":1,"83":2,"86":2,"91":3,"92":1,"93":1,"95":3,"96":1,"100":1,"101":2,"103":2,"117":1,"129":2,"133":2,"146":1,"148":2,"149":1,"150":1,"156":2,"181":1,"200":1,"201":3,"204":1,"208":1,"209":2,"216":1,"217":2,"219":2,"223":2,"224":1,"225":8,"226":1,"229":3,"231":2,"232":1,"233":1,"236":1,"240":1,"241":1,"244":1,"245":2,"246":2,"248":1,"249":1,"250":2,"251":13,"254":1,"255":2,"256":1,"257":1,"258":3,"259":1,"260":3,"261":3,"262":2,"263":1,"267":1,"268":2,"269":3,"270":1,"271":1,"272":1,"274":2,"275":1,"276":2,"277":1,"278":1,"279":10,"280":3,"281":1,"282":1,"284":1,"285":3,"286":2,"288":2,"289":3,"290":2,"291":2,"294":1,"298":4,"300":1,"307":1,"309":1,"314":1,"315":1,"332":1,"343":2,"345":3,"347":1,"350":5,"351":1,"352":1,"354":2,"358":1,"360":1,"361":4,"363":6,"364":2,"365":1,"366":2,"368":1,"371":1,"373":5,"377":1,"378":1,"381":2,"383":1,"384":3,"385":2,"386":2,"387":1,"388":2,"389":5,"390":1,"391":2,"396":3,"398":2,"404":2,"407":3},"top_pasal":[{"pasal":12,"n":23,"instansi_n":11,"tipe":"MODIFIKASI","sample":{"masalah":"Terdapat inkonsistensi antara UU No. 23/2014 dengan UU yang mengatur tentang Budaya Berwujud (UU 10/2011 tentang Pelestarian Cagar Budaya) dan UU yang mengatur tentang Budaya Tak Berwujud (UU 5/2017 tentang Pemajuan Kebudayaan). UU 5/2017 menggunakan pendekatan Obyek Pemajuan Keb…","instansi":"Pemerintah Provinsi Jawa Timur","sumber":""}},{"pasal":27,"n":22,"instansi_n":8,"tipe":"MODIFIKASI","sample":{"masalah":"• Perijinan laut masih menjadi masalah utama bagi para pelaku usaha budidaya laut salah satunya PKKPRL yang membutuhkan waktu cukup lama untuk proses pengajuan hingga penerbitan. - Berdasarkan PP 5 Tahun 2021 pengelolaan laut 0–12 mil adalah kewenangan provinsi, akan tetapi saat…","instansi":"Pemerintah Provinsi Jawa Timur","sumber":""}},{"pasal":14,"n":14,"instansi_n":8,"tipe":"MODIFIKASI","sample":{"masalah":"Tidak terdapat pengaturan khusus atau fleksibilitas dalam mengelola industri pengolahan perikanan yang memiliki rantai nilai kompleks dan memerlukan sinergi lintas daerah dan sektor. Hal ini menyulitkan dalam pengembangan ekspor, penguatan UMKM sektor pengolahan hasil laut, dan f…","instansi":"Pemerintah Provinsi Jawa Timur","sumber":""}},{"pasal":251,"n":13,"instansi_n":7,"tipe":"MODIFIKASI","sample":{"masalah":"UU 23 Tahun 2014 juga belum mengatur tentang fasilitasi Perda /Perkada oleh Kemendagri namun hanya mengatur tentang evaluasi Perda sedangkandalam Permendagri 80 Tahun 2015 sebagaimana telah diubah dengan Permendagri Nomor 120 Tahun 2018 Fasilitasi bersifat wajib","instansi":"Pemerintah Provinsi Bali","sumber":null}},{"pasal":9,"n":10,"instansi_n":4,"tipe":"MODIFIKASI","sample":{"masalah":"Mengatur urusan pemerintahan\nabsolut yang sepenuhnya menjadi\nkewenang pemerintah pusat","instansi":"Pemerintah Provinsi Kalimantan Barat","sumber":"Hal. 14–34"}}],"instansi_daerah":[{"nama":"Pemerintah Provinsi Sulawesi Selatan","n":163,"n_dok":1,"varian":1},{"nama":"Pemerintah Provinsi Jawa Timur","n":108,"n_dok":2,"varian":1},{"nama":"Pemerintah Provinsi Kalimantan Barat","n":99,"n_dok":2,"varian":1},{"nama":"Pemerintah Kabupaten Gunungkidul","n":34,"n_dok":1,"varian":1},{"nama":"Pemerintah Provinsi Bali","n":33,"n_dok":1,"varian":1},{"nama":"Pemerintah Kabupaten Tapanuli Tengah","n":29,"n_dok":1,"varian":1},{"nama":"Pemerintah Kabupaten Bandung","n":27,"n_dok":1,"varian":1},{"nama":"Pemerintah Kabupaten Kulon Progo","n":22,"n_dok":1,"varian":1},{"nama":"Pemerintah Kota Pontianak","n":20,"n_dok":1,"varian":1},{"nama":"Pemerintah Kota Madiun","n":16,"n_dok":1,"varian":1},{"nama":"Pemerintah Kabupaten Natuna","n":12,"n_dok":1,"varian":1},{"nama":"Pemerintah Kabupaten Minahasa Selatan","n":5,"n_dok":1,"varian":1},{"nama":"Pemerintah Kota Yogyakarta","n":5,"n_dok":1,"varian":1},{"nama":"Pemerintah Provinsi Jawa Tengah","n":5,"n_dok":1,"varian":1},{"nama":"Pemerintah Kota Samarinda","n":2,"n_dok":1,"varian":1},{"nama":"Pemerintah Provinsi Kalimantan Utara","n":1,"n_dok":1,"varian":1}],"instansi_kl":[{"nama":"Kementerian Perencanaan Pembangunan Nasional/Badan Perencanaan Pembangunan Nasional","n":32,"n_dok":1,"varian":1},{"nama":"Kementerian Sosial RI","n":23,"n_dok":1,"varian":1},{"nama":"Kementerian Kelautan dan Perikanan Republik Indonesia","n":14,"n_dok":1,"varian":1},{"nama":"Kementerian Ketenagakerjaan Republik Indonesia","n":10,"n_dok":1,"varian":1},{"nama":"Badan Pengawas Obat dan Makanan (BPOM)","n":9,"n_dok":1,"varian":1},{"nama":"Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN","n":9,"n_dok":1,"varian":1},{"nama":"Kementerian Koordinator Bidang Pangan Republik Indonesia","n":9,"n_dok":1,"varian":1},{"nama":"Kementerian Perdagangan Republik Indonesia","n":9,"n_dok":1,"varian":1},{"nama":"Kementerian Perumahan dan Kawasan Permukiman","n":9,"n_dok":3,"varian":2},{"nama":"Kementerian Pertanian Republik Indonesia","n":8,"n_dok":1,"varian":1},{"nama":"Kementerian Agraria dan Tata Ruang / Badan Pertanahan Nasional","n":7,"n_dok":1,"varian":1},{"nama":"Kementerian Koordinator Bidang Perekonomian","n":7,"n_dok":1,"varian":1},{"nama":"Kementerian Pelindungan Pekerja Migran Indonesia / Badan Pelindungan Pekerja Migran Indonesia","n":7,"n_dok":1,"varian":1},{"nama":"Kementerian Pendidikan Dasar dan Menengah","n":6,"n_dok":1,"varian":1},{"nama":"Badan Pangan Nasional (National Food Agency)","n":5,"n_dok":1,"varian":1},{"nama":"Badan Siber dan Sandi Negara (BSSN)","n":4,"n_dok":1,"varian":1},{"nama":"Kementerian Komunikasi dan Digital RI","n":4,"n_dok":1,"varian":1},{"nama":"Arsip Nasional Republik Indonesia (ANRI)","n":3,"n_dok":1,"varian":1},{"nama":"Kementerian Ekonomi Kreatif / Badan Ekonomi Kreatif RI","n":3,"n_dok":1,"varian":1},{"nama":"Kementerian Pemuda dan Olahraga Republik Indonesia","n":3,"n_dok":1,"varian":1},{"nama":"Kementerian Perhubungan RI","n":3,"n_dok":1,"varian":1},{"nama":"Kementerian Pertahanan RI","n":2,"n_dok":1,"varian":1},{"nama":"Kementerian Koordinator Bidang Politik dan Keamanan RI","n":1,"n_dok":1,"varian":1},{"nama":"Kementerian Pekerjaan Umum RI","n":1,"n_dok":1,"varian":1}],"lampiran":{"n":322,"n_daerah":187,"n_kl":135,"n_instansi":33,"n_sub":207,"n_bidang":35,"n_resmi":32,"n_bidang_resmi_total":32,"n_bidang_baru":3,"n_usulan_bidang_baru":15,"bidang":[{"nama":"SOSIAL","label":"Sosial","n":29,"resmi":true,"ambigu":false},{"nama":"PERUMAHAN DAN KAWASAN PERMUKIMAN","label":"Perumahan dan Kawasan Permukiman","n":24,"resmi":true,"ambigu":false},{"nama":"KELAUTAN DAN PERIKANAN","label":"Kelautan dan Perikanan","n":20,"resmi":true,"ambigu":false},{"nama":"PERTANAHAN","label":"Pertanahan","n":20,"resmi":true,"ambigu":false},{"nama":"PEMBERDAYAAN MASYARAKAT DAN DESA","label":"Pemberdayaan Masyarakat dan Desa","n":18,"resmi":true,"ambigu":false},{"nama":"KEHUTANAN","label":"Kehutanan","n":16,"resmi":true,"ambigu":false},{"nama":"LINGKUNGAN HIDUP","label":"Lingkungan Hidup","n":16,"resmi":true,"ambigu":false},{"nama":"PERDAGANGAN","label":"Perdagangan","n":16,"resmi":true,"ambigu":false},{"nama":"KESEHATAN","label":"Kesehatan","n":13,"resmi":true,"ambigu":false},{"nama":"PERTANIAN","label":"Pertanian","n":13,"resmi":true,"ambigu":false},{"nama":"TENAGA KERJA","label":"Tenaga Kerja","n":13,"resmi":true,"ambigu":false},{"nama":"PENDIDIKAN","label":"Pendidikan","n":11,"resmi":true,"ambigu":false},{"nama":"PERINDUSTRIAN","label":"Perindustrian","n":10,"resmi":true,"ambigu":false},{"nama":"EKONOMI KREATIF","label":"Ekonomi Kreatif","n":9,"resmi":false,"ambigu":true},{"nama":"ENERGI DAN SUMBER DAYA MINERAL","label":"Energi dan Sumber Daya Mineral","n":9,"resmi":true,"ambigu":false},{"nama":"PENGENDALIAN PENDUDUK DAN KELUARGA BERENCANA","label":"Pengendalian Penduduk dan Keluarga Berencana","n":9,"resmi":true,"ambigu":false},{"nama":"KOMUNIKASI DAN INFORMATIKA","label":"Komunikasi dan Informatika","n":8,"resmi":true,"ambigu":false},{"nama":"KEBUDAYAAN","label":"Kebudayaan","n":6,"resmi":true,"ambigu":false},{"nama":"PANGAN","label":"Pangan","n":6,"resmi":true,"ambigu":false},{"nama":"PARIWISATA","label":"Pariwisata","n":6,"resmi":true,"ambigu":false},{"nama":"PERHUBUNGAN","label":"Perhubungan","n":6,"resmi":true,"ambigu":false},{"nama":"PERSANDIAN","label":"Persandian","n":6,"resmi":true,"ambigu":false},{"nama":"KESEHATAN HEWAN DAN KESEHATAN MASYARAKAT VETERINER","label":"Kesehatan Hewan dan Kesehatan Masyarakat Veteriner","n":5,"resmi":false,"ambigu":true},{"nama":"KOPERASI, USAHA KECIL, DAN MENENGAH","label":"Koperasi, Usaha Kecil, dan Menengah","n":5,"resmi":true,"ambigu":false},{"nama":"ADMINISTRASI KEPENDUDUKAN DAN PENCATATAN SIPIL","label":"Administrasi Kependudukan dan Pencatatan Sipil","n":4,"resmi":true,"ambigu":false},{"nama":"KEPEMUDAAN DAN OLAHRAGA","label":"Kepemudaan dan Olahraga","n":4,"resmi":true,"ambigu":false},{"nama":"KEARSIPAN","label":"Kearsipan","n":3,"resmi":true,"ambigu":false},{"nama":"PEKERJAAN UMUM DAN PENATAAN RUANG","label":"Pekerjaan Umum dan Penataan Ruang","n":3,"resmi":true,"ambigu":false},{"nama":"KETENTERAMAN DAN KETERTIBAN UMUM SERTA PERLINDUNGAN MASYARAKAT","label":"Ketenteraman dan Ketertiban Umum serta Pelindungan Masyarakat","n":2,"resmi":true,"ambigu":false},{"nama":"PERPUSTAKAAN","label":"Perpustakaan","n":2,"resmi":true,"ambigu":false},{"nama":"TRANSMIGRASI","label":"Transmigrasi","n":2,"resmi":true,"ambigu":false},{"nama":"PEMAJUAN MASYARAKAT ADAT","label":"Pemajuan Masyarakat Adat","n":1,"resmi":false,"ambigu":true},{"nama":"PEMBERDAYAAN PEREMPUAN DAN PELINDUNGAN ANAK","label":"Pemberdayaan Perempuan dan Pelindungan Anak","n":1,"resmi":true,"ambigu":false},{"nama":"PENANAMAN MODAL","label":"Penanaman Modal","n":1,"resmi":true,"ambigu":false},{"nama":"STATISTIK","label":"Statistik","n":1,"resmi":true,"ambigu":false}],"sub_baru":[{"label":"Infrastruktur Industri","bidang":"Perindustrian","n":1,"jenis":"baru"},{"label":"Pengelolaan Arsip Dinamis dan Statis","bidang":"Kearsipan","n":1,"jenis":"baru"},{"label":"Pengelolaan Pendidikan Sekolah Rakyat","bidang":"Sosial","n":1,"jenis":"baru"},{"label":"Penyediaan Tanah untuk Pembangunan Perumahan dan Kawasan Permukiman","bidang":"Perumahan dan Kawasan Permukiman","n":1,"jenis":"baru"},{"label":"Penyelenggaraan Pos, Telekomunikasi, dan Penyiaran (Infrastruktur Pasif)","bidang":"Komunikasi dan Informatika","n":1,"jenis":"baru"},{"label":"Perencanaan Tenaga Kerja","bidang":"Tenaga Kerja","n":1,"jenis":"baru"},{"label":"Perencanaan, Pembangunan, & Pengembangan Kawasan Transmigrasi","bidang":"Transmigrasi","n":1,"jenis":"baru"},{"label":"Perizinan, SKBG Sarusun & Insentif Retribusi Rumah Subsidi","bidang":"Perumahan dan Kawasan Permukiman","n":1,"jenis":"baru"},{"label":"Sub-Urusan Keamanan Siber & Penanganan Insiden (CSIRT)","bidang":"Persandian","n":1,"jenis":"baru"},{"label":"Teknologi Pemerintah Digital & Kota Cerdas (Smart City)","bidang":"Komunikasi dan Informatika","n":1,"jenis":"baru"},{"label":"Pemberdayaan Sosial","bidang":"Sosial","n":1,"jenis":"penambahan"},{"label":"Penerbangan","bidang":"Perhubungan","n":1,"jenis":"penambahan"},{"label":"Perlindungan dan Jaminan Sosial","bidang":"Sosial","n":1,"jenis":"penambahan"},{"label":"Standardisasi dan Perlindungan Konsumen","bidang":"Perdagangan","n":1,"jenis":"penambahan"}],"sub_perubahan":[{"label":"Pemberdayaan Sosial","bidang":"Sosial","n":12},{"label":"Kerja Sama Desa","bidang":"Pemberdayaan Masyarakat dan Desa","n":7},{"label":"Kelautan, Pesisir dan Pulau Pulau Kecil","bidang":"Kelautan dan Perikanan","n":5},{"label":"Lembaga Kemasyarakatan, Lembaga Adat, dan Masyarakat Hukum Adat","bidang":"Pemberdayaan Masyarakat dan Desa","n":5},{"label":"Manajemen Pendidikan","bidang":"Pendidikan","n":5},{"label":"Perikanan Tangkap","bidang":"Kelautan dan Perikanan","n":5},{"label":"Rehabilitasi Sosial","bidang":"Sosial","n":5},{"label":"Penataan Desa","bidang":"Pemberdayaan Masyarakat dan Desa","n":4},{"label":"Pengelolaan Informasi Administrasi Kependudukan","bidang":"Administrasi Kependudukan dan Pencatatan Sipil","n":4},{"label":"Perumahan dan Kawasan Permukiman Kumuh","bidang":"Perumahan dan Kawasan Permukiman","n":4}],"n_sub_unik":210,"n_usulan_perubahan":308,"n_usulan_sub_baru":14,"n_scope":6,"scope_summary":[{"label":"Lintas bidang","n":3},{"label":"Lintas bidang — nomenklatur Lampiran","n":1},{"label":"Seluruh sub-urusan bidang","n":1},{"label":"Tingkat bidang (nama bidang)","n":1}],"bidang_tanpa_record":[],"n_tanpa_bidang":4,"resmi_tanpa_usulan":[]},"lint":{"ok":true,"pesan":"✅ sarmak_master_atomik.jsonl: Seluruh 814 record LOLOS validasi skema kanonik!"}};
+
+const LAYER_META = {
+  BATANG_TUBUH:  {judul:"Batang Tubuh",      ket:"Norma hukum pengaturan pokok: kewenangan, kelembagaan daerah, keuangan, dan pengawasan."},
+  LAMPIRAN_URUSAN:{judul:"Lampiran Urusan",  ket:"Matriks pembagian urusan konkuren: delineasi kewenangan Pusat, Provinsi, dan Kab/Kota."},
+  KAJIAN_NARATIF:{judul:"Kajian Naratif",    ket:"Pertimbangan filosofis, sosiologis, evaluasi pelaksanaan, dan usulan naskah akademik."}
+};
+
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function nf(n){ return new Intl.NumberFormat("id-ID").format(n); }
+function pctLabel(n, total){
+  const v = 100*n/total;
+  if(n > 0 && v < 1) return "<1%";
+  return v.toFixed(0)+"%";
+}
+
+(function render(){
+  if(!DATA){ return; }
+
+  const layers = document.getElementById("layers");
+  const total = DATA.total_record;
+  Object.keys(LAYER_META).forEach(function(k){
+    const n = DATA.lapisan[k] || 0;
+    const pct = Math.round(100*n/total);
+    const m = LAYER_META[k];
+    layers.appendChild(el("article","layer",
+      '<span class="tag">'+esc(k.replace(/_/g," "))+'</span>'+
+      '<p class="num">'+nf(n)+'<small>usulan</small></p>'+
+      '<h3>'+esc(m.judul)+'</h3>'+
+      '<p>'+esc(m.ket)+'</p>'+
+      '<p class="split"><b>'+pct+'%</b> dari seluruh usulan</p>'
+    ));
+  });
+
+  const bab = DATA.bab;
+  const maxN = Math.max.apply(null, bab.map(function(b){ return b.n_usulan; }));
+  const topBab = new Set(bab.slice().sort(function(a,b){ return b.n_usulan - a.n_usulan; })
+    .slice(0,3).map(function(b){ return b.no; }));
+  const tb = document.querySelector("#babTable tbody");
+  bab.forEach(function(b, idx){
+    const w = maxN ? (100*b.n_usulan/maxN) : 0;
+    const tr = el("tr", topBab.has(b.no) ? "row-hot" : "");
+    tr.dataset.objek = "bab"; tr.dataset.id = b.no; tr.classList.add("clickable"); tr.tabIndex = 0;
+    tr.dataset.sortNo = idx + 1; tr.dataset.sortJudul = b.judul;
+    tr.dataset.sortUsulan = b.n_usulan; tr.dataset.sortPasal = b.n_pasal_tersentuh;
+    tr.innerHTML =
+      '<th scope="row" class="bab-no">BAB '+esc(b.no)+'</th>'+
+      '<td class="bab-judul">'+esc(b.judul)+'<span>'+nf(b.n_pasal)+' pasal · Pasal '+b.lo+'–'+b.hi+'</span></td>'+
+      '<td class="bar-cell"><div class="bar-track"><b class="bar-fill" style="width:'+w.toFixed(1)+'%"></b></div>'+
+        '<div class="lbl">'+nf(b.n_usulan)+' usulan</div></td>'+
+      '<td class="density"><b>'+b.n_pasal_tersentuh+'</b> dari '+b.n_pasal+' pasal</td>';
+    tb.appendChild(tr);
+  });
+
+  const touchedBab = bab.filter(function(b){ return b.n_usulan>0; }).length;
+  document.getElementById("statBab").innerHTML = touchedBab+"<small>dari "+DATA.bab_total+" BAB UU 23/2014</small>";
+
+  const heat = document.getElementById("heat");
+  const hist = DATA.pasal_hist;
+  DATA.bab.forEach(function(b){
+    const row = el("div","heat-row");
+    const cells = el("div","heat-cells");
+    for(let p=b.lo; p<=b.hi; p++){
+      const v = hist[String(p)] || 0;
+      let lvl = 0;
+      if(v>=12) lvl=5; else if(v>=7) lvl=4; else if(v>=4) lvl=3; else if(v>=2) lvl=2; else if(v===1) lvl=1;
+      const c = el("i");
+      c.setAttribute("aria-hidden","true");
+      c.dataset.objek = "pasal"; c.dataset.id = String(p);
+      c.setAttribute("data-l", String(lvl));
+      c.setAttribute("title", "Pasal "+p+": "+(v?v+" usulan":"tidak ada usulan"));
+      cells.appendChild(c);
+    }
+    row.appendChild(el("div","heat-bab","<b>BAB "+esc(b.no)+"</b><br>"+esc(b.judul.length>34?b.judul.slice(0,32).toLowerCase()+"…":b.judul.toLowerCase())));
+    row.appendChild(cells);
+    heat.appendChild(row);
+  });
+  const top = Object.keys(hist).map(function(k){ return [Number(k), hist[k]]; })
+    .sort(function(a,b){ return b[1]-a[1]; })[0];
+  const note = document.getElementById("heatNote");
+  if(note && top){
+    note.innerHTML = "<b>"+DATA.pasal_unik+" pasal</b> dari 411 mendapat usulan. "+
+      "Tertinggi: <b>Pasal "+top[0]+"</b> dengan "+top[1]+" usulan.";
+  }
+
+  const cards = document.getElementById("pasalCards");
+  const REDLINE_PASAL_ANCHORS = {
+    12: "huruf-u-urusan-pemerintahan-bidang-persandian-5-butir-usulan",
+    27: "huruf-y-urusan-pemerintahan-bidang-kelautan-dan-perikanan-17-butir-usulan"
+  };
+  DATA.top_pasal.forEach(function(t){
+    const s = t.sample || {};
+    const card = el("article","pasal-card clickable");
+    card.dataset.objek = "pasal"; card.dataset.id = t.pasal; card.tabIndex = 0;
+    const anchor = REDLINE_PASAL_ANCHORS[t.pasal] || "bagian-i-matriks-komparasi-perubahan-batang-tubuh-pasal-per-pasal";
+    const redlineUrl = "/arsip/matriks-komparasi-perubahan-uu23-redline.html#" + anchor;
+    card.innerHTML =
+      '<header><h3>Pasal '+t.pasal+'</h3>'+
+        '<span class="pill">'+t.n+' usulan</span>'+
+        '<span class="pill pill-warn">'+t.instansi_n+' instansi</span></header>'+
+      (s.masalah ? '<blockquote class="quote">'+esc(s.masalah)+'</blockquote>' : '')+
+      '<p class="meta">Bentuk usulan: <b>'+esc(String(t.tipe||"—").replace(/_/g," ").toLowerCase())+'</b>'+
+        (s.sumber ? ' · <b>'+esc(s.sumber)+'</b>' : '')+'</p>'+
+      (s.instansi ? '<p class="meta">Contoh pengusul: <b>'+esc(s.instansi)+'</b></p>' : '')+
+      '<div class="card-actions">'+
+        '<span class="link-redline">Lihat Daftar Usulan ('+t.n+') ⇥</span>'+
+        '<a class="link-redline" href="'+redlineUrl+'" target="_blank" rel="noreferrer" title="Buka Naskah Sanding Persandingan di Tab Baru">Naskah Sanding ↗</a>'+
+      '</div>';
+    cards.appendChild(card);
+  });
+
+  const tl = document.getElementById("tipeList");
+  const tipeArr = Object.keys(DATA.tipe).map(function(k){ return [k, DATA.tipe[k]]; });
+  const tmax = tipeArr[0][1];
+  tipeArr.forEach(function(pair){
+    const k = pair[0], v = pair[1];
+    const pct = (100*v/total).toFixed(1);
+    const row = el("div","tipe-row");
+    row.innerHTML =
+      '<div class="tipe-name">'+esc(k.replace(/_/g," ").toLowerCase())+'<span>'+pct+'% dari '+nf(total)+' usulan</span></div>'+
+      '<div class="tipe-bar"><b class="'+(v===tmax?"":"alt")+'" style="width:'+(100*v/tmax).toFixed(1)+'%"></b></div>'+
+      '<div class="tipe-val"><strong>'+nf(v)+'</strong></div>';
+    tl.appendChild(row);
+  });
+
+  const L = DATA.lampiran;
+  const maxB = Math.max.apply(null, L.bidang.map(function(x){ return x.n; }));
+  const bd = document.querySelector("#tblBidang tbody");
+  L.bidang.forEach(function(x, i){
+    const tr = el("tr");
+    tr.dataset.objek = "bidang"; tr.dataset.id = x.nama; tr.classList.add("clickable"); tr.tabIndex = 0;
+    tr.dataset.sortNama = x.label || x.nama; tr.dataset.sortUsulan = x.n;
+    tr.innerHTML =
+      '<td class="rank">'+(i+1)+'</td>'+
+      '<td class="nm">'+esc(x.label || x.nama)+
+        (x.resmi ? '' : '<span class="tag-new">Bidang baru</span>')+'</td>'+
+      '<td class="cnt">'+nf(x.n)+'</td>'+
+      '<td><div class="prop"><span class="track"><b class="fill" style="width:'+(100*x.n/maxB).toFixed(1)+'%"></b></span>'+
+        '<span class="pct">'+pctLabel(x.n, L.n)+'</span></div></td>';
+    bd.appendChild(tr);
+  });
+  document.getElementById("badgeBidang").textContent =
+    L.n_bidang+' bidang · '+nf(L.n)+' usulan · '+L.n_bidang_baru+' bidang baru ('+nf(L.n_usulan_bidang_baru)+' usulan)'
+    + (L.n_tanpa_bidang ? ' · '+L.n_tanpa_bidang+' lintas bidang' : '');
+
+  const sb = document.querySelector("#tblSubBaru tbody");
+  L.sub_baru.forEach(function(x, i){
+    const tr = el("tr");
+    tr.dataset.objek = "sub"; tr.dataset.id = x.label; tr.dataset.jenis = "baru";
+    tr.classList.add("clickable"); tr.tabIndex = 0;
+    tr.innerHTML =
+      '<td class="rank">'+(i+1)+'</td>'+
+      '<td class="nm">'+esc(x.label)+(x.bidang ? '<em>'+esc(x.bidang)+'</em>' : '')+'</td>'+
+      '<td>'+(x.jenis === "baru"
+        ? '<span class="tag-new">Sub-urusan baru</span>'
+        : '<span class="tag-adj">Penambahan butir</span>')+'</td>';
+    sb.appendChild(tr);
+  });
+  document.getElementById("badgeSubBaru").textContent =
+    nf(L.n_usulan_sub_baru)+' usulan · '+L.sub_baru.filter(function(x){ return x.jenis === "baru"; }).length+' sub-urusan baru';
+
+  const su = document.querySelector("#tblSubUbah tbody");
+  L.sub_perubahan.forEach(function(x, i){
+    const tr = el("tr");
+    tr.dataset.objek = "sub"; tr.dataset.id = x.label; tr.dataset.jenis = "perubahan";
+    tr.classList.add("clickable"); tr.tabIndex = 0;
+    tr.dataset.sortNama = x.label; tr.dataset.sortUsulan = x.n;
+    tr.innerHTML =
+      '<td class="rank">'+(i+1)+'</td>'+
+      '<td class="nm">'+esc(x.label)+(x.bidang ? '<em>'+esc(x.bidang)+'</em>' : '')+'</td>'+
+      '<td class="cnt">'+nf(x.n)+'</td>';
+    su.appendChild(tr);
+  });
+  document.getElementById("badgeSubUbah").textContent =
+    nf(L.n_usulan_perubahan)+' usulan · '+L.n_sub_unik+' sub-urusan tersentuh';
+
+  const scopeNote = document.getElementById("subScopeNote");
+  if(L.n_scope){
+    const fragmen = L.scope_summary.filter(function(s){
+      return s.label.indexOf("Lanjutan") === 0;
+    }).reduce(function(a,s){ return a + s.n; }, 0);
+    scopeNote.innerHTML = 'Di luar tabel ini: <b>'+L.n_scope+' usulan</b> tidak berada pada tingkat '+
+      'sub-urusan — ' + (fragmen
+        ? fragmen+' di antaranya fragmen lanjutan tanpa substansi baru, '+
+          (L.n_scope - fragmen)+' sisanya bersifat lintas bidang atau tingkat bidang.'
+        : 'semuanya bersifat lintas bidang atau tingkat bidang.');
+  }
+
+  const kk = document.querySelector("#tblKosong tbody");
+  L.bidang_tanpa_record.forEach(function(x){
+    const tr = el("tr");
+    tr.innerHTML =
+      '<th scope="row">'+esc(x.nama)+'</th>'+
+      '<td class="kw-zero">'+nf(x.n_lampiran)+'</td>'+
+      '<td>'+nf(x.n_lain)+'</td>'+
+      '<td>'+nf(x.n_lam_teks)+'</td>'+
+      '<td>'+nf(x.n_baseline)+'</td>'+
+      '<td class="cnt">'+nf(x.n_baseline_ontopic)+'</td>';
+    kk.appendChild(tr);
+  });
+  const totBase = L.bidang_tanpa_record.reduce(function(a,x){ return a+x.n_baseline; },0);
+  const totOn = L.bidang_tanpa_record.reduce(function(a,x){ return a+x.n_baseline_ontopic; },0);
+  document.getElementById("badgeKosong").textContent =
+    L.bidang_tanpa_record.length+' bidang · '+nf(totBase)+' usulan pembanding, '+totOn+' sesuai bidang';
+
+  function renderInstTable(tableId, rows, totalKat, badgeId){
+    const tb = document.querySelector("#"+tableId+" tbody");
+    const tf = el("tfoot");
+    document.getElementById(tableId).appendChild(tf);
+    const maxN = Math.max.apply(null, rows.map(function(r){ return r.n; }));
+    rows.forEach(function(r, i){
+      const w = 100*r.n/maxN;
+      const tr = el("tr");
+      tr.dataset.objek = "instansi"; tr.dataset.id = r.nama; tr.classList.add("clickable"); tr.tabIndex = 0;
+      tr.dataset.sortNama = r.nama; tr.dataset.sortDok = r.n_dok; tr.dataset.sortUsulan = r.n;
+      tr.innerHTML =
+        '<td class="rank">'+(i+1)+'</td>'+
+        '<td class="nm">'+esc(r.nama)+(r.varian>1?'<em>'+r.varian+' varian nama digabung</em>':'')+'</td>'+
+        '<td class="doc">'+r.n_dok+'</td>'+
+        '<td class="cnt">'+nf(r.n)+'</td>'+
+        '<td><div class="prop"><span class="track"><b class="fill" style="width:'+w.toFixed(1)+'%"></b></span>'+
+          '<span class="pct">'+pctLabel(r.n, totalKat)+'</span></div></td>';
+      tb.appendChild(tr);
+    });
+    const sumDoc = rows.reduce(function(a,r){ return a+r.n_dok; }, 0);
+    const tr = el("tr");
+    tr.innerHTML =
+      '<td></td><td>Total '+rows.length+' instansi</td>'+
+      '<td class="doc">'+sumDoc+'</td><td class="cnt">'+nf(totalKat)+'</td>'+
+      '<td><div class="prop"><span class="track"><b class="fill" style="width:100%"></b></span>'+
+        '<span class="pct">100%</span></div></td>';
+    tf.appendChild(tr);
+    document.getElementById(badgeId).textContent = rows.length+' instansi · '+nf(totalKat)+' usulan';
+  }
+
+  const ss = document.getElementById("splitSummary");
+  [
+    {lbl:"Pemerintah daerah", n:DATA.n_daerah, rec:DATA.n_daerah_kat, ket:"menjalankan UU ini di lapangan"},
+    {lbl:"Kementerian & lembaga", n:DATA.n_kl, rec:DATA.n_kl_kat, ket:"membina dan mengawasi bidang terkait"}
+  ].forEach(function(c){
+    const pct = (100*c.rec/total).toFixed(0);
+    ss.appendChild(el("div","sum-card",
+      '<div class="lbl">'+esc(c.lbl)+'</div>'+
+      '<div class="big">'+nf(c.rec)+'<small>usulan</small></div>'+
+      '<p class="sub">'+c.n+' instansi · '+pct+'% dari total · '+esc(c.ket)+'</p>'
+    ));
+  });
+
+  renderInstTable("tblDaerah", DATA.instansi_daerah, DATA.n_daerah_kat, "badgeDaerah");
+  renderInstTable("tblKl", DATA.instansi_kl, DATA.n_kl_kat, "badgeKl");
+
+  function setText(id, v){ const e = document.getElementById(id); if(e) e.textContent = v; }
+  const kataJumlah = function(n){
+    return ["Nol","Satu","Dua","Tiga","Empat","Lima","Enam","Tujuh","Delapan","Sembilan","Sepuluh"][n] || String(n);
+  };
+  const tn = L.bidang_tanpa_record;
+  const baseTot = tn.reduce(function(a,x){ return a + x.n_baseline; }, 0);
+  const baseOn = tn.reduce(function(a,x){ return a + x.n_baseline_ontopic; }, 0);
+  const lain = tn.filter(function(x){ return x.n_lain > 0; })
+                 .map(function(x){ return x.nama + ' ' + x.n_lain + ' usulan'; });
+
+  setText("hUsulan", nf(DATA.total_aktif));
+  setText("hTotal", nf(DATA.total_record));
+  setText("hNonaktif", DATA.n_nonaktif);
+  setText("hInstansi", DATA.total_instansi);
+  setText("hPemda", DATA.n_daerah);
+  setText("hKl", DATA.n_kl);
+  setText("hDokumen", DATA.total_dokumen);
+  setText("sUsulan", nf(DATA.total_aktif));
+  setText("sUsulanNote", "usulan aktif · " + DATA.n_nonaktif + " gabungan/fragmen dikecualikan");
+  setText("sInstansi", DATA.total_instansi);
+  setText("sPemda", DATA.n_daerah);
+  setText("sKl", DATA.n_kl);
+  setText("sDokumen", DATA.total_dokumen);
+  setText("sPasal", DATA.pasal_unik);
+
+  setText("cRecord", nf(DATA.total_aktif));
+  setText("cDokumen", DATA.total_dokumen);
+  setText("cInstansi", DATA.total_instansi);
+  setText("cPasalRef", DATA.record_pasal);
+  setText("cBabOnly", DATA.record_bab_only);
+  setText("cTanpaRujukan", DATA.record_tanpa_rujukan);
+  setText("cLamCount", nf(L.n));
+  setText("cSisaTanpa", DATA.record_tanpa_rujukan - L.n);
+
+  setText("lamN", nf(L.n));
+  setText("lamBidang", L.n_bidang);
+  setText("fRecord", nf(DATA.total_record));
+  setText("fTanggal", String(DATA.generated_at || "—").replace("T", " "));
+  setText("fHash", String(DATA.master_sha256 || "—") + "…");
+  setText("cSubBaruN", kataJumlah(L.sub_baru.filter(function(x){ return x.jenis === "baru"; }).length));
+  setText("cSubAdjN", kataJumlah(L.sub_baru.filter(function(x){ return x.jenis === "penambahan"; }).length).toLowerCase());
+  setText("cHeatPasal", DATA.record_pasal);
+  setText("cResmi", L.n_resmi);
+  setText("cTotal", L.n_bidang_resmi_total);
+  if(tn.length === 0){
+    ["kosongWrap", "kosongNote"].forEach(function(id){ document.getElementById(id).hidden = true; });
+    const kosongEmpty = document.getElementById("kosongEmpty");
+    kosongEmpty.hidden = false;
+    kosongEmpty.innerHTML = "Seluruh <b>" + L.n_bidang_resmi_total + " bidang resmi</b> Lampiran UU 23/2014 " +
+      "sudah memiliki usulan dengan bidang urusan yang cocok. Tidak ada bidang yang kosong.";
+    document.getElementById("badgeKosong").textContent =
+      L.n_bidang_resmi_total + " dari " + L.n_bidang_resmi_total + " bidang";
+    document.getElementById("cCoverage").innerHTML =
+      "<b>Seluruh " + L.n_bidang_resmi_total + " bidang resmi</b> Lampiran UU 23/2014 sudah punya usulan " +
+      "Lampiran dengan bidang urusan yang cocok. Tidak ada bidang yang tertinggal.";
+    document.getElementById("cLainKalimat").hidden = true;
+    document.getElementById("cBucket").hidden = true;
+  } else {
+    setText("cSisaBidang", kataJumlah(tn.length) + " bidang");
+    setText("cSisaNama", tn.map(function(x){ return x.nama; }).join(", "));
+    setText("cBaseTotal", nf(baseTot));
+    setText("cBaseOn", baseOn);
+    if(lain.length){
+      setText("cLainKalimat", "Bidang-bidang tersebut tetap punya jejak di lapisan lain: " +
+        lain.join(", ") + " — berjenis Kajian Naratif atau Batang Tubuh, bukan Lampiran.");
+    } else {
+      setText("cLainKalimat", "Bidang-bidang tersebut tidak punya usulan terstruktur di lapisan mana pun.");
+    }
+  }
+
+  if(DATA.lint && DATA.lint.ok === false){
+    document.getElementById("lintChip").classList.add("warn");
+    const cocok = /(\d+)/.exec(DATA.lint.pesan || "");
+    setText("lintText", cocok ? cocok[1] + " usulan gagal validasi skema" : "Sebagian usulan gagal validasi skema");
+  } else {
+    setText("lintText", "Berkas induk lolos validasi");
+  }
+
+  const nt = document.getElementById("notice");
+  const items = [
+    [nf(DATA.record_pasal),"usulan menyebut pasal"],
+    [nf(DATA.record_bab_only),"usulan menyebut BAB"],
+    [nf(DATA.pasal_unik),"pasal disebut"],
+    [nf(DATA.record_tanpa_rujukan),"belum merujuk bagian"]
+  ];
+  items.forEach(function(it){
+    nt.appendChild(el("div","", '<strong>'+it[0]+'</strong><span>'+it[1]+'</span>'));
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var drawer = document.getElementById("drawer");
+  if(!drawer) return;
+  var bodyEl = document.getElementById("drawerBody");
+  var titleEl = document.getElementById("drawerTitle");
+  var subEl = document.getElementById("drawerSub");
+  var sortEl = document.getElementById("drawerSort");
+  var closeEl = document.getElementById("drawerClose");
+  var NAMA = {bab:"BAB", pasal:"Pasal", bidang:"Bidang urusan", sub:"Sub-urusan",
+              instansi:"Instansi", dokumen:"Dokumen"};
+  var state = {objek:null, id:null, sort:"instansi", jenis:"", item:null};
+  var fokusTerakhir = null;
+  var daftarTerakhir = null;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+  function teks(s){
+    return esc(String(s == null ? "" : s).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " "));
+  }
+  function blok(s){
+    return String(s == null ? "" : s).split("\n").map(function(line){
+      var t = line.trim();
+      if(!t) return "";
+      if(/^[\u2022\-]\s/.test(t)) return '<div class="li">' + esc(t) + '</div>';
+      if(/^(\d+[.)]|[a-zA-Z][.)]|\([a-zA-Z0-9]+\))\s/.test(t))
+        return '<div class="li num">' + esc(t) + '</div>';
+      return '<p>' + esc(t) + '</p>';
+    }).filter(Boolean).join("");
+  }
+
+  function tulisURL(){
+    var q = "";
+    if(state.objek && state.id){
+      q = "?objek=" + encodeURIComponent(state.objek) +
+          "&id=" + encodeURIComponent(state.id) + "&sort=" + state.sort +
+          (state.jenis ? "&jenis=" + state.jenis : "") +
+          (state.item ? "&item=" + encodeURIComponent(state.item) : "");
+    }
+    history.replaceState(null, "", location.pathname + q);
+  }
+
+  function tutup(){
+    drawer.classList.remove("open");
+    state.objek = state.id = state.item = null;
+    tulisURL();
+    if(fokusTerakhir && fokusTerakhir.focus) fokusTerakhir.focus();
+  }
+
+  function render(d){
+    daftarTerakhir = d;
+    subEl.textContent = d.total + " usulan";
+    if(!d.items.length){
+      bodyEl.innerHTML = '<p class="dkosong">Tidak ada usulan pada objek ini.</p>';
+      return;
+    }
+    bodyEl.innerHTML = d.items.map(function(x){
+      var ringkas = x.masalah || x.norma || "";
+      var lokasi = (x.bidang || "") + (x.sub ? " › " + x.sub : "");
+      return '<div class="ditem">' +
+        '<div class="inst">' + esc(x.instansi) + '</div>' +
+        '<div class="id">' + esc(x.id) + ' · ' + esc(x.tipe || "") + '</div>' +
+        (lokasi ? '<div class="lokasi">' + esc(lokasi) + '</div>' : '') +
+        (ringkas ? '<p>' + teks(ringkas) + '</p>' : "") +
+        '<div class="hal">' + esc(x.halaman || "") +
+          (x.dokumen ? " · " + esc(x.dokumen) : "") + '</div>' +
+        '<button type="button" class="dbtn" data-usulan="' + esc(x.id) + '">Detail lengkap</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderDetail(d){
+    state.item = d.id;
+    tulisURL();
+    subEl.textContent = "Detail usulan";
+    var kw = Object.keys(d.kewenangan || {});
+    var html = "";
+    if(state.objek) html += '<button type="button" class="kembali" id="btnKembali">&larr; Kembali ke daftar</button>';
+    html += '<div class="det">';
+    html += '<div class="id" style="font-size:12px;color:var(--brand-2);font-weight:700">' +
+            esc(d.id) + ' · ' + esc(d.tipe || "") + '</div>';
+    html += '<dl>' +
+      '<dt>Instansi</dt><dd>' + esc(d.instansi) + '</dd>' +
+      '<dt>Lapisan</dt><dd>' + esc(d.target || "") + '</dd>' +
+      (d.bidang ? '<dt>Bidang</dt><dd>' + esc(d.bidang) + '</dd>' : '') +
+      (d.sub ? '<dt>Sub-urusan</dt><dd>' + esc(d.sub) + '</dd>' : '') +
+      (d.rujukan_pasal ? '<dt>Rujukan</dt><dd>' + teks(d.rujukan_pasal) + '</dd>' : '') +
+      '<dt>Halaman</dt><dd>' + esc(d.halaman || "—") + '</dd>' +
+    '</dl>';
+    if(d.masalah) html += '<h4>Pokok masalah</h4>' + blok(d.masalah);
+    if(d.rekomendasi) html += '<h4>Rekomendasi</h4>' + blok(d.rekomendasi);
+    if(d.norma && d.norma !== d.rekomendasi) html += '<h4>Usulan norma</h4>' + blok(d.norma);
+    if(kw.length){
+      html += '<h4>Kewenangan</h4>';
+      kw.forEach(function(k){ html += '<p><b>' + esc(k) + ':</b> ' + teks(d.kewenangan[k]) + '</p>'; });
+    }
+    if(d.isu && d.isu.length){
+      html += '<h4>Isu strategis</h4><p>' + d.isu.map(function(t){
+        return '<span class="pill">' + esc(t) + '</span>'; }).join(" ") + '</p>';
+    }
+    html += '<h4>Sumber</h4><p>' + esc(d.dokumen || "") + '</p>';
+    if(d.dokumen_html){
+      html += '<p><a class="btn btn-ghost" href="/dokumen/' + encodeURIComponent(d.dokumen_html) +
+              '" target="_blank" rel="noreferrer">Buka dokumen teredaksi</a></p>';
+    }
+    if(d.keterangan) html += '<h4>Catatan</h4>' + blok(d.keterangan);
+    html += '</div>';
+    bodyEl.innerHTML = html;
+    var b = document.getElementById("btnKembali");
+    if(b) b.addEventListener("click", function(){ state.item = null; tulisURL(); muat(); });
+    bodyEl.scrollTop = 0;
+  }
+
+  function muat(){
+    if(!state.objek) return;
+    subEl.textContent = "memuat…";
+    var url = "/api/usulan?objek=" + encodeURIComponent(state.objek) +
+              "&id=" + encodeURIComponent(state.id) + "&sort=" + state.sort +
+              (state.jenis ? "&jenis=" + state.jenis : "");
+    fetch(url, {headers: {"Accept": "application/json"}})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(render)
+      .catch(function(){
+        subEl.textContent = "";
+        bodyEl.innerHTML = '<p class="dkosong">Detail tidak tersedia — server tidak merespons.</p>';
+      });
+  }
+
+  function bukaDetail(rid){
+    subEl.textContent = "memuat…";
+    fetch("/api/usulan/" + encodeURIComponent(rid), {headers: {"Accept": "application/json"}})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(renderDetail)
+      .catch(function(){
+        subEl.textContent = "";
+        bodyEl.innerHTML = '<p class="dkosong">Detail usulan tidak tersedia.</p>';
+      });
+  }
+
+  function buka(objek, id, sort, jenis){
+    if(!objek || !id) return;
+    state.objek = objek; state.id = id;
+    state.jenis = jenis || "";
+    state.item = null;
+    if(sort) state.sort = sort;
+    sortEl.value = state.sort;
+    titleEl.textContent = (NAMA[objek] || objek) + " " + id;
+    bodyEl.innerHTML = "";
+    drawer.classList.add("open");
+    tulisURL();
+    muat();
+    closeEl.focus();
+  }
+
+  document.addEventListener("click", function(e){
+    if(e.target.closest("a")) return;
+    var det = e.target.closest(".dbtn[data-usulan]");
+    if(det){ bukaDetail(det.dataset.usulan); return; }
+    var el = e.target.closest("[data-objek]");
+    if(!el || el.closest("th")) return;
+    fokusTerakhir = el;
+    buka(el.dataset.objek, el.dataset.id, state.sort, el.dataset.jenis);
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && drawer.classList.contains("open")){ tutup(); return; }
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var el = document.activeElement;
+    if(!el || !el.dataset || !el.dataset.objek || el.closest("th")) return;
+    e.preventDefault();
+    fokusTerakhir = el;
+    buka(el.dataset.objek, el.dataset.id, state.sort, el.dataset.jenis);
+  });
+
+  sortEl.addEventListener("change", function(){
+    if(!state.objek) return;
+    state.sort = sortEl.value;
+    tulisURL();
+    muat();
+  });
+  closeEl.addEventListener("click", tutup);
+
+  document.querySelectorAll("button.th-sort").forEach(function(btn){
+    btn.addEventListener("click", function(e){
+      e.preventDefault();
+      var tabel = document.getElementById(btn.dataset.table);
+      if(!tabel || !tabel.tBodies[0]) return;
+      var th = btn.closest("th");
+      var naik = th.getAttribute("aria-sort") !== "ascending";
+      tabel.querySelectorAll("th").forEach(function(h){
+        h.setAttribute("aria-sort", "none");
+        var ar = h.querySelector(".arrow"); if(ar) ar.textContent = "";
+      });
+      th.setAttribute("aria-sort", naik ? "ascending" : "descending");
+      var ar = btn.querySelector(".arrow"); if(ar) ar.textContent = naik ? " \u25B2" : " \u25BC";
+      var numerik = btn.dataset.num === "1";
+      var rows = Array.prototype.slice.call(tabel.tBodies[0].rows);
+      rows.sort(function(a, b){
+        var kunci = "sort" + btn.dataset.key.charAt(0).toUpperCase() + btn.dataset.key.slice(1);
+        var x = a.dataset[kunci] || "", y = b.dataset[kunci] || "";
+        if(numerik) return naik ? (+x) - (+y) : (+y) - (+x);
+        return naik ? String(x).localeCompare(String(y), "id") : String(y).localeCompare(String(x), "id");
+      });
+      rows.forEach(function(r){ tabel.tBodies[0].appendChild(r); });
+    });
+  });
+
+  var q = new URLSearchParams(location.search);
+  if(q.get("objek") && q.get("id")){
+    buka(q.get("objek"), q.get("id"), q.get("sort") || "instansi", q.get("jenis") || "");
+    if(q.get("item")) bukaDetail(q.get("item"));
+  } else if(q.get("item")){
+    drawer.classList.add("open");
+    bukaDetail(q.get("item"));
+  }
+})();
+</script>
+</body>
+</html>

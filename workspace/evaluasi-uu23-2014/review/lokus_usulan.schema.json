@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mcp-unified.internal/schemas/lokus_usulan.schema.json",
+  "title": "LokusUsulan",
+  "description": "Usulan/perbaikan lokus oleh verifikator HITL. Sidecar terpisah; tidak menimpa rujukan_pasal kanonik.",
+  "type": "object",
+  "required": [
+    "id_usulan",
+    "lokus_usulan",
+    "bukti",
+    "status",
+    "reviewer",
+    "ts",
+    "sha256_master",
+    "sha256_sumber"
+  ],
+  "properties": {
+    "id_usulan": {
+      "type": "string",
+      "pattern": "^SARM-(DAERAH|KL)-\\d{2}-\\d{3}$"
+    },
+    "lokus_usulan": {
+      "type": "object",
+      "required": ["level", "label"],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["PASAL", "AYAT", "HURUF", "BAB", "PENJELASAN", "LAMPIRAN", "TANPA_LOKUS"]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "judul": {
+          "type": ["string", "null"],
+          "maxLength": 200
+        }
+      }
+    },
+    "bukti": {
+      "type": "object",
+      "required": ["kutipan", "halaman_pdf"],
+      "properties": {
+        "kutipan": {
+          "type": "string",
+          "minLength": 3
+        },
+        "halaman_pdf": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "dokumen_sumber": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["MENUNGGU", "TERVERIFIKASI_LOKUS", "DITOLAK"]
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 2
+    },
+    "ts": {
+      "type": "string",
+      "minLength": 10
+    },
+    "catatan": {
+      "type": ["string", "null"]
+    },
+    "sha256_master": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sha256_sumber": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

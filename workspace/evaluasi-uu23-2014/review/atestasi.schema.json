@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mcp-unified.internal/schemas/atestasi_review.schema.json",
+  "title": "AtestasiReview",
+  "description": "Satu baris keputusan verifikasi manual (HITL) atas satu field satu record.",
+  "type": "object",
+  "required": [
+    "id_usulan",
+    "field",
+    "verdict",
+    "reviewer",
+    "ts",
+    "sha256_master",
+    "sha256_sumber"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id_usulan": {
+      "type": "string",
+      "pattern": "^SARM-(DAERAH|KL)-\\d{2}-\\d{3}$"
+    },
+    "field": {
+      "type": "string",
+      "enum": [
+        "pokok_masalah",
+        "bunyi_rekomendasi_saran",
+        "usulan_norma_baru",
+        "rujukan_pasal",
+        "substansi_sumber",
+        "kewenangan_pusat",
+        "kewenangan_provinsi",
+        "kewenangan_kab_kota",
+        "keterangan"
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["SETUJU", "KOREKSI", "KOSONGKAN", "FLAG"]
+    },
+    "nilai_koreksi": {
+      "type": ["string", "null"],
+      "description": "Wajib terisi bila verdict = KOREKSI; verbatim dari dokumen sumber."
+    },
+    "catatan": {
+      "type": "string"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 2
+    },
+    "ts": {
+      "type": "string",
+      "description": "Stempel waktu ISO-8601."
+    },
+    "sha256_master": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sha256_sumber": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "verdict": { "const": "KOREKSI" } }, "required": ["verdict"] },
+      "then": {
+        "required": ["nilai_koreksi"],
+        "properties": { "nilai_koreksi": { "type": "string", "minLength": 3 } }
+      }
+    }
+  ]
+}

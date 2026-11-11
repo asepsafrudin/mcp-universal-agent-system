@@ -1,0 +1,1597 @@
+{
+  "summary": {
+    "n_dokumen": 44,
+    "n_record": 814,
+    "n_record_aktif": 769,
+    "n_digabung": 6,
+    "n_fragmen": 39,
+    "n_lampiran": 336,
+    "n_lampiran_aktif": 322,
+    "n_terverifikasi": 1,
+    "n_belum_diverifikasi": 43,
+    "n_attestasi_invalid": 0,
+    "per_artefak": {
+      "ADA_KOLOM_EKSISTING": {
+        "dokumen": 5,
+        "record": 341,
+        "record_aktif": 324,
+        "digabung": 4,
+        "fragmen": 13,
+        "lampiran": 107,
+        "lampiran_aktif": 95,
+        "redline_mungkin": true
+      },
+      "REDLINE_SEMULA_MENJADI": {
+        "dokumen": 3,
+        "record": 134,
+        "record_aktif": 108,
+        "digabung": 0,
+        "fragmen": 26,
+        "lampiran": 49,
+        "lampiran_aktif": 49,
+        "redline_mungkin": true
+      },
+      "MATRIKS_USULAN_SAJA": {
+        "dokumen": 25,
+        "record": 249,
+        "record_aktif": 249,
+        "digabung": 0,
+        "fragmen": 0,
+        "lampiran": 146,
+        "lampiran_aktif": 146,
+        "redline_mungkin": false
+      },
+      "NARATIF_TANPA_MATRIKS": {
+        "dokumen": 11,
+        "record": 90,
+        "record_aktif": 88,
+        "digabung": 2,
+        "fragmen": 0,
+        "lampiran": 34,
+        "lampiran_aktif": 32,
+        "redline_mungkin": false
+      }
+    },
+    "dokumen_tak_terpetakan": [],
+    "dikonolidasi": {
+      "05_Prov_Kalimantan_Barat_Surat_Sekda_Saran_dan_Masukan.md": "DAERAH_06",
+      "29_Kementerian_Perumahan_Copy_of_Bagi_Usulan_Masukan_.md": "KL_28"
+    },
+    "n_dokumen_nol_butir": 1,
+    "nol_butir": {
+      "14_Kementerian_Perhubungan_Surat_Rakomendasi_Arah_Keb.md": {
+        "merujuk_ke": "KL_15",
+        "alasan": "Surat pengantar 1 halaman tanpa butir usulan; hanya menautkan matriks usulan pada berkas 15. Diverifikasi manual pemilik 2026-10-17."
+      }
+    },
+    "catatan": "n_dokumen/n_record/per_artefak dihitung dari record; dokumen nol-butir terverifikasi dicatat terpisah di `dokumen_nol_butir`.",
+    "timestamp": "2026-10-23T09:00:35"
+  },
+  "dokumen": [
+    {
+      "dokumen_sumber": "01_Kementerian_Sosial_Sarmak_Kemensos_pdf.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_01_Kemensos_clean.md",
+      "sha256_bersih": "e4ae6b54d47fff7a4f21f45758705c077da601f2dedcc4b0ceab740347099df6",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Sosial RI",
+      "n_record": 23,
+      "n_record_aktif": 23,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 23,
+      "n_lampiran_aktif": 23,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 169,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 22,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 133,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "01_Provinsi_Jawa_Timur_Saran_dan_Masukan_Revisi_UU_Pemda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_01_Jatim_clean.md",
+      "sha256_bersih": "d92b3635feaf39f30d7dcd5569a02a960b8fab3c75ec21682fe706e13dc5bb13",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Provinsi Jawa Timur",
+      "n_record": 8,
+      "n_record_aktif": 8,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 43,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 4
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 31,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "02_Kem_Pertahanan_sarmak_pdf.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_02_Kemhan_clean.md",
+      "sha256_bersih": "0af99f5570803665639c5126ab3ec22cc9ccf47cc9b8a10fc7fa29db4a690b46",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Pertahanan RI",
+      "n_record": 2,
+      "n_record_aktif": 2,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 19,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 0
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 8,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "02_Provinsi_Jawa_Timur_Matriks_Saran_dan_Masukan_UU_23_2014.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_02_Jatim_Matriks_clean.md",
+      "sha256_bersih": "51585705b56b2775251020f4dc1cdf400696c322036f697b35b9c963f89f2e0b",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Provinsi Jawa Timur",
+      "n_record": 101,
+      "n_record_aktif": 100,
+      "n_digabung": 0,
+      "n_fragmen": 1,
+      "n_lampiran": 51,
+      "n_lampiran_aktif": 51,
+      "artefak_komparasi": "ADA_KOLOM_EKSISTING",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 631,
+        "miring": 27
+      },
+      "bukti": {
+        "eksisting_verbatim": 33,
+        "matriks": 50,
+        "semula_menjadi": 49
+      },
+      "redline_per_sel_mungkin": true,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 485,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "03_ANRI_Surat_Sestama_ANRI_kepada_Dirjen_Otoda_terkai.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_03_ANRI_clean.md",
+      "sha256_bersih": "7de5dce67f434fd22e720617ff2f32209c8fd23613679191a19c92815feeee56",
+      "kategori": "KL",
+      "asal_instansi": "Arsip Nasional Republik Indonesia (ANRI)",
+      "n_record": 3,
+      "n_record_aktif": 3,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 3,
+      "n_lampiran_aktif": 3,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 32,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 3,
+        "semula_menjadi": 0
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 18,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "03_Provinsi_Jawa_Tengah_Masukan_Revisi_UU_Pemda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_03_Jateng_clean.md",
+      "sha256_bersih": "657aae43896dbcf625e8b410e66af977063c47db492ad3a0b1c7b948b680aadd",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Provinsi Jawa Tengah",
+      "n_record": 5,
+      "n_record_aktif": 5,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "ADA_KOLOM_EKSISTING",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 72,
+        "miring": 4
+      },
+      "bukti": {
+        "eksisting_verbatim": 5,
+        "matriks": 0,
+        "semula_menjadi": 8
+      },
+      "redline_per_sel_mungkin": true,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 26,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "04_Kemenko_Polkam_Rekomendasi_UU_Nomor_23_Tahun_2014_.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_04_Kemenko_Polkam_clean.md",
+      "sha256_bersih": "5c0a08e8fcb26fe5a0174079c7b2e797dd55313b95cd8abede89eb5b8adf9be3",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Koordinator Bidang Politik dan Keamanan RI",
+      "n_record": 1,
+      "n_record_aktif": 1,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 15,
+        "miring": 0
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 0
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 4,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "04_Provinsi_Bali_Matriks_Saran_dan_Masukan_UU_Pemda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_04_Bali_clean.md",
+      "sha256_bersih": "22b75b507c1f4655606e6c023ba6fdea6e13c47730b26298a0022ec0fad9a663",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Provinsi Bali",
+      "n_record": 33,
+      "n_record_aktif": 33,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 15,
+      "n_lampiran_aktif": 15,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 263,
+        "bold": 197,
+        "miring": 27
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 15,
+        "semula_menjadi": 28
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 169,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "05_Kemenko_Pangan_Sarmak_Kemenko_bidang_pangan_pdf.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_05_Kemenko_Pangan_clean.md",
+      "sha256_bersih": "f7bc06accaff77964d7823da36e39e25fe865ca51a4727fb8f14a3aca48c1061",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Koordinator Bidang Pangan Republik Indonesia",
+      "n_record": 9,
+      "n_record_aktif": 9,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 5,
+      "n_lampiran_aktif": 5,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 80,
+        "miring": 4
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 5,
+        "semula_menjadi": 1
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 40,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "05_Prov_Kalimantan_Barat_Surat_Sekda_Saran_dan_Masukan.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_06_Kalbar_clean.md",
+      "sha256_bersih": "ee6c373dd1c09b0d76a91c38dedb1c3a9bcd1e927a83f046a143a789806c5cc9",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Provinsi Kalimantan Barat",
+      "n_record": 75,
+      "n_record_aktif": 49,
+      "n_digabung": 0,
+      "n_fragmen": 26,
+      "n_lampiran": 13,
+      "n_lampiran_aktif": 13,
+      "artefak_komparasi": "REDLINE_SEMULA_MENJADI",
+      "penandaan_kanonik": {
+        "merah": 14,
+        "bold": 657,
+        "miring": 121
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 41,
+        "semula_menjadi": 90
+      },
+      "redline_per_sel_mungkin": true,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 356,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      },
+      "dikonolidasi_ke": "DAERAH_06"
+    },
+    {
+      "dokumen_sumber": "06_BSSN_Sarmak_BSSN_pdf.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_06_BSSN_clean.md",
+      "sha256_bersih": "0ec1992f9a9579e15cd4e8286c91311cff4ae39f624f78e30aef062385a78612",
+      "kategori": "KL",
+      "asal_instansi": "Badan Siber dan Sandi Negara (BSSN)",
+      "n_record": 4,
+      "n_record_aktif": 4,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 1,
+      "n_lampiran_aktif": 1,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 31,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 1,
+        "semula_menjadi": 4
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 18,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "06_Prov_Kalimantan_Barat_Matriks_Saran_dan_Masukan.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_06_Kalbar_clean.md",
+      "sha256_bersih": "ee6c373dd1c09b0d76a91c38dedb1c3a9bcd1e927a83f046a143a789806c5cc9",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Provinsi Kalimantan Barat",
+      "n_record": 50,
+      "n_record_aktif": 50,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 28,
+      "n_lampiran_aktif": 28,
+      "artefak_komparasi": "REDLINE_SEMULA_MENJADI",
+      "penandaan_kanonik": {
+        "merah": 14,
+        "bold": 657,
+        "miring": 121
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 41,
+        "semula_menjadi": 90
+      },
+      "redline_per_sel_mungkin": true,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 235,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "07_Kementerian_Ketenagakerjaan_Surat_Penyampaian_Usul.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_07_Kemnaker_clean.md",
+      "sha256_bersih": "3e4776acf45945802edbdb7189c753b7569cbfcc0a85c5ebdfaa8ffde9c1d86b",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Ketenagakerjaan Republik Indonesia",
+      "n_record": 10,
+      "n_record_aktif": 10,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 80,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 5
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 50,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "07_Prov_Kalimantan_Utara_Usulan_Perubahan_UU_Pemda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_07_Kaltara_clean.md",
+      "sha256_bersih": "2ab4447d577151a96f1e1d41f43ea13514d58f049c80e3a4c417787675a6e617",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Provinsi Kalimantan Utara",
+      "n_record": 1,
+      "n_record_aktif": 1,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 43,
+        "miring": 5
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 3
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "TERVERIFIKASI",
+      "atestasi": {
+        "n_baris": 5,
+        "n_baris_valid": 5,
+        "n_baris_stale": 0,
+        "n_field_wajib": 5,
+        "n_field_teratestasi": 5,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "08_Prov_Sulawesi_Selatan_Surat_Penyampaian_Usulan_UU_Pemda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_08_Sulsel_clean.md",
+      "sha256_bersih": "9b574c6feb5d5b38cb31c8f86e85654287934065b03beb63dcdc2192745e8e34",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Provinsi Sulawesi Selatan",
+      "n_record": 179,
+      "n_record_aktif": 163,
+      "n_digabung": 4,
+      "n_fragmen": 12,
+      "n_lampiran": 56,
+      "n_lampiran_aktif": 44,
+      "artefak_komparasi": "ADA_KOLOM_EKSISTING",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 948,
+        "miring": 29
+      },
+      "bukti": {
+        "eksisting_verbatim": 124,
+        "matriks": 54,
+        "semula_menjadi": 84
+      },
+      "redline_per_sel_mungkin": true,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 780,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "09_Badan_Pangan_Nasional_Matriks_Usulan_Perubahan_UU_.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_09_Bapanas_clean.md",
+      "sha256_bersih": "55558118ce3f01c43b552626dfe766438d478a2f5690379bc12f413e884064d2",
+      "kategori": "KL",
+      "asal_instansi": "Badan Pangan Nasional (National Food Agency)",
+      "n_record": 5,
+      "n_record_aktif": 5,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 4,
+      "n_lampiran_aktif": 4,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 2,
+        "bold": 124,
+        "miring": 6
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 26,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "09_Kota_Samarinda_Saran_Masukan_UU_Pemda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_09_Samarinda_clean.md",
+      "sha256_bersih": "e41841df51bfddb7660a7c0f396c5d24da3881d539e32b2117b0c982699cd12a",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kota Samarinda",
+      "n_record": 2,
+      "n_record_aktif": 2,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 2,
+      "n_lampiran_aktif": 2,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 58,
+        "miring": 15
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 2,
+        "semula_menjadi": 11
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 10,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "10_Kementerian_Agraria_2024_Copy_of_SD_2897_PENY_REVI.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_10_ATR_BPN_clean.md",
+      "sha256_bersih": "507625fd5ed3fee674860ba847743c76ee0d356c31ca490ae8721ee48805f637",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Agraria dan Tata Ruang / Badan Pertanahan Nasional",
+      "n_record": 7,
+      "n_record_aktif": 7,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 1,
+      "n_lampiran_aktif": 1,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 107,
+        "miring": 13
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 41,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "10_Kota_Pontianak_Lampiran_Saran_Perubahan_UU23.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_10_Pontianak_clean.md",
+      "sha256_bersih": "fa9d77a900c7a5fab255153ec9b41119a5614ec5bbea404a9e16cd4e91164b0f",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kota Pontianak",
+      "n_record": 20,
+      "n_record_aktif": 20,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 7,
+      "n_lampiran_aktif": 7,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 105,
+        "miring": 0
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 8,
+        "semula_menjadi": 4
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 93,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "11_Kementerian_Pertanian_2024_Copy_of_SURAT_PLT_SEKJE.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_11_Kementan_clean.md",
+      "sha256_bersih": "2d754d75942335728df3169a2db1578945d69cbc7a50518ecc92f3554ba614ba",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Pertanian Republik Indonesia",
+      "n_record": 8,
+      "n_record_aktif": 8,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 8,
+      "n_lampiran_aktif": 8,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 804,
+        "miring": 30
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 8,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 31,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "11_Kota_Madiun_Penyampaian_Saran_dan_Masukan_Kebijakan_Otoda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_11_Madiun_clean.md",
+      "sha256_bersih": "038b8cb9c11ea84eff7cb72af702d95b747dc1c5b01997ffee0521e66553c56e",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kota Madiun",
+      "n_record": 16,
+      "n_record_aktif": 16,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 16,
+      "n_lampiran_aktif": 16,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 142,
+        "miring": 29
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 12,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 92,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "12_Kementerian_Perdagangan_2024_Copy_of_Kementerian_P.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_12_Kemendag_clean.md",
+      "sha256_bersih": "b3bd58ef33ac69879022211e01b5813eb7eb9aa86dd0cba8d0b153aed717404c",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Perdagangan Republik Indonesia",
+      "n_record": 9,
+      "n_record_aktif": 9,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 9,
+      "n_lampiran_aktif": 9,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 158,
+        "miring": 2
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 14,
+        "semula_menjadi": 22
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 43,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "12_Kota_Yogyakarta_Masukan_Revisi_UU_Pemda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_12_Yogyakarta_clean.md",
+      "sha256_bersih": "c8d835c616beda97cb634b68ce3f1e759c477d9377f123b229d3a5b07731664e",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kota Yogyakarta",
+      "n_record": 5,
+      "n_record_aktif": 5,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 2,
+      "n_lampiran_aktif": 2,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 50,
+        "miring": 4
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 2,
+        "semula_menjadi": 5
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 26,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "13_Kab_Bandung_Saran_dan_Masukan_Inventarisasi_Masalah.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_13_Kab_Bandung_clean.md",
+      "sha256_bersih": "300407ddaea2c29163099da14d55a872fa81a1eb3603b41292a6ceb736830915",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kabupaten Bandung",
+      "n_record": 27,
+      "n_record_aktif": 27,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "ADA_KOLOM_EKSISTING",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 251,
+        "miring": 30
+      },
+      "bukti": {
+        "eksisting_verbatim": 27,
+        "matriks": 0,
+        "semula_menjadi": 19
+      },
+      "redline_per_sel_mungkin": true,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 134,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "13_Kemenko_perekonomian_kementerian_koordinator_perek.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_13_Kemenko_Perekonomian_clean.md",
+      "sha256_bersih": "069139459035706e13aac007b237b2000a519796ced7b07642f7f611eecb873a",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Koordinator Bidang Perekonomian",
+      "n_record": 9,
+      "n_record_aktif": 7,
+      "n_digabung": 2,
+      "n_fragmen": 0,
+      "n_lampiran": 5,
+      "n_lampiran_aktif": 3,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 50,
+        "miring": 20
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 52,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "14_Kab_Gunungkidul_Masukan_Saran_Perubahan_UU_23.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_14_Gunungkidul_clean.md",
+      "sha256_bersih": "b11ca5a4a8f9fa24e2e9fb09efd4bc3ed6ab062458b794bac2af93ab22e02dbf",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kabupaten Gunungkidul",
+      "n_record": 34,
+      "n_record_aktif": 34,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 3,
+      "n_lampiran_aktif": 3,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 220,
+        "miring": 81
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 2,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 200,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "15_Kementerian_Perhubungan_MASUKAN_PERUB_UU23_ALL_pdf.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_15_Kemenhub_clean.md",
+      "sha256_bersih": "a7aac7e2f815af591e5870ddc49d09c14457c77c3f0c153a9098d2823c78e17f",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Perhubungan RI",
+      "n_record": 3,
+      "n_record_aktif": 3,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 2,
+      "n_lampiran_aktif": 2,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 32,
+        "miring": 0
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 2,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 16,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "16_Kab_Kulon_Progo_Matriks_Usulan_Kewenangan.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_16_Kulon_Progo_clean.md",
+      "sha256_bersih": "046ef9c7e6a898e137b53d8f4a4f842ce48d2f6c73daeb12e605f5e1e1926d34",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kabupaten Kulon Progo",
+      "n_record": 22,
+      "n_record_aktif": 22,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 2,
+      "n_lampiran_aktif": 2,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 118,
+        "miring": 7
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 2,
+        "semula_menjadi": 30
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 102,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "17_Bappenas_Penyampaian_Masukan_UU_Pemda_sign_pdf.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_17_Bappenas_clean.md",
+      "sha256_bersih": "8cf9f90b907933726f1203d4ecb48328b0ffc758542e0783181f03ef23190164",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Perencanaan Pembangunan Nasional/Badan Perencanaan Pembangunan Nasional",
+      "n_record": 32,
+      "n_record_aktif": 32,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 23,
+      "n_lampiran_aktif": 23,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 141,
+        "miring": 19
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 21
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 150,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "17_Kab_Tapanuli_Tengah_Masukan_Revisi_UU_Pemda.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_17_Tapanuli_Tengah_clean.md",
+      "sha256_bersih": "782fee8b2d494e0f322c51500228e85ddb8df4d69d427530b61d0314a37675be",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kabupaten Tapanuli Tengah",
+      "n_record": 29,
+      "n_record_aktif": 29,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "ADA_KOLOM_EKSISTING",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 187,
+        "miring": 9
+      },
+      "bukti": {
+        "eksisting_verbatim": 29,
+        "matriks": 3,
+        "semula_menjadi": 2
+      },
+      "redline_per_sel_mungkin": true,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 145,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "18_Kab_Minahasa_Selatan_Saran_dan_Masukan_Minsel.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_18_Minahasa_Selatan_clean.md",
+      "sha256_bersih": "5fe19e87fb5d1c9074acfe6984f47f09644c67c25671f8a383bd89b9c6edff71",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kabupaten Minahasa Selatan",
+      "n_record": 5,
+      "n_record_aktif": 5,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 3,
+      "n_lampiran_aktif": 3,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 60,
+        "miring": 7
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 3,
+        "semula_menjadi": 6
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 24,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "18_Kementerian_Pelindungan_pekerja_migran_indonesia_M.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_18_PPMI_clean.md",
+      "sha256_bersih": "ed415161322d37922ea2550fbf2801b5648333b79e36a7ca7a564fdb28a5eb48",
+      "kategori": "KL",
+      "asal_instansi": "KEMENTERIAN PELINDUNGAN PEKERJA MIGRAN INDONESIA/BADAN PELINDUNGAN PEKERJA MIGRAN INDONESIA",
+      "n_record": 7,
+      "n_record_aktif": 7,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 7,
+      "n_lampiran_aktif": 7,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 228,
+        "miring": 23
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 7,
+        "semula_menjadi": 7
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 28,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "19_Kabupaten_Natuna_Penyampaian_Usulan_dan_Masukan_UU_23.md",
+      "berkas_bersih": "inputs/markdown/daerah/SARM_DAERAH_19_Natuna_clean.md",
+      "sha256_bersih": "1a07b9bae5f39017f04e78c5183d4d5af4dbdb759c6c4e22fbe359992ef2efb4",
+      "kategori": "DAERAH",
+      "asal_instansi": "Pemerintah Kabupaten Natuna",
+      "n_record": 12,
+      "n_record_aktif": 12,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 1,
+      "n_lampiran_aktif": 1,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 97,
+        "miring": 14
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 5
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 72,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "19_Kementerian_Pemuda_dan_Olahraga_matriks.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_19_Kemenpora_clean.md",
+      "sha256_bersih": "669cab9e5f38fa465ccf78dc42a3363e57c507b66c4ce0e46860a4e29551e08c",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Pemuda dan Olahraga Republik Indonesia",
+      "n_record": 3,
+      "n_record_aktif": 3,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 3,
+      "n_lampiran_aktif": 3,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 196,
+        "miring": 10
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 4,
+        "semula_menjadi": 6
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 12,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "23_Kementerian_Komunikasi_dan_Digital_Bagi_B-1925_-_S.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_23_Komdigi_clean.md",
+      "sha256_bersih": "fbd3508356d1be1c5b102dbb1a271867dee96751bd72a69f04589f17fa0ffd8c",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Komunikasi dan Digital RI",
+      "n_record": 4,
+      "n_record_aktif": 4,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 2,
+      "n_lampiran_aktif": 2,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 37,
+        "miring": 0
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 2,
+        "semula_menjadi": 3
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 20,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "24_Kementerian_Kelautan_dan_Perikanan_Bagi_Tanggapan_.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_24_KKP_clean.md",
+      "sha256_bersih": "626fab3dc0c7b77558d7e31cbb5d53205757cc5ca981b364db7c2f9192e32ef0",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Kelautan dan Perikanan Republik Indonesia",
+      "n_record": 14,
+      "n_record_aktif": 14,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 8,
+      "n_lampiran_aktif": 8,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 112,
+        "miring": 21
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 8,
+        "semula_menjadi": 8
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 72,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "26_Kementerian_Ekonomi_Kreatif_Bagi_Surat_Penyampaian.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_26_Kemenekraf_clean.md",
+      "sha256_bersih": "03d1e13f688f9766d9317642e502354d98e97e58b083a031cbf0544bcaa23091",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Ekonomi Kreatif / Badan Ekonomi Kreatif RI",
+      "n_record": 3,
+      "n_record_aktif": 3,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 0,
+      "n_lampiran_aktif": 0,
+      "artefak_komparasi": "NARATIF_TANPA_MATRIKS",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 52,
+        "miring": 12
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 8
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 9,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "27_Kementerian_Perumahan_Bagi_Surat_Penyampaian_Hasil.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_27_Perumahan_clean.md",
+      "sha256_bersih": "1f1c4b453f4a8492ff32a4892e7f7e94a253db0196a3073d62b68db702fa0df5",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Perumahan dan Kawasan Permukiman RI",
+      "n_record": 2,
+      "n_record_aktif": 2,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 2,
+      "n_lampiran_aktif": 2,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 25,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 2,
+        "semula_menjadi": 0
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 12,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "28_Kementerian_Perumahan_Bagi_HK0102-Sj_632_-_Penyamp_reextract.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_28_Perumahan_Suplemen_clean.md",
+      "sha256_bersih": "2998881511b10a9ee852b1c8c983f4546fd5df95148b8bfc3622f9b29b8e113e",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Perumahan dan Kawasan Permukiman",
+      "n_record": 6,
+      "n_record_aktif": 6,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 6,
+      "n_lampiran_aktif": 6,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 58,
+        "miring": 4
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 7,
+        "semula_menjadi": 30
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 39,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "29_Kementerian_Perumahan_Copy_of_Bagi_Usulan_Masukan_.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_28_Perumahan_Suplemen_clean.md",
+      "sha256_bersih": "2998881511b10a9ee852b1c8c983f4546fd5df95148b8bfc3622f9b29b8e113e",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Perumahan dan Kawasan Permukiman",
+      "n_record": 1,
+      "n_record_aktif": 1,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 1,
+      "n_lampiran_aktif": 1,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 58,
+        "miring": 4
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 7,
+        "semula_menjadi": 30
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 4,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      },
+      "dikonolidasi_ke": "KL_28"
+    },
+    {
+      "dokumen_sumber": "30_Kemendikdasmen_DOC-20250516-WA0003_250516_110828_p.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_30_Kemendikdasmen_clean.md",
+      "sha256_bersih": "e37bdf414aeab84e467ec9282c33706752dc0bc69408a1ad7f6878b05ef08aba",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Pendidikan Dasar dan Menengah",
+      "n_record": 6,
+      "n_record_aktif": 6,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 6,
+      "n_lampiran_aktif": 6,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 75,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 4,
+        "semula_menjadi": 5
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 22,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "31_BPOM_MATRIKS_USULAN_PERUBAHAN_UU_23_TAHUN_2014_BPO.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_31_BPOM_clean.md",
+      "sha256_bersih": "179ead6506f01b64c919ea163748de0342dc462020087927cadf01c3fa27cfac",
+      "kategori": "KL",
+      "asal_instansi": "Badan Pengawas Obat dan Makanan (BPOM)",
+      "n_record": 9,
+      "n_record_aktif": 9,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 9,
+      "n_lampiran_aktif": 9,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 166,
+        "miring": 93
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 9,
+        "semula_menjadi": 8
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 63,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "33_Kementerian_PU_Penyampaian_Masukan_dan_Tim_Penyusu.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_33_PU_clean.md",
+      "sha256_bersih": "31bd31de8c99766fcf06f78048481d1fcce223ac70096f63c2d3a6af4e4743f0",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Pekerjaan Umum RI",
+      "n_record": 1,
+      "n_record_aktif": 1,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 1,
+      "n_lampiran_aktif": 1,
+      "artefak_komparasi": "MATRIKS_USULAN_SAJA",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 18,
+        "miring": 1
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 1,
+        "semula_menjadi": 4
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 6,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    },
+    {
+      "dokumen_sumber": "35_Kementerian_Kependudukan_Gabungan_Lampiran_edit_pd.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_35_BKKBN_clean.md",
+      "sha256_bersih": "f30a42bdb503ff316cb2113065f730a7d99521309021d9fb563e60c6ea8e5fef",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN",
+      "n_record": 9,
+      "n_record_aktif": 9,
+      "n_digabung": 0,
+      "n_fragmen": 0,
+      "n_lampiran": 8,
+      "n_lampiran_aktif": 8,
+      "artefak_komparasi": "REDLINE_SEMULA_MENJADI",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 126,
+        "miring": 9
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 6,
+        "semula_menjadi": 437
+      },
+      "redline_per_sel_mungkin": true,
+      "status_triase": "BELUM_DIVERIFIKASI",
+      "atestasi": {
+        "n_baris": 0,
+        "n_baris_valid": 0,
+        "n_baris_stale": 0,
+        "n_field_wajib": 54,
+        "n_field_teratestasi": 0,
+        "n_flag": 0
+      }
+    }
+  ],
+  "dokumen_nol_butir": [
+    {
+      "dokumen_sumber": "14_Kementerian_Perhubungan_Surat_Rakomendasi_Arah_Keb.md",
+      "berkas_bersih": "inputs/markdown/kl/SARM_KL_14_Kemenhub_Suplemen_clean.md",
+      "sha256_bersih": "bb41811e6437072dbef77cc748bf988a27e0444a3770990948124e3ac7b677fe",
+      "kategori": "KL",
+      "asal_instansi": "Kementerian Perhubungan RI",
+      "n_record": 0,
+      "n_lampiran": 0,
+      "artefak_komparasi": "TANPA_RECORD",
+      "penandaan_kanonik": {
+        "merah": 0,
+        "bold": 27,
+        "miring": 3
+      },
+      "bukti": {
+        "eksisting_verbatim": 0,
+        "matriks": 0,
+        "semula_menjadi": 1
+      },
+      "redline_per_sel_mungkin": false,
+      "status_triase": "TERVERIFIKASI_NOL_BUTIR",
+      "nol_butir": true,
+      "alasan_nol_butir": "Surat pengantar 1 halaman tanpa butir usulan; hanya menautkan matriks usulan pada berkas 15. Diverifikasi manual pemilik 2026-10-17.",
+      "merujuk_ke": "KL_15"
+    }
+  ]
+}

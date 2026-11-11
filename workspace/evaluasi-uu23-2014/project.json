@@ -1,0 +1,24 @@
+{
+  "name": "Evaluasi UU 23 2014",
+  "slug": "evaluasi-uu23-2014",
+  "dir": "/home/aseps/MCP/workspace/evaluasi-uu23-2014",
+  "created": "2026-10-16",
+  "status": "FASE_1_SELESAI",
+  "namespace_ltm": "shared_legal",
+  "namespace_ltm_catatan": "Namespace lama 'evaluasi_uu23' dipakai data historis korespondensi-server dan sengaja TIDAK diubah; hanya penulisan baru yang diarahkan ke shared_legal.",
+  "purpose": "Wadah mandiri untuk triase format, verifikasi manual (HITL), dan evaluasi saran/masukan revisi UU No. 23 Tahun 2014 — melengkapi (bukan menggantikan) router HITL di workspace/korespondensi-server.",
+  "inisiatif": "Legal Regulatory Intelligence — Komparasi 3-Tingkat Kewenangan (Pusat/Provinsi/Kab-Kota)",
+  "task_terkait": ["TASK-204", "TASK-205", "TASK-206"],
+  "kebijakan": {
+    "storage_isolation": "Artefak hasil kerja -> storage/ di dalam proyek ini; dilarang menulis ke direktori source (scripts/, tools/).",
+    "no_sudo": "Dilarang sudo di dalam workspace /home/aseps/MCP.",
+    "port_registry": "Konsultasi config/port-registry.json sebelum membuka layanan apa pun.",
+    "namespace_ltm": "Gunakan shared_legal untuk penulisan memori baru. `default` dilarang. Namespace lama `evaluasi_uu23` tidak diubah (data historis korespondensi-server).",
+    "mutasi_data": "Setiap mutasi dataset/DB wajib: backup .bak + dry-run default + flag --apply + persetujuan eksplisit pemilik."
+  },
+  "stack_diharapkan": {
+    "bahasa": "Python 3 (venv workspace: /home/aseps/MCP/.venv)",
+    "harness_review": "generator HTML statis (terbangun & teruji — lihat review/README.md)",
+    "rujukan_ui_kanonik": "workspace/korespondensi-server (rute /evaluasi-uu23)"
+  }
+}

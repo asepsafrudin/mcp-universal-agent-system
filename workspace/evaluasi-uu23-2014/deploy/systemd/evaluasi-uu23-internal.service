@@ -1,0 +1,27 @@
+[Unit]
+Description=Kanal Baca Evaluasi UU 23/2014 — internal (8085)
+Documentation=file:///home/aseps/MCP/workspace/evaluasi-uu23-2014/docs/spesifikasi-sistem.md
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/aseps/MCP/workspace/evaluasi-uu23-2014
+Environment=UU23_SERVE_MODE=internal
+Environment=UU23_SERVE_PORT=8085
+Environment=UU23_PUBLIC_BASE=http://localhost:8086
+ExecStart=/home/aseps/MCP/.venv/bin/python -m uvicorn serve.serve_reports:app --host 0.0.0.0 --port 8085 --no-server-header
+Restart=always
+RestartSec=3
+TimeoutStartSec=30
+TimeoutStopSec=10
+
+# Hardening ringan (TASK-267 melanjutkan header/rate limit)
+NoNewPrivileges=true
+PrivateTmp=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=uu23-internal
+
+[Install]
+WantedBy=default.target

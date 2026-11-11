@@ -1,0 +1,34 @@
+[Unit]
+Description=Kanal Baca Evaluasi UU 23/2014 — publik (8086, loopback)
+Documentation=file:///home/aseps/MCP/workspace/evaluasi-uu23-2014/docs/sesi-publikasi-online.md
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/aseps/MCP/workspace/evaluasi-uu23-2014
+Environment=UU23_SERVE_MODE=public
+Environment=UU23_SERVE_PORT=8086
+# Di belakang tunnel: percayai CF-Connecting-IP / X-Forwarded-For untuk rate limit.
+Environment=UU23_TRUST_PROXY=1
+# Akses web via Satria (TASK-273)
+Environment=UU23_ACCESS_URL=http://127.0.0.1:8106
+Environment=UU23_ACCESS_COOKIE_SECURE=1
+Environment=UU23_ACCESS_ENABLED=1
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.core
+Environment="UU23_PUBLIC_BASE=https://uu23.supd2.net"
+# Bind loopback saja: hanya tunnel/proxy lokal yang boleh menjangkau.
+ExecStart=/home/aseps/MCP/.venv/bin/python -m uvicorn serve.serve_reports:app --host 127.0.0.1 --port 8086 --no-server-header
+Restart=always
+RestartSec=3
+TimeoutStartSec=30
+TimeoutStopSec=10
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=uu23-public
+
+[Install]
+WantedBy=default.target
