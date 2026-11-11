@@ -18,6 +18,11 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from handoff_manager import satria_handoff_manager
+from patch_protocol import (
+    PATCH_INSTRUCTION,
+    extract_patches,
+    studio_patches_enabled,
+)
 from selection_context import SelectionPayload, build_selection_context
 from suggestions import (
     SUGGESTIONS_INSTRUCTION,
@@ -119,17 +124,26 @@ async def studio_chat_stream(payload: StudioChatPayload):
         try:
             # Panggil MAF Dispatcher in-process
             suggest_on = studio_suggestions_enabled()
+            patch_on = studio_patches_enabled() and payload.selection is not None
             res = await satria_maf_dispatcher.dispatch(
                 user_id=session_data["user_id"],
                 message=(
                     build_selection_context(payload.selection, session_data.get("content", ""))
                     + payload.message
+                    + (PATCH_INSTRUCTION if patch_on else "")
                     + (SUGGESTIONS_INSTRUCTION if suggest_on else "")
                 ),
                 user_name=session_data.get("metadata", {}).get("sender_name"),
             )
 
             reply_text = res.get("reply") or res.get("raw_text") or "Tidak ada respons dari sistem."
+            patches: list[dict[str, Any]] = []
+            if patch_on:
+                reply_text, patches = extract_patches(
+                    reply_text,
+                    document=session_data.get("content", ""),
+                    selection_text=payload.selection.text,
+                )
             suggestions: list[str] = []
             if suggest_on:
                 reply_text, suggestions = extract_suggestions(reply_text)
@@ -142,6 +156,8 @@ async def studio_chat_stream(payload: StudioChatPayload):
             for para in paragraphs:
                 yield _sse_chunk("token", {"chunk": para + "\n\n"})
 
+            if patches:
+                yield _sse_chunk("patches", {"items": patches})
             if suggestions:
                 yield _sse_chunk("suggestions", {"items": suggestions})
 

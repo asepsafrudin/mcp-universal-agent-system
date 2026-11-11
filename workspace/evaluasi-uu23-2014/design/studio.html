@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" integrity="sha384-JEyTNhjM6R1ElGoJns4U2Ln4ofPcqzSsynQkmEc/KGy6336qAZl70tDLufbkla+3" crossorigin="anonymous"></script>
 <style>
   :root {
     --bg-page: #f8fafc;
@@ -243,6 +244,15 @@
   .ctx-pill .ctx-text { color:#334155; margin-top:4px; white-space:pre-wrap; max-height:64px; overflow:auto; }
   .ctx-pill .ctx-clear { border:0; background:transparent; cursor:pointer; color:#64748b; }
   .chat-bubble .quote { font-size:12px; opacity:.85; border-left:3px solid rgba(255,255,255,.6); padding-left:6px; margin-bottom:4px; }
+  .patch-card { margin:8px 0; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; font-size:13px; overflow:hidden; }
+  .patch-card .p-head { padding:6px 10px; background:#e2e8f0; font-weight:600; }
+  .patch-card .p-why { padding:6px 10px; color:#475569; font-style:italic; }
+  .patch-card .p-diff { padding:8px 10px; white-space:pre-wrap; line-height:1.5; max-height:200px; overflow:auto; }
+  .patch-card .d-del { background:#fee2e2; color:#991b1b; text-decoration:line-through; }
+  .patch-card .d-ins { background:#dcfce7; color:#166534; }
+  .patch-card .p-actions { display:flex; gap:8px; padding:8px 10px; border-top:1px solid #e2e8f0; align-items:center; }
+  .patch-card .p-note { font-size:12px; color:#b45309; }
+  .patch-card.applied { opacity:.75; } .patch-card.rejected { opacity:.5; }
 </style>
 </head>
 <body>
@@ -261,6 +271,7 @@
   <div class="toolbar">
     <button id="btn-toggle-mode" onclick="toggleEditMode()">✏️ Mode Sunting Naskah</button>
     <button id="btn-save" class="primary" onclick="saveContent()" style="display:none;">💾 Simpan Suntingan</button>
+    <button id="btn-undo" onclick="undoPatch()" style="display:none;">↩ Urungkan perubahan AI</button>
     <button id="btn-chat" class="accent" onclick="openChatModal()">💬 Tanya Asisten MAF (Live)</button>
     <button id="btn-export-wa" onclick="exportToWhatsApp()">📲 Kirim Dokumen ke WhatsApp Saya</button>
   </div>
@@ -363,7 +374,7 @@
     document.getElementById('doc-meta').innerHTML = `<strong>Persona ASN:</strong> ${sess.persona_used || 'Perancang PUU Madya'}`;
     document.getElementById('badge-track').innerText = sess.track === 'TRACK_B_ANALIS' ? 'Track B: Analis Hukum' : 'Track A: Perancang PUU';
     document.getElementById('editor').value = sess.content;
-    document.getElementById('viewer').innerHTML = marked.parse(sess.content);
+    document.getElementById('viewer').innerHTML = renderMarkdown(sess.content);
   }
 
   function toggleEditMode() {
@@ -380,11 +391,11 @@
       btnSave.style.display = 'inline-flex';
     } else {
       currentSession.content = document.getElementById('editor').value;
-      viewer.innerHTML = marked.parse(currentSession.content);
+      viewer.innerHTML = renderMarkdown(currentSession.content);
       viewer.style.display = 'block';
       editorWrapper.style.display = 'none';
       btnToggle.innerText = '✏️ Mode Sunting Naskah';
-      btnSave.style.display = 'none';
+      btnSave.style.display = contentDirty ? 'inline-flex' : 'none';
     }
   }
 
@@ -398,7 +409,8 @@
       });
       if (resp.ok) {
         showToast('✅ Perubahan naskah berhasil disimpan.');
-        toggleEditMode();
+        contentDirty = false;
+        if (isEditMode) toggleEditMode(); else { currentSession.content = newContent; document.getElementById('btn-save').style.display = 'none'; }
       } else {
         showToast('❌ Gagal menyimpan perubahan.');
       }
@@ -513,6 +525,150 @@
   document.addEventListener('mouseup', ev => setTimeout(() => captureSelection(ev), 0));
   document.addEventListener('keyup', ev => { if (ev.shiftKey || ev.key.startsWith('Arrow')) captureSelection(null); });
 
+  // ===== Patch / Diff canvas (Fase 4) =====
+  let contentDirty = false;
+  const undoStack = [];
+  const PATCH_STATUS_NOTE = {
+    not_found: 'Teks asli tidak ditemukan di naskah.',
+    ambiguous: 'Teks asli muncul lebih dari sekali — sorot bagian yang lebih spesifik.',
+    out_of_selection: 'Usulan di luar teks yang Anda sorot, ditolak otomatis.'
+  };
+
+  function renderMarkdown(md) {
+    const html = marked.parse(md || '');
+    if (window.DOMPurify) return DOMPurify.sanitize(html);
+    const pre = document.createElement('pre');
+    pre.textContent = md || '';
+    return pre.outerHTML;  // tanpa DOMPurify: tampilkan teks mentah, jangan render HTML
+  }
+
+  function getSource() {
+    return isEditMode ? document.getElementById('editor').value : (currentSession ? currentSession.content : '');
+  }
+
+  function setSource(text) {
+    document.getElementById('editor').value = text;
+    if (currentSession) currentSession.content = text;
+    if (!isEditMode) document.getElementById('viewer').innerHTML = renderMarkdown(text);
+    contentDirty = true;
+    document.getElementById('btn-save').style.display = 'inline-flex';
+    document.getElementById('btn-undo').style.display = undoStack.length ? 'inline-flex' : 'none';
+  }
+
+  function escRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function balanceMarkers(doc, start, end) {
+    for (const ch of ['*', '_', '`']) {
+      if ((doc.slice(start, end).split(ch).length - 1) % 2 === 1) {
+        let j = end;
+        while (j < doc.length && doc[j] === ch) j++;
+        if (j > end) { end = j; continue; }
+        let i = start;
+        while (i > 0 && doc[i - 1] === ch) i--;
+        start = i;
+      }
+    }
+    return [start, end];
+  }
+
+  // Cermin find_unique_span (patch_protocol.py): exact, lalu toleran spasi/penanda markdown antar-kata.
+  function findUniqueSpan(original, doc) {
+    if (!original || !doc) return { status: 'not_found' };
+    let count = 0, idx = -1, from = 0;
+    while ((idx = doc.indexOf(original, from)) !== -1) { count++; from = idx + 1; if (count > 1) break; }
+    if (count === 1) { const i = doc.indexOf(original); return { status: 'ok', start: i, end: i + original.length }; }
+    if (count > 1) return { status: 'ambiguous' };
+    const tokens = original.split(/\s+/).filter(Boolean);
+    if (!tokens.length) return { status: 'not_found' };
+    const re = new RegExp(tokens.map(escRe).join('[*_`]*\\s+[*_`]*'), 'g');
+    const ms = [...doc.matchAll(re)];
+    if (ms.length === 1) { const [bs, be] = balanceMarkers(doc, ms[0].index, ms[0].index + ms[0][0].length); return { status: 'ok', start: bs, end: be }; }
+    return { status: ms.length ? 'ambiguous' : 'not_found' };
+  }
+
+  // Diff tingkat kata (LCS). Aman untuk teks besar: fallback hapus-semua/tambah-semua.
+  function wordDiff(a, b) {
+    const A = a.split(/(\s+)/), B = b.split(/(\s+)/);
+    if (A.length * B.length > 250000) return [['del', a], ['ins', b]];
+    const n = A.length, m = B.length;
+    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const out = []; let i = 0, j = 0;
+    const push = (t, x) => { if (out.length && out[out.length - 1][0] === t) out[out.length - 1][1] += x; else out.push([t, x]); };
+    while (i < n && j < m) {
+      if (A[i] === B[j]) { push('eq', A[i]); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { push('del', A[i]); i++; }
+      else { push('ins', B[j]); j++; }
+    }
+    while (i < n) push('del', A[i++]);
+    while (j < m) push('ins', B[j++]);
+    return out;
+  }
+
+  function renderPatchCards(items) {
+    if (!Array.isArray(items)) return;
+    const history = document.getElementById('chat-history');
+    items.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'patch-card';
+      const head = document.createElement('div');
+      head.className = 'p-head';
+      head.textContent = '✏️ Usulan perubahan naskah';
+      card.appendChild(head);
+      if (p.rationale) {
+        const why = document.createElement('div');
+        why.className = 'p-why';
+        why.textContent = p.rationale;
+        card.appendChild(why);
+      }
+      const diff = document.createElement('div');
+      diff.className = 'p-diff';
+      wordDiff(p.original, p.replacement).forEach(([t, x]) => {
+        const sp = document.createElement('span');
+        if (t === 'del') sp.className = 'd-del'; else if (t === 'ins') sp.className = 'd-ins';
+        sp.textContent = x;
+        diff.appendChild(sp);
+      });
+      card.appendChild(diff);
+
+      const actions = document.createElement('div');
+      actions.className = 'p-actions';
+      const note = document.createElement('span');
+      note.className = 'p-note';
+      const accept = document.createElement('button');
+      accept.type = 'button'; accept.className = 'primary'; accept.textContent = '✔ Terima';
+      const reject = document.createElement('button');
+      reject.type = 'button'; reject.textContent = '✖ Tolak';
+      actions.append(accept, reject, note);
+      card.appendChild(actions);
+
+      const finish = (cls, msg) => {
+        card.classList.add(cls); accept.disabled = true; reject.disabled = true; note.textContent = msg || '';
+      };
+      if (p.status !== 'ok') { accept.disabled = true; note.textContent = PATCH_STATUS_NOTE[p.status] || 'Usulan tidak valid.'; }
+      accept.onclick = () => {
+        const src = getSource();
+        const r = findUniqueSpan(p.original, src);
+        if (r.status !== 'ok') { note.textContent = PATCH_STATUS_NOTE[r.status]; showToast('⚠️ ' + PATCH_STATUS_NOTE[r.status]); accept.disabled = true; return; }
+        undoStack.push(src);
+        setSource(src.slice(0, r.start) + p.replacement + src.slice(r.end));
+        finish('applied', '✅ Diterapkan (belum disimpan)');
+        showToast('✅ Perubahan diterapkan. Klik "Simpan" untuk menyimpan ke sesi.');
+      };
+      reject.onclick = () => finish('rejected', 'Ditolak');
+      history.appendChild(card);
+    });
+    history.scrollTop = history.scrollHeight;
+  }
+
+  function undoPatch() {
+    if (!undoStack.length) return;
+    setSource(undoStack.pop());
+    document.getElementById('btn-undo').style.display = undoStack.length ? 'inline-flex' : 'none';
+    showToast('↩ Perubahan terakhir diurungkan.');
+  }
+
   function clearChips() {
     document.querySelectorAll('.suggestion-chips').forEach(el => el.remove());
   }
@@ -575,7 +731,8 @@
       let eventType = 'message';
 
       const handle = (type, data) => {
-        if (type === 'suggestions') renderChips(data.items);
+        if (type === 'patches') renderPatchCards(data.items);
+        else if (type === 'suggestions') renderChips(data.items);
         else if (type === 'error') botBubble.innerText += '\n❌ ' + (data.error || 'Kesalahan');
         else if (data.chunk) {
           botBubble.innerText += data.chunk;
