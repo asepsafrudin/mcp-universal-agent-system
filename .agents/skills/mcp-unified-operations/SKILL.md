@@ -157,8 +157,8 @@ def my_custom_tool(param1: str, flag: bool = False) -> dict:
    - Jangan pernah menggunakan `sudo` untuk operasi internal workspace (`pip install`, `git`, `python`). Gunakan interpreter `/home/aseps/MCP/.venv/bin/python`.
    - Jika dicurigai ada kontaminasi file milik `root` yang menyebabkan permission error:
      ```bash
-     # Diagnosis berkas bukan milik aseps (maksimal 20 baris pertama)
-     find /home/aseps/MCP -maxdepth 4 -not -user aseps | head -n 20
+     # Diagnosis berkas bukan milik aseps (maksimal 20 baris pertama, tanpa batasan kedalaman)
+     find /home/aseps/MCP -not -user aseps 2>/dev/null | head -n 20
      ```
    - **DILARANG** menjalankan `sudo chown -R` ke seluruh workspace. Minta konfirmasi pengguna, lalu lakukan chown hanya pada direktori/berkas spesifik yang terbukti terkontaminasi:
      ```bash

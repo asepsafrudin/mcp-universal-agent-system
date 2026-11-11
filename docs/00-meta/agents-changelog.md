@@ -2,6 +2,13 @@
 
 Catatan riwayat pembaruan aturan operasional agen di workspace `/home/aseps/MCP`.
 
+## [4.2] - 2026-11-11
+- **Penyempurnaan Presisi Guardrail & Diagnosis**:
+  - *Penyempitan Invariant #6 (pgvector Gate)*: Larangan dibatasi khusus untuk ingest dokumen hasil ekstraksi/OCR ke `knowledge_documents`; memori episodik `agent_remember` (tabel `memories`) dikecualikan secara eksplisit agar tidak bertabrakan dengan Definition of Done.
+  - *Diagnosis Sudo Tanpa Pembatasan Depth*: Menghapus `-maxdepth 4` pada `find /home/aseps/MCP -not -user aseps 2>/dev/null | head -n 20` agar tidak melewatkan file root di kedalaman `.venv/lib/python3.x/site-packages/`.
+  - *Eskalasi Perlindungan Git Destruktif ke Invariant #8*: `git reset --hard`, `git clean -fd`, `git restore .`, `git checkout .`, `git push --force`, `git branch -D`, `git rebase`, dan `rm -rf` dinaikkan statusnya menjadi INVARIANT mutlak dan masuk kolom "Dilarang Keras".
+  - *Perluasan Linter Aturan*: Menambahkan pengecekan batas karakter (<= 8.500 char), integritas symlink klien (`.blackboxrules`, `.kimi-code/AGENTS.md`, `AGENT_RULES.md`), sinkronisasi versi header vs changelog, dan guard kehadiran 8 Invariant wajib.
+
 ## [4.1] - 2026-11-11
 - **Penyempurnaan Guardrail Invariant & Pohon Kerja Bersama**:
   - *Sudo & Chown Tertarget*: `sudo chown` dipindahkan ke kolom "Tanya Dulu" dengan kewajiban diagnosis spesifik (`find /home/aseps/MCP -not -user aseps | head`) dan larangan keras `sudo chown -R` rekursif buta.
