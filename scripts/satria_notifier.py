@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""
+scripts/satria_notifier.py — Modul Notifikasi Terpadu via Bot WhatsApp SATRIA
+Digunakan oleh cron job (BPK, GOID, Srikandi, dsb.) untuk mengirimkan
+laporan START dan FINISH secara real-time ke admin.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Any, Optional
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
+
+logger = logging.getLogger("satria_notifier")
+
+# Target Admin JID
+ADMIN_PHONE = os.getenv("MCP_ALERT_PHONE", "+6285717223889")
+clean_num = "".join(filter(str.isdigit, ADMIN_PHONE))
+if clean_num.startswith("0"):
+    clean_num = "62" + clean_num[1:]
+elif not clean_num.startswith("62"):
+    clean_num = "62" + clean_num
+DEFAULT_RECIPIENT_JID = f"{clean_num}@s.whatsapp.net"
+
+
+def _format_time(dt: Optional[datetime] = None) -> str:
+    now = dt or datetime.now()
+    return now.strftime("%A, %d %b %Y pukul %H:%M WIB")
+
+
+async def send_satria_message_async(text: str, recipient_jid: str = DEFAULT_RECIPIENT_JID) -> bool:
+    """Mengirimkan pesan melalui Baileys Webhook SATRIA."""
+    try:
+        from core.secrets import load_runtime_secrets
+        load_runtime_secrets()
+        from integrations.whatsapp.client import get_whatsapp_client
+        wa_client = get_whatsapp_client()
+        res = await wa_client.send_message(recipient_jid, text)
+        return bool(res and res.get("success", True))
+    except Exception as e:
+        logger.warning(f"Gagal mengirim pesan via SATRIA Bot: {e}")
+        return False
+
+
+def send_satria_message(text: str, recipient_jid: str = DEFAULT_RECIPIENT_JID) -> bool:
+    """Versi sinkron untuk send_satria_message_async."""
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_running():
+            # Jika sedang di dalam event loop aktif, buat task background
+            asyncio.create_task(send_satria_message_async(text, recipient_jid))
+            return True
+        else:
+            return loop.run_until_complete(send_satria_message_async(text, recipient_jid))
+    except RuntimeError:
+        return asyncio.run(send_satria_message_async(text, recipient_jid))
+
+
+def notify_cron_start(service_name: str, target_info: str = "", extra_notes: str = "") -> bool:
+    """
+    Mengirimkan notifikasi saat siklus cron job dimulai (START).
+    """
+    msg = (
+        f"🚀 *SATRIA BOT — CRON JOB DIMULAI*\n\n"
+        f"Halo Pak Asep,\n"
+        f"Pipeline pemantauan regulasi resmi dimulai:\n"
+        f"• *Layanan:* {service_name}\n"
+        f"• *Waktu Mulai:* {_format_time()}\n"
+        f"• *Target Pemindaian:* {target_info or 'Tahun 2025–2026'}\n"
+        f"• *Engine:* Vane AI + Lightpanda Turbo (Port 9222)\n"
+    )
+    if extra_notes:
+        msg += f"• *Catatan:* {extra_notes}\n"
+    msg += "\n_Ekstraksi naskah & sintesis pgvector sedang berjalan di latar belakang..._"
+
+    logger.info(f"Mengirim notifikasi START ke SATRIA: {service_name}")
+    return send_satria_message(msg)
+
+
+def notify_cron_finish(
+    service_name: str,
+    total_processed: int,
+    total_downloaded: int,
+    total_pages: int,
+    duration_seconds: float,
+    total_in_db: int,
+    extra_stats: Optional[Dict[str, Any]] = None
+) -> bool:
+    """
+    Mengirimkan notifikasi saat siklus cron job selesai (FINISH).
+    """
+    duration_min = round(duration_seconds / 60, 2)
+    msg = (
+        f"✅ *SATRIA BOT — CRON JOB SELESAI*\n\n"
+        f"Halo Pak Asep,\n"
+        f"Pipeline pemantauan regulasi telah tuntas dieksekusi:\n"
+        f"• *Layanan:* {service_name}\n"
+        f"• *Waktu Selesai:* {_format_time()}\n"
+        f"• *Durasi Total:* {duration_min} menit ({duration_seconds:.1f} detik)\n"
+        f"• *Regulasi Diproses:* {total_processed} naskah\n"
+        f"• *PDF Diunduh:* {total_downloaded} berkas\n"
+        f"• *Halaman Diekstrak:* {total_pages} halaman\n"
+        f"• *Total Database:* {total_in_db} regulasi terindeks di pgvector\n"
+    )
+
+    if extra_stats:
+        for k, v in extra_stats.items():
+            msg += f"• *{k}:* {v}\n"
+
+    msg += "\n_Basis data pengetahuan hukum MemForge Native telah termutakhirkan._"
+
+    logger.info(f"Mengirim notifikasi FINISH ke SATRIA: {service_name}")
+    return send_satria_message(msg)
+
+
+def notify_cron_error(service_name: str, error_message: str) -> bool:
+    """
+    Mengirimkan peringatan jika cron job mengalami kegagalan/error.
+    """
+    msg = (
+        f"⚠️ *SATRIA BOT — PERINGATAN CRON JOB*\n\n"
+        f"Halo Pak Asep,\n"
+        f"Terjadi kendala pada eksekusi background:\n"
+        f"• *Layanan:* {service_name}\n"
+        f"• *Waktu:* {_format_time()}\n"
+        f"• *Pesan Kendala:* {error_message[:400]}\n\n"
+        f"_Silakan periksa log server untuk investigasi lebih lanjut._"
+    )
+    logger.warning(f"Mengirim notifikasi ERROR ke SATRIA: {service_name}")
+    return send_satria_message(msg)
+

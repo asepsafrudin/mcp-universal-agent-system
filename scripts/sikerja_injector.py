@@ -27,14 +27,10 @@ def load_data():
         ket = row[3] if len(row) > 3 else ""
         perbaikan_ket = row[4] if len(row) > 4 else ket
         
-        # We use perbaikan_ket as final description
-        final_ket = perbaikan_ket if perbaikan_ket.strip() else ket
-        if not final_ket.strip():
-            final_ket = "Melaksanakan tugas kedinasan lain sesuai perintah pimpinan"
-            
-        # Parse date "2026-07-01 8:00:00"
-        if not mulai or not selesai:
+        final_ket = perbaikan_ket.strip() if perbaikan_ket.strip() else ket.strip()
+        if not uraian_tugas.strip() or not final_ket or not mulai or not selesai:
             continue
+
             
         try:
             date_part, time_mulai = mulai.split(" ")

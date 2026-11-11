@@ -34,6 +34,17 @@ run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"rm -rf /"}}'
 has "$OUT" '"deny"' && ok "menolak rm -rf /" || bad "menolak rm -rf /"
 run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"ls -la"}}'
 { [ "$RC" = 0 ] && [ -z "$OUT" ]; } && ok "mengizinkan ls -la (tanpa opini)" || bad "mengizinkan ls -la"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"python3 - <<PY\nprint(1)\nPY"}}'
+{ [ "$RC" = 0 ] && has "$OUT" '"deny"' && has "$OUT" 'python -c'; } \
+  && ok "menolak heredoc ke interpreter dengan alasan" || bad "menolak heredoc ke interpreter dengan alasan"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"bash <<< \"echo hi\""}}'
+has "$OUT" '"deny"' && ok "menolak here-string ke interpreter" || bad "menolak here-string ke interpreter"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"python3 -c \"print(1)\""}}'
+{ [ "$RC" = 0 ] && [ -z "$OUT" ]; } && ok "mengizinkan python -c (bentuk terverifikasi)" || bad "mengizinkan python -c"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"python3 -c \"print(1 << 2)\""}}'
+{ [ "$RC" = 0 ] && [ -z "$OUT" ]; } && ok "tidak salah tuduh bit-shift di dalam kutip" || bad "tidak salah tuduh bit-shift di dalam kutip"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"git commit -F - <<EOF\nmsg\nEOF"}}'
+{ [ "$RC" = 0 ] && [ -z "$OUT" ]; } && ok "tidak menyentuh heredoc git commit" || bad "tidak menyentuh heredoc git commit"
 
 echo "[guard_write.py]"
 run "$HOOKS/guard_write.py" '{"tool_input":{"file_path":"'"$ROOT"'/config/env/.env.core"}}'

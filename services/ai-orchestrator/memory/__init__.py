@@ -52,7 +52,9 @@ import importlib.util as _importlib_util
 
 _mcp_mem_path = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), "../../../core/mcp-unified/memory"))
 if _os.path.exists(_mcp_mem_path):
-    for _sub in ["token_tracker", "token_manager", "longterm", "working"]:
+    if _mcp_mem_path not in __path__:
+        __path__.append(_mcp_mem_path)
+    for _sub in ["token_tracker", "token_manager", "longterm", "working", "vision_repository"]:
         _mod_name = f"memory.{_sub}"
         if _mod_name not in _sys.modules:
             _target = _os.path.join(_mcp_mem_path, f"{_sub}.py")

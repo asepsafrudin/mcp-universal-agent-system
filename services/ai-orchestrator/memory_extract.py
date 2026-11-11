@@ -116,28 +116,52 @@ async def extract_facts_from_history(
         history_lines.append(f"[{i}] {role_label}: {snippet}")
     history_text = "\n".join(history_lines)
 
-    if not OPENAI_API_KEY:
-        print("[memory_extract] ⚠️ OPENAI_API_KEY tidak di-set, return empty.")
+    groq_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP") or os.getenv("GROQ_API_KEY")
+    deepseek_key = os.getenv("DEEPSEEK_API_KEY")
+    openrouter_key = os.getenv("OPENROUTER_API_KEY")
+
+    candidates = []
+    if groq_key:
+        candidates.append(("groq", groq_key, "https://api.groq.com/openai/v1", os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")))
+    if deepseek_key:
+        candidates.append(("deepseek", deepseek_key, "https://api.deepseek.com", os.getenv("DEEPSEEK_MODEL", "deepseek-chat")))
+    if openrouter_key:
+        candidates.append(("openrouter", openrouter_key, "https://openrouter.ai/api/v1", "google/gemini-2.5-flash"))
+    if OPENAI_API_KEY and os.getenv("SATRIA_ENABLE_OPENAI_DIRECT", "0") == "1":
+        candidates.append(("openai", OPENAI_API_KEY, None, "gpt-4o-mini"))
+
+    if not candidates:
+        print("[memory_extract] ⚠️ Tidak ada API key LLM aktif (Groq/DeepSeek/OpenRouter), return empty.")
         return []
 
-    # Panggil LLM
-    try:
-        llm = ChatOpenAI(
-            api_key=OPENAI_API_KEY,
-            model="gpt-4o-mini",
-            temperature=0.0,  # deterministik untuk extraction
-            http_client=_MEM_HTTPX_SYNC,
-            http_async_client=_MEM_HTTPX_ASYNC,
-        )
-        # Pakai replace() bukan .format() karena EXTRACT_PROMPT punya literal { } di JSON contoh
-        prompt = EXTRACT_PROMPT.replace("{history_text}", history_text)
-        response = await llm.ainvoke([
-            SystemMessage(content="You are a precise memory extraction AI. Output only valid JSON array."),
-            HumanMessage(content=prompt),
-        ])
-        raw = response.content.strip()
-    except Exception as e:
-        print(f"[memory_extract] ❌ LLM error: {e!r}")
+    # Panggil LLM dengan failover otomatis
+    raw = ""
+    prompt = EXTRACT_PROMPT.replace("{history_text}", history_text)
+    for prov_name, key, base_url, model_name in candidates:
+        try:
+            kwargs = dict(
+                api_key=key,
+                model=model_name,
+                temperature=0.0,
+                http_client=_MEM_HTTPX_SYNC,
+                http_async_client=_MEM_HTTPX_ASYNC,
+            )
+            if base_url:
+                kwargs["base_url"] = base_url
+            llm = ChatOpenAI(**kwargs)
+            response = await llm.ainvoke([
+                SystemMessage(content="You are a precise memory extraction AI. Output only valid JSON array."),
+                HumanMessage(content=prompt),
+            ])
+            raw = (response.content or "").strip()
+            if raw:
+                break
+        except Exception as e:
+            print(f"[memory_extract] ⚠️ Provider {prov_name} ({model_name}) gagal: {e!r}")
+            continue
+
+    if not raw:
+        print("[memory_extract] ❌ Semua provider LLM gagal mengekstrak memori.")
         return []
 
     # Parse JSON — handle kemungkinan model wrap dalam ```json ... ```

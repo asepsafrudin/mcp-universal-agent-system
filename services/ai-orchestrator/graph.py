@@ -361,7 +361,7 @@ def _real_httpx_clients(timeout: int = 60):
 
 
 def get_llm(role: str, platform: str, ecc_persona: str = None):
-    """Mendapatkan LLM berdasarkan peran node dan platform dengan fallback (OpenAI → Groq → Ollama).
+    """Mendapatkan LLM berdasarkan peran node dan platform dengan rantai provider sehat (Groq -> DeepSeek -> OpenRouter -> OpenAI).
     Persona frontend (frontend-designer/frontend-critic) dirutekan ke model kuat (TASK-188)."""
     # TASK-188: persona frontend -> strong model (bukan rantai default)
     if ecc_persona and ecc_persona in FRONTEND_PERSONAS:
@@ -369,42 +369,60 @@ def get_llm(role: str, platform: str, ecc_persona: str = None):
         if fl is not None:
             return fl
         # gagal -> fall through ke rantai default
-    # 1. Try OpenAI
-    openai_key = os.getenv("OPENAI_API_KEY")
-    if openai_key:
-        try:
-            common = dict(api_key=openai_key, timeout=30, max_retries=2, **_real_httpx_clients())
-            if role == "router":
-                return ChatOpenAI(**common, model="gpt-4o", temperature=0)
-            elif role == "complex":
-                return ChatOpenAI(**common, model="gpt-4o", temperature=0)
-            else:
-                return ChatOpenAI(**common, model="gpt-4o", temperature=0.7)
-        except Exception as e:
-            print(f"[LLM] OpenAI init failed: {e}, falling back to Groq")
-    # 2. Try Groq
-    groq_key = os.getenv("GROQ_API_KEY")
+
+    temperature = 0 if role in ("router", "complex") else 0.7
+
+    # 1. Untuk tugas complex reasoning, utamakan DeepSeek V3 atau OpenRouter Gemini 2.5 Flash jika tersedia
+    if role == "complex":
+        deepseek_key = os.getenv("DEEPSEEK_API_KEY")
+        if deepseek_key:
+            try:
+                common = dict(api_key=deepseek_key, timeout=30, max_retries=2, base_url="https://api.deepseek.com", **_real_httpx_clients())
+                model = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+                return ChatOpenAI(**common, model=model, temperature=0)
+            except Exception as e:
+                print(f"[LLM] DeepSeek complex init failed: {e}, falling back to Groq/OpenRouter")
+
+    # 2. Try Groq (Ultra-cepat untuk router & chat, menggunakan model aktif openai/gpt-oss-120b)
+    groq_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP") or os.getenv("GROQ_API_KEY")
     if groq_key:
         try:
             common = dict(api_key=groq_key, timeout=30, max_retries=2, base_url="https://api.groq.com/openai/v1", **_real_httpx_clients())
-            if role in ("router", "complex"):
-                model = "llama-3.3-70b-versatile"
-                temperature = 0
-            else:
-                model = "llama-3.1-8b-instant"
-                temperature = 0.7
+            model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
             return ChatOpenAI(**common, model=model, temperature=temperature)
         except Exception as e:
-            print(f"[LLM] Groq init failed: {e}, falling back to Ollama")
-    # 3. Fallback to Ollama (local)
-    try:
-        common = dict(timeout=30, max_retries=2, base_url="http://localhost:11434/v1", **_real_httpx_clients())
-        model = "llama3"
-        temperature = 0 if role != "chat" else 0.7
-        return ChatOpenAI(**common, model=model, temperature=temperature)
-    except Exception as e:
-        print(f"[LLM] Ollama init failed: {e}, no LLM available")
-        return None
+            print(f"[LLM] Groq init failed: {e}, falling back to OpenRouter/DeepSeek")
+
+    # 3. Try OpenRouter (google/gemini-2.5-flash)
+    or_key = os.getenv("OPENROUTER_API_KEY")
+    if or_key:
+        try:
+            common = dict(api_key=or_key, timeout=30, max_retries=2, base_url="https://openrouter.ai/api/v1", **_real_httpx_clients())
+            model = os.getenv("OPENROUTER_CHAT_MODEL", "google/gemini-2.5-flash")
+            return ChatOpenAI(**common, model=model, temperature=temperature)
+        except Exception as e:
+            print(f"[LLM] OpenRouter init failed: {e}, falling back to DeepSeek")
+
+    # 4. Try DeepSeek (jika belum terpilih di atas)
+    deepseek_key = os.getenv("DEEPSEEK_API_KEY")
+    if deepseek_key:
+        try:
+            common = dict(api_key=deepseek_key, timeout=30, max_retries=2, base_url="https://api.deepseek.com", **_real_httpx_clients())
+            model = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+            return ChatOpenAI(**common, model=model, temperature=temperature)
+        except Exception as e:
+            print(f"[LLM] DeepSeek init failed: {e}, falling back to OpenAI")
+
+    # 5. Try OpenAI Direct (hanya jika diaktifkan eksplisit atau provider di atas tidak diset)
+    openai_key = os.getenv("OPENAI_API_KEY")
+    if openai_key and os.getenv("SATRIA_ENABLE_OPENAI_DIRECT", "0") == "1":
+        try:
+            common = dict(api_key=openai_key, timeout=30, max_retries=2, **_real_httpx_clients())
+            return ChatOpenAI(**common, model="gpt-4o", temperature=temperature)
+        except Exception as e:
+            print(f"[LLM] OpenAI init failed: {e}")
+
+    return None
 
 
 import re
@@ -890,13 +908,10 @@ async def generate_briefing(context: str = None) -> str:
         "Panjang total pesan antara 120-250 kata agar nyaman dibaca di layar HP."
     )
     
-    # Gunakan API key Groq untuk briefing
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        raise ValueError("LLM tidak tersedia. Pastikan OPENAI_API_KEY di .env.")
-    
-    # PATCH STABILITAS P1: timeout agar briefing tidak hang jika lambat
-    llm = ChatOpenAI(api_key=api_key, model="gpt-4o", temperature=0.7, timeout=30, max_retries=2, **_real_httpx_clients())
+    # Gunakan LLM dari get_llm(role="chat") yang sudah mendukung failover (Groq -> OpenRouter -> DeepSeek)
+    llm = get_llm(role="chat", platform="whatsapp")
+    if not llm:
+        raise ValueError("LLM tidak tersedia untuk generate_briefing.")
     
     try:
         prompt = _truncate_prompt(prompt)

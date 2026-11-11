@@ -129,8 +129,30 @@ class PeraturanGOIDMonitor:
         except Exception as e:
             logger.error(f"Gagal menulis state file {STATE_FILE}: {e}")
 
-    def _fetch_html(self, url: str, timeout: int = 15) -> str:
-        """Mengambil konten HTML menggunakan curl subprocess untuk performa optimal."""
+    def _fetch_html(self, url: str, timeout: int = 20) -> str:
+        """
+        Mengambil konten HTML menggunakan Lightpanda (V8 Zig) untuk rendering JavaScript penuh,
+        dengan fallback otomatis ke curl jika diperlukan.
+        """
+        lightpanda_bin = REPO_ROOT / "bin" / "lightpanda"
+        if lightpanda_bin.exists() and os.access(str(lightpanda_bin), os.X_OK):
+            try:
+                cmd = [
+                    str(lightpanda_bin),
+                    "fetch",
+                    "--dump", "html",
+                    "--log-filter", "all",
+                    "--http-timeout", str(timeout * 1000),
+                    url
+                ]
+                res = subprocess.check_output(cmd, stderr=subprocess.DEVNULL)
+                html = res.decode("utf-8", errors="ignore")
+                if len(html) > 500:
+                    return html
+            except Exception as e:
+                logger.debug(f"Lightpanda fetch failed ({url}), fallback to curl: {e}")
+
+        # Fallback ke curl
         try:
             cmd = ["curl", "-s", "-L", "-m", str(timeout), "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MCP-Monitor/1.0", url]
             res = subprocess.check_output(cmd, stderr=subprocess.DEVNULL)
@@ -455,6 +477,16 @@ class PeraturanGOIDMonitor:
         logger.info("🚀 MEMULAI FULL INDEXING UPDATE PERATURAN GOID (2025–2026)")
         logger.info("=" * 70)
 
+        # 1. Kirim notifikasi START via SATRIA Bot
+        try:
+            from scripts.satria_notifier import notify_cron_start, notify_cron_finish, notify_cron_error
+            notify_cron_start(
+                service_name="Monitoring Regulasi GOID (peraturan.go.id)",
+                target_info=f"Tahun {', '.join(map(str, self.target_years))} (Batch Max: {self.max_batch})"
+            )
+        except Exception as e:
+            logger.debug(f"SATRIA Notifier Start error: {e}")
+
         processed_ids = set(self.state.get("processed_ids", []))
         all_new_items = []
 
@@ -559,6 +591,24 @@ class PeraturanGOIDMonitor:
         logger.info(f"• Throughput Pemrosesan     : {throughput_per_min} regulasi/menit")
         logger.info(f"• Status Akhir Database     : {self.state['regulations_count']} regulasi terindeks di pgvector")
         logger.info("=" * 70)
+
+        # 2. Kirim notifikasi FINISH via SATRIA Bot
+        try:
+            from scripts.satria_notifier import notify_cron_finish
+            notify_cron_finish(
+                service_name="Monitoring Regulasi GOID (peraturan.go.id)",
+                total_processed=success_count,
+                total_downloaded=total_pdf_downloaded,
+                total_pages=total_pages_extracted,
+                duration_seconds=overall_duration,
+                total_in_db=self.state.get("regulations_count", 0),
+                extra_stats={
+                    "Throughput": f"{throughput_per_min} reg/menit",
+                    "Rata-rata Sintesis": f"{avg_synth_time}s / reg"
+                }
+            )
+        except Exception as e:
+            logger.debug(f"SATRIA Notifier Finish error: {e}")
 
 
 def main():

@@ -167,8 +167,13 @@ def _boost_entity_matches(rows: List[tuple], query: str, boost_top_n: int = 5) -
 
     return boosted[:boost_top_n] + rest if boosted else rest
 
+_ORCH_EMBEDDING_CACHE: dict[str, List[float]] = {}
+
 def generate_embedding(text: str) -> List[float]:
-    """Menggunakan Ollama untuk mengubah teks menjadi vector (embedding)."""
+    """Menggunakan Ollama untuk mengubah teks menjadi vector (embedding) dengan in-memory cache."""
+    cache_key = (text or "")[:1000].strip().lower()
+    if cache_key and cache_key in _ORCH_EMBEDDING_CACHE:
+        return _ORCH_EMBEDDING_CACHE[cache_key]
     try:
         response = requests.post(
             f"{OLLAMA_URL}/api/embeddings",
@@ -176,7 +181,12 @@ def generate_embedding(text: str) -> List[float]:
             timeout=10
         )
         response.raise_for_status()
-        return response.json().get("embedding", [])
+        emb = response.json().get("embedding", [])
+        if emb and cache_key:
+            if len(_ORCH_EMBEDDING_CACHE) > 500:
+                _ORCH_EMBEDDING_CACHE.clear()
+            _ORCH_EMBEDDING_CACHE[cache_key] = emb
+        return emb
     except Exception as e:
         print(f"Error generating embedding: {e}")
         return []

@@ -127,10 +127,10 @@ async def handle_check_session(profile_id: str):
         print("   Atau    : python3 scripts/scrape_srikandi.py --profile " + profile_id + " --interactive-seed")
 
 
-async def handle_login(profile_id: str):
+async def handle_login(profile_id: str, otp_code: str = None):
     """Login otomatis headless."""
     print(f"\n🔐 Menjalankan login otomatis headless untuk profil '{profile_id}'...")
-    res = await srikandi_auth_manager.login_headless(profile_id=profile_id)
+    res = await srikandi_auth_manager.login_headless(profile_id=profile_id, otp_code=otp_code)
     if res.get("success"):
         print(f"✅ Login BERHASIL untuk profil '{profile_id}'!")
         print(f"   Session disimpan di: {res.get('session_file')}")
@@ -153,13 +153,15 @@ async def handle_interactive_seed(profile_id: str, timeout: int = 180):
 
 async def handle_scrape(args, profile_id: str):
     """Eksekusi scraping untuk profil tertentu."""
-    print(f"\n🚀 Memulai ekstraksi modul '{args.module}' dengan profil '{profile_id}' (Max Pages: {args.pages}, Deep Details: {not args.no_deep})...")
+    is_incremental = not getattr(args, "force_all", False)
+    print(f"\n🚀 Memulai ekstraksi modul '{args.module}' dengan profil '{profile_id}' (Max Pages: {args.pages}, Deep Details: {not args.no_deep}, Incremental: {is_incremental})...")
     res = await srikandi_scraper.fetch_documents(
         module=args.module,
         profile_id=profile_id,
         max_pages=args.pages,
         search_query=args.search,
         fetch_details=not args.no_deep,
+        incremental=is_incremental,
     )
 
     if not res.get("success"):
@@ -222,6 +224,7 @@ async def main():
     # Aksi sesi & login
     parser.add_argument("--check-session", action="store_true", help="Periksa validitas sesi profil")
     parser.add_argument("--login", action="store_true", help="Jalankan headless login otomatis")
+    parser.add_argument("--otp", type=str, help="Kode verifikasi OTP (MFA 6-digit) untuk login headless")
     parser.add_argument("--interactive-seed", action="store_true", help="Buka browser interaktif untuk login manual/CAPTCHA")
     parser.add_argument("--timeout", type=int, default=300, help="Timeout interaktif (detik, default: 300)")
 
@@ -232,6 +235,7 @@ async def main():
     parser.add_argument("--no-deep", action="store_true", help="Lewati ekstraksi halaman detail (hanya ambil tabel index)")
     parser.add_argument("--download", action="store_true", help="Otomatis unduh file lampiran PDF")
     parser.add_argument("--sync-db", action="store_true", help="Otomatis sinkronkan hasil ke database")
+    parser.add_argument("--force-all", action="store_true", help="Paksa ambil detail seluruh naskah tanpa skip data lama (non-incremental)")
     parser.add_argument("--output", type=str, help="File path untuk ekspor JSON")
 
     args = parser.parse_args()
@@ -249,8 +253,8 @@ async def main():
         await handle_check_session(args.profile)
         return
 
-    if args.login:
-        await handle_login(args.profile)
+    if args.login or args.otp:
+        await handle_login(args.profile, otp_code=args.otp)
         return
 
     if args.interactive_seed:
