@@ -1,0 +1,946 @@
+Dokumentasi Produk Hukum dan Kebijakan
+├── INMENDAGRI
+│   ├── 2018
+│   │   └── maret 2018 stunting.pdf
+│   ├── 2020
+│   │   ├── Inmendagri 2 2020.pdf
+│   │   └── inmendagri 6 2020 penegakan protokol.pdf
+│   ├── 2021
+│   │   ├── INMENDAGRI 70 2021
+│   │   └── INMENDAGRI NO 33 THN 2021 TENTANG PENGELOLAAN LIMBAH MEDIS COVID 19.pdf
+│   ├── 2025
+│   │   ├── INMENDAGRI  2 TAHUN 2025.pdf
+│   │   ├── INMENDAGRI NO 1 TAHUN 2025.pdf
+│   │   └── SALINAN INMENDAGRI NO 1 TAHUN 2025.pdf
+│   ├── INMENDAGRI  2 TAHUN 2025.pdf
+│   ├── INSTRUKSI MENDAGRI 2018
+│   ├── SALINAN INMENDAGRI NO 1 TAHUN 2025.pdf
+│   └── SALINAN RPJMD PAPUA.pdf
+├── KEPMENDAGRI
+│   ├── 2009
+│   │   └── jateng
+│   │       └── P_JATENG_6_2010.pdf
+│   ├── 2010
+│   │   └── gorontalo
+│   │       ├── P_GORONTALO_1_2008.doc
+│   │       └── P_GORONTALO_4_2011.docx
+│   ├── 2012
+│   │   └── rtrw
+│   │       └── sumbar
+│   │           └── P_SUMBAR_13_2012.rtf
+│   ├── 2017
+│   │   ├── RPIP
+│   │   ├── RPJMD
+│   │   │   ├── SALINAN LAMPUNG
+│   │   │   │   └── RPJMD PROV LAMPUNG 2021.pdf
+│   │   │   ├── SALINAN RPJMD GORONTALO
+│   │   │   │   └── SALINAN KEPMEN  RPJMD GORONTALO Nov 2017.pdf
+│   │   │   ├── SALINAN RPJMD KALBAR
+│   │   │   │   └── SALINAN KEPMEN RPJMD KALBAR 19 okt 2017.pdf
+│   │   │   ├── SALINAN RPJMD KALSEL
+│   │   │   │   ├── RPJMD KalSel.rar
+│   │   │   │   └── rerpjmdperubahankalsel.zip
+│   │   │   ├── SALINAN RPJMD SULBAR
+│   │   │   │   └── SALINAN KEPMEN EVALUASI RPJMD SULBAR 28 nov 2017.pdf
+│   │   │   ├── SALINAN SULTENG
+│   │   │   │   └── RPJMD SULTENG 2021.PDF
+│   │   │   └── salinan RPJMD SULSEL
+│   │   │       ├── SALINAN KEPMEN EVALUASI RPJMD SULSEL  2017.pdf
+│   │   │       └── Salinan Permendagri RPJMD SULAWESI SELATAN 2018 - 2023.pdf
+│   │   ├── RPJPD
+│   │   ├── RTRW
+│   │   │   └── RTRW KALIMANTAN UTARA
+│   │   │       └── PERDA-01-2017.pdf
+│   │   ├── RZWP3K
+│   │   │   ├── RZWP3K SULAWESI BARAT
+│   │   │   │   └── Kepmendagri RZWP3K Prov Sulbar 2017-2037.pdf
+│   │   │   └── RZWP3K SULAWESI TENGAH
+│   │   │       └── Kepmendagri RZWP3K Prov Sulteng 2017.pdf
+│   │   └── KEPMEN 2017
+│   ├── 2018
+│   │   ├── RPJMD
+│   │   │   ├── SALINAN RPJMD DIY
+│   │   │   │   └── SK mendagri RPJMD DIY 2017-2022.pdf
+│   │   │   ├── SALINAN RPJMD DKI
+│   │   │   │   └── SK Mendagri RPJMD DKI Jakarta 2017-2022.pdf
+│   │   │   ├── SALINAN RPJMD JAMBI
+│   │   │   │   ├── RZWP3K PROV JAMBI
+│   │   │   │   └── Kepmendagri  PERUBAHAN RPJMD Prov Jambi 2016-2021.pdf
+│   │   │   ├── SALINAN RPJMD KALTARA
+│   │   │   │   ├── Lampiran SK Mendagri Kaltra 2016-2021 OKE.docx
+│   │   │   │   ├── Lampiran SK Mendagri Kaltra 2016-2021 OKE.pdf
+│   │   │   │   ├── RPJMD Kaltara 2016-2021_Edit Biro Hukum.pdf
+│   │   │   │   └── RPJMD Kaltara 2016-2021_Edit Biro Hukum.rtf
+│   │   │   ├── SALINAN RPJMD KALTARA
+│   │   │   ├── SALINAN RPJMD KALTIM
+│   │   │   │   └── SALINAN KEPMEN RPJMD-P KALTIM.2018.pdf
+│   │   │   ├── SALINAN RPJMD KEPRI
+│   │   │   │   └── Kepmendagri Prov Kepri 2016-2021.pdf
+│   │   │   ├── SALINAN RPJMD NTB
+│   │   │   │   ├── Batang Tubuh-Kepmendagri Hasil Evaluasi Ranperda RPJMD NTB 2018-2023.docx
+│   │   │   │   ├── Lampiran-Kepmendagri Hasil Evaluasi Ranperda RPJMD NTB 2018-2023.docx
+│   │   │   │   └── Ranperda RPJMD Provinsi NTB 2018-2023.pdf
+│   │   │   ├── SALINAN RPJMD RIAU
+│   │   │   │   └── SK Kepmendagri RPJMD Prov Riau 2018.pdf
+│   │   │   ├── SALINAN RPJMD SULUT
+│   │   │   │   └── SALINAN KEPMEN RPJMD-P  SULUT.2018.pdf
+│   │   │   └── SALINAN RPJMD SUMATERA BARAT
+│   │   │       └── Kepemendagri Prov Sumbar 2018.pdf
+│   │   ├── RPJPD
+│   │   │   └── SALINAN RPJPD RIAU
+│   │   ├── RZWP3K
+│   │   │   ├── DIY, KALBAR, JABAR
+│   │   │   ├── RZWP3K DIY
+│   │   │   │   └── RZWP3K DIY.pdf
+│   │   │   ├── RZWP3K GORONTALO
+│   │   │   │   └── Kepmendagri RZWP3K Prov Gorontalo 2018.pdf
+│   │   │   ├── RZWP3K JABAR
+│   │   │   │   └── RZWP3K JABAR.pdf
+│   │   │   ├── RZWP3K JATENG
+│   │   │   │   ├── Kepmendagri RZWP3K Prov Jateng 2018-2038.pdf
+│   │   │   │   └── RZWP3K Prov Jateng 2018.pdf
+│   │   │   ├── RZWP3K JATIM
+│   │   │   │   ├── Kepmendagri RZWP3K Prov Jatim 2018.pdf
+│   │   │   │   └── SALINAN KEPMEN RZWP3K JATIM LENGKAP.docx
+│   │   │   ├── RZWP3K KALBAR
+│   │   │   │   └── RZWP3K  KALBAR.pdf
+│   │   │   ├── RZWP3K KALSEL
+│   │   │   │   ├── Kepmendagri RZWP3K Prov Kalsel 2018-2038.pdf
+│   │   │   │   └── SALINAN KEPMEN RZWP3K KALSEL LENGKAP.docx
+│   │   │   ├── RZWP3K KALTARA
+│   │   │   │   ├── Kepmendagri RZWP3K Prov Kaltara 2018-2038.pdf
+│   │   │   │   └── SALINAN KEPMEN RZWP3K KALTARA.docx
+│   │   │   ├── RZWP3K KALTENG
+│   │   │   │   ├── Kepmendagri RZWP3K Prov Kalteng 2018-2038.pdf
+│   │   │   │   └── Srt Sekda Prov Kalteng 20 Des 2018.pdf
+│   │   │   ├── RZWP3K MALUKU
+│   │   │   │   ├── Kepmendagri RZWP3K Prov Maluku 2018-2038.pdf
+│   │   │   │   └── SALINAN KEPMEN RZWP3K MALUKU LENGKAP.docx
+│   │   │   ├── RZWP3K MALUKU UTARA
+│   │   │   │   └── Kepmendagri RZWP3K Prov Maluku Utara 2018-2038.pdf
+│   │   │   ├── RZWP3K PROV LAMPUNG
+│   │   │   │   ├── Kepmendagri RZWP3K Prov Lampung 2017-2037.pdf
+│   │   │   │   └── SALINAN KEPMEN RZWP3K LAMPUNG LENGKAP.pdf
+│   │   │   ├── RZWP3K SULTRA
+│   │   │   │   └── Kepmendagri RZWP3K Prov Sultra 2018.pdf
+│   │   │   ├── RZWP3K SUMBAR
+│   │   │   │   ├── Kepmendagri RZWP3K Prov Sumbar 2017-2037.pdf
+│   │   │   │   └── SALINAN KEPMEN  RZWP3K SUMBAR LENGKAP.docx
+│   │   │   ├──  RZWP3K KALBAR (2018).pdf
+│   │   │   ├── RZWP3K  KALTENG (2018).pdf
+│   │   │   └── RZWP3K JABAR (2018).pdf
+│   │   └── KEPMEN 2018
+│   ├── 2019
+│   │   ├── RPIP
+│   │   │   ├── RPIP BENGKULU
+│   │   │   │   ├── BT KEPMEN BENGKULU.pdf
+│   │   │   │   ├── BT KEPMEN.doc
+│   │   │   │   ├── BT KEPMEN.docx
+│   │   │   │   ├── LAMP KEPMEN BENGKULU.pdf
+│   │   │   │   ├── LAMP KEPMEN.doc
+│   │   │   │   ├── LAMP KEPMEN.docx
+│   │   │   │   └── RPIP BENGKULU LENGKAP.pdf
+│   │   │   ├── RPIP DIY
+│   │   │   │   ├── BT KEPMEN DIY.pdf
+│   │   │   │   ├── BT KEPMEN.docx
+│   │   │   │   ├── KEPMEN DIY LENGKAP.pdf
+│   │   │   │   ├── LAMP KEPMEN DIY.pdf
+│   │   │   │   └── LAMP KEPMEN.docx
+│   │   │   ├── RPIP JATIM
+│   │   │   │   ├── BARCODE_KEPMEN_EVALUASI_RPIP_JATIM_BT_060219.doc
+│   │   │   │   ├── BARCODE_KEPMEN_EVALUASI_RPIP_JATIM_LMP_060219.doc
+│   │   │   │   ├── BT RPIP JATIM.pdf
+│   │   │   │   ├── KEPMEN_EVALUASI_RPIP_JATIM_BT_060219.doc
+│   │   │   │   ├── KEPMEN_EVALUASI_RPIP_JATIM_LMP_060219.doc
+│   │   │   │   ├── LAMPIRAN RPIP JATIM.pdf
+│   │   │   │   └── RPIP JATIM LENGKAP.pdf
+│   │   │   ├── RPIP KALTIM
+│   │   │   │   ├── RPIP
+│   │   │   │   │   └── RPIP KALTIM.pdf
+│   │   │   │   ├── Lampiran evaluasi RPIP Kaltim 13 November 2019.doc
+│   │   │   │   └── RPIP KALTIM.rtf
+│   │   │   └── RPIP SULTRA
+│   │   │       ├── RPIP SULTRA
+│   │   │       │   ├── Kepmen EVALUASI RPIP Sultra.docx
+│   │   │       │   ├── Kepmen EVALUASI RPIP Sultra.pdf
+│   │   │       │   ├── Lampiran evaluasi RPIP Sultra rev 25 Oktober.doc
+│   │   │       │   └── Lampiran evaluasi RPIP Sultra rev 25 Oktober.pdf
+│   │   │       ├── Kepmen EVALUASI RPIP Sultra lengkap.pdf
+│   │   │       ├── Kepmen EVALUASI RPIP Sultra.docx
+│   │   │       ├── Kepmen EVALUASI RPIP Sultra.pdf
+│   │   │       ├── Kepmen EVALUASI RPIP Sultra.rtf
+│   │   │       └── Lampiran evaluasi RPIP Sultra rev 25 Oktober.pdf
+│   │   ├── RPJMD
+│   │   │   ├── SALINAN KALSEL
+│   │   │   │   └── Kepmen Evaluasi RPJMD-P Kalsel 2016-2021.pdf
+│   │   │   ├── SALINAN RPJMD ACEH
+│   │   │   │   └── SK Mendagri RPJMD Konun Aceh 2017-2022.pdf
+│   │   │   ├── SALINAN RPJMD MALUKU
+│   │   │   │   ├── LAMPIRAN RPJMD MALUKU.docx
+│   │   │   │   ├── LAMPIRAN RPJMD MALUKU.pdf
+│   │   │   │   ├── SALINAN RPJMD MALUKU.pdf
+│   │   │   │   └── SALINAN RPJMD MALUKU.rtf
+│   │   │   ├── Salinan RPJMD BALI
+│   │   │   │   └── Salinan Kepmendagri RPJMD SEMESTA BERENCANA BALI 2005 - 2025.pdf
+│   │   │   ├── Salinan RPJMD BANTEN
+│   │   │   │   ├── BT KEPMEN.doc
+│   │   │   │   ├── LAMP KEPMEN.doc
+│   │   │   │   ├── Salinan BT KEPMEN.doc
+│   │   │   │   ├── Salinan BT KEPMEN.pdf
+│   │   │   │   ├── salinan LAMP KEPMEN.doc
+│   │   │   │   └── salinan LAMP KEPMEN.pdf
+│   │   │   ├── Salinan RPJMD JABAR
+│   │   │   │   ├── RPJMD JABAR DAN LAMPIRAN 2018 - 2023.pdf
+│   │   │   │   ├── RPJMD JABAR LAMPIRAN.pdf
+│   │   │   │   └── RPJMD JABAR.pdf
+│   │   │   ├── Salinan RPJMD JATENG
+│   │   │   │   └── Salinan Permendagri RPJMD JAWA TENGAH 2018 - 2023.pdf
+│   │   │   ├── Salinan RPJMD JATIM
+│   │   │   │   ├── BT KEPMEN[802] oke.docx
+│   │   │   │   ├── Kepmendagri RPJMD Prov Jatim 2019.pdf
+│   │   │   │   ├── LAMP KEPMEN[803].docx
+│   │   │   │   ├── RPJMD JATIM PROGRES.pdf
+│   │   │   │   ├── RPJMD JATIM.pdf
+│   │   │   │   ├── SALINAN RPJMD JATIM.docx
+│   │   │   │   ├── SALINAN RPJMD JATIM.pdf
+│   │   │   │   ├── ~$ KEPMEN[802].docx
+│   │   │   │   └── ~$MP KEPMEN[803].docx
+│   │   │   ├── Salinan RPJMD KALBAR
+│   │   │   │   └── Salinan Kepmendagri RPJMD KALIMANTAN BARAT 2018 - 2023.pdf
+│   │   │   ├── Salinan RPJMD LAMPUNG
+│   │   │   │   ├── BT KEPMEN.docx
+│   │   │   │   ├── LAMP KEPMEN.docx
+│   │   │   │   ├── Salinan RPJMD LAMPUNG (1).pdf
+│   │   │   │   └── Salinan RPJMD LAMPUNG.pdf
+│   │   │   ├── Salinan RPJMD NTT
+│   │   │   ├── Salinan RPJMD RIAU
+│   │   │   │   ├── RPJMD RIAU 2019 lampiran.docx
+│   │   │   │   ├── SALINAN RPJMD RIAU 2019 batang tubuh.pdf
+│   │   │   │   ├── SALINAN RPJMD RIAU 2019 lampiran.pdf
+│   │   │   │   └── SALINAN RPJMD RIAU 2019.docx
+│   │   │   ├── Salinan RPJMD SULTRA
+│   │   │   │   └── Salinan Kepmendagri RPJMD SULAWESI TENGGARA 2018-2023.pdf
+│   │   │   ├── SALINAN RPJMD NTT LAMPIRAN.docx
+│   │   │   └── SALINAN RPJMD NTT.rtf
+│   │   ├── RPJPD
+│   │   │   ├── RPJPD BALI
+│   │   │   │   └── HASIL EVALUASI RPJPD SEMESTA BERENCANA PROVINSI BALI TAHUN 2005-2025.pdf
+│   │   │   └── RPJPD JABAR
+│   │   │       └── salinan kepmendagri RPJPD JAWA BARAT 2005 - 2025.pdf
+│   │   ├── RTRW
+│   │   │   ├── DIY
+│   │   │   │   ├── BT EVALUASI RTRW DIY.docx
+│   │   │   │   ├── BT EVALUASI RTRW DIY.pdf
+│   │   │   │   ├── LAMPIRAN SK EVALUASI RTRWP DIY.docx
+│   │   │   │   └── LAMPIRAN SK EVALUASI RTRWP DIY.pdf
+│   │   │   ├── JATENG
+│   │   │   │   ├── BT KEPMEN (1).doc
+│   │   │   │   ├── BT RTRW JATENG.docx
+│   │   │   │   ├── BT RTRW JATENG.pdf
+│   │   │   │   ├── LAMP KEPMEN.doc
+│   │   │   │   ├── LAMP RTRW JATENG.docx
+│   │   │   │   └── LAMP RTRW JATENG.pdf
+│   │   │   └── LAMPUNG
+│   │   │       ├── BT LAMPUNG.docx
+│   │   │       └── LAMP LAMPUNG.docx
+│   │   ├── RZWP3K
+│   │   │   ├── RZWP3K BENGKULU
+│   │   │   │   ├── 02. KEPMENDAGRI RZWP3K BENGKULU.docx
+│   │   │   │   ├── 03. LAMPIRAN RZWP3K BENGKULU.docx
+│   │   │   │   ├── BT KEPMEN[2031].pdf
+│   │   │   │   ├── LAMP KEPMEN[2032].pdf
+│   │   │   │   └── RAPERDA RZWP-3-K Bengkulu.pdf
+│   │   │   ├── RZWP3K JAMBI
+│   │   │   │   ├── RZWP3K JAMBI
+│   │   │   │   │   ├── BT KEPMEN.doc
+│   │   │   │   │   ├── BT KEPMEN.pdf
+│   │   │   │   │   ├── LAMP KEPMEN.doc
+│   │   │   │   │   └── LAMP KEPMEN.pdf
+│   │   │   │   └── rzwp3k jambi.pdf
+│   │   │   ├── RZWP3K SULAWESI SELATAN
+│   │   │   └── RZWP3K Sumut
+│   │   │       ├── 01. Surat Permohonan Gubernur.pdf
+│   │   │       ├── 02. Berita Acara Evaluasi RZWP3K Sumut.pdf
+│   │   │       ├── 02. KEPMENDAGRI RZWP3K SUMUT.docx
+│   │   │       └── 03. LAMPIRAN RZWP3K SUMUT.docx
+│   │   └── omnibuslaw
+│   ├── 2020
+│   │   ├── RPIP
+│   │   │   ├── kepmendagri RPIP BANTEN.pdf
+│   │   │   └── salinan kepmendagri RPIP Bali 2020-2040.pdf
+│   │   ├── RPJMD
+│   │   │   ├── RPJMD Prov, NTT.pdf
+│   │   │   ├── SALINAN PERUB RPJMD PROV KEP BABEL THN 2017-2022-OK.pdf
+│   │   │   ├── SALINAN RPJMD BABEL.pdf
+│   │   │   ├── SK Mendagri Salinan Sulbar 050-325 Tahun 2020 9 Mar 2020.pdf
+│   │   │   ├── kepmendagri rpjmd SULBAR.pdf
+│   │   │   ├── kepmendagri rpjmd babel.pdf
+│   │   │   └── rpjmd malut.pdf
+│   │   ├── RZWP3K
+│   │   │   ├── RZWP3K ACEH
+│   │   │   │   ├── BT KEPMEN (1).doc
+│   │   │   │   ├── BT KEPMEN rzwp3k aceh.pdf
+│   │   │   │   ├── LAMP KEPMEN rzwp3k aceh.pdf
+│   │   │   │   ├── LAMP KEPMEN.docx
+│   │   │   │   └── rzwp3k aceh lengkap.pdf
+│   │   │   ├── BT KEPMEN.doc
+│   │   │   └── LAMP KEPMEN.docx
+│   │   ├── KEPMENDAGRI 440-506 Tahun 2020 Tentang Gugus Tugas Pencegahan dan Percepatan Penanganan COVID-19 di Lingkungan Kemendagri.pdf
+│   │   ├── Kepmen Perubahan Prosun 2020.pdf
+│   │   ├── Kepmen Prosun 2021.pdf
+│   │   ├── SK Covid-19 2 Okt 20.pdf
+│   │   ├── kepmendagri SK satgas monitoring ketahanan pangan.pdf
+│   │   ├── kepmendagri TIM SPM.pdf
+│   │   ├── kepmendagri exit strategi.pdf
+│   │   └── kepmendagri tim satgas pangan daerah1.pdf
+│   ├── 2021
+│   │   ├── RPIP
+│   │   │   ├── RPIP JAMBI.pdf
+│   │   │   ├── RPIP NTB
+│   │   │   └── RPIP SULBAR 2020_20210104152132.pdf
+│   │   ├── RPJMD
+│   │   │   ├── KEPMEN RPJMD SUMATERA BARAT.pdf
+│   │   │   ├── Kepmendagri RPJMD Kalimantan Tengah 2021-2026.pdf
+│   │   │   ├── Kepmendagri RPJMD Kalimantan Tengah 2021-2026.pdf
+│   │   │   ├── PROV SUMUT.pdf
+│   │   │   ├── RPJMD JATIM 0504091 Tahun 2021 tentang Evaluasi Raperda Prov Jatim ttg Perubahan atas Perda No 7 Th 2011.pdf
+│   │   │   ├── RPJMD KALTARA 188.42-3977 TAHUN 2021 Kaltara.pdf
+│   │   │   ├── RPJMD KEP RIAU TAHUN 2021-2026.pdf
+│   │   │   ├── RPJMD Kalbar 2018-2023.pdf
+│   │   │   ├── RPJMD Perubahan Prov Jabar 2021.pdf
+│   │   │   ├── RPJMD Prov NTB 2019-2023.pdf
+│   │   │   ├── RPJMD Prov Sulsel 2018-2023.pdf
+│   │   │   ├── RPJMD Prov, NTT.pdf
+│   │   │   ├── RPJMD SULUT 188.42-3976 TAHUN 2021 Sultra.pdf
+│   │   │   ├── SALINAN KEPMENDAGRI RPJMD PROVINSI BENGKULU TAHUN 2021-2026 1.pdf
+│   │   │   └── Sumsel.pdf
+│   │   ├── RZWP3K 
+│   │   │   └── RZWP3K Kaltim 2021-2041.pdf
+│   │   └── 14 KEPMEN PAK 7 OKTOBER 2021.pdf
+│   ├── 2022
+│   │   └── Rpjmd prov riau
+│   ├── 2025
+│   │   ├── RPJMD
+│   │   │   ├── RPJMD BENGKULU_250822_212736.pdf
+│   │   │   ├── RPJMD GORONTALO_250822_211153.pdf
+│   │   │   ├── RPJMD JAWA BARAT_250822_212932.pdf
+│   │   │   ├── RPJMD JAWA TENGAH_250822_212429.pdf
+│   │   │   ├── RPJMD KALIMANTAN BARAT_250822_221058.pdf
+│   │   │   ├── RPJMD KALIMANTAN UTARA_250822_214606.pdf
+│   │   │   ├── RPJMD KALTIM_250822_212047.pdf
+│   │   │   ├── RPJMD MALUKU UTARA.pdf
+│   │   │   ├── RPJMD MALUKU.pdf
+│   │   │   ├── RPJMD PAPUA BARAT.pdf
+│   │   │   ├── RPJMD PAPUA SELATAN.pdf
+│   │   │   ├── RPJMD PAPUA TENGAH.pdf
+│   │   │   ├── RPJMD PROV BALI.pdf
+│   │   │   ├── RPJMD PROV BANTEN.pdf
+│   │   │   ├── RPJMD PROV DKI JAKARTA.pdf
+│   │   │   ├── RPJMD PROV JAMBI.pdf
+│   │   │   ├── RPJMD PROV JAWA TIMUR.pdf
+│   │   │   ├── RPJMD PROV KALTENG.pdf
+│   │   │   ├── RPJMD PROV KEP RIAU.pdf
+│   │   │   ├── RPJMD PROV LAMPUNG.pdf
+│   │   │   ├── RPJMD PROV NTT.pdf
+│   │   │   ├── RPJMD PROV SULAWESI BARAT.pdf
+│   │   │   ├── RPJMD PROV SUMBAR.pdf
+│   │   │   ├── RPJMD PROV SUMSEL.pdf
+│   │   │   ├── RPJMD PROV SUMUT.pdf
+│   │   │   ├── RPJMD PROV. NTB.pdf
+│   │   │   ├── RPJMD PROV. RIAU.pdf
+│   │   │   ├── RPJMD Papua Barat Daya.pdf
+│   │   │   ├── RPJMD SULAWESI SELATAN_250822_212223.pdf
+│   │   │   ├── RPJMD SULAWESI TENGAH_250822_211617.pdf
+│   │   │   ├── RPJMD SULAWESI TENGGARA_250822_214432.pdf
+│   │   │   ├── RPJMD SULAWESI UTARA_250822_213133.pdf
+│   │   │   ├── Salinan RPJMD BABEL.pdf
+│   │   │   ├── Salinan RPJMD PAPUA PEGUNUNGAN.pdf
+│   │   │   └── Salinan RPJMD Prov Babel
+│   │   ├── RTRW
+│   │   │   ├── RTRW PROV. MALUKU.pdf
+│   │   │   └── salinan rtrw papua selatan.pdf
+│   │   ├── Form SK Penetapan Pengguna MyIntress Perbaikan' dengan Anda
+│   │   ├── Salinan Kepmendagri RTRW Papua Selatan.pdf
+│   │   └── https://1drv.ms.txt
+│   ├── 2026
+│   │   ├── RPJMD
+│   │   │   └── SALINAN RPJMD PAPUA.pdf
+│   │   ├── RTRW
+│   │   │   └── SALINAN RTRW SULUT.pdf
+│   │   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
+│   │   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
+│   │   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
+│   │   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
+│   │   ├── salinan SK Pejabat PBJ 2026 UEA perubahan.pdf
+│   │   ├── salinan SK Pejabat PBJ 2026 UEA perubahan.pdf
+│   │   ├── salinan kepmen sarana prasarana olahraga.pdf
+│   │   └── salinan kepmen sarana prasarana olahraga.pdf
+│   ├── Kepmendagri 450-1405 posko lebaran Thn 2018.pdf
+│   ├── Kepmendagri 450-8743A Thn 2018.pdf
+│   ├── LAMPIRAN PERDA RPIP KALTARA 2018-2038.pdf
+│   ├── Lampiran Perda RPIP Jatim yang telah diundangkan.pdf
+│   ├── Perda No. 3 Tahun 2019 tentang  RPIP Batang Tubuh.pdf
+│   ├── Perda RPIP Kaltara 2018-2038 No. 10, tgl 11 Oktober 2018.pdf
+│   ├── RPJMD BENGKULU_250822_212736.pdf
+│   ├── RPJMD GORONTALO_250822_211153.pdf
+│   ├── RPJMD JAWA BARAT_250822_212932.pdf
+│   ├── RPJMD JAWA TENGAH_250822_212429.pdf
+│   ├── RPJMD KALIMANTAN BARAT_250822_221058.pdf
+│   ├── RPJMD KALIMANTAN UTARA_250822_214606.pdf
+│   ├── RPJMD KALTIM_250822_212047.pdf
+│   ├── RPJMD MALUKU UTARA.pdf
+│   ├── RPJMD MALUKU.pdf
+│   ├── RPJMD PAPUA BARAT.pdf
+│   ├── RPJMD PAPUA SELATAN.pdf
+│   ├── RPJMD PAPUA TENGAH.pdf
+│   ├── RPJMD PROV BALI.pdf
+│   ├── RPJMD PROV BANTEN.pdf
+│   ├── RPJMD PROV DKI JAKARTA.pdf
+│   ├── RPJMD PROV JAMBI.pdf
+│   ├── RPJMD PROV JAWA TIMUR.pdf
+│   ├── RPJMD PROV KALTENG.pdf
+│   ├── RPJMD PROV KEP RIAU.pdf
+│   ├── RPJMD PROV LAMPUNG.pdf
+│   ├── RPJMD PROV NTT.pdf
+│   ├── RPJMD PROV SULAWESI BARAT.pdf
+│   ├── RPJMD PROV SUMBAR.pdf
+│   ├── RPJMD PROV SUMSEL.pdf
+│   ├── RPJMD PROV SUMUT.pdf
+│   ├── RPJMD PROV. NTB.pdf
+│   ├── RPJMD PROV. RIAU.pdf
+│   ├── RPJMD Papua Barat Daya.pdf
+│   ├── RPJMD SULAWESI SELATAN_250822_212223.pdf
+│   ├── RPJMD SULAWESI TENGAH_250822_211617.pdf
+│   ├── RPJMD SULAWESI TENGGARA_250822_214432.pdf
+│   ├── RPJMD SULAWESI UTARA_250822_213133.pdf
+│   ├── RTRW PROV. MALUKU.pdf
+│   ├── SALINAN RTRW SULUT.pdf
+│   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
+│   ├── Salinan RPJMD BABEL.pdf
+│   ├── Salinan RPJMD PAPUA PEGUNUNGAN.pdf
+│   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
+│   ├── salinan SK Pejabat PBJ 2026 UEA perubahan.pdf
+│   ├── salinan kepmen sarana prasarana olahraga.pdf
+│   └── ~$REKAP DOKUMEN RPJMD PROV WIL SUMATERA.xlsx
+├── MOU
+│   ├── 2016
+│   │   └── addendum PKS Pokjanas TPID 4 Maret 2016 EDIT BHK (draft).pdf
+│   ├── 2017
+│   │   └── shat.pdf
+│   ├── 2020
+│   │   └── MOU MESDM, MENDAGRI, KAPOLRI tentang Pengawasan Bersama Penyediaan dan Pendistribusian BBM di Wilayah NKRI.pdf.pdf
+│   └── 2021
+│       └── integrasi rzwp3k rtrw rdtr KPK KDN ATR Apr 2021.pdf
+├── NOTA KESEPAHAMAN
+│   ├── 2016
+│   │   └── 503 555 SJ PEMBINAAN PEMBERIAN IJIN UKM DAERAH.pdf
+│   └── 2021
+│       └── NK Kemendagri, BNPP dan KADIN (cap KADIN).pdf
+├── PERJANJIAN KERJASAMA
+│   ├── 2014
+│   ├── 2015
+│   ├── 2016
+│   │   └── Addendum PKS Pokjanas TPID.pdf
+│   ├── 2017
+│   │   ├── GERAKAN PEDULI DAN BERBUDAYA LH
+│   │   │   ├── PKS GERAKAN PEDULI DAN BERBUDAYA LH low.pdf
+│   │   │   └── PKS GERAKAN PEDULI DAN BERBUDAYA LH.pdf
+│   │   └── GERAKAN PEKERJA PEREMPUAN SEHAT PRODUKTIF
+│   │       ├── PKS GERAKAN PEKERJA PEREMPUAN SEHAT PRODUKTIF low.pdf
+│   │       └── PKS GERAKAN PEKERJA PEREMPUAN SEHAT PRODUKTIF.pdf
+│   ├── 2018
+│   │   └── PKS_SHAT_FINAL_090518.pdf
+│   ├── 2019
+│   └── 2020
+│       └── ---SKB 3 Menteri Terkait Verval DTKS.pdf
+├── PERMENDAGRI
+│   ├── 2012
+│   │   └── Permendagri 41 tahun 2012.pdf
+│   ├── 2014
+│   │   ├── PERMENDAGRI NO 8 2014
+│   │   │   ├── KEMENDAGRI Nomor 8 Tahun 2014 (bn115-2014 pdf).pdf
+│   │   │   └── PERMEN KEMENDAGRI Nomor 8 Tahun 2014 (bn115-2014 pdf).docx
+│   │   ├── PMDN   9  2014 Pedoman Pengembangan Produk Unggulan Daerah.pdf
+│   │   └── PMDN 27 2014-plus-Lampiran.pdf
+│   ├── 2016
+│   │   ├── PERMENDAGRI 13 TAHUN 2016
+│   │   │   ├── LAMPIRAN PERMENDAGRI NO 13 TAHUN 2016 TTG EVALUASI RAPERDA TTG RTR DAERAH.doc
+│   │   │   ├── LAMPIRAN PERMENDAGRI NO 13 TAHUN 2016 TTG EVALUASI RAPERDA TTG RTR DAERAH.pdf
+│   │   │   ├── PERMENDAGRI NO 13 TAHUN 2016 TTG EVALUASI RAPERDA TTG RTR DAERAH.docx
+│   │   │   └── PERMENDAGRI NO 13 TAHUN 2016 TTG EVALUASI RAPERDA TTG RTR DAERAH.pdf
+│   │   └── PERMENDAGRI 2 TAHUN 2016
+│   │       └── permendagri-2-2016.pdf
+│   ├── 2017
+│   │   ├── PERMENDAGRI 115 TAHUN 2017
+│   │   │   └── permendagri_115.pdf
+│   │   ├── PERMENDAGRI 116 TAHUN 2017
+│   │   │   └── Permendagri_116.pdf
+│   │   ├── PERMENDAGRI 19 TAHUN 2017
+│   │   │   └── Permendagri_No_19_TH_2017.pdf
+│   │   ├── PERMENDAGRI 32 TAHUN 2017
+│   │   │   └── Permendagri_No_32_Tahun_2017.pdf
+│   │   ├── PERMENDAGRI 55 TAHUN 2017
+│   │   │   └── Permendagri_No_55_TAHUN_2017.pdf
+│   │   ├── PERMENDAGRI 86 TAHUN 2017
+│   │   │   └── BATANG_TUBUH_PERMENDAGRI_86_TAHUN_2017.pdf
+│   │   ├── PERMENDAGRI 97 TAHUN 2017
+│   │   │   └── Permendagri_No_97_Tahun_2017.pdf
+│   │   └── PERMENDAGRI NO 117 TAHUN 2017
+│   │       ├── Permen No. 117 TH 2017(Autosaved).pdf
+│   │       └── Permen No. 117 TH 2017.pdf
+│   ├── 2018
+│   │   ├── PERMEN 100 2018 SPM
+│   │   │   ├── Batang Tubuh RPMDN Penerapan Standar Pelayanan Minimal.doc
+│   │   │   ├── LAMPIRAN I.docx
+│   │   │   ├── LAMPIRAN II.docx
+│   │   │   ├── Permendagri 100 Thn 2018.pdf
+│   │   │   ├── permendagri 100 2018 A4.docx
+│   │   │   ├── permendagri 100 2018 DUMMY.pdf
+│   │   │   └── permendagri 100 2018.docx
+│   │   ├── PERMEN 98 2018
+│   │   │   ├── INPRES PTSL.pdf
+│   │   │   ├── Permendagri 98 Thn 2018.pdf
+│   │   │   ├── pdf.pdf
+│   │   │   ├── permendagri 98 2018 dummy.docx
+│   │   │   └── permendagri 98 2018.docx
+│   │   ├── PERMEN RPIP 113 2018
+│   │   │   ├── 2018-Permendagri Nomor 113 Tahun 2018
+│   │   │   ├── 2018-Permendagri Nomor 113 Tahun 2018.pdf
+│   │   │   └── 9. Perubahan   Permendagri_no.97_th_2017 Rev 9418. koreksi 24 Agustus 2018.docx
+│   │   ├── permendagri 22 2018
+│   │   │   ├── COVER PERMENDAGRI 221.psd
+│   │   │   ├── Permendagri No 22 Tahun 2018 tentang RKPD 2019 A4.docx
+│   │   │   ├── Permendagri No 22 Tahun 2018 tentang RKPD 2019.docx
+│   │   │   ├── Permendagri No 22 Tahun 2018 tentang RKPD 2019.pdf
+│   │   │   └── cover permendagri 22 2018.psd
+│   │   ├── permendagri 41 2018
+│   │   │   ├── PERMENDAGRI 41 2018 bookfold.docx
+│   │   │   ├── PERMENDAGRI 41 2018 ebook.docx
+│   │   │   ├── PERMENDAGRI 41 2018.docx
+│   │   │   ├── PERMENDAGRI 41 2018.pdf
+│   │   │   └── PMDN NO 41 TAHUN 2018.docx
+│   │   ├── permendagri 7 2018
+│   │   │   ├── 2018_04_27_14_05_59.pdf
+│   │   │   ├── 2018_04_27_14_07_37.pdf
+│   │   │   ├── 2018_04_27_14_10_05.pdf
+│   │   │   ├── 2018_04_27_14_11_32.pdf
+│   │   │   ├── 2018_04_27_14_13_04.pdf
+│   │   │   ├── 2018_04_27_14_15_10.pdf
+│   │   │   ├── 2018_04_27_14_17_10.pdf
+│   │   │   ├── 2018_04_27_14_19_15.pdf
+│   │   │   ├── 2018_04_27_14_21_38.pdf
+│   │   │   ├── 2018_04_27_14_23_55.pdf
+│   │   │   ├── 2018_04_27_14_25_54.pdf
+│   │   │   ├── 2018_04_27_14_27_54.pdf
+│   │   │   ├── 2018_04_27_14_30_06.pdf
+│   │   │   ├── 2018_04_27_14_31_59.pdf
+│   │   │   ├── 2018_04_27_14_36_09.pdf
+│   │   │   ├── Lampiran PMDN No 7 klhs.pdf
+│   │   │   ├── Lampiran PMDN No.docx
+│   │   │   ├── PMDN No.docx
+│   │   │   ├── PMDN No7 KLHS 2018 A4.docx
+│   │   │   ├── PMDN No7 KLHS 2018 dummy.docx
+│   │   │   └── PMDN No7 KLHS 2018.pdf
+│   │   └── PERMENDAGRI 2018
+│   ├── 2019
+│   │   ├── Permendagri 31 2019
+│   │   │   ├── Lampiran Permendagri 31 2019 RPMDN RKPD 2020.docx
+│   │   │   ├── Permendagi No 31 Tahun 2019.pdf
+│   │   │   ├── Permendagri 31 Tahun 2019 RPMDN RKPD 2020.docx
+│   │   │   └── Permendagri 31 Tahun 2019 RPMDN RKPD 2020.pdf
+│   │   ├── Permendagri 90 2019
+│   │   │   ├── Pmdn No. 90 Thn 2019
+│   │   │   │   ├── autentifikasi Lampiran PMDN NOMOR 90 TAHUN    2019.docx
+│   │   │   │   ├── autentifikasi PMDN NOMOR 90 TAHUN 2019.docx
+│   │   │   │   └── autentifikasi PMDN NOMOR 90 TAHUN 2019.pdf
+│   │   │   └── Permendagri Nomor 90 Tahun 2019.pdf
+│   │   ├── permendagri 4 2019
+│   │   │   └── Permendagri No 4 Tahun 2019 Autentifikasi dan Cetak.docx
+│   │   └── permendagri 70 2019
+│   │       ├── PMDN NOMOR 70 TAHUN 2019  font 13 narrow.docx
+│   │       ├── PMDN NOMOR 70 TAHUN 2019  updated.docx
+│   │       ├── PMDN NOMOR 70 TAHUN 2019  updated.pdf
+│   │       └── PMDN NOMOR 70 TAHUN 2019 .doc
+│   ├── 2020
+│   │   ├── PMDN No 40 Tahun 2020 tentang RKPD 2021
+│   │   └── Permendagri 53 Tahun 2020'
+│   ├── 2021
+│   │   ├── PERMENDAGRI  59 Th 2021 .pdf
+│   │   └── PERMENDAGRI-13-2021.pdf
+│   ├── 2022
+│   │   ├── Permendagri Nomor 81 Tahun 2022 Tentang Pedoman Penyusunan RKPD 2023.pdf
+│   │   └── Permendagri Nomor 87 Tahun 2022.pdf
+│   ├── 2024
+│   │   └── Permendagri No. 12 Tahun 2024.pdf
+│   ├── 2025
+│   │   └── SALINAN PEMENDAGRI Nomor 10 Tahun 2025 tentang RKPD Tahun 2026.pdf
+│   └── 2026
+│       ├── Salinan Permendagri No. 15 Tahun 2026.pdf
+│       ├── Salinan Permendagri No. 15 Tahun 2026.pdf
+│       ├── Salinan Permendagri No. 15 Tahun 2026.pdf
+│       └── permendagri_no_14_tahun_2026_ttg_pedoman_umum_rkpd_20271.pdf
+├── PP
+│   ├── PP 24 2019
+│   │   ├── PP Nomor 24 Tahun 2019
+│   │   │   ├── F4
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-001.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-002.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-003.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-004.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-005.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-006.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-007.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-008.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-009.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-010.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-011.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-012.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-013.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-014.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-015.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-016.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-017.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-018.png
+│   │   │   │   ├── PP Nomor 24 Tahun 2019-page-019.png
+│   │   │   │   └── PP Nomor 24 Tahun 2019-page-020.png
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-001.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-002.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-003.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-004.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-005.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-006.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-007.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-008.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-009.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-010.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-011.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-012.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-013.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-014.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-015.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-016.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-017.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-018.jpg
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-018.png
+│   │   │   ├── PP Nomor 24 Tahun 2019-page-019.jpg
+│   │   │   └── PP Nomor 24 Tahun 2019-page-020.jpg
+│   │   ├── COVER PP24 2019.png
+│   │   ├── PP Nomor 24 Tahun 2019.pdf
+│   │   └── PP Nomor 24 Tahun 2019.zip
+│   ├── PP No. 24 TH 2019.zip
+│   ├── PP Nomor 13 tahun 2017 tentang (atr).pdf
+│   └── PP-Nomor-2-Tahun-2018.pdf
+├── REKAPITULASI
+│   ├── rekap
+│   │   └── Rekap Peraturan dan Kebijakan 2024 Cetak buku
+│   ├── APLIKASI REKAP
+│   ├── APLIKASI REKAP.xlsx
+│   ├── salinan.md
+│   └── salinan.md
+├── SE
+│   ├── 2022
+│   │   ├── 19 SE 500 913 SJ PELAKSANAAN BANGGA BUATAN INDONESIA 23 FEB 2022.pdf
+│   │   ├── 20 SE 440 2530 SJ DUKUNGAN DAN ANTISIPASI WABAH PENYAKIT MULUT DAN KUKU PADA TERNAK 12 MEI 2022.pdf
+│   │   ├── 21 SE 050 4890 PERCEPATAN PENURUNAN STUNTING DI DAERAH 24 AGS 2022.pdf
+│   │   ├── 22  SE 700 6206 KOORDINASI PEMBINAAN DAN PENGAWASAN OBAT DAN MAKANAN DI DAERAH(1).pdf
+│   │   ├── 23 SE 000 2 7 8299 SJ PENGGUNAAN KENDARAAN BERMOTOR LISTRIK BERBASIS BATERAI (BATERRY ELECTRIC VEHICLE) NOV 2022.pdf
+│   │   ├── 24 SE 900 1 14 4 8469 SJ PERCEPATAN PENGALIHAN PERSONIL SARANA DAN PRASARANA PENDANAAN DAN DOKUMEN PENDIDI.PDF
+│   │   ├── 25 SE 400.10 8922 SJ PENINGKATAN KESIAPSIAGAAN PEMERINTAH DAERAH PADA SAAT NATAL THN 2022 DAN THN BARU 2023 20 DES 2022.pdf
+│   │   └── SE Gernas BBI 23 Feb 2022.pdf
+│   ├── 2025
+│   │   ├── SALINAN SE OPTIMALISASI PENCAPAIAN SASARAN KEPESERTAAN JKN.pdf
+│   │   ├── Salinan SE Bahasa.pdf
+│   │   ├── Salinan SE Dukungan Pelaksanaan Pemeriksaan Kesehatan Gratis 2025.pdf
+│   │   ├── Salinan SE SPM 28 Mei 2025.pdf
+│   │   ├── salinan SE PELAYANAN KELOMPOK RENTAN.pdf
+│   │   ├── salinan SE PENYELENGGARAAN UPAYA KESEHATAN REPRODUKSI UNTUK MENDUKUNG PENURUNAN ANGKA KEMATIAN IBU_250821_111158.pdf
+│   │   ├── salinan SE SINKRONISASI PENYELARASAN DOKUMEN KEBENCANAAN DENGAN PERENCANAAN PEMBANGUNAN DAERAH.pdf
+│   │   └── salinan SE perlintasan sebidang_searchable.pdf
+│   ├── 2026
+│   │   ├── Se-2026
+│   │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
+│   │   │   ├── Salinan SE Pemda MBG.pdf
+│   │   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
+│   │   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
+│   │   │   └── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
+│   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
+│   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
+│   │   ├── Salinan SE Pemda MBG.pdf
+│   │   ├── Salinan SE Pemda MBG.pdf
+│   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
+│   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
+│   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
+│   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
+│   │   ├── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
+│   │   └── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
+│   ├── SE 2018
+│   │   ├── DUKUNGAN DAERAH DALAM ASEAN GAMES
+│   │   │   ├── 20surat Mendagri Sosialisasi Logo Asian Games.pdf
+│   │   │   ├── 23SE MDN DUKUNGAN ASIAN GAMEs 426.3 2467.pdf
+│   │   │   ├── 24SE_Baru_Asian_games_Cap.pdf
+│   │   │   └── 25SE_Baru_Asian_games_Cap - Copy.pdf
+│   │   ├── DUKUNGAN KESELAMATAN PELAYARAN
+│   │   │   ├── 17SE Dukungan Keselamatan Pelayaran.pdf
+│   │   │   ├── SE Dukungan Keselamatan Pelayaran.docx
+│   │   │   └── SE Dukungan Keselamatan Pelayaran.pdf
+│   │   ├── EVALUASI UPAH MINIMUM 2019
+│   │   │   └── SE evaluasi Upah Minimum.pdf
+│   │   ├── PEDOMAN PEMBENTUKAN PERDA PASMAS
+│   │   │   ├── 01747453043141829175.pdf
+│   │   │   ├── SE 188 34 - 955 - SJ tgl 12 Des 18.pdf
+│   │   │   ├── SE 188 34 - 956 - SJ tgl 12 Des 18.pdf
+│   │   │   ├── SE 188 34 - 957 - SJ tgl 12 Des 18.pdf
+│   │   │   ├── SE 188-34-955-SJ tgl 12 Feb 2018.pdf
+│   │   │   ├── SE 188-34-956-SJ tgl 12 Feb 2018.pdf
+│   │   │   ├── SE 188-34-957-SJ tgl 12 Feb 2018.pdf
+│   │   │   └── SE 188-34-958-SJ tgl 12 Feb 2018.pdf
+│   │   ├── PELAKSANAAN PENDIDIKAN LITERASI SEKOLAH
+│   │   │   ├── 18SE 420-9239-SJ thn 2018 Gub.pdf
+│   │   │   └── 19SE 420-9240-SJ thn 2018 Bupati.pdf
+│   │   ├── PERSIAPAN PASKAH DAN IDUL FITRI
+│   │   │   └── 14SE persiapan Pelak Paska Hari Raya Idul Fitri 2018.pdf
+│   │   ├── RENCANA AKSI DAERAH PEMBANG BERKELANJ
+│   │   │   ├── SE rencana aksi daerah
+│   │   │   │   ├── export.pdf
+│   │   │   │   └── permohonan perpanjang pajak.pdf
+│   │   │   ├── 0207 Surat ke daerah RAD TPB-Dirjen.docx
+│   │   │   ├── 0212 Lampiran SE RAD TPB.docx
+│   │   │   ├── 0212 Surat Penyampaian SE RAD TPB.docx
+│   │   │   ├── 26SE ttg Penyusunan Rencana Aksi Daerah 30 Apr 2018.pdf
+│   │   │   └── 28SE ttg Penyusunan Rencana Aksi Daerah 30 Apr 2018.pdf
+│   │   ├── SE KP2B
+│   │   │   ├── 1. SE kpd Gub se-INA hal Penetapan KP2B pada Revisi RTRW Provinsi - Gub - asep safrudin.pdf
+│   │   │   ├── 2. Lampiran Peninjauan Kembali Tahun 2017 - Gub - asep safrudin.pdf
+│   │   │   └── 3. Lampiran Peninjauan Kembali Tahun 2018 - Gub - asep safrudin.pdf
+│   │   ├── SE PENINGKATAN KUALITAS HIDUP PEREMPUAN
+│   │   │   ├── 15SE Peningkatan Kualitas Hidup Perempuan.pdf
+│   │   │   └── 16SE Peningkatan Kualitas Hidup Perempuan - Copy.pdf
+│   │   ├── SE dan SK Tim DAK
+│   │   │   ├── SE DAK  FIX.docx
+│   │   │   └── SK TIM VERIFIKASI DAK FIX.docx
+│   │   ├── SE kp2b bupati
+│   │   │   ├── 001Lampiran PK RTRW Tahun 2017 - BupWal.pdf
+│   │   │   ├── 001Lampiran PK RTRW Tahun 2018 - BupWal.pdf
+│   │   │   └── 001SE kpd BupWal hal Penetapan KP2B pada revisi RTRW KabKota.pdf
+│   │   ├── SE kp2b gubernur
+│   │   │   ├── 1. SE kpd Gub se-INA hal Penetapan KP2B pada Revisi RTRW Provinsi - Gub.pdf
+│   │   │   ├── 1. SE kpd Gub se-INA hal Penetapan KP2B pada Revisi RTRW Provinsi - Gub.pdf
+│   │   │   ├── 2. Lampiran Peninjauan Kembali Tahun 2017 - Gub.pdf
+│   │   │   ├── 2. Lampiran Peninjauan Kembali Tahun 2017 - Gub.pdf
+│   │   │   ├── 3. Lampiran Peninjauan Kembali Tahun 2018 - Gub.pdf
+│   │   │   └── 3. Lampiran Peninjauan Kembali Tahun 2018 - Gub.pdf
+│   │   ├── SOSIALISASI LOGO ASIAN GAMES
+│   │   │   └── 21surat Mendagri Sosialisasi Logo Asian Games - Copy.pdf
+│   │   ├── TATA CARA KONSULTASI DAERAH KE KEMENDAGRI
+│   │   │   ├── 05SE Tata cara konsutasi Pemerintahan daerah.pdf
+│   │   │   └── 06SE Konsultasi Bupati_Walikota Stempel Kementerian.pdf.pdf
+│   │   ├── TATA CARA KONSULTASI KE BANGDA
+│   │   │   └── Srt 019-3-1023-Bangda tgl 22 Feb 2018.pdf
+│   │   └── TATA CARA USULAN DAK FISIK 2019
+│   │       ├── SE 906-1544-SJ tgl 12 Mar 2018.pdf
+│   │       └── SE 906-1545-SJ tgl 12 Mar 2018.pdf
+│   ├── SE 2019
+│   │   ├── 01BUDAYA ANTIKOR
+│   │   │   ├── SE Mendagri Budaya Antikorupsi - Bupati Walkot.pdf
+│   │   │   └── SE Mendagri Budaya Antikorupsi - Gub.pdf
+│   │   ├── 02ASPAL 2019
+│   │   │   └── 02SE Aspal 2019.pdf
+│   │   ├── 03PENERAPAN E PLANING SIPD
+│   │   │   ├── SE 050-1330-SJ tgl 13 Feb 2019.pdf
+│   │   │   └── SE 050-1331-SJ tgl 13 Feb 2019.pdf
+│   │   ├── 04SE IDUL FITRI
+│   │   │   ├── SE Mendagri Libur Idul Fitri 2019 - Bupati Walkot.pdf
+│   │   │   └── SE Mendagri Libur Idul Fitri 2019 - Gub.pdf
+│   │   ├── 05SE GERAKAN INDONESIA BERSIH
+│   │   │   ├── SE GIB PENGANTAR.pdf
+│   │   │   └── SE GIB.pdf
+│   │   ├── 06FOKUS PRESIDEN
+│   │   │   ├── fokus kerja presiden 2.pdf
+│   │   │   └── fokus kerja presiden 2019-2024.pdf
+│   │   ├── 07SE BLACKOUT
+│   │   │   └── langkah pasca pemadaman listrik.pdf
+│   │   ├── SE KUMHAM
+│   │   │   └── SE menteri KUMHAM 2019.pdf
+│   │   ├── SE NATARU
+│   │   │   ├── SE NATARU Bupati 2019.pdf
+│   │   │   └── SE NATARU Gubernur 2019.pdf
+│   │   └── SE MENDAGRI UMP 2020 - 31 OKTOBER 2019.pdf
+│   ├── SE 2021
+│   │   ├── 01 SE penyusunan Dokrenbangda pasca pilkada 4 jan.pdf
+│   │   ├── 02 SE 461-217-SJ Disabilitas Naker14 jan.pdf
+│   │   ├── 03 SE Dukungan Pelaksanaan Pendataan Keluarga Tahun 2021 1 feb.pdf
+│   │   ├── 04 SE Mendagri ttg Pengelolaan Pangan 1 Mar 2021.pdf
+│   │   ├── 05 SE BANSOS 23 maret.pdf
+│   │   ├── 06 SE percepatan Penyaluran bantuan Sosial 24 maret.pdf
+│   │   ├── 07 SE BANGGA KENCANA29 april.pdf
+│   │   ├── 08 SE KUR PERTANIAN 2 AGUSTUS 2021.pdf
+│   │   ├── 09 SE RAD PERKEBUNAN KELAPA SAWIT BERKELANJUTAN 525-5133-SJ 20 Sep.pdf
+│   │   └── 10 SE RENAKSI KELAPA SAWIT 20 SEPT 2021.pdf
+│   ├── SE 2024
+│   │   ├── SALINAN SE TENTANG RUMAH POTONG HEWAN.pdf
+│   │   ├── SALINAN SE peran pemerintah daerah transformasi digital.pdf
+│   │   ├── SALINAN SURAT EDARAN TENTANG PENINGKATAN TATA KELOLA  BUDI DAYA UDANG.pdf
+│   │   ├── SE cadangan pangan pemerintah daerah_20240117_12192537.pdf
+│   │   └── Salinan SE Stok Pangan Daerah20240130_14131919.pdf
+│   ├── SE 2025
+│   │   ├── Salinan SE SPM 28 Mei 2025.pdf
+│   │   ├── Salinan SEB STIT 20250624.pdf
+│   │   ├── salinan SE SINKRONISASI PENYELARASAN DOKUMEN KEBENCANAAN DENGAN PERENCANAAN PEMBANGUNAN DAERAH.pdf
+│   │   └── salinan SE perlintasan sebidang.pdf
+│   ├── SE-2015
+│   │   ├── 0003 INSTRUKSI MENDAGRI NO 500 5940 SJ TTG PERCEPATAN PAKET KEBIJAKAN EKONOMI DAERAH.pdf
+│   │   ├── 0004 INSTRUKSI MENDAGRI 582 476 SJ.pdf
+│   │   ├── 0005 SE_120-253-P3D.pdf
+│   │   ├── 0006 SE  120_5935_SJ Percepatan P3D 16102015.pdf
+│   │   ├── 0007 SE 581 6871 SJ KUR 14 DES 2015.pdf
+│   │   └── 0008 SE 500 071 7070 SJ SENSUS EKONOMI 2016 29 DES 2015.pdf
+│   ├── SE-2016
+│   │   ├── 0010 SE 050 795 SJ RPJMD RKPD 04 MARET 2016
+│   │   │   └── 0010 SE 050 795 SJ RPJMD RKPD 04 MAR 2016.pdf
+│   │   ├── 0009 SE 441 323 SJ ERADIKASI POLIO NASIONAL 2 FEB 2016.pdf
+│   │   ├── 0011 SE 671 829 SJ Kebijakan Listrik 10 MAR 2016.pdf
+│   │   ├── 0012 NOTA KESEPAHAMAN 503 555 SJ PEMBINAAN PEMBERIAN IJIN UKM DAERAH.pdf
+│   │   ├── 0013 SURAT MENDAGRI 443 4499 SJ PERCEPATAN PENANGGULANGAN PENY MENULAR.pdf
+│   │   ├── 0014 SURAT MENDAGRI 443 5530 SJ PENCANANGAN BELKAGA.pdf
+│   │   ├── 0015 SURAT MENDAGRI 120 6942 SJ TTG P3D 16 OKT 2015 SALAH.pdf
+│   │   ├── 0016 SURAT MENDAGRI PENGELOLAAN SAMPAH 660 16945 SJ 16 DES 2015.pdf
+│   │   ├── 0017 SURAT MENDAGRI PENGELOLAAN SAMPAH 660 16947 SJ 16 DES 2015.pdf
+│   │   ├── 0018 SURAT MENDAGRI 061 7083 SJ PENYUSUNAN SOP .pdf
+│   │   └── 0019 SURAT MENDAGRI 648 7081 SJ TTG HARMONISASI PERATURAN IMB.pdf
+│   ├── SE-2017
+│   │   ├── 010SE Pelaksanaan Ujian Nasional TA 2016-2017-1.pdf
+│   │   ├── 011SE 648 1062 sj 27 februari Percepatan Pembangunan Perumahan Bagi MBR.pdf
+│   │   ├── 012SE 500 3231 sj tanggal 19 juli 2017 tinjut permendagri 19 tahun 2017.pdf
+│   │   ├── 013SE 523 3316 sj 25 juli Percepatan Pembangunan Industri Perikanan.pdf
+│   │   ├── 014SE 561 7721 sj UMP 2018     30  nov.pdf
+│   │   ├── 015SEB no 557 76 10 januari SJ penyelenggaraan metrologi legal.pdf
+│   │   ├── 016mou shat.pdf
+│   │   └── SE_648_1062_sj_Percepatan_Pembangunan_Perumahan_Bagi_MBR2017.pdf
+│   ├── SE-2020
+│   │   ├── 01 SE Percepatan Implementasi SIPD 27 jan.pdf
+│   │   ├── 02 SE pencegahan kekerasan perempuan dan anak bupati 20 jan.pdf
+│   │   ├── 03 SE pencegahan KEKERASAN  perempuan dan anak gubernur 28 jan.pdf
+│   │   ├── 04 SE Program KIP kuliah 2 maret.pdf
+│   │   ├── 05 SE Pembatasan Kegiatan Mudik dan Pembentukan Posko 9  april.pdf
+│   │   ├── 06 SE Pelayanan Pendaftaran Kartu Prakerja 13 april.pdf
+│   │   ├── 07 SE Mendagri ttg intensifikasi Kampung KB 15 Apr 2020.pdf
+│   │   ├── 08 SE stimulus listrik covid 19 5 mei.pdf
+│   │   ├── 09 SE Pembentukan Satgas Ketahanan Pangan 14 mei.pdf
+│   │   ├── 10 verifikasi dan validasi data dan percepatan BST BLT 18 MEI.pdf
+│   │   ├── 11 SE Hari anak nasional 15 juli.pdf
+│   │   ├── 12 SE pelaksanaan penanggulangan HIV AIDS dan Tuberkulosis selama pandemi covid 10 agust.pdf
+│   │   ├── 13 SE peningkatan cakupan imunisasi nasional di daerah dalam adaptasi kebiasaan baru 10 agust.pdf
+│   │   ├── 14 SE Mendagri Percepatan Implementasi Program Kendaraan Bermotor Listrik berbasis Baterai 27 agust.pdf
+│   │   ├── 15 SE Mendagri Insentif dan Santunan Bagi Tenaga Kesehatan 15 sept.pdf
+│   │   ├── 16 SE Tol Laut 21 oktober.pdf
+│   │   ├── 17 peran pemerintah perhutanan sosial 18 nov.pdf
+│   │   ├── 18 SE Penyelenggaran Pembelajaran pada Tahun Ajaran 2020_2021 dan Tahun Akademik 1 desem.pdf
+│   │   └── bangga buatan indonesia.pdf
+│   ├── subdit pora
+│   │   └── Surat Torch Relay terbaru kumpulan.rar
+│   ├── SURAT EDARAN 2018
+│   ├── salinan SE PENYELENGGARAAN UPAYA KESEHATAN REPRODUKSI UNTUK MENDUKUNG PENURUNAN ANGKA KEMATIAN IBU_250821_111158.pdf
+│   └── salinan SE perlintasan sebidang_searchable.pdf
+├── SEB
+│   ├── 2016
+│   │   └── SEB MENDAGRI BAPENAS PENYELARASAN RPJMD DAN RPJMN 2016
+│   │       ├── 001SEB Penyelarasan RPJMD dengan RPJMN 2015-2019.pdf
+│   │       ├── 002Lampiran SEB Penyelarasan RPJMD dengan RPJMN 2015-2019.pdf
+│   │       ├── 003Tabel Isu Strategis Nasional.pdf
+│   │       ├── 004Tabel Sasaran dan Indikator Pembangunan Nasional.pdf
+│   │       ├── 005Tabel Strategi dan Arah Kebijakan Pembangunan Nasional.pdf
+│   │       ├── 006Tabel Prioritas Nasional Program Prioritas dan Kegiatan Prioritas_rev 24 Nov 2016.pdf
+│   │       ├── 007Kegiatan Strategis Jangka Menengah Nasional.pdf
+│   │       └── 008Bagan Prioritas Nasional Program Prioritas dan Kegiatan Prioritas_rev 24 Nov 2016.pdf
+│   ├── 2017
+│   │   └── SEB METEROLOGI LEGAL.pdf
+│   ├── 2020
+│   │   └── ---SKB 3 Menteri Terkait Verval DTKS.pdf
+│   ├── 2021
+│   │   ├── SEB PENYELERASAN RPJMD DENGAN RPJMN 2020-2024 16 JUNI 2021.pdf
+│   │   └── integrasi rencana zonasi wilayah pesisir.pdf
+│   ├── 2022
+│   │   ├── 19 SE 500 913 SJ PELAKSANAAN BANGGA BUATAN INDONESIA 23 FEB 2022.pdf
+│   │   ├── 20 SE 440 2530 SJ DUKUNGAN DAN ANTISIPASI WABAH PENYAKIT MULUT DAN KUKU PADA TERNAK 12 MEI 2022.pdf
+│   │   ├── 21 SE 050 4890 PERCEPATAN PENURUNAN STUNTING DI DAERAH 24 AGS 2022.pdf
+│   │   ├── 22  SE 700 6206 KOORDINASI PEMBINAAN DAN PENGAWASAN OBAT DAN MAKANAN DI DAERAH(1).pdf
+│   │   ├── 23 SE 000 2 7 8299 SJ PENGGUNAAN KENDARAAN BERMOTOR LISTRIK BERBASIS BATERAI (BATERRY ELECTRIC VEHICLE) NOV 2022.pdf
+│   │   ├── 24 SE 900 1 14 4 8469 SJ PERCEPATAN PENGALIHAN PERSONIL SARANA DAN PRASARANA PENDANAAN DAN DOKUMEN PENDIDI.PDF
+│   │   └── 25 SE 400.10 8922 SJ PENINGKATAN KESIAPSIAGAAN PEMERINTAH DAERAH PADA SAAT NATAL THN 2022 DAN THN BARU 2023 20 DES 2022.pdf
+│   ├── 2025
+│   │   └── Salinan SEB STIT 20250624_searchable.pdf
+│   ├── 2026
+│   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
+│   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
+│   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
+│   │   ├── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
+│   │   └── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
+│   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
+│   ├── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
+│   └── Salinan SEB STIT 20250624_searchable.pdf
+├── Surat Menteri
+│   ├── 2020
+│   │   ├── Grand Design Pembangunan Kependudukan  Bupati Walikota.pdf
+│   │   ├── Grand Design Pembangunan Kependudukan gubernur.pdf
+│   │   ├── Pendataan Usaha (gubernur dan Bupati).pdf
+│   │   ├── RPJPD PROVINSI KABKOTA PILKADA SERENTAK TAHUN 2020 STEMPEL.pdf
+│   │   ├── Ralat Implementasi SIPD.pdf
+│   │   ├── Surat Dukungan PON XX Bupati Walikota Cap.pdf
+│   │   ├── Surat Dukungan PON XX Gubernur Cap.pdf
+│   │   ├── Surat Ke Daerah rembuk stunting.pdf
+│   │   ├── Surat MDN Tindak Lanjut Percepatan Penetapan Perda RTRW dan RDTR OSS.pdf
+│   │   ├── Surat Menteri Gernas BBI.pdf
+│   │   ├── Surat Penangguhan Sementara Program Bangda-Unicef 2020.pdf
+│   │   ├── Surat Penyusunan Dokumen sipd.pdf
+│   │   ├── dukungan perkembangan kehutanan sosial bupat walikota.pdf
+│   │   ├── dukungan perkembangan kehutanan sosial gubernur.pdf
+│   │   ├── penyusunan dokren pembangunan 2021 .pdf
+│   │   └── tim satgas percepatan pelaksanaan berusaha.pdf
+│   ├── 2021
+│   │   ├── Surat Mendagri - Penyediaan dan Penyaluran BLT untuk KPM Kemiskinan Ekstrem TA 2021.pdf
+│   │   └── gbn_2.pdf
+│   ├── 2022
+│   │   ├── 27 SURAT MDN 470 7446 TTG PEMUKTAHIRAN PENDATAAN KELUARGA 2022 1 SEPT 2022.pdf
+│   │   └── 28  SE 510 5896 DUKUNGAN PERCEPATAN PROGRAM NASIONAL BASIS DATA TUNGGAL KOPERASI DAN UMKM TAHUN (1).pdf
+│   ├── 2025
+│   │   └── SRIKANNDI - SURAT UCJ KE GUB SELURUH INDONESIA.pdf
+│   ├── 2026
+│   │   ├── ESIGN  Surat DJ - Permohonan Rekomendasi Pelaksanaan Bantuan P.pdf
+│   │   ├── Esign Final Surat Dirjen ke Bupati - 11 TTIS.pdf
+│   │   ├── Esign Surat DJ - Tanggapan Bupati Sikka Rumah Terkasih_preview.pdf
+│   │   ├── Esign Surat konfirmasi penanggung jawaban PSN.pdf
+│   │   ├── SRIKANDI_Surat BPJS TK - HASIL MONEV UCJ_NOVEMBER-DESEMBER 2025.pdf
+│   │   ├── SURAT KE DAERAH PENILAIAN STBM 26_preview.pdf
+│   │   ├── SURAT KEMENDAGRI HAL DUKUNGAN PELAKSANAAN IMUNISASI.pdf
+│   │   ├── SURAT PELAKSANAAN GERMAS TAHUN 2025.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Rancangan Qanun RTRW Kab Aceh Utara.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Rancangan Qanun RTRW Kabupaten Bireuen.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kab Barito Kuala.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kab Dairi esign.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kab Gresik.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kab Kepulauan Selayar.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kab Tana Toraja.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kabupaten Banggai Laut.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kabupaten Hulu Sungai Utara.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kabupaten Purwakarta.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kabupaten Solok Selatan.pdf
+│   │   ├── Surat Hasil Konsultasi Evaluasi Raperda RTRW Kota Jayapura.pdf
+│   │   ├── Surat Hasil konsultasi Evaluasi Raperda RTRW Kota Tual.pdf
+│   │   ├── Surat Mendagri (SE) ke daerah Perdagangan Antarpulau Barang.pdf
+│   │   ├── Surat Mobilisasi_Bantek TePIS NUFReP_Ke_bupatiwalkot.pdf
+│   │   ├── Surat PENYAMPAIAN RPKD 2025-2029 DAN PROGRESS DTSEN DI DAERAH1.pdf
+│   │   ├── Surat Pembentukan TPA dan Pembinaan Penyelenggaraan TAMASYA.pdf
+│   │   ├── Surat Pembentukan Tim Koordinasi program Ketangguhan Banjir Perkotaan pada Lokasi NUFReP.pdf
+│   │   ├── Surat Pendataan Daycare revisi bersih.pdf
+│   │   ├── Surat Penggunaan Data Tunggal Sosial Ekonomi Nasional-rev2_preview.pdf
+│   │   ├── Surat Progress Permintaan DTSEN.pdf
+│   │   ├── Surat Tinjut Hasil Rakortekrenbang Urusan Tenaga Kerja - Gubernur.pdf
+│   │   ├── Surat Tinjut Hasil Rakortekrenbang Urusan Tenaga Kerja - KL.pdf
+│   │   ├── Surat Tinjut Hasil Rakortekrenbang Urusan Transmigrasi - Gubernur.pdf
+│   │   ├── Surat Tinjut Hasil Rakortekrenbang Urusan Transmigrasi - KL.pdf
+│   │   └── SuratDirjenkeDeputiIIIKSPRev2 (1).pdf
+│   ├── index-drive-folder-Surat-Menteri
+│   └── index-drive-folder-Surat-Menteri (update)
+└── UU
+    ├── UU23-Tahun-2014-Tentang-Pemerintahan-Daerah.pdf
+    └── undang undang no 1 2014.pdf

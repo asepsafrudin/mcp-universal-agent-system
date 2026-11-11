@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "UP", "B", "SIM", "C4"]
+ignore = ["E402"]   # penerapan sengaja: sys.path bootstrap di _bootstrap_path.py
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["scripts"]
+markers = [
+    "integration: tes integrasi yang membutuhkan live service atau upstream",
+    "unit: tes unit mandiri tanpa dependensi eksternal",
+]
+

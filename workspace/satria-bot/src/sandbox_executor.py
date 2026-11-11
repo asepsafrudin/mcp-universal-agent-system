@@ -1,0 +1,309 @@
+"""
+src/sandbox_executor.py — Satria Remote Sandbox Executor (Layer 5)
+
+Modul eksekusi terisolasi untuk Remote CLI & Android API Satria Bot.
+Mengimplementasikan spesifikasi RFC-004:
+1. Strict RBAC: Hanya Superadmin Asep yang berhak mengakses terminal.
+2. Dual-Tier Sandbox:
+   - Tier 1: Virtualenv lokal tanpa sudo (SandboxRunner & EnforcementMiddleware).
+   - Streaming Shell: Asinkron streaming stdout/stderr untuk Server-Sent Events (SSE).
+3. Human-in-the-Loop (HITL): Mendeteksi operasi berisiko tinggi sebelum dieksekusi.
+4. Storage Isolation & No-Sudo Enforcement deterministik.
+"""
+
+import asyncio
+import os
+import re
+import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from collections.abc import AsyncGenerator
+
+# Bootstrap path terpusat (audit P0-2) — menyediakan core/mcp-unified untuk
+# re-use komponen sandbox yang sudah ada (SandboxRunner & EnforcementMiddleware).
+from _bootstrap_path import ensure_paths
+
+ensure_paths()
+
+WORKSPACE_ROOT = Path("/home/aseps/MCP").resolve()
+
+try:
+    from execution.sandbox_runner import SandboxResult, SandboxRunner
+    from execution.middleware import EnforcementError
+    HAS_MCP_CORE = True
+except ImportError:
+    HAS_MCP_CORE = False
+
+# Daftar identitas resmi Superadmin Asep (JID WhatsApp & Username Auth)
+SUPERADMIN_IDENTIFIERS = frozenset([
+    "191022999048285@lid",   # WhatsApp LID resmi Asep PUU
+    "superadmin",            # Internal Superadmin claim
+    "admin_asep",            # Sesi web console Admin Asep
+])
+
+# Daftar pola berbahaya yang diblokir mutlak
+FORBIDDEN_PATTERNS = [
+    r"\bsudo\b",                             # Larangan mutlak sudo (AGENTS.md §7)
+    r":\(\)\s*\{\s*:\|\:&\s*\};:",          # Fork bomb
+    r"\brm\s+-[rR][fF]\s+/(?:\s|$|\*)",     # rm -rf root
+    r"\bchmod\s+-R\s+777\s+/(?:\s|$|\*)",   # Recursive chmod 777 root
+    r"\bmkfs\b",                   # Format filesystem
+    r"\bdd\s+if=",                 # Direct disk manipulation
+]
+
+# Daftar pola tindakan berisiko yang memicu Human-in-the-Loop (HITL)
+HITL_PATTERNS = [
+    (r"\bsystemctl\s+(restart|stop|disable)\b", "Perubahan status service systemd"),
+    (r"\bgit\s+(reset\s+--hard|clean\s+-fd|push\s+--force)\b", "Modifikasi paksa riwayat git"),
+    (r"\brm\s+-[rR][fF]\b", "Penghapusan direktori rekursif"),
+    (r"\bkill\s+-9\b", "Penghentian paksa proses (SIGKILL)"),
+    (r"\b(pkill|killall)\b", "Penghentian massal proses"),
+    (r"\b(drop|truncate)\s+table\b", "DML/DDL penghapusan data database"),
+]
+
+
+@dataclass
+class CommandValidationResult:
+    is_valid: bool
+    risk_level: str  # "safe" | "medium" | "high" | "blocked"
+    needs_hitl: bool
+    reason: str | None = None
+    hitl_action_desc: str | None = None
+
+
+class SatriaSandboxExecutor:
+    """
+    Executor deterministik untuk mengelola eksekusi perintah CLI dan skrip
+    di lingkungan terisolasi dengan proteksi RBAC dan streaming output.
+    """
+
+    @staticmethod
+    def verify_rbac(user_identifier: str) -> bool:
+        """
+        Validasi apakah pengguna memiliki hak akses Superadmin.
+        Hanya mengizinkan identitas yang terdaftar dalam SUPERADMIN_IDENTIFIERS.
+        """
+        if not user_identifier:
+            return False
+        cleaned_id = str(user_identifier).strip().lower()
+        return cleaned_id in {ident.lower() for ident in SUPERADMIN_IDENTIFIERS}
+
+    @staticmethod
+    def validate_command(command: str) -> CommandValidationResult:
+        """
+        Validasi keselamatan perintah shell sebelum dieksekusi.
+        Memeriksa pola terlarang dan menentukan apakah butuh konfirmasi HITL.
+        """
+        if not command or not command.strip():
+            return CommandValidationResult(
+                is_valid=False,
+                risk_level="blocked",
+                needs_hitl=False,
+                reason="Perintah kosong tidak dapat dieksekusi."
+            )
+
+        cmd_clean = command.strip()
+
+        # 1. Cek pola terlarang mutlak (Blocked)
+        for pattern in FORBIDDEN_PATTERNS:
+            if re.search(pattern, cmd_clean, re.IGNORECASE):
+                return CommandValidationResult(
+                    is_valid=False,
+                    risk_level="blocked",
+                    needs_hitl=False,
+                    reason=f"Pelanggaran Keamanan: Perintah mengandung pola terlarang ({pattern})."
+                )
+
+        # 2. Cek pola Human-in-the-Loop (HITL)
+        for pattern, desc in HITL_PATTERNS:
+            if re.search(pattern, cmd_clean, re.IGNORECASE):
+                return CommandValidationResult(
+                    is_valid=True,
+                    risk_level="high",
+                    needs_hitl=True,
+                    reason="Perintah berisiko tinggi terdeteksi.",
+                    hitl_action_desc=desc
+                )
+
+        # 3. Perintah aman
+        return CommandValidationResult(
+            is_valid=True,
+            risk_level="safe",
+            needs_hitl=False
+        )
+
+    @classmethod
+    def execute_python_script(
+        cls,
+        script_path: str,
+        args: list[str] | None = None,
+        timeout_seconds: int = 60,
+    ) -> dict[str, Any]:
+        """
+        Eksekusi skrip Python via Tier 1 Sandbox (SandboxRunner di .venv).
+        Menerapkan verifikasi AST dan pembatasan direktori kerja.
+        """
+        if not HAS_MCP_CORE:
+            return {
+                "success": False,
+                "exit_code": -1,
+                "stdout": "",
+                "stderr": "Komponen core MCP SandboxRunner tidak tersedia.",
+                "duration_ms": 0.0,
+            }
+
+        try:
+            res: SandboxResult = SandboxRunner.run_script(
+                script_path=script_path,
+                args=args,
+                timeout_seconds=timeout_seconds,
+            )
+            return {
+                "success": res.success,
+                "exit_code": res.exit_code,
+                "stdout": res.stdout,
+                "stderr": res.stderr,
+                "duration_ms": res.duration_ms,
+                "error_summary": res.error_summary,
+            }
+        except EnforcementError as e:
+            return {
+                "success": False,
+                "exit_code": -1,
+                "stdout": "",
+                "stderr": f"Pelanggaran Kebijakan: {str(e)}",
+                "duration_ms": 0.0,
+                "error_summary": "EnforcementError",
+            }
+
+    @classmethod
+    async def execute_command_stream(
+        cls,
+        command: str,
+        cwd: str | None = None,
+        timeout_seconds: int = 30,
+    ) -> AsyncGenerator[dict[str, Any], None]:
+        """
+        Eksekusi perintah shell secara asinkron dengan streaming output
+        baris per baris. Sangat cocok untuk Server-Sent Events (SSE).
+        """
+        validation = cls.validate_command(command)
+        if not validation.is_valid:
+            yield {
+                "type": "error",
+                "text": f"❌ {validation.reason}\n",
+                "exit_code": -1
+            }
+            return
+
+        working_dir = Path(cwd).resolve() if cwd else WORKSPACE_ROOT
+
+        # Guard cwd (Audit Fase 1, P1-8): hanya direktori di dalam workspace
+        # root yang boleh dipakai, agar sandbox tidak dapat dilewati lewat
+        # direktori kerja di luar /home/aseps/MCP.
+        if not working_dir.is_relative_to(WORKSPACE_ROOT):
+            yield {
+                "type": "error",
+                "text": f"❌ Ditolak: cwd di luar workspace root: {working_dir}\n",
+                "exit_code": -1,
+                "duration_ms": 0.0,
+            }
+            return
+
+        start_time = time.time()
+        trace_id = f"TRC-{int(start_time)}-{uuid.uuid4().hex[:6].upper()}"
+
+        yield {
+            "type": "start",
+            "trace_id": trace_id,
+            "command": command,
+            "cwd": str(working_dir)
+        }
+
+        try:
+            # Jalankan subprocess non-root sebagai user proses saat ini (aseps)
+            proc = await asyncio.create_subprocess_shell(
+                command,
+                cwd=str(working_dir),
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+                env=os.environ.copy()
+            )
+
+            # Gunakan hard timeout terhitung dari start_time
+            try:
+                while True:
+                    elapsed = time.time() - start_time
+                    remaining = timeout_seconds - elapsed
+                    if remaining <= 0:
+                        raise TimeoutError()
+
+                    out_task = asyncio.create_task(proc.stdout.readline())
+                    err_task = asyncio.create_task(proc.stderr.readline())
+
+                    done, pending = await asyncio.wait(
+                        [out_task, err_task],
+                        return_when=asyncio.FIRST_COMPLETED,
+                        timeout=remaining
+                    )
+
+                    if not done:
+                        for task in pending:
+                            task.cancel()
+                        raise TimeoutError()
+
+                    has_data = False
+                    for task in done:
+                        data = task.result()
+                        if data:
+                            has_data = True
+                            if task == out_task:
+                                yield {"type": "stdout", "text": data.decode("utf-8", errors="replace")}
+                            else:
+                                yield {"type": "stderr", "text": data.decode("utf-8", errors="replace")}
+
+                    for task in pending:
+                        task.cancel()
+
+                    if not has_data and proc.returncode is not None:
+                        break
+
+                    # Jika kedua stream selesai
+                    if proc.stdout.at_eof() and proc.stderr.at_eof():
+                        break
+
+                await asyncio.wait_for(proc.wait(), timeout=3.0)
+
+            except TimeoutError:
+                try:
+                    proc.terminate()
+                    await asyncio.sleep(0.3)
+                    if proc.returncode is None:
+                        proc.kill()
+                except ProcessLookupError:
+                    pass
+                yield {
+                    "type": "error",
+                    "text": f"\n⏱️ Eksekusi terhenti: Batas waktu timeout ({timeout_seconds}s) tercapai.\n",
+                    "exit_code": 124
+                }
+                return
+
+            duration_ms = round((time.time() - start_time) * 1000, 2)
+            yield {
+                "type": "done",
+                "exit_code": proc.returncode,
+                "duration_ms": duration_ms,
+                "success": (proc.returncode == 0)
+            }
+
+        except Exception as exc:
+            duration_ms = round((time.time() - start_time) * 1000, 2)
+            yield {
+                "type": "error",
+                "text": f"\n❌ Gagal menjalankan proses: {str(exc)}\n",
+                "exit_code": 1,
+                "duration_ms": duration_ms
+            }

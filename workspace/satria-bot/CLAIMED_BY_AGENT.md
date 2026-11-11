@@ -1,0 +1,101 @@
+# CLAIMED_BY_AGENT
+
+- **Agent**: Antigravity (Conversation 6765e220-d6a7-44f7-b60d-673c87307877)
+- **Task**: Migrasi Satria ke 5-Layer Cognitive Architecture — Tahap 1 "Connecting the Ears" (mode shadow)
+- **Diklaim**: 2026-10-06 12:21 WIB
+
+## Status
+- [x] Daftarkan port 8105 di `config/port-registry.json`
+- [x] Perbaiki `src/main.py` (validasi secret, skema Pydantic, logging, tanpa reload)
+- [x] Mode shadow: proxy ke ai-orchestrator :8001 + observasi JSONL
+- [x] Arahkan service `whatsapp-bot-ai` ke :8105 via systemd drop-in (`10-satria-shadow.conf`, aktif 2026-10-06 12:26 WIB; terverifikasi 2 pesan live, upstream 200, ~8 ms)
+- [x] Service systemd `satria-cognitive-webhook` (User=aseps, Restart=always, After=mcp-ai-orchestrator; enabled 2026-10-06 12:33 WIB)
+- [x] Perbaiki sintaks `-EnvironmentFile` di `infrastructure/systemd/whatsapp-bot-ai.service`
+- [x] **Opsi A Selesai (Layer 1 Data & Layer 3 RAG)**:
+  - Ekstraksi 60 regulasi operasional Kemendagri dari dashboard HTML ke JSON (`regulasi_operasional_raw.json`)
+  - Skrip ingest `workspace/satria-bot/scripts/ingest_seed_data.py`
+  - Ingest 60/60 dokumen ke PostgreSQL `knowledge_documents` (pgvector 768-dim `nomic-embed-text`) pada namespace resmi `puu:regulasi:operasional`
+  - Handler RAG `workspace/satria-bot/src/handlers/rag_handler.py`
+  - Integrasi live probe RAG di `src/main.py`: pesan dengan intent `legal_rag_search` otomatis di-probe ke pgvector dan dicatat di shadow log
+- [x] **Riset Vane & Master Data Seed Terverifikasi Selesai (60 Regulasi Otentik)**:
+  - Mengambil berkas master dari `C:\Users\aseps\Downloads\📚 Daftar Regulasi Operasional (Master Data).md` dan disimpan di `storage/admin_data/satria_seed/daftar_regulasi_operasional_master.md`
+  - Riset Vane & Rekonsiliasi JDIH Kemendagri/BPK: Berhasil mendeteksi dan mengoreksi 15 konflik/duplikasi nomor regulasi dari draf awal (SIPD -> Permendagri 70/2019, Keuangan Desa -> Permendagri 20/2018, IKD -> Permendagri 72/2022, Pajak Retribusi -> UU 1/2022 jo PP 35/2023, Perangkat Desa -> Permendagri 83/2015 jo 67/2017)
+  - Penyusunan Master Data Terverifikasi:
+    - JSON: `storage/admin_data/satria_seed/master_data_regulasi_operasional_verified.json` (60 item dengan nomor otentik, unit OTK 2025, URL JDIH resmi, ringkasan eksekutif, dan poin operasional)
+    - Markdown: `storage/admin_data/satria_seed/master_data_regulasi_operasional_verified.md` (tabel matriks lengkap + audit trail koreksi)
+  - Re-ingestion 60/60 dokumen terverifikasi ke pgvector namespace `puu:regulasi:operasional` (100% sukses, 0 gagal)
+  - Invalidate semantic query cache Redis untuk menyelaraskan indeks pencarian
+- [x] **Point 1 Selesai (Layer 5 Memori — MemForge Native LTM & Zero-Leakage Policy)**:
+  - Dibangun `src/memory_manager.py` (`SatriaMemoryManager`) terhubung ke `agent_remember`, `agent_recall`, `agent_forget`, `agent_memory_stats` di `core/mcp-unified`
+  - Konfigurasi namespace eksklusif: `bot:satria:memory` (didukung di `tools/agent_memory_tools.py` dan `services/ai-orchestrator/memory/namespace_map.py`)
+  - Implementasi Zero-Leakage Policy: isolasi memori per `sender_id` WhatsApp pengguna
+  - Skrip verifikasi `scripts/test_memory_manager.py` lolos 100% (remember, recall, uji isolasi antar pengguna, dan stats)
+  - Integrasi live ke `src/main.py`: webhook otomatis menjalankan LTM recall probe per pesan masuk dan pencatatan intisari turn ke LTM secara asinkron
+  - Service `satria-cognitive-webhook.service` direstart dan terverifikasi di `/health` (`ltm_active: true`, `ltm_namespace: bot:satria:memory`)
+- [x] **Point 2 Selesai (Layer 5 Media & Dokumen — RunPod GPU OCR & Storage Isolation)**:
+  - Direktori penyimpanan terisolasi `storage/satria_data/inbox/` dan `storage/satria_data/outbox/` disiapkan (mematuhi AGENTS.md §4 & TDD §4)
+  - Dibangun `src/handlers/ocr_handler.py` (`SatriaOCRHandler`) terhubung ke RunPod Serverless GPU Worker (mematuhi AGENTS.md §13 Cloud-First OCR: `runpod_ocr_process` & `runpod_process_heavy_document`)
+  - Skrip verifikasi `scripts/test_ocr_handler.py` sukses mengekstrak teks lembar disposisi Kemendagri dari sampel `sample_1273_page-1.png` via GPU RunPod
+  - Integrasi live ke `src/main.py`: webhook mendeteksi media masuk atau intent `ocr_extraction`, memproses melalui RunPod OCR, dan mencatat hasilnya di shadow log
+  - Service `satria-cognitive-webhook.service` direstart dan terverifikasi di `/health` (`ocr_active: true`, `ocr_endpoint: s1dfdtqol2p7ix`)
+- [x] **Point 3 Selesai (Layer 5 Komunikasi Keluar — Outbound WhatsApp Client ke Baileys Gateway)**:
+  - Dibangun `src/whatsapp_client.py` (`SatriaWhatsAppClient`) klien HTTP asinkron (`httpx.AsyncClient`) untuk mengirim balasan teks dan dokumen ke Baileys Gateway (`http://127.0.0.1:3001/webhook/whatsapp`)
+  - Skrip verifikasi `scripts/test_whatsapp_client.py` sukses terhubung ke Baileys gateway dengan latensi < 3 ms
+  - Integrasi ke `src/main.py`: health check memvalidasi `outbound_active: true` dan siap melayani balasan otonom
+- [x] **RFC-004 Selesai (Desain Remote Sandbox CLI & Android Streaming Endpoint)**:
+  - Dokumen RFC disusun di `docs/04-RFC-Remote-Sandbox-CLI.md` (Dual-Tier Sandbox, OpenAI-compatible SSE streaming, RBAC Superadmin Asep, HITL Action Interceptor).
+  - Penyelarasan dokumen PRD (`docs/01-PRD-Satria-Bot.md`) dan TDD (`docs/02-TDD-Satria-Bot.md`).
+- [x] **Tahap 3 Selesai (Uji Coba POC Sandbox Terisolasi — RFC-004)**:
+  - Modul `src/sandbox_executor.py` dibangun dengan RBAC Superadmin Asep, mitigasi no-sudo, deteksi HITL, Tier 1 SandboxRunner, dan SSE streaming chunks.
+  - Skrip pengujian `scripts/test_sandbox_executor.py` lolos 100% (5/5 uji: RBAC, Safety, Allowlist Tier 1, Async Streaming, Timeout Handling).
+- [x] **Tahap 4 Selesai (Implementasi Staging Endpoint di src/main.py — RFC-004)**:
+  - Ditambahkan endpoint:
+    - `POST /api/v1/sandbox/exec`: Eksekusi deterministik aman dengan RBAC Superadmin Asep.
+    - `POST /api/v1/sandbox/confirm`: Gerbang persetujuan Human-in-the-Loop (HITL) untuk perintah berisiko tinggi.
+    - `POST /api/v1/chat/completions`: Streaming SSE kompatibel OpenAI untuk klien mobile Android (ChatGPT-style UI).
+    - `GET /health`: Diperbarui melaporkan `sandbox_active: true` dan tier eksekusi aktif.
+  - Skrip pengujian live `scripts/test_staging_endpoints.py` lolos 100% terhadap port 8105 (Health, Exec, Sudo blocking, HITL gate, SSE streaming).
+- [x] **Audit Penulisan Kode & Eksekusi Fase 0 (Cline IDE Agent, 2026-10-06)**:
+  - Laporan audit: `docs/05-audit-penulisan-kode.md` (temuan P0/P1/P2 + bukti); rencana bertahap: `docs/06-rencana-pelaksanaan-rekomendasi-audit.md`; indeks: `docs/README.md`.
+  - Fase 0 dieksekusi: health check dinamis (P0-1), bootstrap path terpusat `src/_bootstrap_path.py` (P0-2), penghapusan token literal admin `admin_asep`/`superadmin` (P0-3), logging pada blok `except` RAG SSE (P0-4).
+  - Terverifikasi live: tes LTM roundtrip lulus 100% dari CWD produksi; token literal → 401 & secret env → 200; `/health` 5 flag nyata (latensi 3,7 ms); sandbox 5/5; ruff = baseline tanpa regresi; journal service 0 error.
+- [x] **Fase 1 Rekomendasi Audit Selesai (Cline IDE Agent, 2026-10-06)**:
+  - Logika exit code terpusat di `_collect_result()` (3 jalur): timeout kini **124** (bukan 0), tanpa event `done` → exit 1/gagal.
+  - Tiket HITL: TTL 600 detik + batas 100 entri + ikatan `created_by` — live: 410 (kedaluwarsa), 403 (identitas beda, tanpa membakar tiket), 404 (sekali pakai).
+  - Guard cwd sandbox: `cwd=/etc` ditolak `exit_code=-1`.
+  - Kode/variabel mati dibersihkan (`_stream_reader`, `_read_all`, dict `meta`, `import json` dalam loop); field `unit` masuk template ingesti; backoff RAG 30 dtk.
+  - `ruff --select=F401,F841` → 0; total ruff 32 → 18 (sisa target Fase 2); suite regresi + staging 100% lulus; journal 0 error.
+  - Detail bukti: `docs/06-rencana-pelaksanaan-rekomendasi-audit.md` §3.6.
+- [x] **Fase 2 Rekomendasi Audit Selesai (Fondasi Lint, Gaya & Struktur, 2026-10-06)**:
+  - Konfigurasi proyek: `pyproject.toml` (target py312, line-length 120, asyncio_mode="auto"), `requirements.txt`, `.flake8`.
+  - Modernisasi tipe PEP 604/PEP 585 & pembersihan linter: Ruff `E,F,W,UP,B,SIM,C4` **All checks passed (0 temuan)**, Flake8 **0 temuan**, pycompile **100% OK**.
+  - Arsitektur modular & DRY: Router `src/routers/sandbox.py`, `src/routers/chat.py`, `src/routers/common.py`, dan handler `src/handlers/shadow_observer.py`.
+  - Helper DRY: `_sse_chunk` (8 duplikasi hilang), `verify_admin_auth` (FastAPI dependency), `issue_hitl_ticket` (terpusat).
+  - Skor risiko MCP `analyze_file(src/main.py)`: 🚨 0.871 (CRITICAL) → ⚡ **0.480 (PASS / MEDIUM)** (LOC 518 → 136, kompleksitas 66 → 9); `self_review` **PASSED (0 critical)**.
+  - Pytest & integrasi: `pytest scripts -q` **9 passed (0 failed)**; `test_staging_endpoints.py`, `test_sandbox_executor.py`, `test_memory_manager.py`, `test_whatsapp_client.py` 100% lulus; journal 0 error.
+- [x] **Fase 3 Rekomendasi Audit Selesai (Perbaikan Pengujian, 2026-10-06)**:
+  - Pemisahan arsitektur pengujian: Marker `unit` (mandiri/offline) dan `integration` (live service/upstream).
+  - Hardcode path `/home/aseps/MCP/scripts/test_ast.py` dihapus, diganti fixture dinamis di direktori allowlist (`scratch/_test_tier1_dummy.py`).
+  - Suite tes regresi baru `scripts/test_audit_regressions.py` (5/5 lulus): P0-1 (Health dinamis LTM), P0-3 (Tolak token literal), P1-1 (Exit code timeout 124), P1-8 (CWD guard /etc ditolak), P1-6 (HITL ticket TTL & identity isolation).
+  - Eksekusi Pytest: `pytest scripts -q -m "not integration"` lulus 10/10 (3.09s, 100% offline); `pytest scripts -q` lulus 17/17 (27.70s, 0 failed).
+  - `scripts/test_memory_manager.py` lulus 100% dari kedua CWD (`workspace/satria-bot` dan `/home/aseps/MCP`).
+  - Skor risiko MCP `analyze_file(test_audit_regressions.py)`: 0.510 (PASS / MEDIUM); `self_review`: PASSED (0 critical).
+  - Detail bukti: `docs/06-rencana-pelaksanaan-rekomendasi-audit.md` §5.1.
+- [ ] Observasi shadow ≥ 24 jam, lalu evaluasi akurasi intent & temu-balik regulasi
+- [ ] Fase 4 rekomendasi audit (lihat `docs/06-rencana-pelaksanaan-rekomendasi-audit.md`)
+- [x] **KAK Omnichannel — Fase 1 Selesai (Scaffolding & Adaptasi Exporter, 2026-10-06)**:
+  - `src/handlers/tor_handler.py`: skema Pydantic `TORData`, exporter `.docx/.md/.json/.txt`, `SatriaTORHandler` (async, outbox `storage/satria_data/outbox/`, sanitasi nama berkas, cleanup 7 hari).
+  - `scripts/test_tor_handler.py` 14/14 lulus; suite unit 24/24 lulus; Ruff & Flake8 0 temuan; `python-docx==1.2.0` dicatat di `requirements.txt`.
+  - Belum di-wire ke router/endpoint (Fase 2); service tidak di-restart. Detail: `docs/07-rencana-implementasi-kak-omnichannel-handoff.md` §3.1.
+- [x] **KAK Omnichannel — Fase 2 Selesai (Intent, Sesi, RAG Legal & REST Router, 2026-10-06)**:
+  - `src/intent_router.py`: deteksi intent `tor_drafting` regex word boundary `\b(kak|tor|kerangka acuan kerja|rancangan kegiatan)\b`.
+  - `src/routers/tor.py`: REST router `/api/v1/tor/*` (session inisiasi, get, update, export), TTL 30 menit, token URL-safe 24-char, auto-pruning, integrasi RAG 60 regulasi & LTM turn recording.
+  - `src/main.py`: `tor_router` didaftarkan; `shadow_observer.py` memicu RAG probe saat intent `tor_drafting`.
+  - `scripts/test_tor_router.py`: 10/10 lulus; suite unit 34/34 lulus (0 regresi); Ruff & Flake8 0 temuan.
+  - Detail bukti: `docs/07-rencana-implementasi-kak-omnichannel-handoff.md` §3.2.
+- [ ] KAK Omnichannel — Fase 3 (Konfigurasi Fixed Tunneling & Integrasi Frontend Studio KAK)
+
+**Status saat ini: 🔄 SHADOW OBSERVATION RUNNING (Struktur Inti Layer 1, 3, dan 5 Lengkap; Endpoint Staging Remote Sandbox & Android Streaming Aktif 100%)**
+
+
+
