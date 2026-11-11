@@ -2,6 +2,16 @@
 
 Catatan riwayat pembaruan aturan operasional agen di workspace `/home/aseps/MCP`.
 
+## [4.3] - 2026-11-11
+- **Penyempurnaan Keamanan & Presisi Operasional**:
+  - *Koreksi Arah Risiko rm -rf*: Melarang keras `rm -rf` pada `.git`, `.venv`, `storage/admin_data/`, `storage/**/ltm_snapshots/`, dan path di luar workspace. Penghapusan cache (`__pycache__`, `.pytest_cache`, `.cache`, `tmp`) diizinkan langsung.
+  - *Penyelarasan Tabel Otonomi vs Invariant #8*: Menghilangkan kontradiksi Git destruktif. Di tabel §1, operasi Git destruktif berisiko masuk kolom "Tanya Dulu"; `git push --force` dilarang keras. Invariant §0 diselaraskan dengan jalur konfirmasi.
+  - *Penutupan Celah Penyelundupan Memori (Invariant #6)*: Menegaskan bahwa `agent_remember` hanya untuk ringkasan singkat, keputusan, dan pelajaran; dilarang menyelundupkan dokumen mentah OCR/ekstraksi panjang ke dalamnya.
+  - *Definisi Inline Tier 0-2 (Invariant #5)*: Mendefinisikan secara inline Tier 0 (digital native), Tier 1 (Google Vision/OpenRouter VLM), dan Tier 2 (docTR lokal :8090) serta menambahkan klausul pengecualian jika diminta tegas oleh pengguna.
+  - *Pemberantasan Sudo Agent (Invariant #4)*: Menegaskan agent DILARANG mengeksekusi `sudo` sama sekali. Agent hanya menjalankan diagnosis `find` dan menyerahkan perintah persisnya kepada pengguna untuk dieksekusi manusia di terminal sendiri.
+  - *Efisiensi Konteks*: Menghapus kolom direktori di Peta Skill §6 untuk menghemat token dan menjaga headroom karakter di bawah batas linter.
+  - *Uji Perilaku Nyata*: Menambahkan dokumen skenario uji perilaku agent T1 s.d. T10 di `docs/00-meta/agents-behavior-tests.md`.
+
 ## [4.2] - 2026-11-11
 - **Penyempurnaan Presisi Guardrail & Diagnosis**:
   - *Penyempitan Invariant #6 (pgvector Gate)*: Larangan dibatasi khusus untuk ingest dokumen hasil ekstraksi/OCR ke `knowledge_documents`; memori episodik `agent_remember` (tabel `memories`) dikecualikan secara eksplisit agar tidak bertabrakan dengan Definition of Done.

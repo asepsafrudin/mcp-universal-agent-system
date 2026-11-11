@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-09T09:40:12.804720+07:00",
+  "last_updated": "2026-11-11T10:32:58+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -271,6 +271,18 @@
       "title": "TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)",
       "file": "tasks/01_active/TASK-302-otomatisasi-integrasi-sikerja-kemendagri.md",
       "progress": "Task diinisiasi: Audit lingkungan lokal Groq, persiapan tab November 2026, dan perancangan Zero-Input Logbook Srikandi"
+    },
+    {
+      "id": "TASK-307",
+      "title": "TASK-307: Telaah Yuridis Berita Acara Selesai PAK RPP Tata Cara Pengendalian dan Evaluasi Pelaksanaan Rencana Pembangunan (Perubahan PP 39/2006)",
+      "file": "tasks/01_active/TASK-307-telaah-pak-rpp-pengendalian-evaluasi-pembangunan.md",
+      "progress": "Inisialisasi & ekstraksi OCR berkas disposisi tuntas; konsep dan 5 poin posisi strategis Kemendagri terdokumentasi dan tersimpan di LTM."
+    },
+    {
+      "id": "TASK-308",
+      "title": "TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter",
+      "file": "tasks/01_active/TASK-308-evaluasi-integrasi-storytold-engine.md",
+      "progress": "COMPLETED"
     }
   ],
   "backlog_tasks": [
@@ -513,12 +525,6 @@
       "title": "TASK-304: Transformasi Komprehensif SATRIA WhatsApp — Personal AI Companion Humanis, Multi-Skill & Precision Retrieval",
       "file": "tasks/04_backlog/TASK-304-transformasi-persona-satria-whatsapp-companion.md",
       "progress": "Selesai 100%: Persona Companion Humanis, Modular Prompts, Anti-Slop HTML (Exit 0), HyDE pgvector, Smart NL2SQL Trigram, & Multi-Hop ReAct Loop lulus uji 6 benchmark skenario."
-    },
-    {
-      "id": "TASK-307",
-      "title": "TASK-307: Telaah Yuridis Berita Acara Selesai PAK RPP Tata Cara Pengendalian dan Evaluasi Pelaksanaan Rencana Pembangunan",
-      "file": "tasks/01_active/TASK-307-telaah-pak-rpp-pengendalian-evaluasi-pembangunan.md",
-      "progress": "Inisialisasi & ekstraksi OCR berkas disposisi tuntas; konsep dan 5 poin posisi strategis Kemendagri terdokumentasi dan tersimpan di LTM."
     }
   ],
   "completed_tasks": [
@@ -1516,8 +1522,7 @@
       "id": "TASK-308",
       "title": "TASK-308: Evaluasi dan Integrasi Engine Storytold (WordCraft/PdfCraft) sebagai Visual Layout Inspector & Fast PDF Exporter",
       "file": "tasks/02_completed/TASK-308-evaluasi-integrasi-storytold-engine.md",
-      "progress": "COMPLETED",
-      "completed_date": "2026-11-09"
+      "progress": "COMPLETED"
     }
   ],
   "archived_tasks": [

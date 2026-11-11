@@ -149,9 +149,9 @@ def lint_agents_rules() -> int:
         print("✅ [OK] Verifikasi konsistensi nama folder skill selesai.")
 
     # 7. Periksa apakah semua skill di Peta Skill AGENTS.md benar-benar ada
-    skill_rows = re.findall(r'\|\s*`([a-z0-9_-]+)`\s*\|\s*`([^`]+)`\s*\|', content)
-    for sk_name, sk_dir in skill_rows:
-        target_dir = REPO_ROOT / sk_dir
+    skill_rows = re.findall(r'\|\s*`([a-z0-9_-]+)`\s*\|\s*([^|\n\r]+)\|', content)
+    for sk_name, _ in skill_rows:
+        target_dir = SKILLS_DIR / sk_name
         if not target_dir.exists():
             print(f"❌ [GAGAL] Direktori skill di tabel Peta Skill tidak ditemukan: {target_dir}")
             errors += 1

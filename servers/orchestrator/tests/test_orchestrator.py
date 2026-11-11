@@ -11,7 +11,6 @@ deterministic stubs. What they guard is the *behaviour contract*:
 """
 from __future__ import annotations
 
-import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -155,7 +154,9 @@ class TestExecution:
 
     def test_all_attempts_recorded_on_total_failure(self):
         # network errors ARE retried: MAX_RETRIES on primary, then 1 fallback
-        fail = lambda *a, **k: _fail(code="network_error")
+        def fail(*a, **k):
+            return _fail(code="network_error")
+
         with patch("servers.orchestrator.client.call_tool", side_effect=fail):
             result = executor.execute_step(
                 {"id": "s1", "server": "document", "tool": "ocr_extract_text",
