@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MCP Unified Port Registry",
   "description": "Official registry of port allocations across the MCP Unified ecosystem to prevent port conflicts.",
-  "version": "1.2",
-  "last_updated": "2026-10-17",
+  "version": "1.4",
+  "last_updated": "2026-10-23",
   "allocations": [
     {
       "port": 22,
@@ -187,7 +187,7 @@
       "service": "mcp-bridge-gmail",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gmail_server.py",
-      "description": "MCP Gmail Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Gmail Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -196,7 +196,7 @@
       "service": "mcp-bridge-telegram",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/telegram_server.py",
-      "description": "MCP Telegram Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Telegram Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -205,7 +205,7 @@
       "service": "mcp-bridge-gemini",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gemini_server.py",
-      "description": "MCP Gemini Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Gemini Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -214,7 +214,7 @@
       "service": "mcp-bridge-vision",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/vision_server.py",
-      "description": "MCP Vision Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Vision Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -298,6 +298,22 @@
       "description": "Kanal baca proyek Evaluasi UU 23 2014. `/` = peta substansi pengguna akhir (data live; drill-down `/api/usulan`, detail `/api/usulan/{id}`), `/internal` = dashboard QA internal, plus dokumen/arsip/review teredaksi. Hanya berkas HTML yang disajikan (PDF sumber & openapi diblokir). Bind 0.0.0.0."
     },
     {
+      "port": 8086,
+      "protocol": "tcp",
+      "service": "evaluasi-uu23-public",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/evaluasi-uu23-2014/serve/serve_reports.py",
+      "description": "Kanal baca PUBLIK sementara (UU23_SERVE_MODE=public): /, /peta, /api/usulan*, /dokumen/, /arsip/, /health minimal. /internal dan /review/ tidak terdaftar (404). Bind 0.0.0.0."
+    },
+    {
+      "port": 8106,
+      "protocol": "tcp",
+      "service": "evaluasi-uu23-access",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/satria-bot/src/access_app.py",
+      "description": "Access API TASK-273: OTP/handoff/sesi untuk kanal publik UU23; bind 127.0.0.1, hanya dipanggil app evaluasi."
+    },
+    {
       "port": 42215,
       "protocol": "tcp",
       "service": "system-port-ipv6",
@@ -328,6 +344,30 @@
       "owner": "aseps",
       "path": "system (Tailscale)",
       "description": "Tailscale VPN remote access port on 100.78.237.113"
+    },
+    {
+      "port": 8088,
+      "protocol": "tcp",
+      "service": "ghs-keuangan-api",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/ghs-keuangan/backend",
+      "description": "GHS Keuangan (Kas RT Griya Hasanah Sukaasih) FastAPI Backend"
+    },
+    {
+      "port": 3008,
+      "protocol": "tcp",
+      "service": "ghs-keuangan-frontend",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/ghs-keuangan/frontend",
+      "description": "GHS Keuangan (Kas RT Griya Hasanah Sukaasih) Vite Frontend Dev Server"
+    },
+    {
+      "port": 9222,
+      "protocol": "tcp",
+      "service": "lightpanda-cdp-daemon",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/bin/lightpanda",
+      "description": "Lightpanda Pure-Headless Browser CDP WebSocket Daemon (Port 9222)"
     }
   ]
 }

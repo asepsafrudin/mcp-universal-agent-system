@@ -32,6 +32,10 @@ def main() -> int:
         f"Task aktif: {active or '(tidak ada)'}",
         "Norma: Bahasa Indonesia · tanpa sudo · storage isolation · namespace puu:* · "
         "jalankan `make gate` sebelum menyatakan selesai.",
+        "Shell: JANGAN pakai heredoc/here-string ke interpreter (`python <<'PY'`, "
+        "`bash <<<`) — bentuk opaque tidak lolos allow-list konservatif sehingga "
+        "berakhir 'Permission denied by the user' tanpa alasan (TASK-284). Pakai "
+        "`python -c \"...\"` atau tulis skrip ke berkas lalu jalankan `python3 file.py`.",
     ]
     if changes:
         lines.append("Perubahan belum-commit:")

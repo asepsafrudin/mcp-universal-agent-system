@@ -6,11 +6,16 @@ Mendeteksi orientasi halaman (OSD Auto-Deskew 0/90/180/270 derajat) dan mengarah
 pemrosesan OCR ke RunPod GPU Cloud (atau fallback lokal) sesuai Protokol §13 AGENTS.md.
 """
 
+import asyncio
+import base64
+import logging
 import os
 import sys
 import subprocess
 from pathlib import Path
 from typing import Dict, Any, List, Optional
+
+logger = logging.getLogger("universal-document-extractor.ocr")
 
 import fitz
 
@@ -134,21 +139,43 @@ class OCRScanAdapter:
         # 1. Jalankan Auto-Deskew OSD pada seluruh halaman
         rotations_applied = self.auto_deskew_pages()
 
-        # 2. Evaluasi apakah ada modul integrasi RunPod di mcp-unified
+        # 2. OCR Cloud RunPod — endpoint dibaca dari env saat dipanggil (biasanya berubah-ubah),
+        #    gagal dicatat eksplisit, dan selalu jatuh ke fallback layer teks bila tak tersedia.
         try:
-            from integrations.runpod.client import RunPodClient
-            client = RunPodClient()
-            job_result = client.process_document(str(self.pdf_path))
-            if job_result and job_result.get("text"):
-                return {
-                    "success": True,
-                    "engine": "runpod_gpu_cloud",
-                    "total_pages": self.total_pages,
-                    "auto_deskew_applied": rotations_applied,
-                    "markdown_content": job_result.get("text"),
-                }
-        except Exception:
-            pass
+            endpoint = (
+                os.getenv("RUNPOD_OCR_ENDPOINT_ID", "").strip()
+                or os.getenv("RUNPOD_ENDPOINT_ID", "").strip()
+                or None
+            )
+            image_b64 = base64.b64encode(self.pdf_path.read_bytes()).decode("utf-8")
+
+            async def _submit() -> Dict[str, Any]:
+                from integrations.runpod.client import RunPodClient
+
+                return await RunPodClient().run_job(
+                    input_data={"image": image_b64},
+                    endpoint_id=endpoint,
+                    sync=True,
+                    timeout_seconds=180,
+                )
+
+            job_result = asyncio.run(_submit())
+            if job_result and job_result.get("success"):
+                output = job_result.get("output") or {}
+                text = output.get("raw_text") if isinstance(output, dict) else None
+                if text is None and isinstance(output.get("data"), dict):
+                    text = output["data"].get("raw_text")
+                if text:
+                    return {
+                        "success": True,
+                        "engine": "runpod_gpu_cloud",
+                        "total_pages": self.total_pages,
+                        "auto_deskew_applied": rotations_applied,
+                        "markdown_content": text,
+                    }
+                logger.warning("RunPod OCR selesai tanpa teks: %s", str(job_result)[:200])
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("RunPod OCR gagal (%s): %s", type(exc).__name__, exc)
 
         # 3. Fallback PyMuPDF Text Layer jika OCR Cloud tidak aktif
         pages_text: List[str] = []

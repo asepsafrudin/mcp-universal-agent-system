@@ -125,3 +125,4 @@ Hasil pengujian benchmark resmi pada naskah dinas nyata (tercatat di `storage/re
    * Parameter sandbox `--automation-read-root` dan `--automation-write-root` mengunci akses hanya ke direktori `storage/` dan menolak akses path sistem luar.
 3. **Mekanisme Graceful Fallback**:
    * Jika dokumen mengandung formula spreadsheet atau format selain DOCX/ODT/RTF yang belum didukung penuh oleh WordCraft, sistem secara otomatis mengalihkan tugas ke LibreOffice tanpa intervensi manual.
+

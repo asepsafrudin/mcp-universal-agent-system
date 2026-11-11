@@ -8,6 +8,59 @@ import json
 import re
 import sys
 
+INTERPRETER_NAME = re.compile(r"(?:python[0-9.]*|bash|sh)")
+STDIN_REDIR = re.compile(r"<<<|<<-?")
+
+OPAQUE_STDIN_REASON = (
+    "Perintah heredoc/here-string ke interpreter (python/bash/sh) tidak dapat "
+    "diverifikasi lapisan izin: parser tidak bisa mengurai subperintah sehingga "
+    "allow-list konservatif tidak pernah auto-allow dan panggilan jatuh ke ASK — "
+    "pada harness non-interaktif ini ASK dipetakan menjadi \"Permission denied by "
+    "the user\" tanpa alasan, dan satu penolakan membatalkan tool lain dalam batch "
+    "yang sama. Pakai bentuk yang terverifikasi: (a) `python -c \"...\"` untuk satu "
+    "baris, atau (b) tulis skrip ke berkas (scratchpad/storage) lalu jalankan "
+    "`python3 path/ke/script.py`. Jangan mengulang bentuk heredoc."
+)
+
+
+def _strip_quoted(line: str) -> str:
+    """Ganti isi string berkutip dengan spasi; hanya operator di luar kutip yang diuji."""
+    out: list[str] = []
+    quote = ""
+    escaped = False
+    for ch in line:
+        if quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\" and quote == '"':
+                escaped = True
+            elif ch == quote:
+                quote = ""
+            out.append(" ")
+        elif ch in ('"', "'"):
+            quote = ch
+            out.append(" ")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _segment_is_interpreter(segment: str) -> bool:
+    tokens = segment.strip().split(None, 1)
+    if not tokens:
+        return False
+    base = tokens[0].rsplit("/", 1)[-1]
+    return INTERPRETER_NAME.fullmatch(base) is not None
+
+
+def _is_opaque_interpreter_stdin(cmd: str) -> bool:
+    for line in cmd.splitlines():
+        for segment in re.split(r"[;&|]", _strip_quoted(line)):
+            if STDIN_REDIR.search(segment) and _segment_is_interpreter(segment):
+                return True
+    return False
+
+
 DENY = [
     (re.compile(r"(^|[;&|]\s*)sudo(\s|$)"),
      "DILARANG sudo di dalam workspace (AGENT_RULES §7). Bila sebuah perintah butuh "
@@ -25,20 +78,27 @@ DENY = [
 ]
 
 
+def _deny(reason: str) -> None:
+    print(json.dumps({
+        "continue": True,
+        "systemMessage": reason,
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        },
+    }))
+
+
 def main() -> int:
     payload = json.load(sys.stdin)
     cmd = (payload.get("tool_input") or {}).get("command", "") or ""
+    if _is_opaque_interpreter_stdin(cmd):
+        _deny(OPAQUE_STDIN_REASON)
+        return 0
     for rx, reason in DENY:
         if rx.search(cmd):
-            print(json.dumps({
-                "continue": True,
-                "systemMessage": reason,
-                "hookSpecificOutput": {
-                    "hookEventName": "PreToolUse",
-                    "permissionDecision": "deny",
-                    "permissionDecisionReason": reason,
-                },
-            }))
+            _deny(reason)
             return 0
     return 0
 

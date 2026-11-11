@@ -31,12 +31,13 @@
    * Format: **8 Baris $\times$ 3 Kolom** (Kolom 1: Label, Kolom 2: Titik Dua `:`, Kolom 3: Nilai)
    * Border: **Tanpa Garis Luar/Dalam** (*Borderless*)
    * Alignment: **Center**
+   * **Spasi Paragraf & Jarak Baris:** Spasi baris **$1.0$ (Single)**, dengan **Space Before = $0\text{ pt}$** dan **Space After = $0\text{ pt}$** (*remove space before/after paragraph*).
    * Field Wajib:
-     * `Yth.` : Pejabat Tujuan (misal: *Bapak Sekretaris Ditjen Bina Pembangunan Daerah*)
-     * `Dari` : Pejabat Pembuat (misal: *Analis Hukum Ahli Madya*)
+     * `Yth.` : Pejabat Tujuan (misal: *Direktur Sinkronisasi Urusan Pemerintahan Daerah IV*)
+     * `Dari` : Pejabat Pembuat (misal: *Penanggung Jawab Tim Kerja Sinkronisasi Urusan Perpustakaan dan Kearsipan*)
      * `Tembusan` : Daftar Tembusan
-     * `Nomor` : `000.1.5/        /PUU` (atau kode naskah dinas terkait)
-     * `Tanggal` : Tanggal penetapan (format Indonesia: *4 September 2026*)
+     * `Nomor` : `000.1.5/        /SUPD IV` (atau kode naskah dinas terkait)
+     * `Tanggal` : Tanggal penetapan (format Indonesia: *3 November 2026*)
      * `Sifat` : *Segera* / *Biasa*
      * `Lampiran` : `-` atau jumlah lembar
      * `Hal` : Judul perihal laporan (Tercetak **Bold**)
@@ -47,9 +48,9 @@
 
 * **Font Utama**: `Arial` (Konsisten di seluruh naskah).
 * **Ukuran Font**:
-  * Naskah isi & heading: `11 pt`
-  * Tabel data & matriks: `10 pt`
-* **Spasi Baris**: `1.15 line spacing`.
+  * Naskah isi & heading: `12 pt` (Standar baku terbaru per pembaruan November 2026)
+  * Tabel data & matriks: `10 pt` - `11 pt`
+* **Spasi Baris Naskah Isi**: `1.15 line spacing`.
 * **Perataan Teks (*Alignment*)**: `Justify` (Rata Kiri-Kanan).
 
 ### Hierarki & Indentasi Paragraf (Karakteristik Kunci):
@@ -69,7 +70,7 @@
    * Poin Dukungan Kebijakan: Sub-judul huruf `a.` (*Left Indent $0\text{ pt}$*), butir di bawahnya *Left Indent* **$32.9\text{ pt}$** ($1.16\text{ cm}$).
    * Poin Posisi Strategis: Teks pengantar *Left Indent $18.0\text{ pt}$*, butir penjabaran *Left Indent $28.35\text{ pt}$* dengan *Hanging Indent $-17.85\text{ pt}$*.
 4. **Paragraf Penutup**:
-   * Teks: *"Demikian kami laporkan dan mohon arahan Bapak Sekretaris Ditjen lebih lanjut."*
+   * Teks: *"Demikian kami laporkan dan mohon arahan Sekretaris Ditjen lebih lanjut."*
    * *First-Line Indent*: **$36.0\text{ pt}$**.
    * Spacing: *Before 8 pt, After 16 pt*.
 
@@ -92,14 +93,27 @@
 ## ✍️ 5. Format Blok Tanda Tangan (Signature Block)
 
 Blok tanda tangan **TIDAK MENGGUNAKAN TABEL**, melainkan menggunakan **Indentasi Kiri Paragraf (*Left Indent*)**:
+* **Pengaturan Tabulasi / Indentasi Kiri**:
+  * Menggunakan *Left Indent* yang disesuaikan secara proporsional (**$200.0\text{ pt} - 226.7\text{ pt}$** / $2.8\text{ inch} - 3.1\text{ inch}$) agar baris jabatan yang panjang (seperti *"Penanggung Jawab Tim Kerja Sinkronisasi"*) dapat termuat rapi dalam satu baris tanpa terpotong (*text-wrapping* tidak wajar).
 * **Jabatan Penandatangan**:
-  * Teks: `Analis Hukum Ahli Madya,`
-  * *Left Indent*: **$288.0\text{ pt}$** ($10.16\text{ cm}$).
+  * Teks: Jabatan Fungsional / Penanggung Jawab Tim Kerja
   * Spacing: 3 baris paragraf kosong (*blank lines*) untuk ruang tanda tangan basah/elektronik.
 * **Nama Pejabat**:
-  * Teks: `Lady Diana Handayani, MH`
-  * *Left Indent*: **$288.0\text{ pt}$**.
   * Format: **Underline (Garis Bawah)**.
 * **Pangkat / Golongan & NIP**:
-  * Teks: `Pembina Tk.I (IV/b)` dan `NIP 19830306 200812 2 001`.
-  * *Left Indent*: **$252.0\text{ pt}$** ($8.89\text{ cm}$) + *First Line Indent* **$36.0\text{ pt}$** ($1.27\text{ cm}$) = **$288.0\text{ pt}$**.
+  * Mengikuti indentasi kiri yang seragam dengan nama pejabat.
+
+---
+
+## 🛡️ 6. Protokol Preservasi Template & Manipulasi Aman (Anti-Corruption Engine)
+
+> **Peringatan Kegagalan docxtpl:** Mesin template berbasis Jinja (`docxtpl`) sering mengalami kegagalan *unmatched tag error* atau merusak objek gambar kop naskah dinas (`<w:drawing>`) akibat terpecahnya string placeholder ke beberapa run XML (*split runs*).
+
+### Standar Baku Eksekusi Agen:
+1. **Preservasi Objek Vektor & Geometri Halaman:**
+   * Jangan merekonstruksi dokumen dari berkas kosong (`Document()`). Muat file master template `master ND Laporan Rapat.docx` yang sudah menyimpan Kop Surat Kemendagri & Ditjen Bina Bangda.
+2. **Manipulasi Presisi Node OpenXML:**
+   * Lakukan text replacement langsung pada node run/paragraf dengan menyatukan token atau menargetkan run terkait.
+   * Gunakan penataan teks sel tabel secara langsung tanpa menghapus elemen `<w:tcBorders>` atau `<w:shd>` tabel asli.
+3. **Pembersihan Bersih (Zero-Placeholder Guarantee):**
+   * Sebelum dokumen diserahkan, lakukan pemindaian seluruh tabel dan paragraf untuk memastikan tidak ada tag `{{...}}` yang tersisa.

@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check
+.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/mcp_servers.py scripts/mcp_health_gate.py scripts/generate_systemd_units.py scripts/sync_global_agent_config.py scripts/check_antigravity_rules_injection.py scripts/audit_antigravity_skills.py
+MODULAR_SCRIPTS = scripts/mcp_servers.py scripts/mcp_health_gate.py scripts/generate_systemd_units.py scripts/sync_global_agent_config.py scripts/check_antigravity_rules_injection.py scripts/audit_antigravity_skills.py scripts/run_project_dual_audit.py
 
 # Default target
 help:
@@ -89,8 +89,14 @@ reference-check:
 		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint test hooks-check tasks-check global-rules-check test-uu23-parity test-pgvector-retrieval test-bagian-i
-	@echo "Gate OK: lint + tests + hooks + tasks + global-rules + uu23-parity + pgvector-retrieval + bagian-i passed."
+gate: lint test hooks-check tasks-check global-rules-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i
+	@echo "Gate OK: lint + tests + hooks + tasks + global-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i passed."
+
+# Verify Dual-Audit Runner (unit tests + self-audit on frontend tools)
+dual-audit-check:
+	@echo "Checking Dual-Audit Runner (code quality + anti-AI slop gate)..."
+	$(PYTHON) -m pytest tests/test_run_project_dual_audit.py -q
+	$(PYTHON) scripts/run_project_dual_audit.py core/mcp-unified/tools/frontend --json > /dev/null
 
 # Verify Command Code hooks: config drift-test + offline behavior test
 hooks-check:
@@ -107,6 +113,8 @@ tasks-check:
 global-rules-check:
 	@echo "Checking global agent config drift (GEMINI.md + skills.json)..."
 	$(PYTHON) -m pytest tests/test_global_agent_config.py -q
+	@echo "Checking rule delimiter hygiene (frontmatter vs '---' horizontal rule)..."
+	$(PYTHON) -m pytest tests/test_rule_frontmatter.py -q
 
 # Verify UU 23/2014 relational baseline parity with kanonik JSON (TASK-233)
 test-uu23-parity:

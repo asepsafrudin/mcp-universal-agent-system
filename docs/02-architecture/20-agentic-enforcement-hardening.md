@@ -78,6 +78,14 @@ Rasional: Command Code hanya memuat nama+deskripsi skill saat startup (progressi
 ## ⚠️ Gotchas
 
 - **Hooks di-skip di plan mode** — jangan jadikan satu-satunya pengaman.
+- **Heredoc ke interpreter = izin macet (TASK-284).** `python <<'PY'` / `bash <<<`
+  adalah perintah *opaque*: allow-list konservatif tidak pernah auto-allow sehingga
+  jatuh ke ASK, dan klien non-interaktif memetakannya ke `Permission denied by the
+  user` tanpa alasan. Gerbang izin (`checkPermissions`) berjalan **sebelum** hook
+  PreToolUse, jadi hook tidak bisa mencegahnya. Gunakan `python -c "…"` atau tulis
+  skrip ke berkas lalu `python3 file.py`. Ditegakkan oleh guard `guard_shell.py`,
+  panduan SessionStart, dan 6 `deny` rule heredoc-interpreter di
+  `permissions.deny` (berlaku setelah restart sesi).
 - `.commandcode/` semula **untracked**; harus di-commit agar hook/command terbagi ke tim.
 - `settings.json` dapat ditulis ulang proses auto-accept → `edit_file` bisa ditolak; kurasi permissions dilakukan via skrip + backup di `config/env/.backup-commandcode-*`.
 - **10 id task duplikat** lintas/dalam folder (TASK-107, 109, 115, 116, 031, 032, 029, 033, 040, 119) — ranah Supervisor Agent, belum dirapikan.

@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "last_updated": "2026-09-03",
+  "version": "1.1",
+  "last_updated": "2026-10-28",
   "service_name": "SATRIA (Sistem Analisis Tata Kelola, Regulasi, & Insan Aparatur)",
   "call_sign": "SATRIA",
   "persona_title": "Asisten Ahli Madya Bangda",
@@ -11,17 +11,26 @@
     "tanya satria"
   ],
   "security_mode": "STRICT_WHITELIST_ONLY",
+  "pdf_disposition_admin_phone": "+6285717223889",
   "default_reject_message": "Mohon maaf, Layanan Konsultasi SATRIA (Sistem Analisis Tata Kelola, Regulasi, & Insan Aparatur) Ditjen Bangda ini bersifat tertutup dan terbatas khusus untuk Tim Analis Hukum, Perancang PUU, dan Pimpinan Terdaftar.",
   "users": [
     {
       "user_id": "asep_safrudin",
       "phone_number": "+6285717223889",
+      "phone_aliases": [
+        "085717223889",
+        "+6285717223889",
+        "6285717223889@s.whatsapp.net",
+        "191022999048285",
+        "191022999048285@lid"
+      ],
       "full_name": "Asep Safrudin, S.Kom",
       "nip": "197809112025211014",
       "jabatan": "Penata Layanan Operasional / Administrator Sistem MCP",
       "unit_kerja": "Sekretariat / TU SUPD II",
       "tim_kerja": "Tim Dokumentasi & Informasi Hukum",
       "role": "SUPER_ADMIN",
+      "is_pdf_disposition_recipient": true,
       "permissions": [
         "admin_manage",
         "full_audit",
@@ -35,7 +44,9 @@
         "spm_verification",
         "nd_laporan_generate",
         "system_health",
-        "general_consultation"
+        "general_consultation",
+        "pdf_archive_canvas_preview",
+        "pdf_archive_approve_request"
       ]
     },
     {

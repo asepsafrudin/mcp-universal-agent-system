@@ -6,6 +6,7 @@ description: Standar Operasional Baku (SOP) dan Generator Otomatis Penyusunan Do
 # 📋 SKILL: Generator Nota Dinas Laporan Hasil Rapat Ditjen Bina Bangda
 
 > **Golden Pattern Authority:** `docs/00-meta/05-pattern-nota-dinas-laporan.md`  
+> **Master Metadata Pejabat & Tim Kerja:** `docs/00-meta/12-metadata-pejabat-tim-kerja-bangda.md` (dan `references/pejabat_dan_tim_kerja_bangda.md`)  
 > **Master File Template:** `C:\Users\aseps\OneDrive\PUU BANGDA\PUU 2026\master ND Laporan Rapat.docx`  
 > **Klasifikasi:** Tata Naskah Dinas Kementerian Dalam Negeri Republik Indonesia
 
@@ -28,10 +29,11 @@ Skill ini digunakan oleh AI Agent saat pengguna meminta penyusunan laporan hasil
 ### B. Tipografi & Spasi
 * **Jenis Huruf (*Font Family*):** **Arial** (seragam seluruh dokumen).
 * **Ukuran Huruf (*Font Size*):**
-  * Naskah isi & heading: **`11 pt`**
+  * Naskah isi & heading: **`12 pt`** (Keseragaman standar naskah dinas).
   * Judul naskah `NOTA DINAS`: **`14 pt`** (Center, Bold)
-  * Tabel matriks/isu: **`10 pt`**
-* **Spasi Baris (*Line Spacing*):** **`1.15 line spacing`**.
+  * Tabel matriks/isu: **`10 pt` - `11 pt`**
+* **Spasi Baris (*Line Spacing*):** **`1.15 line spacing`** untuk isi dokumen.
+* **Tabel Metadata (*Header Block* Yth s.d. Hal):** Jarak baris **`1.0` (Single)**, dengan **`Space Before = 0 pt`** dan **`Space After = 0 pt`** (*remove space before/after*).
 * **Perataan Teks (*Alignment*):** **`Justify`** (Rata Kiri-Kanan).
 
 ---
@@ -41,7 +43,7 @@ Skill ini digunakan oleh AI Agent saat pengguna meminta penyusunan laporan hasil
 ### 1. Kepala Naskah & Tabel Atribut
 * **Kop Surat:** Menggunakan grup objek vektor (`<w:drawing>`) resmi Kemendagri & Ditjen Bina Bangda. **DILARANG MENGHAPUS** Kop Surat saat manipulasi DOCX.
 * **Tabel Atribut (Header Table):** Tabel 8 Baris $\times$ 3 Kolom *borderless*:
-  * `Yth.` : Bapak Sekretaris Ditjen Bina Pembangunan Daerah
+  * `Yth.` : Sekretaris Ditjen Bina Pembangunan Daerah
   * `Dari` : Analis Hukum Ahli Madya
   * `Tembusan` : 1. Direktur Jenderal Bina Pembangunan Daerah; 2. Direktur SUPD Terkait
   * `Nomor` : `000.1.5/        /PUU` *(atau kode naskah dinas terkait)*
@@ -73,13 +75,40 @@ Skill ini digunakan oleh AI Agent saat pengguna meminta penyusunan laporan hasil
 * **Borders:** Garis atas dan bawah header $6\text{ sz}$, garis pemisah antar-baris $4\text{ sz}$ warna `#D3D3D3`, samping terbuka (*no vertical borders*).
 
 ### 6. Paragraf Penutup
-* **Format:** *"Demikian kami laporkan dan mohon arahan Bapak Sekretaris Ditjen lebih lanjut."*
+* **Format:** *"Demikian kami laporkan dan mohon arahan Sekretaris Ditjen lebih lanjut."*
 * **Indentasi:** *First Line Indent* **$36.0\text{ pt}$**, Spacing *Before 8 pt, After 16 pt*.
 
 ### 7. Blok Tanda Tangan (*Signature Block*)
 * **ATURAN WAJIB:** Blok tanda tangan **TIDAK MENGGUNAKAN TABEL**, melainkan menggunakan **Paragraph Left Indent**:
-  * `Analis Hukum Ahli Madya,` (*Left Indent $288.0\text{ pt}$*)
+  * Tabulasi / *Left Indent* diatur proporsional (**$200.0\text{ pt} - 226.7\text{ pt}$**) agar baris teks penugasan terpanjang (misal: *"Penanggung Jawab Tim Kerja Sinkronisasi"*) termuat rapi dalam satu baris tanpa terpotong.
+  * Teks jabatan (misal: *Penanggung Jawab Tim Kerja Sinkronisasi Urusan Perpustakaan dan Kearsipan,*)
   * 3 baris kosong (*space for signature*)
-  * `Lady Diana Handayani, MH` (*Left Indent $288.0\text{ pt}$*, **Underline**)
-  * `Pembina Tk.I (IV/b)` (*Left Indent $252.0\text{ pt}$* + *First Line Indent $36.0\text{ pt}$* = **$288.0\text{ pt}$**)
-  * `NIP 19830306 200812 2 001` (*Left Indent $252.0\text{ pt}$* + *First Line Indent $36.0\text{ pt}$* = **$288.0\text{ pt}$**)
+  * Nama Pejabat (**Underline**)
+  * Pangkat / Golongan
+  * NIP Pejabat
+
+---
+
+## 🛡️ 4. Protokol Eksekusi & Preservasi Dokumen (Anti-Corruption Engine)
+
+> **Latar Belakang:** Template Microsoft Word resmi (`.docx`) menyimpan elemen grafis kop surat resmi (burung Garuda, teks kementerian, garis ganda) dalam bentuk objek vektor `<w:drawing>`. Mesin template Jinja/docxtpl standar rentan gagal (*unmatched tag* atau *corrupted drawing XML*) jika tag placeholder terpotong menjadi beberapa `<w:r>` (*split runs*) akibat histori pengetikan di Word.
+
+### Protokol Wajib bagi Agen:
+1. **Dilarang Rekonstruksi Ulang Dokumen dari Kosong (*Never Build from Scratch*):**
+   * Agen **WAJIB** selalu memuat berkas template master kanonik: `C:\Users\aseps\OneDrive\PUU BANGDA\PUU 2026\master ND Laporan Rapat.docx`.
+   * Struktur XML dan objek drawing vektor **DILARANG DIHAPUS ATAU DITIMPA**.
+2. **Arsitektur Preservasi Manipulasi Presisi (OpenXML / python-docx):**
+   * Gunakan pembacaan dan pembersihan fragmen run (*defragmentasi runs*) sebelum penggantian string.
+   * Lakukan text replacement secara langsung pada tingkat node run/paragraph atau manipulasi XML sel tabel.
+3. **Pengisian Tabel Atribut (Tabel 0):**
+   * Pertahankan struktur 8 baris × 3 kolom *borderless*. Nilai perihal (`Hal`) wajib dicetak **Tebal (Bold)**.
+4. **Pengisian Tabel Matriks Isu & Rekomendasi (Tabel 1):**
+   * Isi baris data dengan mempertahankan properti asli sel: border atas/bawah header tebal ($6\text{ sz}$), garis pemisah baris abu-abu tipis ($4\text{ sz}$, warna `#D3D3D3`), tanpa border samping, dan shading `#F2F2F2`.
+   * Teks kolom nomor: alignment **Center**, font Arial 10 pt.
+   * Teks kolom isu & rekomendasi: alignment **Justify**, font Arial 10 pt.
+5. **Verifikasi Integritas Pasca-Eksekusi:**
+   * Sebelum menyerahkan hasil ke pengguna, lakukan scan otomatis terhadap seluruh teks paragraf dan sel tabel untuk memastikan **NOL placeholder tersisa (`{{...}} = 0`)**.
+   * Pastikan berkas hasil dapat dibuka sempurna tanpa dialog perbaikan (repair prompt) di Microsoft Word.
+
+
+> **ATURAN WAJIB SAPAAN:** DILARANG menggunakan kata sapaan `"Bapak"`, `"Ibu"`, atau `"Saudara"` baik pada tabel atribut (`Yth.`, `Dari`, `Tembusan`) maupun di seluruh batang tubuh dan penutup Nota Dinas/Surat Dinas. Gunakan langsung nama jabatan secara lugas.

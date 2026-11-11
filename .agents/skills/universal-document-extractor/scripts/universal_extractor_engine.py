@@ -7,11 +7,59 @@ klasifikasi arketipe dokumen (5 arketipe kanonikal), dan penegakan 6 Hukum Invar
 Ekstraksi Dokumen Negara.
 """
 
+import logging
 import shutil
 import sys
 import yaml
 from pathlib import Path
 from typing import Dict, Any, Optional, List
+
+logger = logging.getLogger(__name__)
+
+
+def _native_text(path: Path) -> Optional[str]:
+    """Kumpulkan teks asli sumber per format untuk pengukuran retensi yang nyata."""
+    try:
+        ext = path.suffix.lower()
+        if ext == ".pdf":
+            import fitz
+
+            parts: List[str] = []
+            with fitz.open(str(path)) as doc:
+                for page in doc:
+                    text = page.get_text("text").strip()
+                    if text:
+                        parts.append(text)
+            return "\n".join(parts) or None
+        if ext in (".pptx", ".ppt"):
+            import pptx
+
+            parts = []
+            presentation = pptx.Presentation(str(path))
+            for slide in presentation.slides:
+                slide_parts: List[str] = []
+                for shape in slide.shapes:
+                    if getattr(shape, "has_table", False) and shape.has_table:
+                        for row in shape.table.rows:
+                            slide_parts.extend(cell.text for cell in row.cells if cell.text)
+                    elif getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+                        if shape.text_frame.text.strip():
+                            slide_parts.append(shape.text_frame.text)
+                if slide.has_notes_slide and slide.notes_slide.notes_text_frame:
+                    notes = slide.notes_slide.notes_text_frame.text.strip()
+                    if notes:
+                        slide_parts.append(notes)
+                if slide_parts:
+                    parts.append("\n".join(slide_parts))
+            return "\n".join(parts) or None
+        if ext in (".docx", ".doc"):
+            import docx
+
+            document = docx.Document(str(path))
+            return "\n".join(p.text for p in document.paragraphs if p.text.strip()) or None
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("gagal kumpulkan teks asli %s: %s", path.name, exc)
+    return None
 
 # Setup sys.path agar modul internal dapat diimpor mulus
 ENGINE_DIR = Path(__file__).resolve().parent
@@ -54,6 +102,7 @@ class UniversalDocumentExtractor:
         Mengekstrak dokumen secara otomatis, lossless, dan berpresisi tinggi.
         """
         raw_result: Dict[str, Any] = {}
+        native_source = self.doc_path
         detected_format = self.extension.upper().lstrip(".")
         is_scanned = False
         has_red_text = False
@@ -93,6 +142,7 @@ class UniversalDocumentExtractor:
                     detected_format = "Microsoft Word Legacy (DOC → DOCX)"
                     legacy_workdir = LegacyConverter.make_workdir()
                     docx_source = str(LegacyConverter.convert(docx_source, legacy_workdir))
+                    native_source = Path(docx_source)
                 docx_adapter = DOCXAdapter(docx_source)
                 opened_adapters.append(docx_adapter)
                 raw_result = docx_adapter.extract()
@@ -105,6 +155,7 @@ class UniversalDocumentExtractor:
                     detected_format = "Presentasi Paparan Legacy (PPT → PPTX)"
                     legacy_workdir = LegacyConverter.make_workdir()
                     pptx_source = str(LegacyConverter.convert(pptx_source, legacy_workdir))
+                    native_source = Path(pptx_source)
                 pptx_adapter = PPTXAdapter(pptx_source)
                 opened_adapters.append(pptx_adapter)
                 raw_result = pptx_adapter.extract()
@@ -162,6 +213,7 @@ class UniversalDocumentExtractor:
             "jumlah_tabel": table_count,
             "memuat_teks_merah_norma_baru": has_red_text,
             "is_scanned_raster": is_scanned,
+            "halaman_gambar_tanpa_teks": raw_result.get("image_only_pages", []),
         }
 
         if relasi_berkas:
@@ -176,8 +228,15 @@ class UniversalDocumentExtractor:
         ).strip()
         draft_document = f"---\n{draft_frontmatter}\n---\n\n{extracted_body}\n"
 
-        # Tahap 6: Eksekusi Gate Kualitas Forensik
-        audit_result = ForensicQualityGate.audit_markdown_content(draft_document)
+        # Tahap 6: Eksekusi Gate Kualitas Forensik — dengan teks asli sumber dan path berkas,
+        # sehingga verbatim_retention/entity_completeness/column_inventory benar-benar diukur
+        # (sebelumnya tanpa original_raw_text, 3 metrik itu otomatis bernilai 100).
+        native_text = _native_text(native_source)
+        audit_result = ForensicQualityGate.audit_markdown_content(
+            draft_document,
+            original_raw_text=native_text,
+            source_path=str(self.doc_path),
+        )
 
         # Sematkan hasil audit ke frontmatter resmi
         frontmatter_dict["quality_gate_status"] = "PASSED" if audit_result["is_pass"] else "REMEDIATION_NEEDED"

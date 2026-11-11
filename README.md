@@ -88,6 +88,26 @@ Setiap AI Agent yang bekerja di repositori ini **WAJIB** mengikuti:
 
 ---
 
+## 🗂️ Indeks Produk Hukum GDrive (MAF/MCP)
+
+Pipeline sinkronisasi indeks peraturan/kebijakan dari Google Drive ke
+`workspace/Gdrive-sync/dokumentasi-produk-hukum-kebijakan/README.md`.
+
+- **Generator**: `build_index_readme.py` — ekstraksi PyMuPDF, fallback RunPod OCR untuk scan, validasi nomor/judul, render blok indeks idempoten.
+- **Wrapper MCP/MAF**: `scripts/run_gdrive_index.py` (wajib; berada di allowlist `scripts/`).
+- **Profil MAF**: `gdrive-index` (`core/agent-framework/mcp_registry.py`) via `MAFCodeAgent(profile="gdrive-index")` atau `bidirectional_server.py --agent gdrive`.
+- **Skill**: `.commandcode/skills/gdrive-index/SKILL.md` (mirror `.agents/skills/gdrive-index`).
+
+```bash
+python3 scripts/run_gdrive_index.py --year 2026 --dry-run
+python3 scripts/run_gdrive_index.py --year 2026
+```
+
+Via MCP: `script_pipeline_run(script_path="/home/aseps/MCP/scripts/run_gdrive_index.py", args='["--year","2026"]')`.
+Baseline 2026: 16 dokumen, 0 `needs_review`, 1 TOR dikecualikan. Verifikasi tree tetap utuh, marker `BEGIN:INDEX`/`END:INDEX` tepat satu pasang, dan laporan di `storage/reports/`.
+
+---
+
 ## 🌐 Kanal Publik (Public Surface)
 
 Semua materi yang tampil ke pihak luar ("keluar") berada di satu tempat: **[`public/`](./public/)**.

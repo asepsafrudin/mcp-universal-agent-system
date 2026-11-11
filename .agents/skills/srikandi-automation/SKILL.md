@@ -26,10 +26,10 @@ Login Srikandi memiliki rintangan berupa CAPTCHA visual berbasis `<canvas>` dan 
 ### Alur Login Otomatis (`login_headless`)
 1. **Navigasi & Rendering Wait**: Menggunakan `wait_until="networkidle"` dan `page.wait_for_selector('input[type="text"]')` untuk memastikan form React termuat.
 2. **Kredensial dari .env**: Username dan Password diam-diam ditarik dari `/home/aseps/MCP/config/env/.env.integrations` (`SRIKANDI_USER`, `SRIKANDI_PASS`).
-3. **AI OCR CAPTCHA (EasyOCR)**:
-   - Skrip mengekstrak elemen `<canvas>` menjadi Base64 string menggunakan `evaluate()`.
-   - Data Base64 didekode menjadi array NumPy untuk dibaca OpenCV (`cv2.imdecode`).
-   - `easyocr.Reader` dengan `allowlist` alfanumerik digunakan untuk mendeteksi string CAPTCHA.
+3. **AI OCR CAPTCHA (Universal Singleton `browser_solve_captcha` / `core.browser.captcha_solver`)**:
+   - Skrip mengekstrak elemen `<canvas>` menjadi Base64 string dengan injeksi background putih `#FFFFFF`.
+   - Modul universal `solve_text_captcha` memproses gambar menggunakan `EasyOCR` instance singleton (< 50ms) dengan `allowlist` alfanumerik.
+   - Tool MCP `browser_solve_captcha` juga tersedia di registry runtime untuk dipanggil oleh agen lain.
 4. **Retry Loop (Attempt 1-3)**: Jika pembacaan OCR meleset atau login ditolak, skrip otomatis melakukan _refresh_ halaman (untuk mereset CAPTCHA) hingga 3 kali percobaan sebelum melempar _error_.
 
 ### Fallback: Interactive Seed
@@ -99,6 +99,17 @@ conn.row_factory = sqlite3.Row
 rows = conn.execute('SELECT nomor_naskah, tanggal_naskah, pengirim, perihal FROM srikandi_surat ORDER BY id DESC LIMIT 5').fetchall()
 print(json.dumps([dict(r) for r in rows], indent=2))
 ```
+
+---
+
+## 6. Protokol Multi-Tenant & Klien Akun Pribadi (Web Chatbot)
+
+Bila ada klien dari antarmuka Web Chatbot yang ingin melakukan crawling surat Srikandi menggunakan akun pribadinya:
+1. **Pemisahan Identitas Profil**: Gunakan `profile_id` spesifik klien (contoh: `client_{user_id}`). Jangan pernah menimpa profil `default`.
+2. **Prioritaskan Session Injection**: Sarankan klien mengunggah file token/sesi (`session_{client_id}.json`) untuk menghindari penyerahan password langsung di kolom obrolan.
+3. **Auto-Login Headless**: Jika klien memberikan kredensial via form terproteksi, daftarkan profil via `srikandi_auth_manager.save_profile()` dan validasi dengan `srikandi_check_session(profile_id=client_id)`.
+4. **Isolasi Berkas & Data**: Arahkan unduhan lampiran ke `storage/documents/srikandi/clients/{client_id}/` dan isolasi entri database dengan `owner_profile_id`.
+5. **Pembersihan Sesi**: Berikan opsi penghapusan sesi setelah sesi obrolan berakhir guna melindungi kerahasiaan akun ASN.
 
 ---
 *(Dokumentasi ini otomatis dipandu setiap kali agen dipanggil untuk mengawasi integrasi Srikandi).*

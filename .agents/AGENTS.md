@@ -266,7 +266,7 @@ Agen **WAJIB** mengenali bahwa workspace ini ditenagai oleh **Hub MCP Unified** 
   - *Manipulasi Dokumen*: Gunakan suite `tools/office/` (42 tools DOCX, XLSX, PDF, PPTX, dan Jinja template).
   - *Analisis Yuridis/Regulasi*: Gunakan `tools/legal_tools.py` (16+ tools: 6 Dimensi BPHN & 7 Pilar DIM v2.0).
   - *Riset & Web*: Gunakan `tools/research_tools.py` (`vane_search`, `vane_deep_research`, `vane_legal_search`, `vane_gap_fill`, `vane_7pillars_analyze`).
-  - *Persuratan Srikandi*: Gunakan `tools/browser/srikandi_tools.py` (list profile, fetch surat, download, DB sync).
+  - *Persuratan Srikandi & Browser*: Gunakan `tools/browser/srikandi_tools.py` (list profile, fetch surat, download, DB sync) dan `browser_solve_captcha` (`core/browser/captcha_solver.py`) untuk pemecahan CAPTCHA universal instan (< 50ms).
   - *Vision & Media*: Gunakan `tools/media/` dan `tools/vision_queries.py`.
   - *Orkestrasi Coding*: Gunakan `call_ai_orchestrator_sync` / `run_ide_agent` atau OpenHands bridge.
   - *Background/GPU Job*: Gunakan suite `integrations/runpod/`.

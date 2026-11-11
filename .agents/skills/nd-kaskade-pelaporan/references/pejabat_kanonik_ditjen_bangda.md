@@ -11,7 +11,7 @@ Dokumen ini menjadi rujukan resmi identitas pejabat dalam penyusunan naskah dina
 * **Pangkat / Golongan Ruang:** `Pembina Utama (IV/e)`
 * **NIP:** `19671229 199303 1 001`
 * **Sebutan Resmi dalam Naskah:**
-  * Header/Yth: `Bapak Dirjen Bina Pembangunan Daerah` / `Direktur Jenderal Bina Pembangunan Daerah`
+  * Header/Yth: `Dirjen Bina Pembangunan Daerah` / `Direktur Jenderal Bina Pembangunan Daerah`
   * Tanda Tangan Surat Dinas (Tingkat Dirjen ke Sekjen / Menteri):
     ```text
     Direktur Jenderal
@@ -28,7 +28,7 @@ Dokumen ini menjadi rujukan resmi identitas pejabat dalam penyusunan naskah dina
 * **Pangkat / Golongan Ruang:** `Pembina Utama Madya (IV/d)`
 * **NIP:** `19700920 199101 1 001`
 * **Sebutan Resmi dalam Naskah:**
-  * Header/Yth: `Bapak Sekretaris Ditjen Bina Pembangunan Daerah` / `Sekretaris Ditjen Bina Pembangunan Daerah`
+  * Header/Yth: `Sekretaris Ditjen Bina Pembangunan Daerah` / `Sekretaris Ditjen Bina Pembangunan Daerah`
   * Tanda Tangan:
     ```text
     Sekretaris Ditjen Bina Pembangunan Daerah,
@@ -65,7 +65,7 @@ Dokumen ini menjadi rujukan resmi identitas pejabat dalam penyusunan naskah dina
 ### A. Menteri Dalam Negeri
 * **Nama Lengkap:** `Jenderal Polisi (Purn.) Prof. Drs. H. Muhammad Tito Karnavian, M.A., Ph.D.`
 * **Sebutan dalam Naskah:**
-  * Tembusan: `Bapak Menteri Dalam Negeri (sebagai laporan)`
+  * Tembusan: `Menteri Dalam Negeri (sebagai laporan)`
 
 ### B. Sekretaris Jenderal Kemendagri
 * **Nama Lengkap:** `Komjen Pol Drs. Tomsi Tohir, M.Si`

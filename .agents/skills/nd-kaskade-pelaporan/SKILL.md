@@ -84,8 +84,8 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
 | **Kop Naskah** | Kop Ditjen Bina Bangda | Kop Ditjen Bina Bangda | Kop Ditjen Bina Bangda |
 | **Kode Klasifikasi** | `100.4.4.1/      /PUU` | `100.4.2/      /Set/Bangda` | `100.4/      /Bangda` |
 | **Pejabat Pengirim** | Analis Hukum Ahli Madya | Sekretaris Ditjen | Direktur Jenderal |
-| **Pejabat Tujuan** | Bapak Sekretaris Ditjen | Bapak Dirjen Bina Bangda | Yth. Bapak Sekretaris Jenderal |
-| **Tembusan** | `-` | `-` | 1. Bapak Menteri Dalam Negeri (sebagai laporan);<br>2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal). |
+| **Pejabat Tujuan** | Sekretaris Ditjen | Dirjen Bina Bangda | Yth. Sekretaris Jenderal |
+| **Tembusan** | `-` | `-` | 1. Menteri Dalam Negeri (sebagai laporan);<br>2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal). |
 | **Sifat Surat** | Segera / Sangat Segera | Segera / Sangat Segera | Biasa |
 | **Lampiran** | Satu berkas | Satu berkas | Satu berkas |
 | **Paragraf Pembuka** | Rujukan Disposisi Sesditjen atas surat pimpinan/Dirjen | Rujukan Disposisi Dirjen (No. Agenda) atas surat mandat/Biro Hukum | Rujukan Surat Edaran / Surat Permohonan Laporan dari Sekjen/Biro Hukum |
@@ -99,7 +99,7 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
 
 ### A. Tier 1 (ND Koordinator Bagian PUU ke Sesditjen)
 * **Tabel Header (8 Baris $\times$ 3 Kolom Borderless):**
-  * `Yth.` : `Bapak Sekretaris Ditjen Bina Pembangunan Daerah`
+  * `Yth.` : `Sekretaris Ditjen Bina Pembangunan Daerah`
   * `Dari` : `Analis Hukum Ahli Madya`
   * `Tembusan` : `-`
   * `Tanggal` : `[Tanggal Naskah]`
@@ -108,17 +108,17 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
   * `Lampiran` : `Satu berkas`
   * `Hal` : **Penyampaian Laporan Hasil Penelusuran dan Konsep Nota Dinas Sekretaris Ditjen kepada Direktur Jenderal perihal ...**
 * **Paragraf Pembuka:**
-  *"Menindaklanjuti lembar disposisi Bapak Sekretaris Ditjen tanggal ... (Nomor Agenda: ...) atas arahan disposisi Bapak Direktur Jenderal ..., dengan hormat kami laporkan hal-hal sebagai berikut:"*
+  *"Menindaklanjuti lembar disposisi Sekretaris Ditjen tanggal ... (Nomor Agenda: ...) atas arahan disposisi Direktur Jenderal ..., dengan hormat kami laporkan hal-hal sebagai berikut:"*
 * **Batang Tubuh:**
   Menyajikan rincian proses teknis penelusuran arsip, digitalisasi berkas, pengecekan keabsahan tanda tangan, dan rekapitulasi data.
 * **Permohonan Perkenan:**
-  *"Berkenan dengan hal tersebut, bersama ini kami sampaikan konsep Nota Dinas Bapak Sekretaris Ditjen yang ditujukan kepada Bapak Direktur Jenderal untuk mohon perkenan tanda tangan, serta konsep Surat Direktur Jenderal kepada Sekretaris Jenderal untuk paraf koordinasi."*
+  *"Berkenan dengan hal tersebut, bersama ini kami sampaikan konsep Nota Dinas Sekretaris Ditjen yang ditujukan kepada Direktur Jenderal untuk mohon perkenan tanda tangan, serta konsep Surat Direktur Jenderal kepada Sekretaris Jenderal untuk paraf koordinasi."*
 
 ---
 
 ### B. Tier 2 (ND Sesditjen ke Dirjen)
 * **Tabel Header (8 Baris $\times$ 3 Kolom Borderless):**
-  * `Yth.` : `Bapak Dirjen Bina Pembangunan Daerah`
+  * `Yth.` : `Dirjen Bina Pembangunan Daerah`
   * `Dari` : `Sekretaris Ditjen Bina Pembangunan Daerah`
   * `Tembusan` : `-`
   * `Tanggal` : `[Tanggal Naskah]`
@@ -127,11 +127,11 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
   * `Lampiran` : `Satu berkas`
   * `Hal` : **Penyampaian Laporan Inventarisasi Produk Hukum/Kebijakan Pejabat Pimpinan Tinggi Madya dan Konsep Surat Direktur Jenderal kepada Sekretaris Jenderal Kementerian Dalam Negeri**
 * **Paragraf Pembuka:**
-  *"Menindaklanjuti arahan Disposisi Bapak Direktur Jenderal tanggal ... (Nomor Agenda: .../L) atas Surat Kepala Biro Hukum Kementerian Dalam Negeri Nomor ... perihal ..., dengan hormat dilaporkan kepada Bapak Dirjen beberapa hal sebagai berikut:"*
+  *"Menindaklanjuti arahan Disposisi Direktur Jenderal tanggal ... (Nomor Agenda: .../L) atas Surat Kepala Biro Hukum Kementerian Dalam Negeri Nomor ... perihal ..., dengan hormat dilaporkan kepada Dirjen beberapa hal sebagai berikut:"*
 * **Batang Tubuh (Prinsip Wewenang Kelembagaan):**
   *"Sekretariat Direktorat Jenderal telah melakukan inventarisasi dan penataan terhadap seluruh produk hukum dan dokumen kebijakan yang diterbitkan oleh Pejabat Pimpinan Tinggi Madya di lingkungan Ditjen Bina Bangda kurun waktu ... s.d. ..., dengan ringkasan sebagai berikut: ..."*
 * **Permohonan Perkenan:**
-  *"Berkenaan dengan hal tersebut, terlampir kami sampaikan Konsep Surat Direktur Jenderal Bina Pembangunan Daerah yang ditujukan kepada Sekretaris Jenderal Kementerian Dalam Negeri perihal Laporan Inventarisasi Produk Hukum dan Kebijakan Pejabat Pimpinan Tinggi Madya beserta matriks lampirannya, untuk mohon perkenan Bapak Dirjen menandatangani."*
+  *"Berkenaan dengan hal tersebut, terlampir kami sampaikan Konsep Surat Direktur Jenderal Bina Pembangunan Daerah yang ditujukan kepada Sekretaris Jenderal Kementerian Dalam Negeri perihal Laporan Inventarisasi Produk Hukum dan Kebijakan Pejabat Pimpinan Tinggi Madya beserta matriks lampirannya, untuk mohon perkenan Dirjen menandatangani."*
 
 ---
 
@@ -141,16 +141,16 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
   * Baris 1: `Sifat` | `:` | `Biasa` | *(kosong)*
   * Baris 2: `Lampiran` | `:` | `Satu berkas` | *(kosong)*
   * Baris 3: `Hal` | `:` | *(Merge Col 2 & 3)*: **Penyampaian Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda**
-  * Baris 4: *(Merge Col 0, 1, 2)*: `Yth. Bapak Sekretaris Jenderal` | *(kosong)*
+  * Baris 4: *(Merge Col 0, 1, 2)*: `Yth. Sekretaris Jenderal` | *(kosong)*
 * **Paragraf Pembuka:**
   *"Sehubungan dengan Surat Edaran Menteri Dalam Negeri Nomor 100.4/8038/SJ tanggal 15 Oktober 2026 perihal Tertib Pembentukan Peraturan Menteri Dalam Negeri, Keputusan Menteri Dalam Negeri, Surat Edaran Menteri Dalam Negeri, dan Naskah Dinas Lainnya di Lingkungan Kementerian Dalam Negeri serta Surat Kepala Biro Hukum Nomor 100.4/8365/SJ tanggal 20 Oktober 2026 hal dimaksud, dengan hormat dilaporkan beberapa hal sebagai berikut:"*
 * **Batang Tubuh (Pola Butir Terindentasi Baku):**
   * **Butir 1:** *"Direktorat Jenderal Bina Pembangunan Daerah berkomitmen penuh menegakkan tertib tata naskah dinas dan standardisasi bentuk produk hukum sesuai ketentuan Permendagri Nomor 1 Tahun 2023, serta telah melakukan penelusuran, inventarisasi, dan penataan menyeluruh terhadap seluruh dokumen kebijakan dan produk hukum yang diterbitkan oleh Pejabat Pimpinan Tinggi Madya kurun waktu tahun 2020 sampai dengan tahun 2026."*
   * **Butir 2:** *"Hasil inventarisasi sebagaimana dimaksud pada angka 1 (satu), telah diidentifikasi dan diverifikasi keabsahannya sebanyak 55 (lima puluh lima) dokumen kebijakan yang telah tertata ke dalam pangkalan data naskah dinas Ditjen Bina Pembangunan Daerah, dengan rincian: Tahun 2026 (34 dokumen), Tahun 2025 (1 dokumen), Tahun 2022 (2 dokumen), Tahun 2021 (2 dokumen), dan Tahun 2020 (16 dokumen)."*
 * **Paragraf Penghubung:**
-  *"Berkenaan dengan hal tersebut, apabila Bapak Sekretaris Jenderal tidak berpendapat lain, terlampir disampaikan Laporan Inventarisasi dan Matriks Rekapitulasi 55 Berkas Produk Hukum/Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda untuk menjadi periksa."*
+  *"Berkenaan dengan hal tersebut, apabila Sekretaris Jenderal tidak berpendapat lain, terlampir disampaikan Laporan Inventarisasi dan Matriks Rekapitulasi 55 Berkas Produk Hukum/Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda untuk menjadi periksa."*
 * **Paragraf Penutup:**
-  *"Demikian dilaporkan dan mohon arahan Bapak Sekretaris Jenderal lebih lanjut."*
+  *"Demikian dilaporkan dan mohon arahan Sekretaris Jenderal lebih lanjut."*
 * **Blok Tanda Tangan Dirjen (Halaman 1):**
   * Posisi: Indentasi kiri $3.8\text{ inci}$ ($273.6\text{ pt}$ / $5472\text{ dxa}$), rata kiri.
   * Jabatan: `Direktur Jenderal\nBina Pembangunan Daerah,` (Regular / Tidak Bold).
@@ -158,7 +158,7 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
   * Nama: `Dr. Ir. Restuardy Daud, M.Sc.` (Regular / Tidak Bold, TANPA `, CGRE`, TANPA pangkat, TANPA NIP).
 * **Tembusan Resmi (Halaman 1):**
   * `Tembusan:` (Bold, Arial 10 pt)
-  * `1. Bapak Menteri Dalam Negeri (sebagai laporan);` (Indent kiri 12 pt)
+  * `1. Menteri Dalam Negeri (sebagai laporan);` (Indent kiri 12 pt)
   * `2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal).` (Indent kiri 12 pt)
 * **Lampiran Matriks Rekapitulasi (Halaman 2 s.d. 6):**
   * Skema: **5 Kolom** (`No.`, `Nomor Naskah`, `Tanggal`, `Perihal Kebijakan`, `Tautan`).
@@ -176,3 +176,11 @@ Untuk mempertahankan keutuhan kop surat vektor dan format tabel borderless, guna
 3. **Penyisipan Paragraf:** Tambahkan paragraf batang tubuh dengan style Arial 12pt, 1.15 spacing, justify, dan first-line indent 36pt.
 4. **Penyusunan Tabel Lampiran (Tier 3):** Gunakan tabel bergaris tepi tipis dengan header abu-abu `#F2F2F2` font Arial 10pt.
 5. **Output Path:** Selalu simpan file luaran ke direktori terisolasi: `storage/naskah_dinas_output/`.
+
+
+> **ATURAN WAJIB SAPAAN:** DILARANG menggunakan kata sapaan `"Bapak"`, `"Ibu"`, atau `"Saudara"` baik pada tabel atribut (`Yth.`, `Dari`, `Tembusan`) maupun di seluruh batang tubuh dan penutup Nota Dinas/Surat Dinas. Gunakan langsung nama jabatan secara lugas.
+>
+> **PRINSIP PROGRESI SUBSTANSI ANTAR-TIER (ANTI-DUPLIKASI):**
+> DILARANG menyalin ulang (*copy-paste* identik) butir latar belakang teknis dari Nota Dinas unit pengusul ke Tier 1 dan Tier 2. Setiap tier wajib memiliki kemajuan logika substansi (*progressive value-add*):
+> - **Tier 1 (`Analis Hukum Ahli Madya` $\to$ `Sekretaris Ditjen`)**: Memaparkan **hasil telaah hukum dan verifikasi *legal drafting*** atas disposisi pimpinan (ketepatan dasar pengusulan, struktur konsiderans *Menimbang*/*Mengingat*, rumusan batang tubuh diktum/pasal, keselarasan lampiran/notasi, serta pendelegasian kewenangan penandatanganan).
+> - **Tier 2 (`Sekretaris Ditjen` $\to$ `Direktur Jenderal`)**: Memaparkan **ringkasan eksekutif kebijakan dan *Quality Assurance* kelembagaan Sekretariat Ditjen** (urgensi strategis & cakupan penetapan, pokok-pokok muatan pengaturan produk hukum, serta pernyataan bahwa naskah telah dicermati/diharmonisasi bersama unit pengusul dan dibubuhkan paraf koordinasi).

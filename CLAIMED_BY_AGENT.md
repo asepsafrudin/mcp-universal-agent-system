@@ -1,12 +1,10 @@
-# Task Claim: TASK-203 — MCP Core Hardening & Dual-Track Persona
+# Task Claim: Antigravity Stability & Workspace Hygiene Audit
 
 - **Agent**: Antigravity / Gemini
 - **Task**:
-  1. ProcessGuard anti-hang & anti-deadlock subprocess runner.
-  2. DependencyChecker preflight OS dependencies (LibreOffice, OCR).
-  3. TokenBudgetSlicer token-aware text and table pagination.
-  4. Promosi document_quality_gate ke core MCP Unified.
-  5. Pengesahan Protokol 16 (.agents/rules/micro_precision_engineering.md).
-- **Status**: ✅ COMPLETED (33 pytest passed 100%)
-- **Timestamp**: 2026-10-16 09:29 (Local)
-
+  1. Investigasi & mitigasi crash Antigravity (penambahan files.watcherExclude di .vscode/settings.json).
+  2. Penghentian crash loop service systemd (gemini-mcp & dashtu-tunnel).
+  3. Pembersihan cache skema legacy Antigravity (~/.gemini/antigravity/mcp/).
+  4. Penertiban higiene direktori storage/ sesuai prinsip Code is Code, Data is Storage.
+- **Status**: ✅ IN_PROGRESS / STABILIZED
+- **Timestamp**: 2026-11-06 18:39 (WIB)

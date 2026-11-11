@@ -169,6 +169,7 @@ class PDFVectorAdapter:
         current_table_rows: List[List[str]] = []
         current_table_headers: List[str] = []
         accumulated_markdown: List[str] = []
+        image_only_pages: List[int] = []
 
         for page_idx, page in enumerate(self.doc):
             page_num = page_idx + 1
@@ -196,6 +197,18 @@ class PDFVectorAdapter:
                     if self._is_running_margin_block(block, page_height):
                         continue  # header/footer berjalan pada halaman bertabel
                 elements.append(("text", bbox[1], block))
+
+            # Penanda batas halaman + deteksi halaman yang hanya berisi gambar.
+            # Halaman tanpa teks/tabel tidak diberi penanda; halaman bergambar dicatat agar
+            # kehilangan konten tidak bersifat diam-diam (perlu OCR/vision).
+            if not elements:
+                if page.get_images(full=True):
+                    image_only_pages.append(page_num)
+                    accumulated_markdown.append(
+                        f"\n*[Halaman {page_num} berupa gambar tanpa layer teks — perlu OCR/vision]*"
+                    )
+                continue
+            accumulated_markdown.append(f"\n<!-- halaman {page_num} -->")
 
             # Urutan baca vertikal; tabel diprioritaskan bila y0 sama
             elements.sort(key=lambda e: (e[1], 0 if e[0] == "table" else 1))
@@ -261,4 +274,5 @@ class PDFVectorAdapter:
             "table_count": len(all_tables_extracted),
             "markdown_content": final_markdown,
             "pages_summary": pages_content,
+            "image_only_pages": image_only_pages,
         }
