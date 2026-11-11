@@ -323,24 +323,27 @@ Dalam merangkum hasil pencarian web dan menyusun analisis yuridis, seluruh agen 
 
 *Versi Aturan: 2.9 | Diperbarui Sejak: 2026-10-01 (TASK-155: Integrasi Vane Agentic Search Engine v2, 7 Pilar DIM v2.0 & MemForge Native)*
 
-## 👁️ 13. Protokol Analisis Visi & OCR (RunPod Default & Multi-Tier Resiliency) — Wajib
+## 👁️ 13. Protokol Analisis Visi & OCR (Cost-Optimized Multi-Tier & RunPod Last-Resort Fallback) — Wajib
 
-Mulai sekarang, untuk setiap permintaan analisis gambar, ekstraksi teks, pembacaan dokumen, atau OCR di *workspace* ini, seluruh AI Agent **WAJIB** menjadikan **RunPod OCR** (`runpod_ocr_process`, `runpod_process_heavy_document`, atau `runpod_vllm_vision_process`) sebagai metode default Cloud-First dengan rantai ketahanan (*multi-tier resiliency chain*) terverifikasi berikut:
+Mulai sekarang, untuk setiap permintaan analisis gambar, ekstraksi teks, pembacaan dokumen, atau OCR di *workspace* ini, seluruh AI Agent **WAJIB** mematuhi arsitektur **Cost-Optimized Multi-Tier (Hemat Biaya)** di mana **RunPod Serverless GPU diposisikan sebagai Fallback Terakhir (Tier 3)**:
 
-1. **Efisiensi Cloud-First**: DILARANG keras memuat model penglihatan VLM lokal (seperti `llava:latest` pada Ollama CPU lokal) untuk tugas produksi berat guna mencegah kelebihan beban CPU/Memori lokal (~2,5 menit/gambar di CPU), kecuali jika secara eksplisit diminta oleh pengguna untuk *fallback* 100% *offline*.
-2. **Kesesuaian Endpoint & Multi-Key**:
-   - `RUNPOD_OCR_ENDPOINT_ID` (`s1dfdtqol2p7ix`, `RUNPOD_API_KEY`) untuk OCR dokumen standar & *heavy document chunking*.
-   - `RUNPOD_VLLM_VISION_ENDPOINT_ID` (`qi2tml56v6cf1p`, `RUNPOD_VLLM_API_KEY` di `.env.cloud`) untuk ekstraksi VLM (`qwen/qwen2.5-vl-7b-instruct`).
-3. **Hierarki Ketahanan 4-Tier (Verified Resiliency Chain)**:
-   - **Tier 0 — Lossless Digital Native (Tanpa GPU/OCR)**: Gunakan `PyMuPDF` (`fitz`) + `pdfplumber`, `OpenDataLoader PDF` (`extract_pdf_opendataloader` Java engine), `wordcraft-cli` (`storage/bin/wordcraft-cli`), serta `python-docx`/`openpyxl`/`python-pptx` untuk PDF/dokumen digital asli.
-   - **Tier 1 — Cloud GPU Primary (RunPod Serverless)**: Gunakan `runpod_ocr_process` / `runpod_process_heavy_document` (`s1dfdtqol2p7ix`) atau `runpod_vllm_vision_process` (`qi2tml56v6cf1p`).
-   - **Tier 2 — Cloud Multimodal & Vision Failover (Otomatis)**: Jika worker GPU RunPod vLLM mengalami *throttling* (`throttled > 0, ready == 0`) atau timeout, `VLLMVisionProcessor` dan `OCREngine` otomatis melakukan *failover* ke **OpenRouter Multimodal Vision (`google/gemini-2.5-flash`)** dan **Google Cloud Vision API** (`services/ocr/service.py`, kredensial `sa-new-mcp-unified.json`).
-   - **Tier 3 — Local Specialized & Daemon Fallback**:
-     - **Mindee `docTR`**: Daemon HTTP lokal `http://127.0.0.1:8090/extract` (`doctr-ocr.service`) dengan *automatic in-process fallback* ke `python-doctr` (`doctr.models.ocr_predictor`).
-     - **EasyOCR Singleton**: Khusus untuk pemecahan CAPTCHA (`core/browser/captcha_solver.py`, warm latency < 90ms).
-     - **Tesseract 5.3.4 (`ind`+`eng`+`osd`)**: Khusus untuk deteksi orientasi/rotasi halaman (`--psm 0`) dan fallback teks cepat.
+1. **Hierarki Eksekusi 4-Tier (Urutan Prioritas Wajib)**:
+   - **Tier 0 — Lossless Digital Native (Rp 0 / Instan < 0,5 dtk)**:
+     Gunakan `PyMuPDF` (`fitz`) + `pdfplumber`, `OpenDataLoader PDF` (`extract_pdf_opendataloader` Java engine), `wordcraft-cli` (`storage/bin/wordcraft-cli`), serta `python-docx`/`openpyxl`/`python-pptx` untuk PDF/dokumen digital asli.
+   - **Tier 1 — Cloud API Hemat Biaya & Cepat (Primary untuk Dokumen Scan & VLM)**:
+     - **OCR Dokumen Scan Cetak (`~4.9 dtk`)**: Gunakan **Google Cloud Vision API** (`services/ocr/service.py`, kredensial `sa-new-mcp-unified.json` — gratis 1.000 hal/bln, Rp 0 biaya idle).
+     - **Analisis Visi, Tulisan Tangan Disposisi & Tabel Kompleks (`~2.0–3.9 dtk`)**: Gunakan **OpenRouter Multimodal Vision (`google/gemini-2.5-flash`)** (*pay-per-token* ~$0.0004/gambar, Rp 0 biaya idle).
+   - **Tier 2 — Local Specialized & Daemon Fallback (Rp 0 / Offline-Ready)**:
+     - **Mindee `docTR` (`~5.2 dtk`)**: Daemon HTTP lokal `http://127.0.0.1:8090/extract` (`doctr-ocr.service`) dengan *automatic in-process fallback* ke `python-doctr` (`doctr.models.ocr_predictor`).
+     - **EasyOCR Singleton (`~84 ms`)**: Khusus pemecahan CAPTCHA Srikandi (`core/browser/captcha_solver.py`).
+     - **Tesseract 5.3.4 (`ind`+`eng`+`osd`, `~319 ms`)**: Khusus deteksi orientasi/rotasi halaman (`--psm 0`) dan fallback teks cepat.
+   - **Tier 3 — RunPod Serverless GPU (Fallback Terakhir / Burst On-Demand)**:
+     - `RUNPOD_OCR_ENDPOINT_ID` (`s1dfdtqol2p7ix`) dan `RUNPOD_VLLM_VISION_ENDPOINT_ID` (`qi2tml56v6cf1p`) **HANYA** dipanggil otomatis apabila Tier 1 & Tier 2 gagal, atau jika diaktifkan secara eksplisit melalui `RUNPOD_FORCE_PRIMARY=1` / parameter `endpoint_id` untuk beban *batch* darurat.
+2. **Larangan VLM CPU Lokal & Pengendalian Biaya GPU**:
+   - **DILARANG** memuat VLM berat di CPU lokal (`llava:latest` pada Ollama lokal memakan ~2,5 menit/gambar di CPU).
+   - Pada dashboard RunPod Serverless, pastikan `Min Workers (Active Workers) = 0` agar tidak ada tagihan GPU berjalan saat idle.
 
-*Versi Aturan: 3.1 | Diperbarui Sejak: 2026-11-11 (Verifikasi & Mitigasi Multi-Tier Vision/OCR Engine)*
+*Versi Aturan: 3.2 | Diperbarui Sejak: 2026-11-11 (Arsitektur Cost-Optimized Multi-Tier Vision/OCR dengan RunPod sebagai Fallback Terakhir)*
 
 ## 🧩 14. Protokol Pembuatan Agent Skill (Open Standard) — Wajib Rujuk
 
