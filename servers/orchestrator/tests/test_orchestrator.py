@@ -1,0 +1,275 @@
+"""
+Tests for the Orchestrator Server (TASK-143 fail-fast + multi-server execution).
+
+These tests run WITHOUT any live server: the HTTP layer is patched with
+deterministic stubs. What they guard is the *behaviour contract*:
+
+  * planning must fail loudly when the Decision Server is unreachable
+  * execution must record every attempt (no silent partial failures)
+  * retries + fallback chain must behave as specified
+  * no mock/sleep deception anywhere in the execution path
+"""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from servers.orchestrator import config, executor
+from servers.orchestrator.client import ServerUnreachable
+
+ORCH_DIR = Path(__file__).resolve().parents[1]
+
+
+def _ok(result=None):
+    """A normalised successful call-tool envelope."""
+    return {
+        "server": "memory", "tool": "memory_save", "ok": True,
+        "data": result or {"success": True}, "error": None,
+        "error_code": None, "http_status": 200,
+    }
+
+
+def _fail(server="memory", code="TOOL_NOT_FOUND", error="nope"):
+    return {
+        "server": server, "tool": "memory_save", "ok": False,
+        "data": None, "error": error, "error_code": code,
+        "http_status": 404,
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Planning (TASK-143: fail-fast, never invent a plan)
+# --------------------------------------------------------------------------- #
+class TestPlanningFailFast:
+    def test_missing_decision_server_raises(self):
+        with patch(
+            "servers.orchestrator.client.route_task",
+            side_effect=ServerUnreachable("decision server unavailable (network_error)"),
+        ):
+            with pytest.raises(ServerUnreachable):
+                executor.build_plan("simpan fakta ini ke memori")
+
+    def test_plan_uses_decision_routing(self):
+        decision = {
+            "routing": {
+                "target_server": "document",
+                "confidence": 0.9,
+                "low_confidence": False,
+                "engine": "ml",
+                "degraded": False,
+            },
+            "suggested_tools": ["ocr_extract_text"],
+            "fallback_chain": [{"server": "document"}, {"server": "core"}],
+            "risk_level": "low",
+            "requires_human_review": False,
+            "priority_band": "P3-low",
+            "review_reasons": [],
+        }
+        with patch("servers.orchestrator.client.route_task", return_value=decision):
+            plan = executor.build_plan("ekstrak teks dari pdf")
+
+        assert plan["success"] is True
+        assert plan["steps"][0]["server"] == "document"
+        assert plan["steps"][0]["tool"] == "ocr_extract_text"
+        assert plan["steps"][0]["fallback_chain"] == ["document", "core"]
+        assert plan["planning_source"] == "decision_server:decision_classify"
+        assert plan["decision"]["confidence"] == 0.9
+
+    def test_plan_without_suggested_tool_is_noted_not_fabricated(self):
+        decision = {
+            "routing": {"target_server": "core", "confidence": 0.5},
+            "suggested_tools": [],
+            "fallback_chain": [{"server": "core"}],
+            "risk_level": "medium",
+            "requires_human_review": True,
+            "priority_band": "P2-normal",
+            "review_reasons": ["router confidence below threshold"],
+        }
+        with patch("servers.orchestrator.client.route_task", return_value=decision):
+            plan = executor.build_plan("sesuatu yang ambigu")
+
+        assert plan["steps"] == []
+        assert any("no tool suggested" in n for n in plan["notes"])
+
+
+# --------------------------------------------------------------------------- #
+# Execution: retries, fallback, full transparency of attempts
+# --------------------------------------------------------------------------- #
+class TestExecution:
+    def test_success_on_first_try(self):
+        with patch("servers.orchestrator.client.call_tool", return_value=_ok()):
+            result = executor.execute_step(
+                {"id": "s1", "server": "memory", "tool": "memory_save",
+                 "payload": {}, "fallback_chain": ["memory"]}
+            )
+        assert result["ok"] is True
+        assert result["used_fallback"] is False
+        assert len(result["attempts"]) == 1
+
+    def test_tool_not_found_does_not_waste_retries(self):
+        calls = []
+
+        def fake(server, tool, payload):
+            calls.append(server)
+            return _fail(server=server)
+
+        with patch("servers.orchestrator.client.call_tool", side_effect=fake):
+            result = executor.execute_step(
+                {"id": "s1", "server": "memory", "tool": "memory_save",
+                 "payload": {}, "fallback_chain": ["memory"]}
+            )
+        assert result["ok"] is False
+        assert result["error_code"] == "EXECUTION_FAILED"
+        assert calls == ["memory"], "a validation error must not be retried"
+
+    def test_retry_then_success(self):
+        results = [_fail(code="network_error"), _ok()]
+        with patch("servers.orchestrator.client.call_tool", side_effect=results):
+            result = executor.execute_step(
+                {"id": "s1", "server": "core", "tool": "list_dir",
+                 "payload": {}, "fallback_chain": ["core"]}
+            )
+        assert result["ok"] is True
+        assert len(result["attempts"]) == 2
+
+    def test_fallback_to_secondary_server(self):
+        # primary always fails, fallback succeeds
+        def fake(server, tool, payload):
+            if server == "document":
+                return _fail(server="document", code="network_error")
+            return _ok(result={"on": server})
+
+        with patch("servers.orchestrator.client.call_tool", side_effect=fake):
+            result = executor.execute_step(
+                {"id": "s1", "server": "document", "tool": "ocr_extract_text",
+                 "payload": {}, "fallback_chain": ["document", "core"]}
+            )
+        assert result["ok"] is True
+        assert result["used_fallback"] is True
+        assert result["server"] == "core"
+        servers = [a["server"] for a in result["attempts"]]
+        assert servers == ["document", "document", "core"]
+
+    def test_all_attempts_recorded_on_total_failure(self):
+        # network errors ARE retried: MAX_RETRIES on primary, then 1 fallback
+        fail = lambda *a, **k: _fail(code="network_error")
+        with patch("servers.orchestrator.client.call_tool", side_effect=fail):
+            result = executor.execute_step(
+                {"id": "s1", "server": "document", "tool": "ocr_extract_text",
+                 "payload": {}, "fallback_chain": ["document", "core"]}
+            )
+        assert result["ok"] is False
+        # MAX_RETRIES attempts on primary + 1 fallback attempt, all recorded
+        assert len(result["attempts"]) == config.MAX_RETRIES + 1
+
+    def test_stop_on_failure_aborts_remaining_steps(self):
+        results = [_fail(), _ok()]
+        with patch("servers.orchestrator.client.call_tool", side_effect=results):
+            out = executor.execute_steps(
+                [
+                    {"id": "a", "server": "core", "tool": "x", "payload": {}, "fallback_chain": ["core"]},
+                    {"id": "b", "server": "core", "tool": "y", "payload": {}, "fallback_chain": ["core"]},
+                ],
+                stop_on_failure=True,
+            )
+        assert out["steps_executed"] == 1
+        assert out["success"] is False
+
+    def test_missing_tool_is_an_explicit_error(self):
+        result = executor.execute_step({"id": "s1", "server": "core", "tool": None})
+        assert result["ok"] is False
+        assert result["error_code"] == "missing_tool"
+
+
+# --------------------------------------------------------------------------- #
+# run_task end-to-end (planning + execution, dependencies mocked)
+# --------------------------------------------------------------------------- #
+class TestRunTask:
+    def test_delegation_success(self):
+        decision = {
+            "routing": {"target_server": "memory", "confidence": 0.88,
+                        "low_confidence": False, "engine": "ml", "degraded": False},
+            "suggested_tools": ["memory_save"],
+            "fallback_chain": [{"server": "memory"}],
+            "risk_level": "low",
+            "requires_human_review": False,
+            "priority_band": "P3-low",
+            "review_reasons": [],
+        }
+        with patch("servers.orchestrator.client.route_task", return_value=decision), \
+             patch("servers.orchestrator.client.call_tool", return_value=_ok()):
+            out = executor.run_task("simpan fakta ini", payload={"key": "k"})
+
+        assert out["success"] is True
+        assert out["execution"]["steps_succeeded"] == 1
+        assert out["plan"]["decision"]["target_server"] == "memory"
+
+    def test_delegation_planning_failure_propagates_as_error_dict(self):
+        with patch(
+            "servers.orchestrator.client.route_task",
+            side_effect=ServerUnreachable("decision down"),
+        ):
+            # run_task wraps build_plan; the ServerUnreachable surfaces to the
+            # caller, who must present it as an explicit failure.
+            with pytest.raises(ServerUnreachable):
+                executor.run_task("simpan fakta ini")
+
+
+# --------------------------------------------------------------------------- #
+# Preflight
+# --------------------------------------------------------------------------- #
+class TestPreflight:
+    def test_report_shape_and_dependency(self):
+        statuses = [
+            {"server": "decision", "reachable": True, "status": "ok"},
+            {"server": "core", "reachable": True, "status": "ok"},
+            {"server": "bridge", "reachable": False, "status": "unreachable"},
+        ]
+        with patch("servers.orchestrator.client.all_status", return_value=statuses):
+            report = executor.preflight()
+        assert report["ok"] is True
+        assert report["hard_dependency"] == "decision"
+        assert report["unreachable_servers"] == ["bridge"]
+        assert "decision" in report["reachable_servers"]
+
+    def test_dependency_down_marks_not_ok(self):
+        statuses = [{"server": "decision", "reachable": False, "status": "unreachable"}]
+        with patch("servers.orchestrator.client.all_status", return_value=statuses):
+            report = executor.preflight()
+        assert report["ok"] is False
+        assert report["hard_dependency_reachable"] is False
+
+
+# --------------------------------------------------------------------------- #
+# Anti-deception guard (TASK-143: fail-fast, no silent fallback)
+# --------------------------------------------------------------------------- #
+class TestNoDeceptivePatterns:
+    def test_no_time_sleep_in_orchestrator(self):
+        offenders = []
+        for path in ORCH_DIR.rglob("*.py"):
+            if path.name.startswith("test_") or path.name == "conftest.py":
+                continue
+            if "time.sleep(" in path.read_text(encoding="utf-8"):
+                offenders.append(str(path.relative_to(ORCH_DIR)))
+        assert not offenders, f"time.sleep found in orchestrator: {offenders}"
+
+    def test_no_mock_result_strings_in_client(self):
+        """The HTTP client must not contain canned success payloads."""
+        source = (ORCH_DIR / "client.py").read_text(encoding="utf-8")
+        assert '"mock"' not in source
+        assert "'mock'" not in source
+
+    def test_unreachable_is_never_reported_as_ok(self):
+        """A server-side failure envelope can never flip ok=True."""
+        env = _fail(code="EXECUTION_FAILED", error="boom")
+        assert env["ok"] is False
+        # executor records what it is given
+        with patch("servers.orchestrator.client.call_tool", return_value=env):
+            result = executor.execute_step(
+                {"id": "s1", "server": "core", "tool": "t", "payload": {},
+                 "fallback_chain": ["core"]}
+            )
+        assert result["ok"] is False
