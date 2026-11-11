@@ -212,6 +212,24 @@ async def wa_webhook(
             content={"status": "doc_cleared", "message": triage_res.get("message")},
         )
 
+    # Kasus B3: Perintah Terlarang Mutlak (Sudo / Invariant Guard)
+    if triage_res.get("action") == "BLOCKED":
+        logger.warning(
+            "[%s] Perintah diblokir untuk user=%s: %s",
+            payload.request_id,
+            payload.user_id,
+            triage_res.get("message"),
+        )
+        await satria_wa_client.send_message(
+            user_id=payload.user_id,
+            message=triage_res.get("message", "Perintah tidak diizinkan oleh kebijakan keamanan."),
+            request_id=payload.request_id,
+        )
+        return JSONResponse(
+            status_code=403,
+            content={"status": "blocked", "message": triage_res.get("message")},
+        )
+
     # Kasus C: Pengguna Mengonfirmasi Pilihan Tertunda (Misal memilih 1..4)
     if triage_res.get("action") == "CONFIRMED":
         logger.info(

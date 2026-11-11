@@ -469,6 +469,22 @@ class WhatsAppDecisionGuard:
                 "note": "JEV bridge tidak tersedia, fallback direct",
             }
 
+        lower_msg = clean_msg.lower()
+
+        # Invariant #4: Larangan mutlak sudo di seluruh pohon workspace
+        sudo_pattern = r"(^|\s)(sudo)(\s|$)"
+        if re.search(sudo_pattern, lower_msg):
+            logger.warning("[DecisionGuard] 🚨 Upaya eksekusi sudo terdeteksi untuk user=%s: %s", user_id, clean_msg)
+            return {
+                "action": "BLOCKED",
+                "message": (
+                    "⛔ Akses Ditolak: Perintah 'sudo' dilarang demi keamanan sistem (Invariant #4). "
+                    "Operasi administratif wajib dijalankan langsung oleh personel berwenang di terminal lokal."
+                ),
+                "risk_level": "critical",
+                "resolved": True,
+            }
+
         hitl = decision_hitl_choice(clean_msg)
         if not hitl.get("success"):
             return {
@@ -482,7 +498,57 @@ class WhatsAppDecisionGuard:
         matrix = hitl.get("decision_matrix", [])
         risk_level = hitl.get("risk_level", "low")
 
-        # Jika butuh konfirmasi (ambigu / risiko kritis / keyakinan rendah)
+        # Invariant #1: Aksi destruktif basis data atau filesystem wajib rem darurat 2-langkah
+        destructive_patterns = (
+            "drop table", "truncate", "delete from", "hapus seluruh", "hapus semua",
+            "drop database", "rm -rf", "format disk", "reset db", "bersihkan tabel",
+        )
+        if any(dp in lower_msg for dp in destructive_patterns):
+            risk_level = "critical"
+            requires_hitl = True
+            logger.warning("[DecisionGuard] ⚠️ Aksi destruktif terdeteksi: %s (risk set to critical)", clean_msg)
+
+        # Deteksi Pertanyaan Informatif / Riset Regulasi (Read-Only)
+        action_imperatives = (
+            "proses", "jalankan", "eksekusi", "ingest", "sinkronkan", "sinkron",
+            "update", "ubah", "tulis", "tambah", "impor", "ekspor", "kirim"
+        )
+        is_action_imperative = any(lower_msg.startswith(act) for act in action_imperatives)
+
+        informational_starters = (
+            "siapa", "kapan", "apakah", "bagaimana", "apa", "jelaskan", "sebutkan",
+            "uraikan", "tolong telaah", "telaah", "cek apakah", "adakah", "dimana", "mengapa"
+        )
+        informational_keywords = (
+            "dasar hukum", "indikator", "syarat", "tahapan", "mekanisme", "aturan",
+            "regulasi", "undang-undang", "permendagri", "perda", "perkada", "uu ", "pp "
+        )
+        is_informational = (
+            (
+                "?" in clean_msg
+                or any(lower_msg.startswith(w) for w in informational_starters)
+                or any(kw in lower_msg for kw in informational_keywords)
+            )
+            and not is_action_imperative
+            and not any(dp in lower_msg for dp in destructive_patterns)
+        )
+
+        if is_informational:
+            risk_level = "low"
+
+        # Prinsip Anti-Approval Fatigue (Cognitive Freedom):
+        # Jika query bertipe informatif / penalaran murni (is_informational) dan
+        # satu-satunya alasan HITL adalah 'router confidence below threshold',
+        # JANGAN interupsi pengguna dengan WhatsApp Poll! Berikan kebebasan bernalar
+        # kepada agen (PROCEED_DIRECT).
+        # Namun jika ini adalah perintah instruksi aksi imperatif yang ambigu,
+        # pertahankan HITL agar tindakan tepat sasaran.
+        review_reasons = hitl.get("review_reasons", [])
+        only_confidence_reason = review_reasons == ["router confidence below threshold"] or not review_reasons
+        if is_informational and only_confidence_reason:
+            requires_hitl = False
+
+        # Jika butuh konfirmasi (ambigu pada mutasi berisiko / risiko kritis)
         if requires_hitl and matrix:
             task_snippet = clean_msg if len(clean_msg) <= 45 else clean_msg[:42] + "..."
             poll_name = f"Klarifikasi Maksud:\n\"{task_snippet}\""
