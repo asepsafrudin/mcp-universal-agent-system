@@ -63,3 +63,4 @@ Sebelum menyimpan memori, teks mentah dikompresi menjadi struktur JSON padat:
 - Konvensi penamaan: `{namespace}_{timestamp}.json.gz`
 - Rotasi otomatis: Snapshot > 30 hari otomatis dirotasi.
 - Skrip ekspor berkala: `/home/aseps/MCP/.venv/bin/python scripts/export_ltm_snapshots.py`
+

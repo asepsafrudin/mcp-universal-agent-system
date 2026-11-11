@@ -48,3 +48,4 @@ Pedoman teknis bagi AI Agent atau programmer saat merancang, menulis, atau memod
 ## 5. Serialisasi JSON Mutlak (JSON-RPC Protocol)
 - Output kembalian tool MCP harus 100% JSON-serializable.
 - Dilarang mengembalikan objek Protobuf (`AnnotateImageResponse`), objek `datetime` mentah, atau `bytes` biner langsung. Konversi `datetime` ke format ISO-8601 string (`.isoformat()`) dan biner ke Base64 sebelum mengembalikan respon.
+

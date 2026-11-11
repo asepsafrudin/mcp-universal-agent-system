@@ -35,3 +35,4 @@ Panduan bagi AI Agent saat menghasilkan diagram arsitektur, flowchart, sequence 
 - Untuk diagram interaktif mandiri yang memerlukan fitur zoom, pan, atau ekspor gambar tanpa ketergantungan fitur IDE:
   - Simpan berkas HTML mandiri ke: `storage/reports/<nama_diagram>.html`
   - Berkas tersebut menyematkan pustaka `mermaid.min.js` dari CDN atau aset lokal dan dapat dibuka di browser web apa pun.
+

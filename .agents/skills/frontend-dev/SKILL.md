@@ -1,5 +1,5 @@
 ---
-name: frontend-developer
+name: frontend-dev
 description: "Expert frontend development assistant for React, Vue, Next.js, and modern CSS. Wraps ECC patterns for dashboard building, accessibility, and performance optimization."
 metadata:
   origin: skills/registry/frontend-dev.yaml

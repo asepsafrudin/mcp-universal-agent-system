@@ -51,3 +51,4 @@ Gunakan modul digital native saat file input adalah dokumen digital asli (bukan 
 - Untuk ekstraksi gambar/surat umum: Panggil `ocr_extract_text` atau `runpod_ocr_process` (keduanya kini otomatis menggunakan urutan Tier 1 -> Tier 2 -> Tier 3).
 - Untuk analisis visi interaktif: Panggil `analyze_image` atau `runpod_vllm_vision_process`.
 - Untuk PDF tebal: Panggil `runpod_process_heavy_document` yang melakukan triage digital (Tier 0) sebelum OCR.
+

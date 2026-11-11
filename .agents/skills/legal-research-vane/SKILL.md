@@ -43,3 +43,4 @@ Setiap pasal masukan harus diberi salah satu dari **6 Kode Disposisi DIM Resmi**
 - `ALTERNATIVE_VEHICLE` — Substansi diwadahi melalui regulasi turunan (Perpres/Permen/Perkada).
 - `OUT_OF_SCOPE` — Berada di luar yurisdiksi urusan pemerintahan terkait.
 - `FUTURE_AGENDA` — Dicatat sebagai agenda revisi jangka panjang.
+

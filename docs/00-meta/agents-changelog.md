@@ -2,6 +2,13 @@
 
 Catatan riwayat pembaruan aturan operasional agen di workspace `/home/aseps/MCP`.
 
+## [4.1] - 2026-11-11
+- **Penyempurnaan Guardrail Invariant & Pohon Kerja Bersama**:
+  - *Sudo & Chown Tertarget*: `sudo chown` dipindahkan ke kolom "Tanya Dulu" dengan kewajiban diagnosis spesifik (`find /home/aseps/MCP -not -user aseps | head`) dan larangan keras `sudo chown -R` rekursif buta.
+  - *Guardrail Inti GPU Cost & Data Integrity*: Membawa 2 aturan proteksi kritis ke tingkat Invariant Inti: larangan memicu RunPod GPU tanpa memeriksa Tier 0-2 (`vision-ocr-tiers`), dan larangan sinkronisasi ke pgvector sebelum konten diverifikasi dan disetujui (`daerah-revision-extractor` / `memforge-memory`).
+  - *Pohon Kerja Bersama Multi-Agent*: Proteksi modifikasi kerja silang klien (Cline, Kimi, Cursor, Antigravity) dari operasi destruktif (`reset --hard`, `stash drop`, `clean -fd`, atau penimpaan file sesi lain).
+  - *Konsistensi Penamaan & Tautan*: Tautan `mcp-stack.md` diubah ke path relatif; arsip lama diselaraskan ke `docs/00-meta/archived-rules-AGENTS-v3.3.md`.
+
 ## [4.0] - 2026-11-11
 - **Refactoring Arsitektur Inti (Core + Skills Modular)**: Memangkas ukuran instruksi kanonik `AGENTS.md` dari ~390 baris menjadi ~85 baris instruksi inti universal. Arsip v3.2 disimpan di `docs/00-meta/archived-rules-AGENTS-v3.2.md`.
 - **Penerapan Prinsip Progressive Disclosure**: Memindahkan panduan teknis mendalam ke skills (`vision-ocr-tiers`, `memforge-memory`, `diagram-artifacts`, `tool-implementer-standards`, `legal-research-vane`).

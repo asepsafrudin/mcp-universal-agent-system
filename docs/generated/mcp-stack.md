@@ -20,3 +20,4 @@
 - **Vision & Multi-Tier OCR**: Google Cloud Vision, OpenRouter Gemini 2.5 Flash, docTR lokal, RunPod Serverless GPU
 - **Persuratan Srikandi & Browser**: Pengambilan surat dinas dan pemecahan CAPTCHA otomatis
 - **Search & Research**: Vane Agentic Search Engine v2, SearxNG failover
+

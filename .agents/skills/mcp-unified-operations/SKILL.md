@@ -153,7 +153,17 @@ def my_custom_tool(param1: str, flag: bool = False) -> dict:
 
 ## 5. Safeguards & Aturan Workspace Wajib
 
-1. **Larangan Sudo**: Jangan pernah menggunakan `sudo` untuk operasi internal workspace (`pip install`, `git`, `python`). Gunakan interpreter `/home/aseps/MCP/.venv/bin/python`.
+1. **Larangan Sudo & Pemulihan Kepemilikan Tertarget (Targeted Chown)**:
+   - Jangan pernah menggunakan `sudo` untuk operasi internal workspace (`pip install`, `git`, `python`). Gunakan interpreter `/home/aseps/MCP/.venv/bin/python`.
+   - Jika dicurigai ada kontaminasi file milik `root` yang menyebabkan permission error:
+     ```bash
+     # Diagnosis berkas bukan milik aseps (maksimal 20 baris pertama)
+     find /home/aseps/MCP -maxdepth 4 -not -user aseps | head -n 20
+     ```
+   - **DILARANG** menjalankan `sudo chown -R` ke seluruh workspace. Minta konfirmasi pengguna, lalu lakukan chown hanya pada direktori/berkas spesifik yang terbukti terkontaminasi:
+     ```bash
+     sudo chown -R aseps:aseps /home/aseps/MCP/<path_spesifik>
+     ```
 2. **Storage Isolation**: Semua output data/laporan/artefak persisten **WAJIB** disimpan di `storage/` (misal `storage/reports/`), **DILARANG** di `core/` atau `scripts/`.
 3. **Port & Cron Registry**: Sebelum membuka port atau mendaftarkan jadwal cron baru, konsultasikan `config/port-registry.json` dan `config/cron-registry.json`.
-4. **Namespace Memory**: Simpan memori jangka panjang hanya dengan parameter `namespace` eksplisit (misal `legal`, `korespondensi`, `antigravity`). Dilarang memakai `default`.
+4. **Namespace Memory**: Simpan memori jangka panjang hanya dengan parameter `namespace` eksplisit (misal `puu:regulasi:pencari`, `shared_tech`). Dilarang memakai `default`.

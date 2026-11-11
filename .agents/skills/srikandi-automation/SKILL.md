@@ -1,5 +1,5 @@
 ---
-name: Srikandi Automation & Scraping Pipeline
+name: srikandi-automation
 description: Panduan arsitektur dan SOP untuk agen saat menangani otomatisasi Srikandi (SPA React), auth_manager, CAPTCHA OCR (EasyOCR), dan jadwal cron scraper.
 version: 1.0.0
 ---

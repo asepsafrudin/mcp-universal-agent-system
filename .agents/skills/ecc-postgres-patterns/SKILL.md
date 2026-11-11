@@ -1,6 +1,6 @@
 <!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 ---
-name: postgres-patterns
+name: ecc-postgres-patterns
 description: PostgreSQL database patterns for query optimization, schema design, indexing, and security. Based on Supabase best practices.
 metadata:
   origin: ECC

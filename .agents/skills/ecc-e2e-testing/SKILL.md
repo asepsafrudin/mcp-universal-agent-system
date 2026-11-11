@@ -1,6 +1,6 @@
 <!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 ---
-name: e2e-testing
+name: ecc-e2e-testing
 description: Playwright E2E testing patterns, Page Object Model, configuration, CI/CD integration, artifact management, and flaky test strategies.
 metadata:
   origin: ECC

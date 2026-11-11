@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check
+.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -89,8 +89,13 @@ reference-check:
 		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint test hooks-check tasks-check global-rules-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i
-	@echo "Gate OK: lint + tests + hooks + tasks + global-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i passed."
+gate: lint test hooks-check tasks-check global-rules-check agents-rules-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i
+	@echo "Gate OK: lint + tests + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i passed."
+
+# Verify AGENTS.md length, links, and skill frontmatter alignment
+agents-rules-check:
+	@echo "Checking AGENTS.md and skills alignment..."
+	$(PYTHON) scripts/lint_agents_rules.py
 
 # Verify Dual-Audit Runner (unit tests + self-audit on frontend tools)
 dual-audit-check:
