@@ -70,20 +70,16 @@ def test_webhook_wa_document_without_caption_triggers_poll(mock_send, mock_secre
 
 @patch("main.secret_valid", return_value=True)
 @patch("main.satria_wa_client.send_message", new_callable=AsyncMock)
-@patch("main.get_http_client")
-def test_webhook_wa_document_choice_resolution(mock_get_client, mock_send, mock_secret, test_client, tmp_path):
-    """Pengguna memilih '1' mengonversi task menjadi Ringkasan Eksekutif dan diteruskan ke orchestrator."""
+@patch("main.satria_maf_dispatcher.dispatch", new_callable=AsyncMock)
+def test_webhook_wa_document_choice_resolution(mock_dispatch, mock_send, mock_secret, test_client, tmp_path):
+    """Pengguna memilih '1' mengonversi task menjadi Ringkasan Eksekutif dan diteruskan ke dispatcher."""
     user_id = "6289988776655@s.whatsapp.net"
     mock_send.return_value = {"success": True}
-
-    # Setup mock upstream response
-    mock_upstream_resp = MagicMock()
-    mock_upstream_resp.status_code = 200
-    mock_upstream_resp.json.return_value = {"reply": "Berikut adalah ringkasan eksekutif dokumen..."}
-    mock_upstream_resp.text = '{"reply": "Berikut adalah ringkasan eksekutif dokumen..."}'
-    mock_http = AsyncMock()
-    mock_http.post.return_value = mock_upstream_resp
-    mock_get_client.return_value = mock_http
+    mock_dispatch.return_value = {
+        "status": "success",
+        "engine": "maf_native",
+        "reply": "Berikut adalah ringkasan eksekutif dokumen...",
+    }
 
     doc_path = tmp_path / "Draf_Laporan_Akhir.docx"
     doc_path.write_text("dummy isi laporan akhir")
@@ -110,11 +106,11 @@ def test_webhook_wa_document_choice_resolution(mock_get_client, mock_send, mock_
     }
     res_choice = test_client.post("/webhook/wa", json=payload_choice, headers={"X-Webhook-Secret": "mock-secret"})
     assert res_choice.status_code == 200
-    # Verifikasi bahwa pilihan di-resolve dan diteruskan ke upstream dengan prompt baru & media_path terlampir
-    mock_http.post.assert_awaited_once()
-    forwarded_body = mock_http.post.await_args.kwargs["json"]
-    assert "ringkasan eksekutif" in forwarded_body["message"].lower()
-    assert forwarded_body["media_path"] == str(doc_path)
+    # Verifikasi bahwa pilihan di-resolve dan diteruskan ke dispatcher dengan prompt baru & media_path terlampir
+    mock_dispatch.assert_awaited_once()
+    call_kwargs = mock_dispatch.await_args.kwargs
+    assert "ringkasan eksekutif" in call_kwargs["message"].lower()
+    assert call_kwargs["media_path"] == str(doc_path)
     assert not satria_decision_guard.has_pending_choice(user_id)
 
 
@@ -154,8 +150,8 @@ def test_webhook_wa_document_cancellation(mock_send, mock_secret, test_client, t
 
 @patch("main.secret_valid", return_value=True)
 @patch("main.satria_wa_client.send_message", new_callable=AsyncMock)
-@patch("main.get_http_client")
-def test_webhook_wa_multi_turn_document_continuity(mock_get_client, mock_send, mock_secret, test_client, tmp_path):
+@patch("main.satria_maf_dispatcher.dispatch", new_callable=AsyncMock)
+def test_webhook_wa_multi_turn_document_continuity(mock_dispatch, mock_send, mock_secret, test_client, tmp_path):
     """
     Uji kontinuitas dokumen multi-turn:
     Setelah dokumen dipilih, pertanyaan lanjutan tanpa lampiran file otomatis
@@ -163,14 +159,11 @@ def test_webhook_wa_multi_turn_document_continuity(mock_get_client, mock_send, m
     """
     user_id = "6281234567890@s.whatsapp.net"
     mock_send.return_value = {"success": True}
-
-    mock_upstream_resp = MagicMock()
-    mock_upstream_resp.status_code = 200
-    mock_upstream_resp.json.return_value = {"reply": "Jawaban dari analisis berkas..."}
-    mock_upstream_resp.text = '{"reply": "Jawaban dari analisis berkas..."}'
-    mock_http = AsyncMock()
-    mock_http.post.return_value = mock_upstream_resp
-    mock_get_client.return_value = mock_http
+    mock_dispatch.return_value = {
+        "status": "success",
+        "engine": "maf_native",
+        "reply": "Jawaban dari analisis berkas...",
+    }
 
     doc_path = tmp_path / "Permendagri_Nomor_99_Tahun_2026.pdf"
     doc_path.write_text("dummy isi permendagri")
@@ -200,7 +193,7 @@ def test_webhook_wa_multi_turn_document_continuity(mock_get_client, mock_send, m
     assert active_doc.file_name == "Permendagri_Nomor_99_Tahun_2026.pdf"
 
     # Step 3: Turn ke-2 (Follow-up) - Pengguna bertanya tentang pasal pada dokumen tanpa re-upload berkas
-    mock_http.post.reset_mock()
+    mock_dispatch.reset_mock()
     payload_followup = {
         "platform": "whatsapp",
         "user_id": user_id,
@@ -209,12 +202,12 @@ def test_webhook_wa_multi_turn_document_continuity(mock_get_client, mock_send, m
     res_followup = test_client.post("/webhook/wa", json=payload_followup, headers={"X-Webhook-Secret": "mock-secret"})
     assert res_followup.status_code == 200
 
-    # Verifikasi media_path dokumen sebelumnya otomatis disuntikkan ke payload upstream
-    mock_http.post.assert_awaited_once()
-    sent_payload = mock_http.post.await_args.kwargs["json"]
-    assert sent_payload["media_path"] == str(doc_path)
-    assert sent_payload["file_name"] == "Permendagri_Nomor_99_Tahun_2026.pdf"
-    assert "pasal 15" in sent_payload["message"]
+    # Verifikasi media_path dokumen sebelumnya otomatis disuntikkan ke payload dispatcher
+    mock_dispatch.assert_awaited_once()
+    call_kwargs = mock_dispatch.await_args.kwargs
+    assert call_kwargs["media_path"] == str(doc_path)
+    assert call_kwargs["file_name"] == "Permendagri_Nomor_99_Tahun_2026.pdf"
+    assert "pasal 15" in call_kwargs["message"]
 
 
 @patch("main.secret_valid", return_value=True)

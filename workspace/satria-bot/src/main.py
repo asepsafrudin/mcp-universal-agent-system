@@ -45,6 +45,7 @@ from routers.common import accepted_secrets, secret_valid
 from sandbox_executor import SatriaSandboxExecutor
 from whatsapp_client import satria_wa_client
 from whatsapp_decision_guard import satria_decision_guard
+from maf_dispatcher import satria_maf_dispatcher
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -260,28 +261,24 @@ async def wa_webhook(
             triage_res.get("file_name"),
         )
 
-    # 2. Teruskan ke Upstream Orchestrator
+    # 2. Eksekusi Kognitif melalui Satria MAF Dispatcher (In-Process MAF Native / Fallback Proxy)
     client = get_http_client()
-    body = payload.model_dump(exclude_none=False)
     started = time.perf_counter()
-    try:
-        resp = await client.post(UPSTREAM_URL, json=body, headers={"X-Webhook-Secret": x_webhook_secret})
-    except httpx.HTTPError as exc:
-        latency = (time.perf_counter() - started) * 1000
-        logger.error("[%s] Upstream tidak terjangkau: %s", payload.request_id, exc)
-        background_tasks.add_task(shadow_observe, payload, 502, latency)
-        return JSONResponse(
-            status_code=502,
-            content={"status": "error", "detail": "Upstream orchestrator tidak terjangkau"},
-        )
-
+    content = await satria_maf_dispatcher.dispatch(
+        user_id=payload.user_id,
+        message=payload.message,
+        user_name=getattr(payload, "user_name", None),
+        media_path=payload.media_path,
+        file_name=getattr(payload, "file_name", None),
+        request_id=payload.request_id,
+        x_webhook_secret=x_webhook_secret,
+        http_client=client,
+    )
     latency = (time.perf_counter() - started) * 1000
-    background_tasks.add_task(shadow_observe, payload, resp.status_code, latency)
-    try:
-        content = resp.json()
-    except ValueError:
-        content = {"status": "upstream_non_json", "body": resp.text[:500]}
-    return JSONResponse(status_code=resp.status_code, content=content)
+    status_code = 200 if content.get("status") != "error" else 502
+
+    background_tasks.add_task(shadow_observe, payload, status_code, latency)
+    return JSONResponse(status_code=status_code, content=content)
 
 
 @app.get("/health")
@@ -308,6 +305,8 @@ async def health_check():
         "status": "ok",
         "agent": "satria_cognitive_hub",
         "mode": SATRIA_MODE,
+        "backend_engine": satria_maf_dispatcher.engine_mode,
+        "maf_engine_active": satria_maf_dispatcher.is_maf_active,
         "upstream": UPSTREAM_URL,
         "upstream_reachable": upstream_ok,
         "ltm_namespace": satria_memory.namespace,
