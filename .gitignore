@@ -1,12 +1,40 @@
 # Workspace & Operational Isolation (Machine / Engine Only)
 logs/
 logs/**
+bin/
 workspace/*
 !workspace/nspk-registry/
 workspace/nspk-registry/storage/
 workspace/nspk-registry/storage/**
 !workspace/korespondensi-server/
+workspace/korespondensi-server/cloudflared
+workspace/korespondensi-server/server.log*
+workspace/korespondensi-server/test_results/
+workspace/korespondensi-server/training_data/
+workspace/korespondensi-server/training_data_v1/
+workspace/korespondensi-server/frontend/dist/
 !workspace/paparan-uu23-2026/
+!workspace/evaluasi-uu23-2014/
+workspace/evaluasi-uu23-2014/inputs/
+workspace/evaluasi-uu23-2014/storage/*
+!workspace/evaluasi-uu23-2014/storage/reports/
+workspace/evaluasi-uu23-2014/storage/reports/*
+!workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl
+workspace/evaluasi-uu23-2014/review/out/
+!workspace/satria-bot/
+!workspace/sikerja_kemendagri/
+workspace/sikerja_kemendagri/data/
+workspace/sikerja_kemendagri/*_state.json
+!workspace/Gdrive-sync/
+workspace/Gdrive-sync/Pertumbuhan-ekonomi/
+workspace/Gdrive-sync/rakor-evaluasi-kebijakan-daerah-okt2026/
+workspace/Gdrive-sync/rakor-irh-ikk-okt2026/
+workspace/Gdrive-sync/saran-masukan-daerah/
+workspace/Gdrive-sync/saran-masukan-kementerian/
+workspace/Gdrive-sync/tim-kerja-bangda-2026/
+workspace/Gdrive-sync/storage/
+workspace/Gdrive-sync/venv/
+workspace/Gdrive-sync/venv_sync/
 storage/
 storage/**
 *.env
@@ -14,6 +42,8 @@ storage/**
 .env.local
 .env.secret
 **/.venv*/
+**/venv/
+**/venv_*/
 venv/
 ENV/
 
@@ -132,8 +162,12 @@ services/modular-mcp/
 
 # Local brain database & ad-hoc testing scripts (not part of repo)
 brain/*.sqlite
-test_*.py
+/test_*.py
+scripts/test_*.py
+workspace/*/test_*.py
 !tests/
+!**/tests/
+!**/tests/test_*.py
 !tests/test_hooks_config.py
 !tests/test_tasks_manifest.py
 !tests/test_task_226_merge_matriks_catatan.py
