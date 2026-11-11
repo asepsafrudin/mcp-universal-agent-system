@@ -40,12 +40,13 @@ ensure_paths()  # MCP_ROOT + core/mcp-unified (audit P0-2)
 from handlers.ocr_handler import satria_ocr
 from handlers.shadow_observer import init_shadow_storage, shadow_observe
 from memory_manager import satria_memory
-from routers import chat_router, sandbox_router, tor_router
+from routers import chat_router, sandbox_router, tor_router, studio_router
 from routers.common import accepted_secrets, secret_valid
 from sandbox_executor import SatriaSandboxExecutor
 from whatsapp_client import satria_wa_client
 from whatsapp_decision_guard import satria_decision_guard
 from maf_dispatcher import satria_maf_dispatcher
+from handoff_manager import satria_handoff_manager
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -132,6 +133,7 @@ app.add_middleware(
 app.include_router(sandbox_router)
 app.include_router(chat_router)
 app.include_router(tor_router)
+app.include_router(studio_router)
 
 # TASK-273: akses web (fitur di balik flag; perilaku produksi tidak berubah)
 if os.getenv("SATRIA_ACCESS_V2", "0") == "1":
@@ -279,9 +281,37 @@ async def wa_webhook(
 
     # Kirim balasan outbound ke WhatsApp via Baileys bila diproses langsung oleh MAF Native
     if content.get("engine") == "maf_native" and content.get("reply"):
+        reply_msg = content["reply"]
+        raw_text = content.get("raw_text") or reply_msg
+
+        # Omnichannel Handoff (TASK-303): Generate Magic Link jika telaah komprehensif
+        if len(raw_text) > 400 or content.get("executive_summary"):
+            try:
+                handoff = satria_handoff_manager.create_session(
+                    user_id=payload.user_id,
+                    content=raw_text,
+                    session_id=content.get("session_id"),
+                    title="Telaah Regulasi & Kebijakan SATRIA",
+                    track=content.get("track"),
+                    intent=content.get("intent"),
+                    persona_used=content.get("persona_used"),
+                    metadata={
+                        "request_id": payload.request_id,
+                        "sender_name": getattr(payload, "user_name", None),
+                    },
+                )
+                reply_msg += (
+                    f"\n\n━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🔗 *Buka Telaah Lengkap & Tabel Interaktif di Web Studio:*\n"
+                    f"{handoff['url']}\n"
+                    f"_(Tautan aman sesi aktif selama 30 menit)_"
+                )
+            except Exception as handoff_err:
+                logger.warning(f"[Handoff] Gagal membuat magic link: {handoff_err}")
+
         await satria_wa_client.send_message(
             user_id=payload.user_id,
-            message=content["reply"],
+            message=reply_msg,
             request_id=payload.request_id,
         )
 
