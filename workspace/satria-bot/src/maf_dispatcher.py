@@ -80,9 +80,11 @@ class SatriaMAFDispatcher:
         request_id: str | None = None,
         x_webhook_secret: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        forced_track: str | None = None,
     ) -> dict[str, Any]:
         """
         Mengeksekusi pemrosesan pesan melalui MAF in-process atau proxy fallback.
+        `forced_track` (hasil pilihan HITL Track A/B) menimpa klasifikasi leksikon.
         """
         started = time.perf_counter()
 
@@ -113,7 +115,15 @@ class SatriaMAFDispatcher:
                 )
 
                 # Eksekusi dispatch MAF
-                maf_res: ChannelResponse = await self._router.dispatch(channel_msg)
+                dispatch_kwargs: dict[str, Any] = {}
+                if forced_track:
+                    from track_hitl import override_for_track
+
+                    ov = override_for_track(forced_track)
+                    if ov:
+                        metadata["intent_type"] = ov["intent"]
+                        dispatch_kwargs = {"track": forced_track, "persona_key": ov["persona"]}
+                maf_res: ChannelResponse = await self._router.dispatch(channel_msg, **dispatch_kwargs)
                 duration_ms = (time.perf_counter() - started) * 1000
 
                 reply_text = maf_res.formatted_text or maf_res.raw_text

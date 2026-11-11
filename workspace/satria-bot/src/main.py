@@ -47,6 +47,12 @@ from whatsapp_client import satria_wa_client
 from whatsapp_decision_guard import satria_decision_guard
 from maf_dispatcher import satria_maf_dispatcher
 from handoff_manager import satria_handoff_manager
+from track_hitl import (
+    TRACK_HITL_TTL_SEC,
+    build_track_choices,
+    detect_track_ambiguity,
+    track_hitl_enabled,
+)
 from quick_actions import (
     QUICK_ACTION_TTL_SEC,
     STUDIO_SERVER,
@@ -240,6 +246,8 @@ async def wa_webhook(
             content={"status": "blocked", "message": triage_res.get("message")},
         )
 
+    forced_track: str | None = None
+
     # Kasus C: Pengguna Mengonfirmasi Pilihan Tertunda (Misal memilih 1..4)
     if triage_res.get("action") == "CONFIRMED":
         logger.info(
@@ -273,6 +281,7 @@ async def wa_webhook(
             )
             return JSONResponse(status_code=200, content={"status": "quick_action_studio"})
 
+        forced_track = triage_res.get("track")
         # Suntikkan action_prompt yang tervalidasi dan lampirkan kembali media_path
         action_prompt = triage_res.get("action_prompt") or triage_res.get("original_task") or payload.message
         payload.message = action_prompt
@@ -295,6 +304,43 @@ async def wa_webhook(
             triage_res.get("file_name"),
         )
 
+    # Kasus E: Ambiguitas Track A vs B → tanya pengguna (HITL) sebelum memanggil MAF
+    if (
+        track_hitl_enabled()
+        and forced_track is None
+        and triage_res.get("action") != "CONFIRMED"
+        and not payload.media_path
+        and not triage_res.get("is_multi_turn_doc")
+        and not satria_decision_guard.has_pending_choice(payload.user_id)
+    ):
+        ambiguity = detect_track_ambiguity(payload.message)
+        if ambiguity:
+            tc = build_track_choices(payload.message)
+            if satria_decision_guard.register_track_choice(
+                user_id=payload.user_id,
+                choices=tc["choices"],
+                poll_values=tc["poll_values"],
+                original_message=payload.message,
+                ttl_seconds=TRACK_HITL_TTL_SEC,
+            ):
+                logger.info(
+                    "[%s] Ambiguitas track %s untuk user=%s → HITL",
+                    payload.request_id, ambiguity["scores"], payload.user_id,
+                )
+                await satria_wa_client.send_message(
+                    user_id=payload.user_id, message=tc["text"], request_id=payload.request_id
+                )
+                await satria_wa_client.send_message(
+                    user_id=payload.user_id,
+                    message="",
+                    poll=tc["poll"],
+                    request_id=f"{payload.request_id}_track",
+                )
+                return JSONResponse(
+                    status_code=200,
+                    content={"status": "hitl_prompted", "poll_sent": True, "track_choice": True},
+                )
+
     # 2. Eksekusi Kognitif melalui Satria MAF Dispatcher (In-Process MAF Native / Fallback Proxy)
     client = get_http_client()
     started = time.perf_counter()
@@ -307,6 +353,7 @@ async def wa_webhook(
         request_id=payload.request_id,
         x_webhook_secret=x_webhook_secret,
         http_client=client,
+        forced_track=forced_track,
     )
     latency = (time.perf_counter() - started) * 1000
     status_code = 200 if content.get("status") != "error" else 502

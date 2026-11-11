@@ -61,6 +61,8 @@ class PendingChoiceState:
     file_size_bytes: int = 0
     strict: bool = False  # quick-action: hanya angka/label persis
     ttl_override: float | None = None
+    expire_on_miss: bool = False  # balasan non-pilihan = pengguna beralih topik → state dibuang
+    allow_cancel: bool = False
 
 
 class WhatsAppDecisionGuard:
@@ -166,8 +168,41 @@ class WhatsAppDecisionGuard:
         )
         return True
 
+    def register_track_choice(
+        self,
+        user_id: str,
+        choices: list[dict[str, Any]],
+        poll_values: list[str],
+        original_message: str,
+        ttl_seconds: float,
+    ) -> bool:
+        """Daftarkan dialog HITL Track A/B (strict, bisa dibatalkan, hangus bila pengguna beralih topik)."""
+        if self.has_pending_choice(user_id) or not choices:
+            return False
+        self._pending_states[user_id] = PendingChoiceState(
+            user_id=user_id,
+            original_task=original_message,
+            created_at=time.time(),
+            choices=choices,
+            poll_name="\n".join(poll_values),
+            risk_level="low",
+            strict=True,
+            ttl_override=ttl_seconds,
+            expire_on_miss=True,
+            allow_cancel=True,
+        )
+        return True
+
     def _resolve_strict(self, user_id: str, state: PendingChoiceState, clean_reply: str) -> dict[str, Any] | None:
         """Resolusi menu quick-action: angka persis atau label persis; selain itu bukan pilihan."""
+        if state.allow_cancel and clean_reply in ("0", "batal", "cancel", "0. batal"):
+            self.cancel_pending_choice(user_id)
+            return {
+                "resolved": True,
+                "action": "CANCELLED",
+                "original_task": state.original_task,
+                "message": "Dibatalkan. Silakan ketik kembali permintaan Anda bila diperlukan.",
+            }
         idx = -1
         if clean_reply.isdigit():
             idx = int(clean_reply) - 1
@@ -177,10 +212,13 @@ class WhatsAppDecisionGuard:
                     idx = i
                     break
         if not (0 <= idx < len(state.choices)):
+            if state.expire_on_miss:
+                self.cancel_pending_choice(user_id)
             return None
         chosen = state.choices[idx]
         self.cancel_pending_choice(user_id)
         return {
+            "track": chosen.get("track"),
             "resolved": True,
             "action": "CONFIRMED",
             "is_quick_action": True,
