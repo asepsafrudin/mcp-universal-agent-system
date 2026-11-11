@@ -1,0 +1,88 @@
+# TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)
+
+**Dibuat:** 2026-10-28  
+**Status:** IN_PROGRESS  
+**Priority:** HIGH  
+**Assignee:** Antigravity  
+
+---
+
+## Deskripsi
+
+Mendokumentasikan, mengevaluasi, dan mengembangkan integrasi menyeluruh sistem pelaporan kinerja harian pada portal **SIKERJA Kemendagri** (`https://sikerja.kemendagri.go.id/`). Sistem ini mencakup sinkronisasi data dua arah Google Spreadsheet ("Laporan sikerja 2026"), engine AI lokal Groq (`groq_logbook_processor.py`) untuk perumusan logbook SKP cerdas dan narasi birokrasi baku (PUEBI/EYD), pipeline injeksi Playwright otomatis, serta perancangan integrasi surat masuk/disposisi Srikandi (*Zero-Input Logbook*).
+
+---
+
+## Konteks & Status Baseline
+
+1. **Workspace & Repositori:**
+   - Workspace Utama: `/home/aseps/MCP/workspace/sikerja_kemendagri/`
+   - File Konfigurasi: `/home/aseps/MCP/workspace/sikerja_kemendagri/.env`
+   - Agent Skill Resmi: `/home/aseps/MCP/.agents/skills/sikerja-automation/SKILL.md`
+   - Cache Terpusat: `/home/aseps/MCP/workspace/sikerja_kemendagri/data/oktober.json`
+
+2. **Integrasi Aktif Saat Ini:**
+   - **Google Spreadsheet:** ID `1Zqgs66mY8SR_5FYEWUcSDTB31M7P1h-eXTk-pgH42zk` (Tab: "Oktober").
+   - **Kredensial Service Account:** `config/credentials/google/asepsafrudin/sa-new-mcp-unified.json`.
+   - **Browser Automation:** Playwright (Chromium headless/headed) dengan bypass/penanganan SweetAlert (`window.del(id)`) dan modal `#loadprosess`.
+   - **MCP Native Tools:** `sikerja_sync_sheet`, `sikerja_get_status`, dan `sikerja_inject_laporan` terdaftar di `core/mcp-unified/tools/browser/sikerja_tools.py`.
+   - **Engine AI Lokal:** `workspace/sikerja_kemendagri/groq_logbook_processor.py` menggunakan model `openai/gpt-oss-120b` via Groq API.
+   - **Status Data:** 40 entri kegiatan bulan Oktober 2026 (1–28 Oktober) sukses terinjeksi ke portal SIKERJA (*Tahap Belum diperiksa*).
+
+3. **Aturan Integritas Ketat (Strict Ingestion Policy):**
+   - **DILARANG** mengisi kegiatan dengan teks default dummy jika uraian/keterangan pada baris sumber kosong. Baris kosong wajib di-skip!
+   - **Future Date Guard:** Dilarang menginjeksi kegiatan dengan jam selesai melampaui waktu sekarang (`record_dt > now_wib`).
+   - Eksekusi menggunakan interpreter `.venv`: `/home/aseps/MCP/.venv/bin/python`. Dilarang menggunakan `sudo`.
+
+---
+
+## Acceptance Criteria
+
+- [ ] (Wajib) Menjalankan pengujian sintaks/skrip dengan Python virtual environment (`.venv`).
+- [ ] Verifikasi menyeluruh kesiapan engine lokal `groq_logbook_processor.py` (konektivitas Groq API dan integrasi Google Spreadsheet).
+- [ ] Validasi struktur tab `November` pada Google Spreadsheet untuk persiapan periode berikutnya.
+- [ ] Desain arsitektur pipeline *Zero-Input Logbook* yang menghubungkan feed korespondensi Srikandi (`srikandi_fetch_surat`) dengan generator narasi kegiatan harian.
+- [ ] Dokumentasi lengkap langkah operasional dan mitigasi kendala portal SIKERJA di skill dan task log.
+
+---
+
+## Subtasks
+
+- [ ] **302-A: Audit & Validasi Lingkungan Lokal Engine Groq Logbook**
+  - Uji koneksi Groq API (`openai/gpt-oss-120b`) dan pembacaan credential di `workspace/sikerja_kemendagri/.env`.
+  - Verifikasi sanitasi input prompt agar tidak memicu error rate limit atau over-token.
+- [ ] **302-B: Pengujian End-to-End Eksekusi `groq_logbook_processor.py`**
+  - Jalankan dry-run / tes perumusan logbook pada baris kosong terarah di tab uji coba atau baris sisa Oktober 2026.
+  - Pastikan Kolom A (`Uraian Tugas`) dan Kolom E (`Perbaikan Keterangan Pekerjaan`) terisi narasi formal yang tepat sesuai SKP.
+- [ ] **302-C: Verifikasi Kesiapan Tab November 2026 & Sinkronisasi Berkala**
+  - Pastikan tab `November` tersedia di Google Spreadsheet `1Zqgs66mY8SR_5FYEWUcSDTB31M7P1h-eXTk-pgH42zk`.
+  - Jalankan sinkronisasi awal menggunakan `scripts/fetch_sikerja_sheet.py November` dan simpan cache di `workspace/sikerja_kemendagri/data/november.json`.
+- [ ] **302-D: Perancangan Arsitektur Integrasi Srikandi Bridge (Zero-Input Logbook)**
+  - Petakan metadata surat Srikandi (Nomor Surat, Hal, Asal Surat, Disposisi, Tanggal Masuk) ke format logbook SIKERJA.
+  - Buat alur konversi otomatis kegiatan: Analisis Naskah Surat Masuk -> Rekomendasi Uraian Tugas SKP -> Perbaikan Narasi Pekerjaan.
+
+---
+
+## Dependensi
+
+- Depends on: None (Berdiri sendiri di atas skill `sikerja-automation`)
+- Blocks: None
+
+---
+
+## Risiko & Mitigasi
+
+| Risiko | Mitigasi |
+|--------|----------|
+| Portal SIKERJA down / timeout saat tanggal cut-off akhir bulan | Terapkan proteksi `check_server_status(page)`, jeda request per entri minimal 4 detik, dan simpan log gagal ke file khusus. |
+| Pengisian baris kosong menghasilkan data dummy | Patuhi *Strict Ingestion Policy*: Lewati baris tanpa data mentah, jangan isi dummy otomatis. |
+| Entri terkirim di masa depan (waktu belum lewat) | Terapkan *Future Date Guard* berbasis waktu WIB sebelum form submit. |
+| Kuota / Rate-limit Groq API saat memproses batch besar | Terapkan throttling / jeda antar baris serta fallback cache jika ada baris yang telah diproses sebelumnya. |
+
+---
+
+## Log Perubahan
+
+| Tanggal | Status | Oleh | Catatan |
+|---------|--------|------|---------|
+| 2026-10-28 | IN_PROGRESS | Antigravity | Task diinisiasi dan didokumentasikan berdasarkan status baseline integrasi Oktober 2026 |
