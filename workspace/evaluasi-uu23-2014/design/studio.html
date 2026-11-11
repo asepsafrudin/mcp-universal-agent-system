@@ -234,6 +234,9 @@
     font-size: 13.5px;
     z-index: 2000;
   }
+  .suggestion-chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .suggestion-chips .chip { border:1px solid #2563eb; background:#fff; color:#1d4ed8; border-radius:16px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  .suggestion-chips .chip:hover { background:#eff6ff; }
 </style>
 </head>
 <body>
@@ -415,14 +418,40 @@
   function openChatModal() { document.getElementById('chat-modal').style.display = 'flex'; }
   function closeChatModal() { document.getElementById('chat-modal').style.display = 'none'; }
 
-  async function sendChatStream() {
+  function clearChips() {
+    document.querySelectorAll('.suggestion-chips').forEach(el => el.remove());
+  }
+
+  function renderChips(items) {
+    clearChips();
+    if (!Array.isArray(items) || !items.length) return;
+    const history = document.getElementById('chat-history');
+    const wrap = document.createElement('div');
+    wrap.className = 'suggestion-chips';
+    items.slice(0, 3).forEach(text => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = text;
+      chip.onclick = () => sendChatStream(text);
+      wrap.appendChild(chip);
+    });
+    history.appendChild(wrap);
+    history.scrollTop = history.scrollHeight;
+  }
+
+  async function sendChatStream(presetMsg) {
     const input = document.getElementById('chat-input');
-    const msg = input.value.trim();
+    const msg = (typeof presetMsg === 'string' ? presetMsg : input.value).trim();
     if (!msg) return;
     input.value = '';
+    clearChips();
 
     const history = document.getElementById('chat-history');
-    history.innerHTML += `<div class="chat-bubble user">${msg}</div>`;
+    const userBubble = document.createElement('div');
+    userBubble.className = 'chat-bubble user';
+    userBubble.textContent = msg;
+    history.appendChild(userBubble);
     const botBubble = document.createElement('div');
     botBubble.className = 'chat-bubble assistant';
     botBubble.innerText = '⏳ Mengolah respons...';
@@ -439,22 +468,29 @@
       const reader = resp.body.getReader();
       const decoder = new TextDecoder();
       botBubble.innerText = '';
+      let buffer = '';
+      let eventType = 'message';
+
+      const handle = (type, data) => {
+        if (type === 'suggestions') renderChips(data.items);
+        else if (type === 'error') botBubble.innerText += '\n❌ ' + (data.error || 'Kesalahan');
+        else if (data.chunk) {
+          botBubble.innerText += data.chunk;
+          history.scrollTop = history.scrollHeight;
+        }
+      };
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        const textChunk = decoder.decode(value);
-        const lines = textChunk.split('\n');
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
         for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.substring(6));
-              if (data.chunk) {
-                botBubble.innerText += data.chunk;
-                history.scrollTop = history.scrollHeight;
-              }
-            } catch (err) {}
-          }
+          if (line.startsWith('event: ')) eventType = line.substring(7).trim();
+          else if (line.startsWith('data: ')) {
+            try { handle(eventType, JSON.parse(line.substring(6))); } catch (err) {}
+          } else if (line === '') eventType = 'message';
         }
       }
     } catch (e) {

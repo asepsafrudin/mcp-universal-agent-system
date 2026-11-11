@@ -18,6 +18,12 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from handoff_manager import satria_handoff_manager
+from suggestions import (
+    SUGGESTIONS_INSTRUCTION,
+    extract_suggestions,
+    fallback_suggestions,
+    studio_suggestions_enabled,
+)
 from whatsapp_client import satria_wa_client
 
 logger = logging.getLogger("satria.studio_router")
@@ -110,18 +116,28 @@ async def studio_chat_stream(payload: StudioChatPayload):
 
         try:
             # Panggil MAF Dispatcher in-process
+            suggest_on = studio_suggestions_enabled()
             res = await satria_maf_dispatcher.dispatch(
                 user_id=session_data["user_id"],
-                message=payload.message,
+                message=payload.message + (SUGGESTIONS_INSTRUCTION if suggest_on else ""),
                 user_name=session_data.get("metadata", {}).get("sender_name"),
             )
 
             reply_text = res.get("reply") or res.get("raw_text") or "Tidak ada respons dari sistem."
+            suggestions: list[str] = []
+            if suggest_on:
+                reply_text, suggestions = extract_suggestions(reply_text)
+                if not suggestions:
+                    track = (session_data.get("metadata") or {}).get("track")
+                    suggestions = fallback_suggestions(track)
 
             # Streaming per-kalimat/paragraf untuk UX yang halus
             paragraphs = reply_text.split("\n\n")
             for para in paragraphs:
                 yield _sse_chunk("token", {"chunk": para + "\n\n"})
+
+            if suggestions:
+                yield _sse_chunk("suggestions", {"items": suggestions})
 
             yield _sse_chunk("done", {
                 "status": "completed",
