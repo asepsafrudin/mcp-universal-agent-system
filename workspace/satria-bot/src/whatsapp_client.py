@@ -111,9 +111,10 @@ class SatriaWhatsAppClient:
         document_path: str | None = None,
         document_name: str | None = None,
         document_mimetype: str | None = None,
+        poll: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """
-        Kirim pesan teks atau pesan dengan dokumen ke pengguna WhatsApp.
+        Kirim pesan teks, polling, atau pesan dengan dokumen ke pengguna WhatsApp.
 
         Args:
             user_id           : WhatsApp JID tujuan (e.g. '62812345678@s.whatsapp.net' atau group ID '@g.us')
@@ -123,6 +124,7 @@ class SatriaWhatsAppClient:
             document_path     : Path absolut ke file lampiran di disk (opsional)
             document_name     : Nama file yang ditampilkan di WhatsApp (opsional)
             document_mimetype : Tipe MIME dokumen (opsional, e.g. 'application/pdf', 'text/html')
+            poll              : Data polling interaktif {name: str, values: list[str], selectable_count: int} (opsional)
 
         Returns:
             Dict berisi status pengiriman {success: bool, status_code: int, duration_ms: float, ...}
@@ -143,6 +145,8 @@ class SatriaWhatsAppClient:
             payload["document_name"] = str(document_name)
         if document_mimetype:
             payload["document_mimetype"] = str(document_mimetype)
+        if poll:
+            payload["poll"] = poll
 
         start_t = time.perf_counter()
         headers = self._get_headers()

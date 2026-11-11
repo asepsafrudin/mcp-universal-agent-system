@@ -44,6 +44,7 @@ from routers import chat_router, sandbox_router, tor_router
 from routers.common import accepted_secrets, secret_valid
 from sandbox_executor import SatriaSandboxExecutor
 from whatsapp_client import satria_wa_client
+from whatsapp_decision_guard import satria_decision_guard
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -81,6 +82,7 @@ class WaPayload(BaseModel):
     history: Any | None = None
     request_id: str | None = None
     media_path: str | None = None
+    file_name: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -145,11 +147,102 @@ async def wa_webhook(
 ):
     """Endpoint yang ditembak Baileys.
 
+    Mengintegrasikan Satria Decision Guard (Layer 5 HITL & Document Triage).
     Mode shadow: proxy ke ai-orchestrator, lalu observasi di background.
     """
     if not secret_valid(x_webhook_secret):
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
 
+    # 1. Evaluasi Pesan Masuk dengan Decision Guard (Layer 5)
+    triage_res = satria_decision_guard.verify_and_triage(
+        user_id=payload.user_id,
+        message=payload.message,
+        media_path=payload.media_path,
+        file_name=getattr(payload, "file_name", None),
+    )
+
+    # Kasus A: Butuh Konfirmasi / Pilihan Interaktif (Ambiguitas, Risiko Kritis, atau Berkas Tanpa Caption)
+    if triage_res.get("action") == "PROMPT_HITL":
+        logger.info(
+            "[%s] Triage HITL terpicu untuk user=%s | risk=%s | is_doc=%s",
+            payload.request_id,
+            payload.user_id,
+            triage_res.get("risk_level"),
+            triage_res.get("is_document_triage", False),
+        )
+        # Kirim WhatsApp Native Poll + pesan interaktif langsung ke pengguna
+        await satria_wa_client.send_message(
+            user_id=payload.user_id,
+            message=triage_res.get("formatted_text", ""),
+            poll=triage_res.get("poll"),
+            request_id=payload.request_id,
+        )
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "hitl_prompted",
+                "poll_sent": True,
+                "is_document_triage": triage_res.get("is_document_triage", False),
+            },
+        )
+
+    # Kasus B: Pengguna Membatalkan Pilihan Tertunda (Opsi 0 / Batal)
+    if triage_res.get("action") == "CANCELLED":
+        logger.info("[%s] HITL dibatalkan oleh user=%s", payload.request_id, payload.user_id)
+        await satria_wa_client.send_message(
+            user_id=payload.user_id,
+            message=triage_res.get("message", "Aksi dibatalkan."),
+            request_id=payload.request_id,
+        )
+        return JSONResponse(
+            status_code=200,
+            content={"status": "cancelled", "message": triage_res.get("message")},
+        )
+
+    # Kasus B2: Pengguna Menutup Konteks Dokumen Aktif
+    if triage_res.get("action") == "DOC_CONTEXT_CLEARED":
+        logger.info("[%s] Konteks dokumen aktif ditutup oleh user=%s", payload.request_id, payload.user_id)
+        await satria_wa_client.send_message(
+            user_id=payload.user_id,
+            message=triage_res.get("message", "Konteks dokumen aktif telah ditutup."),
+            request_id=payload.request_id,
+        )
+        return JSONResponse(
+            status_code=200,
+            content={"status": "doc_cleared", "message": triage_res.get("message")},
+        )
+
+    # Kasus C: Pengguna Mengonfirmasi Pilihan Tertunda (Misal memilih 1..4)
+    if triage_res.get("action") == "CONFIRMED":
+        logger.info(
+            "[%s] HITL dikonfirmasi oleh user=%s ➔ target=%s",
+            payload.request_id,
+            payload.user_id,
+            triage_res.get("target_label"),
+        )
+        # Suntikkan action_prompt yang tervalidasi dan lampirkan kembali media_path
+        action_prompt = triage_res.get("action_prompt") or triage_res.get("original_task") or payload.message
+        payload.message = action_prompt
+        if triage_res.get("media_path"):
+            payload.media_path = triage_res.get("media_path")
+            if not getattr(payload, "file_name", None) and triage_res.get("file_name"):
+                payload.file_name = triage_res.get("file_name")
+
+    # Kasus D: Pertanyaan Lanjutan Multi-Turn terhadap Dokumen Aktif
+    if triage_res.get("is_multi_turn_doc"):
+        if not payload.media_path and triage_res.get("media_path"):
+            payload.media_path = triage_res.get("media_path")
+            if not getattr(payload, "file_name", None) and triage_res.get("file_name"):
+                payload.file_name = triage_res.get("file_name")
+        logger.info(
+            "[%s] Multi-turn dokumen aktif untuk user=%s ➔ lampirkan %s (%s)",
+            payload.request_id,
+            payload.user_id,
+            payload.media_path,
+            triage_res.get("file_name"),
+        )
+
+    # 2. Teruskan ke Upstream Orchestrator
     client = get_http_client()
     body = payload.model_dump(exclude_none=False)
     started = time.perf_counter()
