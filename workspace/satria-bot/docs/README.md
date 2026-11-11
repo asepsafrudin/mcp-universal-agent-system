@@ -11,6 +11,7 @@ Indeks dokumen proyek `workspace/satria-bot`. Seluruh tautan bersifat relatif te
 | 05 | [Audit Penulisan Kode](05-audit-penulisan-kode.md) | Hasil audit penulisan kode 6 Oktober 2026 — temuan P0/P1/P2 beserta bukti verifikasi |
 | 06 | [Rencana Pelaksanaan Rekomendasi Audit](06-rencana-pelaksanaan-rekomendasi-audit.md) | Rencana bertahap (Fase 0-4), kriteria penerimaan, jadwal, dan rollback untuk seluruh rekomendasi audit |
 | 07 | [Rencana Implementasi KAK Omnichannel](07-rencana-implementasi-kak-omnichannel-handoff.md) | SOP integrasi penyusunan KAK via Omnichannel Handoff (WhatsApp ➔ Web App) & Fixed Tunneling |
+| 08 | [Skenario Pengujian Agent WhatsApp Satria](08-skenario-pengujian-agent-whatsapp-satria.md) | Spesifikasi uji mutu komparatif (A–J), ambang batas rilis, dan evaluasi penalaran kognitif |
 
 ## Peta Baca yang Disarankan
 
