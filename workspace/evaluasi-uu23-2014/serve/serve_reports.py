@@ -37,7 +37,9 @@ from fastapi.responses import (
     PlainTextResponse,
     RedirectResponse,
     Response,
+    StreamingResponse,
 )
+from starlette.background import BackgroundTask
 from fastapi.staticfiles import StaticFiles
 
 MCP_ROOT = Path("/home/aseps/MCP")
@@ -54,9 +56,9 @@ SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; base-uri 'self'; object-src 'none'; "
         "frame-ancestors 'none'; form-action 'self'; "
-        "img-src 'self' data:; font-src 'self' data:; "
-        "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' "
-        "https://static.cloudflareinsights.com; "
+        "img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' "
+        "https://static.cloudflareinsights.com https://cdn.jsdelivr.net; "
         "connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com"
     ),
     "X-Content-Type-Options": "nosniff",
@@ -70,6 +72,7 @@ _RATE_BUCKETS: dict[str, deque[float]] = {}
 
 ACCESS_COOKIE = "uu23_access"
 ACCESS_URL = os.environ.get("UU23_ACCESS_URL", "http://127.0.0.1:8105").rstrip("/")
+SATRIA_STUDIO_URL = os.environ.get("SATRIA_STUDIO_URL", "http://127.0.0.1:8105").rstrip("/")
 ACCESS_COOKIE_SECURE = os.environ.get("UU23_ACCESS_COOKIE_SECURE", "1") == "1"
 ACCESS_ENABLED = os.environ.get("UU23_ACCESS_ENABLED", "1") == "1"
 ACCESS_CACHE_TTL = float(os.environ.get("UU23_ACCESS_CACHE_TTL", "30"))
@@ -327,6 +330,46 @@ def health():
 
 
 ACCESS_PAGE = PROJECT / "design/akses.html"
+STUDIO_PAGE = PROJECT / "design/studio.html"
+
+
+@app.get("/studio", response_class=HTMLResponse)
+def studio_page():
+    """Halaman Web Studio Canvas untuk Omnichannel Handoff (TASK-303)."""
+    if not STUDIO_PAGE.is_file():
+        return HTMLResponse("<p>Halaman Studio Canvas belum tersedia.</p>", status_code=503)
+    return HTMLResponse(
+        STUDIO_PAGE.read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@app.api_route("/api/v1/studio/{path:path}", methods=["GET", "POST", "PUT"])
+async def studio_api_proxy(request: Request, path: str):
+    """Mem-proxy pemanggilan API studio ke backend Satria (port 8105)."""
+    satria_target = f"{SATRIA_STUDIO_URL}/api/v1/studio/{path}"
+    if request.url.query:
+        satria_target += f"?{request.url.query}"
+
+    body = await request.body()
+    headers = {
+        k: v for k, v in request.headers.items()
+        if k.lower() not in ("host", "content-length")
+    }
+
+    client = httpx.AsyncClient(timeout=60.0)
+    try:
+        req = client.build_request(request.method, satria_target, headers=headers, content=body)
+        resp = await client.send(req, stream=True)
+        return StreamingResponse(
+            resp.aiter_raw(),
+            status_code=resp.status_code,
+            headers=dict(resp.headers),
+            background=BackgroundTask(client.aclose),
+        )
+    except Exception as e:
+        await client.aclose()
+        return JSONResponse({"detail": f"Gagal menghubungi Satria Studio: {e}"}, status_code=502)
 
 
 @app.get("/akses", response_class=HTMLResponse)
