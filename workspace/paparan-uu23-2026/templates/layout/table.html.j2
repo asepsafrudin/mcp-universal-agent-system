@@ -1,0 +1,9 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as ui %}
+{% block content %}
+{% if body %}
+<section class="body">
+  {% for block in body %}{{ ui.block(block) }}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

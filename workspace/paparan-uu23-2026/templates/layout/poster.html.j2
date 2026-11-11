@@ -1,0 +1,53 @@
+{% import "_macros.html.j2" as ui %}
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ slug }} — halaman {{ page }} (poster)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9efec;color:#17222a;
+  font:16px/1.5 "IBM Plex Sans","Noto Sans","DejaVu Sans",sans-serif}
+.poster{position:relative;width:1280px;max-width:100%;margin:0 auto;background:#fff;overflow:hidden}
+.pimg{position:absolute;z-index:0;object-fit:fill;max-width:none}
+.pblock{position:absolute;white-space:pre-wrap;overflow:visible;line-height:1.25;z-index:1}
+.pblock.is-red{color:#9c2027}
+.ptable{position:absolute;overflow:hidden;z-index:1}
+.ptable .tablewrap{width:100%;height:100%;border:none;border-radius:0}
+.ptable table{height:100%;font-size:11px}
+</style>
+</head>
+<body>
+<main class="poster" data-slug="{{ slug }}" data-page="{{ page }}"
+      data-archetype="{{ archetype }}" data-template="poster.html.j2"
+      style="aspect-ratio: {{ width }} / {{ height }};">
+{% for image in poster_images %}
+{% set left = image.bbox[0] / width * 100 %}
+{% set top = image.bbox[1] / height * 100 %}
+{% set span = (image.bbox[2] - image.bbox[0]) / width * 100 %}
+{% set box = (image.bbox[3] - image.bbox[1]) / height * 100 %}
+<img class="pimg" src="{{ image.path }}" alt="" data-source-image="{{ image.kind }}"
+     style="left:{{ '%.2f'|format(left) }}%;top:{{ '%.2f'|format(top) }}%;width:{{ '%.2f'|format(span) }}%;height:{{ '%.2f'|format(box) }}%;">
+{% endfor %}
+{% for block in poster_blocks %}
+{% set left = block.bbox[0] / width * 100 %}
+{% set top = block.bbox[1] / height * 100 %}
+{% set span = (block.bbox[2] - block.bbox[0]) / width * 100 %}
+{% set box = (block.bbox[3] - block.bbox[1]) / height * 100 %}
+<div class="pblock{% if block.red %} is-red{% endif %}"
+     data-block-id="{{ block.id }}"
+     style="left:{{ '%.2f'|format(left) }}%;top:{{ '%.2f'|format(top) }}%;width:{{ '%.2f'|format(span) }}%;height:{{ '%.2f'|format(box) }}%;font-size:{{ '%.1f'|format((block.size or 11) * 1280 / width) }}px;{% if block.bold %}font-weight:700;{% endif %}">{{ block.text }}</div>
+{% endfor %}
+{% for table in tables %}
+{% set left = table.bbox[0] / width * 100 %}
+{% set top = table.bbox[1] / height * 100 %}
+{% set span = (table.bbox[2] - table.bbox[0]) / width * 100 %}
+{% set box = (table.bbox[3] - table.bbox[1]) / height * 100 %}
+<div class="ptable" style="left:{{ '%.2f'|format(left) }}%;top:{{ '%.2f'|format(top) }}%;width:{{ '%.2f'|format(span) }}%;height:{{ '%.2f'|format(box) }}%;">
+  {{ ui.tables([table]) }}
+</div>
+{% endfor %}
+</main>
+</body>
+</html>

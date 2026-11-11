@@ -4,11 +4,16 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 import common
+import identity
+import pagemodel_v2
 
 
 def check_manifest(source_dir: Path) -> list[str]:
@@ -186,14 +191,144 @@ def check_legal_registry() -> list[str]:
     return problems
 
 
+def load_waivers(today: date | None = None) -> dict[str, dict]:
+    """Waiver FAIL yang sah: slug + reason tidak kosong + owner + expires_at >= hari ini."""
+    path = common.REPORT_DIR / "fidelity-waivers.json"
+    if not path.exists():
+        return {}
+    today = today or date.today()
+    valid: dict[str, dict] = {}
+    for waiver in common.read_json(path).get("waivers", []):
+        slug = waiver.get("slug")
+        if not slug or not str(waiver.get("reason") or "").strip() or not waiver.get("owner"):
+            continue
+        try:
+            expires = date.fromisoformat(str(waiver.get("expires_at")))
+        except ValueError:
+            continue
+        if expires >= today:
+            valid[slug] = waiver
+    return valid
+
+
 def check_fidelity(metas: list[dict]) -> list[str]:
     path = common.REPORT_DIR / "fidelity.json"
     if not path.exists():
         return ["fidelity.json belum dibuat"]
     payload = common.read_json(path)
-    slugs = {item["slug"] for item in payload.get("documents", [])}
+    documents = payload.get("documents", [])
+    slugs = {item["slug"] for item in documents}
     missing = [meta["slug"] for meta in metas if meta["slug"] not in slugs]
-    return [f"verdict belum ada: {slug}" for slug in missing]
+    problems = [f"verdict belum ada: {slug}" for slug in missing]
+    waivers = load_waivers()
+    for item in documents:
+        if item.get("verdict") == "FAIL" and item["slug"] not in waivers:
+            problems.append(f"verdict FAIL tanpa waiver sah: {item['slug']}")
+    return problems
+
+
+def check_pagemodel(metas: list[dict]) -> list[str]:
+    """PageModel v2: ada, sesuai skema, `node_id` konsisten, `reading_order` = leaf."""
+    manifest_path = common.REPORT_DIR / "pagemodel-v2.json"
+    if not manifest_path.exists():
+        return ["pagemodel v2 belum dibangun (scripts/build_pagemodel_v2.py --all --apply)"]
+    manifest = {doc["slug"]: doc for doc in common.read_json(manifest_path).get("docs", [])}
+
+    validator = None
+    try:
+        import jsonschema
+
+        validator = jsonschema.Draft202012Validator(
+            common.read_json(common.PAGEMODEL_DIR / "schema.json"))
+    except ImportError:
+        print("⚠ jsonschema tidak tersedia; validasi skema PageModel dilewati")
+
+    problems: list[str] = []
+    for meta in metas:
+        slug = meta["slug"]
+        path = common.PAGEMODEL_DIR / f"{slug}.json"
+        if not path.exists():
+            problems.append(f"pagemodel hilang: {slug} "
+                            "(jalankan scripts/build_pagemodel_v2.py --all --apply)")
+            continue
+        raw = path.read_text(encoding="utf-8")
+        payload = json.loads(raw)
+
+        if validator is not None:
+            errors = sorted(validator.iter_errors(payload), key=lambda error: str(error.path))
+            if errors:
+                problems.append(f"pagemodel tidak sesuai skema: {slug} — {errors[0].message}")
+                continue
+        if payload.get("doc") != slug:
+            problems.append(f"pagemodel doc tidak cocok slug: {slug}")
+        if payload.get("schema_version") != pagemodel_v2.SCHEMA_VERSION:
+            problems.append(f"pagemodel versi skema salah: {slug}")
+        if payload.get("source_fingerprint") != identity.source_fingerprint(meta):
+            problems.append(f"pagemodel source_fingerprint tidak cocok meta: {slug}")
+
+        geometry_path = common.GEOMETRY_DIR / f"{slug}.json"
+        expected_pages = [page["page"] for page in common.read_json(geometry_path).get("pages", [])]
+        pages = payload.get("pages") or []
+        if [page.get("page") for page in pages] != expected_pages:
+            problems.append(f"halaman pagemodel tidak lengkap: {slug}")
+
+        inconsistencies = pagemodel_v2.recompute_node_id(payload)
+        if inconsistencies:
+            first = inconsistencies[0]
+            problems.append(f"node_id tidak konsisten: {slug} hlm {first['page']} "
+                            f"{first.get('struct_path')} ({len(inconsistencies)} simpul)")
+        node_ids = [node["node_id"] for page_payload in pages
+                    for node in pagemodel_v2.iter_nodes(page_payload)]
+        if len(node_ids) != len(set(node_ids)):
+            problems.append(f"node_id ganda dalam satu dokumen: {slug}")
+
+        for page_payload in pages:
+            leaves = [node_id for region in page_payload.get("regions") or []
+                      for node_id in pagemodel_v2.leaves(region)]
+            if page_payload.get("reading_order") != leaves:
+                problems.append(f"reading_order bukan urutan leaf: {slug} "
+                                f"hlm {page_payload.get('page')}")
+
+        sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        if slug not in manifest:
+            problems.append(f"pagemodel tidak tercatat di manifest: {slug}")
+        elif manifest[slug].get("sha256") != sha:
+            problems.append(f"sha256 pagemodel tidak cocok manifest: {slug}")
+    return problems
+
+
+def check_ocr_regions() -> list[str]:
+    """Validasi integritas sidecar storage/ocr/regions/<slug>.json jika ada (Subtask 295-E)."""
+    problems: list[str] = []
+    reg_dir = common.OCR_REGIONS_DIR
+    if not reg_dir.exists():
+        return problems
+    for reg_file in sorted(reg_dir.glob("*.json")):
+        try:
+            data = common.read_json(reg_file)
+            for r in data.get("regions") or []:
+                if not r.get("bbox") or len(r["bbox"]) != 4:
+                    problems.append(f"{reg_file.name}: region tanpa bbox valid [x0,y0,x1,y1]")
+                if not r.get("engine"):
+                    problems.append(f"{reg_file.name}: region tanpa informasi engine")
+                if "reviewed_by_human" not in r:
+                    problems.append(f"{reg_file.name}: region tanpa flag reviewed_by_human")
+        except Exception as exc:
+            problems.append(f"Gagal membaca {reg_file.name}: {exc}")
+    return problems
+
+
+def run_checks(source_dir: Path) -> list[str]:
+    """Jalankan seluruh pemeriksaan; kembalikan daftar masalah ([] = bersih)."""
+    problems = check_manifest(source_dir)
+    output_problems, metas = check_outputs()
+    problems += output_problems
+    problems += check_index(metas)
+    problems += check_fidelity(metas)
+    problems += check_pagemodel(metas)
+    problems += check_legal_registry()
+    problems += check_ocr_regions()
+    return problems
 
 
 def main() -> int:
@@ -201,12 +336,8 @@ def main() -> int:
     parser.add_argument("--source-dir", default=str(common.source_dir()))
     args = parser.parse_args()
 
-    problems = check_manifest(Path(args.source_dir))
-    output_problems, metas = check_outputs()
-    problems += output_problems
-    problems += check_index(metas)
-    problems += check_fidelity(metas)
-    problems += check_legal_registry()
+    problems = run_checks(Path(args.source_dir))
+    total = len(list(common.META_DIR.glob("*.meta.json")))
 
     if problems:
         print(f"❌ {len(problems)} masalah")
@@ -214,7 +345,7 @@ def main() -> int:
             print(f"   - {problem}")
         return 1
 
-    print(f"✅ Verifikasi lolos: {len(metas)} dokumen, manifest, INDEX, dan verdict konsisten")
+    print(f"✅ Verifikasi lolos: {total} dokumen, manifest, INDEX, dan verdict konsisten")
     return 0
 
 

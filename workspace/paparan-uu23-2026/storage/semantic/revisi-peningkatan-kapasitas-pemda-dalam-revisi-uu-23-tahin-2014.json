@@ -205,17 +205,11 @@
           "Ratio Gini merupakan ukuran ketimpangan Yang angkanya berkisar dari 0 (pemerataan sempurna)"
         ]
       },
-      "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '0.379' tidak ada di halaman/daftar"
-        }
-      ],
+      "findings": [],
       "engine": "qwen2.5-vl-7b (pilot)",
       "endpoint": "qi2tml56v6cf1p",
       "ts": "2026-10-24T10:01:26",
-      "status_verifikasi": "draft"
+      "status_verifikasi": "terverifikasi"
     },
     "10": {
       "card": {

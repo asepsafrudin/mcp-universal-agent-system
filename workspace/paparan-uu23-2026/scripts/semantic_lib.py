@@ -10,19 +10,35 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from decimal import Decimal, InvalidOperation
 from difflib import SequenceMatcher
 
-NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
+SCHEMA_VERSION = "1.1.0"
+
+NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
 URL_RE = re.compile(
     r"\b(?:https?://|www\.)?[\w.-]+\.(?:com|co\.id|go\.id|or\.id|ac\.id|net|org|id)/\S+",
     re.IGNORECASE,
 )
 YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 LEGAL_RE = re.compile(r"\bUU\s+(?:Nomor|No\.?)\s*\d{1,3}\s+Tahun\s+\d{4}", re.IGNORECASE)
+LEGAL_ENTITY_RE = re.compile(
+    r"\b(?:(?:Perubahan\s+(?:atas\s+|ke-?\d+\s+atas\s+)?)?"
+    r"(?:UU|Undang-Undang|Perppu|PP|Perpres|Permenko(?:\s+Polkam)?)\s*"
+    r"(?:Nomor|No\.?)?\s*(\d{1,3})\s*"
+    r"(?:Tahun\s*(\d{4})|/\s*(\d{4})))",
+    re.IGNORECASE,
+)
 PASAL_RE = re.compile(r"\bPasal\s+\d{1,3}[A-Z]?(?:\s+ayat\s*\(\d+\))?", re.IGNORECASE)
+PASAL_RANGE_RE = re.compile(
+    r"\b(?:Pasal|Ps\.|Psl\.)\s*(\d{1,3}[A-Z]?)\s*(?:s\.d\.|sd|sampai(?:\s+dengan)?|[–\-])\s*(\d{1,3}[A-Z]?)",
+    re.IGNORECASE,
+)
 LEGAL_REF_RE = re.compile(
-    r"\b(?:UU|Perppu|PP|Perpres|Permenko(?:\s+Polkam)?)\s+(?:No\.?|Nomor)?\s*\d{1,3}"
-    r"\s*(?:Tahun\s*\d{4}|/\s*\d{4})",
+    r"\b(?:(?:Perubahan\s+(?:atas\s+|ke-?\d+\s+atas\s+)?)?"
+    r"(?:UU|Undang-Undang|Perppu|PP|Perpres|Permenko(?:\s+Polkam)?)\s*"
+    r"(?:No\.?|Nomor)?\s*\d{1,3}\s*"
+    r"(?:Tahun\s*\d{4}|/\s*\d{4}))",
     re.IGNORECASE,
 )
 PASAL_CITE_RE = re.compile(r"\bPasal\s+\d{1,3}[A-Z]?", re.IGNORECASE)
@@ -141,12 +157,41 @@ def repair_quotes(card: dict, page_text: str, threshold: float = REPAIR_THRESHOL
 
 
 def normalize_number(token: str) -> str:
-    cleaned = token.replace(".", "").replace(",", ".")
+    """Kanonik angka Indonesia/Inggris tanpa kehilangan presisi.
+
+    - Dua jenis pemisah: pemisah terakhir desimal, sisanya ribuan
+      (`506.560,74` -> `506560.74`).
+    - Satu jenis berulang: semuanya ribuan (`11.682.353` -> `11682353`).
+    - Satu pemisah: 1-2 digit atau >3 digit di belakang -> desimal; 3 digit
+      -> ribuan kecuali bagian depan `0` (`0.379` tetap desimal).
+    """
+    token = token.strip()
+    if not token:
+        return token
+    if "." in token and "," in token:
+        decimal_sep = "." if token.rfind(".") > token.rfind(",") else ","
+        thousand_sep = "," if decimal_sep == "." else "."
+        cleaned = token.replace(thousand_sep, "").replace(decimal_sep, ".")
+    elif "." in token or "," in token:
+        sep = "." if "." in token else ","
+        if token.count(sep) > 1:
+            cleaned = token.replace(sep, "")
+        else:
+            head, _, tail = token.partition(sep)
+            if len(tail) == 3 and head.lstrip("0"):
+                cleaned = head + tail
+            else:
+                cleaned = f"{head}.{tail}"
+    else:
+        cleaned = token
     try:
-        value = float(cleaned)
-    except ValueError:
-        return token.strip()
-    return str(int(value)) if value.is_integer() else f"{value:g}"
+        value = Decimal(cleaned)
+    except InvalidOperation:
+        return token
+    text = format(value, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text or "0"
 
 
 def extract_numbers(text: str) -> set[str]:
@@ -154,9 +199,33 @@ def extract_numbers(text: str) -> set[str]:
     return {normalize_number(m.group(0)) for m in NUMBER_RE.finditer(cleaned)}
 
 
+def parse_article_range(text: str) -> list[dict]:
+    """Ekstraksi rentang pasal atomik (mis. 'Ps.31 sd 56', 'Pasal 10–15')."""
+    ranges: list[dict] = []
+    for match in PASAL_RANGE_RE.finditer(text or ""):
+        raw = match.group(0)
+        start_str, end_str = match.group(1), match.group(2)
+        try:
+            start_num = int(re.sub(r"[A-Za-z]", "", start_str))
+            end_num = int(re.sub(r"[A-Za-z]", "", end_str))
+        except (ValueError, TypeError):
+            start_num, end_num = None, None
+        ranges.append({
+            "type": "article_range",
+            "start": start_num,
+            "end": end_num,
+            "start_str": start_str,
+            "end_str": end_str,
+            "raw": raw,
+        })
+    return ranges
+
+
 def extract_content_numbers(text: str) -> set[str]:
-    """Angka isi kartu: rujukan hukum (UU/Pasal) tidak dihitung sebagai data."""
+    """Angka isi kartu: rentang pasal, rujukan hukum (UU/Pasal) dan nomor dokumen tidak dihitung."""
     cleaned = URL_RE.sub(" ", text or "")
+    cleaned = DOCNUM_RE.sub(" ", cleaned)
+    cleaned = PASAL_RANGE_RE.sub(" ", cleaned)
     cleaned = LEGAL_REF_RE.sub(" ", cleaned)
     cleaned = PASAL_CITE_RE.sub(" ", cleaned)
     return {normalize_number(m.group(0)) for m in NUMBER_RE.finditer(cleaned)}
@@ -199,9 +268,61 @@ def allowed_numbers(page_text: str) -> set[str]:
     return allowed
 
 
-def extract_refs(text: str) -> dict[str, list[str]]:
+def canonical_legal_id(jenis: str, nomor: str | int, tahun: str | int) -> str:
+    """Format ID kanonik: {jenis}:{nomor}:{tahun} (huruf kecil)."""
+    j = (jenis or "uu").strip().lower()
+    if j in ("undang-undang", "uu"):
+        j = "uu"
+    elif j in ("peraturan pemerintah", "pp"):
+        j = "pp"
+    elif j in ("peraturan presiden", "perpres"):
+        j = "perpres"
+    elif j in ("peraturan pemerintah pengganti undang-undang", "perppu", "perpu"):
+        j = "perppu"
+    return f"{j}:{str(nomor).strip()}:{str(tahun).strip()}"
+
+
+def extract_legal_entities(text: str) -> dict[str, dict]:
+    """Ekstraksi entitas hukum terstruktur dengan ID kanonik dan daftar varian mentah."""
+    entities: dict[str, dict] = {}
+    for match in LEGAL_ENTITY_RE.finditer(text or ""):
+        raw = match.group(0)
+        # Tentukan jenis dari awal frasa
+        raw_lower = raw.lower()
+        if "perppu" in raw_lower or "perpu" in raw_lower:
+            jenis = "perppu"
+        elif "perpres" in raw_lower:
+            jenis = "perpres"
+        elif "pp " in raw_lower or "peraturan pemerintah" in raw_lower:
+            jenis = "pp"
+        elif "permenko" in raw_lower:
+            jenis = "permenko"
+        else:
+            jenis = "uu"
+        nomor = match.group(1)
+        tahun = match.group(2) or match.group(3)
+        if not nomor or not tahun:
+            continue
+        cid = canonical_legal_id(jenis, nomor, tahun)
+        if cid not in entities:
+            entities[cid] = {
+                "id": cid,
+                "jenis": jenis.upper(),
+                "nomor": str(nomor),
+                "tahun": str(tahun),
+                "raw_variants": [raw],
+            }
+        else:
+            if raw not in entities[cid]["raw_variants"]:
+                entities[cid]["raw_variants"].append(raw)
+    return entities
+
+
+def extract_refs(text: str) -> dict[str, list]:
+    legal_ents = extract_legal_entities(text)
     return {
-        "legal": sorted({m.group(0) for m in LEGAL_RE.finditer(text or "")}),
+        "legal": sorted({m.group(0) for m in LEGAL_RE.finditer(text or "")} | {v for e in legal_ents.values() for v in e["raw_variants"]}),
+        "legal_entities": legal_ents,
         "pasal": sorted({m.group(0) for m in PASAL_RE.finditer(text or "")}),
         "document": sorted({m.group(0) for m in DOCNUM_RE.finditer(text or "")}),
         "temporal": sorted(set(YEAR_RE.findall(text or ""))),
@@ -253,10 +374,57 @@ def verify_card(card: dict, page_text: str, slug: str | None = None,
             findings.append({"gate": "semantic_number", "severity": "WARNING",
                              "message": f"angka '{number}' tidak ada di halaman/daftar"})
 
-    for ref in re.findall(r"\bUU\s+(?:Nomor|No\.?)\s*\d{1,3}\s+Tahun\s+\d{4}", text, re.IGNORECASE):
-        if ref.lower() not in " ".join(page_refs["legal"]).lower():
-            findings.append({"gate": "semantic_legal", "severity": "WARNING",
-                             "message": f"rujukan hukum tidak ada di halaman: {ref}"})
+    # Verifikasi rentang pasal atomik (baik dari teks maupun metadata rentang pada data[])
+    detected_ranges = parse_article_range(text)
+    for item in card.get("data") or []:
+        if isinstance(item, dict) and item.get("rentang"):
+            r_obj = item["rentang"]
+            if isinstance(r_obj, dict) and r_obj.get("raw"):
+                detected_ranges.append(r_obj)
+
+    # Deduplikasi detected_ranges berdasarkan (start_str, end_str) atau raw
+    unique_ranges: list[dict] = []
+    seen_ranges: set[str] = set()
+    for r in detected_ranges:
+        key = _unicode_norm(r.get("raw") or f"{r.get('start_str')}-{r.get('end_str')}")
+        if key not in seen_ranges:
+            seen_ranges.add(key)
+            unique_ranges.append(r)
+    detected_ranges = unique_ranges
+
+    page_ranges = parse_article_range(page_text)
+    for r in detected_ranges:
+        raw_val = r.get("raw") or ""
+        s_str, e_str = str(r.get("start_str") or r.get("start") or ""), str(r.get("end_str") or r.get("end") or "")
+        # Verifikasi: literal raw ada di teks halaman, ATAU start dan end keduanya ada pada rentang halaman
+        literal_match = quote_is_verbatim(raw_val, page_text) or (_unicode_norm(raw_val) in _unicode_norm(page_text))
+        endpoints_in_page = False
+        if not literal_match:
+            for pr in page_ranges:
+                if pr.get("start_str") == s_str and pr.get("end_str") == e_str:
+                    endpoints_in_page = True
+                    break
+        if literal_match or endpoints_in_page:
+            findings.append({"gate": "semantic_range", "severity": "INFO", "code": "RANGE_VERIFIED",
+                             "message": f"rentang pasal '{raw_val}' terverifikasi di halaman"})
+        else:
+            findings.append({"gate": "semantic_range", "severity": "WARNING", "code": "RANGE_UNVERIFIED",
+                             "message": f"rentang pasal '{raw_val}' tidak ditemukan di halaman"})
+
+    # Verifikasi rujukan hukum menggunakan ID kanonik
+    card_legal_ents = extract_legal_entities(text)
+    page_legal_ents = page_refs.get("legal_entities") or extract_legal_entities(page_text)
+    for cid, ent in card_legal_ents.items():
+        if cid not in page_legal_ents:
+            # Fallback jika varian mentah muncul di teks halaman
+            raw_matched = any(
+                quote_is_verbatim(v, page_text) or (_unicode_norm(v) in _unicode_norm(page_text))
+                for v in ent.get("raw_variants", [])
+            )
+            if not raw_matched:
+                rep_var = ent["raw_variants"][0] if ent.get("raw_variants") else cid
+                findings.append({"gate": "semantic_legal", "severity": "WARNING",
+                                 "message": f"rujukan hukum tidak ada di halaman: {rep_var} (ID kanonik: {cid})"})
 
     try:
         import legal_registry
@@ -300,13 +468,19 @@ def build_prompt(seed: dict, page_text: str, has_image: bool) -> str:
         '"anomali": [{"jenis": str, "deskripsi": str}], "kutipan": [str], "confidence": number}'
     )
     context = page_text if len(page_text) <= 2600 else page_text[:2600] + "…"
+    layout = seed.get("layout_archetype")
+    layout_note = (f" (bentuk visual: {layout}; urutan: {seed.get('order_mode')})"
+                   if layout else "")
     return (
         "Anda menyusun KARTU SEMANTIK untuk SATU halaman paparan pemerintah. "
         "Balas HANYA JSON valid (tanpa penjelasan) dengan bentuk:\n" + schema + "\n\n"
-        f"Arketipe halaman: {seed.get('archetype')}. Judul kandidat: {seed.get('title_hint')}.\n"
+        f"Arketipe halaman: {seed.get('archetype')}{layout_note}. "
+        f"Judul kandidat: {seed.get('title_hint')}.\n"
         f"Angka yang boleh disebut (dari halaman/daftar): {', '.join(numbers)}.\n"
         f"Rujukan yang ada: legal={refs['legal']}; nomor_dokumen={refs['document']}.\n"
         + ("Gambar halaman terlampir: gunakan untuk membaca bagan/grafik, jangan mengarang label.\n" if has_image else "")
+        + ("Gunakan bentuk visual (kolom/baris/kartu) untuk memahami hubungan antarbagian; "
+           "kutipan tetap harus verbatim dari teks halaman.\n" if layout else "")
         + "Aturan: jangan menambah angka/rujukan di luar daftar; isi 'kutipan' hanya potongan verbatim; "
         "maksimal 6 poin dan 5 item data; jangan memakai nomor halaman sebagai data; untuk tabel, "
         "ringkas maksimal 5 baris dan jangan mendaftar semua angka; "

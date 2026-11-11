@@ -212,37 +212,11 @@
           "Pendapatan turun dari Rp6,49 triliun pada 2025 menjadi Rp5,62 triliun atau sebesar Rp867 miliar pada 2026."
         ]
       },
-      "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '274' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '479' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '649' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '562' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '148' tidak ada di halaman/daftar"
-        }
-      ],
+      "findings": [],
       "engine": "qwen2.5-vl-7b (pilot)",
       "endpoint": "qi2tml56v6cf1p",
       "ts": "2026-10-24T09:54:55",
-      "status_verifikasi": "draft"
+      "status_verifikasi": "terverifikasi"
     },
     "8": {
       "card": {
@@ -348,47 +322,17 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '353912' tidak ada di halaman/daftar"
+          "message": "angka '11682353912048' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '11682' tidak ada di halaman/daftar"
+          "message": "angka '851004281029' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '254075' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '5967' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '851004' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '0' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '281029' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '147' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '48' tidak ada di halaman/daftar"
+          "message": "angka '5967254075147' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_quote",

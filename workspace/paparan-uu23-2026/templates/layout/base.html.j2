@@ -1,0 +1,113 @@
+<!doctype html>
+{% import "_macros.html.j2" as ui %}
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ slug }} — halaman {{ page }}</title>
+<style>
+:root{
+  --ink:#17222a;--muted:#5a6b73;--line:#d3dfda;--accent:#0d6b63;--soft:#eef5f2;
+  --warn:#8a5300;--warn-soft:#fbf0dc;--red:#9c2027;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9efec;color:var(--ink);
+  font:16px/1.5 "IBM Plex Sans","Noto Sans","DejaVu Sans",sans-serif}
+.slide{position:relative;width:1280px;max-width:100%;margin:0 auto;background:#fff;
+  padding:42px 52px 46px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.title{display:flex;flex-direction:column;gap:4px;border-bottom:2px solid var(--accent);
+  padding-bottom:10px}
+.slide-title{font-size:29px;font-weight:700;line-height:1.2}
+.blk{white-space:pre-wrap;overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+.hl-red{color:var(--red)}
+.hl-bold{font-weight:700}
+.body{display:flex;flex-direction:column;gap:10px;max-width:78ch}
+.bands{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.band-row{display:flex;gap:14px;align-items:stretch;flex:1;min-height:0}
+.band-cell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
+.body.quote{font-size:24px;line-height:1.45;font-weight:600;justify-content:center;flex:1;
+  border-left:4px solid var(--accent);padding-left:20px;max-width:none}
+.grid{display:grid;gap:16px;flex:1;align-content:start}
+.slide[data-archetype="RELATION_CARDS"] .grid,
+.slide[data-archetype="CARD_GRID"] .grid,
+.slide[data-archetype="MATRIX_2X2"] .grid,
+.slide[data-archetype="KPI_STAT"] .grid{align-content:stretch}
+.slide.table-fill .tablewrap{flex:1;display:flex;min-height:0;align-items:stretch}
+.slide.table-fill .tablewrap table{height:100%}
+.slide.table-fill .body{max-width:none}
+.slide[data-archetype="PROCESS_FLOW"] .steps,
+.slide[data-archetype="CYCLE"] .steps,
+.slide[data-archetype="TIMELINE"] .steps{flex-wrap:wrap}
+.slide[data-archetype="PROCESS_FLOW"] .step,
+.slide[data-archetype="CYCLE"] .step,
+.slide[data-archetype="TIMELINE"] .step{flex:1 1 180px;min-width:0}
+.rows{display:flex;flex-direction:column;gap:14px;flex:1}
+.row{display:grid;gap:16px}
+.row.head{font-weight:700;font-size:14px;color:var(--muted);padding-bottom:2px}
+.headcell{min-width:0}
+.cell{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--soft);
+  min-width:0}
+.cell.empty{background:transparent;border-style:dashed;opacity:.35}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft);
+  display:flex;flex-direction:column;gap:6px;min-width:0}
+.card .blk{font-size:14px}
+.card .blk:first-child{font-weight:700}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tablewrap table{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:var(--soft)}
+.levels{display:flex;flex-direction:column;gap:16px;flex:1;justify-content:center}
+.level{display:flex;gap:14px;justify-content:center;align-items:stretch}
+.level .card{flex:0 1 300px}
+.steps{display:flex;gap:16px;flex-wrap:wrap;flex:1;align-content:flex-start}
+.step{flex:1 1 180px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  background:var(--soft);position:relative;min-width:0}
+.step:not(:last-child){margin-right:6px}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:50%;
+  transform:translateY(-50%);color:var(--accent);font-weight:700}
+.sidebar{display:grid;grid-template-columns:38% 62%;gap:20px;flex:1;align-items:start}
+.panel{background:var(--soft);border-radius:12px;padding:18px;display:flex;
+  flex-direction:column;gap:10px}
+.panel .blk:first-child{font-weight:700;font-size:18px}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{border-left:3px solid var(--accent);padding:2px 0 2px 12px;display:flex;
+  flex-direction:column;gap:3px}
+.item .blk:first-child{font-weight:700}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;gap:14px}
+.center .blk{font-size:26px;font-weight:600;max-width:72ch}
+.slide.is-centered .title{align-items:center;text-align:center;border-bottom:none;padding-bottom:0}
+.slide.is-centered .title .slide-title{font-size:34px}
+.footer{margin-top:auto;border-top:1px solid var(--line);padding-top:8px;color:var(--muted);
+  font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+</style>
+</head>
+<body>
+<main class="slide {{ layout_class | default('') }}{% if table_fill %} table-fill{% endif %}"
+      data-slug="{{ slug }}" data-page="{{ page }}"
+      data-archetype="{{ archetype }}" data-template="{{ template }}"
+      style="aspect-ratio: {{ width }} / {{ height }};">
+{% if title and not suppress_title %}
+<header class="title">
+  {% for block in title %}
+  <div class="slide-title blk{% if block.red %} hl-red{% endif %}" data-block-id="{{ block.id }}">{{ block.text }}</div>
+  {% endfor %}
+</header>
+{% endif %}
+{% block content %}{% endblock %}
+{{ ui.tables(tables) }}
+{% if notes %}
+<section class="body muted">
+  {% for block in notes %}<div class="blk" data-block-id="{{ block.id }}">{{ block.text }}</div>{% endfor %}
+</section>
+{% endif %}
+{% if footer %}
+<footer class="footer">
+  {% for block in footer %}<div class="blk" data-block-id="{{ block.id }}">{{ block.text }}</div>{% endfor %}
+</footer>
+{% endif %}
+</main>
+</body>
+</html>

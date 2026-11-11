@@ -1,0 +1,13 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as ui %}
+{% block content %}
+<div class="bands">
+  {% for band in levels %}
+  <div class="band-row">
+    {% for block in band %}
+    <div class="band-cell">{{ ui.block(block) }}</div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

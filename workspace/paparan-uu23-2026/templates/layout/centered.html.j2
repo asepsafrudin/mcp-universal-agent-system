@@ -1,0 +1,8 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as ui %}
+{% block content %}
+<div class="center">
+  {% for block in title %}{{ ui.block(block, 'slide-title') }}{% endfor %}
+  {% for block in body %}{{ ui.block(block) }}{% endfor %}
+</div>
+{% endblock %}

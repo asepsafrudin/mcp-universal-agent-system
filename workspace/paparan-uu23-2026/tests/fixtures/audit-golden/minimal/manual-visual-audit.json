@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-10-27T12:30:00+07:00",
+  "task": "TASK-288",
+  "session": "L14",
+  "total_reviewed": 3,
+  "summary_by_status": {
+    "VERIFIED_INTENDED": 1,
+    "WAIVER_JUSTIFIED": 1,
+    "ACTION_CARD_ERRATA": 1
+  },
+  "audits": [
+    {
+      "doc": "dok-a",
+      "page": 1,
+      "disposition": "VERIFIED_INTENDED",
+      "flags": ["token_diff", "column_jump"],
+      "findings": "Halaman bersih, anomali wajar.",
+      "action_required": null
+    },
+    {
+      "doc": "dok-b",
+      "page": 2,
+      "disposition": "WAIVER_JUSTIFIED",
+      "flags": ["embedded_scan"],
+      "findings": "Angka berada di dalam raster tanpa layer teks.",
+      "action_required": null
+    },
+    {
+      "doc": "dok-c",
+      "page": 3,
+      "disposition": "ACTION_CARD_ERRATA",
+      "secondary_disposition": "WAIVER_JUSTIFIED",
+      "flags": ["semantic_number_card_errata"],
+      "findings": "Kartu L3 salah mengutip nomor undang-undang.",
+      "action_required": "Koreksi kartu L3.",
+      "verbatim_transcription": ["Teks transkripsi terverifikasi manusia."]
+    }
+  ]
+}

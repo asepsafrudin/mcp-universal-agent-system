@@ -1,0 +1,9 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as ui %}
+{% block content %}
+<div class="steps">
+  {% for block in steps %}
+  <div class="step">{{ ui.block(block) }}</div>
+  {% endfor %}
+</div>
+{% endblock %}

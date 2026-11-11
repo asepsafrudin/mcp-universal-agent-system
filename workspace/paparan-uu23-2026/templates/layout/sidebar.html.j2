@@ -1,0 +1,14 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as ui %}
+{% block content %}
+<div class="sidebar">
+  <section class="panel">
+    {% for block in sidebar.left %}{{ ui.block(block) }}{% endfor %}
+  </section>
+  <section class="list">
+    {% for block in sidebar.right %}
+    <div class="item">{{ ui.block(block) }}</div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

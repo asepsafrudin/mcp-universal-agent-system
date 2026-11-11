@@ -133,22 +133,11 @@
           "Pemerintahan Daerah: Lebih efisien,efektif,transparan,akuntabel,dan partisipatif;Lebih kreatif dan inovatif(DGS),dandemokratis; dan Public services lebih baik."
         ]
       },
-      "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '19' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '2787' tidak ada di halaman/daftar"
-        }
-      ],
+      "findings": [],
       "engine": "qwen2.5-vl-7b (pilot)",
       "endpoint": "qi2tml56v6cf1p",
       "ts": "2026-10-24T09:55:40",
-      "status_verifikasi": "draft",
+      "status_verifikasi": "terverifikasi",
       "kutipan_perbaikan": [
         {
           "asli": "Pemerintahan Daerah: Lebih efisien, efektif, transparan, akuntabel, dan partisipatif; Lebih kreatif dan inovatif (DGS), demokratis; dan Public services lebih baik.",

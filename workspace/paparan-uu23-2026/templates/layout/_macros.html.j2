@@ -1,0 +1,36 @@
+{% macro tables(tables) %}
+{% for table in tables %}
+<div class="tablewrap" data-table-id="{{ table.id }}">
+  <table>
+    <colgroup>
+      {% for width in table.col_widths %}
+      <col style="width: {{ '%.2f'|format(width * 100) }}%">
+      {% endfor %}
+    </colgroup>
+    {% if table.has_header %}
+    <thead>
+      <tr style="height: {{ '%.2f'|format(table.row_heights[0] * 100) }}%">
+        {% for cell in table.header_cells %}
+        <th{% if cell.text %} data-cell="0,{{ cell.col }}"{% endif %}>{{ cell.text }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    {% endif %}
+    <tbody>
+      {% for row in table.body_rows %}
+      <tr style="height: {{ '%.2f'|format(table.row_heights[loop.index0 + (1 if table.has_header else 0)] * 100) }}%">
+        {% for cell in row %}
+        <td{% if cell.text %} data-cell="{{ cell.row }},{{ cell.col }}"{% endif %}>{{ cell.text }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endmacro %}
+
+{% macro block(block, klass="") %}
+<div class="blk{{ ' ' ~ klass if klass else '' }}{% if block.red %} hl-red{% endif %}{% if block.bold %} hl-bold{% endif %}"
+     data-block-id="{{ block.id }}">{{ block.text }}</div>
+{% endmacro %}

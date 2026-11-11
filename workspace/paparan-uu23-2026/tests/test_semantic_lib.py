@@ -102,10 +102,104 @@ def test_status_verifikasi_draft_bila_parafrase():
     assert sl.verification_status([{"severity": "WARNING", "gate": "semantic_number"}]) == "draft"
 
 
+def test_normalize_number_desimal_dan_ribuan():
+    assert sl.normalize_number("14,8") == sl.normalize_number("14.8") == "14.8"
+    assert sl.normalize_number("0,379") == sl.normalize_number("0.379") == "0.379"
+    assert sl.normalize_number("506.560,74") == "506560.74"
+    assert sl.normalize_number("42.000") == "42000"
+    assert sl.normalize_number("17.508") == "17508"
+    assert sl.normalize_number("11.682.353.912.048,00") == "11682353912048"
+
+
+def test_extract_numbers_nominal_rupiah_utuh():
+    assert sl.extract_numbers("Rp506.560,74") == {"506560.74"}
+    assert sl.extract_numbers("Rp11.682.353.912.048,00") == {"11682353912048"}
+
+
+def test_extract_content_numbers_membuang_nomor_dokumen():
+    assert sl.extract_content_numbers("Surat 100.2.1.1/2577/OTDA") == set()
+
+
 def test_build_prompt_memuat_angka_dan_teks_halaman():
-    seed = {"archetype": "CHART_AND_LIST", "title_hint": "Gambaran"}
+    seed = {
+        "archetype": "CHART_AND_LIST",
+        "layout_archetype": "RELATION_CARDS",
+        "order_mode": "row-major",
+        "title_hint": "Gambaran",
+    }
     prompt = sl.build_prompt(seed, PAGE, has_image=True)
     assert "CHART_AND_LIST" in prompt
+    assert "bentuk visual: RELATION_CARDS" in prompt
+    assert "urutan: row-major" in prompt
     assert "38" in prompt and "12" in prompt
     assert "Gambar halaman terlampir" in prompt
     assert "TEKS HALAMAN" in prompt
+
+
+def test_parse_article_range_dan_ekstraksi_rentang():
+    ranges = sl.parse_article_range("Diatur dalam Ps.31 sd 56 dan Pasal 10–15 serta Psl. 1 s.d. 5")
+    assert len(ranges) == 3
+    assert ranges[0]["start"] == 31 and ranges[0]["end"] == 56 and ranges[0]["raw"] == "Ps.31 sd 56"
+    assert ranges[1]["start"] == 10 and ranges[1]["end"] == 15
+    assert ranges[2]["start"] == 1 and ranges[2]["end"] == 5
+
+
+def test_extract_content_numbers_tidak_mengekstrak_angka_dari_rentang_pasal():
+    # Angka 31, 56 tidak boleh bocor sebagai angka metrik kartu
+    numbers = sl.extract_content_numbers("Bab VI Penataan Daerah (Ps.31 sd 56)")
+    assert numbers == set()
+    numbers2 = sl.extract_content_numbers("Pasal 10-15 tentang pembagian urusan, target 1700")
+    assert numbers2 == {"1700"}
+
+
+def test_verify_card_menerima_rentang_pasal_valid_tanpa_warning():
+    page_text = "Bab VI Penataan Daerah (Ps.31 sd 56) mengatur kewenangan daerah."
+    card = {
+        "judul": "Penataan Daerah",
+        "inti_pesan": "Kewenangan penataan daerah diatur lengkap.",
+        "data": [
+            {
+                "nilai": "Ps.31 sd 56",
+                "konteks": "Rentang pasal penataan daerah",
+                "rentang": {"type": "article_range", "start": 31, "end": 56, "raw": "Ps.31 sd 56"}
+            }
+        ]
+    }
+    findings = sl.verify_card(card, page_text)
+    # Tidak boleh ada semantic_number warning untuk 31, 56
+    num_warnings = [f for f in findings if f.get("gate") == "semantic_number"]
+    assert len(num_warnings) == 0
+    # Harus ada status RANGE_VERIFIED
+    range_infos = [f for f in findings if f.get("gate") == "semantic_range" and f.get("code") == "RANGE_VERIFIED"]
+    assert len(range_infos) == 1
+
+
+def test_canonical_legal_id_dan_varian_entitas_hukum():
+    assert sl.canonical_legal_id("UU", 23, 2014) == "uu:23:2014"
+    assert sl.canonical_legal_id("Undang-Undang", "1", "2022") == "uu:1:2022"
+    assert sl.canonical_legal_id("Perppu", "1", "2020") == "perppu:1:2020"
+
+    ents = sl.extract_legal_entities(
+        "Rujukan UU 23/2014 dan UU No. 23 Tahun 2014 serta Perubahan UU 23/2014 dan PP 12/2021"
+    )
+    assert "uu:23:2014" in ents
+    assert "pp:12:2021" in ents
+    # 3 varian UU 23/2014 disatukan dalam satu entitas kanonik
+    assert len(ents["uu:23:2014"]["raw_variants"]) >= 3
+
+
+def test_verify_card_mencocokkan_varian_hukum_kanonik():
+    # Halaman memakai UU No. 23 Tahun 2014, kartu memakai varian singkat UU 23/2014
+    page_text = "Berdasarkan amanat UU No. 23 Tahun 2014 tentang Pemerintahan Daerah."
+    card = {
+        "judul": "Urusan Pemerintahan",
+        "inti_pesan": "Diatur dalam UU 23/2014.",
+        "poin": ["UU 23/2014 mengatur desentralisasi"]
+    }
+    findings = sl.verify_card(card, page_text)
+    # Tidak boleh ada semantic_legal warning karena keduanya merujuk uu:23:2014
+    legal_warnings = [f for f in findings if f.get("gate") == "semantic_legal"]
+    assert len(legal_warnings) == 0
+    # Angka 23 dan 2014 tidak boleh dilaporkan sebagai semantic_number
+    num_warnings = [f for f in findings if f.get("gate") == "semantic_number"]
+    assert len(num_warnings) == 0

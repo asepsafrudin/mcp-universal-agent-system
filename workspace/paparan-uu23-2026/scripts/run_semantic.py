@@ -157,7 +157,7 @@ def merge_only(only: str | None, pages: str | None) -> int:
         if not sidecar_path.exists():
             continue
         sidecar = common.read_json(sidecar_path)
-        norm = common.NORMALIZED_DIR / f"{slug}.md"
+        norm = common.context_path(slug)
         _, body = common.strip_frontmatter(norm.read_text(encoding="utf-8"))
         main_body, _, _ = common.split_appendices(body)
         pages_text = common.page_segments(main_body)
@@ -219,7 +219,7 @@ def main() -> int:
         if not sidecar_path.exists():
             continue
         sidecar = common.read_json(sidecar_path)
-        norm = common.NORMALIZED_DIR / f"{slug}.md"
+        norm = common.context_path(slug)
         _, body = common.strip_frontmatter(norm.read_text(encoding="utf-8"))
         main_body, _, _ = common.split_appendices(body)
         pages_text = common.page_segments(main_body)
@@ -266,6 +266,7 @@ def main() -> int:
                 print(f" GAGAL ({type(exc).__name__})")
                 rows.append((slug, number, "error", 0))
 
+        sidecar["schema_version"] = semantic_lib.SCHEMA_VERSION
         common.write_json(sidecar_path, sidecar)
 
     run_ok = sum(1 for r in rows if r[2] == "ok")

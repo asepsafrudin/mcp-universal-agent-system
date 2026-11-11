@@ -188,7 +188,7 @@
             "konteks": "Transformasi Manajemen ASN Daerah"
           },
           {
-            "nilai": "Mandiri, produktif, dan inovatif",
+            "nilai": "Keuangan daerah yang lebih sehat dan produktif",
             "konteks": "Reformasi Keuangan Daerah"
           }
         ],
@@ -456,12 +456,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '1.6' tidak ada di halaman/daftar"
+          "message": "angka '16000' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '1.4' tidak ada di halaman/daftar"
+          "message": "angka '14000' tidak ada di halaman/daftar"
         }
       ],
       "engine": "qwen2.5-vl-7b (pilot)",
@@ -494,34 +494,28 @@
       "card": {
         "judul": "CATATAN PENUTUP",
         "inti_pesan": "Penegasan desentralisasi yang seimbang dan adaptif, reformulasi pembagian urusan berbasis kinerja, penguatan desentralisasi fiskal asimetris, dan tata kelola kolaboratif.",
-        "poin": [
-          "1",
-          "2",
-          "3",
-          "4"
-        ],
-        "data": [
-          {
-            "nilai": "1",
-            "konteks": "Penegasan Desentralisasi yang Seimbang dan Adaptif"
-          },
-          {
-            "nilai": "2",
-            "konteks": "Reformulasi Pembagian Urusan yang Diferensiatif dan Berbasis Kinerja"
-          },
-          {
-            "nilai": "3",
-            "konteks": "Penguatan Desentralisasi Fiskal Asimetris Berbasis Kinerja dan Diversifikasi Sumber Pendanaan"
-          },
-          {
-            "nilai": "4",
-            "konteks": "Penguatan Tata Kelola Kolaboratif dan Berbasis Kinerja"
-          }
-        ],
         "anomali": [],
         "confidence": 0.85,
         "parafrase": [
           "Revisi UU 23 Tahun 2014 perlu menegaskan kembali arah desentralisasi yang tidak seragam, tetapi adaptif terhadap kapasitas dan karakteristik wilayah, guna menjaga keseimbangan antara kepentingan nasional dan ruang otonomi daerah."
+        ],
+        "data": [
+          {
+            "nilai": "Penegasan Desentralisasi yang Seimbang dan Adaptif",
+            "konteks": "Catatan penutup"
+          },
+          {
+            "nilai": "Reformulasi Pembagian Urusan yang Diferensiatif dan Berbasis Kinerja",
+            "konteks": "Catatan penutup"
+          },
+          {
+            "nilai": "Penguatan Desentralisasi Fiskal Asimetris Berbasis Kinerja dan Diversifikasi Sumber Pendanaan",
+            "konteks": "Catatan penutup"
+          },
+          {
+            "nilai": "Penguatan Tata Kelola Kolaboratif dan Berbasis Kinerja",
+            "konteks": "Catatan penutup"
+          }
         ]
       },
       "findings": [

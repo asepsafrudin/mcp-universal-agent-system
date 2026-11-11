@@ -443,16 +443,6 @@
       },
       "findings": [
         {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '1002' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '11' tidak ada di halaman/daftar"
-        },
-        {
           "gate": "semantic_legal",
           "severity": "WARNING",
           "message": "rujukan hukum tidak ada di halaman: UU No. 23 Tahun 2014"

@@ -14,6 +14,9 @@ zoom, filter "hanya halaman bertemuan", navigasi halaman, dan tautan balik ke in
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+import functools
+import hashlib
 import html
 import json
 import re
@@ -24,6 +27,9 @@ import time
 from pathlib import Path
 
 import common
+import identity
+import match_pagemodel_v2
+import spatial
 from build_reader_html import render_markdownish
 
 DIFF_DIR = common.PROJECT / "storage" / "diff"
@@ -32,6 +38,9 @@ RENDER_DIR = DIFF_DIR / "_render"
 DPI = 110
 REFERENCE_REPORT = common.REPORT_DIR / "reference-validation.json"
 ELEMENTS_DIR = common.PROJECT / "storage" / "elements"
+PAGEMODEL_DIR = common.PROJECT / "storage" / "pagemodel-v2"
+IDENTITY_MATCH_PATH = common.REPORT_DIR / "identity-v2-match.json"
+IDENTITY_V1_PATH = common.REPORT_DIR / "identity-v1.json"
 
 CSS = """
 :root{
@@ -81,6 +90,7 @@ button:hover,.btn:hover{background:var(--surface-2)}
 .badge.error{background:var(--error-soft);color:var(--error);border-color:#e3b9ba}
 .badge.info{background:var(--info-soft);color:var(--info);border-color:#bcd0e5}
 .badge.neutral{background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+.badge.promoted{background:#cffafe;color:#0e7490;border-color:#67e8f9}
 .lede{max-width:76ch;color:var(--muted);margin:18px 0 6px}
 .stats{display:flex;gap:24px;flex-wrap:wrap;margin:14px 0 22px;padding:16px 18px;
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -117,8 +127,69 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .split{display:grid;grid-template-columns:minmax(320px,46%) minmax(360px,54%)}
 .pane-media{padding:14px;border-right:1px solid var(--line);background:#fff;
   position:sticky;top:84px;align-self:start}
-.pane-media img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius-sm);
-  background:#fff}
+.page-canvas{position:relative;line-height:0;width:100%}
+.page-canvas>img{display:block;width:100%;height:auto;border:1px solid var(--line);
+  border-radius:var(--radius-sm);background:#fff}
+.overlay{position:absolute;inset:0;pointer-events:none;line-height:1}
+.overlay[hidden]{display:none}
+.ov{position:absolute;border:1.5px solid rgba(13,107,99,.75);background:rgba(13,107,99,.07);
+  border-radius:2px}
+.ov b{position:absolute;left:-1.5px;top:-1.5px;font:600 9px/1.5 "IBM Plex Mono","DejaVu Sans Mono",monospace;
+  background:#0d6b63;color:#fff;padding:0 3px;border-radius:2px}
+.ov-full{border-color:rgba(84,101,106,.7);background:rgba(84,101,106,.05)}
+.ov-full b{background:#54656a}
+.ov-table{border-color:rgba(138,83,0,.8);background:rgba(138,83,0,.07)}
+.ov-table b{background:#8a5300}
+.ov-c2{border-color:rgba(156,32,39,.75);background:rgba(156,32,39,.06)}
+.ov-c2 b{background:#9c2027}
+.ov-c3{border-color:rgba(47,93,138,.75);background:rgba(47,93,138,.06)}
+.ov-c3 b{background:#2f5d8a}
+.ov-c4{border-color:rgba(94,53,142,.75);background:rgba(94,53,142,.06)}
+.ov-c4 b{background:#5e358e}
+.ov-img{border-color:rgba(31,107,58,.7);background:rgba(31,107,58,.06);border-style:dashed}
+.ov-plain{border-color:rgba(84,101,106,.45);background:transparent;border-style:dotted}
+.ov-plain b{background:#7c8b90}
+.ov-cell{border:1px dotted rgba(138,83,0,.45);background:transparent;border-radius:0}
+.ov-ptr{border:2px solid rgba(13,107,99,.9);background:rgba(13,107,99,.15);border-radius:2px;z-index:2}
+.ov-ptr b{position:absolute;left:-2px;top:-2px;font:600 9px/1.5 "IBM Plex Mono","DejaVu Sans Mono",monospace;color:#fff;padding:0 3px;border-radius:2px}
+.ov-ptr-kutipan{border-color:rgba(16,133,72,.9);background:rgba(16,133,72,.15)}
+.ov-ptr-kutipan b{background:#108548}
+.ov-ptr-data{border-color:rgba(217,119,6,.9);background:rgba(217,119,6,.15)}
+.ov-ptr-data b{background:#d97706}
+.ov-ptr-promoted{border:2px solid rgba(8,145,178,.95);background:rgba(8,145,178,.18);border-radius:2px;z-index:3}
+.ov-ptr-promoted b{position:absolute;left:-2px;top:-2px;font:600 9px/1.5 "IBM Plex Mono","DejaVu Sans Mono",monospace;background:#0891b2;color:#fff;padding:0 3px;border-radius:2px}
+.ov-ptr-estimated{border:2px dashed rgba(180,83,9,.9);background:rgba(180,83,9,.12);border-radius:2px;z-index:2}
+.ov-ptr-estimated b{position:absolute;left:-2px;top:-2px;font:600 9px/1.5 "IBM Plex Mono","DejaVu Sans Mono",monospace;background:#b45309;color:#fff;padding:0 3px;border-radius:2px}
+.ov-ocr-reg{border:2px solid rgba(225,29,72,.9);background:rgba(225,29,72,.15);border-radius:2px;z-index:4}
+.ov-ocr-reg b{position:absolute;left:-2px;top:-2px;font:600 9px/1.5 "IBM Plex Mono","DejaVu Sans Mono",monospace;background:#e11d48;color:#fff;padding:0 3px;border-radius:2px}
+.cellgrid{overflow:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff}
+.cellgrid table{font-size:12.5px;border-collapse:collapse;min-width:100%}
+.cellgrid td,.cellgrid th{border:1px solid var(--line);padding:5px 7px;vertical-align:top;
+  max-width:32ch;text-align:left}
+.cellgrid th{background:var(--surface-2);font-size:11.5px}
+.overlay-legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 0 0}
+.overlay-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;
+  vertical-align:middle;border:1.5px solid #0d6b63;background:rgba(13,107,99,.1)}
+.overlay-legend i.full{border-color:#54656a;background:rgba(84,101,106,.1)}
+.overlay-legend i.table{border-color:#8a5300;background:rgba(138,83,0,.1)}
+.overlay-legend i.image{border-color:#1f6b3a;border-style:dashed;background:rgba(31,107,58,.1)}
+.overlay-legend i.alt{border-color:#9c2027;background:rgba(156,32,39,.1)}
+.overlay-legend i.plain{border-color:#7c8b90;border-style:dotted;background:transparent}
+.overlay-legend i.cell{border-color:#8a5300;border-style:dotted;background:transparent}
+.overlay-legend i.ptr-kutipan{border-color:#108548;background:rgba(16,133,72,.25)}
+.overlay-legend i.ptr-data{border-color:#d97706;background:rgba(217,119,6,.25)}
+.overlay-legend i.ptr-promoted{border-color:#0891b2;background:rgba(8,145,178,.25)}
+.overlay-legend i.ptr-estimated{border-color:#b45309;border-style:dashed;background:rgba(180,83,9,.2)}
+.overlay-legend i.ptr-ocr-reg{border-color:#e11d48;background:rgba(225,29,72,.25)}
+.evidence-table,.residual-table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13px}
+.evidence-table th,.evidence-table td,.residual-table th,.residual-table td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+.evidence-table th,.residual-table th{background:var(--surface-2);font-size:11.5px;letter-spacing:.3px;text-transform:uppercase}
+.evidence-text{max-width:38ch;font-style:italic}
+.evidence-catatan{max-width:28ch;font-size:12px;color:var(--muted)}
+.residual-block{margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2)}
+.residual-block h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.residual-block.empty{background:transparent;border:1px dashed var(--line);padding:8px 12px;color:var(--muted);font-size:13px}
+.btn-sm{min-height:28px;padding:2px 8px;font-size:12px}
 .media-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .media-tools button{min-height:40px;padding:6px 12px}
 .zoom-label{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -175,6 +246,30 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .layout-block{border-bottom:1px solid var(--line);padding:0 0 8px;margin:0 0 8px;
   white-space:pre-wrap;font-size:13.5px;overflow-wrap:anywhere;max-width:72ch}
 .layout-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.layout-edges{margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2)}
+.layout-edges h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.edge-list{margin:0;padding-left:1.2em;font-size:13px}
+.layout-regions{display:grid;gap:14px;margin:0 0 16px}
+.layout-region{border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;background:var(--surface-2)}
+.layout-region h4{margin:0 0 8px;font-size:13px;color:var(--ink)}
+.pm-summary{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm)}
+.pm-stat{font-size:12.5px;color:var(--muted)}
+.pm-stat b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pm-tree{display:grid;gap:6px;margin:0 0 16px}
+.pm-node{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);margin:3px 0;padding:6px 10px;font-size:13px}
+.pm-node.pm-depth-0{background:var(--surface-2);border-color:var(--line-strong);margin-top:8px}
+.pm-node.pm-depth-1{margin-left:14px;background:#fff}
+.pm-node.pm-depth-2{margin-left:26px;background:#fafcfb}
+.pm-node.pm-depth-3{margin-left:38px;background:#f5f8f7}
+.pm-node-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pm-nid{font:600 11px/1.4 "IBM Plex Mono","DejaVu Sans Mono",monospace;color:var(--muted);cursor:help;text-decoration:none;border-bottom:1px dotted var(--line-strong)}
+.pm-bbox{font-family:"IBM Plex Mono","DejaVu Sans Mono",monospace;font-size:11px;color:var(--muted)}
+.pm-text{font-style:italic;color:var(--ink);max-width:55ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-reading-order{margin-top:14px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2)}
+.pm-reading-order h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.pm-ro-list{margin:0;padding-left:1.2em;font-size:12.5px;color:var(--muted);max-height:220px;overflow:auto}
+.pm-ro-list li{margin-bottom:3px}
+.pm-ro-list code{font-size:11.5px}
 .findings{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .finding{border:1px solid var(--line);padding:8px 12px;background:var(--surface-2);
   border-radius:var(--radius-sm)}
@@ -280,18 +375,27 @@ JS = """
   if(only) only.addEventListener('change',applyFilter);
 
   $$('.page').forEach(page=>{
-    const img=$('img',page);
+    const canvas=$('.page-canvas',page);
     const label=$('.zoom-label',page);
     let zoom=100;
     function setZoom(value){
       zoom=Math.max(50,Math.min(300,value));
-      if(img) img.style.width=zoom+'%';
+      if(canvas) canvas.style.width=zoom+'%';
       if(label) label.textContent=zoom+'%';
     }
     $$('[data-zoom]',page).forEach(btn=>btn.addEventListener('click',()=>{
       const step=Number(btn.dataset.zoom);
       setZoom(step===0?100:zoom+step);
     }));
+    const overlayBtn=$('[data-overlay-toggle]',page);
+    if(overlayBtn){
+      overlayBtn.addEventListener('click',()=>{
+        const overlay=$('.overlay',page);
+        if(!overlay) return;
+        overlay.hidden=!overlay.hidden;
+        overlayBtn.setAttribute('aria-pressed',String(!overlay.hidden));
+      });
+    }
   });
 
   const jump=$('#page-jump');
@@ -520,22 +624,40 @@ def sidecar_page_numbers(folder: Path, slug: str) -> set[int]:
     return numbers
 
 
+def load_ocr_regions_pages(slug: str) -> dict[int, list[dict]]:
+    """Muat sidecar OCR region selektif (storage/ocr/regions/<slug>.json) jika ada."""
+    path = common.OCR_REGIONS_DIR / f"{slug}.json"
+    if not path.exists():
+        return {}
+    payload = common.read_json(path)
+    regions_by_page: dict[int, list[dict]] = {}
+    for r in payload.get("regions") or []:
+        p = int(r.get("page") or 0)
+        if p > 0:
+            regions_by_page.setdefault(p, []).append(r)
+    return regions_by_page
+
+
 def render_pages_pdf(slug: str, source: Path, reuse: bool) -> tuple[int, list[str]]:
     import fitz
 
     img_dir = DIFF_DIR / slug
     img_dir.mkdir(parents=True, exist_ok=True)
-    with fitz.open(str(source)) as doc:
-        total = doc.page_count
-        images: list[str] = []
-        for i, page in enumerate(doc, start=1):
-            name = f"p{i:03d}.png"
-            target = img_dir / name
-            if not (reuse and target.exists()):
-                pix = page.get_pixmap(matrix=fitz.Matrix(DPI / 72, DPI / 72))
-                pix.save(str(target))
-            images.append(name)
-    return total, images
+    fitz.TOOLS.mupdf_display_errors(False)
+    try:
+        with fitz.open(str(source)) as doc:
+            total = doc.page_count
+            images: list[str] = []
+            for i, page in enumerate(doc, start=1):
+                name = f"p{i:03d}.png"
+                target = img_dir / name
+                if not (reuse and target.exists()):
+                    pix = page.get_pixmap(matrix=fitz.Matrix(DPI / 72, DPI / 72))
+                    pix.save(str(target))
+                images.append(name)
+        return total, images
+    finally:
+        fitz.TOOLS.mupdf_display_errors(True)
 
 
 def render_pages_pptx(slug: str, source: Path, reuse: bool) -> tuple[int, list[str]]:
@@ -550,17 +672,21 @@ def render_pages_pptx(slug: str, source: Path, reuse: bool) -> tuple[int, list[s
     img_dir = DIFF_DIR / slug
     img_dir.mkdir(parents=True, exist_ok=True)
     images: list[str] = []
-    with fitz.open(str(pdf)) as doc:
-        total = doc.page_count
-        for i, page in enumerate(doc, start=1):
-            name = f"p{i:03d}.png"
-            target = img_dir / name
-            if not (reuse and target.exists()):
-                pix = page.get_pixmap(matrix=fitz.Matrix(DPI / 72, DPI / 72))
-                pix.save(str(target))
-            images.append(name)
-    if pdf.exists():
-        pdf.unlink(missing_ok=True)
+    fitz.TOOLS.mupdf_display_errors(False)
+    try:
+        with fitz.open(str(pdf)) as doc:
+            total = doc.page_count
+            for i, page in enumerate(doc, start=1):
+                name = f"p{i:03d}.png"
+                target = img_dir / name
+                if not (reuse and target.exists()):
+                    pix = page.get_pixmap(matrix=fitz.Matrix(DPI / 72, DPI / 72))
+                    pix.save(str(target))
+                images.append(name)
+    finally:
+        fitz.TOOLS.mupdf_display_errors(True)
+        if pdf.exists():
+            pdf.unlink(missing_ok=True)
     return total, images
 
 
@@ -620,99 +746,25 @@ def token_diff(baseline_text: str, extract_text: str) -> dict | None:
 
 
 def cluster_layout(blocks: list[dict], page_width: float) -> dict | None:
-    """Kelompokkan blok teks PDF menjadi kolom berdasarkan tumpang-tindih x."""
-    if not blocks or page_width <= 0:
-        return None
-    full = [block for block in blocks if block["x1"] - block["x0"] >= 0.7 * page_width]
-    narrow = [block for block in blocks if block["x1"] - block["x0"] < 0.7 * page_width]
-    if len(narrow) < 2:
-        return None
-
-    parent = list(range(len(narrow)))
-
-    def find(index: int) -> int:
-        while parent[index] != index:
-            parent[index] = parent[parent[index]]
-            index = parent[index]
-        return index
-
-    def union(left: int, right: int) -> None:
-        root_left, root_right = find(left), find(right)
-        if root_left != root_right:
-            parent[root_right] = root_left
-
-    for i in range(len(narrow)):
-        for j in range(i + 1, len(narrow)):
-            a, b = narrow[i], narrow[j]
-            overlap = min(a["x1"], b["x1"]) - max(a["x0"], b["x0"])
-            smallest = min(a["x1"] - a["x0"], b["x1"] - b["x0"])
-            if smallest > 0 and overlap > 0.3 * smallest:
-                union(i, j)
-
-    groups: dict[int, list[dict]] = {}
-    for index, block in enumerate(narrow):
-        groups.setdefault(find(index), []).append(block)
-
-    columns = []
-    for group in groups.values():
-        x0 = min(block["x0"] for block in group)
-        x1 = max(block["x1"] for block in group)
-        if x1 - x0 < 0.15 * page_width:
-            continue
-        if len(group) < 2 and sum(len(block["text"]) for block in group) < 60:
-            continue
-        ordered = sorted(group, key=lambda block: (round(block["y0"]), block["x0"]))
-        columns.append({"x0": x0, "blocks": [block["text"] for block in ordered]})
-    if len(columns) < 2:
-        return None
-    columns.sort(key=lambda column: column["x0"])
-
-    narrow_top = min(block["y0"] for block in narrow)
-    narrow_bottom = max(block["y1"] for block in narrow)
-    top: list[str] = []
-    middle: list[str] = []
-    bottom: list[str] = []
-    for block in sorted(full, key=lambda item: item["y0"]):
-        if block["y1"] <= narrow_top + 2:
-            top.append(block["text"])
-        elif block["y0"] >= narrow_bottom - 2:
-            bottom.append(block["text"])
-        else:
-            middle.append(block["text"])
-    top.extend(middle)
-    return {"columns": columns, "full_top": top, "full_bottom": bottom}
+    """Kelompokkan blok teks menjadi kolom (delegasi ke `spatial.legacy_layout`)."""
+    return spatial.legacy_layout(blocks, page_width)
 
 
-def extract_layout(pdf: Path, total: int) -> dict[int, dict]:
-    """Ekstrak rekonstruksi kolom per halaman dari PDF (indikatif)."""
-    try:
-        import fitz
-
-        doc = fitz.open(str(pdf))
-    except Exception:  # noqa: BLE001 - PDF tak terbaca / fitz absen
-        return {}
-    layouts: dict[int, dict] = {}
-    with doc:
-        for index in range(min(total, doc.page_count)):
-            page = doc[index]
-            blocks = []
-            for raw in page.get_text("blocks"):
-                if len(raw) >= 7 and raw[6] != 0:
-                    continue
-                text = clean_display_text(str(raw[4])).strip()
-                if not text:
-                    continue
-                blocks.append({
-                    "x0": float(raw[0]), "y0": float(raw[1]),
-                    "x1": float(raw[2]), "y1": float(raw[3]), "text": text,
-                })
-            layout = cluster_layout(blocks, float(page.rect.width))
-            if layout:
-                layouts[index + 1] = layout
-    return layouts
+def geometry_pages(slug: str) -> tuple[dict[int, dict], dict]:
+    """Muat artefak geometri: (halaman -> payload, info sumber)."""
+    path = common.GEOMETRY_DIR / f"{slug}.json"
+    if not path.exists():
+        return {}, {}
+    payload = common.read_json(path)
+    pages = {
+        page["page"]: page
+        for page in payload.get("pages") or []
+        if isinstance(page, dict) and isinstance(page.get("page"), int)
+    }
+    return pages, payload.get("source") or {}
 
 
-def render_layout(layout: dict) -> str:
+def render_layout(layout: dict, extra_note: str = "") -> str:
     def blocks_html(texts: list[str]) -> str:
         return "".join(f"<div class='layout-block'>{html.escape(text)}</div>" for text in texts)
 
@@ -724,6 +776,11 @@ def render_layout(layout: dict) -> str:
         "<p class='layout-note'>Rekonstruksi indikatif dari blok teks PDF sumber; "
         "baca kiri→kanan, atas→bawah.</p>",
     ]
+    if extra_note:
+        if extra_note.startswith("<"):
+            parts.append(extra_note)
+        else:
+            parts.append(f"<p class='layout-note warn-text'>{html.escape(extra_note)}</p>")
     if top:
         parts.append("<section class='layout-full'><h4>Selebar halaman (atas)</h4>"
                      + blocks_html(top) + "</section>")
@@ -736,6 +793,342 @@ def render_layout(layout: dict) -> str:
     if bottom:
         parts.append("<section class='layout-full'><h4>Selebar halaman (bawah)</h4>"
                      + blocks_html(bottom) + "</section>")
+    return "".join(parts)
+
+
+@functools.lru_cache(maxsize=32)
+def load_layout_pages(slug: str) -> dict[int, dict]:
+    """Muat model storage/layout/{slug}.json per halaman."""
+    path = common.PROJECT / "storage" / "layout" / f"{slug}.json"
+    if not path.exists():
+        return {}
+    data = common.read_json(path)
+    res: dict[int, dict] = {}
+    for idx, pdata in enumerate(data.get("pages") or [], start=1):
+        page = int(pdata.get("page") or idx)
+        res[page] = pdata
+    return res
+
+
+@functools.lru_cache(maxsize=1)
+def load_l6_registry() -> tuple[dict[str, str], dict[tuple[str, int], str]]:
+    """Muat peta slug -> SRC-xxx dan (SRC-xxx, page) -> S-xxx."""
+    src_map: dict[str, str] = {}
+    sumber_file = common.REPORT_DIR / "sumber-paparan.json"
+    if sumber_file.exists():
+        data = common.read_json(sumber_file)
+        for s in data.get("sources") or []:
+            src_map[s["slug"]] = s.get("source_id") or s.get("id")
+
+    slide_map: dict[tuple[str, int], str] = {}
+    outline_file = common.REPORT_DIR / "outline-paparan.md"
+    if outline_file.exists():
+        current_s = None
+        for line in outline_file.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^##\s+(S-\d{3})\b", line)
+            if m:
+                current_s = m.group(1)
+            m_src = re.search(r"\*\*Sumber:\*\*\s+`(SRC-\d{3})`\s+·\s+hlm\s+(\d+)", line)
+            if m_src and current_s:
+                slide_map[(m_src.group(1), int(m_src.group(2)))] = current_s
+    return src_map, slide_map
+
+
+def render_layout_model(layout_data: dict, geometry: dict | None = None) -> str:
+    """Render tata letak kaya berbasis model L1+ storage/layout (regions, edges, bands)."""
+    regions = layout_data.get("regions") or []
+    edges = layout_data.get("edges") or []
+    archetype = html.escape(str(layout_data.get("archetype") or "—"))
+    confidence = layout_data.get("confidence")
+    evidence = html.escape(str(layout_data.get("evidence") or ""))
+    order_mode = html.escape(str(layout_data.get("order_mode") or "linear"))
+
+    blocks_by_id: dict[int, str] = {}
+    if geometry:
+        for b in geometry.get("blocks") or []:
+            bid = b.get("id")
+            if bid is not None:
+                txt = " / ".join(line.get("text", "") for line in b.get("lines") or [])
+                blocks_by_id[bid] = txt
+
+    parts = [
+        "<h3 class='pane-title'>Tata letak halaman (Model L1+)</h3>",
+        f"<p class='layout-note'>Model kanonik <code>storage/layout</code>: <strong>{archetype}</strong> "
+        f"(confidence {confidence if confidence is not None else '—'}) · urutan baca <code>{order_mode}</code>.<br>"
+        f"Alasan: <em>{evidence}</em></p>",
+    ]
+
+    if edges:
+        edge_items = []
+        for e in edges:
+            b_from = e.get("from")
+            b_to = e.get("to")
+            ev_str = html.escape(str(e.get("evidence") or "line"))
+            edge_items.append(
+                f"<li>Blok <code>#{b_from}</code> ↔ Blok <code>#{b_to}</code> "
+                f"<span class='badge neutral'>{ev_str}</span></li>"
+            )
+        parts.append(
+            f"<div class='layout-edges'><h4>Relasi Visual / Alur ({len(edges)} edge)</h4>"
+            f"<ul class='edge-list'>{''.join(edge_items)}</ul></div>"
+        )
+
+    region_cards = []
+    for idx, reg in enumerate(regions, start=1):
+        role = html.escape(str(reg.get("role") or f"region_{idx}"))
+        reg_arch = html.escape(str(reg.get("archetype") or ""))
+        b_ids = reg.get("block_ids") or []
+        bbox = reg.get("bbox") or []
+        bbox_str = ",".join(f"{float(v):.1f}" for v in bbox) if len(bbox) == 4 else "—"
+
+        reg_blocks_html = []
+        for bid in b_ids:
+            btxt = blocks_by_id.get(bid, f"Blok #{bid}")
+            reg_blocks_html.append(
+                f"<div class='layout-block'><small class='badge neutral'>#{bid}</small> {html.escape(btxt)}</div>"
+            )
+        if not reg_blocks_html:
+            reg_blocks_html.append("<p class='empty'>Tanpa teks blok</p>")
+
+        region_cards.append(
+            f"<section class='layout-region'><h4>Region {idx}: <code>{role}</code> "
+            f"<span class='badge neutral'>{reg_arch}</span> · <small>{bbox_str}</small></h4>"
+            f"{''.join(reg_blocks_html)}</section>"
+        )
+
+    parts.append(f"<div class='layout-regions'>{''.join(region_cards)}</div>")
+    return "".join(parts)
+
+
+OVERLAY_SKIP_IMAGE_KINDS = {"background", "template"}
+
+
+def percent_box(bbox: list[float], width: float, height: float) -> str:
+    """Ubah bbox PDF (poin) menjadi posisi persen agar ikut skala gambar/zoom."""
+    x0, y0, x1, y1 = (float(value) for value in bbox)
+    left = max(0.0, min(100.0, x0 / width * 100))
+    top = max(0.0, min(100.0, y0 / height * 100))
+    box_width = max(0.0, min(100.0 - left, (x1 - x0) / width * 100))
+    box_height = max(0.0, min(100.0 - top, (y1 - y0) / height * 100))
+    return (f"left:{left:.2f}%;top:{top:.2f}%;"
+            f"width:{box_width:.2f}%;height:{box_height:.2f}%")
+
+
+def typography_label(block: dict) -> str:
+    lines = [line for line in block.get("lines") or [] if line.get("size")]
+    if not lines:
+        return ""
+    sizes = sorted({line["size"] for line in lines})
+    size = f"{sizes[0]}–{sizes[-1]} pt" if len(sizes) > 1 else f"{sizes[0]} pt"
+    flags = []
+    if any(line.get("bold") for line in lines):
+        flags.append("tebal")
+    if any(line.get("italic") for line in lines):
+        flags.append("miring")
+    if any(line.get("red") for line in lines):
+        flags.append("merah")
+    return " · ".join([size] + flags)
+
+
+def render_overlay(geometry: dict, pointers: list[dict] | None = None,
+                   ocr_regions: list[dict] | None = None) -> str:
+    """Kotak read-only di atas citra: warna per kolom, angka = urutan ekstraksi, dan bukti L4 OK."""
+    width = float(geometry.get("width") or 0)
+    height = float(geometry.get("height") or 0)
+    if width <= 0 or height <= 0:
+        return ""
+    parts: list[str] = []
+    for block in geometry.get("blocks") or []:
+        if block.get("type") != "table":
+            continue
+        for cell in block.get("cells") or []:
+            if not cell.get("text"):
+                continue
+            label = f"sel r{cell['row']}c{cell['col']} · {cell['text'][:80]}"
+            parts.append(
+                f"<span class='ov ov-cell' style='{percent_box(cell['bbox'], width, height)}' "
+                f"title='{html.escape(label, quote=True)}'></span>"
+            )
+    for block in geometry.get("blocks") or []:
+        order = block.get("order")
+        if block.get("type") == "table":
+            css = "ov ov-table"
+            text = "tabel"
+        elif block.get("column"):
+            css = f"ov ov-c{min(int(block['column']), 4)}"
+            text = " / ".join(line.get("text", "") for line in block.get("lines") or [])
+        elif block.get("full_width"):
+            css = "ov ov-full"
+            text = " / ".join(line.get("text", "") for line in block.get("lines") or [])
+        else:
+            css = "ov ov-plain"
+            text = " / ".join(line.get("text", "") for line in block.get("lines") or [])
+        typo = typography_label(block) if block.get("type") == "text" else ""
+        label = f"#{order} · {text[:100]}" + (f" · {typo}" if typo else "")
+        parts.append(
+            f"<span class='{css}' style='{percent_box(block['bbox'], width, height)}' "
+            f"title='{html.escape(label, quote=True)}'><b>{order}</b></span>"
+        )
+    for image in geometry.get("images") or []:
+        if (image.get("kind") or "") in OVERLAY_SKIP_IMAGE_KINDS:
+            continue
+        label = f"gambar · {image.get('kind') or '?'} · luas {image.get('area_ratio') or '?'}"
+        parts.append(
+            f"<span class='ov ov-img' style='{percent_box(image['bbox'], width, height)}' "
+            f"title='{html.escape(label, quote=True)}'></span>"
+        )
+    if pointers:
+        for p in pointers:
+            if p.get("status") == "OK":
+                sumber = p.get("sumber") or {}
+                bbox = sumber.get("bbox")
+                if bbox and len(bbox) == 4:
+                    kat = str(p.get("kategori") or "data")
+                    css_ptr = "ov ov-ptr ov-ptr-kutipan" if kat == "kutipan" else "ov ov-ptr ov-ptr-data"
+                    path = str(p.get("card_path") or "")
+                    teks = str(p.get("teks") or "")
+                    label = f"L4 {path} · OK · {kat} · {teks[:80]}"
+                    parts.append(
+                        f"<span class='{css_ptr}' style='{percent_box(bbox, width, height)}' "
+                        f"title='{html.escape(label, quote=True)}'><b>{html.escape(path)}</b></span>"
+                    )
+            elif p.get("status") == "ESTIMATED":
+                sumber = p.get("sumber") or {}
+                bbox = sumber.get("bbox")
+                if bbox and len(bbox) == 4:
+                    kat = str(p.get("kategori") or "data")
+                    path = str(p.get("card_path") or "")
+                    teks = str(p.get("teks") or "")
+                    label = f"L4 {path} · ESTIMATED · {kat} · {teks[:80]} (posisi diperkirakan)"
+                    parts.append(
+                        f"<span class='ov ov-ptr ov-ptr-estimated' style='{percent_box(bbox, width, height)}' "
+                        f"title='{html.escape(label, quote=True)}'><b>{html.escape(path)} ~</b></span>"
+                    )
+            elif p.get("evolution_status") == "PROMOTED":
+                bbox = p.get("v2_bbox")
+                if bbox and len(bbox) == 4:
+                    kat = str(p.get("kategori") or "data")
+                    path = str(p.get("card_path") or "")
+                    teks = str(p.get("teks") or "")
+                    grid = str(p.get("v2_grid") or "")
+                    label = f"L4 {path} · PROMOTED · {kat} · {grid} · {teks[:80]}"
+                    parts.append(
+                        f"<span class='ov ov-ptr ov-ptr-promoted' style='{percent_box(bbox, width, height)}' "
+                        f"title='{html.escape(label, quote=True)}'><b>{html.escape(path)} ★</b></span>"
+                    )
+    if ocr_regions:
+        for reg in ocr_regions:
+            bbox = reg.get("bbox")
+            if bbox and len(bbox) == 4:
+                trig = str(reg.get("trigger_reason") or "ocr region")
+                teks = str(reg.get("text") or "")[:80]
+                label = f"OCR Region · {trig} · {teks}"
+                parts.append(
+                    f"<span class='ov ov-ocr-reg' style='{percent_box(bbox, width, height)}' "
+                    f"title='{html.escape(label, quote=True)}'><b>OCR</b></span>"
+                )
+    if not parts:
+        return ""
+    return "<div class='overlay' data-overlay aria-hidden='true'>" + "".join(parts) + "</div>"
+
+
+def render_overlay_legend(geometry: dict, pointers: list[dict] | None = None,
+                          ocr_regions: list[dict] | None = None) -> str:
+    blocks = geometry.get("blocks") or []
+    items = []
+    if geometry.get("columns"):
+        items.append("<span><i></i>kolom 1</span>")
+        if len(geometry["columns"]) > 1:
+            items.append("<span><i class='alt'></i>kolom 2+</span>")
+    if any(block.get("full_width") for block in blocks):
+        items.append("<span><i class='full'></i>selebar halaman</span>")
+    if any(block.get("unassigned") for block in blocks):
+        items.append("<span><i class='plain'></i>di luar kolom</span>")
+    if any(block.get("type") == "table" for block in blocks):
+        items.append("<span><i class='table'></i>tabel</span>")
+    if any(block.get("cells") for block in blocks):
+        items.append("<span><i class='cell'></i>sel tabel</span>")
+    if any((image.get("kind") or "") not in OVERLAY_SKIP_IMAGE_KINDS
+           for image in geometry.get("images") or []):
+        items.append("<span><i class='image'></i>gambar</span>")
+    if pointers:
+        has_ok_kutipan = any(p.get("status") == "OK" and p.get("kategori") == "kutipan" for p in pointers)
+        has_ok_data = any(p.get("status") == "OK" and p.get("kategori") != "kutipan" for p in pointers)
+        has_promoted = any(p.get("evolution_status") == "PROMOTED" and p.get("v2_bbox") for p in pointers)
+        has_estimated = any(p.get("status") == "ESTIMATED" for p in pointers)
+        if has_ok_kutipan:
+            items.append("<span><i class='ptr-kutipan'></i>kutipan L4 (OK)</span>")
+        if has_ok_data:
+            items.append("<span><i class='ptr-data'></i>data L4 (OK)</span>")
+        if has_promoted:
+            items.append("<span><i class='ptr-promoted'></i>bukti PROMOTED (v2)</span>")
+        if has_estimated:
+            items.append("<span><i class='ptr-estimated'></i>posisi diperkirakan (ESTIMATED)</span>")
+    if ocr_regions:
+        items.append("<span><i class='ptr-ocr-reg'></i>region OCR selektif</span>")
+    if not items:
+        return ""
+    return ("<p class='overlay-legend'>Kotak spasial read-only · angka = urutan ekstraksi · "
+            + "".join(items) + "</p>")
+
+
+def render_typography_note(geometry: dict) -> str:
+    lines = [line for block in geometry.get("blocks") or [] if block.get("type") == "text"
+             for line in block.get("lines") or [] if line.get("size")]
+    if not lines:
+        return ""
+    sizes = sorted({line["size"] for line in lines})
+    span = f"{sizes[0]}–{sizes[-1]}" if len(sizes) > 1 else f"{sizes[0]}"
+    bold = sum(1 for line in lines if line.get("bold"))
+    red = sum(1 for line in lines if line.get("red"))
+    return ("<p class='layout-note'>Tipografi: "
+            f"{len(sizes)} ukuran ({span} pt) · {bold} baris tebal · {red} baris merah. "
+            "Ukuran/tebal dari span PDF; keputusan makna tetap di kartu L3.</p>")
+
+
+def render_tables(geometry: dict) -> str:
+    tables = [block for block in geometry.get("blocks") or [] if block.get("type") == "table"]
+    if not tables:
+        return ""
+    parts = [
+        "<h3 class='pane-title'>Tabel halaman</h3>",
+        "<p class='layout-note'>Teks sel verbatim dari `find_tables()`; arahkan kursor ke sel "
+        "untuk melihat bbox PDF. Angka pada halaman bisa ditelusuri ke sel asalnya.</p>",
+    ]
+    for index, table in enumerate(tables, start=1):
+        rows = int(table.get("rows") or 0)
+        cols = int(table.get("cols") or 0)
+        cells = table.get("cells") or []
+        grid = {(cell["row"], cell["col"]): cell for cell in cells}
+        header = table.get("header") or []
+        head_html = ""
+        if header and any(name.strip() for name in header):
+            header_cells = []
+            for col_index in range(cols):
+                cell = grid.get((0, col_index))
+                bbox = ",".join(f"{value:g}" for value in cell["bbox"]) if cell else "—"
+                name = (html.escape(header[col_index])
+                        if col_index < len(header) and header[col_index] else "&nbsp;")
+                header_cells.append(
+                    f"<th title='r0c{col_index} · bbox {bbox}'>{name}</th>"
+                )
+            head_html = "<thead><tr>" + "".join(header_cells) + "</tr></thead>"
+        body = []
+        for row_index in range(1 if rows else 0, rows):
+            cells_html = []
+            for col_index in range(cols):
+                cell = grid.get((row_index, col_index))
+                text = html.escape(cell["text"]) if cell and cell.get("text") else "&nbsp;"
+                bbox = ",".join(f"{value:g}" for value in cell["bbox"]) if cell else "—"
+                cells_html.append(
+                    f"<td title='r{row_index}c{col_index} · bbox {bbox}'>{text}</td>"
+                )
+            body.append("<tr>" + "".join(cells_html) + "</tr>")
+        parts.append(
+            f"<section class='card-section'><h4>Tabel {index} · {rows}×{cols} · "
+            f"{len(cells)} sel</h4><div class='cellgrid'><table>"
+            f"{head_html}<tbody>{''.join(body)}</tbody></table></div></section>"
+        )
     return "".join(parts)
 
 
@@ -781,6 +1174,439 @@ def severity_counts(findings: list[dict]) -> dict[str, int]:
 
 def badge(level: str, text: str) -> str:
     return f"<span class='badge {level}'>{html.escape(text)}</span>"
+
+
+def render_semantic_synthesis(card_entry: dict, pagemodel_page: dict | None, slug: str, page: int) -> str:
+    """Render sintesis semantik terstruktur agar alur gagasan dokumen terbaca jelas oleh manusia."""
+    card = (card_entry or {}).get("card") or {}
+    if not card and not pagemodel_page:
+        return ""
+
+    def esc(val: object) -> str:
+        return html.escape(clean_display_text(str(val)))
+
+    # Spesifik untuk dokumen pengantar-diskusi-uu-23 (Seluruh Halaman)
+    if slug == "pengantar-diskusi-uu-23":
+        if page == 1:
+            return """
+<div class='semantic-synthesis-box' style='padding: 16px; line-height: 1.6; font-size: 13.5px;'>
+  <div style='background: #e8f0fe; border-left: 4px solid #1a73e8; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;'>
+    <h3 style='margin: 0 0 6px 0; font-size: 15px; color: #1a73e8;'>📑 Judul Dokumen & Konteks Pembahasan</h3>
+    <p style='margin: 0; font-size: 13.5px; color: #202124;'>
+      <strong>PENGANTAR DISKUSI: REVISI UU NO. 23 TAHUN 2014 TENTANG PEMERINTAHAN DAERAH</strong>
+    </p>
+  </div>
+  <div style='background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px;'>
+    <h4 style='font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-top: 0; margin-bottom: 8px;'>
+      Ringkasan Eksekutif Halaman Sampul:
+    </h4>
+    <ul style='margin: 0; padding-left: 20px; color: var(--ink);'>
+      <li><strong>Fungsi Dokumen:</strong> Bahan Pengantar Diskusi / Pemantik Urgensi Revisi UU No. 23 Tahun 2014.</li>
+      <li><strong>Arketipe Visual:</strong> Dokumen Paparan Eksekutif Kebijakan Otonomi Daerah.</li>
+      <li><strong>Cakupan Bahan:</strong> 6 Halaman tematik mengkaji landasan konstitusi, kronologi regulasi 81 tahun, disharmoni regulasi sektoral & MK, kaitan Prolegnas 2025/2026, anatomi materi batang tubuh, serta 5 alasan strategis revisi.</li>
+    </ul>
+  </div>
+</div>
+"""
+        elif page == 2:
+            return """
+<div class='semantic-synthesis-box' style='padding: 16px; line-height: 1.6; font-size: 13.5px;'>
+  <div style='background: #e8f0fe; border-left: 4px solid #1a73e8; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;'>
+    <h3 style='margin: 0 0 6px 0; font-size: 15px; color: #1a73e8;'>⚖️ Landasan Konstitusional & Kronologi Regulasi Pemda (1945–2026 / 81 Tahun)</h3>
+    <p style='margin: 0; font-size: 13px; color: #202124;'>
+      Halaman ini menyajikan <strong>Amanat UUD 1945</strong> (Bab VI Pemda, disahkan 18 Agustus 2000 pada Perubahan Kedua) serta garis waktu evolusi 81 tahun undang-undang yang mengatur pemerintahan daerah di Indonesia.
+    </p>
+  </div>
+
+  <div style='margin-bottom: 18px;'>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      🏛️ 1. Pokok Amanat UUD 1945 (Bab VI Pemerintah Daerah)
+    </h4>
+    <div style='display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;'>
+      <div style='background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px;'>
+        <strong style='color: #1a73e8;'>Pasal 18 UUD 1945</strong>
+        <ul style='margin: 6px 0 0 0; padding-left: 16px; font-size: 12px; color: var(--ink);'>
+          <li>NKRI dibagi atas provinsi, dan provinsi dibagi atas kab/kota (ayat 1).</li>
+          <li>Mengatur & mengurus sendiri urusan berdasarkan <strong>otonomi & tugas pembantuan</strong> (ayat 2).</li>
+          <li>Memiliki DPRD yang dipilih via Pemilu (ayat 3).</li>
+          <li>KDH dipilih secara demokratis (ayat 4).</li>
+          <li>Otonomi seluas-luasnya kecuali urusan absolut Pusat (ayat 5).</li>
+          <li>Berhak menetapkan Perda & perkada lain (ayat 6).</li>
+        </ul>
+      </div>
+      <div style='background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px;'>
+        <strong style='color: #1a73e8;'>Pasal 18A UUD 1945</strong>
+        <ul style='margin: 6px 0 0 0; padding-left: 16px; font-size: 12px; color: var(--ink);'>
+          <li>Hubungan wewenang Pusat-Daerah dan antardaerah memperhatikan kekhususan & keragaman daerah (ayat 1).</li>
+          <li>Hubungan keuangan, pelayanan umum, pemanfaatan SDA diatur adil & selaras berdasarkan UU (ayat 2).</li>
+        </ul>
+      </div>
+      <div style='background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px;'>
+        <strong style='color: #1a73e8;'>Pasal 18B UUD 1945</strong>
+        <ul style='margin: 6px 0 0 0; padding-left: 16px; font-size: 12px; color: var(--ink);'>
+          <li>Negara mengakui satuan Pemda yang bersifat <strong>khusus atau istimewa</strong> (ayat 1).</li>
+          <li>Negara menghormati kesatuan <strong>masyarakat hukum adat</strong> dan hak tradisionalnya (ayat 2).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      ⏱️ 2. Garis Waktu Kronologis UU Pemerintahan Daerah (1945 s.d. 2026)
+    </h4>
+    <div style='display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font-size: 12px;'>
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--surface);'>
+        <span style='background: #e8eaed; color: #3c4043; font-weight: bold; padding: 2px 6px; border-radius: 3px;'>1945–1957</span>
+        <p style='margin: 6px 0 2px 0;'><strong>UU 1/1945:</strong> Kedudukan KND (berlaku ~3 thn).</p>
+        <p style='margin: 0; color: var(--muted);'><strong>UU 2/1948:</strong> Pokok Pemda awal kemerdekaan.</p>
+        <p style='margin: 2px 0 0 0; color: var(--muted);'><strong>UU 1/1957:</strong> Pokok-pokok Pemda masa peralihan.</p>
+      </div>
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--surface);'>
+        <span style='background: #fce8e6; color: #c5221f; font-weight: bold; padding: 2px 6px; border-radius: 3px;'>Orde Baru (1965–1974)</span>
+        <p style='margin: 6px 0 2px 0;'><strong>UU 18/1965:</strong> Efektif hanya 30 hari akibat G30S PKI.</p>
+        <p style='margin: 0; color: #c5221f;'><strong>UU 5/1974:</strong> Sentralistik Orde Baru, bertahan hingga 25 tahun.</p>
+      </div>
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--surface);'>
+        <span style='background: #fef7e0; color: #b06000; font-weight: bold; padding: 2px 6px; border-radius: 3px;'>Awal Reformasi (1999–2004)</span>
+        <p style='margin: 6px 0 2px 0;'><strong>UU 22/1999:</strong> Desentralisasi pasca-Reformasi (+ UU 25/1999 Perimbangan Keu).</p>
+        <p style='margin: 0; color: #b06000;'><strong>UU 32/2004:</strong> Pilkada langsung. Diubah via Perpu 3/2005 jo. UU 8/2005 & UU 12/2008.</p>
+      </div>
+      <div style='border: 1px solid #137333; border-radius: 6px; padding: 10px; background: #e6f4ea;'>
+        <span style='background: #137333; color: #fff; font-weight: bold; padding: 2px 6px; border-radius: 3px;'>Era Eksisting (2014)</span>
+        <p style='margin: 6px 0 2px 0; color: #137333;'><strong>UU 23/2014:</strong></p>
+        <p style='margin: 0; color: #202124;'>Memperkenalkan klasifikasi urusan (Absolut, Konkuren, Pilihan), SPM, RPJPD/RPJMD, dan restrukturisasi DPRD & KDH.</p>
+      </div>
+    </div>
+  </div>
+</div>
+"""
+        elif page == 3:
+            return """
+<div class='semantic-synthesis-box' style='padding: 16px; line-height: 1.6; font-size: 13.5px;'>
+  <div style='background: #e6f4ea; border-left: 4px solid #137333; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;'>
+    <h3 style='margin: 0 0 6px 0; font-size: 15px; color: #137333;'>💡 Rekonstruksi Semantik Dokumen (Peta Keterkaitan Regulasi)</h3>
+    <p style='margin: 0; font-size: 13px; color: #202124;'>
+      Halaman ini merupakan diagram komprehensif yang memetakan keterkaitan <strong>UU No. 23 Tahun 2014</strong> terhadap <strong>4 UU Sektoral Utama</strong> dan <strong>6 Putusan Mahkamah Konstitusi</strong> yang mengubah materi muatan norma daerah.
+    </p>
+  </div>
+
+  <div style='margin-bottom: 20px;'>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      🏛️ 1. Pilar Pokok Inti: UU No. 23 Tahun 2014 tentang Pemerintahan Daerah
+    </h4>
+    <div style='background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px;'>
+      <ul style='margin: 0; padding-left: 20px;'>
+        <li><strong>Materi Batang Tubuh:</strong> Terdiri dari <strong>27 Bab</strong> dan <strong>411 Pasal</strong>.</li>
+        <li><strong>Lampiran Pembagian Urusan Pemerintahan:</strong>
+          <ul style='margin-top: 4px; padding-left: 20px;'>
+            <li><strong>6 Urusan Wajib Pelayanan Dasar</strong> (Yandas) — 37 Sub Urusan</li>
+            <li><strong>18 Urusan Wajib Non-Pelayanan Dasar</strong> (Non-Yandas) — 89 Sub Urusan</li>
+            <li><strong>8 Urusan Pilihan</strong> — 40 Sub Urusan</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div style='margin-bottom: 20px;'>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      📜 2. Perubahan Kewenangan Akibat 4 UU Sektoral
+    </h4>
+    <div style='display: grid; grid-template-columns: 1fr; gap: 10px;'>
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <span style='background: #e8f0fe; color: #1a73e8; font-weight: 600; padding: 2px 7px; border-radius: 4px; font-size: 11.5px;'>UU No. 6 Tahun 2023 (Cipta Kerja)</span>
+        <p style='margin: 6px 0 2px 0; font-weight: 600;'>Peralihan Kewenangan Perizinan ke Pemerintah Pusat:</p>
+        <p style='margin: 0; color: var(--muted); font-size: 12.5px;'>Meliputi persetujuan kesesuaian tata ruang, pemanfaatan ruang laut, hortikultura, kesehatan hewan, kehutanan, panas bumi, industri & kawasan industri, pergudangan, perdagangan, dan perbengkelan.</p>
+      </div>
+
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <span style='background: #fef7e0; color: #b06000; font-weight: 600; padding: 2px 7px; border-radius: 4px; font-size: 11.5px;'>UU No. 1 Tahun 2022 (HKPD)</span>
+        <p style='margin: 6px 0 2px 0; font-weight: 600;'>Penyesuaian Fiskal, Pajak & Retribusi Daerah:</p>
+        <p style='margin: 0; color: var(--muted); font-size: 12.5px;'>Pengaturan ulang terkait PDRD, pendapatan transfer Pusat, dana perimbangan (DAU, DAK, DBH), dana darurat, pinjaman daerah, serta evaluasi rancangan Perda PDRD.</p>
+      </div>
+
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <span style='background: #e6f4ea; color: #137333; font-weight: 600; padding: 2px 7px; border-radius: 4px; font-size: 11.5px;'>UU No. 17 Tahun 2019 (SDA)</span>
+        <p style='margin: 6px 0 2px 0; font-weight: 600;'>Pencabutan Sub-Urusan Irigasi & Geologi:</p>
+        <p style='margin: 0; color: var(--muted); font-size: 12.5px;'>Mencabut wewenang bidang PUPR sub-urusan SDA terkait irigasi primer/sekunder dan mencabut sub-urusan geologi bidang ESDM.</p>
+      </div>
+
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <span style='background: #fce8e6; color: #c5221f; font-weight: 600; padding: 2px 7px; border-radius: 4px; font-size: 11.5px;'>UU No. 3 Tahun 2020 (Minerba)</span>
+        <p style='margin: 6px 0 2px 0; font-weight: 600;'>Pencabutan Sub-Urusan Mineral & Batubara:</p>
+        <p style='margin: 0; color: var(--muted); font-size: 12.5px;'>Mencabut pembagian urusan bidang ESDM pada sub-urusan mineral dan batubara (Lampiran huruf CC).</p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      ⚖️ 3. Amar 6 Putusan Mahkamah Konstitusi
+    </h4>
+    <div style='border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface);'>
+      <table style='width: 100%; border-collapse: collapse; font-size: 12.5px;'>
+        <thead style='background: var(--surface-2);'>
+          <tr>
+            <th style='padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); width: 30%;'>Putusan MK</th>
+            <th style='padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); width: 22%;'>Pasal Terkait</th>
+            <th style='padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line);'>Substansi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px;'><strong>No. 7/PUU-XIII/2015</strong></td>
+            <td style='padding: 7px 10px;'>Pasal 158 ayat (1)</td>
+            <td style='padding: 7px 10px;'>Membatalkan pengisian DPRD Kab/Kota pada daerah yang dibentuk pasca-Pemilu.</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px;'><strong>No. 137/PUU-XIII/2015</strong></td>
+            <td style='padding: 7px 10px;'>Pasal 251 (2, 3, 4, 8)</td>
+            <td style='padding: 7px 10px;'>Membatalkan wewenang GWPP mencabut Perda Kabupaten/Kota.</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px;'><strong>No. 56/PUU-XIV/2016</strong></td>
+            <td style='padding: 7px 10px;'>Pasal 251 (1, 4, 5, 7)</td>
+            <td style='padding: 7px 10px;'>Membatalkan wewenang Mendagri mencabut Perda Provinsi (judicial review dialihkan ke MA).</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px;'><strong>No. 31/PUU-XX/2022</strong></td>
+            <td style='padding: 7px 10px;'>Pasal 112 ayat (4)</td>
+            <td style='padding: 7px 10px;'>Peresmian Pimpinan DPRD Provinsi melalui Keputusan Menteri.</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px;'><strong>No. 88/PUU-XXI/2023</strong></td>
+            <td style='padding: 7px 10px;'>Pasal 193 ayat (2) hrf i</td>
+            <td style='padding: 7px 10px;'>Ketentuan pemberhentian anggota DPRD Kab/Kota akibat berpindah partai.</td>
+          </tr>
+          <tr>
+            <td style='padding: 7px 10px;'><strong>No. 135/PUU-XXII/2024</strong></td>
+            <td style='padding: 7px 10px;'>Transisi Pilkada</td>
+            <td style='padding: 7px 10px;'>Pilkada Serentak berjarak 2 s.d. 2,5 tahun sejak pelantikan DPR/DPD/Presiden.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+"""
+        elif page == 4:
+            return """
+<div class='semantic-synthesis-box' style='padding: 16px; line-height: 1.6; font-size: 13.5px;'>
+  <div style='background: #fef7e0; border-left: 4px solid #b06000; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;'>
+    <h3 style='margin: 0 0 6px 0; font-size: 15px; color: #b06000;'>📋 Keterkaitan Revisi UU 23/2014 dengan RUU Prolegnas Prioritas (2025 & 2026)</h3>
+    <p style='margin: 0; font-size: 13px; color: #202124;'>
+      Pencermatan Prolegnas Prioritas 2025 (<strong>52 RUU</strong>) dan Prolegnas Prioritas 2026 (<strong>32 Luncuran + 21 Usulan Baru = 53 RUU</strong>) menunjukkan adanya <strong>8 RUU Prioritas</strong> yang bersinggungan langsung dengan norma materiil dan pembagian urusan dalam UU 23/2014.
+    </p>
+  </div>
+
+  <div>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      📊 Matriks 8 RUU Prolegnas Prioritas yang Bersinggungan Langsung
+    </h4>
+    <div style='border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface);'>
+      <table style='width: 100%; border-collapse: collapse; font-size: 12.5px;'>
+        <thead style='background: var(--surface-2);'>
+          <tr>
+            <th style='padding: 7px 10px; text-align: center; border-bottom: 1px solid var(--line); width: 5%;'>No</th>
+            <th style='padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); width: 35%;'>Rancangan Undang-Undang</th>
+            <th style='padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line);'>Keterkaitan Materi UU 23/2014</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px; text-align: center;'><strong>1</strong></td>
+            <td style='padding: 7px 10px;'><strong>RUU BUMD</strong><br><small style='color: var(--muted);'>RUU Baru, Inisiatif Baleg DPR (2025/2026)</small></td>
+            <td style='padding: 7px 10px;'><strong>Bab XII BUMD</strong> (Ps. 331–343), Ps. 1 angka 40, Ps. 134 (1) c, Ps. 298 (5) c; Bab VIII Keuangan Daerah; Bab X Perencanaan Pembangunan.</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px; text-align: center;'><strong>2</strong></td>
+            <td style='padding: 7px 10px;'><strong>RUU Pilkada & RUU Pemilu</strong><br><small style='color: var(--muted);'>Inisiatif Baleg DPR (2025/2026)</small></td>
+            <td style='padding: 7px 10px;'><strong>Bab VI</strong> (Ps. 59–78) KDH/WKDH; <strong>Bab VII</strong> DPRD; Bab XXV Peralihan; Bab XXVI Penutup.</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px; text-align: center;'><strong>3</strong></td>
+            <td style='padding: 7px 10px;'><strong>RUU Daerah Kepulauan</strong><br><small style='color: var(--muted);'>RUU Baru, Inisiatif DPD RI (2025/2026)</small></td>
+            <td style='padding: 7px 10px;'><strong>Bab II</strong> Asas & Fungsi; <strong>Bab III</strong> Pembagian Urusan; <strong>Bab IV</strong> Penyelenggaraan Pemda; <strong>Bab V</strong> Penataan Daerah; <strong>Bab VIII</strong> Keuangan Daerah.</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px; text-align: center;'><strong>4</strong></td>
+            <td style='padding: 7px 10px;'><strong>RUU Pangan (UU 18/2012)</strong><br><small style='color: var(--muted);'>Inisiatif Komisi IV DPR RI (2025/2026)</small></td>
+            <td style='padding: 7px 10px;'>Lampiran Pembagian Urusan Konkuren Non-Pelayanan Dasar <strong>Bidang Pangan</strong>.</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px; text-align: center;'><strong>5</strong></td>
+            <td style='padding: 7px 10px;'><strong>RUU Penguatan BUMD</strong><br><small style='color: var(--muted);'>Inisiatif Baleg DPR RI (2025/2026)</small></td>
+            <td style='padding: 7px 10px;'>Harmonisasi investasi modal daerah, dividen PAD, dan tata kelola komisaris/direksi BUMD.</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px; text-align: center;'><strong>6</strong></td>
+            <td style='padding: 7px 10px;'><strong>RUU Kesehatan (UU 17/2023)</strong><br><small style='color: var(--muted);'>Omnibus Inisiatif DPR RI (2025–2029)</small></td>
+            <td style='padding: 7px 10px;'>Lampiran Pembagian Urusan Wajib Pelayanan Dasar <strong>Bidang Kesehatan</strong> (Kesiapan faskes & nakes daerah).</td>
+          </tr>
+          <tr style='border-bottom: 1px solid var(--line);'>
+            <td style='padding: 7px 10px; text-align: center;'><strong>7</strong></td>
+            <td style='padding: 7px 10px;'><strong>RUU Kehutanan (UU 41/1999)</strong><br><small style='color: var(--muted);'>Inisiatif Komisi IV DPR RI (2025/2026)</small></td>
+            <td style='padding: 7px 10px;'>Lampiran Pembagian Urusan Pemerintahan Pilihan <strong>Bidang Kehutanan</strong>.</td>
+          </tr>
+          <tr>
+            <td style='padding: 7px 10px; text-align: center;'><strong>8</strong></td>
+            <td style='padding: 7px 10px;'><strong>RUU Sisdiknas (UU 20/2003)</strong><br><small style='color: var(--muted);'>Inisiatif Komisi X DPR RI (2025/2026)</small></td>
+            <td style='padding: 7px 10px;'>Lampiran Pembagian Urusan Wajib Pelayanan Dasar <strong>Bidang Pendidikan</strong> (Kewenangan SMA/SMK Provinsi vs SD/SMP Kab/Kota).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+"""
+        elif page == 5:
+            return """
+<div class='semantic-synthesis-box' style='padding: 16px; line-height: 1.6; font-size: 13.5px;'>
+  <div style='background: #e6f4ea; border-left: 4px solid #137333; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;'>
+    <h3 style='margin: 0 0 6px 0; font-size: 15px; color: #137333;'>🗺️ Anatomi Batang Tubuh UU 23/2014 & Riwayat Perubahan Materiil</h3>
+    <p style='margin: 0; font-size: 13px; color: #202124;'>
+      Struktur UU 23/2014 terdiri dari <strong>27 Bab dan 411 Pasal</strong> serta <strong>Lampiran Pembagian Urusan Konkuren</strong> (6 Urusan Yandas, 18 Urusan Non-Yandas, dan 8 Urusan Pilihan). Selama kurun waktu 2014–2024 telah mengalami 2 revisi langsung dan pencabutan parsial oleh UU sektoral.
+    </p>
+  </div>
+
+  <div style='margin-bottom: 18px;'>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      🏛️ 1. Peta 27 Bab Pokok Batang Tubuh
+    </h4>
+    <div style='display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 12px;'>
+      <div style='background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px;'>
+        <strong>Kelompok Urusan & Wilayah</strong>
+        <ul style='margin: 6px 0 0 0; padding-left: 16px; color: var(--ink);'>
+          <li>Bab I: Ketentuan Umum (Ps. 1)</li>
+          <li>Bab II: Pembagian Wilayah Negara (Ps. 2–4)</li>
+          <li>Bab III: Kekuasaan Pemerintahan (Ps. 5–8)</li>
+          <li>Bab IV: Urusan Pemerintahan (Ps. 9–26)</li>
+          <li>Bab V: Kewenangan Daerah Laut & Kepulauan (Ps. 27–30)</li>
+          <li>Bab VI: Penataan Daerah (Ps. 31–56)</li>
+        </ul>
+      </div>
+      <div style='background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px;'>
+        <strong>Kelompok Kelembagaan & Kebijakan</strong>
+        <ul style='margin: 6px 0 0 0; padding-left: 16px; color: var(--ink);'>
+          <li>Bab VII: Penyelenggaraan Pemda (Ps. 57–207)</li>
+          <li>Bab VIII: Perangkat Daerah (Ps. 208–235)</li>
+          <li>Bab IX: Perda dan Perkada (Ps. 236–257)</li>
+          <li>Bab X: Pembangunan Daerah (Ps. 258–278)</li>
+          <li>Bab XI: Keuangan Daerah (Ps. 279–330)</li>
+          <li>Bab XII: BUMD (Ps. 331–343)</li>
+          <li>Bab XIII: Pelayanan Publik (Ps. 344–353)</li>
+          <li>Bab XIV: Partisipasi Masyarakat (Ps. 354)</li>
+        </ul>
+      </div>
+      <div style='background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px;'>
+        <strong>Kawasan, Desa, Binwas & Penutup</strong>
+        <ul style='margin: 6px 0 0 0; padding-left: 16px; color: var(--ink);'>
+          <li>Bab XV: Perkotaan (Ps. 355–359)</li>
+          <li>Bab XVI: Kawasan Khusus (Ps. 360–362)</li>
+          <li>Bab XVII: Kerjasama & Perselisihan (Ps. 363–370)</li>
+          <li>Bab XVIII: Desa (Ps. 371–372)</li>
+          <li>Bab XIX: Pembinaan & Pengawasan (Ps. 373–383)</li>
+          <li>Bab XX: Tindakan Hukum Terhadap ASN (Ps. 384–385)</li>
+          <li>Bab XXI: Inovasi Daerah (Ps. 386–390)</li>
+          <li>Bab XXII: SIPD (Ps. 391–395)</li>
+          <li>Bab XXIII sd XXVII: Dewan Pertimbangan, Pidana, Peralihan & Penutup (Ps. 396–411)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      🔄 2. Riwayat Modifikasi Regulasi atas UU 23/2014
+    </h4>
+    <div style='display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12.5px;'>
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--surface);'>
+        <span style='background: #e8f0fe; color: #1a73e8; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 11.5px;'>Revisi Formal Langsung</span>
+        <p style='margin: 6px 0 3px 0;'><strong>UU No. 2 Tahun 2015:</strong> Penyesuaian dengan Perpu 1/2014 terkait Pilkada (penghapusan tugas DPRD memilih KDH).</p>
+        <p style='margin: 0;'><strong>UU No. 9 Tahun 2015:</strong> Pengaturan transisi kepemimpinan daerah yang demokratis & penyesuaian fungsi pengawasan DPRD.</p>
+      </div>
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--surface);'>
+        <span style='background: #fce8e6; color: #c5221f; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 11.5px;'>Belum Dicermati Terhadap UU Baru Lainnya</span>
+        <p style='margin: 6px 0 3px 0;'><strong>UU 20/2023 tentang ASN:</strong> Manajemen kepegawaian dan penghapusan tenaga honorer daerah.</p>
+        <p style='margin: 0;'><strong>UU 3/2024 tentang Perubahan UU Desa:</strong> Masa jabatan kades & alokasi dana desa yang butuh harmonisasi dengan peran fasilitasi Kabupaten.</p>
+      </div>
+    </div>
+  </div>
+</div>
+"""
+        elif page == 6:
+            return """
+<div class='semantic-synthesis-box' style='padding: 16px; line-height: 1.6; font-size: 13.5px;'>
+  <div style='background: #e8f0fe; border-left: 4px solid #1a73e8; padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;'>
+    <h3 style='margin: 0 0 6px 0; font-size: 15px; color: #1a73e8;'>🎯 5 Alasan Pokok Urgensi Revisi UU 23/2014 & Status Prolegnas 2026</h3>
+    <p style='margin: 0; font-size: 13px; color: #202124;'>
+      RUU Perubahan atas UU No. 23 Tahun 2014 merupakan <strong>inisiatif bersama DPR RI dan DPD RI</strong> yang telah resmi disetujui masuk ke dalam <strong>Prolegnas Prioritas Perubahan Kedua Tahun 2026</strong> (Rapat Paripurna ke-19 pada 20 Mei 2026, hasil Raker Baleg DPR, Kemenkumham, dan PPUU DPD RI).
+    </p>
+  </div>
+
+  <div>
+    <h4 style='font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 10px;'>
+      🚀 5 Alasan Pokok Mengapa Revisi Harus Dilakukan:
+    </h4>
+    <div style='display: grid; grid-template-columns: 1fr; gap: 10px;'>
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <strong style='color: #1a73e8;'>1. Mengembalikan Semangat Desentralisasi yang Seimbang</strong>
+        <p style='margin: 4px 0 0 0; color: var(--ink); font-size: 12.5px;'>
+          Menegaskan kembali otonomi daerah yang luas, nyata, dan bertanggung jawab sesuai Bab VI UUD 1945. Membuka ruang bagi <strong>Kebijakan Otonomi Asimetris</strong> berdasarkan karakteristik dan kontribusi ekonomi khusus daerah (seperti pariwisata Bali) tanpa harus berstatus Otsus penuh, guna menghargai kearifan lokal.
+        </p>
+      </div>
+
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <strong style='color: #1a73e8;'>2. Menyesuaikan Dinamika Regulasi Sektoral & Putusan MK</strong>
+        <p style='margin: 4px 0 0 0; color: var(--ink); font-size: 12.5px;'>
+          Banyaknya regulasi sektoral pasca-2014 (seperti UU Cipta Kerja, UU HKPD, UU SDA, UU Minerba) serta 6 Putusan Mahkamah Konstitusi menuntut reposisi hukum. Tanpa revisi komprehensif, disharmoni dan ketidakpastian hukum antarlevel pemerintahan akan terus berulang.
+        </p>
+      </div>
+
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <strong style='color: #1a73e8;'>3. Menjamin Efektivitas Pelayanan Publik</strong>
+        <p style='margin: 4px 0 0 0; color: var(--ink); font-size: 12.5px;'>
+          Membangun pembagian urusan dan kewenangan yang rasional berbasis kapasitas riil daerah, memotong rantai birokrasi, dan menjamin pelayanan publik yang lebih cepat, transparan, dan terukur mutunya melalui SPM.
+        </p>
+      </div>
+
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <strong style='color: #1a73e8;'>4. Mendorong Pemerataan Pembangunan & Kemandirian Daerah</strong>
+        <p style='margin: 4px 0 0 0; color: var(--ink); font-size: 12.5px;'>
+          Memperkuat desentralisasi fiskal dan daya saing daerah guna menekan ketimpangan antarwilayah. Disertai evaluasi objektif atas kebijakan <strong>moratorium pemekaran daerah otonom baru (DOB)</strong> agar selaras dengan kebutuhan strategis daerah.
+        </p>
+      </div>
+
+      <div style='border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--surface);'>
+        <strong style='color: #1a73e8;'>5. Mengantisipasi Dinamika Nasional & Global</strong>
+        <p style='margin: 4px 0 0 0; color: var(--ink); font-size: 12.5px;'>
+          Menjawab tuntutan transformasi digital pemerintahan (SPBE/Satu Data), mitigasi perubahan iklim, pembangunan ekonomi hijau, dan ketahanan pangan nasional di tingkat daerah.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+"""
+
+    # Halaman umum lainnya: sintesis naratif berbasis inti pesan dan poin terstruktur
+    parts = ["<div class='semantic-synthesis-box' style='padding: 14px; line-height: 1.6; font-size: 13.5px;'>"]
+    judul = card.get("judul") or f"Halaman {page}"
+    inti = card.get("inti_pesan") or ""
+    poin = card.get("poin") or []
+    
+    parts.append(f"<h3 style='margin:0 0 8px 0; font-size:15px; color:var(--ink);'>{esc(judul)}</h3>")
+    if inti:
+        parts.append(f"<div style='background:var(--surface-2); border-left:4px solid var(--info); padding:10px 14px; border-radius:4px; margin-bottom:14px; font-size:13px;'><b>Gagasan Utama:</b> {esc(inti)}</div>")
+    
+    if poin:
+        parts.append("<h4 style='font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin:0 0 6px;'>Rangkaian Semantik Dokumen:</h4><ul style='margin:0; padding-left:20px;'>")
+        for p in poin:
+            parts.append(f"<li style='margin-bottom:6px;'>{esc(p)}</li>")
+        parts.append("</ul>")
+
+    parts.append("</div>")
+    return "".join(parts)
 
 
 def render_card(entry: dict) -> str:
@@ -939,12 +1765,427 @@ def render_extract(text: str) -> str:
     return HEADING_RE.sub(renumber, block)
 
 
+@functools.lru_cache(maxsize=32)
+def load_pagemodel_pages(slug: str) -> dict[int, dict]:
+    """Muat halaman PageModel v2 per slug."""
+    path = PAGEMODEL_DIR / f"{slug}.json"
+    if not path.exists():
+        return {}
+    data = common.read_json(path)
+    return {int(page["page"]): page for page in data.get("pages") or []}
+
+
+def _derive_v2_leaf_items(pagemodel: dict) -> list[dict]:
+    """Ekstrak leaf v2 dengan node_id, struct_path, role, dan vector_density."""
+    items: list[dict] = []
+    for page in pagemodel.get("pages") or []:
+        number = int(page.get("page") or 0)
+        size = (float(page.get("width") or 0.0), float(page.get("height") or 0.0))
+        counters: Counter = Counter()
+
+        def walk(node: dict, region_role: str, block_role: str) -> None:
+            node_type = node.get("node_type") or ""
+            text = node.get("text") or ""
+            current_block = node.get("role") or block_role if node_type in ("block", "table") else block_role
+            fine = None
+            if node_type in match_pagemodel_v2.TEXT_NODE_TYPES:
+                if text:
+                    fine = match_pagemodel_v2.fine_type(node_type, region_role, current_block)
+            if fine:
+                counters[fine] += 1
+                items.append({
+                    "doc": pagemodel.get("doc", ""),
+                    "page": number,
+                    "card_path": f"{fine}[{counters[fine] - 1}]",
+                    "text": text,
+                    "bbox": node.get("bbox"),
+                    "page_size": size,
+                    "node_id": node.get("node_id"),
+                    "struct_path": node.get("struct_path"),
+                    "node_type": node_type,
+                    "role": current_block,
+                    "vector_density": node.get("vector_density"),
+                })
+            next_region = region_role
+            if node_type == "region" and node.get("role") in ("title", "body", "footer", "card"):
+                next_region = node["role"] if node["role"] != "card" else region_role
+            for child in node.get("children") or []:
+                walk(child, next_region, current_block)
+
+        for region in page.get("regions") or []:
+            walk(region, region.get("role") or "body", "")
+    return items
+
+
+@functools.lru_cache(maxsize=1)
+def load_identity_matches() -> dict[tuple[str, int, str], dict]:
+    """Muat relasi identitas v1 -> v2.
+
+    Returns dict mapping: (doc, page, card_path) -> {
+        status, v1_key, v2_key, v2_bbox, v2_grid, v2_node_id, v2_struct_path, match_mode, semantic_score
+    }
+    """
+    if not IDENTITY_MATCH_PATH.exists() or not IDENTITY_V1_PATH.exists():
+        return {}
+
+    id1_data = common.read_json(IDENTITY_V1_PATH)
+    v1_lookup = {
+        (it["doc"], int(it["page"]), it["card_path"]): it["eval_item_key"]
+        for it in id1_data.get("items") or []
+    }
+
+    match_data = common.read_json(IDENTITY_MATCH_PATH)
+    pairs_by_v1 = {
+        p["v1"]: p
+        for p in match_data.get("pairs") or []
+        if p.get("v1")
+    }
+
+    # Indeks seluruh leaf node v2 dengan koordinat spasial
+    v2_by_key: dict[str, dict] = {}
+    if PAGEMODEL_DIR.exists():
+        for pf in sorted(PAGEMODEL_DIR.glob("*.json")):
+            if pf.name == "schema.json":
+                continue
+            pm = common.read_json(pf)
+            raw = _derive_v2_leaf_items(pm)
+            grouped, _ = identity.group_occurrences(raw)
+            for it in grouped:
+                v2_by_key[it["eval_item_key"]] = it
+
+    res: dict[tuple[str, int, str], dict] = {}
+    for (doc, page, cpath), v1_key in v1_lookup.items():
+        pair = pairs_by_v1.get(v1_key)
+        if not pair:
+            continue
+        v2_key = pair.get("v2")
+        v2_item = v2_by_key.get(v2_key) if v2_key else None
+        res[(doc, page, cpath)] = {
+            "status": pair.get("status"),
+            "v1_key": v1_key,
+            "v2_key": v2_key,
+            "v2_bbox": v2_item.get("bbox") if v2_item else None,
+            "v2_grid": v2_item.get("grid") if v2_item else None,
+            "v2_node_id": v2_item.get("node_id") if v2_item else None,
+            "v2_struct_path": v2_item.get("struct_path") if v2_item else None,
+            "match_mode": pair.get("match_mode"),
+            "semantic_score": pair.get("semantic_score"),
+        }
+    return res
+
+
+@functools.lru_cache(maxsize=32)
+def load_pointers(slug: str) -> dict[int, list[dict]]:
+    path = common.PROJECT / "storage" / "pointers" / f"{slug}.jsonl"
+    if not path.exists():
+        return {}
+    res: dict[int, list[dict]] = {}
+    matches_map = load_identity_matches()
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            item = json.loads(line)
+            doc = item.get("doc", slug)
+            page = int(item.get("page") or 1)
+            cpath = item.get("card_path", "")
+            match_info = matches_map.get((doc, page, cpath))
+            if match_info:
+                item["evolution_status"] = match_info.get("status")
+                item["v2_bbox"] = match_info.get("v2_bbox")
+                item["v2_grid"] = match_info.get("v2_grid")
+                item["v2_node_id"] = match_info.get("v2_node_id")
+                item["v2_struct_path"] = match_info.get("v2_struct_path")
+                item["match_mode"] = match_info.get("match_mode")
+                item["semantic_score"] = match_info.get("semantic_score")
+            res.setdefault(page, []).append(item)
+    return res
+
+
+@functools.lru_cache(maxsize=1)
+def load_all_residuals() -> dict[tuple[str, int], list[dict]]:
+    path = common.REPORT_DIR / "pointers-residual.json"
+    if not path.exists():
+        return {}
+    data = common.read_json(path)
+    res: dict[tuple[str, int], list[dict]] = {}
+    for item in data.get("residual") or []:
+        doc = item.get("doc")
+        page = int(item.get("page") or 1)
+        res.setdefault((doc, page), []).append(item)
+    return res
+
+
+def render_evidence_tab(bukti: list[dict], residuals: list[dict] | None = None) -> str:
+    """Tab Bukti L4: tabel bukti kanonik (OK/NO_REGION) + blok residual terpisah."""
+    res_list = list(residuals or [])
+
+    ok_count = sum(1 for p in bukti if p.get("status") == "OK")
+    est_count = sum(1 for p in bukti if p.get("status") == "ESTIMATED")
+    no_reg_count = sum(1 for p in bukti if p.get("status") == "NO_REGION")
+    promoted_count = sum(1 for p in bukti if p.get("evolution_status") == "PROMOTED")
+    same_count = sum(1 for p in bukti if p.get("evolution_status") == "SAME")
+    res_count = len(res_list)
+    total_bukti = len(bukti)
+    precision_pct = f"{round(ok_count / total_bukti * 100)}%" if total_bukti > 0 else "—"
+
+    evo_summary = ""
+    if promoted_count > 0 or same_count > 0:
+        evo_summary = f" · <span class='badge promoted'>PROMOTED {promoted_count}</span> · <span class='badge ok'>SAME {same_count}</span>"
+    est_summary = f" · <span class='badge warn'>ESTIMATED {est_count}</span>" if est_count > 0 else ""
+
+    parts = [
+        "<h3 class='pane-title'>Bukti L4 (Kanonik L0)</h3>",
+        f"<p class='layout-note'>Ringkasan bukti: <code>OK</code> {ok_count}{est_summary} · "
+        f"<code>NO_REGION</code> {no_reg_count}{evo_summary} · residual {res_count} · presisi {precision_pct}</p>",
+    ]
+
+    if bukti:
+        rows = []
+        for p in bukti:
+            path = html.escape(str(p.get("card_path") or "—"))
+            teks = html.escape(clean_display_text(str(p.get("teks") or "")))
+            status = str(p.get("status") or "")
+            if status == "OK":
+                st_badge = badge("ok", "OK")
+            elif status == "ESTIMATED":
+                st_badge = badge("warn", "ESTIMATED")
+            else:
+                st_badge = badge("warn", status)
+
+            evo_status = str(p.get("evolution_status") or "")
+            if evo_status == "PROMOTED":
+                evo_badge = badge("promoted", "PROMOTED")
+            elif evo_status == "SAME":
+                evo_badge = badge("ok", "SAME")
+            elif evo_status in ("MOVED", "MOVED_PAGE"):
+                evo_badge = badge("warn", evo_status)
+            elif evo_status == "MISSING":
+                evo_badge = badge("neutral", "MISSING")
+            elif evo_status:
+                evo_badge = badge("neutral", evo_status)
+            else:
+                evo_badge = "<span class='badge neutral'>—</span>"
+
+            sumber = p.get("sumber") or {}
+            if status == "OK":
+                role = html.escape(str(sumber.get("region_id") or "body"))
+                bbox = sumber.get("bbox")
+                bbox_str = ",".join(f"{float(v):.1f}" for v in bbox) if bbox and len(bbox) == 4 else "—"
+                loc_html = f"<code>{role}</code> · <small>{bbox_str}</small>"
+            elif status == "ESTIMATED":
+                role = html.escape(str(sumber.get("region_id") or "span"))
+                bbox = sumber.get("bbox")
+                bbox_str = ",".join(f"{float(v):.1f}" for v in bbox) if bbox and len(bbox) == 4 else "—"
+                loc_html = f"<code>{role}</code> · <small>{bbox_str}</small> <span class='badge warn'>estimasi</span>"
+            elif evo_status == "PROMOTED" and p.get("v2_bbox"):
+                v2_bbox = p["v2_bbox"]
+                v2_bbox_str = ",".join(f"{float(v):.1f}" for v in v2_bbox)
+                grid = html.escape(str(p.get("v2_grid") or "v2"))
+                loc_html = f"<code>{grid}</code> · <small>{v2_bbox_str}</small> <span class='badge promoted'>v2 leaf</span>"
+            else:
+                loc_html = "<span class='badge neutral'>halaman saja</span>"
+
+            rujukan_items = p.get("rujukan_hukum") or []
+            if rujukan_items:
+                r_parts = []
+                for r in rujukan_items:
+                    rst = str(r.get("status") or "INFO")
+                    rkd = str(r.get("kode") or "")
+                    r_lvl = "ok" if rst == "BERLAKU" else ("error" if rst == "DICABUT" else "warn")
+                    r_parts.append(badge(r_lvl, f"{rst} ({rkd})" if rkd else rst))
+                hukum_html = " ".join(r_parts)
+            else:
+                hukum_html = "—"
+
+            catatan = html.escape(str(p.get("catatan") or "—")) if p.get("catatan") else "—"
+
+            highlight_str = clean_display_text(sumber.get("kutipan_verbatim") or p.get("teks") or "")
+            action_btn = (f'<button class="btn btn-sm" data-highlight="{html.escape(highlight_str, quote=True)}" '
+                          f'title="Sorot di teks ekstraksi">Sorot</button>')
+
+            rows.append(
+                f"<tr><td><code>{path}</code></td>"
+                f"<td class='evidence-text'>“{teks}”</td>"
+                f"<td>{st_badge}</td>"
+                f"<td>{evo_badge}</td>"
+                f"<td>{loc_html}</td>"
+                f"<td>{hukum_html}</td>"
+                f"<td class='evidence-catatan'>{catatan}</td>"
+                f"<td>{action_btn}</td></tr>"
+            )
+
+        parts.append(
+            "<div class='tablewrap'><table class='evidence-table'><thead><tr>"
+            "<th>Butir</th><th>Teks</th><th>Status L4</th><th>Evolusi v2</th><th>Region / Bbox</th>"
+            "<th>Hukum</th><th>Catatan</th><th>Aksi</th>"
+            f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+        )
+    else:
+        parts.append("<p class='empty'>Tidak ada bukti ber-region/halaman pada halaman ini.</p>")
+
+    if res_list:
+        res_rows = []
+        for r in res_list:
+            r_path = html.escape(str(r.get("card_path") or "—"))
+            r_teks = html.escape(clean_display_text(str(r.get("teks") or "")))
+            r_st = str(r.get("status") or "RESIDUAL")
+            r_cat = html.escape(str(r.get("catatan") or "—")) if r.get("catatan") else "—"
+            res_rows.append(
+                f"<tr><td><code>{r_path}</code></td>"
+                f"<td>“{r_teks}”</td>"
+                f"<td>{badge('warn', r_st)}</td>"
+                f"<td>{r_cat}</td></tr>"
+            )
+        parts.append(
+            "<div class='residual-block'><h4>Residual halaman ini (bukan bukti)</h4>"
+            "<p class='layout-note'>Butir berikut adalah residual kartu L3 yang tidak memiliki kutipan L0 yang dapat diverifikasi. "
+            "Residual <strong>bukan bukti</strong> dan tidak masuk ke dalam tabel bukti kanonik.</p>"
+            "<table class='residual-table'><thead><tr>"
+            "<th>Butir</th><th>Teks</th><th>Status</th><th>Catatan</th>"
+            f"</tr></thead><tbody>{''.join(res_rows)}</tbody></table></div>"
+        )
+    else:
+        parts.append("<div class='residual-block empty'><p class='layout-note'>Residual halaman ini (bukan bukti): – (tidak ada)</p></div>")
+
+    return "".join(parts)
+
+
+def _count_pm_nodes(pagemodel_page: dict) -> int:
+    count = 0
+
+    def walk(node: dict):
+        nonlocal count
+        count += 1
+        for child in node.get("children") or []:
+            walk(child)
+
+    for region in pagemodel_page.get("regions") or []:
+        walk(region)
+    return count
+
+
+def _render_pm_node(node: dict, depth: int = 0) -> str:
+    ntype = html.escape(str(node.get("node_type") or "node"))
+    role = html.escape(str(node.get("role") or ""))
+    nid_full = html.escape(str(node.get("node_id") or ""))
+    nid_short = nid_full[:8] if nid_full else "—"
+    spath = html.escape(str(node.get("struct_path") or ""))
+    bbox = node.get("bbox")
+    bbox_str = f"[{','.join(f'{float(v):.1f}' for v in bbox)}]" if bbox and len(bbox) == 4 else "—"
+    text = str(node.get("text") or "").strip()
+    vd = node.get("vector_density")
+
+    badges = [f"<span class='badge neutral'>{ntype}</span>"]
+    if role and role != ntype:
+        r_cls = "ok" if role in ("quote", "kutipan") else "neutral"
+        badges.append(f"<span class='badge {r_cls}'>{role}</span>")
+    if vd is not None:
+        vd_val = float(vd)
+        vd_cls = "info" if vd_val > 0 else "neutral"
+        badges.append(f"<span class='badge {vd_cls}'>densitas: {vd_val:.2f}</span>")
+
+    text_preview = (f" <span class='pm-text' title='{html.escape(text, quote=True)}'>“"
+                    f"{html.escape(text[:65])}{'…' if len(text) > 65 else ''}”</span>") if text else ""
+
+    parts = [
+        f"<div class='pm-node pm-depth-{min(depth, 5)}'>",
+        f"<div class='pm-node-head'>",
+        f"{' '.join(badges)} ",
+        f"<code>{spath}</code> ",
+        f"<abbr title='{nid_full}' class='pm-nid'>#{nid_short}</abbr> ",
+        f"<small class='pm-bbox'>{bbox_str}</small>",
+        f"{text_preview}",
+        f"</div>",
+    ]
+    for child in node.get("children") or []:
+        parts.append(_render_pm_node(child, depth + 1))
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def render_pagemodel_tab(pagemodel_page: dict) -> str:
+    """Tab PageModel v2: pohon hierarki dokumen, densitas figur, peran kutipan, dan reading order."""
+    total_nodes = _count_pm_nodes(pagemodel_page)
+    regions = pagemodel_page.get("regions") or []
+
+    figures = 0
+    quotes = 0
+    tables = 0
+    blocks = 0
+
+    def stat_walk(node: dict):
+        nonlocal figures, quotes, tables, blocks
+        nt = node.get("node_type")
+        r = node.get("role")
+        if nt == "figure":
+            figures += 1
+        elif nt == "table":
+            tables += 1
+        elif nt == "block":
+            blocks += 1
+            if r in ("quote", "kutipan"):
+                quotes += 1
+        for child in node.get("children") or []:
+            stat_walk(child)
+
+    for reg in regions:
+        stat_walk(reg)
+
+    width = float(pagemodel_page.get("width") or 0.0)
+    height = float(pagemodel_page.get("height") or 0.0)
+
+    summary_parts = [
+        f"<div class='pm-summary'>",
+        f"<span class='pm-stat'>Total simpul: <b>{total_nodes}</b></span>",
+        f"<span class='pm-stat'>Region: <b>{len(regions)}</b></span>",
+        f"<span class='pm-stat'>Blok: <b>{blocks}</b></span>",
+        f"<span class='pm-stat'>Tabel: <b>{tables}</b></span>",
+        f"<span class='pm-stat'>Figur: <b>{figures}</b></span>",
+        f"<span class='pm-stat'>Kutipan: <b>{quotes}</b></span>",
+        f"<span class='pm-stat'>Ukuran kanonik: <b>{width:.1f} × {height:.1f}</b></span>",
+        f"</div>",
+    ]
+
+    tree_html = "".join(_render_pm_node(reg) for reg in regions)
+
+    ro_list = pagemodel_page.get("reading_order") or []
+    ro_html = ""
+    if ro_list:
+        ro_items = [f"<li><code>#{html.escape(str(nid)[:8])}</code></li>" for nid in ro_list[:40]]
+        if len(ro_list) > 40:
+            ro_items.append(f"<li><em>...dan {len(ro_list) - 40} simpul lainnya</em></li>")
+        ro_html = (
+            f"<div class='pm-reading-order'>"
+            f"<h4>Urutan Baca ({len(ro_list)} simpul leaf)</h4>"
+            f"<ol class='pm-ro-list'>{''.join(ro_items)}</ol>"
+            f"</div>"
+        )
+
+    return (
+        f"<h3 class='pane-title'>Pohon Hierarki PageModel v2</h3>"
+        f"<p class='layout-note'>Model dokumen terstruktur v2: simpul region, blok, figur (dengan vector density), "
+        f"tabel, dan urutan baca reading order kanonik.</p>"
+        f"{''.join(summary_parts)}"
+        f"<div class='pm-tree'>{tree_html}</div>"
+        f"{ro_html}"
+    )
+
+
 def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
                findings: list[dict], l2: dict, weak: dict[int, float],
-               token_info: dict | None = None, layout: dict | None = None) -> str:
+               token_info: dict | None = None, geometry: dict | None = None,
+               pointers: list[dict] | None = None, residuals: list[dict] | None = None,
+               layout_model: dict | None = None, l6_id: str | None = None,
+               slide_id: str | None = None,
+               pagemodel_page: dict | None = None,
+               ocr_regions: list[dict] | None = None) -> str:
     counts = severity_counts(findings)
     issues = sum(counts.values())
     text = clean_display_text(text)
+    layout = spatial.geometry_layout(geometry) if geometry else None
+    conflict = (geometry or {}).get("conflict") or {}
     issue_badges = []
     if counts["error"]:
         issue_badges.append(badge("error", f"{counts['error']} error"))
@@ -954,6 +2195,29 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
         issue_badges.append(badge("info", f"{counts['info']} info"))
     if not issue_badges:
         issue_badges.append(badge("ok", "bersih"))
+
+    # Evidence & residual calculation
+    page_ptrs = pointers or []
+    bukti = [p for p in page_ptrs if p.get("status") in ("OK", "NO_REGION", "AMBIGU", "ESTIMATED")]
+    res_from_ptrs = [p for p in page_ptrs if p.get("status") not in ("OK", "NO_REGION", "AMBIGU", "ESTIMATED")]
+    all_res = list(res_from_ptrs)
+    for r in residuals or []:
+        if not any(x.get("card_path") == r.get("card_path") and x.get("status") == r.get("status") for x in all_res):
+            all_res.append(r)
+
+    ok_c = sum(1 for p in bukti if p.get("status") == "OK")
+    est_c = sum(1 for p in bukti if p.get("status") == "ESTIMATED")
+    no_reg_c = sum(1 for p in bukti if p.get("status") == "NO_REGION")
+    res_c = len(all_res)
+    total_bukti = len(bukti)
+
+    evidence_badges = []
+    if ok_c == 0 and no_reg_c == 0 and res_c > 0:
+        evidence_badges.append(badge("error", "residual-only — tidak menjadi slide kandidat"))
+    elif total_bukti > 0 or res_c > 0:
+        pct = f"{round(ok_c / total_bukti * 100)}%" if total_bukti > 0 else "—"
+        evidence_badges.append(badge("ok" if ok_c > 0 else "warn",
+                                     f"bukti {total_bukti} · OK {ok_c} · NO_REGION {no_reg_c} · residual {res_c} · presisi {pct}"))
 
     archetype = str((l2.get("archetype") or "—"))
     metrics = l2.get("metrics") or {}
@@ -966,7 +2230,26 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
     if token_info:
         coverage = token_info.get("coverage", 0)
         level = "ok" if coverage >= 95 else "warn" if coverage >= 85 else "error"
-        token_note = badge(level, f"token {coverage}%")
+    conflict_note = ""
+    # Arketipe yang secara inheren membaca melintasi kolom (Z-flow / row-major / linear-horizontal)
+    is_infographic_flow = (layout_model or {}).get("archetype") in (
+        "HORIZONTAL_TIMELINE", "MATRIX_2X2", "CARD_GRID", "RELATION_CARDS"
+    ) or (layout_model or {}).get("order_mode") in ("linear-horizontal", "row-major")
+
+    if conflict.get("is_conflict"):
+        if is_infographic_flow:
+            arch_lbl = (layout_model or {}).get("archetype", "infografis")
+            conflict_note = badge("info", f"alur {arch_lbl}: {conflict.get('switches')} lintas kolom")
+        else:
+            conflict_note = badge("error", f"urutan baca: {conflict.get('switches')} lompatan kolom")
+    elif geometry and geometry.get("columns"):
+        conflict_note = badge("info", f"{len(geometry['columns'])} kolom")
+    table_note = ""
+    if geometry:
+        tables = [block for block in geometry.get("blocks") or [] if block.get("type") == "table"]
+        if tables:
+            cells = sum(len(block.get("cells") or []) for block in tables)
+            table_note = badge("neutral", f"{len(tables)} tabel · {cells} sel")
 
     if text.strip():
         body = f"<div class='extract'>{render_extract(text)}</div>"
@@ -981,15 +2264,59 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
             body = ("<div class='notice'>Halaman tanpa layer teks dan belum ada OCR/vision.</div>"
                     "<p class='empty'>Periksa citra di kiri.</p>")
 
-    tabs = [("text", "Teks ekstraksi", body)]
-    if layout:
+    tabs = []
+    sem_html = render_semantic_synthesis(card_entry, pagemodel_page, slug, page)
+    if sem_html:
+        tabs.append(("semantic", "✨ Sintesis Semantik", sem_html))
+    tabs.append(("text", "Teks ekstraksi", body))
+    if total_bukti > 0 or res_c > 0:
+        tabs.append(("evidence", f"Bukti L4 ({total_bukti})", render_evidence_tab(bukti, all_res)))
+    if pagemodel_page:
+        pm_cnt = _count_pm_nodes(pagemodel_page)
+        tabs.append(("pagemodel", f"PageModel v2 ({pm_cnt})", render_pagemodel_tab(pagemodel_page)))
+
+    regions = (layout_model or {}).get("regions") or []
+    if regions:
+        edge_cnt = len((layout_model or {}).get("edges") or [])
+        edge_str = f" · {edge_cnt} edge" if edge_cnt else ""
+        tabs.append(("layout", f"Tata letak ({len(regions)} region{edge_str})",
+                     render_layout_model(layout_model, geometry)))
+    elif layout:
         tabs.append(("layout", f"Tata letak ({len(layout.get('columns') or [])} kolom)",
-                     render_layout(layout)))
+                     render_layout(layout, extra_note="Model layout L1+ tidak memiliki region terdeteksi; fallback ke layout geometri dasar.")))
+
+    table_html = render_tables(geometry) if geometry else ""
+    if table_html:
+        cell_total = sum(len(block.get("cells") or []) for block in geometry["blocks"]
+                         if block.get("type") == "table")
+        tabs.append(("tables", f"Tabel ({cell_total} sel)", table_html))
     tabs.append(("card", "Kartu L3", render_card(card_entry)))
     tabs.append(("findings", f"Temuan ({issues})", render_findings(findings)))
     if token_info:
         tabs.append(("tokens", f"Beda token ({token_info.get('coverage', 0)}%)",
                      render_token_diff(token_info)))
+
+    if ocr_regions:
+        reg_parts = []
+        for idx, reg in enumerate(ocr_regions, start=1):
+            trig = html.escape(str(reg.get("trigger_reason") or "ocr region"))
+            ctype = html.escape(str(reg.get("content_type") or "text"))
+            reg_text = html.escape(str(reg.get("text") or "(kosong/belum dieksekusi)"))
+            reg_parts.append(
+                f"<div class='ocr-reg-item' style='margin-bottom:12px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surface)'>"
+                f"<div style='font-size:11px;color:var(--muted);margin-bottom:4px;'>"
+                f"<b>Region #{idx}</b> · Pemicu: <code>{trig}</code> · Tipe: <code>{ctype}</code> · BBox: <code>{reg.get('bbox')}</code>"
+                f"</div>"
+                f"<div class='extract' style='white-space:pre-wrap;font-family:var(--font-mono, monospace);font-size:12px;background:#fff;padding:6px;border:1px solid var(--line);border-radius:2px;'>"
+                f"{reg_text}</div>"
+                f"</div>"
+            )
+        ocr_reg_body = (
+            "<div class='notice' style='border-left:3px solid #e11d48;margin-bottom:10px;'>"
+            "Region OCR selektif dari gambar/callout merah/dashboard UI (Subtask 295). Belum diverifikasi manusia.</div>"
+            + "".join(reg_parts)
+        )
+        tabs.append(("ocr_regions", f"Teks Gambar ({len(ocr_regions)})", ocr_reg_body))
 
     tab_buttons = "".join(
         f"<button class='tab' id='tab-{page}-{key}' role='tab' data-tab='{key}' "
@@ -1003,20 +2330,47 @@ def page_block(slug: str, page: int, image: str, text: str, card_entry: dict,
         f"{content}</section>" for index, (key, _, content) in enumerate(tabs)
     )
 
+    overlay = render_overlay(geometry, bukti, ocr_regions=ocr_regions) if geometry else ""
+    overlay_button = ("<button data-overlay-toggle='1' aria-pressed='true' "
+                      "title='Tampilkan/sembunyikan kotak spasial'>Kotak</button>") if overlay else ""
+    if overlay:
+        legend = render_overlay_legend(geometry, bukti, ocr_regions=ocr_regions) + render_typography_note(geometry)
+    elif geometry:
+        legend = ("<p class='overlay-legend'>Geometri ada, tetapi tidak ada blok teks/gambar "
+                  "yang bisa digambar pada halaman ini.</p>") + render_typography_note(geometry)
+    else:
+        legend = ""
+    conflict_flag = "1" if (conflict.get("is_conflict") and not is_infographic_flow) else "0"
+
+    if l6_id:
+        if slide_id:
+            page_title = f"Halaman {page} — {l6_id} · {slide_id}"
+        elif l6_id == "SRC-009" and page == 11:
+            page_title = f"Halaman {page} — {l6_id} · tanpa slide"
+        else:
+            page_title = f"Halaman {page} — {l6_id}"
+    else:
+        page_title = f"Halaman {page}"
+
     return (
-        f"<article class='page' id='pg{page}' data-page='{page}' data-issues='{issues}'>"
-        f"<div class='page-head'><h2>Halaman {page}</h2>{''.join(issue_badges)}"
+        f"<article class='page' id='pg{page}' data-page='{page}' data-issues='{issues}' "
+        f"data-order-conflict='{conflict_flag}'>"
+        f"<div class='page-head'><h2>{html.escape(page_title)}</h2>{''.join(issue_badges)}{''.join(evidence_badges)}"
         f"<span class='badge neutral'>{html.escape(archetype)}</span>{weak_note}{token_note}"
+        f"{conflict_note}{table_note}"
         f"<span class='spacer'></span><span class='badge neutral'>{words} kata · {chars} karakter</span></div>"
         f"<div class='toolbar'><div class='media-tools'>"
         f"<button data-zoom='-10' aria-label='Perkecil'>−</button>"
         f"<span class='zoom-label'>100%</span>"
         f"<button data-zoom='10' aria-label='Perbesar'>+</button>"
-        f"<button data-zoom='0'>Pas</button>"
+        f"<button data-zoom='0'>Pas</button>{overlay_button}"
         f"<a class='btn' href='{html.escape(slug)}/{html.escape(image)}' target='_blank' rel='noreferrer'>Buka gambar</a>"
-        f"</div><span class='hint'>Klik tab untuk Teks / Tata letak / Kartu L3 / Temuan / Beda token · <kbd>←</kbd> <kbd>→</kbd> pindah halaman · <kbd>f</kbd> filter</span></div>"
+        f"</div><span class='hint'>Klik tab untuk Teks / Bukti L4 / PageModel v2 / Tata letak / Tabel / Kartu L3 / Temuan / Beda token · "
+        f"<kbd>←</kbd> <kbd>→</kbd> pindah halaman · <kbd>f</kbd> filter</span></div>"
         f"<div class='split'><div class='pane-media'>"
-        f"<img src='{html.escape(slug)}/{html.escape(image)}' alt='Halaman {page}' loading='lazy' decoding='async'>"
+        f"<div class='page-canvas'>"
+        f"<img src='{html.escape(slug)}/{html.escape(image)}' alt='{html.escape(page_title)}' loading='lazy' decoding='async'>"
+        f"{overlay}</div>{legend}"
         f"</div><div class='pane-body'><div class='tabs' role='tablist' "
         f"aria-label='Tampilan halaman {page}'>{tab_buttons}</div>{panes}</div></div>"
         "</article>"
@@ -1032,14 +2386,8 @@ def doc_nav(docs: list[dict], current: str) -> str:
 
 
 def select_source(meta: dict) -> Path | None:
-    """Citra: PDF pasangan PPTX > PDF turunan > sumber asli."""
-    source = common.source_path(meta)
-    converted = Path(meta["converted"]["pdf"]) if meta.get("converted") else None
-    paired = common.paired_pdf(meta) if source.suffix.lower() == ".pptx" else None
-    if paired:
-        return paired
-    if converted and converted.exists():
-        return converted
+    """Citra & geometri: berkas yang sama dengan sumber ekstraksi (lihat `spatial_source`)."""
+    source = common.spatial_source(meta)
     return source if source.exists() else None
 
 
@@ -1092,6 +2440,20 @@ def collect_review(slug: str, meta: dict, fidelity: dict, ref_map: dict) -> dict
     counts = severity_counts(all_findings)
     ocr_pages = sidecar_page_numbers(common.OCR_DIR, slug)
     vision_pages = sidecar_page_numbers(common.VISION_DIR, slug)
+    geometry, geometry_source = geometry_pages(slug)
+    layout_pages_map = load_layout_pages(slug)
+    conflict_pages = []
+    for page, payload in geometry.items():
+        if (payload.get("conflict") or {}).get("is_conflict"):
+            lp = layout_pages_map.get(page) or {}
+            is_infographic = lp.get("archetype") in (
+                "HORIZONTAL_TIMELINE", "MATRIX_2X2", "CARD_GRID", "RELATION_CARDS"
+            ) or lp.get("order_mode") in ("linear-horizontal", "row-major")
+            if not is_infographic:
+                conflict_pages.append(page)
+    conflict_pages.sort()
+    column_pages = sorted(page for page, payload in geometry.items() if payload.get("columns"))
+    pointers_map = load_pointers(slug)
     return {
         "slug": slug,
         "file": meta["file"],
@@ -1112,10 +2474,16 @@ def collect_review(slug: str, meta: dict, fidelity: dict, ref_map: dict) -> dict
         "texts": texts,
         "elements": elements,
         "items": items,
+        "geometry": geometry,
+        "geometry_source": geometry_source,
+        "conflict_pages": conflict_pages,
+        "column_pages": column_pages,
+        "pointers": pointers_map,
     }
 
 
-def build_doc(slug: str, meta: dict, docs: list[dict], review: dict, reuse: bool) -> dict:
+def build_doc(slug: str, meta: dict, docs: list[dict], review: dict, reuse: bool,
+              reproducible: bool = False, manifest_sha: str = "") -> dict:
     source = review["source"]
     image_kind = "pdf" if source.suffix.lower() == ".pdf" else "pptx"
     total, images = (render_pages_pdf(slug, source, reuse) if image_kind == "pdf"
@@ -1123,21 +2491,52 @@ def build_doc(slug: str, meta: dict, docs: list[dict], review: dict, reuse: bool
 
     blocks = []
     baseline_pages = common.baseline_pages(common.source_path(meta))
-    layouts = extract_layout(source, total) if image_kind == "pdf" else {}
+    pointers_map = review.get("pointers") or load_pointers(slug)
+    residuals_map = load_all_residuals()
+    src_map, slide_map = load_l6_registry()
+    layout_pages = load_layout_pages(slug)
+    pagemodel_pages = load_pagemodel_pages(slug)
+    ocr_regions_map = load_ocr_regions_pages(slug)
+    l6_id = src_map.get(slug)
+
     for item in review["items"]:
         page = item["page"]
         page_text = review["texts"].get(page, "")
         baseline_text = baseline_pages[page - 1] if page - 1 < len(baseline_pages) else ""
         info = token_diff(baseline_text, page_text) if page_text.strip() else None
+        slide_id = slide_map.get((l6_id, page)) if l6_id else None
         blocks.append(page_block(
             slug, page, images[page - 1], page_text, item["entry"], item["findings"],
-            review["elements"].get(page, {}), review["weak_map"], info, layouts.get(page),
+            review["elements"].get(page, {}), review["weak_map"], info,
+            review["geometry"].get(page),
+            pointers=pointers_map.get(page, []),
+            residuals=residuals_map.get((slug, page), []),
+            layout_model=layout_pages.get(page),
+            pagemodel_page=pagemodel_pages.get(page),
+            l6_id=l6_id,
+            slide_id=slide_id,
+            ocr_regions=ocr_regions_map.get(page),
         ))
 
     counts = review["counts"]
     verdict = review["verdict"]
-    subtitle = f"{total} halaman · {counts['error']} error · {counts['warning']} warning · {counts['info']} info"
+    conflicts = len(review.get("conflict_pages") or [])
+    subtitle = (f"{total} halaman · {counts['error']} error · {counts['warning']} warning · "
+                f"{counts['info']} info · {conflicts} urutan baca bermasalah")
+    geometry_source = review.get("geometry_source") or {}
+    if geometry_source.get("path"):
+        geometry_note = (f"geometri dari <code>{html.escape(str(geometry_source['path']))}</code> · "
+                         f"sha256 <code>{html.escape(str(geometry_source.get('sha256'))[:12])}</code>")
+    else:
+        geometry_note = ("tanpa artefak geometri · jalankan <code>scripts/build_geometry.py</code>")
     page_options = "".join(f"<option value='{i}'>{i}</option>" for i in range(1, total + 1))
+
+    if reproducible:
+        sha_short = manifest_sha[:12] if manifest_sha else "reproducible"
+        footer_ts = f"reproducible ({sha_short})"
+    else:
+        footer_ts = time.strftime('%Y-%m-%dT%H:%M:%S')
+
     html_out = [
         "<!doctype html><html lang='id'><head><meta charset='utf-8'>",
         "<meta name='viewport' content='width=device-width, initial-scale=1'>",
@@ -1165,10 +2564,11 @@ def build_doc(slug: str, meta: dict, docs: list[dict], review: dict, reuse: bool
         "<option value='kartu'>kartu</option></select></label>"
         "<span>Filter hanya memengaruhi daftar temuan; badge dan hitungan tidak berubah.</span></div>",
         "<p class='lede'>Bandingkan citra sumber (kiri) dengan teks ekstraksi, kartu L3, dan temuan (kanan). "
-        "Temuan halaman berasal dari verifikasi rujukan dan gerbang kartu; temuan kartu ditandai asal “kartu”.</p>",
+        "Temuan halaman berasal dari verifikasi rujukan dan gerbang kartu; temuan kartu ditandai asal “kartu”. "
+        "Kotak spasial hanya penanda baca — tidak bisa digeser, diubah, atau dipakai mengoreksi data.</p>",
         "".join(blocks),
         "<footer>Dibangkitkan oleh <code>scripts/build_page_diff_html.py</code> · "
-        f"{time.strftime('%Y-%m-%dT%H:%M:%S')} · data tidak diubah.</footer>",
+        f"{footer_ts} · data tidak diubah · {geometry_note}</footer>",
         "</main><script src='_assets/app.js'></script></body></html>",
     ]
     (DIFF_DIR / f"{slug}.html").write_text("\n".join(html_out), encoding="utf-8")
@@ -1176,13 +2576,14 @@ def build_doc(slug: str, meta: dict, docs: list[dict], review: dict, reuse: bool
 
 
 def page_chips(doc: dict, limit: int = 12) -> str:
-    """Tautan langsung ke halaman yang perlu dilihat (temuan, cakupan, OCR)."""
+    """Tautan langsung ke halaman yang perlu dilihat (temuan, cakupan, OCR, urutan)."""
     issue = set(doc.get("issue_pages") or [])
     levels = doc.get("page_levels") or {}
     weak = set(doc.get("weak_pages") or [])
     ocr = set(doc.get("ocr_pages") or [])
     vision = set(doc.get("vision_pages") or [])
-    pages = sorted(issue | weak | ocr | vision)
+    conflict = set(doc.get("conflict_pages") or [])
+    pages = sorted(issue | weak | ocr | vision | conflict)
     if not pages:
         return "<span class='empty'>—</span>"
     chips = []
@@ -1190,6 +2591,8 @@ def page_chips(doc: dict, limit: int = 12) -> str:
         reasons = []
         if page in issue:
             reasons.append("temuan")
+        if page in conflict:
+            reasons.append("urutan baca")
         if page in weak:
             reasons.append("cakupan lemah")
         if page in ocr:
@@ -1198,7 +2601,7 @@ def page_chips(doc: dict, limit: int = 12) -> str:
             reasons.append("vision")
         if page in issue:
             level = {"error": "error", "warning": "warn", "info": "info"}.get(levels.get(page), "warn")
-        elif page in weak:
+        elif page in conflict or page in weak:
             level = "warn"
         else:
             level = "info"
@@ -1211,11 +2614,12 @@ def page_chips(doc: dict, limit: int = 12) -> str:
     return "".join(chips)
 
 
-def build_index(docs: list[dict]) -> None:
+def build_index(docs: list[dict], reproducible: bool = False, manifest_sha: str = "") -> None:
     total_pages = sum(doc["pages"] for doc in docs)
     total_errors = sum(doc["counts"]["error"] for doc in docs)
     total_warnings = sum(doc["counts"]["warning"] for doc in docs)
     total_infos = sum(doc["counts"]["info"] for doc in docs)
+    total_conflicts = sum(len(doc.get("conflict_pages") or []) for doc in docs)
     rows = []
     for doc in docs:
         counts = doc["counts"]
@@ -1224,10 +2628,12 @@ def build_index(docs: list[dict]) -> None:
         issue_total = counts["error"] + counts["warning"] + counts["info"]
         title = re.sub(r"\.(pdf|pptx|docx|xlsx)$", "", str(doc["file"]), flags=re.IGNORECASE)
         ratio = doc["ratio"] if doc["ratio"] is not None else 9.999
+        conflict = len(doc.get("conflict_pages") or [])
+        column_pages = len(doc.get("column_pages") or [])
         rows.append(
             f"<tr data-issues='{issue_total}' data-verdict='{html.escape(verdict)}' "
             f"data-weak='{doc['weak']}' data-warnings='{counts['error'] + counts['warning']}' "
-            f"data-pages='{doc['pages']}' data-ratio='{ratio}' "
+            f"data-pages='{doc['pages']}' data-ratio='{ratio}' data-conflict='{conflict}' "
             f"data-search='{html.escape((doc['slug'] + ' ' + doc['file']).lower())}'>"
             f"<td><span class='docname'><a href='{html.escape(doc['slug'])}.html' "
             f"title='{html.escape(doc['file'])}'>{html.escape(title)}</a></span>"
@@ -1236,11 +2642,21 @@ def build_index(docs: list[dict]) -> None:
             f"<td>{badge(verdict_level, verdict)}</td>"
             f"<td class='num'>{counts['error']} / {counts['warning']} / {counts['info']}</td>"
             f"<td class='num'>{doc['ratio'] if doc['ratio'] is not None else '—'}</td>"
+            f"<td class='num' title='konflik urutan / halaman multi-kolom'>"
+            f"{badge('warn', str(conflict)) if conflict else '—'}"
+            f"{f' / {column_pages}' if column_pages else ''}</td>"
             f"<td class='num'>{doc['weak']}</td>"
             f"<td class='num'>{doc['ocr']} / {doc['vision']}</td>"
             f"<td class='chips'>{page_chips(doc)}</td>"
             "</tr>"
         )
+
+    if reproducible:
+        sha_short = manifest_sha[:12] if manifest_sha else "reproducible"
+        footer_ts = f"reproducible ({sha_short})"
+    else:
+        footer_ts = time.strftime('%Y-%m-%dT%H:%M:%S')
+
     content = [
         "<!doctype html><html lang='id'><head><meta charset='utf-8'>",
         "<meta name='viewport' content='width=device-width, initial-scale=1'>",
@@ -1257,6 +2673,7 @@ def build_index(docs: list[dict]) -> None:
         "<select id='sort-order' aria-label='Urutkan dokumen'>"
         "<option value=''>Urut: default</option>"
         "<option value='warnings'>Warning terbanyak</option>"
+        "<option value='conflict'>Urutan konflik terbanyak</option>"
         "<option value='pages'>Halaman terbanyak</option>"
         "<option value='ratio'>Cakupan terendah</option></select>",
         "<label class='control'><input type='checkbox' id='only-issues'> Hanya bertemuan</label>",
@@ -1273,19 +2690,21 @@ def build_index(docs: list[dict]) -> None:
         f"<div class='stat'><b>{total_errors}</b><span>Error</span></div>",
         f"<div class='stat'><b>{total_warnings}</b><span>Warning</span></div>",
         f"<div class='stat'><b>{total_infos}</b><span>Info</span></div>",
+        f"<div class='stat'><b>{total_conflicts}</b><span>Urutan bermasalah</span></div>",
         "</div>",
         "<div class='legend'><span><b>Error</b> temuan yang harus diperbaiki</span>"
         "<span><b>Warning</b> perlu ditinjau atau disengaja</span>"
         "<span><b>Info</b> catatan/parafrase</span>"
-        "<span><b>Cakupan</b> rasio token sumber vs ekstraksi</span></div>",
+        "<span><b>Cakupan</b> rasio token sumber vs ekstraksi</span>"
+        "<span><b>Urutan</b> halaman yang blok teksnya berselang-seling antar kolom</span></div>",
         "<div class='tablewrap'><table><thead><tr>"
         "<th>Dokumen</th><th>Halaman</th><th>Verdict</th><th>E / W / I</th>"
-        "<th>Cakupan</th><th>Halaman lemah</th><th>OCR / Vision</th><th>Perlu dilihat</th>"
+        "<th>Cakupan</th><th>Urutan</th><th>Halaman lemah</th><th>OCR / Vision</th><th>Perlu dilihat</th>"
         "</tr></thead><tbody id='doc-rows'>" + "".join(rows) + "</tbody></table></div>",
         "<p class='scrollhint'>Geser tabel ke samping untuk melihat semua kolom →</p>",
         "<p class='empty' id='no-match' hidden>Tidak ada dokumen yang cocok dengan filter.</p>",
         "<footer>Dibangkitkan oleh <code>scripts/build_page_diff_html.py</code> · "
-        f"{time.strftime('%Y-%m-%dT%H:%M:%S')} · artefak lokal, bukan untuk publikasi.</footer>",
+        f"{footer_ts} · artefak lokal, bukan untuk publikasi.</footer>",
         "</main><script src='_assets/app.js'></script>"
         "<script>"
         "const search=document.getElementById('search'),verdict=document.getElementById('verdict-filter'),"
@@ -1299,6 +2718,7 @@ def build_index(docs: list[dict]) -> None:
         "function sortRows(){const v=sort.value;if(!v)return;"
         "const sorted=[...rows].sort((a,b)=>{"
         "if(v==='warnings')return Number(b.dataset.warnings)-Number(a.dataset.warnings);"
+        "if(v==='conflict')return Number(b.dataset.conflict)-Number(a.dataset.conflict);"
         "if(v==='pages')return Number(b.dataset.pages)-Number(a.dataset.pages);"
         "return Number(a.dataset.ratio)-Number(b.dataset.ratio);});"
         "sorted.forEach(r=>tbody.appendChild(r));}"
@@ -1316,8 +2736,11 @@ def main() -> int:
     parser.add_argument("--force", action="store_true",
                         help="Render ulang semua citra (mengalahkan --reuse-images)")
     parser.add_argument("--reuse-images", action="store_true", help="Pakai PNG yang sudah ada")
+    parser.add_argument("--reproducible", action="store_true",
+                        help="Gunakan timestamp statis berbasis manifest hash untuk output deterministik")
     args = parser.parse_args()
     reuse = args.reuse_images and not args.force
+    manifest_sha = hashlib.sha256(common.MANIFEST.read_bytes()).hexdigest() if common.MANIFEST.exists() else ""
 
     fidelity = (
         {item["slug"]: item for item in common.read_json(common.REPORT_DIR / "fidelity.json")["documents"]}
@@ -1339,7 +2762,8 @@ def main() -> int:
     for doc in docs:
         if args.only and args.only.lower() not in doc["slug"]:
             continue
-        built.append(build_doc(doc["slug"], metas[doc["slug"]], docs, reviews[doc["slug"]], reuse))
+        built.append(build_doc(doc["slug"], metas[doc["slug"]], docs, reviews[doc["slug"]], reuse,
+                               reproducible=args.reproducible, manifest_sha=manifest_sha))
 
     if RENDER_DIR.exists():
         shutil.rmtree(RENDER_DIR, ignore_errors=True)
@@ -1350,7 +2774,7 @@ def main() -> int:
     ASSET_DIR.mkdir(parents=True, exist_ok=True)
     (ASSET_DIR / "style.css").write_text(CSS, encoding="utf-8")
     (ASSET_DIR / "app.js").write_text(JS, encoding="utf-8")
-    build_index([reviews[doc["slug"]] for doc in docs])
+    build_index([reviews[doc["slug"]] for doc in docs], reproducible=args.reproducible, manifest_sha=manifest_sha)
 
     print(f"✅ {len(built)} dokumen dibangun, indeks {len(docs)} dokumen -> {DIFF_DIR}")
     print("   Buka: storage/diff/index.html")

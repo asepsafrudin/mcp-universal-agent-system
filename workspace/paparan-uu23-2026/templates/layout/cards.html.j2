@@ -1,0 +1,16 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as ui %}
+{% block content %}
+<div class="grid" style="grid-template-columns: repeat({{ card_cols }}, minmax(0, 1fr));">
+  {% for card in cards %}
+  <div class="card">
+    {% for block in card.blocks %}{{ ui.block(block) }}{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% if leftover %}
+<section class="body">
+  {% for block in leftover %}{{ ui.block(block) }}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

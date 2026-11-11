@@ -121,6 +121,29 @@
       "endpoint": "qi2tml56v6cf1p",
       "ts": "2026-10-24T09:48:36",
       "status_verifikasi": "terverifikasi"
+    },
+    "11": {
+      "card": {
+        "judul": "CATATAN AKHIR: REKOMENDASI KEBIJAKAN OTONOMI DAERAH",
+        "inti_pesan": "Empat pilar rekomendasi strategis revisi UU Pemerintahan Daerah meliputi otonomi efektif, reformasi kebijakan pendukung, tata kelola inklusif, dan harmonisasi kabinet desentralis.",
+        "poin": [
+          "Merancang otonomi yang efektif dan akuntabel -> Desentralisasi Asimetris (administrasi dan fiskal) perlu dipertimbangkan.",
+          "Reformasi tata kelola lingkungan kebijakan pendukung: sinergi perencanaan, penganggaran, kebijakan, dan kelembagaan Pusat dan Daerah.",
+          "Pemerintah dan DPR menjadi lembaga yang inklusif untuk menjamin revisi UU Pemda partisipatif, transparan, dan akuntabel.",
+          "Kabinet Desentralis dan Harmonisasi Political Office dan Bureaucratic Office dalam satu lingkungan tata kelola yang baik."
+        ],
+        "data": [],
+        "anomali": [],
+        "confidence": 0.95,
+        "kutipan": [
+          "Merancang otonomi yang efektif dan akuntabel -> Desentralisasi Asimetris (administrasi dan fiskal) perlu dipertimbangkan."
+        ]
+      },
+      "findings": [],
+      "engine": "human-verified (audit visual Sesi L14)",
+      "endpoint": "manual-visual-audit",
+      "ts": "2026-10-27T17:35:00",
+      "status_verifikasi": "terverifikasi"
     }
   },
   "seeds": [

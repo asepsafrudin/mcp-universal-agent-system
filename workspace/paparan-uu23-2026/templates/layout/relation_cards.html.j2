@@ -1,0 +1,29 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as ui %}
+{% block content %}
+{% if relation_headers %}
+<div class="row head" style="grid-template-columns: repeat({{ relation_cols }}, minmax(0, 1fr));">
+  {% for cell in relation_headers %}
+  <div class="headcell">{% for block in cell %}{{ ui.block(block) }}{% endfor %}</div>
+  {% endfor %}
+</div>
+{% endif %}
+<div class="rows">
+  {% for row in relation_rows %}
+  <div class="row" style="grid-template-columns: repeat({{ relation_cols }}, minmax(0, 1fr));">
+    {% for cell in row %}
+    {% if cell %}
+    <div class="cell">{% for block in cell %}{{ ui.block(block) }}{% endfor %}</div>
+    {% else %}
+    <div class="cell empty"></div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% if relation_leftover %}
+<section class="body">
+  {% for block in relation_leftover %}{{ ui.block(block) }}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

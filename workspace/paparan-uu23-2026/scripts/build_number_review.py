@@ -8,11 +8,9 @@ Tidak mengubah kartu; keputusan tetap di tangan peninjau.
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 import time
-from pathlib import Path
 
 import common
 import semantic_lib
@@ -74,7 +72,7 @@ def main() -> int:
     for path in sorted((common.PROJECT / "storage" / "semantic").glob("*.json")):
         sidecar = common.read_json(path)
         slug = sidecar.get("slug") or path.stem
-        normalized = common.NORMALIZED_DIR / f"{slug}.md"
+        normalized = common.context_path(slug)
         if not normalized.exists():
             continue
         _, body = common.strip_frontmatter(normalized.read_text(encoding="utf-8"))

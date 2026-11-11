@@ -1,0 +1,36 @@
+{
+  "name": "Bahan Paparan UU 23/2014 2026",
+  "slug": "paparan-uu23-2026",
+  "dir": "/home/aseps/MCP/workspace/paparan-uu23-2026",
+  "created": "2026-10-23",
+  "status": "SELESAI",
+  "catatan_status": "Fase 1-5 selesai: 17 dokumen (12 PASS langsung, 5 PASS via vision Qwen2.5-VL pada halaman diagram). Endpoint vision: frmiqlq61uic54 (mode job, key RUNPOD_VLLM_API_KEY, max-side 1200 karena context 4096).",
+  "namespace_ltm": "shared_legal",
+  "purpose": "Wadah mandiri untuk menguji maturitas engine ekstraksi multi-format (universal-document-extractor) terhadap 17 bahan paparan revisi UU No. 23 Tahun 2014, dan menyusun INDEX.md + indeks per dokumen dari hasil yang lolos gerbang kepercayaan.",
+  "task_terkait": ["TASK-136"],
+  "sumber": {
+    "path": "/home/aseps/MCP/workspace/bahan-paparan-uu23",
+    "real_path": "/mnt/c/Users/aseps/Downloads/bahan paparan uu 23 2014",
+    "jumlah_berkas": 17,
+    "format": ["pdf", "pptx"],
+    "kebijakan": "Sumber TIDAK disalin. Integritas dijamin path + sha256 di manifests/sumber.json."
+  },
+  "baseline_ekstraksi": {
+    "engine": ".agents/skills/universal-document-extractor/scripts/universal_extractor_engine.py",
+    "gate": ".agents/skills/universal-document-extractor/scripts/forensic_quality_gate.py",
+    "adapter": [".agents/skills/universal-document-extractor/scripts/format_adapters/pdf_vector_adapter.py", ".agents/skills/universal-document-extractor/scripts/format_adapters/pptx_adapter.py"],
+    "dependensi": "venv workspace /home/aseps/MCP/.venv (PyMuPDF, pdfplumber, python-pptx, pyyaml)"
+  },
+  "kebijakan": {
+    "storage_isolation": "Semua artefak hasil -> storage/ di dalam proyek ini; dilarang menulis ke scripts/, tests/, atau direktori sumber.",
+    "no_sudo": "Dilarang sudo di dalam workspace /home/aseps/MCP.",
+    "namespace_ltm": "shared_legal untuk penulisan memori baru; namespace default dilarang.",
+    "mutasi_data": "Regenerasi hasil wajib lewat scripts/run_extraction.py dengan flag eksplisit (--force); default melewati hasil yang sudah ada.",
+    "ocr": "Layer teks dulu. OCR RunPod hanya untuk dokumen tanpa layer teks; gambar pada PPTX dihitung, tidak di-OCR."
+  },
+  "gerbang_kualitas": {
+    "gate_engine": "ForensicQualityGate: is_pass dan quality_score >= 90",
+    "cek_independen": "retensi karakter vs pdftotext/python-pptx, cakupan halaman/slide, mojibake, placeholder OCR, frontmatter",
+    "verdict": ["PASS", "WARN", "FAIL"]
+  }
+}

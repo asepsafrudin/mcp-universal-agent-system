@@ -1,8 +1,8 @@
 # L3 — Kartu Semantik per Halaman
 
-Dibuat: 2026-10-24T15:12:14 · endpoint `merge-only (tanpa model)`
+Dibuat: 2026-10-25T21:52:27 · endpoint `merge-only (tanpa model)`
 
-Hasil: **231/231 kartu** berhasil, **161 temuan verifikasi**.
+Hasil: **231/231 kartu** berhasil, **151 temuan verifikasi**.
 
 | Dokumen | Hlm | Status | Temuan |
 | :--- | ---: | :--- | ---: |
@@ -52,7 +52,7 @@ Hasil: **231/231 kartu** berhasil, **161 temuan verifikasi**.
 | bahan-sekretaris-29-april-2026 | 7 | ok | 0 |
 | bahan-sekretaris-29-april-2026 | 8 | ok | 1 |
 | bahan-sekretaris-29-april-2026 | 9 | ok | 0 |
-| bahan-sekretaris-29-april-2026 | 10 | ok | 3 |
+| bahan-sekretaris-29-april-2026 | 10 | ok | 1 |
 | bahan-sekretaris-29-april-2026 | 12 | ok | 1 |
 | bahan-sekretaris-29-april-2026 | 13 | ok | 13 |
 | bahan-sekretaris-29-april-2026 | 14 | ok | 0 |
@@ -88,8 +88,8 @@ Hasil: **231/231 kartu** berhasil, **161 temuan verifikasi**.
 | fgd-revisi-uu-23-2014-copy | 16 | ok | 8 |
 | fgd-revisi-uu-23-2014-copy | 17 | ok | 0 |
 | fgd-revisi-uu-23-2014-copy | 18 | ok | 0 |
-| fgd-revisi-uu-23-2014-copy | 19 | ok | 1 |
-| fgd-revisi-uu-23-2014-copy | 20 | ok | 2 |
+| fgd-revisi-uu-23-2014-copy | 19 | ok | 4 |
+| fgd-revisi-uu-23-2014-copy | 20 | ok | 5 |
 | fgd-revisi-uu-23-2014-copy | 21 | ok | 0 |
 | fgd-revisi-uu-23-2014-copy | 22 | ok | 0 |
 | fgd-revisi-uu-23-2014-copy | 23 | ok | 2 |
@@ -121,14 +121,14 @@ Hasil: **231/231 kartu** berhasil, **161 temuan verifikasi**.
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 4 | ok | 0 |
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 5 | ok | 2 |
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 6 | ok | 0 |
-| materi-fitra-fgd-dagri-uu-23-tahun-2014 | 7 | ok | 5 |
+| materi-fitra-fgd-dagri-uu-23-tahun-2014 | 7 | ok | 0 |
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 8 | ok | 0 |
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 10 | ok | 0 |
-| materi-fitra-fgd-dagri-uu-23-tahun-2014 | 11 | ok | 10 |
+| materi-fitra-fgd-dagri-uu-23-tahun-2014 | 11 | ok | 4 |
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 12 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 2 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 3 | ok | 0 |
-| menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 4 | ok | 2 |
+| menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 4 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 5 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 6 | ok | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 7 | ok | 0 |
@@ -178,7 +178,7 @@ Hasil: **231/231 kartu** berhasil, **161 temuan verifikasi**.
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 6 | ok | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 7 | ok | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 8 | ok | 0 |
-| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 9 | ok | 1 |
+| revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 9 | ok | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 10 | ok | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 11 | ok | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 12 | ok | 1 |

@@ -1,0 +1,13 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as ui %}
+{% block content %}
+<div class="levels">
+  {% for level in levels %}
+  <div class="level">
+    {% for block in level %}
+    <div class="card">{{ ui.block(block) }}</div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -216,46 +216,6 @@
           {
             "nilai": "31",
             "konteks": "Pasal 31"
-          },
-          {
-            "nilai": "32",
-            "konteks": "Pasal 32"
-          },
-          {
-            "nilai": "33",
-            "konteks": "Pasal 33"
-          },
-          {
-            "nilai": "34",
-            "konteks": "Pasal 34"
-          },
-          {
-            "nilai": "35",
-            "konteks": "Pasal 35"
-          },
-          {
-            "nilai": "36",
-            "konteks": "Pasal 36"
-          },
-          {
-            "nilai": "37",
-            "konteks": "Pasal 37"
-          },
-          {
-            "nilai": "38",
-            "konteks": "Pasal 38"
-          },
-          {
-            "nilai": "39",
-            "konteks": "Pasal 39"
-          },
-          {
-            "nilai": "40",
-            "konteks": "Pasal 40"
-          },
-          {
-            "nilai": "41",
-            "konteks": "Pasal 41"
           }
         ],
         "anomali": [],
@@ -265,46 +225,6 @@
         ]
       },
       "findings": [
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '35' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '41' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '34' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '38' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '33' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '32' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '36' tidak ada di halaman/daftar"
-        },
-        {
-          "gate": "semantic_number",
-          "severity": "WARNING",
-          "message": "angka '39' tidak ada di halaman/daftar"
-        },
         {
           "gate": "legal_citation",
           "severity": "WARNING",

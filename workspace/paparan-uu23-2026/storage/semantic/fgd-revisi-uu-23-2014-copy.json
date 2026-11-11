@@ -448,10 +448,6 @@
           {
             "nilai": "1418.9",
             "konteks": "Investor realisasi investasi nasional"
-          },
-          {
-            "nilai": "1700",
-            "konteks": "Investor realisasi investasi nasional"
           }
         ],
         "anomali": [],
@@ -464,12 +460,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '8263' tidak ada di halaman/daftar"
+          "message": "angka '1207.2' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '9016' tidak ada di halaman/daftar"
+          "message": "angka '901.6' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
@@ -479,12 +475,12 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '12072' tidak ada di halaman/daftar"
+          "message": "angka '1418.9' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '14189' tidak ada di halaman/daftar"
+          "message": "angka '826.3' tidak ada di halaman/daftar"
         },
         {
           "gate": "semantic_quote",
@@ -794,20 +790,20 @@
         ],
         "data": [
           {
-            "nilai": "Rp600,000.00",
-            "konteks": "PDRB tertinggi"
+            "nilai": "Rp158,40",
+            "konteks": "PDRB terendah — Tambrauw"
           },
           {
-            "nilai": "Rp100,000.00",
-            "konteks": "PDRB terendah"
+            "nilai": "Rp506.560,74",
+            "konteks": "PDRB tertinggi — Kota Jakarta Pusat"
           },
           {
-            "nilai": "55,55",
-            "konteks": "IPM tertinggi"
+            "nilai": "50,19",
+            "konteks": "IPM terendah — Intan Jaya"
           },
           {
-            "nilai": "45",
-            "konteks": "IPM terendah"
+            "nilai": "86,07",
+            "konteks": "IPM tertinggi — Kota Jakarta Selatan"
           }
         ],
         "anomali": [],
@@ -820,7 +816,22 @@
         {
           "gate": "semantic_number",
           "severity": "WARNING",
-          "message": "angka '55.55' tidak ada di halaman/daftar"
+          "message": "angka '86.07' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '506560.74' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '158.4' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '50.19' tidak ada di halaman/daftar"
         }
       ],
       "engine": "qwen2.5-vl-7b (pilot)",
@@ -838,12 +849,20 @@
         ],
         "data": [
           {
-            "nilai": "Rp600,000.00",
-            "konteks": "PDRB tertinggi"
+            "nilai": "Rp173,48",
+            "konteks": "PDRB terendah — Tambrauw"
           },
           {
-            "nilai": "Rp173,48",
-            "konteks": "IPM tertinggi"
+            "nilai": "Rp532.606,87",
+            "konteks": "PDRB tertinggi — Kota Jakarta Pusat"
+          },
+          {
+            "nilai": "50,71",
+            "konteks": "IPM terendah — Intan Jaya"
+          },
+          {
+            "nilai": "86,94",
+            "konteks": "IPM tertinggi — Kota Jakarta Selatan"
           }
         ],
         "anomali": [],
@@ -856,6 +875,21 @@
         ]
       },
       "findings": [
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '50.71' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '86.94' tidak ada di halaman/daftar"
+        },
+        {
+          "gate": "semantic_number",
+          "severity": "WARNING",
+          "message": "angka '532606.87' tidak ada di halaman/daftar"
+        },
         {
           "gate": "semantic_number",
           "severity": "WARNING",

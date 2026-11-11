@@ -24,7 +24,45 @@ REPORT_DIR = PROJECT / "storage" / "reports"
 OCR_DIR = PROJECT / "storage" / "ocr"
 VISION_DIR = PROJECT / "storage" / "vision"
 NORMALIZED_DIR = PROJECT / "storage" / "normalized"
+STRUCTURED_DIR = PROJECT / "storage" / "structured"
+STRUCTURED_PLAIN_DIR = PROJECT / "storage" / "structured-plain"
+CONTEXT_DIR = PROJECT / "storage" / "context"
+GEOMETRY_DIR = PROJECT / "storage" / "geometry"
+LAYOUT_DIR = PROJECT / "storage" / "layout"
+ELEMENTS_DIR = PROJECT / "storage" / "elements"
+PAGEMODEL_DIR = PROJECT / "storage" / "pagemodel-v2"
 MANIFEST = PROJECT / "manifests" / "sumber.json"
+
+CONTEXT_SOURCE_ENV = "PAPARAN_CONTEXT_SOURCE"
+
+
+def context_source() -> str:
+    """Sumber teks untuk L3: auto|structured|structured-plain|normalized|extracted.
+
+    Default `normalized` sampai kualitas kartu L3 dari `structured` terbukti
+    tidak menurunkan kepadatan kutipan; `structured` dipakai eksplisit untuk
+    eksperimen (`PAPARAN_CONTEXT_SOURCE=structured`).
+    """
+    return (os.environ.get(CONTEXT_SOURCE_ENV) or "normalized").strip().lower() or "normalized"
+
+
+def context_path(slug: str, source: str | None = None) -> Path:
+    """Path markdown konteks. `auto` memilih structured bila tersedia."""
+    chosen = (source or context_source()).lower()
+    folders = {
+        "structured": STRUCTURED_DIR,
+        "structured-plain": STRUCTURED_PLAIN_DIR,
+        "normalized": NORMALIZED_DIR,
+        "extracted": EXTRACT_DIR,
+    }
+    if chosen in folders:
+        return folders[chosen] / f"{slug}.md"
+    for folder in (STRUCTURED_DIR, STRUCTURED_PLAIN_DIR, NORMALIZED_DIR, EXTRACT_DIR):
+        candidate = folder / f"{slug}.md"
+        if candidate.exists():
+            return candidate
+    return NORMALIZED_DIR / f"{slug}.md"
+
 
 SUPPORTED = {".pdf", ".pptx", ".docx", ".xlsx"}
 
@@ -112,6 +150,25 @@ def paired_pdf(meta: dict) -> Path | None:
     return candidate if candidate.exists() else None
 
 
+def spatial_source(meta: dict) -> Path:
+    """Berkas yang koordinatnya menjadi acuan geometri dan citra review.
+
+    Harus berkas yang sama dengan sumber ekstraksi (sha256 identik): PDF konversi
+    untuk PPTX, PDF asli untuk sumber PDF. PDF pasangan hanya dipakai bila tidak
+    ada PDF konversi maupun PDF asli, supaya kotak geometri tidak digambar di
+    atas dokumen yang berbeda.
+    """
+    converted = (meta.get("converted") or {}).get("pdf")
+    if converted:
+        candidate = Path(converted)
+        if candidate.exists():
+            return candidate
+    source = source_path(meta)
+    if source.suffix.lower() == ".pdf":
+        return source
+    return paired_pdf(meta) or source
+
+
 def unique_slugs(files: Iterable[Path]) -> dict[str, str]:
     mapping: dict[str, str] = {}
     used: dict[str, int] = {}
@@ -125,6 +182,10 @@ def unique_slugs(files: Iterable[Path]) -> dict[str, str]:
 
 APPENDIX_OCR_MARKER = "\n## Lampiran OCR"
 APPENDIX_VISION_MARKER = "\n## Lampiran Vision"
+OCR_VERIFIED_IMAGE_TEXT = "[ocr verified image text]"
+HUMAN_VERIFIED_IMAGE_TEXT = "[human verified image text]"
+OCR_REGIONS_DIR = PROJECT / "storage" / "ocr" / "regions"
+OCR_CACHE_DIR = PROJECT / "storage" / "ocr" / "cache"
 
 
 def split_appendices(body: str) -> tuple[str, str, str]:
