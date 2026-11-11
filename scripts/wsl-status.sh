@@ -134,12 +134,13 @@ else
     echo -e "    ${YELLOW}💡 Solusi: sudo systemctl restart mcp-unified${NC}"
 fi
 
-# Check Serena Server (Port 8009)
-if curl -s http://localhost:8009/ &>/dev/null || ( [ -f "$PROJECT_ROOT/scripts/serena_manager.sh" ] && bash "$PROJECT_ROOT/scripts/serena_manager.sh" status 2>/dev/null | grep -q "RUNNING" ); then
-    echo -e "  ${GREEN}✓ Serena MCP Server merespon di port 8009${NC}"
+# Check Serena Server (Port 8018)
+SERENA_PORT="${SERENA_PORT:-8018}"
+if curl -s "http://localhost:${SERENA_PORT}/" &>/dev/null || ( [ -f "$PROJECT_ROOT/scripts/serena_manager.sh" ] && bash "$PROJECT_ROOT/scripts/serena_manager.sh" status 2>/dev/null | grep -q "RUNNING" ); then
+    echo -e "  ${GREEN}✓ Serena MCP Server merespon di port ${SERENA_PORT}${NC}"
     HTTP_SERENA="🟢 OK"
 else
-    echo -e "  ${RED}✗ Serena MCP Server TIDAK MERESPON di port 8009${NC}"
+    echo -e "  ${RED}✗ Serena MCP Server TIDAK MERESPON di port ${SERENA_PORT}${NC}"
     echo -e "    ${YELLOW}💡 Solusi: bash "$PROJECT_ROOT/scripts/serena_manager.sh" start${NC}"
 fi
 
@@ -375,7 +376,7 @@ if [ "$SEND_WA" = true ]; then
 
 🌐 *3. HTTP API RESPONSIVENESS*
 • Port 8000 (Hub API): $HTTP_HUB
-• Port 8009 (Serena LSP): $HTTP_SERENA
+• Port 8018 (Serena LSP): $HTTP_SERENA
 • Port 8082 (Web Dashboard): $HTTP_DASHBOARD
 
 🐳 *4. DOCKER CONTAINERS*

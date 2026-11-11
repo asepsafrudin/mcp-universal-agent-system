@@ -18,6 +18,7 @@ SERENA_BIN="${PROJECT_ROOT}/.venv/bin/serena-mcp-server"
 PYTHON_BIN="${PROJECT_ROOT}/.venv/bin/python"
 AUDIT_SCRIPT="${PROJECT_ROOT}/scripts/serena_audit.py"
 HEALTH_SCRIPT="${PROJECT_ROOT}/scripts/serena_health_check.py"
+SERENA_PORT="${SERENA_PORT:-8018}"
 PID_FILE="/tmp/serena_mcp.pid"
 LOG_FILE="/tmp/serena_mcp.log"
 
@@ -73,16 +74,16 @@ start_server() {
 
     echo -e "${GREEN}🚀 Launching Serena MCP Server in background...${NC}"
     
-    # Run the server in the background using Server-Sent Events (SSE) mode on port 8009
-    nohup "${SERENA_BIN}" start-mcp-server --transport sse --port 8009 --open-web-dashboard False > "${LOG_FILE}" 2>&1 &
+    # Run the server in the background using Server-Sent Events (SSE) mode on port 8018
+    nohup "${SERENA_BIN}" start-mcp-server --transport sse --port "${SERENA_PORT}" --open-web-dashboard False > "${LOG_FILE}" 2>&1 &
     local new_pid=$!
     echo "${new_pid}" > "${PID_FILE}"
 
     echo -e "${BLUE}⏳ Menunggu Serena siap (polling aktif, maks 90s)...${NC}"
 
     # Readiness check aktif via serena_health_check.py (bukan sleep statis)
-    # Cek lokal SSE port 8009
-    local SERENA_LOCAL_URL="http://localhost:8009/sse"
+    # Cek lokal SSE port 8018 (default)
+    local SERENA_LOCAL_URL="http://localhost:${SERENA_PORT}/sse"
     local ready=false
     set +e  # nonaktifkan exit-on-error selama polling
     for i in $(seq 1 45); do
