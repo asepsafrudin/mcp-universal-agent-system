@@ -229,3 +229,4 @@ async def export_to_whatsapp(payload: ExportToWaPayload) -> dict[str, Any]:
     except Exception as exc:
         logger.error("[StudioExport] Gagal mengekspor dokumen: %s", exc)
         raise HTTPException(status_code=500, detail=f"Gagal mengekspor naskah: {exc}")
+

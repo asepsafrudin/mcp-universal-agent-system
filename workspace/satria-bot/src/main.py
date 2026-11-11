@@ -285,7 +285,8 @@ async def wa_webhook(
         raw_text = content.get("raw_text") or reply_msg
 
         # Omnichannel Handoff (TASK-303): Generate Magic Link jika telaah komprehensif
-        if len(raw_text) > 400 or content.get("executive_summary"):
+        is_error = "Mohon maaf" in raw_text and ("kendala" in raw_text or "lonjakan" in raw_text)
+        if (not is_error) and (len(raw_text) > 400 or content.get("executive_summary")):
             try:
                 handoff = satria_handoff_manager.create_session(
                     user_id=payload.user_id,

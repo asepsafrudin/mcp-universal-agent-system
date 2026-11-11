@@ -194,3 +194,4 @@ class SatriaHandoffManager:
 
 # Singleton instance
 satria_handoff_manager = SatriaHandoffManager()
+

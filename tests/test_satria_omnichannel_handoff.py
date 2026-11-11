@@ -211,3 +211,4 @@ def test_webhook_wa_appends_magic_link():
         assert "🔗 *Buka Telaah Lengkap & Tabel Interaktif di Web Studio:*" in sent_message
         assert "https://uu23.supd2.net/studio?s=session_wa_test_999&t=" in sent_message
         assert "(Tautan aman sesi aktif selama 30 menit)" in sent_message
+
