@@ -237,6 +237,12 @@
   .suggestion-chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
   .suggestion-chips .chip { border:1px solid #2563eb; background:#fff; color:#1d4ed8; border-radius:16px; padding:6px 12px; font-size:13px; cursor:pointer; }
   .suggestion-chips .chip:hover { background:#eff6ff; }
+  #sel-fab { position:fixed; display:none; z-index:1500; background:var(--primary); color:#fff; border:0; border-radius:16px; padding:6px 12px; font-size:12.5px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.2); }
+  .ctx-pill { margin:0 16px 8px; padding:8px 10px; border-left:3px solid #2563eb; background:#eff6ff; border-radius:4px; font-size:12.5px; display:none; }
+  .ctx-pill .ctx-head { display:flex; justify-content:space-between; gap:8px; color:#1d4ed8; font-weight:600; }
+  .ctx-pill .ctx-text { color:#334155; margin-top:4px; white-space:pre-wrap; max-height:64px; overflow:auto; }
+  .ctx-pill .ctx-clear { border:0; background:transparent; cursor:pointer; color:#64748b; }
+  .chat-bubble .quote { font-size:12px; opacity:.85; border-left:3px solid rgba(255,255,255,.6); padding-left:6px; margin-bottom:4px; }
 </style>
 </head>
 <body>
@@ -292,6 +298,10 @@
         Halo! Saya siap membantu memperdalam analisis pasal, menyimulasikan alternatif norma, atau menyesuaikan formulasi klausul naskah ini.
       </div>
     </div>
+    <div id="ctx-pill" class="ctx-pill">
+      <div class="ctx-head"><span>📌 Konteks sorotan<span id="ctx-section"></span></span><button class="ctx-clear" type="button" onclick="clearSelectionContext()" title="Hapus konteks">✕</button></div>
+      <div class="ctx-text" id="ctx-text"></div>
+    </div>
     <div class="modal-footer">
       <input type="text" id="chat-input" placeholder="Ketik pertanyaan atau instruksi lanjutan..." onkeydown="if(event.key==='Enter') sendChatStream()">
       <button class="primary" onclick="sendChatStream()">Kirim</button>
@@ -299,6 +309,7 @@
   </div>
 </div>
 
+<button id="sel-fab" type="button" onmousedown="event.preventDefault()" onclick="askAboutSelection()">✨ Tanya AI tentang teks ini</button>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -418,6 +429,90 @@
   function openChatModal() { document.getElementById('chat-modal').style.display = 'flex'; }
   function closeChatModal() { document.getElementById('chat-modal').style.display = 'none'; }
 
+  // ===== Highlight-to-Prompt =====
+  let pendingSelection = null;   // {text, section, start?, end?}
+  let candidateSelection = null;
+  const SELECTION_ACTIONS = [
+    'Harmonisasikan pasal ini dengan peraturan terkait',
+    'Cari rujukan UU sektornya',
+    'Jelaskan maksud dan implikasinya',
+    'Rumuskan ulang agar lebih tegas dan sesuai teknik PUU'
+  ];
+
+  function sectionFromMarkdown(md, pos) {
+    const lines = md.substring(0, pos).split('\n').reverse();
+    for (const ln of lines) {
+      const t = ln.trim();
+      if (/^#{1,6}\s+/.test(t)) return t.replace(/^#{1,6}\s+/, '');
+      if (/^\W*(Pasal|BAB|Bagian)\s+/i.test(t)) return t.replace(/[*_`]/g, '');
+    }
+    return '';
+  }
+
+  function sectionFromViewer(node) {
+    const viewer = document.getElementById('viewer');
+    let el = node.nodeType === 1 ? node : node.parentElement;
+    while (el && el.parentElement !== viewer) el = el.parentElement;
+    for (; el; el = el.previousElementSibling) {
+      const txt = (el.textContent || '').trim();
+      if (/^H[1-6]$/.test(el.tagName)) return txt;
+      if (/^(Pasal|BAB|Bagian)\s+/i.test(txt)) return txt.split('\n')[0].substring(0, 120);
+    }
+    return '';
+  }
+
+  function captureSelection(ev) {
+    const fab = document.getElementById('sel-fab');
+    if (ev && ev.target && fab.contains(ev.target)) return;
+    let found = null;
+    if (isEditMode) {
+      const ed = document.getElementById('editor');
+      if (document.activeElement === ed && ed.selectionEnd > ed.selectionStart) {
+        const text = ed.value.substring(ed.selectionStart, ed.selectionEnd);
+        if (text.trim()) found = { text, start: ed.selectionStart, end: ed.selectionEnd, section: sectionFromMarkdown(ed.value, ed.selectionStart) };
+      }
+    } else {
+      const sel = window.getSelection();
+      const viewer = document.getElementById('viewer');
+      if (sel && !sel.isCollapsed && sel.rangeCount && viewer.contains(sel.anchorNode) && viewer.contains(sel.focusNode)) {
+        const text = sel.toString();
+        if (text.trim()) found = { text, section: sectionFromViewer(sel.getRangeAt(0).startContainer) };
+      }
+    }
+    candidateSelection = found;
+    if (found && ev && typeof ev.clientX === 'number') {
+      fab.style.left = Math.min(ev.clientX + 8, window.innerWidth - 230) + 'px';
+      fab.style.top = Math.max(ev.clientY - 40, 8) + 'px';
+      fab.style.display = 'block';
+    } else if (!found) {
+      fab.style.display = 'none';
+    }
+  }
+
+  function setSelectionContext(sel) {
+    pendingSelection = sel;
+    const pill = document.getElementById('ctx-pill');
+    if (!sel) { pill.style.display = 'none'; clearChips(); return; }
+    const preview = sel.text.length > 300 ? sel.text.substring(0, 300) + '…' : sel.text;
+    document.getElementById('ctx-section').textContent = sel.section ? ' — ' + sel.section : '';
+    document.getElementById('ctx-text').textContent = preview;
+    pill.style.display = 'block';
+    renderChips(SELECTION_ACTIONS);
+  }
+
+  function clearSelectionContext() { setSelectionContext(null); }
+
+  function askAboutSelection() {
+    if (!candidateSelection) return;
+    setSelectionContext(candidateSelection);
+    document.getElementById('sel-fab').style.display = 'none';
+    openChatModal();
+    document.getElementById('chat-input').focus();
+  }
+
+  document.addEventListener('mouseup', ev => setTimeout(() => captureSelection(ev), 0));
+  document.addEventListener('keyup', ev => { if (ev.shiftKey || ev.key.startsWith('Arrow')) captureSelection(null); });
+
   function clearChips() {
     document.querySelectorAll('.suggestion-chips').forEach(el => el.remove());
   }
@@ -447,10 +542,18 @@
     input.value = '';
     clearChips();
 
+    const sentSelection = pendingSelection;
     const history = document.getElementById('chat-history');
     const userBubble = document.createElement('div');
     userBubble.className = 'chat-bubble user';
-    userBubble.textContent = msg;
+    if (sentSelection) {
+      const q = document.createElement('div');
+      q.className = 'quote';
+      q.textContent = '“' + (sentSelection.text.length > 120 ? sentSelection.text.substring(0, 120) + '…' : sentSelection.text) + '”';
+      userBubble.appendChild(q);
+    }
+    userBubble.appendChild(document.createTextNode(msg));
+    setSelectionContext(null);
     history.appendChild(userBubble);
     const botBubble = document.createElement('div');
     botBubble.className = 'chat-bubble assistant';
@@ -462,7 +565,7 @@
       const resp = await fetch('/api/v1/studio/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: sessionId, token: token, message: msg })
+        body: JSON.stringify({ session_id: sessionId, token: token, message: msg, selection: sentSelection })
       });
 
       const reader = resp.body.getReader();

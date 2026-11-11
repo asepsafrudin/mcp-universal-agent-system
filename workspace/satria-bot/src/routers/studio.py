@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from handoff_manager import satria_handoff_manager
+from selection_context import SelectionPayload, build_selection_context
 from suggestions import (
     SUGGESTIONS_INSTRUCTION,
     extract_suggestions,
@@ -44,6 +45,7 @@ class StudioChatPayload(BaseModel):
     session_id: str
     token: str
     message: str
+    selection: Optional[SelectionPayload] = None
 
 
 class ExportToWaPayload(BaseModel):
@@ -119,7 +121,11 @@ async def studio_chat_stream(payload: StudioChatPayload):
             suggest_on = studio_suggestions_enabled()
             res = await satria_maf_dispatcher.dispatch(
                 user_id=session_data["user_id"],
-                message=payload.message + (SUGGESTIONS_INSTRUCTION if suggest_on else ""),
+                message=(
+                    build_selection_context(payload.selection, session_data.get("content", ""))
+                    + payload.message
+                    + (SUGGESTIONS_INSTRUCTION if suggest_on else "")
+                ),
                 user_name=session_data.get("metadata", {}).get("sender_name"),
             )
 
