@@ -277,6 +277,14 @@ async def wa_webhook(
     latency = (time.perf_counter() - started) * 1000
     status_code = 200 if content.get("status") != "error" else 502
 
+    # Kirim balasan outbound ke WhatsApp via Baileys bila diproses langsung oleh MAF Native
+    if content.get("engine") == "maf_native" and content.get("reply"):
+        await satria_wa_client.send_message(
+            user_id=payload.user_id,
+            message=content["reply"],
+            request_id=payload.request_id,
+        )
+
     background_tasks.add_task(shadow_observe, payload, status_code, latency)
     return JSONResponse(status_code=status_code, content=content)
 
