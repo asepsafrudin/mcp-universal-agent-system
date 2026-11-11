@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  /* Surface & Background */
+  --color-bg-base: #0B0F19;
+  --color-bg-surface-1: #111827;
+  --color-bg-surface-2: #1F2937;
+
+  /* Brand Accent — Executive Kemendagri Palette */
+  --color-accent-navy: #1E3A8A;
+  --color-accent-navy-hover: #2563EB;
+  --color-accent-amber: #D97706;
+
+  /* Functional Status */
+  --color-status-success: #059669;
+  --color-status-warning: #D97706;
+  --color-status-critical: #DC2626;
+  --color-status-info: #0284C7;
+
+  /* Typography Contrast */
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #64748B;
+
+  /* Border */
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.15);
+
+  /* Existing Glass */
+  --color-glass: rgba(255, 255, 255, 0.03);
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased min-h-screen overflow-x-hidden selection:bg-blue-200;
+}
+
+.glass-panel {
+  @apply bg-white border border-slate-200 shadow-sm rounded-xl;
+}

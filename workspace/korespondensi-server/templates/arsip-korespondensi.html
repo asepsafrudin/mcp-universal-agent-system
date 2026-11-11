@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block page_title %}📂 Arsip Surat {{ category }}{% endblock %}
+{% block page_subtitle %}Katalog korespondensi fisik hasil OCR (Google Drive).{% endblock %}
+
+{% block head %}
+<style>
+    .archive-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid rgba(59, 130, 246, 0.1);
+        overflow: hidden;
+    }
+    .archive-header {
+        padding: 1.5rem 2rem;
+        background: linear-gradient(135deg, #1e293b, #334155);
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .conf-badge {
+        font-size: 0.6rem;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+    .conf-high { background: #dcfce7; color: #166534; }
+    .conf-med { background: #fef9c3; color: #854d0e; }
+    .conf-low { background: #fee2e2; color: #991b1b; }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th { background: #f8fafc; padding: 12px 20px; text-align: left; font-size: 0.75rem; color: #64748b; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+    tbody td { padding: 16px 20px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="archive-card">
+    <div class="archive-header">
+        <div>
+            <h2 style="font-size: 1.1rem; font-weight: 700;">Database OCR Korespondensi {{ category }}</h2>
+            <p style="font-size: 0.7rem; color: #cbd5e1; margin-top: 2px;">Ditemukan <b>{{ rows|length }}</b> Dokumen Arisp Digital</p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <form action="/arsip/{{ category|lower }}" method="GET" style="display: flex; gap: 8px;">
+                <input type="text" name="q" value="{{ query or '' }}" placeholder="Cari nomor/hal..." 
+                       style="padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white; font-size: 0.8rem; outline: none;">
+                <button type="submit" class="badge badge-info" style="border: none; cursor: pointer;">Cari</button>
+            </form>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 150px;">Tanggal</th>
+                    <th>Nomor Surat & Perihal</th>
+                    <th style="width: 200px;">Penandatangan</th>
+                    <th style="width: 120px;">AI Conf.</th>
+                    <th style="width: 100px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr {% if r.ai_conf_display and r.ai_conf_display < 0.85 %}style="background: #fffef2;"{% endif %}>
+                    <td style="font-size: 0.85rem; color: #475569; font-weight: 600;">
+                        {{ r.tanggal_display or '---' }}
+                        <div style="font-size: 0.6rem; color: #94a3b8; margin-top: 4px; font-family: monospace; overflow: hidden; text-overflow: ellipsis; max-width: 120px;">{{ r.doc_id or r.id|string|truncate(12) }}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 700; color: #1e293b; font-size: 0.9rem; margin-bottom: 4px;">
+                            {{ r.nomor_surat or '---' }}
+                            {% if r.confidence_score and r.confidence_score < 0.85 %}
+                            <span style="font-size: 0.6rem; background: #fff7ed; color: #c2410c; padding: 1px 4px; border-radius: 4px; margin-left: 5px; border: 1px solid #ffedd5;">⚠️ Review</span>
+                            {% endif %}
+                            {% if r.anomaly and r.anomaly.has_anomaly %}
+                            <span title="{{ r.anomaly.anomalies|join(', ') }}" style="font-size: 0.6rem; background: #fef2f2; color: #991b1b; padding: 1px 4px; border-radius: 4px; margin-left: 5px; border: 1px solid #fecaca; cursor: help;">🚨 Anomali</span>
+                            {% endif %}
+                        </div>
+                        <div class="line-clamp-2" style="font-size: 0.8rem; color: #64748b; line-height: 1.4;">
+                            {% if r.source_url %}
+                            <a href="{{ r.source_url }}" target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 500;">{{ r.hal or 'Dokumen Tanpa Nama' }} 🔗</a>
+                            {% else %}
+                            {{ r.hal or 'Dokumen Tanpa Nama' }}
+                            {% endif %}
+                        </div>
+                        
+                        {% if r.context_summary %}
+                        <details style="margin-top: 8px; border: 1px solid #e0f2fe; border-radius: 8px; overflow: hidden;">
+                            <summary style="font-size: 0.72rem; font-weight: 800; color: #0284c7; cursor: pointer; user-select: none; outline: none; padding: 6px 10px; background: #e0f2fe; display: block;">
+                                🤖 LIHAT RINGKASAN AI
+                            </summary>
+                            <div style="padding: 10px 12px; font-size: 0.78rem; color: #0369a1; line-height: 1.4; background: #f0f9ff; white-space: pre-line;">
+                                {{ r.context_summary }}
+                            </div>
+                        </details>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 0.8rem; color: #475569;">
+                        {{ r.signer_name or '---' }}
+                    </td>
+                    <td>
+                        {% if r.ai_conf_display %}
+                            {% set conf = r.ai_conf_display %}
+                            {% if conf >= 0.85 %}
+                                <span class="conf-badge conf-high" title="High Confidence">🟢 {{ (conf*100)|round }}%</span>
+                            {% elif conf >= 0.75 %}
+                                <span class="conf-badge conf-med" title="Medium Confidence">🟡 {{ (conf*100)|round }}%</span>
+                            {% else %}
+                                <span class="conf-badge conf-low" title="Low Confidence - Manual check recommended">🔴 {{ (conf*100)|round }}%</span>
+                            {% endif %}
+                        {% else %}
+                            <span style="color: #cbd5e1; font-size: 0.7rem;">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <button onclick="openCorrectionModal('{{ r.id }}', '{{ r.tanggal }}', '{{ r.nomor_surat }}')" class="badge" title="Koreksi Manual" style="background: white; color: #475569; border: 1px solid #e2e8f0; cursor: pointer; padding: 4px 8px;">✏️</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not rows %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 4rem; color: #94a3b8;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📂</div>
+                        <p>Belum ada arsip digital untuk kategori ini.</p>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Simple Correction Modal Re-use -->
+<div id="correction-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+    <div style="background:white; padding:25px; border-radius:12px; width:400px; max-width:90%;">
+        <h3 style="margin-bottom: 15px;">✏️ Koreksi OCR</h3>
+        <input type="hidden" id="correction-uid">
+        <div style="margin-bottom: 12px;">
+            <label style="display:block; font-size:0.75rem; margin-bottom:4px;">Tanggal</label>
+            <input type="text" id="correction-tanggal" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ddd;">
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; font-size:0.75rem; margin-bottom:4px;">Nomor Surat</label>
+            <input type="text" id="correction-nomor" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ddd;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button onclick="document.getElementById('correction-modal').style.display='none'" class="badge" style="background:#eee; color:#333; cursor:pointer;">Batal</button>
+            <button onclick="saveCorrection()" class="badge badge-info" style="cursor:pointer; border:none;">Simpan</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openCorrectionModal(uid, tgl, num) {
+        document.getElementById('correction-uid').value = uid;
+        document.getElementById('correction-tanggal').value = tgl;
+        document.getElementById('correction-nomor').value = num;
+        document.getElementById('correction-modal').style.display = 'flex';
+    }
+
+    async function saveCorrection() {
+        const uid = document.getElementById('correction-uid').value;
+        const tanggal = document.getElementById('correction-tanggal').value;
+        const nomor = document.getElementById('correction-nomor').value;
+        
+        try {
+            const res = await fetch(`/api/vault/${uid}/correction`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({tanggal, nomor_surat: nomor})
+            });
+            const data = await res.json();
+            if(data.status === 'success') location.reload();
+            else alert("Gagal menyimpan.");
+        } catch(e) { alert("Error: " + e.message); }
+    }
+</script>
+{% endblock %}

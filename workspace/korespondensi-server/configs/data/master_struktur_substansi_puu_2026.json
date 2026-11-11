@@ -1,0 +1,134 @@
+{
+  "surat_tugas": {
+    "nomor": "800.1.3.1/2737/Bangda",
+    "tanggal": "2026-04-01",
+    "pejabat": "Dirjen Bina Pembangunan Daerah",
+    "nama_pejabat": "Restuardy Daud",
+    "tahun": 2026,
+    "unit_induk": "Direktorat Jenderal Bina Pembangunan Daerah",
+    "kementerian": "Kementerian Dalam Negeri Republik Indonesia",
+    "tupoksi": [
+      "Melaksanakan tugas pada Tim Penyusun Peraturan Perundang-Undangan, Advokasi dan Dokumentasi Informasi bidang Hukum Lingkup Ditjen Bina Pembangunan Daerah Kemendagri.",
+      "Melakukan penyiapan penyusunan rancangan peraturan perundang-undangan.",
+      "Melakukan pengelolaan dokumentasi dan informasi hukum.",
+      "Melakukan penyiapan penyusunan dan fasilitasi penyelesaian masalah hukum, sengketa dalam hubungan kedinasan serta pemberian mitigasi, advokasi dan perlindungan hukum.",
+      "Melaksanakan fungsi lain yang diberikan oleh pimpinan.",
+      "Melaporkan hasil pelaksanaan dari Surat Tugas ini kepada Sekretaris Ditjen Bina Pembangunan Daerah."
+    ]
+  },
+  "penanggung_jawab": {
+    "nip": "198303062008122001",
+    "nama": "Lady Diana Handayani",
+    "nama_lengkap_gelar": "Lady Diana Handayani, S.St.Pi., MH",
+    "pangkat_golongan": "Pembina Tingkat I (IV/b)",
+    "status_kepegawaian": "PNS",
+    "jabatan": "Analis Hukum Ahli Madya",
+    "peran": "Penanggung Jawab Substansi PUU"
+  },
+  "tim_kerja": [
+    {
+      "kode": "TIM_PENYUSUN_PUU",
+      "nama": "Tim Kerja Penyusunan Perundang-Undangan",
+      "singkatan": "Penyusunan PUU",
+      "tupoksi_utama": "Penyiapan dan perumusan naskah akademik, draf regulasi daerah dan pusat lingkup Bangda.",
+      "ketua_tim": {
+        "nip": "198109192006041025",
+        "nama": "Faisal Baharuddin",
+        "nama_lengkap_gelar": "Faisal Baharuddin, SH",
+        "pangkat_golongan": "Penata Tingkat I (III/d)",
+        "status_kepegawaian": "PNS",
+        "jabatan": "Analis Hukum Ahli Muda"
+      },
+      "anggota": [
+        {
+          "nip": "199705012025041002",
+          "nama": "Dennis Rahmat H.",
+          "nama_lengkap_gelar": "Dennis Rahmat H., S.H",
+          "pangkat_golongan": "Penata Muda (III/a)",
+          "status_kepegawaian": "PNS",
+          "jabatan": "Analis Hukum Ahli Pertama"
+        },
+        {
+          "nip": "198503292025212020",
+          "nama": "Fannia",
+          "nama_lengkap_gelar": "Fannia, A.md",
+          "pangkat_golongan": "PPPK (VII)",
+          "status_kepegawaian": "PPPK",
+          "jabatan": "Pengelola Layanan Operasional"
+        }
+      ]
+    },
+    {
+      "kode": "TIM_ADVOKASI",
+      "nama": "Tim Kerja Advokasi",
+      "singkatan": "Advokasi Hukum",
+      "tupoksi_utama": "Fasilitasi penyelesaian sengketa kedinasan, mitigasi risiko hukum, dan telaah advokasi.",
+      "ketua_tim": {
+        "nip": "198310012010122001",
+        "nama": "Lucia Hapsari Asrining Rini",
+        "nama_lengkap_gelar": "Lucia Hapsari Asrining Rini, SH., MH",
+        "pangkat_golongan": "Pembina (IV/a)",
+        "status_kepegawaian": "PNS",
+        "jabatan": "Analis Hukum Ahli Muda"
+      },
+      "anggota": [
+        {
+          "nip": "199012082022031003",
+          "nama": "Dedi Kristi Susanto Simatupang",
+          "nama_lengkap_gelar": "Dedi Kristi Susanto Simatupang, S.H.",
+          "pangkat_golongan": "Penata Muda Tingkat I (III/b)",
+          "status_kepegawaian": "PNS",
+          "jabatan": "Analis Hukum Ahli Pertama"
+        },
+        {
+          "nip": "198106072025211025",
+          "nama": "Amir Salim",
+          "nama_lengkap_gelar": "Amir Salim, SE",
+          "pangkat_golongan": "PPPK (IX)",
+          "status_kepegawaian": "PPPK",
+          "jabatan": "Penata Layanan Operasional"
+        },
+        {
+          "nip": "197402162025211014",
+          "nama": "Ahmad Subarjo",
+          "nama_lengkap_gelar": "Ahmad Subarjo",
+          "pangkat_golongan": "PPPK (V)",
+          "status_kepegawaian": "PPPK",
+          "jabatan": "Pengadministrasi Perkantoran"
+        }
+      ]
+    },
+    {
+      "kode": "TIM_DOKINFO",
+      "nama": "Tim Kerja Dokumentasi dan Informasi",
+      "singkatan": "Dokinfo Hukum",
+      "tupoksi_utama": "Digitalisasi, pengelolaan arsip hukum, sistem informasi korespondensi, dan publikasi database produk hukum.",
+      "ketua_tim": {
+        "nip": "197909172008121001",
+        "nama": "Sukma Adi Nugroho",
+        "nama_lengkap_gelar": "Sukma Adi Nugroho, SH",
+        "pangkat_golongan": "Penata Tingkat I (III/d)",
+        "status_kepegawaian": "PNS",
+        "jabatan": "Analis Hukum Ahli Muda"
+      },
+      "anggota": [
+        {
+          "nip": "198208282010121001",
+          "nama": "Romi Nugraha",
+          "nama_lengkap_gelar": "Romi Nugraha, ST., MA., CPSp",
+          "pangkat_golongan": "Penata Tingkat I (III/d)",
+          "status_kepegawaian": "PNS",
+          "jabatan": "Penata Kelola Hukum dan Perundang-undangan"
+        },
+        {
+          "nip": "197809112025211014",
+          "nama": "Asep Safrudin",
+          "nama_lengkap_gelar": "Asep Safrudin, S.Kom",
+          "pangkat_golongan": "PPPK (IX)",
+          "status_kepegawaian": "PPPK",
+          "jabatan": "Penata Layanan Operasional"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block page_title %}📋 Penyusunan Draf Substansi{% endblock %}
+{% block page_subtitle %}Halaman khusus untuk memantau draf yang sedang dikerjakan (drafting phase).{% endblock %}
+
+{% block head %}
+<style>
+    .vault-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid rgba(59, 130, 246, 0.1);
+        overflow: hidden;
+    }
+    .vault-header {
+        padding: 1.5rem 2rem;
+        background: linear-gradient(135deg, #1e293b, #334155);
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .nd-breakdown {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        background: #f8fafc;
+        padding: 6px 12px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        width: fit-content;
+    }
+    .nd-part { font-weight: 700; font-size: 0.8rem; }
+    .nd-kode { color: #dc2626; }
+    .nd-nomor { color: #d97706; }
+    .nd-unit { color: #2563eb; }
+    .nd-sep { color: #cbd5e1; }
+    
+    /* New Smart Indicators */
+    .ai-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .badge-ink { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .badge-no-ink { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; opacity: 0.6; }
+    
+    .draft-highlight {
+        background-color: #fffbeb !important;
+    }
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vault-card">
+    <div class="vault-header">
+        <div>
+            <h2 style="font-size: 1.1rem; font-weight: 700;">Daftar Draf Sedang Disusun</h2>
+            <p style="font-size: 0.7rem; color: #94a3b8; margin-top: 2px;">Menampilkan dokumen korespondensi keluar yang masih dalam proses.</p>
+        </div>
+        <div class="badge badge-info">DRAFTING PHASE</div>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 120px;">Tgl Surat</th>
+                    <th style="width: 250px;">Struktur Nomor ND</th>
+                    <th>Substansi / Perihal</th>
+                    <th style="width: 180px;">Posisi Saat Ini</th>
+                    <th style="width: 120px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                {% set is_incomplete = '...' in (r.nomor_nd or '') or not r.nomor_nd %}
+                <tr class="{{ 'draft-highlight' if is_incomplete else '' }}">
+                    <td style="color: var(--text-muted); font-size: 0.8rem;">
+                        {{ r.processed_at.strftime('%d/%m/%y') if r.processed_at else (r.tanggal_surat or '-') }}
+                    </td>
+                    <td>
+                        {% if r.nomor_nd and '/' in r.nomor_nd %}
+                            <div class="nd-breakdown">
+                                <span class="nd-part nd-kode">{{ r.nomor_nd.split('/')[0] }}</span>
+                                <span class="nd-sep">/</span>
+                                <span class="nd-part nd-nomor">{{ r.nomor_nd.split('/')[1] }}</span>
+                                <span class="nd-sep">/</span>
+                                <span class="nd-part nd-unit">{{ r.nomor_nd.split('/')[2] }}</span>
+                            </div>
+                        {% else %}
+                            <div class="badge badge-warning" style="font-size: 0.65rem;">NOMOR BELUM TERBIT</div>
+                        {% endif %}
+                        <div style="font-size: 0.6rem; color: #94a3b8; margin-top: 4px;">UID: {{ r.doc_id or r.unique_id }}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 700; font-size: 0.875rem; color: #1e293b;">{{ r.hal }}</div>
+                        <div style="display: flex; gap: 8px; margin-top: 6px;">
+                            <!-- AI Visual Detection Status -->
+                            {% if r.has_signature %}
+                                <span class="ai-badge badge-ink" title="Tanda Tangan Terdeteksi">🖋️ TTD</span>
+                            {% else %}
+                                <span class="ai-badge badge-no-ink">🔏 NO TTD</span>
+                            {% endif %}
+
+                            {% if r.has_stamp %}
+                                <span class="ai-badge badge-ink" style="background: #f0fdf4; color: #16a34a; border-color: #bbf7d0;" title="Stempel Terdeteksi">🛡️ STAMP</span>
+                            {% else %}
+                                <span class="ai-badge badge-no-ink">⚪ NO STAMP</span>
+                            {% endif %}
+
+                            {% if r.is_handwritten %}
+                                <span class="ai-badge badge-ink" style="background: #fff7ed; color: #c2410c; border-color: #ffedd5;" title="Terdapat Tulisan Tangan">📝 HW</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span class="status-dot" style="background: {{ '#fbbf24' if is_incomplete else '#3b82f6' }};"></span>
+                            <span style="font-size: 0.8rem; font-weight: 600;">{{ r.posisi or ('Drafting' if is_incomplete else 'Review') }}</span>
+                        </div>
+                        <div style="font-size: 0.65rem; color: #94a3b8; margin-top: 2px;">{{ r.pic_name or 'Substansi PUU' }}</div>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 4px;">
+                            <button class="badge badge-info" style="border:none; cursor:pointer; padding:6px 10px;" title="Review & Finalize">⚙️ Edit</button>
+                            {% if r.source_url %}
+                                <a href="{{ r.source_url }}" target="_blank" rel="noopener noreferrer" class="badge" style="background:#f1f5f9; color:#475569; text-decoration:none; padding:6px 10px;" title="Buka Sumber Dokumen">👁️</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not rows %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-muted);">Tidak ada draf yang sedang disusun.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

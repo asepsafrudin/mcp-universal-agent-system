@@ -1,0 +1,7 @@
+{
+  "command": "python",
+  "args": ["/home/aseps/MCP/workspace/korespondensi-server/src/server.py"],
+  "env": {
+    "PYTHONPATH": "/home/aseps/MCP/workspace/korespondensi-server/src"
+  }
+}

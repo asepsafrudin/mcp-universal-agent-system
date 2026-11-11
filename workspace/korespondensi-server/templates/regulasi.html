@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block page_title %}⚖️ Regulasi & Produk Hukum{% endblock %}
+{% block page_subtitle %}Kumpulan peraturan perundang-undangan dan kebijakan internal terkait pembangunan daerah.{% endblock %}
+
+{% block head %}
+<style>
+    .reg-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    .reg-item {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        gap: 1.5rem;
+        align-items: flex-start;
+        border: 1px solid var(--border);
+        transition: all 0.2s;
+    }
+    .reg-item:hover {
+        border-color: var(--accent);
+        background: #f8fafc;
+    }
+    .reg-icon {
+        font-size: 2rem;
+        padding: 1rem;
+        background: #fff7ed;
+        border-radius: 12px;
+        color: #f97316;
+    }
+    .reg-content {
+        flex: 1;
+    }
+    .reg-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 0.5rem;
+    }
+    .reg-meta {
+        display: flex;
+        gap: 12px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 0.75rem;
+    }
+    .reg-desc {
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: #475569;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="data-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+    <div style="display: flex; gap: 1rem;">
+        <select class="search-input" style="width: auto;">
+            <option>Semua Kategori</option>
+            <option>Undang-Undang</option>
+            <option>Peraturan Pemerintah</option>
+            <option>Peraturan Menteri</option>
+            <option>Keputusan Menteri</option>
+        </select>
+        <div class="search-container" style="flex: 1;">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Cari judul regulasi atau kata kunci...">
+        </div>
+    </div>
+</div>
+
+<div class="reg-list">
+    <!-- Mock Data Regulasi -->
+    <div class="reg-item">
+        <div class="reg-icon">📜</div>
+        <div class="reg-content">
+            <div class="reg-title">Undang-Undang Nomor 23 Tahun 2014</div>
+            <div class="reg-meta">
+                <span>📅 30 Sept 2014</span>
+                <span>📂 Pemerintahan Daerah</span>
+                <span class="badge badge-success">Berlaku</span>
+            </div>
+            <p class="reg-desc">Regulasi induk mengenai pembagian urusan pemerintahan antara Pemerintah Pusat, Pemerintah Provinsi, dan Pemerintah Kabupaten/Kota.</p>
+            <div style="margin-top: 1rem;">
+                <button class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.75rem; border: 1px solid #e2e8f0;">Unduh PDF 📥</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="reg-item">
+        <div class="reg-icon">⚖️</div>
+        <div class="reg-content">
+            <div class="reg-title">Permendagri Nomor 86 Tahun 2017</div>
+            <div class="reg-meta">
+                <span>📅 28 Agu 2017</span>
+                <span>📂 Perencanaan & Evaluasi</span>
+                <span class="badge badge-success">Berlaku</span>
+            </div>
+            <p class="reg-desc">Tata cara perencanaan, pengendalian dan evaluasi pembangunan daerah, tata cara evaluasi rancangan peraturan daerah tentang RPJPD dan RPJMD.</p>
+            <div style="margin-top: 1rem;">
+                <button class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.75rem; border: 1px solid #e2e8f0;">Unduh PDF 📥</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="reg-item">
+        <div class="reg-icon">📋</div>
+        <div class="reg-content">
+            <div class="reg-title">PP Nomor 12 Tahun 2017</div>
+            <div class="reg-meta">
+                <span>📅 14 Apr 2017</span>
+                <span>📂 Pembinaan & Pengawasan</span>
+                <span class="badge badge-success">Berlaku</span>
+            </div>
+            <p class="reg-desc">Pembinaan dan pengawasan penyelenggaraan pemerintahan daerah yang menjadi dasar tugas pokok Ditjen Bina Bangda.</p>
+            <div style="margin-top: 1rem;">
+                <button class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.75rem; border: 1px solid #e2e8f0;">Unduh PDF 📥</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

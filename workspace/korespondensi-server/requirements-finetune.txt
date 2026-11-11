@@ -1,0 +1,11 @@
+# PaddleOCR Fine-tune deps (CPU - compatible)
+paddlepaddle-cpu>=2.5.2
+paddleocr>=2.7.0
+tensorboard
+opencv-python-headless
+Pillow
+lmdb
+pyyaml
+shapely
+pyclipper
+rapidocr-onnxruntime

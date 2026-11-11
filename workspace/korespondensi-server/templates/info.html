@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block page_title %}📢 Info Aktual & Pengumuman{% endblock %}
+{% block page_subtitle %}Informasi terbaru, jadwal kegiatan, dan pengumuman penting di lingkungan Subdit PUU.{% endblock %}
+
+{% block head %}
+<style>
+    .news-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    .news-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        transition: transform 0.2s;
+    }
+    .news-card:hover {
+        transform: scale(1.01);
+    }
+    .news-img {
+        height: 180px;
+        background: linear-gradient(45deg, #1e293b, #334155);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255,255,255,0.1);
+        font-size: 4rem;
+        font-weight: 900;
+    }
+    .news-body {
+        padding: 1.5rem;
+    }
+    .news-date {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    .news-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+    }
+    .news-excerpt {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="news-grid">
+    <div class="news-card">
+        <div class="news-img">NEW</div>
+        <div class="news-body">
+            <span class="news-date">Selasa, 21 April 2026</span>
+            <div class="news-title">Implementasi Sistem Log Rotation Berhasil Diselesaikan</div>
+            <p class="news-excerpt">Server korespondensi kini telah dilengkapi dengan fitur rotasi log harian untuk menjaga stabilitas penyimpanan dan performa sistem.</p>
+            <button class="btn btn-ghost" style="padding: 0; color: var(--primary);">Baca Selengkapnya ➔</button>
+        </div>
+    </div>
+
+    <div class="news-card">
+        <div class="news-img">SYNC</div>
+        <div class="news-body">
+            <span class="news-date">Senin, 20 April 2026</span>
+            <div class="news-title">Penambahan Fitur Deteksi Anomali 'KOREKSI' & Tanggal Valid</div>
+            <p class="news-excerpt">Fitur deteksi anomali kini lebih cerdas dengan kemampuan mendeteksi surat dalam posisi koreksi dan validasi tanggal di masa depan.</p>
+            <button class="btn btn-ghost" style="padding: 0; color: var(--primary);">Baca Selengkapnya ➔</button>
+        </div>
+    </div>
+
+    <div class="news-card">
+        <div class="news-img">MEETING</div>
+        <div class="news-body">
+            <span class="news-date">Jumat, 17 April 2026</span>
+            <div class="news-title">Rapat Koordinasi Sinkronisasi Data GSheets Pusat</div>
+            <p class="news-excerpt">Pembahasan mengenai standarisasi input data pada Google Sheets pusat untuk meningkatkan akurasi ETL sistem korespondensi.</p>
+            <button class="btn btn-ghost" style="padding: 0; color: var(--primary);">Baca Selengkapnya ➔</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
