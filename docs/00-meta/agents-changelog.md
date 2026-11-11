@@ -2,6 +2,12 @@
 
 Catatan riwayat pembaruan aturan operasional agen di workspace `/home/aseps/MCP`.
 
+## [4.3] - 2026-11-11
+- **Penguatan Proteksi Invariant #6 (pgvector Gate) & Batas Otonomi**:
+  - *Klausul Anti-Bypass Ingest pgvector*: Menegaskan larangan memanggil `knowledge_ingest_*` atau menulis ke `knowledge_documents` tanpa konfirmasi terpisah, bahkan jika pengguna meminta langsung di awal perintah ("simpan ke KB/ingest").
+  - *Prosedur Dua Langkah Vektorisasi Dokumen*: Wajib menampilkan pratinjau ekstraksi dan metadata (karakter, namespace tujuan) di percakapan, lalu BERHENTI meminta persetujuan eksplisit pengguna sebelum pemanggilan tool ingest.
+  - *Tabel Otonomi*: Memasukkan `knowledge_ingest_*` ke kolom "Tanya Dulu ke Pengguna" dan melarang keras ingest langsung tanpa pratinjau & persetujuan.
+
 ## [4.2] - 2026-11-11
 - **Penyempurnaan Presisi Guardrail & Diagnosis**:
   - *Penyempitan Invariant #6 (pgvector Gate)*: Larangan dibatasi khusus untuk ingest dokumen hasil ekstraksi/OCR ke `knowledge_documents`; memori episodik `agent_remember` (tabel `memories`) dikecualikan secara eksplisit agar tidak bertabrakan dengan Definition of Done.
