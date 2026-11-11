@@ -47,6 +47,13 @@ from whatsapp_client import satria_wa_client
 from whatsapp_decision_guard import satria_decision_guard
 from maf_dispatcher import satria_maf_dispatcher
 from handoff_manager import satria_handoff_manager
+from quick_actions import (
+    QUICK_ACTION_TTL_SEC,
+    STUDIO_SERVER,
+    build_quick_actions,
+    quick_actions_poll_enabled,
+    should_offer_quick_actions,
+)
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -241,6 +248,31 @@ async def wa_webhook(
             payload.user_id,
             triage_res.get("target_label"),
         )
+        # Quick Action: Buka Web Studio → buat Magic Link dari balasan terakhir, tanpa panggil MAF
+        if triage_res.get("target_server") == STUDIO_SERVER:
+            studio_text = triage_res.get("handoff_content") or ""
+            try:
+                handoff = satria_handoff_manager.create_session(
+                    user_id=payload.user_id,
+                    content=studio_text,
+                    title="Telaah Regulasi & Kebijakan SATRIA",
+                    metadata={
+                        "request_id": payload.request_id,
+                        "sender_name": getattr(payload, "user_name", None),
+                    },
+                )
+                link_msg = (
+                    f"🔗 *Web Studio siap:*\n{handoff['url']}\n"
+                    f"_(Tautan aman sesi aktif selama 30 menit)_"
+                )
+            except Exception as handoff_err:
+                logger.warning(f"[QuickAction] Gagal membuat magic link: {handoff_err}")
+                link_msg = "Maaf, tautan Web Studio belum dapat dibuat. Silakan coba lagi."
+            await satria_wa_client.send_message(
+                user_id=payload.user_id, message=link_msg, request_id=payload.request_id
+            )
+            return JSONResponse(status_code=200, content={"status": "quick_action_studio"})
+
         # Suntikkan action_prompt yang tervalidasi dan lampirkan kembali media_path
         action_prompt = triage_res.get("action_prompt") or triage_res.get("original_task") or payload.message
         payload.message = action_prompt
@@ -310,11 +342,34 @@ async def wa_webhook(
             except Exception as handoff_err:
                 logger.warning(f"[Handoff] Gagal membuat magic link: {handoff_err}")
 
+        # Quick Actions (menu aksi cepat bernomor; Poll opsional)
+        qa = None
+        if should_offer_quick_actions(
+            raw_text, is_error, satria_decision_guard.has_pending_choice(payload.user_id)
+        ):
+            qa = build_quick_actions(raw_text, include_studio_link="Web Studio:*" not in reply_msg)
+            if satria_decision_guard.register_quick_actions(
+                user_id=payload.user_id,
+                choices=qa["choices"],
+                poll_values=qa["poll"]["values"],
+                ttl_seconds=QUICK_ACTION_TTL_SEC,
+            ):
+                reply_msg += "\n" + qa["footer"]
+            else:
+                qa = None
+
         await satria_wa_client.send_message(
             user_id=payload.user_id,
             message=reply_msg,
             request_id=payload.request_id,
         )
+        if qa and quick_actions_poll_enabled():
+            await satria_wa_client.send_message(
+                user_id=payload.user_id,
+                message="",
+                poll=qa["poll"],
+                request_id=f"{payload.request_id}_qa",
+            )
 
     background_tasks.add_task(shadow_observe, payload, status_code, latency)
     return JSONResponse(status_code=status_code, content=content)

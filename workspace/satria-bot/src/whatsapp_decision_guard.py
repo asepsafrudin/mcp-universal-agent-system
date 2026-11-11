@@ -59,6 +59,8 @@ class PendingChoiceState:
     media_path: str | None = None
     file_name: str | None = None
     file_size_bytes: int = 0
+    strict: bool = False  # quick-action: hanya angka/label persis
+    ttl_override: float | None = None
 
 
 class WhatsAppDecisionGuard:
@@ -120,7 +122,7 @@ class WhatsAppDecisionGuard:
         now = time.time()
         expired_keys = [
             uid for uid, state in self._pending_states.items()
-            if (now - state.created_at) > self.ttl_seconds
+            if (now - state.created_at) > (state.ttl_override or self.ttl_seconds)
         ]
         for uid in expired_keys:
             del self._pending_states[uid]
@@ -141,6 +143,55 @@ class WhatsAppDecisionGuard:
             del self._pending_states[user_id]
             return True
         return False
+
+    def register_quick_actions(
+        self,
+        user_id: str,
+        choices: list[dict[str, Any]],
+        poll_values: list[str],
+        ttl_seconds: float,
+    ) -> bool:
+        """Daftarkan menu aksi cepat (strict). Tidak menimpa dialog HITL lain yang aktif."""
+        if self.has_pending_choice(user_id) or not choices:
+            return False
+        self._pending_states[user_id] = PendingChoiceState(
+            user_id=user_id,
+            original_task="quick_actions",
+            created_at=time.time(),
+            choices=choices,
+            poll_name="\n".join(poll_values),
+            risk_level="low",
+            strict=True,
+            ttl_override=ttl_seconds,
+        )
+        return True
+
+    def _resolve_strict(self, user_id: str, state: PendingChoiceState, clean_reply: str) -> dict[str, Any] | None:
+        """Resolusi menu quick-action: angka persis atau label persis; selain itu bukan pilihan."""
+        idx = -1
+        if clean_reply.isdigit():
+            idx = int(clean_reply) - 1
+        else:
+            for i, c in enumerate(state.choices):
+                if clean_reply in (c["label"].lower(), f"{i + 1}. {c['label']}".lower()):
+                    idx = i
+                    break
+        if not (0 <= idx < len(state.choices)):
+            return None
+        chosen = state.choices[idx]
+        self.cancel_pending_choice(user_id)
+        return {
+            "resolved": True,
+            "action": "CONFIRMED",
+            "is_quick_action": True,
+            "target_server": chosen.get("server", "document"),
+            "target_label": chosen["label"],
+            "original_task": chosen.get("action_prompt", ""),
+            "action_prompt": chosen.get("action_prompt", ""),
+            "handoff_content": chosen.get("handoff_content"),
+            "confidence": 100.0,
+            "risk_level": state.risk_level,
+        }
 
     def create_document_triage_poll(
         self,
@@ -290,6 +341,9 @@ class WhatsAppDecisionGuard:
             return None
 
         clean_reply = reply_text.strip().lower()
+
+        if state.strict:
+            return self._resolve_strict(user_id, state, clean_reply)
 
         # Opsi 0: Batal / ketik manual
         if clean_reply in ("0", "batal", "cancel", "ketik manual", "manual"):
