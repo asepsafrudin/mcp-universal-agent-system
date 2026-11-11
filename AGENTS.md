@@ -20,6 +20,8 @@
   sebelum menambah layanan/utinitas terjadwal.
 - **Hirarki kebenaran (Tiered Source of Truth)**: memori `docs/00-meta/` dan manifest
   mesin (`config/modular-servers.json`) lebih tinggi dari prosa bebas.
+- **Kesadaran Git Graph & Branch**: pada awal tugas teknis, jalankan
+  `git status -sb && git log -n 5 --oneline` untuk membaca branch aktif dan kronologi commit terakhir.
 - **Sebelum menyatakan selesai**: jalankan health check & test yang relevan, dan
   sertakan bukti eksekusinya.
 

@@ -19,6 +19,8 @@
 - **Storage isolation**: *"Code is Code, Data is Storage"* — artefak/laporan/state ke
   `storage/` atau `logs/`, bukan ke direktori source.
 - **Tiered Source of Truth**: dahulukan rulebook proyek & manifest mesin di atas prosa bebas.
+- **Kesadaran Git Graph & Branch**: pada awal tugas teknis di suatu sesi, periksa posisi
+  branch & riwayat terbaru (`git status -sb && git log -n 5 --oneline`) sebagai konteks episodik.
 - **Sebelum menyatakan selesai**: jalankan health check & tes yang relevan, sertakan bukti.
 
 ## Rujukan wajib (per-proyek)

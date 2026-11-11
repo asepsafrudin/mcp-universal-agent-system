@@ -145,9 +145,10 @@ Penyimpanan persisten berkas cadangan memori wajib mengikuti prinsip *Storage Is
 ## 🔗 6. Protokol Integrasi MCP & Tiered Source of Truth (Wajib)
 
 Pada setiap awal sesi atau saat mengerjakan task kompleks, Anda (Agent) WAJIB melakukan inisialisasi berikut:
-1. Baca file `cline_config.json` dan `.clinerules` (opsional — jika file tidak ada, lanjutkan tanpa keduanya, jangan anggap gagal sebagai blocker diam-diam) menggunakan tool `view_file`.
-2. Patuhi hierarki kebenaran (Tiered Source of Truth) yang didefinisikan di dalam file tersebut (jika ada), di mana memori Antigravity (Tier 1) dan direktori `docs/00-meta/` (Tier 2) memiliki prioritas referensi tertinggi.
-3. Konfirmasi bahwa pengaturan seperti `ENFORCE_BLACKBOX_PROTOCOL` dan `ENFORCE_NAMESPACE` bernilai `true` dan harus selalu diterapkan di sesi ini.
+1. Periksa posisi branch aktif, status *working tree*, dan kronologi Git Graph terbaru dengan menjalankan `git status -sb && git log -n 8 --oneline`. Gunakan riwayat *atomic commits* tersebut sebagai basis pengetahuan episodik lintas-sesi.
+2. Baca file `cline_config.json` dan `.clinerules` (opsional — jika file tidak ada, lanjutkan tanpa keduanya, jangan anggap gagal sebagai blocker diam-diam) menggunakan tool `view_file`.
+3. Patuhi hierarki kebenaran (Tiered Source of Truth) yang didefinisikan di dalam file tersebut (jika ada), di mana memori Antigravity (Tier 1) dan direktori `docs/00-meta/` (Tier 2) memiliki prioritas referensi tertinggi.
+4. Konfirmasi bahwa pengaturan seperti `ENFORCE_BLACKBOX_PROTOCOL` dan `ENFORCE_NAMESPACE` bernilai `true` dan harus selalu diterapkan di sesi ini.
 
 ### Stack MCP Aktif (Update 2026-08-11)
 Konfigurasi MCP Cline saat ini menggunakan **`core/mcp-unified`** sebagai server utama, dengan 5 server aktif:

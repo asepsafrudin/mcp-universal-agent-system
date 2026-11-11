@@ -23,6 +23,7 @@ def main() -> int:
     proj = os.environ.get("COMMANDCODE_PROJECT_DIR") or "."
     branch = run(["git", "branch", "--show-current"], proj) or "?"
     changes = run(["git", "status", "--porcelain"], proj)
+    recent_commits = run(["git", "log", "-n", "8", "--oneline"], proj)
     active = run(
         ["bash", "-lc", "ls tasks/01_active/*.md 2>/dev/null | xargs -n1 basename"],
         proj,
@@ -37,6 +38,9 @@ def main() -> int:
         "berakhir 'Permission denied by the user' tanpa alasan (TASK-284). Pakai "
         "`python -c \"...\"` atau tulis skrip ke berkas lalu jalankan `python3 file.py`.",
     ]
+    if recent_commits:
+        lines.append("Riwayat Git Graph terbaru (8 commit terakhir):")
+        lines.extend(f"  {c}" for c in recent_commits.splitlines())
     if changes:
         lines.append("Perubahan belum-commit:")
         lines.extend(changes.splitlines()[:15])
