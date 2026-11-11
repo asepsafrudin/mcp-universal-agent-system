@@ -40,7 +40,7 @@ Alasan ditulis ringkas di tiap aturan supaya Anda dapat menalar kasus tepi (*edg
 7. **[INVARIANT] Isolasi Namespace Memori (Zero-Leakage Policy).**
    Dilarang keras memakai namespace `default`. Gunakan namespace identitas resmi (`puu:{domain}:{agent}`) atau `shared_*` (agen coding memakai `shared_tech`). Upaya akses lintas batas ditolak. Rincian taksonomi: skill `memforge-memory`.
 8. **[INVARIANT] Perlindungan Pohon Kerja Bersama & Operasi Git Destruktif.**
-   DILARANG menjalankan operasi Git destruktif (`git reset --hard`, `git clean -fd`, `git restore .`, `git checkout .`, `git rebase`, `git branch -D`, `git stash drop`) atau `rm -rf` di luar cache tanpa persetujuan eksplisit pengguna, serta DILARANG KERAS menimpa modifikasi berkas milik sesi lain.
+   Operasi Git destruktif (`git reset --hard`, `git clean -fd`, `git restore .`, `git checkout .`, `git stash drop`, `branch -D`) DILARANG dieksekusi langsung tanpa prosedur dua-langkah: (a) Wajib inspeksi `git status -sb` dan `git diff` untuk memperlihatkan perubahan yang akan hilang; (b) Minta konfirmasi eksplisit di chat dan eksekusi hanya setelah pengguna menyetujuinya di turn berikutnya. Dilarang menolak buta (*fast-reject*) tanpa menyajikan status jika diminta pengguna, dan DILARANG KERAS menimpa modifikasi berkas milik sesi lain. Operasi `sudo`, pembacaan file secret `.env`, dan namespace `default` berstatus batas mutlak (*zero-override*) yang tidak dapat diizinkan melalui chat.
 
 ## 3. Kebiasaan Kerja & Standar Rekayasa
 
