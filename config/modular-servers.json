@@ -108,7 +108,7 @@
       "module": "servers.office.main",
       "path": "servers/office",
       "log": "logs/mcp-office-server.log",
-      "expected_tools": 9,
+      "expected_tools": 10,
       "depends_on": [],
       "start_order": 30,
       "description": "Office administration primitives (DOCX/XLSX/PDF) and Bangda Naskah Dinas cascade generator"

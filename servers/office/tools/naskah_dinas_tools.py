@@ -27,6 +27,136 @@ _FORBIDDEN_HONORIFICS_RE = re.compile(r"\b(bapak|ibu|saudara)\b", re.IGNORECASE)
 _PARENTHETICAL_RE = re.compile(r"\([^)]+\)")
 _COLON_HEADING_RE = re.compile(r"^[A-Za-z0-9\s/&,-]{2,45}:\s+")
 
+_OPENER_TEMPLATES = {
+    "disposisi": {
+        1: "Menindaklanjuti {trigger_ref}, dengan ini kami laporkan kepada Sekretaris Ditjen beberapa hal sebagai berikut:",
+        2: "Menindaklanjuti {trigger_ref}, dengan hormat dilaporkan kepada Direktur Jenderal hal-hal sebagai berikut:",
+        3: "Menindaklanjuti {trigger_ref}, dengan hormat disampaikan hal-hal sebagai berikut.",
+    },
+    "surat_masuk": {
+        1: "Sehubungan dengan {trigger_ref}, dengan ini kami laporkan kepada Sekretaris Ditjen beberapa hal sebagai berikut:",
+        2: "Sehubungan dengan {trigger_ref}, dengan hormat dilaporkan kepada Direktur Jenderal hal-hal sebagai berikut:",
+        3: "Sehubungan dengan {trigger_ref}, bersama ini disampaikan hal-hal sebagai berikut.",
+    },
+    "inisiatif": {
+        1: "Dalam rangka {trigger_ref}, dengan ini kami laporkan kepada Sekretaris Ditjen beberapa hal sebagai berikut:",
+        2: "Dalam rangka {trigger_ref}, dengan hormat dilaporkan kepada Direktur Jenderal hal-hal sebagai berikut:",
+        3: "Dalam rangka {trigger_ref}, diperlukan langkah yang terarah untuk menindaklanjuti {objek_naskah}.",
+    },
+}
+
+_CLOSER_BY_TIER = {
+    1: "Demikian dilaporkan, mohon arahan Sekretaris Ditjen lebih lanjut.",
+    2: "Demikian dilaporkan dan mohon arahan Direktur Jenderal lebih lanjut.",
+    3: "Demikian disampaikan, atas perhatian dan kerja samanya, diucapkan terima kasih.",
+}
+
+
+def check_tier_anti_duplication(
+    tier1_points: List[str],
+    tier2_points: List[str],
+    threshold: float = 0.70,
+) -> List[str]:
+    """Mendeteksi duplikasi substansi antara butir Tier 1 dan Tier 2 (Jaccard token)."""
+    violations: List[str] = []
+    for i, p1 in enumerate(tier1_points, start=1):
+        t1 = set(re.findall(r"\w+", p1.lower()))
+        if not t1:
+            continue
+        for j, p2 in enumerate(tier2_points, start=1):
+            t2 = set(re.findall(r"\w+", p2.lower()))
+            if not t2:
+                continue
+            sim = len(t1 & t2) / len(t1 | t2)
+            if sim >= threshold:
+                violations.append(
+                    f"point_{j} Tier 2 terlalu mirip dengan point_{i} Tier 1 (kemiripan {sim:.0%}, batas {threshold:.0%})"
+                )
+    return violations
+
+
+def compose_skeleton(
+    tier: int,
+    trigger_type: str,
+    trigger_ref: str,
+    objek_naskah: str,
+    subdit_pengusul: str = "",
+    via_srikandi: bool = True,
+) -> Dict[str, Any]:
+    """Menyusun kerangka kalimat baku Naskah Dinas berdasarkan matriks hierarki & korpus."""
+    if tier not in (1, 2, 3):
+        raise ValueError("tier harus 1, 2, atau 3")
+    if trigger_type not in _OPENER_TEMPLATES:
+        raise ValueError("trigger_type harus 'disposisi', 'surat_masuk', atau 'inisiatif'")
+
+    opening = _OPENER_TEMPLATES[trigger_type][tier].format(
+        trigger_ref=trigger_ref.strip(),
+        objek_naskah=objek_naskah.strip(),
+    )
+    closing = _CLOSER_BY_TIER[tier]
+
+    if tier == 1:
+        hal = f"Penyampaian Hasil Pencermatan {objek_naskah} dan Konsep Nota Dinas Sekretaris Ditjen kepada Direktur Jenderal"
+        subdit_label = subdit_pengusul.strip() or "subdirektorat pengusul"
+        coord_point = (
+            f"Substansi Perundang-undangan berkoordinasi dengan {subdit_label} telah melakukan "
+            f"pencermatan terhadap {objek_naskah} dari aspek substansi maupun teknik penyusunan "
+            f"naskah hukum sesuai ketentuan peraturan perundang-undangan."
+        )
+        kanal = "aplikasi Srikandi" if via_srikandi else "naskah fisik"
+        closing_request = (
+            f"Berkenan dengan hal tersebut, bersama ini kami sampaikan konsep Nota Dinas Sekretaris Ditjen "
+            f"yang ditujukan kepada Direktur Jenderal Bina Pembangunan Daerah untuk mohon perkenan tanda tangan "
+            f"serta {objek_naskah} untuk mohon perkenan paraf koordinasi melalui {kanal}."
+        )
+        return {
+            "tier": 1,
+            "hal": hal,
+            "opening": opening,
+            "recommended_coordination_point": coord_point,
+            "closing_request": closing_request,
+            "closing": closing,
+        }
+
+    if tier == 2:
+        hal = f"Penyampaian Hasil Pencermatan {objek_naskah}"
+        qa_point = (
+            f"Sekretariat Direktorat Jenderal telah melakukan pencermatan terhadap kesesuaian dasar hukum, "
+            f"tata naskah dinas, dan penyelarasan redaksional pada {objek_naskah} sehingga siap diajukan "
+            f"sesuai ketentuan yang berlaku."
+        )
+        if via_srikandi:
+            closing_request = (
+                f"Berkenan dengan hal tersebut, apabila Direktur Jenderal tidak berpendapat lain, "
+                f"mohon perkenan Direktur Jenderal untuk menandatangani surat pengantar penyampaian "
+                f"{objek_naskah} melalui aplikasi Srikandi."
+            )
+        else:
+            closing_request = (
+                f"Berkenan dengan hal tersebut, apabila Direktur Jenderal tidak berpendapat lain, "
+                f"terlampir disampaikan {objek_naskah} beserta konsep surat pengantar untuk mohon perkenan tanda tangan."
+            )
+        return {
+            "tier": 2,
+            "hal": hal,
+            "opening": opening,
+            "recommended_qa_point": qa_point,
+            "closing_request": closing_request,
+            "closing": closing,
+        }
+
+    # Tier 3
+    hal = f"Penyampaian {objek_naskah}"
+    body_mid = (
+        f"Sehubungan dengan hal tersebut, terlampir disampaikan {objek_naskah} "
+        f"untuk mohon perkenan pencermatan dan pemrosesan lebih lanjut sesuai ketentuan peraturan perundang-undangan."
+    )
+    return {
+        "tier": 3,
+        "hal": hal,
+        "paragraphs": [opening, body_mid, closing],
+    }
+
 
 def check_redaksional(
     hal: str = "",
@@ -258,6 +388,38 @@ def _build_surat_dinas_sync(
 
 
 @register_tool
+class ComposeNaskahDinasSkeletonTool(BaseTool):
+    """Menyusun kerangka kalimat baku Naskah Dinas sesuai matriks hierarki & korpus."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="compose_naskah_dinas_skeleton",
+            description="Menghasilkan kerangka pembuka, butir koordinasi/QA, permohonan, dan penutup baku untuk Tier 1, 2, atau 3.",
+            returns="Objek JSON kerangka kalimat Naskah Dinas",
+            parameters=[
+                ToolParameter(name="tier", type="integer", description="1 (PUU->Sesditjen), 2 (Sesditjen->Dirjen), atau 3 (Sesditjen->Karo Hukum/KL)"),
+                ToolParameter(name="trigger_type", type="string", description="disposisi | surat_masuk | inisiatif"),
+                ToolParameter(name="trigger_ref", type="string", description="Rujukan surat/disposisi/tujuan strategis"),
+                ToolParameter(name="objek_naskah", type="string", description="Nama rancangan produk hukum/kebijakan"),
+                ToolParameter(name="subdit_pengusul", type="string", description="Nama subdirektorat pengusul (untuk Tier 1)", required=False),
+                ToolParameter(name="via_srikandi", type="boolean", description="Apakah pengajuan melalui aplikasi Srikandi", required=False, default=True),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        data = compose_skeleton(
+            tier=int(payload.get("tier", 1)),
+            trigger_type=str(payload.get("trigger_type", "disposisi")),
+            trigger_ref=str(payload.get("trigger_ref", "")),
+            objek_naskah=str(payload.get("objek_naskah", "")),
+            subdit_pengusul=str(payload.get("subdit_pengusul", "")),
+            via_srikandi=bool(payload.get("via_srikandi", True)),
+        )
+        return ToolResult.success(data)
+
+
+@register_tool
 class ValidateNaskahDinasTextTool(BaseTool):
     """Memvalidasi draf teks Naskah Dinas terhadap aturan redaksional Ditjen Bina Bangda."""
 
@@ -265,7 +427,7 @@ class ValidateNaskahDinasTextTool(BaseTool):
     def tool_definition(self) -> ToolDefinition:
         return ToolDefinition(
             name="validate_naskah_dinas_text",
-            description="Memeriksa pelanggaran redaksional (kata sapaan terlarang, kalimat dalam kurung, pola Judul: Isi).",
+            description="Memeriksa pelanggaran redaksional dan duplikasi substansi antar-tier.",
             returns="Objek JSON hasil eksekusi tool",
             parameters=[
                 ToolParameter(name="hal", type="string", description="Perihal naskah", required=False),
@@ -273,17 +435,22 @@ class ValidateNaskahDinasTextTool(BaseTool):
                 ToolParameter(name="points", type="array", description="Daftar butir isi", required=False),
                 ToolParameter(name="closing_request", type="string", description="Paragraf permohonan", required=False),
                 ToolParameter(name="closing", type="string", description="Paragraf penutup", required=False),
+                ToolParameter(name="prior_tier_points", type="array", description="Butir Tier 1 untuk cek anti-duplikasi Tier 2", required=False),
             ],
         )
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        points = payload.get("points")
         violations = check_redaksional(
             hal=payload.get("hal", ""),
             opening=payload.get("opening", ""),
-            points=payload.get("points"),
+            points=points,
             closing_request=payload.get("closing_request", ""),
             closing=payload.get("closing", ""),
         )
+        prior_points = payload.get("prior_tier_points")
+        if prior_points and points:
+            violations.extend(check_tier_anti_duplication(prior_points, points))
         return ToolResult.success({"valid": len(violations) == 0, "violations": violations})
 
 
@@ -311,6 +478,8 @@ class GenerateNotaDinasTool(BaseTool):
                 ToolParameter(name="lampiran", type="string", description="Keterangan lampiran", required=False, default="Satu berkas"),
                 ToolParameter(name="strict", type="boolean", description="Tolak otomatis jika melanggar guardrail redaksional", required=False, default=True),
                 ToolParameter(name="export_pdf", type="boolean", description="Konversi ke PDF via LibreOffice", required=False, default=False),
+                ToolParameter(name="prior_tier_points", type="array", description="Butir Tier 1 untuk cek anti-duplikasi saat tier=2", required=False),
+                ToolParameter(name="max_pages", type="integer", description="Batas maksimum halaman PDF jika export_pdf=True (0 untuk nonaktif)", required=False, default=1),
             ],
         )
 
@@ -328,6 +497,8 @@ class GenerateNotaDinasTool(BaseTool):
         lampiran = str(payload.get("lampiran", "Satu berkas"))
         strict = bool(payload.get("strict", True))
         export_pdf = bool(payload.get("export_pdf", False))
+        prior_tier_points = payload.get("prior_tier_points")
+        max_pages = int(payload.get("max_pages", 1))
 
         if not is_safe_path(output_path) or not validate_extension(output_path, frozenset({".docx"})):
             return ToolResult.failure(
@@ -338,6 +509,8 @@ class GenerateNotaDinasTool(BaseTool):
             violations = check_redaksional(
                 hal=hal, opening=opening, points=points, closing_request=closing_request, closing=closing
             )
+            if tier == 2 and prior_tier_points:
+                violations.extend(check_tier_anti_duplication(prior_tier_points, points))
             if violations:
                 return ToolResult.failure(
                     f"Pelanggaran redaksional terdeteksi: {'; '.join(violations)}",
@@ -348,6 +521,12 @@ class GenerateNotaDinasTool(BaseTool):
             tier, tanggal, nomor, sifat, lampiran, hal,
             opening, points, closing_request, closing, output_path, export_pdf,
         )
+        if export_pdf and max_pages > 0 and data.get("pages") and data["pages"] > max_pages:
+            return ToolResult.failure(
+                f"Nota Dinas melebihi batas {max_pages} halaman (terdeteksi {data['pages']} halaman)",
+                error_code="page_limit_exceeded",
+                context=data,
+            )
         return ToolResult.success(data)
 
 

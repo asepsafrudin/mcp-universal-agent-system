@@ -18,13 +18,14 @@ EXPECTED_OFFICE_TOOLS = {
     "read_xlsx",
     "extract_text_pdf",
     "validate_naskah_dinas_text",
+    "compose_naskah_dinas_skeleton",
     "generate_nota_dinas",
     "generate_surat_dinas",
 }
 
 
 def test_health_and_tools_discovery():
-    """Memastikan server office menemukan seluruh 9 tool tanpa leak namespace."""
+    """Memastikan server office menemukan seluruh 10 tool tanpa leak namespace."""
     with TestClient(app) as client:
         resp = client.get("/health")
         assert resp.status_code == 200
@@ -35,7 +36,7 @@ def test_health_and_tools_discovery():
 
         tools_resp = client.get("/tools")
         assert tools_resp.status_code == 200
-        assert tools_resp.json()["count"] == 9
+        assert tools_resp.json()["count"] == 10
 
 
 def test_redaksional_validator_catches_violations():
@@ -187,3 +188,40 @@ def test_office_server_has_no_legal_imports():
                     assert "legal" not in alias.name.lower(), f"Boundary leak in {py_file}: {alias.name}"
             elif isinstance(node, ast.ImportFrom) and node.module:
                 assert "legal" not in node.module.lower(), f"Boundary leak in {py_file}: {node.module}"
+
+
+def test_compose_skeleton_and_anti_duplication():
+    """Menguji algoritma komposisi kerangka kalimat dan deteksi duplikasi Tier 1 vs Tier 2."""
+    with TestClient(app) as client:
+        r1 = client.post(
+            "/tools/call",
+            json={
+                "tool": "compose_naskah_dinas_skeleton",
+                "payload": {
+                    "tier": 1,
+                    "trigger_type": "disposisi",
+                    "trigger_ref": "disposisi Sekretaris Ditjen tanggal 12 November 2026",
+                    "objek_naskah": "Draf Surat Edaran Menteri Dalam Negeri tentang Larangan Penggunaan Rokok Elektrik",
+                    "subdit_pengusul": "Subdirektorat Kesehatan Direktorat SUPD III",
+                },
+            },
+        )
+        assert r1.status_code == 200
+        d1 = r1.json()["data"]
+        assert d1["opening"].startswith("Menindaklanjuti")
+        assert "Subdirektorat Kesehatan Direktorat SUPD III" in d1["recommended_coordination_point"]
+        assert "Sekretaris Ditjen" in d1["closing"]
+
+        r_dup = client.post(
+            "/tools/call",
+            json={
+                "tool": "validate_naskah_dinas_text",
+                "payload": {
+                    "points": [d1["recommended_coordination_point"]],
+                    "prior_tier_points": [d1["recommended_coordination_point"]],
+                },
+            },
+        )
+        assert r_dup.status_code == 200
+        assert r_dup.json()["data"]["valid"] is False
+        assert any("terlalu mirip" in v for v in r_dup.json()["data"]["violations"])

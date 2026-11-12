@@ -27,7 +27,7 @@ Untuk mendukung **multi-client** (Antigravity, LibreChat, Satria Bot, Claude Cod
 
 ---
 
-## 3. Daftar Tool Terdaftar (`9` Tools)
+## 3. Daftar Tool Terdaftar (`10` Tools)
 
 ### A. Primitif Office (`servers/office/tools/office_primitives.py`)
 Membungkus `core/mcp-unified/tools/office/` secara non-blocking (`asyncio.to_thread` untuk fungsi sinkron):
@@ -39,12 +39,14 @@ Membungkus `core/mcp-unified/tools/office/` secara non-blocking (`asyncio.to_thr
 6. `extract_text_pdf` — ekstraksi teks native PDF digital (Tier 0)
 
 ### B. Domain Naskah Dinas Bangda (`servers/office/tools/naskah_dinas_tools.py`)
-1. `validate_naskah_dinas_text` — validator deterministik yang menolak:
+1. `compose_naskah_dinas_skeleton` — algoritma komposisi kerangka kalimat baku (pembuka, butir koordinasi PUU–Subdit / QA Sesditjen, permohonan, dan penutup) berdasarkan pemicu dan arah hierarki Tier 1–3.
+2. `validate_naskah_dinas_text` — validator deterministik yang menolak:
    - Kata sapaan terlarang (`Bapak`, `Ibu`, `Saudara`)
    - Keterangan/kalimat di dalam tanda kurung `(...)`
    - Pola `Judul: Penjelasan` pada awal butir bernomor
-2. `generate_nota_dinas` — generator Nota Dinas **Tier 1** (PUU → Sesditjen) & **Tier 2** (Sesditjen → Dirjen) dari master template dengan pelestarian Kop Garuda (`<w:drawing>`), pemotongan halaman sisa template, guardrail redaksional `strict=True`, dan ekspor PDF opsional.
-3. `generate_surat_dinas` — generator Surat Dinas **Tier 3** (Sesditjen → Karo Hukum / K/L) dengan guardrail yang sama.
+   - Duplikasi substansi lintas-tier (`prior_tier_points` dengan kemiripan Jaccard ≥ 70%)
+3. `generate_nota_dinas` — generator Nota Dinas **Tier 1** (PUU → Sesditjen) & **Tier 2** (Sesditjen → Dirjen) dari master template dengan pelestarian Kop Garuda (`<w:drawing>`), pemotongan halaman sisa template, guardrail redaksional `strict=True`, cek anti-duplikasi, dan batas halaman PDF (`max_pages=1`).
+4. `generate_surat_dinas` — generator Surat Dinas **Tier 3** (Sesditjen → Karo Hukum / K/L) dengan guardrail yang sama.
 
 ---
 
@@ -55,3 +57,4 @@ Membungkus `core/mcp-unified/tools/office/` secara non-blocking (`asyncio.to_thr
 - **Systemd Unit:** `infrastructure/systemd/mcp-office-server.service` (dihasilkan oleh `scripts/generate_systemd_units.py`)
 - **Docker Compose:** service `office` (`8017:8017`) pada `deployments/modular-mcp/docker-compose.yml`
 - **Tes:** `pytest servers/tests/test_office_server.py servers/tests/test_modular_manifest.py`
+
