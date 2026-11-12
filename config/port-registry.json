@@ -402,6 +402,22 @@
       "description": "Satria Billing & Midtrans QRIS Webhook Service (Fase 2 Ritel)"
     },
     {
+      "port": 8109,
+      "protocol": "tcp",
+      "service": "satria-librechat-rag",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/librechat/run-librechat.sh",
+      "description": "LibreChat RAG API Service (ekstraksi teks & embedding lampiran PDF/DOCX, bind 127.0.0.1)"
+    },
+    {
+      "port": 5434,
+      "protocol": "tcp",
+      "service": "satria-librechat-pgvector",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/librechat/run-librechat.sh",
+      "description": "PostgreSQL + pgvector khusus LibreChat RAG API (terisolasi dari mcp_knowledge :5433, bind 127.0.0.1)"
+    },
+    {
       "port": 27017,
       "protocol": "tcp",
       "service": "librechat-mongodb",
