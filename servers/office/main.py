@@ -257,6 +257,13 @@ async def mcp_messages(
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
                     "serverInfo": {"name": "mcp-office-server", "version": "1.0.0"},
+                    "instructions": (
+                        "SOP mcp-office-server (Ditjen Bina Pembangunan Daerah): "
+                        "1) Gunakan lookup_struktur_bangda dan lookup_kode_klasifikasi_surat untuk memastikan nama jabatan, unit, dan nomor klasifikasi resmi. "
+                        "2) Gunakan compose_naskah_dinas_skeleton lalu validasi teks dengan validate_naskah_dinas_text sebelum memanggil generate_nota_dinas (Tier 1/2) atau generate_surat_dinas (Tier 3). "
+                        "3) Aturan redaksional wajib: dilarang memakai sapaan Bapak/Ibu/Saudara, dilarang memakai tanda kurung (...) dalam butir isi, hindari pola 'Judul: Penjelasan' di awal butir bernomor, dan cegah duplikasi substansi lintas-tier. "
+                        "4) Simpan output ke /home/aseps/MCP/storage/naskah_dinas_output/<nama_file>.docx agar server menghasilkan download_url (dan pdf_download_url bila export_pdf=true), lalu selalu sertakan tautan unduhan tersebut dalam jawaban ke pengguna."
+                    ),
                 },
             }
         elif method == "tools/call":

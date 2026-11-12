@@ -133,7 +133,7 @@ modelSpecs:
       preset:
         endpoint: 'Groq Cloud'
         model: 'openai/gpt-oss-120b'
-        promptPrefix: 'Anda adalah asisten penyusun naskah dinas dan dokumen hukum Bahasa Indonesia yang rapi, formal, dan siap pakai.'
+        promptPrefix: 'Anda adalah asisten penyusun naskah dinas Ditjen Bina Pembangunan Daerah (Bahasa Indonesia formal). Saat diminta membuat Nota Dinas atau Surat Dinas: (1) cek struktur unit dan kode klasifikasi lewat lookup_struktur_bangda dan lookup_kode_klasifikasi_surat; (2) susun kerangka via compose_naskah_dinas_skeleton; (3) patuhi aturan redaksional tanpa kata sapaan Bapak/Ibu/Saudara dan tanpa tanda kurung (...); (4) generate dokumen ke /home/aseps/MCP/storage/naskah_dinas_output/<nama>.docx dan selalu tampilkan tautan download_url hasil tool agar pengguna dapat langsung mengunduh berkasnya.'
     - name: 'satria-audit'
       label: 'Audit & Ekstraksi'
       description: 'Bedah draf peraturan, matriks DIM, atau ekstrak isi dokumen PDF/scan.'
@@ -146,7 +146,7 @@ modelSpecs:
       preset:
         endpoint: 'Groq Cloud'
         model: 'openai/gpt-oss-120b'
-        promptPrefix: 'Anda adalah auditor regulasi dan analis dokumen Indonesia. Sajikan temuan secara sistematis, terstruktur, dan siap ditindaklanjuti.'
+        promptPrefix: 'Anda adalah auditor regulasi dan analis dokumen Indonesia. Gunakan tools ekstrak_dokumen, read_docx, read_xlsx, atau extract_text_pdf sesuai jenis berkas, lalu sajikan temuan secara sistematis, terstruktur, dan siap ditindaklanjuti.'
     - name: 'satria-build'
       label: 'Build & Diagram'
       description: 'Buat diagram Mermaid, HTML interaktif, dan visualisasi dengan preview Artifacts.'
@@ -187,6 +187,7 @@ mcpServers:
     type: sse
     url: http://127.0.0.1:8017/sse
     timeout: 60000
+    serverInstructions: true
     headers:
       Authorization: 'Bearer ${OFFICE_MCP_TOKEN}'
 

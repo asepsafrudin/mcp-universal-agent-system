@@ -259,7 +259,9 @@ def test_mcp_initialize_and_file_download_guard():
             json={"jsonrpc": "2.0", "id": 99, "method": "initialize", "params": {}},
         )
         assert init_resp.status_code == 200
-        assert init_resp.json()["result"]["serverInfo"]["name"] == "mcp-office-server"
+        init_result = init_resp.json()["result"]
+        assert init_result["serverInfo"]["name"] == "mcp-office-server"
+        assert "download_url" in init_result.get("instructions", "")
 
         notif_resp = client.post(
             "/messages/",
