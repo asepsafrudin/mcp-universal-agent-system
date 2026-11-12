@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 TOOL_MODULES = [
     "servers.office.tools.office_primitives",
     "servers.office.tools.naskah_dinas_tools",
+    "servers.office.tools.reference_lookup_tools",
 ]
 
 
@@ -155,3 +156,4 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run(app, host="0.0.0.0", port=8017)
+

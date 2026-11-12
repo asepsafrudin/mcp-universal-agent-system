@@ -21,11 +21,13 @@ EXPECTED_OFFICE_TOOLS = {
     "compose_naskah_dinas_skeleton",
     "generate_nota_dinas",
     "generate_surat_dinas",
+    "lookup_struktur_bangda",
+    "lookup_kode_klasifikasi_surat",
 }
 
 
 def test_health_and_tools_discovery():
-    """Memastikan server office menemukan seluruh 10 tool tanpa leak namespace."""
+    """Memastikan server office menemukan seluruh 12 tool tanpa leak namespace."""
     with TestClient(app) as client:
         resp = client.get("/health")
         assert resp.status_code == 200
@@ -36,7 +38,7 @@ def test_health_and_tools_discovery():
 
         tools_resp = client.get("/tools")
         assert tools_resp.status_code == 200
-        assert tools_resp.json()["count"] == 10
+        assert tools_resp.json()["count"] == 12
 
 
 def test_redaksional_validator_catches_violations():
@@ -225,3 +227,25 @@ def test_compose_skeleton_and_anti_duplication():
         assert r_dup.status_code == 200
         assert r_dup.json()["data"]["valid"] is False
         assert any("terlalu mirip" in v for v in r_dup.json()["data"]["violations"])
+
+
+def test_reference_lookup_tools():
+    """Menguji lookup struktur organisasi resmi dan kode klasifikasi surat."""
+    with TestClient(app) as client:
+        r_org = client.post(
+            "/tools/call",
+            json={"tool": "lookup_struktur_bangda", "payload": {"query": "SUPD_III"}},
+        )
+        assert r_org.status_code == 200
+        org_data = r_org.json()["data"]
+        assert org_data["count"] >= 1
+        assert org_data["matches"][0]["id"] == "SUPD_III"
+
+        r_kode = client.post(
+            "/tools/call",
+            json={"tool": "lookup_kode_klasifikasi_surat", "payload": {"query": "kesehatan"}},
+        )
+        assert r_kode.status_code == 200
+        kode_data = r_kode.json()["data"]
+        assert kode_data["count"] >= 1
+        assert kode_data["matches"][0]["kode"] == "400.5.2"

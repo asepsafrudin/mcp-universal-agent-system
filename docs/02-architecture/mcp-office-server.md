@@ -27,7 +27,7 @@ Untuk mendukung **multi-client** (Antigravity, LibreChat, Satria Bot, Claude Cod
 
 ---
 
-## 3. Daftar Tool Terdaftar (`10` Tools)
+## 3. Daftar Tool Terdaftar (`12` Tools)
 
 ### A. Primitif Office (`servers/office/tools/office_primitives.py`)
 Membungkus `core/mcp-unified/tools/office/` secara non-blocking (`asyncio.to_thread` untuk fungsi sinkron):
@@ -47,6 +47,10 @@ Membungkus `core/mcp-unified/tools/office/` secara non-blocking (`asyncio.to_thr
    - Duplikasi substansi lintas-tier (`prior_tier_points` dengan kemiripan Jaccard ≥ 70%)
 3. `generate_nota_dinas` — generator Nota Dinas **Tier 1** (PUU → Sesditjen) & **Tier 2** (Sesditjen → Dirjen) dari master template dengan pelestarian Kop Garuda (`<w:drawing>`), pemotongan halaman sisa template, guardrail redaksional `strict=True`, cek anti-duplikasi, dan batas halaman PDF (`max_pages=1`).
 4. `generate_surat_dinas` — generator Surat Dinas **Tier 3** (Sesditjen → Karo Hukum / K/L) dengan guardrail yang sama.
+
+### C. Referensi Resmi Organisasi & Klasifikasi Surat (`servers/office/tools/reference_lookup_tools.py`)
+1. `lookup_struktur_bangda` — pencarian unit kerja, pimpinan, pangkat, NIP, dan sub-unit dari `storage/admin_data/struktur_organisasi/master_struktur_bangda_2025.json`.
+2. `lookup_kode_klasifikasi_surat` — pencarian kode klasifikasi arsip Permendagri 83/2022 beserta format penomoran ND PUU, ND Sesditjen, dan Surat Dinas Bangda.
 
 ---
 
