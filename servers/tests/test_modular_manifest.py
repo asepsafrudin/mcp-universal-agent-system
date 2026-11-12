@@ -32,6 +32,7 @@ EXPECTED_SERVERS = {
     "bridge": 8008,
     "decision": 8009,
     "orchestrator": 8010,
+    "office": 8017,
 }
 
 

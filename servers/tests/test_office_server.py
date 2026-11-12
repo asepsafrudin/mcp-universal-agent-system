@@ -1,0 +1,189 @@
+"""
+Unit dan integration tests untuk MCP Office Server (port 8017).
+"""
+from __future__ import annotations
+
+import pathlib
+from fastapi.testclient import TestClient
+
+from servers.office.main import app
+from servers.office.tools.naskah_dinas_tools import check_redaksional
+from servers.office.tools.path_guard import is_safe_path
+
+EXPECTED_OFFICE_TOOLS = {
+    "read_docx",
+    "write_docx",
+    "render_docx_template",
+    "convert_to_pdf",
+    "read_xlsx",
+    "extract_text_pdf",
+    "validate_naskah_dinas_text",
+    "generate_nota_dinas",
+    "generate_surat_dinas",
+}
+
+
+def test_health_and_tools_discovery():
+    """Memastikan server office menemukan seluruh 9 tool tanpa leak namespace."""
+    with TestClient(app) as client:
+        resp = client.get("/health")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["status"] == "ok"
+        assert body["server"] == "office"
+        assert set(body["tools"]) == EXPECTED_OFFICE_TOOLS
+
+        tools_resp = client.get("/tools")
+        assert tools_resp.status_code == 200
+        assert tools_resp.json()["count"] == 9
+
+
+def test_redaksional_validator_catches_violations():
+    """Validator harus menolak sapaan, kalimat dalam kurung, dan pola Judul: Isi."""
+    violations = check_redaksional(
+        hal="Penyampaian Konsep (Draft)",
+        opening="Dengan hormat kami sampaikan kepada Bapak Sekretaris Ditjen.",
+        points=["Kewenangan: Penerbitan surat edaran ini sesuai aturan."],
+    )
+    assert len(violations) == 3
+    assert any("kurung" in v for v in violations)
+    assert any("sapaan" in v for v in violations)
+    assert any("Judul: Penjelasan" in v for v in violations)
+
+    clean = check_redaksional(
+        hal="Penyampaian Hasil Pencermatan Draf Surat Edaran Menteri Dalam Negeri",
+        opening="Menindaklanjuti disposisi Sekretaris Ditjen, dilaporkan hal sebagai berikut:",
+        points=[
+            "Substansi Perundang-undangan berkoordinasi dengan Subdirektorat Kesehatan telah mencermati draf dimaksud."
+        ],
+        closing_request="Berkenan dengan hal tersebut, disampaikan konsep dimaksud untuk mohon perkenan tanda tangan.",
+        closing="Demikian dilaporkan, mohon arahan Sekretaris Ditjen lebih lanjut.",
+    )
+    assert clean == []
+
+
+def test_path_guard_rejects_system_and_relative_paths():
+    assert is_safe_path("/home/aseps/MCP/storage/naskah_dinas_output/test.docx")
+    assert is_safe_path("/tmp/test_office.docx")
+    assert not is_safe_path("relative/path.docx")
+    assert not is_safe_path("/etc/passwd")
+    assert not is_safe_path("/root/secret.docx")
+
+
+def test_generate_nota_dinas_tier1_and_tier2(tmp_path):
+    """Menguji pembuatan Nota Dinas Tier 1 dan Tier 2 melalui endpoint /tools/call."""
+    out1 = str(tmp_path / "tier1_test.docx")
+    out2 = str(tmp_path / "tier2_test.docx")
+
+    with TestClient(app) as client:
+        r1 = client.post(
+            "/tools/call",
+            json={
+                "tool": "generate_nota_dinas",
+                "payload": {
+                    "tier": 1,
+                    "tanggal": "12 November 2026",
+                    "nomor": "100.4.4.1/001/PUU",
+                    "hal": "Penyampaian Hasil Pencermatan Draf Surat Edaran",
+                    "opening": "Menindaklanjuti disposisi Sekretaris Ditjen, dengan ini dilaporkan:",
+                    "points": [
+                        "Pengaturan larangan rokok elektrik disusun dalam bentuk Surat Edaran Menteri Dalam Negeri.",
+                        "Substansi Perundang-undangan berkoordinasi dengan Subdirektorat Kesehatan telah mencermati draf dimaksud.",
+                    ],
+                    "closing_request": "Berkenan dengan hal tersebut, disampaikan konsep Nota Dinas Sekretaris Ditjen.",
+                    "closing": "Demikian dilaporkan, mohon arahan Sekretaris Ditjen lebih lanjut.",
+                    "output_path": out1,
+                },
+            },
+        )
+        assert r1.status_code == 200
+        assert r1.json()["success"] is True
+        assert pathlib.Path(out1).is_file()
+
+        r2 = client.post(
+            "/tools/call",
+            json={
+                "tool": "generate_nota_dinas",
+                "payload": {
+                    "tier": 2,
+                    "tanggal": "12 November 2026",
+                    "nomor": "100.4.2/001/Set/Bangda",
+                    "hal": "Penyampaian Hasil Pencermatan Draf Surat Edaran",
+                    "opening": "Menindaklanjuti arahan Direktur Jenderal, dengan hormat dilaporkan:",
+                    "points": [
+                        "Surat Edaran dimaksud bertujuan mewujudkan lingkungan kerja pemerintahan yang sehat.",
+                        "Sekretariat Direktorat Jenderal telah memverifikasi kesesuaian dasar hukum dan tata naskah dinas.",
+                    ],
+                    "closing_request": "Mohon perkenan Direktur Jenderal untuk menandatangani surat pengantar.",
+                    "closing": "Demikian dilaporkan dan mohon arahan Direktur Jenderal lebih lanjut.",
+                    "output_path": out2,
+                },
+            },
+        )
+        assert r2.status_code == 200
+        assert r2.json()["success"] is True
+        assert pathlib.Path(out2).is_file()
+
+
+def test_generate_surat_dinas_tier3_and_strict_guard(tmp_path):
+    """Menguji pembuatan Surat Dinas Tier 3 dan penolakan strict guardrail."""
+    out3 = str(tmp_path / "tier3_test.docx")
+    with TestClient(app) as client:
+        bad = client.post(
+            "/tools/call",
+            json={
+                "tool": "generate_surat_dinas",
+                "payload": {
+                    "tanggal": "12 November 2026",
+                    "nomor": "400.5.2/001/Bangda",
+                    "hal": "Penyampaian Draf Surat Edaran",
+                    "tujuan": "Kepala Biro Hukum Kementerian Dalam Negeri",
+                    "paragraphs": [
+                        "Kepada Bapak Kepala Biro Hukum disampaikan hal berikut.",
+                        "Terlampir disampaikan draf dimaksud.",
+                        "Demikian disampaikan, terima kasih.",
+                    ],
+                    "output_path": out3,
+                },
+            },
+        )
+        assert bad.status_code == 200
+        assert bad.json()["success"] is False
+        assert bad.json()["error_code"] == "redaksional_violation"
+
+        good = client.post(
+            "/tools/call",
+            json={
+                "tool": "generate_surat_dinas",
+                "payload": {
+                    "tanggal": "12 November 2026",
+                    "nomor": "400.5.2/001/Bangda",
+                    "hal": "Penyampaian Draf Surat Edaran Menteri Dalam Negeri",
+                    "tujuan": "Kepala Biro Hukum Kementerian Dalam Negeri",
+                    "paragraphs": [
+                        "Dalam rangka mewujudkan lingkungan kerja yang sehat, diperlukan langkah terarah.",
+                        "Sehubungan dengan hal tersebut, terlampir disampaikan Draf Surat Edaran dimaksud.",
+                        "Demikian disampaikan, atas perhatian dan kerja samanya, diucapkan terima kasih.",
+                    ],
+                    "output_path": out3,
+                },
+            },
+        )
+        assert good.status_code == 200
+        assert good.json()["success"] is True
+        assert pathlib.Path(out3).is_file()
+
+
+def test_office_server_has_no_legal_imports():
+    """Memastikan batas tegas domain: servers/office tidak mengimpor modul legal."""
+    import ast
+
+    office_dir = pathlib.Path(__file__).resolve().parents[1] / "office"
+    for py_file in office_dir.rglob("*.py"):
+        tree = ast.parse(py_file.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert "legal" not in alias.name.lower(), f"Boundary leak in {py_file}: {alias.name}"
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                assert "legal" not in node.module.lower(), f"Boundary leak in {py_file}: {node.module}"
