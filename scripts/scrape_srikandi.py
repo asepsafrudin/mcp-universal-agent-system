@@ -127,10 +127,15 @@ async def handle_check_session(profile_id: str):
         print("   Atau    : python3 scripts/scrape_srikandi.py --profile " + profile_id + " --interactive-seed")
 
 
-async def handle_login(profile_id: str, otp_code: str = None):
+async def handle_login(profile_id: str, otp_code: str = None, wait_for_otp: bool = False, otp_timeout: int = 180):
     """Login otomatis headless."""
     print(f"\n🔐 Menjalankan login otomatis headless untuk profil '{profile_id}'...")
-    res = await srikandi_auth_manager.login_headless(profile_id=profile_id, otp_code=otp_code)
+    res = await srikandi_auth_manager.login_headless(
+        profile_id=profile_id,
+        otp_code=otp_code,
+        wait_for_otp=wait_for_otp,
+        otp_timeout=otp_timeout,
+    )
     if res.get("success"):
         print(f"✅ Login BERHASIL untuk profil '{profile_id}'!")
         print(f"   Session disimpan di: {res.get('session_file')}")
@@ -225,6 +230,7 @@ async def main():
     parser.add_argument("--check-session", action="store_true", help="Periksa validitas sesi profil")
     parser.add_argument("--login", action="store_true", help="Jalankan headless login otomatis")
     parser.add_argument("--otp", type=str, help="Kode verifikasi OTP (MFA 6-digit) untuk login headless")
+    parser.add_argument("--wait-otp", action="store_true", help="Tunggu kode OTP di file sinyal setelah CAPTCHA selesai")
     parser.add_argument("--interactive-seed", action="store_true", help="Buka browser interaktif untuk login manual/CAPTCHA")
     parser.add_argument("--timeout", type=int, default=300, help="Timeout interaktif (detik, default: 300)")
 
@@ -253,8 +259,13 @@ async def main():
         await handle_check_session(args.profile)
         return
 
-    if args.login or args.otp:
-        await handle_login(args.profile, otp_code=args.otp)
+    if args.login or args.otp or args.wait_otp:
+        await handle_login(
+            args.profile,
+            otp_code=args.otp,
+            wait_for_otp=args.wait_otp,
+            otp_timeout=args.timeout,
+        )
         return
 
     if args.interactive_seed:
