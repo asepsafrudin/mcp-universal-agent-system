@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MCP Unified Port Registry",
   "description": "Official registry of port allocations across the MCP Unified ecosystem to prevent port conflicts.",
-  "version": "1.4",
-  "last_updated": "2026-10-23",
+  "version": "1.5",
+  "last_updated": "2026-11-12",
   "allocations": [
     {
       "port": 22,
@@ -368,6 +368,38 @@
       "owner": "aseps",
       "path": "/home/aseps/MCP/bin/lightpanda",
       "description": "Lightpanda Pure-Headless Browser CDP WebSocket Daemon (Port 9222)"
+    },
+    {
+      "port": 3080,
+      "protocol": "tcp",
+      "service": "librechat-web",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/librechat",
+      "description": "LibreChat Web UI & API Server (Fase 0-1 Platform AI Satria, bind 127.0.0.1; diekspos via Cloudflare Tunnel)"
+    },
+    {
+      "port": 8107,
+      "protocol": "tcp",
+      "service": "satria-mcp",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/satria-mcp/src/server.py",
+      "description": "Satria MCP Facade Server (RBAC, non-PII recursive profile, quota metering, bridge ke mcp-unified/JEV/MAF/Vane)"
+    },
+    {
+      "port": 8108,
+      "protocol": "tcp",
+      "service": "satria-billing",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/workspace/satria-billing",
+      "description": "Satria Billing & Midtrans QRIS Webhook Service (Fase 2 Ritel)"
+    },
+    {
+      "port": 27017,
+      "protocol": "tcp",
+      "service": "librechat-mongodb",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/librechat",
+      "description": "MongoDB 7 internal untuk LibreChat (bind 127.0.0.1; fallback dari FerretDB v1 karena TTL index expireAfterSeconds)"
     }
   ]
 }

@@ -1,0 +1,77 @@
+version: 1.3.17
+cache: true
+
+# Tautan eksplisit ke pusat transaksi/billing & kebijakan (terlihat di halaman depan & workspace)
+interface:
+  privacyPolicy:
+    externalUrl: 'https://satria.supd2.net/billing#privasi'
+    openNewTab: true
+  termsOfService:
+    externalUrl: 'https://satria.supd2.net/billing#ketentuan'
+    openNewTab: true
+
+# Whitelist ketat agar LibreChat hanya boleh terhubung ke Satria MCP (:8107)
+mcpSettings:
+  allowedDomains:
+    - "127.0.0.1:8107"
+
+# Pengaturan saldo kredit B2C Ritel (1.000 kredit = $0.001 USD -> 1.000.000 kredit = $1.00 USD)
+balance:
+  enabled: true
+  startBalance: 50000
+  autoRefillEnabled: false
+  refillIntervalValue: 30
+  refillIntervalUnit: 'days'
+  refillAmount: 0
+
+registration:
+  socialLogins: []
+  allowedDomains: []
+
+endpoints:
+  custom:
+    - name: 'Groq Cloud'
+      apiKey: '${GROQ_API_KEY}'
+      baseURL: 'https://api.groq.com/openai/v1'
+      models:
+        default: ['openai/gpt-oss-120b', 'qwen/qwen3.6-27b']
+        fetch: false
+      titleConvo: true
+      modelDisplayLabel: 'Satria Cloud (Groq)'
+
+    - name: 'OpenAI (BYOK)'
+      apiKey: 'user_provided'
+      baseURL: 'https://api.openai.com/v1'
+      models:
+        default: ['gpt-4o-mini', 'gpt-4o']
+        fetch: false
+      modelDisplayLabel: 'BYOK OpenAI'
+
+    - name: 'Gemini (BYOK)'
+      apiKey: 'user_provided'
+      baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/'
+      models:
+        default: ['gemini-2.5-flash', 'gemini-2.5-pro']
+        fetch: false
+      modelDisplayLabel: 'BYOK Gemini'
+
+# Koneksi ke Satria MCP Facade Server (:8107) — meneruskan identitas user per-sesi
+mcpServers:
+  satria-free:
+    type: sse
+    url: http://127.0.0.1:8107/sse
+    timeout: 60000
+    headers:
+      Authorization: 'Bearer ${SATRIA_MCP_FREE_TOKEN}'
+      X-User-Id: '{{LIBRECHAT_USER_ID}}'
+      X-User-Email: '{{LIBRECHAT_USER_EMAIL}}'
+
+  satria-pro:
+    type: sse
+    url: http://127.0.0.1:8107/sse
+    timeout: 90000
+    headers:
+      Authorization: 'Bearer ${SATRIA_MCP_PRO_TOKEN}'
+      X-User-Id: '{{LIBRECHAT_USER_ID}}'
+      X-User-Email: '{{LIBRECHAT_USER_EMAIL}}'
+

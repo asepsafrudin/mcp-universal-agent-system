@@ -1,0 +1,17 @@
+[project]
+name = "satria-mcp"
+version = "0.1.0"
+description = "Satria MCP Facade Server dengan RBAC, profil rekursif non-PII, dan pelacakan korespondensi terisolasi."
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+

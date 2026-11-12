@@ -1,0 +1,30 @@
+services:
+  # MongoDB internal khusus LibreChat (fallback dari FerretDB v1 karena TTL index expireAfterSeconds)
+  mongodb:
+    image: mongo:7
+    container_name: satria-librechat-mongo
+    restart: unless-stopped
+    network_mode: host
+    command: ["mongod", "--bind_ip", "127.0.0.1", "--port", "27017"]
+    volumes:
+      - ../../storage/librechat/mongo:/data/db
+
+  librechat:
+    image: ghcr.io/danny-avila/librechat-dev:latest
+    container_name: satria-librechat-web
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - mongodb
+    env_file:
+      - ../../config/env/.env.librechat
+    environment:
+      HOST: 127.0.0.1
+      PORT: 3080
+      MONGO_URI: mongodb://127.0.0.1:27017/librechat_app
+      CONFIG_PATH: /app/librechat.yaml
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml:ro
+      - ../../storage/librechat/images:/app/client/public/images
+      - ../../storage/librechat/uploads:/app/uploads
+      - ../../logs/librechat:/app/api/logs
