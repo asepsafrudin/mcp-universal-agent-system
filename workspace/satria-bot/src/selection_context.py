@@ -60,3 +60,4 @@ def build_selection_context(sel: Optional[SelectionPayload], document: str = "")
     lines.append(f"<selected_text>\n{text}\n</selected_text>")
     lines.append("[INSTRUKSI PENGGUNA]")
     return "\n".join(lines) + "\n"
+

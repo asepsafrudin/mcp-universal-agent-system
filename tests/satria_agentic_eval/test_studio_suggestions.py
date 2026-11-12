@@ -56,3 +56,4 @@ def test_flag(monkeypatch):
     assert studio_suggestions_enabled() is False
     monkeypatch.delenv("SATRIA_STUDIO_SUGGESTIONS")
     assert studio_suggestions_enabled() is True
+

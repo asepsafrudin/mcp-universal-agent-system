@@ -84,3 +84,4 @@ def extract_suggestions(text: str) -> tuple[str, list[str]]:
 def fallback_suggestions(track: Optional[str]) -> list[str]:
     key = (track or "").strip().upper()[:1]
     return list(_FALLBACKS.get(key, _FALLBACKS["B"]))
+

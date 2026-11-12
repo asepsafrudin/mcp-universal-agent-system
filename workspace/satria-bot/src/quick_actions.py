@@ -79,3 +79,4 @@ def build_quick_actions(raw_text: str, include_studio_link: bool) -> dict[str, A
         "footer": "\n".join(lines),
         "poll": {"name": "Aksi cepat SATRIA", "values": poll_values, "selectable_count": 1},
     }
+
