@@ -23,7 +23,7 @@ Untuk mendukung **multi-client** (Antigravity, LibreChat, Satria Bot, Claude Cod
 | :--- | :--- | :--- |
 | **Fokus Dokumen** | Nota Dinas (Tier 1 & 2), Surat Dinas (Tier 3), Undangan, Surat Tugas, Spreadsheet, PDF | Rancangan PUU/SE, Naskah Akademik, Matriks DIM, PKS/Kontrak, Telaah Yuridis |
 | **Logika** | Pengisian master template Kop Garuda + validasi redaksional baku | Analisis norma, *AST parsing*, *redlining*, validasi hierarki & yurisdiksi |
-| **Keamanan** | `path_guard.py` (membatasi jalur absolut hanya ke workspace, OneDrive PUU Bangda, dan `/tmp`) | Isolasi akses dokumen hukum & kontrak sensitif |
+| **Keamanan** | `path_guard.py` (membatasi jalur absolut ke workspace, OneDrive PUU Bangda, dan `/tmp`), `download_signer.py` (HMAC-SHA256 signed URL), Bearer auth opsional (`OFFICE_MCP_TOKEN`) pada `/sse` & `/messages/`, serta CORS terbatas | Isolasi akses dokumen hukum & kontrak sensitif |
 
 ---
 
@@ -57,8 +57,10 @@ Membungkus `core/mcp-unified/tools/office/` secara non-blocking (`asyncio.to_thr
 ## 4. Endpoint & Pengoperasian
 
 - **HTTP / FastAPI:** `GET /health`, `GET /tools`, `GET /tools/{tool_name}`, `POST /tools/call`
-- **MCP JSON-RPC:** `POST /messages/` (`tools/list`, `tools/call`)
-- **Systemd Unit:** `infrastructure/systemd/mcp-office-server.service` (dihasilkan oleh `scripts/generate_systemd_units.py`)
+- **MCP SSE & JSON-RPC:** `GET /sse`, `POST /messages/` (`initialize`, `tools/list` dengan `inputSchema` JSON Schema, `tools/call`; mendukung Bearer token `OFFICE_MCP_TOKEN`)
+- **Unduhan Berkas (`.docx`/`.pdf`):** `GET /files/{filename}` & `GET /office-files/{filename}` (verifikasi HMAC `?exp=...&sig=...` saat `OFFICE_DOWNLOAD_SECRET` aktif; di-route melalui Cloudflare Tunnel `https://satria.supd2.net/office-files/`)
+- **Integrasi LibreChat:** terdaftar sebagai `mcp-office` di `services/librechat/librechat.yaml` (aktif pada preset `satria-naskah` dan `satria-audit`)
+- **Systemd Unit:** user service aktif `~/.config/systemd/user/mcp-office-server.service` (bind `127.0.0.1:8017`, memuat `config/env/.env.office`) & template `infrastructure/systemd/mcp-office-server.service`
 - **Docker Compose:** service `office` (`8017:8017`) pada `deployments/modular-mcp/docker-compose.yml`
 - **Tes:** `pytest servers/tests/test_office_server.py servers/tests/test_modular_manifest.py`
 
