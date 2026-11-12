@@ -164,3 +164,4 @@ class LookupKodeKlasifikasiSuratTool(BaseTool):
         query = str(payload.get("query", ""))
         data = await asyncio.to_thread(_search_klasifikasi_sync, query)
         return ToolResult.success(data)
+

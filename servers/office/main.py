@@ -6,24 +6,24 @@ Menyediakan primitif DOCX/XLSX/PDF serta tool domain Kaskade Naskah Dinas
 """
 import asyncio
 from contextlib import asynccontextmanager
+import hmac
 import json
 import logging
-import pathlib
+import os
 from typing import Any, Dict, Optional
 import uuid
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from servers.base import discover_tools, tool_registry
+from servers.office.tools.download_signer import OUTPUT_DIR as _OUTPUT_DIR, verify_download_signature
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-_ROOT = pathlib.Path(__file__).resolve().parents[2]
-_OUTPUT_DIR = (_ROOT / "storage" / "naskah_dinas_output").resolve()
 _SSE_SESSIONS: Dict[str, asyncio.Queue] = {}
 
 TOOL_MODULES = [
@@ -50,12 +50,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_DEFAULT_CORS_ORIGINS = [
+    "http://127.0.0.1:3080",
+    "http://localhost:3080",
+    "https://satria.supd2.net",
+]
+_cors_env = os.environ.get("OFFICE_CORS_ORIGINS", "").strip()
+_ALLOWED_ORIGINS = [o.strip() for o in _cors_env.split(",") if o.strip()] if _cors_env else _DEFAULT_CORS_ORIGINS
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -116,11 +124,17 @@ async def call_tool(request: ToolCallRequest):
     )
 
 
-@app.get("/files/{filename}")
-async def download_output_file(filename: str):
-    """Mengunduh berkas .docx atau .pdf hasil generasi di storage/naskah_dinas_output/."""
+def _serve_output_file(
+    filename: str,
+    exp: Optional[int] = None,
+    sig: Optional[str] = None,
+) -> FileResponse:
+    """Validasi jalur, ekstensi, serta signature unduhan berkas .docx/.pdf."""
     if "/" in filename or "\\" in filename or ".." in filename:
         raise HTTPException(status_code=400, detail="Nama berkas tidak valid")
+    ok, reason = verify_download_signature(filename, exp, sig)
+    if not ok:
+        raise HTTPException(status_code=403, detail=reason)
     target = (_OUTPUT_DIR / filename).resolve()
     if target.parent != _OUTPUT_DIR or not target.is_file():
         raise HTTPException(status_code=404, detail="Berkas tidak ditemukan")
@@ -129,9 +143,42 @@ async def download_output_file(filename: str):
     return FileResponse(path=str(target), filename=target.name)
 
 
+@app.get("/files/{filename}")
+async def download_output_file(
+    filename: str,
+    exp: Optional[int] = Query(default=None),
+    sig: Optional[str] = Query(default=None),
+):
+    """Mengunduh berkas .docx atau .pdf hasil generasi di storage/naskah_dinas_output/."""
+    return _serve_output_file(filename, exp=exp, sig=sig)
+
+
+@app.get("/office-files/{filename}")
+async def download_office_file(
+    filename: str,
+    exp: Optional[int] = Query(default=None),
+    sig: Optional[str] = Query(default=None),
+):
+    """Alias publik untuk unduhan berkas via reverse proxy / Cloudflare Tunnel."""
+    return _serve_output_file(filename, exp=exp, sig=sig)
+
+
+def _verify_bearer_token(authorization: Optional[str]) -> None:
+    """Validasi Bearer token bila OFFICE_MCP_TOKEN dikonfigurasi."""
+    expected = os.environ.get("OFFICE_MCP_TOKEN", "").strip()
+    if not expected:
+        return
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Bearer token wajib disertakan")
+    provided = authorization.split(" ", 1)[1].strip()
+    if not hmac.compare_digest(provided, expected):
+        raise HTTPException(status_code=401, detail="Bearer token tidak valid")
+
+
 @app.get("/sse")
-async def mcp_sse_endpoint():
+async def mcp_sse_endpoint(authorization: Optional[str] = Header(default=None)):
     """Endpoint MCP SSE transport untuk client seperti LibreChat (type: sse)."""
+    _verify_bearer_token(authorization)
     session_id = uuid.uuid4().hex
     queue: asyncio.Queue = asyncio.Queue()
     _SSE_SESSIONS[session_id] = queue
@@ -151,13 +198,56 @@ async def mcp_sse_endpoint():
     return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
+def _tool_to_mcp_schema(defn: Dict[str, Any]) -> Dict[str, Any]:
+    """Konversi definisi tool internal menjadi format MCP Tool (inputSchema JSON Schema)."""
+    properties: Dict[str, Any] = {}
+    required: list[str] = []
+    for param in defn.get("parameters", []):
+        name = param.get("name")
+        if not name:
+            continue
+        prop: Dict[str, Any] = {
+            "type": param.get("type", "string"),
+            "description": param.get("description", ""),
+        }
+        if prop["type"] == "array":
+            prop["items"] = param.get("items") or {"type": "string"}
+        if param.get("default") is not None:
+            prop["default"] = param["default"]
+        properties[name] = prop
+        if param.get("required"):
+            required.append(name)
+
+    input_schema: Dict[str, Any] = {
+        "type": "object",
+        "properties": properties,
+    }
+    if required:
+        input_schema["required"] = required
+
+    return {
+        "name": defn["name"],
+        "description": defn.get("description", ""),
+        "inputSchema": input_schema,
+    }
+
+
 @app.post("/messages/")
-async def mcp_messages(request: Dict[str, Any], session_id: Optional[str] = Query(default=None)):
+async def mcp_messages(
+    request: Dict[str, Any],
+    session_id: Optional[str] = Query(default=None),
+    authorization: Optional[str] = Header(default=None),
+):
     """Endpoint MCP JSON-RPC (kompatibel REST langsung maupun SSE session)."""
+    _verify_bearer_token(authorization)
     try:
         method = request.get("method")
         params = request.get("params", {})
         request_id = request.get("id")
+
+        # JSON-RPC notifications (tanpa id atau prefix notifications/) tidak boleh dibalas ke SSE
+        if request_id is None or (isinstance(method, str) and method.startswith("notifications/")):
+            return Response(status_code=202)
 
         if method == "initialize":
             response = {
@@ -173,24 +263,29 @@ async def mcp_messages(request: Dict[str, Any], session_id: Optional[str] = Quer
             tool_name = params.get("name")
             arguments = params.get("arguments", {})
             result = await tool_registry.execute_tool(tool_name, arguments)
-            response = {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "result": {
-                    "content": [{"type": "text", "text": json.dumps(result.data, ensure_ascii=False)}]
-                } if result.success else {
-                    "error": {
-                        "code": -32603,
-                        "message": result.error or "Tool execution failed",
-                        "data": {"error_code": result.error_code},
-                    }
-                },
-            }
+            if result.success:
+                response = {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "content": [{"type": "text", "text": json.dumps(result.data, ensure_ascii=False)}]
+                    },
+                }
+            else:
+                response = {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "content": [{"type": "text", "text": result.error or "Tool execution failed"}],
+                        "isError": True,
+                    },
+                }
         elif method == "tools/list":
+            mcp_tools = [_tool_to_mcp_schema(d) for d in tool_registry.get_all_definitions()]
             response = {
                 "jsonrpc": "2.0",
                 "id": request_id,
-                "result": {"tools": tool_registry.get_all_definitions()},
+                "result": {"tools": mcp_tools},
             }
         else:
             response = {

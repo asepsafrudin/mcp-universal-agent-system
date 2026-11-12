@@ -59,3 +59,4 @@ def validate_extension(path_arg: str, allowed_exts: FrozenSet[str]) -> bool:
     """Memeriksa ekstensi berkas sesuai daftar yang diizinkan."""
     ext = pathlib.Path(path_arg.strip()).suffix.lower()
     return ext in allowed_exts
+

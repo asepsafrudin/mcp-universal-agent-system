@@ -15,6 +15,7 @@ import docx
 from docx.shared import Pt
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
+from servers.office.tools.download_signer import build_signed_download_url
 from servers.office.tools.path_guard import is_safe_path, validate_extension
 
 logger = logging.getLogger(__name__)
@@ -343,8 +344,16 @@ def _build_nota_dinas_sync(
     doc.save(str(out))
 
     result: Dict[str, Any] = {"docx_path": str(out), "tier": tier, "points_count": len(points)}
+    dl_url = build_signed_download_url(out)
+    if dl_url:
+        result["download_url"] = dl_url
     if export_pdf:
-        result.update(_export_pdf_sync(out))
+        pdf_info = _export_pdf_sync(out)
+        result.update(pdf_info)
+        if pdf_info.get("pdf_path"):
+            pdf_url = build_signed_download_url(pathlib.Path(pdf_info["pdf_path"]))
+            if pdf_url:
+                result["pdf_download_url"] = pdf_url
     return result
 
 
@@ -382,8 +391,16 @@ def _build_surat_dinas_sync(
     doc.save(str(out))
 
     result: Dict[str, Any] = {"docx_path": str(out), "tier": 3}
+    dl_url = build_signed_download_url(out)
+    if dl_url:
+        result["download_url"] = dl_url
     if export_pdf:
-        result.update(_export_pdf_sync(out))
+        pdf_info = _export_pdf_sync(out)
+        result.update(pdf_info)
+        if pdf_info.get("pdf_path"):
+            pdf_url = build_signed_download_url(pathlib.Path(pdf_info["pdf_path"]))
+            if pdf_url:
+                result["pdf_download_url"] = pdf_url
     return result
 
 

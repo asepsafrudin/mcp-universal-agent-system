@@ -36,10 +36,11 @@ fileConfig:
   serverFileSizeLimit: 20
   avatarSizeLimit: 2
 
-# Whitelist ketat agar LibreChat hanya boleh terhubung ke Satria MCP (:8107)
+# Whitelist ketat agar LibreChat hanya boleh terhubung ke Satria MCP (:8107) dan MCP Office Server (:8017)
 mcpSettings:
   allowedDomains:
     - "127.0.0.1:8107"
+    - "127.0.0.1:8017"
 
 # Pengaturan saldo kredit B2C Ritel (1.000 kredit = $0.001 USD -> 1.000.000 kredit = $1.00 USD)
 balance:
@@ -125,7 +126,7 @@ modelSpecs:
       description: 'Penyusunan nota dinas, ringkasan eksekutif, dan telaah dokumen terstruktur.'
       showOnLanding: true
       artifacts: true
-      mcpServers: ['satria-pro']
+      mcpServers: ['satria-pro', 'mcp-office']
       conversation_starters:
         - 'Susun draf Nota Dinas laporan hasil rapat koordinasi'
         - 'Buat ringkasan eksekutif 1 halaman dari poin rapat berikut'
@@ -138,7 +139,7 @@ modelSpecs:
       description: 'Bedah draf peraturan, matriks DIM, atau ekstrak isi dokumen PDF/scan.'
       showOnLanding: true
       artifacts: true
-      mcpServers: ['satria-pro']
+      mcpServers: ['satria-pro', 'mcp-office']
       conversation_starters:
         - 'Audit struktur norma dan kewenangan pada draf peraturan berikut'
         - 'Ekstrak poin utama dan tabel dari dokumen yang saya lampirkan'
@@ -168,6 +169,7 @@ mcpServers:
     timeout: 60000
     headers:
       Authorization: 'Bearer ${SATRIA_MCP_FREE_TOKEN}'
+    requestHeaders:
       X-User-Id: '{{LIBRECHAT_USER_ID}}'
       X-User-Email: '{{LIBRECHAT_USER_EMAIL}}'
 
@@ -177,6 +179,14 @@ mcpServers:
     timeout: 90000
     headers:
       Authorization: 'Bearer ${SATRIA_MCP_PRO_TOKEN}'
+    requestHeaders:
       X-User-Id: '{{LIBRECHAT_USER_ID}}'
       X-User-Email: '{{LIBRECHAT_USER_EMAIL}}'
+
+  mcp-office:
+    type: sse
+    url: http://127.0.0.1:8017/sse
+    timeout: 60000
+    headers:
+      Authorization: 'Bearer ${OFFICE_MCP_TOKEN}'
 

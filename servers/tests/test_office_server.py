@@ -261,8 +261,88 @@ def test_mcp_initialize_and_file_download_guard():
         assert init_resp.status_code == 200
         assert init_resp.json()["result"]["serverInfo"]["name"] == "mcp-office-server"
 
+        notif_resp = client.post(
+            "/messages/",
+            json={"jsonrpc": "2.0", "method": "notifications/initialized"},
+        )
+        assert notif_resp.status_code == 202
+
+        list_resp = client.post(
+            "/messages/",
+            json={"jsonrpc": "2.0", "id": 100, "method": "tools/list", "params": {}},
+        )
+        assert list_resp.status_code == 200
+        tools = list_resp.json()["result"]["tools"]
+        assert len(tools) == 12
+        assert all(t["inputSchema"]["type"] == "object" for t in tools)
+        for tool in tools:
+            for prop in tool["inputSchema"]["properties"].values():
+                if prop.get("type") == "array":
+                    assert "items" in prop
+
         bad_dl = client.get("/files/..%2F..%2Fetc%2Fpasswd")
         assert bad_dl.status_code in (400, 404)
 
         missing_dl = client.get("/files/tidak_ada.docx")
         assert missing_dl.status_code == 404
+
+
+def test_signed_download_url_verification(monkeypatch):
+    """Menguji pembuatan dan verifikasi HMAC signed URL untuk /office-files/{filename}."""
+    from urllib.parse import parse_qs, urlparse
+    from servers.office.tools.download_signer import OUTPUT_DIR, build_signed_download_url
+
+    monkeypatch.setenv("OFFICE_DOWNLOAD_SECRET", "test-secret-key")
+    monkeypatch.setenv("OFFICE_PUBLIC_BASE_URL", "https://satria.supd2.net/office-files")
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    dummy = OUTPUT_DIR / "_test_signed_dl.docx"
+    dummy.write_bytes(b"PK\x03\x04dummy")
+    try:
+        url = build_signed_download_url(dummy, ttl_seconds=60)
+        assert url is not None and url.startswith("https://satria.supd2.net/office-files/_test_signed_dl.docx?")
+        qs = parse_qs(urlparse(url).query)
+        exp = qs["exp"][0]
+        sig = qs["sig"][0]
+
+        with TestClient(app) as client:
+            ok = client.get(f"/office-files/{dummy.name}?exp={exp}&sig={sig}")
+            assert ok.status_code == 200
+            assert ok.content == b"PK\x03\x04dummy"
+
+            no_sig = client.get(f"/office-files/{dummy.name}")
+            assert no_sig.status_code == 403
+
+            bad_sig = client.get(f"/office-files/{dummy.name}?exp={exp}&sig=deadbeef")
+            assert bad_sig.status_code == 403
+
+            expired = client.get(f"/office-files/{dummy.name}?exp=1000&sig={sig}")
+            assert expired.status_code == 403
+    finally:
+        dummy.unlink(missing_ok=True)
+
+
+def test_mcp_bearer_auth_guard(monkeypatch):
+    """Menguji penegakan Bearer token pada /messages/ saat OFFICE_MCP_TOKEN aktif."""
+    monkeypatch.setenv("OFFICE_MCP_TOKEN", "unit-test-bearer-token")
+    with TestClient(app) as client:
+        unauth = client.post(
+            "/messages/",
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+        )
+        assert unauth.status_code == 401
+
+        wrong = client.post(
+            "/messages/",
+            headers={"Authorization": "Bearer wrong-token"},
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+        )
+        assert wrong.status_code == 401
+
+        ok = client.post(
+            "/messages/",
+            headers={"Authorization": "Bearer unit-test-bearer-token"},
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+        )
+        assert ok.status_code == 200
+        assert len(ok.json()["result"]["tools"]) == 12
