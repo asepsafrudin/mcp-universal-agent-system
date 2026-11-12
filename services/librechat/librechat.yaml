@@ -21,6 +21,9 @@ interface:
 
 # Batasan unggah dokumen yang aman untuk analisis naskah hukum & ekstraksi OCR
 fileConfig:
+  defaultLLMDeliveryPath:
+    overrides:
+      'application/pdf': 'text'
   endpoints:
     default:
       fileLimit: 5
