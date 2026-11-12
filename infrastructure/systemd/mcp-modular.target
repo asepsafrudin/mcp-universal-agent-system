@@ -1,7 +1,7 @@
 [Unit]
 Description=Modular MCP Servers (grouping target)
 Documentation=file:///home/aseps/MCP/servers/README.md
-Wants=mcp-core-server.service mcp-knowledge-server.service mcp-memory-server.service mcp-skills-server.service mcp-bridge-server.service mcp-document-server.service mcp-decision-server.service mcp-orchestrator-server.service
+Wants=mcp-core-server.service mcp-knowledge-server.service mcp-memory-server.service mcp-skills-server.service mcp-bridge-server.service mcp-document-server.service mcp-office-server.service mcp-decision-server.service mcp-orchestrator-server.service
 
 [Install]
 WantedBy=multi-user.target

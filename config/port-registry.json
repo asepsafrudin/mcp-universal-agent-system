@@ -218,6 +218,14 @@
       "deprecated": true
     },
     {
+      "port": 8017,
+      "protocol": "tcp",
+      "service": "mcp-office-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/office",
+      "description": "Modular MCP Office & Naskah Dinas Server (DOCX/XLSX/PDF primitives & Kaskade Naskah Dinas Bangda)"
+    },
+    {
       "port": 8022,
       "protocol": "tcp",
       "service": "antigravity-ssh",

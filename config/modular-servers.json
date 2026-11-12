@@ -100,6 +100,18 @@
       "depends_on": ["decision"],
       "start_order": 50,
       "description": "Multi-server task execution with retry and fallback (fail-fast)"
+    },
+    {
+      "id": "office",
+      "service": "mcp-office-server",
+      "port": 8017,
+      "module": "servers.office.main",
+      "path": "servers/office",
+      "log": "logs/mcp-office-server.log",
+      "expected_tools": 9,
+      "depends_on": [],
+      "start_order": 30,
+      "description": "Office administration primitives (DOCX/XLSX/PDF) and Bangda Naskah Dinas cascade generator"
     }
   ]
 }
