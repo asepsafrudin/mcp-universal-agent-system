@@ -249,3 +249,20 @@ def test_reference_lookup_tools():
         kode_data = r_kode.json()["data"]
         assert kode_data["count"] >= 1
         assert kode_data["matches"][0]["kode"] == "400.5.2"
+
+
+def test_mcp_initialize_and_file_download_guard():
+    """Menguji handshake MCP initialize serta guard endpoint unduhan /files/{filename}."""
+    with TestClient(app) as client:
+        init_resp = client.post(
+            "/messages/",
+            json={"jsonrpc": "2.0", "id": 99, "method": "initialize", "params": {}},
+        )
+        assert init_resp.status_code == 200
+        assert init_resp.json()["result"]["serverInfo"]["name"] == "mcp-office-server"
+
+        bad_dl = client.get("/files/..%2F..%2Fetc%2Fpasswd")
+        assert bad_dl.status_code in (400, 404)
+
+        missing_dl = client.get("/files/tidak_ada.docx")
+        assert missing_dl.status_code == 404
