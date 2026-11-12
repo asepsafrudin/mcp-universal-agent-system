@@ -23,6 +23,7 @@ services:
       PORT: 3080
       MONGO_URI: mongodb://127.0.0.1:27017/librechat_app
       CONFIG_PATH: /app/librechat.yaml
+      CUSTOM_FOOTER: "Satria AI — Belum punya API Key atau butuh tambahan saldo kredit? Kunjungi [Pusat Transaksi & Billing](https://satria.supd2.net/billing)"
     volumes:
       - ./librechat.yaml:/app/librechat.yaml:ro
       - ../../storage/librechat/images:/app/client/public/images

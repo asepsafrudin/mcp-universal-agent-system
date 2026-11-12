@@ -3,12 +3,38 @@ cache: true
 
 # Tautan eksplisit ke pusat transaksi/billing & kebijakan (terlihat di halaman depan & workspace)
 interface:
+  customWelcome: 'Selamat datang di **Satria AI** — Asisten Riset Regulasi, Penyusun Naskah Dinas, dan Visualisasi Hukum. Pilih mode cepat di bawah atau mulai percakapan langsung.'
   privacyPolicy:
     externalUrl: 'https://satria.supd2.net/billing#privasi'
     openNewTab: true
   termsOfService:
     externalUrl: 'https://satria.supd2.net/billing#ketentuan'
     openNewTab: true
+  agents: false
+  prompts: true
+  presets: false
+  memories: false
+  bookmarks: true
+  multiConvo: false
+  parameters: false
+  temporaryChatRetention: 24
+
+# Batasan unggah dokumen yang aman untuk analisis naskah hukum & ekstraksi OCR
+fileConfig:
+  endpoints:
+    default:
+      fileLimit: 5
+      fileSizeLimit: 15
+      totalSizeLimit: 30
+      supportedMimeTypes:
+        - '^application/pdf$'
+        - '^application/vnd\.openxmlformats-officedocument\.wordprocessingml\.document$'
+        - '^text/plain$'
+        - '^text/markdown$'
+        - '^text/csv$'
+        - '^image/(png|jpeg|webp)$'
+  serverFileSizeLimit: 20
+  avatarSizeLimit: 2
 
 # Whitelist ketat agar LibreChat hanya boleh terhubung ke Satria MCP (:8107)
 mcpSettings:
@@ -25,8 +51,15 @@ balance:
   refillAmount: 0
 
 registration:
-  socialLogins: []
+  socialLogins: ['google']
   allowedDomains: []
+
+# Proteksi anti-bot Cloudflare Turnstile pada halaman login & registrasi
+turnstile:
+  siteKey: '0x4AAAAAAF-KYgf_mGvt4d9O'
+  options:
+    language: 'id'
+    size: 'normal'
 
 endpoints:
   custom:
@@ -45,15 +78,87 @@ endpoints:
       models:
         default: ['gpt-4o-mini', 'gpt-4o']
         fetch: false
+      titleConvo: true
       modelDisplayLabel: 'BYOK OpenAI'
 
     - name: 'Gemini (BYOK)'
       apiKey: 'user_provided'
       baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/'
       models:
-        default: ['gemini-2.5-flash', 'gemini-2.5-pro']
+        default:
+          - 'gemini-2.5-flash'
+          - 'gemini-2.5-flash-lite'
+          - 'gemini-2.5-pro'
+          - 'gemini-flash-latest'
+          - 'gemini-pro-latest'
+          - 'gemini-3-flash-preview'
+          - 'gemini-3.1-flash-lite'
+          - 'gemini-3.1-pro-preview'
         fetch: false
+      titleConvo: true
       modelDisplayLabel: 'BYOK Gemini'
+
+# Preset cepat di layar awal (mirip quick-action + panel Artifacts live)
+modelSpecs:
+  enforce: false
+  prioritize: true
+  addedEndpoints:
+    - 'Groq Cloud'
+    - 'OpenAI (BYOK)'
+    - 'Gemini (BYOK)'
+  list:
+    - name: 'satria-riset'
+      label: 'Riset Regulasi'
+      description: 'Analisis produk hukum, harmonisasi peraturan, dan penelusuran dasar hukum.'
+      showOnLanding: true
+      artifacts: true
+      mcpServers: ['satria-pro']
+      conversation_starters:
+        - 'Bandingkan kewenangan daerah pada UU No. 23 Tahun 2014 dan sektor terkait'
+        - 'Buatkan matriks analisis regulasi dalam format tabel terstruktur'
+      preset:
+        endpoint: 'Groq Cloud'
+        model: 'openai/gpt-oss-120b'
+        promptPrefix: 'Anda adalah asisten riset regulasi Indonesia. Jawab terstruktur dalam Bahasa Indonesia dengan dasar hukum yang jelas.'
+    - name: 'satria-naskah'
+      label: 'Draft Naskah'
+      description: 'Penyusunan nota dinas, ringkasan eksekutif, dan telaah dokumen terstruktur.'
+      showOnLanding: true
+      artifacts: true
+      mcpServers: ['satria-pro']
+      conversation_starters:
+        - 'Susun draf Nota Dinas laporan hasil rapat koordinasi'
+        - 'Buat ringkasan eksekutif 1 halaman dari poin rapat berikut'
+      preset:
+        endpoint: 'Groq Cloud'
+        model: 'openai/gpt-oss-120b'
+        promptPrefix: 'Anda adalah asisten penyusun naskah dinas dan dokumen hukum Bahasa Indonesia yang rapi, formal, dan siap pakai.'
+    - name: 'satria-audit'
+      label: 'Audit & Ekstraksi'
+      description: 'Bedah draf peraturan, matriks DIM, atau ekstrak isi dokumen PDF/scan.'
+      showOnLanding: true
+      artifacts: true
+      mcpServers: ['satria-pro']
+      conversation_starters:
+        - 'Audit struktur norma dan kewenangan pada draf peraturan berikut'
+        - 'Ekstrak poin utama dan tabel dari dokumen yang saya lampirkan'
+      preset:
+        endpoint: 'Groq Cloud'
+        model: 'openai/gpt-oss-120b'
+        promptPrefix: 'Anda adalah auditor regulasi dan analis dokumen Indonesia. Sajikan temuan secara sistematis, terstruktur, dan siap ditindaklanjuti.'
+    - name: 'satria-build'
+      label: 'Build & Diagram'
+      description: 'Buat diagram Mermaid, HTML interaktif, dan visualisasi dengan preview Artifacts.'
+      showOnLanding: true
+      artifacts: true
+      mcpServers: ['satria-pro']
+      conversation_starters:
+        - 'Buatkan flowchart alur layanan perizinan menggunakan Mermaid'
+        - 'Buatkan halaman HTML interaktif kalkulator simulasi anggaran'
+      preset:
+        endpoint: 'Groq Cloud'
+        model: 'openai/gpt-oss-120b'
+        promptPrefix: 'Hasilkan kode HTML, SVG, atau diagram Mermaid yang bersih dan siap dirender langsung di panel Artifacts. Untuk diagram Mermaid: buat ringkas agar tidak terpotong, selalu tutup semua tanda kutip "..." dan blok subgraph ... end, hindari tag <br> tidak standar, dan gunakan sintaks flowchart TD/LR yang valid.'
 
 # Koneksi ke Satria MCP Facade Server (:8107) — meneruskan identitas user per-sesi
 mcpServers:
