@@ -60,6 +60,7 @@ Membungkus `core/mcp-unified/tools/office/` secara non-blocking (`asyncio.to_thr
 - **MCP SSE & JSON-RPC:** `GET /sse`, `POST /messages/` (`initialize`, `tools/list` dengan `inputSchema` JSON Schema, `tools/call`; mendukung Bearer token `OFFICE_MCP_TOKEN`)
 - **Unduhan Berkas (`.docx`/`.pdf`):** `GET /files/{filename}` & `GET /office-files/{filename}` (verifikasi HMAC `?exp=...&sig=...` saat `OFFICE_DOWNLOAD_SECRET` aktif; di-route melalui Cloudflare Tunnel `https://satria.supd2.net/office-files/`)
 - **Integrasi LibreChat:** terdaftar sebagai `mcp-office` di `services/librechat/librechat.yaml` (aktif pada preset `satria-naskah` dan `satria-audit`)
+- **Integrasi Antigravity IDE (Gemini Agentic):** terdaftar sebagai `mcp-office-server` di `~/.gemini/config/mcp_config.json` via launcher Stdio `scripts/run_mcp_office_stdio.py` (`servers/office/stdio_server.py`)
 - **Systemd Unit:** user service aktif `~/.config/systemd/user/mcp-office-server.service` (bind `127.0.0.1:8017`, memuat `config/env/.env.office`) & template `infrastructure/systemd/mcp-office-server.service`
 - **Docker Compose:** service `office` (`8017:8017`) pada `deployments/modular-mcp/docker-compose.yml`
 - **Tes:** `pytest servers/tests/test_office_server.py servers/tests/test_modular_manifest.py`

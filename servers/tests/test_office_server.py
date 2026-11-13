@@ -348,3 +348,58 @@ def test_mcp_bearer_auth_guard(monkeypatch):
         )
         assert ok.status_code == 200
         assert len(ok.json()["result"]["tools"]) == 12
+
+
+def test_office_stdio_runner():
+    """Menguji subprocess stdio runner (scripts/run_mcp_office_stdio.py) untuk integrasi Antigravity."""
+    import json
+    import subprocess
+    import sys
+
+    script_path = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "run_mcp_office_stdio.py"
+    assert script_path.is_file()
+
+    proc = subprocess.Popen(
+        [sys.executable, str(script_path)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        # Handshake initialize
+        init_req = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {},
+                "clientInfo": {"name": "test-antigravity", "version": "1.0"},
+            },
+        }
+        proc.stdin.write(json.dumps(init_req) + "\n")
+        proc.stdin.flush()
+        init_raw = proc.stdout.readline()
+        assert init_raw, "Tidak ada balasan initialize dari stdio runner"
+        init_resp = json.loads(init_raw)
+        assert init_resp.get("result", {}).get("serverInfo", {}).get("name") == "mcp-office-server"
+
+        # List tools
+        tools_req = {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/list",
+            "params": {},
+        }
+        proc.stdin.write(json.dumps(tools_req) + "\n")
+        proc.stdin.flush()
+        tools_raw = proc.stdout.readline()
+        assert tools_raw, "Tidak ada balasan tools/list dari stdio runner"
+        tools_resp = json.loads(tools_raw)
+        tool_names = {t["name"] for t in tools_resp.get("result", {}).get("tools", [])}
+        assert tool_names == EXPECTED_OFFICE_TOOLS
+    finally:
+        proc.terminate()
+        proc.wait(timeout=5)
+
