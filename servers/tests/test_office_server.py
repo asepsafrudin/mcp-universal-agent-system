@@ -23,6 +23,10 @@ EXPECTED_OFFICE_TOOLS = {
     "generate_surat_dinas",
     "lookup_struktur_bangda",
     "lookup_kode_klasifikasi_surat",
+    "allocate_nomor_puu",
+    "query_register_puu",
+    "preview_nota_dinas_markdown",
+    "lookup_taksonomi_nota_dinas",
 }
 
 
@@ -38,20 +42,25 @@ def test_health_and_tools_discovery():
 
         tools_resp = client.get("/tools")
         assert tools_resp.status_code == 200
-        assert tools_resp.json()["count"] == 12
+        assert tools_resp.json()["count"] == len(EXPECTED_OFFICE_TOOLS)
 
 
 def test_redaksional_validator_catches_violations():
-    """Validator harus menolak sapaan, kalimat dalam kurung, dan pola Judul: Isi."""
+    """Validator harus menolak sapaan, kalimat dalam kurung, pola Judul: Isi, istilah asing, dan frasa mendikte."""
     violations = check_redaksional(
-        hal="Penyampaian Konsep (Draft)",
+        hal="Penyampaian Konsep (Draft) Terkait Core Business",
         opening="Dengan hormat kami sampaikan kepada Bapak Sekretaris Ditjen.",
-        points=["Kewenangan: Penerbitan surat edaran ini sesuai aturan."],
+        points=[
+            "Kewenangan: Penerbitan surat edaran ini sesuai aturan.",
+            "Disarankan kepada Sekretaris Direktorat Jenderal untuk menandatangani naskah.",
+        ],
     )
-    assert len(violations) == 3
+    assert len(violations) == 5
     assert any("kurung" in v for v in violations)
+    assert any("bahasa asing" in v for v in violations)
     assert any("sapaan" in v for v in violations)
     assert any("Judul: Penjelasan" in v for v in violations)
+    assert any("mendikte" in v for v in violations)
 
     clean = check_redaksional(
         hal="Penyampaian Hasil Pencermatan Draf Surat Edaran Menteri Dalam Negeri",
@@ -275,7 +284,7 @@ def test_mcp_initialize_and_file_download_guard():
         )
         assert list_resp.status_code == 200
         tools = list_resp.json()["result"]["tools"]
-        assert len(tools) == 12
+        assert len(tools) == len(EXPECTED_OFFICE_TOOLS)
         assert all(t["inputSchema"]["type"] == "object" for t in tools)
         for tool in tools:
             for prop in tool["inputSchema"]["properties"].values():
@@ -347,7 +356,7 @@ def test_mcp_bearer_auth_guard(monkeypatch):
             json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
         )
         assert ok.status_code == 200
-        assert len(ok.json()["result"]["tools"]) == 12
+        assert len(ok.json()["result"]["tools"]) == len(EXPECTED_OFFICE_TOOLS)
 
 
 def test_office_stdio_runner():
@@ -402,4 +411,74 @@ def test_office_stdio_runner():
     finally:
         proc.terminate()
         proc.wait(timeout=5)
+
+
+def test_preview_nota_dinas_markdown():
+    """Menguji tool preview_nota_dinas_markdown beserta linting dan opsi alternatif."""
+    with TestClient(app) as client:
+        resp = client.post(
+            "/tools/call",
+            json={
+                "tool": "preview_nota_dinas_markdown",
+                "payload": {
+                    "tier": 1,
+                    "hal": "Penyampaian Hasil Pengkajian Rancangan Regulasi",
+                    "opening": "Menindaklanjuti disposisi Sekretaris Direktorat Jenderal, bersama ini dilaporkan hal-hal sebagai berikut:",
+                    "points": [
+                        "Substansi Perundang-Undangan telah melakukan pencermatan teknis perumusan regulasi.",
+                        "Kajian hukum menunjukkan materi muatan telah selaras dengan ketentuan peraturan perundang-undangan."
+                    ],
+                    "closing_request": "Sehubungan dengan hal tersebut, bersama ini disampaikan naskah akhir untuk mohon perkenan tanda tangan.",
+                    "closing": "Demikian disampaikan, mohon arahan Sekretaris Direktorat Jenderal lebih lanjut.",
+                }
+            }
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["success"] is True
+        result = data["data"]
+        assert result["valid"] is True
+        assert "# NOTA DINAS (PRATINJAU DRAF TIER 1)" in result["markdown_preview"]
+        assert "options" in result
+
+
+def test_lookup_taksonomi_nota_dinas():
+    """Menguji lookup taksonomi resmi, kode klasifikasi, formula pembuka, dan pantangan redaksional."""
+    with TestClient(app) as client:
+        # 1. Lookup kategori sk_kpa dengan filter tier 1
+        resp = client.post(
+            "/tools/call",
+            json={
+                "tool": "lookup_taksonomi_nota_dinas",
+                "payload": {"kategori": "sk_kpa", "tier": "tier1"},
+            },
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["success"] is True
+        res = data["data"]
+        assert res["status"] == "success"
+        assert res["jumlah_klaster_ditemukan"] >= 1
+        assert "sk_kpa" in res["klaster_taksonomi"]
+        sk_info = res["klaster_taksonomi"]["sk_kpa"]
+        assert sk_info["kode_klasifikasi"] == "100.4.3"
+        assert "format_nomor_fokus" in sk_info
+        assert "100.4.3" in sk_info["format_nomor_fokus"]
+        assert "pantangan_redaksional" in res
+        assert "checklist_7_gerbang" in res
+        assert len(res["checklist_7_gerbang"]) == 7
+
+        # 2. Lookup semua klaster tanpa filter
+        resp_all = client.post(
+            "/tools/call",
+            json={
+                "tool": "lookup_taksonomi_nota_dinas",
+                "payload": {},
+            },
+        )
+        assert resp_all.status_code == 200
+        data_all = resp_all.json()
+        assert data_all["data"]["jumlah_klaster_ditemukan"] >= 5
+
+
 

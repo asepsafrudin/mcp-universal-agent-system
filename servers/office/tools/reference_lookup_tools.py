@@ -14,36 +14,87 @@ from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, re
 
 _ROOT = pathlib.Path(__file__).resolve().parents[3]
 _STRUKTUR_PATH = _ROOT / "storage" / "admin_data" / "struktur_organisasi" / "master_struktur_bangda_2025.json"
+_KODEFIKASI_PATH = _ROOT / "storage" / "admin_data" / "kodefikasi" / "kodefikasi_arsip_full.json"
+_FALLBACK_KODEFIKASI_PATH = _ROOT / "workspace" / "korespondensi-server" / "storage" / "data" / "kodefikasi_arsip_full.json"
+_TAKSONOMI_PATH = _ROOT / "storage" / "admin_data" / "taksonomi" / "taksonomi_nota_dinas_bangda.json"
 
-# Kode klasifikasi arsip Permendagri 83/2022 yang lazim digunakan di Ditjen Bina Bangda
-_KLASIFIKASI_BANGDA: List[Dict[str, str]] = [
+# Master kode klasifikasi arsip Permendagri 83/2022 prioritas Ditjen Bina Bangda
+_KLASIFIKASI_BANGDA_PRIORITAS: List[Dict[str, str]] = [
     {
-        "kode": "100.4.4.1",
-        "uraian": "Penyusunan dan Pencermatan Produk Hukum / Perundang-undangan (PUU)",
-        "format_nd_puu": "100.4.4.1/        /PUU",
-        "format_surat_bangda": "100.4.4.1/        /Bangda",
+        "kode": "100.4.3",
+        "uraian": "Peraturan/Keputusan Menteri, termasuk rancangan awal sampai dengan rancangan akhir dan telaah hukum.",
+        "format_nd_puu": "100.4.3/        /PUU",
+        "format_nd_sesditjen": "100.4.3/        /Set/Bangda",
+        "format_surat_bangda": "100.4.3/        /Bangda",
     },
     {
         "kode": "100.4.2",
-        "uraian": "Produk Hukum Daerah / Harmonisasi / Inventarisasi Produk Hukum",
+        "uraian": "Rancangan Peraturan Perundang-undangan (RUU, RPP, RPerpres, Ranperda)",
         "format_nd_sesditjen": "100.4.2/        /Set/Bangda",
         "format_surat_bangda": "100.4.2/        /Bangda",
     },
     {
         "kode": "100.4.2.1",
-        "uraian": "Panitia Kerja Pemerintah / Rancangan Undang-Undang (RUU)",
+        "uraian": "Rancangan Undang-undang atau Peraturan Pemerintah Pengganti Undang-undang (RUU/Perppu)",
+        "format_nd_puu": "100.4.2.1/        /PUU",
+        "format_nd_sesditjen": "100.4.2.1/        /Set/Bangda",
         "format_surat_bangda": "100.4.2.1/        /Bangda",
     },
     {
+        "kode": "100.4.2.2",
+        "uraian": "Rancangan Peraturan Pemerintah (RPP), termasuk naskah akademik dan telaah hukum",
+        "format_nd_puu": "100.4.2.2/        /PUU",
+        "format_nd_sesditjen": "100.4.2.2/        /Set/Bangda",
+        "format_surat_bangda": "100.4.2.2/        /Bangda",
+    },
+    {
         "kode": "100.4.2.3",
-        "uraian": "Panitia Antar-Kementerian (PAK) / Rancangan Peraturan Presiden (RPerpres)",
+        "uraian": "Rancangan Peraturan/Keputusan/Instruksi Presiden (RPerpres/RKeppres/RInpres)",
+        "format_nd_puu": "100.4.2.3/        /PUU",
+        "format_nd_sesditjen": "100.4.2.3/        /Set/Bangda",
         "format_surat_bangda": "100.4.2.3/        /Bangda",
     },
     {
-        "kode": "100.4.3",
-        "uraian": "Keputusan Menteri / Masukan Penyusunan Peraturan Menteri",
-        "format_nd_sesditjen": "100.4.3/        /Set/Bangda",
-        "format_surat_bangda": "100.4.3/        /Bangda",
+        "kode": "100.4.2.4",
+        "uraian": "Rancangan Peraturan Daerah (Ranperda / Rapergub / Raperbup), termasuk evaluasi dokumen",
+        "format_nd_puu": "100.4.2.4/        /PUU",
+        "format_nd_sesditjen": "100.4.2.4/        /Set/Bangda",
+        "format_surat_bangda": "100.4.2.4/        /Bangda",
+    },
+    {
+        "kode": "100.4.4.1",
+        "uraian": "Instruksi/Surat Edaran Menteri (Inmen / SE Menteri)",
+        "format_nd_puu": "100.4.4.1/        /PUU",
+        "format_nd_sesditjen": "100.4.4.1/        /Set/Bangda",
+        "format_surat_bangda": "100.4.4.1/        /Bangda",
+    },
+    {
+        "kode": "100.4.4.2",
+        "uraian": "Instruksi/Surat Edaran Setingkat Eselon I dan II",
+        "format_nd_puu": "100.4.4.2/        /PUU",
+        "format_nd_sesditjen": "100.4.4.2/        /Set/Bangda",
+        "format_surat_bangda": "100.4.4.2/        /Bangda",
+    },
+    {
+        "kode": "100.4.6",
+        "uraian": "Standar/Pedoman/Prosedur Kerja/Juklak/Juknis Nasional/Instansional",
+        "format_nd_puu": "100.4.6/        /PUU",
+        "format_nd_sesditjen": "100.4.6/        /Set/Bangda",
+        "format_surat_bangda": "100.4.6/        /Bangda",
+    },
+    {
+        "kode": "100.4.7.1",
+        "uraian": "Nota Kesepahaman / MoU / Perjanjian Kerjasama (PKS) Dalam Negeri",
+        "format_nd_puu": "100.4.7.1/        /PUU",
+        "format_nd_sesditjen": "100.4.7.1/        /Set/Bangda",
+        "format_surat_bangda": "100.4.7.1/        /Bangda",
+    },
+    {
+        "kode": "000.1.5",
+        "uraian": "Rapat Pimpinan antara lain: Notula / Risalah Rapat / Laporan Rapat",
+        "format_nd_puu": "000.1.5/        /PUU",
+        "format_nd_sesditjen": "000.1.5/        /Set/Bangda",
+        "format_surat_bangda": "000.1.5/        /Bangda",
     },
     {
         "kode": "400.5.2",
@@ -95,20 +146,78 @@ def _search_struktur_sync(query: str) -> Dict[str, Any]:
     }
 
 
+_CACHED_FULL_KODEFIKASI: List[Dict[str, str]] = []
+
+
+def _load_full_kodefikasi() -> List[Dict[str, str]]:
+    global _CACHED_FULL_KODEFIKASI
+    if _CACHED_FULL_KODEFIKASI:
+        return _CACHED_FULL_KODEFIKASI
+
+    target_path = _KODEFIKASI_PATH if _KODEFIKASI_PATH.is_file() else _FALLBACK_KODEFIKASI_PATH
+    if not target_path.is_file():
+        _CACHED_FULL_KODEFIKASI = _KLASIFIKASI_BANGDA_PRIORITAS
+        return _CACHED_FULL_KODEFIKASI
+
+    try:
+        raw_data = json.loads(target_path.read_text(encoding="utf-8"))
+        flattened: List[Dict[str, str]] = []
+
+        def walk(node: Dict[str, Any]):
+            code = node.get("full_code") or node.get("code") or ""
+            desc = node.get("description") or node.get("uraian") or ""
+            if code and desc:
+                flattened.append({
+                    "kode": str(code),
+                    "uraian": str(desc),
+                    "format_nd_puu": f"{code}/        /PUU",
+                    "format_nd_sesditjen": f"{code}/        /Set/Bangda",
+                    "format_surat_bangda": f"{code}/        /Bangda",
+                })
+            for child in node.get("children", []):
+                walk(child)
+
+        if isinstance(raw_data, list):
+            for item in raw_data:
+                walk(item)
+        elif isinstance(raw_data, dict):
+            walk(raw_data)
+
+        _CACHED_FULL_KODEFIKASI = flattened if flattened else _KLASIFIKASI_BANGDA_PRIORITAS
+    except Exception:
+        _CACHED_FULL_KODEFIKASI = _KLASIFIKASI_BANGDA_PRIORITAS
+
+    return _CACHED_FULL_KODEFIKASI
+
+
 def _search_klasifikasi_sync(query: str) -> Dict[str, Any]:
     q = query.strip().lower()
+    full_list = _load_full_kodefikasi()
+
     if not q:
-        matches = _KLASIFIKASI_BANGDA
+        # Default kembalikan master prioritas Bangda
+        matches = _KLASIFIKASI_BANGDA_PRIORITAS
     else:
-        matches = [
-            item
-            for item in _KLASIFIKASI_BANGDA
-            if q in item["kode"].lower() or q in item["uraian"].lower()
-        ]
+        # Cari dulu di daftar prioritas
+        seen_codes = set()
+        matches = []
+
+        for item in _KLASIFIKASI_BANGDA_PRIORITAS:
+            if q in item["kode"].lower() or q in item["uraian"].lower():
+                matches.append(item)
+                seen_codes.add(item["kode"])
+
+        # Lengkapi dari database penuh
+        for item in full_list:
+            if item["kode"] not in seen_codes:
+                if q in item["kode"].lower() or q in item["uraian"].lower():
+                    matches.append(item)
+                    seen_codes.add(item["kode"])
+
     return {
-        "rujukan": "Permendagri Nomor 83 Tahun 2022 & Korpus Srikandi Ditjen Bina Bangda",
+        "rujukan": "Permendagri Nomor 83 Tahun 2022 (Database Otoritatif Kemendagri & Bangda)",
         "count": len(matches),
-        "matches": matches,
+        "matches": matches[:30],  # Batasi agar tidak overflow
     }
 
 
@@ -164,4 +273,109 @@ class LookupKodeKlasifikasiSuratTool(BaseTool):
         query = str(payload.get("query", ""))
         data = await asyncio.to_thread(_search_klasifikasi_sync, query)
         return ToolResult.success(data)
+
+
+def _load_taksonomi_raw() -> Dict[str, Any]:
+    if _TAKSONOMI_PATH.exists():
+        try:
+            with open(_TAKSONOMI_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+
+def _lookup_taksonomi_sync(kategori: str = "", tier: str = "") -> Dict[str, Any]:
+    raw_data = _load_taksonomi_raw()
+    klaster_map = raw_data.get("klaster_taksonomi", {})
+    pantangan = raw_data.get("pantangan_redaksional", {})
+    checklist = raw_data.get("checklist_7_gerbang", [])
+
+    kategori_clean = (kategori or "").strip().lower()
+    tier_clean = (tier or "").strip().lower().replace("-", "").replace("_", "")
+
+    # Filter klaster
+    matched_klaster = {}
+    if not kategori_clean or kategori_clean in ("all", "semua"):
+        matched_klaster = klaster_map
+    else:
+        for k, v in klaster_map.items():
+            if kategori_clean in k.lower() or kategori_clean in v.get("nama", "").lower() or kategori_clean in v.get("kode_klasifikasi", ""):
+                matched_klaster[k] = v
+
+    # Jika spesifik tier diminta, saring output pembuka/penutup agar fokus
+    if tier_clean in ("tier1", "tier2", "tier3", "1", "2", "3"):
+        t_key = f"tier{tier_clean[-1]}"
+        filtered_klaster = {}
+        for k, v in matched_klaster.items():
+            item = dict(v)
+            if "format_nomor" in item and isinstance(item["format_nomor"], dict):
+                item["format_nomor_fokus"] = item["format_nomor"].get(t_key)
+            if "formula_pembuka" in item and isinstance(item["formula_pembuka"], dict):
+                item["formula_pembuka_fokus"] = item["formula_pembuka"].get(t_key)
+            if "formula_penutup_aksi" in item and isinstance(item["formula_penutup_aksi"], dict):
+                item["formula_penutup_aksi_fokus"] = item["formula_penutup_aksi"].get(t_key)
+            filtered_klaster[k] = item
+        matched_klaster = filtered_klaster
+
+    return {
+        "status": "success",
+        "rujukan": "Taksonomi Redaksional & Formula Naskah Dinas Ditjen Bina Pembangunan Daerah (Permendagri 1/2023 & 83/2022)",
+        "parameter_filter": {
+            "kategori": kategori_clean or "semua",
+            "tier": tier_clean or "semua",
+        },
+        "jumlah_klaster_ditemukan": len(matched_klaster),
+        "klaster_taksonomi": matched_klaster,
+        "pantangan_redaksional": pantangan,
+        "checklist_7_gerbang": checklist,
+        "petunjuk_penggunaan_agent": (
+            "Gunakan formula_pembuka dan formula_penutup_aksi sesuai tier tujuan. "
+            "Patuhi sekuens_batang_tubuh butir a s.d. d secara bertingkat. "
+            "Pastikan pantangan_redaksional ditaati sepenuhnya sebelum menyajikan preview_nota_dinas_markdown."
+        ),
+    }
+
+
+@register_tool
+class LookupTaksonomiNotaDinasTool(BaseTool):
+    """Mengambil rumus taksonomi redaksional, formula kalimat, kode klasifikasi, dan checklist kualitas Naskah Dinas Bangda."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="lookup_taksonomi_nota_dinas",
+            description=(
+                "Mengambil rumus taksonomi resmi penyusunan Nota Dinas Ditjen Bina Bangda berbasis Permendagri 1/2023 & 83/2022. "
+                "Menghasilkan kode klasifikasi otomatis, formula paragraf pembuka (F_buka), urutan sekuens butir analisis (a-d), "
+                "formula permohonan aksi penutup (F_tutup), pantangan bahasa dapur internal/kata asing, serta checklist 7-gerbang kualitas."
+            ),
+            returns="Objek JSON taksonomi redaksional dan formula naskah dinas",
+            parameters=[
+                ToolParameter(
+                    name="kategori",
+                    type="string",
+                    description=(
+                        "Kategori naskah dinas atau kata kunci substansi: 'sk_kpa', 'ranperda', 'ruu_rpp_perpres', "
+                        "'laporan_rapat', 'surat_edaran', 'pedoman_juknis'. Kosongkan atau isi 'all' untuk semua klaster."
+                    ),
+                    required=False,
+                    default="",
+                ),
+                ToolParameter(
+                    name="tier",
+                    type="string",
+                    description="Tingkatan hirarki naskah: 'tier1' (PUU -> Sesditjen), 'tier2' (Sesditjen -> Dirjen), atau 'tier3' (Dirjen -> Sekjen/Menteri). Kosongkan untuk semua tier.",
+                    required=False,
+                    default="",
+                ),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        kategori = str(payload.get("kategori", ""))
+        tier = str(payload.get("tier", ""))
+        data = await asyncio.to_thread(_lookup_taksonomi_sync, kategori, tier)
+        return ToolResult.success(data)
+
 

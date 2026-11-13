@@ -52,10 +52,13 @@ from servers.office.main import TOOL_MODULES, _tool_to_mcp_schema  # noqa: E402
 
 INSTRUCTIONS = (
     "SOP mcp-office-server (Ditjen Bina Pembangunan Daerah): "
-    "1) Gunakan lookup_struktur_bangda dan lookup_kode_klasifikasi_surat untuk memastikan nama jabatan, unit, dan nomor klasifikasi resmi. "
-    "2) Gunakan compose_naskah_dinas_skeleton lalu validasi teks dengan validate_naskah_dinas_text sebelum memanggil generate_nota_dinas (Tier 1/2) atau generate_surat_dinas (Tier 3). "
-    "3) Aturan redaksional wajib: dilarang memakai sapaan Bapak/Ibu/Saudara, dilarang memakai tanda kurung (...) dalam butir isi, hindari pola 'Judul: Penjelasan' di awal butir bernomor, dan cegah duplikasi substansi lintas-tier. "
-    "4) Simpan output ke /home/aseps/MCP/storage/naskah_dinas_output/<nama_file>.docx agar server menghasilkan download_url (dan pdf_download_url bila export_pdf=true), lalu selalu sertakan tautan unduhan tersebut dalam jawaban ke pengguna."
+    "1) Gunakan lookup_taksonomi_nota_dinas untuk mendapatkan rumus redaksional baku, sekuens butir a-d, kode klasifikasi otomatis, dan checklist 7-gerbang kualitas sebelum menyusun naskah. "
+    "2) Gunakan lookup_struktur_bangda dan lookup_kode_klasifikasi_surat untuk memastikan nama jabatan, unit, dan nomor klasifikasi resmi. "
+    "3) Gunakan allocate_nomor_puu untuk mengalokasikan nomor register digital resmi (Blok 501+) dan mencegah nomor ganda dengan register manual. "
+    "4) WAJIB PRA-CETAK MARKDOWN: DILARANG langsung mencetak ke generate_nota_dinas tanpa persetujuan pengguna. Gunakan preview_nota_dinas_markdown untuk menyajikan pratinjau teks lengkap dalam format Markdown di chat/editor. "
+    "5) INTERAKTIF PILIHAN PARAGRAF: Jika agen kurang yakin terhadap formulasi kalimat, tawarkan pilihan variasi redaksional (Opsi A / Opsi B) pada butir telaah atau pembuka kepada pengguna. "
+    "6) Aturan redaksional wajib: dilarang memakai sapaan Bapak/Ibu/Saudara, dilarang memakai tanda kurung (...) dalam butir isi, hindari pola 'Judul: Penjelasan' di awal butir bernomor, dan cegah duplikasi substansi lintas-tier. "
+    "7) Setelah disetujui, panggil generate_nota_dinas (Tier 1/2) atau generate_surat_dinas (Tier 3) dengan simpan ke /home/aseps/MCP/storage/naskah_dinas_output/<nama_file>.docx."
 )
 
 server = Server("mcp-office-server", instructions=INSTRUCTIONS)
