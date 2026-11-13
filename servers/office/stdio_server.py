@@ -52,7 +52,7 @@ from servers.office.main import TOOL_MODULES, _tool_to_mcp_schema  # noqa: E402
 
 INSTRUCTIONS = (
     "SOP mcp-office-server (Ditjen Bina Pembangunan Daerah): "
-    "1) Gunakan lookup_taksonomi_nota_dinas untuk mendapatkan rumus redaksional baku, sekuens butir a-d, kode klasifikasi otomatis, dan checklist 7-gerbang kualitas sebelum menyusun naskah. "
+    "1) Gunakan query_preseden_naskah_dinas dan lookup_taksonomi_nota_dinas untuk memeriksa contoh naskah dinas masa lalu, aturan emas terpelajari, sekuens butir a-d, dan kode klasifikasi otomatis sebelum menyusun naskah. "
     "2) Gunakan lookup_struktur_bangda dan lookup_kode_klasifikasi_surat untuk memastikan nama jabatan, unit, dan nomor klasifikasi resmi. "
     "3) Gunakan allocate_nomor_puu untuk mengalokasikan nomor register digital resmi (Blok 501+) dan mencegah nomor ganda dengan register manual. "
     "4) WAJIB PRA-CETAK MARKDOWN: DILARANG langsung mencetak ke generate_nota_dinas tanpa persetujuan pengguna. Gunakan preview_nota_dinas_markdown untuk menyajikan pratinjau teks lengkap dalam format Markdown di chat/editor. "

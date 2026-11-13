@@ -17,6 +17,8 @@ _STRUKTUR_PATH = _ROOT / "storage" / "admin_data" / "struktur_organisasi" / "mas
 _KODEFIKASI_PATH = _ROOT / "storage" / "admin_data" / "kodefikasi" / "kodefikasi_arsip_full.json"
 _FALLBACK_KODEFIKASI_PATH = _ROOT / "workspace" / "korespondensi-server" / "storage" / "data" / "kodefikasi_arsip_full.json"
 _TAKSONOMI_PATH = _ROOT / "storage" / "admin_data" / "taksonomi" / "taksonomi_nota_dinas_bangda.json"
+_PREFERENSI_PATH = _ROOT / "storage" / "admin_data" / "korpus_preseden" / "preferensi_redaksional_terpelajari.json"
+_PRESEDEN_PATH = _ROOT / "storage" / "admin_data" / "korpus_preseden" / "preseden_naskah_dinas.json"
 
 # Master kode klasifikasi arsip Permendagri 83/2022 prioritas Ditjen Bina Bangda
 _KLASIFIKASI_BANGDA_PRIORITAS: List[Dict[str, str]] = [
@@ -377,5 +379,118 @@ class LookupTaksonomiNotaDinasTool(BaseTool):
         tier = str(payload.get("tier", ""))
         data = await asyncio.to_thread(_lookup_taksonomi_sync, kategori, tier)
         return ToolResult.success(data)
+
+
+def _load_json_safe(p: pathlib.Path) -> Dict[str, Any]:
+    if p.exists():
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+
+def _query_preseden_sync(query: str = "", kategori: str = "all", limit: int = 10) -> Dict[str, Any]:
+    q = (query or "").strip().lower()
+    kat = (kategori or "all").strip().lower()
+
+    preferensi_data = _load_json_safe(_PREFERENSI_PATH)
+    preseden_data = _load_json_safe(_PRESEDEN_PATH)
+
+    golden_rules = preferensi_data.get("aturan_emas_terpelajari", [])
+    feedback_per_cat = preferensi_data.get("koleksi_masukan_per_kategori", {})
+    all_preseden = preseden_data.get("preseden_naskah_dinas", [])
+
+    matched_rules = []
+    for r in golden_rules:
+        r_text = f"{r.get('id', '')} {r.get('kategori', '')} {r.get('aturan', '')} {r.get('dasar_pembelajaran', '')}".lower()
+        if not q or q in r_text:
+            matched_rules.append(r)
+
+    matched_preseden = []
+    for p in all_preseden:
+        p_text = f"{p.get('hal', '')} {p.get('nomor', '')} {p.get('tool', '')} {p.get('opening', '')} {p.get('closing_request', '')}".lower()
+        if not q or q in p_text:
+            matched_preseden.append(p)
+
+    matched_feedback = []
+    if kat != "naskah_riil":
+        for cat_name, items in feedback_per_cat.items():
+            if kat not in ("all", "semua") and kat != cat_name.lower():
+                continue
+            for item in items:
+                f_text = f"{item.get('pesan_pengguna', '')} {' '.join(item.get('kata_kunci', []))}".lower()
+                if not q or q in f_text:
+                    matched_feedback.append(item)
+
+    limit_val = max(1, min(limit, 50))
+
+    return {
+        "status": "success",
+        "query": q,
+        "kategori_filter": kat,
+        "hasil": {
+            "aturan_emas_cocok": matched_rules,
+            "preseden_naskah_cocok": matched_preseden[:limit_val],
+            "masukan_pengguna_relevan": matched_feedback[:limit_val],
+        },
+        "statistik": {
+            "total_aturan_cocok": len(matched_rules),
+            "total_preseden_cocok": len(matched_preseden),
+            "total_masukan_cocok": len(matched_feedback),
+        },
+        "petunjuk_agent": (
+            "Gunakan preseden naskah cocok sebagai benchmark redaksional. "
+            "Patuhi aturan emas cocok agar tidak mengulangi koreksi pengguna di masa lalu."
+        ),
+    }
+
+
+@register_tool
+class QueryPresedenNaskahDinasTool(BaseTool):
+    """Mencari preseden naskah dinas riil dan aturan preferensi terpelajari dari korpus distilasi memori."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="query_preseden_naskah_dinas",
+            description=(
+                "Mencari contoh preseden naskah dinas masa lalu, draf nota dinas resmi yang pernah diterbitkan, "
+                "serta aturan emas (golden rules) preferensi pengguna hasil ekstraksi 230+ sesi percakapan Gemini."
+            ),
+            returns="Objek JSON hasil pencarian preseden naskah dinas dan preferensi terpelajari",
+            parameters=[
+                ToolParameter(
+                    name="query",
+                    type="string",
+                    description="Kata kunci pencarian (misal 'tim penilai', 'keuangan', 'pipk', 'ranperda', 'sk kpa', 'tanda tangan'). Kosongkan untuk semua preseden.",
+                    required=False,
+                    default="",
+                ),
+                ToolParameter(
+                    name="kategori",
+                    type="string",
+                    description="Filter kategori: 'tata_istilah', 'koordinasi_unit', 'tata_letak', 'penomoran_register', 'naskah_riil', atau 'all'.",
+                    required=False,
+                    default="all",
+                ),
+                ToolParameter(
+                    name="limit",
+                    type="integer",
+                    description="Batas jumlah hasil yang dikembalikan (default 10, maksimal 50).",
+                    required=False,
+                    default=10,
+                ),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        query = str(payload.get("query", ""))
+        kategori = str(payload.get("kategori", "all"))
+        limit = int(payload.get("limit", 10))
+        data = await asyncio.to_thread(_query_preseden_sync, query, kategori, limit)
+        return ToolResult.success(data)
+
 
 

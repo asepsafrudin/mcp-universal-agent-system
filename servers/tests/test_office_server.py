@@ -27,6 +27,7 @@ EXPECTED_OFFICE_TOOLS = {
     "query_register_puu",
     "preview_nota_dinas_markdown",
     "lookup_taksonomi_nota_dinas",
+    "query_preseden_naskah_dinas",
 }
 
 
@@ -479,6 +480,28 @@ def test_lookup_taksonomi_nota_dinas():
         assert resp_all.status_code == 200
         data_all = resp_all.json()
         assert data_all["data"]["jumlah_klaster_ditemukan"] >= 5
+
+
+def test_query_preseden_naskah_dinas():
+    """Menguji pencarian preseden naskah dinas dan aturan terpelajari."""
+    with TestClient(app) as client:
+        resp = client.post(
+            "/tools/call",
+            json={
+                "tool": "query_preseden_naskah_dinas",
+                "payload": {"query": "tim penilai", "kategori": "all", "limit": 5},
+            },
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["success"] is True
+        res = data["data"]
+        assert res["status"] == "success"
+        assert "hasil" in res
+        assert "statistik" in res
+        # Harusnya menemukan aturan atau preseden relevan
+        assert res["statistik"]["total_preseden_cocok"] >= 1 or res["statistik"]["total_aturan_cocok"] >= 1
+
 
 
 
