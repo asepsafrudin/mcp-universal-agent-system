@@ -1,262 +1,111 @@
-# Task Management System — Standar & Konvensi
+# Task Management System — Gerbang Pengetahuan & Siklus Rekayasa
 
-**Versi:** 1.0  
-**Dibuat:** 2026-02-20  
-**Tujuan:** Menstandarisasi manajemen task untuk mencegah diskrepansi status
-
----
-
-## 📁 Struktur Folder
-
-```
-/home/aseps/MCP/
-├── tasks/
-│   ├── README.md              # Dokumen ini
-│   ├── 01_active/             # Task yang sedang dikerjakan
-│   │   ├── TASK-012-new-feature.md
-│   │   └── TASK-013-bug-fix.md
-│   ├── 02_completed/          # Task yang sudah selesai
-│   │   └── TASK-001-security-hardening.md
-│   ├── 03_archive/            # Arsip task historis
-│   ├── 04_backlog/            # Task yang belum dimulai
-│   │   └── TASK-014-future-idea.md
-│   ├── 05_status_reports/     # Status dinamis tiap task
-│   │   ├── TASK-012-status.md
-│   │   └── TASK-013-status.md
-│   └── workspace/             # Workspace spesifik per task
-├── docs/
-│   └── reviews/               # Review reports (read-only setelah selesai)
-│       └── YYYY-MM-DD/
-│           └── task-XXX-review.md
-└── scripts/
-    └── task-manager.py        # Utility untuk manage tasks
-```
+**Versi:** 2.0 (Tri-Tier Aligned)  
+**Terakhir Diperbarui:** 2026-11-16  
+**Otoritas:** Tier 1 Manifest (`tasks/tasks_manifest.json`) & Tier 3 Knowledge Gateway
 
 ---
 
-## 📝 Konvensi Penamaan
+## 🎯 Tujuan & Peran bagi AI Agent
 
-### Task Files
+Folder `tasks/` bukan sekadar daftar antrean (*to-do list*), melainkan **jembatan memori episodik dan rekaman keputusan arsitektur (*Architecture Decision Records - ADR*)** yang menghubungkan intent pengguna dengan realitas basis kode.
+
+Bagi AI Agent (Antigravity, Cline, Cursor, dsb.), direktori ini adalah **Gerbang Pengetahuan Utama (*Knowledge Gateway*)**:
+1. **Mencegah Amnesia Sesi**: Saat sesi obrolan di-reset atau berganti agent, membaca folder ini memberikan konteks instan mengenai apa yang sedang aktif dan apa yang sudah selesai.
+2. **Prior Art Discovery**: Mengetahui bagaimana suatu modul atau tantangan diselesaikan di masa lalu melalui task di `02_completed/`.
+3. **Anti-Pattern Prevention**: Memahami pendekatan mana yang telah ditinggalkan melalui task di `03_archive/`.
+
+---
+
+## 🗺️ Peta Klaster Domain Task
+
+Untuk mempermudah navigasi tanpa perlu membaca seluruh berkas, seluruh task dikelompokkan ke dalam 5 klaster subsistem:
+
 ```
-TASK-{NNN}-{short-description}.md
-
-Contoh:
-✅ TASK-012-implement-auth.md
-✅ TASK-013-fix-memory-leak.md
-❌ task_012.md (kurang deskriptif)
-❌ 012-auth.md (tanpa prefix TASK)
-```
-
-### Status Files
-```
-TASK-{NNN}-status.md
-
-Contoh:
-✅ TASK-012-status.md
-❌ status-012.md
-❌ 012-status.md
-```
-
-### Review Files
-```
-docs/reviews/YYYY-MM-DD/task-{NNN}-review.md
-
-Contoh:
-✅ docs/reviews/2026-02-20/task-012-review.md
+┌────────────────────────────────────────────────────────────────────────┐
+│                      PETA KLASTER SUBSISTEM TASK                       │
+├────────────────────────────────────────────────────────────────────────┤
+│ 1. 🏛️ Core & Arsitektur Modular MCP                                    │
+│    • TASK-115 : Fondasi modular 8 server awal (COMPLETED)              │
+│    • TASK-309 : Shared primitives & refaktorisasi base (COMPLETED)    │
+│    • TASK-310 : Penyatuan dualitas arsitektur Modular v4.4 (COMPLETED) │
+│    • TASK-311 : Restrukturisasi & tata kelola scripts (COMPLETED)      │
+│    • TASK-312 : Konsolidasi docs & hierarki Tri-Tier (COMPLETED)       │
+├────────────────────────────────────────────────────────────────────────┤
+│ 2. 📜 Ekstraksi & Evaluasi UU 23/2014                                  │
+│    • TASK-237 s.d. TASK-244 : Matriks 5/6 Kolom K1–K4 & Rekonsiliasi   │
+│    • TASK-256 s.d. TASK-263 : Pembersihan Bagian I & Relokasi Saran    │
+│    • TASK-283, 285, 294    : PageModel v2 & Spatial Layout Engine     │
+│    • TASK-290 s.d. TASK-295 : Guardrail L3, Callout Merah, Selective   │
+│                               OCR Tiers, dan Viewer Tab Teks Gambar    │
+├────────────────────────────────────────────────────────────────────────┤
+│ 3. 🧠 Memory, Knowledge Base & pgvector                                │
+│    • TASK-090 s.d. TASK-103 : RAG hardening, namespace isolation      │
+│                               zero-leakage, kuantisasi JSON, dan       │
+│                               routing pasal deterministik              │
+├────────────────────────────────────────────────────────────────────────┤
+│ 4. 🤖 SATRIA Gateway & Komunikasi WhatsApp                             │
+│    • TASK-108 : Migrasi rutin WAHA → Baileys Gateway (COMPLETED)      │
+│    • TASK-156 s.d. TASK-163 : Session persistence, RBAC, dan kepatuhan │
+│                               tata kelola data pribadi (PDP)          │
+│    • TASK-303, TASK-304    : Arsitektur hybrid webchat & pendamping   │
+├────────────────────────────────────────────────────────────────────────┤
+│ 5. 📑 Office & Legal PUU Automation                                    │
+│    • TASK-299 : Kurasi taksonomi matriks redline PUU (COMPLETED)       │
+│    • TASK-300 : Migrasi storage naskah terproteksi (COMPLETED)         │
+│    • TASK-301 : Request whitelist PDF WhatsApp SATRIA (COMPLETED)      │
+│    • TASK-302 : Otomatisasi integrasi SIKERJA Kemendagri (ACTIVE)      │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🔄 Lifecycle Task
+## 📁 Struktur Direktori & Siklus Hidup (*Lifecycle*)
 
 ```
-BACKLOG → ACTIVE → COMPLETED
-   ↑         ↓         ↓
-   └──── BLOCKED ←────┘
+tasks/
+├── 01_active/          # Task yang SEDANG AKTIF dikerjakan hari ini (steril, fokus)
+├── 02_completed/       # Task yang SUDAH SELESAI diverifikasi (read-only reference)
+├── 03_archive/         # Task yang USANG/SUPERSEDED atau dibatalkan (audit trail)
+├── 04_backlog/         # Antrean rencana kerja masa depan
+├── 05_status_reports/  # Laporan status verifikasi dinamis per task
+├── workspace/          # Scratchpad / artefak per task (jika ada)
+├── README.md           # Panduan gerbang pengetahuan ini
+└── tasks_manifest.json # Sumber kebenaran manifes mesin (Tier 1)
 ```
 
-### Status Valid
-- `BACKLOG` — Belum dimulai, dalam antrian
-- `ACTIVE` — Sedang dikerjakan
-- `BLOCKED` — Tertunda (butuh approval/dependency)
-- `COMPLETED` — Selesai, sudah direview
-
----
-
-## 📋 Format Task File (Template)
-
-```markdown
-# TASK-{NNN}: {Judul Task}
-
-**Dibuat:** YYYY-MM-DD  
-**Status:** {BACKLOG|ACTIVE|BLOCKED|COMPLETED}  
-**Priority:** {CRITICAL|HIGH|MEDIUM|LOW}  
-**Assignee:** {nama agent}
-
----
-
-## Deskripsi
-
-{Deskripsi singkat apa yang perlu dikerjakan}
-
-## Acceptance Criteria
-
-- [ ] Kriteria 1
-- [ ] Kriteria 2
-- [ ] Kriteria 3
-
-## Subtasks
-
-- [ ] {NNN}-A: {deskripsi}
-- [ ] {NNN}-B: {deskripsi}
-
-## Dependensi
-
-- Depends on: TASK-{XXX} (jika ada)
-- Blocks: TASK-{YYY} (jika ada)
-
-## Catatan
-
-{Catatan tambahan}
-
----
-
-## Log Perubahan
-
-| Tanggal | Status | Oleh | Catatan |
-|---------|--------|------|---------|
-| YYYY-MM-DD | BACKLOG | agent | Task dibuat |
-| YYYY-MM-DD | ACTIVE | agent | Mulai mengerjakan |
-| YYYY-MM-DD | COMPLETED | agent | Selesai, review di docs/reviews/ |
+### Alur Siklus Hidup:
+```
+[04_backlog] ──(Mulai Pengerjaan)──► [01_active] ──(Selesai & Lulus Tes)──► [02_completed]
+      │                                    │
+      └─────────(Tergantikan/Usang)────────┴───────────────────────────────► [03_archive]
 ```
 
 ---
 
-## 📊 Format Status File (Auto-generated)
+## 🤖 Protokol Cold-Start bagi AI Agent (30 Detik)
 
-```markdown
-# TASK-{NNN} Status
-
-**Task:** [{Judul}](../01_active/TASK-{NNN}-{desc}.md)  
-**Last Updated:** YYYY-MM-DD HH:MM  
-**Updated By:** {agent name}
-
----
-
-## Current Status: {BACKLOG|ACTIVE|BLOCKED|COMPLETED}
-
-## Progress Checklist
-- [x] Subtask A
-- [ ] Subtask B (in progress)
-- [ ] Subtask C
-
-## Verification
-| Aspek | Status | Detail |
-|-------|--------|--------|
-| Code | ✅/❌ | {file yang diubah} |
-| Tests | ✅/❌ | {X}/{Y} passed |
-| Docs | ✅/❌ | {file review} |
-
-## Blockers
-{jika ada, atau "None"}
-
-## Next Steps
-{apa yang harus dilakukan selanjutnya}
-```
+Saat memulai sesi baru tanpa konteks obrolan sebelumnya:
+1. **Periksa Posisi Git**:
+   ```bash
+   git status -sb && git log -n 5 --oneline
+   ```
+2. **Periksa Task Aktif**:
+   Buka `tasks/01_active/` untuk melihat task yang sedang berjalan, atau periksa `tasks/tasks_manifest.json` seksi `active_tasks`.
+3. **Patuhi Invariant**:
+   Selalu rujuk aturan keselamatan di `AGENTS.md` (no sudo, no destructive git, zero leakage memory, storage isolation).
 
 ---
 
-## 🔍 Workflow
+## ⚙️ Manifes Mesin & Gate Anti-Drift
 
-### 1. Membuat Task Baru
-
-```bash
-# 1. Copy template
-cp tasks/template.md tasks/04_backlog/TASK-015-{deskripsi}.md
-
-# 2. Edit isi task
-# ... edit file ...
-
-# 3. Generate status file
-python3 scripts/task-manager.py create-status 015
-
-# 4. Pindahkan ke active saat mulai mengerjakan
-mv tasks/04_backlog/TASK-015-{desc}.md tasks/01_active/
-```
-
-### 2. Update Progress
-
-```bash
-# Update status file otomatis
-python3 scripts/task-manager.py update-status 015 --status ACTIVE
-
-# Atau edit manual
-vim tasks/05_status_reports/TASK-015-status.md
-```
-
-### 3. Menyelesaikan Task
-
-```bash
-# 1. Final verification
-python3 scripts/task-manager.py verify 015
-
-# 2. Generate review template
-python3 scripts/task-manager.py create-review 015
-
-# 3. Pindahkan ke completed
-mv tasks/01_active/TASK-015-{desc}.md tasks/02_completed/
-
-# 4. Update status
-python3 scripts/task-manager.py update-status 015 --status COMPLETED
-```
-
----
-
-## 🛠️ Tools & Scripts
-
-### task-manager.py Commands
-
-```bash
-# List semua task
-python3 scripts/task-manager.py list
-
-# Cek status satu task
-python3 scripts/task-manager.py status 015
-
-# Verifikasi task complete
-python3 scripts/task-manager.py verify 015
-
-# Cek diskrepansi
-python3 scripts/task-manager.py audit
-
-# Generate report
-python3 scripts/task-manager.py report
-```
-
----
-
-## ⚠️ Aturan Penting
-
-1. **Jangan edit file di `02_completed/`** — Read only
-2. **Status file diupdate setelah setiap sesi kerja**
-3. **Review docs dibuat saat task COMPLETED**
-4. **Gunakan `scripts/task-manager.py` untuk consistency**
-
----
-
-## 📚 Contoh Lengkap
-
-Lihat folder `examples/` untuk:
-- `sample-task.md` — Contoh task lengkap
-- `sample-status.md` — Contoh status file
-- `sample-review.md` — Contoh review file
-
----
-
-## 🔗 Integrasi dengan Dokumentasi
-
-- `/docs/` — Dokumentasi umum (architecture, guides)
-- `/docs/reviews/` — Review reports (read-only, historical)
-- `/tasks/` — Task management (active, dynamic)
-
-**Prinsip:** `/docs` untuk hasil akhir, `/tasks` untuk proses.
+Integritas berkas task di disk dipantau secara ketat oleh gerbang deterministik:
+- **Sinkronisasi Manifes**:
+  ```bash
+  python3 scripts/maintenance/sync_tasks_manifest.py
+  ```
+- **Verifikasi Gate (CI/CD)**:
+  ```bash
+  make tasks-check
+  ```
+  *(Menguji kesesuaian disk `tasks/*/TASK-*.md` dengan `tasks/tasks_manifest.json`. Gate harus selalu keluar dengan status 0).*

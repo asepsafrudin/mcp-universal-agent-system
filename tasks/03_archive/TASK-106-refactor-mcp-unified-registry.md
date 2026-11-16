@@ -1,7 +1,7 @@
 # TASK-106: Refaktor MCP Unified Registry & Discovery
 
 **Dibuat:** 2026-07-19
-**Status:** BACKLOG
+**Status:** SUPERSEDED (Digantikan oleh arsitektur Modular MCP v4.4, config/modular-servers.json, dan TASK-310)
 **Priority:** HIGH
 **Assignee:** TBD
 
