@@ -8,9 +8,9 @@ Wants=postgresql.service
 Type=oneshot
 User=aseps
 WorkingDirectory=/home/aseps/MCP
-ExecStart=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/sync_antigravity_to_db.py
+ExecStart=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/maintenance/sync_antigravity_to_db.py
 # Pipeline gabungan: setelah LTM di-sync, salin LTM → RAG (tanpa hapus LTM asli)
-ExecStartPost=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/sync_ltm_to_rag.py --namespace antigravity
+ExecStartPost=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/maintenance/sync_ltm_to_rag.py --namespace antigravity
 StandardOutput=journal
 StandardError=journal
 EnvironmentFile=/home/aseps/MCP/config/env/.env.core

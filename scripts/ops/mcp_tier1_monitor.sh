@@ -24,7 +24,7 @@ echo "Health check exit code: ${HEALTH_EXIT}"
 # Step 2: Check if healing needed
 if [ ${HEALTH_EXIT} -eq 1 ]; then
     echo "[2/3] Critical issues detected! Running self-heal..."
-    ${PYTHON_BIN} ${MCP_ROOT}/scripts/mcp_self_heal.py
+    ${PYTHON_BIN} ${MCP_ROOT}/scripts/ops/mcp_self_heal.py
     HEAL_EXIT=$?
     echo "Self-heal exit code: ${HEAL_EXIT}"
 else

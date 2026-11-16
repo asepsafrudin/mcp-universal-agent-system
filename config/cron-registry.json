@@ -21,7 +21,7 @@
     },
     {
       "schedule": "*/5 * * * *",
-      "command": "/home/aseps/MCP/scripts/mcp_tier1_monitor.sh",
+      "command": "/home/aseps/MCP/scripts/ops/mcp_tier1_monitor.sh",
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/mcp_tier1_monitor.log",
       "description": "MCP Tier 1 Health Monitor & Self-Healing - Runs every 5 minutes for automated service health checks and auto-recovery"
@@ -35,21 +35,21 @@
     },
     {
       "schedule": "0 21 */5 * *",
-      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron_monitor_peraturan_bpk.py",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/cron_monitor_peraturan_bpk.py",
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/cron_monitor_peraturan_bpk.log",
       "description": "Automated monitoring and MemForge ingestion of new regulations (2025-2026) from peraturan.bpk.go.id every 5 days at 21:00 WIB."
     },
     {
       "schedule": "0 21 */5 * *",
-      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron_monitor_peraturan_goid.py",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/cron_monitor_peraturan_goid.py",
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/cron_monitor_peraturan_goid.log",
       "description": "Automated monitoring and MemForge ingestion of new regulations from peraturan.go.id every 5 days at 21:00 WIB."
     },
     {
       "schedule": "0 6,12 * * *",
-      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/scrape_srikandi.py --profile default --module surat_masuk --pages 2 --download --sync-db",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/scrape_srikandi.py --profile default --module surat_masuk --pages 2 --download --sync-db",
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/cron_srikandi_sync.log",
       "description": "Automated daily Srikandi data extraction and sync for incoming letters (06:00 and 12:00)."

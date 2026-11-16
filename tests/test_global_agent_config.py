@@ -8,7 +8,7 @@ Dua hal yang dijaga:
 2. **Drift-gate**: salinan global di `~/.gemini` (bila ada di mesin ini) harus
    identik dengan sumber kanonik repo.
 
-Perbaiki drift dengan: `python3 scripts/sync_global_agent_config.py`.
+Perbaiki drift dengan: `python3 scripts/ops/sync_global_agent_config.py`.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "ops"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import sync_global_agent_config as sync  # noqa: E402
@@ -67,5 +68,5 @@ class TestDeployedInSync:
                 pytest.skip(f"tidak ada di mesin ini: {dst}")
             assert src.read_bytes() == dst.read_bytes(), (
                 f"{dst} drift dari {src} — jalankan "
-                "`python3 scripts/sync_global_agent_config.py`"
+                "`python3 scripts/ops/sync_global_agent_config.py`"
             )

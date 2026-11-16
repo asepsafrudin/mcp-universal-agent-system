@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/mcp_servers.py scripts/mcp_health_gate.py scripts/generate_systemd_units.py scripts/sync_global_agent_config.py scripts/check_antigravity_rules_injection.py scripts/audit_antigravity_skills.py scripts/run_project_dual_audit.py
+MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py
 
 # Default target
 help:
@@ -95,19 +95,19 @@ gate: lint test hooks-check tasks-check global-rules-check agents-rules-check du
 # Verify AGENTS.md length, links, and skill frontmatter alignment
 agents-rules-check:
 	@echo "Checking AGENTS.md and skills alignment..."
-	$(PYTHON) scripts/lint_agents_rules.py
+	$(PYTHON) scripts/ops/lint_agents_rules.py
 
 # Verify Dual-Audit Runner (unit tests + self-audit on frontend tools)
 dual-audit-check:
 	@echo "Checking Dual-Audit Runner (code quality + anti-AI slop gate)..."
 	$(PYTHON) -m pytest tests/test_run_project_dual_audit.py -q
-	$(PYTHON) scripts/run_project_dual_audit.py core/mcp-unified/tools/frontend --json > /dev/null
+	$(PYTHON) scripts/ops/run_project_dual_audit.py core/mcp-unified/tools/frontend --json > /dev/null
 
 # Verify Command Code hooks: config drift-test + offline behavior test
 hooks-check:
 	@echo "Checking Command Code hooks (config + offline behavior)..."
 	$(PYTHON) -m pytest tests/test_hooks_config.py -q
-	bash scripts/test_hooks.sh
+	bash scripts/ops/test_hooks.sh
 
 # Verify tasks manifest matches the task files on disk
 tasks-check:
@@ -133,10 +133,10 @@ test-pgvector-retrieval:
 # Bukti empiris (mesin-lokal, butuh sesi Antigravity): injeksi rules + audit skill exclude
 antigravity-verify:
 	@echo "Bukti injeksi rules Antigravity..."
-	$(PYTHON) scripts/check_antigravity_rules_injection.py
+	$(PYTHON) scripts/ops/check_antigravity_rules_injection.py
 	@echo ""
 	@echo "Audit skill excluded vs disuntik..."
-	$(PYTHON) scripts/audit_antigravity_skills.py
+	$(PYTHON) scripts/ops/audit_antigravity_skills.py
 
 # Lint with ruff (new code only: shared/, servers/, modular scripts)
 lint:
@@ -150,30 +150,30 @@ format:
 
 # --- Runtime: modular servers -------------------------------------------------
 start:
-	@$(PYTHON) scripts/mcp_servers.py start
+	@$(PYTHON) scripts/ops/mcp_servers.py start
 
 stop:
-	@$(PYTHON) scripts/mcp_servers.py stop
+	@$(PYTHON) scripts/ops/mcp_servers.py stop
 
 restart:
-	@$(PYTHON) scripts/mcp_servers.py restart
+	@$(PYTHON) scripts/ops/mcp_servers.py restart
 
 status:
-	@$(PYTHON) scripts/mcp_servers.py status
+	@$(PYTHON) scripts/ops/mcp_servers.py status
 
 health:
-	@$(PYTHON) scripts/mcp_servers.py health
+	@$(PYTHON) scripts/ops/mcp_servers.py health
 
 # make logs S=decision
 logs:
 	@if [ -z "$(S)" ]; then echo "usage: make logs S=<server-id>"; exit 2; fi
-	@$(PYTHON) scripts/mcp_servers.py logs $(S) -n 60
+	@$(PYTHON) scripts/ops/mcp_servers.py logs $(S) -n 60
 
 check-ports:
-	@$(PYTHON) scripts/mcp_servers.py status
+	@$(PYTHON) scripts/ops/mcp_servers.py status
 
 generate-units:
-	@$(PYTHON) scripts/generate_systemd_units.py
+	@$(PYTHON) scripts/ops/generate_systemd_units.py
 
 # Clean cache directories
 clean:

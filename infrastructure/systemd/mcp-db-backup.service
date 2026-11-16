@@ -6,7 +6,7 @@ After=network.target postgresql.service
 Type=oneshot
 User=aseps
 WorkingDirectory=/home/aseps/MCP
-ExecStart=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/backup_mcp_knowledge.py
+ExecStart=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/maintenance/backup_mcp_knowledge.py
 StandardOutput=append:/home/aseps/MCP/logs/mcp_db_backup.log
 StandardError=append:/home/aseps/MCP/logs/mcp_db_backup.log
 

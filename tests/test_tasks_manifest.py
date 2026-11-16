@@ -7,7 +7,7 @@ Perbandingan dilakukan **per seksi** (folder → seksi), bukan per id global, ag
 terhadap task yang (keliru) berada di dua folder — duplikat lintas folder adalah temuan
 higienis terpisah, bukan penyebab gate palsu.
 
-Perbaiki drift dengan: `python3 scripts/sync_tasks_manifest.py`.
+Perbaiki drift dengan: `python3 scripts/maintenance/sync_tasks_manifest.py`.
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "maintenance"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from task_health import scan_all_tasks  # noqa: E402
@@ -57,7 +58,7 @@ class TestTasksManifest:
                 f"{section} tidak sinkron dengan disk "
                 f"(di disk belum terdaftar: {sorted(only_disk)}, "
                 f"di manifest tanpa berkas: {sorted(only_manifest)}) — "
-                "jalankan `python3 scripts/sync_tasks_manifest.py`"
+                "jalankan `python3 scripts/maintenance/sync_tasks_manifest.py`"
             )
 
     def test_listed_files_exist(self):

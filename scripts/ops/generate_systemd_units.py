@@ -38,7 +38,7 @@ WorkingDirectory={root}
 ExecStart={python} -m uvicorn {module}:app --host 0.0.0.0 --port {port}
 # Fail loudly if the port never binds or the app dies on import: systemd would
 # otherwise report `active (running)` for a server that is not serving.
-ExecStartPost={python} {root}/scripts/mcp_health_gate.py {id}
+ExecStartPost={python} {root}/scripts/ops/mcp_health_gate.py {id}
 Restart=always
 RestartSec={restart_sec}
 TimeoutStartSec={start_timeout}

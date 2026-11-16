@@ -12,7 +12,7 @@ WorkingDirectory=/home/aseps/MCP
 ExecStart=/home/aseps/MCP/.venv/bin/python -m uvicorn servers.decision.main:app --host 0.0.0.0 --port 8009
 # Fail loudly if the port never binds or the app dies on import: systemd would
 # otherwise report `active (running)` for a server that is not serving.
-ExecStartPost=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/mcp_health_gate.py decision
+ExecStartPost=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/ops/mcp_health_gate.py decision
 Restart=always
 RestartSec=5
 TimeoutStartSec=60

@@ -87,13 +87,13 @@
     "mcp-github-bridge": {
       "command": "/bin/bash",
       "args": [
-        "/home/aseps/MCP/scripts/run_github_bridge.sh"
+        "/home/aseps/MCP/scripts/ops/run_github_bridge.sh"
       ]
     },
     "mcp-supabase-bridge": {
       "command": "/bin/bash",
       "args": [
-        "/home/aseps/MCP/scripts/run_supabase_bridge.sh"
+        "/home/aseps/MCP/scripts/ops/run_supabase_bridge.sh"
       ]
     }
   }

@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "maintenance"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import task_health  # noqa: E402
