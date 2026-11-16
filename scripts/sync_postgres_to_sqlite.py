@@ -1,1 +1,0 @@
-maintenance/sync_postgres_to_sqlite.py

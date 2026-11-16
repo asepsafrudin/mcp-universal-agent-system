@@ -1,1 +1,0 @@
-ops/run_supabase_bridge.sh

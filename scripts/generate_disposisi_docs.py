@@ -1,1 +1,0 @@
-etl/generate_disposisi_docs.py

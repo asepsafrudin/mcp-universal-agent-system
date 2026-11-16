@@ -1,1 +1,0 @@
-ops/mcp_tier1_monitor.sh

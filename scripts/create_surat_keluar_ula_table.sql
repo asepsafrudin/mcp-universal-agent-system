@@ -1,1 +1,0 @@
-db/create_surat_keluar_ula_table.sql

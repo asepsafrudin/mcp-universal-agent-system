@@ -1,1 +1,0 @@
-cron/scrape_srikandi.py

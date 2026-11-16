@@ -361,12 +361,12 @@ def test_mcp_bearer_auth_guard(monkeypatch):
 
 
 def test_office_stdio_runner():
-    """Menguji subprocess stdio runner (scripts/run_mcp_office_stdio.py) untuk integrasi Antigravity."""
+    """Menguji subprocess stdio runner (scripts/ops/run_mcp_office_stdio.py) untuk integrasi Antigravity."""
     import json
     import subprocess
     import sys
 
-    script_path = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "run_mcp_office_stdio.py"
+    script_path = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "ops" / "run_mcp_office_stdio.py"
     assert script_path.is_file()
 
     proc = subprocess.Popen(

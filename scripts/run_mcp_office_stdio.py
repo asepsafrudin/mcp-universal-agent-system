@@ -1,1 +1,0 @@
-ops/run_mcp_office_stdio.py

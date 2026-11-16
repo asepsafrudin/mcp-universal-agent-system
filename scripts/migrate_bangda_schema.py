@@ -1,1 +1,0 @@
-maintenance/migrate_bangda_schema.py

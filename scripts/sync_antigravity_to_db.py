@@ -1,1 +1,0 @@
-maintenance/sync_antigravity_to_db.py

@@ -1,1 +1,0 @@
-etl/sync_ula_disposisi_to_gdrive.py

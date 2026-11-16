@@ -1,1 +1,0 @@
-db/create_surat_puu_table.sql

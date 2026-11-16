@@ -1,1 +1,0 @@
-ops/generate_systemd_units.py

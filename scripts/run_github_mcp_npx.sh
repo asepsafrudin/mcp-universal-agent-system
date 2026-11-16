@@ -1,1 +1,0 @@
-ops/run_github_mcp_npx.sh

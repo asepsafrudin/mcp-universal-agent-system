@@ -1,1 +1,0 @@
-db/create_hybrid_browser_log_table.sql

@@ -1,1 +1,0 @@
-maintenance/sync_tasks_manifest.py
