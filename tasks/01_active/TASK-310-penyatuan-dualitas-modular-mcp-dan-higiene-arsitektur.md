@@ -93,10 +93,10 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 - **Commit**: `chore(config): mutakhirkan mcp_config.json IDE ke runner kanonik servers/`
 
 ### Fase 4: Pembersihan Kode Usang & Pengarsipan `services/modular-mcp/`
-- **310-J**: Pindahkan `services/modular-mcp/` ke `storage/archive/legacy_modular_mcp/`.
-- **310-K**: Pindahkan `src/document_management/` ke `storage/archive/legacy_src_document_management/`.
-- **310-L**: Pindahkan `brain/whatsapp_memory.sqlite` ke `storage/archive/legacy_brain_db/` dan bersihkan direktori `brain/` di root.
-- **310-M**: Bersihkan symlink redundan di root (`.agent`, `.blackboxrules`, `AGENT_RULES.md`).
+- [x] **310-J**: Pindahkan `services/modular-mcp/` ke `storage/archive/legacy_modular_mcp/`.
+- [x] **310-K**: Pindahkan `src/document_management/` ke `storage/archive/legacy_src_document_management/`.
+- [x] **310-L**: Pindahkan `brain/whatsapp_memory.sqlite` ke `storage/archive/legacy_brain_db/` dan bersihkan direktori `brain/` di root.
+- [x] **310-M**: Bersihkan symlink redundan di root (`.agent`, `.blackboxrules`, `AGENT_RULES.md`).
 - **Commit**: `chore(archive): arsipkan modul modular-mcp usang dan rapikan struktur root`
 
 ### Fase 5: Verifikasi Penuh & Pembaruan Dokumentasi Arsitektur
@@ -129,3 +129,4 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 | 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 1 selesai: servers/stdio_runner.py dan test suite berhasil diuji (handshake JSON-RPC Stdio 100% hijau). |
 | 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 2 selesai: memory_v2.db dikonsolidasi (611 memori), configs/ disatukan ke config/ dengan symlink kompatibilitas. |
 | 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 3 selesai: mcp_config.json IDE berhasil dialihkan ke servers.stdio_runner (core, memory, knowledge, skills, office). |
+| 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 4 selesai: services/modular-mcp, src/document_management, dan brain/ diarsipkan ke storage/archive/; symlink ganda dibersihkan. |
