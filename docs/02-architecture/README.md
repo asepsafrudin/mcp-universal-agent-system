@@ -20,6 +20,7 @@ Dokumentasi arsitektur untuk MCP Unified Server mencakup system design, data flo
 | [`19-korespondensi-dim-daerah-frontend.md`](./19-korespondensi-dim-daerah-frontend.md) | Integrasi frontend modul Sarmak Pemda (`evaluasi-uu23`): konsolidasi 16 baris, validasi skema & staleness, catatan nomor surat |
 | [`20-agentic-enforcement-hardening.md`](./20-agentic-enforcement-hardening.md) | Penguatan penegakan agentic coding: loader `AGENTS.md`, hook Command Code, gate `make gate`, drift-test manifest/hooks, stack kanonik (Fase 1–6) |
 | [`22-platform-ai-satria-librechat-mcp.md`](./22-platform-ai-satria-librechat-mcp.md) | Cetak biru & laporan Fase 0 Platform AI Berdaulat (LibreChat + `satria-mcp` + FerretDB/PostgreSQL + integrasi JEV/MAF/Vane/`mcp-ula`) |
+| [`23-the-factory-architecture-dan-ekosistem-workspace.md`](./23-the-factory-architecture-dan-ekosistem-workspace.md) | **The Factory Architecture**: Blueprint mesin pemroduksi perangkat lunak 6-layer (Substrat ke Produk), integrasi MAF, pemisahan mode Builder vs Resident, dan ekosistem `workspace/` |
 
 ## 🏗️ System Overview
 
