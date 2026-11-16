@@ -6,17 +6,18 @@ eksplisit dan path guard tanpa dependensi ke modul legal.
 """
 import asyncio
 import inspect
-import pathlib
-import sys
 from typing import Any, Dict
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
 from servers.office.tools.path_guard import is_safe_path, validate_extension
-
-_ROOT = pathlib.Path(__file__).resolve().parents[3]
-_MCP_UNIFIED_DIR = str(_ROOT / "core" / "mcp-unified")
-if _MCP_UNIFIED_DIR not in sys.path:
-    sys.path.insert(0, _MCP_UNIFIED_DIR)
+from shared.office import (
+    convert_to_pdf,
+    extract_text_pdf,
+    read_docx,
+    read_xlsx,
+    render_docx_template,
+    write_docx,
+)
 
 
 async def _invoke_office_fn(fn, **kwargs) -> Any:
@@ -59,7 +60,6 @@ class OfficeReadDocxTool(BaseTool):
         file_path = str(payload.get("file_path", ""))
         if err := _path_error(file_path, frozenset({".docx"})):
             return err
-        from tools.office import read_docx
 
         data = await _invoke_office_fn(read_docx, file_path=file_path)
         return ToolResult.success(data)
@@ -87,7 +87,6 @@ class OfficeWriteDocxTool(BaseTool):
         file_path = str(payload.get("file_path", ""))
         if err := _path_error(file_path, frozenset({".docx"})):
             return err
-        from tools.office import write_docx
 
         data = await _invoke_office_fn(
             write_docx,
@@ -123,7 +122,6 @@ class OfficeRenderDocxTemplateTool(BaseTool):
             return err
         if err := _path_error(output_path, frozenset({".docx"})):
             return err
-        from tools.office import render_docx_template
 
         data = await _invoke_office_fn(
             render_docx_template,
@@ -158,7 +156,6 @@ class OfficeConvertToPdfTool(BaseTool):
         if output_path:
             if err := _path_error(str(output_path), frozenset({".pdf"})):
                 return err
-        from tools.office import convert_to_pdf
 
         data = await _invoke_office_fn(convert_to_pdf, file_path=file_path, output_path=output_path)
         return ToolResult.success(data)
@@ -184,7 +181,6 @@ class OfficeReadXlsxTool(BaseTool):
         file_path = str(payload.get("file_path", ""))
         if err := _path_error(file_path, frozenset({".xlsx"})):
             return err
-        from tools.office import read_xlsx
 
         data = await _invoke_office_fn(read_xlsx, file_path=file_path, sheet_name=payload.get("sheet_name"))
         return ToolResult.success(data)
@@ -209,7 +205,6 @@ class OfficeExtractTextPdfTool(BaseTool):
         file_path = str(payload.get("file_path", ""))
         if err := _path_error(file_path, frozenset({".pdf"})):
             return err
-        from tools.office import extract_text_pdf
 
         data = await _invoke_office_fn(extract_text_pdf, file_path=file_path)
         return ToolResult.success(data)
