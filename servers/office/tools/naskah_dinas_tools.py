@@ -5,13 +5,16 @@ Menyediakan generator deterministik untuk Kaskade 3-Tier (Nota Dinas Tier 1 & 2,
 Surat Dinas Tier 3) beserta validator redaksional sesuai Permendagri 1/2023.
 """
 import asyncio
+import datetime
 import logging
 import pathlib
 import re
 import subprocess
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import docx
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Pt
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
@@ -27,6 +30,14 @@ _DEFAULT_OUT_DIR = _ROOT / "storage" / "naskah_dinas_output"
 _FORBIDDEN_HONORIFICS_RE = re.compile(r"\b(bapak|ibu|saudara)\b", re.IGNORECASE)
 _PARENTHETICAL_RE = re.compile(r"\([^)]+\)")
 _COLON_HEADING_RE = re.compile(r"^[A-Za-z0-9\s/&,-]{2,45}:\s+")
+_FORBIDDEN_FOREIGN_TERMS_RE = re.compile(
+    r"\b(core business|single source of truth|enforceability|strategic foresight|timeline|baseline|milestone|dashboard|action plan|key performance indicator|roadmap|flowchart)\b",
+    re.IGNORECASE,
+)
+_FORBIDDEN_DICTATING_TERMS_RE = re.compile(
+    r"\b(disarankan kepada|diusulkan agar sekretaris|diusulkan agar direktur|hendaknya sekretaris|hendaknya direktur|seharusnya sekretaris|seharusnya direktur|wajib ditindaklanjuti oleh sekretaris|wajib ditindaklanjuti oleh direktur)\b",
+    re.IGNORECASE,
+)
 
 _OPENER_TEMPLATES = {
     "disposisi": {
@@ -181,12 +192,20 @@ def check_redaksional(
             violations.append(f"{name}: mengandung keterangan di dalam kurung '{m.group(0)}'")
         if name.startswith("point_") and _COLON_HEADING_RE.match(text.strip()):
             violations.append(f"{name}: menggunakan pola 'Judul: Penjelasan' (sebaiknya kalimat naratif utuh)")
+        if m := _FORBIDDEN_FOREIGN_TERMS_RE.search(text):
+            violations.append(
+                f"{name}: mengandung istilah bahasa asing '{m.group(0)}', gunakan padanan bahasa Indonesia formal (misal: 'tugas dan fungsi utama', 'pangkalan data rujukan tunggal', 'daya laku dan daya ikat')"
+            )
+        if m := _FORBIDDEN_DICTATING_TERMS_RE.search(text):
+            violations.append(
+                f"{name}: mengandung frasa mendikte atasan '{m.group(0)}', gunakan formula etika kesantunan kedinasan yang memohon arahan pimpinan (misal: 'sebagai bahan pertimbangan, mohon perkenan arahan...', 'kiranya [Jabatan] berkenan...')"
+            )
 
     return violations
 
 
-def _set_cell_text(cell, new_text: str, font_size_pt: float = 11.0) -> None:
-    """Mengganti teks sel tabel dengan tetap mempertahankan format Arial."""
+def _set_cell_text(cell, new_text: str, font_size_pt: float = 12.0) -> None:
+    """Mengganti teks sel tabel dengan tetap mempertahankan format Arial 12 pt baku."""
     if not cell.paragraphs:
         cell.text = new_text
         return
@@ -207,8 +226,8 @@ def _set_cell_text(cell, new_text: str, font_size_pt: float = 11.0) -> None:
         el.getparent().remove(el)
 
 
-def _set_paragraph_text(p, new_text: str, font_size_pt: float = 11.0) -> None:
-    """Mengganti teks paragraf dengan tetap mempertahankan style dan format Arial."""
+def _set_paragraph_text(p, new_text: str, font_size_pt: float = 12.0) -> None:
+    """Mengganti teks paragraf dengan tetap mempertahankan style dan format Arial 12 pt baku."""
     if p.runs:
         first_run = p.runs[0]
         first_run.text = new_text
@@ -284,8 +303,21 @@ def _build_nota_dinas_sync(
     if tier == 1:
         tpl_path = _TPL_DIR / "master_nd_pengantar_ke_sesditjen.docx"
         doc = docx.Document(str(tpl_path))
+        if "Normal" in doc.styles:
+            doc.styles["Normal"].font.name = "Arial"
+            doc.styles["Normal"].font.size = Pt(12)
         _truncate_after_paragraph(doc, doc.paragraphs[24])
         tbl = doc.tables[0]
+        # Pastikan tabel metadata segaris rata kiri dan kanan dengan body teks
+        sec = doc.sections[0]
+        body_w_dxa = int((sec.page_width - sec.left_margin - sec.right_margin) / 635)
+        tblPr = tbl._element.tblPr
+        tblW_elem = tblPr.xpath("./w:tblW")
+        if tblW_elem:
+            tblW_elem[0].set(qn("w:w"), str(body_w_dxa))
+        jc_elem = tblPr.xpath("./w:jc")
+        if jc_elem:
+            jc_elem[0].set(qn("w:val"), "left")
         _set_cell_text(tbl.rows[0].cells[2], "Sekretaris Ditjen Bina Pembangunan Daerah")
         _set_cell_text(tbl.rows[1].cells[2], "Analis Hukum Ahli Madya")
         _set_cell_text(tbl.rows[2].cells[2], "-")
@@ -305,8 +337,20 @@ def _build_nota_dinas_sync(
     elif tier == 2:
         tpl_path = _TPL_DIR / "master_nd_sesditjen_ke_dirjen.docx"
         doc = docx.Document(str(tpl_path))
+        if "Normal" in doc.styles:
+            doc.styles["Normal"].font.name = "Arial"
+            doc.styles["Normal"].font.size = Pt(12)
         _truncate_after_paragraph(doc, doc.paragraphs[24])
         tbl = doc.tables[0]
+        sec = doc.sections[0]
+        body_w_dxa = int((sec.page_width - sec.left_margin - sec.right_margin) / 635)
+        tblPr = tbl._element.tblPr
+        tblW_elem = tblPr.xpath("./w:tblW")
+        if tblW_elem:
+            tblW_elem[0].set(qn("w:w"), str(body_w_dxa))
+        jc_elem = tblPr.xpath("./w:jc")
+        if jc_elem:
+            jc_elem[0].set(qn("w:val"), "left")
         _set_cell_text(tbl.rows[0].cells[2], "Direktur Jenderal Bina Pembangunan Daerah")
         _set_cell_text(tbl.rows[1].cells[2], "Sekretaris Ditjen Bina Pembangunan Daerah")
         _set_cell_text(tbl.rows[2].cells[2], tanggal)
@@ -484,7 +528,7 @@ class GenerateNotaDinasTool(BaseTool):
             parameters=[
                 ToolParameter(name="tier", type="integer", description="1 untuk PUU->Sesditjen, 2 untuk Sesditjen->Dirjen"),
                 ToolParameter(name="tanggal", type="string", description="Tanggal naskah, misal '12 November 2026'"),
-                ToolParameter(name="nomor", type="string", description="Nomor naskah dinas"),
+                ToolParameter(name="nomor", type="string", description="Nomor naskah dinas (Isi 'AUTO' untuk alokasi otomatis dari Register PUU Blok 501+)", required=False, default="AUTO"),
                 ToolParameter(name="hal", type="string", description="Perihal Nota Dinas"),
                 ToolParameter(name="opening", type="string", description="Paragraf pembuka"),
                 ToolParameter(name="points", type="array", description="Daftar butir naratif (maks 5 untuk Tier 1, maks 4 untuk Tier 2)"),
@@ -533,11 +577,31 @@ class GenerateNotaDinasTool(BaseTool):
                     f"Pelanggaran redaksional terdeteksi: {'; '.join(violations)}",
                     error_code="redaksional_violation",
                 )
+        allocated_reg = None
+        if tier == 1 and (not nomor or nomor.strip().upper() == "AUTO" or nomor.strip() == "-"):
+            try:
+                from servers.office.tools.puu_register_tools import allocate_nomor_sync
+                alloc_res = await asyncio.to_thread(
+                    allocate_nomor_sync,
+                    hal=hal,
+                    tujuan="Sekretaris Ditjen Bina Pembangunan Daerah",
+                    jenis_naskah="Nota Dinas",
+                    file_path=output_path,
+                )
+                if alloc_res.get("status") == "success":
+                    nomor = alloc_res["nomor_lengkap"]
+                    allocated_reg = alloc_res
+            except Exception as e:
+                logger.warning("Gagal auto-allocate nomor PUU: %s", e)
+
         data = await asyncio.to_thread(
             _build_nota_dinas_sync,
             tier, tanggal, nomor, sifat, lampiran, hal,
             opening, points, closing_request, closing, output_path, export_pdf,
         )
+        if allocated_reg:
+            data["allocated_register"] = allocated_reg
+        data["nomor"] = nomor
         if export_pdf and max_pages > 0 and data.get("pages") and data["pages"] > max_pages:
             return ToolResult.failure(
                 f"Nota Dinas melebihi batas {max_pages} halaman (terdeteksi {data['pages']} halaman)",
@@ -598,5 +662,196 @@ class GenerateSuratDinasTool(BaseTool):
         data = await asyncio.to_thread(
             _build_surat_dinas_sync,
             tanggal, nomor, sifat, lampiran, hal, tujuan, paragraphs, output_path, export_pdf,
+        )
+        return ToolResult.success(data)
+
+
+def _generate_preview_md_sync(
+    tier: int,
+    hal: str,
+    opening: str,
+    points: List[str],
+    closing_request: str,
+    closing: str,
+    nomor: str = "AUTO",
+    tanggal: str = "",
+    sifat: str = "Segera",
+    lampiran: str = "Satu berkas",
+    prior_tier_points: Optional[List[str]] = None,
+    output_md_path: str = "",
+) -> Dict[str, Any]:
+    """Menyusun pratinjau naskah dinas dalam format Markdown lengkap dengan linting dan opsi redaksional."""
+    if not tanggal:
+        tanggal = datetime.date.today().strftime("%d %B %Y")
+
+    nomor_display = nomor if (nomor and nomor.strip().upper() != "AUTO") else "100.4.3/.../PUU (Dialokasikan Otomatis dari Blok 501+)"
+    yth = "Sekretaris Direktorat Jenderal Bina Pembangunan Daerah" if tier == 1 else "Direktur Jenderal Bina Pembangunan Daerah"
+    dari = "Analis Hukum Ahli Madya" if tier == 1 else "Sekretaris Direktorat Jenderal"
+
+    violations = check_redaksional(
+        hal=hal, opening=opening, points=points, closing_request=closing_request, closing=closing
+    )
+    if tier == 2 and prior_tier_points:
+        violations.extend(check_tier_anti_duplication(prior_tier_points, points))
+
+    is_valid = len(violations) == 0
+
+    options = {
+        "pembuka_alternatif": [
+            f"Menindaklanjuti arahan disposisi pimpinan atas permohonan/usulan terkait {hal[:50]}..., bersama ini dilaporkan hal-hal sebagai berikut:",
+            f"Sehubungan dengan penyelarasan peraturan perundang-undangan dan instrumen kebijakan mengenai {hal[:50]}..., bersama ini disampaikan pertimbangan hukum sebagai berikut:"
+        ],
+        "rekomendasi_pendekatan": [
+            "Opsi A (Ringkas & Terarah): Mengedepankan aspek mandat regulasi dan permohonan persetujuan naskah.",
+            "Opsi B (Komprehensif): Menyertakan analisis kronologis perundang-undangan, implikasi kewenangan, dan catatan kelembagaan."
+        ]
+    }
+
+    md_lines = [
+        f"# NOTA DINAS (PRATINJAU DRAF TIER {tier})",
+        "",
+        "> [!TIP] **Status Pemeriksaan Redaksional**: " + ("✅ **LULUS (0 Pelanggaran)**" if is_valid else f"⚠️ **{len(violations)} Pelanggaran Terdeteksi**"),
+    ]
+    if not is_valid:
+        md_lines.append("> [!WARNING] **Catatan Perbaikan Redaksional**:")
+        for v in violations:
+            md_lines.append(f"> - {v}")
+
+    md_lines.extend([
+        "",
+        "---",
+        "",
+        "## KEMENTERIAN DALAM NEGERI REPUBLIK INDONESIA",
+        "### DIREKTORAT JENDERAL BINA PEMBANGUNAN DAERAH",
+        "*Jalan Taman Makam Pahlawan Nomor 20 Kalibata, Jakarta Selatan 12750*",
+        "",
+        "---",
+        "",
+        "| Atribut | Keterangan |",
+        "|---|---|",
+        f"| **Yth.** | {yth} |",
+        f"| **Dari** | {dari} |",
+        "| **Tembusan** | - |",
+        f"| **Tanggal** | {tanggal} |",
+        f"| **Nomor** | `{nomor_display}` |",
+        f"| **Sifat** | {sifat} |",
+        f"| **Lampiran** | {lampiran} |",
+        f"| **Hal** | **{hal}** |",
+        "",
+        "---",
+        "",
+        "### 1. Paragraf Pembuka",
+        opening,
+        "",
+        "### 2. Butir Telaahan / Pertimbangan",
+    ])
+
+    for i, pt in enumerate(points):
+        md_lines.append(f"{i+1}. {pt}")
+        md_lines.append("")
+
+    md_lines.extend([
+        "### 3. Paragraf Permohonan",
+        closing_request,
+        "",
+        "### 4. Paragraf Penutup",
+        closing,
+        "",
+        "---",
+        "",
+        "**Penandatangan:**",
+        "",
+        f"**{dari}**,",
+        "",
+        "*(ruang tanda tangan)*",
+        "",
+        "**LADY DIANA HANDAYANI, M.H.**" if tier == 1 else "**Drs. MADDAREMMENG, M.Si**",
+        "Pembina Tingkat I (IV/b)" if tier == 1 else "Pembina Utama Madya (IV/d)",
+        "NIP 19830306 200812 2 001" if tier == 1 else "NIP 19700920 199101 1 001",
+        "",
+        "---",
+        "",
+        "### 💡 Pilihan Variasi Redaksional (Bila Diperlukan Penyesuaian)",
+        "* **Alternatif Pembuka 1**: " + options["pembuka_alternatif"][0],
+        "* **Alternatif Pembuka 2**: " + options["pembuka_alternatif"][1],
+        "",
+        "* **Pilihan Pendekatan Telaah**:",
+        f"  - {options['rekomendasi_pendekatan'][0]}",
+        f"  - {options['rekomendasi_pendekatan'][1]}",
+    ])
+
+    md_text = "\n".join(md_lines)
+
+    saved_path = None
+    if output_md_path and output_md_path.strip():
+        p = pathlib.Path(output_md_path.strip())
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(md_text, encoding="utf-8")
+        saved_path = str(p.resolve())
+
+    return {
+        "valid": is_valid,
+        "violations": violations,
+        "markdown_preview": md_text,
+        "file_path": saved_path,
+        "nomor": nomor_display,
+        "options": options,
+    }
+
+
+@register_tool
+class PreviewNotaDinasMarkdownTool(BaseTool):
+    """Menghasilkan pratinjau Nota Dinas dalam format Markdown beserta linting redaksional dan opsi paragraf alternatif."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="preview_nota_dinas_markdown",
+            description="Menyajikan pratinjau Nota Dinas berformat Markdown lengkap sebelum dicetak ke DOCX/PDF, memeriksa pelanggaran redaksional, dan memberikan opsi variasi paragraf.",
+            returns="Objek JSON berisi teks markdown preview, hasil linting guardrail, jalur berkas .md di editor, dan opsi paragraf",
+            parameters=[
+                ToolParameter(name="tier", type="integer", description="1 untuk PUU->Sesditjen, 2 untuk Sesditjen->Dirjen"),
+                ToolParameter(name="hal", type="string", description="Perihal Nota Dinas"),
+                ToolParameter(name="opening", type="string", description="Paragraf pembuka"),
+                ToolParameter(name="points", type="array", description="Daftar butir isi naratif"),
+                ToolParameter(name="closing_request", type="string", description="Paragraf permohonan perkenan"),
+                ToolParameter(name="closing", type="string", description="Paragraf penutup"),
+                ToolParameter(name="nomor", type="string", description="Nomor naskah dinas (atau 'AUTO')", required=False, default="AUTO"),
+                ToolParameter(name="tanggal", type="string", description="Tanggal naskah dinas", required=False, default=""),
+                ToolParameter(name="sifat", type="string", description="Sifat surat", required=False, default="Segera"),
+                ToolParameter(name="lampiran", type="string", description="Keterangan lampiran", required=False, default="Satu berkas"),
+                ToolParameter(name="prior_tier_points", type="array", description="Butir Tier 1 untuk cek anti-duplikasi saat tier=2", required=False),
+                ToolParameter(name="output_md_path", type="string", description="Jalur berkas .md keluaran untuk disunting di editor", required=False, default=""),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        tier = int(payload.get("tier", 1))
+        hal = str(payload.get("hal", ""))
+        opening = str(payload.get("opening", ""))
+        points = list(payload.get("points", []))
+        closing_request = str(payload.get("closing_request", ""))
+        closing = str(payload.get("closing", ""))
+        nomor = str(payload.get("nomor", "AUTO"))
+        tanggal = str(payload.get("tanggal", ""))
+        sifat = str(payload.get("sifat", "Segera"))
+        lampiran = str(payload.get("lampiran", "Satu berkas"))
+        prior_tier_points = payload.get("prior_tier_points")
+        output_md_path = str(payload.get("output_md_path", ""))
+
+        data = await asyncio.to_thread(
+            _generate_preview_md_sync,
+            tier=tier,
+            hal=hal,
+            opening=opening,
+            points=points,
+            closing_request=closing_request,
+            closing=closing,
+            nomor=nomor,
+            tanggal=tanggal,
+            sifat=sifat,
+            lampiran=lampiran,
+            prior_tier_points=prior_tier_points,
+            output_md_path=output_md_path,
         )
         return ToolResult.success(data)

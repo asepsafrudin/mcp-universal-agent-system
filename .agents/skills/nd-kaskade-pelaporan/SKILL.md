@@ -82,7 +82,7 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
 | :--- | :--- | :--- | :--- |
 | **Jenis Naskah** | Nota Dinas Intern | Nota Dinas Intern | Surat Dinas Resmi (Keluar) |
 | **Kop Naskah** | Kop Ditjen Bina Bangda | Kop Ditjen Bina Bangda | Kop Ditjen Bina Bangda |
-| **Kode Klasifikasi** | `100.4.4.1/      /PUU` | `100.4.2/      /Set/Bangda` | `100.4/      /Bangda` |
+| **Kode Klasifikasi** | `{KODE}/      /PUU` | `{KODE}/      /Set/Bangda` | `{KODE}/      /Bangda` |
 | **Pejabat Pengirim** | Analis Hukum Ahli Madya | Sekretaris Ditjen | Direktur Jenderal |
 | **Pejabat Tujuan** | Sekretaris Ditjen | Dirjen Bina Bangda | Yth. Sekretaris Jenderal |
 | **Tembusan** | `-` | `-` | 1. Menteri Dalam Negeri (sebagai laporan);<br>2. Direktur Jenderal Bina Pembangunan Daerah (sebagai pertinggal). |
@@ -103,7 +103,7 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
   * `Dari` : `Analis Hukum Ahli Madya`
   * `Tembusan` : `-`
   * `Tanggal` : `[Tanggal Naskah]`
-  * `Nomor` : `100.4.4.1/        /PUU`
+  * `Nomor` : `{KODE_DEFINITIF}/        /PUU` *(misal: `100.4.3/        /PUU` untuk Keputusan/Peraturan Menteri, `100.4.2.1` untuk RUU, `100.4.4.1` untuk SE Menteri)*
   * `Sifat` : `Segera`
   * `Lampiran` : `Satu berkas`
   * `Hal` : **Penyampaian Laporan Hasil Penelusuran dan Konsep Nota Dinas Sekretaris Ditjen kepada Direktur Jenderal perihal ...**
@@ -122,7 +122,7 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
   * `Dari` : `Sekretaris Ditjen Bina Pembangunan Daerah`
   * `Tembusan` : `-`
   * `Tanggal` : `[Tanggal Naskah]`
-  * `Nomor` : `100.4.2/        /Set/Bangda`
+  * `Nomor` : `{KODE_DEFINITIF}/        /Set/Bangda` *(mengikuti {KODE_DEFINITIF} produk hukum yang sama dengan Tier 1, misal: `100.4.3/        /Set/Bangda`)*
   * `Sifat` : `Segera`
   * `Lampiran` : `Satu berkas`
   * `Hal` : **Penyampaian Laporan Inventarisasi Produk Hukum/Kebijakan Pejabat Pimpinan Tinggi Madya dan Konsep Surat Direktur Jenderal kepada Sekretaris Jenderal Kementerian Dalam Negeri**
@@ -137,7 +137,7 @@ Seluruh dokumen yang dihasilkan wajib mematuhi parameter baku hasil standardisas
 
 ### C. Tier 3 (Surat Dinas Resmi Dirjen ke Sekjen / Biro Hukum - Gold Standard)
 * **Tabel Header (5 Baris $\times$ 4 Kolom Borderless):**
-  * Baris 0: `Nomor` | `:` | `100.4/        /Bangda` | `Jakarta,   November 2026` (rata kanan)
+  * Baris 0: `Nomor` | `:` | `{KODE_DEFINITIF}/        /Bangda` | `Jakarta,   November 2026` (rata kanan)
   * Baris 1: `Sifat` | `:` | `Biasa` | *(kosong)*
   * Baris 2: `Lampiran` | `:` | `Satu berkas` | *(kosong)*
   * Baris 3: `Hal` | `:` | *(Merge Col 2 & 3)*: **Penyampaian Laporan Inventarisasi Produk Hukum dan Dokumen Kebijakan Pejabat Pimpinan Tinggi Madya di Lingkungan Ditjen Bina Bangda**
@@ -184,3 +184,81 @@ Untuk mempertahankan keutuhan kop surat vektor dan format tabel borderless, guna
 > DILARANG menyalin ulang (*copy-paste* identik) butir latar belakang teknis dari Nota Dinas unit pengusul ke Tier 1 dan Tier 2. Setiap tier wajib memiliki kemajuan logika substansi (*progressive value-add*):
 > - **Tier 1 (`Analis Hukum Ahli Madya` $\to$ `Sekretaris Ditjen`)**: Memaparkan **hasil telaah hukum dan verifikasi *legal drafting*** atas disposisi pimpinan (ketepatan dasar pengusulan, struktur konsiderans *Menimbang*/*Mengingat*, rumusan batang tubuh diktum/pasal, keselarasan lampiran/notasi, serta pendelegasian kewenangan penandatanganan).
 > - **Tier 2 (`Sekretaris Ditjen` $\to$ `Direktur Jenderal`)**: Memaparkan **ringkasan eksekutif kebijakan dan *Quality Assurance* kelembagaan Sekretariat Ditjen** (urgensi strategis & cakupan penetapan, pokok-pokok muatan pengaturan produk hukum, serta pernyataan bahwa naskah telah dicermati/diharmonisasi bersama unit pengusul dan dibubuhkan paraf koordinasi).
+>
+> **ATURAN WAJIB KODEFIKASI PENOMORAN BERBASIS DATABASE (PERMENDAGRI 83/2022):**
+> 1. **Dilarang Menetapkan Kodefikasi Statis**: Kode klasifikasi nomor surat (`{KODE}`) **TIDAK BOLEH** diasumsikan statis untuk suatu unit kerja (misal: Bagian PUU bukan selamanya satu kode tetap), melainkan **WAJIB MENGIKUTI JENIS PRODUK HUKUM ATAU SUBSTANSI TRANSAKSI YANG SEDANG DIBUAT**.
+> 2. **Otoritas Database**: Setiap agen penyusun naskah dinas wajib memverifikasi kode pada database resmi Permendagri No. 83 Tahun 2022 (`storage/admin_data/kodefikasi/kodefikasi_arsip_full.json` atau tool `lookup_kode_klasifikasi_surat`).
+> 3. **Logika Kodefikasi Produk Hukum Utama**:
+>    - **`100.4.3`** : Peraturan / Keputusan Menteri (Kepmendagri / Permendagri), termasuk rancangan, telaahan hukum, dan naskah dinas pengantar/kaskadenya.
+>    - **`100.4.2.1`** : Rancangan Undang-Undang (RUU) / Perppu.
+>    - **`100.4.2.2`** : Rancangan Peraturan Pemerintah (RPP).
+>    - **`100.4.2.3`** : Rancangan Peraturan / Keputusan / Instruksi Presiden (RPerpres / RKeppres / RInpres).
+>    - **`100.4.2.4`** : Rancangan Peraturan Daerah (Ranperda / Rapergub / evaluasi Perda).
+>    - **`100.4.4.1`** : Instruksi / Surat Edaran Menteri (Inmen / SE Menteri).
+>    - **`100.4.4.2`** : Instruksi / Surat Edaran Eselon I / II.
+>    - **`100.4.6`** : Standar / Pedoman / Prosedur Kerja / Petunjuk Teknis.
+>    - **`100.4.7.1`** : Nota Kesepahaman (MoU) / Perjanjian Kerja Sama (PKS) Dalam Negeri.
+>    - **`000.1.5`** : Rapat Pimpinan / Laporan Hasil Rapat / Notula.
+> 4. **Keseragaman Rantai Kaskade**: Kode klasifikasi hasil penelusuran database diterapkan seragam ke seluruh tingkatan kaskade (`{KODE}/        /PUU` $\to$ `{KODE}/        /Set/Bangda` $\to$ `{KODE}/        /Bangda`).
+>
+> **TIGA PILAR INTEGRITAS REDAKSI DAN ETIKA BIROKRASI BANGDA (LOGIKA MCP TERVALIDASI):**
+> 1. **Eliminasi Istilah Asing (Wajib Padanan Bahasa Indonesia Formal):**
+>    - Dilarang keras menggunakan istilah bahasa asing (bahasa Inggris) dalam naskah dinas jika terdapat padanan bahasa Indonesia resmi.
+>    - Contoh wajib:
+>      * ❌ *Core Business* $\to$ ✔️ **Tugas dan fungsi utama** / **Mandat utama kelembagaan**
+>      * ❌ *Single Source of Truth* $\to$ ✔️ **Pangkalan data rujukan tunggal** / **Sumber data tunggal yang sah**
+>      * ❌ *Enforceability* $\to$ ✔️ **Daya laku dan daya ikat**
+>      * ❌ *Strategic Foresight* $\to$ ✔️ **Pencermatan strategis jangka panjang**
+>      * ❌ *Timeline / Milestone* $\to$ ✔️ **Jadwal pelaksanaan / Tahapan capaian**
+>      * ❌ *Outcome / Output* $\to$ ✔️ **Sasaran hasil / Keluaran**
+> 2. **Bahasa Birokrasi Formal yang Lugas, Predikatif, dan Bebas Tanda Kurung:**
+>    - Kalimat wajib disusun mengalir, predikatif, dan taat tata bahasa Indonesia baku (S-P-O-K).
+>    - Dilarang membuat judul/pointer berpola kamus *"Frasa/Label: Kalimat Penjelasan"*.
+>    - Dilarang menggunakan tanda kurung untuk penjelas yang bukan singkatan resmi atau ejaan angka berulang (`2 (dua)`).
+> 3. **Etika Kesantunan Berjenjang Kedinasan (Anti-Mendikte Pimpinan):**
+>    - Hubungan naskah dari pejabat subordinat/fungsional (Tier 1) kepada pimpinan (Sekretaris Ditjen / Direktur Jenderal) wajib menjunjung tinggi etika kedinasan aparatur sipil negara.
+>    - ❌ *DILARANG KERAS:* Menggunakan formula bernada mendikte atasan, seperti *"Disarankan kepada Sekretaris Direktorat Jenderal..."*, *"Diusulkan agar Direktur Jenderal..."*, atau *"Hendaknya pimpinan menindaklanjuti..."*.
+>    - ✔️ *WAJIB:* Menggunakan formula permohonan arahan dan penghormatan kedinasan:
+>      * *"Sebagai bahan pertimbangan, mohon perkenan petunjuk dan arahan Sekretaris Direktorat Jenderal lebih lanjut..."*
+>      * *"Kiranya Sekretaris Direktorat Jenderal berkenan memberikan arahan kepada Bagian Perencanaan untuk..."*
+>      * *"Disampaikan untuk menjadi periksa dan mohon perkenan tanda tangan Direktur Jenderal."*
+>
+> **LARANGAN POINTER BERKONSEP "FRASA: KALIMAT" (ANTI TITIK DUA PSEUDO-LABEL):**
+> Di lingkungan Ditjen Bina Pembangunan Daerah, penulisan butir/pointer naratif **TIDAK MENGENAL** konstruksi kamus *"Frasa/Label: Kalimat Penjelasan"*.
+> - ❌ *DILARANG:* `Diktum KESATU: Menetapkan pemberlakuan...`
+> - ✔️ *WAJIB:* `Diktum KESATU menetapkan pemberlakuan...`
+> - ❌ *DILARANG:* `Dimensi Keselarasan Dokumen Perencanaan (Bobot 40%): Menilai keterpaduan...`
+> - ✔️ *WAJIB:* `Dimensi keselarasan dokumen perencanaan dengan bobot 40 persen menilai keterpaduan...`
+> - ❌ *DILARANG:* `Pendelegasian Kewenangan: Rancangan keputusan dirumuskan untuk ditandatangani...`
+> - ✔️ *WAJIB:* `Rancangan keputusan dirumuskan untuk ditandatangani oleh Direktur Jenderal Bina Pembangunan Daerah atas nama Menteri Dalam Negeri...`
+> Setiap pointer wajib dirumuskan sebagai kalimat birokrasi utuh yang mengalir, predikatif, dan taat kaidah bahasa Indonesia yang baik dan benar.
+>
+> **HINDARI PENGGUNAAN TANDA KURUNG "(KATA-KATA)" BERLEBIHAN:**
+> Naskah dinas Ditjen Bina Bangda menghindari penumpukan tanda kurung yang tidak perlu:
+> 1. **Dilarang Ejaan Angka Ganda Berkurung**: Jangan menulis `angka 2 (dua)` atau `5 (lima) Diktum`. Tulis langsung `angka 2` atau `lima Diktum`.
+> 2. **Hindari Kurung Singkatan Berulang**: Hindari menulis singkatan dalam tanda kurung berulang-ulang seperti `(IPPD)`, `(ITKPDN)`, `(Binwas)`, `(outcome)`, `(APBN)`, `(a.n. Menteri Dalam Negeri)`. Ungkapkan secara wajar dalam teks naratif (misal: `atas nama Menteri Dalam Negeri`, `sasaran hasil`, `Anggaran Pendapatan dan Belanja Negara`).
+> 3. **Hindari Kurung Bobot/Waktu**: Jangan menulis `(bobot sub 15%)` atau `(paling lambat 30 Juni tahun n-1)`. Tulis mengalir: `dengan bobot 15 persen` atau `paling lambat tanggal 30 Juni tahun sebelumnya`.
+>
+> **PATOKAN MASTER TEMPLATE TELAAHAN RESMI (GOLD STANDARD 2026):**
+> Template kanonik untuk nota dinas dan lampiran telaahan adalah:
+> `storage/templates/naskah_dinas/nota_dinas/master_nd_telaahan_gold_standard_2026.docx`
+> Menggunakan font **Arial 12 pt seragam** untuk seluruh bagian (Tabel Atribut, Body Nota Dinas, Blok Autentikasi Tanda Tangan, dan Isi Lampiran), format multilevel list Word native (`w:numPr`), margin kiri 2.5 cm, kanan 2.0 cm, atas 2.54 cm, bawah 1.0 cm, serta membuang huruf tebal (bold) pada isi narasi dan butir pointer.
+>
+> **STANDAR INDENTASI & TABEL METADATA (ATURAN KHUSUS):**
+> 1. **Tabel Metadata/Atribut Nota Dinas:**
+>    - Jarak baris wajib dipertahankan **1.0 (single spacing)**.
+>    - Spasi sebelum dan sesudah paragraf wajib **0 pt** (`space_before = 0 pt`, `space_after = 0 pt`).
+> 2. **Body Surat Point Numbering 1 Digit (di bawah angka 10):**
+>    - Pengaturan indentasi wajib menggunakan **Hanging Indent 0.59 cm** (`left_indent = 0.59 cm`, `first_line_indent = -0.59 cm`).
+>    - Angka numbering (1., 2., dst.) berada rata kiri pada batas margin, dan baris teks berikutnya berjejer sejajar pada posisi 0.59 cm.
+>
+> **PROTOKOL LAYOUT DUA SKENARIO (SKENARIO A VS SKENARIO B):**
+> 1. **Skenario A (Naskah Muat 1 Halaman):**
+>    - Diprioritaskan jika substansi naskah memungkinkan termuat penuh dalam 1 halaman.
+>    - Spasi baris efisien (1.02 – 1.06) dengan space after 2–3.5 pt dan space before 0 pt.
+>    - Seluruh naskah, penutup, dan blok tanda tangan terkunci pas di Halaman 1.
+> 2. **Skenario B (Naskah Terpaksa Multi-Halaman / 2 Halaman):**
+>    - Digunakan jika dengan terpaksa teks/tanda tangan tumpah ke halaman berikutnya.
+>    - Line spacing direlaksasi menjadi **1.15**.
+>    - Jarak antar-paragraf diatur menjadi: **Space Before 6 pt dan Space After 2 pt**.
+>    - **[INVARIANT WAJIB] Dilarang Tanda Tangan Yatim (*Anti-Orphan Signature*):** Blok tanda tangan **DILARANG BERDIRI SENDIRI** di halaman kedua. **Wajib menyertakan minimal Paragraf Penutup** (*"Demikian dilaporkan, mohon petunjuk dan arahan lebih lanjut."*) atau paragraf permohonan ke Halaman 2 mendampingi tanda tangan. Halaman lampiran telaahan dimulai pada halaman berikutnya setelah naskah dinas selesai.

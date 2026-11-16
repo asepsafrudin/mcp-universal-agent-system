@@ -39,6 +39,7 @@ from _bootstrap_path import ensure_paths
 ensure_paths()  # MCP_ROOT + core/mcp-unified (audit P0-2)
 from handlers.ocr_handler import satria_ocr
 from handlers.shadow_observer import init_shadow_storage, shadow_observe
+from handlers.ula_discovery_handler import try_handle_ula_reply, ula_discovery_ready
 from memory_manager import satria_memory
 from routers import chat_router, sandbox_router, tor_router
 from routers.common import accepted_secrets, secret_valid
@@ -150,6 +151,10 @@ async def wa_webhook(
     if not secret_valid(x_webhook_secret):
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
 
+    ula_result = await try_handle_ula_reply(payload, satria_wa_client)
+    if ula_result is not None:
+        return JSONResponse(status_code=200, content=ula_result)
+
     client = get_http_client()
     body = payload.model_dump(exclude_none=False)
     started = time.perf_counter()
@@ -205,6 +210,7 @@ async def health_check():
         "ocr_active": satria_ocr.ensure_ready(),
         "outbound_gateway": satria_wa_client.gateway_url,
         "outbound_active": bool(outbound.get("reachable")),
+        "ula_discovery_active": ula_discovery_ready(),
         "sandbox_active": hasattr(SatriaSandboxExecutor, "execute_command_stream"),
         "sandbox_tiers": ["tier1_virtualenv", "streaming_shell"],
     }

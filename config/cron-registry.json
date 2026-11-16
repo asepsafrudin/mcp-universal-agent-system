@@ -3,8 +3,22 @@
   "title": "MCP Unified Cron Job Registry",
   "description": "Official registry of cron jobs scheduled in the system to prevent overlapping tasks and track background executions.",
   "version": "1.0",
-  "last_updated": "2026-10-05",
+  "last_updated": "2026-11-13",
   "cron_jobs": [
+    {
+      "schedule": "0 9 * * 5",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/cron_polling_mingguan.py",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/cron_polling_mingguan.log",
+      "description": "HasanahBot Weekly Interactive Poll & Citizen Problem Voting - Runs every Friday at 09:00 WIB to broadcast native WhatsApp poll on community issues to designated WhatsApp resident groups."
+    },
+    {
+      "schedule": "30 7 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/cron_ucapan_ulang_tahun.py",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/cron_ucapan_ulang_tahun.log",
+      "description": "HasanahBot Daily Citizen & Family Birthday Greetings - Runs daily at 07:30 WIB to send warm adaptive birthday wishes to residents and their children."
+    },
     {
       "schedule": "*/5 * * * *",
       "command": "/home/aseps/MCP/scripts/mcp_tier1_monitor.sh",

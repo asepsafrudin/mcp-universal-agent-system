@@ -30,6 +30,7 @@ TOOL_MODULES = [
     "servers.office.tools.office_primitives",
     "servers.office.tools.naskah_dinas_tools",
     "servers.office.tools.reference_lookup_tools",
+    "servers.office.tools.puu_register_tools",
 ]
 
 
