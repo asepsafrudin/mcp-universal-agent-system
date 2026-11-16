@@ -1,9 +1,100 @@
 {
   "mcpServers": {
     "mcp-unified-sse": {
-      "transport": "http",
-      "enabled": true,
+      "type": "sse",
       "url": "http://localhost:8000/sse"
+    },
+    "mcp-core-server": {
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "core"
+      ],
+      "env": {
+        "LOG_LEVEL": "INFO",
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-memory-server": {
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "memory"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "MEMORY_DB_PATH": "/home/aseps/MCP/storage/admin_data/memory_v2.db",
+        "OLLAMA_URL": "http://localhost:11434",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-knowledge-server": {
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "knowledge"
+      ],
+      "env": {
+        "KNOWLEDGE_DB_PATH": "/home/aseps/MCP/storage/admin_data/knowledge_v2.db",
+        "MCP_ROOT": "/home/aseps/MCP",
+        "OLLAMA_URL": "http://localhost:11434",
+        "PYTHONPATH": "/home/aseps/MCP",
+        "WORKSPACE_ROOT": "/home/aseps/MCP/workspace"
+      }
+    },
+    "mcp-skills-server": {
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "skills"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "OLLAMA_URL": "http://localhost:11434",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-office-server": {
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "office"
+      ],
+      "cwd": "/home/aseps/MCP",
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-bridge-server": {
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "bridge"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-github-bridge": {
+      "command": "/bin/bash",
+      "args": [
+        "/home/aseps/MCP/scripts/run_github_bridge.sh"
+      ]
+    },
+    "mcp-supabase-bridge": {
+      "command": "/bin/bash",
+      "args": [
+        "/home/aseps/MCP/scripts/run_supabase_bridge.sh"
+      ]
     }
   }
 }
