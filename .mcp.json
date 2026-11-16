@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "mcp-unified-sse": {
-      "type": "sse",
-      "url": "http://localhost:8000/sse"
-    },
     "mcp-core-server": {
       "command": "/home/aseps/MCP/.venv/bin/python",
       "args": [

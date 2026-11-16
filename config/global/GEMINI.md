@@ -26,7 +26,7 @@
 ## Rujukan wajib (per-proyek)
 
 - Baca & patuhi (bila ada): `AGENTS.md`, `.agents/AGENTS.md`, `.agents/rules/*.md`,
-  `docs/00-meta/*`.
+  arsitektur Tri-Tier Docs (`docs/README.md`), dan `docs/00-meta/*`.
 - Skill proyek: `.agents/skills/<nama>/SKILL.md` (dimuat sesuai kebutuhan /
   *progressive disclosure*).
 
