@@ -14,43 +14,45 @@ Panduan baku bagi AI Agent dan Developer dalam mengoperasikan, memonitor, mendeb
 
 ## 1. Topologi & Runtime Server
 
-Ekosistem MCP beroperasi dalam arsitektur hybrid bertingkat:
+Ekosistem MCP beroperasi dalam arsitektur dual-transport modular:
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                    KLIEN AI (Antigravity IDE / Cline)        │
-└──────────────┬───────────────────────────────┬───────────────┘
-               │ (stdio via .venv)             │ (SSE via HTTP 8000)
-┌──────────────▼─────────────┐   ┌─────────────▼───────────────┐
-│  `mcp-unified` (Stdio)     │   │  `mcp-unified-sse` (Daemon) │
-│  scripts/run_mcp_unified_  │   │  systemd: mcp-unified.service
-│  stdio.py                  │   │  http://localhost:8000/sse  │
-└──────────────┬─────────────┘   └─────────────┬───────────────┘
-               │                               │
-               └───────────────┬───────────────┘
-                               │
-            ┌──────────────────▼──────────────────┐
-            │       `core/bootstrap.py`           │
-            │  Inisialisasi Database, Registrasi   │
-            │     16 Domain Tools (±145 Tools)    │
-            └──────────────────┬──────────────────┘
-                               │
-       ┌───────────────────────┼───────────────────────┐
-       ▼                       ▼                       ▼
-┌──────────────┐       ┌──────────────┐       ┌─────────────────┐
-│ PostgreSQL 16│       │ Redis (6379) │       │ Ollama / RunPod │
-│ + pgvector   │       │ Working Mem  │       │ Vision, LLM,    │
-│ (82 Tabel)   │       │ & Cache      │       │ Embedding       │
-└──────────────┘       └──────────────┘       └─────────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│               KLIEN AI AGENT (Antigravity IDE / Cline / Command Code)   │
+└───────────────────┬────────────────────────────────┬───────────────────┘
+                    │                                │
+     (stdio modular runner)            (SSE daemon via port 8000)
+┌───────────────────▼──────────────────┐   ┌─────────▼───────────────────┐
+│     Suite Modular `servers/`         │   │   `mcp-unified-sse`         │
+│  .venv/bin/python -m                 │   │   systemd: mcp-unified.service
+│  servers.stdio_runner <domain>       │   │   http://localhost:8000/sse │
+│  - core        - memory              │   │   (core/mcp-unified daemon) │
+│  - knowledge   - skills              │   └─────────┬───────────────────┘
+│  - office      - bridge              │             │
+└───────────────────┬──────────────────┘             │
+                    │                                │
+        ┌───────────┴────────────────────────────────┴───────────┐
+        ▼                                                        ▼
+┌───────────────────────────────┐               ┌───────────────────────────────┐
+│         SQLite / WAL          │               │        PostgreSQL 16          │
+│  `storage/admin_data/`        │               │        + pgvector (Port 5433) │
+│  - memory_v2.db               │               │        - 82 Tabel PUU/Bangda  │
+│  - knowledge_v2.db            │               │        - RAG Knowledge Base   │
+└───────────────────────────────┘               └───────────────────────────────┘
 ```
 
 ### Server Execution Entrypoints:
-1. **Stdio Interface (IDE Native)**:
-   - Script: `scripts/run_mcp_unified_stdio.py`
-   - Wrapper: Otomatis memuat variabel lingkungan dari `config/env/` (`.env.workspace`, `.env.core`, `.env.ai`).
-2. **SSE Daemon (Long-Running)**:
+1. **Modular Stdio Runner (Client Agent Rekomendasi)**:
+   - Command: `/home/aseps/MCP/.venv/bin/python -m servers.stdio_runner <domain>`
+   - Domains: `core`, `memory`, `knowledge`, `skills`, `office`, `bridge`.
+   - Single Source of Truth manifest: `config/modular-servers.json`.
+2. **SSE Daemon (Long-Running Background Gateway)**:
    - Endpoint: `http://localhost:8000/sse`
    - Systemd Service: `mcp-unified.service` (berjalan sebagai `User=aseps`).
+   - Kode sumber: `core/mcp-unified/mcp_server_sse.py`.
+3. **Bridge Stdio Wrappers**:
+   - GitHub Bridge: `/bin/bash scripts/run_github_bridge.sh`
+   - Supabase Bridge: `/bin/bash scripts/run_supabase_bridge.sh`
 
 ---
 
@@ -58,7 +60,7 @@ Ekosistem MCP beroperasi dalam arsitektur hybrid bertingkat:
 
 | Domain | Lokasi Kode | Kapan Digunakan? |
 |---|---|---|
-| **Office Suite** (42 tools) | `core/mcp-unified/tools/office/` | Otomasi DOCX, XLSX (pivot/chart), PDF, PPTX, dan rendering template Jinja2. |
+| **Office Suite** (17 tools) | `servers/office/`, `shared/office/` | Otomasi primitif DOCX, XLSX, PDF, Jinja2, serta paket kaskade nota dinas (melalui `mcp-office-server`). |
 | **Legal Agent** (16 tools) | `core/mcp-unified/tools/legal_tools.py` | Analisis hukum 6 Dimensi BPHN, 7 Pilar DIM v2.0, AST parsing, PUEBI linting, compliance audit. |
 | **Browser Automation** (12 tools) | `core/mcp-unified/tools/browser/` | Scrape headless (`agent-browser`), bridge sesi web, dan sinkronisasi persuratan dinas SRIKANDI. |
 | **Vision & Media** (11 tools) | `core/mcp-unified/tools/media/`, `vision_queries.py` | Analisis visual via Ollama, OCR dokumen, Canva API, stock photo (Unsplash/Pexels). |
@@ -112,7 +114,7 @@ asyncio.run(main())
 Sesuai protokol LTM, jika ingin menyelaraskan memori PostgreSQL (384-d) ke SQLite IDE lokal (768-d):
 
 ```bash
-/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/services/modular-mcp/scripts/sync_postgres_to_sqlite.py
+/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/sync_postgres_to_sqlite.py
 ```
 
 ---

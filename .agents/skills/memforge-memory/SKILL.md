@@ -44,7 +44,7 @@ from memory.hooks import recall_context_sync, remember_result_background
   - Tabel `memories` & `knowledge`: Menggunakan model `nomic-embed-text` (**768 dimensi**) via Ollama.
 - **Jembatan Sinkronisasi Hybrid**:
   Untuk menyelaraskan memori dari PostgreSQL (384-dim) ke SQLite lokal (768-dim), jalankan:
-  `python3 /home/aseps/MCP/services/modular-mcp/scripts/sync_postgres_to_sqlite.py`
+  `python3 /home/aseps/MCP/scripts/sync_postgres_to_sqlite.py`
 
 ## 4. Skema Kuantisasi Semantik (Noise Filtering)
 Sebelum menyimpan memori, teks mentah dikompresi menjadi struktur JSON padat:

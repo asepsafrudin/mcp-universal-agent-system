@@ -2,7 +2,7 @@
 
 > **Aturan Kanonik Workspace.** Hanya memuat norma universal yang berlaku untuk SEMUA agent di SEMUA tugas.
 > Prosedur khusus domain didelegasikan ke Skills (lihat "Peta Skill" di bawah) dan dimuat sesuai kebutuhan.
-> Versi: 4.3 | Changelog: `docs/00-meta/agents-changelog.md` | Arsip v3.3: `docs/00-meta/archived-rules-AGENTS-v3.3.md`
+> Versi: 4.4 | Changelog: `docs/00-meta/agents-changelog.md` | Arsip v3.3: `docs/00-meta/archived-rules-AGENTS-v3.3.md`
 > Dipakai Cline/Kimi/Cursor via symlink/loader, dan dimuat Command Code melalui `AGENTS.md`.
 
 ## 0. Cara Membaca Aturan Ini
@@ -46,7 +46,7 @@ Alasan ditulis ringkas di tiap aturan supaya Anda dapat menalar kasus tepi (*edg
 
 9. **[DEFAULT] Kesadaran Git Graph & Branch:** Pada awal sesi atau tugas non-trivial, jalankan `git status -sb && git log -n 8 --oneline`. Baca `cline_config.json` dan `.clinerules` jika ada.
 10. **[DEFAULT] Alur Git & Commit:** Commit atomik, satu perubahan logis per commit, pesan commit dalam format Bahasa Indonesia `tipe(area): ringkasan`. Commit ke branch aktif (`main`) diizinkan jika sudah masuk dalam rencana kerja yang disetujui di percakapan. Eksperimen besar gunakan branch terpisah.
-11. **[DEFAULT] Gunakan Tools Ekosistem Sebelum Menulis Skrip Ad-Hoc:** Cari dan manfaatkan tool MCP yang sudah ada (MemForge, Office, Legal, Vision/OCR, Browser/Srikandi). Jangan menduplikasi logika backend MCP.
+11. **[DEFAULT] Gunakan Tools Ekosistem Sebelum Menulis Skrip Ad-Hoc:** Cari dan manfaatkan tool MCP yang sudah ada (MemForge, Office, Legal, Vision/OCR, Browser/Srikandi). Gunakan suite modular kanonik di `servers/` via `servers.stdio_runner` (`core`, `memory`, `knowledge`, `skills`, `office`, `bridge`) untuk eksekusi stdio agen, serta rujuk `config/modular-servers.json` sebagai manifest resmi. Backend `core/mcp-unified` melayani background daemon SSE (`:8000/sse`). Jangan menduplikasi logika backend MCP.
 12. **[DEFAULT] Skema Sebelum DML/Migrasi:** Panggil `describe_table` dan `get_table_constraints` sebelum menulis atau migrasi data tabel PostgreSQL. Jangan berasumsi nama kolom.
 13. **[DEFAULT] Kinerja Kueri:** Analisis kueri berat dengan `explain_query` untuk `JOIN` multi-tabel atau `ILIKE`. Cek `get_table_indexes` sebelum mengubah filter klausa `WHERE`. Batasi ukuran `execute_transaction` agar tidak mengunci tabel.
 14. **[DEFAULT] Storage Isolation ("Code is Code, Data is Storage"):** File keluaran data, dataset biner, laporan, dan file JSON persisten wajib disimpan di `storage/` (`storage/reports/`, `storage/admin_data/`), bukan di direktori kode sumber (`core/`, `scripts/`). Log cron di `logs/` atau `storage/`.
@@ -78,7 +78,7 @@ Alasan ditulis ringkas di tiap aturan supaya Anda dapat menalar kasus tepi (*edg
 | `diagram-artifacts` | Diagram visual arsitektur, flowchart, ERD, sequence diagram, Canvas Artifacts & Unicode Box-Drawing |
 | `tool-implementer-standards` | Standar teknis menulis tools baru: async httpx, ProcessGuard, pencegahan FD leak, CommonMark |
 | `legal-research-vane` | Riset web hukum, Vane engine, SearxNG failover, 3-Tier LLM synthesis, 7 Pilar DIM v2.0 & Matriks Disposisi |
-| `mcp-unified-operations` | SOP operasional server stdio/SSE, env, status kesehatan runtime, cheatsheet tools ekosistem |
+| `mcp-unified-operations` | SOP operasional server stdio modular (`servers/`) & daemon SSE, env, cheatsheet tools ekosistem |
 | `daerah-revision-extractor` | Ekstraksi dan rekonstruksi dokumen masukan pemda terhadap evaluasi UU 23/2014 |
 
 *Daftar tumpukan server dan domain tools aktif dimuat otomatis dari:* [`docs/generated/mcp-stack.md`](docs/generated/mcp-stack.md).

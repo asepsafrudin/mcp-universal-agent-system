@@ -2,6 +2,14 @@
 
 Catatan riwayat pembaruan aturan operasional agen di workspace `/home/aseps/MCP`.
 
+## [4.4] - 2026-11-16
+- **Penyelarasan Arsitektur Modular MCP & Dekomposisi Office (TASK-310)**:
+  - *Suite Modular Kanonik*: Menegaskan penggunaan suite modular `servers/` melalui runner generic `servers.stdio_runner <domain>` (`core`, `memory`, `knowledge`, `skills`, `office`, `bridge`) sebagai standar komunikasi stdio klien AI.
+  - *Pembaruan Tumpukan MCP Aktif*: Memutakhirkan `docs/generated/mcp-stack.md` untuk mencakup suite modular dan memperbaiki jalur bridge ke `scripts/run_github_bridge.sh` dan `scripts/run_supabase_bridge.sh`.
+  - *Dekomposisi Primitif Office*: Mencatat pemisahan engine manipulasi dokumen murni ke `shared/office/` (`shared.office`) dan server `mcp-office-server`.
+  - *Perbaikan Jalur Skrip Sinkronisasi*: Memindahkan dan memperbaiki rujukan sinkronisasi memori hybrid ke `scripts/sync_postgres_to_sqlite.py` pada skill `mcp-unified-operations` dan `memforge-memory`.
+  - *Pembersihan Jalur Usang*: Menghapus referensi ke `services/modular-mcp` (diarsipkan) dan menghapus alias root `mcp-unified` (kanonik di `core/mcp-unified`).
+
 ## [4.3] - 2026-11-11
 - **Penyempurnaan Keamanan & Presisi Operasional**:
   - *Koreksi Arah Risiko rm -rf*: Melarang keras `rm -rf` pada `.git`, `.venv`, `storage/admin_data/`, `storage/**/ltm_snapshots/`, dan path di luar workspace. Penghapusan cache (`__pycache__`, `.pytest_cache`, `.cache`, `tmp`) diizinkan langsung.

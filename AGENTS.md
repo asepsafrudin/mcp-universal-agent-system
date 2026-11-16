@@ -35,6 +35,6 @@
   `python3 scripts/sync_global_agent_config.py`; drift-gate `make global-rules-check`
   (lihat `docs/00-meta/09-antigravity-native-config.md`).
 
-## Aturan lengkap (Aturan Inti v4.0)
+## Aturan lengkap (Aturan Inti v4.4)
 
 @.agents/AGENTS.md
