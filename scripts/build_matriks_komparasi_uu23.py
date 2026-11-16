@@ -127,7 +127,7 @@ with open(DAERAH_JSON_PATH, "r", encoding="utf-8") as f:
     daerah_raw = json.load(f)
 
 # Load bidang mapping from config file (F-6: extracted from inline dict)
-BIDANG_MAPPING_PATH = os.path.join(WORKSPACE_DIR, "configs", "bidang_mapping.json")
+BIDANG_MAPPING_PATH = os.path.join(WORKSPACE_DIR, "config", "bidang_mapping.json")
 BIDANG_SYNONYM_MAP = {}
 if os.path.exists(BIDANG_MAPPING_PATH):
     with open(BIDANG_MAPPING_PATH, "r", encoding="utf-8") as f:

@@ -78,9 +78,9 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 - **Commit**: `feat(servers): implementasikan generic stdio_runner untuk unifikasi modular mcp`
 
 ### Fase 2: Konsolidasi Database Memori & Higiene Folder Config
-- **310-D**: Sinkronkan `data/memory_v2.db` (12 MB) ke `storage/admin_data/memory_v2.db`.
-- **310-E**: Pindahkan isi `configs/bidang_mapping.json` dan `configs/inject_payloads/` ke dalam `config/`.
-- **310-F**: Hapus folder redundan `configs/`.
+- [x] **310-D**: Sinkronkan `data/memory_v2.db` (611 memori) ke `storage/admin_data/memory_v2.db`, backup versi lama, dan pasang symlink `data/memory_v2.db -> ../storage/admin_data/memory_v2.db`.
+- [x] **310-E**: Pindahkan isi `configs/bidang_mapping.json` dan `configs/inject_payloads/` ke dalam `config/`, mutakhirkan skrip pipeline, dan buat symlink `configs -> config`.
+- [x] **310-F**: Hapus direktori fisik duplikat `configs/`.
 - **Commit**: `refactor(storage,config): konsolidasikan database memori dan satukan folder config`
 
 ### Fase 3: Migrasi Konfigurasi Antigravity IDE (`mcp_config.json`)
@@ -127,3 +127,4 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 |---|---|---|---|
 | 2026-11-16 | ACTIVE | Antigravity AI | Dokumen task dibuat berdasarkan persetujuan rekomendasi arsitektur penyatuan modular MCP. |
 | 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 1 selesai: servers/stdio_runner.py dan test suite berhasil diuji (handshake JSON-RPC Stdio 100% hijau). |
+| 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 2 selesai: memory_v2.db dikonsolidasi (611 memori), configs/ disatukan ke config/ dengan symlink kompatibilitas. |

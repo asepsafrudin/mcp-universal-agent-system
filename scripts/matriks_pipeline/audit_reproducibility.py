@@ -19,7 +19,7 @@ import re
 WORKSPACE_DIR = os.environ.get("MCP_WORKSPACE_DIR", "/home/aseps/MCP")
 MASTER_PATH = os.path.join(WORKSPACE_DIR, "storage", "reports", "matriks_komparasi_lampiran_uu23.json")
 KL_SOURCE_PATH = os.path.join(WORKSPACE_DIR, "workspace", "Gdrive-sync", "saran-masukan-kementerian", "output", "kompilasi_kementerian.json")
-MAPPING_PATH = os.path.join(WORKSPACE_DIR, "configs", "bidang_mapping.json")
+MAPPING_PATH = os.path.join(WORKSPACE_DIR, "config", "bidang_mapping.json")
 
 
 def load_mapping():
