@@ -164,6 +164,7 @@ services/modular-mcp/
 brain/*.sqlite
 /test_*.py
 scripts/test_*.py
+scripts/archive/tests/
 workspace/*/test_*.py
 !tests/
 !**/tests/
