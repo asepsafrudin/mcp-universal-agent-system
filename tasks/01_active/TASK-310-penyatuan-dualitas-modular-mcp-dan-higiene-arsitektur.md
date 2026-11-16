@@ -69,9 +69,9 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 ## 4. Rencana Tahapan Eksekusi (Roadmap Bernomor)
 
 ### Fase 1: Pembuatan Generic Stdio Runner di `servers/`
-- **310-A**: Rancang dan implementasikan `servers/stdio_runner.py` menggunakan pustaka `mcp` resmi dan discovery registry dari `servers.base`.
-- **310-B**: Buat test suite pengujian handshake Stdio di `servers/tests/test_stdio_runner.py`.
-- **310-C**: Verifikasi modul `memory`, `knowledge`, `skills`, dan `core` dapat dijalankan via perintah:
+- [x] **310-A**: Rancang dan implementasikan `servers/stdio_runner.py` menggunakan pustaka `mcp` resmi dan discovery registry dari `servers.base`.
+- [x] **310-B**: Buat test suite pengujian handshake Stdio di `servers/tests/test_stdio_runner.py`.
+- [x] **310-C**: Verifikasi modul `memory`, `knowledge`, `skills`, `office`, dan `core` dapat dijalankan via perintah:
   ```bash
   .venv/bin/python -m servers.stdio_runner <module_name>
   ```
@@ -126,3 +126,4 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 | Tanggal | Status | Oleh | Catatan |
 |---|---|---|---|
 | 2026-11-16 | ACTIVE | Antigravity AI | Dokumen task dibuat berdasarkan persetujuan rekomendasi arsitektur penyatuan modular MCP. |
+| 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 1 selesai: servers/stdio_runner.py dan test suite berhasil diuji (handshake JSON-RPC Stdio 100% hijau). |
