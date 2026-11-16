@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py
+MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py
 
 # Default target
 help:

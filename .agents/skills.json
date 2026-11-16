@@ -1,5 +1,9 @@
 {
   "exclude": [
+    "cloudflare-tunnel-manager",
+    "code-and-ui-audit",
+    "daerah-revision-extractor",
+    "dual-track-legal-governance",
     "ecc-article-writing",
     "ecc-backend-patterns",
     "ecc-coding-standards",
@@ -13,6 +17,25 @@
     "ecc-postgres-patterns",
     "ecc-security-review",
     "ecc-tdd-workflow",
-    "frontend-dev"
+    "frontend-design",
+    "frontend-dev",
+    "gdrive-index",
+    "kl-revision-extractor",
+    "legal-6-dimensions-evaluator",
+    "legal-7-pillars",
+    "legal-research-vane",
+    "legal-source-registry",
+    "mcp-etl-operator",
+    "mcp-ltm-manager",
+    "nd-kaskade-pelaporan",
+    "nd-laporan-generator",
+    "port-registry-manager",
+    "runpod-manager",
+    "serena-orchestrator-manager",
+    "sikerja-automation",
+    "srikandi-automation",
+    "ssh-connection-manager",
+    "universal-document-extractor",
+    "vision-ocr-tiers"
   ]
 }
