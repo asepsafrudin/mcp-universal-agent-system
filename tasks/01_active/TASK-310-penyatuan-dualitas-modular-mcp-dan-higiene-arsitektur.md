@@ -84,12 +84,12 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 - **Commit**: `refactor(storage,config): konsolidasikan database memori dan satukan folder config`
 
 ### Fase 3: Migrasi Konfigurasi Antigravity IDE (`mcp_config.json`)
-- **310-G**: Backup berkas `~/.gemini/config/mcp_config.json`.
-- **310-H**: Perbarui definisi server modular di `mcp_config.json` agar menggunakan runner kanonik:
+- [x] **310-G**: Backup berkas `~/.gemini/config/mcp_config.json` ke `~/.gemini/config/mcp_config.json.backup_task310`.
+- [x] **310-H**: Perbarui definisi server modular di `mcp_config.json` agar menggunakan runner kanonik:
   - `command`: `/home/aseps/MCP/.venv/bin/python`
   - `args`: `["-m", "servers.stdio_runner", "<domain>"]`
   - `env.PYTHONPATH`: `/home/aseps/MCP`
-- **310-I**: Verifikasi ketersediaan dan respon tool via Antigravity session.
+- [x] **310-I**: Verifikasi ketersediaan dan respon tool via Antigravity session (5 server teruji: core, memory, knowledge, skills, office).
 - **Commit**: `chore(config): mutakhirkan mcp_config.json IDE ke runner kanonik servers/`
 
 ### Fase 4: Pembersihan Kode Usang & Pengarsipan `services/modular-mcp/`
@@ -128,3 +128,4 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 | 2026-11-16 | ACTIVE | Antigravity AI | Dokumen task dibuat berdasarkan persetujuan rekomendasi arsitektur penyatuan modular MCP. |
 | 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 1 selesai: servers/stdio_runner.py dan test suite berhasil diuji (handshake JSON-RPC Stdio 100% hijau). |
 | 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 2 selesai: memory_v2.db dikonsolidasi (611 memori), configs/ disatukan ke config/ dengan symlink kompatibilitas. |
+| 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 3 selesai: mcp_config.json IDE berhasil dialihkan ke servers.stdio_runner (core, memory, knowledge, skills, office). |
