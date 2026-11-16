@@ -13,7 +13,7 @@ pip install -r requirements.txt
 
 ### 1. Syntax Check
 ```bash
-cd mcp-unified/integrations/telegram
+cd core/mcp-unified/integrations/telegram
 python tests/run_tests.py --syntax
 ```
 
@@ -84,7 +84,7 @@ class TestNewService:
 ### Import Errors
 ```bash
 # Pastikan path benar
-export PYTHONPATH="${PYTHONPATH}:$(pwd)/mcp-unified"
+export PYTHONPATH="${PYTHONPATH}:$(pwd)/core/mcp-unified"
 ```
 
 ### Missing Dependencies

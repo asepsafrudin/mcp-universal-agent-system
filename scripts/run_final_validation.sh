@@ -4,7 +4,7 @@ echo "=== Final Validation for MCP Unified Enhancement Phase 1 ==="
 
 # 1. Install dependencies
 echo "1. Installing dependencies..."
-cd mcp-unified/core/semantic_analysis
+cd core/mcp-unified/core/semantic_analysis
 pip install -r requirements.txt
 pip install -e .
 

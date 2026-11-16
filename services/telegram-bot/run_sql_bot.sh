@@ -65,7 +65,7 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/home/aseps/MCP/mcp-unified")
+sys.path.insert(0, "/home/aseps/MCP/core/mcp-unified")
 from core.secrets import load_runtime_secrets
 load_runtime_secrets()
 

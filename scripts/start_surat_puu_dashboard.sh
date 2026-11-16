@@ -8,7 +8,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MCP_DIR="$(dirname "$SCRIPT_DIR")"
-APP_PATH="$MCP_DIR/mcp-unified/knowledge/admin/surat_puu_app.py"
+APP_PATH="$MCP_DIR/core/mcp-unified/knowledge/admin/surat_puu_app.py"
 LOG_FILE="/tmp/surat_puu_dashboard.log"
 PID_FILE="/tmp/surat_puu_dashboard.pid"
 
@@ -41,7 +41,7 @@ export MCP_VIEWER_PASSWORD="${MCP_VIEWER_PASSWORD:-viewer123}"
 
 # Start the server
 echo "🚀 Starting Surat PUU Dashboard..."
-PYTHONPATH="$MCP_DIR/mcp-unified" nohup python3 "$APP_PATH" > "$LOG_FILE" 2>&1 &
+PYTHONPATH="$MCP_DIR/core/mcp-unified" nohup python3 "$APP_PATH" > "$LOG_FILE" 2>&1 &
 echo $! > "$PID_FILE"
 
 # Wait for startup

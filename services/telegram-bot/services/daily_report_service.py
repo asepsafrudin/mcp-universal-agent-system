@@ -9,7 +9,7 @@ Usage:
     python3 daily_report_service.py
     
 Cron:
-    30 23 * * * cd /home/aseps/MCP/mcp-unified/integrations/telegram && \
+    30 23 * * * cd /home/aseps/MCP/core/mcp-unified/integrations/telegram && \
         python3 services/daily_report_service.py
 """
 

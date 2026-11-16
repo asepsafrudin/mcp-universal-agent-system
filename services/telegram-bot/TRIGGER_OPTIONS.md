@@ -16,7 +16,7 @@ Cline secara berkala mengecek sumber pesan bridge.
 ```bash
 # Buat script polling
 while true; do
-    cd /home/aseps/MCP/mcp-unified/integrations/telegram
+    cd /home/aseps/MCP/core/mcp-unified/integrations/telegram
     python3 cline_reader.py
     sleep 60  # Cek setiap 60 detik
 done
@@ -29,7 +29,7 @@ done
 crontab -e
 
 # Tambahkan (cek setiap 5 menit)
-*/5 * * * * cd /home/aseps/MCP/mcp-unified/integrations/telegram && python3 cline_reader.py --check && echo "Ada pesan baru dari Telegram!" >> /tmp/telegram_notify.log
+*/5 * * * * cd /home/aseps/MCP/core/mcp-unified/integrations/telegram && python3 cline_reader.py --check && echo "Ada pesan baru dari Telegram!" >> /tmp/telegram_notify.log
 ```
 
 ---
@@ -56,7 +56,7 @@ class TelegramHandler(FileSystemEventHandler):
             os.system('python3 cline_reader.py')
 
 if __name__ == "__main__":
-    path = "/home/aseps/MCP/mcp-unified/integrations/telegram"
+    path = "/home/aseps/MCP/core/mcp-unified/integrations/telegram"
     event_handler = TelegramHandler()
     observer = Observer()
     observer.schedule(event_handler, path, recursive=False)
@@ -95,7 +95,7 @@ Task di VS Code yang berjalan di background.
         {
             "label": "Telegram Watcher",
             "type": "shell",
-            "command": "while true; do cd ${workspaceFolder}/mcp-unified/integrations/telegram && python3 cline_reader.py; sleep 30; done",
+            "command": "while true; do cd ${workspaceFolder}/core/mcp-unified/integrations/telegram && python3 cline_reader.py; sleep 30; done",
             "problemMatcher": [],
             "isBackground": true,
             "presentation": {
@@ -128,8 +128,8 @@ After=network.target
 [Service]
 Type=simple
 User=aseps
-WorkingDirectory=/home/aseps/MCP/mcp-unified/integrations/telegram
-ExecStart=/usr/bin/python3 /home/aseps/MCP/mcp-unified/integrations/telegram/cline_reader.py
+WorkingDirectory=/home/aseps/MCP/core/mcp-unified/integrations/telegram
+ExecStart=/usr/bin/python3 /home/aseps/MCP/core/mcp-unified/integrations/telegram/cline_reader.py
 Restart=always
 RestartSec=60
 
@@ -220,14 +220,14 @@ if __name__ == '__main__':
 
 ```bash
 # Jalankan di terminal terpisah
-cd /home/aseps/MCP/mcp-unified/integrations/telegram
+cd /home/aseps/MCP/core/mcp-unified/integrations/telegram
 watch -n 30 python3 cline_reader.py
 ```
 
 Atau buat alias di `.bashrc`:
 
 ```bash
-alias telegram-watch='cd /home/aseps/MCP/mcp-unified/integrations/telegram && watch -n 30 python3 cline_reader.py'
+alias telegram-watch='cd /home/aseps/MCP/core/mcp-unified/integrations/telegram && watch -n 30 python3 cline_reader.py'
 ```
 
 ---

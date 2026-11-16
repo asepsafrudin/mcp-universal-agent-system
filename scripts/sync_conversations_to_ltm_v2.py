@@ -38,7 +38,7 @@ from typing import List, Dict, Optional, Tuple
 
 # Paths
 BRAIN_DIR = os.path.expanduser("~/.gemini/antigravity/brain")
-PROJECT_ROOT = "/home/aseps/MCP/mcp-unified"
+PROJECT_ROOT = "/home/aseps/MCP/core/mcp-unified"
 
 # DB Config
 DB_CONFIG = {

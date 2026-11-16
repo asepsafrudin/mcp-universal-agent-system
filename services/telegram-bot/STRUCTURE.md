@@ -5,7 +5,7 @@ Dokumen ini menjelaskan struktur folder dan file yang profesional untuk integras
 ## 🏗️ Struktur Folder
 
 ```
-mcp-unified/integrations/telegram/
+core/mcp-unified/integrations/telegram/
 ├── __init__.py                    # Package initialization & exports
 ├── bot.py                         # Main TelegramBot class
 ├── run.py                         # Entry point script

@@ -17,7 +17,7 @@ User Telegram → /cline <pesan> → Agent Bridge Memory → Cline Baca → Plan
 
 **Opsi A: Gunakan Script Reader**
 ```bash
-cd /home/aseps/MCP/mcp-unified/integrations/telegram
+cd /home/aseps/MCP/core/mcp-unified/integrations/telegram
 python3 cline_reader.py
 ```
 
@@ -51,7 +51,7 @@ Setelah membaca pesan, Cline otomatis masuk **PLAN MODE** untuk:
 
 **Cara Kirim Balasan:**
 ```bash
-cd /home/aseps/MCP/mcp-unified/integrations/telegram
+cd /home/aseps/MCP/core/mcp-unified/integrations/telegram
 python3 cline_bridge.py
 ```
 
@@ -85,7 +85,7 @@ Untuk notifikasi otomatis di VS Code, Anda bisa:
         {
             "label": "Check Telegram Messages",
             "type": "shell",
-            "command": "cd /home/aseps/MCP/mcp-unified/integrations/telegram && python3 cline_reader.py",
+            "command": "cd /home/aseps/MCP/core/mcp-unified/integrations/telegram && python3 cline_reader.py",
             "problemMatcher": []
         }
     ]

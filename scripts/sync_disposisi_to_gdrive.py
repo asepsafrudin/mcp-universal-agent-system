@@ -19,7 +19,7 @@ from datetime import datetime
 
 import psycopg
 
-PROJECT_ROOT = "/home/aseps/MCP/mcp-unified"
+PROJECT_ROOT = "/home/aseps/MCP/core/mcp-unified"
 sys.path.insert(0, PROJECT_ROOT)
 from core.secrets import load_runtime_secrets
 load_runtime_secrets()

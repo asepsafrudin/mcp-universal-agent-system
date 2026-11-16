@@ -32,7 +32,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import psycopg
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MCP_UNIFIED_ROOT = "/home/aseps/MCP/mcp-unified"
+MCP_UNIFIED_ROOT = "/home/aseps/MCP/core/mcp-unified"
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 if MCP_UNIFIED_ROOT not in sys.path:

@@ -18,7 +18,7 @@ Credentials: config/credentials/google/puubangda/token.json
 
 Jalankan:
   cd /home/aseps/MCP
-  source mcp-unified/.env
+  source core/mcp-unified/.env
   export GOOGLE_WORKSPACE_TOKEN_FILE=config/credentials/google/puubangda/token.json
   export GOOGLE_WORKSPACE_CREDENTIALS_PATH=config/credentials/google/puubangda
   python3 scripts/etl_surat_luar_2026.py
@@ -33,7 +33,7 @@ from datetime import datetime, date
 from typing import Any, Dict, List, Optional, Tuple
 
 # ── Setup project path ──────────────────────────────────────────────────────
-PROJECT_ROOT = "/home/aseps/MCP/mcp-unified"
+PROJECT_ROOT = "/home/aseps/MCP/core/mcp-unified"
 sys.path.insert(0, PROJECT_ROOT)
 
 from core.secrets import load_runtime_secrets

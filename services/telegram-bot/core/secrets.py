@@ -5,7 +5,7 @@ This module standardizes where runtime secrets are loaded from:
 1. Existing process environment
 2. An explicit file set via MCP_SECRETS_FILE
 3. Project-root `.env`
-4. `mcp-unified/.env`
+4. `core/mcp-unified/.env`
 
 Integrations should use this loader instead of reading ad-hoc local `.env`
 files so the active secret surface stays small and predictable.

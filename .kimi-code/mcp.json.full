@@ -1,11 +1,11 @@
 {
   "mcpServers": {
     "mcp-unified": {
-      "command": "/home/aseps/MCP/mcp-unified/kimi_stdio_wrapper.sh",
+      "command": "/home/aseps/MCP/core/mcp-unified/kimi_stdio_wrapper.sh",
       "args": [],
-      "cwd": "/home/aseps/MCP/mcp-unified",
+      "cwd": "/home/aseps/MCP/core/mcp-unified",
       "env": {
-        "PYTHONPATH": "/home/aseps/MCP/mcp-unified",
+        "PYTHONPATH": "/home/aseps/MCP/core/mcp-unified",
         "MCP_DEBUG": "false"
       },
       "enabled": true,

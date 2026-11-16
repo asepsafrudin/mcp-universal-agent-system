@@ -81,7 +81,7 @@ ALLOWED_USERS=123456789,987654321
 
 Catatan:
 - Root `/home/aseps/MCP/.env` adalah source of truth yang direkomendasikan.
-- File lokal `mcp-unified/integrations/telegram/.env` sekarang hanya alias kompatibilitas ke root.
+- File lokal `core/mcp-unified/integrations/telegram/.env` sekarang hanya alias kompatibilitas ke root.
 
 ### Install Dependencies
 

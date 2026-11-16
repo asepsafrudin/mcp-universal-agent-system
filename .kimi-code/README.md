@@ -6,8 +6,8 @@ File konfigurasi ini menghubungkan Kimi Code CLI (agentic IDE) dengan server MCP
 
 ### 1. `mcp-unified` (stdio, default)
 - **Transport**: stdio
-- **Entry point**: `/home/aseps/MCP/mcp-unified/kimi_stdio_wrapper.sh`
-- **CWD**: `/home/aseps/MCP/mcp-unified`
+- **Entry point**: `/home/aseps/MCP/core/mcp-unified/kimi_stdio_wrapper.sh`
+- **CWD**: `/home/aseps/MCP/core/mcp-unified`
 - **Keunggulan**: Kimi Code menjalankan dan mengelola prosesnya secara otomatis; tidak bergantung pada server HTTP yang harus berjalan manual.
 - **Timeout**: startup 60 s, tool call 120 s.
 
@@ -37,7 +37,7 @@ Di `~/.kimi-code/config.toml` ditambahkan aturan berikut:
 | Masalah | Kemungkinan Penyebab | Solusi |
 |--------|----------------------|--------|
 | `Module 'mcp' not found` saat start | Virtual environment belum terpasang atau path salah | Pastikan `/home/aseps/MCP/.venv/bin/python` dapat mengimpor `mcp`; jalankan `pip install mcp>=1.0.0` di venv |
-| `ModuleNotFoundError: No module named 'execution'` | `PYTHONPATH` tidak di-set | Wrapper sudah mengatur `PYTHONPATH=/home/aseps/MCP/mcp-unified`; pastikan wrapper dieksekusi, bukan `mcp_server.py` langsung |
+| `ModuleNotFoundError: No module named 'execution'` | `PYTHONPATH` tidak di-set | Wrapper sudah mengatur `PYTHONPATH=/home/aseps/MCP/core/mcp-unified`; pastikan wrapper dieksekusi, bukan `mcp_server.py` langsung |
 | Startup timeout | Inisialisasi komponen memakan waktu lama | `startupTimeoutMs` sudah di-set 60.000 ms; jika masih timeout, naikkan nilai ini |
 | Memory tools gagal | PostgreSQL tidak berjalan | Server tetap jalan dalam mode degraded; jalankan `sudo service postgresql start` untuk fitur memori penuh, atau aktifkan `MEMORY_MODE=disabled` di wrapper |
 | SSE `ReadError` / 404 session | Transport SSE kurang stabil pada server ini atau session expired | Gunakan server `mcp-unified` (stdio) sebagai default; aktifkan SSE hanya jika server SSE sudah running |
@@ -76,7 +76,7 @@ Jika ingin beralih ke SSE, edit `/home/aseps/MCP/.kimi-code/mcp.json`:
 Pastikan server SSE sudah berjalan:
 
 ```bash
-python3 /home/aseps/MCP/mcp-unified/mcp_server_sse.py
+python3 /home/aseps/MCP/core/mcp-unified/mcp_server_sse.py
 ```
 
 Kemudian buka ulang session Kimi Code.

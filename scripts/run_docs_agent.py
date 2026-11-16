@@ -145,7 +145,7 @@ Anda adalah Docs & LTM Maintainer Agent. Berikut adalah persona dan instruksi in
 
 TUGAS MINGGU INI:
 1. Jalankan `git -C /workspace diff --stat HEAD~7` untuk melihat perubahan kode dalam 7 hari terakhir.
-2. Jika ada perubahan signifikan di folder `core/`, `scripts/`, atau `mcp-unified/`:
+2. Jika ada perubahan signifikan di folder `core/`, `scripts/`, atau `servers/`:
    a. Baca file-file yang berubah tersebut.
    b. Periksa apakah dokumentasi di `docs/02-architecture/` masih akurat.
    c. Update atau buat file dokumentasi baru jika diperlukan.

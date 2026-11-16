@@ -43,7 +43,7 @@ TELEGRAM_MODE=polling
 
 Catatan:
 - `.env` di root workspace adalah source of truth yang direkomendasikan.
-- `mcp-unified/integrations/telegram/.env` hanya dipakai bila Anda sengaja mengisolasi runtime Telegram.
+- `core/mcp-unified/integrations/telegram/.env` hanya dipakai bila Anda sengaja mengisolasi runtime Telegram.
 - Jika ingin file secret di luar repo, set `MCP_SECRETS_FILE=/absolute/path/to/secrets.env`.
 
 ### 3. Jalankan Bot

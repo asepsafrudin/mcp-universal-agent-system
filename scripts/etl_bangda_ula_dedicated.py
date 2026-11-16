@@ -17,8 +17,8 @@ from typing import Any, Dict, List, Optional
 
 import psycopg
 
-# Add mcp-unified to path
-PROJECT_ROOT = "/home/aseps/MCP/mcp-unified"
+# Add core/mcp-unified to path
+PROJECT_ROOT = "/home/aseps/MCP/core/mcp-unified"
 sys.path.insert(0, PROJECT_ROOT)
 
 from core.secrets import load_runtime_secrets

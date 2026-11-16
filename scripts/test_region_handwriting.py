@@ -18,12 +18,12 @@ import io
 
 # Fix import paths
 PROJECT_ROOT = "/home/aseps/MCP"
-sys.path.insert(0, os.path.join(PROJECT_ROOT, "mcp-unified"))
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "core", "mcp-unified"))
 
 from skills.ocr.processor import OCRProcessor
 
 # MCP Unified tools (simulate via subprocess untuk test)
-MCP_UNIFIED = '/home/aseps/MCP/mcp-unified/mcp_server.py'
+MCP_UNIFIED = '/home/aseps/MCP/core/mcp-unified/mcp_server.py'
 
 def call_mcp_ocr(file_path, mode='structured'):
     '''Call MCP ocr tool'''

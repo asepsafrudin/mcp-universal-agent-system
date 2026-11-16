@@ -9,7 +9,7 @@ Type=simple
 User=aseps
 Group=aseps
 WorkingDirectory=/home/aseps/MCP
-Environment="PYTHONPATH=/home/aseps/MCP/mcp-unified"
+Environment="PYTHONPATH=/home/aseps/MCP/core/mcp-unified"
 Environment="PATH=/usr/local/bin:/usr/bin:/bin"
 
 # Run the health monitor

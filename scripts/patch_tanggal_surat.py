@@ -17,7 +17,7 @@ from typing import Any, Optional, List, Dict
 
 import psycopg
 
-sys.path.insert(0, "/home/aseps/MCP/mcp-unified")
+sys.path.insert(0, "/home/aseps/MCP/core/mcp-unified")
 from core.secrets import load_runtime_secrets
 load_runtime_secrets()
 
