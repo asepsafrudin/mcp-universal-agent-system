@@ -44,7 +44,7 @@ Dari penyimpanan percakapan/brain Antigravity (bukan asumsi):
 | Skill proyek | `mcp-unified-operations` | 27 berkas |
 
 → Global **dan** rulebook proyek sama-sama terbaca; skill proyek ter-surface.
-Alat pembuktian ulang: `python3 scripts/check_antigravity_rules_injection.py` (jalankan setelah sesi Antigravity baru).
+Alat pembuktian ulang: `python3 scripts/ops/check_antigravity_rules_injection.py` (jalankan setelah sesi Antigravity baru).
 
 ---
 
@@ -69,9 +69,9 @@ Sumber kanonik (repo) → tujuan global (mesin):
 | `config/global/skills.json` | `~/.gemini/config/skills.json` |
 
 ```bash
-python3 scripts/sync_global_agent_config.py --dry-run  # tinjau
-python3 scripts/sync_global_agent_config.py            # terapkan (+ backup bertimestamp)
-python3 scripts/sync_global_agent_config.py --check    # deteksi drift (exit 1 bila beda)
+python3 scripts/ops/sync_global_agent_config.py --dry-run  # tinjau
+python3 scripts/ops/sync_global_agent_config.py            # terapkan (+ backup bertimestamp)
+python3 scripts/ops/sync_global_agent_config.py --check    # deteksi drift (exit 1 bila beda)
 make global-rules-check                                # drift-gate (bagian dari `make gate`)
 ```
 
@@ -92,7 +92,7 @@ Namun file live (`~/.gemini/config/skills.json`, `.agents/skills.json`) memakai 
 `exclude` top-level **terbukti dihormati** oleh Antigravity (uji 2026-10-14, sesi `341d69a0-…` & `948a334f-…`):
 dari 19 skill *governable* yang disuntik, **0** di antaranya berasal dari daftar `exclude`
 (seluruh `alloydb*`/`bigquery*`/`cloud-sql*`/`dataform-bigquery`/`ecc-*`/`frontend-dev` dll. tidak disuntik),
-sedangkan skill non-excluded tetap hadir. Audit dapat diulang: `python3 scripts/audit_antigravity_skills.py`
+sedangkan skill non-excluded tetap hadir. Audit dapat diulang: `python3 scripts/ops/audit_antigravity_skills.py`
 (atau `make antigravity-verify`).
 
 - Catatan: skill dari `builtin/` dan `plugins/` (mis. plugin `securecoder`) **tidak** diatur `skills.json` — selalu ikut.
@@ -103,13 +103,13 @@ sedangkan skill non-excluded tetap hadir. Audit dapat diulang: `python3 scripts/
 ## 7. Verifikasi Pasca-Deploy
 
 1. Restart/open sesi baru Antigravity IDE.
-2. `python3 scripts/check_antigravity_rules_injection.py` → baris `GEMINI.md global (template v1 baru)` harus **> 0**.
+2. `python3 scripts/ops/check_antigravity_rules_injection.py` → baris `GEMINI.md global (template v1 baru)` harus **> 0**.
 3. Opsional: konfirmasi skill proyek tetap muncul & skill GCP ter-exclude.
 
 **Hasil (2026-10-14, sesi baru `341d69a0-…`):** `ATURAN-GLOBAL-AGENT v1` **= 2** (injeksi baru sukses),
 `Kebijakan BLACKBOX` **= 0** (konten basi v2.4 sudah tergantikan), `Data Loss Prevention` = 7 (rulebook
 kanonik tetap terbaca), `mcp-unified-operations` = 6 (skill proyek ter-surface). ✅
-Audit skill (`scripts/audit_antigravity_skills.py`): 19 skill *governable* disuntik, **0 pelanggaran exclude**. ✅
+Audit skill (`scripts/ops/audit_antigravity_skills.py`): 19 skill *governable* disuntik, **0 pelanggaran exclude**. ✅
 
 ### Prompt uji cepat (tempel di chat Antigravity baru)
 

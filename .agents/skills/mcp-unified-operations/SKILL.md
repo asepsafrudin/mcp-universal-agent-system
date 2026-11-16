@@ -51,8 +51,8 @@ Ekosistem MCP beroperasi dalam arsitektur dual-transport modular:
    - Systemd Service: `mcp-unified.service` (berjalan sebagai `User=aseps`).
    - Kode sumber: `core/mcp-unified/mcp_server_sse.py`.
 3. **Bridge Stdio Wrappers**:
-   - GitHub Bridge: `/bin/bash scripts/run_github_bridge.sh`
-   - Supabase Bridge: `/bin/bash scripts/run_supabase_bridge.sh`
+   - GitHub Bridge: `/bin/bash scripts/ops/run_github_bridge.sh`
+   - Supabase Bridge: `/bin/bash scripts/ops/run_supabase_bridge.sh`
 
 ---
 

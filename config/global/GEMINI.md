@@ -5,7 +5,7 @@
 > Instruksi ini berlaku **global** (semua proyek di mesin ini). Aturan spesifik proyek
 > ada di `AGENTS.md` / `.agents/AGENTS.md` + `docs/00-meta/` proyek — patuhi itu lebih dulu.
 > File ini di-generate dari sumber kanonik; ubah di repo lalu deploy dengan
-> `python3 scripts/sync_global_agent_config.py`.
+> `python3 scripts/ops/sync_global_agent_config.py`.
 
 ## Norma selalu-aktif
 

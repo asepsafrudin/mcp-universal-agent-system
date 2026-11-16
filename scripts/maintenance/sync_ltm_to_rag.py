@@ -14,7 +14,7 @@ Embedding menggunakan nomic-embed-text via Ollama (768 dims) — sesuai schema
 knowledge_documents.embedding vector(768).
 
 Usage:
-    python3 scripts/sync_ltm_to_rag.py [--namespace antigravity] [--dry-run]
+    python3 scripts/maintenance/sync_ltm_to_rag.py [--namespace antigravity] [--dry-run]
 
 Env vars (di-load dari config/env/.env.core oleh systemd):
     POSTGRES_SERVER, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD

@@ -15,7 +15,7 @@ melakukan **semantic search** terhadap riwayat kerja Antigravity.
 
 | Komponen | Lokasi | Fungsi |
 |----------|--------|--------|
-| Script sync | `scripts/sync_antigravity_brain_to_db.py` | Extrak ringkasan dari `brain/` → UPSERT ke DB |
+| Script sync | `scripts/maintenance/sync_antigravity_brain_to_db.py` | Extrak ringkasan dari `brain/` → UPSERT ke DB |
 | Systemd timer | `infrastructure/systemd/sync-antigravity-brain.timer` | Jalankan sync setiap jam |
 | Systemd service | `infrastructure/systemd/sync-antigravity-brain.service` | ExecStart untuk script |
 | Log | `storage/antigravity-brain-sync.log` | Log sinkronisasi |
@@ -41,13 +41,13 @@ Untuk melihat detail percakapan lengkap, baca transcript:
 
 ```bash
 # Sync langsung (incremental — hanya yang berubah)
-python3 /home/aseps/MCP/scripts/sync_antigravity_brain_to_db.py
+python3 /home/aseps/MCP/scripts/maintenance/sync_antigravity_brain_to_db.py
 
 # Paksa re-sync semua
-python3 /home/aseps/MCP/scripts/sync_antigravity_brain_to_db.py --force
+python3 /home/aseps/MCP/scripts/maintenance/sync_antigravity_brain_to_db.py --force
 
 # Preview tanpa menulis ke DB
-python3 /home/aseps/MCP/scripts/sync_antigravity_brain_to_db.py --dry-run
+python3 /home/aseps/MCP/scripts/maintenance/sync_antigravity_brain_to_db.py --dry-run
 ```
 
 ## 5. Struktur Konten yang Disimpan

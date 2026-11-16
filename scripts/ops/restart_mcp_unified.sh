@@ -12,10 +12,10 @@
 #   Tanpa restart, perubahan kode (mis. shell_tools.py) tidak akan dimuat.
 #
 # Pemakaian:
-#   bash scripts/restart_mcp_unified.sh                # restart daemon SSE
-#   bash scripts/restart_mcp_unified.sh --all          # + core-server, orchestrator, scheduler
-#   bash scripts/restart_mcp_unified.sh --stdio        # hanya cetak instruksi stdio
-#   bash scripts/restart_mcp_unified.sh --no-wait      # tidak menunggu /health
+#   bash scripts/ops/restart_mcp_unified.sh                # restart daemon SSE
+#   bash scripts/ops/restart_mcp_unified.sh --all          # + core-server, orchestrator, scheduler
+#   bash scripts/ops/restart_mcp_unified.sh --stdio        # hanya cetak instruksi stdio
+#   bash scripts/ops/restart_mcp_unified.sh --no-wait      # tidak menunggu /health
 #
 # Exit code: 0 sukses, 1 gagal (health check tidak lulus).
 # =============================================================================

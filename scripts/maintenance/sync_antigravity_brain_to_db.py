@@ -24,9 +24,9 @@ Fitur:
 - Logging ke file `storage/antigravity-brain-sync.log` + stdout.
 
 Usage:
-    python3 scripts/sync_antigravity_brain_to_db.py [--dry-run]
-    python3 scripts/sync_antigravity_brain_to_db.py --force
-    python3 scripts/sync_antigravity_brain_to_db.py --brain-dir /path/to/brain
+    python3 scripts/maintenance/sync_antigravity_brain_to_db.py [--dry-run]
+    python3 scripts/maintenance/sync_antigravity_brain_to_db.py --force
+    python3 scripts/maintenance/sync_antigravity_brain_to_db.py --brain-dir /path/to/brain
 
 Env vars (di-load dari config/env/.env.core oleh systemd):
     POSTGRES_SERVER, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD

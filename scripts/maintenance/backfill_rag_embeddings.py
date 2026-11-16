@@ -7,7 +7,7 @@ menggunakan model nomic-embed-text via Ollama (768 dims) — sesuai schema
 knowledge_documents.embedding vector(768).
 
 Usage:
-    python3 scripts/backfill_rag_embeddings.py [--namespace abstraction/antigravity] [--dry-run]
+    python3 scripts/maintenance/backfill_rag_embeddings.py [--namespace abstraction/antigravity] [--dry-run]
 
 Env vars (di-load dari config/env/.env.core oleh systemd):
     POSTGRES_SERVER, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD

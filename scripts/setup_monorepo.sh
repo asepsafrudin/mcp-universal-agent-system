@@ -120,6 +120,6 @@ echo
 echo "Perintah berguna:"
 echo "  bash scripts/manage_repos.sh status"
 echo "  bash scripts/manage_repos.sh pull"
-echo "  bash scripts/mcp_health_check.sh"
+echo "  bash scripts/ops/mcp_health_check.sh"
 echo "  sudo systemctl restart mcp-ai-orchestrator"
 echo "=============================================="

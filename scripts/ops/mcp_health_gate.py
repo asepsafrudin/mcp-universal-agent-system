@@ -12,7 +12,7 @@ exits non-zero (making the unit fail loudly) when the server is not actually
 serving.
 
 Usage:
-    python3 scripts/mcp_health_gate.py <server-id> [<server-id> ...]
+    python3 scripts/ops/mcp_health_gate.py <server-id> [<server-id> ...]
 """
 from __future__ import annotations
 

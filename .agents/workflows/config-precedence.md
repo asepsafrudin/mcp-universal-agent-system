@@ -53,7 +53,7 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace, a
 ## Checklist Opsional (Hanya untuk Task Kompleks / Troubleshooting)
 
 1. Jalankan health check:
-   - `scripts/mcp_health_check.sh`
+   - `scripts/ops/mcp_health_check.sh`
 2. Pastikan env Python:
    - `.venv/bin/python3 --version`
 3. Validasi config MCP utama:

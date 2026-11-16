@@ -1,5 +1,5 @@
 {
-  "_comment": "Single source of truth for the modular MCP servers. Consumed by scripts/mcp_servers.py, the systemd unit generator, the compose file and servers/tests/test_modular_manifest.py. Ports must stay in sync with config/port-registry.json.",
+  "_comment": "Single source of truth for the modular MCP servers. Consumed by scripts/ops/mcp_servers.py, the systemd unit generator, the compose file and servers/tests/test_modular_manifest.py. Ports must stay in sync with config/port-registry.json.",
   "version": "1.0.0",
   "venv_python": "/home/aseps/MCP/.venv/bin/python",
   "health_timeout_seconds": 25,

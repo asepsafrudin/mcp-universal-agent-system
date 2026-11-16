@@ -71,7 +71,7 @@ bash scripts/setup_monorepo.sh
 bash scripts/manage_repos.sh pull
 
 # Cek kesehatan sistem
-bash scripts/mcp_health_check.sh
+bash scripts/ops/mcp_health_check.sh
 ```
 
 ---

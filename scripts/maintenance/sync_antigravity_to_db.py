@@ -22,8 +22,8 @@ Fitur:
 - Logging ke file `storage/antigravity-sync.log` + stdout.
 
 Usage:
-    python3 scripts/sync_antigravity_to_db.py [--dry-run]
-    python3 scripts/sync_antigravity_to_db.py --knowledge-dir /path/to/knowledge
+    python3 scripts/maintenance/sync_antigravity_to_db.py [--dry-run]
+    python3 scripts/maintenance/sync_antigravity_to_db.py --knowledge-dir /path/to/knowledge
 
 Env vars (di-load dari config/env/.env.core oleh systemd):
     POSTGRES_SERVER, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD

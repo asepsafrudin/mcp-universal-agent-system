@@ -17,10 +17,10 @@ Workspace `/home/aseps/MCP` mengadopsi arsitektur dual-transport:
 | **`mcp-skills-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner skills` | Procedural memory & reusable skill registry semantic recall (7 tools) |
 | **`mcp-office-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner office` | Primitif manipulasi dokumen murni (`shared.office`: DOCX, XLSX, PDF) & kaskade nota dinas (17 tools) |
 | **`mcp-bridge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner bridge` | Integrasi eksternal terpadu: Telegram, Gmail, Gemini, Vision OCR, Mikrotik (17 tools) |
-| **`mcp-github-bridge`** | `stdio` | `bash scripts/run_github_bridge.sh` | 15 tools manajemen repositori, issues, PRs, dan commits GitHub |
-| **`mcp-supabase-bridge`** | `stdio` | `bash scripts/run_supabase_bridge.sh` | 10 tools manipulasi tabel, SQL query, RPC Supabase |
+| **`mcp-github-bridge`** | `stdio` | `bash scripts/ops/run_github_bridge.sh` | 15 tools manajemen repositori, issues, PRs, dan commits GitHub |
+| **`mcp-supabase-bridge`** | `stdio` | `bash scripts/ops/run_supabase_bridge.sh` | 10 tools manipulasi tabel, SQL query, RPC Supabase |
 | **`mcp-unified-sse`** | `sse` | `http://localhost:8000/sse` | Daemon systemd persistent background gateway (`core/mcp-unified`) |
-| **`mcp-unified`** | `stdio` | `.venv/bin/python scripts/run_mcp_unified_stdio.py` | Fallback stdio monolitik (backward compatibility) |
+| **`mcp-unified`** | `stdio` | `.venv/bin/python scripts/ops/run_mcp_unified_stdio.py` | Fallback stdio monolitik (backward compatibility) |
 | **`rust-mcp-filesystem`** | `stdio` | `npx @rustmcp/rust-mcp-filesystem` | Utilitas filesystem berkecepatan tinggi bawaan IDE |
 
 ## 2. Pemisahan Domain & "Code is Code, Data is Storage"

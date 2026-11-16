@@ -48,7 +48,7 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 ## Checklist Awal Sesi
 
 1. Jalankan health check:
-   - `/home/aseps/MCP/scripts/mcp_health_check.sh`
+   - `/home/aseps/MCP/scripts/ops/mcp_health_check.sh`
 2. Pastikan env Python:
    - `/home/aseps/MCP/.venv/bin/python3 --version`
 3. Validasi config MCP utama:

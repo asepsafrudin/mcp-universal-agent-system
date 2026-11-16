@@ -16,12 +16,12 @@ Setiap kali Cline memulai tugas baru, **WAJIB** melakukan pemeriksaan koneksi MC
 
 ## Script Health Check
 
-Lokasi: `/home/aseps/MCP/scripts/mcp_health_check.sh`
+Lokasi: `/home/aseps/MCP/scripts/ops/mcp_health_check.sh`
 
 ### Penggunaan
 
 ```bash
-/home/aseps/MCP/scripts/mcp_health_check.sh
+/home/aseps/MCP/scripts/ops/mcp_health_check.sh
 ```
 
 ### Exit Code

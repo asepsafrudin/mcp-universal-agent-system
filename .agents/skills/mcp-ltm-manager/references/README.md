@@ -22,7 +22,7 @@ Dokumen referensi utama untuk memahami arsitektur Memory dan Knowledge di ekosis
 | `scripts/insert_telegram_ltm.py` | Injeksi data Telegram ke LTM |
 | `scripts/sync_knowledge_periodic.py` | Sinkronisasi knowledge base berkala |
 | `scripts/quantize_stm_to_ltm.py` | Konversi Short Term Memory ke LTM |
-| `scripts/report_memory_status.py` | Laporan status memori keseluruhan |
+| `scripts/maintenance/report_memory_status.py` | Laporan status memori keseluruhan |
 
 ## Core Modules (core/mcp-unified/)
 

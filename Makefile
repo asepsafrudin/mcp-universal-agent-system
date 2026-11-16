@@ -1,7 +1,7 @@
 # Makefile for Modular MCP
 # Usage: make setup && make start && make status
 #
-# `make start|stop|status|health|logs` drive scripts/mcp_servers.py, which reads
+# `make start|stop|status|health|logs` drive scripts/ops/mcp_servers.py, which reads
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 

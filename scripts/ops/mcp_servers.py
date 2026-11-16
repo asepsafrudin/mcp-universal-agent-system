@@ -13,13 +13,13 @@ verifies what happened:
     server up first)
 
 Usage:
-    python3 scripts/mcp_servers.py start [id ...]
-    python3 scripts/mcp_servers.py stop [id ...]
-    python3 scripts/mcp_servers.py restart [id ...]
-    python3 scripts/mcp_servers.py status
-    python3 scripts/mcp_servers.py health
-    python3 scripts/mcp_servers.py logs <id> [-n 50]
-    python3 scripts/mcp_servers.py list
+    python3 scripts/ops/mcp_servers.py start [id ...]
+    python3 scripts/ops/mcp_servers.py stop [id ...]
+    python3 scripts/ops/mcp_servers.py restart [id ...]
+    python3 scripts/ops/mcp_servers.py status
+    python3 scripts/ops/mcp_servers.py health
+    python3 scripts/ops/mcp_servers.py logs <id> [-n 50]
+    python3 scripts/ops/mcp_servers.py list
 """
 from __future__ import annotations
 
@@ -234,7 +234,7 @@ def start_server(spec: Dict[str, Any], manifest: Dict[str, Any]) -> bool:
     if port_is_open(port):
         print(red(f"  ✗ {sid}: port {port} is already in use"))
         print(f"      owner: {port_owner(port)}")
-        print("      resolve with: python3 scripts/mcp_servers.py status")
+        print("      resolve with: python3 scripts/ops/mcp_servers.py status")
         return False
 
     # 3) spawn detached

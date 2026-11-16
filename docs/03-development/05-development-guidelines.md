@@ -24,7 +24,7 @@ Sebelum melakukan commit, pastikan Anda melakukan langkah verifikasi berikut:
     ```
 3.  **Health Check**: Jalankan skrip health check sistem.
     ```bash
-    bash scripts/mcp_health_check.sh
+    bash scripts/ops/mcp_health_check.sh
     ```
 
 ---
