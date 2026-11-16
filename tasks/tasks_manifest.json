@@ -288,7 +288,7 @@
       "id": "TASK-309",
       "title": "TASK-309: Refactoring Primitif Bersama (Shared Primitives) & Isolasi Domain MCP Office",
       "file": "tasks/01_active/TASK-309-refactoring-modular-mcp-shared-primitives.md",
-      "progress": "Dokumentasi rencana & roadmap eksekusi selesai disusun."
+      "progress": "Refactoring shared/office tuntas; sys.path.insert dihapus; 45 tes lulus hijau."
     }
   ],
   "backlog_tasks": [

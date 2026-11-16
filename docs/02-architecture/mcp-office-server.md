@@ -30,7 +30,7 @@ Untuk mendukung **multi-client** (Antigravity, LibreChat, Satria Bot, Claude Cod
 ## 3. Daftar Tool Terdaftar (`12` Tools)
 
 ### A. Primitif Office (`servers/office/tools/office_primitives.py`)
-Membungkus `core/mcp-unified/tools/office/` secara non-blocking (`asyncio.to_thread` untuk fungsi sinkron):
+Membungkus pustaka bersama murni `shared.office` (`shared/office/`) secara non-blocking (`asyncio.to_thread` untuk fungsi sinkron) tanpa manipulasi runtime `sys.path.insert`:
 1. `read_docx` — membaca paragraf, tabel, dan metadata `.docx`
 2. `write_docx` — menulis `.docx` baru dari blok konten
 3. `render_docx_template` — merender template Jinja2 (`docxtpl`)
