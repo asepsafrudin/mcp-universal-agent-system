@@ -1,8 +1,7 @@
 ---
 name: legal-6-dimensions-evaluator
-description: Standar Operasional Baku Analisis & Evaluasi Produk Hukum bagi Legal AI Agent berbasis Pedoman BPHN Kemenkumham No. PHN-HN.01.03-07 (6 Dimensi Analisis PUU).
+description: Analisis & evaluasi produk hukum PUU berbasis Pedoman 6 Dimensi BPHN Kemenkumham No. PHN-HN.01.03-07.
 ---
-
 # 🏛️ Legal 6-Dimensions Evaluator (Standar Analisis Produk Hukum)
 
 Pedoman operasional wajib bagi seluruh AI Agent dalam ekosistem MCP Unified ketika melakukan telaah, analisis, evaluasi, sinkronisasi, dan penyusunan rekomendasi yuridis terhadap produk hukum / peraturan perundang-undangan Indonesia.

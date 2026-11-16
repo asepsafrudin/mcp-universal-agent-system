@@ -1,9 +1,8 @@
 ---
 name: code-and-ui-audit
-description: Audit ganda proyek — kode (typecheck/build TS, ruff Python, higiene workspace sudo/secret/namespace) dan tampilan anti-"AI slop" (gate frontend_detect/Impeccable 59 aturan + screenshot desktop/mobile untuk kritik visual). Gunakan saat "audit kode", "audit UI", "cek AI slop", "audit projek", "code and ui audit", "review komprehensif".
+description: Audit ganda proyek: verifikasi kode (build/lint/higiene) dan tampilan visual anti-AI slop (frontend_detect).
 argument-hint: "<target_path> [--url URL] [--semantic]"
 ---
-
 # Code & UI Anti-Slop Audit
 
 Runner: `scripts/run_project_dual_audit.py` · Tool MCP: `run_project_audit` · Gate: `make dual-audit-check` · Test: `tests/test_run_project_dual_audit.py`.

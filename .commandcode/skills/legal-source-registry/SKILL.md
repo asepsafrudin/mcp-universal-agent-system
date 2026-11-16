@@ -1,9 +1,8 @@
 ---
 name: legal-source-registry
-description: Mengimpor naskah resmi (BPK/JDIH) dan membangun registry hukum pasal-level dengan sha256, gerbang jumlah/TOC, serta pencabutan pasal. Gunakan saat pengguna minta "tambah UU ke registry", "impor naskah resmi", "verifikasi hash sumber hukum", "bangun registry pasal", "cek pasal dicabut", atau "perbarui sources.json".
+description: Impor naskah resmi (BPK/JDIH), registry pasal bertandatangan SHA256, dan pelacakan pencabutan pasal.
 argument-hint: "[add|verify|registry|runbook]"
 ---
-
 # legal-source-registry — Registry Hukum Pasal-Level
 
 Playbook untuk menambah peraturan baru **tanpa mengedit kode**: cukup spec JSON + naskah

@@ -1,8 +1,7 @@
 ---
 name: serena-orchestrator-manager
-description: Panduan operasional dan SOP bagi AI Agent untuk mengorkestrasi Serena MCP Server (symbol intelligence), Multi-Repo Instance Pool, dan Dual GPU Runtime di Colab (Ollama + Serena).
+description: Orkestrasi Serena MCP Server symbol intelligence, pool instance, dan runtime Colab GPU.
 ---
-
 # Serena Orchestrator & Dual GPU Runtime Manager Skill
 
 Skill ini menjadi **SOP resmi** bagi setiap AI Agent / Orchestrator yang berinteraksi dengan:

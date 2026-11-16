@@ -1,9 +1,8 @@
 ---
 name: gdrive-index
-description: Menjalankan dan memelihara generator indeks peraturan/kebijakan Google Drive pada README folder Dokumentasi Produk Hukum dan Kebijakan. Gunakan saat pengguna minta "update indeks README", "tambah/backfill tahun 2025", "sinkronkan daftar peraturan", "jalankan build_index_readme", atau "verifikasi indeks GDrive".
+description: Generator indeks peraturan dan kebijakan Google Drive pada README dokumentasi produk hukum.
 argument-hint: "[tahun|dry-run|verify]"
 ---
-
 # GDrive Index — Generator README Peraturan
 
 Playbook untuk memperbarui tabel peraturan/kebijakan di README dari folder

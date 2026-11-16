@@ -1,9 +1,8 @@
 ---
 name: mcp-handshake-diagnostics
-description: Mendiagnosis dan memperbaiki status handshake MCP Unified Hub (stdio/CLI & SSE) di /home/aseps/MCP — health check, verifikasi protokol initialize/tools-list, dan perbaikan mode gagal umum (import discovery, noise ASGI double-send, service duplikat, drift versi serverInfo & port DB). Gunakan saat pengguna minta "cek/verify status handshake MCP", "mcp server tidak jalan", "plugin discovery error", "noise ASGI", atau "perbaiki koneksi MCP".
+description: Diagnostik dan perbaikan status handshake MCP Unified Hub (stdio & SSE), verifikasi initialize/tools, dan koneksi server.
 argument-hint: "[stdio|sse|semua]"
 ---
-
 # MCP Handshake Diagnostics — MCP Unified Hub
 
 Playbook untuk memeriksa **dan** memperbaiki handshake MCP Unified Hub. Jalankan bertahap:

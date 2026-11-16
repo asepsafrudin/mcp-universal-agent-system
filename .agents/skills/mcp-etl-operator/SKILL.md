@@ -1,8 +1,7 @@
 ---
 name: mcp-etl-operator
-description: Runbook operasional untuk mengeksekusi pipeline ETL (korespondensi, PUU, arsip, dan surat) secara aman. Mencakup inventaris pipeline, protokol eksekusi aman, dependency map, dan preflight checks.
+description: Runbook eksekusi pipeline ETL aman untuk korespondensi, PUU, arsip, dan registri surat.
 ---
-
 # MCP ETL Operator Skill
 
 Skill ini menjadi **runbook wajib** bagi setiap Agent yang perlu menjalankan pipeline ETL (Extract-Transform-Load) untuk sinkronisasi data antara Google Sheets, Google Drive, dan database PostgreSQL di ekosistem MCP.

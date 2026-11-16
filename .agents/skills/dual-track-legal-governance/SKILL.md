@@ -1,8 +1,7 @@
 ---
 name: dual-track-legal-governance
-description: SOP Komprehensif Dual-Track Legal Agent Architecture (Track A Legislative Drafting - Ditjen PP & Track B Legal Counsel/Advocacy - BPHN) di atas Microsoft Agent Framework (MAF).
+description: SOP arsitektur agen legal dual-track (Track A Ditjen PP & Track B BPHN) di atas MAF.
 ---
-
 # Dual-Track Legal Governance SOP (Track A & Track B)
 
 Standar Operasional Baku (SOP) bagi AI Agent dalam tata kelola regulasi, perancangan perundang-undangan, legal counsel, dan advokasi hukum di lingkungan kementerian/lembaga dan pemerintah daerah.

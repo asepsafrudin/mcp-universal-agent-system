@@ -1,8 +1,7 @@
 ---
 name: tool-implementer-standards
-description: Standar rekayasa perangkat lunak dan kode bagi pengembang atau agen yang MENULIS/MENGUBAH tools di MCP Unified Hub. Meliputi asinkron murni non-blocking (httpx), pencegahan File Descriptor (FD) leak, ProcessGuard subprocess, preservasi CommonMark/newline, dan validasi skema input/output.
+description: Standar teknis pengembangan tool MCP: async httpx, ProcessGuard subprocess, dan penanganan FD.
 ---
-
 # MCP Tool Implementer Standards
 
 Pedoman teknis bagi AI Agent atau programmer saat merancang, menulis, atau memodifikasi tool di dalam `core/mcp-unified/` atau modular servers.

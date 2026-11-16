@@ -1,8 +1,7 @@
 ---
 name: diagram-artifacts
-description: Panduan pembuatan diagram visual arsitektur, diagram alur (flowchart), ERD, sequence diagram, Unicode box-drawing, dan artefak Canvas markdown. Gunakan saat pengguna meminta diagram, flowchart, arsitektur visual, atau representasi proses visual.
+description: Pembuatan diagram visual arsitektur, flowchart, ERD, sequence diagram, dan artefak Canvas.
 ---
-
 # Diagram & Canvas Artifacts Guide
 
 Panduan bagi AI Agent saat menghasilkan diagram arsitektur, flowchart, sequence diagram, atau representasi grafis lainnya agar nyaman dibaca dan tidak merusak tampilan chat IDE.

@@ -1,8 +1,7 @@
 ---
 name: mcp-ltm-manager
-description: Panduan operasional bagi Agent untuk mengelola Long Term Memory (LTM), Knowledge Base (RAG), dan sinkronisasi data memori ke PostgreSQL+pgvector. Mencakup API reference, namespace protocol, dan guardrails keamanan data.
+description: Pengelolaan Long Term Memory (LTM), RAG knowledge base, dan sinkronisasi memori ke pgvector.
 ---
-
 # MCP Long Term Memory Manager Skill
 
 Skill ini menjadi **SOP wajib** bagi setiap Agent yang perlu menyimpan, mengambil, atau menyinkronkan data dari sistem **Long Term Memory (LTM)** dan **Knowledge/RAG** di dalam ekosistem MCP Unified.

@@ -1,8 +1,7 @@
 ---
 name: vision-ocr-tiers
-description: Panduan arsitektur hierarki multi-tier analisis visi dan OCR hemat biaya (Lossless Digital Native -> Google Cloud Vision & OpenRouter VLM -> Local docTR -> RunPod Serverless GPU Last-Resort Fallback). Gunakan saat tugas melibatkan analisis gambar, pembacaan surat scan, ekstraksi tabel OCR, perbaikan typo dokumen, atau konfigurasi RunPod OCR/VLM.
+description: Hierarki OCR hemat biaya: PyMuPDF lossless -> Google Vision/Gemini Flash -> docTR lokal -> RunPod GPU.
 ---
-
 # Vision & OCR Multi-Tier Resiliency Guide (Cost-Optimized)
 
 Arsitektur baku analisis visi dan OCR di lingkungan MCP Unified Hub. Bertujuan memaksimalkan akurasi dan kecepatan sembari menekan biaya komputasi GPU cloud (RunPod) menjadi seminimal mungkin ($0.00 pada kondisi normal/idle).

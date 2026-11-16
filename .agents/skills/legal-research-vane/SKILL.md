@@ -1,8 +1,7 @@
 ---
 name: legal-research-vane
-description: Panduan operasional Vane Agentic Web & Legal Search Engine, Dual-Engine failover ke SearxNG, 3-Tier LLM Resiliency Chain (Groq -> RunPod vLLM -> Ollama), serta evaluasi regulasi berbasis 7 Pilar DIM v2.0 dan Matriks Disposisi DIM. Gunakan saat riset perundang-undangan, penelusuran web hukum, analisis naskah legislatif, atau pembuatan matriks DIM.
+description: Riset web hukum Vane, failover SearxNG, 3-tier LLM, analisis 7 Pilar DIM v2.0 dan evaluasi regulasi.
 ---
-
 # Vane Agentic Search & Dual-Track Legal Synthesis
 
 Panduan bagi AI Agent dalam melaksanakan riset web, penelusuran temu-balik regulasi hukum, dan sintesis naskah legislatif di workspace MCP Unified Hub.

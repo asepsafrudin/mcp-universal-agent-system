@@ -1,11 +1,7 @@
 ---
 name: mcp-unified-operations
-description: >-
-  SOP Operasional, cheatsheet, dan panduan lengkap tata kelola ekosistem MCP Unified Server Hub (/home/aseps/MCP).
-  Gunakan skill ini saat pengguna bertanya tentang cara kerja, operasional, debugging, penambahan tools baru,
-  manajemen service (stdio/SSE/systemd), sinkronisasi memori, atau eksekusi tugas menggunakan 16 domain tools MCP yang tersedia.
+description: SOP operasional server stdio modular servers/ dan background daemon SSE MCP Unified Hub.
 ---
-
 # SOP Operasional & Tata Kelola MCP Unified Ecosystem
 
 Panduan baku bagi AI Agent dan Developer dalam mengoperasikan, memonitor, mendebug, dan memperluas ekosistem server MCP di workspace `/home/aseps/MCP`.

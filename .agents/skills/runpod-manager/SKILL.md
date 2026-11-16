@@ -1,8 +1,7 @@
 ---
 name: runpod-manager
-description: "Arsitektur, panduan operasional, dan referensi tools MCP untuk mengelola dan memicu komputasi GPU / Serverless di RunPod (OCR Worker, vLLM / LLM inferensi, dan batch AI job)."
+description: Orkestrasi komputasi GPU/Serverless di RunPod untuk OCR Worker dan inferensi vLLM.
 ---
-
 # RunPod Manager & Serverless GPU Compute Protocol
 
 Skill ini memberikan panduan komprehensif bagi seluruh AI Agent untuk mengelola, mengeksekusi job, memeriksa status kesehatan endpoint, dan memanfaatkan worker GPU di **RunPod Serverless** secara deterministik dan terstandarisasi melalui perkakas MCP Unified.

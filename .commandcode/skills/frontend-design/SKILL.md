@@ -1,9 +1,8 @@
 ---
 name: frontend-design
-description: Playbook merancang & membangun frontend profesional anti-"AI slop" di workspace MCP. Wajib memakai gate `frontend_detect` (detector Impeccable, deterministik) + `browser_screenshot` sebelum menyatakan selesai. Gunakan saat "rancang frontend", "desain UI profesional", "buat dashboard/landing", "polish UI", "audit desain frontend", "hindari/coba AI slop", "review UI".
+description: Playbook desain & frontend profesional anti-AI slop di workspace MCP dengan gate frontend_detect dan kritik visual.
 argument-hint: "[brief|build|audit|critique|polish]"
 ---
-
 # Frontend Design — Anti "AI Slop"
 
 Playbook merancang frontend profesional. Prinsip: **lihat dulu, bangun di atas design system, tulis brief.** Gate objektif: `frontend_detect`.

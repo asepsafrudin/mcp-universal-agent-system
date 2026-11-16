@@ -1,8 +1,7 @@
 ---
 name: memforge-memory
-description: Panduan operasional MemForge Native Memory, Long Term Memory (LTM), taksonomi isolasi namespace zero-leakage Ditjen Bangda/PUU, kuantisasi semantik JSON, dan sinkronisasi embedding pgvector. Gunakan saat mengelola memori jangka panjang agent, menyimpan observasi, memanggil ingatan episodik, atau melakukan snapshot memori.
+description: Panduan operasional MemForge Native Memory, LTM namespace isolation, dan sinkronisasi pgvector.
 ---
-
 # MemForge Native Memory & LTM Management Guide
 
 Panduan operasional pengelolaan memori jangka panjang (Long Term Memory - LTM) berbasis MemForge Native dan database PostgreSQL 16 + pgvector (`mcp_knowledge`) serta SQLite lokal (`memory_v2.db`).

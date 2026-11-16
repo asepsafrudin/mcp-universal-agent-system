@@ -1,8 +1,7 @@
 ---
 name: kl-revision-extractor
-description: SOP dan Engine Ekstraksi Berpresisi Tinggi untuk Dokumen Saran/Masukan Kementerian/Lembaga (K/L) terhadap Revisi UU Nomor 23 Tahun 2014 tentang Pemerintahan Daerah. Menjaga semantik visual (teks merah usulan baru, strikethrough, underline, tebal), fusi tabel matriks konkuren, serta hierarki nested indentation.
+description: Ekstraksi saran K/L revisi UU 23/2014, pelestarian usulan baru teks merah, strikethrough, dan matriks konkuren.
 ---
-
 # 📜 SKILL: KL Revision Document Extractor & Style Preserver
 
 > [!NOTE]

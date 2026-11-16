@@ -1,8 +1,7 @@
 ---
 name: universal-document-extractor
-description: SOP dan engine ekstraksi dokumen universal berpresisi tinggi (lossless, 100% verbatim, preservasi semantik visual tipografi, dan kelenturan multi-format). Mengekstraksi naskah dinas/korespondensi resmi, tabel matriks kompleks/DIM, dokumen regulasi/perundang-undangan, laporan evaluasi/naskah akademik, materi paparan/slide deck, serta lembar kerja spreadsheet dari sumber data manapun tanpa diskriminasi asal lembaga.
+description: Ekstraksi lossless multi-format: naskah dinas, tabel matriks/DIM, regulasi, paparan, dan lembar kerja.
 ---
-
 # 🌐 SKILL: Universal Document Extractor & High-Fidelity Synthesizer
 
 > **Otoritas Dokumen:** Seluruh Dokumen Negara, Kebijakan, Regulasi, Laporan, Paparan, dan Data Sektoral  

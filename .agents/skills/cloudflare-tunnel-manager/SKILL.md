@@ -1,8 +1,7 @@
 ---
 name: cloudflare-tunnel-manager
-description: Membantu setup, manajemen, dan debugging Cloudflare Tunnels (Quick & Named) serta integrasinya dengan aplikasi lokal (seperti Vite dan Express) dan Cloudflare MCP API Proxy.
+description: Manajemen dan debugging Cloudflare Tunnels (Quick/Named) untuk aplikasi lokal dan MCP proxy.
 ---
-
 # Cloudflare Tunnel Manager Skill
 
 Skill ini memberikan Anda (Agent) pengetahuan komprehensif tentang cara mengelola, menghubungkan, dan men-*debug* koneksi antara *localhost* dan internet menggunakan **Cloudflare Tunnel**, serta mengatasi masalah umum terkait *frontend proxy* (Vite) dan *backend* (API).

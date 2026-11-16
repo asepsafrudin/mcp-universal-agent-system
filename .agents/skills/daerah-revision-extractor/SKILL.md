@@ -1,8 +1,7 @@
 ---
 name: daerah-revision-extractor
-description: SOP dan engine ekstraksi berpresisi tinggi untuk dokumen saran dan masukan Pemerintah Daerah (Provinsi, Kabupaten, dan Kota) terhadap revisi UU Nomor 23 Tahun 2014 tentang Pemerintahan Daerah. Meliputi segmentasi 6 bagian kanonik, schema agility multi-OPD (5/6/7 kolom), fusi sel/baris terpotong antarhalaman (cross-boundary stitching), penanganan kajian yuridis sektoral, serta gate audit visual sebelum sinkronisasi pgvector.
+description: Ekstraksi masukan Pemda revisi UU 23/2014: parsing matriks multi-OPD, fusi baris lintas halaman, dan audit visual.
 ---
-
 # 🏛️ SKILL: Daerah Revision Document Extractor & Multi-Schema Synthesizer
 
 > [!NOTE]

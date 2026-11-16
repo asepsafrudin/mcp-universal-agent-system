@@ -1,9 +1,8 @@
 ---
 name: sikerja-automation
-description: SOP, sinkronisasi data Google Spreadsheet ("Laporan sikerja 2026"), validasi batasan waktu WIB, dan pipeline otomatisasi pengisian laporan kinerja harian ke portal SIKERJA Kemendagri via Playwright.
+description: Otomatisasi pengisian laporan kinerja harian SIKERJA Kemendagri via Playwright dan spreadsheet.
 version: 1.0.0
 ---
-
 # 📋 SIKERJA Kemendagri Automation & Reporting Pipeline
 
 Skill ini adalah panduan standar operasional (SOP) dan otomatisasi pengisian laporan harian pada portal **SIKERJA Kemendagri** (`https://sikerja.kemendagri.go.id/`).

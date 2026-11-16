@@ -1,17 +1,11 @@
 ---
 name: legal-7-pillars
-description: >
-  Panduan operasional Legal Agent untuk analisis, penyusunan, dan harmonisasi
-  produk hukum berbasis Taksonomi 7 Pilar DIM v2.0 (Ditjen Pembangunan Daerah).
-  Mencakup pipeline lengkap dari parsing AST, PUEBI linting, validasi hierarki,
-  disposisi DIM, hingga closed-loop governance loop.
-version: "2.0.0"
+description: Analisis, penyusunan, dan harmonisasi produk hukum berbasis Taksonomi 7 Pilar DIM v2.0 Ditjen Bina Bangda Kemendagri.version: "2.0.0"
 tags: [legal, hukum, PUU, DIM, perda, peraturan, PUEBI, hierarki, SPM]
 dependencies:
   - mcp-ltm-manager
   - legal-6-dimensions-evaluator
 ---
-
 # 📜 SKILL: Legal Agent — 7 Pilar DIM v2.0
 
 ## 🎯 Tujuan

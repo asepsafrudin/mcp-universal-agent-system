@@ -1,15 +1,7 @@
 ---
 name: nd-kaskade-pelaporan
-description: >-
-  Standar Operasional Prosedur (SOP) dan Generator Paket Naskah Dinas Kaskade 3-Tier
-  (Tier 1 PUU ke Sesditjen, Tier 2 Sesditjen ke Dirjen, Tier 3 Dirjen ke Sekjen/Menteri/KL)
-  dalam rangka tindak lanjut regulasi, inventarisasi produk hukum, dan pelaporan eksekutif
-  di lingkungan Ditjen Bina Pembangunan Daerah Kemendagri. Gunakan saat pengguna meminta
-  "buat kaskade nota dinas", "paket 3 naskah dinas", "tindak lanjut SE menteri",
-  "laporan inventarisasi ke sekjen", "nd sesditjen ke dirjen", "surat dirjen ke sekjen",
-  atau penugasan pelaporan berjenjang internal ke eksternal.
+description: Generator paket naskah dinas kaskade 3-tier (PUU -> Sesditjen -> Dirjen -> Menteri/Sekjen) tindak lanjut regulasi dan pelaporan Ditjen Bangda.
 ---
-
 # 🏛️ SKILL: Kaskade 3-Tier Naskah Dinas Pelaporan & Tindak Lanjut Regulasi
 
 > **Otoritas Hukum & Pedoman Teknis:**  

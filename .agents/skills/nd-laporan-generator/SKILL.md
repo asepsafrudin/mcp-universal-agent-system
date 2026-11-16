@@ -1,8 +1,7 @@
 ---
 name: nd-laporan-generator
-description: Standar Operasional Baku (SOP) dan Generator Otomatis Penyusunan Dokumen Nota Dinas Laporan Hasil Rapat di Lingkungan Ditjen Bina Pembangunan Daerah Kemendagri berbasis Golden Pattern Standard 2026.
+description: Generator dokumen nota dinas laporan hasil rapat di lingkungan Ditjen Bina Pembangunan Daerah Kemendagri.
 ---
-
 # 📋 SKILL: Generator Nota Dinas Laporan Hasil Rapat Ditjen Bina Bangda
 
 > **Golden Pattern Authority:** `docs/00-meta/05-pattern-nota-dinas-laporan.md`  
