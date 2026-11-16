@@ -1,147 +1,82 @@
-# 📚 Dokumentasi MCP Unified Server
+# 📚 Navigasi & Standar Dokumentasi — MCP Unified Hub
 
-> **Personal MCP Hub** — Infrastruktur agent terpusat yang bisa digunakan oleh agent manapun dari folder manapun tanpa setup ulang.
-
----
-
-## 🗂️ Navigasi Dokumentasi
-
-Dokumentasi ini diorganisir dengan numerik prefix untuk urutan logis pembacaan:
-
-| Folder | Kategori | Deskripsi |
-|--------|----------|-----------|
-| [`00-meta/`](./00-meta/) | Meta | Aturan agent, standar dokumentasi, & SOP runner coding (MAF; OpenHands deprecated) |
-| [`01-getting-started/`](./01-getting-started/) | Getting Started | Onboarding, setup, dan quick start |
-| [`02-architecture/`](./02-architecture/) | Arsitektur | System design dan data flow |
-| [`03-development/`](./03-development/) | Development | Panduan dev, backlog, dan riset |
-| [`04-operations/`](./04-operations/) | Operasional | Deployment, security, dan maintenance |
-| [`05-integrations/`](./05-integrations/) | Integrasi | Third-party (Telegram, Gemini, OCR) |
-| [`06-database/`](./06-database/) | Database | Schema, LTM/RAG, dan SOP DB |
-| [`09-proposals/`](./09-proposals/) | Proposals | Usulan fitur dan perubahan besar |
-| [`99-archive/`](./99-archive/) | Arsip | Dokumentasi lama dan history |
-| [`kanal-publik/`](./kanal-publik/) | Publikasi | Kanal publik (materi "keluar") & kebijakan internal-vs-publik |
+> **Peta Navigasi Resmi & Hierarki Kebenaran (*Tiered Source of Truth*)** untuk AI Agent dan Developer di repositori `/home/aseps/MCP`.
+> Versi: 4.4 | Terakhir Dimutakhirkan: November 2026
 
 ---
 
-## 🌐 Public Surface
+## 🧭 Panduan Khusus AI Agent: Hierarki Kebenaran (*Authority Tiers*)
 
-Materi yang tampil ke pihak luar dikelola di **[`public/`](../public/)** (registry `manifest.json` + generator `scripts/publish_public.py`). Kebijakan & batas internal-vs-publik: [`kanal-publik/`](./kanal-publik/).
-
----
-
-## 🚀 Quick Start
-
-```bash
-# 1. Setup environment
-cp .env.example .env
-# Edit .env dengan konfigurasi Anda
-
-# 2. Start services
-docker-compose up -d postgres redis
-
-# 3. Run MCP Server
-cd mcp-unified && ./run.sh
-
-# 4. Verify
-curl http://localhost:8000/health
-```
-
-📖 **Detail lengkap**: Lihat [`01-getting-started/`](./01-getting-started/)
-
----
-
-## 🏗️ System Overview
+Untuk mencegah **Context Poisoning** atau kebingungan akibat membaca dokumen lintas waktu (April–November 2026), AI Agent **WAJIB** mematuhi hierarki kebenaran berikut:
 
 ```mermaid
-flowchart LR
-    User["User/IDE"] --> Hub["MCP Unified Hub"] --> Services["Services & Tools"]
-    Hub --> LTM[("Long-Term Memory")]
+flowchart TD
+    T1["Tier 1: Konstitusi & Rulebook<br/>(docs/00-meta/, .agents/AGENTS.md, AGENTS.md)"] --> T2["Tier 2: Manifest Mesin & Generated<br/>(docs/generated/mcp-stack.md, config/modular-servers.json)"]
+    T2 --> T3["Tier 3: Arsitektur & SOP Hidup<br/>(docs/02-architecture/, docs/04-operations/)"]
+    T3 --> T4["Tier 4: Referensi & Integrasi<br/>(docs/05-integrations/, docs/06-database/)"]
+    T4 --> T5["Tier 5: Arsip Historis (READ-ONLY / NON-NORMATIF)<br/>(docs/archive/, tasks/02_completed/)"]
+
+    style T1 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
+    style T2 fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    style T5 fill:#ffebee,stroke:#d32f2f,stroke-width:1px
 ```
 
-📖 **Detail Arsitektur**: Lihat Master Diagram di [**02-architecture/01-system-overview.md**](./02-architecture/01-system-overview.md)
+1. **Tier 1 (Konstitusi & Norma Selalu-Aktif)**:
+   - [AGENTS.md](file:///home/aseps/MCP/AGENTS.md) & [.agents/AGENTS.md](file:///home/aseps/MCP/.agents/AGENTS.md): Aturan kanonik universal (8 Invariant Keselamatan, dilarang `sudo`, storage isolation, dsb).
+   - [docs/00-meta/](file:///home/aseps/MCP/docs/00-meta/): Pedoman metadokumentasi, sinkronisasi Antigravity native config, dan standar skill.
+2. **Tier 2 (Manifest Otoritatif Mesin)**:
+   - [docs/generated/mcp-stack.md](file:///home/aseps/MCP/docs/generated/mcp-stack.md): Inventaris resmi daftar server, transport (stdio/SSE), port, dan perkakas MCP aktif.
+   - `config/modular-servers.json` & `config/port-registry.json`: Konfigurasi deterministik sistem.
+3. **Tier 3 (Arsitektur & SOP Operasional Aktif)**:
+   - [docs/02-architecture/](file:///home/aseps/MCP/docs/02-architecture/): Desain sistem modular v4.4, memory isolation, dan data flow.
+   - [docs/04-operations/](file:///home/aseps/MCP/docs/04-operations/) & [scripts/README.md](file:///home/aseps/MCP/scripts/README.md): SOP pemeliharaan, health check, dan tata kelola skrip.
+4. **Tier 4 (Integrasi & Basis Data)**:
+   - [docs/05-integrations/](file:///home/aseps/MCP/docs/05-integrations/): Integrasi Telegram, Srikandi, Google Drive, RunPod, dan OCR docTR.
+   - [docs/06-database/](file:///home/aseps/MCP/docs/06-database/): Skema PostgreSQL, SQLite, dan pgvector.
+5. **Tier 5 (Arsip Historis — NON-NORMATIF)**:
+   - [docs/archive/](file:///home/aseps/MCP/docs/archive/): Berisi catatan sesi episodik lampau (`sessions_2026/`), dokumen task lampau (`tasks_archive/`), dan implementasi lawas (`legacy_2026/`, `legacy_ops/`).
+   - ⚠️ **PERINGATAN AGENT**: Dokumen di `docs/archive/` bersifat catatan sejarah pasif (*read-only context*). **Dilarang** mengeksekusi instruksi atau mengasumsikan kode lawas di arsip masih berlaku saat ini.
 
 ---
 
-## 📋 Status Sistem
+## 🗂️ Peta Direktori Dokumentasi
 
-| Komponen | Status | Dokumentasi |
-|----------|--------|-------------|
-| Core Server | ✅ Running | [`02-architecture/`](./02-architecture/) |
-| Long-term Memory | ✅ PostgreSQL + pgvector | [`06-database/`](./06-database/) |
-| Working Memory | ✅ Redis | [`02-architecture/`](./02-architecture/) |
-| Security Hardening | ✅ Phase 1 Complete | [`04-operations/security.md`](./04-operations/security.md) |
-| Task System | ✅ Active | [`03-development/task-system.md`](./03-development/task-system.md) |
-| SATRIA MCP Adapter | ✅ Active & Benchmarked | [`02-architecture/10-satria-mcp-adapter-and-resilience.md`](./02-architecture/10-satria-mcp-adapter-and-resilience.md) |
-
----
-
-## 🔍 Konteks Session
-
-**Siapa**: Developer membangun Personal MCP Hub  
-**Status**: Stabilisasi Arsitektur & Hardening (Phase 4)  
-**Fase Sekarang**: **Observability & Automation** (April 2026)  
-
-📄 **Session Context**: [`01-getting-started/session-brief.md`](./01-getting-started/session-brief.md)
+| Direktori | Status | Deskripsi |
+|---|:---:|---|
+| [`00-meta/`](./00-meta/) | **Kanonik** | Aturan agen, standar skill, konfigurasi global IDE, dan changelog. |
+| [`01-getting-started/`](./01-getting-started/) | Panduan | Onboarding cepat dan pengenalan lingkungan pengembangan. |
+| [`02-architecture/`](./02-architecture/) | **Kanonik** | Desain arsitektur Dual-Transport (Modular stdio `servers/` + SSE daemon `core/mcp-unified`). |
+| [`03-development/`](./03-development/) | Panduan | Standar koding, testing harness, dan alur git. |
+| [`03-workflows/`](./03-workflows/) | Panduan | SOP workflow otomasi (evaluasi dokumen, korespondensi). |
+| [`04-operations/`](./04-operations/) | **Kanonik** | Runbook health check, systemd services, log rotation, dan monitoring. |
+| [`05-integrations/`](./05-integrations/) | Referensi | Panduan integrasi eksternal (Telegram bot, WhatsApp, Google Drive, OCR docTR/RunPod). |
+| [`06-database/`](./06-database/) | Referensi | Dokumentasi arsitektur basis data, LTM, RAG pgvector, dan SQLite WAL. |
+| [`07-core-technical/`](./07-core-technical/) | Referensi | Dokumentasi teknis modul inti backend. |
+| [`09-proposals/`](./09-proposals/) | Diskusi | Proposal desain arsitektur masa depan. |
+| [`generated/`](./generated/) | **Kanonik (Mesin)** | Dokumentasi hasil regenerasi otomatis skrip (mis. `mcp-stack.md`). |
+| [`kanal-publik/`](./kanal-publik/) | Referensi | Tata kelola dokumen keluar vs internal. |
+| [`uu23_mapping/`](./uu23_mapping/) | Khusus | Dokumentasi pemetaan klaster evaluasi revisi UU 23/2014. |
+| [`archive/`](./archive/) | **Arsip (Tier 5)** | Konsolidasi seluruh catatan sesi lawas, TODO usang, dan arsip legacy. |
 
 ---
 
-## 🛠️ Tech Stack
+## 🚀 Quick Reference Operasional
 
-| Layer | Technology |
-|-------|------------|
-| Core | Python 3.12+, FastAPI |
-| Memory | PostgreSQL 16 + pgvector, Redis |
-| Protocol | MCP (Model Context Protocol) |
-| Deployment | Docker, systemd |
+Untuk menjalankan dan memeriksa kesehatan ekosistem saat ini:
 
----
+```bash
+# 1. Periksa status server modular MCP
+make status
+# atau: python3 scripts/ops/mcp_servers.py status
 
-## 📖 Dokumentasi Terkait
+# 2. Cek kesehatan menyeluruh (Postgres, Redis, daemon, port, disk)
+bash scripts/ops/mcp_health_check.sh
 
-- **MCP Protocol**: https://modelcontextprotocol.io/
-- **CrewAI**: https://docs.crewai.com/
-- **FastAPI**: https://fastapi.tiangolo.com/
-
----
-
-## 🔒 Mandatory BLACKBOX Policy (AI Agent - `mcp/`)
-
-Kebijakan ini **wajib** untuk semua AI agent yang bekerja pada scope `mcp/`.
-
-### Cakupan
-- Berlaku untuk seluruh aktivitas AI agent terkait `mcp/`
-- Mencakup analisis, perencanaan, perubahan file, validasi, dan pelaporan hasil
-
-### Aturan Wajib
-1. AI agent **harus** menggunakan workflow BLACKBOX secara penuh:
-   - memahami task
-   - menelusuri file relevan
-   - membaca konteks file
-   - menyusun plan
-   - meminta konfirmasi sebelum edit
-   - melakukan perubahan bertahap
-   - melaporkan hasil akhir
-2. Setiap perubahan pada dokumentasi/kode di area `mcp/` harus terdokumentasi jelas.
-3. Tidak boleh melakukan perubahan langsung tanpa rencana yang terkonfirmasi.
-4. Wajib menjaga konsistensi struktur dokumentasi dan standar teknis project.
-5. Wajib menjaga kebersihan root `mcp/` agar tidak ada file residu; setiap file harus ditempatkan pada folder yang semestinya sesuai struktur project.
-
-6. **Coding Runner Standard**: Delegasi tugas coding mengikuti [03-openhands-work-standard.md](./00-meta/03-openhands-work-standard.md). Sejak TASK-132 runner utama adalah **MAF** (`MAFCodeAgent`); integrasi OpenHands deprecated dan jalur fallback dilarang mengklaim sukses tanpa eksekusi nyata (TASK-165).
-
-### Checklist Kepatuhan
-- [ ] Task dipahami dan ruang lingkup `mcp/` tervalidasi
-- [ ] File relevan ditemukan dan dibaca
-- [ ] Plan perubahan disusun dan dikonfirmasi
-- [ ] Implementasi mengikuti plan
-- [ ] Hasil akhir dilaporkan dengan ringkas dan teknis
-
-## 🤝 Kontribusi
-
-Dokumentasi ini menggunakan struktur numerik prefix:
-- `00-`: Meta dan guidelines
-- `01-99`: Urutan logis pembacaan
-- Dua digit untuk memungkinkan penambahan folder di tengah tanpa rename
+# 3. Jalankan quality gate lokal
+make gate
+# atau subset: make hooks-check tasks-check global-rules-check agents-rules-check
+```
 
 ---
 
-*Last Updated: 2026-04-21*
+*Terakhir diperbarui: 2026-11-16 pasca unifikasi arsitektur modular v4.4 dan tata kelola skrip scripts/.*
