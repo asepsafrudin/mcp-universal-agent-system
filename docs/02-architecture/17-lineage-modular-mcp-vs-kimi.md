@@ -1,6 +1,9 @@
 # 17. Lineage Arsitektur: `services/modular-mcp` ↔ Repo Publik `multiple-mcp-server-by-kimi`
 
-**Status:** ✅ Terverifikasi (dengan PoC)
+> **Status:** ✅ Diunifikasi & Diarsipkan (TASK-310, 2026-11-16)  
+> **Catatan Pembaruan:** Dualitas `services/modular-mcp/` telah resmi dihentikan. Seluruh server modular kini dipusatkan ke `servers/` dengan dukungan transport ganda (FastAPI/SSE & Stdio via `servers/stdio_runner.py`). Direktori `services/modular-mcp/` telah dipindahkan ke `storage/archive/legacy_modular_mcp/`.
+
+**Status Awal:** ✅ Terverifikasi (dengan PoC)
 **Versi:** 1.0
 **Dibuat:** 2026-09-28
 **Konteks:** Review eksternal repo `asepsafrudin/multiple-mcp-server-by-kimi` untuk membandingkan arsitekturnya dengan hub `/home/aseps/MCP`.
