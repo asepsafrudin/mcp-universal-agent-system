@@ -1,10 +1,10 @@
 ---
-description: CONFIG_PRECEDENCE_MAP — Multi-Agent Config Baseline
+description: CONFIG_PRECEDENCE_MAP — Multi-Agent Config Baseline & Hierarki Otoritas
 ---
 
 # CONFIG_PRECEDENCE_MAP — Multi-Agent Config Baseline
 
-Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace, agar perilaku agent konsisten lintas tool (Codex, Cursor, Gemini, Serena).
+Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace, agar perilaku agent konsisten lintas tool (Codex, Cursor, Gemini, Serena, Antigravity).
 
 ## Tujuan
 
@@ -15,9 +15,11 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace, a
 ## Urutan Prioritas (Highest -> Lowest)
 
 1. Instruksi runtime sesi aktif (system/developer/user instruction).
-2. Dokumen operasional wajib di repo:
-   - `docs/MANDATORY_CHECKS.md`
-   - `docs/tinjauan_kritis.md`
+2. Dokumen operasional & manifest mesin wajib di repo (Tier 1 & Tier 2):
+   - `AGENTS.md` / `.agents/AGENTS.md` (Aturan Kanonik Agent v4.4)
+   - `config/modular-servers.json` (Manifest Otoritatif Modular MCP)
+   - `tasks/tasks_manifest.json` (Manifest Otoritatif Task & Siklus Rekayasa)
+   - `docs/README.md` (Peta Hierarki Otoritas Tri-Tier)
 3. Workspace config utama:
    - `.vscode/settings.json`
    - `.vscode/mcp.json`
@@ -32,12 +34,12 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace, a
 
 ## Baseline yang Harus Dipatuhi
 
-1. Root workspace: (direktori saat ini)
+1. Root workspace: `/home/aseps/MCP`
 2. Python environment default: `.venv`
 3. MCP server baseline:
-   - `mcp-unified` via `core/mcp-unified/mcp_server.py`
+   - Modular MCP Servers via `servers.stdio_runner` berdasarkan `config/modular-servers.json`
    - `serena` MCP aktif
-   - `rust-mcp-filesystem` aktif
+   - Backend `core/mcp-unified` melayani background SSE daemon (port 8000)
 4. Untuk scope `korespondensi-server`, referensi tambahan boleh memakai entry di `.cursor/mcp.json`.
 
 ## Aturan Sinkronisasi
@@ -53,20 +55,8 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace, a
 ## Checklist Opsional (Hanya untuk Task Kompleks / Troubleshooting)
 
 1. Jalankan health check:
-   - `scripts/ops/mcp_health_check.sh`
+   - `bash scripts/ops/mcp_health_check.sh`
 2. Pastikan env Python:
    - `.venv/bin/python3 --version`
 3. Validasi config MCP utama:
    - `.vscode/mcp.json`
-4. Bandingkan cepat fallback:
-   - `.cursor/mcp.json`
-   - `.gemini/settings.json`
-
-## Catatan Implementasi
-
-- Dokumen ini mengatur cara membaca dan memprioritaskan konfigurasi.
-- Dokumen ini tidak menggantikan kebijakan keamanan/operasional yang sudah ada.
-
----
-
-Last Updated: 2026-04-09
