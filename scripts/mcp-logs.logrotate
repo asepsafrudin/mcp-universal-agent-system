@@ -1,11 +1,1 @@
-/home/aseps/MCP/logs/*.log {
-    weekly
-    rotate 4
-    compress
-    delaycompress
-    missingok
-    notifempty
-    maxsize 50M
-    copytruncate
-    su aseps aseps
-}
+../config/logrotate-mcp-logs.conf

@@ -1,16 +1,1 @@
-[Unit]
-Description=MCP Docs & LTM Maintainer Agent
-After=network.target docker.service
-Requires=docker.service
-
-[Service]
-Type=oneshot
-User=aseps
-WorkingDirectory=/home/aseps/MCP
-ExecStart=/usr/bin/python3 /home/aseps/MCP/scripts/run_docs_agent.py
-StandardOutput=append:/home/aseps/MCP/logs/docs_agent.log
-StandardError=append:/home/aseps/MCP/logs/docs_agent.log
-Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-
-[Install]
-WantedBy=multi-user.target
+../infrastructure/systemd/mcp-docs-agent.service

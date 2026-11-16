@@ -11,7 +11,7 @@ Usage:
     python3 /home/aseps/MCP/scripts/wsl-health-monitor.py
     
     # As systemd service
-    sudo cp scripts/wsl-health-monitor.service /etc/systemd/system/
+    sudo cp infrastructure/systemd/wsl-health-monitor.service /etc/systemd/system/
     sudo systemctl enable wsl-health-monitor
     sudo systemctl start wsl-health-monitor
 

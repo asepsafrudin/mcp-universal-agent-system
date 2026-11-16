@@ -1,15 +1,1 @@
-[Unit]
-Description=MCP Agentic Supervisor Task Orchestrator (MAF Engine)
-After=network.target
-
-[Service]
-Type=oneshot
-User=aseps
-WorkingDirectory=/home/aseps/MCP
-ExecStart=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/scripts/run_supervisor.py
-StandardOutput=append:/home/aseps/MCP/logs/supervisor_agent.log
-StandardError=append:/home/aseps/MCP/logs/supervisor_agent.log
-Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-
-[Install]
-WantedBy=multi-user.target
+../infrastructure/systemd/mcp-supervisor.service

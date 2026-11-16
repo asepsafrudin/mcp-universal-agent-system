@@ -1,7 +1,7 @@
 #!/bin/bash
 echo "📚 Installing MCP Docs & LTM Maintainer Systemd Service..."
-sudo cp /home/aseps/MCP/scripts/mcp-docs-agent.service /etc/systemd/system/
-sudo cp /home/aseps/MCP/scripts/mcp-docs-agent.timer /etc/systemd/system/
+sudo cp /home/aseps/MCP/infrastructure/systemd/mcp-docs-agent.service /etc/systemd/system/
+sudo cp /home/aseps/MCP/infrastructure/systemd/mcp-docs-agent.timer /etc/systemd/system/
 
 echo "🔄 Reloading systemd daemon..."
 sudo systemctl daemon-reload
