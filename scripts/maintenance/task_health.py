@@ -233,11 +233,13 @@ class Task:
             
     def _check_workspace(self):
         """Check if workspace directory exists"""
-        # Check multiple possible workspace locations
+        # Check multiple possible workspace locations (termasuk storage/archive/tasks_scratch)
         workspace_dir_v1 = BASE_DIR / "tasks" / "workspace" / f"TASK-{self.task_num:03d}"
         workspace_dir_v2 = BASE_DIR / "tasks" / "workspace" / f"TASK-{self.task_num:03d}-{self.title.replace(' ', '-').lower()[:50]}" if self.title else None
+        workspace_dir_v3 = BASE_DIR / "storage" / "archive" / "tasks_scratch" / f"TASK-{self.task_num:03d}"
         self.workspace_exists = (workspace_dir_v1.exists() and workspace_dir_v1.is_dir()) or \
-                                (workspace_dir_v2 and workspace_dir_v2.exists() and workspace_dir_v2.is_dir())
+                                (workspace_dir_v2 and workspace_dir_v2.exists() and workspace_dir_v2.is_dir()) or \
+                                (workspace_dir_v3.exists() and workspace_dir_v3.is_dir())
         
     def _check_review(self):
         """Check if review document exists"""

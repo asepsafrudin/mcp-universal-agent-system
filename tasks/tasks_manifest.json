@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-16T10:26:15+07:00",
+  "last_updated": "2026-11-16T11:33:11+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -205,6 +205,12 @@
       "title": "TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)",
       "file": "tasks/01_active/TASK-302-otomatisasi-integrasi-sikerja-kemendagri.md",
       "progress": "Task diinisiasi: Audit lingkungan lokal Groq, persiapan tab November 2026, dan perancangan Zero-Input Logbook Srikandi"
+    },
+    {
+      "id": "TASK-313",
+      "title": "TASK-313: Implementasi The Factory — Scaffolder Otomatis, Katalog Arketipe, dan Standardisasi Kontrak Workspace",
+      "file": "tasks/01_active/TASK-313-implementasi-the-factory-scaffolder-dan-workspace.md",
+      "progress": ""
     }
   ],
   "backlog_tasks": [
