@@ -13,6 +13,7 @@
 | [`03-testing-strategy.md`](./03-testing-strategy.md) | Strategi dan rencana pengujian untuk stabilitas sistem. |
 | [`04-master-backlog.md`](./04-master-backlog.md) | Peta jalan besar dan status fitur utama proyek. |
 | [`05-development-guidelines.md`](./05-development-guidelines.md) | Manual koding, testing, dan cara menambah kapabilitas baru. |
+| [`06-mcp-hardening-guidance.md`](./06-mcp-hardening-guidance.md) | Kompas & panduan bertahap Deep Hardening & Security Audit (Opus 5.5 + Sonnet 5.5). |
 
 ---
 
