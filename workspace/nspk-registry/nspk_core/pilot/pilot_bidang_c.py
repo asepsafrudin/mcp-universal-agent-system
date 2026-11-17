@@ -144,15 +144,34 @@ def run_pilot_bidang_c():
 
             print(f"   ✅ Berhasil membuat {len(edges_created)} edge relasi L2 (Status: DRAF_MESIN).")
 
-            # 3. Simulasi Gerbang G2 (Verifikasi Manusia Analis Kemendagri)
-            print("\n3. Menjalankan simulasi Gerbang G2 (Verifikasi Analis Kemendagri)...")
+            # 3. Simulasi Gerbang G2 (Verifikasi Manusia Analis Kemendagri melalui Write-Gate)
+            print("\n3. Menjalankan simulasi Gerbang G2 (Verifikasi Analis Kemendagri via Write-Gate)...")
             cur.execute("""
-                UPDATE nspk_edge_relasi
-                SET status_validasi = 'DIVALIDASI_G2', validator_user = 'Analis_Bangda_PUPR'
-                WHERE bidang_kode = 'C' AND status_validasi = 'DRAF_MESIN';
+                SELECT id, klausul_id, kode_lampiran_kanonik, bidang_kode, tipe_relasi,
+                       subtipe_beban, skor_keyakinan, alasan_telaah, nomor_rilis_dataset
+                FROM nspk_edge_relasi
+                WHERE bidang_kode = 'C' AND status_validasi IN ('DRAF_MESIN', 'LOLOS_G1', 'PERLU_TINJAU');
             """)
-            conn.commit()
-            print("   ✅ Status seluruh edge dinaikkan ke DIVALIDASI_G2 oleh Analis Kemendagri.")
+            pending_edges = cur.fetchall()
+            validated_count = 0
+            for edge_row in pending_edges:
+                g2_res = NspkWriteGate.create_or_update_edge(
+                    klausul_id=edge_row[1],
+                    kode_lampiran_kanonik=edge_row[2],
+                    bidang_kode=edge_row[3],
+                    tipe_relasi=edge_row[4],
+                    subtipe_beban=edge_row[5],
+                    user_id="Analis_Bangda_PUPR",
+                    user_role=UserRole.ANALIS_KEMENDAGRI,
+                    target_status=StatusValidasi.DIVALIDASI_G2,
+                    skor_keyakinan=float(edge_row[6] or 0.90),
+                    alasan_telaah=edge_row[7] or "Tervalidasi G2 Analis Kemendagri",
+                    nomor_rilis=edge_row[8] or "RELEASE-2026.11-PILOT",
+                    existing_edge_id=edge_row[0],
+                )
+                if g2_res.get("success"):
+                    validated_count += 1
+            print(f"   ✅ Status {validated_count} edge dinaikkan ke DIVALIDASI_G2 oleh Analis Kemendagri via NspkWriteGate.")
 
             # 4. Evaluasi Lapisan L3: Menghitung Indikator Terukur
             print("\n4. Menghitung Indikator L3 Profil Urusan Bidang C...")

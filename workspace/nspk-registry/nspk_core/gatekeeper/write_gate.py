@@ -31,20 +31,23 @@ class UserRole(str, Enum):
 ALLOWED_TRANSITIONS = {
     UserRole.AGENT: {
         None: [StatusValidasi.DRAF_MESIN],
-        StatusValidasi.DRAF_MESIN: [StatusValidasi.LOLOS_G1, StatusValidasi.PERLU_TINJAU],
+        StatusValidasi.DRAF_MESIN: [StatusValidasi.DRAF_MESIN, StatusValidasi.LOLOS_G1, StatusValidasi.PERLU_TINJAU],
     },
     UserRole.ANALIS_DAERAH: {
         # Daerah bertindak sebagai submitter/flagger
         StatusValidasi.DRAF_MESIN: [StatusValidasi.PERLU_TINJAU],
         StatusValidasi.LOLOS_G1: [StatusValidasi.PERLU_TINJAU],
+        StatusValidasi.PERLU_TINJAU: [StatusValidasi.PERLU_TINJAU],
     },
     UserRole.ANALIS_KEMENDAGRI: {
         StatusValidasi.DRAF_MESIN: [StatusValidasi.DIVALIDASI_G2, StatusValidasi.DITOLAK],
         StatusValidasi.LOLOS_G1: [StatusValidasi.DIVALIDASI_G2, StatusValidasi.DITOLAK],
         StatusValidasi.PERLU_TINJAU: [StatusValidasi.DIVALIDASI_G2, StatusValidasi.DITOLAK],
+        StatusValidasi.DIVALIDASI_G2: [StatusValidasi.DIVALIDASI_G2, StatusValidasi.DITOLAK],
     },
     UserRole.APPROVER_PIMPINAN: {
         StatusValidasi.DIVALIDASI_G2: [StatusValidasi.DITETAPKAN, StatusValidasi.DITOLAK],
+        StatusValidasi.DITETAPKAN: [StatusValidasi.DITETAPKAN, StatusValidasi.DITOLAK],
     }
 }
 
@@ -95,15 +98,44 @@ class NspkWriteGate:
     ) -> Dict[str, Any]:
         """Menulis edge relasi dengan validasi RBAC dan verifikasi deterministik."""
         
-        # 1. Cek Transisi RBAC
+        # 1. Cek Transisi RBAC (dan deteksi edge eksisting berdasarkan kunci natural bila existing_edge_id belum diisi)
         current_status = None
-        if existing_edge_id:
-            with cls.get_db() as conn:
-                with conn.cursor() as cur:
-                    cur.execute("SELECT status_validasi FROM nspk_edge_relasi WHERE id = %s;", (existing_edge_id,))
-                    row = cur.fetchone()
-                    if row:
-                        current_status = StatusValidasi(row[0])
+        with cls.get_db() as conn:
+            with conn.cursor() as cur:
+                if existing_edge_id:
+                    cur.execute(
+                        "SELECT id, status_validasi FROM nspk_edge_relasi WHERE id = %s;",
+                        (existing_edge_id,)
+                    )
+                else:
+                    cur.execute(
+                        """
+                        SELECT id, status_validasi FROM nspk_edge_relasi
+                        WHERE klausul_id = %s AND kode_lampiran_kanonik = %s
+                          AND tipe_relasi = %s AND nomor_rilis_dataset = %s;
+                        """,
+                        (klausul_id, kode_lampiran_kanonik, tipe_relasi, nomor_rilis)
+                    )
+                row = cur.fetchone()
+                if row:
+                    existing_edge_id = row[0]
+                    current_status = StatusValidasi(row[1])
+
+        # Jika edge sudah tervalidasi manusia (DIVALIDASI_G2 / DITETAPKAN) dan AGENT menjalankan ulang secara idempoten,
+        # pertahankan status tervalidasi tanpa menurunkan kembali ke DRAF_MESIN.
+        if (
+            user_role == UserRole.AGENT
+            and current_status in (StatusValidasi.DIVALIDASI_G2, StatusValidasi.DITETAPKAN)
+            and target_status in (StatusValidasi.DRAF_MESIN, StatusValidasi.LOLOS_G1)
+        ):
+            return {
+                "success": True,
+                "edge_id": existing_edge_id,
+                "status_validasi": current_status.value,
+                "user_role": user_role.value,
+                "user_id": user_id,
+                "preserved_validated": True,
+            }
 
         allowed = ALLOWED_TRANSITIONS.get(user_role, {}).get(current_status, [])
         if target_status not in allowed:
@@ -112,12 +144,12 @@ class NspkWriteGate:
                 f"dari '{current_status}' ke '{target_status.value}'!"
             )
 
-        # 2. Cek Anti-Halusinasi untuk Agen
-        if user_role == UserRole.AGENT and exact_citation:
-            if not cls.verify_exact_citation(klausul_id, exact_citation):
+        # 2. Cek Anti-Halusinasi Wajib untuk Agen
+        if user_role == UserRole.AGENT:
+            if not exact_citation or not cls.verify_exact_citation(klausul_id, exact_citation):
                 return {
                     "success": False,
-                    "error": "Kutipan pasal tidak ditemukan persis di naskah L1 (Halusinasi Terdeteksi). Penulisan ditolak."
+                    "error": "Kutipan pasal wajib disertakan dan harus cocok persis di naskah L1 (Halusinasi Terdeteksi). Penulisan ditolak."
                 }
 
         # 3. Eksekusi Penulisan Atomik

@@ -28,9 +28,12 @@ CREATE TABLE IF NOT EXISTS nspk_edge_relasi (
     validator_user VARCHAR(100) DEFAULT 'SYSTEM_G1',
     nomor_rilis_dataset VARCHAR(50) DEFAULT 'RELEASE-2026.11-PILOT',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_nspk_edge_relasi UNIQUE (klausul_id, kode_lampiran_kanonik, tipe_relasi, nomor_rilis_dataset)
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_idx_nspk_edge_relasi
+ON nspk_edge_relasi(klausul_id, kode_lampiran_kanonik, tipe_relasi, nomor_rilis_dataset);
 CREATE INDEX IF NOT EXISTS idx_edge_klausul ON nspk_edge_relasi(klausul_id);
 CREATE INDEX IF NOT EXISTS idx_edge_bidang ON nspk_edge_relasi(bidang_kode);
 CREATE INDEX IF NOT EXISTS idx_edge_tipe ON nspk_edge_relasi(tipe_relasi);
@@ -69,7 +72,7 @@ SELECT
     END AS kategori_telaah_kebijakan
 FROM nspk_regulasi_master r
 LEFT JOIN nspk_klausul_pasal k ON r.id = k.regulasi_id
-LEFT JOIN nspk_edge_relasi e ON k.id = e.klausul_id
+LEFT JOIN nspk_edge_relasi e ON k.id = e.klausul_id AND e.status_validasi != 'DITOLAK'
 GROUP BY r.id, r.nomor, r.tahun, r.judul, r.bidang_kode;
 
 -- 3. Lapisan L3: View Indikator Profil Urusan (AI, AES, Unfunded Mandate)
@@ -79,8 +82,9 @@ SELECT
     b.nama_bidang,
     COUNT(DISTINCT r.id) AS total_regulasi_terdaftar,
     COUNT(DISTINCT k.id) AS total_klausul_terekstrak,
-    COUNT(DISTINCT e.id) AS total_edges_tervalidasi,
-    -- 1. Alignment Index (AI): Persentase relasi sejalan / mandat murni
+    COUNT(DISTINCT CASE WHEN e.status_validasi IN ('DRAF_MESIN', 'LOLOS_G1', 'PERLU_TINJAU') THEN e.id END) AS total_edges_draf,
+    COUNT(DISTINCT CASE WHEN e.status_validasi IN ('DIVALIDASI_G2', 'DITETAPKAN') THEN e.id END) AS total_edges_tervalidasi,
+    -- 1. Alignment Index (AI): Persentase relasi sejalan / mandat murni (dari edge aktif non-DITOLAK)
     ROUND(
         COALESCE(
             COUNT(CASE WHEN e.tipe_relasi IN ('SEJALAN', 'MENGAMANATKAN') THEN 1 END)::NUMERIC / 
@@ -88,7 +92,7 @@ SELECT
             0
         ), 2
     ) AS alignment_index_pct,
-    -- 2. Autonomy Erosion Score (AES): Persentase pergeseran kewenangan
+    -- 2. Autonomy Erosion Score (AES): Persentase pergeseran kewenangan (dari edge aktif non-DITOLAK)
     ROUND(
         COALESCE(
             COUNT(CASE WHEN e.tipe_relasi IN ('MENGGESER_FORMAL', 'MENGGESER_FUNGSIONAL') THEN 1 END)::NUMERIC / 
@@ -96,7 +100,7 @@ SELECT
             0
         ), 2
     ) AS autonomy_erosion_score_pct,
-    -- 3. Unfunded Mandate Ratio (UMR): Persentase beban finansial APBD
+    -- 3. Unfunded Mandate Ratio (UMR): Persentase beban finansial APBD (dari edge aktif non-DITOLAK)
     ROUND(
         COALESCE(
             COUNT(CASE WHEN e.tipe_relasi = 'MEMBEBANI' THEN 1 END)::NUMERIC / 
@@ -109,7 +113,7 @@ SELECT
 FROM static.uu23_lampiran_bidang b
 LEFT JOIN nspk_regulasi_master r ON b.kode = r.bidang_kode
 LEFT JOIN nspk_klausul_pasal k ON r.id = k.regulasi_id
-LEFT JOIN nspk_edge_relasi e ON k.id = e.klausul_id
+LEFT JOIN nspk_edge_relasi e ON k.id = e.klausul_id AND e.status_validasi != 'DITOLAK'
 GROUP BY b.kode, b.nama_bidang, b.id
 ORDER BY b.id;
 """
