@@ -6,27 +6,12 @@ Deep Legal PDF Extractor: Mengurai Konsiderans, Pasal, Ayat, dan Tabel Lampiran 
 from __future__ import annotations
 
 import re
-import os
 import json
 import logging
-from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 import fitz  # PyMuPDF
-import psycopg
-from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
-
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
-
+from nspk_core.db import get_db
 from .pdf_downloader import NspkPdfDownloader
 
 logger = logging.getLogger("nspk_legal_extractor")
@@ -216,9 +201,7 @@ class LegalPdfExtractor:
                         })
 
         # 5. Simpan ke Database PostgreSQL
-        with psycopg.connect(
-            host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-        ) as conn:
+        with get_db() as conn:
             with conn.cursor() as cur:
                 # Bersihkan klausul lama untuk regulasi ini jika re-ekstraksi
                 cur.execute("DELETE FROM nspk_klausul_pasal WHERE regulasi_id = %s;", (regulasi_id,))

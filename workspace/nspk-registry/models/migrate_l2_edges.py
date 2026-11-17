@@ -3,22 +3,14 @@ workspace/nspk-registry/models/migrate_l2_edges.py
 Migrasi Lapisan L2 (Edge Relasi & Penilaian) dan Lapisan L3 (View Indikator Terukur).
 """
 
-import os
+import sys
 from pathlib import Path
-import psycopg
-from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
+MODULE_ROOT = Path(__file__).resolve().parents[1]
+if str(MODULE_ROOT) not in sys.path:
+    sys.path.insert(0, str(MODULE_ROOT))
 
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
+from nspk_core.db import DB_HOST, DB_NAME, DB_PORT, get_db  # noqa: E402
 
 DDL_L2_L3 = """
 -- 1. Lapisan L2: Edge Relasi Klausul ke Butir Lampiran UU 23
@@ -124,9 +116,7 @@ ORDER BY b.id;
 
 def migrate():
     print(f"Menghubungkan ke PostgreSQL: {DB_HOST}:{DB_PORT}/{DB_NAME}...")
-    with psycopg.connect(
-        host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-    ) as conn:
+    with get_db() as conn:
         with conn.cursor() as cur:
             print("Mengeksekusi DDL nspk_edge_relasi, vw_nspk_kuadran_derived, dan vw_nspk_indikator_urusan...")
             cur.execute(DDL_L2_L3)

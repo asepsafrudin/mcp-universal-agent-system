@@ -4,9 +4,9 @@ Skema data Pydantic untuk NSPK Living Registry.
 """
 
 from datetime import date, datetime
-from typing import Optional, List, Dict, Any
+from typing import Optional
 from enum import Enum
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class StatusKeberlakuan(str, Enum):
     BERLAKU = "BERLAKU"
@@ -52,8 +52,7 @@ class NspkRegulasiResponse(NspkRegulasiBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class NspkSearchFilter(BaseModel):
     bidang_kode: Optional[str] = None

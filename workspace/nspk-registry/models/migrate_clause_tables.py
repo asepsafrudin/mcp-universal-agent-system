@@ -3,22 +3,14 @@ workspace/nspk-registry/models/migrate_clause_tables.py
 Migrasi skema database untuk nspk_klausul_pasal dan nspk_lampiran_tabel di PostgreSQL (mcp_knowledge).
 """
 
-import os
+import sys
 from pathlib import Path
-import psycopg
-from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
+MODULE_ROOT = Path(__file__).resolve().parents[1]
+if str(MODULE_ROOT) not in sys.path:
+    sys.path.insert(0, str(MODULE_ROOT))
 
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
+from nspk_core.db import DB_HOST, DB_NAME, DB_PORT, get_db  # noqa: E402
 
 DDL_CLAUSES = """
 -- 1. Tabel Klausul Pasal NSPK
@@ -76,9 +68,7 @@ CREATE INDEX IF NOT EXISTS idx_lampiran_regulasi_id ON nspk_lampiran_tabel(regul
 
 def migrate():
     print(f"Menghubungkan ke PostgreSQL: {DB_HOST}:{DB_PORT}/{DB_NAME}...")
-    with psycopg.connect(
-        host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-    ) as conn:
+    with get_db() as conn:
         with conn.cursor() as cur:
             print("Mengeksekusi DDL nspk_klausul_pasal dan nspk_lampiran_tabel...")
             cur.execute(DDL_CLAUSES)

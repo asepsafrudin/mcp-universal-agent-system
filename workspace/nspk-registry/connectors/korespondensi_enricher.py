@@ -3,23 +3,15 @@ workspace/nspk-registry/connectors/korespondensi_enricher.py
 Connector penyedia data untuk workspace/korespondensi-server (FastAPI router /api/uu23/nspk-inventory).
 """
 
-import os
+import sys
 from pathlib import Path
-from typing import List, Dict, Any, Optional
-import psycopg
-from dotenv import load_dotenv
+from typing import Dict, Any, Optional
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
+MODULE_ROOT = Path(__file__).resolve().parents[1]
+if str(MODULE_ROOT) not in sys.path:
+    sys.path.insert(0, str(MODULE_ROOT))
 
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
+from nspk_core.db import get_db  # noqa: E402
 
 def fetch_nspk_inventory_from_db(
     bidang: Optional[str] = None,
@@ -30,9 +22,7 @@ def fetch_nspk_inventory_from_db(
     offset: int = 0
 ) -> Dict[str, Any]:
     """Mengambil data inventaris NSPK dari PostgreSQL untuk API publik."""
-    with psycopg.connect(
-        host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-    ) as conn:
+    with get_db() as conn:
         with conn.cursor() as cur:
             query = """
                 SELECT m.id, m.bidang_kode, b.nama_bidang, m.jenis_regulasi,

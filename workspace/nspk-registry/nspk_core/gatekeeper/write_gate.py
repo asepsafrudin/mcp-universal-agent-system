@@ -5,24 +5,10 @@ Single Write-Gate Service & State Machine Enforcer untuk Agen & Manusia (RBAC).
 
 from __future__ import annotations
 
-import os
 from enum import Enum
-from pathlib import Path
 from typing import Dict, Any, Optional
-import psycopg
-from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
-
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
+from nspk_core.db import get_db
 
 
 class StatusValidasi(str, Enum):
@@ -68,9 +54,7 @@ class NspkWriteGate:
 
     @classmethod
     def get_db(cls):
-        return psycopg.connect(
-            host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-        )
+        return get_db()
 
     @classmethod
     def verify_exact_citation(cls, klausul_id: int, exact_quote: str) -> bool:

@@ -1,21 +1,21 @@
 """
-workspace/nspk-registry/core/harvester/bpk_connector.py
+workspace/nspk-registry/nspk_core/harvester/bpk_connector.py
 Connector dan Parser BPK (peraturan.bpk.go.id) memanfaatkan Lightpanda V8 Headless Engine.
 """
 
 from __future__ import annotations
 
 import re
-import asyncio
 import logging
 from typing import List, Dict, Any, Optional
 from pathlib import Path
 import sys
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
+if str(REPO_ROOT / "core" / "mcp-unified") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
 
-from core.browser.adapters.lightpanda_adapter import lightpanda_adapter
+from core.browser.adapters.lightpanda_adapter import lightpanda_adapter  # noqa: E402
 
 logger = logging.getLogger("nspk_bpk_connector")
 
@@ -110,20 +110,20 @@ class BpkHarvester:
         if mencabut_match:
             mencabut.extend(mencabut_match)
 
-        # Penentuan Jenis Regulasi
+        # Penentuan Jenis Regulasi dengan batas kata (word boundary)
         jenis = "LAINNYA"
-        b_low = bentuk.lower() + " " + judul.lower()
-        if "undang-undang" in b_low or "uu" in b_low:
+        b_low = f"{bentuk.lower()} {judul.lower()}"
+        if re.search(r"\b(undang-undang|uu)\b", b_low):
             jenis = "UNDANG_UNDANG"
-        elif "peraturan pemerintah" in b_low or "pp" in b_low:
+        elif re.search(r"\b(peraturan pemerintah|pp)\b", b_low):
             jenis = "PERATURAN_PEMERINTAH"
-        elif "peraturan presiden" in b_low or "perpres" in b_low:
+        elif re.search(r"\b(peraturan presiden|perpres)\b", b_low):
             jenis = "PERPRES"
-        elif "peraturan menteri" in b_low or "permen" in b_low:
+        elif re.search(r"\b(peraturan menteri|permen|permenkes|permenpupr|permendagri|permendikbud)\b", b_low):
             jenis = "PERMEN"
-        elif "keputusan menteri" in b_low or "kepmen" in b_low:
+        elif re.search(r"\b(keputusan menteri|kepmen)\b", b_low):
             jenis = "KEPMEN"
-        elif "surat edaran" in b_low:
+        elif re.search(r"\b(surat edaran|se)\b", b_low):
             jenis = "SURAT_EDARAN"
 
         return {

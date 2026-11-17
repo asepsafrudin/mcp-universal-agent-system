@@ -1,27 +1,11 @@
 """
-workspace/nspk-registry/core/importer/baseline_importer.py
+workspace/nspk-registry/nspk_core/importer/baseline_importer.py
 Mengimpor data inventaris NSPK awal dari file JSON eksisting ke database PostgreSQL (mcp_knowledge).
 """
 
-import os
 import re
 import json
-import logging
-from pathlib import Path
-import psycopg
-from dotenv import load_dotenv
-
-REPO_ROOT = Path(__file__).resolve().parents[4]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
-
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
+from nspk_core.db import REPO_ROOT, get_db
 
 JSON_SOURCE = REPO_ROOT / "storage" / "reports" / "inventaris_nspk_terstruktur.json"
 
@@ -42,13 +26,7 @@ def ingest_baseline() -> int:
     nspk_per_bidang = data.get("nspk_per_bidang", {})
     total_ingested = 0
 
-    with psycopg.connect(
-        host=DB_HOST,
-        port=DB_PORT,
-        dbname=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS
-    ) as conn:
+    with get_db() as conn:
         with conn.cursor() as cur:
             for nama_bidang_json, items in nspk_per_bidang.items():
                 bidang_kode = MAP_BIDANG.get(nama_bidang_json)

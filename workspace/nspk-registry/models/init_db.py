@@ -3,26 +3,14 @@ workspace/nspk-registry/models/init_db.py
 Inisialisasi Skema Database NSPK Living Registry di PostgreSQL (mcp_knowledge).
 """
 
-import os
 import sys
 from pathlib import Path
-import psycopg
-from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
+MODULE_ROOT = Path(__file__).resolve().parents[1]
+if str(MODULE_ROOT) not in sys.path:
+    sys.path.insert(0, str(MODULE_ROOT))
 
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
-
-if not DB_PASS:
-    raise RuntimeError("DB credential missing: set PG_PASSWORD or POSTGRES_PASSWORD in config/env/.env.core")
+from nspk_core.db import DB_HOST, DB_NAME, DB_PORT, DB_USER, get_db  # noqa: E402
 
 
 DDL_SCHEMA = """
@@ -109,13 +97,7 @@ CREATE INDEX IF NOT EXISTS idx_riwayat_regulasi_id ON nspk_riwayat_perubahan(reg
 
 def init_database():
     print(f"Menghubungkan ke PostgreSQL: {DB_HOST}:{DB_PORT}/{DB_NAME} sebagai {DB_USER}...")
-    with psycopg.connect(
-        host=DB_HOST,
-        port=DB_PORT,
-        dbname=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS
-    ) as conn:
+    with get_db() as conn:
         with conn.cursor() as cur:
             print("Mengeksekusi skema DDL nspk-registry...")
             cur.execute(DDL_SCHEMA)

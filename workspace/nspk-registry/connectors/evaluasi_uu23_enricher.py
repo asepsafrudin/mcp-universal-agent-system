@@ -3,28 +3,15 @@ workspace/nspk-registry/connectors/evaluasi_uu23_enricher.py
 Pengaya (Enricher Provider) untuk workspace/evaluasi-uu23-2014 dan Legal AI Agent.
 """
 
-import os
+import sys
 from pathlib import Path
 from typing import List, Dict, Any, Optional
-import psycopg
-from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
+MODULE_ROOT = Path(__file__).resolve().parents[1]
+if str(MODULE_ROOT) not in sys.path:
+    sys.path.insert(0, str(MODULE_ROOT))
 
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
-
-def get_db():
-    return psycopg.connect(
-        host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-    )
+from nspk_core.db import get_db  # noqa: E402
 
 class EvaluasiUu23NspkEnricher:
     """Modul pengaya analisis evaluasi UU 23/2014 berbasis database NSPK."""

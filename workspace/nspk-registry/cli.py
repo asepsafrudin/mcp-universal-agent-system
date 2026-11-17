@@ -22,14 +22,12 @@ MODULE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(MODULE_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
 
-from nspk_core.harvester.harvest_service import NspkHarvestService
-from connectors.evaluasi_uu23_enricher import EvaluasiUu23NspkEnricher
-from connectors.korespondensi_enricher import fetch_nspk_inventory_from_db
-from nspk_core.importer.baseline_importer import ingest_baseline
-from nspk_core.extractor.legal_pdf_extractor import LegalPdfExtractor
-import psycopg
-import os
-from dotenv import load_dotenv
+from nspk_core.db import get_db  # noqa: E402
+from nspk_core.harvester.harvest_service import NspkHarvestService  # noqa: E402
+from connectors.evaluasi_uu23_enricher import EvaluasiUu23NspkEnricher  # noqa: E402
+from connectors.korespondensi_enricher import fetch_nspk_inventory_from_db  # noqa: E402
+from nspk_core.importer.baseline_importer import ingest_baseline  # noqa: E402
+from nspk_core.extractor.legal_pdf_extractor import LegalPdfExtractor  # noqa: E402
 
 def cmd_status(args):
     """Menampilkan ringkasan status basis data NSPK."""
@@ -118,10 +116,7 @@ def cmd_extract_pdf(args):
 
 def cmd_extract_all(args):
     """Mengekstrak seluruh regulasi yang memiliki URL PDF."""
-    load_dotenv(REPO_ROOT / "config" / "env" / ".env.core")
-    load_dotenv(REPO_ROOT / ".env")
-    db_pass = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
-    with psycopg.connect(host="localhost", port=5433, dbname="mcp_knowledge", user="mcp_user", password=db_pass) as conn:
+    with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT id, nomor, tahun, judul FROM nspk_regulasi_master WHERE url_pdf IS NOT NULL ORDER BY id DESC LIMIT %s;", (args.limit,))
             rows = cur.fetchall()
@@ -137,10 +132,7 @@ def cmd_extract_all(args):
 
 def cmd_query_pasal(args):
     """Mencari klausul pasal spesifik berdasarkan kata kunci dan kewenangan."""
-    load_dotenv(REPO_ROOT / "config" / "env" / ".env.core")
-    load_dotenv(REPO_ROOT / ".env")
-    db_pass = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
-    with psycopg.connect(host="localhost", port=5433, dbname="mcp_knowledge", user="mcp_user", password=db_pass) as conn:
+    with get_db() as conn:
         with conn.cursor() as cur:
             query = """
                 SELECT k.id, r.nomor, r.tahun, r.judul, k.bagian_tipe, k.nomor_pasal,

@@ -1,28 +1,14 @@
 """
-workspace/nspk-registry/core/harvester/harvest_service.py
+workspace/nspk-registry/nspk_core/harvester/harvest_service.py
 Service orkestrasi pemanenan (harvesting) NSPK per urusan konkuren via Lightpanda.
 """
 
-import os
 import sys
 import asyncio
 import logging
-from pathlib import Path
-from typing import List, Dict, Any, Optional
-import psycopg
-from dotenv import load_dotenv
+from typing import Dict, Any, Optional
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
-
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
+from nspk_core.db import get_db
 
 try:
     from .bpk_connector import BpkHarvester
@@ -37,9 +23,7 @@ class NspkHarvestService:
 
     @classmethod
     def get_bidang_info(cls, bidang_kode: str) -> Optional[Dict[str, Any]]:
-        with psycopg.connect(
-            host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-        ) as conn:
+        with get_db() as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     "SELECT id, kode, nama_bidang FROM static.uu23_lampiran_bidang WHERE kode = %s;",
@@ -79,9 +63,7 @@ class NspkHarvestService:
         logger.info(f"Ditemukan {len(found_links)} tautan regulasi potensial. Mengambil detail...")
         
         saved_items = []
-        with psycopg.connect(
-            host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-        ) as conn:
+        with get_db() as conn:
             with conn.cursor() as cur:
                 for item in found_links[:max_items]:
                     url = item["url_sumber"]

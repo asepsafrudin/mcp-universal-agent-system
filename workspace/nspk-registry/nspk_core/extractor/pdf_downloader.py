@@ -3,28 +3,15 @@ workspace/nspk-registry/nspk_core/extractor/pdf_downloader.py
 Pengunduh dan Cache Berkas PDF Resmi Regulasi NSPK.
 """
 
-import os
 import hashlib
 import logging
 from pathlib import Path
-from typing import Optional, Dict, Any
+from typing import Dict, Any
 import httpx
-import psycopg
-from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-CORE_ENV = REPO_ROOT / "config" / "env" / ".env.core"
-if CORE_ENV.exists():
-    load_dotenv(CORE_ENV)
-load_dotenv(REPO_ROOT / ".env")
+from nspk_core.db import MODULE_ROOT, get_db
 
-DB_HOST = os.getenv("PG_HOST", "localhost")
-DB_PORT = int(os.getenv("PG_PORT", "5433"))
-DB_NAME = os.getenv("PG_DATABASE", "mcp_knowledge")
-DB_USER = os.getenv("PG_USER", "mcp_user")
-DB_PASS = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
-
-PDF_STORAGE_DIR = REPO_ROOT / "workspace" / "nspk-registry" / "storage" / "pdfs"
+PDF_STORAGE_DIR = MODULE_ROOT / "storage" / "pdfs"
 
 logger = logging.getLogger("nspk_pdf_downloader")
 
@@ -41,9 +28,7 @@ class NspkPdfDownloader:
     @classmethod
     def download_for_regulasi(cls, regulasi_id: int) -> Dict[str, Any]:
         """Mengunduh PDF regulasi berdasarkan ID dari database."""
-        with psycopg.connect(
-            host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER, password=DB_PASS
-        ) as conn:
+        with get_db() as conn:
             with conn.cursor() as cur:
                 cur.execute("""
                     SELECT id, bidang_kode, jenis_regulasi, nomor, tahun, judul, url_pdf, sha256_dokumen
@@ -64,6 +49,13 @@ class NspkPdfDownloader:
                 if local_path.exists() and local_path.stat().st_size > 1000:
                     with open(local_path, "rb") as f:
                         file_hash = hashlib.sha256(f.read()).hexdigest()
+                    if sha256_existing != file_hash:
+                        cur.execute("""
+                            UPDATE nspk_regulasi_master
+                            SET sha256_dokumen = %s, updated_at = CURRENT_TIMESTAMP
+                            WHERE id = %s;
+                        """, (file_hash, reg_id))
+                        conn.commit()
                     return {
                         "success": True,
                         "cached": True,
