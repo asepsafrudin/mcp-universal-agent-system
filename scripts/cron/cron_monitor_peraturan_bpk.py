@@ -415,6 +415,96 @@ class PeraturanBPKMonitor:
         except Exception as e:
             logger.warning(f"MemForge Native save skipped: {e}")
 
+        # Integrasi NSPK Living Registry (UU 23/2014)
+        try:
+            nspk_path = REPO_ROOT / "workspace" / "nspk-registry"
+            if str(nspk_path) not in sys.path:
+                sys.path.insert(0, str(nspk_path))
+
+            from nspk_core.db import get_db
+            from nspk_core.classifier.bidang_classifier import classify_text_to_bidang
+            from nspk_core.extractor.legal_pdf_extractor import LegalPdfExtractor
+
+            # 1. Klasifikasi otomatis bidang urusan konkuren A s.d. FF
+            full_context = f"{title} {summary}"
+            bidang_kode, conf = classify_text_to_bidang(full_context)
+            if not bidang_kode:
+                bidang_kode = "GENERAL"
+
+            # 2. Pemetaan jenis regulasi kanonik
+            jenis_str = str(jenis).upper()
+            jenis_kanonik = "LAINNYA"
+            if "UNDANG-UNDANG" in jenis_str or "UU" in jenis_str:
+                jenis_kanonik = "UNDANG_UNDANG"
+            elif "PERATURAN PEMERINTAH" in jenis_str or "PP" in jenis_str:
+                jenis_kanonik = "PERATURAN_PEMERINTAH"
+            elif "PERPRES" in jenis_str or "PRESIDEN" in jenis_str:
+                jenis_kanonik = "PERPRES"
+            elif "PERMEN" in jenis_str or "MENTERI" in jenis_str:
+                jenis_kanonik = "PERMEN"
+
+            nomor_clean = str(nomor).strip()
+            tahun_clean = int(year) if str(year).isdigit() else 2026
+
+            status_raw = str(meta.get("Status", "BERLAKU")).upper()
+            status_kanonik = "BERLAKU"
+            if "CABUT" in status_raw:
+                status_kanonik = "DICABUT"
+            elif "UBAH" in status_raw:
+                status_kanonik = "DIUBAH"
+
+            with get_db() as conn:
+                with conn.cursor() as cur:
+                    # Ambil bidang_id jika ada
+                    cur.execute("SELECT id FROM static.uu23_lampiran_bidang WHERE kode = %s;", (bidang_kode,))
+                    b_row = cur.fetchone()
+                    bidang_id = b_row[0] if b_row else None
+
+                    query = """
+                        INSERT INTO nspk_regulasi_master (
+                            bidang_kode, bidang_id, jenis_regulasi, nomor, tahun, judul,
+                            instansi_pemrakarsa, status_keberlakuan, url_sumber, url_pdf,
+                            ringkasan_nspk, sumber_data
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'CRON_BPK_AUTO')
+                        ON CONFLICT (jenis_regulasi, nomor, tahun) DO UPDATE SET
+                            bidang_kode = COALESCE(EXCLUDED.bidang_kode, nspk_regulasi_master.bidang_kode),
+                            bidang_id = COALESCE(EXCLUDED.bidang_id, nspk_regulasi_master.bidang_id),
+                            judul = EXCLUDED.judul,
+                            instansi_pemrakarsa = COALESCE(EXCLUDED.instansi_pemrakarsa, nspk_regulasi_master.instansi_pemrakarsa),
+                            status_keberlakuan = EXCLUDED.status_keberlakuan,
+                            url_sumber = COALESCE(EXCLUDED.url_sumber, nspk_regulasi_master.url_sumber),
+                            url_pdf = COALESCE(EXCLUDED.url_pdf, nspk_regulasi_master.url_pdf),
+                            ringkasan_nspk = EXCLUDED.ringkasan_nspk,
+                            updated_at = CURRENT_TIMESTAMP
+                        RETURNING id;
+                    """
+                    cur.execute(query, (
+                        bidang_kode if bidang_kode != "GENERAL" else None,
+                        bidang_id,
+                        jenis_kanonik,
+                        nomor_clean,
+                        tahun_clean,
+                        title,
+                        meta.get("Instansi", meta.get("Pemrakarsa")),
+                        status_kanonik,
+                        detail.get("url"),
+                        detail.get("pdf_url"),
+                        summary[:500],
+                    ))
+                    res_row = cur.fetchone()
+                    reg_id_db = res_row[0] if res_row else None
+                    conn.commit()
+
+            if reg_id_db:
+                logger.info(f"Synchronized to nspk_regulasi_master (ID: {reg_id_db}, Bidang: [{bidang_kode}])")
+                # Jika PDF sudah ada, ekstrak pasalnya secara otomatis
+                if detail.get("pdf_url"):
+                    ext_res = LegalPdfExtractor.process_pdf(reg_id_db)
+                    if ext_res.get("success"):
+                        logger.info(f"Auto-extracted {ext_res['total_klausul']} clauses into nspk_klausul_pasal.")
+        except Exception as e:
+            logger.warning(f"Sync to NSPK Living Registry skipped: {e}")
+
         time.sleep(1.5) # Prevent connection pool exhaustion when inserting batch
         return round(time.time() - t0, 2)
 

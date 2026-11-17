@@ -25,10 +25,12 @@ class BpkHarvester:
     BASE_URL = "https://peraturan.bpk.go.id"
 
     @classmethod
-    async def search_regulasi(cls, keywords: str, max_results: int = 15) -> List[Dict[str, Any]]:
+    async def search_regulasi(cls, keywords: str, max_results: int = 15, jenis_dokumen: Optional[str] = None) -> List[Dict[str, Any]]:
         """Mencari regulasi di portal BPK dan mengekstrak daftar hasil pencarian."""
         query = keywords.replace(" ", "+")
         url = f"{cls.BASE_URL}/Search?keywords={query}"
+        if jenis_dokumen:
+            url += f"&jenis={jenis_dokumen}"
         
         logger.info(f"Scraping pencarian BPK via Lightpanda: {url}")
         res = await lightpanda_adapter.fetch_markdown_async(url, timeout=20)

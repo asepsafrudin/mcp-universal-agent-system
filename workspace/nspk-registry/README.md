@@ -21,10 +21,11 @@ Modul ini mengimplementasikan **Kerangka Kerja 5 Lapisan Data (L0 s.d. L4)** den
 ```
 
 Untuk rincian metodologi lengkap, baca:
+
 - 📖 [Dokumentasi Arsitektur 5 Lapisan](docs/01-arsitektur-5-lapisan.md)
-- 📊 [Pedoman Metrik & Indikator Kuantitatif L3](docs/02-pedoman-metrik-dan-indikator.md)
+- 📊 [Pedoman Metrik &amp; Indikator Kuantitatif L3](docs/02-pedoman-metrik-dan-indikator.md)
 - 💻 [Panduan Operasional Baris Perintah (CLI Guide)](docs/03-panduan-operasional-cli.md)
-- 🤖 [Tata Kelola Keagenan AI & RBAC State Machine](docs/04-tata-kelola-agen-dan-rbac.md)
+- 🤖 [Tata Kelola Keagenan AI &amp; RBAC State Machine](docs/04-tata-kelola-agen-dan-rbac.md)
 
 ---
 
@@ -52,6 +53,7 @@ Untuk rincian metodologi lengkap, baca:
 ## 🚀 Quickstart CLI
 
 Jalankan perintah menggunakan virtual environment workspace:
+
 ```bash
 # 1. Cek status basis data terkini
 /home/aseps/MCP/.venv/bin/python cli.py status
