@@ -294,8 +294,10 @@ async def mcp_messages_endpoint(
                 "instructions": (
                     "SOP mcp-ula-server (Loket ULA Ditjen Bina Pembangunan Daerah): "
                     "1) Gunakan ula_check_klasifikasi_dan_pra_kirim untuk memvalidasi kode klasifikasi dan kelengkapan berkas pra-kirim. "
-                    "2) Gunakan ula_register_intake untuk meregistrasi surat/berkas masuk non-SRIKANDI (FISIK_LOKET, KURIR, EMAIL, WHATSAPP) dan menerbitkan nomor resi loket. "
-                    "Bila pengguna mengunggah berkas PDF di LibreChat, isi parameter lampiran_path dengan nama file PDF tersebut atau 'latest'. "
+                    "2) Gunakan ula_register_intake untuk mengekstrak (Digital Native + Auto-OCR) dan meregistrasi berkas fisik scan PDF yang masuk ke loket ULA. "
+                    "Bila pengguna mengunggah berkas PDF scan di LibreChat, panggil ula_register_intake dengan lampiran_path='latest', pengirim='-', perihal='-', "
+                    "dan preview_only=true terlebih dahulu untuk menampilkan preview hasil OCR kepada operator (kecuali jika operator langsung meminta registrasi final, set preview_only=false). "
+                    "Saat preview_only=false, sistem otomatis menerbitkan Nomor Resi, menyimpan ke SQLite & Tabel Supabase, serta meng-attach berkas PDF ke Supabase Storage Bucket. "
                     "3) Gunakan ula_search_intake untuk mencari tiket/surat masuk ULA, dan ula_update_intake_status untuk memperbarui nomor agenda/status sinkronisasi SRIKANDI. "
                     "4) Gunakan ula_track_disposisi_sla untuk memantau batas waktu disposisi 3 hari kerja dan ula_dispatch_sla_reminder (wajib HITL approved_by_operator) untuk pengingat. "
                     "5) Gunakan ula_generate_daily_rekap untuk menyusun laporan rekapitulasi harian layanan loket ULA."

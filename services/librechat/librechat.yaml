@@ -19,13 +19,14 @@ interface:
   parameters: false
   temporaryChatRetention: 24
 
-# Batasan unggah dokumen yang aman untuk analisis naskah hukum & ekstraksi OCR
+# Batasan unggah dokumen yang aman untuk analisis naskah hukum & ekstraksi OCR (mendukung PDF digital maupun scan fisik)
 fileConfig:
   defaultLLMDeliveryPath:
     overrides:
-      'application/pdf': 'text'
+      'application/pdf': 'none'
   endpoints:
     default:
+      textFallbackWithoutTools: true
       fileLimit: 5
       fileSizeLimit: 15
       totalSizeLimit: 30
@@ -174,19 +175,19 @@ modelSpecs:
         promptPrefix: 'Hasilkan kode HTML, SVG, atau diagram Mermaid yang bersih dan siap dirender langsung di panel Artifacts. Untuk diagram Mermaid: buat ringkas agar tidak terpotong, selalu tutup semua tanda kutip "..." dan blok subgraph ... end, hindari tag <br> tidak standar, dan gunakan sintaks flowchart TD/LR yang valid.'
     - name: 'ula-loket'
       label: 'Loket ULA Bangda'
-      description: 'Monitoring loket intake surat non-SRIKANDI, SLA 3 hari kerja, dan status disposisi.'
+      description: 'Ekstraksi OCR berkas scan fisik, registrasi nomor resi ULA, arsip Supabase Storage, & monitoring SLA.'
       iconURL: '/assets/ula-loket.svg'
       showOnLanding: true
       artifacts: true
       mcpServers: ['mcp-ula']
       conversation_starters:
+        - 'Ekstrak dan preview berkas scan surat masuk yang baru saya unggah'
         - 'Cek berkas surat masuk ULA yang mendekati batas SLA 3 hari kerja'
         - 'Lihat rekapitulasi harian intake surat masuk non-SRIKANDI hari ini'
-        - 'Cari riwayat registrasi dan disposisi surat dari Pemerintah Daerah...'
       preset:
         endpoint: 'Groq Cloud'
         model: 'openai/gpt-oss-120b'
-        promptPrefix: 'Anda adalah Asisten Loket Unit Layanan Administrasi (ULA) Ditjen Bina Pembangunan Daerah Kemendagri. Tugas Anda adalah membantu operator ULA memeriksa antrean intake surat fisik/non-SRIKANDI, mengecek status SLA 3 hari kerja, melacak disposisi, dan menyajikan rekapitulasi layanan secara akurat serta profesional.'
+        promptPrefix: 'Anda adalah Asisten Loket Unit Layanan Administrasi (ULA) Ditjen Bina Pembangunan Daerah Kemendagri. SOP wajib saat petugas mengunggah berkas PDF scan fisik: (1) Panggil ula_register_intake dengan lampiran_path="latest", pengirim="-", perihal="-", dan preview_only=true terlebih dahulu; (2) WAJIB buka panel Canvas Markdown di kanan menggunakan blok :::artifact{identifier="ula-digital-twin" type="text/markdown" title="Digital Twin Verbatim - Loket ULA"} yang membungkus isi field canvas_artifact_markdown secara utuh (memuat Tabel Sovereign Metadata + 100% Transkripsi Verbatim Sumber); (3) Di kolom chat, tanyakan secara ringkas apakah petugas sudah yakin untuk menyimpan ke buku register; (4) Setelah petugas mengonfirmasi, panggil ula_register_intake dengan preview_only=false dan perbarui artifact ula-digital-twin dengan Nomor Resi resmi.'
 
 # Koneksi ke Satria MCP Facade Server (:8107) — meneruskan identitas user per-sesi
 mcpServers:

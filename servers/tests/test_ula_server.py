@@ -605,3 +605,254 @@ def test_ula_register_intake_formats_external_and_internal():
         assert len(st_data["buku_register"]) >= 2
         assert st_data["preview_berikutnya"]["kategori"] == "EKSTERNAL"
         assert "/L/2026" in st_data["preview_berikutnya"]["format_berikutnya"]
+
+
+def test_scanned_pdf_auto_ocr_preview_and_archive():
+    """
+    Simulasi berkas fisik hasil mesin scanner (PDF raster murni tanpa font/teks):
+    1. Mode preview_only=True harus menjalankan Auto-OCR dan mengenali metadata surat.
+    2. Mode preview_only=False harus mengarsipkan berkas ke storage/ula_discovery/attachments.
+    """
+    from PIL import Image, ImageDraw, ImageFont
+
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+        scanned_pdf_path = Path(tmp.name)
+
+    try:
+        # 1. Buat citra bitmap layaknya hasil mesin scanner (tanpa layer teks PDF)
+        img = Image.new("RGB", (1200, 900), color=(255, 255, 255))
+        draw = ImageDraw.Draw(img)
+        try:
+            font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 26)
+        except Exception:
+            font = ImageFont.load_default()
+
+        lines = [
+            "PEMERINTAH PROVINSI JAWA TENGAH",
+            "BADAN PERENCANAAN PEMBANGUNAN DAERAH",
+            "",
+            "Nomor : 050/4421/Bappeda-Jtg",
+            "Sifat : PENTING",
+            "Lampiran : 1 (Satu) Berkas",
+            "Perihal : Konsultasi Evaluasi Ranperda RPJPD Tahun 2025-2045",
+            "",
+            "Semarang, 17 November 2026",
+            "Kepada Yth. Direktur SUPD II Ditjen Bina Pembangunan Daerah",
+        ]
+        y_pos = 60
+        for line in lines:
+            draw.text((80, y_pos), line, fill=(0, 0, 0), font=font)
+            y_pos += 48
+
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp_png:
+            png_path = Path(tmp_png.name)
+        img.save(str(png_path), "PNG")
+
+        # Masukkan PNG ke dalam PDF murni sebagai gambar raster (0 font di PDF)
+        doc = fitz.open()
+        page = doc.new_page(width=600, height=450)
+        page.insert_image(fitz.Rect(0, 0, 600, 450), filename=str(png_path))
+        doc.save(str(scanned_pdf_path))
+        doc.close()
+        png_path.unlink(missing_ok=True)
+
+        with TestClient(app) as client:
+            # Langkah A: Uji Preview Mode (preview_only=True)
+            preview_resp = client.post(
+                "/tools/call",
+                json={
+                    "tool": "ula_register_intake",
+                    "payload": {
+                        "kanal_asal": "FISIK_LOKET",
+                        "pengirim": "-",
+                        "perihal": "-",
+                        "lampiran_path": str(scanned_pdf_path),
+                        "preview_only": True,
+                    },
+                },
+            ).json()
+            assert preview_resp["success"] is True
+            prev_data = preview_resp["data"]
+            assert prev_data["mode"] == "PREVIEW_ONLY"
+            assert prev_data["butuh_konfirmasi_operator"] is True
+            assert prev_data["metadata_terekstrak"]["is_scanned_pdf"] is True
+            assert "ocr_" in prev_data["metadata_terekstrak"]["method"]
+            assert "JAWA TENGAH" in prev_data["pengirim"].upper()
+            assert "RPJPD" in prev_data["perihal"].upper()
+            assert prev_data["sifat_surat"] == "PENTING"
+            assert prev_data["unit_tujuan"] == "DIT_SUPD_II"
+
+            # Langkah B: Uji Finalisasi Registrasi (preview_only=False)
+            reg_resp = client.post(
+                "/tools/call",
+                json={
+                    "tool": "ula_register_intake",
+                    "payload": {
+                        "kanal_asal": "FISIK_LOKET",
+                        "pengirim": prev_data["pengirim"],
+                        "perihal": prev_data["perihal"],
+                        "sifat_surat": prev_data["sifat_surat"],
+                        "unit_tujuan": prev_data["unit_tujuan"],
+                        "lampiran_path": str(scanned_pdf_path),
+                        "preview_only": False,
+                    },
+                },
+            ).json()
+            assert reg_resp["success"] is True
+            reg_data = reg_resp["data"]
+            assert "ULA-INTAKE-" in reg_data["intake_id"]
+            assert "/L/2026" in reg_data["nomor_resi_sementara"]
+            # Pastikan berkas telah diarsipkan ke folder permanen storage/ula_discovery/attachments
+            archived_file = Path(reg_data["lampiran_path"])
+            assert archived_file.is_file()
+            assert "ula_discovery/attachments" in str(archived_file)
+            assert reg_data["metadata_terekstrak"]["archive_info"]["success"] is True
+    finally:
+        scanned_pdf_path.unlink(missing_ok=True)
+
+
+def test_supabase_storage_and_table_sync_mocked(monkeypatch):
+    """Memastikan push_intake_to_supabase mengunggah file PDF ke Supabase Storage Bucket dan mengirim URI ke tabel."""
+    import asyncio
+    import httpx
+    from servers.ula.tools import supabase_client
+
+    monkeypatch.setattr(supabase_client, "get_supabase_config", lambda: ("https://mock.supabase.co", "mock-secret-key"))
+    monkeypatch.setattr(supabase_client, "_BUCKET_VERIFIED", False)
+
+    calls: list[tuple[str, str]] = []
+
+    class DummyResp:
+        def __init__(self, status_code: int, text: str = "{}"):
+            self.status_code = status_code
+            self.text = text
+
+        def json(self):
+            return {}
+
+    class DummyAsyncClient:
+        def __init__(self, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def get(self, url: str, **kwargs):
+            calls.append(("GET", url))
+            return DummyResp(200)
+
+        async def post(self, url: str, **kwargs):
+            calls.append(("POST", url))
+            return DummyResp(201)
+
+    monkeypatch.setattr(httpx, "AsyncClient", DummyAsyncClient)
+
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+        tmp.write(b"%PDF-1.4 dummy scan content")
+        pdf_path = Path(tmp.name)
+
+    try:
+        intake_payload = {
+            "intake_id": "ULA-INTAKE-20261117-MOCK01",
+            "nomor_resi_sementara": "0099/L/2026",
+            "waktu_registrasi_utc": "2026-11-17T08:00:00+00:00",
+            "kanal_asal": "FISIK_LOKET",
+            "pengirim": "Bappeda Prov Bali",
+            "perihal": "Uji Coba Upload Supabase Storage",
+            "sifat_surat": "PENTING",
+            "unit_tujuan": "DIT_SUPD_II",
+            "lampiran_path": str(pdf_path),
+            "metadata_terekstrak": {},
+            "status_sync_srikandi": "PENDING_SRIKANDI_UPLOAD",
+        }
+        ok = asyncio.run(supabase_client.push_intake_to_supabase(intake_payload))
+        assert ok is True
+        # Harus memanggil endpoint Storage Bucket dan endpoint REST ula_intake_records
+        assert any("/storage/v1/object/ula-attachments/" in url for _, url in calls)
+        assert any("/rest/v1/ula_intake_records" in url for _, url in calls)
+    finally:
+        pdf_path.unlink(missing_ok=True)
+
+
+def test_verbatim_geometric_sorting_and_lembar_disposisi():
+    """
+    Memastikan transformasi fisik-ke-digital bertumpu pada verbatim sumber:
+    1. Urutan koordinat geometris (y0, x0) menempatkan footer kantor di bawah meskipun ditulis duluan di stream PDF.
+    2. Menghasilkan source_sha256, verbatim_retention_pct 100%, verbatim_markdown, dan file .verbatim.md.
+    3. Mengenali arketipe LEMBAR_DISPOSISI secara akurat.
+    """
+    from servers.ula.tools.pdf_extractor import extract_pdf_and_parse_metadata
+
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+        ccm_pdf_path = Path(tmp.name)
+
+    try:
+        doc = fitz.open()
+        page = doc.new_page(width=595, height=842)
+        # Sengaja tulis footer kantor (y=780) LEBIH DULU di dalam stream PDF seperti scanner Samsung
+        page.insert_text(
+            fitz.Point(50, 780),
+            "Office: Kementerian Kesehatan RI, Gedung D Lantai 3\nE-mail: sekretariat.ccm@gmail.com",
+            fontsize=10,
+        )
+        # Tulis kop surat sebenarnya di bagian atas halaman (y=60)
+        page.insert_text(
+            fitz.Point(50, 60),
+            "Komite Koordinasi Penanggulangan AIDS Tuberkulosis dan Malaria di Indonesia\n"
+            "Country Coordinating Mechanism\n"
+            "Jakarta, 5 November 2026\n"
+            "No\n: 475/CCM /SEC/X I/2026\n"
+            "Perihal : Perwakilan Kementerian Dalam Negeri di CCM Indonesia untuk periode 2027-2029\n\n"
+            "Yang terhormat\n"
+            "Dr. Ir. Restuardy Daud, M.Sc., CGRE.\n"
+            "Direktur Jenderal Bina Pembangunan Daerah\n\n"
+            "Bersama ini kami menyampaikan terima kasih atas dukungan Direktorat SUPD III.\n\n"
+            "Prof. Asnawi Abdullah, PhD\n"
+            "Ketua Country Coordinating Mechanism Indonesia",
+            fontsize=11,
+        )
+        doc.save(str(ccm_pdf_path))
+        doc.close()
+
+        res = extract_pdf_and_parse_metadata(ccm_pdf_path)
+        assert res["success"] is True
+        assert len(res["source_sha256"]) == 64
+        assert res["verbatim_retention_pct"] == 100.0
+        heur = res["metadata_heuristics"]
+        assert heur["arketipe_dokumen"] == "SURAT_DINAS_MASUK"
+        assert heur["nomor_surat"] == "475/CCM/SEC/XI/2026"
+        assert "sekretariat.ccm@gmail.com" not in heur["pengirim_terdeteksi"]
+        assert "Komite Koordinasi Penanggulangan AIDS" in heur["pengirim_terdeteksi"]
+        assert heur["perihal"] == "Perwakilan Kementerian Dalam Negeri di CCM Indonesia untuk periode 2027-2029"
+        assert "Yang terhormat" not in heur["perihal"]
+        assert "Prof. Asnawi Abdullah" in heur["penandatangan"]
+        assert heur["unit_tujuan_terdeteksi"] == "DIT_SUPD_III"
+    finally:
+        ccm_pdf_path.unlink(missing_ok=True)
+
+    # Uji Arketipe LEMBAR_DISPOSISI
+    disposisi_text = (
+        "KEMENTERIAN DALAM NEGERI\n"
+        "DIREKTUR JENDERAL BINA PEMBANGUNAN DAERAH\n"
+        "LEMBAR DISPOSISI\n"
+        "Surat dari : Kementerian KKP\n"
+        "Diterima tgl. : 16 Sep 2026\n"
+        "No. Agenda : 1463/L\n"
+        "No. Surat :\nB.754/DJPDSPKP.2/PDS.120/IX/2026\n"
+        "Tgl. Surat : 14 Sep 2026\n"
+        "Hal : Permohonan masukan atas rancangan perpres SLIN\n"
+        "Diteruskan kepada Yth. Sdr. :\n"
+    )
+    disp_meta = parse_letter_metadata_from_text(disposisi_text)
+    assert disp_meta["arketipe_dokumen"] == "LEMBAR_DISPOSISI"
+    assert disp_meta["pengirim_terdeteksi"] == "Kementerian KKP"
+    assert disp_meta["nomor_agenda_disposisi"] == "1463/L"
+    assert disp_meta["nomor_surat"] == "B.754/DJPDSPKP.2/PDS.120/IX/2026"
+    assert disp_meta["tanggal_surat"] == "14 Sep 2026"
+    assert disp_meta["perihal"] == "Permohonan masukan atas rancangan perpres SLIN"
+
+
+

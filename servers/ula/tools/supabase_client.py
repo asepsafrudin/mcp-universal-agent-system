@@ -1,14 +1,17 @@
 """
-Klien Integrasi Supabase Cloud untuk Server MCP ULA.
+Klien Integrasi Supabase Cloud (Database & Object Storage) untuk Server MCP ULA.
 
-Menyediakan sinkronisasi dua arah / dual-write antara SQLite lokal dan
-PostgreSQL Supabase Cloud (https://urodevqtqkefzbwggvgn.supabase.co).
+Menyediakan:
+1. Sinkronisasi dua arah / dual-write antara SQLite lokal dan PostgreSQL Supabase Cloud.
+2. Unggah berkas fisik hasil scan PDF ke Supabase Storage Bucket (`ula-attachments`).
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import logging
 import os
 from pathlib import Path
+import re
 from typing import Any, Dict, List, Optional
 import httpx
 
@@ -16,6 +19,8 @@ logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _ENV_CLOUD_PATH = _REPO_ROOT / "config" / "env" / ".env.cloud"
+DEFAULT_ULA_BUCKET = "ula-attachments"
+_BUCKET_VERIFIED = False
 
 
 def get_supabase_config() -> tuple[Optional[str], Optional[str]]:
@@ -49,15 +54,132 @@ def _get_headers(key: str) -> Dict[str, str]:
     }
 
 
+async def _ensure_storage_bucket(
+    client: httpx.AsyncClient,
+    base_url: str,
+    key: str,
+    bucket_name: str = DEFAULT_ULA_BUCKET,
+) -> bool:
+    """Memastikan bucket Supabase Storage untuk lampiran ULA tersedia (idempotent)."""
+    global _BUCKET_VERIFIED
+    if _BUCKET_VERIFIED:
+        return True
+
+    headers = _get_headers(key)
+    check_url = f"{base_url.rstrip('/')}/storage/v1/bucket/{bucket_name}"
+    try:
+        resp = await client.get(check_url, headers=headers)
+        if resp.status_code == 200:
+            _BUCKET_VERIFIED = True
+            return True
+
+        create_url = f"{base_url.rstrip('/')}/storage/v1/bucket"
+        payload = {
+            "id": bucket_name,
+            "name": bucket_name,
+            "public": False,
+            "file_size_limit": 20971520,  # 20 MB
+            "allowed_mime_types": ["application/pdf", "image/png", "image/jpeg"],
+        }
+        create_resp = await client.post(create_url, headers=headers, json=payload)
+        if create_resp.status_code in (200, 201, 409):
+            _BUCKET_VERIFIED = True
+            logger.info("Bucket Supabase Storage '%s' siap digunakan.", bucket_name)
+            return True
+
+        logger.warning("Gagal membuat bucket '%s' [%d]: %s", bucket_name, create_resp.status_code, create_resp.text)
+        return False
+    except Exception as exc:
+        logger.warning("Gagal memeriksa/membuat bucket Supabase Storage: %s", exc)
+        return False
+
+
+async def upload_pdf_to_supabase_storage(
+    file_path: str | Path,
+    intake_id: str,
+    bucket_name: str = DEFAULT_ULA_BUCKET,
+) -> Dict[str, Any]:
+    """
+    Mengunggah berkas fisik PDF hasil scan ke Supabase Storage Bucket (`ula-attachments`).
+    """
+    url, key = get_supabase_config()
+    if not url or not key:
+        return {"uploaded": False, "reason": "Supabase URL/Key belum dikonfigurasi"}
+
+    p = Path(file_path)
+    if not p.is_file():
+        return {"uploaded": False, "reason": f"Berkas lokal tidak ditemukan: {file_path}"}
+
+    now = datetime.now(timezone.utc)
+    safe_id = re.sub(r"[^A-Za-z0-9_\-]", "_", intake_id)
+    object_path = f"{now.year}/{now.month:02d}/{safe_id}.pdf"
+    base_url = url.rstrip("/")
+    upload_endpoint = f"{base_url}/storage/v1/object/{bucket_name}/{object_path}"
+
+    try:
+        file_bytes = p.read_bytes()
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            await _ensure_storage_bucket(client, base_url, key, bucket_name)
+            upload_headers = {
+                "apikey": key,
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/pdf",
+                "x-upsert": "true",
+            }
+            resp = await client.post(upload_endpoint, headers=upload_headers, content=file_bytes)
+            if resp.status_code in (200, 201):
+                storage_uri = f"supabase://{bucket_name}/{object_path}"
+                storage_url = f"{base_url}/storage/v1/object/authenticated/{bucket_name}/{object_path}"
+                logger.info(
+                    "Sukses unggah berkas fisik '%s' (%d bytes) ke Supabase Storage: %s",
+                    p.name,
+                    len(file_bytes),
+                    storage_uri,
+                )
+                return {
+                    "uploaded": True,
+                    "bucket": bucket_name,
+                    "object_path": object_path,
+                    "storage_uri": storage_uri,
+                    "storage_url": storage_url,
+                    "size_bytes": len(file_bytes),
+                }
+            logger.warning("Gagal unggah PDF ke Supabase Storage [%d]: %s", resp.status_code, resp.text)
+            return {
+                "uploaded": False,
+                "status_code": resp.status_code,
+                "reason": resp.text[:200],
+            }
+    except Exception as exc:
+        logger.warning("Koneksi unggah Supabase Storage gagal: %s", exc)
+        return {"uploaded": False, "reason": str(exc)}
+
+
 async def push_intake_to_supabase(intake_data: Dict[str, Any]) -> bool:
-    """Sinkronisasi rekaman intake naskah ke tabel ula_intake_records di Supabase Cloud."""
+    """
+    Sinkronisasi rekaman intake naskah ke tabel ula_intake_records di Supabase Cloud,
+    termasuk meng-attach berkas fisik PDF ke Supabase Storage Bucket bila tersedia.
+    """
     url, key = get_supabase_config()
     if not url or not key:
         logger.debug("Supabase URL/Key belum dikonfigurasi. Melewati push cloud.")
         return False
 
+    intake_id = str(intake_data.get("intake_id", ""))
+    local_lampiran = intake_data.get("lampiran_path")
+    meta_dict = dict(intake_data.get("metadata_terekstrak") or {})
+
+    # Jika ada berkas fisik lokal, unggah ke Supabase Storage terlebih dahulu
+    cloud_lampiran_ref = local_lampiran
+    if local_lampiran and Path(str(local_lampiran)).is_file():
+        storage_res = await upload_pdf_to_supabase_storage(str(local_lampiran), intake_id)
+        meta_dict["supabase_storage"] = storage_res
+        meta_dict["local_archived_path"] = str(local_lampiran)
+        if storage_res.get("uploaded"):
+            cloud_lampiran_ref = storage_res.get("storage_uri") or str(local_lampiran)
+
     payload = {
-        "intake_id": intake_data.get("intake_id"),
+        "intake_id": intake_id,
         "nomor_resi_sementara": intake_data.get("nomor_resi_sementara"),
         "waktu_registrasi": intake_data.get("waktu_registrasi_utc"),
         "kanal_asal": intake_data.get("kanal_asal"),
@@ -66,17 +188,17 @@ async def push_intake_to_supabase(intake_data: Dict[str, Any]) -> bool:
         "sifat_surat": intake_data.get("sifat_surat", "BIASA"),
         "unit_tujuan": intake_data.get("unit_tujuan", "DITJEN_BINA_BANGDA"),
         "catatan_loket": intake_data.get("catatan_loket"),
-        "lampiran_path": intake_data.get("lampiran_path"),
-        "metadata_terekstrak": intake_data.get("metadata_terekstrak", {}),
+        "lampiran_path": cloud_lampiran_ref,
+        "metadata_terekstrak": meta_dict,
         "status_sync_srikandi": intake_data.get("status_sync_srikandi", "PENDING_SRIKANDI_UPLOAD"),
     }
 
     endpoint = f"{url.rstrip('/')}/rest/v1/ula_intake_records"
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=15.0) as client:
             resp = await client.post(endpoint, headers=_get_headers(key), json=payload)
             if resp.status_code in (200, 201):
-                logger.info("Sukses push intake '%s' ke Supabase Cloud", intake_data.get("intake_id"))
+                logger.info("Sukses push intake '%s' ke Supabase Cloud", intake_id)
                 return True
             else:
                 logger.warning("Gagal push ke Supabase [%d]: %s", resp.status_code, resp.text)
@@ -159,5 +281,5 @@ async def fetch_cloud_intakes(limit: int = 50) -> List[Dict[str, Any]]:
                 return resp.json()
             return []
     except Exception as exc:
-        logger.warning("Gagal membaca intake dari Supabase Cloud: %s", exc)
+        logger.warning("Gagal mengambil data cloud intake: %s", exc)
         return []

@@ -1,8 +1,10 @@
 """
 Perkakas Intake Berkas ULA Non-SRIKANDI.
 
-Mencatat penerimaan awal berkas fisik/kurir/WA, membaca metadata lampiran PDF otomatis,
-menerbitkan nomor resi tanda terima sementara, dan menyimpannya ke database intake SQLite WAL.
+Mencatat penerimaan awal berkas fisik/kurir/WA, membaca metadata lampiran PDF otomatis
+(termasuk Auto-OCR untuk berkas scan fisik), mendukung mode preview sebelum komit,
+mengarsipkan & mengompres berkas scan, menerbitkan nomor resi tanda terima,
+serta menyinkronkan ke SQLite WAL, Tabel Supabase, dan Supabase Storage Bucket.
 """
 from __future__ import annotations
 
@@ -23,7 +25,10 @@ from servers.ula.tools.db import (
     update_intake_status,
 )
 from servers.ula.tools.path_guard import is_safe_path
-from servers.ula.tools.pdf_extractor import extract_pdf_and_parse_metadata
+from servers.ula.tools.pdf_extractor import (
+    archive_and_compress_ula_pdf,
+    extract_pdf_and_parse_metadata,
+)
 from servers.ula.tools.register_engine import (
     allocate_register_number,
     get_register_sequences_summary,
@@ -72,9 +77,64 @@ def _resolve_upload_path(lampiran_path: str) -> str:
     return clean
 
 
+def _build_canvas_markdown(
+    *,
+    mode_label: str,
+    nomor_resi: str,
+    kategori: str,
+    kanal: str,
+    pengirim: str,
+    perihal: str,
+    sifat: str,
+    unit_tujuan: str,
+    extracted_meta: Dict[str, Any],
+    intake_id: str = "DRAFT-PREVIEW",
+) -> str:
+    """Menyusun dokumen Canvas Markdown (Sovereign Metadata + Naskah Verbatim Sumber) untuk panel kanan LibreChat."""
+    heur = extracted_meta.get("metadata_terekstrak", {}) if "metadata_terekstrak" in extracted_meta else extracted_meta.get("metadata_heuristics", {})
+    sha256_val = extracted_meta.get("source_sha256", "-")
+    retention_val = extracted_meta.get("verbatim_retention_pct", 100.0)
+    method_val = extracted_meta.get("method", "-")
+    arketipe = heur.get("arketipe_dokumen", "SURAT_DINAS_MASUK")
+    no_surat = heur.get("nomor_surat") or "-"
+    tgl_surat = heur.get("tanggal_surat") or "-"
+    penandatangan = heur.get("penandatangan") or "-"
+    tujuan_surat = heur.get("tujuan_surat") or "-"
+    tembusan_list = heur.get("tembusan") or []
+    tembusan_str = "; ".join(tembusan_list) if tembusan_list else "-"
+    verbatim_body = extracted_meta.get("verbatim_full_text") or extracted_meta.get("text_preview") or "*[Tidak ada lampiran PDF]*"
+
+    return (
+        f"# 🏛️ Digital Twin Verbatim — Loket ULA Ditjen Bina Bangda\n\n"
+        f"> **Status Dokumen:** `{mode_label}` | **ID Tiket:** `{intake_id}`  \n"
+        f"> **SHA-256 Sumber:** `{sha256_val}`  \n"
+        f"> **Fidelitas Verbatim:** `{retention_val}%` (`{method_val}`)\n\n"
+        f"---\n\n"
+        f"## 1. Tabel Sovereign Metadata & Buku Register\n\n"
+        f"| Atribut Register | Nilai Terbaca / Terverifikasi |\n"
+        f"|:---|:---|\n"
+        f"| **Nomor Resi ULA** | **`{nomor_resi}`** |\n"
+        f"| **Arketipe Dokumen** | `{arketipe}` ({kategori}) |\n"
+        f"| **Kanal Kedatangan** | `{kanal}` |\n"
+        f"| **Nomor Surat Asli** | `{no_surat}` |\n"
+        f"| **Tanggal Surat** | `{tgl_surat}` |\n"
+        f"| **Sifat Surat** | `{sifat}` |\n"
+        f"| **Instansi Pengirim** | {pengirim} |\n"
+        f"| **Perihal** | {perihal} |\n"
+        f"| **Tujuan pada Surat** | {tujuan_surat} |\n"
+        f"| **Pejabat Penandatangan** | {penandatangan} |\n"
+        f"| **Tembusan** | {tembusan_str} |\n"
+        f"| **Unit Tujuan Bangda** | **`{unit_tujuan}`** |\n\n"
+        f"---\n\n"
+        f"## 2. Transkripsi Verbatim Sumber (100% Kata demi Kata)\n\n"
+        f"```text\n{verbatim_body}\n```\n"
+    )
+
+
+
 @register_tool
 class ULARegisterIntakeTool(BaseTool):
-    """Pencatatan awal penerimaan naskah/surat non-SRIKANDI dan penerbitan resi sementara."""
+    """Pencatatan awal penerimaan naskah/surat non-SRIKANDI, Auto-OCR scan PDF, dan penerbitan resi."""
 
     @property
     def tool_definition(self) -> ToolDefinition:
@@ -82,10 +142,10 @@ class ULARegisterIntakeTool(BaseTool):
             name="ula_register_intake",
             description=(
                 "Mencatat penerimaan awal berkas naskah masuk dari kanal non-SRIKANDI "
-                "(loket fisik, kurir, WhatsApp) dan menerbitkan nomor resi tanda terima sementara. "
-                "Bila parameter lampiran_path diisi dengan berkas PDF yang valid, tool akan mengekstrak "
-                "metadata naskah (nomor surat, tanggal, kode klasifikasi, pengirim, perihal) secara otomatis "
-                "dan menyimpannya ke database intake resmi ULA."
+                "(loket fisik, kurir, WhatsApp), mengekstrak metadata berkas scan PDF secara otomatis "
+                "(Digital Native + Auto-OCR), mengarsipkan & mengunggah berkas fisik ke Supabase Storage, "
+                "serta menerbitkan nomor resi tanda terima. Gunakan preview_only=true bila ingin menampilkan "
+                "hasil pembacaan OCR ke operator sebelum menyimpan permanen ke buku register."
             ),
             parameters=[
                 ToolParameter(
@@ -97,13 +157,13 @@ class ULARegisterIntakeTool(BaseTool):
                 ToolParameter(
                     name="pengirim",
                     type="string",
-                    description="Nama instansi/pejabat/pihak pengirim naskah (dapat diperkaya otomatis dari PDF)",
+                    description="Nama instansi/pejabat pengirim naskah (isi '-' agar diisi otomatis dari OCR PDF)",
                     required=True,
                 ),
                 ToolParameter(
                     name="perihal",
                     type="string",
-                    description="Hal / perihal surat atau berkas yang diserahkan (dapat diperkaya otomatis dari PDF)",
+                    description="Hal / perihal surat (isi '-' agar diisi otomatis dari OCR PDF)",
                     required=True,
                 ),
                 ToolParameter(
@@ -116,7 +176,7 @@ class ULARegisterIntakeTool(BaseTool):
                 ToolParameter(
                     name="unit_tujuan",
                     type="string",
-                    description="Unit kerja tujuan di Ditjen Bina Bangda (misal: DIT_SUPD_I, DIT_SUPD_II, PEIPD, PUU)",
+                    description="Unit kerja tujuan di Ditjen Bina Bangda (misal: DIT_SUPD_I, DIT_SUPD_II, DIT_PEIPD, SETDITJEN)",
                     required=False,
                     default="DITJEN_BINA_BANGDA",
                 ),
@@ -134,7 +194,7 @@ class ULARegisterIntakeTool(BaseTool):
                 ToolParameter(
                     name="lampiran_path",
                     type="string",
-                    description="Jalur berkas PDF fisik/digital jika tersedia (akan diekstrak metadatanya)",
+                    description="Jalur berkas PDF scan/digital (isi 'latest' untuk berkas PDF yang baru diunggah di LibreChat)",
                     required=False,
                     default=None,
                 ),
@@ -145,13 +205,27 @@ class ULARegisterIntakeTool(BaseTool):
                     required=False,
                     default=None,
                 ),
+                ToolParameter(
+                    name="preview_only",
+                    type="boolean",
+                    description=(
+                        "Set true untuk hanya mengekstrak & menampilkan preview hasil OCR dan estimasi nomor resi "
+                        "tanpa menyimpan ke database (untuk verifikasi operator). Default: false"
+                    ),
+                    required=False,
+                    default=False,
+                ),
             ],
-            returns="JSON berisikan intake_id, nomor_resi_sementara, metadata_terekstrak, dan status_sync_srikandi",
+            returns="JSON berisikan intake_id, nomor_resi_sementara, metadata_terekstrak, arsip lampiran, dan status_sync_srikandi",
             examples=[
                 (
+                    '{"kanal_asal": "FISIK_LOKET", "pengirim": "-", "perihal": "-", '
+                    '"lampiran_path": "latest", "preview_only": true}'
+                ),
+                (
                     '{"kanal_asal": "FISIK_LOKET", "pengirim": "Bappeda Prov Jabar", '
-                    '"perihal": "Konsultasi Ranperda RTRW", "lampiran_path": "/home/aseps/MCP/storage/surat.pdf"}'
-                )
+                    '"perihal": "Konsultasi Ranperda RTRW", "lampiran_path": "latest", "preview_only": false}'
+                ),
             ],
         )
 
@@ -163,8 +237,11 @@ class ULARegisterIntakeTool(BaseTool):
         unit_tujuan = str(payload.get("unit_tujuan", "DITJEN_BINA_BANGDA")).strip()
         lampiran_path = payload.get("lampiran_path")
         catatan = payload.get("catatan_loket")
+        preview_only = bool(payload.get("preview_only", False))
 
         extracted_meta: Dict[str, Any] = {}
+        resolved_pdf_path: str | None = None
+
         if lampiran_path:
             clean_path = _resolve_upload_path(str(lampiran_path).strip())
             if not is_safe_path(clean_path):
@@ -174,27 +251,31 @@ class ULARegisterIntakeTool(BaseTool):
             if not p.is_file():
                 return ToolResult.failure(f"Berkas lampiran tidak ditemukan: {clean_path}", "FILE_NOT_FOUND")
 
+            resolved_pdf_path = str(p)
             if p.suffix.lower() == ".pdf":
                 try:
                     pdf_res = await asyncio.to_thread(extract_pdf_and_parse_metadata, str(p))
                     if pdf_res.get("success"):
                         extracted_meta = pdf_res
                         heuristics = pdf_res.get("metadata_heuristics", {})
-                        # Jika input pengguna hanya nama umum, perkaya jika dari PDF ditemukan yang lebih spesifik
+                        # Perkaya dari hasil ekstraksi/OCR jika parameter dikosongkan atau diisi '-'
                         if (not pengirim or pengirim == "-") and heuristics.get("pengirim_terdeteksi"):
                             pengirim = heuristics["pengirim_terdeteksi"]
                         if (not perihal or perihal == "-") and heuristics.get("perihal"):
                             perihal = heuristics["perihal"]
                         if sifat == "BIASA" and heuristics.get("sifat_surat"):
                             sifat = heuristics["sifat_surat"]
+                        if unit_tujuan == "DITJEN_BINA_BANGDA" and heuristics.get("unit_tujuan_terdeteksi"):
+                            unit_tujuan = heuristics["unit_tujuan_terdeteksi"]
                 except Exception as exc:
                     logger.warning("Ekstraksi PDF gagal pada intake: %s", exc)
                     extracted_meta["extraction_error"] = str(exc)
 
-        if not pengirim:
-            return ToolResult.failure("Parameter 'pengirim' wajib diisi atau terdeteksi dari berkas.", "INVALID_PARAMETER")
-        if not perihal:
-            return ToolResult.failure("Parameter 'perihal' wajib diisi atau terdeteksi dari berkas.", "INVALID_PARAMETER")
+        if not preview_only:
+            if not pengirim or pengirim == "-":
+                return ToolResult.failure("Parameter 'pengirim' wajib diisi atau terdeteksi dari berkas.", "INVALID_PARAMETER")
+            if not perihal or perihal == "-":
+                return ToolResult.failure("Parameter 'perihal' wajib diisi atau terdeteksi dari berkas.", "INVALID_PARAMETER")
 
         # Klasifikasi kategori berkas (EKSTERNAL vs INTERNAL)
         kategori_raw = str(payload.get("kategori_berkas", "")).strip().upper()
@@ -213,6 +294,52 @@ class ULARegisterIntakeTool(BaseTool):
 
         now = datetime.now(timezone.utc)
         unit_for_reg = pengirim if kategori == "INTERNAL" else unit_tujuan
+
+        # Mode Preview: kembalikan hasil ekstraksi OCR dan estimasi nomor register tanpa komit DB
+        if preview_only:
+            next_seq, next_resi, unit_kode = await asyncio.to_thread(
+                preview_next_register_number,
+                kategori,
+                unit_for_reg,
+                now.year,
+            )
+            disp_pengirim = pengirim if pengirim and pengirim != "-" else "(Belum terdeteksi - mohon sebutkan)"
+            disp_perihal = perihal if perihal and perihal != "-" else "(Belum terdeteksi - mohon sebutkan)"
+            canvas_md = _build_canvas_markdown(
+                mode_label="PREVIEW VERIFIKASI (BELUM DISIMPAN KE DB)",
+                nomor_resi=f"{next_resi} (Estimasi)",
+                kategori=kategori,
+                kanal=kanal,
+                pengirim=disp_pengirim,
+                perihal=disp_perihal,
+                sifat=sifat,
+                unit_tujuan=unit_tujuan,
+                extracted_meta=extracted_meta,
+                intake_id="PREVIEW-VERBATIM",
+            )
+            return ToolResult.success({
+                "mode": "PREVIEW_ONLY",
+                "butuh_konfirmasi_operator": True,
+                "estimasi_nomor_resi": next_resi,
+                "estimasi_nomor_urut": next_seq,
+                "kategori_berkas": kategori,
+                "unit_kode_register": unit_kode,
+                "kanal_asal": kanal,
+                "pengirim": disp_pengirim,
+                "perihal": disp_perihal,
+                "sifat_surat": sifat,
+                "unit_tujuan": unit_tujuan,
+                "lampiran_path": resolved_pdf_path or lampiran_path,
+                "metadata_terekstrak": extracted_meta,
+                "canvas_artifact_markdown": canvas_md,
+                "instruksi_lanjut": (
+                    "WAJIB buka panel Canvas Markdown di sebelah kanan menggunakan sintaks "
+                    ":::artifact{identifier=\"ula-digital-twin\" type=\"text/markdown\" title=\"Digital Twin Verbatim - Loket ULA\"} "
+                    "yang membungkus isi 'canvas_artifact_markdown' secara utuh! "
+                    "Lalu di kolom chat tanyakan apakah petugas loket ULA sudah yakin untuk menyimpan ke buku register."
+                ),
+            })
+
         seq_num, nomor_resi, unit_kode = await asyncio.to_thread(
             allocate_register_number,
             kategori,
@@ -224,6 +351,20 @@ class ULARegisterIntakeTool(BaseTool):
         unique_suffix = uuid.uuid4().hex[:6].upper()
         intake_id = f"ULA-INTAKE-{date_str}-{unique_suffix}"
         now_iso = now.isoformat()
+
+        # Arsipkan & kompres berkas PDF fisik + Digital Twin Verbatim (.verbatim.md) ke storage permanen ULA
+        final_lampiran_path = resolved_pdf_path or (str(lampiran_path) if lampiran_path else None)
+        if resolved_pdf_path and Path(resolved_pdf_path).suffix.lower() == ".pdf":
+            archive_res = await asyncio.to_thread(
+                archive_and_compress_ula_pdf,
+                resolved_pdf_path,
+                intake_id,
+                2.0,
+                extracted_meta.get("verbatim_markdown"),
+            )
+            if archive_res.get("success") and archive_res.get("archived_path"):
+                final_lampiran_path = archive_res["archived_path"]
+                extracted_meta["archive_info"] = archive_res
 
         # Pastikan skema tabel tersedia dan simpan rekaman intake
         def _persist_intake() -> None:
@@ -246,7 +387,7 @@ class ULARegisterIntakeTool(BaseTool):
                         pengirim,
                         perihal,
                         sifat,
-                        str(lampiran_path) if lampiran_path else None,
+                        final_lampiran_path,
                         catatan,
                         json.dumps(extracted_meta, ensure_ascii=False),
                         "PENDING_SRIKANDI_UPLOAD",
@@ -262,6 +403,19 @@ class ULARegisterIntakeTool(BaseTool):
             logger.error("Gagal menyimpan intake ke database: %s", exc)
             return ToolResult.failure(f"Gagal menyimpan ke database intake: {exc}", "DB_WRITE_ERROR")
 
+        canvas_final_md = _build_canvas_markdown(
+            mode_label="TEREGISTRASI RESMI DI BUKU REGISTER ULA",
+            nomor_resi=nomor_resi,
+            kategori=kategori,
+            kanal=kanal,
+            pengirim=pengirim,
+            perihal=perihal,
+            sifat=sifat,
+            unit_tujuan=unit_tujuan,
+            extracted_meta=extracted_meta,
+            intake_id=intake_id,
+        )
+
         data = {
             "intake_id": intake_id,
             "nomor_resi_sementara": nomor_resi,
@@ -275,12 +429,13 @@ class ULARegisterIntakeTool(BaseTool):
             "sifat_surat": sifat,
             "unit_tujuan": unit_tujuan,
             "catatan_loket": catatan,
-            "lampiran_path": lampiran_path,
+            "lampiran_path": final_lampiran_path,
             "metadata_terekstrak": extracted_meta,
+            "canvas_artifact_markdown": canvas_final_md,
             "status_sync_srikandi": "PENDING_SRIKANDI_UPLOAD",
         }
 
-        # Asinkron dual-write / sinkronisasi ke Supabase Cloud (jika terkonfigurasi)
+        # Asinkron dual-write / sinkronisasi ke Tabel Supabase + Supabase Storage Bucket
         try:
             asyncio.create_task(push_intake_to_supabase(data))
         except Exception as exc:
