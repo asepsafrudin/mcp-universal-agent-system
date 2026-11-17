@@ -14,6 +14,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[openhands_integration.md](./openhands_integration.md)**: Integrasi dengan OpenHands.
 - **[korespondensi-ai-injection.md](./korespondensi-ai-injection.md)**: Proposal injeksi AI pada sistem korespondensi.
 - **[spatial-ocr-intelligence-roadmap.md](./spatial-ocr-intelligence-roadmap.md)**: Roadmap kecerdasan OCR spasial & hubungan referensi.
+- **[15-mcp-ula-srikandi-disposisi-roadmap.md](./15-mcp-ula-srikandi-disposisi-roadmap.md)**: Roadmap otomasi input registrasi SRIKANDI & cetak Lembar Disposisi via kolaborasi `servers/ula` dan `servers/office`.
 
 ## 📖 Related Documentation
 

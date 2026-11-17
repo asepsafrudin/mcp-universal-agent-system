@@ -226,6 +226,14 @@
       "description": "Modular MCP Office & Naskah Dinas Server (DOCX/XLSX/PDF primitives & Kaskade Naskah Dinas Bangda)"
     },
     {
+      "port": 8018,
+      "protocol": "tcp",
+      "service": "mcp-ula-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/ula",
+      "description": "Modular MCP ULA SOP & Intake Server (Unit Layanan Administrasi Ditjen Bina Bangda)"
+    },
+    {
       "port": 8022,
       "protocol": "tcp",
       "service": "antigravity-ssh",

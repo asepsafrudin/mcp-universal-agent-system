@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgNaskah" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#bgNaskah)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="none" stroke="#60A5FA" stroke-width="2" stroke-opacity="0.3"/>
+  <!-- Official Document Sheet -->
+  <rect x="52" y="44" width="116" height="164" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+  <!-- Header Garuda / Star symbol -->
+  <polygon points="110,56 113,64 122,64 115,70 118,78 110,73 102,78 105,70 98,64 107,64" fill="#D97706"/>
+  <!-- Document Text Lines -->
+  <rect x="68" y="86" width="84" height="6" rx="3" fill="#64748B"/>
+  <rect x="68" y="102" width="70" height="5" rx="2.5" fill="#94A3B8"/>
+  <rect x="68" y="116" width="78" height="5" rx="2.5" fill="#94A3B8"/>
+  <rect x="68" y="130" width="60" height="5" rx="2.5" fill="#94A3B8"/>
+  <rect x="68" y="144" width="74" height="5" rx="2.5" fill="#94A3B8"/>
+  <!-- Red Stamp of Validation -->
+  <circle cx="138" cy="174" r="16" fill="none" stroke="#DC2626" stroke-width="2.5" opacity="0.85"/>
+  <text x="138" y="178" font-size="9" font-family="sans-serif" font-weight="bold" fill="#DC2626" text-anchor="middle" opacity="0.85">SAH</text>
+  <!-- Feather Quill Pen Crossing -->
+  <g transform="rotate(-30 180 140)">
+    <path d="M 175 40 Q 195 90 185 170 L 175 210 L 165 170 Q 155 90 175 40 Z" fill="url(#gold)"/>
+    <line x1="175" y1="40" x2="175" y2="200" stroke="#78350F" stroke-width="2"/>
+  </g>
+</svg>

@@ -113,8 +113,12 @@ async def get_tool_definition(tool_name: str):
 
 
 @app.post("/tools/call", response_model=ToolCallResponse)
-async def call_tool(request: ToolCallRequest):
+async def call_tool(
+    request: ToolCallRequest,
+    authorization: Optional[str] = Header(default=None),
+):
     """Eksekusi tool berdasarkan nama dan payload."""
+    _verify_bearer_token(authorization)
     result = await tool_registry.execute_tool(request.tool, request.payload)
     return ToolCallResponse(
         success=result.success,
@@ -233,6 +237,7 @@ def _tool_to_mcp_schema(defn: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+@app.post("/messages")
 @app.post("/messages/")
 async def mcp_messages(
     request: Dict[str, Any],
@@ -295,6 +300,24 @@ async def mcp_messages(
                 "id": request_id,
                 "result": {"tools": mcp_tools},
             }
+        elif method == "ping":
+            response = {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {},
+            }
+        elif method == "resources/list":
+            response = {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {"resources": []},
+            }
+        elif method == "prompts/list":
+            response = {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {"prompts": []},
+            }
         else:
             response = {
                 "jsonrpc": "2.0",
@@ -317,5 +340,5 @@ async def mcp_messages(
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8017)
+    uvicorn.run(app, host="127.0.0.1", port=8017)
 

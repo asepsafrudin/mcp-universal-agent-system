@@ -16,6 +16,7 @@ ExecStartPost=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/ops/mcp_h
 Restart=always
 RestartSec=5
 TimeoutStartSec=60
+TimeoutStopSec=5
 Environment=PYTHONPATH=/home/aseps/MCP
 Environment=PYTHONUNBUFFERED=1
 # Ambient env is not authoritative for this project (see config/env/); load the
@@ -28,6 +29,7 @@ EnvironmentFile=-/home/aseps/MCP/config/env/.env.workspace
 EnvironmentFile=-/home/aseps/MCP/config/env/.env.cloud
 EnvironmentFile=-/home/aseps/MCP/config/env/.env.openhands
 EnvironmentFile=-/home/aseps/MCP/config/env/.env.remote-access
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.office
 StandardOutput=journal
 StandardError=journal
 

@@ -1,14 +1,21 @@
-# `services/librechat` — Konfigurasi UI LibreChat (`:3080`)
+# `services/librechat` — Konfigurasi Stack LibreChat (`:3080`)
 
-Direktori ini menyimpan konfigurasi stack **LibreChat** (`127.0.0.1:3080`) beserta **MongoDB 7 internal** (`127.0.0.1:27017`) yang terhubung ke [`services/satria-mcp`](../satria-mcp/README.md) (`127.0.0.1:8107/sse`) dan Ollama (`127.0.0.1:11434`).
+Direktori ini menyimpan konfigurasi stack **LibreChat** (`127.0.0.1:3080`) bersama **3 layanan pendukung Docker**:
+1. **`satria-librechat-mongo`** (`mongo:7`, `127.0.0.1:27017`) — store sesi, riwayat percakapan, saldo kredit (`balances`), dan transaksi internal LibreChat (data di `../../storage/librechat/mongo/`).
+2. **`satria-librechat-pgvector`** (`pgvector/pgvector:pg16`, `127.0.0.1:5434`) — basis data vektor khusus dokumen unggahan LibreChat (`librechat_rag`, data di `../../storage/librechat/pgvector/`).
+3. **`satria-librechat-rag`** (`librechat-rag-api-dev-lite`, `127.0.0.1:8109`) — layanan embedding/retrieval PDF & dokumen memakai Ollama (`nomic-embed-text`).
+4. **`satria-librechat-web`** (`librechat-dev:latest`, `127.0.0.1:3080`) — antarmuka web **Satria AI** yang diekspos ke `https://satria.supd2.net` via Cloudflare Tunnel (`satria-tunnel.service`).
 
-## Catatan Arsitektur (Hasil Uji PoC Fase 1B)
-- Uji PoC terhadap **FerretDB v1.24.2** menunjukkan konflik port debug `:8088` dan kegagalan indeks `AgentTriggerDelivery` (`Index option "expireAfterSeconds" is not implemented yet` pada LibreChat `v0.8.8`).
-- Sesuai rencana cadangan, store sesi/chat internal LibreChat memakai container **`mongo:7`** (`127.0.0.1:27017`, data tersimpan di `../../storage/librechat/mongo/`), sedangkan profil kerja, korespondensi privat, kuota, dan billing tetap menggunakan **PostgreSQL (`:5432`)** + **Redis (`:6379`)**.
-- [`librechat.yaml`](./librechat.yaml) (`version: 1.3.17`) membatasi SSRF MCP secara ketat melalui `mcpSettings.allowedDomains: ["127.0.0.1:8107"]`.
+## Integrasi MCP, Model Specs & Keamanan
+- [`librechat.yaml`](./librechat.yaml) (`version: 1.3.17`) membatasi SSRF MCP secara ketat melalui `mcpSettings.allowedDomains`:
+  - `127.0.0.1:8107` — [`services/satria-mcp`](../satria-mcp/README.md) (`satria-free` & `satria-pro`)
+  - `127.0.0.1:8017` — `mcp-office-server` (`mcp-office`, dilindungi `OFFICE_MCP_TOKEN`)
+  - `127.0.0.1:8018` — `mcp-ula-server` (`mcp-ula`, dilindungi `ULA_MCP_TOKEN` + whitelist `X-User-Email`)
+- Tersedia **5 `modelSpecs` utama** di halaman awal: `satria-riset`, `satria-naskah`, `satria-audit`, `satria-build`, dan `ula-loket`.
+- Sedangkan profil kerja, korespondensi privat, entitlement, dan ledger billing tetap terisolasi di **PostgreSQL (`:5432`, `satria_retail`)** + **Redis (`:6379`)**.
 
-## Menjalankan Layanan (PoC Lokal)
+## Menjalankan Layanan (Lokal / Host)
 ```bash
 bash services/librechat/run-librechat.sh
 ```
-Pastikan `config/env/.env.librechat` (permission `600`) sudah tersedia dan `satria-mcp` berjalan di `127.0.0.1:8107`.
+Pastikan `config/env/.env.librechat` (izin `0600`) sudah lengkap dan layanan `satria-mcp.service` (`:8107`), `mcp-office-server.service` (`:8017`), serta `mcp-ula-server.service` (`:8018`) berstatus `active`.

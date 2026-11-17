@@ -3,7 +3,7 @@ cache: true
 
 # Tautan eksplisit ke pusat transaksi/billing & kebijakan (terlihat di halaman depan & workspace)
 interface:
-  customWelcome: 'Selamat datang di **Satria AI** — Asisten Riset Regulasi, Penyusun Naskah Dinas, dan Visualisasi Hukum. Pilih mode cepat di bawah atau mulai percakapan langsung.'
+  customWelcome: 'Selamat datang di **Satria AI** — *Sistem Analisis Tata Regulasi & Inteligensi Administrasi* Ditjen Bina Pembangunan Daerah, Kemendagri. Silakan pilih salah satu persona spesialis di bawah atau ketik langsung pertanyaan Anda.'
   privacyPolicy:
     externalUrl: 'https://satria.supd2.net/billing#privasi'
     openNewTab: true
@@ -39,11 +39,12 @@ fileConfig:
   serverFileSizeLimit: 20
   avatarSizeLimit: 2
 
-# Whitelist ketat agar LibreChat hanya boleh terhubung ke Satria MCP (:8107) dan MCP Office Server (:8017)
+# Whitelist ketat agar LibreChat hanya boleh terhubung ke Satria MCP (:8107), MCP Office Server (:8017), dan MCP ULA Server (:8018)
 mcpSettings:
   allowedDomains:
     - "127.0.0.1:8107"
     - "127.0.0.1:8017"
+    - "127.0.0.1:8018"
 
 # Pengaturan saldo kredit B2C Ritel (1.000 kredit = $0.001 USD -> 1.000.000 kredit = $1.00 USD)
 balance:
@@ -113,56 +114,79 @@ modelSpecs:
   list:
     - name: 'satria-riset'
       label: 'Riset Regulasi'
-      description: 'Analisis produk hukum, harmonisasi peraturan, dan penelusuran dasar hukum.'
+      description: 'Analisis produk hukum, harmonisasi peraturan daerah, dan uji hierarki PUU.'
+      iconURL: '/assets/satria-riset.svg'
       showOnLanding: true
       artifacts: true
       mcpServers: ['satria-pro']
       conversation_starters:
-        - 'Bandingkan kewenangan daerah pada UU No. 23 Tahun 2014 dan sektor terkait'
-        - 'Buatkan matriks analisis regulasi dalam format tabel terstruktur'
+        - 'Bandingkan pembagian urusan konkuren daerah pada UU No. 23 Tahun 2014 dan regulasi teknis sektoral'
+        - 'Uji keselarasan draf Ranperda Pajak & Retribusi terhadap Permendagri dan UU HKPD'
+        - 'Susun matriks perbandingan pasal regulasi lama vs regulasi baru dalam tabel komparasi'
       preset:
         endpoint: 'Groq Cloud'
         model: 'openai/gpt-oss-120b'
-        promptPrefix: 'Anda adalah asisten riset regulasi Indonesia. Jawab terstruktur dalam Bahasa Indonesia dengan dasar hukum yang jelas.'
+        promptPrefix: 'Anda adalah asisten riset regulasi Indonesia (Satria Riset). Berikan analisis terstruktur, komprehensif, dan lugas dalam Bahasa Indonesia formal dengan rujukan norma hukum positif yang akurat.'
     - name: 'satria-naskah'
       label: 'Draft Naskah'
-      description: 'Penyusunan nota dinas, ringkasan eksekutif, dan telaah dokumen terstruktur.'
+      description: 'Penyusunan Nota Dinas, Telaahan Staf, dan ringkasan eksekutif berformat resmi Kemendagri.'
+      iconURL: '/assets/satria-naskah.svg'
       showOnLanding: true
       artifacts: true
       mcpServers: ['satria-pro', 'mcp-office']
       conversation_starters:
-        - 'Susun draf Nota Dinas laporan hasil rapat koordinasi'
-        - 'Buat ringkasan eksekutif 1 halaman dari poin rapat berikut'
+        - 'Susun draf Nota Dinas permohonan fasilitasi Ranperda ke Direktorat teknis terkait'
+        - 'Buat Telaahan Staf tindak lanjut rekomendasi hasil evaluasi kinerja penyelenggaraan pemda'
+        - 'Generate draf Nota Dinas hasil rapat koordinasi ke format file DOCX resmi Bangda'
       preset:
         endpoint: 'Groq Cloud'
         model: 'openai/gpt-oss-120b'
         promptPrefix: 'Anda adalah asisten penyusun naskah dinas Ditjen Bina Pembangunan Daerah (Bahasa Indonesia formal). Saat diminta membuat Nota Dinas atau Surat Dinas: (1) cek struktur unit dan kode klasifikasi lewat lookup_struktur_bangda dan lookup_kode_klasifikasi_surat; (2) susun kerangka via compose_naskah_dinas_skeleton; (3) patuhi aturan redaksional tanpa kata sapaan Bapak/Ibu/Saudara dan tanpa tanda kurung (...); (4) generate dokumen ke /home/aseps/MCP/storage/naskah_dinas_output/<nama>.docx dan selalu tampilkan tautan download_url hasil tool agar pengguna dapat langsung mengunduh berkasnya.'
     - name: 'satria-audit'
       label: 'Audit & Ekstraksi'
-      description: 'Bedah draf peraturan, matriks DIM, atau ekstrak isi dokumen PDF/scan.'
+      description: 'Audit struktur norma peraturan, pembedahan matriks DIM, dan ekstraksi isi dokumen PDF/scan.'
+      iconURL: '/assets/satria-audit.svg'
       showOnLanding: true
       artifacts: true
       mcpServers: ['satria-pro', 'mcp-office']
       conversation_starters:
-        - 'Audit struktur norma dan kewenangan pada draf peraturan berikut'
-        - 'Ekstrak poin utama dan tabel dari dokumen yang saya lampirkan'
+        - 'Audit konsistensi klausul kewenangan dan sanksi pada draf Ranperda yang saya lampirkan'
+        - 'Ekstrak tabel rekapitulasi data daerah dari dokumen PDF/scan ke format terstruktur'
+        - 'Identifikasi pasal-pasal bertentangan atau multi-tafsir dari draf kesepakatan bersama'
       preset:
         endpoint: 'Groq Cloud'
         model: 'openai/gpt-oss-120b'
         promptPrefix: 'Anda adalah auditor regulasi dan analis dokumen Indonesia. Gunakan tools ekstrak_dokumen, read_docx, read_xlsx, atau extract_text_pdf sesuai jenis berkas, lalu sajikan temuan secara sistematis, terstruktur, dan siap ditindaklanjuti.'
     - name: 'satria-build'
       label: 'Build & Diagram'
-      description: 'Buat diagram Mermaid, HTML interaktif, dan visualisasi dengan preview Artifacts.'
+      description: 'Visualisasi flowchart proses bisnis, bagan organisasi, dan antarmuka web interaktif.'
+      iconURL: '/assets/satria-build.svg'
       showOnLanding: true
       artifacts: true
       mcpServers: ['satria-pro']
       conversation_starters:
-        - 'Buatkan flowchart alur layanan perizinan menggunakan Mermaid'
-        - 'Buatkan halaman HTML interaktif kalkulator simulasi anggaran'
+        - 'Buatkan diagram Mermaid alur tahapan evaluasi Ranperda APBD dari provinsi ke Kemendagri'
+        - 'Visualisasikan struktur organisasi Ditjen Bina Bangda dalam bentuk diagram hierarki'
+        - 'Buat kalkulator interaktif simulasi penghitungan alokasi belanja modal daerah (HTML/JS)'
       preset:
         endpoint: 'Groq Cloud'
         model: 'openai/gpt-oss-120b'
         promptPrefix: 'Hasilkan kode HTML, SVG, atau diagram Mermaid yang bersih dan siap dirender langsung di panel Artifacts. Untuk diagram Mermaid: buat ringkas agar tidak terpotong, selalu tutup semua tanda kutip "..." dan blok subgraph ... end, hindari tag <br> tidak standar, dan gunakan sintaks flowchart TD/LR yang valid.'
+    - name: 'ula-loket'
+      label: 'Loket ULA Bangda'
+      description: 'Monitoring loket intake surat non-SRIKANDI, SLA 3 hari kerja, dan status disposisi.'
+      iconURL: '/assets/ula-loket.svg'
+      showOnLanding: true
+      artifacts: true
+      mcpServers: ['mcp-ula']
+      conversation_starters:
+        - 'Cek berkas surat masuk ULA yang mendekati batas SLA 3 hari kerja'
+        - 'Lihat rekapitulasi harian intake surat masuk non-SRIKANDI hari ini'
+        - 'Cari riwayat registrasi dan disposisi surat dari Pemerintah Daerah...'
+      preset:
+        endpoint: 'Groq Cloud'
+        model: 'openai/gpt-oss-120b'
+        promptPrefix: 'Anda adalah Asisten Loket Unit Layanan Administrasi (ULA) Ditjen Bina Pembangunan Daerah Kemendagri. Tugas Anda adalah membantu operator ULA memeriksa antrean intake surat fisik/non-SRIKANDI, mengecek status SLA 3 hari kerja, melacak disposisi, dan menyajikan rekapitulasi layanan secara akurat serta profesional.'
 
 # Koneksi ke Satria MCP Facade Server (:8107) — meneruskan identitas user per-sesi
 mcpServers:
@@ -193,4 +217,15 @@ mcpServers:
     serverInstructions: true
     headers:
       Authorization: 'Bearer ${OFFICE_MCP_TOKEN}'
+
+  mcp-ula:
+    type: sse
+    url: http://127.0.0.1:8018/sse
+    timeout: 60000
+    serverInstructions: true
+    headers:
+      Authorization: 'Bearer ${ULA_MCP_TOKEN}'
+    requestHeaders:
+      X-User-Id: '{{LIBRECHAT_USER_ID}}'
+      X-User-Email: '{{LIBRECHAT_USER_EMAIL}}'
 

@@ -1,5 +1,5 @@
 services:
-  # MongoDB internal khusus LibreChat (fallback dari FerretDB v1 karena TTL index expireAfterSeconds)
+  # MongoDB internal khusus LibreChat (store sesi/chat/saldo)
   mongodb:
     image: mongo:7
     container_name: satria-librechat-mongo
@@ -9,6 +9,29 @@ services:
     volumes:
       - ../../storage/librechat/mongo:/data/db
 
+  # PostgreSQL pgvector khusus LibreChat RAG (:5434 bind 127.0.0.1)
+  pgvector:
+    image: pgvector/pgvector:pg16
+    container_name: satria-librechat-pgvector
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ../../config/env/.env.librechat
+    command: ["-c", "listen_addresses=127.0.0.1", "-c", "port=5434"]
+    volumes:
+      - ../../storage/librechat/pgvector:/var/lib/postgresql/data
+
+  # LibreChat RAG API (:8109 bind 127.0.0.1) memakai OllamaEmbeddings
+  rag-api:
+    image: ghcr.io/danny-avila/librechat-rag-api-dev-lite:latest
+    container_name: satria-librechat-rag
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - pgvector
+    env_file:
+      - ../../config/env/.env.librechat
+
   librechat:
     image: ghcr.io/danny-avila/librechat-dev:latest
     container_name: satria-librechat-web
@@ -16,6 +39,7 @@ services:
     network_mode: host
     depends_on:
       - mongodb
+      - rag-api
     env_file:
       - ../../config/env/.env.librechat
     environment:
@@ -23,9 +47,21 @@ services:
       PORT: 3080
       MONGO_URI: mongodb://127.0.0.1:27017/librechat_app
       CONFIG_PATH: /app/librechat.yaml
+      APP_TITLE: "Satria AI"
       CUSTOM_FOOTER: "Satria AI — Belum punya API Key atau butuh tambahan saldo kredit? Kunjungi [Pusat Transaksi & Billing](https://satria.supd2.net/billing)"
     volumes:
       - ./librechat.yaml:/app/librechat.yaml:ro
+      - ./custom-assets/logo.svg:/app/client/dist/assets/logo.svg:ro
+      - ./custom-assets/favicon-32x32.png:/app/client/dist/assets/favicon-32x32.png:ro
+      - ./custom-assets/favicon-16x16.png:/app/client/dist/assets/favicon-16x16.png:ro
+      - ./custom-assets/apple-touch-icon-180x180.png:/app/client/dist/assets/apple-touch-icon-180x180.png:ro
+      - ./custom-assets/icon-192x192.png:/app/client/dist/assets/icon-192x192.png:ro
+      - ./custom-assets/satria-brand.svg:/app/client/dist/assets/satria-brand.svg:ro
+      - ./custom-assets/satria-riset.svg:/app/client/dist/assets/satria-riset.svg:ro
+      - ./custom-assets/satria-naskah.svg:/app/client/dist/assets/satria-naskah.svg:ro
+      - ./custom-assets/satria-audit.svg:/app/client/dist/assets/satria-audit.svg:ro
+      - ./custom-assets/satria-build.svg:/app/client/dist/assets/satria-build.svg:ro
+      - ./custom-assets/ula-loket.svg:/app/client/dist/assets/ula-loket.svg:ro
       - ../../storage/librechat/images:/app/client/public/images
       - ../../storage/librechat/uploads:/app/uploads
       - ../../logs/librechat:/app/api/logs

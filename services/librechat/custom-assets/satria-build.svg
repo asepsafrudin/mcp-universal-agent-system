@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgBuild" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#042F2E"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#bgBuild)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-opacity="0.3"/>
+  <!-- Flowchart Diagram Structure -->
+  <!-- Node A (Top) -->
+  <rect x="88" y="45" width="80" height="36" rx="8" fill="#14B8A6" stroke="#5EEAD4" stroke-width="2.5"/>
+  <circle cx="128" cy="63" r="6" fill="#FFFFFF"/>
+  <!-- Branch Connectors -->
+  <path d="M 128 81 L 128 108 L 74 108 L 74 135" fill="none" stroke="#5EEAD4" stroke-width="3"/>
+  <path d="M 128 81 L 128 108 L 182 108 L 182 135" fill="none" stroke="#5EEAD4" stroke-width="3"/>
+  <!-- Left Node (Decision / Diamond) -->
+  <polygon points="74,136 104,158 74,180 44,158" fill="#0D9488" stroke="#FDE047" stroke-width="2.5"/>
+  <!-- Right Node (Process) -->
+  <rect x="144" y="140" width="76" height="36" rx="8" fill="#0D9488" stroke="#5EEAD4" stroke-width="2.5"/>
+  <!-- Bottom Flow & Convergence -->
+  <path d="M 74 180 L 74 204 L 128 204" fill="none" stroke="#5EEAD4" stroke-width="3"/>
+  <path d="M 182 176 L 182 204 L 128 204" fill="none" stroke="#5EEAD4" stroke-width="3"/>
+  <circle cx="128" cy="204" r="8" fill="#FDE047"/>
+</svg>

@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 ALLOWED_PATH_PREFIXES: FrozenSet[str] = frozenset((
     "/home/aseps/MCP",
     "/mnt/c/Users/aseps/OneDrive/PUU BANGDA",
+    "/mnt/c/Users/aseps/Downloads",
+    "/mnt/c/Users/aseps/Documents",
     "/tmp",
 ))
 

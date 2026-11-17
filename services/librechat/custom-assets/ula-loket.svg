@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgUla" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="100%" stop-color="#022C22"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#bgUla)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="none" stroke="#34D399" stroke-width="2" stroke-opacity="0.3"/>
+  <!-- ULA Service Pillars / Government Office Front -->
+  <polygon points="128,48 48,84 208,84" fill="url(#gold)"/>
+  <rect x="58" y="84" width="140" height="10" fill="#FDE047"/>
+  <!-- Pillars -->
+  <rect x="68" y="94" width="16" height="74" fill="#E2E8F0" rx="2"/>
+  <rect x="102" y="94" width="16" height="74" fill="#E2E8F0" rx="2"/>
+  <rect x="138" y="94" width="16" height="74" fill="#E2E8F0" rx="2"/>
+  <rect x="172" y="94" width="16" height="74" fill="#E2E8F0" rx="2"/>
+  <rect x="48" y="168" width="160" height="14" fill="url(#gold)" rx="2"/>
+  <!-- Incoming Registration Stamp (ULA Intake) -->
+  <g transform="translate(130, 120)">
+    <circle cx="50" cy="50" r="40" fill="#047857" stroke="#34D399" stroke-width="3"/>
+    <circle cx="50" cy="50" r="34" fill="none" stroke="#FDE047" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="50" y="44" font-size="10" font-family="sans-serif" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ULA BANGDA</text>
+    <text x="50" y="60" font-size="12" font-family="sans-serif" font-weight="900" fill="#FDE047" text-anchor="middle">INTAKE</text>
+  </g>
+</svg>

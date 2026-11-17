@@ -11,6 +11,7 @@ from typing import Any, Dict
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
 from servers.office.tools.path_guard import is_safe_path, validate_extension
 from shared.office import (
+    compress_pdf,
     convert_to_pdf,
     extract_text_pdf,
     read_docx,
@@ -208,3 +209,50 @@ class OfficeExtractTextPdfTool(BaseTool):
 
         data = await _invoke_office_fn(extract_text_pdf, file_path=file_path)
         return ToolResult.success(data)
+
+
+@register_tool
+class OfficeCompressPdfTool(BaseTool):
+    """Mengompresi dan mereduksi ukuran berkas PDF."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="compress_pdf",
+            description="Mengompresi dan mereduksi ukuran berkas PDF (lossless deflating, downsampling gambar raster lampiran, atau target max MB adaptif).",
+            returns="Objek JSON status kompresi, metrik ukuran awal/akhir, dan rasio reduksi",
+            parameters=[
+                ToolParameter(name="file_path", type="string", description="Jalur absolut berkas PDF sumber"),
+                ToolParameter(name="output_path", type="string", description="Jalur absolut berkas keluaran .pdf opsional (default: <nama>_compressed.pdf)", required=False),
+                ToolParameter(name="max_size_mb", type="number", description="Target batas maksimal ukuran berkas dalam MB (misal 5.0 atau 2.0)", required=False),
+                ToolParameter(name="mode", type="string", description="Mode kompresi: 'auto' (adaptif), 'lossless' (tanpa ubah gambar), 'balanced', 'aggressive'", required=False),
+                ToolParameter(name="quality", type="integer", description="Kualitas JPEG raster (10-100, default: 40 untuk mode manual)", required=False),
+                ToolParameter(name="grayscale", type="boolean", description="Ubah gambar raster/scan menjadi grayscale untuk efisiensi (default: True)", required=False),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        file_path = str(payload.get("file_path", ""))
+        output_path = payload.get("output_path")
+        if err := _path_error(file_path, frozenset({".pdf"})):
+            return err
+        if output_path:
+            if err := _path_error(str(output_path), frozenset({".pdf"})):
+                return err
+
+        data = await _invoke_office_fn(
+            compress_pdf,
+            file_path=file_path,
+            output_path=output_path,
+            max_size_mb=payload.get("max_size_mb"),
+            mode=payload.get("mode", "auto"),
+            quality=payload.get("quality", 40),
+            grayscale=payload.get("grayscale", True),
+        )
+        if not data.get("success"):
+            return ToolResult.failure(
+                data.get("error", "Gagal mengompresi PDF"),
+                error_code="compression_failed",
+            )
+        return ToolResult.success(data)
+

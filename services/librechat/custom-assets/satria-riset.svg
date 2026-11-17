@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgRiset" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#bgRiset)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="none" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.3"/>
+  <!-- Pillar & Scales of Justice -->
+  <line x1="128" y1="45" x2="128" y2="200" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 100 200 L 156 200" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="128" cy="45" r="8" fill="url(#gold)"/>
+  <!-- Crossbeam -->
+  <path d="M 60 78 Q 128 68 196 78" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+  <!-- Left Pan -->
+  <line x1="60" y1="78" x2="42" y2="125" stroke="#94A3B8" stroke-width="2.5"/>
+  <line x1="60" y1="78" x2="78" y2="125" stroke="#94A3B8" stroke-width="2.5"/>
+  <path d="M 36 125 Q 60 150 84 125 Z" fill="#38BDF8" opacity="0.8"/>
+  <!-- Right Pan -->
+  <line x1="196" y1="78" x2="178" y2="125" stroke="#94A3B8" stroke-width="2.5"/>
+  <line x1="196" y1="78" x2="214" y2="125" stroke="#94A3B8" stroke-width="2.5"/>
+  <path d="M 172 125 Q 196 150 220 125 Z" fill="#38BDF8" opacity="0.8"/>
+  <!-- Neural Link Nodes -->
+  <circle cx="60" cy="78" r="4" fill="#FDE047"/>
+  <circle cx="196" cy="78" r="4" fill="#FDE047"/>
+  <circle cx="128" cy="130" r="12" fill="#1E3A8A" stroke="#38BDF8" stroke-width="2.5"/>
+  <path d="M 122 130 L 134 130 M 128 124 L 128 136" stroke="#FFFFFF" stroke-width="2"/>
+</svg>

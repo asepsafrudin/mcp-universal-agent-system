@@ -33,6 +33,7 @@ EXPECTED_SERVERS = {
     "decision": 8009,
     "orchestrator": 8010,
     "office": 8017,
+    "ula": 8018,
 }
 
 

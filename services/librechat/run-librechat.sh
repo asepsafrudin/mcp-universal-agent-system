@@ -67,8 +67,20 @@ docker run -d \
   -e "HOST=127.0.0.1" \
   -e "PORT=3080" \
   -e "CONFIG_PATH=/app/librechat.yaml" \
+  -e "APP_TITLE=Satria AI" \
   -e "CUSTOM_FOOTER=Satria AI — Belum punya API Key atau butuh tambahan saldo kredit? Kunjungi [Pusat Transaksi & Billing](https://satria.supd2.net/billing)" \
   -v "$YAML_FILE:/app/librechat.yaml:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/logo.svg:/app/client/dist/assets/logo.svg:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/favicon-32x32.png:/app/client/dist/assets/favicon-32x32.png:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/favicon-16x16.png:/app/client/dist/assets/favicon-16x16.png:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/apple-touch-icon-180x180.png:/app/client/dist/assets/apple-touch-icon-180x180.png:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/icon-192x192.png:/app/client/dist/assets/icon-192x192.png:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/satria-brand.svg:/app/client/dist/assets/satria-brand.svg:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/satria-riset.svg:/app/client/dist/assets/satria-riset.svg:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/satria-naskah.svg:/app/client/dist/assets/satria-naskah.svg:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/satria-audit.svg:/app/client/dist/assets/satria-audit.svg:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/satria-build.svg:/app/client/dist/assets/satria-build.svg:ro" \
+  -v "$REPO_ROOT/services/librechat/custom-assets/ula-loket.svg:/app/client/dist/assets/ula-loket.svg:ro" \
   -v "$REPO_ROOT/storage/librechat/images:/app/client/public/images" \
   -v "$REPO_ROOT/storage/librechat/uploads:/app/uploads" \
   -v "$REPO_ROOT/logs/librechat:/app/api/logs" \

@@ -97,7 +97,9 @@
       "path": "servers/orchestrator",
       "log": "logs/mcp-orchestrator-server.log",
       "expected_tools": 5,
-      "depends_on": ["decision"],
+      "depends_on": [
+        "decision"
+      ],
       "start_order": 50,
       "description": "Multi-server task execution with retry and fallback (fail-fast)"
     },
@@ -105,13 +107,27 @@
       "id": "office",
       "service": "mcp-office-server",
       "port": 8017,
+      "bind_host": "127.0.0.1",
       "module": "servers.office.main",
       "path": "servers/office",
       "log": "logs/mcp-office-server.log",
-      "expected_tools": 17,
+      "expected_tools": 18,
       "depends_on": [],
       "start_order": 30,
       "description": "Office administration primitives (DOCX/XLSX/PDF) and Bangda Naskah Dinas cascade generator"
+    },
+    {
+      "id": "ula",
+      "service": "mcp-ula-server",
+      "port": 8018,
+      "bind_host": "127.0.0.1",
+      "module": "servers.ula.main",
+      "path": "servers/ula",
+      "log": "logs/mcp-ula-server.log",
+      "expected_tools": 9,
+      "depends_on": [],
+      "start_order": 35,
+      "description": "ULA SOP & non-SRIKANDI intake, SLA tracker, pre-check, and daily recap server"
     }
   ]
 }

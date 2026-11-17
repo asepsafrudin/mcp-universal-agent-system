@@ -35,13 +35,14 @@ Type=simple
 User=aseps
 Group=aseps
 WorkingDirectory={root}
-ExecStart={python} -m uvicorn {module}:app --host 0.0.0.0 --port {port}
+ExecStart={python} -m uvicorn {module}:app --host {host} --port {port}
 # Fail loudly if the port never binds or the app dies on import: systemd would
 # otherwise report `active (running)` for a server that is not serving.
 ExecStartPost={python} {root}/scripts/ops/mcp_health_gate.py {id}
 Restart=always
 RestartSec={restart_sec}
 TimeoutStartSec={start_timeout}
+TimeoutStopSec=5
 Environment=PYTHONPATH={root}
 Environment=PYTHONUNBUFFERED=1
 # Ambient env is not authoritative for this project (see config/env/); load the
@@ -78,7 +79,7 @@ def _env_files_block(root: str) -> str:
     env_dir = Path(root) / "config" / "env"
     domains = [
         "core", "ai", "integrations", "messaging", "workspace",
-        "cloud", "openhands", "remote-access",
+        "cloud", "openhands", "remote-access", "office",
     ]
     lines: List[str] = []
     for domain in domains:
@@ -97,6 +98,7 @@ def render_unit(spec: Dict[str, Any], manifest: Dict[str, Any], root: str) -> st
         description=f"{spec.get('description', spec['id'])} (modular MCP server, port {spec['port']})",
         root=root,
         module=spec["module"],
+        host=spec.get("bind_host", "0.0.0.0"),
         port=spec["port"],
         id=spec["id"],
         python=manifest.get("venv_python", sys.executable),
