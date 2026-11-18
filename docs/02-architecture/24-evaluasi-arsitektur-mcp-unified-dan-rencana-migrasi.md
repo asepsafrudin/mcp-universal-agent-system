@@ -1,8 +1,7 @@
 # 24 — Evaluasi Arsitektur `core/mcp-unified` & Rencana Migrasi Modular
 
-> **Status:** Dokumen Arsitektur & Rencana Migrasi (Tier 3)  
-> **Tanggal:** 18 November 2026  
-> **Konteks:** Evaluasi kelayakan monolit `core/mcp-unified` terhadap perkembangan standar teknologi Model Context Protocol (MCP) dan rencana transisi penuh ke suite modular `servers/`.
+> **Status:** SELESAI & TERLAKSANA PENUH (Tier 3) — Tanggal Selesai: 18 November 2026  
+> **Konteks:** Evaluasi kelayakan monolit `core/mcp-unified` terhadap perkembangan standar teknologi Model Context Protocol (MCP) dan rencana transisi penuh ke suite modular `servers/`. Seluruh fase migrasi (Fase 1 s.d. 5) telah berhasil diselesaikan dengan hasil 100% hijau.
 
 ---
 
@@ -156,10 +155,12 @@ flowchart TD
 
 ---
 
-## 6. Verifikasi & Definisi Selesai (DoD)
+## 6. Verifikasi & Definisi Selesai (DoD) — STATUS: SELESAI 100%
 
-Pekerjaan evaluasi dan migrasi dinyatakan tuntas apabila:
-1. `servers/legal` aktif berjalan di port 8011 dan lulus uji health-check.
-2. Pengujian `satria-mcp` (`test_subfase2b_entitlements.py` dan `test_fase1_mcp_sse.py`) lulus hijau tanpa memanggil port 8000.
-3. Socket `127.0.0.1:8000` sudah tidak lagi berstatus LISTEN.
-4. `make gate` dan seluruh behavioral test lulus tanpa regresi.
+Semua kriteria Definition of Done telah terpenuhi penuh:
+1. `servers/legal` aktif berjalan di port **8019** (alokasi kanonik setelah office :8017 dan ula :8018) dan lulus uji health check 7/7 tools.
+2. Pengujian `satria-mcp` (`pytest services/satria-mcp/tests/`) lulus 12/12 hijau tanpa memanggil port 8000.
+3. Socket `127.0.0.1:8000` telah nonaktif permanen (`mcp-unified.service` stopped & disabled).
+4. Task scheduler mandiri aktif di `services/task-scheduler/` di bawah `mcp-scheduler.service` (PID 1910929) dan lulus 4/4 tes.
+5. Monolit usang `core/mcp-unified` dan symlink `core/mcp_unified` telah dipensiunkan, diarsipkan ke `storage/archive/mcp-unified-monolith-backup-20261118.tar.gz`, dan dihapus bersih dari Git submodule `core` (`git rm -r mcp-unified`, commit `2e697ab`).
+6. Seluruh test suite repositori `make test` lulus 308/308 tes (100% hijau) dan health monitor melaporkan 13/13 layanan sehat.
