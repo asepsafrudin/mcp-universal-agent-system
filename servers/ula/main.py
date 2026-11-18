@@ -157,13 +157,21 @@ _ALLOWED_OPERATOR_EMAILS = {
 
 
 def _is_authorized_ula_user(email: Optional[str]) -> bool:
-    """Periksa apakah email diizinkan mengakses perkakas ULA."""
+    """Periksa apakah email diizinkan mengakses perkakas ULA (DB RBAC + fallback whitelist)."""
     if not email or email.strip().startswith("{{"):
         return True
     email_clean = email.strip().lower()
     allowed_env = os.environ.get("ULA_ALLOWED_EMAILS", "")
     allowed = {e.strip().lower() for e in allowed_env.split(",") if e.strip()} if allowed_env else _ALLOWED_OPERATOR_EMAILS
-    return email_clean in allowed
+    if email_clean in allowed:
+        return True
+    try:
+        from servers.identity_rbac import resolve_unified_profile
+
+        profile = resolve_unified_profile(email=email_clean)
+        return profile.has_capability("ula_read_unit")
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _verify_user_access(email: Optional[str]) -> None:

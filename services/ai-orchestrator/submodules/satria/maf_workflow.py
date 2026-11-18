@@ -20,7 +20,7 @@ from mcp_tools import (
     save_ltm_memory,
     set_kb_query_context,
 )
-from rbac import USER_SEGMENTS, get_persona_for_user
+from rbac import USER_SEGMENTS, get_persona_for_user, get_unified_profile
 from shared.llm_provider import get_llm
 from shared.maf_harness import (
     AIMessage,
@@ -202,7 +202,13 @@ async def satria_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, Any
             "berjalan", "service", "laporan sistem", "cek backend",
         ]
         if any(kw in last_message for kw in status_keywords):
-            if user_segment == "superadmin":
+            is_admin = user_segment == "superadmin"
+            if not is_admin:
+                try:
+                    is_admin = get_unified_profile(effective_user_id).has_capability("admin_system")
+                except Exception:
+                    is_admin = False
+            if is_admin:
                 print("[Satria/Agent] Pre-fetching backend status for superadmin...")
                 is_status_query = True
                 status_data = get_backend_status.invoke({})

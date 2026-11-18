@@ -54,6 +54,12 @@ def load_from_postgres():
 def reload_rbac_data():
     """TASK-053: Hot-reload segments. Prioritas: PostgreSQL → rbac_contacts.json."""
     global USER_SEGMENTS
+    try:
+        from servers.identity_rbac import clear_profile_cache
+
+        clear_profile_cache()
+    except Exception:
+        pass
     pg_data = load_from_postgres()
     if pg_data:
         USER_SEGMENTS.update(pg_data)
@@ -150,6 +156,13 @@ SEGMENT_PERSONAS = {
     )
 }
 
+def get_unified_profile(user_id: str):
+    """Resolve profil RBAC & unit kerja terpadu dari identitas WhatsApp."""
+    from servers.identity_rbac import resolve_unified_profile
+
+    return resolve_unified_profile(whatsapp_id=user_id)
+
+
 def get_persona_for_user(user_id: str, platform: str, sender_name: str = None) -> str:
     """
     Mengembalikan system prompt (persona) berdasarkan user_id.
@@ -177,5 +190,14 @@ def get_persona_for_user(user_id: str, platform: str, sender_name: str = None) -
              platform_context += f" (Nama profil WhatsApp: {sender_name})"
     elif sender_name:
         platform_context += f"\nAnda sedang berbicara dengan: {sender_name}."
-        
+
+    try:
+        profile = get_unified_profile(user_id)
+        if profile.resolved_from == "postgres" and profile.unit_code != "EXTERNAL":
+            platform_context += (
+                f"\nProfil Organisasi: Unit {profile.unit_code} | Peran {profile.functional_role.value}"
+            )
+    except Exception:
+        pass
+
     return base_persona + platform_context
