@@ -48,6 +48,11 @@ NAMESPACE_MAP: Dict[str, str] = {
     "legal_analyst":        "puu:legal:analyst",          # alias
     "legal_ahli":           "puu:legal:analyst",          # alias
 
+    # ── Domain Komunitas GHS (Hasanah Bot — Terisolasi dari PUU) ────────────
+    "hasanah":              "ghs:komunitas:hasanah",
+    "hasanah_bot":          "ghs:komunitas:hasanah",      # alias
+    "ghs":                  "ghs:komunitas:hasanah",      # alias
+
     # ── Shared Namespaces (multi-agen read-only) ─────────────────────────────
     # Digunakan untuk pengetahuan lintas domain yang tidak sensitif.
     # Agen individual TIDAK BOLEH write ke shared_*, hanya orchestrator.

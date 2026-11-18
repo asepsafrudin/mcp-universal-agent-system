@@ -1,0 +1,203 @@
+"""
+Toolset & Role-Based Gating untuk Sub-Modul Satria Bot.
+Mengelola akses perkakas regulasi, doktrin hukum, naskah dinas, perkantoran, dan superadmin.
+"""
+
+import asyncio
+import datetime
+import sys
+from langchain_core.tools import tool
+from mcp_bridge import get_dynamic_mcp_tools
+from mcp_tools import (
+    search_mcp_knowledge,
+    list_synced_contacts,
+    save_ltm_memory,
+    search_ltm_memory,
+    search_whatsapp_memory,
+    get_group_members,
+    find_contact_by_name,
+    search_web,
+    summarize_url,
+    search_social_media,
+    get_recent_messages,
+    sync_contacts,
+    get_backend_status,
+    extract_durable_memory,
+    list_durable_memory,
+    ingest_knowledge,
+    list_knowledge_namespaces,
+    re_embed_null_memories,
+    sync_ghs_document,
+    get_ghs_dues,
+    update_ghs_dues,
+    get_ronda_schedule,
+    update_ghs_ronda,
+    get_ghs_announcements,
+    add_ghs_announcement,
+    get_meeting_agenda,
+    get_disposisi_status,
+    manage_family_reminders,
+    get_family_location,
+    sync_supabase_to_ghs,
+    search_ghs_rules,
+    search_regulation_sql,
+    generate_docx_from_response,
+    send_email_via_mcp,
+)
+from submodules.hasanah.prompts import detect_ghs_rules_keywords
+from .prompts import (
+    detect_regulation_keywords,
+    detect_memory_keywords,
+    detect_knowledge_keywords,
+    detect_kantor_keywords,
+    detect_keluarga_keywords,
+    detect_contact_keywords,
+    detect_document_keywords,
+    detect_email_keywords,
+)
+
+try:
+    from mcp_tools import legal_evaluate_doctrine_tool, legal_analyze_dependencies_tool
+except ImportError:
+    try:
+        _mcp_tools_path = "/home/aseps/MCP/core/mcp-unified"
+        if _mcp_tools_path not in sys.path:
+            sys.path.insert(0, _mcp_tools_path)
+        from tools.legal_tools import legal_evaluate_doctrine, legal_analyze_dependencies
+        from langchain_core.tools import tool as _lc_tool
+
+        @_lc_tool
+        def legal_evaluate_doctrine_tool(
+            regulation_title: str, regulation_text: str, regulation_type: str = "perda"
+        ) -> str:
+            """Evaluasi produk hukum (Perda/Permen/Inpres/SK) berdasarkan 6 Dimensi BPHN Kemenkumham."""
+            loop = asyncio.new_event_loop()
+            try:
+                result = loop.run_until_complete(
+                    legal_evaluate_doctrine(
+                        regulation_title=regulation_title,
+                        regulation_text=regulation_text,
+                        regulation_type=regulation_type,
+                    )
+                )
+                return str(result) if isinstance(result, dict) else result
+            finally:
+                loop.close()
+
+        @_lc_tool
+        def legal_analyze_dependencies_tool(
+            regulation_id: str = "", regulation_title: str = ""
+        ) -> str:
+            """Peta hierarki dependensi regulasi: cari peraturan dasar hukum, turunan, dan yang terdampak."""
+            result = legal_analyze_dependencies(
+                regulation_id=regulation_id, regulation_title=regulation_title
+            )
+            return str(result) if isinstance(result, dict) else result
+
+    except Exception as _le:
+        print(f"[Satria/LegalTools] ⚠️ Gagal import legal tools (non-fatal): {_le}")
+        legal_evaluate_doctrine_tool = None
+        legal_analyze_dependencies_tool = None
+
+
+@tool
+def get_current_time() -> str:
+    """Mendapatkan informasi jam, tanggal, dan waktu saat ini secara real-time."""
+    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def get_satria_tools(user_segment: str, last_user_msg: str) -> tuple[list, dict]:
+    """
+    Menyusun daftar perkakas untuk sesi Satria Bot sesuai user_segment dan kata kunci.
+    Mengembalikan (tools_list, flags_dict).
+    """
+    keyword_detected = detect_regulation_keywords(last_user_msg)
+    ghs_rules_detected = False
+    memory_detected = False
+    knowledge_detected = False
+    kantor_detected = False
+    keluarga_detected = False
+    contact_detected = False
+
+    if user_segment == "superadmin":
+        ghs_rules_detected = detect_ghs_rules_keywords(last_user_msg)
+        knowledge_detected = detect_knowledge_keywords(last_user_msg)
+        keluarga_detected = detect_keluarga_keywords(last_user_msg)
+        contact_detected = detect_contact_keywords(last_user_msg)
+    if user_segment in ["superadmin", "kantor"]:
+        memory_detected = detect_memory_keywords(last_user_msg)
+        kantor_detected = detect_kantor_keywords(last_user_msg)
+
+    document_detected = detect_document_keywords(last_user_msg)
+    email_detected = detect_email_keywords(last_user_msg)
+
+    tools = [get_current_time, search_web, summarize_url, search_social_media, get_backend_status]
+
+    try:
+        dynamic_tools = get_dynamic_mcp_tools(user_segment=user_segment)
+        tools.extend(dynamic_tools)
+        print(f"[Satria/Agent] Loaded {len(dynamic_tools)} dynamic MCP tools for segment='{user_segment}'.")
+    except Exception as e:
+        print(f"[Satria/Agent] Error loading dynamic tools: {e}")
+
+    if user_segment == "superadmin":
+        if contact_detected:
+            tools.extend([sync_contacts, list_synced_contacts, get_group_members, find_contact_by_name, get_recent_messages])
+        if memory_detected:
+            tools.extend([save_ltm_memory, search_ltm_memory, extract_durable_memory, list_durable_memory, search_whatsapp_memory])
+        if knowledge_detected:
+            tools.extend([ingest_knowledge, list_knowledge_namespaces, re_embed_null_memories])
+        if kantor_detected:
+            tools.extend([get_meeting_agenda, get_disposisi_status])
+        if keluarga_detected:
+            tools.extend([manage_family_reminders, get_family_location])
+        if keyword_detected:
+            tools.extend([search_regulation_sql, search_mcp_knowledge])
+            if legal_evaluate_doctrine_tool:
+                tools.append(legal_evaluate_doctrine_tool)
+            if legal_analyze_dependencies_tool:
+                tools.append(legal_analyze_dependencies_tool)
+        if ghs_rules_detected:
+            tools.extend([
+                sync_ghs_document, get_ghs_dues, update_ghs_dues, get_ronda_schedule, update_ghs_ronda,
+                get_ghs_announcements, add_ghs_announcement, sync_supabase_to_ghs, search_ghs_rules,
+            ])
+        if document_detected:
+            tools.append(generate_docx_from_response)
+        if email_detected:
+            tools.append(send_email_via_mcp)
+    elif user_segment == "kantor":
+        tools.extend([find_contact_by_name, get_recent_messages, get_meeting_agenda, get_disposisi_status])
+        if memory_detected:
+            tools.extend([search_ltm_memory, list_durable_memory, search_whatsapp_memory])
+        if keyword_detected:
+            tools.extend([search_regulation_sql, search_mcp_knowledge])
+            if legal_evaluate_doctrine_tool:
+                tools.append(legal_evaluate_doctrine_tool)
+            if legal_analyze_dependencies_tool:
+                tools.append(legal_analyze_dependencies_tool)
+        if document_detected:
+            tools.append(generate_docx_from_response)
+        if email_detected:
+            tools.append(send_email_via_mcp)
+    elif user_segment == "keluarga":
+        tools.extend([
+            search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,
+            manage_family_reminders, get_family_location,
+        ])
+
+    if keyword_detected and search_mcp_knowledge not in tools:
+        tools.append(search_mcp_knowledge)
+
+    flags = {
+        "keyword_detected": keyword_detected,
+        "ghs_rules_detected": ghs_rules_detected,
+        "memory_detected": memory_detected,
+        "knowledge_detected": knowledge_detected,
+        "kantor_detected": kantor_detected,
+        "keluarga_detected": keluarga_detected,
+        "contact_detected": contact_detected,
+        "document_detected": document_detected,
+        "email_detected": email_detected,
+    }
+    return tools, flags

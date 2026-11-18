@@ -102,6 +102,8 @@ class ChatRequest(BaseModel):
     document_mimetype: Optional[str] = None
 
 from graph import run_orchestrator, generate_briefing
+from submodules.hasanah.router import is_hasanah_context, handle_hasanah_request
+from submodules.satria.router import handle_satria_request
 
 # QUICK WIN #1: Import document intelligence pipeline
 # Mengekstrak teks PDF/DOCX/XLSX dari media_path sebelum dikirim ke LangGraph.
@@ -123,24 +125,20 @@ class ExtractRequest(BaseModel):
     dry_run: bool = False
 
 
-async def _run_orchestrator_for_request(req: ChatRequest) -> str:
+async def _run_orchestrator_for_request(req: ChatRequest, forced_submodule: Optional[str] = None) -> str:
     """
-    TASK-120 & TASK-130: Helper bersama untuk menjalankan LangGraph atau Legal Ahli Madya Handler.
-    Digunakan oleh process_ai_task (async background) maupun process_ai_task_sync.
+    Thin Ingress Dispatcher (Arsitektur Sub-Modul v2):
+    1. Menjalankan Document Intelligence (bila ada media_path).
+    2. Menentukan konteks domain secara deterministik dan mendelegasikan ke:
+       - submodules.hasanah (Warga & Keamanan Perumahan GHS)
+       - submodules.satria  (Kedinasan Ditjen Bina Bangda Kemendagri & Umum)
     """
     print(f"[{req.platform.upper()}] Processing message from {req.user_id}: {_sanitize_message(req.message)} (media_path={req.media_path})")
-    history_len = len(req.history) if req.history else 0  # Logging sanitized below if needed
+    history_len = len(req.history) if req.history else 0
     print(f"[{req.platform.upper()}] TASK-047: history length = {history_len} turns")
 
-    # =========================================================================
-    # QUICK WIN #1: Document Intelligence — Ekstrak teks dari lampiran
-    # Jika media_path ada, baca file dan injeksikan konten ke dalam pesan
-    # user SEBELUM dikirim ke LangGraph. Ini membuka kemampuan bot untuk
-    # membaca, merangkum, dan menganalisis dokumen PDF/DOCX/XLSX secara langsung.
-    # =========================================================================
     if req.media_path:
         try:
-            # Enforce document size limit using MAX_DOC_SIZE
             file_size = os.path.getsize(req.media_path)
             if file_size > MAX_DOC_SIZE:
                 print(f"[DocIntel] ⚠️ File size {file_size // (1024 * 1024)} MB exceeds {MAX_DOC_SIZE // (1024 * 1024)} MB limit, skipping enrichment.")
@@ -149,199 +147,28 @@ async def _run_orchestrator_for_request(req: ChatRequest) -> str:
                 req = req.copy(update={"message": enriched_msg})
         except Exception as doc_err:
             print(f"[DocIntel] ⚠️ Error during document enrichment (non-fatal): {doc_err}")
-            # Non-fatal: continue with original message if extraction fails
 
-    # HasanahBot GHS Dispatcher (Pemisahan Domain Mutlak & Zero-Leakage ke Port 8088)
-    if req.platform.lower() == "whatsapp":
-        sender_phone = req.sender_id or req.user_id
-        is_group = bool((req.group_name and req.group_name.strip()) or req.user_id.endswith("@g.us"))
-        text_lower = req.message.lower().strip()
-        grp_lower = (req.group_name or "").lower()
-
-        is_ghs_group = any(k in grp_lower for k in ["griya hasanah", "ghs", "sukaasih"])
-        is_hasanah_cmd = any(k in text_lower for k in ["!hasanah", "@hasanah", "hasanahbot", "!hasanahbot", "!ghs"])
-        is_ghs_passthrough = any(text_lower.startswith(p) for p in [
-            "!hadir", "!alpha", "!tamu", "!patroli", "!mutasi", "!pindah", "!izin"
-        ])
-        is_ghs_private_cmd = any(text_lower.startswith(p) for p in [
-            "klaim ", "berhenti", "ghs ", "!tahan ", "!buka ", "setuju aud-", "tolak aud-", "jawab aud-"
-        ])
-
-        if is_hasanah_cmd or (is_group and (is_ghs_group or is_ghs_passthrough)) or (not is_group and is_ghs_private_cmd):
-            print(f"[DISPATCHER] 🏡 Routing GHS/HasanahBot message from {sender_phone} to GHS Backend Port 8088")
-            try:
-                clean_phone = sender_phone.replace("@c.us", "").replace("@s.whatsapp.net", "").replace("+", "").strip()
-                payload_ghs = {
-                    "sender": clean_phone,
-                    "is_group": is_group,
-                    "group_id": req.user_id if is_group else None,
-                    "group_name": req.group_name,
-                    "text": req.message,
-                    "image_url": req.media_path,
-                    "caption": req.message
-                }
-                async with httpx.AsyncClient(timeout=10.0) as client:
-                    resp_ghs = await client.post("http://127.0.0.1:8088/api/satria/webhook/incoming", json=payload_ghs)
-                    if resp_ghs.status_code == 200:
-                        ghs_data = resp_ghs.json()
-                        reply = ghs_data.get("reply") or ghs_data.get("message")
-                        if reply:
-                            return reply
-                        if ghs_data.get("action") == "IGNORED":
-                            return ""
-            except Exception as ghs_err:
-                print(f"[DISPATCHER] ⚠️ Gagal membelokkan pesan ke Backend GHS Port 8088: {ghs_err}")
-
-    # Dual-Persona Routing: Private Chat Whitelist (SATRIA) vs Group Chat / General (Groq)
-    if req.platform.lower() == "whatsapp":
-        sender_phone = req.sender_id or req.user_id
-        # Hanya grup jika ada nama grup atau ID berakhiran @g.us
-        is_group = bool((req.group_name and req.group_name.strip()) or req.user_id.endswith("@g.us"))
-        text_lower = req.message.lower().strip()
-        is_explicit_satria = any(p in text_lower for p in ["!satria", "@satria", "tanya satria", "satria:", "!telaah", "!kaji", "telaah:", "kaji:", "!whitelist", "/whitelist", "!wl", "/wl"])
-        is_explicit_groq = any(text_lower.startswith(p) or p in text_lower for p in ["!ai", "@groq", "groq", "!groq"])
-
-        # 1. KASUS CHAT PRIBADI (Private 1-on-1):
-        if not is_group:
-            try:
-                from integrations.whatsapp.whitelist_guard import get_whitelist_user, is_admin_user
-                from integrations.whatsapp.pdf_archive_concierge import (
-                    is_pdf_archive_intent,
-                    intent_pdf_archive_request,
-                )
-                user = get_whitelist_user(sender_phone)
-                is_admin = is_admin_user(sender_phone)
-
-                # TASK-301: Prioritaskan SATRIA Archive Concierge (Preview PDF Sumber) bagi Admin maupun Non-Admin
-                if not req.media_path and is_pdf_archive_intent(sender_phone, req.message):
-                    print(f"[SATRIA_ARCHIVE_CONCIERGE] 📄 Routing PDF archive request from {sender_phone}")
-                    return await intent_pdf_archive_request(
-                        sender_phone=sender_phone,
-                        message_text=req.message,
-                        sender_name=(user.get("full_name") if user else req.sender_name),
-                    )
-
-                from integrations.whatsapp.legal_madya_handler import legal_madya_handler
-                
-                if user or is_admin:
-                    # Pejabat Ditjen Bangda di chat pribadi default selalu SATRIA, kecuali minta eksplisit !groq
-                    if is_explicit_groq and not is_explicit_satria and not req.media_path:
-                        print(f"[ROUTER] 🤖 Pejabat Whitelist {user['full_name'] if user else 'Admin'} meminta Groq General Assistant di chat pribadi")
-                        # Lanjutkan ke run_orchestrator di bawah
-                    else:
-                        u_name = user['full_name'] if user else "Super Admin"
-                        u_role = user['role'] if user else "SUPER_ADMIN"
-                        print(f"[LEGAL_MADYA_ROUTER] 🏛️ Routing WhatsApp private chat from {u_name} ({u_role}) to SATRIA")
-                        return await legal_madya_handler.handle_incoming_message(
-                            sender_phone=sender_phone,
-                            message_text=req.message,
-                            media_path=req.media_path,
-                            recipient_jid=req.user_id
-                        )
-                else:
-                    # =========================================================
-                    # ONBOARDING PROAKTIF & VERIFIKASI MANDIRI PEGAWAI BANGDA
-                    # =========================================================
-                    from integrations.whatsapp.onboarding_manager import (
-                        extract_nip_from_text,
-                        verify_and_provision,
-                        format_proactive_invitation,
-                        stash_pending_query,
-                        pop_pending_query
-                    )
-
-                    # TASK-273 Fase 2: onboarding terpandu (NIP -> nama) + handoff web
-                    if os.getenv("SATRIA_ACCESS_V2", "0") == "1":
-                        from integrations.whatsapp.onboarding_manager import (
-                            handle_onboarding_message,
-                        )
-                        handled, reply = await handle_onboarding_message(
-                            sender_phone, req.sender_name, req.message
-                        )
-                        if handled:
-                            return reply
-
-                    nip_candidate = extract_nip_from_text(req.message)
-                    is_registration_attempt = bool(
-                        nip_candidate or
-                        any(p in text_lower for p in ["daftar", "registrasi", "verifikasi", "nip", "#"])
-                    )
-
-                    # Kasus A: Pengguna mengirimkan NIP atau format registrasi
-                    if is_registration_attempt:
-                        print(f"[ONBOARDING] 🔍 Registration attempt from {sender_phone} ({req.sender_name})")
-                        is_ok, reply_msg, emp_data = verify_and_provision(
-                            sender_phone=sender_phone,
-                            sender_name=req.sender_name,
-                            message_text=req.message
-                        )
-                        if is_ok and emp_data:
-                            print(f"[ONBOARDING] ✅ Self-service whitelist success for {emp_data['nama']} ({emp_data['nip']})")
-                            # Cek apakah ada pertanyaan awal yang sempat tertunda
-                            stashed_q = pop_pending_query(sender_phone)
-                            if stashed_q:
-                                print(f"[ONBOARDING] 🚀 Resuming pending query for newly whitelisted user: {stashed_q}")
-                                satria_ans = await legal_madya_handler.handle_incoming_message(
-                                    sender_phone=sender_phone,
-                                    message_text=stashed_q,
-                                    media_path=req.media_path,
-                                    recipient_jid=req.user_id
-                                )
-                                return f"{reply_msg}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\n📌 *Jawaban atas Pertanyaan Anda Sebelumnya:*\n\n{satria_ans}"
-                            return reply_msg
-                        else:
-                            print(f"[ONBOARDING] ❌ Registration failed for {sender_phone}: {reply_msg}")
-                            return reply_msg
-
-                    # Kasus B: Interaksi Pertama / Chat Bebas dari pengguna belum terdaftar
-                    # Simpan pesan asli sebagai pending query agar siap dieksekusi setelah verifikasi NIP
-                    print(f"[ONBOARDING] 📌 Stashing pending query and sending proactive invitation to {sender_phone}")
-                    stash_pending_query(sender_phone, req.message)
-                    return format_proactive_invitation(sender_phone, req.sender_name)
-            except Exception as e:
-                print(f"[LEGAL_MADYA_ROUTER] ℹ️ Fallback to standard orchestrator: {e}")
-
-        # 2. KASUS CHAT GRUP (Group Chat - Warga / Komunitas / RT):
-        else:
-            try:
-                from integrations.whatsapp.whitelist_guard import get_whitelist_user, is_admin_user
-                from integrations.whatsapp.legal_madya_handler import legal_madya_handler
-                user = get_whitelist_user(sender_phone)
-                is_admin = is_admin_user(sender_phone)
-                
-                # Di dalam grup, SATRIA HANYA aktif jika dipanggil eksplisit (!satria / @satria / ada draf lampiran hukum / !whitelist)
-                if is_explicit_satria or req.media_path:
-                    if user or is_admin:
-                        u_name = user['full_name'] if user else "Super Admin"
-                        print(f"[LEGAL_MADYA_ROUTER] 🏛️ Explicit SATRIA invoked in group '{req.group_name}' by {u_name}")
-                        return await legal_madya_handler.handle_incoming_message(
-                            sender_phone=sender_phone,
-                            message_text=req.message,
-                            media_path=req.media_path,
-                            recipient_jid=req.user_id
-                        )
-                    else:
-                        return "⚠️ Fitur *SATRIA Ahli Madya* di grup ini hanya dapat dipicu oleh Pejabat Ditjen Bangda terdaftar."
-                
-                # Selain itu (panggilan 'Groq', '@groq', '!ai', atau tanya umum), layani sebagai Groq General Engine!
-                print(f"[GROUP_ROUTER] 🤖 Routing group message from {req.sender_name or sender_phone} in '{req.group_name}' to Groq Engine")
-            except Exception as e:
-                print(f"[GROUP_ROUTER] Error handling group router: {e}")
+    route_to_hasanah = (
+        forced_submodule == "hasanah"
+        or (
+            forced_submodule != "satria"
+            and is_hasanah_context(
+                user_id=req.user_id,
+                sender_id=req.sender_id,
+                group_name=req.group_name,
+                message=req.message,
+                platform=req.platform,
+            )
+        )
+    )
 
     try:
-        response_text = await asyncio.wait_for(
-            run_orchestrator(
-                req.user_id,
-                req.platform,
-                req.message,
-                sender_id=req.sender_id,
-                sender_name=req.sender_name,
-                group_name=req.group_name,
-                history=req.history,  # TASK-047: pass history dari whatsapp-bot-ai memory
-                conversation_id=req.request_id,  # TASK-050: request_id sebagai conversation_id
-            ),
-            timeout=ORCHESTRATOR_TIMEOUT_SEC,
-        )
+        if route_to_hasanah:
+            response_text = await handle_hasanah_request(req, timeout_sec=ORCHESTRATOR_TIMEOUT_SEC)
+            if response_text == "":
+                return ""
+        else:
+            response_text = await handle_satria_request(req, timeout_sec=ORCHESTRATOR_TIMEOUT_SEC)
     except asyncio.TimeoutError:
         print(f"[{req.platform.upper()}] ⏱️ Orchestrator TIMEOUT {ORCHESTRATOR_TIMEOUT_SEC}s (request_id={req.request_id})")
         response_text = "⚠️ Maaf, permintaan Anda memakan waktu terlalu lama. Coba lagi dengan pertanyaan yang lebih singkat."
@@ -360,18 +187,21 @@ async def _run_orchestrator_for_request(req: ChatRequest) -> str:
 HEAVY_MEDIA_SEMAPHORE = asyncio.Semaphore(3)
 
 
-async def process_ai_task(req: ChatRequest):
+async def process_ai_task(req: ChatRequest, forced_submodule: Optional[str] = None):
     """
     Background task: LangGraph Orchestrator
     This acts as the main kitchen/brain for processing requests asynchronously.
     """
     try:
-        print(f"[MAIN/BG] 🚀 Starting process_ai_task for {req.platform}/{req.user_id} (req_id={req.request_id})")
+        print(f"[MAIN/BG] 🚀 Starting process_ai_task for {req.platform}/{req.user_id} (req_id={req.request_id}, submodule={forced_submodule or 'auto'})")
         if req.media_path:
             async with HEAVY_MEDIA_SEMAPHORE:
-                response_text = await _run_orchestrator_for_request(req)
+                response_text = await _run_orchestrator_for_request(req, forced_submodule=forced_submodule)
         else:
-            response_text = await _run_orchestrator_for_request(req)
+            response_text = await _run_orchestrator_for_request(req, forced_submodule=forced_submodule)
+        if response_text == "":
+            print(f"[MAIN/BG] ⏭️ Skipping webhook delivery (IGNORED empty response) for {req.user_id}")
+            return
         # Send back to Client (dengan retry)
         await _deliver_response_with_retry(req, response_text)
         print(f"[MAIN/BG] ✅ Finished process_ai_task for {req.platform}/{req.user_id} (req_id={req.request_id})")
@@ -381,12 +211,12 @@ async def process_ai_task(req: ChatRequest):
         traceback.print_exc()
 
 
-async def process_ai_task_sync(req: ChatRequest) -> str:
+async def process_ai_task_sync(req: ChatRequest, forced_submodule: Optional[str] = None) -> str:
     """
     TASK-120: Synchronous variant for IDE/agent callers.
     Runs LangGraph and returns the response text directly WITHOUT webhook delivery.
     """
-    return await _run_orchestrator_for_request(req)
+    return await _run_orchestrator_for_request(req, forced_submodule=forced_submodule)
 
 
 def _extract_generated_document_attachment(response_text: str) -> tuple[str, Optional[str], Optional[str], Optional[str]]:
@@ -545,6 +375,51 @@ async def chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = Header(No
         "request_id": req.request_id,
     }
 
+
+@app.post("/api/v1/satria/chat")
+async def satria_chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
+    """Endpoint terdedikasi untuk Sub-Modul Satria Bot (Kedinasan Ditjen Bina Bangda)."""
+    if x_webhook_secret != _webhook_secret():
+        raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
+    if not req.request_id:
+        req.request_id = str(uuid.uuid4())
+    asyncio.create_task(process_ai_task(req, forced_submodule="satria"))
+    return {"status": "queued", "submodule": "satria", "message": "Pesan diterima oleh Sub-Modul Satria."}
+
+
+@app.post("/api/v1/satria/chat/sync")
+async def satria_chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
+    """Endpoint sinkron terdedikasi untuk Sub-Modul Satria Bot."""
+    if x_webhook_secret != _webhook_secret():
+        raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
+    if not req.request_id:
+        req.request_id = str(uuid.uuid4())
+    response_text = await process_ai_task_sync(req, forced_submodule="satria")
+    return {"status": "ok", "submodule": "satria", "message": response_text, "request_id": req.request_id}
+
+
+@app.post("/api/v1/hasanah/chat")
+async def hasanah_chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
+    """Endpoint terdedikasi untuk Sub-Modul Hasanah Bot (Perumahan Griya Hasanah Sukaasih)."""
+    if x_webhook_secret != _webhook_secret():
+        raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
+    if not req.request_id:
+        req.request_id = str(uuid.uuid4())
+    asyncio.create_task(process_ai_task(req, forced_submodule="hasanah"))
+    return {"status": "queued", "submodule": "hasanah", "message": "Pesan diterima oleh Sub-Modul Hasanah."}
+
+
+@app.post("/api/v1/hasanah/chat/sync")
+async def hasanah_chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
+    """Endpoint sinkron terdedikasi untuk Sub-Modul Hasanah Bot."""
+    if x_webhook_secret != _webhook_secret():
+        raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
+    if not req.request_id:
+        req.request_id = str(uuid.uuid4())
+    response_text = await process_ai_task_sync(req, forced_submodule="hasanah")
+    return {"status": "ok", "submodule": "hasanah", "message": response_text, "request_id": req.request_id}
+
+
 @app.get("/health")
 async def health_check():
     """PATCH STABILITAS P1: deep health check.
@@ -564,7 +439,12 @@ async def health_check():
         "webhook_secret_set": bool(_webhook_secret()),
     }
     healthy = all(checks.values())
-    payload = {"status": "ok" if healthy else "degraded", "service": "Unified AI Orchestrator", "checks": checks}
+    payload = {
+        "status": "ok" if healthy else "degraded",
+        "service": "Unified AI Orchestrator",
+        "submodules": ["satria", "hasanah"],
+        "checks": checks,
+    }
     if MCP_INIT_ERROR:
         payload["mcp_init_error"] = MCP_INIT_ERROR
     return JSONResponse(status_code=200 if healthy else 503, content=payload)

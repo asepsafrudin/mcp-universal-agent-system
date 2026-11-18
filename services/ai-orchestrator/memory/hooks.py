@@ -49,6 +49,8 @@ DOMAIN_TO_AGENT: Dict[str, str] = {
     "contact":      "orchestrator",
     "kantor":       "orchestrator",
     "keluarga":     "orchestrator",
+    "ghs":          "hasanah",
+    "hasanah":      "hasanah",
     "":             "orchestrator",
 }
 
@@ -96,6 +98,8 @@ def _compute_importance(
         "contact": 0.40,
         "kantor": 0.50,
         "keluarga": 0.35,
+        "ghs": 0.55,
+        "hasanah": 0.55,
     }
 
     score = base_scores.get(tool_domain.lower(), 0.5)

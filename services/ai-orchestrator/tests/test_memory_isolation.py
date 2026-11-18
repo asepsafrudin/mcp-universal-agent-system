@@ -86,11 +86,19 @@ class TestNamespaceResolution:
             assert ns != "default", f"Agen '{agent}' menggunakan namespace 'default' — DILARANG!"
 
     def test_all_namespaces_valid_format(self):
-        """Semua namespace harus mengikuti pola puu:x:y atau shared_x."""
+        """Semua namespace harus mengikuti pola (puu|bot|ghs):x:y atau shared_x."""
         import re
-        pattern = re.compile(r"^(puu:[a-z_]+:[a-z_]+|shared_[a-z_]+)$")
+        pattern = re.compile(r"^((puu|bot|ghs):[a-z_]+:[a-z_]+|shared_[a-z_]+)$")
         for agent, ns in NAMESPACE_MAP.items():
             assert pattern.match(ns), f"Namespace '{ns}' (agen '{agent}') tidak valid!"
+
+    def test_hasanah_resolves_to_isolated_ghs_namespace(self):
+        """Hasanah Bot wajib terisolasi di ghs:komunitas:hasanah (bukan puu:*)."""
+        assert get_namespace("hasanah") == "ghs:komunitas:hasanah"
+        assert get_namespace("hasanah_bot") == "ghs:komunitas:hasanah"
+        assert is_access_allowed("hasanah", "ghs:komunitas:hasanah") is True
+        assert is_access_allowed("hasanah", "puu:orchestrator:main") is False
+        assert is_access_allowed("hasanah", "puu:regulasi:pencari") is False
 
 
 # ─────────────────────────────────────────────────────────────────────────────
