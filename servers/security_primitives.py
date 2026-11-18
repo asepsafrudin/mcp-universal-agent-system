@@ -1,0 +1,264 @@
+"""Primitif keamanan bersama untuk server MCP modular (Hardening Fase 1B.1).
+
+Aturan modul (shared_module_contract di storage/reports/mcp_hardening_baseline_v4.json):
+- Tanpa @register_tool dan tanpa impor ``servers.<domain>.*`` (hindari namespace leak).
+- Hanya stdlib. Kebijakan path dihitung saat pemanggilan dari ``WORKSPACE_ROOT``
+  agar tes dapat monkeypatch.
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+import re
+import signal
+import time
+from enum import Enum
+from pathlib import Path
+from typing import Any, Iterable, Sequence
+
+WORKSPACE_ROOT = Path(os.environ.get("MCP_WORKSPACE_ROOT", "/home/aseps/MCP")).resolve()
+
+_SYSTEM_PREFIXES = tuple(
+    Path(p) for p in ("/etc", "/root", "/proc", "/sys", "/dev", "/boot", "/bin", "/sbin", "/usr/bin", "/usr/sbin")
+)
+_TMP_ROOT = Path("/tmp")
+_SECRET_SUFFIXES = {".pem", ".key", ".p12", ".pfx"}
+_ENV_NAME_RE = re.compile(r"^\.env($|\.)")
+_CACHE_DIR_NAMES = {"__pycache__", ".pytest_cache", ".cache", "tmp", ".ruff_cache", ".mypy_cache"}
+
+
+class AccessMode(str, Enum):
+    READ = "read"
+    WRITE = "write"
+    DELETE = "delete"
+
+
+def _under(path: Path, root: Path) -> bool:
+    return path == root or path.is_relative_to(root)
+
+
+def resolve_safe_path(
+    path_arg: str,
+    mode: AccessMode = AccessMode.READ,
+    *,
+    extra_allowed_roots: Iterable[Path] = (),
+) -> tuple[Path | None, str]:
+    """Kembalikan ``(resolved, '')`` atau ``(None, KODE_ERROR)``."""
+    if not isinstance(path_arg, str) or not path_arg.strip():
+        return None, "EMPTY_PATH"
+    if "\x00" in path_arg:
+        return None, "NUL_BYTE"
+    if not os.path.isabs(path_arg):
+        return None, "RELATIVE_PATH"
+    try:
+        resolved = Path(path_arg).resolve(strict=False)
+    except (OSError, RuntimeError, ValueError):
+        return None, "RESOLVE_FAILED"
+
+    if any(_under(resolved, p) for p in _SYSTEM_PREFIXES):
+        return None, "SYSTEM_PATH"
+
+    ws = WORKSPACE_ROOT
+    allowed_roots = [ws, _TMP_ROOT, *[Path(r).resolve() for r in extra_allowed_roots]]
+    if not any(_under(resolved, r) for r in allowed_roots):
+        return None, "OUTSIDE_ALLOWED"
+
+    # SECRET_PATH — berlaku untuk semua mode
+    parts = resolved.parts
+    if (
+        _under(resolved, ws / "config" / "env")
+        or resolved == ws / "services" / "modular-mcp" / ".env"
+        or any(_ENV_NAME_RE.match(p) for p in parts)
+        or resolved.suffix in _SECRET_SUFFIXES
+        or resolved.name.startswith(("id_rsa", "id_ed25519"))
+        or resolved == ws / ".git" / "config"
+    ):
+        return None, "SECRET_PATH"
+
+    if mode in (AccessMode.WRITE, AccessMode.DELETE):
+        if (
+            _under(resolved, ws / ".git")
+            or _under(resolved, ws / ".venv")
+            or _under(resolved, ws / "storage" / "admin_data")
+            or "ltm_snapshots" in parts
+        ):
+            return None, "PROTECTED_PATH"
+
+    if mode == AccessMode.DELETE and (resolved in allowed_roots or resolved == ws):
+        return None, "ROOT_PATH"
+
+    return resolved, ""
+
+
+def is_safe_workspace_path(path_arg: str, mode: AccessMode = AccessMode.READ) -> tuple[bool, str]:
+    resolved, err = resolve_safe_path(path_arg, mode)
+    return resolved is not None, err
+
+
+def is_recursive_delete_allowed(resolved: Path) -> bool:
+    if resolved == _TMP_ROOT:
+        return False
+    if resolved.is_relative_to(_TMP_ROOT):
+        return True
+    return resolved.name in _CACHE_DIR_NAMES
+
+
+# --- Redaksi secret ---------------------------------------------------------
+_PEM_RE = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----", re.S)
+_URI_USERINFO_RE = re.compile(r"(://[^/\s:@]+:)[^@\s/]+@")
+_KV_RE = re.compile(r"(?i)\b((?:api[_-]?key|token|password|passwd|secret)\s*[=:]\s*)([^\s,;\"']+)")
+_TOKEN_PATTERNS = [
+    re.compile(r"AIza[0-9A-Za-z_\-]{20,}"),
+    re.compile(r"AQ\.[0-9A-Za-z_\-]{20,}"),
+    re.compile(r"ghp_[0-9A-Za-z]{20,}"),
+    re.compile(r"github_pat_[0-9A-Za-z_]{20,}"),
+    re.compile(r"sk-[0-9A-Za-z_\-]{16,}"),
+    re.compile(r"\b\d{6,}:[0-9A-Za-z_\-]{30,}\b"),
+    re.compile(r"eyJ[\w-]+\.[\w-]+\.[\w-]+"),
+    re.compile(r"xox[abprs]-[\w-]{10,}"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+]
+REDACTED = "<REDACTED>"
+
+
+def _scrub_str(text: str, extra_values: Sequence[str]) -> str:
+    text = _PEM_RE.sub(REDACTED, text)
+    text = _URI_USERINFO_RE.sub(r"\1" + REDACTED + "@", text)
+    for pat in _TOKEN_PATTERNS:
+        text = pat.sub(REDACTED, text)
+    text = _KV_RE.sub(lambda m: m.group(1) + REDACTED, text)
+    for val in extra_values:
+        if isinstance(val, str) and len(val) >= 6:
+            text = text.replace(val, REDACTED)
+    return text
+
+
+def scrub_sensitive_data(data: Any, extra_values: Iterable[str] = ()) -> Any:
+    extras = tuple(extra_values)
+    if isinstance(data, str):
+        return _scrub_str(data, extras)
+    if isinstance(data, dict):
+        return {k: scrub_sensitive_data(v, extras) for k, v in data.items()}
+    if isinstance(data, list):
+        return [scrub_sensitive_data(v, extras) for v in data]
+    if isinstance(data, tuple):
+        return tuple(scrub_sensitive_data(v, extras) for v in data)
+    return data
+
+
+# --- Koersi tipe ------------------------------------------------------------
+def coerce_bool(value: Any, *, default: bool = False) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        if value in (0, 1):
+            return bool(value)
+        raise ValueError("INVALID_BOOLEAN")
+    if isinstance(value, str):
+        v = value.strip().lower()
+        if v in {"true", "1", "yes", "on"}:
+            return True
+        if v in {"false", "0", "no", "off", ""}:
+            return False
+    raise ValueError("INVALID_BOOLEAN")
+
+
+def coerce_int(value: Any, *, default: int, min_value: int, max_value: int) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        raise ValueError("INVALID_INTEGER")
+    if isinstance(value, int):
+        n = value
+    elif isinstance(value, str) and re.fullmatch(r"\s*-?\d+\s*", value):
+        n = int(value)
+    else:
+        raise ValueError("INVALID_INTEGER")
+    return max(min_value, min(max_value, n))
+
+
+# --- Eksekusi proses tanpa shell -------------------------------------------
+def _minimal_env() -> dict:
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "HOME": os.environ.get("HOME", "/tmp"),
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "PAGER": "cat",
+        "GIT_PAGER": "cat",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "TERM": "dumb",
+    }
+    return env
+
+
+async def _read_capped(stream: asyncio.StreamReader, cap: int) -> tuple[bytes, bool]:
+    buf = bytearray()
+    truncated = False
+    while True:
+        chunk = await stream.read(65536)
+        if not chunk:
+            break
+        room = cap - len(buf)
+        if len(chunk) > room:
+            truncated = True
+        if room > 0:
+            buf.extend(chunk[:room])
+    return bytes(buf), truncated
+
+
+async def run_exec_guarded(
+    argv: Sequence[str],
+    *,
+    cwd: Path,
+    timeout: float = 10.0,
+    max_output_bytes: int = 1_048_576,
+) -> dict:
+    start = time.monotonic()
+    proc = await asyncio.create_subprocess_exec(
+        *argv,
+        stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        cwd=str(cwd),
+        start_new_session=True,
+        env=_minimal_env(),
+    )
+    timed_out = False
+
+    async def _collect():
+        (out, t1), (err, t2) = await asyncio.gather(
+            _read_capped(proc.stdout, max_output_bytes),
+            _read_capped(proc.stderr, max_output_bytes),
+        )
+        await proc.wait()
+        return out, err, t1 or t2
+
+    try:
+        out, err, truncated = await asyncio.wait_for(_collect(), timeout=timeout)
+    except asyncio.TimeoutError:
+        timed_out = True
+        truncated = False
+        out, err = b"", b""
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(proc.pid, sig)
+            except ProcessLookupError:
+                break
+            try:
+                await asyncio.wait_for(proc.wait(), timeout=0.5)
+                break
+            except asyncio.TimeoutError:
+                continue
+        await proc.wait()
+    return {
+        "returncode": proc.returncode,
+        "stdout": out.decode("utf-8", errors="replace"),
+        "stderr": err.decode("utf-8", errors="replace"),
+        "timed_out": timed_out,
+        "truncated": truncated,
+        "elapsed_ms": int((time.monotonic() - start) * 1000),
+    }
