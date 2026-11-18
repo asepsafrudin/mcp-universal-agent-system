@@ -1,165 +1,285 @@
 """
 Shell Execution Tool - Core Server
 
-Execute safe shell commands with strict whitelist validation.
+Eksekusi perintah read-only dengan kebijakan per-binary (CRIT-A01, Fase 1B.2).
+Tanpa shell: perintah ditokenisasi, divalidasi per binary, lalu dijalankan via
+``run_exec_guarded`` (create_subprocess_exec, env minimal, killpg saat timeout).
 """
-import subprocess
-import shlex
 import logging
-from typing import Dict, Any, Tuple, FrozenSet
+import re
+import shlex
+import shutil
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Tuple
 
 from servers.core.tools.base import BaseTool, ToolDefinition, ToolParameter, register_tool, ToolResult
+from servers.security_primitives import (
+    WORKSPACE_ROOT,
+    AccessMode,
+    resolve_safe_path,
+    run_exec_guarded,
+    scrub_sensitive_data,
+)
 
 logger = logging.getLogger(__name__)
 
-# [REVIEWER] Explicit whitelist - do not add commands without security review
-ALLOWED_COMMANDS: FrozenSet[str] = frozenset([
-    # File system operations (read-only)
-    "ls", "ls -la", "ls -l", "ls -lah",
-    "pwd",
-    "cat",
-    "find",
-    "grep", "grep -r", "grep -i",
-    
-    # Information display
-    "echo",
-    "env",
-    "whoami",
-    "date",
-    "df", "df -h",
-    "free", "free -h",
-    "uname", "uname -a",
-    
-    # Git operations (safe read-only)
-    "git",
-    "git status",
-    "git log", "git log --oneline",
-    "git diff",
-    "git branch", "git branch -a",
-    "git remote", "git remote -v",
-    "git config --list",
-    "git show",
-    
-    # Python tools
-    "python3 --version",
-    "python --version",
-    "pip list",
-    "pip show",
-    "pip freeze",
-    
-    # Process info
-    "ps", "ps aux",
-    "top -b -n 1",
-])
+MAX_COMMAND_LEN = 1024
+COMMAND_TIMEOUT = 10.0
+MAX_OUTPUT_BYTES = 1_048_576
 
-# [REVIEWER] Dangerous patterns that could lead to command injection
+# Karakter yang ditolak pada string mentah (defense-in-depth; tanpa shell sudah inert).
+_FORBIDDEN_CHARS = set("\n\r\x00;&|`$<>(){}*?[]~!#\\")
+
+# Dipertahankan demi kompatibilitas ekspor.
 DANGEROUS_PATTERNS = [
-    ';',           # Command chaining
-    '&&',          # AND chaining
-    '||',          # OR chaining
-    '|',           # Pipe
-    '>',           # Output redirect
-    '>>',          # Append redirect
-    '`',           # Backtick substitution
-    '$(',          # Command substitution
-    '${',          # Variable expansion
-    '<(',          # Process substitution
-    '>&',          # FD redirect
-    '\x00',        # Null byte injection
-    '../',         # Path traversal
+    ';', '&&', '||', '|', '>', '>>', '`', '$(', '${', '<(', '>&', '\x00', '../',
 ]
 
+_NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
+_LS_FLAGS = {"-l", "-a", "-h", "-la", "-al", "-lah", "-lh", "-1"}
+_GREP_FLAGS = {"-r", "-i", "-n", "-l", "-c", "-E", "-F", "-w", "-v"}
+_FIND_PREDICATES = {"-name", "-iname", "-type", "-maxdepth", "-mindepth", "-path", "-ipath",
+                    "-size", "-mtime", "-newer", "-print"}
+_GIT_SUBCOMMANDS = {"status", "log", "diff", "show", "branch", "remote", "rev-parse", "ls-files", "blame"}
+_GIT_BAD_ARG_PREFIXES = ("--output", "--ext-diff", "--textconv", "--upload-pack", "--exec",
+                         "--receive-pack", "--no-index", "--git-dir", "--work-tree", "--exec-path",
+                         "--config-env", "-O", "-c", "-C", "--open-files-in-pager")
+_GIT_BRANCH_FLAGS = {"-a", "-r", "-v", "-vv", "--list", "--show-current"}
+_GIT_PREFIX = ["--no-pager", "-c", "core.fsmonitor=", "-c", "core.hooksPath=/dev/null",
+               "-c", "core.pager=cat", "-c", "diff.external=", "-c", "protocol.ext.allow=never"]
 
-def _contains_dangerous_patterns(command: str) -> bool:
-    """Check if command contains dangerous patterns."""
-    for pattern in DANGEROUS_PATTERNS:
-        if pattern in command:
-            logger.warning("dangerous_pattern_detected: pattern=%s command=%s", pattern, command[:50])
-            return True
-    return False
+Policy = Callable[[List[str]], Tuple[bool, str, List[str]]]
 
 
-def _translate_path(cmd: str) -> str:
-    """Translate workspace paths to container paths if needed."""
-    return cmd.replace("/workspace/", "/app/")
+def _err(code: str, msg: str = "") -> Tuple[bool, str, List[str]]:
+    return False, f"{code}: {msg}" if msg else code, []
+
+
+def _paths(args: List[str], lo: int, hi: int) -> Tuple[bool, str, List[str]]:
+    """Validasi argumen path (READ). Path relatif diselesaikan terhadap WORKSPACE_ROOT."""
+    if not (lo <= len(args) <= hi):
+        return _err("ARGUMENT_NOT_ALLOWED", f"butuh {lo}..{hi} path")
+    out: List[str] = []
+    for a in args:
+        cand = a if a.startswith("/") else str(WORKSPACE_ROOT / a)
+        resolved, code = resolve_safe_path(cand, AccessMode.READ)
+        if resolved is None:
+            return _err("PATH_NOT_ALLOWED", code)
+        out.append(str(resolved))
+    return True, "", out
+
+
+def _split_flags(args: List[str], allowed: set) -> Tuple[Optional[List[str]], List[str], str]:
+    flags, rest = [], []
+    for a in args:
+        if a.startswith("-") and len(a) > 1 and not rest:
+            if a not in allowed:
+                return None, [], a
+            flags.append(a)
+        else:
+            rest.append(a)
+    return flags, rest, ""
+
+
+def _p_noargs(args):
+    return (True, "", []) if not args else _err("ARGUMENT_NOT_ALLOWED")
+
+
+def _p_ls(args):
+    flags, rest, bad = _split_flags(args, _LS_FLAGS)
+    if flags is None:
+        return _err("ARGUMENT_NOT_ALLOWED", bad)
+    if not rest:
+        return True, "", flags
+    ok, e, paths = _paths(rest, 1, 20)
+    return (True, "", flags + paths) if ok else (ok, e, paths)
+
+
+def _p_cat(args):
+    flags, rest, bad = _split_flags(args, {"-n"})
+    if flags is None:
+        return _err("ARGUMENT_NOT_ALLOWED", bad)
+    ok, e, paths = _paths(rest, 1, 5)
+    return (True, "", flags + paths) if ok else (ok, e, paths)
+
+
+def _expand_short(args: List[str], allowed: set) -> List[str]:
+    """Pecah klaster flag pendek (-rn -> -r -n) hanya jika SEMUA hurufnya diizinkan."""
+    out: List[str] = []
+    done = False
+    for a in args:
+        if (not done and a.startswith("-") and not a.startswith("--") and len(a) > 2
+                and a not in allowed and all(("-" + ch) in allowed for ch in a[1:])):
+            out.extend("-" + ch for ch in a[1:])
+        else:
+            if not a.startswith("-"):
+                done = True
+            out.append(a)
+    return out
+
+
+def _p_grep(args):
+    args = _expand_short(args, _GREP_FLAGS)
+    flags, rest, bad = _split_flags(args, _GREP_FLAGS)
+    if flags is None:
+        return _err("ARGUMENT_NOT_ALLOWED", bad)
+    if len(rest) < 2:
+        return _err("ARGUMENT_NOT_ALLOWED", "butuh pola dan >=1 path")
+    pattern, targets = rest[0], rest[1:]
+    ok, e, paths = _paths(targets, 1, 20)
+    if not ok:
+        return ok, e, paths
+    extra = []
+    if "-r" in flags:
+        extra = ["--exclude=.env*", "--exclude=*.pem", "--exclude=*.key",
+                 "--exclude-dir=.git", "--exclude-dir=.venv", "--exclude-dir=env"]
+    return True, "", flags + extra + ["--", pattern] + paths
+
+
+def _p_find(args):
+    i = 0
+    starts: List[str] = []
+    while i < len(args) and not args[i].startswith("-"):
+        starts.append(args[i])
+        i += 1
+    ok, e, paths = _paths(starts, 1, 10)
+    if not ok:
+        return ok, e, paths
+    preds = args[i:]
+    for tok in preds:
+        if tok.startswith("-") and tok not in _FIND_PREDICATES:
+            return _err("ARGUMENT_NOT_ALLOWED", tok)
+    return True, "", paths + preds
+
+
+def _p_echo(args):
+    return True, "", list(args)
+
+
+def _only_flags(allowed: set) -> Policy:
+    def _p(args):
+        return (True, "", list(args)) if all(a in allowed for a in args) else _err("ARGUMENT_NOT_ALLOWED")
+    return _p
+
+
+def _p_date(args):
+    if not args or (len(args) == 1 and args[0].startswith("+")):
+        return True, "", list(args)
+    return _err("ARGUMENT_NOT_ALLOWED")
+
+
+def _p_ps(args):
+    return (True, "", list(args)) if args in ([], ["aux"]) else _err("ARGUMENT_NOT_ALLOWED")
+
+
+def _p_top(args):
+    return (True, "", list(args)) if args == ["-b", "-n", "1"] else _err("ARGUMENT_NOT_ALLOWED")
+
+
+def _p_version(args):
+    return (True, "", list(args)) if args == ["--version"] else _err("ARGUMENT_NOT_ALLOWED")
+
+
+def _p_pip(args):
+    if args in (["list"], ["freeze"]):
+        return True, "", list(args)
+    if len(args) == 2 and args[0] == "show" and _NAME_RE.match(args[1]):
+        return True, "", list(args)
+    return _err("ARGUMENT_NOT_ALLOWED")
+
+
+def _p_git(args):
+    if not args or args[0] not in _GIT_SUBCOMMANDS:
+        return _err("ARGUMENT_NOT_ALLOWED", "subcommand git tidak diizinkan")
+    sub, rest = args[0], args[1:]
+    for a in rest:
+        if a.startswith(_GIT_BAD_ARG_PREFIXES):
+            return _err("ARGUMENT_NOT_ALLOWED", a)
+        if "config/env" in a or re.search(r"(^|[/:])\.env", a):
+            return _err("PATH_NOT_ALLOWED", "SECRET_PATH")
+    if sub == "branch" and not all(a in _GIT_BRANCH_FLAGS for a in rest):
+        return _err("ARGUMENT_NOT_ALLOWED", "git branch")
+    if sub == "remote" and rest not in ([], ["-v"]):
+        return _err("ARGUMENT_NOT_ALLOWED", "git remote")
+    extra = ["--no-ext-diff", "--no-textconv"] if sub in ("diff", "show", "log") else []
+    return True, "", [sub] + extra + rest
+
+
+COMMAND_POLICIES: Dict[str, Policy] = {
+    "ls": _p_ls, "pwd": _p_noargs, "whoami": _p_noargs, "date": _p_date,
+    "cat": _p_cat, "grep": _p_grep, "find": _p_find, "echo": _p_echo,
+    "df": _only_flags({"-h"}), "free": _only_flags({"-h"}),
+    "uname": _only_flags({"-a", "-r", "-m", "-s"}),
+    "ps": _p_ps, "top": _p_top, "python3": _p_version, "python": _p_version,
+    "pip": _p_pip, "git": _p_git,
+}
+
+# Diekspor sebagai nama binary (dipakai security.py: sorted(list(ALLOWED_COMMANDS))).
+ALLOWED_COMMANDS: FrozenSet[str] = frozenset(COMMAND_POLICIES)
+
+
+def _build_argv(command: str) -> Tuple[bool, str, List[str]]:
+    """Validasi + bangun argv. Mengembalikan (ok, pesan/kode, argv)."""
+    if not isinstance(command, str) or not command.strip():
+        return _err("COMMAND_NOT_ALLOWED", "perintah kosong")
+    if len(command) > MAX_COMMAND_LEN:
+        return _err("FORBIDDEN_METACHARACTER", "perintah terlalu panjang")
+    if any(ch in _FORBIDDEN_CHARS for ch in command):
+        return _err("FORBIDDEN_METACHARACTER")
+    try:
+        parts = shlex.split(command, posix=True)
+    except ValueError:
+        return _err("PARSE_ERROR")
+    if not parts:
+        return _err("COMMAND_NOT_ALLOWED", "perintah kosong")
+    base, args = parts[0], parts[1:]
+    policy = COMMAND_POLICIES.get(base)
+    if policy is None:
+        return _err("COMMAND_NOT_ALLOWED", base)
+    ok, msg, built = policy(args)
+    if not ok:
+        return ok, msg, []
+    exe = shutil.which(base)
+    if not exe:
+        return _err("COMMAND_NOT_ALLOWED", f"{base} tidak ditemukan")
+    prefix = _GIT_PREFIX if base == "git" else []
+    return True, "", [exe] + prefix + built
 
 
 def _validate_command(command: str) -> Tuple[bool, str]:
-    """
-    Validate command against whitelist and security patterns.
-    
-    Returns:
-        tuple: (is_valid, error_message)
-    """
-    # Check for dangerous patterns first
-    if _contains_dangerous_patterns(command):
-        return False, "Command contains dangerous patterns that are not allowed"
-    
-    # Normalize command for comparison
-    normalized_cmd = ' '.join(command.split())
-    
-    # Extract base command
-    parts = shlex.split(normalized_cmd)
-    if not parts:
-        return False, "Empty command"
-    
-    base_cmd = parts[0]
-    
-    # Check if exact command is in whitelist
-    if normalized_cmd in ALLOWED_COMMANDS:
-        return True, ""
-    
-    # Check if base command is in whitelist (for commands with args)
-    for allowed in ALLOWED_COMMANDS:
-        allowed_parts = shlex.split(allowed)
-        if allowed_parts and allowed_parts[0] == base_cmd:
-            # Additional check: ensure it's not trying to do something dangerous
-            return True, ""
-    
-    return False, f"Command '{base_cmd}' is not in the allowed whitelist"
+    """Kompatibel: (is_valid, error_message)."""
+    ok, msg, _ = _build_argv(command)
+    return ok, msg
 
 
 async def _run_shell_impl(command: str, user_context: str = "unknown") -> Dict[str, Any]:
-    """Execute shell command with validation."""
-    # Validate command
-    is_valid, error = _validate_command(command)
-    if not is_valid:
-        logger.warning("shell_command_rejected: command=%s user_context=%s error=%s", command[:100], user_context, error)
-        return {"success": False, "error": error}
-    
-    # Translate paths if needed
-    cmd = _translate_path(command)
-    
+    """Execute command (tanpa shell) setelah validasi kebijakan."""
+    ok, msg, argv = _build_argv(command)
+    if not ok:
+        logger.warning("shell_command_rejected: command=%s user_context=%s error=%s", str(command)[:100], user_context, msg)
+        return {"success": False, "error": msg, "error_code": msg.split(":")[0]}
+
     try:
-        # Execute with timeout
-        result = subprocess.run(
-            cmd,
-            shell=True,
-            capture_output=True,
-            text=True,
-            timeout=10,
-            cwd="/home/aseps/MCP"
-        )
-        
-        if result.returncode == 0:
-            logger.info("shell_command_success: command=%s user_context=%s stdout_length=%d", cmd[:100], user_context, len(result.stdout))
-        else:
-            logger.warning("shell_command_failed: command=%s user_context=%s returncode=%d", cmd[:100], user_context, result.returncode)
-        
-        return {
-            "success": result.returncode == 0,
-            "stdout": result.stdout.strip() if result.stdout else "",
-            "stderr": result.stderr.strip() if result.stderr else "",
-            "returncode": result.returncode
-        }
-        
-    except subprocess.TimeoutExpired:
+        res = await run_exec_guarded(argv, cwd=WORKSPACE_ROOT, timeout=COMMAND_TIMEOUT,
+                                     max_output_bytes=MAX_OUTPUT_BYTES)
+    except Exception as e:  # noqa: BLE001
+        logger.error("shell_command_exception: command=%s user_context=%s", command[:100], user_context)
+        return {"success": False, "error": scrub_sensitive_data(str(e)), "error_code": "SHELL_COMMAND_ERROR"}
+
+    if res.get("timed_out"):
         logger.error("shell_command_timeout: command=%s user_context=%s", command[:100], user_context)
-        return {"success": False, "error": "Command timed out after 10 seconds"}
-        
-    except Exception as e:
-        logger.error("shell_command_exception: error=%s command=%s user_context=%s", str(e), command[:100], user_context)
-        return {"success": False, "error": str(e)}
+        return {"success": False, "error": "COMMAND_TIMEOUT: Command timed out after 10 seconds",
+                "error_code": "COMMAND_TIMEOUT"}
+
+    out = scrub_sensitive_data((res.get("stdout") or "").strip())
+    err = scrub_sensitive_data((res.get("stderr") or "").strip())
+    logger.info("shell_command_done: command=%s user_context=%s rc=%s", command[:100], user_context, res.get("returncode"))
+    return {
+        "success": res.get("returncode") == 0,
+        "stdout": out,
+        "stderr": err,
+        "returncode": res.get("returncode"),
+        "truncated": bool(res.get("truncated")),
+    }
 
 
 @register_tool
@@ -203,7 +323,7 @@ class RunShellTool(BaseTool):
         
         if result.get("success"):
             return ToolResult.success(result)
-        return ToolResult.failure(result.get("error", "Error"), "SHELL_COMMAND_ERROR")
+        return ToolResult.failure(result.get("error") or result.get("stderr") or "Error", result.get("error_code", "SHELL_COMMAND_ERROR"))
 
 
 # Backward compatibility
