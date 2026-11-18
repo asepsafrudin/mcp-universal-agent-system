@@ -36,7 +36,7 @@ def load_settings() -> SatriaMcpSettings:
         instansi_token=os.getenv("SATRIA_MCP_INSTANSI_TOKEN", ""),
         pg_dsn=os.getenv("SATRIA_MCP_PG_DSN", ""),
         redis_url=os.getenv("SATRIA_MCP_REDIS_URL", "redis://127.0.0.1:6379/2"),
-        mcp_unified_url=os.getenv("MCP_UNIFIED_URL", "http://127.0.0.1:8000"),
+        mcp_unified_url=os.getenv("MCP_LEGAL_URL", os.getenv("MCP_UNIFIED_URL", "http://127.0.0.1:8019")),
         jev_url=os.getenv("JEV_DECISION_URL", "http://127.0.0.1:8009"),
         maf_url=os.getenv("MAF_ORCHESTRATOR_URL", "http://127.0.0.1:8010"),
         vane_searxng_url=os.getenv("VANE_SEARXNG_URL", "http://127.0.0.1:8091"),

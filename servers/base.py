@@ -10,7 +10,9 @@ Auto-discovery via the @register_tool decorator is opt-in per server module.
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 from dataclasses import dataclass, field
+import importlib
 import logging
+import sys
 
 logger = logging.getLogger(__name__)
 
@@ -255,9 +257,12 @@ async def discover_tools(modules: List[str]) -> int:
 
     for module_path in modules:
         try:
-            __import__(module_path)
+            if module_path in sys.modules:
+                importlib.reload(sys.modules[module_path])
+            else:
+                __import__(module_path)
             logger.info(f"Discovered tools from {module_path}")
-        except ImportError as e:
+        except Exception as e:
             logger.warning(f"Could not import {module_path}: {e}")
 
     count_after = len(tool_registry._tools)

@@ -34,6 +34,7 @@ EXPECTED_SERVERS = {
     "orchestrator": 8010,
     "office": 8017,
     "ula": 8018,
+    "legal": 8019,
 }
 
 

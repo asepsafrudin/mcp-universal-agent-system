@@ -234,6 +234,14 @@
       "description": "Modular MCP ULA SOP & Intake Server (Unit Layanan Administrasi Ditjen Bina Bangda)"
     },
     {
+      "port": 8019,
+      "protocol": "tcp",
+      "service": "mcp-legal-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/legal",
+      "description": "Modular MCP Legal & Research Server (Vane AI Research & Analisis Regulasi 7 Pilar)"
+    },
+    {
       "port": 8022,
       "protocol": "tcp",
       "service": "antigravity-ssh",

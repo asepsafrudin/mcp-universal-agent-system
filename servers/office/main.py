@@ -38,10 +38,12 @@ TOOL_MODULES = [
 async def lifespan(app: FastAPI):
     """Lifecycle server: auto-discovery office & naskah dinas tools."""
     logger.info("Starting MCP Office Server...")
+    tool_registry.clear()
     discovered = await discover_tools(TOOL_MODULES)
     logger.info("Discovered %s tools: %s", discovered, tool_registry.list_tools())
     yield
     logger.info("Shutting down MCP Office Server...")
+    tool_registry.clear()
 
 
 app = FastAPI(

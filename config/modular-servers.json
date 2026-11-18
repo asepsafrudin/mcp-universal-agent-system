@@ -128,6 +128,19 @@
       "depends_on": [],
       "start_order": 35,
       "description": "ULA SOP & non-SRIKANDI intake, SLA tracker, pre-check, and daily recap server"
+    },
+    {
+      "id": "legal",
+      "service": "mcp-legal-server",
+      "port": 8019,
+      "bind_host": "127.0.0.1",
+      "module": "servers.legal.main",
+      "path": "servers/legal",
+      "log": "logs/mcp-legal-server.log",
+      "expected_tools": 7,
+      "depends_on": [],
+      "start_order": 32,
+      "description": "Legal analysis, regulation verification, harmonization matrix, and Vane AI research"
     }
   ]
 }

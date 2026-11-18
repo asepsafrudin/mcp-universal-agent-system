@@ -28,6 +28,7 @@ EXPECTED_OFFICE_TOOLS = {
     "preview_nota_dinas_markdown",
     "lookup_taksonomi_nota_dinas",
     "query_preseden_naskah_dinas",
+    "compress_pdf",
 }
 
 

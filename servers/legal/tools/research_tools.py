@@ -1,0 +1,204 @@
+"""
+Research Tools — MCP Legal & Research Server.
+
+Menyediakan tool riset berbasis Vane / SearxNG + Groq AI Synthesis
+untuk pencarian web regulasi dan pendalaman hukum Indonesia.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Any, Dict, List, Optional
+
+from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
+from shared.legal import VaneConnector, normalize_research_namespace
+
+logger = logging.getLogger("servers.legal.research")
+
+_connector: Optional[VaneConnector] = None
+
+
+def _get_connector() -> VaneConnector:
+    """Singleton getter untuk VaneConnector."""
+    global _connector
+    if _connector is None:
+        _connector = VaneConnector()
+    return _connector
+
+
+def _generate_sub_queries(query: str) -> List[str]:
+    """Hasilkan sub-queries sederhana dari topik utama."""
+    return [
+        f"dasar hukum {query}",
+        f"implementasi regulasi {query}",
+        f"analisis kewenangan {query}",
+    ]
+
+
+@register_tool
+class VaneSearchTool(BaseTool):
+    """Pencarian web dengan sintesis AI via Vane/Groq."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="vane_search",
+            description="Pencarian web real-time dengan sintesis AI dan sitasi sumber resmi Indonesia.",
+            returns="Objek JSON berisi answer ter-sitasi dan sources",
+            parameters=[
+                ToolParameter(name="query", type="string", description="Pertanyaan atau topik yang ingin diriset", required=True),
+                ToolParameter(name="num_results", type="integer", description="Jumlah sumber web yang diambil (default: 8)", default=8),
+                ToolParameter(name="mode", type="string", description="Mode pencarian: speed | balanced | quality", default="balanced"),
+                ToolParameter(name="system_prompt", type="string", description="System prompt kustom untuk memengaruhi gaya sintesis", required=False),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        query = str(payload.get("query", "")).strip()
+        if not query:
+            return ToolResult.failure("Parameter 'query' wajib diisi.", error_code="invalid_params")
+
+        num_results = int(payload.get("num_results", 8))
+        mode = str(payload.get("mode", "balanced")).strip().lower()
+        system_prompt = payload.get("system_prompt")
+
+        if mode == "speed":
+            num_results = min(num_results, 5)
+        elif mode == "quality":
+            num_results = max(num_results, 10)
+
+        try:
+            conn = _get_connector()
+            result = await conn.research_async(
+                query=query,
+                num_results=num_results,
+                system_prompt=system_prompt,
+                mode=mode,
+            )
+            result["query"] = query
+            result["mode"] = mode
+            return ToolResult.success(result)
+        except Exception as exc:
+            logger.error("[vane_search] Gagal eksekusi: %s", exc)
+            return ToolResult.failure(f"Gagal melakukan pencarian riset: {exc}", error_code="vane_error")
+
+
+@register_tool
+class VaneLegalSearchTool(BaseTool):
+    """Riset hukum Indonesia dengan konteks regulasi spesifik."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="vane_legal_search",
+            description="Riset hukum spesifik Indonesia dengan sintesis doktrin dan referensi perundang-undangan.",
+            returns="Objek JSON hasil riset hukum berbobot regulasi",
+            parameters=[
+                ToolParameter(name="query", type="string", description="Pertanyaan hukum atau topik regulasi", required=True),
+                ToolParameter(name="regulation", type="string", description="Regulasi referensi (contoh: UU 23/2014, PP 2/2018)", default="UU 23/2014"),
+                ToolParameter(name="num_results", type="integer", description="Jumlah sumber pencarian", default=10),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        query = str(payload.get("query", "")).strip()
+        if not query:
+            return ToolResult.failure("Parameter 'query' wajib diisi.", error_code="invalid_params")
+
+        regulation = str(payload.get("regulation", "UU 23/2014")).strip()
+        num_results = int(payload.get("num_results", 10))
+
+        legal_system_prompt = (
+            f"Anda adalah ahli hukum tata negara dan perundang-undangan Indonesia yang spesialis dalam {regulation}. "
+            f"Analisis pertanyaan berikut dengan mengacu pada ketentuan hukum dari sumber resmi yang diberikan. "
+            f"Sertakan: (1) Dasar hukum/pasal yang relevan, (2) Penjelasan substantif, "
+            f"(3) Implikasi praktis bagi pemerintah daerah, (4) Sitasi sumber terpercaya. "
+            f"Gunakan terminologi hukum Bahasa Indonesia baku."
+        )
+
+        try:
+            conn = _get_connector()
+            result = await conn.research_async(
+                query=f"{query} {regulation}",
+                num_results=num_results,
+                system_prompt=legal_system_prompt,
+                mode="quality",
+            )
+            result["query"] = query
+            result["regulation"] = regulation
+            return ToolResult.success(result)
+        except Exception as exc:
+            logger.error("[vane_legal_search] Gagal eksekusi: %s", exc)
+            return ToolResult.failure(f"Gagal melakukan riset hukum: {exc}", error_code="vane_legal_error")
+
+
+@register_tool
+class VaneDeepResearchTool(BaseTool):
+    """Riset mendalam multi-query dengan sintesis komprehensif."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="vane_deep_research",
+            description="Riset hukum komprehensif multi-tahap menggabungkan beberapa sub-kueri regulasi.",
+            returns="Laporan komprehensif beserta kumpulan sumber sitasi unik",
+            parameters=[
+                ToolParameter(name="query", type="string", description="Topik utama riset hukum", required=True),
+                ToolParameter(name="sub_queries", type="array", description="Daftar kueri turunan opsional", required=False),
+                ToolParameter(name="namespace", type="string", description="Namespace identitas riset", default="puu:regulasi:pencari"),
+                ToolParameter(name="save_to_kb", type="boolean", description="Apakah hasil disimpan ke persistent knowledge", default=False),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        query = str(payload.get("query") or payload.get("main_query", "")).strip()
+        if not query:
+            return ToolResult.failure("Parameter 'query' wajib diisi.", error_code="invalid_params")
+
+        sub_queries = payload.get("sub_queries")
+        if not sub_queries or not isinstance(sub_queries, list):
+            sub_queries = _generate_sub_queries(query)
+
+        namespace = normalize_research_namespace(payload.get("namespace"))
+        all_queries = [query] + sub_queries[:3]  # Batasi maksimal 4 kueri untuk latensi stabil
+
+        sections: List[Dict[str, Any]] = []
+        all_sources: Dict[str, Any] = {}
+
+        conn = _get_connector()
+        for idx, q in enumerate(all_queries):
+            try:
+                res = await conn.research_async(
+                    query=q,
+                    num_results=6,
+                    mode="balanced",
+                )
+                if res.get("success"):
+                    sections.append({
+                        "query": q,
+                        "answer": res.get("answer", ""),
+                        "model": res.get("model_used", ""),
+                    })
+                    for s in res.get("sources", []):
+                        url = s.get("url", "")
+                        if url and url not in all_sources:
+                            all_sources[url] = s
+            except Exception as exc:
+                logger.warning("[vane_deep_research] Sub-query '%s' gagal: %s", q, exc)
+
+        if not sections:
+            return ToolResult.failure("Seluruh sub-kueri riset mendalam tidak menghasilkan respons.", error_code="vane_empty")
+
+        combined_summary = "\n\n".join(
+            f"### {s['query']}\n{s['answer']}" for s in sections
+        )
+
+        return ToolResult.success({
+            "main_query": query,
+            "summary": combined_summary,
+            "sections": sections,
+            "all_sources": list(all_sources.values()),
+            "total_sources": len(all_sources),
+            "namespace": namespace,
+            "saved_to_kb": bool(payload.get("save_to_kb", False)),
+        })

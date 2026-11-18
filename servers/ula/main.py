@@ -41,10 +41,12 @@ TOOL_MODULES = [
 async def lifespan(app: FastAPI):
     """Lifecycle server: auto-discovery ULA tools."""
     logger.info("Starting MCP ULA Server...")
+    tool_registry.clear()
     discovered = await discover_tools(TOOL_MODULES)
     logger.info("Discovered %s ULA tools: %s", discovered, tool_registry.list_tools())
     yield
     logger.info("Shutting down MCP ULA Server...")
+    tool_registry.clear()
 
 
 app = FastAPI(
