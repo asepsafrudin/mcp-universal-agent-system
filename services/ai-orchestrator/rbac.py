@@ -163,6 +163,63 @@ def get_unified_profile(user_id: str):
     return resolve_unified_profile(whatsapp_id=user_id)
 
 
+_GUIDANCE_SECTIONS: dict[str, tuple[str, str]] = {
+    "LOKET_ULA": (
+        "Petugas Loket ULA",
+        "• Kirim foto/PDF surat masuk → ekstraksi & ringkasan otomatis\n"
+        "• Ketik *cek SLA ULA* → pantau berkas mendekati batas 3 hari kerja\n"
+        "• Ketik *rekap ULA hari ini* → ringkasan intake non-SRIKANDI\n"
+        "• *Workspace LibreChat:* buka *Agents → Loket ULA Bangda* untuk verifikasi Digital Twin, koreksi metadata, & terbit resi resmi",
+    ),
+    "STAF_UNIT": (
+        "Staf Unit Kerja",
+        "• Kirim foto/PDF dokumen → ringkasan cepat & simpan ke inbox kerja\n"
+        "• Tanya regulasi/pasal UU 23/2014 atau status disposisi unit Anda\n"
+        "• *Workspace LibreChat:* gunakan *Draft Naskah* (Nota Dinas DOCX), *Riset Regulasi*, & *Audit & Ekstraksi*",
+    ),
+    "PIMPINAN_UNIT": (
+        "Pimpinan Unit",
+        "• Minta ringkasan SLA & status disposisi unit Anda\n"
+        "• Berikan konfirmasi cepat (HITL) untuk tindak lanjut/pengingat\n"
+        "• *Workspace LibreChat:* pantau analisis mendalam & matriks DIM di Panel Canvas",
+    ),
+    "SUPERADMIN": (
+        "Administrator & Pimpinan Lintas-Unit",
+        "• Akses penuh monitoring status backend, SLA lintas-unit, & audit sistem\n"
+        "• Konfirmasi cepat (HITL) via WhatsApp & pengelolaan penuh Agents di LibreChat\n"
+        "• *Workspace LibreChat:* seluruh 5 Agent spesialis (*Riset Regulasi*, *Draft Naskah*, *Audit & Ekstraksi*, *Build & Diagram*, *Loket ULA Bangda*)",
+    ),
+    "PUBLIC_RETAIL": (
+        "Layanan Publik Satria AI",
+        "• Tanya regulasi, pembagian urusan pemerintahan, & riset kebijakan publik\n"
+        "• Kirim dokumen/gambar untuk ringkasan cepat\n"
+        "• *Workspace LibreChat:* pilih Agent *Riset Regulasi*, *Audit & Ekstraksi*, atau *Build & Diagram* untuk Canvas & ekspor Word",
+    ),
+}
+
+
+def build_role_guidance_menu(user_id: str) -> str:
+    """Bangun pesan !menu / !bantuan WhatsApp sesuai peran & unit organisasi pengguna."""
+    role_key = "PUBLIC_RETAIL"
+    unit_label = ""
+    try:
+        profile = get_unified_profile(user_id)
+        role_key = profile.functional_role.value
+        if profile.unit_code and profile.unit_code != "EXTERNAL":
+            unit_label = f" | Unit: *{profile.unit_code}*"
+    except Exception:
+        pass
+
+    title, body = _GUIDANCE_SECTIONS.get(role_key, _GUIDANCE_SECTIONS["PUBLIC_RETAIL"])
+    return (
+        f"*Panduan Cepat Satria AI*\n"
+        f"Profil: *{title}*{unit_label}\n\n"
+        f"{body}\n\n"
+        f"Akses Workspace Canvas: https://satria.supd2.net\n"
+        f"_Ketik `!menu` kapan saja untuk menampilkan panduan ini._"
+    )
+
+
 def get_persona_for_user(user_id: str, platform: str, sender_name: str = None) -> str:
     """
     Mengembalikan system prompt (persona) berdasarkan user_id.

@@ -90,3 +90,33 @@ def test_profile_ttl_cache_prevents_repeated_db_calls() -> None:
     assert counter["n"] == 1
     assert p1 == p2
     assert p1.has_capability("admin_system") is True
+
+
+def test_role_guidance_menu_varies_by_role(monkeypatch) -> None:
+    import sys
+    from pathlib import Path
+
+    orch_dir = str(Path(__file__).resolve().parents[2] / "services" / "ai-orchestrator")
+    if orch_dir not in sys.path:
+        sys.path.insert(0, orch_dir)
+    import rbac as orch_rbac
+
+    clear_profile_cache()
+    monkeypatch.setattr(
+        orch_rbac,
+        "get_unified_profile",
+        lambda uid: resolve_unified_profile(
+            whatsapp_id=uid,
+            db_loader=lambda **_: {
+                "whatsapp_id": uid,
+                "unit_code": "ULA",
+                "functional_role": "LOKET_ULA",
+            },
+        ),
+    )
+    ula_menu = orch_rbac.build_role_guidance_menu("6287871393744@s.whatsapp.net")
+    assert "Petugas Loket ULA" in ula_menu
+    assert "Unit: *ULA*" in ula_menu
+    assert "Loket ULA Bangda" in ula_menu
+    assert "https://satria.supd2.net" in ula_menu
+

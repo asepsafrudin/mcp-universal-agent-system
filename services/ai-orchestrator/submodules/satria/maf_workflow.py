@@ -20,7 +20,12 @@ from mcp_tools import (
     save_ltm_memory,
     set_kb_query_context,
 )
-from rbac import USER_SEGMENTS, get_persona_for_user, get_unified_profile
+from rbac import (
+    USER_SEGMENTS,
+    build_role_guidance_menu,
+    get_persona_for_user,
+    get_unified_profile,
+)
 from shared.llm_provider import get_llm
 from shared.maf_harness import (
     AIMessage,
@@ -77,12 +82,24 @@ def _build_safe_token_cb(state: Dict[str, Any], agent_id: str, llm: Any) -> Toke
     )
 
 
+_GUIDANCE_COMMANDS = frozenset({"!menu", "!bantuan", "!panduan", "!help"})
+
+
+def _is_guidance_command(text: str) -> bool:
+    """Deteksi perintah bantuan cepat (!menu / !bantuan / !panduan / !help)."""
+    cleaned = (text or "").strip().lower()
+    for prefix in ("!ai ", "!satria "):
+        if cleaned.startswith(prefix):
+            cleaned = cleaned[len(prefix):].strip()
+    return cleaned in _GUIDANCE_COMMANDS
+
+
 async def satria_intent_router_node_async(state: Dict[str, Any]) -> Dict[str, Any]:
     print(f"[Satria/Router] Menganalisis pesan dari {_sanitize_message(state['user_id'])} ({state['platform']})")
     last_message = state["messages"][-1].content if state.get("messages") else ""
 
-    if is_simple_greeting(last_message):
-        print("[Satria/Router] Pesan singkat/sapaan terdeteksi, skip LLM router")
+    if is_simple_greeting(last_message) or _is_guidance_command(last_message):
+        print("[Satria/Router] Pesan singkat/sapaan/menu terdeteksi, skip LLM router")
         return {"intent": "GENERAL_CHAT"}
 
     prompt = f"""
@@ -129,10 +146,15 @@ def satria_intent_router_node(state: Dict[str, Any]) -> Dict[str, Any]:
 
 async def satria_general_chat_node_async(state: Dict[str, Any]) -> Dict[str, Any]:
     print("[Satria/Agent] Masuk ke jalur General Chat (MAF)")
+    effective_user_id = _resolve_effective_user_id(state)
+    last_msg = state["messages"][-1].content if state.get("messages") else ""
+    if _is_guidance_command(last_msg):
+        menu_text = build_role_guidance_menu(effective_user_id)
+        return {"messages": [AIMessage(content=menu_text)], "final_response": menu_text}
+
     llm = get_llm(role="chat", platform=state["platform"], ecc_persona=state.get("ecc_persona"))
     if llm:
         try:
-            effective_user_id = _resolve_effective_user_id(state)
             persona = get_persona_for_user(
                 effective_user_id, state["platform"], sender_name=state.get("sender_name")
             )
