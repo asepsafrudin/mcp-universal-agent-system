@@ -4,20 +4,25 @@ Web Tools - Core Server
 HTTP requests and web utilities.
 """
 import asyncio
+import ipaddress
 import logging
+import socket
 from typing import Dict, Any, Optional
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import aiohttp
+import aiohttp.abc
 
 from servers.core.tools.base import BaseTool, ToolDefinition, ToolParameter, register_tool, ToolResult
+from servers.security_primitives import coerce_int, scrub_sensitive_data, tag_untrusted
 
 logger = logging.getLogger(__name__)
 
 # Allowed URL schemes
 ALLOWED_SCHEMES = frozenset(["http", "https"])
+ALLOWED_METHODS = frozenset(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
 
-# Blocked domains/IPs for SSRF protection
+# Blocked domains/IPs for SSRF protection (dicek setelah normalisasi: lowercase, tanpa titik akhir)
 BLOCKED_HOSTS = frozenset([
     "localhost",
     "127.0.0.1",
@@ -26,46 +31,111 @@ BLOCKED_HOSTS = frozenset([
     "169.254.169.254",  # AWS metadata
     "metadata.google.internal",  # GCP metadata
 ])
+_BLOCKED_SUFFIXES = (".localhost", ".internal", ".local")
 
-# Max response size (10MB)
+# Header caller yang dibuang
+_STRIPPED_HEADERS = {"host", "content-length", "transfer-encoding", "connection"}
+
 MAX_RESPONSE_SIZE = 10 * 1024 * 1024
-
-# Default timeout
 DEFAULT_TIMEOUT = 30
+MAX_REDIRECTS = 5
+_REDIRECT_STATUSES = (301, 302, 303, 307, 308)
+
+
+def _ip_is_forbidden(ip) -> bool:
+    """True bila IP bukan alamat publik global (termasuk bentuk IPv6 yang membungkus IPv4)."""
+    if ip.version == 6:
+        for inner in (ip.ipv4_mapped, ip.sixtofour):
+            if inner is not None and _ip_is_forbidden(inner):
+                return True
+        if ip.teredo is not None:
+            return True
+    return (not ip.is_global) or ip.is_multicast
+
+
+def _parse_ip_literal(host: str):
+    """Parse IP literal termasuk bentuk legacy (2130706433, 0x7f.1). None bila bukan literal."""
+    try:
+        return ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    try:
+        return ipaddress.ip_address(socket.inet_ntoa(socket.inet_aton(host)))
+    except (OSError, ValueError):
+        return None
+
+
+def _normalize_host(host: str) -> str:
+    return (host or "").strip().lower().rstrip(".")
 
 
 def _validate_url(url: str) -> tuple[bool, str]:
-    """Validate URL for SSRF protection."""
+    """Validate URL for SSRF protection (tanpa DNS; resolver koneksi menutup DNS rebinding)."""
     try:
         parsed = urlparse(url)
-        
+
         if parsed.scheme not in ALLOWED_SCHEMES:
-            return False, f"Scheme '{parsed.scheme}' not allowed"
-        
+            return False, f"SCHEME_NOT_ALLOWED: scheme '{parsed.scheme}' not allowed"
+
         if not parsed.netloc:
             return False, "Invalid URL: no host"
-        
-        host = parsed.hostname or ""
-        if host in BLOCKED_HOSTS:
-            return False, f"Host '{host}' is blocked for security"
-        
-        # Block private IP ranges
-        if _is_private_ip(host):
-            return False, f"Private IP '{host}' is blocked"
-        
+
+        host = _normalize_host(parsed.hostname or "")
+        if not host:
+            return False, "Invalid URL: no host"
+        if host in BLOCKED_HOSTS or host.endswith(_BLOCKED_SUFFIXES):
+            return False, f"SSRF_BLOCKED: host '{host}' is blocked for security"
+
+        ip = _parse_ip_literal(host)
+        if ip is not None and _ip_is_forbidden(ip):
+            return False, f"SSRF_BLOCKED: non-public IP '{host}' is blocked"
+
         return True, ""
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return False, f"URL validation error: {e}"
 
 
 def _is_private_ip(host: str) -> bool:
-    """Check if host is a private IP address."""
-    import ipaddress
-    try:
-        ip = ipaddress.ip_address(host)
-        return ip.is_private or ip.is_loopback or ip.is_link_local
-    except ValueError:
-        return False  # Not an IP, could be hostname
+    """Kompatibilitas: True bila host adalah IP literal non-publik."""
+    ip = _parse_ip_literal(_normalize_host(host))
+    return ip is not None and _ip_is_forbidden(ip)
+
+
+class _SafeResolver(aiohttp.abc.AbstractResolver):
+    """Resolver yang menyaring IP non-publik; IP yang dipakai connect = IP yang sudah disaring."""
+
+    def __init__(self, inner: Optional[aiohttp.abc.AbstractResolver] = None):
+        self._inner = inner or aiohttp.ThreadedResolver()
+
+    async def resolve(self, host, port=0, family=socket.AF_INET):
+        results = await self._inner.resolve(host, port, family)
+        safe = []
+        for r in results:
+            try:
+                ip = ipaddress.ip_address(r["host"])
+            except ValueError:
+                continue
+            if not _ip_is_forbidden(ip):
+                safe.append(r)
+        if not safe:
+            raise OSError("SSRF_BLOCKED: host resolves only to non-public addresses")
+        return safe
+
+    async def close(self) -> None:
+        await self._inner.close()
+
+
+def _make_session(timeout: int) -> aiohttp.ClientSession:
+    connector = aiohttp.TCPConnector(resolver=_SafeResolver(), use_dns_cache=False)
+    return aiohttp.ClientSession(
+        connector=connector,
+        trust_env=False,
+        timeout=aiohttp.ClientTimeout(total=timeout),
+    )
+
+
+def _fail(error: str, code: str) -> Dict[str, Any]:
+    return {"success": False, "error": scrub_sensitive_data(error)[:500], "error_code": code}
 
 
 async def http_request_impl(
@@ -74,60 +144,97 @@ async def http_request_impl(
     headers: Optional[Dict[str, str]] = None,
     data: Optional[str] = None,
     json_data: Optional[Dict[str, Any]] = None,
-    timeout: int = DEFAULT_TIMEOUT,
+    timeout: Any = DEFAULT_TIMEOUT,
     max_size: int = MAX_RESPONSE_SIZE
 ) -> Dict[str, Any]:
     """Make HTTP request with security validation."""
-    # Validate URL
+    try:
+        timeout = coerce_int(timeout, default=DEFAULT_TIMEOUT, min_value=1, max_value=60)
+    except ValueError:
+        return _fail("Parameter 'timeout' must be an integer", "INVALID_PARAMETER")
+    max_size = max(1, min(int(max_size), MAX_RESPONSE_SIZE))
+
+    method = str(method or "GET").upper()
+    if method not in ALLOWED_METHODS:
+        return _fail(f"Method '{method}' not allowed", "METHOD_NOT_ALLOWED")
+
     is_valid, error = _validate_url(url)
     if not is_valid:
-        logger.warning("http_request_blocked: url=%s error=%s", url, error)
-        return {"success": False, "error": error}
-    
-    # Prepare headers
+        logger.warning("http_request_blocked: error=%s", scrub_sensitive_data(error))
+        return _fail(error, error.split(":")[0] if error.split(":")[0].isupper() else "SSRF_BLOCKED")
+
     request_headers = {
         "User-Agent": "MCP-Core-Server/1.0",
-        **(headers or {})
+        **{k: str(v) for k, v in (headers or {}).items()
+           if k.lower() not in _STRIPPED_HEADERS and not k.lower().startswith("proxy-")},
     }
-    
+
     try:
-        async with aiohttp.ClientSession() as session:
-            async with session.request(
-                method=method.upper(),
-                url=url,
-                headers=request_headers,
-                data=data,
-                json=json_data,
-                timeout=aiohttp.ClientTimeout(total=timeout)
-            ) as response:
-                # Check content length
-                content_length = response.headers.get("Content-Length")
-                if content_length and int(content_length) > max_size:
-                    return {"success": False, "error": f"Response too large: {content_length} bytes"}
-                
-                # Read response with size limit
-                content = await response.text()
-                if len(content) > max_size:
-                    content = content[:max_size] + f"\n[Truncated: {len(content)} bytes total]"
-                
-                logger.info("http_request_success: url=%s method=%s status=%d", url, method, response.status)
-                return {
-                    "success": True,
-                    "status": response.status,
-                    "headers": dict(response.headers),
-                    "content": content,
-                    "content_length": len(content)
-                }
-                
+        async with _make_session(timeout) as session:
+            current_url, current_method = url, method
+            body_kwargs: Dict[str, Any] = {"data": data, "json": json_data}
+            for hop in range(MAX_REDIRECTS + 1):
+                async with session.request(
+                    method=current_method,
+                    url=current_url,
+                    headers=request_headers,
+                    allow_redirects=False,
+                    **body_kwargs,
+                ) as response:
+                    if response.status in _REDIRECT_STATUSES and response.headers.get("Location"):
+                        if hop >= MAX_REDIRECTS:
+                            return _fail("Too many redirects", "TOO_MANY_REDIRECTS")
+                        next_url = urljoin(current_url, response.headers["Location"])
+                        ok, err = _validate_url(next_url)
+                        if not ok:
+                            return _fail(f"Redirect blocked: {err}", "SSRF_BLOCKED")
+                        if response.status == 303 or (response.status in (301, 302) and current_method == "POST"):
+                            current_method = "GET"
+                            body_kwargs = {"data": None, "json": None}
+                        current_url = next_url
+                        continue
+
+                    content_length = response.headers.get("Content-Length")
+                    if content_length and content_length.isdigit() and int(content_length) > max_size:
+                        return _fail(f"Response too large: {content_length} bytes", "RESPONSE_TOO_LARGE")
+
+                    buf = bytearray()
+                    truncated = False
+                    async for chunk in response.content.iter_chunked(65536):
+                        remaining = max_size - len(buf)
+                        if len(chunk) > remaining:
+                            buf.extend(chunk[:remaining])
+                            truncated = True
+                            break
+                        buf.extend(chunk)
+                    content = bytes(buf).decode(response.charset or "utf-8", errors="replace")
+
+                    logger.info("http_request_success: method=%s status=%d", current_method, response.status)
+                    result = {
+                        "success": True,
+                        "status": response.status,
+                        "headers": dict(response.headers),
+                        "content": content,
+                        "content_length": len(content),
+                        "truncated": truncated,
+                    }
+                    return tag_untrusted(result, text_fields=("content",))
+            return _fail("Too many redirects", "TOO_MANY_REDIRECTS")
+
     except asyncio.TimeoutError:
-        logger.error("http_request_timeout: url=%s timeout=%d", url, timeout)
-        return {"success": False, "error": f"Request timed out after {timeout} seconds"}
+        logger.error("http_request_timeout: timeout=%d", timeout)
+        return _fail(f"Request timed out after {timeout} seconds", "HTTP_TIMEOUT")
     except aiohttp.ClientError as e:
-        logger.error("http_request_client_error: url=%s error=%s", url, str(e))
-        return {"success": False, "error": f"Client error: {e}"}
-    except Exception as e:
-        logger.error("http_request_error: url=%s error=%s", url, str(e))
-        return {"success": False, "error": str(e)}
+        msg = str(e)
+        code = "SSRF_BLOCKED" if "SSRF_BLOCKED" in msg else "HTTP_REQUEST_ERROR"
+        logger.error("http_request_client_error: code=%s", code)
+        return _fail(f"Client error: {msg}", code)
+    except OSError as e:
+        code = "SSRF_BLOCKED" if "SSRF_BLOCKED" in str(e) else "HTTP_REQUEST_ERROR"
+        return _fail(str(e), code)
+    except Exception as e:  # noqa: BLE001
+        logger.error("http_request_error: error=%s", scrub_sensitive_data(str(e))[:200])
+        return _fail(str(e), "HTTP_REQUEST_ERROR")
 
 
 @register_tool
@@ -166,7 +273,7 @@ class HttpRequestTool(BaseTool):
         
         if result.get("success"):
             return ToolResult.success(result)
-        return ToolResult.failure(result.get("error", "Error"), "HTTP_REQUEST_ERROR")
+        return ToolResult.failure(result.get("error", "Error"), result.get("error_code", "HTTP_REQUEST_ERROR"))
 
 
 # Backward compatibility
