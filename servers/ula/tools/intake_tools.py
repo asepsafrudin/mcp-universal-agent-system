@@ -13,7 +13,8 @@ from datetime import datetime, timezone
 import json
 import logging
 from pathlib import Path
-from typing import Any, Dict
+import re
+from typing import Any, Dict, List, Optional
 import uuid
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
@@ -77,6 +78,35 @@ def _resolve_upload_path(lampiran_path: str) -> str:
     return clean
 
 
+def _format_structured_verbatim_pages(verbatim_body: str, total_pages: int | None = None) -> str:
+    """Memformat teks verbatim mentah menjadi bagian per halaman yang rapi tanpa mengubah isi kata."""
+    stripped = (verbatim_body or "").strip()
+    if not stripped or stripped == "*[Tidak ada lampiran PDF]*":
+        return "*[Tidak ada lampiran PDF]*"
+
+    pages = [p.strip() for p in re.split(r"\n\s*---\s*\n", stripped) if p.strip()]
+    if not pages:
+        return "*[Tidak ada teks verbatim]*"
+
+    page_total = total_pages if (total_pages and total_pages >= len(pages)) else len(pages)
+    rendered_pages: List[str] = []
+
+    for idx, page_text in enumerate(pages, start=1):
+        lines = page_text.splitlines()
+        quoted_lines: List[str] = []
+        for ln in lines:
+            clean_ln = ln.rstrip()
+            if not clean_ln:
+                quoted_lines.append(">")
+            else:
+                # Pertahankan pemisahan baris asli surat agar rapih saat di-wrap di panel Canvas
+                quoted_lines.append(f"> {clean_ln}  ")
+        page_block = "\n".join(quoted_lines)
+        rendered_pages.append(f"### 📄 Halaman {idx} dari {page_total}\n\n{page_block}")
+
+    return "\n\n---\n\n".join(rendered_pages)
+
+
 def _build_canvas_markdown(
     *,
     mode_label: str,
@@ -90,27 +120,51 @@ def _build_canvas_markdown(
     extracted_meta: Dict[str, Any],
     intake_id: str = "DRAFT-PREVIEW",
 ) -> str:
-    """Menyusun dokumen Canvas Markdown (Sovereign Metadata + Naskah Verbatim Sumber) untuk panel kanan LibreChat."""
+    """Menyusun dokumen Canvas Markdown (Sovereign Metadata + Verbatim Terstruktur) untuk panel kanan LibreChat."""
     heur = extracted_meta.get("metadata_terekstrak", {}) if "metadata_terekstrak" in extracted_meta else extracted_meta.get("metadata_heuristics", {})
     sha256_val = extracted_meta.get("source_sha256", "-")
     retention_val = extracted_meta.get("verbatim_retention_pct", 100.0)
     method_val = extracted_meta.get("method", "-")
+    total_pages = extracted_meta.get("total_pages")
     arketipe = heur.get("arketipe_dokumen", "SURAT_DINAS_MASUK")
     no_surat = heur.get("nomor_surat") or "-"
     tgl_surat = heur.get("tanggal_surat") or "-"
     penandatangan = heur.get("penandatangan") or "-"
     tujuan_surat = heur.get("tujuan_surat") or "-"
     tembusan_list = heur.get("tembusan") or []
-    tembusan_str = "; ".join(tembusan_list) if tembusan_list else "-"
+    tembusan_str = "<br>".join(f"• {t}" for t in tembusan_list) if tembusan_list else "-"
+    unit_list = heur.get("unit_tujuan_list_terdeteksi") or []
+    unit_terkait_row = (
+        f"| **Unit Terkait (Multi-Unit)** | {', '.join(f'`{u}`' for u in unit_list)} |\n"
+        if len(unit_list) > 1
+        else ""
+    )
+
+    koreksi_list = extracted_meta.get("koreksi_operator") or []
+    koreksi_section = ""
+    if koreksi_list:
+        koreksi_rows = "\n".join(
+            f"| `{k.get('waktu_utc', '-')[:19]}` | `{k.get('field', '-')}` | `{k.get('nilai_lama', '-')}` → `{k.get('nilai_baru', '-')}` | {k.get('alasan', '-')} |"
+            for k in koreksi_list[-5:]
+        )
+        koreksi_section = (
+            f"\n### 📝 Riwayat Koreksi Metadata Operator\n\n"
+            f"| Waktu (UTC) | Field | Perubahan | Alasan |\n"
+            f"|:---|:---|:---|:---|\n"
+            f"{koreksi_rows}\n"
+        )
+
     verbatim_body = extracted_meta.get("verbatim_full_text") or extracted_meta.get("text_preview") or "*[Tidak ada lampiran PDF]*"
+    structured_verbatim = _format_structured_verbatim_pages(verbatim_body, total_pages=total_pages)
+    pages_badge = f" | **Halaman:** `{total_pages}`" if total_pages else ""
 
     return (
         f"# 🏛️ Digital Twin Verbatim — Loket ULA Ditjen Bina Bangda\n\n"
-        f"> **Status Dokumen:** `{mode_label}` | **ID Tiket:** `{intake_id}`  \n"
+        f"> **Status Dokumen:** `{mode_label}` | **ID Tiket:** `{intake_id}`{pages_badge}  \n"
         f"> **SHA-256 Sumber:** `{sha256_val}`  \n"
         f"> **Fidelitas Verbatim:** `{retention_val}%` (`{method_val}`)\n\n"
         f"---\n\n"
-        f"## 1. Tabel Sovereign Metadata & Buku Register\n\n"
+        f"## 1. Sovereign Metadata & Buku Register\n\n"
         f"| Atribut Register | Nilai Terbaca / Terverifikasi |\n"
         f"|:---|:---|\n"
         f"| **Nomor Resi ULA** | **`{nomor_resi}`** |\n"
@@ -124,10 +178,12 @@ def _build_canvas_markdown(
         f"| **Tujuan pada Surat** | {tujuan_surat} |\n"
         f"| **Pejabat Penandatangan** | {penandatangan} |\n"
         f"| **Tembusan** | {tembusan_str} |\n"
-        f"| **Unit Tujuan Bangda** | **`{unit_tujuan}`** |\n\n"
+        f"| **Unit Tujuan Bangda (Utama)** | **`{unit_tujuan}`** |\n"
+        f"{unit_terkait_row}"
+        f"{koreksi_section}\n"
         f"---\n\n"
-        f"## 2. Transkripsi Verbatim Sumber (100% Kata demi Kata)\n\n"
-        f"```text\n{verbatim_body}\n```\n"
+        f"## 2. Transkripsi Verbatim Sumber (Terstruktur per Halaman)\n\n"
+        f"{structured_verbatim}\n"
     )
 
 
@@ -533,21 +589,22 @@ class ULASearchIntakeTool(BaseTool):
 
 @register_tool
 class ULAUpdateIntakeStatusTool(BaseTool):
-    """Pembaruan status sinkronisasi SRIKANDI dan catatan loket pada tiket intake ULA."""
+    """Pembaruan status sinkronisasi SRIKANDI, catatan loket, dan koreksi metadata pasca-registrasi (verbatim tetap utuh)."""
 
     @property
     def tool_definition(self) -> ToolDefinition:
         return ToolDefinition(
             name="ula_update_intake_status",
             description=(
-                "Memperbarui status sinkronisasi SRIKANDI (misal PENDING_SRIKANDI_UPLOAD ke SYNCED_TO_SRIKANDI), "
-                "mengisi nomor agenda resmi SRIKANDI, atau menambah catatan loket pada tiket intake ULA."
+                "Memperbarui status sinkronisasi SRIKANDI, nomor agenda resmi, catatan loket, "
+                "atau mengoreksi metadata pasca-registrasi (unit_tujuan utama, unit_tujuan_list multi-unit, "
+                "tembusan, pengirim, perihal, sifat_surat) secara non-destruktif tanpa mengubah transkripsi verbatim."
             ),
             parameters=[
                 ToolParameter(
                     name="intake_id",
                     type="string",
-                    description="ID tiket intake yang akan diperbarui",
+                    description="ID tiket intake (ULA-INTAKE-...) atau nomor resi sementara (misal 0121/L/2026)",
                     required=True,
                 ),
                 ToolParameter(
@@ -571,9 +628,69 @@ class ULAUpdateIntakeStatusTool(BaseTool):
                     required=False,
                     default=None,
                 ),
+                ToolParameter(
+                    name="unit_tujuan",
+                    type="string",
+                    description="Koreksi unit tujuan utama/koordinator di Ditjen Bina Bangda (misal SETDITJEN, DIT_PEIPD, DIT_SUPD_IV)",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="unit_tujuan_list",
+                    type="array",
+                    description="Daftar seluruh unit tujuan Bangda bila surat ditujukan ke >1 unit (misal ['SETDITJEN','DIT_PEIPD','DIT_SUPD_I'])",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="tembusan",
+                    type="array",
+                    description="Daftar pihak tembusan surat (array string)",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="pengirim",
+                    type="string",
+                    description="Koreksi nama instansi/pejabat pengirim",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="perihal",
+                    type="string",
+                    description="Koreksi perihal surat",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="sifat_surat",
+                    type="string",
+                    description="Koreksi sifat surat (BIASA, PENTING, SEGERA, RAHASIA)",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="alasan_koreksi",
+                    type="string",
+                    description="Alasan/catatan audit koreksi metadata oleh operator",
+                    required=False,
+                    default=None,
+                ),
             ],
-            returns="Objek JSON tiket intake ULA yang telah diperbarui",
+            returns="Objek JSON tiket intake ULA yang telah diperbarui beserta jejak audit koreksi",
         )
+
+    @staticmethod
+    def _normalize_list_param(value: Any) -> Optional[List[str]]:
+        if value is None:
+            return None
+        if isinstance(value, list):
+            return [str(v).strip() for v in value if str(v).strip()]
+        if isinstance(value, str):
+            parts = [p.strip() for p in value.replace(";", "\n").splitlines()]
+            return [p for p in parts if p]
+        return [str(value).strip()]
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
         intake_id = str(payload.get("intake_id", "")).strip()
@@ -583,6 +700,13 @@ class ULAUpdateIntakeStatusTool(BaseTool):
         status_sync = payload.get("status_sync_srikandi")
         nomor_agenda = payload.get("nomor_agenda_srikandi")
         catatan = payload.get("catatan_loket")
+        unit_tujuan = payload.get("unit_tujuan")
+        pengirim = payload.get("pengirim")
+        perihal = payload.get("perihal")
+        sifat_surat = payload.get("sifat_surat")
+        tembusan = self._normalize_list_param(payload.get("tembusan"))
+        unit_tujuan_list = self._normalize_list_param(payload.get("unit_tujuan_list"))
+        alasan_koreksi = payload.get("alasan_koreksi")
 
         updated = await asyncio.to_thread(
             update_intake_status,
@@ -590,21 +714,49 @@ class ULAUpdateIntakeStatusTool(BaseTool):
             status_sync_srikandi=str(status_sync).strip() if status_sync is not None else None,
             nomor_agenda_srikandi=str(nomor_agenda).strip() if nomor_agenda is not None else None,
             catatan_loket=str(catatan).strip() if catatan is not None else None,
+            unit_tujuan=str(unit_tujuan).strip() if unit_tujuan is not None else None,
+            pengirim=str(pengirim).strip() if pengirim is not None else None,
+            perihal=str(perihal).strip() if perihal is not None else None,
+            sifat_surat=str(sifat_surat).strip() if sifat_surat is not None else None,
+            tembusan=tembusan,
+            unit_tujuan_list=unit_tujuan_list,
+            alasan_koreksi=str(alasan_koreksi).strip() if alasan_koreksi is not None else None,
         )
         if updated is None:
             return ToolResult.failure(f"Tiket intake '{intake_id}' tidak ditemukan.", "NOT_FOUND")
 
+        metadata_changed = any(
+            x is not None for x in (unit_tujuan, pengirim, perihal, sifat_surat, tembusan, unit_tujuan_list)
+        )
         try:
             asyncio.create_task(
                 update_supabase_intake_status(
-                    intake_id,
+                    updated["intake_id"],
                     status_sync_srikandi=str(status_sync).strip() if status_sync is not None else None,
                     nomor_agenda_srikandi=str(nomor_agenda).strip() if nomor_agenda is not None else None,
                     catatan_loket=str(catatan).strip() if catatan is not None else None,
+                    unit_tujuan=updated["unit_tujuan"] if unit_tujuan is not None else None,
+                    pengirim=updated["pengirim"] if pengirim is not None else None,
+                    perihal=updated["perihal"] if perihal is not None else None,
+                    sifat_surat=updated["sifat_surat"] if sifat_surat is not None else None,
+                    metadata_terekstrak=updated["metadata_terekstrak"] if metadata_changed else None,
                 )
             )
         except Exception as exc:
             logger.debug("Background task update Supabase tidak dapat dijadwalkan: %s", exc)
+
+        updated["canvas_artifact_markdown"] = _build_canvas_markdown(
+            mode_label="TEREGISTRASI RESMI (DIPERBARUI)",
+            nomor_resi=updated.get("nomor_resi_sementara") or "-",
+            kategori=updated.get("kategori_berkas") or "EKSTERNAL",
+            kanal=updated.get("kanal_asal") or "-",
+            pengirim=updated.get("pengirim") or "-",
+            perihal=updated.get("perihal") or "-",
+            sifat=updated.get("sifat_surat") or "BIASA",
+            unit_tujuan=updated.get("unit_tujuan") or "DITJEN_BINA_BANGDA",
+            extracted_meta=updated.get("metadata_terekstrak") or {},
+            intake_id=updated["intake_id"],
+        )
 
         return ToolResult.success(updated)
 

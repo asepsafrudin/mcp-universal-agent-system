@@ -286,6 +286,7 @@ def parse_letter_metadata_from_text(text: str) -> Dict[str, Any]:
         "penandatangan": None,
         "tembusan": [],
         "unit_tujuan_terdeteksi": None,
+        "unit_tujuan_list_terdeteksi": [],
     }
 
     if not text or not text.strip():
@@ -475,15 +476,22 @@ def parse_letter_metadata_from_text(text: str) -> Dict[str, Any]:
 
     # 9. Zona Kaki Surat: Deteksi Pejabat Penandatangan & Tembusan
     tembusan_m = re.search(
-        r"Tembusan\s*[:\-]?\s*\n((?:\s*[0-9]+\..*\n?)+)",
+        r"Tembusan\s*[:\-]?\s*\n([\s\S]+?)(?=\n\s*---|\n\s*Dokumen ini telah ditandatangani|\n\s*\n\s*(?:Lampiran|LAMPIRAN)\b|\Z)",
         clean_text,
         re.IGNORECASE,
     )
     if tembusan_m:
-        meta["tembusan"] = [
-            re.sub(r"^\s*[0-9]+\.\s*", "", ln.strip())
+        raw_tembusan_lines = [
+            re.sub(r"^\s*(?:[0-9]+\.|[-•*])\s*", "", ln.strip())
             for ln in tembusan_m.group(1).splitlines()
             if ln.strip()
+        ]
+        # Hentikan jika menyentuh blok halaman/footer kosong atau penutup elektronik
+        meta["tembusan"] = [
+            ln for ln in raw_tembusan_lines
+            if ln and not re.match(r"^(?:[0-9]+|---)$", ln)
+            and "balai besar sertifikasi" not in ln.lower()
+            and "qr code" not in ln.lower()
         ]
 
     # Cari blok penandatangan di paruh bawah dokumen (sebelum Tembusan / Office:)
@@ -512,18 +520,41 @@ def parse_letter_metadata_from_text(text: str) -> Dict[str, Any]:
         if sig_lines:
             meta["penandatangan"] = " — ".join(sig_lines[-2:])
 
-    # 10. Deteksi Unit Tujuan di Ditjen Bina Bangda
-    if "SUPD IV" in upper_all or "URUSAN PEMERINTAHAN DAERAH IV" in upper_all:
-        meta["unit_tujuan_terdeteksi"] = "DIT_SUPD_IV"
-    elif "SUPD III" in upper_all or "URUSAN PEMERINTAHAN DAERAH III" in upper_all:
-        meta["unit_tujuan_terdeteksi"] = "DIT_SUPD_III"
-    elif "SUPD II" in upper_all or "URUSAN PEMERINTAHAN DAERAH II" in upper_all:
-        meta["unit_tujuan_terdeteksi"] = "DIT_SUPD_II"
-    elif "SUPD I" in upper_all or "URUSAN PEMERINTAHAN DAERAH I" in upper_all:
-        meta["unit_tujuan_terdeteksi"] = "DIT_SUPD_I"
-    elif "PEIPD" in upper_all or "PERENCANAAN, EVALUASI" in upper_all:
-        meta["unit_tujuan_terdeteksi"] = "DIT_PEIPD"
-    elif "SEKRETARIAT" in upper_all and "BINA PEMBANGUNAN DAERAH" in upper_all:
+    # 10. Deteksi Unit Tujuan di Ditjen Bina Bangda (dukung multi-unit tanpa bias urutan if/elif)
+    unit_patterns = [
+        (
+            "SETDITJEN",
+            r"(?:\bSEKRETARIS\s+DIREKTORAT\s+JENDERAL\s+BINA\s+PEMBANGUNAN\s+DAERAH\b|\bSEKRETARIAT\s+(?:DITJEN|DIREKTORAT\s+JENDERAL)\s+BINA\s+PEMBANGUNAN\s+DAERAH\b|\bSETDITJEN\b)",
+        ),
+        (
+            "DIT_PEIPD",
+            r"(?:\bPEIPD\b|PERENCANAAN,\s*EVALUASI\s+DAN\s+INFORMASI\s+PEMBANGUNAN\s+DAERAH)",
+        ),
+        (
+            "DIT_SUPD_I",
+            r"(?:\bSUPD\s+I\b|URUSAN\s+PEMERINTAHAN\s+DAERAH\s+I\b)",
+        ),
+        (
+            "DIT_SUPD_II",
+            r"(?:\bSUPD\s+II\b|URUSAN\s+PEMERINTAHAN\s+DAERAH\s+II\b)",
+        ),
+        (
+            "DIT_SUPD_III",
+            r"(?:\bSUPD\s+III\b|URUSAN\s+PEMERINTAHAN\s+DAERAH\s+III\b)",
+        ),
+        (
+            "DIT_SUPD_IV",
+            r"(?:\bSUPD\s+IV\b|URUSAN\s+PEMERINTAHAN\s+DAERAH\s+IV\b)",
+        ),
+    ]
+    detected_units: List[str] = [
+        code for code, pattern in unit_patterns if re.search(pattern, upper_all)
+    ]
+    meta["unit_tujuan_list_terdeteksi"] = detected_units
+    if len(detected_units) == 1:
+        meta["unit_tujuan_terdeteksi"] = detected_units[0]
+    elif len(detected_units) > 1:
+        # Untuk surat lintas-direktorat di Bangda, koordinator default adalah SETDITJEN
         meta["unit_tujuan_terdeteksi"] = "SETDITJEN"
 
     return meta

@@ -240,23 +240,39 @@ async def update_supabase_intake_status(
     status_sync_srikandi: Optional[str] = None,
     nomor_agenda_srikandi: Optional[str] = None,
     catatan_loket: Optional[str] = None,
+    unit_tujuan: Optional[str] = None,
+    pengirim: Optional[str] = None,
+    perihal: Optional[str] = None,
+    sifat_surat: Optional[str] = None,
+    metadata_terekstrak: Optional[Dict[str, Any]] = None,
 ) -> bool:
-    """Memperbarui status naskah di Supabase Cloud saat nomor agenda SRIKANDI terbit."""
+    """Memperbarui status atau koreksi metadata naskah di Supabase Cloud."""
     url, key = get_supabase_config()
     if not url or not key:
         return False
 
     payload: Dict[str, Any] = {}
-    if status_sync_srikandi:
+    if status_sync_srikandi is not None:
         payload["status_sync_srikandi"] = status_sync_srikandi.strip().upper()
-    if nomor_agenda_srikandi:
+    if nomor_agenda_srikandi is not None:
         payload["nomor_agenda_srikandi"] = nomor_agenda_srikandi.strip()
-    if catatan_loket:
+    if catatan_loket is not None:
         payload["catatan_loket"] = catatan_loket.strip()
+    if unit_tujuan is not None:
+        payload["unit_tujuan"] = unit_tujuan.strip()
+    if pengirim is not None:
+        payload["pengirim"] = pengirim.strip()
+    if perihal is not None:
+        payload["perihal"] = perihal.strip()
+    if sifat_surat is not None:
+        payload["sifat_surat"] = sifat_surat.strip().upper()
+    if metadata_terekstrak is not None:
+        payload["metadata_terekstrak"] = metadata_terekstrak
 
     if not payload:
         return True
 
+    payload["updated_at"] = datetime.now(timezone.utc).isoformat()
     endpoint = f"{url.rstrip('/')}/rest/v1/ula_intake_records?intake_id=eq.{intake_id}"
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:

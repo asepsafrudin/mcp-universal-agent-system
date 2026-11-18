@@ -227,18 +227,33 @@ def update_intake_status(
     status_sync_srikandi: Optional[str] = None,
     nomor_agenda_srikandi: Optional[str] = None,
     catatan_loket: Optional[str] = None,
+    unit_tujuan: Optional[str] = None,
+    pengirim: Optional[str] = None,
+    perihal: Optional[str] = None,
+    sifat_surat: Optional[str] = None,
+    tembusan: Optional[List[str]] = None,
+    unit_tujuan_list: Optional[List[str]] = None,
+    alasan_koreksi: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Memperbarui status tiket intake, nomor agenda SRIKANDI, atau catatan loket."""
+    """
+    Memperbarui status tiket intake, nomor agenda SRIKANDI, catatan loket,
+    atau koreksi metadata terstruktur secara non-destruktif (verbatim tetap utuh).
+    """
     init_ula_db_schema()
     from datetime import datetime, timezone
     now_iso = datetime.now(timezone.utc).isoformat()
 
     with get_ula_db() as conn:
         cur = conn.cursor()
-        existing = cur.execute("SELECT intake_id FROM ula_intake_records WHERE intake_id = ?", (intake_id,)).fetchone()
+        existing = cur.execute(
+            "SELECT intake_id, unit_tujuan, pengirim, perihal, sifat_surat, metadata_terekstrak_json "
+            "FROM ula_intake_records WHERE intake_id = ? OR nomor_resi_sementara = ?",
+            (intake_id, intake_id),
+        ).fetchone()
         if not existing:
             return None
 
+        target_intake_id = existing["intake_id"]
         updates = ["updated_at = ?"]
         params: List[Any] = [now_iso]
 
@@ -252,10 +267,78 @@ def update_intake_status(
             updates.append("catatan_loket = ?")
             params.append(catatan_loket.strip())
 
-        params.append(intake_id)
+        meta: Dict[str, Any] = {}
+        if existing["metadata_terekstrak_json"]:
+            try:
+                meta = json.loads(existing["metadata_terekstrak_json"])
+            except Exception:
+                meta = {}
+
+        heur = meta.setdefault("metadata_heuristics", {})
+        audit_log = meta.setdefault("koreksi_operator", [])
+        meta_changed = False
+
+        def _record_audit(field: str, old_val: Any, new_val: Any) -> None:
+            if old_val != new_val:
+                audit_log.append(
+                    {
+                        "waktu_utc": now_iso,
+                        "field": field,
+                        "nilai_lama": old_val,
+                        "nilai_baru": new_val,
+                        "alasan": (alasan_koreksi or "Koreksi metadata pasca-registrasi").strip(),
+                    }
+                )
+
+        if unit_tujuan is not None:
+            clean_unit = unit_tujuan.strip()
+            _record_audit("unit_tujuan", existing["unit_tujuan"], clean_unit)
+            updates.append("unit_tujuan = ?")
+            params.append(clean_unit)
+            heur["unit_tujuan_terdeteksi"] = clean_unit
+            meta_changed = True
+
+        if pengirim is not None:
+            clean_pengirim = pengirim.strip()
+            _record_audit("pengirim", existing["pengirim"], clean_pengirim)
+            updates.append("pengirim = ?")
+            params.append(clean_pengirim)
+            meta_changed = True
+
+        if perihal is not None:
+            clean_perihal = perihal.strip()
+            _record_audit("perihal", existing["perihal"], clean_perihal)
+            updates.append("perihal = ?")
+            params.append(clean_perihal)
+            meta_changed = True
+
+        if sifat_surat is not None:
+            clean_sifat = sifat_surat.strip().upper()
+            _record_audit("sifat_surat", existing["sifat_surat"], clean_sifat)
+            updates.append("sifat_surat = ?")
+            params.append(clean_sifat)
+            meta_changed = True
+
+        if tembusan is not None:
+            clean_tembusan = [str(item).strip() for item in tembusan if str(item).strip()]
+            _record_audit("tembusan", heur.get("tembusan", []), clean_tembusan)
+            heur["tembusan"] = clean_tembusan
+            meta_changed = True
+
+        if unit_tujuan_list is not None:
+            clean_units = [str(item).strip() for item in unit_tujuan_list if str(item).strip()]
+            _record_audit("unit_tujuan_list", heur.get("unit_tujuan_list_terdeteksi", []), clean_units)
+            heur["unit_tujuan_list_terdeteksi"] = clean_units
+            meta_changed = True
+
+        if meta_changed:
+            updates.append("metadata_terekstrak_json = ?")
+            params.append(json.dumps(meta, ensure_ascii=False))
+
+        params.append(target_intake_id)
         cur.execute(f"UPDATE ula_intake_records SET {', '.join(updates)} WHERE intake_id = ?", params)
 
-    return get_single_intake(intake_id)
+    return get_single_intake(target_intake_id)
 
 
 def query_audit_logs(limit: int = 50, offset: int = 0) -> Dict[str, Any]:
