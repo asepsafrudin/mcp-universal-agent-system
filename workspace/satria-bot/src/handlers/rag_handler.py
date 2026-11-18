@@ -11,12 +11,19 @@ import time
 from typing import Any
 
 # Bootstrap path terpusat (audit P0-2) — lihat src/_bootstrap_path.py.
-from _bootstrap_path import ensure_paths
+from _bootstrap_path import ensure_env, ensure_paths
 
 ensure_paths()
 
-from knowledge.rag_engine import RAGEngine  # noqa: E402
-from core.secrets import load_runtime_secrets  # noqa: E402
+try:
+    from knowledge.rag_engine import RAGEngine  # noqa: E402
+except ImportError:
+    RAGEngine = None  # type: ignore[assignment]
+
+try:
+    from core.secrets import load_runtime_secrets  # noqa: E402
+except ImportError:
+    load_runtime_secrets = ensure_env
 
 logger = logging.getLogger("satria_rag_handler")
 
@@ -37,6 +44,8 @@ class SatriaRAGHandler:
         self._retry_interval_sec = 30.0
 
     async def _ensure_initialized(self) -> bool:
+        if RAGEngine is None:
+            return False
         if self._initialized and self._rag_engine is not None:
             return True
 

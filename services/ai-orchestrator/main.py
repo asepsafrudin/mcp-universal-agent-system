@@ -139,12 +139,8 @@ async def _run_orchestrator_for_request(req: ChatRequest, forced_submodule: Opti
 
     if req.media_path:
         try:
-            file_size = os.path.getsize(req.media_path)
-            if file_size > MAX_DOC_SIZE:
-                print(f"[DocIntel] ⚠️ File size {file_size // (1024 * 1024)} MB exceeds {MAX_DOC_SIZE // (1024 * 1024)} MB limit, skipping enrichment.")
-            else:
-                enriched_msg, _ = enrich_message_with_document(req.message, req.media_path)
-                req = req.copy(update={"message": enriched_msg})
+            enriched_msg, _ = enrich_message_with_document(req.message, req.media_path)
+            req = req.copy(update={"message": enriched_msg})
         except Exception as doc_err:
             print(f"[DocIntel] ⚠️ Error during document enrichment (non-fatal): {doc_err}")
 

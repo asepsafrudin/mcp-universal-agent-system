@@ -19,11 +19,14 @@ from typing import Any
 
 # Bootstrap path terpusat (audit P0-2): memastikan MCP_ROOT & core/mcp-unified
 # selalu ada di sys.path apa pun CWD proses — lihat src/_bootstrap_path.py.
-from _bootstrap_path import ensure_paths
+from _bootstrap_path import ensure_env, ensure_paths
 
 ensure_paths()
 
-from core.secrets import load_runtime_secrets  # noqa: E402
+try:
+    from core.secrets import load_runtime_secrets  # noqa: E402
+except ImportError:
+    load_runtime_secrets = ensure_env
 
 logger = logging.getLogger("satria_memory_manager")
 

@@ -105,15 +105,30 @@ def _extract_geometric_verbatim_pages(pdf_path: Path, max_pages: int = 5) -> Tup
 
 
 def _detect_orientation_osd(img_bytes: bytes) -> int:
-    """Deteksi rotasi halaman scan (0/90/180/270 derajat) via Tesseract OSD (--psm 0)."""
+    """Deteksi rotasi halaman scan (0/90/180/270 derajat) via Tesseract OSD (--psm 0) dengan ProcessGuard."""
+    import os
+    import resource
+    import signal
+    from servers.security_primitives import _minimal_env
+
+    def _limit_resources() -> None:
+        mem_cap = 512 * 1024 * 1024  # 512 MB virtual memory cap
+        resource.setrlimit(resource.RLIMIT_AS, (mem_cap, mem_cap))
+        resource.setrlimit(resource.RLIMIT_CPU, (10, 10))
+
+    proc = None
     try:
-        res = subprocess.run(
+        proc = subprocess.Popen(
             ["tesseract", "stdin", "stdout", "--psm", "0"],
-            input=img_bytes,
-            capture_output=True,
-            timeout=10,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+            env=_minimal_env(),
+            preexec_fn=_limit_resources,
         )
-        stdout_text = res.stdout.decode("utf-8", errors="replace")
+        stdout_bytes, _ = proc.communicate(input=img_bytes, timeout=10)
+        stdout_text = stdout_bytes[:65536].decode("utf-8", errors="replace")
         angle: Optional[int] = None
         confidence = 0.0
         for line in stdout_text.splitlines():
@@ -123,6 +138,14 @@ def _detect_orientation_osd(img_bytes: bytes) -> int:
                 confidence = float(line.split("Orientation confidence:")[1].strip())
         if angle is not None and confidence >= _OSD_MIN_CONFIDENCE:
             return angle
+    except subprocess.TimeoutExpired:
+        if proc is not None:
+            for sig in (signal.SIGTERM, signal.SIGKILL):
+                try:
+                    os.killpg(proc.pid, sig)
+                except ProcessLookupError:
+                    break
+            proc.wait()
     except Exception:
         pass
     return 0

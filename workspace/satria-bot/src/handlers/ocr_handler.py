@@ -24,20 +24,31 @@ from pathlib import Path
 from typing import Any
 
 # Bootstrap path terpusat (audit P0-2): MCP_ROOT dipakai untuk direktori storage.
-from _bootstrap_path import MCP_ROOT, ensure_paths
+from _bootstrap_path import MCP_ROOT, ensure_env, ensure_paths
 
 ensure_paths()
 
-from core.secrets import load_runtime_secrets  # noqa: E402
+try:
+    from core.secrets import load_runtime_secrets  # noqa: E402
+except ImportError:
+    load_runtime_secrets = ensure_env
 
 logger = logging.getLogger("satria_ocr_handler")
 
 # Direktori isolasi penyimpanan media masuk
 INBOX_DIR = MCP_ROOT / "storage" / "satria_data" / "inbox"
 OUTBOX_DIR = MCP_ROOT / "storage" / "satria_data" / "outbox"
+ALLOWED_MEDIA_ROOTS = (
+    INBOX_DIR,
+    MCP_ROOT / "storage" / "admin_data" / "incoming_docs",
+    MCP_ROOT / "storage" / "librechat" / "uploads",
+    MCP_ROOT / "storage" / "satria_uploads",
+)
+MAX_MEDIA_BYTES = 15 * 1024 * 1024
 
 SUPPORTED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
 SUPPORTED_DOC_EXTS = {".pdf"}
+SUPPORTED_ALL_EXTS = SUPPORTED_IMAGE_EXTS | SUPPORTED_DOC_EXTS
 
 
 class SatriaOCRHandler:
@@ -79,65 +90,82 @@ class SatriaOCRHandler:
         OUTBOX_DIR.mkdir(parents=True, exist_ok=True)
 
     def _lazy_init(self) -> bool:
-        """Lazy initialization untuk modul RunPod tools."""
+        """Inisialisasi pipeline OCR 4-Tier (PyMuPDF -> docTR :8090 -> Tesseract/GCV)."""
         if self._initialized:
             return True
 
         load_runtime_secrets()
-        self.ocr_endpoint_id = (
-            self.ocr_endpoint_id
-            or os.getenv("RUNPOD_OCR_ENDPOINT_ID")
-            or os.getenv("RUNPOD_ENDPOINT_ID")
-            or "s1dfdtqol2p7ix"
-        ).strip()
-        self.heavy_endpoint_id = (
-            self.heavy_endpoint_id
-            or os.getenv("RUNPOD_HEAVY_OCR_ENDPOINT_ID")
-            or "lhpduw3m4ro1w1"
-        ).strip()
-
-        try:
-            from integrations.runpod.tools import (
-                runpod_ocr_process,
-                runpod_process_heavy_document,
-            )
-            from integrations.runpod.client import get_runpod_client
-
-            self._runpod_ocr_fn = runpod_ocr_process
-            self._runpod_heavy_fn = runpod_process_heavy_document
-            self._runpod_client = get_runpod_client()
-            self._initialized = True
-            logger.info(
-                f"SatriaOCRHandler berhasil diinisialisasi (OCR Endpoint: {self.ocr_endpoint_id}, "
-                f"Heavy Endpoint: {self.heavy_endpoint_id})"
-            )
-            return True
-        except ImportError as e:
-            logger.error(f"Gagal mengimpor modul integrations.runpod: {e}")
-            return False
-        except Exception as e:
-            logger.error(f"Inisialisasi SatriaOCRHandler gagal: {e}")
-            return False
+        self.doctr_url = os.getenv("DOCTR_OCR_URL", "http://127.0.0.1:8090").rstrip("/")
+        self._initialized = True
+        logger.info("SatriaOCRHandler 4-Tier diinisialisasi (docTR=%s)", self.doctr_url)
+        return True
 
     def ensure_ready(self) -> bool:
         """Pemeriksaan nyata untuk endpoint /health (audit P0-1)."""
         return self._lazy_init()
 
     async def check_health(self) -> dict[str, Any]:
-        """Cek ketersediaan dan status worker GPU di endpoint RunPod."""
-        if not self._lazy_init():
-            return {"status": "unavailable", "reason": "Modul RunPod tidak dapat dimuat"}
-
+        """Cek ketersediaan layanan docTR lokal (:8090) dan PyMuPDF."""
+        self._lazy_init()
+        doctr_ok = False
         try:
-            res = await self._runpod_client.check_health(endpoint_id=self.ocr_endpoint_id)
-            return {
-                "status": "ok" if res.get("workers", {}).get("ready", 0) >= 0 else "degraded",
-                "endpoint_id": self.ocr_endpoint_id,
-                "workers": res.get("workers", {}),
-            }
-        except Exception as e:
-            logger.warning(f"RunPod health check error: {e}")
-            return {"status": "error", "endpoint_id": self.ocr_endpoint_id, "error": str(e)}
+            import httpx
+            async with httpx.AsyncClient(timeout=3.0) as client:
+                resp = await client.get(f"{self.doctr_url}/docs")
+                doctr_ok = resp.status_code == 200
+        except Exception:
+            doctr_ok = False
+
+        return {
+            "status": "ok" if doctr_ok else "degraded",
+            "doctr_url": self.doctr_url,
+            "doctr_reachable": doctr_ok,
+        }
+
+    def _validate_safe_media_path(self, raw_path: str | Path) -> Path:
+        """Pastikan path berada di dalam sandbox direktori media yang diizinkan."""
+        raw_str = str(raw_path).strip()
+        if not raw_str or "\x00" in raw_str:
+            raise ValueError("Path media kosong atau tidak valid.")
+
+        candidate = Path(raw_str)
+        if candidate.is_symlink():
+            raise ValueError("Symlink tidak diizinkan untuk berkas media OCR.")
+
+        resolved = candidate.resolve(strict=False)
+        allowed_roots = [self.inbox_dir.resolve(), *(r.resolve() for r in ALLOWED_MEDIA_ROOTS)]
+        if not any(resolved.is_relative_to(root) for root in allowed_roots):
+            raise ValueError(f"Path media berada di luar sandbox yang diizinkan: {resolved.name}")
+
+        if not resolved.exists() or not resolved.is_file():
+            raise FileNotFoundError(f"File tidak ditemukan: {resolved.name}")
+
+        if resolved.stat().st_size > MAX_MEDIA_BYTES:
+            raise ValueError(f"Ukuran berkas melebihi batas {MAX_MEDIA_BYTES // (1024 * 1024)} MB.")
+
+        return resolved
+
+    @staticmethod
+    def _validate_magic_bytes(file_path: Path) -> bool:
+        """Validasi magic bytes berkas agar sesuai dengan ekstensinya."""
+        ext = file_path.suffix.lower()
+        with open(file_path, "rb") as fh:
+            header = fh.read(16)
+        if not header:
+            return False
+        if ext == ".pdf":
+            return header.startswith(b"%PDF-")
+        if ext == ".png":
+            return header.startswith(b"\x89PNG\r\n\x1a\n")
+        if ext in {".jpg", ".jpeg"}:
+            return header.startswith(b"\xff\xd8\xff")
+        if ext == ".webp":
+            return len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP"
+        if ext == ".bmp":
+            return header.startswith(b"BM")
+        if ext in {".tif", ".tiff"}:
+            return header.startswith((b"II*\x00", b"MM\x00*"))
+        return False
 
     def save_media_to_inbox(
         self,
@@ -161,20 +189,31 @@ class SatriaOCRHandler:
             ext = mimetypes.guess_extension(mime_type) or ""
         if not ext:
             ext = ".png"
+        if ext not in SUPPORTED_ALL_EXTS:
+            raise ValueError(f"Ekstensi berkas '{ext}' tidak diizinkan.")
 
-        target_name = f"wa_{timestamp}_{rand_id}{ext}"
-        target_path = self.inbox_dir / target_name
-
-        if media_bytes:
-            with open(target_path, "wb") as f:
-                f.write(media_bytes)
+        if media_bytes is not None:
+            payload = media_bytes
         elif media_base64:
             clean_b64 = re.sub(r"^data:[^;]+;base64,", "", media_base64.strip())
-            decoded = base64.b64decode(clean_b64)
-            with open(target_path, "wb") as f:
-                f.write(decoded)
+            payload = base64.b64decode(clean_b64)
         else:
             raise ValueError("media_bytes atau media_base64 wajib disediakan")
+
+        if len(payload) > MAX_MEDIA_BYTES:
+            raise ValueError(f"Ukuran berkas melebihi batas {MAX_MEDIA_BYTES // (1024 * 1024)} MB.")
+
+        target_name = f"wa_{timestamp}_{rand_id}{ext}"
+        target_path = (self.inbox_dir / target_name).resolve()
+        if not target_path.is_relative_to(self.inbox_dir.resolve()):
+            raise ValueError("Path target berada di luar inbox.")
+
+        with open(target_path, "wb") as f:
+            f.write(payload)
+
+        if not self._validate_magic_bytes(target_path):
+            target_path.unlink(missing_ok=True)
+            raise ValueError(f"Magic bytes tidak sesuai dengan ekstensi {ext}.")
 
         logger.info(f"Media berhasil disimpan di inbox: {target_path} ({target_path.stat().st_size} bytes)")
         return target_path
@@ -193,24 +232,15 @@ class SatriaOCRHandler:
         Memproses dokumen/gambar via RunPod OCR.
 
         Mendukung:
-        1. File lokal yang sudah ada di disk.
+        1. File lokal yang sudah ada di disk (wajib di dalam sandbox media).
         2. Stream bytes atau base64 langsung dari webhook Baileys.
         """
-        if not self._lazy_init():
-            return {
-                "success": False,
-                "error": "RunPod OCR integration tidak tersedia",
-                "text": "",
-            }
-
         target_path: Path | None = None
 
         try:
-            # 1. Resolusi berkas target
+            # 1. Resolusi & validasi sandbox berkas target sebelum menyentuh engine OCR
             if file_path:
-                target_path = Path(file_path)
-                if not target_path.exists():
-                    return {"success": False, "error": f"File tidak ditemukan: {file_path}", "text": ""}
+                target_path = self._validate_safe_media_path(file_path)
             elif media_bytes or media_base64:
                 target_path = self.save_media_to_inbox(
                     media_bytes=media_bytes,
@@ -221,78 +251,168 @@ class SatriaOCRHandler:
                 return {"success": False, "error": "Tidak ada media atau path yang diberikan", "text": ""}
 
             ext = target_path.suffix.lower()
-            ns = namespace or self.default_namespace
+            if ext not in SUPPORTED_ALL_EXTS:
+                return {
+                    "success": False,
+                    "error": f"Format berkas '{ext}' belum didukung. Gunakan PDF atau gambar (PNG/JPG/WEBP).",
+                    "text": "",
+                    "file_path": str(target_path),
+                }
+
+            if not self._validate_magic_bytes(target_path):
+                return {
+                    "success": False,
+                    "error": f"Magic bytes berkas tidak valid untuk format '{ext}'.",
+                    "text": "",
+                    "file_path": str(target_path),
+                }
+
+            if not self._lazy_init():
+                return {
+                    "success": False,
+                    "error": "Pipeline OCR tidak tersedia",
+                    "text": "",
+                }
             start_t = time.perf_counter()
 
-            # 2. Rute Pemrosesan: Dokumen Tebal (Heavy PDF) vs Gambar Tunggal
+            # 2. Rute Pemrosesan Berjenjang (4-Tier OCR)
             if ext == ".pdf":
-                logger.info(f"[OCR] Memproses dokumen PDF: {target_path.name} via RunPod Heavy Doc Worker")
-                res = await self._runpod_heavy_fn(
-                    file_path=str(target_path),
-                    chunk_size=10,
-                    namespace=ns,
-                    save_to_memory=save_to_memory,
-                    endpoint_id=self.heavy_endpoint_id,
-                )
+                import asyncio
+
+                raw_text = ""
+                page_count = 1
+                engine_used = "none"
+
+                # Tier 0: Ekstraksi digital native PyMuPDF (hemat biaya, batas 25 halaman)
+                try:
+                    import fitz
+
+                    def _extract_tier0(path_str: str) -> tuple[str, int]:
+                        parts: list[str] = []
+                        with fitz.open(path_str) as doc:
+                            total = len(doc)
+                            for idx in range(min(total, 25)):
+                                txt = doc[idx].get_text("text").strip()
+                                if txt:
+                                    parts.append(f"[Halaman {idx + 1}]\n{txt}")
+                        return "\n\n".join(parts), total
+
+                    tier0_text, page_count = await asyncio.to_thread(_extract_tier0, str(target_path))
+                    if page_count > 0 and (len(tier0_text.strip()) / min(page_count, 25)) >= 50:
+                        raw_text = tier0_text
+                        engine_used = "tier0_pymupdf_digital"
+                except Exception as exc:
+                    logger.warning("[OCR] Tier 0 PyMuPDF gagal: %s", exc)
+
+                # Tier 2: docTR lokal (:8090/extract)
+                if not raw_text:
+                    try:
+                        import httpx
+
+                        async with httpx.AsyncClient(timeout=45.0) as client:
+                            with open(target_path, "rb") as fh:
+                                resp = await client.post(
+                                    f"{self.doctr_url}/extract",
+                                    files={"file": (target_path.name, fh, "application/pdf")},
+                                    data={"mode": "layout"},
+                                )
+                        if resp.status_code == 200:
+                            payload_json = resp.json()
+                            candidate = payload_json.get("data", "") if isinstance(payload_json, dict) else ""
+                            if isinstance(candidate, str) and len(candidate.strip()) > 30:
+                                raw_text = candidate.strip()
+                                engine_used = "tier2_doctr_local"
+                    except Exception as exc:
+                        logger.warning("[OCR] Tier 2 docTR gagal: %s", exc)
+
+                # Tier 1 / Fallback: Tesseract OSD + Google Cloud Vision via servers.ula
+                if not raw_text:
+                    try:
+                        from servers.ula.tools.pdf_extractor import _ocr_pdf_pages
+
+                        ocr_pages, method_used = await asyncio.to_thread(
+                            _ocr_pdf_pages, target_path, min(page_count or 1, 5)
+                        )
+                        candidate = "\n\n".join(ocr_pages).strip()
+                        if candidate:
+                            raw_text = candidate
+                            engine_used = f"tier1_{method_used}"
+                    except Exception as exc:
+                        logger.warning("[OCR] Tier 1 ULA fallback gagal: %s", exc)
+
                 duration = time.perf_counter() - start_t
+                from servers.security_primitives import scrub_sensitive_data, tag_untrusted
 
-                if not res.get("success"):
-                    logger.warning(f"[OCR] Heavy Doc worker gagal, fallback ke single OCR: {res.get('error')}")
-                    # Fallback ke OCR standar
-                    res = await self._runpod_ocr_fn(
-                        file_path=str(target_path),
-                        endpoint_id=self.ocr_endpoint_id,
-                        namespace=ns,
-                        save_to_memory=save_to_memory,
-                    )
-
-                raw_text = res.get("full_markdown") or res.get("data", {}).get("text") or ""
-                return {
-                    "success": res.get("success", False),
-                    "file_path": str(target_path),
-                    "file_name": target_path.name,
-                    "mime_type": "application/pdf",
-                    "text": raw_text,
-                    "page_count": res.get("total_pages", 1),
-                    "metadata": res.get("metadata", {}),
-                    "duration_sec": round(duration, 2),
-                    "engine": "runpod_heavy_document",
-                    "sender_id": sender_id,
-                }
+                return tag_untrusted(
+                    {
+                        "success": bool(raw_text),
+                        "file_path": str(target_path),
+                        "file_name": target_path.name,
+                        "mime_type": "application/pdf",
+                        "text": scrub_sensitive_data(raw_text),
+                        "page_count": page_count,
+                        "duration_sec": round(duration, 2),
+                        "engine": engine_used,
+                        "sender_id": sender_id,
+                    },
+                    text_fields=("text",),
+                )
 
             elif ext in SUPPORTED_IMAGE_EXTS:
-                logger.info(
-                    "[OCR] Memproses gambar: %s via RunPod OCR Worker (%s)",
-                    target_path.name,
-                    self.ocr_endpoint_id,
-                )
-                res = await self._runpod_ocr_fn(
-                    file_path=str(target_path),
-                    endpoint_id=self.ocr_endpoint_id,
-                    namespace=ns,
-                    save_to_memory=save_to_memory,
-                )
-                duration = time.perf_counter() - start_t
+                import asyncio
 
-                output_data = res.get("data", {})
                 raw_text = ""
-                if isinstance(output_data, dict):
-                    raw_text = output_data.get("text") or output_data.get("raw_text") or ""
-                elif isinstance(output_data, str):
-                    raw_text = output_data
+                engine_used = "none"
 
-                return {
-                    "success": res.get("success", False),
-                    "file_path": str(target_path),
-                    "file_name": target_path.name,
-                    "mime_type": mimetypes.guess_type(str(target_path))[0] or "image/png",
-                    "text": raw_text,
-                    "data": output_data,
-                    "duration_sec": round(duration, 2),
-                    "engine": "runpod_ocr_process",
-                    "job_id": res.get("job_id"),
-                    "sender_id": sender_id,
-                }
+                # Tier 2: docTR lokal (:8090/extract)
+                try:
+                    import httpx
+
+                    mime = mimetypes.guess_type(str(target_path))[0] or "image/png"
+                    async with httpx.AsyncClient(timeout=45.0) as client:
+                        with open(target_path, "rb") as fh:
+                            resp = await client.post(
+                                f"{self.doctr_url}/extract",
+                                files={"file": (target_path.name, fh, mime)},
+                                data={"mode": "layout"},
+                            )
+                    if resp.status_code == 200:
+                        payload_json = resp.json()
+                        candidate = payload_json.get("data", "") if isinstance(payload_json, dict) else ""
+                        if isinstance(candidate, str) and candidate.strip():
+                            raw_text = candidate.strip()
+                            engine_used = "tier2_doctr_local"
+                except Exception as exc:
+                    logger.warning("[OCR] Tier 2 docTR gambar gagal: %s", exc)
+
+                # Tier 1 Fallback: Google Cloud Vision via servers.bridge.tools.vision
+                if not raw_text:
+                    try:
+                        from servers.bridge.tools import vision
+
+                        res = await asyncio.to_thread(vision.ocr, str(target_path), "DOCUMENT_TEXT_DETECTION")
+                        if isinstance(res, dict) and res.get("status") == "ok" and res.get("text"):
+                            raw_text = res["text"].strip()
+                            engine_used = "tier1_google_vision"
+                    except Exception as exc:
+                        logger.warning("[OCR] Tier 1 Google Vision gambar gagal: %s", exc)
+
+                duration = time.perf_counter() - start_t
+                from servers.security_primitives import scrub_sensitive_data, tag_untrusted
+
+                return tag_untrusted(
+                    {
+                        "success": bool(raw_text),
+                        "file_path": str(target_path),
+                        "file_name": target_path.name,
+                        "mime_type": mimetypes.guess_type(str(target_path))[0] or "image/png",
+                        "text": scrub_sensitive_data(raw_text),
+                        "duration_sec": round(duration, 2),
+                        "engine": engine_used,
+                        "sender_id": sender_id,
+                    },
+                    text_fields=("text",),
+                )
 
             else:
                 return {

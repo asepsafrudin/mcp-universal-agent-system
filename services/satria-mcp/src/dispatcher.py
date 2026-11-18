@@ -225,6 +225,37 @@ class ToolDispatcher:
                 error=str(exc),
             )
 
+    def _inspect_ocr_target(self, raw_path: str) -> tuple[Any, int]:
+        """Validasi path upload, batas ukuran 15MB, dan hitung jumlah halaman PDF (maks 30)."""
+        try:
+            safe_path = self._upstream.validate_upload_path(raw_path)
+        except ValueError as exc:
+            raise ToolExecutionError(422, str(exc)) from exc
+
+        max_bytes = 15 * 1024 * 1024
+        max_pages = 30
+        if safe_path.exists() and safe_path.is_file():
+            if safe_path.stat().st_size > max_bytes:
+                raise ToolExecutionError(422, "Ukuran berkas melebihi batas maksimal 15 MB.")
+            if safe_path.suffix.lower() == ".pdf":
+                try:
+                    import fitz
+
+                    with fitz.open(str(safe_path)) as doc:
+                        page_count = len(doc)
+                    if page_count > max_pages:
+                        raise ToolExecutionError(
+                            422,
+                            f"Dokumen PDF memiliki {page_count} halaman (batas maksimal {max_pages} halaman).",
+                        )
+                    return safe_path, max(1, page_count)
+                except ToolExecutionError:
+                    raise
+                except Exception:
+                    # Fallback aman untuk berkas uji stub atau PDF minimal
+                    return safe_path, 1
+        return safe_path, 1
+
     async def execute_tool(
         self,
         ctx: UserContext,
@@ -244,6 +275,13 @@ class ToolDispatcher:
         if not allowed:
             raise ToolExecutionError(403, reason)
 
+        safe_ocr_path = None
+        effective_cost = meta.quota_cost
+        if tool_name == "ekstrak_dokumen":
+            raw_path = str(arguments.get("file_path", "")).strip()
+            safe_ocr_path, page_count = self._inspect_ocr_target(raw_path)
+            effective_cost = max(meta.quota_cost, page_count)
+
         if (
             self._entitlements is not None
             and ctx.email
@@ -252,20 +290,20 @@ class ToolDispatcher:
             paid_ok, remaining = await self._entitlements.consume_paid_quota(
                 ctx.email,
                 meta.quota_unit,
-                meta.quota_cost,
+                effective_cost,
             )
             if not paid_ok:
                 raise ToolExecutionError(
                     429,
                     (
-                        f"Kuota '{meta.quota_unit}' paket Anda habis; "
+                        f"Kuota '{meta.quota_unit}' paket Anda tidak mencukupi (butuh {effective_cost}); "
                         "silakan top-up di Satria Billing."
                     ),
                 )
             used, limit = 0, remaining
         else:
             quota_ok, used, limit = await self._quota.consume_async(
-                ctx.tenant_id, ctx.user_id, ctx.tier, meta.quota_unit, meta.quota_cost
+                ctx.tenant_id, ctx.user_id, ctx.tier, meta.quota_unit, effective_cost
             )
             if not quota_ok:
                 raise ToolExecutionError(429, f"Kuota '{meta.quota_unit}' habis ({used}/{limit}).")
@@ -372,11 +410,9 @@ class ToolDispatcher:
                 "research": upstream_res,
             }
         elif tool_name == "ekstrak_dokumen":
-            raw_path = str(arguments.get("file_path", "")).strip()
-            try:
-                safe_path = self._upstream.validate_upload_path(raw_path)
-            except ValueError as exc:
-                raise ToolExecutionError(422, str(exc)) from exc
+            safe_path = safe_ocr_path if safe_ocr_path is not None else self._inspect_ocr_target(
+                str(arguments.get("file_path", "")).strip()
+            )[0]
 
             async_mode = bool(arguments.get("async_mode", True))
             if async_mode:

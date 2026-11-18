@@ -131,18 +131,32 @@ class UpstreamBridge:
         if not safe_path.exists() or not safe_path.is_file():
             return {"ok": False, "error": "Berkas dokumen tidak ditemukan di folder upload."}
 
-        url = f"{self._cfg.doctr_ocr_url.rstrip('/')}/ocr"
+        url = f"{self._cfg.doctr_ocr_url.rstrip('/')}/extract"
         try:
             async with httpx.AsyncClient(timeout=60.0) as client:
                 with safe_path.open("rb") as fh:
                     files = {"file": (safe_path.name, fh, "application/octet-stream")}
-                    resp = await client.post(url, files=files)
+                    resp = await client.post(url, files=files, data={"mode": "layout"})
                 if resp.status_code != 200:
                     return {
                         "ok": False,
                         "error": f"docTR mengembalikan status {resp.status_code}.",
                     }
-                return {"ok": True, "ocr": resp.json()}
+                ocr_payload = resp.json()
+                try:
+                    import sys
+
+                    repo_root_str = str(self._repo_root)
+                    if repo_root_str not in sys.path:
+                        sys.path.insert(0, repo_root_str)
+                    from servers.security_primitives import scrub_sensitive_data, tag_untrusted
+
+                    return tag_untrusted(
+                        {"ok": True, "ocr": scrub_sensitive_data(ocr_payload)},
+                        text_fields=("ocr",),
+                    )
+                except Exception:
+                    return {"ok": True, "ocr": ocr_payload}
         except Exception as exc:  # noqa: BLE001
             logger.warning("docTR OCR gagal: %s", exc)
             return {
