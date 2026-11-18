@@ -18,6 +18,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[16-pemisahan-submodul-satria-dan-hasanah-bot.md](./16-pemisahan-submodul-satria-dan-hasanah-bot.md)**: Arsitektur & rencana implementasi pemisahan sub-modul `satria` (Kedinasan Kemendagri) dan `hasanah` (Komunitas/Keamanan Perumahan GHS) pada `services/ai-orchestrator`.
 - **[17-migrasi-langgraph-ke-maf-dan-agent-harness.md](./17-migrasi-langgraph-ke-maf-dan-agent-harness.md)**: Arsitektur & rencana implementasi bertahap migrasi orkestrator LangGraph ke Microsoft Agent Framework (`agent_framework` v1.19.0 / MAF) berbasis 5 pilar Agent Harness.
 - **[18-librechat-gemini-ux-audit-dan-rencana-implementasi.md](./18-librechat-gemini-ux-audit-dan-rencana-implementasi.md)**: Hasil audit UX `librechat.yaml` (`satria-riset`, `satria-naskah`, `satria-audit`, `satria-build`), temuan backend `mcp-office`/`satria-mcp`, saran perbaikan, dan rencana implementasi bertahap pola Gemini Chat.
+- **[19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md](./19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md)**: Blueprint arsitektur penyatuan identitas & RBAC berbasis struktur organisasi lintas WhatsApp Bot dan LibreChat Workspace untuk ketahanan bisnis (*Srikandi Resilience*).
 
 ## 📖 Related Documentation
 
