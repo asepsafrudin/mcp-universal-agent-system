@@ -3,7 +3,8 @@ import asyncio
 
 import pytest
 
-from servers.core.tools import shell
+from servers import security_primitives as sp
+from servers.core.tools import file_list, file_ops, file_read, file_write, path_security, shell
 
 
 @pytest.fixture
@@ -100,11 +101,7 @@ def test_compat_exports():
 
 
 # =====================  Fase 1B.3 — file tools  =====================
-import os
-from pathlib import Path
 
-from servers import security_primitives as sp
-from servers.core.tools import file_ops, file_read, file_write, file_list, path_security
 
 
 @pytest.fixture

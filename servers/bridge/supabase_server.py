@@ -22,7 +22,7 @@ import httpx
 from fastmcp import FastMCP
 
 from shared.logging import configure_logging, get_logger
-from servers.security_primitives import (
+from servers.security_primitives import (  # noqa: E402
     detect_destructive_sql,
     scrub_sensitive_data,
     valid_postgrest_filter,

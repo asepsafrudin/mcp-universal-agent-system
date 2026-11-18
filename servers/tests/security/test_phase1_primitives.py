@@ -1,6 +1,5 @@
 """Tes Fase 1B.1 — primitif keamanan bersama."""
 import asyncio
-import os
 import time
 from pathlib import Path
 

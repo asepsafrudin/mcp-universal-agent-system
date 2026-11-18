@@ -176,7 +176,7 @@ async def delete_file_impl(path: str, force: Any = False) -> Dict[str, Any]:
 
 
 def _grep_sync(root: Path, regex, max_results: int):
-    matches, skipped, timed_out = [], 0, False
+    matches, skipped = [], 0
     deadline = time.monotonic() + GREP_DEADLINE_S
     for cur, dirs, files in os.walk(root, followlinks=False):
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in _GREP_SKIP_DIRS]
