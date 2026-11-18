@@ -22,6 +22,11 @@ import httpx
 from fastmcp import FastMCP
 
 from shared.logging import configure_logging, get_logger
+from servers.security_primitives import (
+    detect_destructive_sql,
+    scrub_sensitive_data,
+    valid_postgrest_filter,
+)
 
 configure_logging()
 logger = get_logger("mcp.bridge.supabase")
@@ -81,7 +86,7 @@ async def _rest_request(method: str, path: str, params: dict | None = None, json
     async with httpx.AsyncClient(timeout=60.0) as client:
         response = await client.request(method, url, headers=_rest_headers(), params=params, json=json)
         if response.status_code >= 400:
-            raise RuntimeError(f"Supabase REST {response.status_code}: {response.text}")
+            raise RuntimeError(scrub_sensitive_data(f"Supabase REST {response.status_code}: {response.text[:500]}"))
         if response.status_code == 204:
             return {}
         return response.json()
@@ -92,10 +97,22 @@ async def _mgmt_request(method: str, path: str, json: dict | None = None) -> dic
     async with httpx.AsyncClient(timeout=60.0) as client:
         response = await client.request(method, url, headers=_mgmt_headers(), json=json)
         if response.status_code >= 400:
-            raise RuntimeError(f"Supabase Management {response.status_code}: {response.text}")
+            raise RuntimeError(scrub_sensitive_data(f"Supabase Management {response.status_code}: {response.text[:500]}"))
         if response.status_code == 204:
             return {}
         return response.json()
+
+
+async def _dry_run(table: str, params: dict, op: str) -> dict:
+    """Langkah 1 gate Invariant #1: hitung baris terdampak tanpa mengubah data."""
+    rows = await _rest_request("GET", f"/rest/v1/{table}", params={**params, "select": "*", "limit": 1000})
+    n = len(rows) if isinstance(rows, list) else 1
+    return {
+        "status": "error",
+        "error_code": "DESTRUCTIVE_OP_REQUIRES_CONFIRMATION",
+        "error": f"Dry-run {op}: {n} baris terdampak (maks dihitung 1000). Tampilkan ke pengguna; ulangi dengan confirmed=True hanya setelah pengguna menyetujui.",
+        "affected_rows": n,
+    }
 
 
 # ──────────────────────────────────────────────────────────────────────── #
@@ -116,8 +133,8 @@ async def supabase_select(table: str, columns: str = "*", query: str = "", limit
         data = await _rest_request("GET", f"/rest/v1/{table}", params=params)
         return {"status": "ok", "rows": data if isinstance(data, list) else [data]}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_select_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_select_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 @mcp.tool()
@@ -127,8 +144,8 @@ async def supabase_insert(table: str, row: dict) -> dict:
         result = await _rest_request("POST", f"/rest/v1/{table}", json=row)
         return {"status": "ok", "data": result}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_insert_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_insert_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 @mcp.tool()
@@ -138,40 +155,40 @@ async def supabase_insert_many(table: str, rows: list[dict]) -> dict:
         result = await _rest_request("POST", f"/rest/v1/{table}", json=rows)
         return {"status": "ok", "count": len(result) if isinstance(result, list) else 1, "data": result}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_insert_many_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_insert_many_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 @mcp.tool()
-async def supabase_update(table: str, query: str, updates: dict) -> dict:
-    """Update rows matching PostgREST filter. Example query: 'id=eq.5'."""
+async def supabase_update(table: str, query: str, updates: dict, confirmed: bool = False) -> dict:
+    """Update rows matching PostgREST filter (wajib filter sah). Dua langkah: tanpa confirmed=True hanya dry-run (jumlah baris terdampak)."""
     try:
-        params: dict = {}
-        for pair in query.split("&"):
-            if "=" in pair:
-                k, v = pair.split("=", 1)
-                params[k] = v
+        params, err = valid_postgrest_filter(query)
+        if params is None:
+            return {"status": "error", "error_code": err, "error": "Filter tidak sah/kosong; operasi ditolak (Invariant #1)."}
+        if confirmed is not True:
+            return await _dry_run(table, params, "update")
         result = await _rest_request("PATCH", f"/rest/v1/{table}", params=params, json=updates)
         return {"status": "ok", "data": result}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_update_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_update_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 @mcp.tool()
-async def supabase_delete(table: str, query: str) -> dict:
-    """Delete rows matching PostgREST filter. Example query: 'id=eq.5'. Use 'id=not.is.null' with caution."""
+async def supabase_delete(table: str, query: str, confirmed: bool = False) -> dict:
+    """Delete rows matching PostgREST filter (wajib filter sah). Dua langkah: tanpa confirmed=True hanya dry-run; confirmed=True hanya setelah konfirmasi eksplisit pengguna."""
     try:
-        params: dict = {}
-        for pair in query.split("&"):
-            if "=" in pair:
-                k, v = pair.split("=", 1)
-                params[k] = v
+        params, err = valid_postgrest_filter(query)
+        if params is None:
+            return {"status": "error", "error_code": err, "error": "Filter tidak sah/kosong; operasi ditolak (Invariant #1)."}
+        if confirmed is not True:
+            return await _dry_run(table, params, "delete")
         result = await _rest_request("DELETE", f"/rest/v1/{table}", params=params)
         return {"status": "ok", "data": result}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_delete_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_delete_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 @mcp.tool()
@@ -181,8 +198,8 @@ async def supabase_rpc(function: str, params: dict | None = None) -> dict:
         result = await _rest_request("POST", f"/rest/v1/rpc/{function}", json=params or {})
         return {"status": "ok", "data": result}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_rpc_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_rpc_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 # ──────────────────────────────────────────────────────────────────────── #
@@ -199,8 +216,8 @@ async def supabase_list_tables() -> dict:
         data = await _mgmt_request("GET", f"/v1/projects/{ref}/database/tables")
         return {"status": "ok", "tables": data}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_list_tables_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_list_tables_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 @mcp.tool()
@@ -214,22 +231,26 @@ async def supabase_create_table(table: str, columns: list[dict]) -> dict:
         data = await _mgmt_request("POST", f"/v1/projects/{ref}/database/tables", json=payload)
         return {"status": "ok", "data": data}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_create_table_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_create_table_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 @mcp.tool()
-async def supabase_run_sql(query: str) -> dict:
-    """Run a raw SQL query via the Supabase Management API (DDL/DML)."""
+async def supabase_run_sql(query: str, confirmed: bool = False) -> dict:
+    """Run raw SQL via Management API. SQL destruktif (DROP/TRUNCATE/ALTER/DELETE/UPDATE tanpa WHERE) ditolak kecuali confirmed=True setelah konfirmasi eksplisit pengguna."""
     try:
+        destructive, reason = detect_destructive_sql(query)
+        if destructive and confirmed is not True:
+            return {"status": "error", "error_code": "DESTRUCTIVE_OP_REQUIRES_CONFIRMATION",
+                    "error": f"SQL destruktif terdeteksi ({reason}). Lakukan dry-run/impact analysis, tampilkan ke pengguna, lalu ulangi dengan confirmed=True setelah disetujui."}
         ref = _project_ref()
         if not ref:
             return {"status": "error", "error": "SUPABASE_URL not configured"}
         data = await _mgmt_request("POST", f"/v1/projects/{ref}/database/query", json={"query": query})
         return {"status": "ok", "data": data}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_run_sql_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_run_sql_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 @mcp.tool()
@@ -242,8 +263,8 @@ async def supabase_get_project() -> dict:
         data = await _mgmt_request("GET", f"/v1/projects/{ref}")
         return {"status": "ok", "project": data}
     except Exception as exc:  # noqa: BLE001
-        logger.error("supabase_get_project_failed", error=str(exc))
-        return {"status": "error", "error": str(exc)}
+        logger.error("supabase_get_project_failed", error=scrub_sensitive_data(str(exc)))
+        return {"status": "error", "error": scrub_sensitive_data(str(exc))}
 
 
 if __name__ == "__main__":

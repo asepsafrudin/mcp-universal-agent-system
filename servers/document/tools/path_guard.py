@@ -43,20 +43,13 @@ def is_safe_path(path_arg: str) -> bool:
         logger.warning("relative_path_rejected: path=%s", path_arg)
         return False
 
-    try:
-        resolved_str = str(pathlib.Path(stripped).resolve())
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("path_resolve_failed: path=%s error=%s", path_arg, str(exc))
-        return False
+    # HIGH-A02/Fase 2: delegasi ke primitif bersama (is_relative_to + blokir secret).
+    from servers.security_primitives import AccessMode, resolve_safe_path
 
-    if any(resolved_str.startswith(p) for p in ALWAYS_REJECT_PREFIXES):
-        logger.warning("sensitive_path_rejected: path=%s", resolved_str)
+    resolved, err = resolve_safe_path(stripped, AccessMode.READ)
+    if resolved is None:
+        logger.warning("path_rejected: code=%s path=%s", err, stripped[:200])
         return False
-
-    if not any(resolved_str.startswith(p) for p in ALLOWED_PATH_PREFIXES):
-        logger.warning("path_outside_allowed_dirs: path=%s", resolved_str)
-        return False
-
     return True
 
 

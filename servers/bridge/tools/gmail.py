@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from servers.bridge.tools import credentials as creds
+from servers.security_primitives import tag_untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -199,7 +200,7 @@ def list_messages(max_results: int = 10, query: str = "") -> Dict[str, Any]:
         except Exception as exc:  # noqa: BLE001
             messages.append({"id": stub.get("id"), "error": creds.scrub(str(exc))})
 
-    return {"status": "ok", "count": len(messages), "messages": messages}
+    return tag_untrusted({"status": "ok", "count": len(messages), "messages": messages})
 
 
 def get_message(message_id: str) -> Dict[str, Any]:
@@ -219,7 +220,7 @@ def get_message(message_id: str) -> Dict[str, Any]:
 
     payload = msg.get("payload", {})
     headers = payload.get("headers", [])
-    return {
+    return tag_untrusted({
         "status": "ok",
         "id": msg.get("id"),
         "thread_id": msg.get("threadId"),
@@ -230,7 +231,7 @@ def get_message(message_id: str) -> Dict[str, Any]:
         "date": _header(headers, "Date"),
         "snippet": msg.get("snippet", ""),
         "body_text": _decode_body(payload),
-    }
+    })
 
 
 def send_message(to: str, subject: str, body: str) -> Dict[str, Any]:

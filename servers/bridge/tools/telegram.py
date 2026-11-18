@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional
 import httpx
 
 from servers.bridge.tools import credentials as creds
+from servers.security_primitives import tag_untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -138,7 +139,7 @@ async def get_updates(limit: int = 10) -> Dict[str, Any]:
             "text": message.get("text"),
         })
 
-    return {"status": "ok", "count": len(updates), "updates": updates}
+    return tag_untrusted({"status": "ok", "count": len(updates), "updates": updates})
 
 
 async def get_me() -> Dict[str, Any]:

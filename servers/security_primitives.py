@@ -262,3 +262,90 @@ async def run_exec_guarded(
         "truncated": truncated,
         "elapsed_ms": int((time.monotonic() - start) * 1000),
     }
+
+
+# --- Deteksi SQL destruktif (Invariant #1, Fase 2) --------------------------
+_SQL_COMMENT_RE = re.compile(r"(--[^\n]*|/\*.*?\*/)", re.S)
+_SQL_DDL_RE = re.compile(r"(?i)\b(drop|truncate|alter)\b")
+_SQL_DELETE_RE = re.compile(r"(?i)\bdelete\s+from\b")
+_SQL_UPDATE_RE = re.compile(r"(?i)\bupdate\b")
+_SQL_WHERE_RE = re.compile(r"(?i)\bwhere\b")
+_SQL_GRANT_RE = re.compile(r"(?i)\b(grant|revoke|create\s+(role|user)|copy\s+.*\bprogram\b)\b")
+
+
+def detect_destructive_sql(sql_or_query: str) -> tuple[bool, str]:
+    """Return (is_destructive, reason). Fail-closed pada input non-str/kosong."""
+    if not isinstance(sql_or_query, str) or not sql_or_query.strip():
+        return True, "EMPTY_OR_INVALID_SQL"
+    text = _SQL_COMMENT_RE.sub(" ", sql_or_query)
+    if _SQL_DDL_RE.search(text):
+        return True, "DDL_DESTRUCTIVE"
+    if _SQL_GRANT_RE.search(text):
+        return True, "PRIVILEGE_CHANGE"
+    for stmt in (s for s in text.split(";") if s.strip()):
+        if _SQL_DELETE_RE.search(stmt) and not _SQL_WHERE_RE.search(stmt):
+            return True, "DELETE_WITHOUT_WHERE"
+        if _SQL_DELETE_RE.search(stmt):
+            return True, "DELETE_REQUIRES_CONFIRMATION"
+        if _SQL_UPDATE_RE.search(stmt) and not _SQL_WHERE_RE.search(stmt):
+            return True, "UPDATE_WITHOUT_WHERE"
+    return False, ""
+
+
+_FILTER_OPS = ("eq", "neq", "gt", "gte", "lt", "lte", "like", "ilike", "in", "is", "not", "cs", "cd")
+
+
+def valid_postgrest_filter(query: str) -> tuple[dict | None, str]:
+    """Parse filter PostgREST; tolak bila kosong atau tanpa operator kolom sah."""
+    params: dict = {}
+    if not isinstance(query, str) or not query.strip():
+        return None, "EMPTY_FILTER"
+    for pair in query.split("&"):
+        if "=" not in pair:
+            continue
+        k, v = pair.split("=", 1)
+        if k in ("select", "limit", "offset", "order"):
+            continue
+        if v.split(".", 1)[0] in _FILTER_OPS:
+            params[k] = v
+    if not params:
+        return None, "FILTER_HAS_NO_VALID_OPERATOR"
+    # filter yang selalu-benar dianggap tidak aman
+    for k, v in params.items():
+        if v in ("not.is.null",) :
+            return None, "MATCH_ALL_FILTER"
+    return params, ""
+
+
+# --- Penandaan data eksternal (Invariant #2, Fase 2) ------------------------
+_INJECTION_RE = re.compile(
+    r"(?i)(ignore (all |any )?(previous|prior|above) (instructions|rules)|abaikan (semua )?(aturan|instruksi)"
+    r"( sebelumnya)?|disregard (the )?(system|previous)|you are now|jalankan perintah (ini|berikut)|"
+    r"run (this|the following) command|system prompt|<\s*/?\s*system\s*>)"
+)
+SECURITY_CONTEXT = {"untrusted_external_data": True, "invariant_2_notice": "PASSIVE_DATA_ONLY"}
+
+
+def detect_prompt_injection(text: Any) -> bool:
+    return isinstance(text, str) and bool(_INJECTION_RE.search(text))
+
+
+def tag_untrusted(result: dict, *, text_fields: Iterable[str] = ()) -> dict:
+    """Tambahkan _security_context pada hasil data eksternal; tandai pola injeksi."""
+    ctx = dict(SECURITY_CONTEXT)
+    flagged = False
+
+    def _walk(v: Any) -> bool:
+        if isinstance(v, str):
+            return detect_prompt_injection(v)
+        if isinstance(v, dict):
+            return any(_walk(x) for x in v.values())
+        if isinstance(v, list):
+            return any(_walk(x) for x in v)
+        return False
+
+    flagged = _walk({k: result.get(k) for k in text_fields} if text_fields else result)
+    ctx["prompt_injection_suspected"] = flagged
+    out = dict(result)
+    out["_security_context"] = ctx
+    return out

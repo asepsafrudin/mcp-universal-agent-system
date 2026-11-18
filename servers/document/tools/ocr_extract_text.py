@@ -180,7 +180,8 @@ class OcrExtractTextTool(BaseTool):
                 os.remove(tmp_path)
 
         if result.get("success"):
-            return ToolResult.success(result)
+            from servers.security_primitives import tag_untrusted
+            return ToolResult.success(tag_untrusted(result, text_fields=("full_text",)))
         return ToolResult.failure(
             result.get("error", "OCR failed"),
             result.get("error_code", "OCR_EXTRACT_ERROR"),

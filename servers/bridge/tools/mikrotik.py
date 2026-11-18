@@ -14,6 +14,8 @@ tls_verify/ssh_port) that take precedence over the profile values.
 Credentials are never echoed; connection errors are scrubbed.
 """
 import logging
+import os
+import re
 from typing import Any, Dict, Optional
 
 import httpx
@@ -40,6 +42,41 @@ def _as_bool(value: Any, default: bool = False) -> bool:
     return str(value).strip().lower() in ("1", "true", "yes", "on")
 
 
+# --- Hardening Fase 2 (CRIT-B01) --------------------------------------------
+# Perintah/jalur destruktif ditolak total; operator melakukannya manual di router.
+_BLOCKED_REST_PREFIXES = ("user", "system/reset-configuration", "system/reboot", "system/shutdown", "file")
+_BLOCKED_SSH_RE = re.compile(
+    r"(?i)(/system\s+(reset-configuration|reboot|shutdown)|/user\b|/file\s+(remove|set)|"
+    r"/import\b|/system\s+script|/system\s+scheduler|/tool\s+(fetch|sniffer)|\bremove\b|"
+    r"[;\n\r&|`$])"
+)
+
+
+def _configured_hosts() -> set:
+    return {h.strip().lower() for h in (creds.get("MIKROTIK_HOST"), creds.get("MIKROTIK2_HOST")) if h}
+
+
+def check_rest_policy(method: str, path: str) -> Optional[str]:
+    """Kembalikan kode error bila request REST termasuk destruktif/sensitif."""
+    if method.upper() == "DELETE":
+        return "DESTRUCTIVE_METHOD_BLOCKED"
+    norm = path.strip().lstrip("/").lower()
+    if ".." in norm:
+        return "PATH_NOT_ALLOWED"
+    for prefix in _BLOCKED_REST_PREFIXES:
+        if norm == prefix or norm.startswith(prefix + "/") or norm.startswith(prefix + "?"):
+            return "DESTRUCTIVE_PATH_BLOCKED"
+    return None
+
+
+def check_ssh_policy(command: str) -> Optional[str]:
+    if not isinstance(command, str) or not command.strip() or len(command) > 512:
+        return "COMMAND_NOT_ALLOWED"
+    if _BLOCKED_SSH_RE.search(command):
+        return "DESTRUCTIVE_COMMAND_BLOCKED"
+    return None
+
+
 def _conn(
     router: str = "default",
     router_host: Optional[str] = None,
@@ -58,6 +95,14 @@ def _conn(
     if not host:
         raise MikrotikError(
             f"{prefix}_HOST is not configured. Set it in services/modular-mcp/.env."
+        )
+
+    # CRIT-B01: override host ke alamat tak terdaftar TIDAK boleh memakai kredensial bawaan.
+    foreign_host = router_host is not None and str(router_host).strip().lower() not in _configured_hosts()
+    if foreign_host and (router_user is None or router_password is None):
+        raise MikrotikError(
+            "HOST_OVERRIDE_REQUIRES_EXPLICIT_CREDENTIALS: router_host tidak terdaftar; "
+            "wajib menyertakan router_user dan router_password eksplisit."
         )
 
     def _int(value: Any, fallback: str) -> Optional[int]:
@@ -106,6 +151,9 @@ async def rest_request(
     **conn_overrides: Any,
 ) -> Dict[str, Any]:
     """Issue a RouterOS REST request."""
+    blocked = check_rest_policy(method, path)
+    if blocked:
+        return {"status": "error", "error": f"Operasi diblokir kebijakan keamanan ({blocked}).", "error_code": blocked}
     try:
         c = _conn(**conn_overrides)
     except MikrotikError as exc:
@@ -188,6 +236,9 @@ async def export_config(**kw: Any) -> Dict[str, Any]:
 
 async def ssh_command(command: str, timeout: float = SSH_TIMEOUT, **conn_overrides: Any) -> Dict[str, Any]:
     """Run a free-form RouterOS CLI command over SSH."""
+    blocked = check_ssh_policy(command)
+    if blocked and command.strip() != "/export":
+        return {"status": "error", "error": f"Perintah diblokir kebijakan keamanan ({blocked}).", "error_code": blocked}
     try:
         import asyncssh
     except ImportError:
@@ -203,6 +254,9 @@ async def ssh_command(command: str, timeout: float = SSH_TIMEOUT, **conn_overrid
         return {"status": "error", "error": str(exc), "error_code": "connection_not_configured"}
 
     ssh_port = c["ssh_port"] or 22
+    known_hosts = os.environ.get("MIKROTIK_SSH_KNOWN_HOSTS") or None
+    if known_hosts is None:
+        logger.warning("MIKROTIK_SSH_KNOWN_HOSTS belum diset; verifikasi host key SSH nonaktif")
 
     try:
         async with asyncssh.connect(
@@ -210,7 +264,7 @@ async def ssh_command(command: str, timeout: float = SSH_TIMEOUT, **conn_overrid
             port=ssh_port,
             username=c["user"],
             password=c["password"],
-            known_hosts=None,
+            known_hosts=known_hosts,
             connect_timeout=timeout,
         ) as conn:
             result = await conn.run(command, check=False, timeout=timeout)

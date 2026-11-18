@@ -285,7 +285,7 @@ Setelah Fase 1–4 tuntas, **Fase 5** akan membuat skrip pemeriksa statis & regr
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | **Fase 0** | Analisis Multi-File Holistik, Guidance Doc & Skill | Gemini 4 Argon | Gemini 4 Argon | `storage/reports/mcp_hardening_baseline_v4.json` | ✅ **SELESAI** |
 | **Fase 1** | **Klaster A**: `security_primitives.py`, `stdio_runner`, `core` (`shell`, `path`, `web`) | Claude Opus 5.5 | Claude Sonnet 5.5 | `servers/tests/security/test_phase1_core_boundary.py` | 🔍 **AUDITED** (Opus) — siap Tahap B |
-| **Fase 2** | **Klaster B**: `bridge` (`mikrotik`, `supabase`, `credentials`) & `document` (`ocr`) | Claude Opus 5.5 | Claude Sonnet 5.5 | `servers/tests/security/test_phase2_bridge_doc.py` | ⏳ Menunggu |
+| **Fase 2** | **Klaster B**: `bridge` (`mikrotik`, `supabase`, `credentials`) & `document` (`ocr`) | Claude Opus 5.5 | Claude Sonnet 5.5 | `servers/tests/security/test_phase2_bridge_doc.py` | ✅ **PATCHED** (Sonnet; audit Opus belum) |
 | **Fase 3** | **Klaster C**: `memory`, `knowledge`, `skills` (Namespace, RAG Gate, Async DB) | Claude Opus 5.5 | Claude Sonnet 5.5 | `servers/tests/security/test_phase3_data_isolation.py` | ⏳ Menunggu |
 | **Fase 4** | **Klaster D**: `decision`, `orchestrator`, `office` (SHA-256 Model, Risk Gate, ProcessGuard) | Claude Opus 5.5 | Claude Sonnet 5.5 | `servers/tests/security/test_phase4_orchestration_office.py` | ⏳ Menunggu |
 | **Fase 5** | **Gate Otomatis**: `scripts/ops/mcp_hardening_audit.py` + `make gate` | Claude Opus 5.5 | Claude Sonnet 5.5 | `tests/test_mcp_hardening_audit.py` | ⏳ Menunggu |
