@@ -67,7 +67,7 @@ Ekosistem MCP beroperasi dalam arsitektur dual-transport modular:
 | **Cloud & Storage** (30+ tools) | `core/mcp-unified/integrations/gdrive/`, bridge | File Google Drive, GitHub issues/PRs, Supabase DB & Storage. |
 | **GPU & Serverless** (8 tools) | `core/mcp-unified/integrations/runpod/`, OpenHands | Pemrosesan GPU berat via RunPod, delegasi coding agent via OpenHands bridge. |
 | **Database Operations** (4 tools) | `services/sql/sql_tools.py` | `query_db`, `describe_table`, `list_tables`, `count_rows` (PostgreSQL 82 tabel). |
-| **Orchestration** (3 tools) | `tools/hybrid_router.py`, `tools/orchestrator_bridge.py` | Routing task coding IDE, panggil AI Orchestrator sync via LangGraph. |
+| **Orchestration** (3 tools) | `tools/hybrid_router.py`, `tools/orchestrator_bridge.py` | Routing task coding IDE, panggil AI Orchestrator sync berbasis MAF (`services/ai-orchestrator`). |
 | **Document Intelligence** (3 tools) | `services/ocr/`, `services/document/` | Ekstraksi teks doctr, parsing dokumen terstruktur. |
 | **Autonomous Engine** (3 tools) | `execution/tools/code_output_tools.py` | `code_agent_execute`, `report_agent_render`, `script_pipeline_run`. |
 

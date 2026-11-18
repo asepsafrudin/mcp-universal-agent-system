@@ -8,9 +8,13 @@ import sys
 from pathlib import Path
 
 # TASK-053: Setup path untuk import scripts.load_env (PostgreSQL access)
+# Pastikan direktori ai-orchestrator tetap lebih prioritas dari repo root agar paket shared/ lokal tidak tertimpa.
+_orchestrator_root = Path(__file__).resolve().parent
+if str(_orchestrator_root) not in sys.path:
+    sys.path.insert(0, str(_orchestrator_root))
 _mcp_root = Path('/home/aseps/MCP')
 if str(_mcp_root) not in sys.path:
-    sys.path.insert(0, str(_mcp_root))
+    sys.path.append(str(_mcp_root))
 
 try:
     import psycopg2

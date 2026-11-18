@@ -1,6 +1,6 @@
 """
 services/ai-orchestrator/memory/hooks.py
-TASK-116 Epic 3 (116-J): LangGraph Hooks untuk MemForge Native Integration.
+TASK-116 Epic 3 (116-J): MAF Workflow Hooks untuk MemForge Native Integration.
 
 Dua hook utama:
 1. recall_context_hook  → dipanggil di AWAL sesi (sebelum LLM call)
@@ -15,7 +15,7 @@ Desain:
 - Non-blocking: semua error diabaikan (fire-and-forget di remember)
 - Graceful degradation: jika MCP Unified tidak tersedia, hook return "" / None
 - Thread-safe: menggunakan asyncio.create_task() untuk background save
-- Namespace-aware: domain diresolvedi dari tool_domain state LangGraph
+- Namespace-aware: domain diresolusi dari tool_domain state MAF Workflow
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # §1. DOMAIN → AGENT MAPPING
-# Memetakan `tool_domain` LangGraph ke nama agen MemForge.
+# Memetakan `tool_domain` MAF Workflow ke nama agen MemForge.
 # ─────────────────────────────────────────────────────────────────────────────
 
 DOMAIN_TO_AGENT: Dict[str, str] = {
@@ -71,7 +71,7 @@ def _get_client() -> NativeMemoryClient:
 
 
 def _resolve_agent(tool_domain: str) -> str:
-    """Resolusi nama agen dari domain LangGraph state."""
+    """Resolusi nama agen dari domain state MAF Workflow."""
     return DOMAIN_TO_AGENT.get(tool_domain.lower(), "orchestrator")
 
 
@@ -197,7 +197,7 @@ async def remember_result_hook(
     Args:
         user_message    : Pertanyaan/pesan asli user
         final_response  : Respons final AI
-        tool_domain     : Domain aktif LangGraph
+        tool_domain     : Domain aktif MAF Workflow
         user_id         : ID user
         sender_name     : Nama pengirim (untuk konteks)
         conversation_id : ID percakapan (untuk deduplikasi)
@@ -252,7 +252,7 @@ async def remember_result_hook(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# §4. SYNCHRONOUS WRAPPER (untuk node LangGraph sinkron)
+# §4. SYNCHRONOUS WRAPPER (untuk node workflow sinkron)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def recall_context_sync(
@@ -262,7 +262,7 @@ def recall_context_sync(
 ) -> str:
     """
     Synchronous wrapper untuk recall_context_hook.
-    Digunakan di node LangGraph yang berjalan synchronous (non-async).
+    Digunakan di node workflow yang berjalan synchronous (non-async).
 
     Catatan: Tidak bisa dipanggil dari dalam event loop yang sudah berjalan.
     Untuk konteks async, gunakan await recall_context_hook() langsung.

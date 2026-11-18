@@ -1,10 +1,10 @@
 # 🤖 AI Orchestrator
 
-> Unified AI backend (LangGraph + Groq) yang menjembatani **Telegram Bot** dan **WhatsApp Bot** dengan kemampuan **RAG**, **agentic tool-use**, **RBAC per persona**, dan **durable memory extraction**.
+> Unified AI backend (**Microsoft Agent Framework / MAF v1.19.0 + 5 Pilar Agent Harness**) yang menjembatani **Telegram Bot** dan **WhatsApp Bot** dengan kemampuan **RAG**, **agentic tool-use**, **RBAC per persona**, **isolasi sub-modul (`satria` & `hasanah`)**, dan **durable memory extraction**.
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688.svg)](https://fastapi.tiangolo.com/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-0.2+-orange.svg)](https://langchain-ai.github.io/langgraph/)
+[![MAF](https://img.shields.io/badge/MAF-1.19+-blue.svg)](https://github.com/microsoft/agent-framework)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ---
@@ -13,7 +13,7 @@
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| 🧠 **LangGraph Router** | Intent router (`GENERAL_CHAT` vs `COMPLEX_TASK`) menggunakan `openai/gpt-oss-20b` router + cache agent. |
+| 🧠 **MAF Workflow Router** | Intent router (`GENERAL_CHAT` vs `COMPLEX_TASK`) & eksekusi harness untuk `submodules/satria` dan `submodules/hasanah`. |
 | 💬 **Dynamic Persona (RBAC)** | Persona AI berubah otomatis per-segment (superadmin / kantor / ghs / keluarga / default). |
 | 🛠️ **Agentic Tool-Use (ReAct)** | Tool publik (time/web/URL/RAG/contacts) + tool superadmin (LTM/knowledge/backend/durable memory). |
 | 🗄️ **RAG (PostgreSQL + pgvector)** | Semantic search dokumen/PUU/arsip/SOP via `nomic-embed-text` (Ollama) + cosine distance. |
@@ -34,7 +34,7 @@
 └──────────────────┘  X-Key  │  (FastAPI :8001)    │  X-Key  └──────────────────┘
                               │                      │
                               │  ┌────────────────┐  │
-                              │  │  LangGraph     │  │         ┌──────────────────┐
+                              │  │  MAF Harness   │  │         ┌──────────────────┐
                               │  │  ┌─Router────┐ │  │         │  Ollama          │
                               │  │  │ oai-20b   │ │  │────────▶│  nomic-embed-text│
                               │  │  └────┬──────┘ │  │         │  all-minilm      │
@@ -70,7 +70,7 @@
 ```
 ai-orchestrator/
 ├── main.py                   # FastAPI app: /api/v1/chat, /briefing, /memory/extract, /health
-├── graph.py                  # LangGraph StateGraph: router → general_chat | complex_task
+├── graph.py                  # Compatibility facade → submodules/{satria,hasanah}/maf_workflow.py
 ├── mcp_tools.py              # Tools (RAG, web, kontak, memory, durable, dll)
 ├── rbac.py                   # Segment → Persona mapping (PostgreSQL-backed, hot-reload)
 ├── memory_extract.py         # Durable fact extraction (Groq LLM → Ollama embed)

@@ -5,7 +5,7 @@ DILARANG memuat perkakas regulasi/doktrin kedinasan Kemendagri (Zero-Leakage).
 """
 
 import datetime
-from langchain_core.tools import tool
+from shared.tool_adapter import hybrid_tool as tool, to_maf_tools
 from rbac import USER_SEGMENTS
 from mcp_tools import (
     search_web,
@@ -32,7 +32,7 @@ def get_current_time() -> str:
 
 
 def get_hasanah_tools(effective_user_id: str, sender_name: str = None, last_user_msg: str = "") -> list:
-    """Mengembalikan daftar perkakas LangChain yang diizinkan untuk sesi Hasanah Bot."""
+    """Mengembalikan daftar perkakas MAF HybridFunctionTool yang diizinkan untuk sesi Hasanah Bot."""
     raw_seg = USER_SEGMENTS.get(effective_user_id, "ghs")
     user_segment = raw_seg.get("segment", "ghs") if isinstance(raw_seg, dict) else raw_seg
 
@@ -66,4 +66,7 @@ def get_hasanah_tools(effective_user_id: str, sender_name: str = None, last_user
         if search_ghs_rules not in tools:
             tools.append(search_ghs_rules)
 
-    return tools
+    return to_maf_tools(tools)
+
+
+get_hasanah_maf_tools = get_hasanah_tools

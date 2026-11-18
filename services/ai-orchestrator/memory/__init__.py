@@ -3,12 +3,12 @@ services/ai-orchestrator/memory/__init__.py
 TASK-116 Epic 2 (116-F): Inisialisasi package memory.
 
 Package ini menyediakan lapisan MemForge Native Integration
-untuk services/ai-orchestrator (LangGraph Orchestrator).
+untuk services/ai-orchestrator (MAF Orchestrator).
 
 Modul yang tersedia:
 - namespace_map   : Pemetaan agen → namespace puu:{domain}:{agent}
 - native_memory_client : Wrapper AsyncClient untuk tool agent_remember/recall/forget
-- hooks           : Hook LangGraph untuk recall (awal sesi) & remember (akhir sesi)
+- hooks           : Hook MAF Workflow untuk recall (awal sesi) & remember (akhir sesi)
 """
 
 __version__ = "1.0.0"

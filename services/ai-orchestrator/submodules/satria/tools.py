@@ -6,7 +6,7 @@ Mengelola akses perkakas regulasi, doktrin hukum, naskah dinas, perkantoran, dan
 import asyncio
 import datetime
 import sys
-from langchain_core.tools import tool
+from shared.tool_adapter import hybrid_tool as tool, to_maf_tools
 from mcp_bridge import get_dynamic_mcp_tools
 from mcp_tools import (
     search_mcp_knowledge,
@@ -64,7 +64,7 @@ except ImportError:
         if _mcp_tools_path not in sys.path:
             sys.path.insert(0, _mcp_tools_path)
         from tools.legal_tools import legal_evaluate_doctrine, legal_analyze_dependencies
-        from langchain_core.tools import tool as _lc_tool
+        from shared.tool_adapter import hybrid_tool as _lc_tool
 
         @_lc_tool
         def legal_evaluate_doctrine_tool(
@@ -200,4 +200,7 @@ def get_satria_tools(user_segment: str, last_user_msg: str) -> tuple[list, dict]
         "document_detected": document_detected,
         "email_detected": email_detected,
     }
-    return tools, flags
+    return to_maf_tools(tools), flags
+
+
+get_satria_maf_tools = get_satria_tools

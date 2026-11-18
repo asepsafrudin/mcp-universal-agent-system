@@ -90,7 +90,7 @@ class NativeMemoryClient:
     """
     Wrapper async untuk tools MemForge Native di MCP Unified Hub.
 
-    Digunakan oleh ai-orchestrator (LangGraph) untuk:
+    Digunakan oleh ai-orchestrator (MAF v1.19.0) untuk:
     - `remember`: Menyimpan observasi/hasil agen setelah sesi
     - `recall`: Mengambil konteks memori sebelum LLM call
     - `forget`: Menghapus memori tertentu (operator/admin)

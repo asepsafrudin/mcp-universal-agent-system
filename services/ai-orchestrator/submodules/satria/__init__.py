@@ -1,6 +1,6 @@
 """
 Sub-Modul Satria Bot (Sistem Analisis Tata Regulasi & Inteligensi Administrasi — Ditjen Bina Bangda Kemendagri).
-Mengelola Whitelist ASN, Onboarding NIP, Legal Madya Handler (MAF), PDF Archive Concierge, dan LangGraph Kedinasan.
+Mengelola Whitelist ASN, Onboarding NIP, Legal Madya Handler (MAF), PDF Archive Concierge, dan MAF Workflow Kedinasan.
 """
 
 from .prompts import (

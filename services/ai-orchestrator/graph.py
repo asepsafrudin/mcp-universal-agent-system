@@ -1,5 +1,5 @@
 """
-Compatibility Facade & Unified Entry Point untuk LangGraph Orchestrator.
+Compatibility Facade & Unified Entry Point untuk Microsoft Agent Framework (MAF) Orchestrator.
 Mendelegasikan eksekusi secara bersih ke:
 - submodules.hasanah : untuk warga & petugas Perumahan Griya Hasanah Sukaasih (GHS)
 - submodules.satria  : untuk kedinasan Ditjen Bina Bangda Kemendagri, kantor, keluarga, & publik

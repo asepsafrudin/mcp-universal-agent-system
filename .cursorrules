@@ -34,7 +34,7 @@ Gunakan tools dari `mcp-unified` terlebih dahulu sebelum external commands:
 
 ## 🧠 IDE HYBRID ROUTER (Second-Brain)
 
-For multi-step tasks, complex coding, RAG/memory/web queries, or ambiguous requests, **delegate first to `run_ide_agent`** (LangGraph Hybrid Router in `core/mcp-unified`).
+For multi-step tasks, complex coding, RAG/memory/web queries, or ambiguous requests, **delegate first to `run_ide_agent`** (Hybrid Router in `core/mcp-unified`; layanan `services/ai-orchestrator` telah bermigrasi penuh ke Microsoft Agent Framework / MAF v1.19.0).
 
 ### Trigger Conditions
 - Task requires >3 sequential steps.

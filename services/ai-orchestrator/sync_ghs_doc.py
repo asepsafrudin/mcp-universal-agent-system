@@ -2,14 +2,20 @@ import os
 import sys
 import json
 from pathlib import Path
-from langchain_groq import ChatGroq
-from langchain_core.messages import HumanMessage
 
-# Setup paths
-sys.path.insert(0, '/home/aseps/MCP/core/mcp-unified')
-sys.path.insert(0, '/home/aseps/MCP')
+# Setup paths (prioritaskan direktori ai-orchestrator untuk paket shared/ lokal)
+_ORCH_DIR = str(Path(__file__).resolve().parent)
+if _ORCH_DIR not in sys.path:
+    sys.path.insert(0, _ORCH_DIR)
+if '/home/aseps/MCP/core/mcp-unified' not in sys.path:
+    sys.path.append('/home/aseps/MCP/core/mcp-unified')
+if '/home/aseps/MCP' not in sys.path:
+    sys.path.append('/home/aseps/MCP')
 
-from core.secrets import load_runtime_secrets
+from shared.llm_provider import MAFChatClientWrapper  # noqa: E402
+from shared.maf_harness import HumanMessage  # noqa: E402
+
+from core.secrets import load_runtime_secrets  # noqa: E402
 load_runtime_secrets()
 
 # We can get GROQ_API_KEY from environment
@@ -18,8 +24,20 @@ api_key = os.getenv("GROQ_API_KEY") or os.getenv("GROQ_API_KEY_BOT_WHATSAPP")
 def parse_ghs_document(text_content: str) -> dict:
     if not api_key:
         raise ValueError("GROQ_API_KEY not found in environment.")
-        
-    llm = ChatGroq(api_key=api_key, model="llama-3.3-70b-versatile", temperature=0)
+
+    llm = MAFChatClientWrapper(
+        candidates=[
+            {
+                "provider": "groq",
+                "api_key": api_key,
+                "base_url": "https://api.groq.com/openai/v1",
+                "model": "llama-3.3-70b-versatile",
+                "temperature": 0.0,
+                "timeout": 30,
+                "max_retries": 2,
+            }
+        ]
+    )
     
     prompt = f"""Kamu adalah asisten AI yang ahli dalam mengekstrak data tidak terstruktur menjadi JSON.
 Tugasmu adalah menganalisis teks di bawah ini yang merupakan salinan informasi perumahan Griya Hasanah (GHS).

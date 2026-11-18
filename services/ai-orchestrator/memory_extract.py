@@ -20,12 +20,12 @@ from typing import List, Dict, Any
 
 import httpx
 
+from shared.llm_provider import MAFChatClientWrapper
+from shared.maf_harness import HumanMessage, SystemMessage
+
 # TASK-188 stack fix: bypass broken httpx2 fork transport (shared real httpx clients).
 _MEM_HTTPX_SYNC = httpx.Client(timeout=30)
 _MEM_HTTPX_ASYNC = httpx.AsyncClient(timeout=30)
-
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, SystemMessage
 
 # Konfigurasi
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
@@ -134,31 +134,30 @@ async def extract_facts_from_history(
         print("[memory_extract] ⚠️ Tidak ada API key LLM aktif (Groq/DeepSeek/OpenRouter), return empty.")
         return []
 
-    # Panggil LLM dengan failover otomatis
+    # Panggil LLM dengan failover otomatis melalui MAFChatClientWrapper
     raw = ""
     prompt = EXTRACT_PROMPT.replace("{history_text}", history_text)
-    for prov_name, key, base_url, model_name in candidates:
-        try:
-            kwargs = dict(
-                api_key=key,
-                model=model_name,
-                temperature=0.0,
-                http_client=_MEM_HTTPX_SYNC,
-                http_async_client=_MEM_HTTPX_ASYNC,
-            )
-            if base_url:
-                kwargs["base_url"] = base_url
-            llm = ChatOpenAI(**kwargs)
-            response = await llm.ainvoke([
-                SystemMessage(content="You are a precise memory extraction AI. Output only valid JSON array."),
-                HumanMessage(content=prompt),
-            ])
-            raw = (response.content or "").strip()
-            if raw:
-                break
-        except Exception as e:
-            print(f"[memory_extract] ⚠️ Provider {prov_name} ({model_name}) gagal: {e!r}")
-            continue
+    maf_candidates = [
+        {
+            "provider": prov_name,
+            "api_key": key,
+            "base_url": base_url,
+            "model": model_name,
+            "temperature": 0.0,
+            "timeout": 30,
+            "max_retries": 2,
+        }
+        for prov_name, key, base_url, model_name in candidates
+    ]
+    try:
+        llm = MAFChatClientWrapper(candidates=maf_candidates)
+        response = await llm.ainvoke([
+            SystemMessage(content="You are a precise memory extraction AI. Output only valid JSON array."),
+            HumanMessage(content=prompt),
+        ])
+        raw = (response.content or "").strip()
+    except Exception as e:
+        print(f"[memory_extract] ⚠️ Semua kandidat MAF gagal: {e!r}")
 
     if not raw:
         print("[memory_extract] ❌ Semua provider LLM gagal mengekstrak memori.")
@@ -209,7 +208,7 @@ def _parse_llm_json(raw: str) -> List[Dict[str, Any]]:
             candidate = re.sub(r'("source_turns"\s*:\s*\[[^\]]*\])\s*\n\s*("confidence"|"content"|"category")', r'\1,\n    \2', candidate, flags=re.IGNORECASE)
             try:
                 data = json.loads(candidate)
-                print(f"[memory_extract] ⚠️ Repaired JSON (inserted missing comma)")
+                print("[memory_extract] ⚠️ Repaired JSON (inserted missing comma)")
                 return data if isinstance(data, list) else []
             except json.JSONDecodeError as e2:
                 # Strategi 3: ambil hanya object pertama yang valid
@@ -218,7 +217,7 @@ def _parse_llm_json(raw: str) -> List[Dict[str, Any]]:
                     if first_close > 0:
                         repaired = "[" + candidate[:first_close+1] + "]"
                         data = json.loads(repaired)
-                        print(f"[memory_extract] ⚠️ Partial recovery: only first fact")
+                        print("[memory_extract] ⚠️ Partial recovery: only first fact")
                         return data if isinstance(data, list) else []
                 except Exception:
                     pass

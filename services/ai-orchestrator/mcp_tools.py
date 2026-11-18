@@ -6,7 +6,7 @@ import requests
 import psycopg
 import subprocess
 from typing import List, Optional
-from langchain_core.tools import tool
+from shared.tool_adapter import hybrid_tool as tool
 from rbac import reload_rbac_data
 
 # Configuration

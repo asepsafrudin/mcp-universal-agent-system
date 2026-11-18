@@ -1,11 +1,25 @@
 """
-Shared LLM Provider & Multi-Vendor Failover Chain (Groq -> DeepSeek -> OpenRouter -> OpenAI).
+Shared LLM Provider & Multi-Vendor Failover Chain (Groq -> DeepSeek -> OpenRouter -> OpenAI)
+di atas Microsoft Agent Framework (MAF v1.19.0).
 Bebas dari logika domain spesifik agar dapat dipakai bersama oleh Sub-Modul Satria & Hasanah.
 """
 
+from __future__ import annotations
+
+import asyncio
+import concurrent.futures
 import os
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
 import httpx as _httpx
-from langchain_openai import ChatOpenAI
+from openai import AsyncOpenAI
+
+from shared.maf_harness import af, to_maf_messages
+
+OpenAIChatClient = af.openai.OpenAIChatClient if hasattr(af, "openai") else None
+if OpenAIChatClient is None:
+    from agent_framework.openai import OpenAIChatClient  # type: ignore[no-redef]
 
 FRONTEND_PERSONAS = {"frontend-designer", "frontend-critic"}
 
@@ -13,7 +27,7 @@ _REAL_HTTPX_SYNC = None
 _REAL_HTTPX_ASYNC = None
 
 
-def _real_httpx_clients(timeout: int = 60):
+def _real_httpx_clients(timeout: int = 60) -> Dict[str, Any]:
     global _REAL_HTTPX_SYNC, _REAL_HTTPX_ASYNC
     if _REAL_HTTPX_SYNC is None:
         _REAL_HTTPX_SYNC = _httpx.Client(timeout=timeout)
@@ -22,123 +36,300 @@ def _real_httpx_clients(timeout: int = 60):
     return dict(http_client=_REAL_HTTPX_SYNC, http_async_client=_REAL_HTTPX_ASYNC)
 
 
-def _frontend_llm(ecc_persona: str):
-    """Strong-model LLM untuk persona frontend (TASK-188)."""
+@dataclass
+class MAFChatResponse:
+    """Objek respons kompatibel dengan kontrak `.content` di seluruh orchestrator."""
+
+    content: str
+    model: str = ""
+    usage_details: Optional[Dict[str, Any]] = None
+    raw: Any = None
+
+
+class MAFChatClientWrapper:
+    """
+    Wrapper MAF OpenAIChatClient dengan rantai failover multi-vendor dan kompatibilitas
+    `.ainvoke()` / `.invoke()` / `.chat_client` / `.model_name`.
+    """
+
+    def __init__(
+        self,
+        candidates: List[Dict[str, Any]],
+        max_iterations: int = 12,
+    ) -> None:
+        if not candidates:
+            raise ValueError("MAFChatClientWrapper memerlukan minimal 1 kandidat provider.")
+        self.candidates = candidates
+        self.max_iterations = max_iterations
+        self._primary = candidates[0]
+        self._cached_client: Any = None
+        self._cached_loop: Any = None
+
+    @property
+    def model_name(self) -> str:
+        return str(self._primary.get("model", "unknown"))
+
+    @property
+    def temperature(self) -> float:
+        return float(self._primary.get("temperature", 0.0))
+
+    @property
+    def provider_name(self) -> str:
+        return str(self._primary.get("provider", "openai"))
+
+    def build_chat_client(
+        self,
+        candidate: Optional[Dict[str, Any]] = None,
+        max_iterations: Optional[int] = None,
+        fresh_http: bool = False,
+    ) -> Tuple[Any, Optional[_httpx.AsyncClient]]:
+        cfg = candidate or self._primary
+        timeout = int(cfg.get("timeout", 30))
+        max_retries = int(cfg.get("max_retries", 2))
+        http_client = _httpx.AsyncClient(timeout=timeout) if fresh_http else _httpx.AsyncClient(timeout=timeout)
+
+        aoai_kwargs: Dict[str, Any] = {
+            "api_key": cfg["api_key"],
+            "timeout": timeout,
+            "max_retries": max_retries,
+            "http_client": http_client,
+        }
+        if cfg.get("base_url"):
+            aoai_kwargs["base_url"] = cfg["base_url"]
+
+        async_oai = AsyncOpenAI(**aoai_kwargs)
+        eff_max_iter = max_iterations if max_iterations is not None else self.max_iterations
+        client = OpenAIChatClient(
+            model=cfg["model"],
+            async_client=async_oai,
+            function_invocation_configuration={
+                "enabled": True,
+                "max_iterations": eff_max_iter,
+            },
+        )
+        return client, http_client
+
+    @property
+    def chat_client(self) -> Any:
+        try:
+            running_loop = asyncio.get_running_loop()
+        except RuntimeError:
+            running_loop = None
+
+        if self._cached_client is None or (running_loop is not None and self._cached_loop is not running_loop):
+            client, _ = self.build_chat_client(self._primary)
+            self._cached_client = client
+            self._cached_loop = running_loop
+        return self._cached_client
+
+    def get_failover_clients(self, max_iterations: Optional[int] = None) -> List[Dict[str, Any]]:
+        """Mengembalikan daftar (provider, model, client) sesuai urutan prioritas failover."""
+        result = []
+        for cand in self.candidates:
+            client, _ = self.build_chat_client(cand, max_iterations=max_iterations)
+            result.append({
+                "provider": cand["provider"],
+                "model": cand["model"],
+                "temperature": cand.get("temperature", 0.0),
+                "client": client,
+            })
+        return result
+
+    async def ainvoke(self, messages: Sequence[Any], config: Optional[Dict[str, Any]] = None) -> MAFChatResponse:
+        maf_messages = to_maf_messages(messages)
+        last_err: Optional[Exception] = None
+
+        for idx, cand in enumerate(self.candidates):
+            client, http_client = self.build_chat_client(cand, fresh_http=True)
+            try:
+                resp = await client.get_response(
+                    maf_messages,
+                    options={"temperature": cand.get("temperature", 0.0)},
+                )
+                usage = getattr(resp, "usage_details", None)
+                usage_dict = dict(usage) if isinstance(usage, dict) else (
+                    {
+                        "prompt_tokens": getattr(usage, "input_token_count", 0) or 0,
+                        "completion_tokens": getattr(usage, "output_token_count", 0) or 0,
+                    }
+                    if usage is not None
+                    else None
+                )
+                if config and isinstance(config, dict):
+                    for cb in config.get("callbacks", []) or []:
+                        if hasattr(cb, "record_usage") and usage_dict:
+                            cb.record_usage(
+                                prompt_tokens=usage_dict.get("input_token_count") or usage_dict.get("prompt_tokens") or 0,
+                                completion_tokens=usage_dict.get("output_token_count") or usage_dict.get("completion_tokens") or 0,
+                                model_name=cand["model"],
+                            )
+                        elif hasattr(cb, "on_llm_end") and usage_dict:
+                            class _FakeRes:
+                                def __init__(self, u):
+                                    self.llm_output = {"token_usage": {
+                                        "prompt_tokens": u.get("input_token_count") or u.get("prompt_tokens") or 0,
+                                        "completion_tokens": u.get("output_token_count") or u.get("completion_tokens") or 0,
+                                    }}
+                            cb.on_llm_end(_FakeRes(usage_dict))
+
+                return MAFChatResponse(
+                    content=str(getattr(resp, "text", "") or ""),
+                    model=cand["model"],
+                    usage_details=usage_dict,
+                    raw=resp,
+                )
+            except Exception as exc:
+                last_err = exc
+                print(
+                    f"[MAF/LLM] Provider {cand['provider']} ({cand['model']}) gagal "
+                    f"({idx + 1}/{len(self.candidates)}): {exc}"
+                )
+            finally:
+                try:
+                    await http_client.aclose()
+                except Exception:
+                    pass
+
+        raise RuntimeError(f"Semua provider LLM MAF gagal: {last_err}")
+
+    def invoke(self, messages: Sequence[Any], config: Optional[Dict[str, Any]] = None) -> MAFChatResponse:
+        try:
+            asyncio.get_running_loop()
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                return pool.submit(asyncio.run, self.ainvoke(messages, config=config)).result()
+        except RuntimeError:
+            return asyncio.run(self.ainvoke(messages, config=config))
+
+
+def _build_frontend_candidates(ecc_persona: str) -> List[Dict[str, Any]]:
+    candidates: List[Dict[str, Any]] = []
     or_key = os.getenv("OPENROUTER_API_KEY")
     if or_key:
-        if ecc_persona == "frontend-critic":
-            model = os.getenv("FRONTEND_VISION_MODEL", "google/gemini-2.5-flash")
-        else:
-            model = os.getenv("FRONTEND_TEXT_MODEL", "qwen/qwen3-32b")
-        try:
-            return ChatOpenAI(
-                api_key=or_key,
-                base_url="https://openrouter.ai/api/v1",
-                model=model,
-                temperature=0.2,
-                timeout=60,
-                max_retries=2,
-                **_real_httpx_clients(60),
-            )
-        except Exception as e:
-            print(f"[LLM] OpenRouter frontend init failed: {e}")
+        model = (
+            os.getenv("FRONTEND_VISION_MODEL", "google/gemini-2.5-flash")
+            if ecc_persona == "frontend-critic"
+            else os.getenv("FRONTEND_TEXT_MODEL", "qwen/qwen3-32b")
+        )
+        candidates.append({
+            "provider": "openrouter",
+            "api_key": or_key,
+            "base_url": "https://openrouter.ai/api/v1",
+            "model": model,
+            "temperature": 0.2,
+            "timeout": 60,
+            "max_retries": 2,
+        })
     oai = os.getenv("OPENAI_API_KEY")
     if oai:
-        try:
-            return ChatOpenAI(
-                api_key=oai,
-                model="gpt-4o",
-                temperature=0.2,
-                timeout=30,
-                max_retries=2,
-                **_real_httpx_clients(),
-            )
-        except Exception as e:
-            print(f"[LLM] OpenAI frontend init failed: {e}")
-    return None
+        candidates.append({
+            "provider": "openai",
+            "api_key": oai,
+            "base_url": None,
+            "model": "gpt-4o",
+            "temperature": 0.2,
+            "timeout": 30,
+            "max_retries": 2,
+        })
+    return candidates
 
 
-def get_llm(role: str, platform: str, ecc_persona: str = None):
-    """Mendapatkan LLM berdasarkan peran node dan platform dengan rantai provider sehat."""
+def _frontend_llm(ecc_persona: str) -> Optional[MAFChatClientWrapper]:
+    """Strong-model MAF LLM untuk persona frontend (TASK-188)."""
+    candidates = _build_frontend_candidates(ecc_persona)
+    if not candidates:
+        return None
+    return MAFChatClientWrapper(candidates=candidates, max_iterations=12)
+
+
+def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, Any]]:
+    candidates: List[Dict[str, Any]] = []
+    deepseek_key = os.getenv("DEEPSEEK_API_KEY")
+    groq_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP") or os.getenv("GROQ_API_KEY")
+    or_key = os.getenv("OPENROUTER_API_KEY")
+    openai_key = os.getenv("OPENAI_API_KEY")
+
+    # 1. Untuk tugas complex reasoning, utamakan DeepSeek V3 jika tersedia
+    if role == "complex" and deepseek_key:
+        candidates.append({
+            "provider": "deepseek",
+            "api_key": deepseek_key,
+            "base_url": "https://api.deepseek.com",
+            "model": os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
+            "temperature": 0,
+            "timeout": 30,
+            "max_retries": 2,
+        })
+
+    # 2. Groq (Ultra-cepat untuk router & chat)
+    if groq_key:
+        candidates.append({
+            "provider": "groq",
+            "api_key": groq_key,
+            "base_url": "https://api.groq.com/openai/v1",
+            "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+            "temperature": temperature,
+            "timeout": 30,
+            "max_retries": 2,
+        })
+
+    # 3. OpenRouter (google/gemini-2.5-flash)
+    if or_key:
+        candidates.append({
+            "provider": "openrouter",
+            "api_key": or_key,
+            "base_url": "https://openrouter.ai/api/v1",
+            "model": os.getenv("OPENROUTER_CHAT_MODEL", "google/gemini-2.5-flash"),
+            "temperature": temperature,
+            "timeout": 30,
+            "max_retries": 2,
+        })
+
+    # 4. DeepSeek fallback (jika role != complex)
+    if role != "complex" and deepseek_key:
+        candidates.append({
+            "provider": "deepseek",
+            "api_key": deepseek_key,
+            "base_url": "https://api.deepseek.com",
+            "model": os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
+            "temperature": temperature,
+            "timeout": 30,
+            "max_retries": 2,
+        })
+
+    # 5. OpenAI Direct (hanya jika diaktifkan eksplisit)
+    if openai_key and os.getenv("SATRIA_ENABLE_OPENAI_DIRECT", "0") == "1":
+        candidates.append({
+            "provider": "openai",
+            "api_key": openai_key,
+            "base_url": None,
+            "model": "gpt-4o",
+            "temperature": temperature,
+            "timeout": 30,
+            "max_retries": 2,
+        })
+
+    return candidates
+
+
+def get_maf_client(
+    role: str,
+    platform: str,
+    ecc_persona: Optional[str] = None,
+    max_iterations: int = 12,
+) -> Optional[MAFChatClientWrapper]:
+    """Mendapatkan MAFChatClientWrapper dengan rantai failover multi-vendor."""
     if ecc_persona and ecc_persona in FRONTEND_PERSONAS:
         fl = _frontend_llm(ecc_persona)
         if fl is not None:
             return fl
 
-    temperature = 0 if role in ("router", "complex") else 0.7
+    temperature = 0.0 if role in ("router", "complex") else 0.7
+    candidates = _build_standard_candidates(role=role, temperature=temperature)
+    if not candidates:
+        return None
+    return MAFChatClientWrapper(candidates=candidates, max_iterations=max_iterations)
 
-    # 1. Untuk tugas complex reasoning, utamakan DeepSeek V3 jika tersedia
-    if role == "complex":
-        deepseek_key = os.getenv("DEEPSEEK_API_KEY")
-        if deepseek_key:
-            try:
-                common = dict(
-                    api_key=deepseek_key,
-                    timeout=30,
-                    max_retries=2,
-                    base_url="https://api.deepseek.com",
-                    **_real_httpx_clients(),
-                )
-                model = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
-                return ChatOpenAI(**common, model=model, temperature=0)
-            except Exception as e:
-                print(f"[LLM] DeepSeek complex init failed: {e}, falling back to Groq/OpenRouter")
 
-    # 2. Try Groq (Ultra-cepat untuk router & chat)
-    groq_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP") or os.getenv("GROQ_API_KEY")
-    if groq_key:
-        try:
-            common = dict(
-                api_key=groq_key,
-                timeout=30,
-                max_retries=2,
-                base_url="https://api.groq.com/openai/v1",
-                **_real_httpx_clients(),
-            )
-            model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-            return ChatOpenAI(**common, model=model, temperature=temperature)
-        except Exception as e:
-            print(f"[LLM] Groq init failed: {e}, falling back to OpenRouter/DeepSeek")
-
-    # 3. Try OpenRouter (google/gemini-2.5-flash)
-    or_key = os.getenv("OPENROUTER_API_KEY")
-    if or_key:
-        try:
-            common = dict(
-                api_key=or_key,
-                timeout=30,
-                max_retries=2,
-                base_url="https://openrouter.ai/api/v1",
-                **_real_httpx_clients(),
-            )
-            model = os.getenv("OPENROUTER_CHAT_MODEL", "google/gemini-2.5-flash")
-            return ChatOpenAI(**common, model=model, temperature=temperature)
-        except Exception as e:
-            print(f"[LLM] OpenRouter init failed: {e}, falling back to DeepSeek")
-
-    # 4. Try DeepSeek (jika belum terpilih di atas)
-    deepseek_key = os.getenv("DEEPSEEK_API_KEY")
-    if deepseek_key:
-        try:
-            common = dict(
-                api_key=deepseek_key,
-                timeout=30,
-                max_retries=2,
-                base_url="https://api.deepseek.com",
-                **_real_httpx_clients(),
-            )
-            model = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
-            return ChatOpenAI(**common, model=model, temperature=temperature)
-        except Exception as e:
-            print(f"[LLM] DeepSeek init failed: {e}, falling back to OpenAI")
-
-    # 5. Try OpenAI Direct (hanya jika diaktifkan eksplisit)
-    openai_key = os.getenv("OPENAI_API_KEY")
-    if openai_key and os.getenv("SATRIA_ENABLE_OPENAI_DIRECT", "0") == "1":
-        try:
-            common = dict(api_key=openai_key, timeout=30, max_retries=2, **_real_httpx_clients())
-            return ChatOpenAI(**common, model="gpt-4o", temperature=temperature)
-        except Exception as e:
-            print(f"[LLM] OpenAI init failed: {e}")
-
-    return None
+def get_llm(role: str, platform: str, ecc_persona: Optional[str] = None) -> Optional[MAFChatClientWrapper]:
+    """Facade kompatibel bagi seluruh orchestrator untuk mendapatkan klien MAF."""
+    return get_maf_client(role=role, platform=platform, ecc_persona=ecc_persona)

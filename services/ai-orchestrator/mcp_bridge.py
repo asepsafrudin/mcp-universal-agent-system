@@ -13,8 +13,12 @@ import asyncio
 import inspect
 import threading
 from typing import List, Any, Optional, Tuple
-from langchain_core.tools import StructuredTool, ToolException
 from pydantic import create_model
+from shared.tool_adapter import HybridFunctionTool
+
+
+class ToolException(Exception):
+    """Exception saat eksekusi tool MCP Bridge gagal."""
 
 mcp_unified_path = "/home/aseps/MCP/core/mcp-unified"
 if mcp_unified_path not in sys.path:
@@ -157,7 +161,7 @@ def get_dynamic_mcp_tools(
     user_segment: str = "default",
     extra_domains: Optional[Tuple[str, ...]] = None,
     max_tools: int = 64,
-) -> List[StructuredTool]:
+) -> List[HybridFunctionTool]:
     """
     Mengambil tools dari MCP Unified Registry sesuai hak akses user_segment.
 
@@ -167,7 +171,7 @@ def get_dynamic_mcp_tools(
         max_tools: Batas maksimum tools yang di-load (default 64, kurangi context window pollution).
 
     Returns:
-        List of LangChain StructuredTool objects.
+        List of MAF HybridFunctionTool objects.
     """
     if not registry:
         return []
@@ -206,20 +210,17 @@ def get_dynamic_mcp_tools(
         if tool_func:
             try:
                 safe_schema = _create_safe_args_schema(tool_func, f"{tool_name}_schema")
-                langchain_tool = StructuredTool(
-                    name=tool_name,
-                    description=tool_desc,
-                    func=_wrap_tool_func(tool_name),
-                    args_schema=safe_schema,
-                    handle_tool_error=True,
-                )
 
-                # Patch arun untuk native async support
-                async def patched_arun(_name=tool_name, **kwargs):
+                async def async_mcp_runner(_name=tool_name, **kwargs):
                     return await registry.execute(_name, kwargs)
 
-                langchain_tool._arun = patched_arun
-                mcp_tools.append(langchain_tool)
+                maf_tool = HybridFunctionTool(
+                    name=tool_name,
+                    description=tool_desc,
+                    func=async_mcp_runner,
+                    input_model=safe_schema,
+                )
+                mcp_tools.append(maf_tool)
             except Exception as e:
                 print(f"[MCP Bridge] Gagal membungkus tool '{tool_name}': {e}")
 

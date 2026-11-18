@@ -5,7 +5,7 @@ Mengelola:
 2. SATRIA Archive Concierge (Preview PDF Sumber)
 3. Legal Madya Handler (MAF Engine Track A / Track B)
 4. Onboarding Proaktif & Verifikasi Mandiri NIP Pegawai Bangda
-5. Fallback ke LangGraph Satria (run_satria_orchestrator)
+5. Fallback ke MAF Workflow Satria (run_satria_orchestrator)
 """
 
 import asyncio
@@ -156,7 +156,7 @@ async def handle_satria_request(req: Any, timeout_sec: float = 90.0) -> str:
                     else:
                         return "⚠️ Fitur *SATRIA Ahli Madya* di grup ini hanya dapat dipicu oleh Pejabat Ditjen Bangda terdaftar."
 
-                print(f"[Satria/GroupRouter] 🤖 Routing group message from {req.sender_name or sender_phone} in '{req.group_name}' to Satria LangGraph")
+                print(f"[Satria/GroupRouter] 🤖 Routing group message from {req.sender_name or sender_phone} in '{req.group_name}' to Satria MAF")
             except Exception as e:
                 print(f"[Satria/GroupRouter] Error handling group router: {e}")
 

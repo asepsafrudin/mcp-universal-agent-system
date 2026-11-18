@@ -88,7 +88,7 @@ async def dispatch_to_ghs_backend(req: Any) -> Optional[str]:
     Mengembalikan:
     - str (termasuk "" jika IGNORED) bila sudah ditangani penuh oleh backend :8088.
     - None bila pesan berupa percakapan bebas (action == "ACK") atau tidak perlu ke :8088,
-      sehingga harus dijawab oleh LangGraph Hasanah Bot.
+      sehingga harus dijawab oleh MAF Workflow Hasanah Bot.
     """
     sender_phone = req.sender_id or req.user_id
     is_group = bool((req.group_name and req.group_name.strip()) or (req.user_id or "").endswith("@g.us"))
@@ -133,7 +133,7 @@ async def dispatch_to_ghs_backend(req: Any) -> Optional[str]:
                 reply = ghs_data.get("reply") or ghs_data.get("message")
                 if action_ghs == "IGNORED":
                     return ""
-                # Jika action == "ACK" (pesan percakapan bebas di Japri), lanjutkan ke Hasanah LangGraph
+                # Jika action == "ACK" (pesan percakapan bebas di Japri), lanjutkan ke Hasanah MAF
                 if reply and action_ghs != "ACK":
                     return reply
     except Exception as ghs_err:
@@ -146,7 +146,7 @@ async def handle_hasanah_request(req: Any, timeout_sec: float = 90.0) -> str:
     """
     Handler utama Sub-Modul Hasanah Bot:
     1. Coba eksekusi command deterministik di Backend GHS Port 8088.
-    2. Jika bukan command deterministik (atau di-ACK), jalankan LangGraph Hasanah Bot.
+    2. Jika bukan command deterministik (atau di-ACK), jalankan MAF Workflow Hasanah Bot.
     """
     backend_reply = await dispatch_to_ghs_backend(req)
     if backend_reply is not None:

@@ -47,7 +47,7 @@ def _webhook_secret():
 
 # =============================================================================
 # PATCH STABILITAS P1 (2026-07-19):
-# - ORCHESTRATOR_TIMEOUT_SEC: batas waktu maksimal pipeline LangGraph per pesan.
+# - ORCHESTRATOR_TIMEOUT_SEC: batas waktu maksimal pipeline MAF per pesan.
 # - WEBHOOK_MAX_RETRY: jumlah percobaan kirim balasan ke webhook bot.
 # - MCP_INIT_OK / MCP_INIT_ERROR: status init MCP untuk deep /health.
 # =============================================================================
@@ -106,7 +106,7 @@ from submodules.hasanah.router import is_hasanah_context, handle_hasanah_request
 from submodules.satria.router import handle_satria_request
 
 # QUICK WIN #1: Import document intelligence pipeline
-# Mengekstrak teks PDF/DOCX/XLSX dari media_path sebelum dikirim ke LangGraph.
+# Mengekstrak teks PDF/DOCX/XLSX dari media_path sebelum dikirim ke MAF Orchestrator.
 from document_intelligence import enrich_message_with_document, MAX_DOC_SIZE
 
 # TASK-055 Fase 2: helper untuk /memory/extract
@@ -189,7 +189,7 @@ HEAVY_MEDIA_SEMAPHORE = asyncio.Semaphore(3)
 
 async def process_ai_task(req: ChatRequest, forced_submodule: Optional[str] = None):
     """
-    Background task: LangGraph Orchestrator
+    Background task: MAF Orchestrator
     This acts as the main kitchen/brain for processing requests asynchronously.
     """
     try:
@@ -214,7 +214,7 @@ async def process_ai_task(req: ChatRequest, forced_submodule: Optional[str] = No
 async def process_ai_task_sync(req: ChatRequest, forced_submodule: Optional[str] = None) -> str:
     """
     TASK-120: Synchronous variant for IDE/agent callers.
-    Runs LangGraph and returns the response text directly WITHOUT webhook delivery.
+    Runs MAF Orchestrator and returns the response text directly WITHOUT webhook delivery.
     """
     return await _run_orchestrator_for_request(req, forced_submodule=forced_submodule)
 
@@ -358,7 +358,7 @@ async def chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
 async def chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
     """
     TASK-120: Synchronous entrypoint for Agentic IDE (Cline/Kimi).
-    Runs the LangGraph orchestrator inline and returns the response directly.
+    Runs the MAF orchestrator inline and returns the response directly.
     Does NOT trigger webhook delivery — caller receives the response in the HTTP body.
     """
     if x_webhook_secret != _webhook_secret():
@@ -465,7 +465,7 @@ async def briefing_endpoint(req: ChatRequest, background_tasks: BackgroundTasks,
 
 async def process_briefing_task(req: ChatRequest):
     """
-    Background task: generate konten briefing via LangGraph Orchestrator,
+    Background task: generate konten briefing via MAF Orchestrator,
     lalu kirim kembali ke Node.js webhook.
     """
     print(f"[BRIEFING] Processing briefing for group: {req.user_id}")
