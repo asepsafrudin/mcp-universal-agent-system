@@ -22,50 +22,27 @@ ALWAYS_REJECT_PREFIXES: FrozenSet[str] = frozenset((
 ))
 
 
-def is_safe_path(path_arg: str) -> bool:
+def is_safe_path(path_arg: str, mode: str = "read") -> bool:
     """
-    Validate if a path is safe for tool access.
-    
-    Rules:
-    - Reject relative paths (must be absolute)
-    - Reject known sensitive system directories
-    - Must be within ALLOWED_PATH_PREFIXES
-    
-    Args:
-        path_arg: Path to validate
-        
-    Returns:
-        True if path is safe, False otherwise
+    Delegator ke primitif bersama (HIGH-A02, Fase 1B.3).
+
+    Memakai Path.is_relative_to (tanpa prefix collision), memblokir secret
+    (config/env, .env*, .git/config, kunci) dan, untuk mode write/delete,
+    jalur terlindungi (.git, .venv, storage/admin_data, ltm_snapshots).
     """
-    stripped = path_arg.strip()
-    
-    if not stripped:
+    from servers.security_primitives import AccessMode, resolve_safe_path
+
+    if not isinstance(path_arg, str):
         return False
-    
-    # Reject relative paths — require absolute for clarity and safety
-    if not stripped.startswith("/"):
-        logger.warning("relative_path_rejected: path=%s note=Use absolute path", path_arg)
-        return False
-    
     try:
-        resolved = pathlib.Path(stripped).resolve()
-        resolved_str = str(resolved)
-        
-        # Reject sensitive system directories
-        if any(resolved_str.startswith(p) for p in ALWAYS_REJECT_PREFIXES):
-            logger.warning("sensitive_path_rejected: path=%s resolved=%s", path_arg, resolved_str)
-            return False
-        
-        # Must be within allowed prefixes
-        if not any(resolved_str.startswith(p) for p in ALLOWED_PATH_PREFIXES):
-            logger.warning("path_outside_allowed_dirs: path=%s resolved=%s", path_arg, resolved_str)
-            return False
-        
-        return True
-        
-    except Exception as e:
-        logger.warning("path_validation_error: path=%s error=%s", path_arg, str(e))
+        access = AccessMode(mode)
+    except ValueError:
         return False
+    resolved, code = resolve_safe_path(path_arg.strip(), access)
+    if resolved is None:
+        logger.warning("path_rejected: code=%s path=%s", code, path_arg[:200])
+        return False
+    return True
 
 
 def validate_file_extension(path_arg: str, allowed_extensions: FrozenSet[str]) -> Tuple[bool, str]:

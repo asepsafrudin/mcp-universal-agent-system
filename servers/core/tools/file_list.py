@@ -8,42 +8,33 @@ import logging
 from typing import Dict, Any
 
 from servers.core.tools.base import BaseTool, ToolDefinition, ToolParameter, register_tool, ToolResult
-from servers.core.tools.path_security import is_safe_path
+from servers import security_primitives as _sp
+from servers.security_primitives import AccessMode, resolve_safe_path, scrub_sensitive_data
 
 logger = logging.getLogger(__name__)
 
 
-async def list_dir_impl(path: str = ".") -> Dict[str, Any]:
+async def list_dir_impl(path: str = "") -> Dict[str, Any]:
     """List directory contents (implementation)."""
     try:
-        # Validate path safety
-        if not is_safe_path(path):
-            return {
-                "success": False,
-                "error": f"Path '{path}' is not safe or not allowed"
-            }
-        
-        if not os.path.exists(path):
-            return {"success": False, "error": "Directory not found"}
-            
-        if not os.path.isdir(path):
-            return {"success": False, "error": "Path is not a directory"}
-            
-        items = os.listdir(path)
-        dirs = [i for i in items if os.path.isdir(os.path.join(path, i))]
-        files = [i for i in items if os.path.isfile(os.path.join(path, i))]
-        
-        logger.info("directory_listed: path=%s dirs=%d files=%d", path, len(dirs), len(files))
-        return {
-            "success": True,
-            "path": path,
-            "directories": dirs,
-            "files": files,
-            "total_items": len(items)
-        }
-    except Exception as e:
-        logger.error("list_dir_failed: error=%s path=%s", str(e), path)
-        return {"success": False, "error": str(e)}
+        if not path or path == ".":
+            path = str(_sp.WORKSPACE_ROOT)
+        resolved, code = resolve_safe_path(path, AccessMode.READ)
+        if resolved is None:
+            return {"success": False, "error": f"Path not allowed ({code})", "error_code": code}
+        if not resolved.exists():
+            return {"success": False, "error": "Directory not found", "error_code": "NOT_FOUND"}
+        if not resolved.is_dir():
+            return {"success": False, "error": "Path is not a directory", "error_code": "NOT_A_DIRECTORY"}
+
+        items = sorted(os.listdir(resolved))
+        dirs = [i for i in items if (resolved / i).is_dir()]
+        files = [i for i in items if (resolved / i).is_file()]
+        logger.info("directory_listed: path=%s dirs=%d files=%d", resolved, len(dirs), len(files))
+        return {"success": True, "path": str(resolved), "directories": dirs, "files": files, "total_items": len(items)}
+    except Exception as e:  # noqa: BLE001
+        logger.error("list_dir_failed: error=%s", str(e)[:200])
+        return {"success": False, "error": scrub_sensitive_data(str(e))[:300], "error_code": "LIST_DIR_ERROR"}
 
 
 @register_tool
@@ -61,14 +52,14 @@ class ListDirTool(BaseTool):
                     type="string",
                     description="Absolute path to directory (default: current directory)",
                     required=False,
-                    default="."
+                    default=""
                 )
             ],
             returns="Dict with directories, files, and total_items"
         )
     
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
-        path = payload.get("path", ".")
+        path = payload.get("path") or ""
         
         result = await list_dir_impl(path)
         
@@ -77,7 +68,7 @@ class ListDirTool(BaseTool):
         else:
             return ToolResult.failure(
                 result.get("error", "Unknown error"),
-                "LIST_DIR_ERROR"
+                result.get("error_code", "LIST_DIR_ERROR")
             )
 
 

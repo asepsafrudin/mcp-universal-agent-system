@@ -97,3 +97,154 @@ def test_real_pwd_executes():
 def test_compat_exports():
     assert "ls" in shell.ALLOWED_COMMANDS and "env" not in shell.ALLOWED_COMMANDS
     assert sorted(list(shell.ALLOWED_COMMANDS))
+
+
+# =====================  Fase 1B.3 — file tools  =====================
+import os
+from pathlib import Path
+
+from servers import security_primitives as sp
+from servers.core.tools import file_ops, file_read, file_write, file_list, path_security
+
+
+@pytest.fixture
+def ws(tmp_path, monkeypatch):
+    root = (tmp_path / "ws").resolve()
+    for d in ("config/env", ".git/hooks", "servers", "sub", "storage/admin_data"):
+        (root / d).mkdir(parents=True)
+    (root / "config/env/.env.core").write_text("PASSWORD=x\n")
+    (root / "sub/.env.local").write_text("PASSWORD=y\n")
+    (root / "servers/a.py").write_text("def f():\n    pass\n")
+    monkeypatch.setattr(sp, "WORKSPACE_ROOT", root)
+    monkeypatch.setattr(sp, "_TMP_ROOT", tmp_path / "nonexistent_tmp")
+    return root
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+def test_is_safe_path_delegator(ws):
+    assert path_security.is_safe_path(str(ws / "servers/a.py"))
+    assert not path_security.is_safe_path(str(ws) + "_leak/x")
+    assert not path_security.is_safe_path(str(ws / "config/env/.env.core"))
+    assert not path_security.is_safe_path(str(ws / ".git/hooks/x"), "write")
+    assert not path_security.is_safe_path("relative/x")
+
+
+def test_read_ok_and_secret_denied(ws):
+    assert run(file_read.read_file_impl(str(ws / "servers/a.py")))["success"]
+    r = run(file_read.read_file_impl(str(ws / "config/env/.env.core")))
+    assert r["error_code"] == "SECRET_PATH"
+
+
+def test_read_too_large(ws):
+    big = ws / "big.txt"
+    big.write_bytes(b"a" * (6 * 1024 * 1024))
+    assert run(file_read.read_file_impl(str(big)))["error_code"] == "FILE_TOO_LARGE"
+
+
+def test_write_ok_and_protected_denied(ws):
+    assert run(file_write.write_file_impl(str(ws / "storage/reports/x.json"), "{}"))["success"]
+    assert run(file_write.write_file_impl(str(ws / ".git/hooks/pre-commit"), "x"))["error_code"] == "PROTECTED_PATH"
+    assert run(file_write.write_file_impl(str(ws / ".git/config"), "x"))["error_code"] == "SECRET_PATH"
+    assert run(file_write.write_file_impl(str(ws / "storage/admin_data/x"), "x"))["error_code"] == "PROTECTED_PATH"
+    assert run(file_write.write_file_impl(str(ws / "a.txt"), 123))["error_code"] == "INVALID_PARAMETER"
+
+
+def test_write_refuses_symlink_final_component(ws, tmp_path):
+    target = tmp_path / "outside.txt"
+    target.write_text("orig")
+    link = ws / "link.txt"
+    link.symlink_to(target)
+    r = run(file_write.write_file_impl(str(link), "pwn"))
+    assert not r["success"] and target.read_text() == "orig"
+
+
+def test_list_default_is_workspace(ws):
+    r = run(file_list.list_dir_impl())
+    assert r["success"] and r["path"] == str(ws)
+
+
+def test_delete_root_and_protected(ws):
+    assert run(file_ops.delete_file_impl(str(ws), True))["error_code"] == "ROOT_PATH"
+    assert run(file_ops.delete_file_impl(str(ws / ".git"), True))["error_code"] == "PROTECTED_PATH"
+    assert ws.exists() and (ws / ".git").exists()
+
+
+def test_delete_recursive_requires_cache_location(ws):
+    r = run(file_ops.delete_file_impl(str(ws / "servers"), True))
+    assert r["error_code"] == "DESTRUCTIVE_OP_REQUIRES_CONFIRMATION" and (ws / "servers/a.py").exists()
+    cache = ws / "x" / "__pycache__"
+    cache.mkdir(parents=True)
+    (cache / "m.pyc").write_text("1")
+    assert run(file_ops.delete_file_impl(str(cache), True))["success"] and not cache.exists()
+
+
+def test_delete_force_string_false_does_not_rmtree(ws):
+    r = run(file_ops.delete_file_impl(str(ws / "servers"), "false"))
+    assert r["error_code"] == "DIRECTORY_NOT_EMPTY" and (ws / "servers/a.py").exists()
+    assert run(file_ops.delete_file_impl(str(ws / "servers"), "maybe"))["error_code"] == "INVALID_PARAMETER"
+
+
+def test_delete_single_file_ok(ws):
+    f = ws / "a.txt"
+    f.write_text("x")
+    assert run(file_ops.delete_file_impl(str(f)))["success"] and not f.exists()
+
+
+def test_delete_symlink_removes_link_only(ws, tmp_path):
+    target = tmp_path / "keep.txt"
+    target.write_text("keep")
+    link = ws / "l.txt"
+    link.symlink_to(target)
+    assert run(file_ops.delete_file_impl(str(link)))["success"]
+    assert target.exists() and not link.exists()
+
+
+def test_move_protected_and_inside_self(ws, tmp_path):
+    assert run(file_ops.move_file_impl(str(ws / ".git"), str(tmp_path / "g")))["error_code"] == "PROTECTED_PATH"
+    assert run(file_ops.move_file_impl(str(ws / "servers"), str(ws / "servers/sub")))["error_code"] == "INVALID_PARAMETER"
+
+
+def test_copy_secret_denied_and_tree_skips_secrets(ws):
+    assert run(file_ops.copy_file_impl(str(ws / "config/env/.env.core"), str(ws / "x.txt")))["error_code"] == "SECRET_PATH"
+    r = run(file_ops.copy_file_impl(str(ws / "config"), str(ws / "copy")))
+    assert r["success"] and not (ws / "copy/env/.env.core").exists()
+
+
+def test_copy_preserves_symlink_not_target(ws, tmp_path):
+    d = ws / "d"
+    d.mkdir()
+    (d / "lnk").symlink_to("/etc/hostname")
+    assert run(file_ops.copy_file_impl(str(d), str(ws / "d2")))["success"]
+    assert (ws / "d2/lnk").is_symlink()
+
+
+def test_copy_ok(ws):
+    assert run(file_ops.copy_file_impl(str(ws / "servers/a.py"), str(ws / "b.py")))["success"]
+
+
+def test_grep_skips_secrets_symlink_big(ws, tmp_path):
+    outside = tmp_path / "o.txt"
+    outside.write_text("PASSWORD=z\n")
+    (ws / "link.txt").symlink_to(outside)
+    (ws / "big.txt").write_text("PASSWORD=" + "a" * (3 * 1024 * 1024))
+    r = run(file_ops.grep_files_impl(str(ws), "PASSWORD"))
+    assert r["success"] and r["total_matches"] == 0 and r["skipped_files"] >= 3
+
+
+def test_grep_positive_and_limits(ws):
+    r = run(file_ops.grep_files_impl(str(ws / "servers"), "def "))
+    assert r["total_matches"] == 1
+    (ws / "many.txt").write_text("hit\n" * 20)
+    r = run(file_ops.grep_files_impl(str(ws), "hit", max_results=5))
+    assert r["total_matches"] == 5 and r["truncated"]
+    assert run(file_ops.grep_files_impl(str(ws), "hit", max_results=10**9))["success"]
+
+
+def test_grep_invalid_params(ws):
+    assert run(file_ops.grep_files_impl(str(ws), "("))["error_code"] == "INVALID_PATTERN"
+    assert run(file_ops.grep_files_impl(str(ws), "x" * 600))["error_code"] == "INVALID_PATTERN"
+    assert run(file_ops.grep_files_impl(str(ws), "x", max_results="abc"))["error_code"] == "INVALID_PARAMETER"
+    assert run(file_ops.grep_files_impl(str(ws), "x", case_sensitive="maybe"))["error_code"] == "INVALID_PARAMETER"
