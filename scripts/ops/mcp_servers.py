@@ -245,7 +245,7 @@ def start_server(spec: Dict[str, Any], manifest: Dict[str, Any]) -> bool:
         venv_python(manifest),
         "-m", "uvicorn",
         f"{spec['module']}:app",
-        "--host", "0.0.0.0",
+        "--host", os.environ.get("MCP_BIND_HOST", "127.0.0.1"),
         "--port", str(port),
         "--log-level", "info",
     ]

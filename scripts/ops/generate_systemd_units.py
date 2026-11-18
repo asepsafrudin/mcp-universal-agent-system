@@ -98,7 +98,7 @@ def render_unit(spec: Dict[str, Any], manifest: Dict[str, Any], root: str) -> st
         description=f"{spec.get('description', spec['id'])} (modular MCP server, port {spec['port']})",
         root=root,
         module=spec["module"],
-        host=spec.get("bind_host", "0.0.0.0"),
+        host=spec.get("bind_host", "127.0.0.1"),
         port=spec["port"],
         id=spec["id"],
         python=manifest.get("venv_python", sys.executable),
