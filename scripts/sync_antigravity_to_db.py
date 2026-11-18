@@ -1,0 +1,1 @@
+/home/aseps/MCP/scripts/maintenance/sync_antigravity_to_db.py

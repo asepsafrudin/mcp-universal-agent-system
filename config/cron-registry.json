@@ -24,7 +24,7 @@
       "command": "/home/aseps/MCP/scripts/ops/mcp_tier1_monitor.sh",
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/mcp_tier1_monitor.log",
-      "description": "MCP Tier 1 Health Monitor & Self-Healing - Runs every 5 minutes for automated service health checks and auto-recovery"
+      "description": "MCP Tier 1 Health Monitor, Antigravity Runtime Watchdog (orphan agy --hub reaper, log bloat guard, Windows UI freeze detector) & Self-Healing - Runs every 5 minutes"
     },
     {
       "schedule": "15 8,13 * * *",

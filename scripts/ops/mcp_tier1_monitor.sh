@@ -16,16 +16,20 @@ echo "========================================="
 
 # Step 1: Run health check
 echo "[1/3] Running health check..."
+set +e
 ${PYTHON_BIN} ${MCP_ROOT}/scripts/mcp_health_monitor.py
 HEALTH_EXIT=$?
+set -e
 
 echo "Health check exit code: ${HEALTH_EXIT}"
 
 # Step 2: Check if healing needed
 if [ ${HEALTH_EXIT} -eq 1 ]; then
     echo "[2/3] Critical issues detected! Running self-heal..."
+    set +e
     ${PYTHON_BIN} ${MCP_ROOT}/scripts/ops/mcp_self_heal.py
     HEAL_EXIT=$?
+    set -e
     echo "Self-heal exit code: ${HEAL_EXIT}"
 else
     echo "[2/3] No critical issues, skipping self-heal"
