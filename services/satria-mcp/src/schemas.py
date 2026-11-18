@@ -138,12 +138,26 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         "properties": {
             "file_path": {
                 "type": "string",
-                "description": "Path relatif file dokumen di dalam folder upload yang diizinkan.",
+                "default": "latest",
+                "description": (
+                    "Path relatif file dokumen di folder upload, atau isi 'latest' untuk otomatis "
+                    "mengambil berkas terbaru (PDF/DOCX/XLSX) yang baru diunggah pengguna."
+                ),
+            },
+            "mode": {
+                "type": "string",
+                "enum": ["auto", "verbatim", "diagram", "table"],
+                "default": "auto",
+                "description": (
+                    "Mode ekstraksi/rekonstruksi: 'auto' (otomatis deteksi teks, tabel & diagram/gambar), "
+                    "'diagram' (fokus konversi bagan ke Mermaid), 'table' (fokus Tabel Markdown), "
+                    "atau 'verbatim' (hanya transkripsi teks)."
+                ),
             },
             "async_mode": {
                 "type": "boolean",
-                "default": True,
-                "description": "Jalankan sebagai antrean tugas asinkron agar bebas timeout.",
+                "default": False,
+                "description": "Jalankan sinkron (False, default) agar hasil langsung kembali, atau True untuk antrean asinkron.",
             },
         },
         "required": ["file_path"],

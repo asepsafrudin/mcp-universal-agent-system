@@ -12,24 +12,71 @@ from mcp import ClientSession
 from mcp.client.sse import sse_client
 
 from config import SatriaMcpSettings
+from document_formatter import classify_document_archetype, format_structured_document_markdown
 from profile_store import LegalTrackPreference, RecursiveUserProfile
+from vision_reconstructor import (
+    is_image_file,
+    is_weak_ocr,
+    page_has_significant_images,
+    prepare_image_bytes,
+    reconstruct_image_with_vlm,
+    render_pdf_page_png,
+)
 
 logger = logging.getLogger("satria_mcp.upstream")
 
 # Direktori unggahan yang diizinkan untuk tool ekstrak_dokumen (sandbox path)
 _ALLOWED_UPLOAD_SUBDIRS = ("storage/librechat/uploads", "storage/satria_uploads")
+_SUPPORTED_UPLOAD_EXTS = frozenset(
+    {".pdf", ".docx", ".xlsx", ".txt", ".md", ".csv", ".png", ".jpg", ".jpeg", ".webp"}
+)
 
 
-def resolve_safe_upload_path(raw_path: str, repo_root: Path) -> Path:
+def resolve_latest_upload_path(repo_root: Path, user_id: str | None = None) -> Path:
+    """Cari berkas unggahan terbaru milik user di dalam sandbox folder upload."""
+    search_dirs: list[Path] = []
+    librechat_root = (repo_root / "storage/librechat/uploads").resolve()
+    if user_id and user_id.strip():
+        safe_uid = Path(user_id.strip()).name
+        user_dir = (librechat_root / safe_uid).resolve()
+        if user_dir.is_relative_to(librechat_root) and user_dir.is_dir():
+            search_dirs.append(user_dir)
+    if not search_dirs:
+        for sub in _ALLOWED_UPLOAD_SUBDIRS:
+            d = (repo_root / sub).resolve()
+            if d.is_dir():
+                search_dirs.append(d)
+
+    candidates: list[Path] = []
+    for d in search_dirs:
+        for p in d.rglob("*"):
+            if p.is_file() and p.suffix.lower() in _SUPPORTED_UPLOAD_EXTS:
+                candidates.append(p.resolve())
+
+    if not candidates:
+        raise ValueError("Belum ada berkas unggahan ditemukan di folder upload Anda.")
+
+    candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return candidates[0]
+
+
+def resolve_safe_upload_path(
+    raw_path: str,
+    repo_root: Path,
+    user_id: str | None = None,
+) -> Path:
     """Validasi path file agar tidak bisa keluar dari direktori upload yang diizinkan."""
-    if not raw_path or raw_path.strip().startswith("/"):
-        raise ValueError("Path dokumen harus berupa path relatif di dalam folder upload.")
-    if ".." in Path(raw_path).parts:
+    cleaned = (raw_path or "").strip()
+    if cleaned.lower() in {"", "latest", "terbaru"}:
+        return resolve_latest_upload_path(repo_root, user_id=user_id)
+    if cleaned.startswith("/"):
+        raise ValueError("Path dokumen harus berupa path relatif di dalam folder upload atau 'latest'.")
+    if ".." in Path(cleaned).parts:
         raise ValueError("Path traversal ('..') tidak diizinkan.")
 
     allowed_roots = [(repo_root / sub).resolve() for sub in _ALLOWED_UPLOAD_SUBDIRS]
     for root in allowed_roots:
-        candidate = (root / raw_path).resolve()
+        candidate = (root / cleaned).resolve()
         if candidate.is_relative_to(root):
             return candidate
     raise ValueError("Lokasi file berada di luar sandbox direktori upload.")
@@ -126,11 +173,137 @@ class UpstreamBridge:
             "track_hint": determine_legal_track(text, "auto", profile),
         }
 
-    async def extract_document_via_doctr(self, safe_path: Path) -> dict[str, Any]:
-        """Kirim file dokumen tervalidasi ke docTR (:8090) menggunakan context manager."""
-        if not safe_path.exists() or not safe_path.is_file():
-            return {"ok": False, "error": "Berkas dokumen tidak ditemukan di folder upload."}
+    def _extract_tier0_local(self, safe_path: Path, max_pages: int = 15) -> dict[str, Any] | None:
+        """Ekstraksi cepat Tier-0 untuk PDF digital native, DOCX, XLSX, dan berkas teks."""
+        import sys
 
+        repo_root_str = str(self._repo_root)
+        if repo_root_str not in sys.path:
+            sys.path.insert(0, repo_root_str)
+
+        suffix = safe_path.suffix.lower()
+        if suffix == ".pdf":
+            try:
+                import fitz
+
+                pages_out: list[dict[str, Any]] = []
+                tables_out: list[dict[str, Any]] = []
+                with fitz.open(str(safe_path)) as doc:
+                    total_pages = len(doc)
+                    for idx in range(min(total_pages, max_pages)):
+                        page = doc[idx]
+                        text = page.get_text("text").strip()
+                        page_tables: list[list[list[str]]] = []
+                        if hasattr(page, "find_tables"):
+                            try:
+                                finder = page.find_tables()
+                                for tbl in getattr(finder, "tables", []):
+                                    rows = tbl.extract()
+                                    if rows:
+                                        cleaned_rows = [
+                                            [str(c or "").strip() for c in row]
+                                            for row in rows
+                                        ]
+                                        page_tables.append(cleaned_rows)
+                                        tables_out.append({"page": idx + 1, "rows": cleaned_rows})
+                            except Exception:
+                                pass
+                        pages_out.append(
+                            {
+                                "page": idx + 1,
+                                "text": text,
+                                "table_count": len(page_tables),
+                                "has_images": page_has_significant_images(page),
+                            }
+                        )
+
+                full_text = "\n\n---\n\n".join(p["text"] for p in pages_out if p["text"]).strip()
+                if len(full_text.split()) < 20:
+                    return None  # Kemungkinan PDF scan raster; lanjutkan ke docTR / VLM
+
+                visual_pages = [
+                    p["page"]
+                    for p in pages_out
+                    if p["has_images"] and len(p["text"].split()) < 60
+                ]
+                page_texts = [p["text"] for p in pages_out]
+                classification = classify_document_archetype(
+                    safe_path,
+                    page_texts,
+                    repo_root=self._repo_root,
+                    table_count=len(tables_out),
+                )
+                canvas_md = format_structured_document_markdown(
+                    file_name=safe_path.name,
+                    classification=classification,
+                    page_texts=page_texts,
+                    tables=tables_out,
+                    total_pages=total_pages,
+                    method="pymupdf_tier0_structured",
+                )
+                return {
+                    "ok": True,
+                    "method": "pymupdf_tier0_structured",
+                    "archetype": classification.get("archetype"),
+                    "subtype": classification.get("subtype"),
+                    "file_name": safe_path.name,
+                    "total_pages": total_pages,
+                    "extracted_pages": len(pages_out),
+                    "tables_count": len(tables_out),
+                    "tables": tables_out[:20],
+                    "visual_pages": visual_pages,
+                    "verbatim_text": full_text,
+                    "canvas_artifact_markdown": canvas_md,
+                }
+            except Exception as exc:
+                logger.warning("Tier-0 PyMuPDF gagal untuk %s: %s", safe_path.name, exc)
+                return None
+
+        if suffix == ".docx":
+            try:
+                from shared.office import read_docx
+
+                res = read_docx(str(safe_path))
+                return {"ok": True, "method": "office_read_docx", "file_name": safe_path.name, "document": res}
+            except Exception as exc:
+                logger.warning("read_docx gagal untuk %s: %s", safe_path.name, exc)
+                return {"ok": False, "error": f"Gagal membaca DOCX: {exc}"}
+
+        if suffix == ".xlsx":
+            try:
+                from shared.office import read_xlsx
+
+                res = read_xlsx(str(safe_path))
+                return {"ok": True, "method": "office_read_xlsx", "file_name": safe_path.name, "spreadsheet": res}
+            except Exception as exc:
+                logger.warning("read_xlsx gagal untuk %s: %s", safe_path.name, exc)
+                return {"ok": False, "error": f"Gagal membaca XLSX: {exc}"}
+
+        if suffix in {".txt", ".md", ".csv"}:
+            content = safe_path.read_text(encoding="utf-8", errors="replace")[:50000]
+            return {"ok": True, "method": "plain_text", "file_name": safe_path.name, "text": content}
+
+        return None
+
+    def _wrap_untrusted(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Terapkan scrubbing dan penandaan untrusted pada output ekstraksi."""
+        try:
+            import sys
+
+            repo_root_str = str(self._repo_root)
+            if repo_root_str not in sys.path:
+                sys.path.insert(0, repo_root_str)
+            from servers.security_primitives import scrub_sensitive_data, tag_untrusted
+
+            return tag_untrusted(
+                scrub_sensitive_data(payload),
+                text_fields=("verbatim_text", "text", "document", "spreadsheet", "ocr", "reconstructed_markdown"),
+            )
+        except Exception:
+            return payload
+
+    async def _call_doctr_raw(self, safe_path: Path) -> dict[str, Any]:
+        """Kirim berkas ke docTR lokal (:8090/extract)."""
         url = f"{self._cfg.doctr_ocr_url.rstrip('/')}/extract"
         try:
             async with httpx.AsyncClient(timeout=60.0) as client:
@@ -138,32 +311,128 @@ class UpstreamBridge:
                     files = {"file": (safe_path.name, fh, "application/octet-stream")}
                     resp = await client.post(url, files=files, data={"mode": "layout"})
                 if resp.status_code != 200:
-                    return {
-                        "ok": False,
-                        "error": f"docTR mengembalikan status {resp.status_code}.",
-                    }
-                ocr_payload = resp.json()
-                try:
-                    import sys
-
-                    repo_root_str = str(self._repo_root)
-                    if repo_root_str not in sys.path:
-                        sys.path.insert(0, repo_root_str)
-                    from servers.security_primitives import scrub_sensitive_data, tag_untrusted
-
-                    return tag_untrusted(
-                        {"ok": True, "ocr": scrub_sensitive_data(ocr_payload)},
-                        text_fields=("ocr",),
-                    )
-                except Exception:
-                    return {"ok": True, "ocr": ocr_payload}
+                    return {"ok": False, "error": f"docTR mengembalikan status {resp.status_code}."}
+                return {"ok": True, "ocr": resp.json()}
         except Exception as exc:  # noqa: BLE001
             logger.warning("docTR OCR gagal: %s", exc)
-            return {
-                "ok": False,
-                "error": f"Layanan docTR tidak dapat dijangkau: {type(exc).__name__}",
-            }
+            return {"ok": False, "error": f"Layanan docTR tidak dapat dijangkau: {type(exc).__name__}"}
 
-    def validate_upload_path(self, raw_path: str) -> Path:
+    async def _reconstruct_pdf_pages_vlm(
+        self,
+        safe_path: Path,
+        pages: list[int],
+        mode: str,
+    ) -> list[dict[str, Any]]:
+        """Rekonstruksi maksimal 5 halaman PDF bergambar/diagram via Tier-1 VLM."""
+        results: list[dict[str, Any]] = []
+        for page_num in pages[:5]:
+            png_bytes = render_pdf_page_png(safe_path, page_num, dpi=150, max_side=1200)
+            vlm_res = await reconstruct_image_with_vlm(
+                png_bytes,
+                repo_root=self._repo_root,
+                mode=mode,
+                page_label=f"{safe_path.name} (Halaman {page_num})",
+            )
+            if vlm_res.get("ok"):
+                results.append({"page": page_num, **vlm_res})
+        return results
+
+    async def extract_document_via_doctr(self, safe_path: Path, mode: str = "auto") -> dict[str, Any]:
+        """Ekstrak & rekonstruksi dokumen: Tier-0 digital -> docTR OCR -> Tier-1 VLM untuk gambar/diagram/tabel."""
+        if not safe_path.exists() or not safe_path.is_file():
+            return {"ok": False, "error": "Berkas dokumen tidak ditemukan di folder upload."}
+
+        # Jalur 1: Berkas gambar langsung (PNG/JPG/WEBP) -> Rekonstruksi VLM Tier-1, fallback docTR
+        if is_image_file(safe_path):
+            img_bytes = prepare_image_bytes(safe_path, max_side=1200)
+            vlm_res = await reconstruct_image_with_vlm(
+                img_bytes,
+                repo_root=self._repo_root,
+                mode=mode,
+                page_label=safe_path.name,
+            )
+            if vlm_res.get("ok"):
+                return self._wrap_untrusted(
+                    {
+                        "ok": True,
+                        "method": vlm_res["provider"],
+                        "model": vlm_res["model"],
+                        "file_name": safe_path.name,
+                        "reconstructed_markdown": vlm_res["markdown"],
+                        "canvas_artifact_markdown": (
+                            f"# Rekonstruksi Digital Gambar — {safe_path.name}\n\n"
+                            f"> **Metode:** `{vlm_res['provider']}` (`{vlm_res['model']}`) | **Mode:** `{mode}`\n\n"
+                            f"{vlm_res['markdown']}\n"
+                        ),
+                    }
+                )
+            doctr_fb = await self._call_doctr_raw(safe_path)
+            return self._wrap_untrusted(doctr_fb)
+
+        # Jalur 2: Tier-0 lokal (PDF digital native, DOCX, XLSX, TXT/MD/CSV)
+        tier0_res = self._extract_tier0_local(safe_path)
+        if tier0_res is not None:
+            visual_pages = tier0_res.get("visual_pages") or []
+            if visual_pages and mode != "verbatim":
+                vlm_pages = await self._reconstruct_pdf_pages_vlm(safe_path, visual_pages, mode)
+                if vlm_pages:
+                    vlm_section = "\n\n---\n\n".join(
+                        f"### Rekonstruksi Visual Halaman {vp['page']}\n\n{vp['markdown']}"
+                        for vp in vlm_pages
+                    )
+                    tier0_res["visual_reconstructions"] = vlm_pages
+                    tier0_res["canvas_artifact_markdown"] = (
+                        f"{tier0_res['canvas_artifact_markdown']}\n\n---\n\n"
+                        f"## Rekonstruksi Diagram & Objek Visual\n\n{vlm_section}\n"
+                    )
+            return self._wrap_untrusted(tier0_res)
+
+        # Jalur 3: PDF scan raster / paparan berbasis gambar -> docTR dulu, naik ke VLM bila OCR lemah atau mode visual
+        doctr_res = await self._call_doctr_raw(safe_path)
+        doctr_text = ""
+        if doctr_res.get("ok"):
+            ocr_data = doctr_res.get("ocr")
+            doctr_text = ocr_data.get("data", "") if isinstance(ocr_data, dict) else str(ocr_data or "")
+
+        needs_vlm = (not doctr_res.get("ok")) or is_weak_ocr(doctr_text) or mode in ("diagram", "table")
+        if needs_vlm and safe_path.suffix.lower() == ".pdf":
+            import fitz
+
+            with fitz.open(str(safe_path)) as doc:
+                target_pages = list(range(1, min(len(doc), 5) + 1))
+                total_pages = len(doc)
+            vlm_pages = await self._reconstruct_pdf_pages_vlm(safe_path, target_pages, mode)
+            if vlm_pages:
+                vlm_section = "\n\n---\n\n".join(
+                    f"### Halaman {vp['page']} dari {total_pages}\n\n{vp['markdown']}"
+                    for vp in vlm_pages
+                )
+                return self._wrap_untrusted(
+                    {
+                        "ok": True,
+                        "method": vlm_pages[0]["provider"],
+                        "model": vlm_pages[0]["model"],
+                        "file_name": safe_path.name,
+                        "total_pages": total_pages,
+                        "reconstructed_pages": len(vlm_pages),
+                        "ocr_fallback_text": doctr_text,
+                        "reconstructed_markdown": vlm_section,
+                        "canvas_artifact_markdown": (
+                            f"# Rekonstruksi Digital Paparan/Scan — {safe_path.name}\n\n"
+                            f"> **Metode:** `{vlm_pages[0]['provider']}` (`{vlm_pages[0]['model']}`) | **Halaman Direkonstruksi:** `{len(vlm_pages)}/{total_pages}`\n\n"
+                            f"{vlm_section}\n"
+                        ),
+                    }
+                )
+
+        if doctr_res.get("ok"):
+            doctr_res["canvas_artifact_markdown"] = (
+                f"# Hasil OCR Dokumen — {safe_path.name}\n\n"
+                f"> **Metode:** `docTR_layout`\n\n"
+                f"{doctr_text}\n"
+            )
+        return self._wrap_untrusted(doctr_res)
+
+    def validate_upload_path(self, raw_path: str, user_id: str | None = None) -> Path:
         """Ekspos validasi path upload agar dipakai dispatcher sebelum membuat job."""
-        return resolve_safe_upload_path(raw_path, self._repo_root)
+        return resolve_safe_upload_path(raw_path, self._repo_root, user_id=user_id)

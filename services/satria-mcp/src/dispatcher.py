@@ -225,10 +225,13 @@ class ToolDispatcher:
                 error=str(exc),
             )
 
-    def _inspect_ocr_target(self, raw_path: str) -> tuple[Any, int]:
+    def _inspect_ocr_target(self, raw_path: str, user_id: str | None = None) -> tuple[Any, int]:
         """Validasi path upload, batas ukuran 15MB, dan hitung jumlah halaman PDF (maks 30)."""
         try:
-            safe_path = self._upstream.validate_upload_path(raw_path)
+            try:
+                safe_path = self._upstream.validate_upload_path(raw_path, user_id=user_id)
+            except TypeError:
+                safe_path = self._upstream.validate_upload_path(raw_path)
         except ValueError as exc:
             raise ToolExecutionError(422, str(exc)) from exc
 
@@ -278,8 +281,8 @@ class ToolDispatcher:
         safe_ocr_path = None
         effective_cost = meta.quota_cost
         if tool_name == "ekstrak_dokumen":
-            raw_path = str(arguments.get("file_path", "")).strip()
-            safe_ocr_path, page_count = self._inspect_ocr_target(raw_path)
+            raw_path = str(arguments.get("file_path", "latest")).strip() or "latest"
+            safe_ocr_path, page_count = self._inspect_ocr_target(raw_path, user_id=ctx.user_id)
             effective_cost = max(meta.quota_cost, page_count)
 
         if (
@@ -411,10 +414,15 @@ class ToolDispatcher:
             }
         elif tool_name == "ekstrak_dokumen":
             safe_path = safe_ocr_path if safe_ocr_path is not None else self._inspect_ocr_target(
-                str(arguments.get("file_path", "")).strip()
+                str(arguments.get("file_path", "latest")).strip() or "latest",
+                user_id=ctx.user_id,
             )[0]
 
-            async_mode = bool(arguments.get("async_mode", True))
+            mode_val = str(arguments.get("mode", "auto")).strip().lower()
+            if mode_val not in {"auto", "verbatim", "diagram", "table"}:
+                mode_val = "auto"
+
+            async_mode = bool(arguments.get("async_mode", False))
             if async_mode:
                 job = await self._jobs.create_job(
                     ctx.tenant_id,
@@ -433,7 +441,10 @@ class ToolDispatcher:
                     "message": "Ekstraksi dijalankan di antrean asinkron; cek via cek_status_job.",
                 }
             else:
-                result = await self._upstream.extract_document_via_doctr(safe_path)
+                try:
+                    result = await self._upstream.extract_document_via_doctr(safe_path, mode=mode_val)
+                except TypeError:
+                    result = await self._upstream.extract_document_via_doctr(safe_path)
         else:
             raise ToolExecutionError(404, f"Handler untuk '{tool_name}' belum tersedia.")
 
