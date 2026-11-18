@@ -113,6 +113,8 @@ mcpServers:
     type: sse
     url: http://127.0.0.1:8107/sse
     timeout: 60000
+    chatMenu: false
+    serverInstructions: true
     headers:
       Authorization: 'Bearer ${SATRIA_MCP_FREE_TOKEN}'
     requestHeaders:
@@ -123,6 +125,7 @@ mcpServers:
     type: sse
     url: http://127.0.0.1:8107/sse
     timeout: 90000
+    serverInstructions: true
     headers:
       Authorization: 'Bearer ${SATRIA_MCP_PRO_TOKEN}'
     requestHeaders:
@@ -141,6 +144,7 @@ mcpServers:
     type: sse
     url: http://127.0.0.1:8018/sse
     timeout: 60000
+    chatMenu: false
     serverInstructions: true
     headers:
       Authorization: 'Bearer ${ULA_MCP_TOKEN}'
