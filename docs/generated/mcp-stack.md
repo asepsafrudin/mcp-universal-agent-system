@@ -15,12 +15,14 @@ Workspace `/home/aseps/MCP` mengadopsi arsitektur dual-transport:
 | **`mcp-memory-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner memory` | Long-term memory WAL SQLite + sqlite-vec di `storage/admin_data/memory_v2.db` (6 tools) |
 | **`mcp-knowledge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner knowledge` | Workspace RAG, indexing, chunking & hybrid retrieval di `storage/admin_data/knowledge_v2.db` (5 tools) |
 | **`mcp-skills-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner skills` | Procedural memory & reusable skill registry semantic recall (7 tools) |
-| **`mcp-office-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner office` | Primitif manipulasi dokumen murni (`shared.office`: DOCX, XLSX, PDF) & kaskade nota dinas (17 tools) |
+| **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office` (`:8017`) | Primitif manipulasi dokumen murni (`shared.office`: DOCX, XLSX, PDF) & kaskade nota dinas (18 tools) |
+| **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula` (`:8018`) | ULA SOP & non-SRIKANDI intake, SLA tracker, pre-check, dan rekapitulasi harian (9 tools) |
+| **`mcp-legal-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner legal` (`:8019`) | Riset hukum Vane AI, uji hierarki UU 12/2011, analisis kewenangan UU 23/2014, matriks harmonisasi, dan Legal Opinion IRAC (7 tools) |
 | **`mcp-bridge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner bridge` | Integrasi eksternal terpadu: Telegram, Gmail, Gemini, Vision OCR, Mikrotik (17 tools) |
 | **`mcp-github-bridge`** | `stdio` | `bash scripts/ops/run_github_bridge.sh` | 15 tools manajemen repositori, issues, PRs, dan commits GitHub |
 | **`mcp-supabase-bridge`** | `stdio` | `bash scripts/ops/run_supabase_bridge.sh` | 10 tools manipulasi tabel, SQL query, RPC Supabase |
-| **`mcp-unified-sse`** | `sse` | `http://localhost:8000/sse` | Daemon systemd persistent background gateway (`core/mcp-unified`) |
-| **`mcp-unified`** | `stdio` | `.venv/bin/python scripts/ops/run_mcp_unified_stdio.py` | Fallback stdio monolitik (backward compatibility) |
+| **`mcp-unified-sse`** | `sse` | `http://localhost:8000/sse` | ⛔ **RETIRED / DEPRECATED** (Dinonaktifkan permanen, digantikan oleh suite `servers/`) |
+| **`mcp-unified`** | `stdio` | `.venv/bin/python scripts/ops/run_mcp_unified_stdio.py` | ⛔ **RETIRED / ARCHIVED** (Legacy monolitik) |
 | **`rust-mcp-filesystem`** | `stdio` | `npx @rustmcp/rust-mcp-filesystem` | Utilitas filesystem berkecepatan tinggi bawaan IDE |
 
 ## 2. Pemisahan Domain & "Code is Code, Data is Storage"

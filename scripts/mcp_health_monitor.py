@@ -26,7 +26,7 @@ STATUS_FILE = LOG_DIR / "health_status.json"
 
 # Critical services to monitor
 CRITICAL_SERVICES = {
-    "mcp-unified-sse": {"port": 8000, "type": "http", "auto_restart": True},
+    "mcp-legal-server": {"port": 8019, "type": "http", "auto_restart": False},
     "postgresql-main": {"port": 5432, "type": "tcp", "auto_restart": True},
     "postgresql-secondary": {"port": 5433, "type": "tcp", "auto_restart": True},
     "redis": {"port": 6379, "type": "tcp", "auto_restart": True},

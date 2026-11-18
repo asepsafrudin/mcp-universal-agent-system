@@ -43,8 +43,8 @@ Tiga stack MCP hidup berdampingan di hub ini. Status resminya:
 
 | Stack | Path | Status | Peran |
 |-------|------|--------|-------|
-| **Monolithic MCP Unified** | `core/mcp-unified/` | ✅ **AKTIF — kanonik untuk IDE/agent** | Server utama Cline (stdio) + SSE `:8000`; ±145 tool / 16 domain (`.agents/AGENTS.md` §6, §11) |
-| **Modular Server Suite** | `servers/` | ✅ **AKTIF — target migrasi** | Suite modular lokal-first `:8002–:8010`; menggantikan monolith bertahap (Phase 8–9 pending, lihat [`servers/README.md`](./servers/README.md)) |
+| **Modular Server Suite** | `servers/` | ✅ **AKTIF — Stack Kanonik Tunggal** | Suite modular lokal-first `:8002–:8019` & stdio runner (`servers.stdio_runner`); server utama untuk seluruh IDE & Agent (`.mcp.json`) |
+| **Monolithic MCP Unified** | `core/mcp-unified/` | ⛔ **DEPRECATED / ARCHIVED** | Dinonaktifkan permanen pasca-evaluasi & migrasi ke `servers/legal` (Nov 2026, lihat [`docs/02-architecture/24-evaluasi-arsitektur-mcp-unified-dan-rencana-migrasi.md`](docs/02-architecture/24-evaluasi-arsitektur-mcp-unified-dan-rencana-migrasi.md)) |
 | **Legacy Modular MCP** | `services/modular-mcp/` | ⛔ **DEPRECATED** | Digantikan `servers/`; **tidak aktif** di Cline (`.agents/AGENTS.md` §6) |
 
 Aturan:
