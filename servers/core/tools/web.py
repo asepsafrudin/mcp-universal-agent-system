@@ -106,6 +106,7 @@ class _SafeResolver(aiohttp.abc.AbstractResolver):
 
     def __init__(self, inner: Optional[aiohttp.abc.AbstractResolver] = None):
         self._inner = inner or aiohttp.ThreadedResolver()
+        self.blocked = False
 
     async def resolve(self, host, port=0, family=socket.AF_INET):
         results = await self._inner.resolve(host, port, family)
@@ -118,6 +119,7 @@ class _SafeResolver(aiohttp.abc.AbstractResolver):
             if not _ip_is_forbidden(ip):
                 safe.append(r)
         if not safe:
+            self.blocked = True
             raise OSError("SSRF_BLOCKED: host resolves only to non-public addresses")
         return safe
 
@@ -126,12 +128,15 @@ class _SafeResolver(aiohttp.abc.AbstractResolver):
 
 
 def _make_session(timeout: int) -> aiohttp.ClientSession:
-    connector = aiohttp.TCPConnector(resolver=_SafeResolver(), use_dns_cache=False)
-    return aiohttp.ClientSession(
+    resolver = _SafeResolver()
+    connector = aiohttp.TCPConnector(resolver=resolver, use_dns_cache=False)
+    session = aiohttp.ClientSession(
         connector=connector,
         trust_env=False,
         timeout=aiohttp.ClientTimeout(total=timeout),
     )
+    session._ssrf_resolver = resolver  # dipakai untuk memetakan error_code
+    return session
 
 
 def _fail(error: str, code: str) -> Dict[str, Any]:
@@ -169,6 +174,7 @@ async def http_request_impl(
            if k.lower() not in _STRIPPED_HEADERS and not k.lower().startswith("proxy-")},
     }
 
+    session = None
     try:
         async with _make_session(timeout) as session:
             current_url, current_method = url, method
@@ -226,7 +232,8 @@ async def http_request_impl(
         return _fail(f"Request timed out after {timeout} seconds", "HTTP_TIMEOUT")
     except aiohttp.ClientError as e:
         msg = str(e)
-        code = "SSRF_BLOCKED" if "SSRF_BLOCKED" in msg else "HTTP_REQUEST_ERROR"
+        resolver = getattr(session, "_ssrf_resolver", None)
+        code = "SSRF_BLOCKED" if ("SSRF_BLOCKED" in msg or getattr(resolver, "blocked", False)) else "HTTP_REQUEST_ERROR"
         logger.error("http_request_client_error: code=%s", code)
         return _fail(f"Client error: {msg}", code)
     except OSError as e:

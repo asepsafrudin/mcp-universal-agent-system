@@ -142,8 +142,10 @@ class BaseTool(ABC):
             return result
         except Exception as e:
             self._error_count += 1
-            logger.error(f"Tool {self.name} exception: {e}")
-            return ToolResult.failure(str(e), "TOOL_EXCEPTION")
+            from servers.security_primitives import scrub_sensitive_data
+
+            logger.exception("Tool %s exception", self.name)
+            return ToolResult.failure(scrub_sensitive_data(str(e))[:2000], "TOOL_EXCEPTION")
 
     def get_stats(self) -> Dict[str, Any]:
         """Get tool execution statistics."""

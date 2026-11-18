@@ -245,3 +245,101 @@ def test_grep_invalid_params(ws):
     assert run(file_ops.grep_files_impl(str(ws), "x" * 600))["error_code"] == "INVALID_PATTERN"
     assert run(file_ops.grep_files_impl(str(ws), "x", max_results="abc"))["error_code"] == "INVALID_PARAMETER"
     assert run(file_ops.grep_files_impl(str(ws), "x", case_sensitive="maybe"))["error_code"] == "INVALID_PARAMETER"
+
+
+# =====================  Fase 1B.5 — HTTP hardening  =====================
+def _client(monkeypatch, token=None, hosts=None, origins=None):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    for k, v in (("MCP_API_TOKEN", token), ("MCP_ALLOWED_HOSTS", hosts), ("MCP_CORS_ORIGINS", origins)):
+        if v is None:
+            monkeypatch.delenv(k, raising=False)
+        else:
+            monkeypatch.setenv(k, v)
+    app = FastAPI()
+
+    @app.get("/health")
+    async def health():
+        return {"ok": True}
+
+    @app.post("/tools/call")
+    async def call():
+        return {"called": True}
+
+    sp.install_http_hardening(app, server_id="t")
+    return TestClient(app, base_url="http://127.0.0.1")
+
+
+def test_http_health_loopback_ok(monkeypatch):
+    assert _client(monkeypatch).get("/health").status_code == 200
+
+
+def test_http_evil_host_rejected(monkeypatch):
+    r = _client(monkeypatch).get("/health", headers={"Host": "evil.example"})
+    assert r.status_code == 400
+
+
+def test_http_cors_preflight_denied(monkeypatch):
+    r = _client(monkeypatch).options("/tools/call", headers={
+        "Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+    assert "access-control-allow-origin" not in r.headers
+
+
+def test_http_cors_allowlisted_origin(monkeypatch):
+    r = _client(monkeypatch, origins="http://localhost:3000").options("/tools/call", headers={
+        "Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST"})
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    assert "access-control-allow-credentials" not in r.headers
+
+
+def test_http_token_required(monkeypatch):
+    c = _client(monkeypatch, token="s3cr3t-token")
+    assert c.post("/tools/call").status_code == 401
+    assert c.post("/tools/call", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert c.post("/tools/call", headers={"Authorization": "Bearer s3cr3t-token"}).status_code == 200
+    assert c.get("/health").status_code == 200
+
+
+def test_http_no_token_configured_allows(monkeypatch):
+    assert _client(monkeypatch).post("/tools/call").status_code == 200
+
+
+def test_basetool_exception_scrubbed():
+    from servers.base import BaseTool, ToolDefinition
+
+    class Boom(BaseTool):
+        @property
+        def tool_definition(self):
+            return ToolDefinition(name="boom", description="", parameters=[], returns="")
+
+        async def execute(self, payload):
+            raise RuntimeError("token=abc123secret failed")
+
+    r = run(Boom()({}))
+    assert r.error_code == "TOOL_EXCEPTION" and "abc123secret" not in r.error
+
+
+def test_stdio_error_scrubbed_and_name_validated(monkeypatch):
+    from servers import stdio_runner
+
+    for bad in ("../etc", "core;x", "Core", "a" * 60):
+        with pytest.raises(ValueError):
+            stdio_runner._clean_server_name(bad)
+    assert stdio_runner._clean_server_name("mcp-core-server") == "core"
+    ghp = "ghp_" + "a" * 36
+    assert ghp not in stdio_runner.scrub_sensitive_data(f"Error: {ghp}")
+
+
+def test_core_app_wired(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    monkeypatch.delenv("MCP_API_TOKEN", raising=False)
+    from servers.core import main as core_main
+
+    c = TestClient(core_main.app, base_url="http://127.0.0.1")
+    assert c.get("/health").status_code == 200
+    assert c.get("/health", headers={"Host": "evil.example"}).status_code == 400
+    r = c.post("/messages/", json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                   "params": {"name": "nope", "arguments": {}}})
+    assert r.status_code == 200 and "error" in r.json()["result"]

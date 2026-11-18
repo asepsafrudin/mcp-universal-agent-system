@@ -8,10 +8,12 @@ from contextlib import asynccontextmanager
 from typing import Dict, Any, Optional
 
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+import json
+import os
 from pydantic import BaseModel
 
 from servers.base import tool_registry, discover_tools
+from servers.security_primitives import install_http_hardening, scrub_sensitive_data
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -50,13 +52,8 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# MED-A04: TrustedHost (anti DNS rebinding), CORS ketat, token bearer opsional.
+install_http_hardening(app, server_id="core")
 
 
 class ToolCallRequest(BaseModel):
@@ -110,7 +107,7 @@ async def call_tool(request: ToolCallRequest):
     return ToolCallResponse(
         success=result.success,
         data=result.data,
-        error=result.error,
+        error=scrub_sensitive_data(result.error) if result.error else None,
         error_code=result.error_code,
         context=result.context
     )
@@ -153,13 +150,16 @@ async def mcp_messages(request: Dict[str, Any]):
                     "content": [
                         {
                             "type": "text",
-                            "text": str(result.data) if result.success else result.error
+                            "text": (
+                                json.dumps(scrub_sensitive_data(result.data), ensure_ascii=False, default=str)
+                                if result.success else scrub_sensitive_data(result.error)
+                            )
                         }
                     ]
                 } if result.success else {
                     "error": {
                         "code": -32603,
-                        "message": result.error or "Tool execution failed",
+                        "message": scrub_sensitive_data(result.error or "Tool execution failed"),
                         "data": {"error_code": result.error_code}
                     }
                 }
@@ -182,17 +182,17 @@ async def mcp_messages(request: Dict[str, Any]):
                 }
             }
     except Exception as e:
-        logger.error(f"MCP message error: {e}")
+        logger.exception("MCP message error")
         return {
             "jsonrpc": "2.0",
             "id": request.get("id"),
             "error": {
                 "code": -32603,
-                "message": str(e)
+                "message": scrub_sensitive_data(str(e))[:500]
             }
         }
 
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8002)
+    uvicorn.run(app, host=os.environ.get("MCP_BIND_HOST", "127.0.0.1"), port=8002)

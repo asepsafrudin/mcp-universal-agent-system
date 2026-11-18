@@ -349,3 +349,57 @@ def tag_untrusted(result: dict, *, text_fields: Iterable[str] = ()) -> dict:
     out = dict(result)
     out["_security_context"] = ctx
     return out
+
+
+# --- Hardening HTTP FastAPI (MED-A04, Fase 1B.5) ----------------------------
+_DEFAULT_ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]", "::1"]
+_PROTECTED_POST_PATHS = ("/tools/call", "/messages/", "/messages")
+
+
+def _env_list(name: str, default: list) -> list:
+    raw = os.environ.get(name)
+    if raw is None:
+        return list(default)
+    return [x.strip() for x in raw.split(",") if x.strip()]
+
+
+_warned_no_token: set = set()
+
+
+def install_http_hardening(app: Any, *, server_id: str) -> None:
+    """Pasang TrustedHost + CORS ketat + token bearer opsional pada aplikasi FastAPI.
+
+    - MCP_ALLOWED_HOSTS (koma) default loopback; menolak Host asing (DNS rebinding).
+    - MCP_CORS_ORIGINS (koma) default kosong; credentials dimatikan.
+    - MCP_API_TOKEN: bila diisi, POST /tools/call dan /messages/ wajib ``Authorization: Bearer``.
+    """
+    import hmac
+    import logging
+
+    from fastapi.middleware.cors import CORSMiddleware
+    from fastapi.responses import JSONResponse
+    from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+    log = logging.getLogger(__name__)
+    token = os.environ.get("MCP_API_TOKEN", "")
+    if not token and server_id not in _warned_no_token:
+        _warned_no_token.add(server_id)
+        log.warning("[%s] MCP_API_TOKEN tidak diset: endpoint tool tanpa autentikasi (hanya dibatasi Host/CORS)", server_id)
+
+    @app.middleware("http")
+    async def _require_token(request, call_next):  # noqa: ANN001
+        if token and request.method == "POST" and request.url.path in _PROTECTED_POST_PATHS:
+            supplied = request.headers.get("authorization", "")
+            expected = f"Bearer {token}"
+            if not hmac.compare_digest(supplied.encode(), expected.encode()):
+                return JSONResponse({"error": "UNAUTHORIZED"}, status_code=401)
+        return await call_next(request)
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_env_list("MCP_CORS_ORIGINS", []),
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_env_list("MCP_ALLOWED_HOSTS", _DEFAULT_ALLOWED_HOSTS))

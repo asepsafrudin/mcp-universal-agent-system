@@ -17,7 +17,7 @@ import asyncio
 import builtins
 import json
 import logging
-import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -53,6 +53,7 @@ from mcp.server import Server  # noqa: E402
 from mcp.server.stdio import stdio_server  # noqa: E402
 from mcp.types import EmbeddedResource, ImageContent, TextContent, Tool  # noqa: E402
 from servers.base import discover_tools, tool_registry  # noqa: E402
+from servers.security_primitives import scrub_sensitive_data  # noqa: E402
 
 
 def tool_to_mcp_schema(defn: Dict[str, Any]) -> Dict[str, Any]:
@@ -89,9 +90,20 @@ def tool_to_mcp_schema(defn: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+_SERVER_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
+
+
+def _clean_server_name(server_name: str) -> str:
+    """Normalisasi dan validasi nama server sebelum dipakai di __import__."""
+    clean = server_name.replace("mcp-", "").replace("-server", "")
+    if not _SERVER_NAME_RE.match(clean):
+        raise ValueError(f"Nama server tidak valid: {clean[:50]!r}")
+    return clean
+
+
 def create_stdio_server(server_name: str) -> Server:
     """Membuat instance MCP Server dengan handler tools untuk server_name."""
-    clean_name = server_name.replace("mcp-", "").replace("-server", "")
+    clean_name = _clean_server_name(server_name)
     module_path = f"servers.{clean_name}.main"
 
     try:
@@ -131,7 +143,7 @@ def create_stdio_server(server_name: str) -> Server:
         try:
             result = await tool_registry.execute_tool(name, arguments or {})
             if not result.success:
-                err_msg = f"Error executing tool '{name}': {result.error}"
+                err_msg = scrub_sensitive_data(f"Error executing tool '{name}': {result.error}")
                 logger.error(err_msg)
                 return [TextContent(type="text", text=err_msg)]
 
@@ -142,8 +154,8 @@ def create_stdio_server(server_name: str) -> Server:
 
             return [TextContent(type="text", text=text)]
         except Exception as exc:
-            err_msg = f"Unhandled exception in tool '{name}': {exc}"
-            logger.exception(err_msg)
+            err_msg = scrub_sensitive_data(f"Unhandled exception in tool '{name}': {exc}")
+            logger.exception("Unhandled exception in tool '%s'", name)
             return [TextContent(type="text", text=err_msg)]
 
     return server
@@ -151,7 +163,7 @@ def create_stdio_server(server_name: str) -> Server:
 
 async def run_server(server_name: str) -> None:
     """Menjalankan siklus hidup server modular via transport stdio."""
-    clean_name = server_name.replace("mcp-", "").replace("-server", "")
+    clean_name = _clean_server_name(server_name)
     logger.info("Initializing MCP Server '%s' in stdio mode...", clean_name)
 
     module_path = f"servers.{clean_name}.main"
