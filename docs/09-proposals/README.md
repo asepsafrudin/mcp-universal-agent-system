@@ -17,6 +17,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[15-mcp-ula-srikandi-disposisi-roadmap.md](./15-mcp-ula-srikandi-disposisi-roadmap.md)**: Roadmap otomasi input registrasi SRIKANDI & cetak Lembar Disposisi via kolaborasi `servers/ula` dan `servers/office`.
 - **[16-pemisahan-submodul-satria-dan-hasanah-bot.md](./16-pemisahan-submodul-satria-dan-hasanah-bot.md)**: Arsitektur & rencana implementasi pemisahan sub-modul `satria` (Kedinasan Kemendagri) dan `hasanah` (Komunitas/Keamanan Perumahan GHS) pada `services/ai-orchestrator`.
 - **[17-migrasi-langgraph-ke-maf-dan-agent-harness.md](./17-migrasi-langgraph-ke-maf-dan-agent-harness.md)**: Arsitektur & rencana implementasi bertahap migrasi orkestrator LangGraph ke Microsoft Agent Framework (`agent_framework` v1.19.0 / MAF) berbasis 5 pilar Agent Harness.
+- **[18-librechat-gemini-ux-audit-dan-rencana-implementasi.md](./18-librechat-gemini-ux-audit-dan-rencana-implementasi.md)**: Hasil audit UX `librechat.yaml` (`satria-riset`, `satria-naskah`, `satria-audit`, `satria-build`), temuan backend `mcp-office`/`satria-mcp`, saran perbaikan, dan rencana implementasi bertahap pola Gemini Chat.
 
 ## 📖 Related Documentation
 
