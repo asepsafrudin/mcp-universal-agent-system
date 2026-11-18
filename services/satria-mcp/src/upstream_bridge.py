@@ -254,6 +254,13 @@ class UpstreamBridge:
                     "visual_pages": visual_pages,
                     "verbatim_text": full_text,
                     "canvas_artifact_markdown": canvas_md,
+                    "grounding_summary": self._build_grounding_summary(
+                        file_name=safe_path.name,
+                        source_type="digital_native",
+                        method="pymupdf_tier0_structured",
+                        pages_covered=[p["page"] for p in pages_out],
+                        total_pages=total_pages,
+                    ),
                 }
             except Exception as exc:
                 logger.warning("Tier-0 PyMuPDF gagal untuk %s: %s", safe_path.name, exc)
@@ -264,7 +271,17 @@ class UpstreamBridge:
                 from shared.office import read_docx
 
                 res = read_docx(str(safe_path))
-                return {"ok": True, "method": "office_read_docx", "file_name": safe_path.name, "document": res}
+                return {
+                    "ok": True,
+                    "method": "office_read_docx",
+                    "file_name": safe_path.name,
+                    "document": res,
+                    "grounding_summary": self._build_grounding_summary(
+                        file_name=safe_path.name,
+                        source_type="digital_native",
+                        method="office_read_docx",
+                    ),
+                }
             except Exception as exc:
                 logger.warning("read_docx gagal untuk %s: %s", safe_path.name, exc)
                 return {"ok": False, "error": f"Gagal membaca DOCX: {exc}"}
@@ -274,16 +291,60 @@ class UpstreamBridge:
                 from shared.office import read_xlsx
 
                 res = read_xlsx(str(safe_path))
-                return {"ok": True, "method": "office_read_xlsx", "file_name": safe_path.name, "spreadsheet": res}
+                return {
+                    "ok": True,
+                    "method": "office_read_xlsx",
+                    "file_name": safe_path.name,
+                    "spreadsheet": res,
+                    "grounding_summary": self._build_grounding_summary(
+                        file_name=safe_path.name,
+                        source_type="digital_native",
+                        method="office_read_xlsx",
+                    ),
+                }
             except Exception as exc:
                 logger.warning("read_xlsx gagal untuk %s: %s", safe_path.name, exc)
                 return {"ok": False, "error": f"Gagal membaca XLSX: {exc}"}
 
         if suffix in {".txt", ".md", ".csv"}:
             content = safe_path.read_text(encoding="utf-8", errors="replace")[:50000]
-            return {"ok": True, "method": "plain_text", "file_name": safe_path.name, "text": content}
+            return {
+                "ok": True,
+                "method": "plain_text",
+                "file_name": safe_path.name,
+                "text": content,
+                "grounding_summary": self._build_grounding_summary(
+                    file_name=safe_path.name,
+                    source_type="digital_native",
+                    method="plain_text",
+                ),
+            }
 
         return None
+
+    @staticmethod
+    def _build_grounding_summary(
+        *,
+        file_name: str,
+        source_type: str,
+        method: str,
+        pages_covered: list[int] | None = None,
+        total_pages: int | None = None,
+        visual_pages: list[int] | None = None,
+    ) -> dict[str, Any]:
+        """Bangun ringkasan metadata grounding untuk blok verifikasi sumber."""
+        summary: dict[str, Any] = {
+            "file_name": file_name,
+            "source_type": source_type,
+            "method": method,
+        }
+        if pages_covered is not None:
+            summary["pages_covered"] = pages_covered
+        if total_pages is not None:
+            summary["total_pages"] = total_pages
+        if visual_pages:
+            summary["visual_pages"] = visual_pages
+        return summary
 
     def _wrap_untrusted(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Terapkan scrubbing dan penandaan untrusted pada output ekstraksi."""
@@ -359,6 +420,14 @@ class UpstreamBridge:
                         "model": vlm_res["model"],
                         "file_name": safe_path.name,
                         "reconstructed_markdown": vlm_res["markdown"],
+                        "grounding_summary": self._build_grounding_summary(
+                            file_name=safe_path.name,
+                            source_type="vlm_visual",
+                            method=f"{vlm_res['provider']}:{vlm_res['model']}",
+                            pages_covered=[1],
+                            total_pages=1,
+                            visual_pages=[1],
+                        ),
                         "canvas_artifact_markdown": (
                             f"# Rekonstruksi Digital Gambar — {safe_path.name}\n\n"
                             f"> **Metode:** `{vlm_res['provider']}` (`{vlm_res['model']}`) | **Mode:** `{mode}`\n\n"
@@ -367,6 +436,14 @@ class UpstreamBridge:
                     }
                 )
             doctr_fb = await self._call_doctr_raw(safe_path)
+            if doctr_fb.get("ok"):
+                doctr_fb["grounding_summary"] = self._build_grounding_summary(
+                    file_name=safe_path.name,
+                    source_type="ocr_doctr",
+                    method="docTR_layout",
+                    pages_covered=[1],
+                    total_pages=1,
+                )
             return self._wrap_untrusted(doctr_fb)
 
         # Jalur 2: Tier-0 lokal (PDF digital native, DOCX, XLSX, TXT/MD/CSV)
@@ -381,6 +458,14 @@ class UpstreamBridge:
                         for vp in vlm_pages
                     )
                     tier0_res["visual_reconstructions"] = vlm_pages
+                    tier0_res["grounding_summary"] = self._build_grounding_summary(
+                        file_name=safe_path.name,
+                        source_type="digital_native+vlm_visual",
+                        method=f"pymupdf_tier0_structured+{vlm_pages[0]['provider']}",
+                        pages_covered=tier0_res.get("grounding_summary", {}).get("pages_covered"),
+                        total_pages=tier0_res.get("total_pages"),
+                        visual_pages=[vp["page"] for vp in vlm_pages],
+                    )
                     tier0_res["canvas_artifact_markdown"] = (
                         f"{tier0_res['canvas_artifact_markdown']}\n\n---\n\n"
                         f"## Rekonstruksi Diagram & Objek Visual\n\n{vlm_section}\n"
@@ -417,6 +502,14 @@ class UpstreamBridge:
                         "reconstructed_pages": len(vlm_pages),
                         "ocr_fallback_text": doctr_text,
                         "reconstructed_markdown": vlm_section,
+                        "grounding_summary": self._build_grounding_summary(
+                            file_name=safe_path.name,
+                            source_type="ocr_doctr+vlm_visual" if doctr_text.strip() else "vlm_visual",
+                            method=f"{vlm_pages[0]['provider']}:{vlm_pages[0]['model']}",
+                            pages_covered=[vp["page"] for vp in vlm_pages],
+                            total_pages=total_pages,
+                            visual_pages=[vp["page"] for vp in vlm_pages],
+                        ),
                         "canvas_artifact_markdown": (
                             f"# Rekonstruksi Digital Paparan/Scan — {safe_path.name}\n\n"
                             f"> **Metode:** `{vlm_pages[0]['provider']}` (`{vlm_pages[0]['model']}`) | **Halaman Direkonstruksi:** `{len(vlm_pages)}/{total_pages}`\n\n"
@@ -426,6 +519,11 @@ class UpstreamBridge:
                 )
 
         if doctr_res.get("ok"):
+            doctr_res["grounding_summary"] = self._build_grounding_summary(
+                file_name=safe_path.name,
+                source_type="ocr_doctr",
+                method="docTR_layout",
+            )
             doctr_res["canvas_artifact_markdown"] = (
                 f"# Hasil OCR Dokumen — {safe_path.name}\n\n"
                 f"> **Metode:** `docTR_layout`\n\n"

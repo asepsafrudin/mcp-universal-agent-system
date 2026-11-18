@@ -6,9 +6,11 @@ eksplisit dan path guard tanpa dependensi ke modul legal.
 """
 import asyncio
 import inspect
+import pathlib
 from typing import Any, Dict
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
+from servers.office.tools.download_signer import build_signed_download_url
 from servers.office.tools.path_guard import is_safe_path, validate_extension
 from shared.office import (
     compress_pdf,
@@ -96,6 +98,10 @@ class OfficeWriteDocxTool(BaseTool):
             title=payload.get("title"),
             author=payload.get("author"),
         )
+        if isinstance(data, dict) and data.get("success"):
+            dl_url = build_signed_download_url(pathlib.Path(file_path))
+            if dl_url:
+                data["download_url"] = dl_url
         return ToolResult.success(data)
 
 

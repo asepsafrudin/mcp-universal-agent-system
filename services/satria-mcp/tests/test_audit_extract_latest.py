@@ -91,6 +91,8 @@ async def test_ekstrak_dokumen_sync_tier0_pdf_latest(tmp_path: Path) -> None:
     assert "KEPUTUSAN SEKRETARIS" in payload["verbatim_text"]
     assert "KEPUTUSAN SEKRETARIS" in payload["canvas_artifact_markdown"]
     assert payload["subtype"] in {"PERATURAN_PERUNDANG_UNDANGAN", "SURAT_KEPUTUSAN", "SURAT_DINAS"}
+    assert payload["grounding_summary"]["source_type"] == "digital_native"
+    assert payload["grounding_summary"]["pages_covered"] == [1]
 
 
 def test_document_formatter_statutory_and_correspondence(tmp_path: Path) -> None:
@@ -214,4 +216,6 @@ async def test_ekstrak_dokumen_image_and_weak_ocr_vlm_reconstruction(
     assert payload["ok"] is True
     assert payload["method"] == "gemini_vision"
     assert "```mermaid" in payload["canvas_artifact_markdown"]
+    assert payload["grounding_summary"]["source_type"] == "vlm_visual"
+    assert payload["grounding_summary"]["visual_pages"] == [1]
 

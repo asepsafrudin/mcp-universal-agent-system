@@ -504,5 +504,44 @@ def test_query_preseden_naskah_dinas():
         assert res["statistik"]["total_preseden_cocok"] >= 1 or res["statistik"]["total_aturan_cocok"] >= 1
 
 
+def test_write_docx_returns_download_url(monkeypatch):
+    """Menguji write_docx mengembalikan download_url saat disimpan di storage/naskah_dinas_output/."""
+    from servers.office.tools.download_signer import OUTPUT_DIR
+
+    monkeypatch.setenv("OFFICE_DOWNLOAD_SECRET", "test-write-docx-secret")
+    monkeypatch.setenv("OFFICE_PUBLIC_BASE_URL", "https://satria.supd2.net/office-files")
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    target = OUTPUT_DIR / "_test_export_to_docs.docx"
+    target.unlink(missing_ok=True)
+    try:
+        with TestClient(app) as client:
+            resp = client.post(
+                "/tools/call",
+                json={
+                    "tool": "write_docx",
+                    "payload": {
+                        "file_path": str(target),
+                        "title": "Hasil Audit Regulasi",
+                        "content": [
+                            {"type": "heading", "text": "Ringkasan Eksekutif", "level": 1},
+                            {"type": "paragraph", "text": "Pasal 12 selaras dengan UU 23/2014."},
+                        ],
+                    },
+                },
+            )
+            assert resp.status_code == 200
+            body = resp.json()
+            assert body["success"] is True
+            res = body["data"]
+            assert res["success"] is True
+            assert res["download_url"].startswith(
+                "https://satria.supd2.net/office-files/_test_export_to_docs.docx?"
+            )
+    finally:
+        target.unlink(missing_ok=True)
+
+
+
 
 
