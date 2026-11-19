@@ -55,6 +55,7 @@ from .prompts import (
     detect_document_keywords,
     detect_email_keywords,
 )
+from .specialist_runner import get_specialist_tools
 
 try:
     from mcp_tools import legal_evaluate_doctrine_tool, legal_analyze_dependencies_tool
@@ -106,7 +107,11 @@ def get_current_time() -> str:
     return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
-def get_satria_tools(user_segment: str, last_user_msg: str) -> tuple[list, dict]:
+def get_satria_tools(
+    user_segment: str,
+    last_user_msg: str,
+    effective_user_id: str = "",
+) -> tuple[list, dict]:
     """
     Menyusun daftar perkakas untuk sesi Satria Bot sesuai user_segment dan kata kunci.
     Mengembalikan (tools_list, flags_dict).
@@ -166,6 +171,7 @@ def get_satria_tools(user_segment: str, last_user_msg: str) -> tuple[list, dict]
             tools.append(generate_docx_from_response)
         if email_detected:
             tools.append(send_email_via_mcp)
+        tools.extend(get_specialist_tools(user_segment=user_segment, effective_user_id=effective_user_id))
     elif user_segment == "kantor":
         tools.extend([find_contact_by_name, get_recent_messages, get_meeting_agenda, get_disposisi_status])
         if memory_detected:

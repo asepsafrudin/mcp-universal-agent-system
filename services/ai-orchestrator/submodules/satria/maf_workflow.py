@@ -49,6 +49,7 @@ from submodules.hasanah.prompts import build_ghs_rules_injection
 from token_callback import TokenTrackerCallback
 
 from .prompts import apply_ecc_persona, build_regulation_injection
+from .specialist_runner import set_specialist_caller_context
 from .tools import get_satria_tools
 
 
@@ -114,6 +115,7 @@ Select this if the user:
 - Asks to sync, update, or list contacts (e.g., "sync kontak", "update google contacts", "tampilkan data kontak", "lihat kontak").
 - Asks to find a contact, check group members, check recent group messages, or search WhatsApp memory (e.g., "siapa nama kontak ini", "apa riwayat pesan tadi", "siapa saja anggota grup").
 - Asks to modify files, write long code, read external systems, or do step-by-step actions.
+- Asks to list or run specialist server agents (e.g., "jalankan agent", "specialist agent", "legal_drafting", "legal_counsel", "nd_laporan", "memory").
 
 2. GENERAL_CHAT
 Select this for everything else, such as:
@@ -274,7 +276,11 @@ async def satria_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, Any
             reply = await invoke_llm_async(llm, [HumanMessage(content=_truncate_prompt(prompt))], cb=cb)
             return {"messages": [AIMessage(content=reply)], "final_response": reply}
 
-        tools, flags = get_satria_tools(user_segment=user_segment, last_user_msg=last_user_msg)
+        tools, flags = get_satria_tools(
+            user_segment=user_segment,
+            last_user_msg=last_user_msg,
+            effective_user_id=effective_user_id,
+        )
         keyword_detected = flags["keyword_detected"]
         ghs_rules_detected = flags["ghs_rules_detected"]
         document_detected = flags["document_detected"]
@@ -334,6 +340,11 @@ async def satria_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, Any
             platform=state.get("platform"),
             raw_user_message=last_user_msg,
             keyword_detected=keyword_detected,
+        )
+        set_specialist_caller_context(
+            user_segment=user_segment,
+            effective_user_id=effective_user_id,
+            task_id=state.get("conversation_id") or "unknown",
         )
 
         response, executed_tools = await run_maf_agent_with_failover(
