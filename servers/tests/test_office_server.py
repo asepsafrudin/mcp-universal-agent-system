@@ -76,6 +76,22 @@ def test_redaksional_validator_catches_violations():
     assert clean == []
 
 
+def test_redaksional_validator_catches_spacing_and_typos():
+    """Validator harus mendeteksi spasi sebelum titik dua dan ejaan tidak baku naskah dinas."""
+    violations = check_redaksional(
+        opening="Tim mempunyai tugas sebagi berikut :",
+        points=[
+            "Undang-undang Nomor 1 Tahun 2004 disampaikan kepada Eselon 1.",
+        ],
+        closing="Apabila dikemudian hari terdapat kekeliruan akan diperbaiki.",
+    )
+    assert any("titik dua" in v for v in violations)
+    assert any("sebagi" in v for v in violations)
+    assert any("Undang-undang" in v for v in violations)
+    assert any("Eselon 1" in v for v in violations)
+    assert any("dikemudian" in v for v in violations)
+
+
 def test_path_guard_rejects_system_and_relative_paths():
     assert is_safe_path("/home/aseps/MCP/storage/naskah_dinas_output/test.docx")
     assert is_safe_path("/tmp/test_office.docx")

@@ -254,3 +254,18 @@ Untuk mempertahankan keutuhan kop surat vektor dan format tabel borderless, guna
 >    - Line spacing direlaksasi menjadi **1.15**.
 >    - Jarak antar-paragraf diatur menjadi: **Space Before 6 pt dan Space After 2 pt**.
 >    - **[INVARIANT WAJIB] Dilarang Tanda Tangan Yatim (*Anti-Orphan Signature*):** Blok tanda tangan **DILARANG BERDIRI SENDIRI** di halaman kedua. **Wajib menyertakan minimal Paragraf Penutup** (*"Demikian dilaporkan, mohon petunjuk dan arahan lebih lanjut."*) atau paragraf permohonan ke Halaman 2 mendampingi tanda tangan. Halaman lampiran telaahan dimulai pada halaman berikutnya setelah naskah dinas selesai.
+>
+> **KALIBRASI REDAKSIONAL ADMIN PERSURATAN SEKRETARIS DITJEN & QA SURAT KEPUTUSAN (19 NOV 2026):**
+> 1. **Gaya Kalimat Aktif Hormat & Sapaan Dirjen:**
+>    - Gunakan `dengan hormat kami laporkan hal-hal sebagai berikut:` dan `Demikian kami laporkan dan mohon arahan ... lebih lanjut.`.
+>    - Pada Nota Dinas Tier 2 (`Sekretaris -> Direktur Jenderal`), gunakan `Yth. : Bapak Direktur Jenderal Bina Pembangunan Daerah` dan `...mohon arahan Bapak Direktur Jenderal lebih lanjut.`.
+> 2. **Ekspansi Singkatan & Bahasa Indonesia Didahulukan:**
+>    - Perluas singkatan teknis di naskah pimpinan (misal: `SSK` → `Strategi Sanitasi Kabupaten/Kota`, `Pokja` → `Kelompok Kerja`, `Sekretariat Direktorat Jenderal` → `Sekretariat Direktorat Jenderal Bina Pembangunan Daerah`).
+>    - Istilah asing/singkatan teknis didahulukan padanan Bahasa Indonesia-nya, misal: `Studi Penilaian Risiko Kesehatan Lingkungan (Environmental Health Risk Assessment)`.
+>    - Hilangkan notasi teknis lampiran (`(*)`, `(**)`, dst.) dari ringkasan Nota Dinas ke pimpinan.
+>    - Sertakan `Hal ...` secara lengkap saat merujuk surat eksternal, dan gunakan huruf kecil `kabupaten/kota` jika tidak diikuti nama daerah tertentu.
+> 3. **Checklist QA Surat Keputusan (SK):**
+>    - Pastikan urutan Diktum berurut tanpa loncatan (`KESATU`, `KEDUA`, `KETIGA`, `KEEMPAT`, `KELIMA`).
+>    - Rapikan tanda titik dua tanpa spasi sebelumnya (`NOMOR:`, `tahapan:`, `tugas:`).
+>    - Pastikan konsistensi tanda baca konsiderans (`;`, `; dan` pada butir kedua terakhir, `.` pada butir terakhir) dan ejaan baku (`Undang-Undang`, `sebagai`, `di kemudian hari`, `Eselon I`, `Direktorat Jenderal`).
+>    - Pastikan judul Lampiran identik dengan judul SK dan daftar keanggotaan diurutkan berdasarkan senioritas pangkat/golongan.

@@ -38,28 +38,30 @@ _FORBIDDEN_DICTATING_TERMS_RE = re.compile(
     r"\b(disarankan kepada|diusulkan agar sekretaris|diusulkan agar direktur|hendaknya sekretaris|hendaknya direktur|seharusnya sekretaris|seharusnya direktur|wajib ditindaklanjuti oleh sekretaris|wajib ditindaklanjuti oleh direktur)\b",
     re.IGNORECASE,
 )
+_SPACE_BEFORE_COLON_RE = re.compile(r"\S\s+:")
+_TYPO_NASKAH_RE = re.compile(r"\b(?:[Ss]ebagi|[Dd]ikemudian|Undang-undang|[Ee]selon\s+1)\b")
 
 _OPENER_TEMPLATES = {
     "disposisi": {
-        1: "Menindaklanjuti {trigger_ref}, dengan ini kami laporkan kepada Sekretaris Ditjen beberapa hal sebagai berikut:",
-        2: "Menindaklanjuti {trigger_ref}, dengan hormat dilaporkan kepada Direktur Jenderal hal-hal sebagai berikut:",
+        1: "Menindaklanjuti {trigger_ref}, dengan hormat kami laporkan hal-hal sebagai berikut:",
+        2: "Menindaklanjuti {trigger_ref}, dengan hormat kami laporkan hal-hal sebagai berikut:",
         3: "Menindaklanjuti {trigger_ref}, dengan hormat disampaikan hal-hal sebagai berikut.",
     },
     "surat_masuk": {
-        1: "Sehubungan dengan {trigger_ref}, dengan ini kami laporkan kepada Sekretaris Ditjen beberapa hal sebagai berikut:",
-        2: "Sehubungan dengan {trigger_ref}, dengan hormat dilaporkan kepada Direktur Jenderal hal-hal sebagai berikut:",
+        1: "Sehubungan dengan {trigger_ref}, dengan hormat kami laporkan hal-hal sebagai berikut:",
+        2: "Sehubungan dengan {trigger_ref}, dengan hormat kami laporkan hal-hal sebagai berikut:",
         3: "Sehubungan dengan {trigger_ref}, bersama ini disampaikan hal-hal sebagai berikut.",
     },
     "inisiatif": {
-        1: "Dalam rangka {trigger_ref}, dengan ini kami laporkan kepada Sekretaris Ditjen beberapa hal sebagai berikut:",
-        2: "Dalam rangka {trigger_ref}, dengan hormat dilaporkan kepada Direktur Jenderal hal-hal sebagai berikut:",
+        1: "Dalam rangka {trigger_ref}, dengan hormat kami laporkan hal-hal sebagai berikut:",
+        2: "Dalam rangka {trigger_ref}, dengan hormat kami laporkan hal-hal sebagai berikut:",
         3: "Dalam rangka {trigger_ref}, diperlukan langkah yang terarah untuk menindaklanjuti {objek_naskah}.",
     },
 }
 
 _CLOSER_BY_TIER = {
-    1: "Demikian dilaporkan, mohon arahan Sekretaris Ditjen lebih lanjut.",
-    2: "Demikian dilaporkan dan mohon arahan Direktur Jenderal lebih lanjut.",
+    1: "Demikian kami laporkan dan mohon arahan Sekretaris Ditjen lebih lanjut.",
+    2: "Demikian kami laporkan dan mohon arahan Bapak Direktur Jenderal lebih lanjut.",
     3: "Demikian disampaikan, atas perhatian dan kerja samanya, diucapkan terima kasih.",
 }
 
@@ -118,7 +120,7 @@ def compose_skeleton(
         kanal = "aplikasi Srikandi" if via_srikandi else "naskah fisik"
         closing_request = (
             f"Berkenan dengan hal tersebut, bersama ini kami sampaikan konsep Nota Dinas Sekretaris Ditjen "
-            f"yang ditujukan kepada Direktur Jenderal Bina Pembangunan Daerah untuk mohon perkenan tanda tangan "
+            f"yang ditujukan kepada Bapak Direktur Jenderal Bina Pembangunan Daerah untuk mohon perkenan tanda tangan "
             f"serta {objek_naskah} untuk mohon perkenan paraf koordinasi melalui {kanal}."
         )
         return {
@@ -133,7 +135,7 @@ def compose_skeleton(
     if tier == 2:
         hal = f"Penyampaian Hasil Pencermatan {objek_naskah}"
         qa_point = (
-            f"Sekretariat Direktorat Jenderal telah melakukan pencermatan terhadap kesesuaian dasar hukum, "
+            f"Sekretariat Direktorat Jenderal Bina Pembangunan Daerah telah melakukan pencermatan terhadap kesesuaian dasar hukum, "
             f"tata naskah dinas, dan penyelarasan redaksional pada {objek_naskah} sehingga siap diajukan "
             f"sesuai ketentuan yang berlaku."
         )
@@ -199,6 +201,14 @@ def check_redaksional(
         if m := _FORBIDDEN_DICTATING_TERMS_RE.search(text):
             violations.append(
                 f"{name}: mengandung frasa mendikte atasan '{m.group(0)}', gunakan formula etika kesantunan kedinasan yang memohon arahan pimpinan (misal: 'sebagai bahan pertimbangan, mohon perkenan arahan...', 'kiranya [Jabatan] berkenan...')"
+            )
+        if m := _SPACE_BEFORE_COLON_RE.search(text):
+            violations.append(
+                f"{name}: terdapat spasi sebelum tanda titik dua '{m.group(0)}', rapatkan tanda titik dua tanpa spasi"
+            )
+        for m in _TYPO_NASKAH_RE.finditer(text):
+            violations.append(
+                f"{name}: mengandung ejaan/penulisan tidak baku '{m.group(0)}' (gunakan 'sebagai', 'di kemudian', 'Undang-Undang', 'Eselon I')"
             )
 
     return violations
