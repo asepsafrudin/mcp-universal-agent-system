@@ -17,9 +17,9 @@ from openai import AsyncOpenAI
 
 from shared.maf_harness import af, to_maf_messages
 
-OpenAIChatClient = af.openai.OpenAIChatClient if hasattr(af, "openai") else None
+OpenAIChatClient = af.openai.OpenAIChatCompletionClient if hasattr(af, "openai") and hasattr(af.openai, "OpenAIChatCompletionClient") else None
 if OpenAIChatClient is None:
-    from agent_framework.openai import OpenAIChatClient  # type: ignore[no-redef]
+    from agent_framework.openai import OpenAIChatCompletionClient as OpenAIChatClient  # type: ignore[no-redef]
 
 FRONTEND_PERSONAS = {"frontend-designer", "frontend-critic"}
 
