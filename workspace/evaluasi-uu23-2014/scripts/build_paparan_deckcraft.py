@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generator paparan deterministik 12 slide Evaluasi UU 23/2014 (Tema Cerah & Penuh Warna).
+"""Generator paparan deterministik 12 slide Evaluasi Undang-Undang Nomor 23 Tahun 2014.
 
 Arsitektur 2 tahap yang ramah multi-mesin:
 1. Lapis 1 (``build_payload``): Menarik seluruh metrik & substansi riil dari:
@@ -10,8 +10,8 @@ Arsitektur 2 tahap yang ramah multi-mesin:
    Menghasilkan ``paparan_payload.json`` (engine-agnostic) agar dapat dipakai ulang
    oleh mesin alternatif lain (PptxGenJS, python-pptx, Marp, Slidev, Quarto, Typst).
 2. Lapis 2 (``build_commands``): Merender payload 12 slide ke DeckCraft CLI
-   dengan tema cerah & penuh warna (Vibrant Light Theme), lalu mengekspor ``.pptx``
-   dan PNG QA ke ``storage/reports/paparan/``.
+   dengan tema cerah & penuh warna (Vibrant Light Theme) serta bahasa Indonesia baku
+   tanpa singkatan informal.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ PALETTE = {
 
 ARTEFAK_LABELS = {
     "ADA_KOLOM_EKSISTING": ("Ada Kolom Eksisting", "Ya (Langsung)"),
-    "REDLINE_SEMULA_MENJADI": ("Redline Semula–Menjadi", "Ya (Langsung)"),
+    "REDLINE_SEMULA_MENJADI": ("Komparasi Semula–Menjadi", "Ya (Langsung)"),
     "MATRIKS_USULAN_SAJA": ("Matriks Usulan Saja", "Perlu Pemetaan"),
     "NARATIF_TANPA_MATRIKS": ("Naratif Tanpa Matriks", "Kajian Naratif"),
 }
@@ -65,42 +65,39 @@ PASAL_KRUSIAL_URUT = ["Pasal 12", "Pasal 27", "Pasal 251", "Pasal 14", "Pasal 27
 
 PASAL_RINGKASAN_YURIDIS = {
     "Pasal 12": (
-        "Nomenklatur & Pembagian Urusan",
-        "Nomenklatur Kominfo & Persandian belum mewadahi transformasi digital & keamanan siber; pemisahan tata ruang–agraria serta rincian lalu lintas jalan dinilai belum sinkron.",
+        "Nomenklatur dan Pembagian Urusan",
+        "Nomenklatur komunikasi dan informatika serta persandian belum mewadahi transformasi digital dan keamanan siber; pemisahan tata ruang–agraria serta rincian lalu lintas jalan dinilai belum sinkron.",
     ),
     "Pasal 27": (
         "Kewenangan Laut 0–12 Mil",
-        "Penarikan penuh kewenangan laut 0–12 mil ke provinsi membatasi ruang gerak kabupaten/kota (pariwisata bahari & perikanan) serta memicu friksi zonasi daerah kepulauan.",
+        "Penarikan penuh kewenangan laut 0–12 mil ke pemerintah provinsi membatasi ruang gerak kabupaten dan kota (pariwisata bahari serta perikanan) dan memicu friksi zonasi daerah kepulauan.",
     ),
     "Pasal 251": (
-        "Pengawasan & Harmonisasi Perda",
-        "Mekanisme pengawasan/pembatalan Perda pasca-putusan MK dan lambatnya harmonisasi membuat banyak Perda dinilai tidak sinkron dengan regulasi pusat dan masih hierarkis.",
+        "Pengawasan dan Harmonisasi Peraturan Daerah",
+        "Mekanisme pengawasan dan pembatalan Peraturan Daerah pascaputusan Mahkamah Konstitusi serta lambatnya harmonisasi membuat banyak regulasi daerah tidak sinkron dengan peraturan pusat.",
     ),
     "Pasal 14": (
-        "Kewenangan ESDM & Bagi Hasil",
-        "Ketidakjelasan batas kewenangan pengelolaan migas dan pemanfaatan langsung panas bumi di kabupaten/kota, serta tuntutan kepastian bagi hasil daerah penghasil dan non-penghasil.",
+        "Kewenangan Energi dan Bagi Hasil",
+        "Ketidakjelasan batas kewenangan pengelolaan minyak dan gas bumi serta pemanfaatan langsung panas bumi di kabupaten dan kota, serta tuntutan kepastian bagi hasil daerah penghasil dan nonpenghasil.",
     ),
     "Pasal 279": (
-        "Money Follows Function & GWPP",
-        "Pelaksanaan urusan desentralisasi dan tugas Gubernur sebagai Wakil Pemerintah Pusat (GWPP) belum diikuti kepastian alokasi transfer APBN ke APBD.",
+        "Prinsip Pendanaan dan Wakil Pemerintah Pusat",
+        "Pelaksanaan urusan desentralisasi dan tugas Gubernur sebagai Wakil Pemerintah Pusat belum diikuti kepastian alokasi transfer Anggaran Pendapatan dan Belanja Negara ke daerah.",
     ),
 }
 
 
-def _short_instansi(name: str) -> str:
-    """Persingkat nama instansi panjang agar rapi pada kartu/slide."""
+def _formal_instansi(name: str) -> str:
+    """Pertahankan nama instansi resmi secara baku tanpa singkatan informal."""
     replacements = {
-        "Pemerintah Provinsi ": "Pemprov ",
-        "Pemerintah Kabupaten ": "Pemkab ",
-        "Pemerintah Kota ": "Pemkot ",
-        "Kementerian Perencanaan Pembangunan Nasional/Badan Perencanaan Pembangunan Nasional": "Bappenas",
-        "Kementerian Kelautan dan Perikanan Republik Indonesia": "KKP",
-        "Kementerian Koordinator Bidang Pangan Republik Indonesia": "Kemenko Pangan",
-        "Kementerian Ketenagakerjaan Republik Indonesia": "Kemnaker",
-        "Kementerian Komunikasi dan Digital RI": "Komdigi",
-        "Kementerian Sosial RI": "Kemensos",
-        "Badan Siber dan Sandi Negara (BSSN)": "BSSN",
-        "Badan Pengawas Obat dan Makanan (BPOM)": "BPOM",
+        "Kementerian Perencanaan Pembangunan Nasional/Badan Perencanaan Pembangunan Nasional": "Kementerian Perencanaan Pembangunan Nasional/Bappenas",
+        "Kementerian Kelautan dan Perikanan Republik Indonesia": "Kementerian Kelautan dan Perikanan",
+        "Kementerian Koordinator Bidang Pangan Republik Indonesia": "Kementerian Koordinator Bidang Pangan",
+        "Kementerian Ketenagakerjaan Republik Indonesia": "Kementerian Ketenagakerjaan",
+        "Kementerian Komunikasi dan Digital RI": "Kementerian Komunikasi dan Digital",
+        "Kementerian Sosial RI": "Kementerian Sosial",
+        "Badan Siber dan Sandi Negara (BSSN)": "Badan Siber dan Sandi Negara",
+        "Badan Pengawas Obat dan Makanan (BPOM)": "Badan Pengawas Obat dan Makanan",
     }
     out = name
     for k, v in replacements.items():
@@ -123,7 +120,7 @@ def build_payload(
     presentasi_rows: list[dict],
     master_by_id: dict[str, dict],
 ) -> dict:
-    """Bangun payload JSON terstruktur 12 slide (engine-agnostic)."""
+    """Bangun payload JSON terstruktur 12 slide (engine-agnostic, bahasa baku)."""
     s = status["summary"]
     kat = status["kategori_record"]
     tgt = status["target_record"]
@@ -135,7 +132,6 @@ def build_payload(
     pii = kualitas["pii"]
     pii_total = int(pii["email"]) + int(pii["telepon"]) + int(pii["nip"])
 
-    # Inventarisasi 5 pasal dengan konsentrasi telaah tertinggi
     pasal_stats: list[dict] = []
     for p_name in PASAL_KRUSIAL_URUT:
         pat = re.compile(rf"\b{re.escape(p_name)}\b(?!\d)", re.I)
@@ -143,9 +139,9 @@ def build_payload(
         inst_cnt = Counter()
         for r in matched:
             m = master_by_id.get(r["id_usulan"], {})
-            inst = _short_instansi(m.get("asal_instansi") or r["id_usulan"].rsplit("-", 1)[0])
+            inst = _formal_instansi(m.get("asal_instansi") or r["id_usulan"].rsplit("-", 1)[0])
             inst_cnt[inst] += 1
-        top_inst = [{"nama": k, "n": v} for k, v in inst_cnt.most_common(5)]
+        top_inst = [{"nama": k, "n": v} for k, v in inst_cnt.most_common(3)]
         judul_isu, pokok = PASAL_RINGKASAN_YURIDIS[p_name]
         pasal_stats.append({
             "pasal": p_name,
@@ -167,12 +163,13 @@ def build_payload(
 
     return {
         "meta": {
-            "judul": "Evaluasi & Revisi UU 23/2014",
-            "subjudul": "Dashboard Terpadu, Pasal Krusial & Harmonisasi Urusan Konkuren",
+            "judul": "Evaluasi dan Revisi Undang-Undang Nomor 23 Tahun 2014",
+            "subjudul": "Dashboard Terpadu, Pasal Krusial, dan Harmonisasi Urusan Konkuren",
             "generated_at": status.get("generated_at", "")[:10],
             "master_sha256": status.get("master_sha256", "")[:12],
             "total_slides": 12,
             "tema": "Vibrant Light Theme",
+            "bahasa": "Bahasa Indonesia Baku",
         },
         "slide_01_sampul": {
             "dokumen": s["dokumen"],
@@ -202,15 +199,15 @@ def build_payload(
                 "usulan": peta["n_daerah_kat"],
                 "instansi": peta["n_daerah"],
                 "persen": pemda_pct,
-                "peran": "menjalankan UU ini di lapangan",
-                "top5": [{"nama": _short_instansi(x["nama"]), "n": x["n"]} for x in peta["instansi_daerah"][:5]],
+                "peran": "menjalankan undang-undang ini di lapangan",
+                "top5": [{"nama": _formal_instansi(x["nama"]), "n": x["n"]} for x in peta["instansi_daerah"][:5]],
             },
             "kl": {
                 "usulan": peta["n_kl_kat"],
                 "instansi": peta["n_kl"],
                 "persen": kl_pct,
                 "peran": "membina dan mengawasi bidang terkait",
-                "top5": [{"nama": _short_instansi(x["nama"]), "n": x["n"]} for x in peta["instansi_kl"][:5]],
+                "top5": [{"nama": _formal_instansi(x["nama"]), "n": x["n"]} for x in peta["instansi_kl"][:5]],
             },
         },
         "slide_04_target_hitl_kanal": {
@@ -271,22 +268,21 @@ def start_light_slide(title: str, subtitle: str, slide_num: int, total_slides: i
         cmd_line("shape.insert", {"preset": "rect", "rect": [0, 0, 960, 540]}),
         cmd_line("shape.fill", {"color": PALETTE["bg"]}),
         cmd_line("shape.line", {"none": True}),
-        # Strip aksen atas penuh warna
         cmd_line("shape.insert", {"preset": "rect", "rect": [0, 0, 960, 8]}),
         cmd_line("shape.fill", {"color": accent_color}),
         cmd_line("shape.line", {"none": True}),
-        cmd_line("insert.textBox", {"rect": [48, 24, 864, 40], "text": title}),
-        cmd_line("format.size", {"size": 21}),
+        cmd_line("insert.textBox", {"rect": [48, 22, 864, 40], "text": title}),
+        cmd_line("format.size", {"size": 20}),
         cmd_line("format.bold", {"on": True}),
         cmd_line("format.color", {"color": PALETTE["ink"]}),
         cmd_line("insert.textBox", {"rect": [48, 62, 864, 24], "text": subtitle}),
-        cmd_line("format.size", {"size": 12}),
+        cmd_line("format.size", {"size": 11.5}),
         cmd_line("format.color", {"color": PALETTE["muted"]}),
         cmd_line(
             "insert.textBox",
             {
                 "rect": [48, 508, 864, 20],
-                "text": f"Dashboard Evaluasi UU 23/2014  •  Data Terkurasi  |  Slide {slide_num}/{total_slides}",
+                "text": f"Dashboard Evaluasi Undang-Undang Nomor 23 Tahun 2014  •  Data Terkurasi  |  Halaman {slide_num} dari {total_slides}",
             },
         ),
         cmd_line("format.size", {"size": 9}),
@@ -297,7 +293,7 @@ def start_light_slide(title: str, subtitle: str, slide_num: int, total_slides: i
 def add_colorful_kpi_card(
     x: int, y: int, w: int, h: int, label: str, value: str, sub: str, accent: str, bg: str
 ) -> list[str]:
-    """Kartu KPI cerah dengan strip warna aksen di sisi atas."""
+    """Kartu metrik utama cerah dengan strip warna aksen di sisi atas."""
     return [
         cmd_line("shape.insert", {"preset": "roundRect", "rect": [x, y, w, h]}),
         cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
@@ -315,7 +311,7 @@ def add_colorful_kpi_card(
         cmd_line("format.bold", {"on": True}),
         cmd_line("format.color", {"color": accent}),
         cmd_line("insert.textBox", {"rect": [x + 14, y + 78, w - 28, 20], "text": sub}),
-        cmd_line("format.size", {"size": 10.5}),
+        cmd_line("format.size", {"size": 10}),
         cmd_line("format.color", {"color": PALETTE["ink"]}),
     ]
 
@@ -373,7 +369,7 @@ def add_paged_table_slides(
 
 
 def build_commands(payload: dict) -> list[str]:
-    """Terjemahkan ``paparan_payload.json`` menjadi 12 slide cerah & penuh warna."""
+    """Terjemahkan ``paparan_payload.json`` menjadi 12 slide cerah berbahasa baku."""
     total = 12
     meta = payload["meta"]
     s1 = payload["slide_01_sampul"]
@@ -387,14 +383,13 @@ def build_commands(payload: dict) -> list[str]:
 
     # === SLIDE 1: SAMPUL CERAH & PENUH WARNA ===
     lines: list[str] = [
-        "# Paparan Dashboard 12 Slide — Tema Cerah & Penuh Warna",
+        "# Paparan Dashboard 12 Slide — Tema Cerah & Bahasa Indonesia Baku",
         "",
         "# === SLIDE 1: SAMPUL CERAH ===",
         cmd_line("slide.layout", {"layout": "blank"}),
         cmd_line("shape.insert", {"preset": "rect", "rect": [0, 0, 960, 540]}),
         cmd_line("shape.fill", {"color": PALETTE["bg_soft"]}),
         cmd_line("shape.line", {"none": True}),
-        # Pita warna-warni di sisi kiri & atas
         cmd_line("shape.insert", {"preset": "rect", "rect": [0, 0, 240, 10]}),
         cmd_line("shape.fill", {"color": PALETTE["blue"]}),
         cmd_line("shape.line", {"none": True}),
@@ -407,65 +402,76 @@ def build_commands(payload: dict) -> list[str]:
         cmd_line("shape.insert", {"preset": "rect", "rect": [720, 0, 240, 10]}),
         cmd_line("shape.fill", {"color": PALETTE["violet"]}),
         cmd_line("shape.line", {"none": True}),
-        cmd_line("insert.textBox", {"rect": [64, 72, 820, 28], "text": "KEMENTERIAN DALAM NEGERI RI  •  DITJEN BINA PEMBANGUNAN DAERAH"}),
-        cmd_line("format.size", {"size": 11}),
+        cmd_line(
+            "insert.textBox",
+            {
+                "rect": [64, 68, 840, 28],
+                "text": "KEMENTERIAN DALAM NEGERI REPUBLIK INDONESIA  •  DIREKTORAT JENDERAL BINA PEMBANGUNAN DAERAH",
+            },
+        ),
+        cmd_line("format.size", {"size": 10.5}),
         cmd_line("format.bold", {"on": True}),
         cmd_line("format.color", {"color": PALETTE["blue"]}),
-        cmd_line("insert.textBox", {"rect": [64, 114, 830, 112], "text": "Dashboard Evaluasi & Revisi\nUU No. 23 Tahun 2014"}),
-        cmd_line("format.size", {"size": 38}),
+        cmd_line(
+            "insert.textBox",
+            {"rect": [64, 110, 840, 112], "text": "Dashboard Evaluasi dan Revisi\nUndang-Undang Nomor 23 Tahun 2014"},
+        ),
+        cmd_line("format.size", {"size": 36}),
         cmd_line("format.bold", {"on": True}),
         cmd_line("format.color", {"color": PALETTE["ink"]}),
-        cmd_line("insert.textBox", {"rect": [64, 238, 800, 48], "text": meta["subjudul"]}),
+        cmd_line("insert.textBox", {"rect": [64, 236, 820, 48], "text": meta["subjudul"]}),
         cmd_line("format.size", {"size": 16}),
         cmd_line("format.color", {"color": PALETTE["muted"]}),
     ]
-    # 3 Highlight Pill Berwarna di Sampul
     pills = [
-        (64, f"{s1['dokumen']} Dokumen", f"{s1['dokumen_daerah']} Daerah • {s1['dokumen_kl']} K/L", PALETTE["blue"], "#FFFFFF"),
-        (344, f"{s1['record']} Record", "Tervalidasi Skema Kanonik", PALETTE["teal"], "#FFFFFF"),
-        (624, f"{s1['pii']} Temuan PII", "Bersih untuk Kanal Publik", PALETTE["emerald"], "#FFFFFF"),
+        (64, f"{s1['dokumen']} Dokumen", f"{s1['dokumen_daerah']} Daerah dan {s1['dokumen_kl']} Kementerian/Lembaga", PALETTE["blue"], "#FFFFFF"),
+        (344, f"{s1['record']} Butir Data", "Tervalidasi Skema Kanonik", PALETTE["teal"], "#FFFFFF"),
+        (624, f"{s1['pii']} Data Pribadi", "Bersih untuk Kanal Publik", PALETTE["emerald"], "#FFFFFF"),
     ]
     for px, p_title, p_sub, p_col, p_bg in pills:
         lines.extend([
-            cmd_line("shape.insert", {"preset": "roundRect", "rect": [px, 316, 256, 94]}),
+            cmd_line("shape.insert", {"preset": "roundRect", "rect": [px, 314, 256, 98]}),
             cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
             cmd_line("shape.fill", {"color": p_bg}),
             cmd_line("shape.line", {"color": p_col, "width": 1.5}),
-            cmd_line("shape.insert", {"preset": "rect", "rect": [px, 316, 10, 94]}),
+            cmd_line("shape.insert", {"preset": "rect", "rect": [px, 314, 10, 98]}),
             cmd_line("shape.fill", {"color": p_col}),
             cmd_line("shape.line", {"none": True}),
-            cmd_line("insert.textBox", {"rect": [px + 24, 330, 218, 34], "text": p_title}),
-            cmd_line("format.size", {"size": 22}),
+            cmd_line("insert.textBox", {"rect": [px + 22, 326, 222, 34], "text": p_title}),
+            cmd_line("format.size", {"size": 21}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": p_col}),
-            cmd_line("insert.textBox", {"rect": [px + 24, 368, 218, 26], "text": p_sub}),
-            cmd_line("format.size", {"size": 11}),
+            cmd_line("insert.textBox", {"rect": [px + 22, 364, 222, 38], "text": p_sub}),
+            cmd_line("format.size", {"size": 10.5}),
             cmd_line("format.color", {"color": PALETTE["muted"]}),
         ])
     lines.extend([
         cmd_line(
             "insert.textBox",
-            {"rect": [64, 466, 820, 28], "text": f"Sumber: dashboard_status.json & peta_data ({meta['generated_at']})  |  SHA256: {meta['master_sha256']}…"},
+            {
+                "rect": [64, 466, 820, 28],
+                "text": f"Sumber: Data Dashboard Terkurasi ({meta['generated_at']})  |  Kode Verifikasi Master: {meta['master_sha256']}…",
+            },
         ),
         cmd_line("format.size", {"size": 10.5}),
         cmd_line("format.color", {"color": PALETTE["subtle"]}),
     ])
 
-    # === SLIDE 2: GAMBARAN UMUM DASHBOARD (KPI & STATUS RECORD) ===
-    lines.extend(["", "# === SLIDE 2: KPI DASHBOARD ==="])
+    # === SLIDE 2: GAMBARAN UMUM DASHBOARD ===
+    lines.extend(["", "# === SLIDE 2: GAMBARAN UMUM DASHBOARD ==="])
     lines.extend(
         start_light_slide(
-            f"{s2['record']} Record Terkonsolidasi dari {s2['dokumen']} Dokumen dengan {s2['pii']} PII",
-            "Ringkasan metrik utama dashboard evaluasi masukan revisi UU 23/2014.",
+            f"{s2['record']} Butir Masukan Terkonsolidasi dari {s2['dokumen']} Dokumen Sumber",
+            "Ringkasan indikator utama dashboard evaluasi masukan revisi Undang-Undang Nomor 23 Tahun 2014.",
             2,
             total,
             PALETTE["blue"],
         )
     )
-    lines.extend(add_colorful_kpi_card(48, 106, 200, 108, "DOKUMEN SUMBER", str(s2["dokumen"]), f"{s2['dokumen_daerah']} Daerah • {s2['dokumen_kl']} K/L", PALETTE["blue"], PALETTE["sky_card"]))
-    lines.extend(add_colorful_kpi_card(270, 106, 200, 108, "RECORD AKTIF", str(s2["record_aktif"]), f"dari {s2['record']} total record", PALETTE["teal"], PALETTE["teal_card"]))
+    lines.extend(add_colorful_kpi_card(48, 106, 200, 108, "DOKUMEN SUMBER", str(s2["dokumen"]), f"{s2['dokumen_daerah']} Daerah • {s2['dokumen_kl']} Pusat", PALETTE["blue"], PALETTE["sky_card"]))
+    lines.extend(add_colorful_kpi_card(270, 106, 200, 108, "BUTIR AKTIF", str(s2["record_aktif"]), f"dari {s2['record']} total butir", PALETTE["teal"], PALETTE["teal_card"]))
     lines.extend(add_colorful_kpi_card(492, 106, 200, 108, "LAMPIRAN AKTIF", str(s2["lampiran_aktif"]), f"dari {s2['lampiran']} lampiran", PALETTE["orange"], PALETTE["orange_card"]))
-    lines.extend(add_colorful_kpi_card(714, 106, 198, 108, "VALIDASI & PII", f"{s2['lint_batch_lolos']}/{s2['lint_batch_total']}", f"Batch lolos • {s2['pii']} PII", PALETTE["emerald"], "#ECFDF5"))
+    lines.extend(add_colorful_kpi_card(714, 106, 198, 108, "VALIDASI SKEMA", f"{s2['lint_batch_lolos']}/{s2['lint_batch_total']}", f"Kelompok lolos • {s2['pii']} data pribadi", PALETTE["emerald"], "#ECFDF5"))
     lines.extend([
         cmd_line(
             "insert.chart",
@@ -473,42 +479,42 @@ def build_commands(payload: dict) -> list[str]:
                 "type": "column",
                 "rect": [48, 236, 520, 250],
                 "categories": ["Aktif", "Fragmen", "Digabung"],
-                "series": [{"name": "Jumlah Record", "values": [s2["record_aktif"], s2["fragmen"], s2["digabung"]]}],
+                "series": [{"name": "Jumlah Butir", "values": [s2["record_aktif"], s2["fragmen"], s2["digabung"]]}],
             },
         ),
-        cmd_line("chart.options", {"title": f"Status Pemrosesan Record (Total {s2['record']})", "legend": None, "dataLabels": True, "gridlines": True}),
+        cmd_line("chart.options", {"title": f"Status Pemrosesan Butir (Total {s2['record']})", "legend": None, "dataLabels": True, "gridlines": True}),
         cmd_line("shape.insert", {"preset": "roundRect", "rect": [592, 236, 320, 250]}),
         cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
         cmd_line("shape.fill", {"color": PALETTE["violet_card"]}),
         cmd_line("shape.line", {"color": PALETTE["violet"], "width": 1.25}),
-        cmd_line("insert.textBox", {"rect": [614, 254, 276, 28], "text": "Sorotan Kualitas Dashboard"}),
+        cmd_line("insert.textBox", {"rect": [614, 254, 276, 28], "text": "Sorotan Kualitas Data"}),
         cmd_line("format.size", {"size": 15}),
         cmd_line("format.bold", {"on": True}),
         cmd_line("format.color", {"color": PALETTE["violet"]}),
         cmd_line(
             "insert.textBox",
             {
-                "rect": [614, 294, 276, 174],
+                "rect": [614, 294, 276, 178],
                 "text": (
-                    f"• Validasi Skema Master: {'LOLOS' if s2['lint_ok'] else 'CEK'} ({s2['record']}/{s2['record']})\n"
-                    f"• Lint Batch: {s2['lint_batch_lolos']} dari {s2['lint_batch_total']} batch hijau\n"
-                    f"• Kebersihan PII: {s2['pii']} email, telepon, NIP\n"
-                    f"• Kategori Record: {s2['kategori_record']['DAERAH']} Daerah, {s2['kategori_record']['K/L']} K/L"
+                    f"• Validasi Skema Master: {'LOLOS' if s2['lint_ok'] else 'PERIKSA'} ({s2['record']}/{s2['record']})\n"
+                    f"• Validasi Kelompok: {s2['lint_batch_lolos']} dari {s2['lint_batch_total']} kelompok lulus\n"
+                    f"• Kebersihan Data Pribadi: {s2['pii']} surel, telepon, dan nomor induk pegawai\n"
+                    f"• Sebaran Kategori: {s2['kategori_record']['DAERAH']} Daerah dan {s2['kategori_record']['K/L']} Kementerian/Lembaga"
                 ),
             },
         ),
-        cmd_line("format.size", {"size": 12.5}),
+        cmd_line("format.size", {"size": 12}),
         cmd_line("format.color", {"color": PALETTE["ink"]}),
     ])
 
-    # === SLIDE 3: REKAPITULASI ASPIRASI PEMANGKU KEPENTINGAN (K/L & PEMDA) ===
+    # === SLIDE 3: REKAPITULASI ASPIRASI PEMANGKU KEPENTINGAN ===
     pemda = s3["pemda"]
     kl = s3["kl"]
     lines.extend(["", "# === SLIDE 3: PEMANGKU KEPENTINGAN ==="])
     lines.extend(
         start_light_slide(
-            f"Rekapitulasi Aspirasi: Pemda ({pemda['usulan']}) & K/L ({kl['usulan']}) Aktif",
-            "Perbandingan kontribusi pemangku kepentingan pelaksana lapangan dan pembina/pengawas sektor.",
+            f"Rekapitulasi Aspirasi Pemangku Kepentingan: Daerah ({pemda['usulan']}) dan Pusat ({kl['usulan']})",
+            "Perbandingan kontribusi instansi pelaksana di lapangan dengan kementerian dan lembaga pembina sektor.",
             3,
             total,
             PALETTE["teal"],
@@ -516,7 +522,7 @@ def build_commands(payload: dict) -> list[str]:
     )
     stakeholders = [
         (48, "PEMERINTAH DAERAH", f"{pemda['usulan']} usulan", f"{pemda['instansi']} instansi  •  {pemda['persen']}% dari total", f"Peran: {pemda['peran']}", pemda["top5"], PALETTE["teal"], PALETTE["teal_card"]),
-        (496, "KEMENTERIAN & LEMBAGA", f"{kl['usulan']} usulan", f"{kl['instansi']} instansi  •  {kl['persen']}% dari total", f"Peran: {kl['peran']}", kl["top5"], PALETTE["orange"], PALETTE["orange_card"]),
+        (496, "KEMENTERIAN DAN LEMBAGA", f"{kl['usulan']} usulan", f"{kl['instansi']} instansi  •  {kl['persen']}% dari total", f"Peran: {kl['peran']}", kl["top5"], PALETTE["orange"], PALETTE["orange_card"]),
     ]
     for sx, s_title, s_val, s_meta, s_role, s_top5, s_col, s_bg in stakeholders:
         top_txt = "\n".join(f"• {item['nama']}: {item['n']} usulan" for item in s_top5)
@@ -532,35 +538,35 @@ def build_commands(payload: dict) -> list[str]:
             cmd_line("format.size", {"size": 14}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": "#FFFFFF"}),
-            cmd_line("insert.textBox", {"rect": [sx + 20, 166, 376, 42], "text": s_val}),
-            cmd_line("format.size", {"size": 30}),
+            cmd_line("insert.textBox", {"rect": [sx + 20, 162, 376, 40], "text": s_val}),
+            cmd_line("format.size", {"size": 28}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": s_col}),
-            cmd_line("insert.textBox", {"rect": [sx + 20, 212, 376, 22], "text": s_meta}),
-            cmd_line("format.size", {"size": 12}),
+            cmd_line("insert.textBox", {"rect": [sx + 20, 206, 376, 22], "text": s_meta}),
+            cmd_line("format.size", {"size": 11.5}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": PALETTE["ink"]}),
-            cmd_line("insert.textBox", {"rect": [sx + 20, 236, 376, 22], "text": s_role}),
-            cmd_line("format.size", {"size": 11.5}),
+            cmd_line("insert.textBox", {"rect": [sx + 20, 230, 376, 22], "text": s_role}),
+            cmd_line("format.size", {"size": 11}),
             cmd_line("format.color", {"color": PALETTE["muted"]}),
-            cmd_line("insert.textBox", {"rect": [sx + 20, 272, 376, 22], "text": "Top 5 Instansi Pengusul:"}),
+            cmd_line("insert.textBox", {"rect": [sx + 20, 262, 376, 22], "text": "Lima Instansi Pengusul Terbanyak:"}),
             cmd_line("format.size", {"size": 11.5}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": PALETTE["ink"]}),
-            cmd_line("insert.textBox", {"rect": [sx + 20, 298, 376, 170], "text": top_txt}),
-            cmd_line("format.size", {"size": 12}),
+            cmd_line("insert.textBox", {"rect": [sx + 20, 286, 376, 186], "text": top_txt}),
+            cmd_line("format.size", {"size": 10.5}),
             cmd_line("format.color", {"color": PALETTE["ink"]}),
         ])
 
-    # === SLIDE 4: SEBARAN TARGET RECORD & PROGRES HITL / KANAL ===
+    # === SLIDE 4: SEBARAN TARGET MUATAN & PROGRES VERIFIKASI ===
     tgt = s4["target_record"]
     hitl = s4["hitl"]
     kanal = s4["kanal"]
-    lines.extend(["", "# === SLIDE 4: TARGET & HITL ==="])
+    lines.extend(["", "# === SLIDE 4: TARGET & VERIFIKASI ==="])
     lines.extend(
         start_light_slide(
-            f"Target Muatan: {tgt['BATANG_TUBUH']} Batang Tubuh & {tgt['LAMPIRAN_URUSAN']} Lampiran Urusan",
-            f"Distribusi target record serta progres verifikasi manual (HITL {hitl['progress_pct']}%) dan kanal baca.",
+            f"Target Muatan: {tgt['BATANG_TUBUH']} Batang Tubuh dan {tgt['LAMPIRAN_URUSAN']} Lampiran Urusan",
+            f"Distribusi sasaran muatan serta progres verifikasi manual ({hitl['progress_pct']}%) dan kesiapan kanal baca.",
             4,
             total,
             PALETTE["orange"],
@@ -573,51 +579,51 @@ def build_commands(payload: dict) -> list[str]:
                 "type": "column",
                 "rect": [48, 108, 520, 368],
                 "categories": ["Batang Tubuh", "Lampiran Urusan", "Kajian Naratif"],
-                "series": [{"name": "Jumlah Record", "values": [tgt["BATANG_TUBUH"], tgt["LAMPIRAN_URUSAN"], tgt["KAJIAN_NARATIF"]]}],
+                "series": [{"name": "Jumlah Butir", "values": [tgt["BATANG_TUBUH"], tgt["LAMPIRAN_URUSAN"], tgt["KAJIAN_NARATIF"]]}],
             },
         ),
-        cmd_line("chart.options", {"title": "Sebaran Target Record UU 23/2014", "legend": None, "dataLabels": True, "gridlines": True}),
+        cmd_line("chart.options", {"title": "Sebaran Target Muatan Undang-Undang", "legend": None, "dataLabels": True, "gridlines": True}),
         cmd_line("shape.insert", {"preset": "roundRect", "rect": [592, 108, 320, 174]}),
         cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
         cmd_line("shape.fill", {"color": PALETTE["orange_card"]}),
         cmd_line("shape.line", {"color": PALETTE["orange"], "width": 1.25}),
-        cmd_line("insert.textBox", {"rect": [612, 124, 280, 24], "text": "Progres Verifikasi HITL"}),
+        cmd_line("insert.textBox", {"rect": [612, 122, 280, 24], "text": "Progres Verifikasi Manual"}),
         cmd_line("format.size", {"size": 14}),
         cmd_line("format.bold", {"on": True}),
         cmd_line("format.color", {"color": PALETTE["orange"]}),
         cmd_line(
             "insert.textBox",
             {
-                "rect": [612, 156, 280, 110],
+                "rect": [612, 152, 280, 118],
                 "text": (
-                    f"• Terverifikasi: {hitl['terverifikasi']} dok ({hitl['progress_pct']}%)\n"
-                    f"• Belum Verifikasi: {hitl['belum']} dok ({hitl['antrean']} antrean)\n"
-                    f"• Atestasi Valid: {hitl['attestasi_valid']}/{hitl['attestasi_total']} (0 stale, 0 flag)"
+                    f"• Terverifikasi: {hitl['terverifikasi']} dokumen ({hitl['progress_pct']}%)\n"
+                    f"• Belum Verifikasi: {hitl['belum']} dokumen ({hitl['antrean']} antrean)\n"
+                    f"• Atestasi Valid: {hitl['attestasi_valid']} dari {hitl['attestasi_total']} (nihil tanda tunda)"
                 ),
             },
         ),
-        cmd_line("format.size", {"size": 12}),
+        cmd_line("format.size", {"size": 11.5}),
         cmd_line("format.color", {"color": PALETTE["ink"]}),
         cmd_line("shape.insert", {"preset": "roundRect", "rect": [592, 302, 320, 174]}),
         cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
         cmd_line("shape.fill", {"color": PALETTE["sky_card"]}),
         cmd_line("shape.line", {"color": PALETTE["blue"], "width": 1.25}),
-        cmd_line("insert.textBox", {"rect": [612, 318, 280, 24], "text": "Kesiapan Kanal Publikasi"}),
+        cmd_line("insert.textBox", {"rect": [612, 316, 280, 24], "text": "Kesiapan Kanal Publikasi"}),
         cmd_line("format.size", {"size": 14}),
         cmd_line("format.bold", {"on": True}),
         cmd_line("format.color", {"color": PALETTE["blue"]}),
         cmd_line(
             "insert.textBox",
             {
-                "rect": [612, 350, 280, 110],
+                "rect": [612, 346, 280, 118],
                 "text": (
                     f"• Dokumen Kanal: {kanal['dokumen']} aktif ({kanal['arsip']} arsip)\n"
-                    f"• Antrean Review: {kanal['review']} dokumen\n"
-                    f"• Item Publik Aktif: {kanal['public_items']} item siap tayang"
+                    f"• Antrean Tinjauan: {kanal['review']} dokumen\n"
+                    f"• Materi Publik Aktif: {kanal['public_items']} item siap tayang"
                 ),
             },
         ),
-        cmd_line("format.size", {"size": 12}),
+        cmd_line("format.size", {"size": 11.5}),
         cmd_line("format.color", {"color": PALETTE["ink"]}),
     ])
 
@@ -630,9 +636,9 @@ def build_commands(payload: dict) -> list[str]:
     redline_recs = s5["rows"][0]["record"] + s5["rows"][1]["record"]
     lines.extend(
         add_paged_table_slides(
-            title=f"Klasifikasi Artefak: {redline_docs} Dokumen ({redline_recs} Record) Siap Redline Langsung",
-            subtitle=f"Pemetaan {s5['dokumen']} dokumen sumber menurut struktur kolom masukan di dashboard_status.json.",
-            headers=["Tipe Artefak", "Dokumen", "Total Record", "Record Aktif", "Potensi Redline"],
+            title=f"Klasifikasi Artefak: {redline_docs} Dokumen ({redline_recs} Butir) Siap Komparasi Langsung",
+            subtitle=f"Pemetaan {s5['dokumen']} dokumen sumber menurut struktur kolom masukan pada dashboard.",
+            headers=["Tipe Artefak", "Dokumen", "Total Butir", "Butir Aktif", "Kesiapan Komparasi"],
             rows=art_rows,
             col_widths=[274, 115, 135, 135, 205],
             start_slide_num=5,
@@ -640,7 +646,7 @@ def build_commands(payload: dict) -> list[str]:
             accent_color=PALETTE["violet"],
             max_rows_per_slide=7,
             font_size=11.5,
-            footer_note=f"Catatan: {(redline_recs / s5['record']) * 100:.1f}% total record sudah memiliki pasangan teks eksisting atau format semula–menjadi.",
+            footer_note=f"Catatan: {(redline_recs / s5['record']) * 100:.1f}% total butir sudah memiliki pasangan teks eksisting atau format semula–menjadi.",
         )
     )
 
@@ -649,8 +655,8 @@ def build_commands(payload: dict) -> list[str]:
     lines.extend(["", "# === SLIDE 6: TOP 5 PASAL KRUSIAL ==="])
     lines.extend(
         start_light_slide(
-            f"Klaster Prioritas Pasal Krusial: {top5_total} Telaah Terkonsentrasi di 5 Pasal",
-            "Inventarisasi 5 pasal dengan konsentrasi telaah tertinggi pada materi muatan revisi UU 23/2014.",
+            f"Klaster Prioritas Pasal Krusial: {top5_total} Telaah Terkonsentrasi pada Lima Pasal",
+            "Inventarisasi lima pasal dengan konsentrasi telaah tertinggi pada materi muatan revisi undang-undang.",
             6,
             total,
             PALETTE["blue"],
@@ -666,7 +672,7 @@ def build_commands(payload: dict) -> list[str]:
                 "series": [{"name": "Jumlah Telaah", "values": [p["jumlah"] for p in pasal_list]}],
             },
         ),
-        cmd_line("chart.options", {"title": "Top 5 Pasal dengan Konsentrasi Telaah Tertinggi", "legend": None, "dataLabels": True, "gridlines": True}),
+        cmd_line("chart.options", {"title": "Lima Pasal dengan Konsentrasi Telaah Tertinggi", "legend": None, "dataLabels": True, "gridlines": True}),
         cmd_line("shape.insert", {"preset": "roundRect", "rect": [612, 108, 300, 368]}),
         cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
         cmd_line("shape.fill", {"color": PALETTE["sky_card"]}),
@@ -680,16 +686,16 @@ def build_commands(payload: dict) -> list[str]:
             {
                 "rect": [632, 168, 260, 290],
                 "text": (
-                    f"1. Urusan & Kelautan ({pasal_list[0]['jumlah'] + pasal_list[1]['jumlah'] + pasal_list[3]['jumlah']} butir):\n"
+                    f"1. Urusan dan Kelautan ({pasal_list[0]['jumlah'] + pasal_list[1]['jumlah'] + pasal_list[3]['jumlah']} butir):\n"
                     "   Pasal 12 (21), Pasal 27 (21), Pasal 14 (10)\n\n"
                     f"2. Produk Hukum Daerah ({pasal_list[2]['jumlah']} butir):\n"
-                    "   Pasal 251 (12) — Perda & Perkada\n\n"
+                    "   Pasal 251 (12) — Peraturan Daerah\n\n"
                     f"3. Keuangan Daerah ({pasal_list[4]['jumlah']} butir):\n"
-                    "   Pasal 279 (8) — Transfer & GWPP"
+                    "   Pasal 279 (8) — Transfer dan Pendanaan"
                 ),
             },
         ),
-        cmd_line("format.size", {"size": 12.5}),
+        cmd_line("format.size", {"size": 12}),
         cmd_line("format.color", {"color": PALETTE["ink"]}),
     ])
 
@@ -698,7 +704,7 @@ def build_commands(payload: dict) -> list[str]:
     lines.extend(
         start_light_slide(
             "Pokok Permasalahan Yuridis (1/2): Pasal 12, Pasal 27, dan Pasal 251",
-            "Identifikasi isu hukum utama dan instansi pengusul pada 3 pasal terpadat.",
+            "Identifikasi isu hukum utama dan instansi pengusul pada tiga pasal terpadat.",
             7,
             total,
             PALETTE["teal"],
@@ -713,7 +719,7 @@ def build_commands(payload: dict) -> list[str]:
         col_w, gutter = 272, 24
         px = 48 + idx * (col_w + gutter)
         acc, bg = pillar_colors[idx]
-        pengusul_str = ", ".join(f"{x['nama']} ({x['n']})" for x in p_item["pengusul"][:4])
+        pengusul_str = "; ".join(f"{x['nama']} ({x['n']})" for x in p_item["pengusul"][:3])
         lines.extend([
             cmd_line("shape.insert", {"preset": "roundRect", "rect": [px, 108, col_w, 376]}),
             cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
@@ -726,15 +732,15 @@ def build_commands(payload: dict) -> list[str]:
             cmd_line("format.size", {"size": 13}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": "#FFFFFF"}),
-            cmd_line("insert.textBox", {"rect": [px + 16, 160, col_w - 32, 42], "text": p_item["judul_isu"]}),
-            cmd_line("format.size", {"size": 14}),
+            cmd_line("insert.textBox", {"rect": [px + 16, 158, col_w - 32, 44], "text": p_item["judul_isu"]}),
+            cmd_line("format.size", {"size": 13}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": PALETTE["ink"]}),
-            cmd_line("insert.textBox", {"rect": [px + 16, 208, col_w - 32, 165], "text": p_item["pokok_yuridis"]}),
-            cmd_line("format.size", {"size": 11.5}),
+            cmd_line("insert.textBox", {"rect": [px + 16, 206, col_w - 32, 164], "text": p_item["pokok_yuridis"]}),
+            cmd_line("format.size", {"size": 11}),
             cmd_line("format.color", {"color": PALETTE["ink"]}),
-            cmd_line("insert.textBox", {"rect": [px + 16, 382, col_w - 32, 88], "text": f"Pengusul: {pengusul_str}"}),
-            cmd_line("format.size", {"size": 10.5}),
+            cmd_line("insert.textBox", {"rect": [px + 16, 376, col_w - 32, 98], "text": f"Pengusul utama: {pengusul_str}"}),
+            cmd_line("format.size", {"size": 10}),
             cmd_line("format.color", {"color": PALETTE["muted"]}),
         ])
 
@@ -742,8 +748,8 @@ def build_commands(payload: dict) -> list[str]:
     lines.extend(["", "# === SLIDE 8: BEDAH PASAL 14 & 279 ==="])
     lines.extend(
         start_light_slide(
-            "Pokok Permasalahan Yuridis (2/2): Pasal 14 (ESDM) & Pasal 279 (Pendanaan)",
-            "Pembagian kewenangan sumber daya energi serta konsistensi prinsip money follows function.",
+            "Pokok Permasalahan Yuridis (2/2): Pasal 14 dan Pasal 279",
+            "Pembagian kewenangan energi dan sumber daya mineral serta konsistensi prinsip pendanaan desentralisasi.",
             8,
             total,
             PALETTE["violet"],
@@ -753,7 +759,7 @@ def build_commands(payload: dict) -> list[str]:
     for idx, p_item in enumerate(pasal_list[3:5]):
         px = 48 + idx * 448
         acc, bg = pair_colors[idx]
-        pengusul_str = ", ".join(f"{x['nama']} ({x['n']})" for x in p_item["pengusul"][:5])
+        pengusul_str = "; ".join(f"{x['nama']} ({x['n']})" for x in p_item["pengusul"][:3])
         lines.extend([
             cmd_line("shape.insert", {"preset": "roundRect", "rect": [px, 108, 416, 368]}),
             cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
@@ -766,24 +772,24 @@ def build_commands(payload: dict) -> list[str]:
             cmd_line("format.size", {"size": 14}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": "#FFFFFF"}),
-            cmd_line("insert.textBox", {"rect": [px + 20, 168, 376, 36], "text": p_item["judul_isu"]}),
-            cmd_line("format.size", {"size": 16}),
+            cmd_line("insert.textBox", {"rect": [px + 20, 166, 376, 46], "text": p_item["judul_isu"]}),
+            cmd_line("format.size", {"size": 15}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": PALETTE["ink"]}),
-            cmd_line("insert.textBox", {"rect": [px + 20, 212, 376, 150], "text": p_item["pokok_yuridis"]}),
-            cmd_line("format.size", {"size": 12.5}),
+            cmd_line("insert.textBox", {"rect": [px + 20, 218, 376, 146], "text": p_item["pokok_yuridis"]}),
+            cmd_line("format.size", {"size": 12}),
             cmd_line("format.color", {"color": PALETTE["ink"]}),
-            cmd_line("insert.textBox", {"rect": [px + 20, 374, 376, 84], "text": f"Instansi pengusul:\n{pengusul_str}"}),
-            cmd_line("format.size", {"size": 11}),
+            cmd_line("insert.textBox", {"rect": [px + 20, 372, 376, 92], "text": f"Instansi pengusul utama:\n{pengusul_str}"}),
+            cmd_line("format.size", {"size": 10.5}),
             cmd_line("format.color", {"color": PALETTE["muted"]}),
         ])
 
-    # === SLIDE 9: HARMONISASI PEMBAGIAN URUSAN KONKUREN (GRAFIK & 3 BIDANG BARU) ===
+    # === SLIDE 9: HARMONISASI PEMBAGIAN URUSAN KONKUREN ===
     lines.extend(["", "# === SLIDE 9: HARMONISASI URUSAN KONKUREN ==="])
     lines.extend(
         start_light_slide(
-            f"Harmonisasi Urusan Konkuren: {harm['n_bidang']} Bidang & {harm['n_usulan']} Usulan Lampiran",
-            f"{harm['n_resmi']} bidang kanonik + {harm['n_bidang_baru']} bidang baru ({harm['n_usulan_bidang_baru']} usulan) + {harm['n_lintas_bidang']} lintas bidang.",
+            f"Harmonisasi Urusan Konkuren: {harm['n_bidang']} Bidang dan {harm['n_usulan']} Usulan Lampiran",
+            f"{harm['n_resmi']} bidang kanonik, {harm['n_bidang_baru']} bidang baru ({harm['n_usulan_bidang_baru']} usulan), serta {harm['n_lintas_bidang']} usulan lintas bidang.",
             9,
             total,
             PALETTE["blue"],
@@ -791,22 +797,20 @@ def build_commands(payload: dict) -> list[str]:
     )
     top10 = harm["top10_bidang"]
     short_bidang = {
-        "Perumahan dan Kawasan Permukiman": "Perumahan & KP",
-        "Kelautan dan Perikanan": "Kelautan & Perikanan",
+        "Perumahan dan Kawasan Permukiman": "Perumahan dan Permukiman",
         "Pemberdayaan Masyarakat dan Desa": "Pemberdayaan Desa",
-        "Lingkungan Hidup": "Lingkungan Hidup",
     }
     lines.extend([
         cmd_line(
             "insert.chart",
             {
                 "type": "bar",
-                "rect": [148, 108, 440, 368],
+                "rect": [174, 108, 414, 368],
                 "categories": [short_bidang.get(b["label"], b["label"]) for b in reversed(top10)],
                 "series": [{"name": "Usulan", "values": [b["n"] for b in reversed(top10)]}],
             },
         ),
-        cmd_line("chart.options", {"title": "Top 10 Bidang Urusan Konkuren", "legend": None, "dataLabels": True, "gridlines": True}),
+        cmd_line("chart.options", {"title": "Sepuluh Bidang Urusan Terpadat", "legend": None, "dataLabels": True, "gridlines": True}),
         cmd_line("shape.insert", {"preset": "roundRect", "rect": [612, 108, 300, 368]}),
         cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
         cmd_line("shape.fill", {"color": PALETTE["orange_card"]}),
@@ -820,7 +824,7 @@ def build_commands(payload: dict) -> list[str]:
             {
                 "rect": [632, 164, 260, 290],
                 "text": (
-                    "Usulan nomenklatur di luar 32 bidang kanonik Lampiran UU 23/2014:\n\n"
+                    "Usulan nomenklatur di luar 32 bidang kanonik Lampiran Undang-Undang:\n\n"
                     + "\n\n".join(f"• {b['label']}: {b['n']} usulan" for b in harm["bidang_baru"])
                     + f"\n\n• Lintas Bidang: {harm['n_lintas_bidang']} usulan"
                 ),
@@ -831,28 +835,19 @@ def build_commands(payload: dict) -> list[str]:
     ])
 
     # === SLIDE 10: MATRIKS REKAPITULASI BIDANG URUSAN KONKUREN ===
-    bidang_tbl_rows = [
-        [
-            b["label"],
-            str(b["n"]),
-            "Bidang Baru (Di luar 32 Kanonik)" if not b["resmi"] else "Bidang Kanonik UU 23/2014",
-        ]
-        for b in harm["tabel_bidang"][:7]
-    ]
-    # Pastikan 3 Bidang Baru ikut terlihat dengan menyorot top 4 + 3 bidang baru di halaman ringkas ini
     top_plus_new = harm["top10_bidang"][:4] + harm["bidang_baru"]
     bidang_tbl_rows = [
         [
             b["label"],
             str(b["n"]),
-            "Bidang Baru" if not b["resmi"] else "Kanonik (Top Volume)",
+            "Bidang Baru" if not b["resmi"] else "Kanonik (Volume Tertinggi)",
         ]
         for b in top_plus_new
     ]
     lines.extend(
         add_paged_table_slides(
-            title="Matriks Lampiran: Bidang Terpadat & 3 Usulan Bidang Baru",
-            subtitle=f"Rekapitulasi dari {harm['n_bidang']} bidang ({harm['n_usulan']} usulan) — menyorot 4 volume tertinggi dan 3 bidang baru.",
+            title="Matriks Lampiran: Bidang Terpadat dan Tiga Usulan Bidang Baru",
+            subtitle=f"Rekapitulasi dari {harm['n_bidang']} bidang ({harm['n_usulan']} usulan) yang menyorot empat volume tertinggi dan tiga bidang baru.",
             headers=["Bidang Urusan Konkuren", "Volume Usulan", "Status Nomenklatur"],
             rows=bidang_tbl_rows,
             col_widths=[454, 160, 250],
@@ -864,7 +859,7 @@ def build_commands(payload: dict) -> list[str]:
         )
     )
 
-    # === SLIDE 11–12: USULAN SUB-URUSAN BARU (14 USULAN: 10 BARU + 4 PENAMBAHAN) ===
+    # === SLIDE 11–12: USULAN SUB-URUSAN BARU ===
     sub_rows = [
         [
             item["label"],
@@ -875,8 +870,8 @@ def build_commands(payload: dict) -> list[str]:
     ]
     lines.extend(
         add_paged_table_slides(
-            title=f"Usulan Sub-Urusan Baru: {sub_u['total_usulan']} Usulan ({sub_u['n_baru']} Baru • {sub_u['n_penambahan']} Penambahan)",
-            subtitle="10 usulan belum ada dalam Lampiran UU 23/2014; 4 lainnya penambahan pada sub-urusan yang sudah ada.",
+            title=f"Usulan Sub-Urusan Baru: {sub_u['total_usulan']} Usulan ({sub_u['n_baru']} Baru dan {sub_u['n_penambahan']} Penambahan)",
+            subtitle="Sepuluh usulan belum ada dalam Lampiran Undang-Undang Nomor 23 Tahun 2014; empat lainnya penambahan pada sub-urusan yang sudah ada.",
             headers=["Usulan Sub-Urusan", "Bidang Urusan Induk", "Kategori Usulan"],
             rows=sub_rows,
             col_widths=[414, 240, 210],
@@ -892,7 +887,7 @@ def build_commands(payload: dict) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Bangun paparan 12 slide UU 23/2014 (Tema Cerah & Multi-Mesin Payload).")
+    parser = argparse.ArgumentParser(description="Bangun paparan 12 slide Evaluasi UU 23/2014 (Bahasa Baku).")
     parser.add_argument("--input", type=Path, default=DEFAULT_STATUS_JSON, help="Path ke dashboard_status.json")
     parser.add_argument("--presentasi", type=Path, default=DEFAULT_STRICT_PRESENTASI, help="Path ke strict-presentasi.jsonl")
     parser.add_argument("--master", type=Path, default=DEFAULT_MASTER_JSONL, help="Path ke sarmak_master_atomik.jsonl")

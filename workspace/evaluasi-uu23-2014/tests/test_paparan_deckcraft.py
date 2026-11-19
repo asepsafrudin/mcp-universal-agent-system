@@ -77,6 +77,11 @@ def test_build_commands_12_slides_vibrant_design_system():
     table_count = sum(1 for n, _ in parsed if n == "insert.table")
     assert table_count == 4  # Slide 5, Slide 10, Slide 11, Slide 12
 
+    # Audit bahasa baku: pastikan tidak ada singkatan informal pada teks slide
+    joined = "\n".join(cmd_lines)
+    for forbidden in ("Pemprov ", "Pemkab ", "Pemkot ", " dok ", "HITL", "ESDM", "GWPP", "KKP", "Komdigi", "Kemensos", "Kemnaker"):
+        assert forbidden not in joined, f"Ditemukan singkatan tidak baku: {forbidden!r}"
+
 
 def test_cli_dry_run_exports_payload_and_commands(tmp_path: Path, monkeypatch):
     """Pastikan --dry-run menulis paparan_payload.json dan paparan_uu23_commands.txt."""
