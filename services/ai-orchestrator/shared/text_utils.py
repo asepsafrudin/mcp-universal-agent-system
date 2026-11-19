@@ -67,6 +67,7 @@ def is_simple_greeting(text: str) -> bool:
             "apa", "siapa", "bagaimana", "dimana", "kapan", "kenapa", "mengapa",
             "uu", "pasal", "perda", "aturan", "kontak", "memori", "ltm", "ingest",
             "ronda", "iuran", "kas", "tamu", "patroli", "mutasi", "warga", "pengumuman",
+            "agent", "specialist", "jalankan", "tampilkan", "daftar",
         ]
         if not any(ci in normalized for ci in complex_indicators):
             return True

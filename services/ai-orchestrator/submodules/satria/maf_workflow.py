@@ -103,6 +103,22 @@ async def satria_intent_router_node_async(state: Dict[str, Any]) -> Dict[str, An
         print("[Satria/Router] Pesan singkat/sapaan/menu terdeteksi, skip LLM router")
         return {"intent": "GENERAL_CHAT"}
 
+    lowered_msg = (last_message or "").lower()
+    if any(
+        kw in lowered_msg
+        for kw in (
+            "specialist agent",
+            "list_specialist_agents",
+            "run_specialist_agent",
+            "legal_drafting",
+            "legal_counsel",
+            "nd_laporan",
+            "jalankan agent",
+        )
+    ):
+        print("[Satria/Router] Permintaan specialist agent terdeteksi -> COMPLEX_TASK")
+        return {"intent": "COMPLEX_TASK"}
+
     prompt = f"""
 You are an intent router for a unified AI bot.
 Your job is to read the User message and classify it into EXACTLY ONE of these two intents:
