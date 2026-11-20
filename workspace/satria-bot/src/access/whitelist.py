@@ -17,25 +17,31 @@ class Whitelist(Protocol):
 
 
 class RealWhitelist:
-    def normalize(self, phone: str) -> str:
-        from integrations.whatsapp.whitelist_guard import normalize_phone_number
+    @staticmethod
+    def _guard():
+        try:
+            import integrations.whatsapp.whitelist_guard as wg
+            return wg
+        except ImportError:
+            import sys
+            from pathlib import Path
+            p = str(Path("/home/aseps/MCP/workspace/evaluasi-uu23-2014"))
+            if p not in sys.path:
+                sys.path.insert(0, p)
+            import serve.whitelist_guard as wg
+            return wg
 
-        return normalize_phone_number(phone)
+    def normalize(self, phone: str) -> str:
+        return self._guard().normalize_phone_number(phone)
 
     def get_user(self, phone: str) -> dict[str, Any] | None:
-        from integrations.whatsapp.whitelist_guard import get_whitelist_user
-
-        return get_whitelist_user(phone)
+        return self._guard().get_whitelist_user(phone)
 
     def get_by_nip(self, nip: str) -> dict[str, Any] | None:
-        from integrations.whatsapp.whitelist_guard import get_whitelist_user_by_nip
-
-        return get_whitelist_user_by_nip(nip)
+        return self._guard().get_whitelist_user_by_nip(nip)
 
     def save_web_user(self, phone: str, nip: str, name: str) -> dict[str, Any]:
-        from integrations.whatsapp.whitelist_guard import save_whitelist_user
-
-        ok, message, data = save_whitelist_user(
+        ok, message, data = self._guard().save_whitelist_user(
             identifier=phone,
             full_name=name,
             role="WEB_VIEWER",

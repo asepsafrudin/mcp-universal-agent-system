@@ -15,17 +15,34 @@ class Notifier(Protocol):
 
 class WhatsAppNotifier:
     async def send(self, phone: str, message: str) -> bool:
-        from integrations.whatsapp.whitelist_guard import normalize_phone_number
-        from whatsapp_client import satria_wa_client
+        try:
+            from integrations.whatsapp.whitelist_guard import normalize_phone_number
+        except ImportError:
+            import sys
+            from pathlib import Path
+            p = str(Path("/home/aseps/MCP/workspace/evaluasi-uu23-2014"))
+            if p not in sys.path:
+                sys.path.insert(0, p)
+            from serve.whitelist_guard import normalize_phone_number
+
+        try:
+            from whatsapp_client import satria_wa_client
+        except ImportError:
+            satria_wa_client = None
 
         clean = normalize_phone_number(phone)
         digits = "".join(c for c in clean if c.isdigit())
         if not digits:
             return False
-        result = await satria_wa_client.send_message(
-            user_id=f"{digits}@s.whatsapp.net", message=message
-        )
-        return bool(result.get("success"))
+        if satria_wa_client:
+            try:
+                result = await satria_wa_client.send_message(
+                    user_id=f"{digits}@s.whatsapp.net", message=message
+                )
+                return bool(result.get("success"))
+            except Exception:
+                return False
+        return False
 
 
 class LoggingNotifier:
