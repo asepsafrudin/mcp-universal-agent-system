@@ -15,11 +15,13 @@ if str(SCRIPTS_DIR) not in sys.path:
 from slide_engine import (  # noqa: E402
     SessionAuditStore,
     build_deck_prompt,
+    build_hitl_recommendations,
     compile_deck_outline,
     compile_deckcraft_commands,
     compile_speaker_script_markdown,
     detect_prompt_injection,
     load_catalog,
+    patch_deck_slide,
     read_slide_resource,
     search_slide_assets,
     validate_slide_density,
@@ -502,5 +504,95 @@ def test_agent_catalog_accuracy_evaluator_and_self_healing(tmp_path: Path):
     prod = eaca.evaluate_production_uu23_deck()
     assert prod["density_pass_rate_pct"] == 100.0
     assert prod["semantic_fit_score"] == 1.0
+
+
+def test_hitl_partial_slide_patch_and_guided_recommendations():
+    """Uji Partial Slide Patching (patch_deck_slide) dan Pilihan Rekomendasi Opsi A/B/C saat HITL."""
+    base_outline = {
+        "deck_metadata": {
+            "title": "Dek Uji HITL",
+            "target_audience": "pimpinan",
+            "mode": "final",
+            "language": "id",
+        },
+        "slides": [
+            {
+                "slide_number": 1,
+                "template_id": "tpl_cover_executive_v2",
+                "slots_data": [
+                    {"slot_id": "slot_1_slide_title", "component_type": "slide_title", "payload": {"text": "Sampul"}}
+                ],
+            },
+            {
+                "slide_number": 2,
+                "template_id": "tpl_two_column_a8f91c2b4e",
+                "slots_data": [
+                    {
+                        "slot_id": "slot_1_slide_title",
+                        "component_type": "slide_title",
+                        "payload": {"text": "Judul Awal Slide 2"},
+                    },
+                    {
+                        "slot_id": "slot_2_narrative_block",
+                        "component_type": "narrative_block",
+                        "provenance": "factual",
+                        "source_citation": "Sumber Hal. 1",
+                        "payload": {"bullets": ["Poin awal kolom kiri."]},
+                    },
+                    {
+                        "slot_id": "slot_3_chart_or_visual",
+                        "component_type": "narrative_block",
+                        "status": "needs_data",
+                        "missing": ["Data verifikasi manual belum diisi"],
+                    },
+                ],
+                "speaker_notes": {"text": "Catatan awal.", "source_citation": "Sumber Hal. 1"},
+            },
+        ],
+    }
+
+    # 1. Edit parsial hanya judul Slide 2 + minta konteks untuk slot needs_data
+    patched = patch_deck_slide(
+        existing_outline=base_outline,
+        slide_number=2,
+        patch={
+            "slots_patch": [
+                {"slot_id": "slot_1_slide_title", "payload": {"text": "Judul Baru Hasil Prompt HITL"}},
+            ]
+        },
+        query_context="verifikasi manual hitl",
+    )
+    assert patched["ok"] is True
+    assert patched["patched_slide_number"] == 2
+    # Pastikan slot_2 yang tidak disentuh tetap utuh
+    s2_slots = {s["slot_id"]: s for s in patched["slides"][1]["slots_data"]}
+    assert s2_slots["slot_1_slide_title"]["payload"]["text"] == "Judul Baru Hasil Prompt HITL"
+    assert s2_slots["slot_2_narrative_block"]["payload"]["bullets"] == ["Poin awal kolom kiri."]
+
+    # Pastikan generator rekomendasi HITL menyodorkan kandidat data untuk slot needs_data
+    rec = patched["hitl_recommendations"]
+    assert len(rec["guided_options"]) >= 1
+    assert len(rec["data_context_candidates"]) >= 1
+
+    # 2. Jika pengguna meminta tambahan teks yang terlalu panjang via prompt HITL,
+    # pastikan server menghasilkan Opsi_A (summarize), Opsi_B (change_template), dan Opsi_C (auto_paginate)
+    overloaded = patch_deck_slide(
+        existing_outline=base_outline,
+        slide_number=2,
+        patch={
+            "slots_patch": [
+                {
+                    "slot_id": "slot_2_narrative_block",
+                    "payload": {
+                        "bullets": [f"Poin sangat panjang ke-{i} untuk melampaui batas kapasitas slot." for i in range(8)]
+                    },
+                }
+            ]
+        },
+    )
+    assert overloaded["ok"] is False
+    strategies = [o["strategy"] for o in overloaded["hitl_recommendations"]["guided_options"]]
+    assert strategies == ["summarize", "change_template", "auto_paginate"]
+
 
 

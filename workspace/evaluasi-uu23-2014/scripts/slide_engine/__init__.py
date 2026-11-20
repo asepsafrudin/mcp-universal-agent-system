@@ -12,6 +12,10 @@ from .catalog import (
 )
 from .compiler import compile_deck_outline
 from .density import validate_slide_density
+from .hitl import (
+    build_hitl_recommendations,
+    patch_deck_slide,
+)
 from .render_deckcraft import (
     compile_deckcraft_commands,
     compile_speaker_script_markdown,
@@ -53,6 +57,7 @@ __all__ = [
     "SessionAuditStore",
     "SlideCatalog",
     "build_deck_prompt",
+    "build_hitl_recommendations",
     "compile_deck_outline",
     "compile_deckcraft_commands",
     "compile_speaker_script_markdown",
@@ -60,6 +65,7 @@ __all__ = [
     "get_default_audit_store",
     "get_default_session_tracker",
     "load_catalog",
+    "patch_deck_slide",
     "read_slide_resource",
     "sanitize_text",
     "score_semantic_catalog_fit",

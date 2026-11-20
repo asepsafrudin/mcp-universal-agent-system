@@ -21,11 +21,13 @@ if str(_UU23_SCRIPTS) not in sys.path:
 
 from slide_engine import (  # noqa: E402
     build_deck_prompt,
+    build_hitl_recommendations,
     compile_deck_outline as _compile_deck_outline,
     compile_deckcraft_commands,
     compile_speaker_script_markdown,
     get_default_audit_store,
     get_default_session_tracker,
+    patch_deck_slide,
     read_slide_resource,
     score_semantic_catalog_fit,
     search_slide_assets as _search_slide_assets,
@@ -307,19 +309,48 @@ class OfficeCompileDeckOutlineTool(BaseTool):
                     required=False,
                     default=False,
                 ),
+                ToolParameter(
+                    name="patch_slide",
+                    type="object",
+                    description=(
+                        "Mode HITL Partial Patching: {slide_number, slots_patch?, template_id?, "
+                        "speaker_notes?, swap_with_slide?, query_context?, existing_outline?}"
+                    ),
+                    required=False,
+                ),
             ],
         )
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
-        raw_slides = payload.get("slides") or []
-        compiled = _compile_deck_outline(
-            topic=str(payload.get("topic", "Paparan Eksekutif")),
-            target_audience=str(payload.get("target_audience", "pimpinan")),
-            mode=str(payload.get("mode", "final")),
-            slides=raw_slides,
-            language=str(payload.get("language", "id")),
-            audit_store=get_default_audit_store(),
-        )
+        patch_req = payload.get("patch_slide")
+        if isinstance(patch_req, dict) and patch_req.get("slide_number") is not None:
+            existing = patch_req.get("existing_outline") or {
+                "deck_metadata": {
+                    "title": str(payload.get("topic", "Paparan Eksekutif")),
+                    "target_audience": str(payload.get("target_audience", "pimpinan")),
+                    "mode": str(payload.get("mode", "final")),
+                    "language": str(payload.get("language", "id")),
+                },
+                "slides": payload.get("slides") or [],
+            }
+            compiled = patch_deck_slide(
+                existing_outline=existing,
+                slide_number=int(patch_req["slide_number"]),
+                patch=patch_req,
+                query_context=patch_req.get("query_context"),
+                audit_store=get_default_audit_store(),
+            )
+            raw_slides = compiled.get("slides") or (payload.get("slides") or [])
+        else:
+            raw_slides = payload.get("slides") or []
+            compiled = _compile_deck_outline(
+                topic=str(payload.get("topic", "Paparan Eksekutif")),
+                target_audience=str(payload.get("target_audience", "pimpinan")),
+                mode=str(payload.get("mode", "final")),
+                slides=raw_slides,
+                language=str(payload.get("language", "id")),
+                audit_store=get_default_audit_store(),
+            )
         sem_fit = score_semantic_catalog_fit(raw_slides)
         err_codes = [str(e.get("code", "")) for e in compiled.get("errors", [])]
         telemetry = get_default_session_tracker().record_compile_attempt(
