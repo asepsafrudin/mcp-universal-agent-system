@@ -36,8 +36,12 @@ Panduan standar untuk mengoperasikan **DeckCraft (`~/.local/bin/deckcraft-cli`)*
    - Jumlah slide konten `single_column` maksimal $\max(1, \lfloor 0{,}25 \times N_{\text{konten}} \rfloor)$ di luar `cover`/`section_divider`/`closing` (`E_SINGLE_COLUMN_QUOTA`).
 3. **Langkah 3 — Pencarian Aset & Protokol Fallback:** Gunakan `search_slide_assets`. Jika data tidak tersedia, dilarang mengarang angka: isi slot dengan `status: "needs_data"` dan deskripsi pada `missing`.
 4. **Langkah 4 — Verifikasi Angka & Validasi Kepadatan:** Panggil `verify_slide_numbers` untuk seluruh angka turunan (hindari kata tren kuat seperti *"akselerasi"*, *"melonjak"*, *"rekor"* tanpa bukti matematis), lengkapi `alt_text` pada chart, dan jalankan `validate_slide_density` (batas maksimal **3× retry per slide**).
-5. **Langkah 5 — Kompilasi Outline Final:** Panggil `compile_deck_outline` (batas maksimal **3× retry per dek**). Tindak lanjuti kode error (`E_TEMPLATE_REPEAT`, `E_SINGLE_COLUMN_QUOTA`, `E_SLOT_TYPE`, `E_CITATION_MISSING`, `E_PROVENANCE`, `E_DENSITY`, `E_UNVERIFIED_NUMBER`, `E_ALT_TEXT_MISSING`).
-6. **Langkah 6 — Render DeckCraft & Pelaporan Transparan:** Render ke `.pptx` dan `.png`, jalankan Visual QA Gate, lalu laporkan ringkasan slide, daftar sitasi, daftar slot `needs_data`, dan peringatan keamanan (*prompt injection defense*).
+5. **Langkah 5 — Kompilasi Outline Final & HITL Patching:**
+   - Panggil `compile_deck_outline` (batas maksimal **3× retry per dek**). Tindak lanjuti kode error (`E_TEMPLATE_REPEAT`, `E_SINGLE_COLUMN_QUOTA`, `E_SLOT_TYPE`, `E_CITATION_MISSING`, `E_PROVENANCE`, `E_DENSITY`, `E_UNVERIFIED_NUMBER`, `E_ALT_TEXT_MISSING`).
+   - Saat *editing* interaktif via prompt HITL untuk 1 slide tertentu, gunakan parameter `patch_slide` (`patch_deck_slide`) dan sajikan **`hitl_recommendations` (`Opsi_A` / `Opsi_B` / `Opsi_C`)** serta **`data_context_candidates`** kepada pengguna bila terdapat kelebihan kepadatan atau slot `needs_data`.
+6. **Langkah 6 — Render DeckCraft, Pelaporan & Evaluasi Akurasi:**
+   - Render ke `.pptx` dan `.png`, jalankan Visual QA Gate, lalu laporkan ringkasan slide, daftar sitasi, daftar slot `needs_data`, peringatan keamanan (*prompt injection defense*), dan metrik `agent_accuracy_telemetry`.
+   - Untuk audit *Golden Set* dan simulasi *self-healing* agen, jalankan `python workspace/evaluasi-uu23-2014/scripts/evaluate_agent_catalog_accuracy.py`.
 
 ---
 
