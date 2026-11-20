@@ -307,7 +307,16 @@ def latest_answers() -> dict[tuple[str, str, str], dict]:
     if not path.exists():
         return {}
     latest = {}
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as handle:
+            fcntl.flock(handle, fcntl.LOCK_SH)
+            try:
+                lines = handle.read().splitlines()
+            finally:
+                fcntl.flock(handle, fcntl.LOCK_UN)
+    except OSError:
+        return {}
+    for line in lines:
         try:
             answer = json.loads(line)
         except ValueError:

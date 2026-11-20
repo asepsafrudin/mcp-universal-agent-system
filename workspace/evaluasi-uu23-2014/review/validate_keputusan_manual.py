@@ -17,7 +17,11 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parents[1]
-MASTER = ROOT / "storage/processed/saran_masukan_atomik/json/sarmak_master_atomik.json"
+MASTER_CANDIDATES = [
+    PROJECT / "inputs/master/sarmak_master_atomik.json",
+    ROOT / "storage/processed/saran_masukan_atomik/json/sarmak_master_atomik.json",
+]
+MASTER = next((p for p in MASTER_CANDIDATES if p.exists()), MASTER_CANDIDATES[0])
 MANIFEST = PROJECT / "manifests/dokumen_sumber.json"
 SCHEMA = PROJECT / "review/keputusan_manual.schema.json"
 OUT_JSON = PROJECT / "storage/reports/keputusan-manual-validasi.json"

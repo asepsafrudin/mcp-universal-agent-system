@@ -540,6 +540,7 @@ def _indeks():
 
     by_id = {r["id_usulan"]: r for r in recs}
     _IDX["idx"] = {o: {k: [by_id[i] for i in v] for k, v in d.items()} for o, d in idx.items()}
+    _IDX["by_id"] = by_id
     _IDX["key"] = key
     return _IDX["idx"]
 
@@ -598,6 +599,10 @@ def _dokumen_html():
 
 
 def _ambil_record(rid):
+    _indeks()
+    by_id = _IDX.get("by_id")
+    if by_id and rid in by_id:
+        return by_id[rid]
     for r in _load_jsonl(INPUTS / "master/sarmak_master_atomik.jsonl"):
         if r.get("id_usulan") == rid:
             return r

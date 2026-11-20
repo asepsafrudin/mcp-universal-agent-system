@@ -20,20 +20,53 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 MCP_ROOT = Path("/home/aseps/MCP")
-UNIFIED_ROOT = MCP_ROOT / "core/mcp-unified"
-if str(UNIFIED_ROOT) not in sys.path:
-    sys.path.insert(0, str(UNIFIED_ROOT))
 
-from integrations.whatsapp.pdf_archive_concierge import (  # noqa: E402
-    SATRIA_WA_NUMBER,
-    _send_wa_notification,
-    approve_pdf_request_by_id,
-    ensure_sumber_pdf,
-    issue_canvas_token,
-    resolve_document_slug,
-    verify_and_consume_canvas_token,
-    verify_canvas_render_token,
-)
+try:
+    from serve.pdf_archive_concierge import (
+        SATRIA_WA_NUMBER,
+        _send_wa_notification,
+        approve_pdf_request_by_id,
+        ensure_sumber_pdf,
+        issue_canvas_token,
+        resolve_document_slug,
+        verify_and_consume_canvas_token,
+        verify_canvas_render_token,
+    )
+except ImportError:
+    try:
+        from .pdf_archive_concierge import (
+            SATRIA_WA_NUMBER,
+            _send_wa_notification,
+            approve_pdf_request_by_id,
+            ensure_sumber_pdf,
+            issue_canvas_token,
+            resolve_document_slug,
+            verify_and_consume_canvas_token,
+            verify_canvas_render_token,
+        )
+    except ImportError:
+        SATRIA_WA_NUMBER = "6285217973038"
+
+        async def _send_wa_notification(phone: str, text: str) -> bool:
+            return False
+
+        def approve_pdf_request_by_id(request_id: str, approver_phone: str, approve_key: str | None = None):
+            return False, "concierge_module_offline", None
+
+        def ensure_sumber_pdf(slug: str):
+            return None
+
+        def issue_canvas_token(**kwargs):
+            return {"token": "dummy", "render_token": "dummy"}
+
+        def resolve_document_slug(slug: str):
+            return {"slug": slug, "instansi": slug}
+
+        def verify_and_consume_canvas_token(**kwargs):
+            return None
+
+        def verify_canvas_render_token(**kwargs):
+            return None
 
 router = APIRouter(tags=["canvas_preview"])
 
@@ -46,11 +79,15 @@ _PREVIEW_BOT_AGENTS = (
 )
 
 
+TRUST_PROXY = os.environ.get("UU23_TRUST_PROXY", "0").strip() == "1"
+
+
 def _client_ip(request: Request) -> str:
-    for header in ("cf-connecting-ip", "x-forwarded-for"):
-        val = request.headers.get(header)
-        if val:
-            return val.split(",")[0].strip()
+    if TRUST_PROXY:
+        for header in ("cf-connecting-ip", "x-forwarded-for"):
+            val = request.headers.get(header)
+            if val:
+                return val.split(",")[-1].strip() if header == "x-forwarded-for" else val.strip()
     return request.client.host if request.client else "unknown"
 
 
@@ -134,16 +171,16 @@ async def canvas_viewer_page(
         if not user and mode != "public":
             user = {
                 "user_id": "internal",
-                "name": "Analis Internal Kemendagri",
-                "phone": "085717223889",
-                "nip": "198507022008011001",
-                "role": "SUPER_ADMIN",
+                "name": os.environ.get("UU23_INTERNAL_USER_NAME", "Analis Internal Kemendagri"),
+                "phone": os.environ.get("UU23_INTERNAL_USER_PHONE", "081200000000"),
+                "nip": os.environ.get("UU23_INTERNAL_USER_NIP", "198500000000000000"),
+                "role": os.environ.get("UU23_INTERNAL_USER_ROLE", "analyst"),
             }
 
         if user:
             # Pengguna telah terotentikasi (login web portal / internal)
-            user_name = user.get("name") or user.get("phone") or "Pengguna Terverifikasi"
-            user_phone = user.get("phone") or user.get("user_id") or "085717223889"
+            user_name = user.get("name") or user.get("full_name") or "Pengguna Terverifikasi"
+            user_phone = user.get("phone") or user.get("phone_number") or user.get("user_id") or "internal"
             user_nip = user.get("nip") or "ASN Terverifikasi"
             user_role = user.get("role") or "analyst"
             is_admin = str(user_role).lower() in ("admin", "superadmin", "super_admin")
@@ -435,12 +472,59 @@ async def canvas_page_bitmap(
 @router.get("/preview/approve/{request_id}", response_class=HTMLResponse)
 async def one_click_approve_endpoint(
     request_id: str,
+    request: Request,
     key: str = Query(default=""),
+    confirm: str = Query(default=""),
 ):
-    """Endpoint One-Click Approval bagi Administrator (085717223889)."""
+    """Endpoint One-Click Approval bagi Administrator dengan proteksi link unfurler."""
+    if _is_link_preview_bot(request):
+        return HTMLResponse(
+            "<!DOCTYPE html><html><head><title>Persetujuan Dokumen</title></head>"
+            "<body>Pratinjau persetujuan dokumen SATRIA</body></html>"
+        )
+
+    clean_req_id = html.escape(request_id)
+    clean_key = html.escape(key)
+
+    if not key:
+        return HTMLResponse(
+            f"<!DOCTYPE html><html lang='id'><head><meta charset='utf-8'>"
+            f"<title>Persetujuan Gagal</title></head>"
+            f"<body style='font-family:sans-serif;padding:32px;background:#0f172a;color:#f8fafc'>"
+            f"<h2>⚠️ Kunci Persetujuan Tidak Disediakan</h2>"
+            f"<p>Permohonan <code>{clean_req_id}</code> memerlukan kunci validasi (key).</p></body></html>",
+            status_code=400,
+        )
+
+    # Proteksi konfirmasi manual untuk mencegah auto-trigger oleh bot/crawler preview
+    if confirm != "1":
+        return HTMLResponse(
+            f"""<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konfirmasi Persetujuan — {clean_req_id}</title>
+<style>
+  body{{font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;display:flex;
+    align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px}}
+  .card{{max-width:540px;width:100%;background:#1e293b;border:1px solid #334155;
+    border-radius:14px;padding:26px}}
+  .badge{{color:#38bdf8;font-weight:700;font-size:12px;background:#0f172a;padding:4px 8px;border-radius:4px}}
+  .btn{{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:8px;
+    background:#16a34a;color:#fff;text-decoration:none;font-weight:700;font-size:14px}}
+</style></head><body>
+<main class="card">
+  <span class="badge">KONFIRMASI ADMINISTRATOR</span>
+  <h2>Persetujuan Akses Dokumen: <code>{clean_req_id}</code></h2>
+  <p>Anda akan menyetujui permohonan pratinjau dokumen sumber PDF dan menerbitkan token one-time canvas view-only bagi pemohon.</p>
+  <a class="btn" href="/preview/approve/{clean_req_id}?key={clean_key}&confirm=1">
+    ✅ Konfirmasi &amp; Setujui Sekarang
+  </a>
+</main></body></html>"""
+        )
+
+    approver_phone = os.environ.get("UU23_ADMIN_PHONE", "ADMIN_PORTAL")
     ok, msg, req_data = approve_pdf_request_by_id(
         request_id=request_id,
-        approver_phone="+6285717223889",
+        approver_phone=approver_phone,
         approve_key=key,
     )
     if not ok or not req_data:

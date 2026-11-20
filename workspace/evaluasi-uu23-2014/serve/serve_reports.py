@@ -69,7 +69,7 @@ SECURITY_HEADERS = {
 _RATE_BUCKETS: dict[str, deque[float]] = {}
 
 ACCESS_COOKIE = "uu23_access"
-ACCESS_URL = os.environ.get("UU23_ACCESS_URL", "http://127.0.0.1:8105").rstrip("/")
+ACCESS_URL = os.environ.get("UU23_ACCESS_URL", "http://127.0.0.1:8106").rstrip("/")
 ACCESS_COOKIE_SECURE = os.environ.get("UU23_ACCESS_COOKIE_SECURE", "1") == "1"
 ACCESS_ENABLED = os.environ.get("UU23_ACCESS_ENABLED", "1") == "1"
 ACCESS_CACHE_TTL = float(os.environ.get("UU23_ACCESS_CACHE_TTL", "30"))
@@ -155,6 +155,9 @@ async def _session_user(token: str | None) -> dict | None:
         cutoff = now - ACCESS_CACHE_TTL
         for key in [k for k, (ts, _v) in _ACCESS_CACHE.items() if ts < cutoff]:
             _ACCESS_CACHE.pop(key, None)
+        if len(_ACCESS_CACHE) > 5000:
+            for key in list(_ACCESS_CACHE.keys())[:2500]:
+                _ACCESS_CACHE.pop(key, None)
     return user
 
 
@@ -191,8 +194,12 @@ async def _rate_limit(request, call_next):
                                 headers={"Retry-After": str(retry)})
         bucket.append(now)
         if len(_RATE_BUCKETS) > 5000:
-            for key in [k for k, v in _RATE_BUCKETS.items() if not v]:
+            cutoff = now - RATE_WINDOW
+            for key in [k for k, v in _RATE_BUCKETS.items() if not v or v[-1] < cutoff]:
                 _RATE_BUCKETS.pop(key, None)
+            if len(_RATE_BUCKETS) > 5000:
+                for key in list(_RATE_BUCKETS.keys())[:2500]:
+                    _RATE_BUCKETS.pop(key, None)
     return await call_next(request)
 
 
