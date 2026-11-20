@@ -128,6 +128,7 @@ Select this if the user:
 - Asks for the current time, date, day, or year (e.g., "jam berapa", "hari apa", "tanggal berapa", "sekarang").
 - Asks to search the web, social media, YouTube, Twitter/X, or get real-time information.
 - Asks to search for documents, rules, legislation (PUU), archives, policies, or SOPs (e.g., "carikan aturan", "apa undang-undangnya", "cek arsip").
+- Asks about incoming letters, correspondence, PUU or ULA mail, meeting agenda, or disposition status (e.g., "surat masuk", "surat ke puu", "surat ula", "agenda rapat", "cek disposisi").
 - Asks to sync, update, or list contacts (e.g., "sync kontak", "update google contacts", "tampilkan data kontak", "lihat kontak").
 - Asks to find a contact, check group members, check recent group messages, or search WhatsApp memory (e.g., "siapa nama kontak ini", "apa riwayat pesan tadi", "siapa saja anggota grup").
 - Asks to modify files, write long code, read external systems, or do step-by-step actions.

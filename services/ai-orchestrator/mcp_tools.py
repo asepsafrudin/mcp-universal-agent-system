@@ -1803,8 +1803,6 @@ def get_disposisi_status(nomor_surat: str) -> str:
     """
     import os
     import psycopg
-    from core.secrets import load_runtime_secrets
-    load_runtime_secrets()
     DATABASE_URL = os.getenv("DATABASE_URL")
     if not DATABASE_URL:
         return "❌ Error: DATABASE_URL tidak terkonfigurasi."
@@ -1833,6 +1831,194 @@ def get_disposisi_status(nomor_surat: str) -> str:
                f"- Status Mailmerge: {status or '-'}"
     except Exception as e:
         return f"❌ Error melacak status disposisi: {e}"
+
+
+@tool
+def get_daftar_surat_masuk_puu(tanggal: str = "", limit: int = 5, query: str = "") -> str:
+    """
+    [Khusus Peran Kantor/Superadmin] Mengambil daftar surat masuk ke Subdit PUU Ditjen Bina Bangda dari database v_surat_masuk_puu.
+    Gunakan tool ini ketika pengguna menanyakan:
+    - Apakah hari ini ada surat masuk ke PUU?
+    - Tampilkan daftar surat masuk PUU terbaru.
+    - Cari surat masuk PUU dengan kata kunci perihal/nomor tertentu.
+    Parameter:
+    - tanggal: Tanggal spesifik dalam format YYYY-MM-DD, atau kata 'hari ini' / 'today'. Jika kosong atau surat hari ini belum ada, sistem otomatis menampilkan surat-surat terakhir yang tercatat.
+    - limit: Jumlah maksimal surat yang ditampilkan (default 5, maks 15).
+    - query: Kata kunci pencarian perihal, pengirim, atau nomor surat (opsional).
+    """
+    import os
+    import datetime
+    import psycopg
+    DATABASE_URL = os.getenv("DATABASE_URL")
+    if not DATABASE_URL:
+        return "❌ Error: DATABASE_URL tidak terkonfigurasi."
+
+    limit = min(max(int(limit or 5), 1), 15)
+    today = datetime.date.today()
+    parsed_date = None
+
+    if tanggal:
+        t_clean = tanggal.strip().lower()
+        if t_clean in ("hari ini", "today", "sekarang"):
+            parsed_date = today
+        else:
+            try:
+                parsed_date = datetime.date.fromisoformat(t_clean)
+            except ValueError:
+                parsed_date = None
+
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                rows = []
+                is_fallback_recent = False
+
+                if parsed_date:
+                    cur.execute("""
+                        SELECT id, tanggal_surat, nomor_nd, dari, hal, no_agenda_dispo, agenda_puu, posisi
+                        FROM v_surat_masuk_puu
+                        WHERE tanggal_surat = %s OR tanggal_diterima_puu = %s
+                        ORDER BY id DESC LIMIT %s;
+                    """, (parsed_date, parsed_date, limit))
+                    rows = cur.fetchall()
+
+                if not rows and not query:
+                    is_fallback_recent = True
+                    cur.execute("""
+                        SELECT id, tanggal_surat, nomor_nd, dari, hal, no_agenda_dispo, agenda_puu, posisi
+                        FROM v_surat_masuk_puu
+                        ORDER BY id DESC LIMIT %s;
+                    """, (limit,))
+                    rows = cur.fetchall()
+                elif query:
+                    like = f"%{query.strip()}%"
+                    cur.execute("""
+                        SELECT id, tanggal_surat, nomor_nd, dari, hal, no_agenda_dispo, agenda_puu, posisi
+                        FROM v_surat_masuk_puu
+                        WHERE nomor_nd ILIKE %s OR hal ILIKE %s OR dari ILIKE %s OR dari_full ILIKE %s
+                        ORDER BY id DESC LIMIT %s;
+                    """, (like, like, like, like, limit))
+                    rows = cur.fetchall()
+
+        if not rows:
+            return "📭 Tidak ditemukan catatan surat masuk di Subdit PUU yang sesuai kriteria pencarian."
+
+        header = "📬 *DAFTAR SURAT MASUK SUBDIT PUU DITJEN BINA BANGDA:*\n"
+        if parsed_date and not is_fallback_recent:
+            header = f"📬 *SURAT MASUK PUU HARI INI ({parsed_date.strftime('%d-%m-%Y')}):*\n"
+        elif parsed_date and is_fallback_recent:
+            header = f"ℹ️ *Untuk tanggal {parsed_date.strftime('%d-%m-%Y')} belum ada surat masuk baru tercatat di Subdit PUU.*\nBerikut adalah {len(rows)} surat masuk terakhir yang tercatat di sistem:\n"
+
+        items = []
+        for idx, r in enumerate(rows, 1):
+            _id, tgl, no_nd, dari, hal, agenda_dispo, agenda_puu, posisi = r
+            tgl_str = tgl.strftime("%d/%m/%Y") if tgl else "-"
+            items.append(
+                f"{idx}. *{no_nd or '-'}*\n"
+                f"   • *Tanggal:* {tgl_str}\n"
+                f"   • *Dari:* {dari or '-'}\n"
+                f"   • *Perihal:* {hal or '-'}\n"
+                f"   • *Agenda Dispo:* {agenda_dispo or '-'}" + (f" | *Agenda PUU:* {agenda_puu}" if agenda_puu else "") +
+                (f"\n   • *Posisi:* {posisi}" if posisi else "")
+            )
+
+        return header + "\n" + "\n\n".join(items)
+    except Exception as e:
+        return f"❌ Error mengambil daftar surat masuk PUU: {e}"
+
+
+@tool
+def get_daftar_surat_masuk_ula(tanggal: str = "", limit: int = 5, query: str = "") -> str:
+    """
+    [Khusus Peran Kantor/Superadmin] Mengambil daftar surat masuk ULA (Unit Layanan Administrasi) Ditjen Bina Bangda dari tabel surat_dari_luar_bangda.
+    Gunakan tool ini ketika pengguna menanyakan:
+    - Apakah surat masuk ke ULA bisa terbaca?
+    - Tampilkan daftar surat masuk ULA terbaru / hari ini.
+    - Cari surat dari instansi luar Bangda yang masuk lewat loket ULA.
+    Parameter:
+    - tanggal: Tanggal spesifik dalam format YYYY-MM-DD, atau 'hari ini'. Jika kosong atau belum ada data hari ini, menampilkan surat-surat terakhir yang tercatat.
+    - limit: Jumlah maksimal surat yang ditampilkan (default 5, maks 15).
+    - query: Kata kunci pencarian perihal, nomor surat, atau instansi pengirim (opsional).
+    """
+    import os
+    import datetime
+    import psycopg
+    DATABASE_URL = os.getenv("DATABASE_URL")
+    if not DATABASE_URL:
+        return "❌ Error: DATABASE_URL tidak terkonfigurasi."
+
+    limit = min(max(int(limit or 5), 1), 15)
+    today = datetime.date.today()
+    parsed_date = None
+
+    if tanggal:
+        t_clean = tanggal.strip().lower()
+        if t_clean in ("hari ini", "today", "sekarang"):
+            parsed_date = today
+        else:
+            try:
+                parsed_date = datetime.date.fromisoformat(t_clean)
+            except ValueError:
+                parsed_date = None
+
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                rows = []
+                is_fallback_recent = False
+
+                if parsed_date:
+                    cur.execute("""
+                        SELECT id, tgl_diterima_ula, agenda_ula, nomor_surat, surat_dari, perihal, arahan, status_mailmerge
+                        FROM surat_dari_luar_bangda
+                        WHERE tgl_diterima_ula = %s OR tgl_surat = %s
+                        ORDER BY id DESC LIMIT %s;
+                    """, (parsed_date, parsed_date, limit))
+                    rows = cur.fetchall()
+
+                if not rows and not query:
+                    is_fallback_recent = True
+                    cur.execute("""
+                        SELECT id, tgl_diterima_ula, agenda_ula, nomor_surat, surat_dari, perihal, arahan, status_mailmerge
+                        FROM surat_dari_luar_bangda
+                        ORDER BY id DESC LIMIT %s;
+                    """, (limit,))
+                    rows = cur.fetchall()
+                elif query:
+                    like = f"%{query.strip()}%"
+                    cur.execute("""
+                        SELECT id, tgl_diterima_ula, agenda_ula, nomor_surat, surat_dari, perihal, arahan, status_mailmerge
+                        FROM surat_dari_luar_bangda
+                        WHERE nomor_surat ILIKE %s OR perihal ILIKE %s OR surat_dari ILIKE %s OR agenda_ula ILIKE %s
+                        ORDER BY id DESC LIMIT %s;
+                    """, (like, like, like, like, limit))
+                    rows = cur.fetchall()
+
+        if not rows:
+            return "📭 Tidak ditemukan catatan surat masuk di ULA yang sesuai kriteria pencarian."
+
+        header = "🏛️ *DAFTAR SURAT MASUK ULA DITJEN BINA BANGDA:*\n"
+        if parsed_date and not is_fallback_recent:
+            header = f"🏛️ *SURAT MASUK ULA HARI INI ({parsed_date.strftime('%d-%m-%Y')}):*\n"
+        elif parsed_date and is_fallback_recent:
+            header = f"ℹ️ *Untuk tanggal {parsed_date.strftime('%d-%m-%Y')} belum ada surat masuk baru tercatat di loket ULA.*\nBerikut adalah {len(rows)} surat masuk ULA terakhir yang tercatat di sistem:\n"
+
+        items = []
+        for idx, r in enumerate(rows, 1):
+            _id, tgl_diterima, agenda_ula, no_surat, surat_dari, perihal, arahan, status_mm = r
+            tgl_str = tgl_diterima.strftime("%d/%m/%Y") if tgl_diterima else "-"
+            items.append(
+                f"{idx}. *Agenda ULA: {agenda_ula or '-'}*\n"
+                f"   • *Nomor Surat:* {no_surat or '-'}\n"
+                f"   • *Diterima ULA:* {tgl_str}\n"
+                f"   • *Dari:* {surat_dari or '-'}\n"
+                f"   • *Perihal:* {perihal or '-'}" +
+                (f"\n   • *Arahan:* {arahan}" if arahan else "")
+            )
+
+        return header + "\n" + "\n\n".join(items)
+    except Exception as e:
+        return f"❌ Error mengambil daftar surat masuk ULA: {e}"
 
 
 @tool

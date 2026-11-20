@@ -108,7 +108,8 @@ def detect_knowledge_keywords(text: str) -> bool:
 
 
 KANTOR_KEYWORDS = [
-    r"\bkantor\b", r"\bmeeting\b", r"\brapat\b", r"\bagenda\b", r"\bdisposisi\b", r"\btugas\b", r"\bsurat\b",
+    r"\bkantor\b", r"\bmeeting\b", r"\brapat\b", r"\bagenda\b", r"\bdisposisi\b",
+    r"\btugas\b", r"\bsurat\b", r"\bpuu\b", r"\bula\b", r"\bkorespondensi\b",
 ]
 _KANTOR_PATTERN = _re_module.compile("|".join(KANTOR_KEYWORDS), _re_module.IGNORECASE)
 

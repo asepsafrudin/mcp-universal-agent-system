@@ -36,6 +36,8 @@ from mcp_tools import (
     add_ghs_announcement,
     get_meeting_agenda,
     get_disposisi_status,
+    get_daftar_surat_masuk_puu,
+    get_daftar_surat_masuk_ula,
     manage_family_reminders,
     get_family_location,
     sync_supabase_to_ghs,
@@ -153,7 +155,7 @@ def get_satria_tools(
         if knowledge_detected:
             tools.extend([ingest_knowledge, list_knowledge_namespaces, re_embed_null_memories])
         if kantor_detected:
-            tools.extend([get_meeting_agenda, get_disposisi_status])
+            tools.extend([get_meeting_agenda, get_disposisi_status, get_daftar_surat_masuk_puu, get_daftar_surat_masuk_ula])
         if keluarga_detected:
             tools.extend([manage_family_reminders, get_family_location])
         if keyword_detected:
@@ -173,7 +175,10 @@ def get_satria_tools(
             tools.append(send_email_via_mcp)
         tools.extend(get_specialist_tools(user_segment=user_segment, effective_user_id=effective_user_id))
     elif user_segment == "kantor":
-        tools.extend([find_contact_by_name, get_recent_messages, get_meeting_agenda, get_disposisi_status])
+        tools.extend([
+            find_contact_by_name, get_recent_messages, get_meeting_agenda,
+            get_disposisi_status, get_daftar_surat_masuk_puu, get_daftar_surat_masuk_ula,
+        ])
         if memory_detected:
             tools.extend([search_ltm_memory, list_durable_memory, search_whatsapp_memory])
         if keyword_detected:
