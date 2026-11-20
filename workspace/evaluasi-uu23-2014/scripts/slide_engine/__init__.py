@@ -16,6 +16,11 @@ from .render_deckcraft import (
     compile_deckcraft_commands,
     compile_speaker_script_markdown,
 )
+from .telemetry import (
+    AgentSessionTracker,
+    get_default_session_tracker,
+    score_semantic_catalog_fit,
+)
 from .verifier import (
     SessionAuditStore,
     get_default_audit_store,
@@ -44,6 +49,7 @@ def build_deck_prompt(topic: str, slide_count: int, target_audience: str) -> str
 
 
 __all__ = [
+    "AgentSessionTracker",
     "SessionAuditStore",
     "SlideCatalog",
     "build_deck_prompt",
@@ -52,9 +58,11 @@ __all__ = [
     "compile_speaker_script_markdown",
     "detect_prompt_injection",
     "get_default_audit_store",
+    "get_default_session_tracker",
     "load_catalog",
     "read_slide_resource",
     "sanitize_text",
+    "score_semantic_catalog_fit",
     "search_slide_assets",
     "validate_slide_density",
     "verify_numbers",

@@ -481,3 +481,26 @@ def test_uu23_12_slides_v2_outline_and_renderer_integration(tmp_path: Path):
     assert "Aksesibilitas (`alt_text`)" in md_script
     assert "ID Verifikasi Angka" in md_script
 
+
+def test_agent_catalog_accuracy_evaluator_and_self_healing(tmp_path: Path):
+    """Pastikan evaluator Golden Set, simulasi self-healing agen, dan audit dek produksi lulus 100%."""
+    import evaluate_agent_catalog_accuracy as eaca
+
+    golden = eaca.evaluate_golden_set()
+    assert golden["accuracy_pct"] == 100.0
+    assert golden["passed_scenarios"] == 8
+
+    healing = eaca.simulate_agent_self_healing_loop(tmp_trace_path=tmp_path / "trace.jsonl")
+    assert healing["initial_density_valid"] is False
+    assert "summarize" in healing["suggested_actions_triggered"]
+    assert "change_component" in healing["suggested_actions_triggered"]
+    assert healing["healed_density_valid"] is True
+    assert healing["final_compile_ok"] is True
+    assert healing["retries_needed"] <= 1.0
+    assert healing["catalog_inspected_before_compile"] is True
+
+    prod = eaca.evaluate_production_uu23_deck()
+    assert prod["density_pass_rate_pct"] == 100.0
+    assert prod["semantic_fit_score"] == 1.0
+
+

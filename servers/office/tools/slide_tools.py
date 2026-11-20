@@ -25,7 +25,9 @@ from slide_engine import (  # noqa: E402
     compile_deckcraft_commands,
     compile_speaker_script_markdown,
     get_default_audit_store,
+    get_default_session_tracker,
     read_slide_resource,
+    score_semantic_catalog_fit,
     search_slide_assets as _search_slide_assets,
     validate_slide_density as _validate_slide_density,
     verify_numbers as _verify_numbers,
@@ -78,6 +80,7 @@ class OfficeReadSlideCatalogResourceTool(BaseTool):
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
         uri = str(payload.get("uri", "slide://templates/index")).strip()
+        tracker = get_default_session_tracker()
         try:
             if uri == "slide://prompts/build_deck":
                 prompt_text = build_deck_prompt(
@@ -85,8 +88,10 @@ class OfficeReadSlideCatalogResourceTool(BaseTool):
                     slide_count=int(payload.get("slide_count", 10)),
                     target_audience=str(payload.get("target_audience", "pimpinan")),
                 )
+                tracker.record_resource_read(uri)
                 return ToolResult.success({"uri": uri, "prompt": prompt_text})
             data = read_slide_resource(uri)
+            tracker.record_resource_read(uri)
             return ToolResult.success(data)
         except Exception as exc:
             return ToolResult.failure(str(exc), error_code="invalid_slide_resource_uri")
@@ -152,6 +157,11 @@ class OfficeSearchSlideAssetsTool(BaseTool):
             min_confidence=float(payload.get("min_confidence", 0.6)),
             provenance=payload.get("provenance"),
         )
+        get_default_session_tracker().record_search(
+            query=str(payload.get("query", "")),
+            result_count=len(res.get("results", [])),
+            relaxed=bool(res.get("relaxed", False)),
+        )
         return ToolResult.success(res)
 
 
@@ -195,6 +205,12 @@ class OfficeValidateSlideDensityTool(BaseTool):
             slot_mappings=slot_mappings,
             language=language,
         )
+        get_default_session_tracker().record_density_check(
+            template_id=template_id,
+            valid=bool(res.get("valid", False)),
+            violation_rules=[str(v.get("rule", "")) for v in res.get("violations", [])],
+            slide_key=str(payload.get("slide_number") or template_id),
+        )
         return ToolResult.success(res)
 
 
@@ -225,6 +241,8 @@ class OfficeVerifySlideNumbersTool(BaseTool):
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
         claims: List[Dict[str, Any]] = payload.get("claims") or []
         res = _verify_numbers(claims=claims, audit_store=get_default_audit_store())
+        verified_cnt = sum(1 for r in res.get("results", []) if r.get("verified"))
+        get_default_session_tracker().record_verify_numbers(len(claims), verified_cnt)
         return ToolResult.success(res)
 
 
@@ -293,14 +311,27 @@ class OfficeCompileDeckOutlineTool(BaseTool):
         )
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        raw_slides = payload.get("slides") or []
         compiled = _compile_deck_outline(
             topic=str(payload.get("topic", "Paparan Eksekutif")),
             target_audience=str(payload.get("target_audience", "pimpinan")),
             mode=str(payload.get("mode", "final")),
-            slides=payload.get("slides") or [],
+            slides=raw_slides,
             language=str(payload.get("language", "id")),
             audit_store=get_default_audit_store(),
         )
+        sem_fit = score_semantic_catalog_fit(raw_slides)
+        err_codes = [str(e.get("code", "")) for e in compiled.get("errors", [])]
+        telemetry = get_default_session_tracker().record_compile_attempt(
+            ok=bool(compiled.get("ok", False)),
+            error_codes=err_codes,
+            total_slides=len(raw_slides),
+            semantic_fit_score=float(sem_fit["score"]),
+        )
+        compiled["agent_accuracy_telemetry"] = {
+            **telemetry,
+            "semantic_checks": sem_fit["checks"],
+        }
         if not compiled.get("ok"):
             return ToolResult.success(compiled)
 

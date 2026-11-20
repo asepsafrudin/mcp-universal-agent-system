@@ -689,6 +689,12 @@ def test_slide_guardrail_mcp_tools():
         assert comp_data["ok"] is True
         assert len(comp_data["deckcraft_commands"]) > 10
         assert "Naskah Bicara" in comp_data["speaker_script_markdown"]
+        # Pastikan hook telemetri akurasi katalog otomatis terlampir pada output compile_deck_outline
+        telemetry = comp_data["agent_accuracy_telemetry"]
+        assert telemetry["catalog_inspected_before_compile"] is True
+        assert telemetry["first_pass_density_pass_rate_pct"] == 100.0
+        assert telemetry["semantic_catalog_fit_score"] == 1.0
+
 
 
 
