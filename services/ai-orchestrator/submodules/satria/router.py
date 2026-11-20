@@ -39,11 +39,23 @@ async def handle_satria_request(req: Any, timeout_sec: float = 90.0) -> str:
         # 1. KASUS CHAT PRIBADI (Private 1-on-1):
         if not is_group:
             try:
-                from integrations.whatsapp.whitelist_guard import get_whitelist_user, is_admin_user
-                from integrations.whatsapp.pdf_archive_concierge import (
-                    is_pdf_archive_intent,
-                    intent_pdf_archive_request,
-                )
+                try:
+                    from integrations.whatsapp.whitelist_guard import get_whitelist_user, is_admin_user
+                    from integrations.whatsapp.pdf_archive_concierge import (
+                        is_pdf_archive_intent,
+                        intent_pdf_archive_request,
+                    )
+                except ImportError:
+                    import sys
+                    from pathlib import Path
+                    uu23_path = Path("/home/aseps/MCP/workspace/evaluasi-uu23-2014")
+                    if str(uu23_path) not in sys.path:
+                        sys.path.insert(0, str(uu23_path))
+                    from serve.whitelist_guard import get_whitelist_user, is_admin_user
+                    from serve.pdf_archive_concierge import (
+                        is_pdf_archive_intent,
+                        intent_pdf_archive_request,
+                    )
 
                 user = get_whitelist_user(sender_phone)
                 is_admin = is_admin_user(sender_phone)
@@ -57,9 +69,13 @@ async def handle_satria_request(req: Any, timeout_sec: float = 90.0) -> str:
                         sender_name=(user.get("full_name") if user else req.sender_name),
                     )
 
-                from integrations.whatsapp.legal_madya_handler import legal_madya_handler
+                legal_madya_handler = None
+                try:
+                    from integrations.whatsapp.legal_madya_handler import legal_madya_handler
+                except ImportError:
+                    pass
 
-                if user or is_admin:
+                if (user or is_admin) and legal_madya_handler:
                     if is_explicit_groq and not is_explicit_satria and not req.media_path:
                         print(
                             f"[Satria/Router] 🤖 Pejabat Whitelist {user['full_name'] if user else 'Admin'} "
@@ -137,13 +153,26 @@ async def handle_satria_request(req: Any, timeout_sec: float = 90.0) -> str:
         # 2. KASUS CHAT GRUP (Group Chat Kedinasan / Umum Non-GHS):
         else:
             try:
-                from integrations.whatsapp.whitelist_guard import get_whitelist_user, is_admin_user
-                from integrations.whatsapp.legal_madya_handler import legal_madya_handler
+                try:
+                    from integrations.whatsapp.whitelist_guard import get_whitelist_user, is_admin_user
+                except ImportError:
+                    import sys
+                    from pathlib import Path
+                    uu23_path = Path("/home/aseps/MCP/workspace/evaluasi-uu23-2014")
+                    if str(uu23_path) not in sys.path:
+                        sys.path.insert(0, str(uu23_path))
+                    from serve.whitelist_guard import get_whitelist_user, is_admin_user
+
+                legal_madya_handler = None
+                try:
+                    from integrations.whatsapp.legal_madya_handler import legal_madya_handler
+                except ImportError:
+                    pass
 
                 user = get_whitelist_user(sender_phone)
                 is_admin = is_admin_user(sender_phone)
 
-                if is_explicit_satria or req.media_path:
+                if (is_explicit_satria or req.media_path) and legal_madya_handler:
                     if user or is_admin:
                         u_name = user["full_name"] if user else "Super Admin"
                         print(f"[Satria/LegalMadya] 🏛️ Explicit SATRIA invoked in group '{req.group_name}' by {u_name}")

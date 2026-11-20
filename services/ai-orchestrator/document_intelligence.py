@@ -199,6 +199,67 @@ def is_image_file(file_path: str) -> bool:
     return os.path.splitext(file_path)[1].lower() in (".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif", ".webp")
 
 
+def extract_image_ocr(file_path: str) -> dict:
+    """Ekstrak teks dari berkas gambar menggunakan Tiered OCR:
+    - Tier 2: docTR lokal (:8090/extract)
+    - Tier 1 Fallback: Google Cloud Vision / ULA OCR
+    """
+    import mimetypes
+    file_name = os.path.basename(file_path)
+    mime = mimetypes.guess_type(file_path)[0] or "image/jpeg"
+    doctr_url = os.getenv("DOCTR_OCR_URL", "http://127.0.0.1:8090").rstrip("/") + "/extract"
+
+    # Tier 2: docTR lokal
+    try:
+        import httpx
+        with open(file_path, "rb") as fh:
+            resp = httpx.post(
+                doctr_url,
+                files={"file": (file_name, fh, mime)},
+                data={"mode": "layout"},
+                timeout=45.0,
+            )
+        if resp.status_code == 200:
+            payload_json = resp.json()
+            ocr_text = payload_json.get("data", "") if isinstance(payload_json, dict) else ""
+            if isinstance(ocr_text, str) and len(ocr_text.strip()) > 10:
+                return {
+                    "success": True,
+                    "text": _clean_text(ocr_text),
+                    "method": "docTR_Local",
+                    "error": None,
+                }
+    except Exception as doctr_err:
+        print(f"[DocIntel] Tier 2 docTR OCR notice untuk gambar {file_name}: {doctr_err}")
+
+    # Tier 1 Fallback: Google Cloud Vision via servers.bridge.tools.vision
+    try:
+        import sys
+        mcp_root = str(_MCP_ROOT)
+        if mcp_root not in sys.path:
+            sys.path.insert(0, mcp_root)
+        from servers.bridge.tools import vision
+        res = vision.ocr(file_path, "DOCUMENT_TEXT_DETECTION")
+        if isinstance(res, dict) and res.get("status") == "ok" and res.get("text"):
+            raw_text = res["text"].strip()
+            if len(raw_text) > 10:
+                return {
+                    "success": True,
+                    "text": _clean_text(raw_text),
+                    "method": "GoogleVision",
+                    "error": None,
+                }
+    except Exception as gv_err:
+        print(f"[DocIntel] Tier 1 Google Vision OCR notice untuk gambar {file_name}: {gv_err}")
+
+    return {
+        "success": False,
+        "text": "",
+        "method": "none",
+        "error": "OCR tidak menghasilkan teks yang memadai",
+    }
+
+
 def _extract_spreadsheet(file_path: str, ext: str) -> dict:
     try:
         if ext == ".csv":
@@ -264,6 +325,14 @@ def _build_enriched_response(
     trunc_note = f" │ ⚠️ Dipotong di {max_chars} karakter" if was_truncated else ""
     if doc_type == "txt":
         header = _format_letter_block(file_name, file_size, trunc_note)
+    elif doc_type == "image":
+        header = (
+            f"╔══════════════════════════════════════════\n"
+            f"║ 🖼️ HASIL OCR GAMBAR: {file_name}\n"
+            f"║ Tipe: GAMBAR / SCAN (OCR) {meta_str}\n"
+            f"║ Ukuran: {file_size // 1024} KB{trunc_note}\n"
+            f"╚══════════════════════════════════════════\n\n"
+        )
     else:
         header = (
             f"╔══════════════════════════════════════════\n"
@@ -280,13 +349,17 @@ def _build_enriched_response(
     )
     footer = "\n\n══════════════════════════════════════════\n"
 
-    if message and message.strip():
-        doc_block = header + isolated_body + footer + f"\nPertanyaan/instruksi user: {message}"
-    else:
+    clean_msg = (message or "").strip()
+    is_ocr_command = clean_msg.lower() in ("!ocr", "/ocr", "ocr", "!baca", "baca", "tolong ocr", "")
+    if is_ocr_command:
         doc_block = (
             header + isolated_body + footer +
-            "\nTolong baca dan rangkum isi dokumen di atas secara singkat dalam bahasa Indonesia."
+            "\nTolong baca teks di atas, lalu sampaikan ringkasan isi dokumen/gambar tersebut "
+            "dengan menyebutkan instansi/pengirim, nomor surat/dokumen (jika ada), tanggal, perihal, serta inti pesannya "
+            "secara jelas, akurat, dan sopan dalam bahasa Indonesia."
         )
+    else:
+        doc_block = header + isolated_body + footer + f"\nPertanyaan/instruksi user: {message}"
 
     print(
         f"[DocIntel] ✅ {file_name} | {doc_type} | "
@@ -422,12 +495,8 @@ def enrich_message_with_document(
         except Exception as e:
             result = {"success": False, "text": "", "page_count": 0, "is_scanned": False, "method": "none", "error": str(e)}
     elif is_image_file(media_path):
-        enriched = (
-            f"[LAMPIRAN GAMBAR: {file_name} ({file_size // 1024} KB)]\n"
-            f"Gambar ini dikirim oleh user. Jika memerlukan OCR teks dari gambar/scan, "
-            f"sarankan user mengetik !ocr.\n\n{message}"
-        )
-        return enriched, {"had_document": True, "type": "image", "truncated": False}
+        doc_type = "image"
+        result = extract_image_ocr(media_path)
     else:
         print(f"[DocIntel] ℹ️ Format tidak didukung: {ext}")
         return message, {"had_document": False, "error": f"unsupported:{ext}"}
@@ -445,8 +514,9 @@ def enrich_message_with_document(
     if not raw_text:
         is_scanned = result.get("is_scanned", True)
         note = (
-            "PDF ini kemungkinan adalah scan/gambar. Sarankan user ketik !ocr untuk OCR."
-            if is_scanned else "Dokumen tidak mengandung teks."
+            "Gambar tidak memuat teks yang dapat dibaca atau resolusi terlalu rendah."
+            if doc_type == "image"
+            else ("PDF ini kemungkinan adalah scan/gambar. Sarankan user ketik !ocr untuk OCR." if is_scanned else "Dokumen tidak mengandung teks.")
         )
         enriched = (
             f"[LAMPIRAN {doc_type.upper()}: {file_name}]\n"
@@ -459,6 +529,8 @@ def enrich_message_with_document(
         meta_str = f"({result.get('page_count', '?')} halaman, via {result.get('method', '?')})"
     elif doc_type == "docx":
         meta_str = f"({result.get('paragraph_count', '?')} paragraf, {result.get('table_count', 0)} tabel)"
+    elif doc_type == "image":
+        meta_str = f"(via {result.get('method', 'docTR_Local')})"
     else:
         meta_str = ""
 
