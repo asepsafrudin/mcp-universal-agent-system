@@ -1,0 +1,71 @@
+{
+  "schema_version": "2.1",
+  "catalog_version": "2026.11.1",
+  "components": {
+    "slide_title": {
+      "description": "Judul utama slide (Action Title deklaratif <= 14 kata) dan subjudul konteks.",
+      "required_fields": ["text"],
+      "optional_fields": ["subtitle", "kicker"],
+      "requires_citation": false,
+      "requires_alt_text": false
+    },
+    "metric_card": {
+      "description": "Kartu metrik tunggal (KPI, delta, status, dan konteks).",
+      "required_fields": ["label", "value"],
+      "optional_fields": ["delta", "status", "subtext", "accent"],
+      "allowed_status": ["positive", "negative", "neutral"],
+      "requires_citation": true,
+      "requires_alt_text": false
+    },
+    "metric_card_group": {
+      "description": "Kelompok 2-4 kartu KPI sejajar.",
+      "required_fields": ["cards"],
+      "optional_fields": ["group_title"],
+      "max_cards": 4,
+      "requires_citation": true,
+      "requires_alt_text": false
+    },
+    "chart_dataset": {
+      "description": "Dataset grafik terstruktur dengan semantik nilai, takeaway, dan alt_text wajib.",
+      "required_fields": ["chart_type", "value_semantics", "unit", "alt_text", "data_points", "key_takeaway"],
+      "optional_fields": ["title", "series_name"],
+      "allowed_chart_types": ["bar", "column", "line", "pie"],
+      "allowed_value_semantics": ["cumulative", "periodic", "snapshot"],
+      "requires_citation": true,
+      "requires_alt_text": true
+    },
+    "comparison_table": {
+      "description": "Tabel matriks perbandingan (maksimal 5 kolom dan 7 baris per slide).",
+      "required_fields": ["headers", "rows"],
+      "optional_fields": ["col_widths_pt", "footer_note"],
+      "max_cols": 5,
+      "max_rows_per_slide": 7,
+      "requires_citation": true,
+      "requires_alt_text": false
+    },
+    "process_flow": {
+      "description": "Alur tahapan berurutan (3-5 langkah, maksimal 15 kata per tahap).",
+      "required_fields": ["steps"],
+      "optional_fields": ["orientation"],
+      "min_steps": 3,
+      "max_steps": 5,
+      "max_words_per_step": 15,
+      "requires_citation": true,
+      "requires_alt_text": false
+    },
+    "narrative_block": {
+      "description": "Blok narasi terstruktur atau daftar poin ringkas hasil abstraksi dokumen.",
+      "required_fields": ["bullets"],
+      "optional_fields": ["heading", "badge", "footer_text", "accent"],
+      "requires_citation": true,
+      "requires_alt_text": false
+    },
+    "bullet_list": {
+      "description": "Alias ringkas untuk daftar poin tanpa bingkai kartu.",
+      "required_fields": ["bullets"],
+      "optional_fields": ["heading"],
+      "requires_citation": true,
+      "requires_alt_text": false
+    }
+  }
+}

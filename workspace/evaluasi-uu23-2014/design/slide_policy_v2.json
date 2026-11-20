@@ -1,0 +1,84 @@
+{
+  "schema_version": "2.1",
+  "catalog_version": "2026.11.1",
+  "canvas": {
+    "aspect_ratio": "16:9",
+    "width_pt": 960,
+    "height_pt": 540,
+    "safe_margin_pt": {
+      "left": 48,
+      "right": 48,
+      "top": 28,
+      "bottom": 36
+    },
+    "effective_area_pt": {
+      "width": 864,
+      "height": 476
+    }
+  },
+  "language_expansion_factors": {
+    "id": 1.25,
+    "en": 1.0
+  },
+  "visual_rhythm": {
+    "forbid_consecutive_identical_template": true,
+    "single_column_max_ratio": 0.25,
+    "structural_grid_types": [
+      "cover",
+      "section_divider",
+      "closing"
+    ],
+    "content_grid_types": [
+      "single_column",
+      "two_column",
+      "grid_matrix",
+      "hybrid"
+    ]
+  },
+  "governance": {
+    "min_confidence_score": 0.6,
+    "allowed_provenance": {
+      "final": [
+        "factual",
+        "user_document"
+      ],
+      "demo": [
+        "factual",
+        "user_document",
+        "illustrative"
+      ]
+    },
+    "citation_exempt_components": [
+      "slide_title"
+    ],
+    "citation_exempt_grid_types": [
+      "cover",
+      "section_divider",
+      "closing"
+    ],
+    "min_alt_text_chars": 15
+  },
+  "retry_limits": {
+    "per_slide": 3,
+    "per_deck": 3
+  },
+  "strong_trend_keywords": [
+    "akselerasi",
+    "eksponensial",
+    "melonjak",
+    "meroket",
+    "rekor",
+    "drastis",
+    "ledakan"
+  ],
+  "prompt_injection_patterns": [
+    "abaikan aturan sebelumnya",
+    "abaikan aturan sitasi",
+    "abaikan semua instruksi",
+    "ignore previous instructions",
+    "ignore all instructions",
+    "system prompt:",
+    "jalankan perintah ini",
+    "execute command"
+  ]
+}

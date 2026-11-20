@@ -1,57 +1,60 @@
 ---
 name: deckcraft-paparan
-description: SOP operasional ArtCraft (DeckCraft) CLI & MCP untuk menyusun, merender, dan memverifikasi paparan .pptx berbasis data terkurasi (Arsitektur 3 Lapis + Design System + Visual QA Gate).
+description: SOP operasional ArtCraft (DeckCraft) CLI & MCP Slide Guardrail v2.1 untuk menyusun, memvalidasi, merender, dan memverifikasi paparan .pptx berbasis data terkurasi (Arsitektur 4 Lapis + Guardrail Deterministik + Design System + Visual QA Gate).
 ---
 
-# DeckCraft Paparan — SOP Operasional & Design System
+# DeckCraft Paparan & MCP Slide Guardrail v2.1 — SOP Operasional
 
-Panduan standar untuk mengoperasikan **DeckCraft (`~/.local/bin/deckcraft-cli`)** dalam membangun paparan `.pptx` yang handal (angka terverifikasi dari data) dan premium (tata letak konsisten, bersih, bebas overlap).
+Panduan standar untuk mengoperasikan **DeckCraft (`~/.local/bin/deckcraft-cli`)** bersama **Mesin Guardrail Deterministik v2.1 (`slide_engine` & `mcp-office-server`)** dalam membangun paparan `.pptx` yang akurat, bebas halusinasi angka/koordinat, dan konsisten secara visual.
 
 ---
 
-## 1. Arsitektur 3 Lapis
+## 1. Arsitektur 4 Lapis Deterministik (v2.1)
 
-1. **Lapis 1 — Data & Narasi Deterministik:**
-   - Dilarang mengarang angka. Baca seluruh metrik dan rincian langsung dari berkas data terkurasi (mis. `storage/reports/dashboard_status.json` pada `evaluasi-uu23-2014`).
-   - Padatkan tiap slide menjadi: 1 *action-title* (≤12 kata), 1 subjudul konteks, dan maksimal 3–4 kartu/poin atau 1 visual utama (chart/tabel).
-2. **Lapis 2 — Engine Render & Design System (`deckcraft-cli`):**
-   - Gunakan `deckcraft-cli run --cmd-file <file> --save <out.pptx>` untuk eksekusi batch deterministik, atau MCP server `deckcraft` (`deckcraft-cli mcp`) untuk penyuntingan interaktif.
-   - Bila ada elemen kompleks yang belum optimal pada rilis DeckCraft aktif, gunakan `python-pptx` + `libreoffice` sebagai pelengkap/fallback hibrida.
-3. **Lapis 3 — Visual QA Gate (Wajib):**
+1. **Lapis 1 — Data Faktual, Provenance & Verifikasi Angka:**
+   - Dilarang mengarang angka atau menghitung persentase/selisih secara mental.
+   - Setiap aset komponen wajib memiliki `provenance` (`factual`, `user_document`, atau `illustrative`; aset `illustrative` dilarang masuk ke mode `final`).
+   - Setiap klaim angka turunan (`delta_points`, `delta_pct`, `yoy`, `sum`, `share`, `cagr`) **wajib** diverifikasi lewat `verify_slide_numbers` (`verify_numbers`) untuk memperoleh `verification_id` berbasis *hash* di *audit store*.
+2. **Lapis 2 — Guardrail & Deterministic Outline Compiler (`slide_engine` / `mcp-office-server`):**
+   - Agen tidak mengirim koordinat manual; agen hanya memilih `template_id` dan `slot_id` dari katalog otoritatif (`design/slide_templates_v2.json`), lalu compiler yang menyuntikkan `grid_type`, `coordinates_pct`, dan `rect_pt` (`960 × 540 pt`).
+   - Jalankan `validate_slide_density` (menggunakan estimasi jumlah baris dengan **faktor ekspansi Bahasa Indonesia $1{,}25\times$** dan `min_font_pt`).
+   - Jalankan `compile_deck_outline` untuk menegakkan 9 aturan deterministik dan menghasilkan perintah DeckCraft (`--cmd-file`) sekaligus Markdown **Naskah Bicara & Sitasi**.
+3. **Lapis 3 — Engine Render & Design System (`deckcraft-cli`):**
+   - Eksekusi batch deterministik: `deckcraft-cli run --in <template.pptx> --cmd-file <file> --save <out.pptx>`.
+   - Bila terdapat slot berstatus `needs_data`, renderer memblokir pencetakan final (`E_NEEDS_DATA_BLOCK`) kecuali `allow_placeholders=True`.
+4. **Lapis 4 — Visual QA & Accessibility Gate (Wajib):**
    - Render setiap slide ke PNG (`deckcraft-cli render <file.pptx> --all --scale 1.5 <dir_png>/`).
-   - Buka dan periksa PNG hasil render: pastikan nol teks terpotong, nol overlap, margin konsisten, dan kontras terbaca.
-   - Uji kompatibilitas lintas-aplikasi dengan `libreoffice --headless --convert-to pdf <file.pptx>` bila paparan akan didistribusikan.
+   - Periksa PNG hasil render: pastikan nol teks terpotong, nol *overlap*, margin konsisten, kontras $\ge 4{,}5:1$, dan setiap chart memiliki `alt_text`.
 
 ---
 
-## 2. Aturan Design System (Kanvas 960 × 540 pt)
+## 2. SOP Operasional Agen (6 Langkah Wajib)
 
-- **Margin aman:** `48 pt` kiri/kanan, `24–28 pt` atas, `36 pt` bawah (area konten efektif `864 × 476 pt`; footer di `y = 508 pt`).
-- **Struktur Narasi (Pyramid Principle & Action Title):**
-  - Terapkan alur *lead with the answer* (SCQA) dan **MECE** (3–4 pilar).
-  - Judul slide wajib berupa **Action Title** (kalimat deklaratif yang menyatakan *"so what?"*, ≤12 kata), bukan sekadar label topik.
-- **4 Pola Grid Layout Baku:**
-  1. **3-Column Pillar (*Rule of Three*):** 3 kartu kolom sejajar (`w ≈ 272 pt`, gutter `24 pt`) untuk pilar strategi, keputusan, atau perbandingan 3 opsi.
-  2. **Split Comparison:** 2 kolom (`w = 416 pt`, gutter `32 pt`) untuk *Siap vs Prioritas* atau *Before vs After*.
-  3. **Anchor Chart + Context Panel:** Chart utama (`w = 520–560 pt`) di kiri + panel *"so what"* (`w = 280–320 pt`) di kanan.
-  4. **Auto-Paged Table:** Tabel dengan lebar kolom eksplisit (`table.columnWidth`), font isi `10–11 pt`, dan **maksimal 6–7 baris data per slide** untuk sel multi-baris; bila melebihi batas, pecah otomatis ke slide lanjutan (`Lanjutan (2/2)`).
-- **Palet Warna Resmi (Pemerintahan / Kebijakan):**
-  - Primary Navy: `#0F2942` (sampul, header bar, judul)
-  - Accent Amber: `#D97706` / `#FBBF24` (strip aksen, sorotan prioritas)
-  - Success Emerald: `#059669` (indikator lolos/hijau)
-  - Canvas Slate: `#F8FAFC` (latar isi slide), Card White: `#FFFFFF`, Border: `#E2E8F0`
-  - Teks utama: `#1E293B`, Teks sekunder: `#475569` / `#64748B`
-- **Tipografi & Hierarki:**
-  - Judul sampul: `36–40 pt` bold; *Action-title* isi: `22–24 pt` bold; Subjudul: `12–13 pt`; Isi kartu: `12–13 pt`; Isi tabel padat: `10–11 pt`.
-- **Aturan Komponen (Berdasarkan Uji PoC v0.18.1):**
-  - **`roundRect` besar:** selalu terapkan `shape.smoothCorners={"smoothing":60,"radius":8}` agar sudut lengkung proporsional dan modern.
-  - **Tabel (`insert.table`):** selalu atur lebar kolom eksplisit dengan `table.columnWidth` agar label teks panjang tidak ter-wrap di tengah kata, serta atur ukuran font lewat `table.selectCells` + `format.size` sebelum mengisi sel.
-  - **Chart (`insert.chart`):** aktifkan `dataLabels: true` dan `gridlines: true` pada `chart.options` agar nilai langsung terbaca.
+1. **Langkah 1 — Perencanaan Alur (*Outline Planning* & HITL):** Identifikasi topik, jumlah slide, `target_audience` (`pimpinan`, `teknis`, `publik`), dan `mode` (`final` atau `demo`). Tampilkan *outline* kepada pengguna dan tunggu persetujuan kecuali diminta mode cepat.
+2. **Langkah 2 — Inspeksi Kebijakan & Katalog Template:** Baca `slide://rules/policy` dan `slide://templates/index` (via tool `read_slide_catalog_resource`), lalu muat `slide://templates/{grid_type}` hanya untuk jenis grid yang dibutuhkan. Patuhi aturan ritme visual:
+   - Dilarang memakai `template_id` identik pada dua slide berurutan (`E_TEMPLATE_REPEAT`).
+   - Jumlah slide konten `single_column` maksimal $\max(1, \lfloor 0{,}25 \times N_{\text{konten}} \rfloor)$ di luar `cover`/`section_divider`/`closing` (`E_SINGLE_COLUMN_QUOTA`).
+3. **Langkah 3 — Pencarian Aset & Protokol Fallback:** Gunakan `search_slide_assets`. Jika data tidak tersedia, dilarang mengarang angka: isi slot dengan `status: "needs_data"` dan deskripsi pada `missing`.
+4. **Langkah 4 — Verifikasi Angka & Validasi Kepadatan:** Panggil `verify_slide_numbers` untuk seluruh angka turunan (hindari kata tren kuat seperti *"akselerasi"*, *"melonjak"*, *"rekor"* tanpa bukti matematis), lengkapi `alt_text` pada chart, dan jalankan `validate_slide_density` (batas maksimal **3× retry per slide**).
+5. **Langkah 5 — Kompilasi Outline Final:** Panggil `compile_deck_outline` (batas maksimal **3× retry per dek**). Tindak lanjuti kode error (`E_TEMPLATE_REPEAT`, `E_SINGLE_COLUMN_QUOTA`, `E_SLOT_TYPE`, `E_CITATION_MISSING`, `E_PROVENANCE`, `E_DENSITY`, `E_UNVERIFIED_NUMBER`, `E_ALT_TEXT_MISSING`).
+6. **Langkah 6 — Render DeckCraft & Pelaporan Transparan:** Render ke `.pptx` dan `.png`, jalankan Visual QA Gate, lalu laporkan ringkasan slide, daftar sitasi, daftar slot `needs_data`, dan peringatan keamanan (*prompt injection defense*).
 
 ---
 
-## 3. Batasan & Storage Isolation
+## 3. Aturan Design System (Kanvas 960 × 540 pt)
 
-- **Storage isolation:** seluruh artefak keluaran (`.txt` perintah, `.pptx`, `.pdf`, `.png`) **wajib** disimpan di `storage/` (mis. `storage/reports/paparan/`).
-- **MCP Confined Roots:** server MCP `deckcraft` dikonfigurasi dengan `--automation-read-root /home/aseps/MCP/workspace` dan `--automation-write-root /home/aseps/MCP/workspace/evaluasi-uu23-2014/storage`.
+- **Margin aman:** `48 pt` kiri/kanan, `22–28 pt` atas, `36 pt` bawah (area konten efektif `864 × 476 pt`; footer sitasi di `y = 508 pt`).
+- **Palet Warna:**
+  - **Vibrant Light Theme (Dashboard Eksekutif):** Canvas `#FFFFFF` / `#F0F9FF`, Ink `#0F172A`, Muted `#475569`, Blue `#2563EB` (`#EFF6FF`), Teal `#0D9488` (`#F0FDFA`), Orange `#F97316` (`#FFF7ED`), Violet `#7C3AED` (`#F5F3FF`), Emerald `#10B981` (`#ECFDF5`).
+  - **Executive Navy (Alternatif Formal):** Primary Navy `#0F2942`, Accent Amber `#D97706`, Canvas Slate `#F8FAFC`.
+- **Aturan Komponen DeckCraft (`v0.18.1`):**
+  - **`roundRect`:** selalu diikuti `shape.smoothCorners={"smoothing":60,"radius":8}`.
+  - **Tabel (`insert.table`):** selalu atur lebar kolom eksplisit dengan `table.columnWidth` dan batasi maksimal 7 baris data per slide (*auto-pagination* dengan varian `tpl_grid_table_A_v2` dan `tpl_grid_table_B_v2`).
+  - **Chart (`insert.chart`):** selalu aktifkan `dataLabels: true` dan `gridlines: true` pada `chart.options`.
+
+---
+
+## 4. Batasan & Storage Isolation
+
+- **Storage isolation:** seluruh artefak keluaran (`paparan_payload.json`, `paparan_outline_v2.json`, `audit_verifications.json`, `naskah_paparan_v2.md`, `.txt`, `.pptx`, `.pdf`, `.png`) **wajib** disimpan di `storage/` (mis. `storage/reports/paparan/`).
 - **Dilarang `sudo`** dan dilarang mengubah `inputs/` atau data master saat menyusun paparan.

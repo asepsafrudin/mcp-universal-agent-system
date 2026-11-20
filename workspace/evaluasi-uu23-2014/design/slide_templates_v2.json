@@ -1,0 +1,502 @@
+{
+  "schema_version": "2.1",
+  "catalog_version": "2026.11.1",
+  "canvas_pt": {
+    "width": 960,
+    "height": 540
+  },
+  "templates": [
+    {
+      "template_id": "tpl_cover_executive_v2",
+      "grid_type": "cover",
+      "is_structural": true,
+      "name": "Sampul Eksekutif dengan 3 Highlight Pill",
+      "description": "Slide pembuka dengan kop instansi, judul utama, subjudul, dan 3 kartu sorotan metrik.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 6.7, "y": 20.4, "w": 87.5, "h": 29.6 },
+          "rect_pt": [64, 110, 840, 160],
+          "max_chars_estimate": 160,
+          "max_items_estimate": 2,
+          "max_lines": 4,
+          "default_font_pt": 36.0,
+          "min_font_pt": 28.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_highlight_pills",
+          "accepts": ["metric_card_group"],
+          "coordinates_pct": { "x": 6.7, "y": 58.1, "w": 85.0, "h": 18.1 },
+          "rect_pt": [64, 314, 816, 98],
+          "max_chars_estimate": 210,
+          "max_items_estimate": 3,
+          "max_lines": 4,
+          "default_font_pt": 12.0,
+          "min_font_pt": 10.5,
+          "requires_citation": false
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_section_divider_v2",
+      "grid_type": "section_divider",
+      "is_structural": true,
+      "name": "Pemisah Bab / Bagian",
+      "description": "Slide transisi antar-bagian dengan judul bab besar dan ringkasan konteks.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 8.5, "y": 35.0, "w": 83.0, "h": 30.0 },
+          "rect_pt": [82, 189, 796, 162],
+          "max_chars_estimate": 180,
+          "max_items_estimate": 2,
+          "max_lines": 4,
+          "default_font_pt": 30.0,
+          "min_font_pt": 24.0,
+          "requires_citation": false
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_closing_summary_v2",
+      "grid_type": "closing",
+      "is_structural": true,
+      "name": "Penutup & Tindak Lanjut",
+      "description": "Slide penutup berisi rangkuman tindak lanjut atau keputusan utama.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_closing_points",
+          "accepts": ["narrative_block", "process_flow"],
+          "coordinates_pct": { "x": 5.0, "y": 20.0, "w": 90.0, "h": 68.0 },
+          "rect_pt": [48, 108, 864, 368],
+          "max_chars_estimate": 550,
+          "max_items_estimate": 5,
+          "max_lines": 10,
+          "default_font_pt": 13.0,
+          "min_font_pt": 11.5,
+          "requires_citation": false
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_single_narrative_v2",
+      "grid_type": "single_column",
+      "is_structural": false,
+      "name": "Kolom Tunggal Narasi / Alur Proses",
+      "description": "Satu area konten utama untuk alur proses atau tesis kunci (dibatasi kuota <= 25% slide konten).",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_main_content",
+          "accepts": ["narrative_block", "bullet_list", "process_flow"],
+          "coordinates_pct": { "x": 5.0, "y": 20.0, "w": 90.0, "h": 68.0 },
+          "rect_pt": [48, 108, 864, 368],
+          "max_chars_estimate": 600,
+          "max_items_estimate": 5,
+          "max_lines": 10,
+          "default_font_pt": 13.0,
+          "min_font_pt": 11.5,
+          "requires_citation": true
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_two_column_a8f91c2b4e",
+      "grid_type": "two_column",
+      "is_structural": false,
+      "name": "Dua Kolom Seimbang (Narasi + Visual/Narasi)",
+      "description": "Tata letak 2 kolom simetris untuk komparasi langsung (Daerah vs Pusat, Pasal A vs Pasal B, atau Narasi vs Grafik).",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_narrative_block",
+          "accepts": ["narrative_block", "bullet_list", "metric_card_group"],
+          "coordinates_pct": { "x": 5.0, "y": 20.0, "w": 43.3, "h": 69.6 },
+          "rect_pt": [48, 108, 416, 376],
+          "max_chars_estimate": 420,
+          "max_items_estimate": 6,
+          "max_lines": 12,
+          "default_font_pt": 11.5,
+          "min_font_pt": 10.5,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_3_chart_or_visual",
+          "accepts": ["chart_dataset", "narrative_block", "metric_card_group"],
+          "coordinates_pct": { "x": 51.7, "y": 20.0, "w": 43.3, "h": 69.6 },
+          "rect_pt": [496, 108, 416, 376],
+          "max_chars_estimate": 420,
+          "max_items_estimate": 6,
+          "max_lines": 12,
+          "default_font_pt": 11.5,
+          "min_font_pt": 10.5,
+          "requires_citation": true
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_two_column_deep_dive_v2",
+      "grid_type": "two_column",
+      "is_structural": false,
+      "name": "Dua Kolom Bedah Substansi / Yuridis",
+      "description": "Varian dua kolom dengan header kartu tebal untuk bedah 2 pasal atau 2 opsi kebijakan.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_left_card",
+          "accepts": ["narrative_block", "metric_card"],
+          "coordinates_pct": { "x": 5.0, "y": 20.0, "w": 43.3, "h": 68.1 },
+          "rect_pt": [48, 108, 416, 368],
+          "max_chars_estimate": 420,
+          "max_items_estimate": 5,
+          "max_lines": 12,
+          "default_font_pt": 11.5,
+          "min_font_pt": 10.5,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_3_right_card",
+          "accepts": ["narrative_block", "metric_card"],
+          "coordinates_pct": { "x": 51.7, "y": 20.0, "w": 43.3, "h": 68.1 },
+          "rect_pt": [496, 108, 416, 368],
+          "max_chars_estimate": 420,
+          "max_items_estimate": 5,
+          "max_lines": 12,
+          "default_font_pt": 11.5,
+          "min_font_pt": 10.5,
+          "requires_citation": true
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_hybrid_kpi_chart_callout_v2",
+      "grid_type": "hybrid",
+      "is_structural": false,
+      "name": "Hibrida: Strip 4 KPI + Grafik + Panel Sorotan",
+      "description": "Strip 4 kartu KPI di bagian atas, grafik di kiri bawah, dan kartu narasi sorotan di kanan bawah.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_kpi_strip",
+          "accepts": ["metric_card_group"],
+          "coordinates_pct": { "x": 5.0, "y": 19.6, "w": 90.0, "h": 20.0 },
+          "rect_pt": [48, 106, 864, 108],
+          "max_chars_estimate": 240,
+          "max_items_estimate": 4,
+          "max_lines": 4,
+          "default_font_pt": 11.0,
+          "min_font_pt": 9.5,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_3_chart",
+          "accepts": ["chart_dataset"],
+          "coordinates_pct": { "x": 5.0, "y": 43.7, "w": 54.2, "h": 46.3 },
+          "rect_pt": [48, 236, 520, 250],
+          "max_chars_estimate": 200,
+          "max_items_estimate": 10,
+          "max_lines": 6,
+          "default_font_pt": 11.0,
+          "min_font_pt": 9.5,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_4_callout",
+          "accepts": ["narrative_block", "bullet_list"],
+          "coordinates_pct": { "x": 61.7, "y": 43.7, "w": 33.3, "h": 46.3 },
+          "rect_pt": [592, 236, 320, 250],
+          "max_chars_estimate": 280,
+          "max_items_estimate": 4,
+          "max_lines": 9,
+          "default_font_pt": 11.5,
+          "min_font_pt": 10.5,
+          "requires_citation": true
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_hybrid_chart_dual_cards_v2",
+      "grid_type": "hybrid",
+      "is_structural": false,
+      "name": "Hibrida: Grafik Utama Kiri + 2 Kartu Bertumpuk Kanan",
+      "description": "Grafik utama di sisi kiri (60% lebar) didampingi dua kartu konteks bertumpuk di sisi kanan.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_chart",
+          "accepts": ["chart_dataset"],
+          "coordinates_pct": { "x": 5.0, "y": 20.0, "w": 54.2, "h": 68.1 },
+          "rect_pt": [48, 108, 520, 368],
+          "max_chars_estimate": 220,
+          "max_items_estimate": 10,
+          "max_lines": 6,
+          "default_font_pt": 11.0,
+          "min_font_pt": 9.5,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_3_top_card",
+          "accepts": ["narrative_block", "metric_card_group"],
+          "coordinates_pct": { "x": 61.7, "y": 20.0, "w": 33.3, "h": 32.2 },
+          "rect_pt": [592, 108, 320, 174],
+          "max_chars_estimate": 220,
+          "max_items_estimate": 4,
+          "max_lines": 7,
+          "default_font_pt": 11.5,
+          "min_font_pt": 10.5,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_4_bottom_card",
+          "accepts": ["narrative_block", "metric_card_group"],
+          "coordinates_pct": { "x": 61.7, "y": 55.9, "w": 33.3, "h": 32.2 },
+          "rect_pt": [592, 302, 320, 174],
+          "max_chars_estimate": 220,
+          "max_items_estimate": 4,
+          "max_lines": 7,
+          "default_font_pt": 11.5,
+          "min_font_pt": 10.5,
+          "requires_citation": true
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_hybrid_anchor_chart_panel_v2",
+      "grid_type": "hybrid",
+      "is_structural": false,
+      "name": "Hibrida: Anchor Chart + Panel Konteks Kanan",
+      "description": "Grafik jangkar di kiri (540 pt) dengan satu panel analisis mendalam di sisi kanan (300 pt).",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_chart",
+          "accepts": ["chart_dataset"],
+          "coordinates_pct": { "x": 5.0, "y": 20.0, "w": 56.2, "h": 68.1 },
+          "rect_pt": [48, 108, 540, 368],
+          "max_chars_estimate": 220,
+          "max_items_estimate": 12,
+          "max_lines": 8,
+          "default_font_pt": 11.0,
+          "min_font_pt": 9.5,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_3_context_panel",
+          "accepts": ["narrative_block", "bullet_list"],
+          "coordinates_pct": { "x": 63.8, "y": 20.0, "w": 31.2, "h": 68.1 },
+          "rect_pt": [612, 108, 300, 368],
+          "max_chars_estimate": 340,
+          "max_items_estimate": 6,
+          "max_lines": 12,
+          "default_font_pt": 11.5,
+          "min_font_pt": 10.5,
+          "requires_citation": true
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_grid_three_pillars_v2",
+      "grid_type": "grid_matrix",
+      "is_structural": false,
+      "name": "Matriks 3 Pilar Sejajar (Rule of Three)",
+      "description": "Tiga kolom kartu sejajar (lebar 272 pt, gutter 24 pt) untuk bedah 3 pasal atau 3 pilar kebijakan.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_pillar_1",
+          "accepts": ["narrative_block", "metric_card"],
+          "coordinates_pct": { "x": 5.0, "y": 20.0, "w": 28.3, "h": 69.6 },
+          "rect_pt": [48, 108, 272, 376],
+          "max_chars_estimate": 280,
+          "max_items_estimate": 4,
+          "max_lines": 11,
+          "default_font_pt": 11.0,
+          "min_font_pt": 10.0,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_3_pillar_2",
+          "accepts": ["narrative_block", "metric_card"],
+          "coordinates_pct": { "x": 35.8, "y": 20.0, "w": 28.3, "h": 69.6 },
+          "rect_pt": [344, 108, 272, 376],
+          "max_chars_estimate": 280,
+          "max_items_estimate": 4,
+          "max_lines": 11,
+          "default_font_pt": 11.0,
+          "min_font_pt": 10.0,
+          "requires_citation": true
+        },
+        {
+          "slot_id": "slot_4_pillar_3",
+          "accepts": ["narrative_block", "metric_card"],
+          "coordinates_pct": { "x": 66.7, "y": 20.0, "w": 28.3, "h": 69.6 },
+          "rect_pt": [640, 108, 272, 376],
+          "max_chars_estimate": 280,
+          "max_items_estimate": 4,
+          "max_lines": 11,
+          "default_font_pt": 11.0,
+          "min_font_pt": 10.0,
+          "requires_citation": true
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_grid_table_A_v2",
+      "grid_type": "grid_matrix",
+      "is_structural": false,
+      "name": "Matriks Tabel Penuh (Varian A)",
+      "description": "Tabel matriks perbandingan penuh (maksimal 5 kolom x 7 baris data) dengan dukungan catatan kaki.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_table",
+          "accepts": ["comparison_table"],
+          "coordinates_pct": { "x": 5.0, "y": 18.9, "w": 90.0, "h": 69.6 },
+          "rect_pt": [48, 102, 864, 376],
+          "max_chars_estimate": 950,
+          "max_items_estimate": 7,
+          "max_lines": 14,
+          "default_font_pt": 11.0,
+          "min_font_pt": 10.0,
+          "requires_citation": true
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_grid_table_B_v2",
+      "grid_type": "grid_matrix",
+      "is_structural": false,
+      "name": "Matriks Tabel Lanjutan (Varian B)",
+      "description": "Varian kedua tabel matriks perbandingan untuk halaman lanjutan auto-pagination agar bebas E_TEMPLATE_REPEAT.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 4.1, "w": 90.0, "h": 11.9 },
+          "rect_pt": [48, 22, 864, 64],
+          "max_chars_estimate": 140,
+          "max_items_estimate": 2,
+          "max_lines": 3,
+          "default_font_pt": 20.0,
+          "min_font_pt": 18.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_table",
+          "accepts": ["comparison_table"],
+          "coordinates_pct": { "x": 5.0, "y": 18.9, "w": 90.0, "h": 69.6 },
+          "rect_pt": [48, 102, 864, 376],
+          "max_chars_estimate": 950,
+          "max_items_estimate": 7,
+          "max_lines": 14,
+          "default_font_pt": 11.0,
+          "min_font_pt": 10.0,
+          "requires_citation": true
+        }
+      ]
+    }
+  ]
+}

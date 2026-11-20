@@ -29,6 +29,11 @@ EXPECTED_OFFICE_TOOLS = {
     "lookup_taksonomi_nota_dinas",
     "query_preseden_naskah_dinas",
     "compress_pdf",
+    "read_slide_catalog_resource",
+    "search_slide_assets",
+    "validate_slide_density",
+    "verify_slide_numbers",
+    "compile_deck_outline",
 }
 
 
@@ -556,6 +561,135 @@ def test_write_docx_returns_download_url(monkeypatch):
             )
     finally:
         target.unlink(missing_ok=True)
+
+
+def test_slide_guardrail_mcp_tools():
+    """Menguji ke-5 tool MCP Slide Guardrail v2.1 melalui endpoint /tools/call di mcp-office-server."""
+    with TestClient(app) as client:
+        # 1. read_slide_catalog_resource
+        r_cat = client.post(
+            "/tools/call",
+            json={"tool": "read_slide_catalog_resource", "payload": {"uri": "slide://templates/index"}},
+        )
+        assert r_cat.status_code == 200
+        assert r_cat.json()["data"]["schema_version"] == "2.1"
+
+        # 2. search_slide_assets
+        r_search = client.post(
+            "/tools/call",
+            json={
+                "tool": "search_slide_assets",
+                "payload": {"query": "dokumen sumber kpi", "provenance": "factual"},
+            },
+        )
+        assert r_search.status_code == 200
+        assert len(r_search.json()["data"]["results"]) >= 1
+
+        # 3. verify_slide_numbers
+        r_ver = client.post(
+            "/tools/call",
+            json={
+                "tool": "verify_slide_numbers",
+                "payload": {
+                    "claims": [
+                        {
+                            "claim_id": "c_office_1",
+                            "type": "delta_points",
+                            "series": [24.5, 51.0, 78.4],
+                            "stated": "naik sekitar 26-27 poin per kuartal",
+                        }
+                    ]
+                },
+            },
+        )
+        assert r_ver.status_code == 200
+        ver_item = r_ver.json()["data"]["results"][0]
+        assert ver_item["verified"] is True
+        ver_id = ver_item["verification_id"]
+
+        # 4. validate_slide_density
+        r_dens = client.post(
+            "/tools/call",
+            json={
+                "tool": "validate_slide_density",
+                "payload": {
+                    "template_id": "tpl_two_column_a8f91c2b4e",
+                    "slot_mappings": [
+                        {
+                            "slot_id": "slot_1_slide_title",
+                            "component_type": "slide_title",
+                            "payload": {"text": "Judul Ringkas"},
+                        }
+                    ],
+                },
+            },
+        )
+        assert r_dens.status_code == 200
+        assert r_dens.json()["data"]["valid"] is True
+
+        # 5. compile_deck_outline (+ export_deckcraft_commands & export_speaker_script)
+        r_comp = client.post(
+            "/tools/call",
+            json={
+                "tool": "compile_deck_outline",
+                "payload": {
+                    "topic": "Evaluasi Triwulan III",
+                    "target_audience": "pimpinan",
+                    "mode": "final",
+                    "export_deckcraft_commands": True,
+                    "export_speaker_script": True,
+                    "slides": [
+                        {
+                            "slide_number": 1,
+                            "template_id": "tpl_two_column_a8f91c2b4e",
+                            "slots_data": [
+                                {
+                                    "slot_id": "slot_1_slide_title",
+                                    "component_type": "slide_title",
+                                    "payload": {"text": "Serapan Anggaran Melampaui Target"},
+                                },
+                                {
+                                    "slot_id": "slot_2_narrative_block",
+                                    "component_type": "narrative_block",
+                                    "provenance": "factual",
+                                    "source_citation": "Laporan Q3 Hal. 14",
+                                    "payload": {"bullets": ["Realisasi mencapai 78,4%."]},
+                                },
+                                {
+                                    "slot_id": "slot_3_chart_or_visual",
+                                    "component_type": "chart_dataset",
+                                    "provenance": "factual",
+                                    "source_citation": "Laporan Q3 Hal. 15",
+                                    "verification_ids": [ver_id],
+                                    "payload": {
+                                        "chart_type": "bar",
+                                        "value_semantics": "cumulative",
+                                        "unit": "persen",
+                                        "alt_text": "Grafik batang realisasi Q1 24,5%, Q2 51,0%, Q3 78,4%.",
+                                        "data_points": [
+                                            {"label": "Q1", "value": 24.5},
+                                            {"label": "Q2", "value": 51.0},
+                                            {"label": "Q3", "value": 78.4},
+                                        ],
+                                        "key_takeaway": "Realisasi naik sekitar 26-27 poin per kuartal.",
+                                    },
+                                },
+                            ],
+                            "speaker_notes": {
+                                "text": "Sampaikan capaian 78,4%.",
+                                "source_citation": "Laporan Q3 Hal. 14",
+                            },
+                        }
+                    ],
+                },
+            },
+        )
+        assert r_comp.status_code == 200
+        comp_data = r_comp.json()["data"]
+        assert comp_data["ok"] is True
+        assert len(comp_data["deckcraft_commands"]) > 10
+        assert "Naskah Bicara" in comp_data["speaker_script_markdown"]
+
 
 
 
