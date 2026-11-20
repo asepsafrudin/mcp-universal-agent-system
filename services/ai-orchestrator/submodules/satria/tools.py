@@ -63,42 +63,50 @@ try:
     from mcp_tools import legal_evaluate_doctrine_tool, legal_analyze_dependencies_tool
 except ImportError:
     try:
-        _mcp_tools_path = "/home/aseps/MCP/core/mcp-unified"
-        if _mcp_tools_path not in sys.path:
-            sys.path.insert(0, _mcp_tools_path)
-        from tools.legal_tools import legal_evaluate_doctrine, legal_analyze_dependencies
         from shared.tool_adapter import hybrid_tool as _lc_tool
+        from servers.legal.tools.bphn_tools import LegalEvaluateBphn6DTool
+        from servers.legal.tools.verification_tools import LegalVerifyHierarchyTool
+
+        _bphn_tool_instance = LegalEvaluateBphn6DTool()
+        _hier_tool_instance = LegalVerifyHierarchyTool()
 
         @_lc_tool
         def legal_evaluate_doctrine_tool(
             regulation_title: str, regulation_text: str, regulation_type: str = "perda"
         ) -> str:
-            """Evaluasi produk hukum (Perda/Permen/Inpres/SK) berdasarkan 6 Dimensi BPHN Kemenkumham."""
+            """Evaluasi produk hukum (Perda/Permen/Inpres/SK) berdasarkan Standar 6 Dimensi BPHN Kemenkumham."""
             loop = asyncio.new_event_loop()
             try:
-                result = loop.run_until_complete(
-                    legal_evaluate_doctrine(
-                        regulation_title=regulation_title,
-                        regulation_text=regulation_text,
-                        regulation_type=regulation_type,
-                    )
+                res = loop.run_until_complete(
+                    _bphn_tool_instance.execute({
+                        "title": regulation_title,
+                        "text": regulation_text,
+                        "naskah_text": regulation_text,
+                    })
                 )
-                return str(result) if isinstance(result, dict) else result
+                return str(res.data if res.success else res.error)
             finally:
                 loop.close()
 
         @_lc_tool
         def legal_analyze_dependencies_tool(
-            regulation_id: str = "", regulation_title: str = ""
+            regulation_id: str = "", regulation_title: str = "", text: str = ""
         ) -> str:
-            """Peta hierarki dependensi regulasi: cari peraturan dasar hukum, turunan, dan yang terdampak."""
-            result = legal_analyze_dependencies(
-                regulation_id=regulation_id, regulation_title=regulation_title
-            )
-            return str(result) if isinstance(result, dict) else result
+            """Peta hierarki dependensi regulasi dan audit kesesuaian tata urutan PUU UU 12/2011."""
+            loop = asyncio.new_event_loop()
+            try:
+                res = loop.run_until_complete(
+                    _hier_tool_instance.execute({
+                        "title": regulation_title,
+                        "text": text or regulation_title or regulation_id,
+                    })
+                )
+                return str(res.data if res.success else res.error)
+            finally:
+                loop.close()
 
     except Exception as _le:
-        print(f"[Satria/LegalTools] ⚠️ Gagal import legal tools (non-fatal): {_le}")
+        print(f"[Satria/LegalTools] ⚠️ Gagal import modular legal tools (non-fatal): {_le}")
         legal_evaluate_doctrine_tool = None
         legal_analyze_dependencies_tool = None
 
@@ -138,7 +146,9 @@ def get_satria_tools(
     document_detected = detect_document_keywords(last_user_msg)
     email_detected = detect_email_keywords(last_user_msg)
 
-    tools = [get_current_time, search_web, summarize_url, search_social_media, get_backend_status]
+    tools = [get_current_time, search_web, summarize_url, search_social_media]
+    if user_segment == "superadmin":
+        tools.append(get_backend_status)
 
     try:
         dynamic_tools = get_dynamic_mcp_tools(user_segment=user_segment)
@@ -175,10 +185,26 @@ def get_satria_tools(
             tools.append(send_email_via_mcp)
         tools.extend(get_specialist_tools(user_segment=user_segment, effective_user_id=effective_user_id))
     elif user_segment == "kantor":
-        tools.extend([
-            find_contact_by_name, get_recent_messages, get_meeting_agenda,
-            get_disposisi_status, get_daftar_surat_masuk_puu, get_daftar_surat_masuk_ula,
-        ])
+        user_unit = ""
+        functional_role = ""
+        try:
+            from rbac import get_unified_profile
+            profile = get_unified_profile(effective_user_id) if effective_user_id else None
+            if profile:
+                user_unit = (getattr(profile, "unit_code", "") or "").upper()
+                functional_role = (getattr(profile, "functional_role", "") or "").upper()
+        except Exception:
+            pass
+
+        kantor_tools = [find_contact_by_name, get_recent_messages, get_meeting_agenda, get_disposisi_status]
+        if user_unit == "ULA" or functional_role == "LOKET_ULA":
+            kantor_tools.append(get_daftar_surat_masuk_ula)
+        elif user_unit == "PUU" or "HUKUM" in functional_role:
+            kantor_tools.append(get_daftar_surat_masuk_puu)
+        else:
+            # Staf umum Ditjen Bina Bangda
+            kantor_tools.extend([get_daftar_surat_masuk_puu, get_daftar_surat_masuk_ula])
+        tools.extend(kantor_tools)
         if memory_detected:
             tools.extend([search_ltm_memory, list_durable_memory, search_whatsapp_memory])
         if keyword_detected:

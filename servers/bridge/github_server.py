@@ -8,18 +8,18 @@ Environment variables required:
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
+
+import httpx
+from fastmcp import FastMCP
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import os
-import httpx
-from fastmcp import FastMCP
-
-from shared.logging import configure_logging, get_logger
+from shared.logging import configure_logging, get_logger  # noqa: E402
 
 configure_logging()
 logger = get_logger("mcp.bridge.github")

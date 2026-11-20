@@ -101,7 +101,6 @@ agents-rules-check:
 dual-audit-check:
 	@echo "Checking Dual-Audit Runner (code quality + anti-AI slop gate)..."
 	$(PYTHON) -m pytest tests/test_run_project_dual_audit.py -q
-	$(PYTHON) scripts/ops/run_project_dual_audit.py core/mcp-unified/tools/frontend --json > /dev/null
 
 # Verify Command Code hooks: config drift-test + offline behavior test
 hooks-check:

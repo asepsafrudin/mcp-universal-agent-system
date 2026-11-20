@@ -3,9 +3,11 @@
 import importlib.util
 from pathlib import Path
 
-_SPEC = importlib.util.spec_from_file_location(
-    "dual_audit", Path(__file__).resolve().parents[1] / "scripts" / "run_project_dual_audit.py"
-)
+_script_path = Path(__file__).resolve().parents[1] / "scripts" / "ops" / "run_project_dual_audit.py"
+if not _script_path.exists():
+    _script_path = Path(__file__).resolve().parents[1] / "scripts" / "run_project_dual_audit.py"
+
+_SPEC = importlib.util.spec_from_file_location("dual_audit", _script_path)
 da = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(da)
 
@@ -90,7 +92,11 @@ def test_semantic_disabled_default(tmp_path):
 
 def test_mcp_tool_run_project_audit_terdaftar_dan_validasi():
     import asyncio
-    from tools.frontend import register_frontend_tools, run_project_audit
+    import pytest
+
+    frontend_mod = pytest.importorskip("tools.frontend", reason="tools.frontend retired with monolithic backend (F6 backlog)")
+    register_frontend_tools = frontend_mod.register_frontend_tools
+    run_project_audit = frontend_mod.run_project_audit
 
     class _DummyRegistry:
         def __init__(self):

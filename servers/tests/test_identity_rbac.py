@@ -93,13 +93,14 @@ def test_profile_ttl_cache_prevents_repeated_db_calls() -> None:
 
 
 def test_role_guidance_menu_varies_by_role(monkeypatch) -> None:
-    import sys
+    import importlib.util
     from pathlib import Path
 
-    orch_dir = str(Path(__file__).resolve().parents[2] / "services" / "ai-orchestrator")
-    if orch_dir not in sys.path:
-        sys.path.insert(0, orch_dir)
-    import rbac as orch_rbac
+    orch_file = Path(__file__).resolve().parents[2] / "services" / "ai-orchestrator" / "rbac.py"
+    spec = importlib.util.spec_from_file_location("ai_orch_rbac", orch_file)
+    assert spec is not None and spec.loader is not None
+    orch_rbac = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(orch_rbac)
 
     clear_profile_cache()
     monkeypatch.setattr(

@@ -69,10 +69,10 @@ async def test_stdio_runner_tool_listing():
     """Memverifikasi bahwa tool_registry yang ter-discover dapat dilisting via stdio handler."""
     # Reset registry dan discover tools dari memory server
     from servers.memory.main import TOOL_MODULES
-    discovered = await discover_tools(TOOL_MODULES)
+    await discover_tools(TOOL_MODULES)
     assert len(tool_registry.list_tools()) >= 5
 
     server = create_stdio_server("memory")
-    tools = await server._tool_manager.list_tools() if hasattr(server, "_tool_manager") else []
+    await server._tool_manager.list_tools() if hasattr(server, "_tool_manager") else []
     # Server memiliki registered handlers
     assert server.name == "mcp-memory-server"
