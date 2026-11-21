@@ -108,6 +108,7 @@ from submodules.satria.router import handle_satria_request
 # QUICK WIN #1: Import document intelligence pipeline
 # Mengekstrak teks PDF/DOCX/XLSX dari media_path sebelum dikirim ke MAF Orchestrator.
 from document_intelligence import enrich_message_with_document, MAX_DOC_SIZE
+from loop_guard import backend_loop_guard
 
 # TASK-055 Fase 2: helper untuk /memory/extract
 from memory_extract import extract_facts_from_history, generate_embedding_for_text
@@ -189,6 +190,17 @@ async def process_ai_task(req: ChatRequest, forced_submodule: Optional[str] = No
     This acts as the main kitchen/brain for processing requests asynchronously.
     """
     try:
+        # Loop Guard: Proteksi lapis kedua sebelum eksekusi AI berat
+        is_blocked, block_reason = backend_loop_guard.inspect(
+            platform=req.platform,
+            user_id=req.user_id,
+            message=req.message,
+            sender_id=req.sender_id,
+        )
+        if is_blocked:
+            print(f"[MAIN/BG] 🛑 [LoopGuard] Task dihentikan: {block_reason} (user_id={req.user_id}, req_id={req.request_id})")
+            return
+
         print(f"[MAIN/BG] 🚀 Starting process_ai_task for {req.platform}/{req.user_id} (req_id={req.request_id}, submodule={forced_submodule or 'auto'})")
         if req.media_path:
             async with HEAVY_MEDIA_SEMAPHORE:
@@ -346,6 +358,22 @@ async def chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
         req.request_id = str(uuid.uuid4())
         print(f"[MAIN] Generated request_id={req.request_id} untuk {req.platform}/{req.user_id}")
 
+    # Defense-in-Depth Loop Guard: Deteksi self-sender, penanda bot, dan banjir pesan di pintu masuk
+    is_blocked, block_reason = backend_loop_guard.inspect(
+        platform=req.platform,
+        user_id=req.user_id,
+        message=req.message,
+        sender_id=req.sender_id,
+    )
+    if is_blocked:
+        print(f"[{req.platform.upper()}] 🛑 [LoopGuard] Ingress ditolak: {block_reason} (request_id={req.request_id})")
+        return {
+            "status": "dropped",
+            "message": "Pesan diabaikan oleh Backend Loop Guard untuk mencegah perulangan/loop otomatis.",
+            "reason": block_reason,
+            "request_id": req.request_id
+        }
+
     # Immediate background task scheduling on event loop
     asyncio.create_task(process_ai_task(req))
     return {"status": "queued", "message": "Pesan diterima, sedang diproses di dapur AI."}
@@ -364,12 +392,33 @@ async def chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = Header(No
         req.request_id = str(uuid.uuid4())
         print(f"[MAIN/SYNC] Generated request_id={req.request_id} untuk {req.platform}/{req.user_id}")
 
+    # Defense-in-Depth Loop Guard: Cek di ingress sinkron
+    is_blocked, block_reason = backend_loop_guard.inspect(
+        platform=req.platform,
+        user_id=req.user_id,
+        message=req.message,
+        sender_id=req.sender_id,
+    )
+    if is_blocked:
+        print(f"[{req.platform.upper()}/SYNC] 🛑 [LoopGuard] Ingress sync ditolak: {block_reason} (request_id={req.request_id})")
+        return {
+            "status": "dropped",
+            "message": f"Pesan diabaikan oleh Backend Loop Guard: {block_reason}",
+            "request_id": req.request_id,
+        }
+
     response_text = await process_ai_task_sync(req)
     return {
         "status": "ok",
         "message": response_text,
         "request_id": req.request_id,
     }
+
+
+@app.get("/api/v1/loop-guard/stats")
+async def get_loop_guard_stats():
+    """Observability endpoint untuk memantau aktivitas Backend Loop Guard."""
+    return backend_loop_guard.get_stats()
 
 
 @app.post("/api/v1/satria/chat")
