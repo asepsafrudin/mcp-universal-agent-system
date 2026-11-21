@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MCP Unified Cron Job Registry",
   "description": "Official registry of cron jobs scheduled in the system to prevent overlapping tasks and track background executions.",
-  "version": "1.0",
-  "last_updated": "2026-11-13",
+  "version": "1.1",
+  "last_updated": "2026-11-21",
   "cron_jobs": [
     {
       "schedule": "0 9 * * 5",
@@ -18,6 +18,13 @@
       "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
       "log_path": "/home/aseps/MCP/logs/cron_ucapan_ulang_tahun.log",
       "description": "HasanahBot Daily Citizen & Family Birthday Greetings - Runs daily at 07:30 WIB to send warm adaptive birthday wishes to residents and their children."
+    },
+    {
+      "schedule": "0 17 * * 6",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/cron_pengingat_ronda.py",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/cron_pengingat_ronda.log",
+      "description": "HasanahBot Saturday Weekly Night Patrol (Ronda) Reminder - Runs every Saturday at 17:00 WIB to broadcast scheduled patrol team info, timing, and dispensasi guide to designated WhatsApp resident groups."
     },
     {
       "schedule": "*/5 * * * *",
