@@ -1484,203 +1484,24 @@ def sync_ghs_document() -> str:
 
 
 @tool
-def get_ghs_dues(user_id: str = "", month: str = "") -> str:
-    """[GHS/Superadmin] Mendapatkan status iuran warga GHS berdasar user_id/bulan."""
-    import json
-    import os
-    import urllib.request
-    import urllib.parse
-    from pathlib import Path
-    from datetime import datetime
-    
-    # 1. Load data lokal
-    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
-    if not path.exists():
-        return "⚠️ Data iuran GHS belum tersedia. Hubungi Superadmin untuk sinkronisasi awal."
-        
-    try:
-        with open(path, "r") as f:
-            data = json.load(f)
-        dues = data.get("dues", {})
-    except Exception as e:
-        return f"❌ Error membaca data iuran lokal: {e}"
-        
-    # Bersihkan input month
-    month_clean = month.lower().strip() if month else ""
-    
-    # Jika meminta bulan yang tidak ada di data lokal 2026-2027 (seperti juni_2026 atau periode 2025), kita query Supabase langsung!
-    if month_clean:
-        # Cek apakah bulan ada di sejarah bulanan salah satu warga lokal
-        has_local_month = False
-        if dues:
-            first_warga = next(iter(dues.values()))
-            if month_clean in first_warga.get("monthly_history", {}):
-                has_local_month = True
-                
-        if not has_local_month:
-            # Cari tahu tabel Supabase mana yang harus diquery
-            parts = month_clean.split("_")
-            if len(parts) == 2 and parts[1].isdigit():
-                year = int(parts[1])
-                # Tentukan tabel
-                # Periode 2025-2026: Juli 2025 - Juni 2026
-                # Periode 2026-2027: Juli 2026 - Juni 2027
-                if (parts[0] in ("juli", "agustus", "september", "oktober", "november", "desember") and year == 2025) or \
-                   (parts[0] in ("januari", "februari", "maret", "april", "mei", "juni") and year == 2026):
-                    table_name = "Arsip Kas 2025-2026"
-                else:
-                    table_name = f"Arsip Kas {year}-{year+1}" if parts[0] in ("juli", "agustus", "september", "oktober", "november", "desember") else f"Arsip Kas {year-1}-{year}"
-                
-                print(f"[get_ghs_dues] Querying Supabase table '{table_name}' for month '{month_clean}'...")
-                
-                # Tarik data dari Supabase
-                SUPABASE_URL = os.getenv("SUPABASE_URL")
-                SUPABASE_KEY = os.getenv("SUPABASE_SECRET_KEY")
-                if SUPABASE_URL and SUPABASE_KEY:
-                    try:
-                        url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/{urllib.parse.quote(table_name)}?select=warga,{month_clean}"
-                        req = urllib.request.Request(url, headers={'apikey': SUPABASE_KEY, 'Authorization': f'Bearer {SUPABASE_KEY}'})
-                        with urllib.request.urlopen(req) as response:
-                            sb_rows = json.loads(response.read().decode('utf-8'))
-                            
-                        # Format hasil
-                        lunas = []
-                        belum = []
-                        for r in sb_rows:
-                            w_name = r.get("warga", "")
-                            pay_val = r.get(month_clean, "")
-                            if pay_val and pay_val.strip():
-                                lunas.append(f"- {w_name}")
-                            else:
-                                belum.append(f"- {w_name}")
-                                
-                        MAX_LIST = 20
-                        res = f"💵 *Laporan Iuran GHS Periode {month_clean.upper()} (Sumber: Supabase):*\n"
-                        lunas_str = "\n".join(lunas[:MAX_LIST]) if lunas else "-"
-                        if len(lunas) > MAX_LIST:
-                            lunas_str += f"\n... (dan {len(lunas) - MAX_LIST} warga lainnya)"
-                        res += f"\n✅ *LUNAS ({len(lunas)} Warga):*\n" + lunas_str
-                        
-                        belum_str = "\n".join(belum[:MAX_LIST]) if belum else "-"
-                        if len(belum) > MAX_LIST:
-                            belum_str += f"\n... (dan {len(belum) - MAX_LIST} warga lainnya)"
-                        res += f"\n\n⚠️ *BELUM BAYAR ({len(belum)} Warga):*\n" + belum_str
-                        return res
-                    except Exception as e:
-                        return f"❌ Gagal memuat data histori dari Supabase untuk {month_clean}: {e}"
-            return f"⚠️ Periode '{month}' tidak valid atau tidak ditemukan di database."
-
-    # Pemrosesan Lokal (jika bulan ada secara lokal atau kosong)
-    clean_user = user_id.split("@")[0] if user_id else ""
-    
-    # Target month untuk summary (default bulan berjalan)
-    target_month = month_clean
-    if not target_month:
-        month_translation = {
-            "january": "januari", "february": "februari", "march": "maret", "april": "april",
-            "may": "mei", "june": "juni", "july": "juli", "august": "agustus", "september": "september",
-            "october": "oktober", "november": "november", "december": "desember"
-        }
-        eng_month = datetime.now().strftime("%B").lower()
-        year = datetime.now().strftime("%Y")
-        target_month = f"{month_translation.get(eng_month, eng_month)}_{year}"
-
-    if clean_user:
-        warga = dues.get(clean_user)
-        if not warga:
-            for k, v in dues.items():
-                if clean_user.lower() in v["name"].lower() or clean_user in k:
-                    warga = v
-                    break
-        if warga:
-            status = warga["monthly_history"].get(target_month, "")
-            status_str = "LUNAS" if status and status.strip() else "BELUM BAYAR"
-            amount = int(status.strip()) if status and status.strip().isdigit() else warga["amount"]
-            return f"💵 Status Iuran Perumahan GHS untuk {warga['name']} (Blok {warga['block']}) periode {target_month.upper()}:\n" \
-                   f"- Status: *{status_str}*\n" \
-                   f"- Jumlah: Rp {amount:,}"
-        return f"⚠️ Data iuran untuk '{user_id}' tidak ditemukan."
-        
-    res = f"💵 Ringkasan Status Iuran Perumahan GHS periode {target_month.upper()}:\n"
-    lunas = []
-    belum = []
-    for k, v in dues.items():
-        hist = v.get("monthly_history", {})
-        status = hist.get(target_month, "")
-        if status and status.strip():
-            lunas.append(f"- {v['name']} (Blok {v['block']})")
-        else:
-            belum.append(f"- {v['name']} (Blok {v['block']}) - Rp {v['amount']:,}")
-            
-    MAX_LIST = 20
-    lunas_str = "\n".join(lunas[:MAX_LIST]) if lunas else "-"
-    if len(lunas) > MAX_LIST:
-        lunas_str += f"\n... (dan {len(lunas) - MAX_LIST} warga lainnya)"
-    res += f"\n✅ *LUNAS ({len(lunas)} Warga):*\n" + lunas_str
-
-    belum_str = "\n".join(belum[:MAX_LIST]) if belum else "-"
-    if len(belum) > MAX_LIST:
-        belum_str += f"\n... (dan {len(belum) - MAX_LIST} warga lainnya)"
-    res += f"\n\n⚠️ *BELUM BAYAR ({len(belum)} Warga):*\n" + belum_str
-    return res
+def get_ghs_dues(month: str = "") -> str:
+    """Ringkasan agregat status iuran warga GHS per bulan (contoh month='juli_2026' atau '2026-07'; kosong = bulan ini). Sumber: database resmi GHS, tanpa nama warga."""
+    import ghs_data
+    return ghs_data.dues_summary(month)
 
 
 @tool
-def update_ghs_dues(phone_or_block: str, status: str, amount: int = None) -> str:
-    """
-    [Khusus Admin GHS/Superadmin] Memperbarui status pembayaran iuran warga GHS berdasarkan nomor WA, nama, atau blok.
-    Contoh status: LUNAS, BELUM BAYAR.
-    """
-    import json
-    from pathlib import Path
-    from datetime import datetime
-    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
-    if not path.exists():
-        return "❌ Error: Data GHS belum terinisialisasi. Jalankan sync terlebih dahulu."
-    try:
-        with open(path, "r") as f:
-            data = json.load(f)
-        dues = data.get("dues", {})
-        
-        target_key = None
-        phone_clean = phone_or_block.split("@")[0]
-        
-        # 1. Match by phone key
-        if phone_clean in dues:
-            target_key = phone_clean
-        else:
-            # 2. Match by block or name
-            for k, v in dues.items():
-                if phone_or_block.lower() == v["block"].lower() or phone_or_block.lower() in v["name"].lower():
-                    target_key = k
-                    break
-        
-        if not target_key:
-            return f"❌ Warga dengan identitas '{phone_or_block}' tidak ditemukan."
-            
-        # Update
-        status_upper = status.upper()
-        dues[target_key]["status"] = status_upper
-        if status_upper == "LUNAS":
-            dues[target_key]["last_paid"] = datetime.now().strftime("%Y-%m-%d")
-        else:
-            dues[target_key]["last_paid"] = None
-            
-        if amount is not None:
-            dues[target_key]["amount"] = amount
-            
-        data["dues"] = dues
-        with open(path, "w") as f:
-            json.dump(data, f, indent=2)
-            
-        warga = dues[target_key]
-        return f"✅ Berhasil memperbarui iuran GHS:\n" \
-               f"- Nama: {warga['name']} (Blok {warga['block']})\n" \
-               f"- Status Baru: *{warga['status']}*\n" \
-               f"- Tanggal Bayar: {warga['last_paid'] or '-'}\n" \
-               f"- Jumlah: Rp {warga['amount']:,}"
-    except Exception as e:
-        return f"❌ Error memperbarui iuran: {e}"
+def get_ghs_dues_detail(month: str = "", rumah: str = "") -> str:
+    """[Khusus Pengurus/Bendahara] Rincian rumah yang belum lunas pada suatu bulan, atau riwayat 12 periode satu rumah (rumah='A-2'). Sumber: database resmi GHS, tanpa nama warga."""
+    import ghs_data
+    return ghs_data.dues_detail(month, rumah)
+
+
+@tool
+def update_ghs_dues(phone_or_block: str = "", status: str = "", amount: int = None) -> str:
+    """[DINONAKTIFKAN] HasanahBot tidak berwenang mengubah data iuran/kas."""
+    return ("⛔ HasanahBot bertindak sebagai juru tulis dan tidak berwenang mengubah data iuran/kas. "
+            "Pencatatan pembayaran hanya melalui portal resmi oleh Bendahara/Pengurus.")
 
 
 @tool
@@ -1739,129 +1560,24 @@ def get_ronda_schedule() -> str:
 
 
 @tool
-def update_ghs_ronda(day: str, name_to_add: str = None, name_to_remove: str = None) -> str:
-    """
-    [Khusus Admin GHS/Superadmin] Memperbarui petugas ronda pada hari tertentu (Senin - Minggu).
-    Bisa menambahkan atau menghapus nama petugas.
-    """
-    import json
-    from pathlib import Path
-    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
-    if not path.exists():
-        return "❌ Error: Data GHS belum terinisialisasi."
-        
-    day_capitalized = day.capitalize()
-    valid_days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
-    if day_capitalized not in valid_days:
-        return f"❌ Error: Hari '{day}' tidak valid. Gunakan salah satu dari {valid_days}."
-        
-    try:
-        with open(path, "r") as f:
-            data = json.load(f)
-        ronda = data.get("ronda_schedule", {})
-        if day_capitalized not in ronda:
-            ronda[day_capitalized] = []
-            
-        current = ronda[day_capitalized]
-        actions = []
-        
-        if name_to_add:
-            if name_to_add not in current:
-                current.append(name_to_add)
-                actions.append(f"menambahkan {name_to_add}")
-            else:
-                actions.append(f"{name_to_add} sudah ada di jadwal")
-                
-        if name_to_remove:
-            if name_to_remove in current:
-                current.remove(name_to_remove)
-                actions.append(f"menghapus {name_to_remove}")
-            else:
-                actions.append(f"{name_to_remove} tidak ditemukan di jadwal")
-                
-        if not name_to_add and not name_to_remove:
-            return "⚠️ Tidak ada tindakan penambahan/penghapusan nama yang diberikan."
-            
-        ronda[day_capitalized] = current
-        data["ronda_schedule"] = ronda
-        with open(path, "w") as f:
-            json.dump(data, f, indent=2)
-            
-        return f"✅ Berhasil memperbarui jadwal ronda hari {day_capitalized}:\n" \
-               f"- Tindakan: {', '.join(actions)}\n" \
-               f"- Anggota Ronda Sekarang: {', '.join(current) if current else '(Kosong)'}"
-    except Exception as e:
-        return f"❌ Error memperbarui ronda: {e}"
+def update_ghs_ronda(*args, **kwargs) -> str:
+    """[DINONAKTIFKAN] Jadwal ronda bersumber dari database resmi GHS, bukan dari berkas mock."""
+    return ("⛔ Jadwal ronda dikelola di database resmi GHS (rotasi 4 tim). Untuk tukar/izin gunakan "
+            "`!hasanah pindah ronda ...` atau `!hasanah izin ronda ...`; perubahan kebijakan lewat portal Pengurus.")
 
 
 @tool
 def get_ghs_announcements() -> str:
-    """
-    [Khusus Peran GHS/Superadmin] Mendapatkan daftar pengumuman perumahan dan kontak darurat komplek GHS.
-    """
-    import json
-    from pathlib import Path
-    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
-    if not path.exists():
-        return "⚠️ Informasi GHS belum tersedia."
-    try:
-        with open(path, "r") as f:
-            data = json.load(f)
-        anns = data.get("announcements", [])
-        contacts = data.get("emergency_contacts", {})
-        
-        res = "📢 *PENGUMUMAN PERUMAHAN GHS:*\n"
-        if anns:
-            for idx, a in enumerate(anns[:5], 1):
-                res += f"{idx}. *[{a.get('date', '-')}] {a.get('title', 'Tanpa Judul')}*\n   {a.get('content', '')}\n"
-        else:
-            res += "- Belum ada pengumuman baru.\n"
-            
-        res += "\n🚨 *KONTAK DARURAT GHS:*\n"
-        if contacts:
-            for k, v in contacts.items():
-                res += f"- {k}: {v}\n"
-        else:
-            res += "- Belum ada kontak darurat terdaftar.\n"
-            
-        return res
-    except Exception as e:
-        return f"❌ Error membaca pengumuman GHS: {e}"
+    """Mendapatkan pengumuman resmi dan kontak darurat perumahan GHS dari database resmi GHS."""
+    import ghs_data
+    return ghs_data.announcements_text()
 
 
 @tool
 def add_ghs_announcement(title: str, content: str) -> str:
-    """
-    [Khusus Admin GHS/Superadmin] Menambahkan pengumuman komplek GHS baru yang dapat dibaca oleh warga.
-    """
-    import json
-    from pathlib import Path
-    from datetime import datetime
-    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
-    if not path.exists():
-        return "❌ Error: Data GHS belum terinisialisasi."
-    try:
-        with open(path, "r") as f:
-            data = json.load(f)
-        anns = data.get("announcements", [])
-        
-        new_ann = {
-            "date": datetime.now().strftime("%Y-%m-%d"),
-            "title": title,
-            "content": content
-        }
-        anns.insert(0, new_ann) # Taruh paling atas
-        data["announcements"] = anns
-        
-        with open(path, "w") as f:
-            json.dump(data, f, indent=2)
-            
-        return f"✅ Pengumuman GHS berhasil ditambahkan:\n" \
-               f"- Tanggal: {new_ann['date']}\n" \
-               f"- Judul: *{new_ann['title']}*\n" \
-               f"- Isi: {new_ann['content']}"
-    except Exception as e:
-        return f"❌ Error menambahkan pengumuman: {e}"
+    """[Khusus Pengurus/Bendahara/Admin] Menambahkan pengumuman resmi GHS ke database resmi GHS."""
+    import ghs_data
+    return ghs_data.add_announcement(title, content, author="HasanahBot (admin)")
 
 
 @tool

@@ -14,15 +14,15 @@ from mcp_tools import (
     get_recent_messages,
     sync_ghs_document,
     get_ghs_dues,
-    update_ghs_dues,
+    get_ghs_dues_detail,
     get_ronda_schedule,
-    update_ghs_ronda,
     get_ghs_announcements,
     add_ghs_announcement,
     sync_supabase_to_ghs,
     search_ghs_rules,
     check_cron_jobs,
 )
+import ghs_data
 from .prompts import detect_ghs_rules_keywords
 
 
@@ -37,11 +37,9 @@ def get_hasanah_tools(effective_user_id: str, sender_name: str = None, last_user
     raw_seg = USER_SEGMENTS.get(effective_user_id, "ghs")
     user_segment = raw_seg.get("segment", "ghs") if isinstance(raw_seg, dict) else raw_seg
 
-    is_ghs_admin = (
-        user_segment == "superadmin"
-        or "rt" in (sender_name or "").lower()
-        or "628999999999" in (effective_user_id or "")
-    )
+    # Admin ditentukan dari segmen server-side (rbac) ATAU peran aktif di tabel users/user_roles
+    # (admin/pengurus/bendahara). Nama profil WhatsApp & nomor hardcode TIDAK lagi dipakai.
+    is_ghs_admin = user_segment == "superadmin" or ghs_data.is_ghs_admin(effective_user_id)
 
     tools = [
         get_current_time,
@@ -57,8 +55,7 @@ def get_hasanah_tools(effective_user_id: str, sender_name: str = None, last_user
     if is_ghs_admin:
         tools.extend([
             check_cron_jobs,
-            update_ghs_dues,
-            update_ghs_ronda,
+            get_ghs_dues_detail,
             add_ghs_announcement,
             sync_supabase_to_ghs,
             sync_ghs_document,
