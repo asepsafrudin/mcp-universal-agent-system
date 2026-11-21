@@ -21,6 +21,7 @@ from mcp_tools import (
     add_ghs_announcement,
     sync_supabase_to_ghs,
     search_ghs_rules,
+    check_cron_jobs,
 )
 from .prompts import detect_ghs_rules_keywords
 
@@ -55,6 +56,7 @@ def get_hasanah_tools(effective_user_id: str, sender_name: str = None, last_user
 
     if is_ghs_admin:
         tools.extend([
+            check_cron_jobs,
             update_ghs_dues,
             update_ghs_ronda,
             add_ghs_announcement,

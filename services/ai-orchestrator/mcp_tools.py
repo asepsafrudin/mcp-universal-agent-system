@@ -1686,25 +1686,56 @@ def update_ghs_dues(phone_or_block: str, status: str, amount: int = None) -> str
 @tool
 def get_ronda_schedule() -> str:
     """
-    [Khusus Peran GHS/Superadmin] Mendapatkan jadwal ronda malam komplek GHS terbaru.
+    [Khusus Peran GHS/Superadmin] Mendapatkan jadwal resmi ronda malam komplek GHS dan petugas jaga keamanan.
+    Bersumber langsung dari sistem rotasi 4 tim mingguan dan master jadwal jaga GHS.
     """
-    import json
-    from pathlib import Path
-    path = Path("/home/aseps/MCP/storage/admin_data/ghs_info.json")
-    if not path.exists():
-        return "⚠️ Data ronda GHS belum tersedia."
+    import sys
+    import datetime
+
+    backend_path = "/home/aseps/MCP/workspace/ghs-keuangan/backend"
+    if backend_path not in sys.path:
+        sys.path.insert(0, backend_path)
+
     try:
-        with open(path, "r") as f:
-            data = json.load(f)
-        schedule = data.get("ronda_schedule", {})
+        from app.services.jadwal_service import tim_bertugas
         
-        res = "🌙 Jadwal Ronda Malam Perumahan GHS:\n"
-        for day, members in schedule.items():
-            members_str = ", ".join(members) if members else "(Tidak ada jadwal)"
-            res += f"- *{day}:* {members_str}\n"
-        return res
+        now = datetime.date.today()
+        # Hitung Sabtu terdekat (Sabtu = weekday 5)
+        days_ahead = (5 - now.weekday()) % 7
+        target_sat = now + datetime.timedelta(days=days_ahead)
+        
+        tb = tim_bertugas(target_sat)
+        tgl_sabtu_str = target_sat.strftime("%d-%m-%Y")
+
+        res_lines = [
+            "🛡️ *JADWAL KEAMANAN & RONDA MALAM GHS (Griya Hasanah Sukaasih)*",
+            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+            "👮 *Petugas Keamanan Reguler (Minggu s.d. Jumat):*",
+            "• Petugas Jaga: *Bang Wawan* (Satpam Resmi GHS)",
+            "• Jam Tugas: 22.00 – 04.30 WIB di Pos Satpam",
+            "",
+            f"🌙 *Ronda Swadaya Warga (Sabtu Malam / {tgl_sabtu_str}):*",
+            f"• Petugas Giliran: *{tb.get('nama_tim', 'Tim Ronda')}* (Warga Blok *{tb.get('blok', '-')}*)",
+            "• Jam Tugas: 22.00 – 04.30 WIB di Pos Satpam",
+            f"• Status Kebijakan: {tb.get('status', 'aktif').upper()}",
+            "",
+            "📋 *Siklus Pembagian 4 Tim Ronda Mingguan:*",
+            "• Tim 1: Blok A",
+            "• Tim 2: Blok B & Blok C",
+            "• Tim 3: Blok D",
+            "• Tim 4: Blok E",
+            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+            "💡 *Aturan Presensi & Dispensasi:*",
+            "• Presensi warga hadir: `!hadir <Blok>`",
+            "• Presensi warga alpha: `!alpha <Blok>` (Denda Rp 20.000 jika tanpa konfirmasi)",
+            "• Tukar jadwal bebas denda: `!hasanah pindah ronda <Tgl Asal> ke <Tgl Ganti> <Alasan>`",
+            "• Izin sakit bebas denda: `!hasanah izin ronda <Tgl Asal> <Alasan>`",
+            "",
+            "_Data resmi bersumber langsung dari Master Database GHS Keuangan & Pos Satpam._"
+        ]
+        return "\n".join(res_lines)
     except Exception as e:
-        return f"❌ Error membaca jadwal ronda: {e}"
+        return f"❌ Gagal membaca jadwal ronda dari database GHS: {e}"
 
 
 @tool

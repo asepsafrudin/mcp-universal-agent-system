@@ -232,8 +232,19 @@ async def hasanah_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, An
                 user_id=effective_user_id,
             )
 
+        cron_keywords = ["cron", "crontab", "tugas berkala", "tugas terjadwal", "jadwal cron", "pengingat"]
+        is_cron_query = any(kw in last_message_lower for kw in cron_keywords)
+        cron_context = ""
+        if is_cron_query:
+            from mcp_tools import check_cron_jobs
+            try:
+                cron_data = check_cron_jobs.invoke({}) if hasattr(check_cron_jobs, "invoke") else check_cron_jobs()
+                cron_context = f"\n[REAL_TIME_CRON_JOBS]\n{cron_data}\n[/REAL_TIME_CRON_JOBS]\n"
+            except Exception as e:
+                cron_context = f"\n[REAL_TIME_CRON_JOBS]\nGagal membaca status cron: {e}\n[/REAL_TIME_CRON_JOBS]\n"
+
         mem_section = f"\n{memforge_context}" if memforge_context else ""
-        sys_prompt = f"{persona}\n{group_context}\n{tool_instructions}{mem_section}"
+        sys_prompt = f"{persona}\n{group_context}\n{tool_instructions}{cron_context}{mem_section}"
 
         sys_tokens = token_manager.count_tokens(sys_prompt)
         history_budget = max(1000, 6000 - sys_tokens)
