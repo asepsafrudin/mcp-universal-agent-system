@@ -1119,6 +1119,17 @@ def get_backend_status() -> str:
     }
     for key, val in env_checks.items():
         result_parts.append(f"   {key}: {val}")
+
+    # 8. Cek Jadwal Cron
+    try:
+        from scripts.cron_registry_audit import audit_cron_jobs
+        cron_info = audit_cron_jobs()
+        total_cron = cron_info.get("total_crontab_active", 0)
+        is_comp = cron_info.get("is_compliant", False)
+        result_parts.append("")
+        result_parts.append(f"⏰ Tugas Berkala (Cron): {total_cron} aktif ({'✅ 100% Patuh' if is_comp else '⚠️ Ada tidak terdaftar'})")
+    except Exception:
+        pass
     
     return "\n".join(result_parts)
 
