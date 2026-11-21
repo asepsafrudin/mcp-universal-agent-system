@@ -1123,6 +1123,61 @@ def get_backend_status() -> str:
     return "\n".join(result_parts)
 
 
+@tool
+def check_cron_jobs() -> str:
+    """
+    Memeriksa daftar tugas berkala (cron job), status crontab aktif di sistem,
+    dan keselarasan dengan registry resmi (config/cron-registry.json).
+    """
+    try:
+        from scripts.cron_registry_audit import audit_cron_jobs
+        data = audit_cron_jobs()
+    except Exception as e:
+        import subprocess
+        try:
+            res = subprocess.run(["crontab", "-l"], capture_output=True, text=True, check=True)
+            lines = [line.strip() for line in res.stdout.splitlines() if line.strip() and not line.strip().startswith("#")]
+            return f"📋 *DAFTAR CRONTAB AKTIF SISTEM ({len(lines)} tugas):*\n" + "\n".join(f"• `{line}`" for line in lines)
+        except Exception as sub_e:
+            return f"❌ Gagal membaca crontab sistem: {e} / {sub_e}"
+
+    lines = []
+    lines.append("⏰ *STATUS & AUDIT TUGAS BERKALA (CRON JOBS)*")
+    lines.append(f"• Status Kepatuhan: {'✅ 100% Patuh (Semua terdaftar)' if data.get('is_compliant') else '⚠️ Ada tugas belum terdaftar'}")
+    lines.append(f"• Total Crontab Aktif: *{data.get('total_crontab_active', 0)} tugas*")
+    lines.append("")
+
+    reg_active = data.get("registered_and_active", [])
+    if reg_active:
+        lines.append("📋 *Tugas Terdaftar & Berjalan:*")
+        for i, job in enumerate(reg_active, start=1):
+            sched = job.get("schedule", "-")
+            desc = job.get("description", "-")
+            cmd = job.get("command", "-")
+            log = job.get("log_path", "-")
+            lines.append(f"*{i}. Jadwal: `{sched}`*")
+            lines.append(f"   • Deskripsi: {desc}")
+            lines.append(f"   • Perintah: `{cmd[:60]}...`" if len(cmd) > 60 else f"   • Perintah: `{cmd}`")
+            if log and log != "-":
+                lines.append(f"   • Log: `{log}`")
+            lines.append("")
+
+    unregistered = data.get("unregistered_active", [])
+    if unregistered:
+        lines.append("⚠️ *Tugas Aktif Tapi Tidak Terdaftar di Registry:*")
+        for u in unregistered:
+            lines.append(f"• `{u}`")
+        lines.append("")
+
+    stale = data.get("stale_registrations", [])
+    if stale:
+        lines.append("ℹ️ *Tugas Terdaftar Tapi Tidak Aktif di Crontab:*")
+        for s in stale:
+            lines.append(f"• `{s.get('schedule', '-')}`: {s.get('command', '-')}")
+
+    return "\n".join(lines).strip()
+
+
 # =============================================================================
 # TASK-053: sync_contacts Tool — on-demand trigger dari agent
 # =============================================================================

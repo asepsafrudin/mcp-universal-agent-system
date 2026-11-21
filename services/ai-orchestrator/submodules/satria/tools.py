@@ -38,6 +38,7 @@ from mcp_tools import (
     get_disposisi_status,
     get_daftar_surat_masuk_puu,
     get_daftar_surat_masuk_ula,
+    check_cron_jobs,
     manage_family_reminders,
     get_family_location,
     sync_supabase_to_ghs,
@@ -165,7 +166,7 @@ def get_satria_tools(
         if knowledge_detected:
             tools.extend([ingest_knowledge, list_knowledge_namespaces, re_embed_null_memories])
         if kantor_detected:
-            tools.extend([get_meeting_agenda, get_disposisi_status, get_daftar_surat_masuk_puu, get_daftar_surat_masuk_ula])
+            tools.extend([get_meeting_agenda, get_disposisi_status, get_daftar_surat_masuk_puu, get_daftar_surat_masuk_ula, check_cron_jobs])
         if keluarga_detected:
             tools.extend([manage_family_reminders, get_family_location])
         if keyword_detected:
@@ -197,6 +198,8 @@ def get_satria_tools(
             pass
 
         kantor_tools = [find_contact_by_name, get_recent_messages, get_meeting_agenda, get_disposisi_status]
+        if kantor_detected:
+            kantor_tools.append(check_cron_jobs)
         if user_unit == "ULA" or functional_role == "LOKET_ULA":
             kantor_tools.append(get_daftar_surat_masuk_ula)
         elif user_unit == "PUU" or "HUKUM" in functional_role:

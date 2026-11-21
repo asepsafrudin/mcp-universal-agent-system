@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check
+.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -170,6 +170,11 @@ logs:
 
 check-ports:
 	@$(PYTHON) scripts/ops/mcp_servers.py status
+
+check-cron:
+	@$(PYTHON) scripts/cron_registry_audit.py
+
+cron: check-cron
 
 generate-units:
 	@$(PYTHON) scripts/ops/generate_systemd_units.py
