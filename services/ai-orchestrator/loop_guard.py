@@ -114,6 +114,14 @@ class BackendLoopGuard:
                 return True
         return False
 
+    EXPLICIT_SELF_COMMANDS = ("!ai", "!satria", "!telaah", "!kaji")
+
+    @classmethod
+    def is_explicit_self_command(cls, text: Optional[str]) -> bool:
+        """Perintah eksplisit admin yang diketik dari nomor bot sendiri (bukan output bot)."""
+        t = (text or "").strip().lower()
+        return any(t == c or t.startswith(c + " ") for c in cls.EXPLICIT_SELF_COMMANDS)
+
     def is_system_marker_present(self, text: Optional[str]) -> Tuple[bool, Optional[str]]:
         """Mengecek apakah teks mengandung penanda pesan otomatis / bot output."""
         if not text:
@@ -170,8 +178,9 @@ class BackendLoopGuard:
         # Deteksi grup dari user_id atau flag
         in_group = is_group if is_group is not None else (user_id and user_id.endswith("@g.us"))
 
-        # 1. Self-Sender Guard
-        if self.is_bot_sender(sender_id, user_id):
+        # 1. Self-Sender Guard (perintah eksplisit admin dari nomor bot sendiri dikecualikan;
+        #    penanda sistem tetap diperiksa di langkah 2)
+        if self.is_bot_sender(sender_id, user_id) and not self.is_explicit_self_command(message):
             self.stats.total_blocked += 1
             self.stats.blocked_by_self_sender += 1
             reason = f"SELF_SENDER_BLOCKED: sender_id '{sender_id}' adalah identitas bot sendiri"
@@ -189,7 +198,7 @@ class BackendLoopGuard:
 
         # 3. Duplicate Flood Guard (Terutama di grup atau broadcast loop)
         scope_key = f"{platform}:{user_id}"
-        if self.check_duplicate_flood(scope_key, message):
+        if self.check_duplicate_flood(f"{scope_key}:{self._clean_jid_or_phone(sender_id)}", message):
             self.stats.total_blocked += 1
             self.stats.blocked_by_duplicate += 1
             reason = f"DUPLICATE_FLOOD_BLOCKED: duplikasi pesan berulang melebihi batas {self.duplicate_max_count}x per {self.duplicate_window_sec}s"

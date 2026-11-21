@@ -108,3 +108,27 @@ def test_velocity_burst_detection():
     b4, r4 = guard.inspect("whatsapp", "group_xyz@g.us", "pesan 4", "user_d")
     assert b4 is True
     assert "VELOCITY_BURST_BLOCKED" in r4
+
+
+def test_explicit_self_command_allowed_but_markers_still_blocked():
+    guard = BackendLoopGuard()
+    guard.reset_history()
+    bot = "6285217973038:9@s.whatsapp.net"
+    # Perintah eksplisit admin dari nomor bot sendiri lolos
+    blocked, _ = guard.inspect("whatsapp", "g1@g.us", "!satria cek surat masuk", bot)
+    assert blocked is False
+    # Footer/ACK/timeout dari bot sendiri tetap diblokir
+    blocked, reason = guard.inspect("whatsapp", "g1@g.us", "⏳ Sedang memproses...", bot)
+    assert blocked is True
+    # Pesan bot biasa (bukan perintah) tetap diblokir sebagai self-sender
+    blocked, reason = guard.inspect("whatsapp", "g1@g.us", "Halo semua", bot)
+    assert blocked is True and "SELF_SENDER" in reason
+
+
+def test_duplicate_window_is_per_sender():
+    guard = BackendLoopGuard(duplicate_window_sec=5.0, duplicate_max_count=2, velocity_max_count=50)
+    guard.reset_history()
+    # 5 warga berbeda mengetik perintah identik -> tidak boleh diblokir
+    for i in range(5):
+        blocked, _ = guard.inspect("whatsapp", "g2@g.us", "!hadir A", f"62812000000{i}@s.whatsapp.net")
+        assert blocked is False

@@ -184,22 +184,50 @@ async def _run_orchestrator_for_request(req: ChatRequest, forced_submodule: Opti
 HEAVY_MEDIA_SEMAPHORE = asyncio.Semaphore(3)
 
 
-async def process_ai_task(req: ChatRequest, forced_submodule: Optional[str] = None):
+async def _notify_ignored(req: ChatRequest) -> None:
+    """
+    Beri tahu gateway WhatsApp bahwa pesan sengaja TIDAK dijawab (IGNORED / diblokir guard)
+    supaya watchdog 60 detik di gateway dimatikan. Tanpa sinyal ini gateway akan mengirim
+    '⚠️ Respons AI terlalu lama' palsu ke grup. Tidak ada teks yang dikirim ke pengguna.
+    """
+    if req.platform != "whatsapp" or not req.request_id or not req.webhook_url:
+        return
+    try:
+        target_url = req.webhook_url.replace("://localhost:", "://127.0.0.1:")
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            await client.post(
+                target_url,
+                json={
+                    "user_id": req.user_id,
+                    "response": "",
+                    "status": "ignored",
+                    "request_id": req.request_id,
+                },
+                headers={"X-Webhook-Secret": _webhook_secret()},
+            )
+    except Exception as e:
+        print(f"[MAIN/BG] ⚠️ Gagal mengirim sinyal ignored ke gateway (non-fatal): {e!r}")
+
+
+async def process_ai_task(req: ChatRequest, forced_submodule: Optional[str] = None, _guard_checked: bool = False):
     """
     Background task: MAF Orchestrator
     This acts as the main kitchen/brain for processing requests asynchronously.
     """
     try:
         # Loop Guard: Proteksi lapis kedua sebelum eksekusi AI berat
-        is_blocked, block_reason = backend_loop_guard.inspect(
-            platform=req.platform,
-            user_id=req.user_id,
-            message=req.message,
-            sender_id=req.sender_id,
-        )
-        if is_blocked:
-            print(f"[MAIN/BG] 🛑 [LoopGuard] Task dihentikan: {block_reason} (user_id={req.user_id}, req_id={req.request_id})")
-            return
+        # (dilewati bila ingress /api/v1/chat sudah memeriksa agar tidak terhitung ganda)
+        if not _guard_checked:
+            is_blocked, block_reason = backend_loop_guard.inspect(
+                platform=req.platform,
+                user_id=req.user_id,
+                message=req.message,
+                sender_id=req.sender_id,
+            )
+            if is_blocked:
+                print(f"[MAIN/BG] 🛑 [LoopGuard] Task dihentikan: {block_reason} (user_id={req.user_id}, req_id={req.request_id})")
+                await _notify_ignored(req)
+                return
 
         print(f"[MAIN/BG] 🚀 Starting process_ai_task for {req.platform}/{req.user_id} (req_id={req.request_id}, submodule={forced_submodule or 'auto'})")
         if req.media_path:
@@ -209,6 +237,7 @@ async def process_ai_task(req: ChatRequest, forced_submodule: Optional[str] = No
             response_text = await _run_orchestrator_for_request(req, forced_submodule=forced_submodule)
         if response_text == "":
             print(f"[MAIN/BG] ⏭️ Skipping webhook delivery (IGNORED empty response) for {req.user_id}")
+            await _notify_ignored(req)
             return
         # Send back to Client (dengan retry)
         await _deliver_response_with_retry(req, response_text)
@@ -367,6 +396,7 @@ async def chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
     )
     if is_blocked:
         print(f"[{req.platform.upper()}] 🛑 [LoopGuard] Ingress ditolak: {block_reason} (request_id={req.request_id})")
+        asyncio.create_task(_notify_ignored(req))
         return {
             "status": "dropped",
             "message": "Pesan diabaikan oleh Backend Loop Guard untuk mencegah perulangan/loop otomatis.",
@@ -375,7 +405,7 @@ async def chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
         }
 
     # Immediate background task scheduling on event loop
-    asyncio.create_task(process_ai_task(req))
+    asyncio.create_task(process_ai_task(req, _guard_checked=True))
     return {"status": "queued", "message": "Pesan diterima, sedang diproses di dapur AI."}
 
 @app.post("/api/v1/chat/sync")
