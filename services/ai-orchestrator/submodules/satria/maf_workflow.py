@@ -247,26 +247,27 @@ async def satria_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, Any
             "berjalan", "service", "laporan sistem", "cek backend",
         ]
         if is_cron_query or any(kw in last_message for kw in status_keywords):
-            is_admin = user_segment in ["superadmin", "kantor"]
-            if not is_admin:
+            is_super = user_segment == "superadmin"
+            if not is_super:
                 try:
                     profile = get_unified_profile(effective_user_id)
-                    is_admin = profile.has_capability("admin_system") or getattr(profile, "functional_role", "") in ["SUPERADMIN", "STAF_UNIT", "PIMPINAN_UNIT"]
+                    is_super = profile.has_capability("admin_system") or getattr(profile, "functional_role", "") == "SUPERADMIN"
                 except Exception:
-                    is_admin = False
-            if is_admin:
-                if is_cron_query:
-                    print("[Satria/Agent] Pre-fetching cron jobs status...")
-                    is_status_query = True
-                    cron_data = check_cron_jobs.invoke({}) if hasattr(check_cron_jobs, "invoke") else check_cron_jobs()
-                    pre_fetched_context += f"\n[REAL_TIME_CRON_JOBS]\n{cron_data}\n[/REAL_TIME_CRON_JOBS]\n"
-                if any(kw in last_message for kw in status_keywords) and not is_cron_query:
-                    print("[Satria/Agent] Pre-fetching backend status...")
-                    is_status_query = True
-                    status_data = get_backend_status.invoke({}) if hasattr(get_backend_status, "invoke") else get_backend_status()
-                    pre_fetched_context += f"\n[REAL_TIME_BACKEND_STATUS]\n{status_data}\n[/REAL_TIME_BACKEND_STATUS]\n"
+                    is_super = False
+            can_check_cron = is_super or user_segment == "kantor"
+
+            if is_cron_query and can_check_cron:
+                print("[Satria/Agent] Pre-fetching cron jobs status...")
+                is_status_query = True
+                cron_data = check_cron_jobs.invoke({}) if hasattr(check_cron_jobs, "invoke") else check_cron_jobs()
+                pre_fetched_context += f"\n[REAL_TIME_CRON_JOBS]\n{cron_data}\n[/REAL_TIME_CRON_JOBS]\n"
+            elif not is_cron_query and is_super:
+                print("[Satria/Agent] Pre-fetching backend status...")
+                is_status_query = True
+                status_data = get_backend_status.invoke({}) if hasattr(get_backend_status, "invoke") else get_backend_status()
+                pre_fetched_context += f"\n[REAL_TIME_BACKEND_STATUS]\n{status_data}\n[/REAL_TIME_BACKEND_STATUS]\n"
             else:
-                response = "Maaf, Anda tidak memiliki akses untuk melihat informasi status sistem atau jadwal berkala backend."
+                response = "Maaf, Anda tidak memiliki akses (role: superadmin) untuk melihat informasi status sistem atau jadwal berkala backend."
                 return {"messages": [AIMessage(content=response)], "final_response": response}
 
         time_keywords = ["jam berapa", "hari apa", "tanggal berapa", "sekarang", "waktu", "date", "time"]

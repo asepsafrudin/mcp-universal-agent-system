@@ -1467,20 +1467,14 @@ def list_knowledge_namespaces() -> str:
 @tool
 def sync_ghs_document() -> str:
     """
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN.
-    Sinkronisasi berkas mentah ghs_doc.txt (Google Doc export) ke ghs_info.json menggunakan AI Parser.
+    [DIPENSIUNKAN] Parser dokumen mentah ghs_doc.txt ke ghs_info.json telah dinonaktifkan
+    agar tidak menimpa data resmi dengan hasil ekstraksi LLM.
     """
-    import subprocess
-    import sys
-    try:
-        script_path = "/home/aseps/MCP/services/ai-orchestrator/sync_ghs_doc.py"
-        res = subprocess.run([sys.executable, script_path], capture_output=True, text=True)
-        if res.returncode == 0:
-            return f"✅ Sync GHS Document sukses:\n{res.stdout}"
-        else:
-            return f"❌ Sync GHS Document gagal (exit code {res.returncode}):\n{res.stderr}"
-    except Exception as e:
-        return f"❌ Error executing sync script: {e}"
+    return (
+        "⛔ Perkakas `sync_ghs_document` (parser LLM `ghs_doc.txt` → `ghs_info.json`) telah dipensiunkan "
+        "untuk mencegah halusinasi data. Seluruh data iuran, jadwal ronda, dan pengumuman GHS "
+        "kini dibaca langsung dari database resmi `ghs_keuangan.db`."
+    )
 
 
 @tool
@@ -1949,20 +1943,12 @@ def re_embed_null_memories(namespace: str = "") -> str:
 @tool
 def sync_supabase_to_ghs() -> str:
     """
-    HANYA BOLEH DIJALANKAN ATAS PERINTAH SUPERADMIN ATAU ADMIN GHS.
-    Sinkronisasi seluruh data warga dan iuran bulanan dari Supabase Cloud DB ke lokal (ghs_info.json & PostgreSQL member_profiles).
+    [Khusus Pengurus/Admin GHS/Superadmin] Menyinkronkan profil warga, blok rumah, dan peran pengurus
+    dari database kanonik `ghs_keuangan.db` ke tabel RBAC PostgreSQL (`public.member_profiles`).
+    Tidak lagi membaca tabel Supabase usang maupun menulis ke `ghs_info.json`.
     """
-    import subprocess
-    import sys
-    try:
-        script_path = "/home/aseps/MCP/services/ai-orchestrator/sync_supabase_to_ghs.py"
-        res = subprocess.run([sys.executable, script_path], capture_output=True, text=True)
-        if res.returncode == 0:
-            return f"✅ Sinkronisasi Supabase sukses:\n{res.stdout}"
-        else:
-            return f"❌ Sinkronisasi Supabase gagal (exit code {res.returncode}):\n{res.stderr}"
-    except Exception as e:
-        return f"❌ Error executing Supabase sync script: {e}"
+    import ghs_data
+    return ghs_data.sync_ghs_profiles_to_rbac(dry_run=False)
 
 # =============================================================================
 # PHASE 1 (Roadmap Modernisasi): HYBRID SQL + RAG TOOL

@@ -270,3 +270,198 @@ def add_announcement(title: str, content: str, author: str = "HasanahBot") -> st
                 f"- Judul: *{title}*\n- Isi: {content}")
     except Exception as e:
         return f"❌ Gagal menyimpan pengumuman: {e}"
+
+
+# ---------------------------------------------------------------- sinkronisasi profil warga -> RBAC
+
+def collect_canonical_ghs_profiles() -> List[Dict[str, object]]:
+    """
+    Mengumpulkan daftar profil warga & pengurus ber-nomor HP valid dari database kanonik ghs_keuangan.db.
+    Menggabungkan tabel `warga` dan `users` beserta blok rumah dan peran aktif (`user_roles`).
+    """
+    profiles: Dict[str, Dict[str, object]] = {}
+    with _ro() as db:
+        # 1. Dari tabel warga
+        for r in db.execute(
+            "SELECT nama, no_hp, blok, blok_huruf, blok_nomor FROM warga WHERE no_hp IS NOT NULL AND TRIM(no_hp) != ''"
+        ).fetchall():
+            phone = clean_phone(r["no_hp"])
+            if not phone or not phone.isdigit():
+                continue
+            blok = (r["blok"] or "").strip()
+            if not blok and r["blok_huruf"]:
+                blok = f"{r['blok_huruf']}-{r['blok_nomor']}" if r["blok_nomor"] else str(r["blok_huruf"])
+            profiles[phone] = {
+                "phone": phone,
+                "whatsapp_id": f"{phone}@s.whatsapp.net",
+                "name": (r["nama"] or "Warga GHS").strip(),
+                "block": blok,
+                "roles": ["warga"],
+            }
+
+        # 2. Dari tabel users + user_roles + user_rumah
+        user_rows = db.execute(
+            """
+            SELECT u.id, u.no_hp, u.nama_lengkap, COALESCE(u.status_akun, 'aktif') AS status_akun
+            FROM users u
+            WHERE u.no_hp IS NOT NULL AND TRIM(u.no_hp) != ''
+            """
+        ).fetchall()
+        for u in user_rows:
+            phone = clean_phone(u["no_hp"])
+            if not phone or not phone.isdigit():
+                continue
+            role_rows = db.execute(
+                """
+                SELECT LOWER(r.name) AS role_name
+                FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                WHERE ur.user_id = ?
+                  AND (ur.berlaku_mulai IS NULL OR ur.berlaku_mulai <= datetime('now'))
+                  AND (ur.berlaku_sampai IS NULL OR ur.berlaku_sampai > datetime('now'))
+                """,
+                (u["id"],),
+            ).fetchall()
+            rumah_rows = db.execute(
+                """
+                SELECT ru.blok_huruf, ru.blok_nomor, ru.nomor_rumah
+                FROM user_rumah urh JOIN rumah_unit ru ON ru.id = urh.rumah_unit_id
+                WHERE urh.user_id = ?
+                ORDER BY urh.is_primary_billing DESC, urh.id ASC LIMIT 1
+                """,
+                (u["id"],),
+            ).fetchall()
+            roles = sorted({rr["role_name"] for rr in role_rows if rr["role_name"]})
+            blok = ""
+            if rumah_rows:
+                rr = rumah_rows[0]
+                blok = (rr["nomor_rumah"] or f"{rr['blok_huruf']}-{rr['blok_nomor']}").strip()
+
+            entry = profiles.get(phone)
+            if entry:
+                if u["nama_lengkap"] and entry["name"] in ("", "Warga GHS", "KOSONG"):
+                    entry["name"] = u["nama_lengkap"].strip()
+                if blok and not entry["block"]:
+                    entry["block"] = blok
+                merged_roles = sorted(set(entry.get("roles", [])) | set(roles))
+                entry["roles"] = merged_roles or ["warga"]
+            else:
+                profiles[phone] = {
+                    "phone": phone,
+                    "whatsapp_id": f"{phone}@s.whatsapp.net",
+                    "name": (u["nama_lengkap"] or "Warga GHS").strip(),
+                    "block": blok,
+                    "roles": roles or ["warga"],
+                }
+
+    return list(profiles.values())
+
+
+def _load_pg_dsn() -> Optional[str]:
+    dsn = os.getenv("DATABASE_URL")
+    if dsn:
+        return dsn
+    for env_path in ("/home/aseps/MCP/config/env/.env.core", "/home/aseps/MCP/config/env/.env.ai"):
+        if os.path.exists(env_path):
+            try:
+                with open(env_path, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line.startswith("DATABASE_URL="):
+                            return line.split("=", 1)[1].strip().strip("\"'")
+            except Exception:
+                pass
+    return None
+
+
+def sync_ghs_profiles_to_rbac(dry_run: bool = False) -> str:
+    """
+    Sinkronisasi satu arah profil warga & pengurus dari database kanonik `ghs_keuangan.db`
+    ke tabel PostgreSQL `public.member_profiles` (RBAC AI Orchestrator).
+    - TIDAK menulis atau menyentuh `ghs_info.json`.
+    - TIDAK mengambil data iuran Rp 150.000 usang dari Supabase.
+    - TIDAK menimpa segmen `superadmin` atau `kantor` yang sudah ada.
+    """
+    try:
+        items = collect_canonical_ghs_profiles()
+    except Exception as e:
+        return f"❌ Gagal membaca profil dari database kanonik GHS: {e}"
+
+    if not items:
+        return "⚠️ Tidak ada profil warga/pengurus ber-nomor HP di database GHS."
+
+    if dry_run:
+        admin_cnt = sum(1 for it in items if set(it["roles"]) & ADMIN_ROLES)
+        return (
+            f"🔍 *Dry-Run Sinkronisasi Profil GHS (Database Kanonik -> RBAC):*\n"
+            f"• Total profil ber-nomor HP: {len(items)}\n"
+            f"• Pengurus/Bendahara/Admin: {admin_cnt}\n"
+            f"• Tidak ada penulisan ke database atau berkas JSON."
+        )
+
+    dsn = _load_pg_dsn()
+    if not dsn:
+        return "❌ DATABASE_URL PostgreSQL tidak ditemukan di environment."
+
+    inserted = 0
+    updated = 0
+    preserved_privileged = 0
+    try:
+        import psycopg
+        with psycopg.connect(dsn) as conn:
+            with conn.cursor() as cur:
+                for it in items:
+                    wa_id = str(it["whatsapp_id"])
+                    meta_patch = json.dumps({"block": it["block"], "ghs_roles": it["roles"]})
+                    cur.execute(
+                        "SELECT segment FROM public.member_profiles WHERE whatsapp_id = %s",
+                        (wa_id,),
+                    )
+                    existing = cur.fetchone()
+                    if not existing:
+                        cur.execute(
+                            """
+                            INSERT INTO public.member_profiles
+                                (whatsapp_id, name, role, segment, source, phone, metadata, updated_at, last_synced_at)
+                            VALUES
+                                (%s, %s, %s, 'ghs', 'ghs_keuangan_db', %s, %s::jsonb, NOW(), NOW())
+                            """,
+                            (wa_id, it["name"], ",".join(it["roles"]), it["phone"], meta_patch),
+                        )
+                        inserted += 1
+                    else:
+                        cur_seg = (existing[0] or "").strip().lower()
+                        # Jangan timpa segmen superadmin/kantor/keluarga/legal_reviewer
+                        preserve = cur_seg in ("superadmin", "kantor", "keluarga", "legal_reviewer")
+                        new_seg = existing[0] if preserve else "ghs"
+                        if preserve:
+                            preserved_privileged += 1
+                        cur.execute(
+                            """
+                            UPDATE public.member_profiles
+                            SET metadata = COALESCE(metadata, '{}'::jsonb) || %s::jsonb,
+                                segment = %s,
+                                phone = COALESCE(NULLIF(phone, ''), %s),
+                                last_synced_at = NOW(),
+                                updated_at = NOW()
+                            WHERE whatsapp_id = %s
+                            """,
+                            (meta_patch, new_seg, it["phone"], wa_id),
+                        )
+                        updated += 1
+            conn.commit()
+    except Exception as e:
+        return f"❌ Gagal menyinkronkan ke PostgreSQL member_profiles: {e}"
+
+    try:
+        import rbac
+        rbac.reload_rbac_data()
+    except Exception:
+        pass
+
+    return (
+        f"✅ *Sinkronisasi Profil GHS Kanonik Selesai* (`ghs_keuangan.db` → `member_profiles`):\n"
+        f"• Total profil diproses: {len(items)}\n"
+        f"• Profil baru ditambahkan: {inserted}\n"
+        f"• Profil diperbarui: {updated} (segmen khusus dipertahankan: {preserved_privileged})\n"
+        f"• Berkas usang `ghs_info.json` tidak lagi digunakan."
+    )

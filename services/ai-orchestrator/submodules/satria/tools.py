@@ -27,11 +27,9 @@ from mcp_tools import (
     ingest_knowledge,
     list_knowledge_namespaces,
     re_embed_null_memories,
-    sync_ghs_document,
     get_ghs_dues,
-    update_ghs_dues,
+    get_ghs_dues_detail,
     get_ronda_schedule,
-    update_ghs_ronda,
     get_ghs_announcements,
     add_ghs_announcement,
     get_meeting_agenda,
@@ -177,7 +175,7 @@ def get_satria_tools(
                 tools.append(legal_analyze_dependencies_tool)
         if ghs_rules_detected:
             tools.extend([
-                sync_ghs_document, get_ghs_dues, update_ghs_dues, get_ronda_schedule, update_ghs_ronda,
+                get_ghs_dues, get_ghs_dues_detail, get_ronda_schedule,
                 get_ghs_announcements, add_ghs_announcement, sync_supabase_to_ghs, search_ghs_rules,
             ])
         if document_detected:

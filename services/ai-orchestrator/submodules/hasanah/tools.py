@@ -12,7 +12,6 @@ from mcp_tools import (
     summarize_url,
     get_group_members,
     get_recent_messages,
-    sync_ghs_document,
     get_ghs_dues,
     get_ghs_dues_detail,
     get_ronda_schedule,
@@ -58,7 +57,6 @@ def get_hasanah_tools(effective_user_id: str, sender_name: str = None, last_user
             get_ghs_dues_detail,
             add_ghs_announcement,
             sync_supabase_to_ghs,
-            sync_ghs_document,
         ])
 
     if detect_ghs_rules_keywords(last_user_msg) or is_ghs_admin:
