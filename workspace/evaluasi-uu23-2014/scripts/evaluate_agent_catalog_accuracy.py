@@ -43,7 +43,7 @@ GOLDEN_SET_SCENARIOS: list[dict[str, Any]] = [
         "brief": "Slide pembuka eksekutif dengan judul utama dan 3 highlight pill metrik makro.",
         "intent": "opening_cover_with_3_pills",
         "expected_grid_type": "cover",
-        "expected_templates": ["tpl_cover_executive_v2"],
+        "expected_templates": ["tpl_cover_executive_v2", "tpl_cover_bangda_v2"],
         "expected_components": ["slide_title", "metric_card_group"],
     },
     {

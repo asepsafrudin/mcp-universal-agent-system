@@ -18,7 +18,7 @@ import logging
 import os
 import pathlib
 import sqlite3
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
 from servers.office.tools.reference_lookup_tools import _search_klasifikasi_sync

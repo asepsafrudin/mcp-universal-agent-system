@@ -63,6 +63,24 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
                 "enum": ["create", "search", "update_status"],
                 "default": "search",
             },
+            "scope": {
+                "type": "string",
+                "enum": ["privat", "internal_kedinasan", "semua"],
+                "default": "privat",
+                "description": (
+                    "Lingkup pencarian ('privat', 'internal_kedinasan', 'semua'). "
+                    "Akses kedinasan hanya diizinkan untuk Administrator."
+                ),
+            },
+            "target_user_id": {
+                "type": "string",
+                "description": "ID pengguna target untuk audit korespondensi privat (khusus Administrator).",
+            },
+            "all_users": {
+                "type": "boolean",
+                "default": False,
+                "description": "Cari korespondensi lintas seluruh pengguna privat dalam tenant (khusus Administrator).",
+            },
             "query": {"type": "string", "default": ""},
             "nomor_surat": {"type": "string"},
             "perihal": {"type": "string"},
@@ -107,14 +125,30 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         "properties": {
             "text": {
                 "type": "string",
-                "description": "Naskah rancangan peraturan, pasal, atau kasus hukum.",
+                "description": (
+                    "Naskah rancangan peraturan, pasal, kasus hukum, atau isi 'latest' / 'verified' "
+                    "untuk otomatis mengambil naskah terverifikasi terakhir dari folder upload Anda."
+                ),
             },
             "track": {
                 "type": "string",
-                "enum": ["auto", "track_a", "track_b"],
+                "enum": ["auto", "track_a", "track_b", "bphn_6d"],
                 "default": "auto",
+                "description": (
+                    "Jalur analisis: 'bphn_6d' (Standar Baku 6 Dimensi BPHN No. PHN-HN.01.03-07), "
+                    "'track_a' (Harmonisasi & Batang Tubuh PUU), 'track_b' (Pendapat Hukum IRAC), atau 'auto'."
+                ),
             },
             "jenis_peraturan": {"type": "string", "default": "PERDA"},
+            "title": {
+                "type": "string",
+                "description": "Judul regulasi atau perihal naskah untuk evaluasi BPHN.",
+                "default": "Evaluasi Naskah Regulasi",
+            },
+            "context_notes": {
+                "type": "string",
+                "description": "Catatan isu krusial atau konteks tambahan.",
+            },
         },
         "required": ["text"],
     },

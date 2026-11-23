@@ -59,7 +59,10 @@
   .toc-node.toc-hide{display:none !important}
   .toc-node.toc-match > .toc-row a{background:#fff8e6;color:#8a5a00;font-weight:600}
   main#doc{flex:1;min-width:0;padding:22px 26px 120px;max-width:1500px}
-  main#doc h2{font-size:19px;color:var(--brand);border-bottom:2px solid var(--brand-soft);padding-bottom:6px;margin-top:36px}
+  main#doc h2{font-size:19px;color:var(--brand);border-bottom:2px solid var(--brand-soft);padding-bottom:6px;margin-top:36px;scroll-margin-top:68px}
+  main#doc h3{scroll-margin-top:68px}
+  main#doc h4{scroll-margin-top:68px}
+  .bt-summary-card{scroll-margin-top:68px}
   main#doc h2:first-child{margin-top:6px}
   main#doc h3{font-size:16px;color:var(--brand);margin-top:26px}
   main#doc h4{font-size:14px;margin-top:22px;background:var(--brand-soft);padding:7px 10px;border-radius:6px;color:var(--brand)}
@@ -170,6 +173,47 @@
        padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;
        align-items:center;gap:6px;white-space:nowrap;transition:all .15s ease;box-shadow:0 1px 4px rgba(27,73,101,.18)}
   .peta-top-btn:hover{background:#12354a;border-color:#12354a}
+  /* =========================================================================
+     Kontrol Persandingan Norma Batang Tubuh (Hidden by Default)
+     ========================================================================= */
+  .bt-summary-card{background:var(--panel);border:1.5px solid #d2dbe5;border-left:5px solid var(--brand);
+       border-radius:9px;padding:14px 18px;margin:22px 0 26px;box-shadow:0 2px 8px rgba(27,73,101,.06)}
+  .bt-summary-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .bt-summary-title{display:flex;align-items:center;gap:12px}
+  .bt-badge{background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:11px;
+       padding:4px 9px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em}
+  .bt-title-text{margin:0;font-size:15px;font-weight:700;color:var(--brand)}
+  .bt-subtitle-meta{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+  .btn-bt-toggle{background:var(--brand);color:#ffffff;border:1px solid var(--brand);border-radius:7px;
+       padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;
+       align-items:center;gap:7px;transition:all .15s ease;box-shadow:0 1px 4px rgba(27,73,101,.15)}
+  .btn-bt-toggle:hover{background:#12354a;border-color:#12354a;transform:translateY(-1px)}
+  .btn-bt-toggle.is-active{background:#5b6472;border-color:#5b6472}
+  .bt-summary-desc{font-size:12.5px;color:#495057;margin-top:10px;line-height:1.55;
+       border-top:1px dashed var(--line);padding-top:10px}
+  .bt-top-btn{background:var(--panel);color:var(--brand);border:1px solid var(--brand);border-radius:7px;
+       padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;
+       align-items:center;gap:6px;white-space:nowrap;transition:all .15s ease}
+  .bt-top-btn:hover{background:var(--brand-soft)}
+  .bt-top-btn.is-active{background:var(--brand);color:#fff}
+  .section-bt-wrap[hidden]{display:none !important}
+  /* Tombol Kembali ke Landing Page */
+  .btn-back-landing{
+    background:#0f2d3f;color:#fff !important;text-decoration:none !important;
+    font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    transition:all .15s ease;box-shadow:0 1px 4px rgba(0,0,0,.2);border:1px solid #081923;
+  }
+  .btn-back-landing:hover{background:#000;transform:translateY(-1px);color:#fff !important}
+  .toc-home-bar{margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+  .toc-home-link{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--brand-soft);color:var(--brand) !important;
+    text-decoration:none !important;font-size:11.5px;font-weight:700;
+    padding:6px 10px;border-radius:6px;border:1px solid #cfdbe6;
+    transition:all .15s ease;text-align:center;
+  }
+  .toc-home-link:hover{background:var(--brand);color:#fff !important}
   /* Panel Peta Sebaran & Navigasi Klaster 32 Urusan */
   .urusan-matrix-panel{background:var(--panel);border:2px solid var(--brand-soft);border-radius:10px;
        padding:14px 16px;margin:14px 0 22px;box-shadow:0 2px 10px rgba(27,73,101,.05)}
@@ -294,9 +338,11 @@
 </head>
 <body>
 <header class="topbar">
+  <a href="/" class="btn-back-landing" title="Kembali ke Landing Page (Pemetaan Komprehensif)">⇦ Beranda Landing Page</a>
   <h1>Naskah Persandingan Materi Muatan UU No. 23 Tahun 2014 dan Harmonisasi Norma</h1>
-  <span class="meta">4810 baris sumber · 519 baris tabel · dibuat 2026-11-10 15:34</span>
+  <span class="meta">4810 baris sumber · 519 baris tabel · dibuat 2026-11-20 15:31</span>
   <span class="grow"></span>
+  <button type="button" id="btn-topbar-bt" class="bt-top-btn" title="Buka/Tutup Persandingan Norma Batang Tubuh (157 Butir Usulan)">📜 Batang Tubuh: Sembunyi</button>
   <button type="button" id="btn-open-peta" class="peta-top-btn" title="Buka Peta Sebaran &amp; Navigasi Klaster 32 Urusan Konkuren">🗺️ Peta 32 Urusan</button>
   <label class="search">
     <input id="q" type="search" placeholder="Cari pasal / sub-urusan / instansi / kata kunci…">
@@ -306,6 +352,9 @@
 <div class="layout">
   <nav id="toc" aria-label="Daftar Isi Naskah">
     <div class="toc-toolbar">
+      <div class="toc-home-bar">
+        <a href="/" class="toc-home-link" title="Kembali ke Landing Page Utama (Pemetaan Komprehensif)">⇦ Beranda Landing Page</a>
+      </div>
       <div class="toc-top-row">
         <span class="toc-title">Navigasi Naskah</span>
         <div class="toc-actions">
@@ -352,9 +401,9 @@
 </div>
   </div>
 </div>
-<div class="toc-node toc-branch lvl2 expanded" data-id="bagian-i-persandingan-norma-batang-tubuh">
+<div class="toc-node toc-branch lvl2 collapsed" data-id="bagian-i-persandingan-norma-batang-tubuh">
   <div class="toc-row">
-    <button type="button" class="toc-toggle" aria-expanded="true" title="Buka/tutup sub-bagian">
+    <button type="button" class="toc-toggle" aria-expanded="false" title="Buka/tutup sub-bagian">
       <span class="toc-arrow">▾</span>
     </button>
     <a class="lvl2" href="#bagian-i-persandingan-norma-batang-tubuh" title="📜 BAGIAN I — PERSANDINGAN NORMA BATANG TUBUH">📜 BAGIAN I — PERSANDINGAN NORMA BATANG TUBUH</a>
@@ -1379,6 +1428,25 @@
 </tbody>
 </table></div>
 <hr />
+
+<div id="bt-toggle-banner" class="bt-summary-card">
+  <div class="bt-summary-header">
+    <div class="bt-summary-title">
+      <span class="bt-badge">📜 Bagian I</span>
+      <div>
+        <h3 class="bt-title-text">Persandingan Norma Batang Tubuh UU 23/2014</h3>
+        <span class="bt-subtitle-meta">157 Butir Usulan · Bab I s.d. Bab XXVII · Status: <strong id="bt-status-label">Tersembunyi secara Default</strong></span>
+      </div>
+    </div>
+    <button type="button" id="btn-toggle-batang-tubuh" class="btn-bt-toggle" aria-expanded="false" title="Buka/tutup naskah Persandingan Batang Tubuh">
+      <span class="btn-bt-icon">👁️</span> <span id="btn-bt-text">Tampilkan Batang Tubuh (157 Butir)</span>
+    </button>
+  </div>
+  <div class="bt-summary-desc">
+    Naskah Bagian I memuat 157 butir usulan materi Batang Tubuh (Bab I s.d. Bab XXVII). Bagian ini <em>disembunyikan secara bawaan (hidden by default)</em> agar penelaahan langsung berfokus pada <strong>Bagian II &amp; Klaster 32 Urusan Pemerintahan Konkuren</strong>. Klik tombol di atas untuk membuka naskah secara lengkap.
+  </div>
+</div>
+<div id="section-batang-tubuh" class="section-bt-wrap" hidden>
 <h2 id="bagian-i-persandingan-norma-batang-tubuh"><a id='bagian-i'></a>📜 BAGIAN I — PERSANDINGAN NORMA BATANG TUBUH</h2>
 <blockquote>
 <p><strong>157 butir.</strong> Hanya rumusan normatif yang lolos gate; tanpa teks rekomendasi, tanpa fallback kewenangan, dan tanpa label rekomendasi.</p>
@@ -2967,6 +3035,8 @@ Bagian I dikhususkan semata-mata untuk memuat usulan perubahan yang telah memenu
 </tr>
 </tbody>
 </table></div>
+
+</div><!-- /#section-batang-tubuh -->
 <hr />
 <h2 id="bagian-ii-persandingan-pembagian-urusan-pemerintahan-32-urusan-konkuren"><a id='bagian-ii'></a>📑 BAGIAN II — PERSANDINGAN PEMBAGIAN URUSAN PEMERINTAHAN (32 URUSAN KONKUREN)</h2>
 <blockquote>
@@ -2988,7 +3058,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 <thead><tr>
 <th scope="col">Kode</th>
 <th scope="col">Nama Urusan Pemerintahan</th>
-<th scope="col" title="Bagian II — Persandingan Norma Redline Lampiran">Bag. II<br><small>Redline</small></th>
+<th scope="col" title="Bagian II — Persandingan Sanding Norma Lampiran">Bag. II<br><small>Sanding Norma</small></th>
 <th scope="col" title="Bagian K1 — Kajian Naratif &amp; Pertimbangan Akademik">Bag. K1<br><small>Akademik</small></th>
 <th scope="col" title="Bagian K2 — Inventarisasi Masalah &amp; Kewenangan Parsial">Bag. K2<br><small>Masalah</small></th>
 <th scope="col" title="Bagian K3 — Harmonisasi Regulasi Sektoral">Bag. K3<br><small>Harmonisasi</small></th>
@@ -3338,7 +3408,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 <hr />
 <h3 id="klaster-1-urusan-pemerintahan-wajib-pelayanan-dasar">🏛️ KLASTER 1: URUSAN PEMERINTAHAN WAJIB PELAYANAN DASAR</h3>
 <h4 id="huruf-a-urusan-pemerintahan-bidang-pendidikan-8-butir-usulan"><a id='huruf-a'></a>Huruf A. Urusan Pemerintahan Bidang Pendidikan <code>(8 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="A"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan A (13 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>8</b></span><a href="#k1-huruf-a" class="ux-pill ux-k1" data-focus-urusan="A" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="A" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="A" data-urusan-nama="Pendidikan">🗂️ Kumpulkan Semua Materi Pendidikan (13 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="A"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan A (13 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>8</b></span><a href="#k1-huruf-a" class="ux-pill ux-k1" data-focus-urusan="A" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="A" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="A" data-urusan-nama="Pendidikan">🗂️ Kumpulkan Semua Materi Pendidikan (13 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -3419,7 +3489,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-b-urusan-pemerintahan-bidang-kesehatan-4-butir-usulan"><a id='huruf-b'></a>Huruf B. Urusan Pemerintahan Bidang Kesehatan <code>(4 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="B"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan B (19 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>4</b></span><a href="#k1-huruf-b" class="ux-pill ux-k1" data-focus-urusan="B" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k3-huruf-b" class="ux-pill ux-k3" data-focus-urusan="B" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="B" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>5</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="B" data-urusan-nama="Kesehatan">🗂️ Kumpulkan Semua Materi Kesehatan (19 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="B"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan B (19 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>4</b></span><a href="#k1-huruf-b" class="ux-pill ux-k1" data-focus-urusan="B" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k3-huruf-b" class="ux-pill ux-k3" data-focus-urusan="B" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="B" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>5</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="B" data-urusan-nama="Kesehatan">🗂️ Kumpulkan Semua Materi Kesehatan (19 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -3468,7 +3538,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-c-urusan-pemerintahan-bidang-pekerjaan-umum-dan-penataan-ruang-2-butir-usulan"><a id='huruf-c'></a>Huruf C. Urusan Pemerintahan Bidang Pekerjaan Umum dan Penataan Ruang <code>(2 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="C"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan C (8 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>2</b></span><a href="#k1-huruf-c" class="ux-pill ux-k1" data-focus-urusan="C" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#k2-huruf-c" class="ux-pill ux-k2" data-focus-urusan="C" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="C" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="C" data-urusan-nama="Pekerjaan Umum dan Penataan Ruang">🗂️ Kumpulkan Semua Materi Pekerjaan Umum dan Penataan Ruang (8 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="C"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan C (8 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>2</b></span><a href="#k1-huruf-c" class="ux-pill ux-k1" data-focus-urusan="C" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#k2-huruf-c" class="ux-pill ux-k2" data-focus-urusan="C" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="C" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="C" data-urusan-nama="Pekerjaan Umum dan Penataan Ruang">🗂️ Kumpulkan Semua Materi Pekerjaan Umum dan Penataan Ruang (8 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -3501,7 +3571,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-d-urusan-pemerintahan-bidang-perumahan-rakyat-dan-kawasan-permukiman-17-butir-usulan"><a id='huruf-d'></a>Huruf D. Urusan Pemerintahan Bidang Perumahan Rakyat dan Kawasan Permukiman <code>(17 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="D"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan D (30 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>17</b></span><a href="#k1-huruf-d" class="ux-pill ux-k1" data-focus-urusan="D" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k2-huruf-d" class="ux-pill ux-k2" data-focus-urusan="D" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>5</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="D" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="D" data-urusan-nama="Perumahan Rakyat dan Kawasan Permukiman">🗂️ Kumpulkan Semua Materi Perumahan Rakyat dan Kawasan Permukiman (30 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="D"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan D (30 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>17</b></span><a href="#k1-huruf-d" class="ux-pill ux-k1" data-focus-urusan="D" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k2-huruf-d" class="ux-pill ux-k2" data-focus-urusan="D" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>5</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="D" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="D" data-urusan-nama="Perumahan Rakyat dan Kawasan Permukiman">🗂️ Kumpulkan Semua Materi Perumahan Rakyat dan Kawasan Permukiman (30 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -3654,7 +3724,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-e-urusan-pemerintahan-bidang-ketenteraman-ketertiban-umum-dan-pelindungan-masyarakat-1-butir-usulan"><a id='huruf-e'></a>Huruf E. Urusan Pemerintahan Bidang Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat <code>(1 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="E"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan E (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#k1-huruf-e" class="ux-pill ux-k1" data-focus-urusan="E" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="E" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="E" data-urusan-nama="Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat">🗂️ Kumpulkan Semua Materi Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat (4 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="E"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan E (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#k1-huruf-e" class="ux-pill ux-k1" data-focus-urusan="E" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="E" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="E" data-urusan-nama="Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat">🗂️ Kumpulkan Semua Materi Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat (4 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -3679,7 +3749,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-f-urusan-pemerintahan-bidang-sosial-22-butir-usulan"><a id='huruf-f'></a>Huruf F. Urusan Pemerintahan Bidang Sosial <code>(22 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="F"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan F (30 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>22</b></span><a href="#k1-huruf-f" class="ux-pill ux-k1" data-focus-urusan="F" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a><a href="#k3-huruf-f" class="ux-pill ux-k3" data-focus-urusan="F" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="F" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>6</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="F" data-urusan-nama="Sosial">🗂️ Kumpulkan Semua Materi Sosial (30 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="F"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan F (30 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>22</b></span><a href="#k1-huruf-f" class="ux-pill ux-k1" data-focus-urusan="F" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a><a href="#k3-huruf-f" class="ux-pill ux-k3" data-focus-urusan="F" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="F" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>6</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="F" data-urusan-nama="Sosial">🗂️ Kumpulkan Semua Materi Sosial (30 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -3874,7 +3944,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 <hr />
 <h3 id="klaster-2-urusan-pemerintahan-wajib-non-pelayanan-dasar">🏢 KLASTER 2: URUSAN PEMERINTAHAN WAJIB NON-PELAYANAN DASAR</h3>
 <h4 id="huruf-g-urusan-pemerintahan-bidang-tenaga-kerja-12-butir-usulan"><a id='huruf-g'></a>Huruf G. Urusan Pemerintahan Bidang Tenaga Kerja <code>(12 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="G"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan G (23 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>12</b></span><a href="#k1-huruf-g" class="ux-pill ux-k1" data-focus-urusan="G" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>10</b></a><a href="#k3-huruf-g" class="ux-pill ux-k3" data-focus-urusan="G" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="G" data-urusan-nama="Tenaga Kerja">🗂️ Kumpulkan Semua Materi Tenaga Kerja (23 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="G"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan G (23 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>12</b></span><a href="#k1-huruf-g" class="ux-pill ux-k1" data-focus-urusan="G" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>10</b></a><a href="#k3-huruf-g" class="ux-pill ux-k3" data-focus-urusan="G" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="G" data-urusan-nama="Tenaga Kerja">🗂️ Kumpulkan Semua Materi Tenaga Kerja (23 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -3987,15 +4057,15 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-h-urusan-pemerintahan-bidang-pemberdayaan-perempuan-dan-perlindungan-anak"><a id='huruf-h'></a>Huruf H. Urusan Pemerintahan Bidang Pemberdayaan Perempuan dan Perlindungan Anak</h4>
-<div class="urusan-xbanner" data-urusan="H"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan H (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>0</b></span><a href="#k1-huruf-h" class="ux-pill ux-k1" data-focus-urusan="H" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>3</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="H" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="H" data-urusan-nama="Pemberdayaan Perempuan dan Perlindungan Anak">🗂️ Kumpulkan Semua Materi Pemberdayaan Perempuan dan Perlindungan Anak (4 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="H"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan H (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>0</b></span><a href="#k1-huruf-h" class="ux-pill ux-k1" data-focus-urusan="H" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>3</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="H" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="H" data-urusan-nama="Pemberdayaan Perempuan dan Perlindungan Anak">🗂️ Kumpulkan Semua Materi Pemberdayaan Perempuan dan Perlindungan Anak (4 Butir)</button></div>
 
 <p><em>Status Bagian II: Nihil rumusan redline tripartit pada Bagian II, namun terdapat </em><em>4 butir usulan aktif Bidang Pemberdayaan Perempuan dan Perlindungan Anak</em><em> pada Klaster Telaah Yuridis (</em><em>K1: 3 butir</em><em>, </em><em>K4: 1 butir</em><em>). Gunakan tombol </em><em>"🗂️ Kumpulkan Semua Materi Pemberdayaan Perempuan dan Perlindungan Anak"</em><em> di atas untuk menampilkannya secara terpadu.</em></p>
 <h4 id="huruf-i-urusan-pemerintahan-bidang-pangan"><a id='huruf-i'></a>Huruf I. Urusan Pemerintahan Bidang Pangan</h4>
-<div class="urusan-xbanner" data-urusan="I"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan I (5 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>0</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="I" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>5</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="I" data-urusan-nama="Pangan">🗂️ Kumpulkan Semua Materi Pangan (5 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="I"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan I (5 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>0</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="I" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>5</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="I" data-urusan-nama="Pangan">🗂️ Kumpulkan Semua Materi Pangan (5 Butir)</button></div>
 
 <p><em>Status Bagian II: Nihil rumusan redline tripartit pada Bagian II, namun terdapat </em><em>5 butir usulan aktif Bidang Pangan</em><em> pada Klaster Telaah Yuridis (</em><em>K4: 5 butir</em><em>). Gunakan tombol </em><em>"🗂️ Kumpulkan Semua Materi Pangan"</em><em> di atas untuk menampilkannya secara terpadu.</em></p>
 <h4 id="huruf-j-urusan-pemerintahan-bidang-pertanahan-18-butir-usulan"><a id='huruf-j'></a>Huruf J. Urusan Pemerintahan Bidang Pertanahan <code>(18 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="J"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan J (23 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>18</b></span><a href="#k2-huruf-j" class="ux-pill ux-k2" data-focus-urusan="J" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>2</b></a><a href="#k3-huruf-j" class="ux-pill ux-k3" data-focus-urusan="J" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="J" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="J" data-urusan-nama="Pertanahan">🗂️ Kumpulkan Semua Materi Pertanahan (23 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="J"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan J (23 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>18</b></span><a href="#k2-huruf-j" class="ux-pill ux-k2" data-focus-urusan="J" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>2</b></a><a href="#k3-huruf-j" class="ux-pill ux-k3" data-focus-urusan="J" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="J" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="J" data-urusan-nama="Pertanahan">🗂️ Kumpulkan Semua Materi Pertanahan (23 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4156,7 +4226,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-k-urusan-pemerintahan-bidang-lingkungan-hidup-12-butir-usulan"><a id='huruf-k'></a>Huruf K. Urusan Pemerintahan Bidang Lingkungan Hidup <code>(12 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="K"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan K (22 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>12</b></span><a href="#k1-huruf-k" class="ux-pill ux-k1" data-focus-urusan="K" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k3-huruf-k" class="ux-pill ux-k3" data-focus-urusan="K" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="K" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="K" data-urusan-nama="Lingkungan Hidup">🗂️ Kumpulkan Semua Materi Lingkungan Hidup (22 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="K"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan K (22 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>12</b></span><a href="#k1-huruf-k" class="ux-pill ux-k1" data-focus-urusan="K" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k3-huruf-k" class="ux-pill ux-k3" data-focus-urusan="K" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="K" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="K" data-urusan-nama="Lingkungan Hidup">🗂️ Kumpulkan Semua Materi Lingkungan Hidup (22 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4269,7 +4339,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-l-urusan-pemerintahan-bidang-administrasi-kependudukan-dan-pencatatan-sipil-2-butir-usulan"><a id='huruf-l'></a>Huruf L. Urusan Pemerintahan Bidang Administrasi Kependudukan dan Pencatatan Sipil <code>(2 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="L"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan L (8 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>2</b></span><a href="#k1-huruf-l" class="ux-pill ux-k1" data-focus-urusan="L" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#k3-huruf-l" class="ux-pill ux-k3" data-focus-urusan="L" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="L" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="L" data-urusan-nama="Administrasi Kependudukan dan Pencatatan Sipil">🗂️ Kumpulkan Semua Materi Administrasi Kependudukan dan Pencatatan Sipil (8 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="L"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan L (8 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>2</b></span><a href="#k1-huruf-l" class="ux-pill ux-k1" data-focus-urusan="L" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#k3-huruf-l" class="ux-pill ux-k3" data-focus-urusan="L" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="L" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="L" data-urusan-nama="Administrasi Kependudukan dan Pencatatan Sipil">🗂️ Kumpulkan Semua Materi Administrasi Kependudukan dan Pencatatan Sipil (8 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4302,7 +4372,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-m-urusan-pemerintahan-bidang-pemberdayaan-masyarakat-dan-desa-18-butir-usulan"><a id='huruf-m'></a>Huruf M. Urusan Pemerintahan Bidang Pemberdayaan Masyarakat dan Desa <code>(18 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="M"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan M (21 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>18</b></span><a href="#k1-huruf-m" class="ux-pill ux-k1" data-focus-urusan="M" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="M" data-urusan-nama="Pemberdayaan Masyarakat dan Desa">🗂️ Kumpulkan Semua Materi Pemberdayaan Masyarakat dan Desa (21 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="M"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan M (21 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>18</b></span><a href="#k1-huruf-m" class="ux-pill ux-k1" data-focus-urusan="M" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="M" data-urusan-nama="Pemberdayaan Masyarakat dan Desa">🗂️ Kumpulkan Semua Materi Pemberdayaan Masyarakat dan Desa (21 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4463,7 +4533,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-n-urusan-pemerintahan-bidang-pengendalian-penduduk-dan-keluarga-berencana-5-butir-usulan"><a id='huruf-n'></a>Huruf N. Urusan Pemerintahan Bidang Pengendalian Penduduk dan Keluarga Berencana <code>(5 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="N"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan N (9 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>5</b></span><a href="#k3-huruf-n" class="ux-pill ux-k3" data-focus-urusan="N" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="N" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="N" data-urusan-nama="Pengendalian Penduduk dan Keluarga Berencana">🗂️ Kumpulkan Semua Materi Pengendalian Penduduk dan Keluarga Berencana (9 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="N"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan N (9 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>5</b></span><a href="#k3-huruf-n" class="ux-pill ux-k3" data-focus-urusan="N" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="N" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="N" data-urusan-nama="Pengendalian Penduduk dan Keluarga Berencana">🗂️ Kumpulkan Semua Materi Pengendalian Penduduk dan Keluarga Berencana (9 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4520,7 +4590,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-o-urusan-pemerintahan-bidang-perhubungan-4-butir-usulan"><a id='huruf-o'></a>Huruf O. Urusan Pemerintahan Bidang Perhubungan <code>(4 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="O"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan O (7 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>4</b></span><a href="#k1-huruf-o" class="ux-pill ux-k1" data-focus-urusan="O" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a><a href="#k3-huruf-o" class="ux-pill ux-k3" data-focus-urusan="O" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="O" data-urusan-nama="Perhubungan">🗂️ Kumpulkan Semua Materi Perhubungan (7 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="O"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan O (7 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>4</b></span><a href="#k1-huruf-o" class="ux-pill ux-k1" data-focus-urusan="O" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a><a href="#k3-huruf-o" class="ux-pill ux-k3" data-focus-urusan="O" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="O" data-urusan-nama="Perhubungan">🗂️ Kumpulkan Semua Materi Perhubungan (7 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4569,7 +4639,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-p-urusan-pemerintahan-bidang-komunikasi-dan-informatika-8-butir-usulan"><a id='huruf-p'></a>Huruf P. Urusan Pemerintahan Bidang Komunikasi dan Informatika <code>(8 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="P"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan P (10 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>8</b></span><a href="#k1-huruf-p" class="ux-pill ux-k1" data-focus-urusan="P" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="P" data-urusan-nama="Komunikasi dan Informatika">🗂️ Kumpulkan Semua Materi Komunikasi dan Informatika (10 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="P"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan P (10 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>8</b></span><a href="#k1-huruf-p" class="ux-pill ux-k1" data-focus-urusan="P" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="P" data-urusan-nama="Komunikasi dan Informatika">🗂️ Kumpulkan Semua Materi Komunikasi dan Informatika (10 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4650,7 +4720,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-q-urusan-pemerintahan-bidang-koperasi-usaha-kecil-dan-menengah-1-butir-usulan"><a id='huruf-q'></a>Huruf Q. Urusan Pemerintahan Bidang Koperasi, Usaha Kecil, dan Menengah <code>(1 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="Q"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Q (5 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="Q" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>4</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Q" data-urusan-nama="Koperasi, Usaha Kecil, dan Menengah">🗂️ Kumpulkan Semua Materi Koperasi, Usaha Kecil, dan Menengah (5 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="Q"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Q (5 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="Q" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>4</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Q" data-urusan-nama="Koperasi, Usaha Kecil, dan Menengah">🗂️ Kumpulkan Semua Materi Koperasi, Usaha Kecil, dan Menengah (5 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4675,7 +4745,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-r-urusan-pemerintahan-bidang-penanaman-modal-1-butir-usulan"><a id='huruf-r'></a>Huruf R. Urusan Pemerintahan Bidang Penanaman Modal <code>(1 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="R"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan R (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#k1-huruf-r" class="ux-pill ux-k1" data-focus-urusan="R" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="R" data-urusan-nama="Penanaman Modal">🗂️ Kumpulkan Semua Materi Penanaman Modal (2 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="R"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan R (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#k1-huruf-r" class="ux-pill ux-k1" data-focus-urusan="R" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="R" data-urusan-nama="Penanaman Modal">🗂️ Kumpulkan Semua Materi Penanaman Modal (2 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4700,7 +4770,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-s-urusan-pemerintahan-bidang-kepemudaan-dan-olahraga-3-butir-usulan"><a id='huruf-s'></a>Huruf S. Urusan Pemerintahan Bidang Kepemudaan dan Olahraga <code>(3 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="S"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan S (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>3</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="S" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="S" data-urusan-nama="Kepemudaan dan Olahraga">🗂️ Kumpulkan Semua Materi Kepemudaan dan Olahraga (4 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="S"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan S (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>3</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="S" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="S" data-urusan-nama="Kepemudaan dan Olahraga">🗂️ Kumpulkan Semua Materi Kepemudaan dan Olahraga (4 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4741,7 +4811,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-t-urusan-pemerintahan-bidang-statistik-1-butir-usulan"><a id='huruf-t'></a>Huruf T. Urusan Pemerintahan Bidang Statistik <code>(1 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="T"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan T (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#k1-huruf-t" class="ux-pill ux-k1" data-focus-urusan="T" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="T" data-urusan-nama="Statistik">🗂️ Kumpulkan Semua Materi Statistik (2 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="T"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan T (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#k1-huruf-t" class="ux-pill ux-k1" data-focus-urusan="T" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="T" data-urusan-nama="Statistik">🗂️ Kumpulkan Semua Materi Statistik (2 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4766,7 +4836,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-u-urusan-pemerintahan-bidang-persandian-6-butir-usulan"><a id='huruf-u'></a>Huruf U. Urusan Pemerintahan Bidang Persandian <code>(6 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="U"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan U (6 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>6</b></span></div></div>
+<div class="urusan-xbanner" data-urusan="U"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan U (6 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>6</b></span></div></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4831,7 +4901,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-v-urusan-pemerintahan-bidang-kebudayaan-5-butir-usulan"><a id='huruf-v'></a>Huruf V. Urusan Pemerintahan Bidang Kebudayaan <code>(5 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="V"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan V (6 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>5</b></span><a href="#k3-huruf-v" class="ux-pill ux-k3" data-focus-urusan="V" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="V" data-urusan-nama="Kebudayaan">🗂️ Kumpulkan Semua Materi Kebudayaan (6 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="V"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan V (6 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>5</b></span><a href="#k3-huruf-v" class="ux-pill ux-k3" data-focus-urusan="V" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="V" data-urusan-nama="Kebudayaan">🗂️ Kumpulkan Semua Materi Kebudayaan (6 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4888,7 +4958,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-w-urusan-pemerintahan-bidang-perpustakaan-2-butir-usulan"><a id='huruf-w'></a>Huruf W. Urusan Pemerintahan Bidang Perpustakaan <code>(2 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="W"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan W (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>2</b></span></div></div>
+<div class="urusan-xbanner" data-urusan="W"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan W (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>2</b></span></div></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4921,7 +4991,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-x-urusan-pemerintahan-bidang-kearsipan-3-butir-usulan"><a id='huruf-x'></a>Huruf X. Urusan Pemerintahan Bidang Kearsipan <code>(3 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="X"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan X (3 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>3</b></span></div></div>
+<div class="urusan-xbanner" data-urusan="X"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan X (3 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>3</b></span></div></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -4964,7 +5034,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 <hr />
 <h3 id="klaster-3-urusan-pemerintahan-pilihan">🏬 KLASTER 3: URUSAN PEMERINTAHAN PILIHAN</h3>
 <h4 id="huruf-y-urusan-pemerintahan-bidang-kelautan-dan-perikanan-20-butir-usulan"><a id='huruf-y'></a>Huruf Y. Urusan Pemerintahan Bidang Kelautan dan Perikanan <code>(20 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="Y"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Y (25 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>20</b></span><a href="#k1-huruf-y" class="ux-pill ux-k1" data-focus-urusan="Y" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="Y" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Y" data-urusan-nama="Kelautan dan Perikanan">🗂️ Kumpulkan Semua Materi Kelautan dan Perikanan (25 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="Y"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Y (25 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>20</b></span><a href="#k1-huruf-y" class="ux-pill ux-k1" data-focus-urusan="Y" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="Y" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Y" data-urusan-nama="Kelautan dan Perikanan">🗂️ Kumpulkan Semua Materi Kelautan dan Perikanan (25 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -5141,7 +5211,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-z-urusan-pemerintahan-bidang-pariwisata-13-butir-usulan"><a id='huruf-z'></a>Huruf Z. Urusan Pemerintahan Bidang Pariwisata <code>(13 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="Z"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Z (15 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>13</b></span><a href="#k1-huruf-z" class="ux-pill ux-k1" data-focus-urusan="Z" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Z" data-urusan-nama="Pariwisata">🗂️ Kumpulkan Semua Materi Pariwisata (15 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="Z"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Z (15 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>13</b></span><a href="#k1-huruf-z" class="ux-pill ux-k1" data-focus-urusan="Z" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Z" data-urusan-nama="Pariwisata">🗂️ Kumpulkan Semua Materi Pariwisata (15 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -5262,7 +5332,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-aa-urusan-pemerintahan-bidang-pertanian-9-butir-usulan"><a id='huruf-aa'></a>Huruf AA. Urusan Pemerintahan Bidang Pertanian <code>(9 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="AA"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan AA (20 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>9</b></span><a href="#k1-huruf-aa" class="ux-pill ux-k1" data-focus-urusan="AA" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#k2-huruf-aa" class="ux-pill ux-k2" data-focus-urusan="AA" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>5</b></a><a href="#k3-huruf-aa" class="ux-pill ux-k3" data-focus-urusan="AA" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="AA" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="AA" data-urusan-nama="Pertanian">🗂️ Kumpulkan Semua Materi Pertanian (20 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="AA"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan AA (20 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>9</b></span><a href="#k1-huruf-aa" class="ux-pill ux-k1" data-focus-urusan="AA" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#k2-huruf-aa" class="ux-pill ux-k2" data-focus-urusan="AA" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>5</b></a><a href="#k3-huruf-aa" class="ux-pill ux-k3" data-focus-urusan="AA" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="AA" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="AA" data-urusan-nama="Pertanian">🗂️ Kumpulkan Semua Materi Pertanian (20 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -5351,7 +5421,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-bb-urusan-pemerintahan-bidang-kehutanan-12-butir-usulan"><a id='huruf-bb'></a>Huruf BB. Urusan Pemerintahan Bidang Kehutanan <code>(12 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="BB"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan BB (22 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>12</b></span><a href="#k1-huruf-bb" class="ux-pill ux-k1" data-focus-urusan="BB" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>5</b></a><a href="#k2-huruf-bb" class="ux-pill ux-k2" data-focus-urusan="BB" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>2</b></a><a href="#k3-huruf-bb" class="ux-pill ux-k3" data-focus-urusan="BB" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="BB" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="BB" data-urusan-nama="Kehutanan">🗂️ Kumpulkan Semua Materi Kehutanan (22 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="BB"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan BB (22 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>12</b></span><a href="#k1-huruf-bb" class="ux-pill ux-k1" data-focus-urusan="BB" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>5</b></a><a href="#k2-huruf-bb" class="ux-pill ux-k2" data-focus-urusan="BB" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>2</b></a><a href="#k3-huruf-bb" class="ux-pill ux-k3" data-focus-urusan="BB" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="BB" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="BB" data-urusan-nama="Kehutanan">🗂️ Kumpulkan Semua Materi Kehutanan (22 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -5464,7 +5534,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-cc-urusan-pemerintahan-bidang-energi-dan-sumber-daya-mineral-4-butir-usulan"><a id='huruf-cc'></a>Huruf CC. Urusan Pemerintahan Bidang Energi dan Sumber Daya Mineral <code>(4 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="CC"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan CC (17 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>4</b></span><a href="#k1-huruf-cc" class="ux-pill ux-k1" data-focus-urusan="CC" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>8</b></a><a href="#k2-huruf-cc" class="ux-pill ux-k2" data-focus-urusan="CC" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="CC" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="CC" data-urusan-nama="Energi dan Sumber Daya Mineral">🗂️ Kumpulkan Semua Materi Energi dan Sumber Daya Mineral (17 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="CC"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan CC (17 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>4</b></span><a href="#k1-huruf-cc" class="ux-pill ux-k1" data-focus-urusan="CC" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>8</b></a><a href="#k2-huruf-cc" class="ux-pill ux-k2" data-focus-urusan="CC" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="CC" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="CC" data-urusan-nama="Energi dan Sumber Daya Mineral">🗂️ Kumpulkan Semua Materi Energi dan Sumber Daya Mineral (17 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -5513,7 +5583,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-dd-urusan-pemerintahan-bidang-perdagangan-10-butir-usulan"><a id='huruf-dd'></a>Huruf DD. Urusan Pemerintahan Bidang Perdagangan <code>(10 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="DD"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan DD (15 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>10</b></span><a href="#k3-huruf-dd" class="ux-pill ux-k3" data-focus-urusan="DD" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="DD" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>4</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="DD" data-urusan-nama="Perdagangan">🗂️ Kumpulkan Semua Materi Perdagangan (15 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="DD"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan DD (15 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>10</b></span><a href="#k3-huruf-dd" class="ux-pill ux-k3" data-focus-urusan="DD" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="DD" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>4</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="DD" data-urusan-nama="Perdagangan">🗂️ Kumpulkan Semua Materi Perdagangan (15 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -5610,7 +5680,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-ee-urusan-pemerintahan-bidang-perindustrian-7-butir-usulan"><a id='huruf-ee'></a>Huruf EE. Urusan Pemerintahan Bidang Perindustrian <code>(7 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="EE"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan EE (10 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>7</b></span><a href="#k2-huruf-ee" class="ux-pill ux-k2" data-focus-urusan="EE" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="EE" data-urusan-nama="Perindustrian">🗂️ Kumpulkan Semua Materi Perindustrian (10 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="EE"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan EE (10 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>7</b></span><a href="#k2-huruf-ee" class="ux-pill ux-k2" data-focus-urusan="EE" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="EE" data-urusan-nama="Perindustrian">🗂️ Kumpulkan Semua Materi Perindustrian (10 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -5683,7 +5753,7 @@ Bagian II merupakan instrumen komparasi pembagian kewenangan konkuren yang telah
 </tbody>
 </table></div>
 <h4 id="huruf-ff-urusan-pemerintahan-bidang-transmigrasi-1-butir-usulan"><a id='huruf-ff'></a>Huruf FF. Urusan Pemerintahan Bidang Transmigrasi <code>(1 Butir Usulan)</code></h4>
-<div class="urusan-xbanner" data-urusan="FF"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan FF (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="FF" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="FF" data-urusan-nama="Transmigrasi">🗂️ Kumpulkan Semua Materi Transmigrasi (2 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="FF"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan FF (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="FF" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="FF" data-urusan-nama="Transmigrasi">🗂️ Kumpulkan Semua Materi Transmigrasi (2 Butir)</button></div>
 
 <div class="tablewrap"><table>
 <thead>
@@ -9293,6 +9363,10 @@ Menghimpun masukan yang menyangkut filosofi bagian Menimbang (<em>considerans</e
       wrap.classList.toggle('hidden', !!s && vis===0);
     });
     count.textContent = s ? (shown+' baris cocok') : '';
+    if(s && secBt && secBt.hasAttribute('hidden')){
+      var btMatches = secBt.querySelectorAll('tbody tr:not(.hidden):not(.uf-hide)').length;
+      if(btMatches > 0) setBatangTubuhVisible(true, false);
+    }
   }
   q.addEventListener('input', filter);
   document.addEventListener('keydown', function(e){
@@ -9500,7 +9574,7 @@ Menghimpun masukan yang menyangkut filosofi bagian Menimbang (<em>considerans</e
           '<span>' + titleLabel + '</span>' +
           '<span class="uf-badge">' + counts.total + ' Butir Terkumpul</span>' +
         '</div>' +
-        '<div class="uf-sub">Menampilkan secara berurutan seluruh materi urusan ini dari <b>Bagian II (Redline)</b> hingga <b>Klaster K1, K2, K3, dan K4</b> dalam satu halaman.</div>' +
+        '<div class="uf-sub">Menampilkan secara berurutan seluruh materi urusan ini dari <b>Bagian II (Sanding Norma)</b> hingga <b>Klaster K1, K2, K3, dan K4</b> dalam satu halaman.</div>' +
       '</div>' +
       '<div class="uf-jumps">' +
         (includeRelatedBT && counts.I > 0 ? jumpBtn('bagian-i', '📜 Bag. I (Pasal)', counts.I) : '') +
@@ -9831,9 +9905,93 @@ Menghimpun masukan yang menyangkut filosofi bagian Menimbang (<em>considerans</e
   },{rootMargin:'-50px 0px -70% 0px', threshold:0});
   heads.forEach(function(h){ if(h.id) io.observe(h); });
 
+  // =========================================================================
+  // Kontrol Batang Tubuh (Default: Hidden)
+  // =========================================================================
+  var secBt = document.getElementById('section-batang-tubuh');
+  var btnToggleBt = document.getElementById('btn-toggle-batang-tubuh');
+  var btnTopbarBt = document.getElementById('btn-topbar-bt');
+  var btStatusLabel = document.getElementById('bt-status-label');
+  var btnBtText = document.getElementById('btn-bt-text');
+  var tocBtBranch = document.querySelector('.toc-branch[data-id="bagian-i-persandingan-norma-batang-tubuh"]');
+
+  function setBatangTubuhVisible(show, shouldScroll){
+    if(!secBt) return;
+    if(show){
+      secBt.removeAttribute('hidden');
+      if(btnToggleBt){
+        btnToggleBt.setAttribute('aria-expanded', 'true');
+        btnToggleBt.classList.add('is-active');
+        if(btnBtText) btnBtText.textContent = 'Sembunyikan Batang Tubuh';
+      }
+      if(btnTopbarBt){
+        btnTopbarBt.classList.add('is-active');
+        btnTopbarBt.textContent = '📜 Batang Tubuh: Tampil';
+      }
+      if(btStatusLabel) btStatusLabel.textContent = 'Terbuka';
+      if(tocBtBranch && tocBtBranch.classList.contains('collapsed')){
+        tocBtBranch.classList.remove('collapsed');
+        tocBtBranch.classList.add('expanded');
+        var t = tocBtBranch.querySelector(':scope > .toc-row .toc-toggle');
+        if(t) t.setAttribute('aria-expanded', 'true');
+      }
+      if(shouldScroll){
+        secBt.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+    } else {
+      secBt.setAttribute('hidden', '');
+      if(btnToggleBt){
+        btnToggleBt.setAttribute('aria-expanded', 'false');
+        btnToggleBt.classList.remove('is-active');
+        if(btnBtText) btnBtText.textContent = 'Tampilkan Batang Tubuh (157 Butir)';
+      }
+      if(btnTopbarBt){
+        btnTopbarBt.classList.remove('is-active');
+        btnTopbarBt.textContent = '📜 Batang Tubuh: Sembunyi';
+      }
+      if(btStatusLabel) btStatusLabel.textContent = 'Tersembunyi secara Default';
+      if(tocBtBranch && tocBtBranch.classList.contains('expanded')){
+        tocBtBranch.classList.remove('expanded');
+        tocBtBranch.classList.add('collapsed');
+        var t = tocBtBranch.querySelector(':scope > .toc-row .toc-toggle');
+        if(t) t.setAttribute('aria-expanded', 'false');
+      }
+    }
+  }
+
+  if(btnToggleBt){
+    btnToggleBt.addEventListener('click', function(){
+      var isHidden = secBt.hasAttribute('hidden');
+      setBatangTubuhVisible(isHidden, isHidden);
+    });
+  }
+  if(btnTopbarBt){
+    btnTopbarBt.addEventListener('click', function(){
+      var isHidden = secBt.hasAttribute('hidden');
+      setBatangTubuhVisible(isHidden, isHidden);
+    });
+  }
+
   links.forEach(function(a){
-    a.addEventListener('click', function(){
+    a.addEventListener('click', function(e){
       expandAncestors(a);
+      var href = a.getAttribute('href') || '';
+      var targetId = href.startsWith('#') ? href.slice(1) : '';
+      if(!targetId) return;
+      var targetEl = document.getElementById(targetId);
+      if(targetEl){
+        if(secBt && secBt.contains(targetEl)){
+          if(secBt.hasAttribute('hidden')){
+            setBatangTubuhVisible(true, false);
+          }
+        }
+        e.preventDefault();
+        history.pushState(null, '', '#' + targetId);
+        setTimeout(function(){
+          targetEl.scrollIntoView({behavior: 'smooth', block: 'start'});
+          sorotTarget();
+        }, 50);
+      }
     });
   });
 
@@ -9844,6 +10002,14 @@ Menghimpun masukan yang menyangkut filosofi bagian Menimbang (<em>considerans</e
   function sorotTarget(){
     var id=decodeURIComponent((location.hash||'').slice(1)); if(!id) return;
     var el=document.getElementById(id); if(!el) return;
+    if(secBt && secBt.contains(el)){
+      if(secBt.hasAttribute('hidden')){
+        setBatangTubuhVisible(true, false);
+      }
+    }
+    setTimeout(function(){
+      el.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }, 60);
     var tr=el.closest('tr')||el;
     tr.classList.add('baris-target');
     setTimeout(function(){ tr.classList.remove('baris-target'); }, 2600);

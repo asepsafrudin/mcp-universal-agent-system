@@ -31,13 +31,17 @@ _SSE_SESSIONS: Dict[str, asyncio.Queue] = {}
 TOOL_MODULES = [
     "servers.legal.tools.research_tools",
     "servers.legal.tools.verification_tools",
+    "servers.legal.tools.dim_audit_tools",
+    "servers.legal.tools.bphn_tools",
 ]
 
 INSTRUCTIONS = (
     "Server MCP Legal & Research Ditjen Bina Pembangunan Daerah. "
-    "Menyediakan perkakas riset regulasi real-time (vane_search, vane_legal_search, vane_deep_research) "
-    "dan analisis kepatuhan hukum perundang-undangan (legal_verify_jurisdiction, legal_verify_hierarchy, "
-    "legal_harmonization_matrix, legal_opinion_irac)."
+    "Menyediakan perkakas riset regulasi real-time (vane_search, vane_legal_search, vane_deep_research), "
+    "analisis kepatuhan hukum perundang-undangan (legal_verify_jurisdiction, legal_verify_hierarchy, "
+    "legal_harmonization_matrix, legal_opinion_irac), evaluasi baku 6 dimensi BPHN No. PHN-HN.01.03-07 "
+    "(legal_evaluate_bphn_6d), serta audit forensik & komparasi DIM RUU "
+    "(legal_audit_dim_docx, legal_compare_dim_versions)."
 )
 
 

@@ -35,9 +35,10 @@ class SatriaRAGHandler:
     Handler pencarian regulasi berbasis RAG untuk Satria Bot.
     """
 
-    def __init__(self, namespace: str = DEFAULT_NAMESPACE, top_k: int = 3):
+    def __init__(self, namespace: str = DEFAULT_NAMESPACE, top_k: int = 3, min_similarity: float = 0.60):
         self.namespace = namespace
         self.top_k = top_k
+        self.min_similarity = min_similarity
         self._rag_engine: RAGEngine | None = None
         self._initialized = False
         self._last_attempt = 0.0
@@ -61,9 +62,14 @@ class SatriaRAGHandler:
         self._initialized = await self._rag_engine.initialize()
         return self._initialized
 
-    async def search_regulation(self, query: str, top_k: int | None = None) -> dict[str, Any]:
+    async def search_regulation(
+        self,
+        query: str,
+        top_k: int | None = None,
+        min_similarity: float | None = None,
+    ) -> dict[str, Any]:
         """
-        Mencari regulasi yang relevan berdasarkan query pengguna.
+        Mencari regulasi yang relevan berdasarkan query pengguna dengan filter cutoff similarity.
 
         Returns:
             Dict berisi:
@@ -80,27 +86,31 @@ class SatriaRAGHandler:
                 return {"success": False, "error": "RAGEngine initialization failed", "sources": []}
 
             k = top_k or self.top_k
+            cutoff = self.min_similarity if min_similarity is None else min_similarity
             result = await self._rag_engine.query(
                 query=query,
                 namespace=self.namespace,
                 top_k=k
             )
 
-            sources = result.sources
+            raw_sources = result.sources
+            sources = [s for s in raw_sources if s.get("similarity", 0) >= cutoff]
             top_match = sources[0] if sources else None
 
             logger.info(
-                f"[RAG] Query: '{query}' -> {len(sources)} hasil ditemukan. "
+                f"[RAG] Query: '{query}' -> {len(raw_sources)} hasil (setelah cutoff {cutoff}: {len(sources)}). "
                 f"Top match: {top_match.get('id') if top_match else 'None'} "
-                f"(score: {top_match.get('similarity', 0):.4f})"
+                f"(score: {top_match.get('similarity', 0):.4f if top_match else 0.0})"
             )
 
             return {
                 "success": True,
                 "query": query,
                 "sources": sources,
-                "context": result.context,
+                "context": result.context if top_match else "",
                 "top_match": top_match,
+                "cutoff": cutoff,
+                "raw_count": len(raw_sources),
                 "namespace": self.namespace
             }
 

@@ -97,7 +97,10 @@ TEMPLATE = """<!DOCTYPE html>
   .toc-node.toc-hide{display:none !important}
   .toc-node.toc-match > .toc-row a{background:#fff8e6;color:#8a5a00;font-weight:600}
   main#doc{flex:1;min-width:0;padding:22px 26px 120px;max-width:1500px}
-  main#doc h2{font-size:19px;color:var(--brand);border-bottom:2px solid var(--brand-soft);padding-bottom:6px;margin-top:36px}
+  main#doc h2{font-size:19px;color:var(--brand);border-bottom:2px solid var(--brand-soft);padding-bottom:6px;margin-top:36px;scroll-margin-top:68px}
+  main#doc h3{scroll-margin-top:68px}
+  main#doc h4{scroll-margin-top:68px}
+  .bt-summary-card{scroll-margin-top:68px}
   main#doc h2:first-child{margin-top:6px}
   main#doc h3{font-size:16px;color:var(--brand);margin-top:26px}
   main#doc h4{font-size:14px;margin-top:22px;background:var(--brand-soft);padding:7px 10px;border-radius:6px;color:var(--brand)}
@@ -208,6 +211,47 @@ TEMPLATE = """<!DOCTYPE html>
        padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;
        align-items:center;gap:6px;white-space:nowrap;transition:all .15s ease;box-shadow:0 1px 4px rgba(27,73,101,.18)}
   .peta-top-btn:hover{background:#12354a;border-color:#12354a}
+  /* =========================================================================
+     Kontrol Persandingan Norma Batang Tubuh (Hidden by Default)
+     ========================================================================= */
+  .bt-summary-card{background:var(--panel);border:1.5px solid #d2dbe5;border-left:5px solid var(--brand);
+       border-radius:9px;padding:14px 18px;margin:22px 0 26px;box-shadow:0 2px 8px rgba(27,73,101,.06)}
+  .bt-summary-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .bt-summary-title{display:flex;align-items:center;gap:12px}
+  .bt-badge{background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:11px;
+       padding:4px 9px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em}
+  .bt-title-text{margin:0;font-size:15px;font-weight:700;color:var(--brand)}
+  .bt-subtitle-meta{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+  .btn-bt-toggle{background:var(--brand);color:#ffffff;border:1px solid var(--brand);border-radius:7px;
+       padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;
+       align-items:center;gap:7px;transition:all .15s ease;box-shadow:0 1px 4px rgba(27,73,101,.15)}
+  .btn-bt-toggle:hover{background:#12354a;border-color:#12354a;transform:translateY(-1px)}
+  .btn-bt-toggle.is-active{background:#5b6472;border-color:#5b6472}
+  .bt-summary-desc{font-size:12.5px;color:#495057;margin-top:10px;line-height:1.55;
+       border-top:1px dashed var(--line);padding-top:10px}
+  .bt-top-btn{background:var(--panel);color:var(--brand);border:1px solid var(--brand);border-radius:7px;
+       padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;
+       align-items:center;gap:6px;white-space:nowrap;transition:all .15s ease}
+  .bt-top-btn:hover{background:var(--brand-soft)}
+  .bt-top-btn.is-active{background:var(--brand);color:#fff}
+  .section-bt-wrap[hidden]{display:none !important}
+  /* Tombol Kembali ke Landing Page */
+  .btn-back-landing{
+    background:#0f2d3f;color:#fff !important;text-decoration:none !important;
+    font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    transition:all .15s ease;box-shadow:0 1px 4px rgba(0,0,0,.2);border:1px solid #081923;
+  }
+  .btn-back-landing:hover{background:#000;transform:translateY(-1px);color:#fff !important}
+  .toc-home-bar{margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+  .toc-home-link{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--brand-soft);color:var(--brand) !important;
+    text-decoration:none !important;font-size:11.5px;font-weight:700;
+    padding:6px 10px;border-radius:6px;border:1px solid #cfdbe6;
+    transition:all .15s ease;text-align:center;
+  }
+  .toc-home-link:hover{background:var(--brand);color:#fff !important}
   /* Panel Peta Sebaran & Navigasi Klaster 32 Urusan */
   .urusan-matrix-panel{background:var(--panel);border:2px solid var(--brand-soft);border-radius:10px;
        padding:14px 16px;margin:14px 0 22px;box-shadow:0 2px 10px rgba(27,73,101,.05)}
@@ -332,9 +376,11 @@ TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <header class="topbar">
+  <a href="/" class="btn-back-landing" title="Kembali ke Landing Page (Pemetaan Komprehensif)">⇦ Beranda Landing Page</a>
   <h1>Naskah Persandingan Materi Muatan UU No. 23 Tahun 2014 dan Harmonisasi Norma</h1>
   <span class="meta">__META__</span>
   <span class="grow"></span>
+  <button type="button" id="btn-topbar-bt" class="bt-top-btn" title="Buka/Tutup Persandingan Norma Batang Tubuh (157 Butir Usulan)">📜 Batang Tubuh: Sembunyi</button>
   <button type="button" id="btn-open-peta" class="peta-top-btn" title="Buka Peta Sebaran &amp; Navigasi Klaster 32 Urusan Konkuren">🗺️ Peta 32 Urusan</button>
   <label class="search">
     <input id="q" type="search" placeholder="Cari pasal / sub-urusan / instansi / kata kunci…">
@@ -344,6 +390,9 @@ TEMPLATE = """<!DOCTYPE html>
 <div class="layout">
   <nav id="toc" aria-label="Daftar Isi Naskah">
     <div class="toc-toolbar">
+      <div class="toc-home-bar">
+        <a href="/" class="toc-home-link" title="Kembali ke Landing Page Utama (Pemetaan Komprehensif)">⇦ Beranda Landing Page</a>
+      </div>
       <div class="toc-top-row">
         <span class="toc-title">Navigasi Naskah</span>
         <div class="toc-actions">
@@ -393,6 +442,10 @@ __TOC__
       wrap.classList.toggle('hidden', !!s && vis===0);
     });
     count.textContent = s ? (shown+' baris cocok') : '';
+    if(s && secBt && secBt.hasAttribute('hidden')){
+      var btMatches = secBt.querySelectorAll('tbody tr:not(.hidden):not(.uf-hide)').length;
+      if(btMatches > 0) setBatangTubuhVisible(true, false);
+    }
   }
   q.addEventListener('input', filter);
   document.addEventListener('keydown', function(e){
@@ -600,7 +653,7 @@ __TOC__
           '<span>' + titleLabel + '</span>' +
           '<span class="uf-badge">' + counts.total + ' Butir Terkumpul</span>' +
         '</div>' +
-        '<div class="uf-sub">Menampilkan secara berurutan seluruh materi urusan ini dari <b>Bagian II (Redline)</b> hingga <b>Klaster K1, K2, K3, dan K4</b> dalam satu halaman.</div>' +
+        '<div class="uf-sub">Menampilkan secara berurutan seluruh materi urusan ini dari <b>Bagian II (Sanding Norma)</b> hingga <b>Klaster K1, K2, K3, dan K4</b> dalam satu halaman.</div>' +
       '</div>' +
       '<div class="uf-jumps">' +
         (includeRelatedBT && counts.I > 0 ? jumpBtn('bagian-i', '📜 Bag. I (Pasal)', counts.I) : '') +
@@ -931,9 +984,93 @@ __TOC__
   },{rootMargin:'-50px 0px -70% 0px', threshold:0});
   heads.forEach(function(h){ if(h.id) io.observe(h); });
 
+  // =========================================================================
+  // Kontrol Batang Tubuh (Default: Hidden)
+  // =========================================================================
+  var secBt = document.getElementById('section-batang-tubuh');
+  var btnToggleBt = document.getElementById('btn-toggle-batang-tubuh');
+  var btnTopbarBt = document.getElementById('btn-topbar-bt');
+  var btStatusLabel = document.getElementById('bt-status-label');
+  var btnBtText = document.getElementById('btn-bt-text');
+  var tocBtBranch = document.querySelector('.toc-branch[data-id="bagian-i-persandingan-norma-batang-tubuh"]');
+
+  function setBatangTubuhVisible(show, shouldScroll){
+    if(!secBt) return;
+    if(show){
+      secBt.removeAttribute('hidden');
+      if(btnToggleBt){
+        btnToggleBt.setAttribute('aria-expanded', 'true');
+        btnToggleBt.classList.add('is-active');
+        if(btnBtText) btnBtText.textContent = 'Sembunyikan Batang Tubuh';
+      }
+      if(btnTopbarBt){
+        btnTopbarBt.classList.add('is-active');
+        btnTopbarBt.textContent = '📜 Batang Tubuh: Tampil';
+      }
+      if(btStatusLabel) btStatusLabel.textContent = 'Terbuka';
+      if(tocBtBranch && tocBtBranch.classList.contains('collapsed')){
+        tocBtBranch.classList.remove('collapsed');
+        tocBtBranch.classList.add('expanded');
+        var t = tocBtBranch.querySelector(':scope > .toc-row .toc-toggle');
+        if(t) t.setAttribute('aria-expanded', 'true');
+      }
+      if(shouldScroll){
+        secBt.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+    } else {
+      secBt.setAttribute('hidden', '');
+      if(btnToggleBt){
+        btnToggleBt.setAttribute('aria-expanded', 'false');
+        btnToggleBt.classList.remove('is-active');
+        if(btnBtText) btnBtText.textContent = 'Tampilkan Batang Tubuh (157 Butir)';
+      }
+      if(btnTopbarBt){
+        btnTopbarBt.classList.remove('is-active');
+        btnTopbarBt.textContent = '📜 Batang Tubuh: Sembunyi';
+      }
+      if(btStatusLabel) btStatusLabel.textContent = 'Tersembunyi secara Default';
+      if(tocBtBranch && tocBtBranch.classList.contains('expanded')){
+        tocBtBranch.classList.remove('expanded');
+        tocBtBranch.classList.add('collapsed');
+        var t = tocBtBranch.querySelector(':scope > .toc-row .toc-toggle');
+        if(t) t.setAttribute('aria-expanded', 'false');
+      }
+    }
+  }
+
+  if(btnToggleBt){
+    btnToggleBt.addEventListener('click', function(){
+      var isHidden = secBt.hasAttribute('hidden');
+      setBatangTubuhVisible(isHidden, isHidden);
+    });
+  }
+  if(btnTopbarBt){
+    btnTopbarBt.addEventListener('click', function(){
+      var isHidden = secBt.hasAttribute('hidden');
+      setBatangTubuhVisible(isHidden, isHidden);
+    });
+  }
+
   links.forEach(function(a){
-    a.addEventListener('click', function(){
+    a.addEventListener('click', function(e){
       expandAncestors(a);
+      var href = a.getAttribute('href') || '';
+      var targetId = href.startsWith('#') ? href.slice(1) : '';
+      if(!targetId) return;
+      var targetEl = document.getElementById(targetId);
+      if(targetEl){
+        if(secBt && secBt.contains(targetEl)){
+          if(secBt.hasAttribute('hidden')){
+            setBatangTubuhVisible(true, false);
+          }
+        }
+        e.preventDefault();
+        history.pushState(null, '', '#' + targetId);
+        setTimeout(function(){
+          targetEl.scrollIntoView({behavior: 'smooth', block: 'start'});
+          sorotTarget();
+        }, 50);
+      }
     });
   });
 
@@ -944,6 +1081,14 @@ __TOC__
   function sorotTarget(){
     var id=decodeURIComponent((location.hash||'').slice(1)); if(!id) return;
     var el=document.getElementById(id); if(!el) return;
+    if(secBt && secBt.contains(el)){
+      if(secBt.hasAttribute('hidden')){
+        setBatangTubuhVisible(true, false);
+      }
+    }
+    setTimeout(function(){
+      el.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }, 60);
     var tr=el.closest('tr')||el;
     tr.classList.add('baris-target');
     setTimeout(function(){ tr.classList.remove('baris-target'); }, 2600);
@@ -974,7 +1119,7 @@ FOOTER = """
     <li><b>Sumber usulan (atomik):</b> <code>storage/processed/saran_masukan_atomik/json/sarmak_master_atomik.json</code> (__TOTAL__ butir; dari batch JSONL K/L &amp; Daerah).</li>
     <li><b>Enrichment bidang:</b> <code>scripts/enrich_sarmak_bidang.py</code> (turunan bidang_urusan; laporan <code>storage/reports/audit_derivasi_bidang_v4.md</code>). Dipanggil otomatis pasca <code>scripts/compile_master_dataset.py</code>.</li>
     <li><b>Generator Markdown:</b> <code>workspace/korespondensi-server/scripts/generate_matriks_komparasi_redline_v4.py</code> → <code>workspace/korespondensi-server/docs/matriks-komparasi-perubahan-uu23-redline.md</code>.</li>
-    <li><b>Peta presentasi strict:</b> <code>workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl</code> — struktur Bagian I/II (redline normatif) + Bagian K1–K4 (klaster telaah yuridis &amp; rekomendasi), rekonsiliasi 778 = 778 (zero-entity-loss).</li>
+    <li><b>Peta presentasi strict:</b> <code>workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl</code> — struktur Bagian I/II (sanding norma normatif) + Bagian K1–K4 (klaster telaah yuridis &amp; rekomendasi), rekonsiliasi 769 = 769 (zero-entity-loss).</li>
     <li><b>Renderer HTML (berkas ini):</b> <code>scripts/render_matriks_html.py</code>.</li>
     <li><b>Publikasi:</b> <code>public/manifest.json</code> (id <code>matriks-komparasi-perubahan-uu23-redline</code>) → <code>public/assets/matriks-komparasi-perubahan-uu23-redline.html</code>, via <code>python3 scripts/publish_public.py</code>.</li>
   </ol>
@@ -1004,8 +1149,12 @@ def build_toc(toc_tokens):
                 f'</div>'
             )
         else:
-            default_state = "expanded" if lvl <= 2 else "collapsed"
-            aria_exp = "true" if default_state == "expanded" else "false"
+            if nid == "bagian-i-persandingan-norma-batang-tubuh":
+                default_state = "collapsed"
+                aria_exp = "false"
+            else:
+                default_state = "expanded" if lvl <= 2 else "collapsed"
+                aria_exp = "true" if default_state == "expanded" else "false"
             child_html = "\n".join(render_node(c) for c in valid_children)
             return (
                 f'<div class="toc-node toc-branch lvl{lvl} {default_state}" data-id="{nid}">\n'
@@ -1033,9 +1182,52 @@ def build_toc(toc_tokens):
     return "\n".join(out)
 
 
+def wrap_batang_tubuh(html):
+    """Bungkus Bagian I (Batang Tubuh) dalam kontainer hidden secara default dengan banner kendali interaktif."""
+    marker_b1 = '<h2 id="bagian-i-persandingan-norma-batang-tubuh">'
+    idx_b1 = html.find(marker_b1)
+    if idx_b1 == -1:
+        m1 = re.search(r'<h2 id=[\"\']bagian-i[^>]*>', html)
+        if m1:
+            idx_b1 = m1.start()
+
+    m2 = re.search(r'(<hr\s*/?>\s*)?<h2 id=[\"\']bagian-ii', html)
+    if idx_b1 != -1 and m2:
+        idx_b2 = m2.start()
+
+        banner_html = (
+            '\n<div id="bt-toggle-banner" class="bt-summary-card">\n'
+            '  <div class="bt-summary-header">\n'
+            '    <div class="bt-summary-title">\n'
+            '      <span class="bt-badge">📜 Bagian I</span>\n'
+            '      <div>\n'
+            '        <h3 class="bt-title-text">Persandingan Norma Batang Tubuh UU 23/2014</h3>\n'
+            '        <span class="bt-subtitle-meta">157 Butir Usulan · Bab I s.d. Bab XXVII · Status: <strong id="bt-status-label">Tersembunyi secara Default</strong></span>\n'
+            '      </div>\n'
+            '    </div>\n'
+            '    <button type="button" id="btn-toggle-batang-tubuh" class="btn-bt-toggle" aria-expanded="false" title="Buka/tutup naskah Persandingan Batang Tubuh">\n'
+            '      <span class="btn-bt-icon">👁️</span> <span id="btn-bt-text">Tampilkan Batang Tubuh (157 Butir)</span>\n'
+            '    </button>\n'
+            '  </div>\n'
+            '  <div class="bt-summary-desc">\n'
+            '    Naskah Bagian I memuat 157 butir usulan materi Batang Tubuh (Bab I s.d. Bab XXVII). Bagian ini <em>disembunyikan secara bawaan (hidden by default)</em> agar penelaahan langsung berfokus pada <strong>Bagian II &amp; Klaster 32 Urusan Pemerintahan Konkuren</strong>. Klik tombol di atas untuk membuka naskah secara lengkap.\n'
+            '  </div>\n'
+            '</div>\n'
+            '<div id="section-batang-tubuh" class="section-bt-wrap" hidden>\n'
+        )
+
+        b1_content = html[idx_b1:idx_b2]
+        close_wrap = '\n</div><!-- /#section-batang-tubuh -->\n'
+
+        html = html[:idx_b1] + banner_html + b1_content + close_wrap + html[idx_b2:]
+    return html
+
+
 def postprocess(html):
-    """Bungkus setiap <table> dalam .tablewrap agar bisa digulir horizontal."""
-    return re.sub(r"(<table\b[^>]*>)", r'<div class="tablewrap">\1', html).replace("</table>", "</table></div>")
+    """Bungkus setiap <table> dalam .tablewrap dan bungkus Bagian I agar hidden by default."""
+    html = re.sub(r"(<table\b[^>]*>)", r'<div class="tablewrap">\1', html).replace("</table>", "</table></div>")
+    html = wrap_batang_tubuh(html)
+    return html
 
 
 def redact_pii(html):

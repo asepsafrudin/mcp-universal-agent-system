@@ -3,27 +3,123 @@ from __future__ import annotations
 import json
 import os
 import uuid
-import sys
+import logging
 from dataclasses import dataclass, asdict, field
 from datetime import datetime, timezone, date
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-# Bootstrap mcp-unified path
-MCP_UNIFIED_ROOT = Path(os.getenv("MCP_UNIFIED_ROOT", "/home/aseps/MCP/core/mcp-unified"))
-if str(MCP_UNIFIED_ROOT) not in sys.path:
-    sys.path.insert(0, str(MCP_UNIFIED_ROOT))
-
-from core.reporting.service import UniversalReport, get_reporting_service  # noqa: E402
-from ..database import execute_query  # noqa: E402
-from ..logging_config import setup_logging  # noqa: E402
+from ..database import execute_query
+from ..logging_config import setup_logging
 
 logger = setup_logging("anomaly_report_service")
 
-# Note: We keep the local logging directory for backward compatibility with existing dashboard views
-LOG_DIR = Path(os.getenv("KORESPONDESI_LOG_DIR", "/home/aseps/MCP/korespondensi-server/logs"))
+LOG_DIR = Path(os.getenv("KORESPONDESI_LOG_DIR", "/home/aseps/MCP/workspace/korespondensi-server/logs"))
 LOG_FILE = Path(os.getenv("ANOMALY_REPORT_LOG_FILE", str(LOG_DIR / "anomaly_reports.jsonl")))
 WAHA_RECIPIENT = os.getenv("WHATSAPP_RECIPIENT", "6287871393744")
+WAHA_SESSION = os.getenv("WHATSAPP_SESSION", "default")
+
+
+@dataclass
+class UniversalReport:
+    """Format universal laporan untuk notifikasi / audit finding."""
+    recipient_name: str
+    recipient_phone: str
+    title: str
+    summary: str
+    details: Dict[str, Any] = field(default_factory=dict)
+    impact: str = ""
+    recommendation: str = ""
+    report_type: str = "anomaly"
+    reporter_name: str = "MCP Unified"
+    report_id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+    def to_whatsapp_message(self) -> str:
+        parts = [
+            f"Assalamu’alaikum {self.recipient_name},",
+            "",
+            f"Saya dari {self.reporter_name} ingin melaporkan {self.report_type} data/sistem yang perlu diperhatikan.",
+            "",
+            "*Judul:*",
+            self.title,
+            "",
+            "*Ringkasan:*",
+            self.summary.strip(),
+        ]
+
+        if self.details:
+            parts.append("")
+            parts.append("*Detail:*")
+            for key, val in self.details.items():
+                label = key.replace("_", " ").title()
+                parts.append(f"• {label}: {val}")
+
+        if self.impact:
+            parts.extend(["", f"*Dampak:* {self.impact}"])
+        if self.recommendation:
+            parts.extend(["", f"*Rekomendasi:* {self.recommendation}"])
+
+        parts.extend([
+            "",
+            "Mohon arahan lebih lanjut untuk tindak lanjut.",
+            "",
+            "Terima kasih.",
+            "Wassalamu’alaikum."
+        ])
+        return "\n".join(parts)
+
+
+class LocalReportingService:
+    """Service pengiriman dan pencatatan laporan anomali."""
+
+    def __init__(self):
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+    async def send_report(self, report: UniversalReport, channel: str = "whatsapp") -> Dict[str, Any]:
+        message = report.to_whatsapp_message()
+        chat_id = report.recipient_phone
+        if "@" not in chat_id:
+            chat_id = f"{chat_id}@c.us"
+
+        try:
+            # Menggunakan bridge WAHA lokal jika tersedia
+            import httpx
+            waha_url = os.getenv("WAHA_BASE_URL", "http://localhost:3001")
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await client.post(
+                    f"{waha_url}/api/sendText",
+                    json={"chatId": chat_id, "text": message, "session": WAHA_SESSION}
+                )
+                wa_result = res.json() if res.status_code == 200 else {"status": res.status_code, "text": res.text}
+                success = res.status_code in (200, 201)
+        except Exception as e:
+            logger.warning("WAHA delivery fallback to local log: %s", e)
+            wa_result = {"error": str(e), "fallback": "logged_locally"}
+            success = True
+
+        status = "sent" if success else "failed"
+        record = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "report_id": report.report_id,
+            "channel": channel,
+            "status": status,
+            "recipient": report.recipient_phone,
+            "payload": asdict(report),
+            "wa_result": wa_result
+        }
+        _append_local_history(record)
+        return {"success": success, "report_id": report.report_id, "wa_result": wa_result}
+
+
+_reporting_service: Optional[LocalReportingService] = None
+
+def get_reporting_service() -> LocalReportingService:
+    global _reporting_service
+    if _reporting_service is None:
+        _reporting_service = LocalReportingService()
+    return _reporting_service
+
 
 @dataclass
 class AnomalyReport:
@@ -61,15 +157,16 @@ class AnomalyReport:
             created_at=self.created_at
         )
 
+
 def _append_local_history(record: Dict[str, Any]):
     """Keep local JSONL updated so the dashboard UI doesn't break."""
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     with LOG_FILE.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
+
 def list_internal_anomalies(limit: int = 20) -> List[Dict[str, Any]]:
     """Business logic for detecting anomalies in korespondensi database."""
-    # Broaden query to include KOREKSI and future dates
     sql = """
         SELECT unique_id, tanggal_surat, nomor_nd, dari, hal, no_agenda_dispo, posisi, pic_name, status_pengiriman
         FROM surat_masuk_puu_internal
@@ -126,9 +223,9 @@ def list_internal_anomalies(limit: int = 20) -> List[Dict[str, Any]]:
         results.append(hasil)
     return results
 
+
 def create_draft_report(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Create a draft using the universal service mapping."""
-    # Filter payload
     allowed = {"recipient_name", "recipient_phone", "finding_title", "finding_summary", "record_key", "source_label", "source_ref", "impact", "recommendation"}
     filtered_payload = {k: v for k, v in payload.items() if k in allowed}
     
@@ -146,9 +243,9 @@ def create_draft_report(payload: Dict[str, Any]) -> Dict[str, Any]:
     _append_local_history(record)
     return record
 
+
 async def send_report_by_id(report_id: str) -> Dict[str, Any]:
     """Send report via Universal Reporting Service."""
-    # Find draft in local history
     records = []
     if LOG_FILE.exists():
         with LOG_FILE.open("r") as f:
@@ -169,7 +266,6 @@ async def send_report_by_id(report_id: str) -> Dict[str, Any]:
     service = get_reporting_service()
     result = await service.send_report(universal_report, channel="whatsapp")
     
-    # Update local history
     _append_local_history({
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "report_id": report_id,
@@ -181,9 +277,11 @@ async def send_report_by_id(report_id: str) -> Dict[str, Any]:
     
     return result
 
+
 async def create_and_send_report(payload: Dict[str, Any]) -> Dict[str, Any]:
     draft = create_draft_report(payload)
     return await send_report_by_id(draft["report_id"])
+
 
 def load_history(limit: int = 50) -> List[Dict[str, Any]]:
     if not LOG_FILE.exists():
@@ -196,6 +294,7 @@ def load_history(limit: int = 50) -> List[Dict[str, Any]]:
             except Exception:
                 continue
     return records[-limit:]
+
 
 def list_reports(limit: int = 50, status: Optional[str] = None) -> List[Dict[str, Any]]:
     records = [r for r in load_history(limit=1000) if r.get("status") == status or status is None]

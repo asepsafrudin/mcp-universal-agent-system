@@ -137,10 +137,10 @@
       "module": "servers.legal.main",
       "path": "servers/legal",
       "log": "logs/mcp-legal-server.log",
-      "expected_tools": 7,
+      "expected_tools": 10,
       "depends_on": [],
       "start_order": 32,
-      "description": "Legal analysis, regulation verification, harmonization matrix, and Vane AI research"
+      "description": "Legal analysis, regulation verification, 6D BPHN evaluation, harmonization matrix, DIM audit, and Vane AI research"
     }
   ]
 }

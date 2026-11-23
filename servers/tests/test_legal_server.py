@@ -16,6 +16,9 @@ EXPECTED_LEGAL_TOOLS = {
     "legal_verify_hierarchy",
     "legal_harmonization_matrix",
     "legal_opinion_irac",
+    "legal_audit_dim_docx",
+    "legal_compare_dim_versions",
+    "legal_evaluate_bphn_6d",
 }
 
 
@@ -26,7 +29,7 @@ def client():
 
 
 def test_health_and_tools_discovery(client):
-    """Memastikan server legal menemukan seluruh 7 tools kanonik."""
+    """Memastikan server legal menemukan seluruh 10 tools kanonik."""
     resp = client.get("/health")
     assert resp.status_code == 200
     body = resp.json()
@@ -37,7 +40,7 @@ def test_health_and_tools_discovery(client):
 
     tools_resp = client.get("/tools")
     assert tools_resp.status_code == 200
-    assert tools_resp.json()["count"] == 7
+    assert tools_resp.json()["count"] == 10
 
 
 def test_legal_verify_jurisdiction_execution(client):
@@ -136,3 +139,109 @@ def test_mcp_jsonrpc_protocol_flow(client):
     tools_list = resp.json()["result"]["tools"]
     tool_names = {t["name"] for t in tools_list}
     assert tool_names == EXPECTED_LEGAL_TOOLS
+
+
+def test_legal_audit_dim_docx_and_compare_versions(client, tmp_path):
+    """Memastikan tool legal_audit_dim_docx dan legal_compare_dim_versions mem-parsing multi-subdit, anomali, dan diff."""
+    import docx
+
+    def _build_sample_dim(path, col3_row2: str):
+        d = docx.Document()
+        t = d.add_table(rows=4, cols=6)
+        headers = ["NO. DIM", "NASKAH RUU", "TANGGAPAN PEMERINTAH", "USUL PERUBAHAN", "KETERANGAN", "KONFIRMASI"]
+        for i, h in enumerate(headers):
+            t.rows[0].cells[i].text = h
+        for i in range(6):
+            t.rows[1].cells[i].text = f"({i+1})"
+
+        # Row 2: Multi-subdit + inkonsistensi diksi berciri
+        r2 = ["1", "BAB I\nPasal 1\nDaerah Kepulauan adalah daerah...", col3_row2,
+              "KP:\nDaerah Berciri Kepulauan adalah...\n\nPerkim:\nDaerah Kepulauan adalah...",
+              "KP:\nMenambahkan kata Berciri\n\nPerkim:\nPenyesuaian kriteria", "BAPPENAS"]
+        for i, val in enumerate(r2):
+            t.rows[2].cells[i].text = val
+
+        # Row 3: Anomali TETAP tapi ada usulan berbeda
+        r3 = ["2", "Pasal 2\nDana Perimbangan...", "TETAP",
+              "KP:\nTransfer ke Daerah sesuai UU 1/2022", "KP:\nPenyesuaian UU HKPD", "KEMENKEU"]
+        for i, val in enumerate(r3):
+            t.rows[3].cells[i].text = val
+
+        d.save(str(path))
+
+    f_v1 = tmp_path / "dim_v1.docx"
+    f_v2 = tmp_path / "dim_v2.docx"
+    _build_sample_dim(f_v1, "DIUBAH")
+    _build_sample_dim(f_v2, "PERUBAHAN REDAKSIONAL")
+
+    # 1. Test legal_audit_dim_docx
+    audit_resp = client.post(
+        "/tools/call",
+        json={"tool": "legal_audit_dim_docx", "payload": {"file_path": str(f_v2), "include_rows": True}},
+    )
+    assert audit_resp.status_code == 200
+    audit_body = audit_resp.json()
+    assert audit_body["success"] is True
+    adata = audit_body["data"]
+    assert adata["active_rows_count"] == 2
+    assert adata["multi_subdit_rows_count"] == 1
+    assert "INKONSISTENSI_DIKSI_BERCIRI" in adata["anomaly_distribution"]
+    assert "TETAP_TAPI_ADA_USUL_BEDA" in adata["anomaly_distribution"]
+    assert adata["subdit_contribution"]["usul_perubahan_col4"]["KP"] == 2
+    assert adata["subdit_contribution"]["usul_perubahan_col4"]["PERKIM"] == 1
+    assert adata["_security_context"]["untrusted_external_data"] is True
+
+    # 2. Test legal_compare_dim_versions
+    cmp_resp = client.post(
+        "/tools/call",
+        json={
+            "tool": "legal_compare_dim_versions",
+            "payload": {"file_path_a": str(f_v1), "file_path_b": str(f_v2)},
+        },
+    )
+    assert cmp_resp.status_code == 200
+    cmp_body = cmp_resp.json()
+    assert cmp_body["success"] is True
+    cdata = cmp_body["data"]
+    assert cdata["identical_sha256"] is False
+    assert cdata["summary"]["aligned_rows_with_cell_diffs"] == 1
+    assert cdata["cell_diffs"][0]["changes"][0]["column_name"] == "TANGGAPAN"
+    assert cdata["cell_diffs"][0]["changes"][0]["before"] == "DIUBAH"
+    assert cdata["cell_diffs"][0]["changes"][0]["after"] == "PERUBAHAN REDAKSIONAL"
+
+
+def test_legal_evaluate_bphn_6d_execution(client, monkeypatch):
+    """Memastikan tool legal_evaluate_bphn_6d memanggil sintesis 6 dimensi BPHN dengan sukses."""
+    from shared.legal.research.vane_connector import VaneConnector
+
+    async def _mock_synthesize(self, *args, **kwargs):
+        return {
+            "success": True,
+            "title": kwargs.get("title", "Evaluasi BPHN"),
+            "provider": "openrouter",
+            "model": "google/gemini-2.5-flash",
+            "analysis": "# Laporan Evaluasi 6 Dimensi BPHN\n\n### Rekomendasi: PERTAHANKAN",
+            "analysis_version": "6D-v2.0-BPHN-PHN.01.03-07",
+        }
+
+    monkeypatch.setattr(VaneConnector, "synthesize_6_dimensions_async", _mock_synthesize)
+
+    payload = {
+        "tool": "legal_evaluate_bphn_6d",
+        "payload": {
+            "text": "Pasal 1\nDalam Undang-Undang ini yang dimaksud dengan Daerah Berciri Kepulauan adalah...",
+            "title": "RUU Daerah Kepulauan",
+            "context_notes": "Sinkronisasi dengan UU HKPD dan UU 23/2014",
+        },
+    }
+    resp = client.post("/tools/call", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["success"] is True
+    res_data = data["data"]
+    assert res_data["title"] == "RUU Daerah Kepulauan"
+    assert res_data["analysis_version"] == "6D-v2.0-BPHN-PHN.01.03-07"
+    assert "PERTAHANKAN" in res_data["analysis_markdown"]
+    assert "canvas_artifact" in res_data
+
+

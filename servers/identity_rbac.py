@@ -106,8 +106,17 @@ def _query_profile_from_pg(
     conditions: list[str] = []
     params: list[Any] = []
     if whatsapp_id:
-        conditions.append("whatsapp_id = %s")
-        params.append(whatsapp_id.strip())
+        raw_wa = whatsapp_id.strip()
+        wa_candidates = [raw_wa]
+        if not raw_wa.endswith("@lid"):
+            digits = "".join(ch for ch in raw_wa.split("@", 1)[0] if ch.isdigit())
+            if digits.startswith("0"):
+                digits = "62" + digits[1:]
+            if digits:
+                wa_candidates.extend([digits, f"+{digits}", f"{digits}@s.whatsapp.net"])
+        wa_candidates = list(dict.fromkeys(wa_candidates))
+        conditions.append("(whatsapp_id = ANY(%s) OR phone = ANY(%s))")
+        params.extend([wa_candidates, wa_candidates])
     if email:
         conditions.append("LOWER(email) = LOWER(%s)")
         params.append(email.strip())

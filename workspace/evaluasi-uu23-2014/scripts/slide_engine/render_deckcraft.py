@@ -181,6 +181,61 @@ def _render_cover_slide(
         )
     )
 
+    # Varian Template Resmi Ditjen Bina Bangda (template.pptx split hero visual)
+    if slide.get("template_id") == "tpl_cover_bangda_v2":
+        cmds = [
+            _cmd("insert.textBox", {"rect": [48, 120, 432, 110], "text": main_title}),
+            _cmd("format.size", {"size": 28}),
+            _cmd("format.bold", {"on": True}),
+            _cmd("format.color", {"color": PALETTE_V2["ink"]}),
+        ]
+        if subtitle:
+            cmds.extend(
+                [
+                    _cmd("insert.textBox", {"rect": [48, 238, 432, 52], "text": subtitle}),
+                    _cmd("format.size", {"size": 13}),
+                    _cmd("format.color", {"color": PALETTE_V2["muted"]}),
+                ]
+            )
+        pills_slot = next((s for s in slots if s.get("component_type") == "metric_card_group"), None)
+        if pills_slot and pills_slot.get("status") != "needs_data":
+            cards = (pills_slot.get("payload") or {}).get("cards", [])[:3]
+            pills_cfg = [
+                (48, PALETTE_V2["blue"], PALETTE_V2["sky_card"]),
+                (194, PALETTE_V2["teal"], PALETTE_V2["teal_card"]),
+                (340, PALETTE_V2["emerald"], PALETTE_V2["emerald_card"]),
+            ]
+            for idx, c in enumerate(cards):
+                px, stroke, bg = pills_cfg[idx % len(pills_cfg)]
+                val = str(c.get("value", ""))
+                sub = str(c.get("subtext") or c.get("label", ""))
+                cmds.extend(
+                    [
+                        _cmd("shape.insert", {"preset": "roundRect", "rect": [px, 305, 138, 95]}),
+                        _cmd("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
+                        _cmd("shape.fill", {"color": bg}),
+                        _cmd("shape.line", {"color": stroke, "width": 1.25}),
+                        _cmd("shape.insert", {"preset": "rect", "rect": [px + 8, 313, 24, 3]}),
+                        _cmd("shape.fill", {"color": stroke}),
+                        _cmd("shape.line", {"none": True}),
+                        _cmd("insert.textBox", {"rect": [px + 8, 322, 122, 28], "text": val}),
+                        _cmd("format.size", {"size": 16}),
+                        _cmd("format.bold", {"on": True}),
+                        _cmd("format.color", {"color": stroke}),
+                        _cmd("insert.textBox", {"rect": [px + 8, 355, 122, 38], "text": sub}),
+                        _cmd("format.size", {"size": 9}),
+                        _cmd("format.color", {"color": PALETTE_V2["ink"]}),
+                    ]
+                )
+        cmds.extend(
+            [
+                _cmd("insert.textBox", {"rect": [48, 480, 432, 20], "text": footer_meta}),
+                _cmd("format.size", {"size": 8.5}),
+                _cmd("format.color", {"color": PALETTE_V2["subtle"]}),
+            ]
+        )
+        return cmds
+
     cmds = [
         _cmd("slide.layout", {"layout": "blank"}),
         _cmd("shape.insert", {"preset": "rect", "rect": [0, 0, 960, 540]}),

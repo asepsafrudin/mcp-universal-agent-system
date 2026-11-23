@@ -30,7 +30,7 @@ SERVE_DIR = WORKSPACE_DIR / "serve"
 DEFAULT_STATUS_JSON = REPORTS_DIR / "dashboard_status.json"
 DEFAULT_STRICT_PRESENTASI = REPORTS_DIR / "strict-presentasi.jsonl"
 DEFAULT_MASTER_JSONL = WORKSPACE_DIR / "inputs" / "master" / "sarmak_master_atomik.jsonl"
-DEFAULT_TEMPLATE = WORKSPACE_DIR / "design" / "template_uu23_bangda.pptx"
+DEFAULT_TEMPLATE = WORKSPACE_DIR / "design" / "template.pptx"
 DEFAULT_OUT_DIR = REPORTS_DIR / "paparan"
 DECKCRAFT_CLI = Path.home() / ".local" / "bin" / "deckcraft-cli"
 
@@ -369,8 +369,8 @@ def add_paged_table_slides(
 
 
 def build_commands(payload: dict) -> list[str]:
-    """Terjemahkan ``paparan_payload.json`` menjadi 12 slide cerah berbahasa baku."""
-    total = 12
+    """Terjemahkan ``paparan_payload.json`` menjadi paparan cerah berbasis template resmi Bangda."""
+    total = 13
     meta = payload["meta"]
     s1 = payload["slide_01_sampul"]
     s2 = payload["slide_02_kpi_dashboard"]
@@ -381,79 +381,57 @@ def build_commands(payload: dict) -> list[str]:
     harm = payload["slide_09_10_harmonisasi_urusan"]
     sub_u = payload["slide_11_12_sub_urusan_baru"]
 
-    # === SLIDE 1: SAMPUL CERAH & PENUH WARNA ===
+    # === SLIDE 1: SAMPUL RESMI BANGDA (TEMPLATE SPLIT HERO) ===
+    # Slide 0 bawaan template.pptx telah memuat:
+    # - Kop resmi Kementerian Dalam Negeri RI & Logo Ditjen Bina Bangda
+    # - Komposisi split diagonal biru muda (#BBD6EE) dan hero photo di kanan (x: 306-960 pt)
+    # Konten disuntikkan secara presisi ke zona aman teks sisi kiri (x: 48-480 pt).
     lines: list[str] = [
-        "# Paparan Dashboard 12 Slide — Tema Cerah & Bahasa Indonesia Baku",
+        "# Paparan Evaluasi UU 23/2014 — Template Resmi Bangda (13 Slide)",
         "",
-        "# === SLIDE 1: SAMPUL CERAH ===",
-        cmd_line("slide.layout", {"layout": "blank"}),
-        cmd_line("shape.insert", {"preset": "rect", "rect": [0, 0, 960, 540]}),
-        cmd_line("shape.fill", {"color": PALETTE["bg_soft"]}),
-        cmd_line("shape.line", {"none": True}),
-        cmd_line("shape.insert", {"preset": "rect", "rect": [0, 0, 240, 10]}),
-        cmd_line("shape.fill", {"color": PALETTE["blue"]}),
-        cmd_line("shape.line", {"none": True}),
-        cmd_line("shape.insert", {"preset": "rect", "rect": [240, 0, 240, 10]}),
-        cmd_line("shape.fill", {"color": PALETTE["teal"]}),
-        cmd_line("shape.line", {"none": True}),
-        cmd_line("shape.insert", {"preset": "rect", "rect": [480, 0, 240, 10]}),
-        cmd_line("shape.fill", {"color": PALETTE["orange"]}),
-        cmd_line("shape.line", {"none": True}),
-        cmd_line("shape.insert", {"preset": "rect", "rect": [720, 0, 240, 10]}),
-        cmd_line("shape.fill", {"color": PALETTE["violet"]}),
-        cmd_line("shape.line", {"none": True}),
+        "# === SLIDE 1: SAMPUL RESMI ===",
         cmd_line(
             "insert.textBox",
-            {
-                "rect": [64, 68, 840, 28],
-                "text": "KEMENTERIAN DALAM NEGERI REPUBLIK INDONESIA  •  DIREKTORAT JENDERAL BINA PEMBANGUNAN DAERAH",
-            },
+            {"rect": [48, 120, 432, 110], "text": "Dashboard Evaluasi dan Revisi\nUndang-Undang Nomor 23 Tahun 2014"},
         ),
-        cmd_line("format.size", {"size": 10.5}),
-        cmd_line("format.bold", {"on": True}),
-        cmd_line("format.color", {"color": PALETTE["blue"]}),
-        cmd_line(
-            "insert.textBox",
-            {"rect": [64, 110, 840, 112], "text": "Dashboard Evaluasi dan Revisi\nUndang-Undang Nomor 23 Tahun 2014"},
-        ),
-        cmd_line("format.size", {"size": 36}),
+        cmd_line("format.size", {"size": 28}),
         cmd_line("format.bold", {"on": True}),
         cmd_line("format.color", {"color": PALETTE["ink"]}),
-        cmd_line("insert.textBox", {"rect": [64, 236, 820, 48], "text": meta["subjudul"]}),
-        cmd_line("format.size", {"size": 16}),
+        cmd_line("insert.textBox", {"rect": [48, 238, 432, 52], "text": meta["subjudul"]}),
+        cmd_line("format.size", {"size": 13}),
         cmd_line("format.color", {"color": PALETTE["muted"]}),
     ]
     pills = [
-        (64, f"{s1['dokumen']} Dokumen", f"{s1['dokumen_daerah']} Daerah dan {s1['dokumen_kl']} Kementerian/Lembaga", PALETTE["blue"], "#FFFFFF"),
-        (344, f"{s1['record']} Butir Data", "Tervalidasi Skema Kanonik", PALETTE["teal"], "#FFFFFF"),
-        (624, f"{s1['pii']} Data Pribadi", "Bersih untuk Kanal Publik", PALETTE["emerald"], "#FFFFFF"),
+        (48, f"{s1['dokumen']} Dokumen", f"{s1['dokumen_daerah']} Pemda & {s1['dokumen_kl']} K/L", PALETTE["blue"], "#EFF6FF"),
+        (194, f"{s1['record']} Butir Data", "Kanonik Tervalidasi", PALETTE["teal"], "#F0FDFA"),
+        (340, f"{s1['pii']} PII", "Kanal Publik Bersih", PALETTE["emerald"], "#ECFDF5"),
     ]
     for px, p_title, p_sub, p_col, p_bg in pills:
         lines.extend([
-            cmd_line("shape.insert", {"preset": "roundRect", "rect": [px, 314, 256, 98]}),
+            cmd_line("shape.insert", {"preset": "roundRect", "rect": [px, 305, 138, 95]}),
             cmd_line("shape.smoothCorners", {"smoothing": 60, "radius": 8}),
             cmd_line("shape.fill", {"color": p_bg}),
-            cmd_line("shape.line", {"color": p_col, "width": 1.5}),
-            cmd_line("shape.insert", {"preset": "rect", "rect": [px, 314, 10, 98]}),
+            cmd_line("shape.line", {"color": p_col, "width": 1.25}),
+            cmd_line("shape.insert", {"preset": "rect", "rect": [px + 8, 313, 24, 3]}),
             cmd_line("shape.fill", {"color": p_col}),
             cmd_line("shape.line", {"none": True}),
-            cmd_line("insert.textBox", {"rect": [px + 22, 326, 222, 34], "text": p_title}),
-            cmd_line("format.size", {"size": 21}),
+            cmd_line("insert.textBox", {"rect": [px + 8, 322, 122, 28], "text": p_title}),
+            cmd_line("format.size", {"size": 16}),
             cmd_line("format.bold", {"on": True}),
             cmd_line("format.color", {"color": p_col}),
-            cmd_line("insert.textBox", {"rect": [px + 22, 364, 222, 38], "text": p_sub}),
-            cmd_line("format.size", {"size": 10.5}),
-            cmd_line("format.color", {"color": PALETTE["muted"]}),
+            cmd_line("insert.textBox", {"rect": [px + 8, 355, 122, 38], "text": p_sub}),
+            cmd_line("format.size", {"size": 9}),
+            cmd_line("format.color", {"color": PALETTE["ink"]}),
         ])
     lines.extend([
         cmd_line(
             "insert.textBox",
             {
-                "rect": [64, 466, 820, 28],
-                "text": f"Sumber: Data Dashboard Terkurasi ({meta['generated_at']})  |  Kode Verifikasi Master: {meta['master_sha256']}…",
+                "rect": [48, 480, 432, 20],
+                "text": f"Sumber Data Terkurasi ({meta['generated_at'][:10]})  •  Ditjen Bina Pembangunan Daerah",
             },
         ),
-        cmd_line("format.size", {"size": 10.5}),
+        cmd_line("format.size", {"size": 8.5}),
         cmd_line("format.color", {"color": PALETTE["subtle"]}),
     ])
 

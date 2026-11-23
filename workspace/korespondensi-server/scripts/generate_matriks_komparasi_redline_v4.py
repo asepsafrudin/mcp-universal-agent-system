@@ -931,7 +931,7 @@ def render_urusan_nav_matrix(urusan_stats):
         '<thead><tr>',
         '<th scope="col">Kode</th>',
         '<th scope="col">Nama Urusan Pemerintahan</th>',
-        '<th scope="col" title="Bagian II — Persandingan Norma Redline Lampiran">Bag. II<br><small>Redline</small></th>',
+        '<th scope="col" title="Bagian II — Persandingan Sanding Norma Lampiran">Bag. II<br><small>Sanding Norma</small></th>',
         '<th scope="col" title="Bagian K1 — Kajian Naratif &amp; Pertimbangan Akademik">Bag. K1<br><small>Akademik</small></th>',
         '<th scope="col" title="Bagian K2 — Inventarisasi Masalah &amp; Kewenangan Parsial">Bag. K2<br><small>Masalah</small></th>',
         '<th scope="col" title="Bagian K3 — Harmonisasi Regulasi Sektoral">Bag. K3<br><small>Harmonisasi</small></th>',
@@ -1034,7 +1034,7 @@ def render_urusan_xbanner(h, nama, st):
     low = h.lower()
     tot = st["total"]
     pills = [
-        f'<span class="ux-pill ux-ii">📜 Bag. II Redline: <b>{st["II"]}</b></span>'
+        f'<span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>{st["II"]}</b></span>'
     ]
     if st["K1"]:
         pills.append(

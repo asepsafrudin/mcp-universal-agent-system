@@ -11,10 +11,12 @@ Kebijakan: Zero-Leakage Policy — isolasi riwayat percakapan berbasis sender_id
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
 import time
+import uuid
 from typing import Any
 
 # Bootstrap path terpusat (audit P0-2): memastikan MCP_ROOT & core/mcp-unified
@@ -36,6 +38,7 @@ DEFAULT_BOT_NAMESPACE = "bot:satria:memory"
 class SatriaMemoryManager:
     """
     Pengelola Long-Term Memory (LTM) untuk Satria Cognitive Assistant.
+    Menggunakan suite modular servers/memory (SQLite WAL + MemForge Native).
     """
 
     def __init__(
@@ -49,15 +52,15 @@ class SatriaMemoryManager:
         self.caller_agent_id = caller_agent_id
         self.token_budget = token_budget
         self.default_top_k = default_top_k
-        self._remember_fn = None
-        self._recall_fn = None
-        self._forget_fn = None
+        self._save_fn = None
+        self._search_fn = None
+        self._delete_fn = None
         self._stats_fn = None
         self._initialized = False
         self._last_fail_at = 0.0  # cache negatif inisialisasi (audit P0-1)
 
     def _ensure_functions(self) -> bool:
-        """Lazy-import tools agent_memory dari MCP Unified."""
+        """Lazy-import modul memori dari suite modular servers.memory."""
         if self._initialized:
             return True
 
@@ -68,22 +71,24 @@ class SatriaMemoryManager:
 
         try:
             load_runtime_secrets()
-            from tools.agent_memory_tools import (
-                agent_remember,
-                agent_recall,
-                agent_forget,
-                agent_memory_stats,
+            from servers.memory.tools.database import (
+                delete_memory,
+                get_memory_stats,
+                init_database,
+                save_memory,
+                search_memories,
             )
-            self._remember_fn = agent_remember
-            self._recall_fn = agent_recall
-            self._forget_fn = agent_forget
-            self._stats_fn = agent_memory_stats
+            init_database()
+            self._save_fn = save_memory
+            self._search_fn = search_memories
+            self._delete_fn = delete_memory
+            self._stats_fn = get_memory_stats
             self._initialized = True
             logger.info(f"SatriaMemoryManager terhubung ke MemForge Native (Namespace: {self.namespace})")
             return True
         except ImportError as e:
             self._last_fail_at = time.time()
-            logger.error(f"Gagal mengimpor agent_memory_tools dari MCP Unified: {e}")
+            logger.error(f"Gagal mengimpor memory tools dari servers.memory: {e}")
             return False
         except Exception as e:
             self._last_fail_at = time.time()
@@ -139,8 +144,7 @@ class SatriaMemoryManager:
         """
         Menyimpan intisari interaksi percakapan per pengguna ke LTM.
         Zero-Leakage: sender_id disematkan sebagai prefix konten `[User:...]`
-        sehingga filtrasi berbasis konten — agent_remember() sendiri tidak
-        memiliki parameter metadata (penjelasan P1-3 pada Audit Fase 1).
+        dan disimpan ke metadata SQLite.
         """
         if not self._ensure_functions():
             return {"status": "unavailable", "reason": "MemForge Native tools tidak tersedia"}
@@ -149,10 +153,6 @@ class SatriaMemoryManager:
         if importance is None:
             importance = self.calculate_importance(user_message, role="user")
 
-        # Struktur teks terpadatkan untuk embedding kuantisasi MemForge.
-        # Metadata pemanggil (bila ada) dirangkum ke konten — sebelumnya dict
-        # `meta` dibangun tetapi tidak pernah dikirim ke agent_remember
-        # (variabel mati, Audit Fase 1, P1-3).
         turn_summary = (
             f"[User:{clean_sender}] Pesan: {user_message.strip()[:600]} | "
             f"Jawaban: {assistant_reply.strip()[:600]}"
@@ -161,27 +161,39 @@ class SatriaMemoryManager:
             extra = " ".join(f"{k}={v}" for k, v in sorted(metadata.items()))
             turn_summary += f" | meta: {extra[:200]}"
 
+        meta = {"sender_id": clean_sender}
+        if metadata:
+            meta.update(metadata)
+
+        key = f"turn_{clean_sender}_{int(time.time()*1000)}_{uuid.uuid4().hex[:6]}"
+        importance_int = min(max(int(round(importance * 10)), 1), 10)
+
         try:
             start_t = time.time()
-            result = await self._remember_fn(
-                namespace=self.namespace,
+            result = await asyncio.to_thread(
+                self._save_fn,
+                key=key,
                 content=turn_summary,
-                importance=importance,
-                agent_id=self.caller_agent_id,
-                memory_type="episodic"
+                namespace=self.namespace,
+                metadata=meta,
+                importance=importance_int,
+                category="episodic",
+                memory_type="episodic",
             )
             duration = time.time() - start_t
+            mem_id = str(result.get("id", key))
             logger.info(
                 f"[LTM Remember] User: {clean_sender} | "
-                f"MemoryID: {result.get('memory_id', 'N/A')[:12]} | "
+                f"MemoryID: {mem_id[:12]} | "
                 f"Importance: {importance:.2f} ({duration:.3f}s)"
             )
             return {
                 "success": True,
                 "sender_id": clean_sender,
-                "memory_id": result.get("memory_id"),
-                "status": result.get("status"),
-                "duration": duration
+                "memory_id": mem_id,
+                "key": key,
+                "status": result.get("action", "created"),
+                "duration": duration,
             }
         except Exception as e:
             logger.warning(f"[LTM Remember Error] User: {clean_sender} gagal simpan memori (non-fatal): {e}")
@@ -196,7 +208,7 @@ class SatriaMemoryManager:
     ) -> dict[str, Any]:
         """
         Mengambil memori relevan masa lalu khusus untuk sender_id yang bersangkutan.
-        Memfilter hasil memori agar tidak bocor dari pengguna lain.
+        Memfilter hasil memori agar tidak bocor dari pengguna lain (Zero-Leakage).
         """
         if not self._ensure_functions():
             return {
@@ -208,31 +220,19 @@ class SatriaMemoryManager:
 
         clean_sender = self.sanitize_sender_id(sender_id)
         k = top_k or self.default_top_k
-        budget = token_budget or self.token_budget
-
-        # Perkaya kueri dengan sender_id untuk memprioritaskan memori pengguna bersangkutan
-        search_query = f"[User:{clean_sender}] {current_query.strip()}"
 
         try:
             start_t = time.time()
-            res = await self._recall_fn(
+            res = await asyncio.to_thread(
+                self._search_fn,
+                query=clean_sender,
                 namespace=self.namespace,
-                query=search_query,
-                token_budget=budget,
-                top_k=k * 2,  # Tarik lebih banyak untuk filter zero-leakage lokal
-                strategy="hybrid"
+                limit=k * 5,
+                min_importance=1,
             )
             duration = time.time() - start_t
 
-            raw_grouped = res.get("memories", {})
-            raw_memories = []
-            if isinstance(raw_grouped, dict):
-                for mem_list in raw_grouped.values():
-                    if isinstance(mem_list, list):
-                        raw_memories.extend(mem_list)
-            elif isinstance(raw_grouped, list):
-                raw_memories = raw_grouped
-
+            raw_memories = res.get("results", [])
             user_memories = []
 
             # Filter Zero-Leakage: Pastikan memori milik sender_id ini
@@ -251,10 +251,16 @@ class SatriaMemoryManager:
                 if clean_sender in m_content or m_meta.get("sender_id") == clean_sender:
                     user_memories.append(m)
 
-            # Batasi ke top_k setelah difilter
+            # Jika ada current_query spesifik, urutkan berdasarkan kecocokan kata kunci
+            query_words = [w.lower() for w in re.findall(r"\w+", current_query) if len(w) > 3]
+            if query_words:
+                def _score(item: dict[str, Any]) -> int:
+                    text = f"{item.get('content') or ''} {item.get('summary') or ''}".lower()
+                    return sum(1 for w in query_words if w in text)
+                user_memories.sort(key=_score, reverse=True)
+
             filtered_memories = user_memories[:k]
 
-            # Format konteks untuk injeksi LLM
             context_lines = []
             for mem in filtered_memories:
                 dense = mem.get("content", "").strip()
@@ -275,7 +281,7 @@ class SatriaMemoryManager:
                 "memories": filtered_memories,
                 "raw_count": len(raw_memories),
                 "user_count": len(filtered_memories),
-                "duration": duration
+                "duration": duration,
             }
 
         except Exception as e:
@@ -285,7 +291,7 @@ class SatriaMemoryManager:
                 "sender_id": clean_sender,
                 "context": "",
                 "memories": [],
-                "error": str(e)
+                "error": str(e),
             }
 
     async def get_stats(self) -> dict[str, Any]:
@@ -294,18 +300,18 @@ class SatriaMemoryManager:
             return {"status": "unavailable"}
 
         try:
-            return await self._stats_fn(namespace=self.namespace)
+            return await asyncio.to_thread(self._stats_fn, namespace=self.namespace)
         except Exception as e:
             logger.error(f"[LTM Stats Error] {e}")
             return {"status": "error", "error": str(e)}
 
     async def forget_memory(self, memory_id: str) -> dict[str, Any]:
-        """Hapus memori spesifik berdasarkan memory_id."""
+        """Hapus memori spesifik berdasarkan memory_id / key."""
         if not self._ensure_functions():
             return {"status": "unavailable"}
 
         try:
-            return await self._forget_fn(memory_id=memory_id, namespace=self.namespace)
+            return await asyncio.to_thread(self._delete_fn, key=memory_id, namespace=self.namespace)
         except Exception as e:
             logger.error(f"[LTM Forget Error] {e}")
             return {"status": "error", "error": str(e)}

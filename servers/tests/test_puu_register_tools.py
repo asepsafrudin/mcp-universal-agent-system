@@ -1,7 +1,6 @@
 """
 Unit tests untuk Modul PUU Register & Smart Numbering Engine (Blok Khusus 501+).
 """
-import pytest
 from servers.office.tools.puu_register_tools import (
     infer_kode_klasifikasi,
     allocate_nomor_sync,

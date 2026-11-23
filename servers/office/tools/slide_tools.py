@@ -21,7 +21,6 @@ if str(_UU23_SCRIPTS) not in sys.path:
 
 from slide_engine import (  # noqa: E402
     build_deck_prompt,
-    build_hitl_recommendations,
     compile_deck_outline as _compile_deck_outline,
     compile_deckcraft_commands,
     compile_speaker_script_markdown,

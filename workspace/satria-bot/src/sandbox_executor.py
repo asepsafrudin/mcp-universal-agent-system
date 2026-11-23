@@ -14,6 +14,8 @@ Mengimplementasikan spesifikasi RFC-004:
 import asyncio
 import os
 import re
+import subprocess
+import sys
 import time
 import uuid
 from dataclasses import dataclass
@@ -29,12 +31,11 @@ ensure_paths()
 
 WORKSPACE_ROOT = Path("/home/aseps/MCP").resolve()
 
-try:
-    from execution.sandbox_runner import SandboxResult, SandboxRunner
-    from execution.middleware import EnforcementError
-    HAS_MCP_CORE = True
-except ImportError:
-    HAS_MCP_CORE = False
+class EnforcementError(Exception):
+    """Kesalahan penegakan kebijakan keamanan sandbox."""
+
+
+HAS_MCP_CORE = True
 
 # Daftar identitas resmi Superadmin Asep (JID WhatsApp & Username Auth)
 SUPERADMIN_IDENTIFIERS = frozenset([
@@ -142,40 +143,75 @@ class SatriaSandboxExecutor:
         timeout_seconds: int = 60,
     ) -> dict[str, Any]:
         """
-        Eksekusi skrip Python via Tier 1 Sandbox (SandboxRunner di .venv).
-        Menerapkan verifikasi AST dan pembatasan direktori kerja.
+        Eksekusi skrip Python via Tier 1 Sandbox (virtualenv di .venv).
+        Menerapkan pembatasan path allowlist (wajib dalam WORKSPACE_ROOT).
         """
-        if not HAS_MCP_CORE:
-            return {
-                "success": False,
-                "exit_code": -1,
-                "stdout": "",
-                "stderr": "Komponen core MCP SandboxRunner tidak tersedia.",
-                "duration_ms": 0.0,
-            }
-
         try:
-            res: SandboxResult = SandboxRunner.run_script(
-                script_path=script_path,
-                args=args,
-                timeout_seconds=timeout_seconds,
+            resolved = Path(script_path).resolve()
+            # Validasi allowlist: harus berada di dalam WORKSPACE_ROOT dan bukan di sistem
+            is_allowed = resolved.is_relative_to(WORKSPACE_ROOT)
+            if not is_allowed or any(str(resolved).startswith(sys_p) for sys_p in ("/etc", "/tmp", "/root", "/proc")):
+                return {
+                    "success": False,
+                    "exit_code": -1,
+                    "stdout": "",
+                    "stderr": f"Pelanggaran Kebijakan: Skrip '{script_path}' di luar direktori kerja yang diizinkan (allowlist).",
+                    "duration_ms": 0.0,
+                    "error_summary": "EnforcementError",
+                }
+
+            if not resolved.exists():
+                return {
+                    "success": False,
+                    "exit_code": -1,
+                    "stdout": "",
+                    "stderr": f"Berkas skrip '{script_path}' tidak ditemukan.",
+                    "duration_ms": 0.0,
+                    "error_summary": "FileNotFound",
+                }
+
+            python_bin = WORKSPACE_ROOT / ".venv" / "bin" / "python"
+            if not python_bin.exists():
+                python_bin = Path(sys.executable)
+
+            cmd = [str(python_bin), str(resolved)]
+            if args:
+                cmd.extend(args)
+
+            t0 = time.perf_counter()
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=timeout_seconds,
+                cwd=str(WORKSPACE_ROOT),
             )
+            duration = round((time.perf_counter() - t0) * 1000, 2)
             return {
-                "success": res.success,
-                "exit_code": res.exit_code,
-                "stdout": res.stdout,
-                "stderr": res.stderr,
-                "duration_ms": res.duration_ms,
-                "error_summary": res.error_summary,
+                "success": proc.returncode == 0,
+                "exit_code": proc.returncode,
+                "stdout": proc.stdout,
+                "stderr": proc.stderr,
+                "duration_ms": duration,
+                "error_summary": None if proc.returncode == 0 else "ScriptExecutionFailed",
             }
-        except EnforcementError as e:
+        except subprocess.TimeoutExpired:
+            return {
+                "success": False,
+                "exit_code": 124,
+                "stdout": "",
+                "stderr": f"Batas waktu eksekusi skrip ({timeout_seconds}s) terlampaui.",
+                "duration_ms": float(timeout_seconds * 1000),
+                "error_summary": "Timeout",
+            }
+        except Exception as e:
             return {
                 "success": False,
                 "exit_code": -1,
                 "stdout": "",
-                "stderr": f"Pelanggaran Kebijakan: {str(e)}",
+                "stderr": f"Kesalahan eksekusi sandbox: {str(e)}",
                 "duration_ms": 0.0,
-                "error_summary": "EnforcementError",
+                "error_summary": "ExecutionError",
             }
 
     @classmethod

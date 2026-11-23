@@ -370,7 +370,7 @@
 <thead><tr>
 <th scope="col">Kode</th>
 <th scope="col">Nama Urusan Pemerintahan</th>
-<th scope="col" title="Bagian II — Persandingan Norma Redline Lampiran">Bag. II<br><small>Redline</small></th>
+<th scope="col" title="Bagian II — Persandingan Sanding Norma Lampiran">Bag. II<br><small>Sanding Norma</small></th>
 <th scope="col" title="Bagian K1 — Kajian Naratif &amp; Pertimbangan Akademik">Bag. K1<br><small>Akademik</small></th>
 <th scope="col" title="Bagian K2 — Inventarisasi Masalah &amp; Kewenangan Parsial">Bag. K2<br><small>Masalah</small></th>
 <th scope="col" title="Bagian K3 — Harmonisasi Regulasi Sektoral">Bag. K3<br><small>Harmonisasi</small></th>
@@ -723,7 +723,7 @@
 
 #### <a id='huruf-a'></a>Huruf A. Urusan Pemerintahan Bidang Pendidikan `(8 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="A"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan A (13 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>8</b></span><a href="#k1-huruf-a" class="ux-pill ux-k1" data-focus-urusan="A" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="A" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="A" data-urusan-nama="Pendidikan">🗂️ Kumpulkan Semua Materi Pendidikan (13 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="A"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan A (13 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>8</b></span><a href="#k1-huruf-a" class="ux-pill ux-k1" data-focus-urusan="A" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="A" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="A" data-urusan-nama="Pendidikan">🗂️ Kumpulkan Semua Materi Pendidikan (13 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -738,7 +738,7 @@
 
 #### <a id='huruf-b'></a>Huruf B. Urusan Pemerintahan Bidang Kesehatan `(4 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="B"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan B (19 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>4</b></span><a href="#k1-huruf-b" class="ux-pill ux-k1" data-focus-urusan="B" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k3-huruf-b" class="ux-pill ux-k3" data-focus-urusan="B" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="B" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>5</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="B" data-urusan-nama="Kesehatan">🗂️ Kumpulkan Semua Materi Kesehatan (19 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="B"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan B (19 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>4</b></span><a href="#k1-huruf-b" class="ux-pill ux-k1" data-focus-urusan="B" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k3-huruf-b" class="ux-pill ux-k3" data-focus-urusan="B" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="B" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>5</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="B" data-urusan-nama="Kesehatan">🗂️ Kumpulkan Semua Materi Kesehatan (19 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -749,7 +749,7 @@
 
 #### <a id='huruf-c'></a>Huruf C. Urusan Pemerintahan Bidang Pekerjaan Umum dan Penataan Ruang `(2 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="C"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan C (8 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>2</b></span><a href="#k1-huruf-c" class="ux-pill ux-k1" data-focus-urusan="C" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#k2-huruf-c" class="ux-pill ux-k2" data-focus-urusan="C" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="C" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="C" data-urusan-nama="Pekerjaan Umum dan Penataan Ruang">🗂️ Kumpulkan Semua Materi Pekerjaan Umum dan Penataan Ruang (8 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="C"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan C (8 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>2</b></span><a href="#k1-huruf-c" class="ux-pill ux-k1" data-focus-urusan="C" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#k2-huruf-c" class="ux-pill ux-k2" data-focus-urusan="C" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="C" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="C" data-urusan-nama="Pekerjaan Umum dan Penataan Ruang">🗂️ Kumpulkan Semua Materi Pekerjaan Umum dan Penataan Ruang (8 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -758,7 +758,7 @@
 
 #### <a id='huruf-d'></a>Huruf D. Urusan Pemerintahan Bidang Perumahan Rakyat dan Kawasan Permukiman `(17 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="D"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan D (30 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>17</b></span><a href="#k1-huruf-d" class="ux-pill ux-k1" data-focus-urusan="D" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k2-huruf-d" class="ux-pill ux-k2" data-focus-urusan="D" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>5</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="D" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="D" data-urusan-nama="Perumahan Rakyat dan Kawasan Permukiman">🗂️ Kumpulkan Semua Materi Perumahan Rakyat dan Kawasan Permukiman (30 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="D"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan D (30 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>17</b></span><a href="#k1-huruf-d" class="ux-pill ux-k1" data-focus-urusan="D" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k2-huruf-d" class="ux-pill ux-k2" data-focus-urusan="D" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>5</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="D" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="D" data-urusan-nama="Perumahan Rakyat dan Kawasan Permukiman">🗂️ Kumpulkan Semua Materi Perumahan Rakyat dan Kawasan Permukiman (30 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -782,7 +782,7 @@
 
 #### <a id='huruf-e'></a>Huruf E. Urusan Pemerintahan Bidang Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat `(1 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="E"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan E (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#k1-huruf-e" class="ux-pill ux-k1" data-focus-urusan="E" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="E" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="E" data-urusan-nama="Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat">🗂️ Kumpulkan Semua Materi Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat (4 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="E"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan E (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#k1-huruf-e" class="ux-pill ux-k1" data-focus-urusan="E" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="E" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="E" data-urusan-nama="Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat">🗂️ Kumpulkan Semua Materi Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat (4 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -790,7 +790,7 @@
 
 #### <a id='huruf-f'></a>Huruf F. Urusan Pemerintahan Bidang Sosial `(22 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="F"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan F (30 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>22</b></span><a href="#k1-huruf-f" class="ux-pill ux-k1" data-focus-urusan="F" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a><a href="#k3-huruf-f" class="ux-pill ux-k3" data-focus-urusan="F" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="F" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>6</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="F" data-urusan-nama="Sosial">🗂️ Kumpulkan Semua Materi Sosial (30 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="F"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan F (30 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>22</b></span><a href="#k1-huruf-f" class="ux-pill ux-k1" data-focus-urusan="F" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a><a href="#k3-huruf-f" class="ux-pill ux-k3" data-focus-urusan="F" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="F" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>6</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="F" data-urusan-nama="Sosial">🗂️ Kumpulkan Semua Materi Sosial (30 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -823,7 +823,7 @@
 
 #### <a id='huruf-g'></a>Huruf G. Urusan Pemerintahan Bidang Tenaga Kerja `(12 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="G"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan G (23 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>12</b></span><a href="#k1-huruf-g" class="ux-pill ux-k1" data-focus-urusan="G" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>10</b></a><a href="#k3-huruf-g" class="ux-pill ux-k3" data-focus-urusan="G" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="G" data-urusan-nama="Tenaga Kerja">🗂️ Kumpulkan Semua Materi Tenaga Kerja (23 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="G"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan G (23 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>12</b></span><a href="#k1-huruf-g" class="ux-pill ux-k1" data-focus-urusan="G" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>10</b></a><a href="#k3-huruf-g" class="ux-pill ux-k3" data-focus-urusan="G" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="G" data-urusan-nama="Tenaga Kerja">🗂️ Kumpulkan Semua Materi Tenaga Kerja (23 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -842,19 +842,19 @@
 
 #### <a id='huruf-h'></a>Huruf H. Urusan Pemerintahan Bidang Pemberdayaan Perempuan dan Perlindungan Anak
 
-<div class="urusan-xbanner" data-urusan="H"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan H (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>0</b></span><a href="#k1-huruf-h" class="ux-pill ux-k1" data-focus-urusan="H" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>3</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="H" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="H" data-urusan-nama="Pemberdayaan Perempuan dan Perlindungan Anak">🗂️ Kumpulkan Semua Materi Pemberdayaan Perempuan dan Perlindungan Anak (4 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="H"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan H (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>0</b></span><a href="#k1-huruf-h" class="ux-pill ux-k1" data-focus-urusan="H" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>3</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="H" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="H" data-urusan-nama="Pemberdayaan Perempuan dan Perlindungan Anak">🗂️ Kumpulkan Semua Materi Pemberdayaan Perempuan dan Perlindungan Anak (4 Butir)</button></div>
 
 *Status Bagian II: Nihil rumusan redline tripartit pada Bagian II, namun terdapat **4 butir usulan aktif Bidang Pemberdayaan Perempuan dan Perlindungan Anak** pada Klaster Telaah Yuridis (**K1: 3 butir**, **K4: 1 butir**). Gunakan tombol **"🗂️ Kumpulkan Semua Materi Pemberdayaan Perempuan dan Perlindungan Anak"** di atas untuk menampilkannya secara terpadu.*
 
 #### <a id='huruf-i'></a>Huruf I. Urusan Pemerintahan Bidang Pangan
 
-<div class="urusan-xbanner" data-urusan="I"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan I (5 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>0</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="I" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>5</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="I" data-urusan-nama="Pangan">🗂️ Kumpulkan Semua Materi Pangan (5 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="I"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan I (5 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>0</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="I" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>5</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="I" data-urusan-nama="Pangan">🗂️ Kumpulkan Semua Materi Pangan (5 Butir)</button></div>
 
 *Status Bagian II: Nihil rumusan redline tripartit pada Bagian II, namun terdapat **5 butir usulan aktif Bidang Pangan** pada Klaster Telaah Yuridis (**K4: 5 butir**). Gunakan tombol **"🗂️ Kumpulkan Semua Materi Pangan"** di atas untuk menampilkannya secara terpadu.*
 
 #### <a id='huruf-j'></a>Huruf J. Urusan Pemerintahan Bidang Pertanahan `(18 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="J"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan J (23 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>18</b></span><a href="#k2-huruf-j" class="ux-pill ux-k2" data-focus-urusan="J" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>2</b></a><a href="#k3-huruf-j" class="ux-pill ux-k3" data-focus-urusan="J" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="J" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="J" data-urusan-nama="Pertanahan">🗂️ Kumpulkan Semua Materi Pertanahan (23 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="J"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan J (23 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>18</b></span><a href="#k2-huruf-j" class="ux-pill ux-k2" data-focus-urusan="J" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>2</b></a><a href="#k3-huruf-j" class="ux-pill ux-k3" data-focus-urusan="J" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="J" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="J" data-urusan-nama="Pertanahan">🗂️ Kumpulkan Semua Materi Pertanahan (23 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -879,7 +879,7 @@
 
 #### <a id='huruf-k'></a>Huruf K. Urusan Pemerintahan Bidang Lingkungan Hidup `(12 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="K"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan K (22 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>12</b></span><a href="#k1-huruf-k" class="ux-pill ux-k1" data-focus-urusan="K" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k3-huruf-k" class="ux-pill ux-k3" data-focus-urusan="K" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="K" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="K" data-urusan-nama="Lingkungan Hidup">🗂️ Kumpulkan Semua Materi Lingkungan Hidup (22 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="K"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan K (22 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>12</b></span><a href="#k1-huruf-k" class="ux-pill ux-k1" data-focus-urusan="K" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>6</b></a><a href="#k3-huruf-k" class="ux-pill ux-k3" data-focus-urusan="K" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="K" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="K" data-urusan-nama="Lingkungan Hidup">🗂️ Kumpulkan Semua Materi Lingkungan Hidup (22 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -898,7 +898,7 @@
 
 #### <a id='huruf-l'></a>Huruf L. Urusan Pemerintahan Bidang Administrasi Kependudukan dan Pencatatan Sipil `(2 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="L"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan L (8 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>2</b></span><a href="#k1-huruf-l" class="ux-pill ux-k1" data-focus-urusan="L" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#k3-huruf-l" class="ux-pill ux-k3" data-focus-urusan="L" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="L" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="L" data-urusan-nama="Administrasi Kependudukan dan Pencatatan Sipil">🗂️ Kumpulkan Semua Materi Administrasi Kependudukan dan Pencatatan Sipil (8 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="L"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan L (8 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>2</b></span><a href="#k1-huruf-l" class="ux-pill ux-k1" data-focus-urusan="L" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#k3-huruf-l" class="ux-pill ux-k3" data-focus-urusan="L" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="L" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="L" data-urusan-nama="Administrasi Kependudukan dan Pencatatan Sipil">🗂️ Kumpulkan Semua Materi Administrasi Kependudukan dan Pencatatan Sipil (8 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -907,7 +907,7 @@
 
 #### <a id='huruf-m'></a>Huruf M. Urusan Pemerintahan Bidang Pemberdayaan Masyarakat dan Desa `(18 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="M"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan M (21 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>18</b></span><a href="#k1-huruf-m" class="ux-pill ux-k1" data-focus-urusan="M" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="M" data-urusan-nama="Pemberdayaan Masyarakat dan Desa">🗂️ Kumpulkan Semua Materi Pemberdayaan Masyarakat dan Desa (21 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="M"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan M (21 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>18</b></span><a href="#k1-huruf-m" class="ux-pill ux-k1" data-focus-urusan="M" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="M" data-urusan-nama="Pemberdayaan Masyarakat dan Desa">🗂️ Kumpulkan Semua Materi Pemberdayaan Masyarakat dan Desa (21 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -932,7 +932,7 @@
 
 #### <a id='huruf-n'></a>Huruf N. Urusan Pemerintahan Bidang Pengendalian Penduduk dan Keluarga Berencana `(5 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="N"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan N (9 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>5</b></span><a href="#k3-huruf-n" class="ux-pill ux-k3" data-focus-urusan="N" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="N" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="N" data-urusan-nama="Pengendalian Penduduk dan Keluarga Berencana">🗂️ Kumpulkan Semua Materi Pengendalian Penduduk dan Keluarga Berencana (9 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="N"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan N (9 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>5</b></span><a href="#k3-huruf-n" class="ux-pill ux-k3" data-focus-urusan="N" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="N" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="N" data-urusan-nama="Pengendalian Penduduk dan Keluarga Berencana">🗂️ Kumpulkan Semua Materi Pengendalian Penduduk dan Keluarga Berencana (9 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -944,7 +944,7 @@
 
 #### <a id='huruf-o'></a>Huruf O. Urusan Pemerintahan Bidang Perhubungan `(4 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="O"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan O (7 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>4</b></span><a href="#k1-huruf-o" class="ux-pill ux-k1" data-focus-urusan="O" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a><a href="#k3-huruf-o" class="ux-pill ux-k3" data-focus-urusan="O" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="O" data-urusan-nama="Perhubungan">🗂️ Kumpulkan Semua Materi Perhubungan (7 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="O"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan O (7 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>4</b></span><a href="#k1-huruf-o" class="ux-pill ux-k1" data-focus-urusan="O" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a><a href="#k3-huruf-o" class="ux-pill ux-k3" data-focus-urusan="O" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="O" data-urusan-nama="Perhubungan">🗂️ Kumpulkan Semua Materi Perhubungan (7 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -955,7 +955,7 @@
 
 #### <a id='huruf-p'></a>Huruf P. Urusan Pemerintahan Bidang Komunikasi dan Informatika `(8 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="P"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan P (10 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>8</b></span><a href="#k1-huruf-p" class="ux-pill ux-k1" data-focus-urusan="P" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="P" data-urusan-nama="Komunikasi dan Informatika">🗂️ Kumpulkan Semua Materi Komunikasi dan Informatika (10 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="P"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan P (10 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>8</b></span><a href="#k1-huruf-p" class="ux-pill ux-k1" data-focus-urusan="P" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="P" data-urusan-nama="Komunikasi dan Informatika">🗂️ Kumpulkan Semua Materi Komunikasi dan Informatika (10 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -970,7 +970,7 @@
 
 #### <a id='huruf-q'></a>Huruf Q. Urusan Pemerintahan Bidang Koperasi, Usaha Kecil, dan Menengah `(1 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="Q"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Q (5 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="Q" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>4</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Q" data-urusan-nama="Koperasi, Usaha Kecil, dan Menengah">🗂️ Kumpulkan Semua Materi Koperasi, Usaha Kecil, dan Menengah (5 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="Q"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Q (5 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="Q" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>4</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Q" data-urusan-nama="Koperasi, Usaha Kecil, dan Menengah">🗂️ Kumpulkan Semua Materi Koperasi, Usaha Kecil, dan Menengah (5 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -978,7 +978,7 @@
 
 #### <a id='huruf-r'></a>Huruf R. Urusan Pemerintahan Bidang Penanaman Modal `(1 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="R"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan R (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#k1-huruf-r" class="ux-pill ux-k1" data-focus-urusan="R" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="R" data-urusan-nama="Penanaman Modal">🗂️ Kumpulkan Semua Materi Penanaman Modal (2 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="R"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan R (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#k1-huruf-r" class="ux-pill ux-k1" data-focus-urusan="R" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="R" data-urusan-nama="Penanaman Modal">🗂️ Kumpulkan Semua Materi Penanaman Modal (2 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -986,7 +986,7 @@
 
 #### <a id='huruf-s'></a>Huruf S. Urusan Pemerintahan Bidang Kepemudaan dan Olahraga `(3 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="S"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan S (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>3</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="S" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="S" data-urusan-nama="Kepemudaan dan Olahraga">🗂️ Kumpulkan Semua Materi Kepemudaan dan Olahraga (4 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="S"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan S (4 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>3</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="S" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="S" data-urusan-nama="Kepemudaan dan Olahraga">🗂️ Kumpulkan Semua Materi Kepemudaan dan Olahraga (4 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -996,7 +996,7 @@
 
 #### <a id='huruf-t'></a>Huruf T. Urusan Pemerintahan Bidang Statistik `(1 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="T"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan T (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#k1-huruf-t" class="ux-pill ux-k1" data-focus-urusan="T" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="T" data-urusan-nama="Statistik">🗂️ Kumpulkan Semua Materi Statistik (2 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="T"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan T (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#k1-huruf-t" class="ux-pill ux-k1" data-focus-urusan="T" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="T" data-urusan-nama="Statistik">🗂️ Kumpulkan Semua Materi Statistik (2 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1004,7 +1004,7 @@
 
 #### <a id='huruf-u'></a>Huruf U. Urusan Pemerintahan Bidang Persandian `(6 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="U"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan U (6 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>6</b></span></div></div>
+<div class="urusan-xbanner" data-urusan="U"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan U (6 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>6</b></span></div></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1017,7 +1017,7 @@
 
 #### <a id='huruf-v'></a>Huruf V. Urusan Pemerintahan Bidang Kebudayaan `(5 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="V"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan V (6 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>5</b></span><a href="#k3-huruf-v" class="ux-pill ux-k3" data-focus-urusan="V" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="V" data-urusan-nama="Kebudayaan">🗂️ Kumpulkan Semua Materi Kebudayaan (6 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="V"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan V (6 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>5</b></span><a href="#k3-huruf-v" class="ux-pill ux-k3" data-focus-urusan="V" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="V" data-urusan-nama="Kebudayaan">🗂️ Kumpulkan Semua Materi Kebudayaan (6 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1029,7 +1029,7 @@
 
 #### <a id='huruf-w'></a>Huruf W. Urusan Pemerintahan Bidang Perpustakaan `(2 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="W"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan W (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>2</b></span></div></div>
+<div class="urusan-xbanner" data-urusan="W"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan W (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>2</b></span></div></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1038,7 +1038,7 @@
 
 #### <a id='huruf-x'></a>Huruf X. Urusan Pemerintahan Bidang Kearsipan `(3 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="X"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan X (3 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>3</b></span></div></div>
+<div class="urusan-xbanner" data-urusan="X"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan X (3 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>3</b></span></div></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1052,7 +1052,7 @@
 
 #### <a id='huruf-y'></a>Huruf Y. Urusan Pemerintahan Bidang Kelautan dan Perikanan `(20 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="Y"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Y (25 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>20</b></span><a href="#k1-huruf-y" class="ux-pill ux-k1" data-focus-urusan="Y" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="Y" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Y" data-urusan-nama="Kelautan dan Perikanan">🗂️ Kumpulkan Semua Materi Kelautan dan Perikanan (25 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="Y"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Y (25 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>20</b></span><a href="#k1-huruf-y" class="ux-pill ux-k1" data-focus-urusan="Y" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="Y" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Y" data-urusan-nama="Kelautan dan Perikanan">🗂️ Kumpulkan Semua Materi Kelautan dan Perikanan (25 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1079,7 +1079,7 @@
 
 #### <a id='huruf-z'></a>Huruf Z. Urusan Pemerintahan Bidang Pariwisata `(13 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="Z"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Z (15 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>13</b></span><a href="#k1-huruf-z" class="ux-pill ux-k1" data-focus-urusan="Z" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Z" data-urusan-nama="Pariwisata">🗂️ Kumpulkan Semua Materi Pariwisata (15 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="Z"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan Z (15 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>13</b></span><a href="#k1-huruf-z" class="ux-pill ux-k1" data-focus-urusan="Z" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="Z" data-urusan-nama="Pariwisata">🗂️ Kumpulkan Semua Materi Pariwisata (15 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1099,7 +1099,7 @@
 
 #### <a id='huruf-aa'></a>Huruf AA. Urusan Pemerintahan Bidang Pertanian `(9 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="AA"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan AA (20 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>9</b></span><a href="#k1-huruf-aa" class="ux-pill ux-k1" data-focus-urusan="AA" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#k2-huruf-aa" class="ux-pill ux-k2" data-focus-urusan="AA" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>5</b></a><a href="#k3-huruf-aa" class="ux-pill ux-k3" data-focus-urusan="AA" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="AA" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="AA" data-urusan-nama="Pertanian">🗂️ Kumpulkan Semua Materi Pertanian (20 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="AA"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan AA (20 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>9</b></span><a href="#k1-huruf-aa" class="ux-pill ux-k1" data-focus-urusan="AA" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>2</b></a><a href="#k2-huruf-aa" class="ux-pill ux-k2" data-focus-urusan="AA" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>5</b></a><a href="#k3-huruf-aa" class="ux-pill ux-k3" data-focus-urusan="AA" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="AA" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="AA" data-urusan-nama="Pertanian">🗂️ Kumpulkan Semua Materi Pertanian (20 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1115,7 +1115,7 @@
 
 #### <a id='huruf-bb'></a>Huruf BB. Urusan Pemerintahan Bidang Kehutanan `(12 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="BB"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan BB (22 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>12</b></span><a href="#k1-huruf-bb" class="ux-pill ux-k1" data-focus-urusan="BB" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>5</b></a><a href="#k2-huruf-bb" class="ux-pill ux-k2" data-focus-urusan="BB" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>2</b></a><a href="#k3-huruf-bb" class="ux-pill ux-k3" data-focus-urusan="BB" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="BB" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="BB" data-urusan-nama="Kehutanan">🗂️ Kumpulkan Semua Materi Kehutanan (22 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="BB"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan BB (22 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>12</b></span><a href="#k1-huruf-bb" class="ux-pill ux-k1" data-focus-urusan="BB" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>5</b></a><a href="#k2-huruf-bb" class="ux-pill ux-k2" data-focus-urusan="BB" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>2</b></a><a href="#k3-huruf-bb" class="ux-pill ux-k3" data-focus-urusan="BB" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>2</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="BB" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="BB" data-urusan-nama="Kehutanan">🗂️ Kumpulkan Semua Materi Kehutanan (22 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1134,7 +1134,7 @@
 
 #### <a id='huruf-cc'></a>Huruf CC. Urusan Pemerintahan Bidang Energi dan Sumber Daya Mineral `(4 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="CC"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan CC (17 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>4</b></span><a href="#k1-huruf-cc" class="ux-pill ux-k1" data-focus-urusan="CC" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>8</b></a><a href="#k2-huruf-cc" class="ux-pill ux-k2" data-focus-urusan="CC" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="CC" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="CC" data-urusan-nama="Energi dan Sumber Daya Mineral">🗂️ Kumpulkan Semua Materi Energi dan Sumber Daya Mineral (17 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="CC"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan CC (17 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>4</b></span><a href="#k1-huruf-cc" class="ux-pill ux-k1" data-focus-urusan="CC" data-jump-sec="k1">🔎 K1 Kajian Akademik: <b>8</b></a><a href="#k2-huruf-cc" class="ux-pill ux-k2" data-focus-urusan="CC" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>4</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="CC" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="CC" data-urusan-nama="Energi dan Sumber Daya Mineral">🗂️ Kumpulkan Semua Materi Energi dan Sumber Daya Mineral (17 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1145,7 +1145,7 @@
 
 #### <a id='huruf-dd'></a>Huruf DD. Urusan Pemerintahan Bidang Perdagangan `(10 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="DD"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan DD (15 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>10</b></span><a href="#k3-huruf-dd" class="ux-pill ux-k3" data-focus-urusan="DD" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="DD" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>4</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="DD" data-urusan-nama="Perdagangan">🗂️ Kumpulkan Semua Materi Perdagangan (15 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="DD"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan DD (15 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>10</b></span><a href="#k3-huruf-dd" class="ux-pill ux-k3" data-focus-urusan="DD" data-jump-sec="k3">⚖️ K3 Harmonisasi: <b>1</b></a><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="DD" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>4</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="DD" data-urusan-nama="Perdagangan">🗂️ Kumpulkan Semua Materi Perdagangan (15 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1162,7 +1162,7 @@
 
 #### <a id='huruf-ee'></a>Huruf EE. Urusan Pemerintahan Bidang Perindustrian `(7 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="EE"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan EE (10 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>7</b></span><a href="#k2-huruf-ee" class="ux-pill ux-k2" data-focus-urusan="EE" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="EE" data-urusan-nama="Perindustrian">🗂️ Kumpulkan Semua Materi Perindustrian (10 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="EE"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan EE (10 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>7</b></span><a href="#k2-huruf-ee" class="ux-pill ux-k2" data-focus-urusan="EE" data-jump-sec="k2">📚 K2 Masalah/Parsial: <b>3</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="EE" data-urusan-nama="Perindustrian">🗂️ Kumpulkan Semua Materi Perindustrian (10 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|
@@ -1176,7 +1176,7 @@
 
 #### <a id='huruf-ff'></a>Huruf FF. Urusan Pemerintahan Bidang Transmigrasi `(1 Butir Usulan)`
 
-<div class="urusan-xbanner" data-urusan="FF"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan FF (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Redline: <b>1</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="FF" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="FF" data-urusan-nama="Transmigrasi">🗂️ Kumpulkan Semua Materi Transmigrasi (2 Butir)</button></div>
+<div class="urusan-xbanner" data-urusan="FF"><div class="ux-left"><span class="ux-label">📌 Klaster Urusan FF (2 Butir):</span> <span class="ux-pill ux-ii">📜 Bag. II Sanding Norma: <b>1</b></span><a href="#bagian-k4-status-tindak-lanjut" class="ux-pill ux-k4" data-focus-urusan="FF" data-jump-sec="k4">🗂️ K4 Tindak Lanjut: <b>1</b></a></div><button type="button" class="ux-focus-btn" data-focus-urusan="FF" data-urusan-nama="Transmigrasi">🗂️ Kumpulkan Semua Materi Transmigrasi (2 Butir)</button></div>
 
 | No | Lokus Usulan | Naskah Asli Eksisting UU 23/2014 | Jenis Perubahan | Rumusan Usulan Perubahan | Pengusul & Sumber Verifikasi |
 |:--:|:---|:---|:---:|:---|:---|

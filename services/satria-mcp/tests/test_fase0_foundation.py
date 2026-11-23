@@ -181,3 +181,68 @@ def test_lacak_korespondensi_strict_per_user_isolation(client: TestClient) -> No
     )
     assert upd_b.status_code == 404
 
+
+def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient) -> None:
+    # 1. Non-admin (free user) dilarang mengakses scope 'internal_kedinasan' atau 'all_users'
+    res_non_admin_kedinasan = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-free-test", "X-User-Id": "user-c"},
+        json={
+            "tool_name": "lacak_korespondensi",
+            "arguments": {"action": "search", "scope": "internal_kedinasan"},
+        },
+    )
+    assert res_non_admin_kedinasan.status_code == 403
+    assert "hanya diizinkan untuk Administrator" in res_non_admin_kedinasan.json()["detail"]
+
+    res_non_admin_audit = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-free-test", "X-User-Id": "user-c"},
+        json={
+            "tool_name": "lacak_korespondensi",
+            "arguments": {"action": "search", "all_users": True},
+        },
+    )
+    assert res_non_admin_audit.status_code == 403
+
+    # 2. Buat catatan oleh user-x terlebih dahulu
+    client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-free-test", "X-User-Id": "user-x"},
+        json={
+            "tool_name": "lacak_korespondensi",
+            "arguments": {
+                "action": "create",
+                "nomor_surat": "099/TEST/2026",
+                "perihal": "Nota Dinas Rahasia Pengadaan",
+            },
+        },
+    )
+
+    # Administrator (tok-instansi-test) diizinkan melakukan pencarian lintas pengguna (all_users)
+    admin_search_all = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-instansi-test", "X-User-Id": "admin-puu"},
+        json={
+            "tool_name": "lacak_korespondensi",
+            "arguments": {"action": "search", "all_users": True},
+        },
+    )
+    assert admin_search_all.status_code == 200
+    res_json = admin_search_all.json()["result"]
+    assert res_json["is_admin"] is True
+    # Admin dapat melihat record milik user-x meskipun dipanggil oleh user berbeda
+    assert res_json["count"] >= 1
+
+    # 3. Administrator diizinkan mengakses scope 'internal_kedinasan'
+    admin_kedinasan = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-instansi-test", "X-User-Id": "superadmin"},
+        json={
+            "tool_name": "lacak_korespondensi",
+            "arguments": {"action": "search", "scope": "internal_kedinasan", "query": "BU"},
+        },
+    )
+    assert admin_kedinasan.status_code == 200
+    assert admin_kedinasan.json()["result"]["is_admin"] is True
+

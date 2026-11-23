@@ -24,7 +24,15 @@ from access.notifier import LoggingNotifier  # noqa: E402
 from access.security import iso  # noqa: E402
 from access.service import AccessError, AccessService  # noqa: E402
 from access.store import AccessStore  # noqa: E402
-from integrations.whatsapp.whitelist_guard import normalize_phone_number  # noqa: E402
+try:
+    from integrations.whatsapp.whitelist_guard import normalize_phone_number  # noqa: E402
+except ImportError:
+    import sys
+    from pathlib import Path
+    p = str(Path("/home/aseps/MCP/workspace/evaluasi-uu23-2014"))
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    from serve.whitelist_guard import normalize_phone_number  # noqa: E402
 from routers.access import get_service, require_access_secret, router  # noqa: E402
 
 

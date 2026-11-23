@@ -263,6 +263,54 @@ class PostgresCorrespondenceStore:
             for r in rows
         ]
 
+    async def search_all(
+        self,
+        tenant_id: str,
+        query: str = "",
+        status: CorrespondenceStatus | None = None,
+    ) -> list[CorrespondenceRecord]:
+        """Cari korespondensi lintas pengguna dalam satu tenant (khusus Administrator)."""
+        sql = [
+            "SELECT record_id, tenant_id, user_id, nomor_surat, perihal,",
+            "       pihak_terkait, arah, status, catatan_progres, updated_at",
+            "FROM satria_private_correspondence",
+            "WHERE tenant_id = %s",
+        ]
+        params: list[object] = [tenant_id]
+        if status is not None:
+            sql.append("AND status = %s")
+            params.append(status.value)
+        q = query.strip()
+        if q:
+            like = f"%{q}%"
+            sql.append(
+                "AND (nomor_surat ILIKE %s OR perihal ILIKE %s "
+                "OR pihak_terkait ILIKE %s OR catatan_progres ILIKE %s)"
+            )
+            params.extend([like, like, like, like])
+        sql.append("ORDER BY updated_at DESC LIMIT 50")
+
+        async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
+            async with conn.cursor() as cur:
+                await cur.execute("\n".join(sql), tuple(params))
+                rows = await cur.fetchall()
+
+        return [
+            CorrespondenceRecord(
+                record_id=r[0],
+                tenant_id=r[1],
+                user_id=r[2],
+                nomor_surat=r[3],
+                perihal=r[4],
+                pihak_terkait=r[5],
+                arah=CorrespondenceDirection(r[6]),
+                status=CorrespondenceStatus(r[7]),
+                catatan_progres=r[8],
+                updated_at=r[9].isoformat() if hasattr(r[9], "isoformat") else str(r[9]),
+            )
+            for r in rows
+        ]
+
     async def update_status(
         self,
         tenant_id: str,

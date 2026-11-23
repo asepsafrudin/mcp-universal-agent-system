@@ -138,21 +138,90 @@ class ToolDispatcher:
             "Aksi kelola_profil_saya harus salah satu dari: view, update, reset.",
         )
 
+    async def _search_internal_kedinasan(
+        self,
+        query: str = "",
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """Akses arsip internal kedinasan Ditjen Bina Bangda (khusus Administrator)."""
+        try:
+            import sys
+            ks_path = "/home/aseps/MCP/workspace/korespondensi-server/src"
+            if ks_path not in sys.path:
+                sys.path.insert(0, ks_path)
+            from database import execute_query
+
+            sql = """
+                SELECT id, unique_id, tanggal_surat, nomor_nd, dari, dari_full, hal,
+                       no_agenda_dispo, agenda_puu, status_pengiriman, posisi
+                FROM v_surat_masuk_puu
+            """
+            params: list[Any] = []
+            if query:
+                sql += " WHERE nomor_nd ILIKE %s OR hal ILIKE %s OR dari_full ILIKE %s OR dari ILIKE %s"
+                like = f"%{query}%"
+                params.extend([like, like, like, like])
+            sql += " ORDER BY id DESC LIMIT %s"
+            params.append(limit)
+
+            rows = await asyncio.to_thread(execute_query, sql, params)
+            results = []
+            for r in rows:
+                tgl = str(r.get("tanggal_surat") or "")
+                results.append({
+                    "record_id": f"kedinasan-{r.get('id')}",
+                    "tenant_id": "instansi",
+                    "user_id": "kedinasan_internal",
+                    "nomor_surat": r.get("nomor_nd") or "-",
+                    "perihal": r.get("hal") or "-",
+                    "pihak_terkait": r.get("dari_full") or r.get("dari") or "-",
+                    "arah": "masuk",
+                    "status": "diproses" if not r.get("status_pengiriman") else "selesai",
+                    "catatan_progres": f"Agenda: {r.get('agenda_puu') or '-'} | Posisi: {r.get('posisi') or '-'}",
+                    "updated_at": tgl,
+                    "source": "arsip_internal_kedinasan",
+                })
+            return results
+        except Exception as e:
+            logger.warning("Gagal mengambil arsip internal kedinasan: %s", e)
+            return []
+
     async def _handle_correspondence_tool(
         self,
         ctx: UserContext,
         args: dict[str, Any],
     ) -> dict[str, Any]:
         action = str(args.get("action", "search")).strip().lower()
+        scope = str(args.get("scope", "privat")).strip().lower()
+        target_user_id = str(args.get("target_user_id", "")).strip() or None
+        all_users = bool(args.get("all_users", False))
+
+        # Pengecualian & Verifikasi Hak Akses Administrator
+        if scope in ("internal_kedinasan", "kedinasan", "semua"):
+            if not ctx.is_admin:
+                raise ToolExecutionError(
+                    403,
+                    "Akses ditolak: Lingkup arsip internal kedinasan hanya diizinkan untuk Administrator.",
+                )
+
+        if target_user_id or all_users:
+            if not ctx.is_admin:
+                raise ToolExecutionError(
+                    403,
+                    "Akses ditolak: Audit korespondensi lintas pengguna hanya diizinkan untuk Administrator.",
+                )
+
         if action == "create":
             nomor = str(args.get("nomor_surat", "")).strip()
             perihal = str(args.get("perihal", "")).strip()
             if not nomor or not perihal:
                 raise ToolExecutionError(422, "nomor_surat dan perihal wajib diisi.")
             arah_raw = str(args.get("arah", CorrespondenceDirection.MASUK.value)).strip().lower()
+            effective_user_id = target_user_id if (ctx.is_admin and target_user_id) else ctx.user_id
+
             res = self._corr.create(
                 tenant_id=ctx.tenant_id,
-                user_id=ctx.user_id,
+                user_id=effective_user_id,
                 nomor_surat=nomor,
                 perihal=perihal,
                 pihak_terkait=str(args.get("pihak_terkait", "-")),
@@ -165,26 +234,63 @@ class ToolDispatcher:
         if action == "search":
             status_raw = args.get("status")
             status_filter = CorrespondenceStatus(status_raw) if status_raw else None
-            res = self._corr.search(
-                tenant_id=ctx.tenant_id,
-                user_id=ctx.user_id,
-                query=str(args.get("query", "")),
-                status=status_filter,
-            )
-            rows = await res if asyncio.iscoroutine(res) else res
-            return {"count": len(rows), "records": [r.model_dump() for r in rows]}
+            query_str = str(args.get("query", "")).strip()
+
+            private_records: list[dict[str, Any]] = []
+
+            # 1. Pencarian privat (jika scope == 'privat' atau scope == 'semua')
+            if scope in ("privat", "semua"):
+                if ctx.is_admin and all_users and hasattr(self._corr, "search_all"):
+                    res = self._corr.search_all(
+                        tenant_id=ctx.tenant_id,
+                        query=query_str,
+                        status=status_filter,
+                    )
+                else:
+                    effective_user_id = target_user_id if (ctx.is_admin and target_user_id) else ctx.user_id
+                    res = self._corr.search(
+                        tenant_id=ctx.tenant_id,
+                        user_id=effective_user_id,
+                        query=query_str,
+                        status=status_filter,
+                    )
+                rows = await res if asyncio.iscoroutine(res) else res
+                private_records = [dict(r.model_dump(), source="privat") for r in rows]
+
+            # 2. Pencarian arsip internal kedinasan (khusus Administrator)
+            kedinasan_records: list[dict[str, Any]] = []
+            if ctx.is_admin and scope in ("internal_kedinasan", "kedinasan", "semua"):
+                kedinasan_records = await self._search_internal_kedinasan(query_str)
+
+            combined = private_records + kedinasan_records
+            return {
+                "count": len(combined),
+                "scope": scope,
+                "is_admin": ctx.is_admin,
+                "records": combined,
+            }
 
         if action == "update_status":
             record_id = str(args.get("record_id", "")).strip()
             new_status = CorrespondenceStatus(str(args.get("status", "")).strip().lower())
+            effective_user_id = target_user_id if (ctx.is_admin and target_user_id) else ctx.user_id
+
             res = self._corr.update_status(
                 tenant_id=ctx.tenant_id,
-                user_id=ctx.user_id,
+                user_id=effective_user_id,
                 record_id=record_id,
                 status=new_status,
                 catatan_progres=args.get("catatan_progres"),
             )
             updated = await res if asyncio.iscoroutine(res) else res
+            if updated is None and ctx.is_admin and hasattr(self._corr, "update_status_any"):
+                updated = self._corr.update_status_any(
+                    record_id=record_id,
+                    status=new_status,
+                    catatan_progres=args.get("catatan_progres"),
+                )
+                if asyncio.iscoroutine(updated):
+                    updated = await updated
             if updated is None:
                 raise ToolExecutionError(
                     404,
@@ -258,6 +364,57 @@ class ToolDispatcher:
                     # Fallback aman untuk berkas uji stub atau PDF minimal
                     return safe_path, 1
         return safe_path, 1
+
+    def _resolve_verified_or_latest_text(self, user_id: str | None = None) -> str:
+        """Ambil konten teks terverifikasi (verified_latest.md) atau naskah unggahan terbaru milik user."""
+        from pathlib import Path
+        repo_root = getattr(self._upstream, "_repo_root", None) or Path(__file__).resolve().parents[3]
+        search_dirs: list[Path] = []
+        librechat_root = (repo_root / "storage/librechat/uploads").resolve()
+        if user_id and user_id.strip():
+            safe_uid = Path(user_id.strip()).name
+            user_dir = (librechat_root / safe_uid).resolve()
+            if user_dir.is_relative_to(librechat_root) and user_dir.is_dir():
+                search_dirs.append(user_dir)
+        if not search_dirs:
+            for sub in ("storage/librechat/uploads", "storage/satria_uploads"):
+                d = (repo_root / sub).resolve()
+                if d.is_dir():
+                    search_dirs.append(d)
+
+        # 1. Cek verified_latest.md
+        for d in search_dirs:
+            v_file = d / "verified_latest.md"
+            if v_file.is_file():
+                return v_file.read_text(encoding="utf-8", errors="replace")
+
+        # 2. Cek file .md terbaru
+        md_files: list[Path] = []
+        for d in search_dirs:
+            for p in d.rglob("*.md"):
+                if p.is_file() and not p.name.startswith("."):
+                    md_files.append(p)
+        if md_files:
+            md_files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            return md_files[0].read_text(encoding="utf-8", errors="replace")
+
+        # 3. Fallback ambil berkas unggahan terbaru via validate_upload_path
+        try:
+            latest_path = self._upstream.validate_upload_path("latest", user_id=user_id)
+            if latest_path.suffix.lower() in {".txt", ".md"}:
+                return latest_path.read_text(encoding="utf-8", errors="replace")
+            if latest_path.suffix.lower() == ".docx":
+                import docx
+                doc = docx.Document(latest_path)
+                return "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+            if latest_path.suffix.lower() == ".pdf":
+                import fitz
+                doc = fitz.open(latest_path)
+                return "\n".join(page.get_text() for page in doc)
+        except Exception as exc:
+            logger.warning("Gagal auto-read dokumen terbaru: %s", exc)
+
+        raise ToolExecutionError(404, "Tidak ditemukan naskah terverifikasi atau berkas unggahan terbaru.")
 
     async def execute_tool(
         self,
@@ -371,12 +528,28 @@ class ToolDispatcher:
             text = str(arguments.get("text", "")).strip()
             if not text:
                 raise ToolExecutionError(422, "text wajib diisi.")
+
+            # Resolusi otomatis jika caller mengirimkan indikator 'latest' / 'verified'
+            if text.lower() in {"latest", "terbaru", "verified", "terverifikasi", "dokumen"}:
+                text = self._resolve_verified_or_latest_text(user_id=ctx.user_id)
+
             profile = await self._get_profile(ctx)
             triage = await self._upstream.triage_with_jev(text, profile)
             track = determine_legal_track(
                 text, str(arguments.get("track", "auto")), profile
             )
-            if track == "track_a":
+            if track == "bphn_6d":
+                title_val = str(arguments.get("title", "")).strip() or "Evaluasi Peraturan Berdasarkan Pedoman BPHN"
+                upstream_res = await self._upstream.call_mcp_unified(
+                    "legal_evaluate_bphn_6d",
+                    {
+                        "text": text,
+                        "title": title_val,
+                        "context_notes": str(arguments.get("context_notes", "")).strip(),
+                    },
+                    timeout_seconds=60.0,
+                )
+            elif track == "track_a":
                 upstream_res = await self._upstream.call_mcp_unified(
                     "legal_harmonization_matrix",
                     {
@@ -445,6 +618,25 @@ class ToolDispatcher:
                     result = await self._upstream.extract_document_via_doctr(safe_path, mode=mode_val)
                 except TypeError:
                     result = await self._upstream.extract_document_via_doctr(safe_path)
+
+                # Persistensi otomatis ke verified_latest.md di direktori upload user
+                try:
+                    extracted_text = ""
+                    if isinstance(result, dict):
+                        extracted_text = (
+                            result.get("canvas_artifact_markdown")
+                            or result.get("reconstructed_markdown")
+                            or result.get("output")
+                            or ""
+                        )
+                    if extracted_text and safe_path.parent.is_dir():
+                        v_file = safe_path.parent / "verified_latest.md"
+                        v_file.write_text(extracted_text, encoding="utf-8")
+                        stem_file = safe_path.parent / f"{safe_path.stem}_extracted.md"
+                        stem_file.write_text(extracted_text, encoding="utf-8")
+                        logger.info("Auto-cache naskah tersimpan di %s", v_file)
+                except Exception as auto_cache_exc:
+                    logger.warning("Auto-cache verified_latest.md gagal: %s", auto_cache_exc)
         else:
             raise ToolExecutionError(404, f"Handler untuk '{tool_name}' belum tersedia.")
 

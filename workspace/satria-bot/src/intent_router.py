@@ -45,9 +45,65 @@ class IntentRouter:
         ):
             return "intent_pdf_archive_request"
 
-        # Heuristik sederhana (akan digantikan oleh semantic RAG Layer 3)
-        if any(keyword in text_lower for keyword in ["aturan", "pasal", "uu", "permendagri", "regulasi"]):
-            return "legal_rag_search"
+        # Pembersihan / reset siklus hidup memori (Memory Lifecycle)
+        if any(
+            kw in text_lower
+            for kw in (
+                "bersihkan memory",
+                "bersihkan memori",
+                "hapus memori",
+                "clear memory",
+                "reset memory",
+                "tutup sesi",
+                "mulai sesi baru",
+                "bersihkan kontak",
+            )
+        ):
+            return "memory_reset"
+
+        # Pelacakan korespondensi dan surat dinas (Satria Correspondence)
+        if any(
+            kw in text_lower
+            for kw in (
+                "korespondensi",
+                "surat masuk",
+                "surat keluar",
+                "lacak surat",
+                "arsip dan perpustakaan",
+                "disposisi surat",
+            )
+        ):
+            return "correspondence_query"
+
+        # Pertanyaan kapabilitas sistem, perkakas, atau kesiapan agen
+        if any(
+            kw in text_lower
+            for kw in (
+                "eksekusi perintah",
+                "code editor",
+                "terhubung dengan agen",
+                "cek koneksi dengan agen",
+                "koneksi dengan agen",
+                "tools ocr siap",
+                "siap dioperasikan",
+                "jalankan agen",
+            )
+        ):
+            return "capability_discovery"
+
+        # Evaluasi Doktrin Hukum & Metodologi 6 Dimensi BPHN
+        if any(
+            kw in text_lower
+            for kw in (
+                "bphn",
+                "6 dimensi",
+                "enam dimensi",
+                "analisis doktrin",
+                "evaluasi perda",
+                "metode yang digunakan oleh bphn",
+            )
+        ):
+            return "legal_doctrine_bphn"
 
         # Deteksi intent penyusunan Kerangka Acuan Kerja (KAK / TOR) (doc 07 Fase 2)
         if re.search(r"\b(kak|tor|kerangka acuan kerja|rancangan kegiatan)\b", text_lower):
@@ -55,5 +111,9 @@ class IntentRouter:
 
         if any(keyword in text_lower for keyword in ["buatkan surat", "draft", "naskah"]):
             return "document_drafting"
+
+        # Heuristik RAG pencarian regulasi operasional Kemendagri
+        if any(keyword in text_lower for keyword in ["aturan", "pasal", "uu", "permendagri", "regulasi"]):
+            return "legal_rag_search"
 
         return "general_conversation"

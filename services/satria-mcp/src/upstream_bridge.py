@@ -87,14 +87,28 @@ def determine_legal_track(
     requested_track: str,
     profile: RecursiveUserProfile,
 ) -> str:
-    """Tentukan jalur MAF Dual-Track (Track A Drafting vs Track B Counsel) secara deterministik."""
-    if requested_track in ("track_a", "track_b"):
-        return requested_track
+    """Tentukan jalur analisis MAF (Track A Drafting vs Track B Counsel vs BPHN 6 Dimensi)."""
+    req = str(requested_track or "").strip().lower()
+    if req in ("track_a", "track_b", "bphn_6d", "evaluasi_6d", "track_c"):
+        return "bphn_6d" if req in ("bphn_6d", "evaluasi_6d", "track_c") else req
 
     lowered = text.lower()
+    bphn_signals = (
+        "6 dimensi",
+        "enam dimensi",
+        "bphn",
+        "pedoman evaluasi",
+        "dimensi pancasila",
+        "disharmoni regulasi",
+        "evaluasi puu",
+        "evaluasi peraturan",
+        "rekomendasi bphn",
+    )
     drafting_signals = ("raperda", "perkada", "pasal", "ayat", "naskah akademik", "harmonisasi")
     counsel_signals = ("pendapat hukum", "irac", "kontrak", "perjanjian", "ptun", "sengketa")
 
+    if any(k in lowered for k in bphn_signals):
+        return "bphn_6d"
     if any(k in lowered for k in drafting_signals):
         return "track_a"
     if any(k in lowered for k in counsel_signals):
@@ -119,7 +133,7 @@ class UpstreamBridge:
         arguments: dict[str, Any],
         timeout_seconds: float = 30.0,
     ) -> dict[str, Any]:
-        """Panggil tool spesifik di mcp-unified SSE (:8000) dengan timeout eksplisit."""
+        """Panggil tool spesifik di mcp server upstream via SSE (:8019/:8000) atau REST fallback."""
         sse_url = f"{self._cfg.mcp_unified_url.rstrip('/')}/sse"
         try:
             async with sse_client(
@@ -144,11 +158,31 @@ class UpstreamBridge:
                         "output": "\n".join(texts),
                     }
         except Exception as exc:  # noqa: BLE001
-            logger.warning("Gagal memanggil mcp-unified tool '%s': %s", tool_name, exc)
+            logger.info("SSE mcp-unified '%s' dialihkan ke REST fallback: %s", tool_name, exc)
+            # REST Fallback ke endpoint /tools/call
+            try:
+                rest_url = f"{self._cfg.mcp_unified_url.rstrip('/')}/tools/call"
+                async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+                    resp = await client.post(
+                        rest_url,
+                        json={"tool": tool_name, "payload": arguments},
+                    )
+                    if resp.status_code == 200:
+                        body = resp.json()
+                        data_val = body.get("data")
+                        return {
+                            "ok": bool(body.get("success", False)),
+                            "upstream_tool": tool_name,
+                            "output": data_val if isinstance(data_val, str) else json.dumps(data_val, ensure_ascii=False, indent=2),
+                            "raw_data": data_val,
+                        }
+            except Exception as rest_exc:  # noqa: BLE001
+                logger.warning("REST fallback '%s' juga gagal: %s", tool_name, rest_exc)
+
             return {
                 "ok": False,
                 "upstream_tool": tool_name,
-                "error": f"Upstream mcp-unified belum merespons: {type(exc).__name__}",
+                "error": f"Upstream mcp server belum merespons: {type(exc).__name__}",
             }
 
     async def triage_with_jev(

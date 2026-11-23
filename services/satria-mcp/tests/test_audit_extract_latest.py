@@ -219,3 +219,60 @@ async def test_ekstrak_dokumen_image_and_weak_ocr_vlm_reconstruction(
     assert payload["grounding_summary"]["source_type"] == "vlm_visual"
     assert payload["grounding_summary"]["visual_pages"] == [1]
 
+
+@pytest.mark.asyncio
+async def test_analisis_naskah_hukum_bphn_6d_and_verified_cache(tmp_path: Path, monkeypatch) -> None:
+    user_dir = tmp_path / "storage" / "librechat" / "uploads" / "u-faisal"
+    user_dir.mkdir(parents=True)
+    verified_file = user_dir / "verified_latest.md"
+    verified_file.write_text(
+        "# DRAF RANCANGAN PERATURAN DAERAH\n\nPasal 1\nDaerah Kepulauan berhak atas alokasi DAU maritim.",
+        encoding="utf-8",
+    )
+
+    cfg = SatriaMcpSettings(
+        host="127.0.0.1",
+        port=8107,
+        deployment_mode="retail",
+        free_token="tok-free-test",
+        pro_token="tok-pro-test",
+        instansi_token="tok-instansi-test",
+        pg_dsn="",
+        redis_url="",
+        mcp_unified_url="http://127.0.0.1:8019",
+        jev_url="http://127.0.0.1:8009",
+        maf_url="http://127.0.0.1:8010",
+        vane_searxng_url="http://127.0.0.1:8091",
+        doctr_ocr_url="http://127.0.0.1:8090",
+    )
+    bridge = UpstreamBridge(cfg, repo_root=tmp_path)
+
+    async def _mock_call_mcp(tool_name: str, arguments: dict, timeout_seconds: float = 30.0):
+        if tool_name == "legal_evaluate_bphn_6d":
+            return {
+                "ok": True,
+                "upstream_tool": tool_name,
+                "output": f"# Evaluasi 6 Dimensi BPHN: {arguments.get('title')}\nRekomendasi: PERTAHANKAN\nTeks: {arguments.get('text')[:30]}",
+            }
+        return {"ok": False}
+
+    monkeypatch.setattr(bridge, "call_mcp_unified", _mock_call_mcp)
+
+    app = create_app(cfg, upstream_bridge=bridge)
+    dispatcher = app.state.dispatcher
+
+    ctx = UserContext(user_id="u-faisal", tier=RoleTier.PRO)
+
+    # 1. Panggil analisis_naskah_hukum dengan text="latest" dan track="bphn_6d"
+    res = await dispatcher.execute_tool(
+        ctx,
+        "analisis_naskah_hukum",
+        {"text": "latest", "track": "bphn_6d", "title": "Raperda Daerah Kepulauan"},
+    )
+    data = res["result"]
+    assert data["track_selected"] == "bphn_6d"
+    assert data["analysis"]["ok"] is True
+    assert "Evaluasi 6 Dimensi BPHN" in data["analysis"]["output"]
+    assert "Daerah Kepulauan" in data["analysis"]["output"]
+
+

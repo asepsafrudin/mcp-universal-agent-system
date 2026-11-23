@@ -66,7 +66,8 @@ RETAIL_TOOL_CATALOG: tuple[ToolMetadata, ...] = (
         title="Pelacakan Korespondensi Privat",
         description=(
             "Catat, cari, dan pantau status tindak lanjut surat masuk/keluar milik pengguna "
-            "secara terisolasi (tanpa akses ke data internal instansi)."
+            "secara terisolasi (kepatuhan UU PDP). Khusus Administrator, didukung pencarian lintas "
+            "pengguna dan penelusuran arsip internal kedinasan."
         ),
         zone=ToolZone.GREEN,
         min_tier=RoleTier.FREE,
@@ -98,17 +99,17 @@ RETAIL_TOOL_CATALOG: tuple[ToolMetadata, ...] = (
     ToolMetadata(
         name="analisis_naskah_hukum",
         slug="analisis-naskah-hukum",
-        title="Analisis Naskah & Matriks DIM (Track A/B)",
+        title="Analisis Naskah & 6 Dimensi BPHN",
         description=(
-            "Audit norma deontik, struktur anatomi PUU, matriks harmonisasi, atau telaah IRAC "
-            "melalui orkestrasi MAF."
+            "Audit norma deontik, struktur anatomi PUU, opini IRAC, atau evaluasi komprehensif "
+            "Standar Baku 6 Dimensi BPHN (Pedoman No. PHN-HN.01.03-07)."
         ),
         zone=ToolZone.YELLOW,
         min_tier=RoleTier.PRO,
         quota_unit="heavy_monthly",
         quota_cost=1,
-        promo_summary="Bedah draf peraturan dan susun telaahan hukum terstruktur otomatis.",
-        backend_target="maf_orchestrator (:8010) + legal_tools",
+        promo_summary="Bedah draf peraturan dan susun evaluasi 6 Dimensi BPHN otomatis.",
+        backend_target="maf_orchestrator (:8010) + legal_evaluate_bphn_6d (:8019)",
     ),
     ToolMetadata(
         name="riset_mendalam",

@@ -40,6 +40,39 @@
       ]
     },
     {
+      "template_id": "tpl_cover_bangda_v2",
+      "grid_type": "cover",
+      "is_structural": true,
+      "name": "Sampul Resmi Ditjen Bina Bangda (Split Graphic)",
+      "description": "Slide sampul resmi dengan kop Kemendagri & Bangda, hero image kanan, serta zona teks dan 3 highlight pill di sisi kiri.",
+      "slots": [
+        {
+          "slot_id": "slot_1_slide_title",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 5.0, "y": 22.2, "w": 45.0, "h": 29.6 },
+          "rect_pt": [48, 120, 432, 160],
+          "max_chars_estimate": 160,
+          "max_items_estimate": 2,
+          "max_lines": 4,
+          "default_font_pt": 28.0,
+          "min_font_pt": 24.0,
+          "requires_citation": false
+        },
+        {
+          "slot_id": "slot_2_highlight_pills",
+          "accepts": ["metric_card_group"],
+          "coordinates_pct": { "x": 5.0, "y": 56.5, "w": 45.0, "h": 18.5 },
+          "rect_pt": [48, 305, 432, 100],
+          "max_chars_estimate": 210,
+          "max_items_estimate": 3,
+          "max_lines": 4,
+          "default_font_pt": 12.0,
+          "min_font_pt": 9.5,
+          "requires_citation": false
+        }
+      ]
+    },
+    {
       "template_id": "tpl_section_divider_v2",
       "grid_type": "section_divider",
       "is_structural": true,
@@ -89,6 +122,27 @@
           "max_lines": 10,
           "default_font_pt": 13.0,
           "min_font_pt": 11.5,
+          "requires_citation": false
+        }
+      ]
+    },
+    {
+      "template_id": "tpl_closing_bangda_v2",
+      "grid_type": "closing",
+      "is_structural": true,
+      "name": "Penutup Resmi Kemendagri / Ditjen Bina Bangda",
+      "description": "Slide penutup resmi instansi dengan kop Kemendagri kanan atas, pita navy kiri atas, dan tipografi statis TERIMA KASIH.",
+      "slots": [
+        {
+          "slot_id": "slot_1_terima_kasih",
+          "accepts": ["slide_title"],
+          "coordinates_pct": { "x": 28.5, "y": 42.7, "w": 70.3, "h": 11.4 },
+          "rect_pt": [274, 230, 675, 62],
+          "max_chars_estimate": 40,
+          "max_items_estimate": 1,
+          "max_lines": 1,
+          "default_font_pt": 60.0,
+          "min_font_pt": 48.0,
           "requires_citation": false
         }
       ]

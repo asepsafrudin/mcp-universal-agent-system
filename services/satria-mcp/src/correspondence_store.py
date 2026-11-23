@@ -100,6 +100,31 @@ class InMemoryCorrespondenceStore:
             results.append(rec)
         return results
 
+    def search_all(
+        self,
+        tenant_id: str,
+        query: str = "",
+        status: CorrespondenceStatus | None = None,
+    ) -> list[CorrespondenceRecord]:
+        """Cari korespondensi lintas seluruh pengguna dalam satu tenant (khusus Administrator)."""
+        q = query.strip().lower()
+        results: list[CorrespondenceRecord] = []
+        for (t_id, _), records in self._items.items():
+            if t_id != tenant_id:
+                continue
+            for rec in records.values():
+                if status is not None and rec.status != status:
+                    continue
+                if q and not (
+                    q in rec.nomor_surat.lower()
+                    or q in rec.perihal.lower()
+                    or q in rec.pihak_terkait.lower()
+                    or q in rec.catatan_progres.lower()
+                ):
+                    continue
+                results.append(rec)
+        return sorted(results, key=lambda r: r.updated_at, reverse=True)
+
     def update_status(
         self,
         tenant_id: str,
@@ -124,4 +149,27 @@ class InMemoryCorrespondenceStore:
         )
         bucket[record_id] = updated
         return updated
+
+    def update_status_any(
+        self,
+        record_id: str,
+        status: CorrespondenceStatus,
+        catatan_progres: str | None = None,
+    ) -> CorrespondenceRecord | None:
+        """Perbarui status korespondensi lintas ruang privat (khusus Administrator)."""
+        for bucket in self._items.values():
+            rec = bucket.get(record_id)
+            if rec is not None:
+                updated = rec.model_copy(
+                    update={
+                        "status": status,
+                        "catatan_progres": (
+                            catatan_progres.strip() if catatan_progres is not None else rec.catatan_progres
+                        ),
+                        "updated_at": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
+                bucket[record_id] = updated
+                return updated
+        return None
 

@@ -17,6 +17,7 @@
   --shadow:0 1px 2px rgba(16,28,40,.05), 0 4px 14px rgba(16,28,40,.045);
 }
 * {box-sizing:border-box}
+[hidden]{display:none !important}
 html{scroll-behavior:smooth}
 body{
   margin:0;background:var(--bg);color:var(--ink);
@@ -41,15 +42,15 @@ a:hover{color:var(--brand)}
 }
 .site-header .inner{
   max-width:var(--maxw);margin:0 auto;padding:10px 24px;
-  display:flex;align-items:center;gap:20px;flex-wrap:wrap
+  display:flex;align-items:center;gap:16px;justify-content:space-between;
 }
-.brand{display:flex;flex-direction:column;line-height:1.25;text-decoration:none;color:var(--ink);margin-right:auto}
+.brand{display:flex;flex-direction:column;line-height:1.25;text-decoration:none;color:var(--ink);margin-right:auto;flex-shrink:0}
 .brand b{font-size:15px;letter-spacing:-.01em}
 .brand span{font-size:12px;color:var(--muted)}
-.topnav{display:flex;gap:4px;flex-wrap:wrap}
+.topnav{display:flex;gap:4px;flex-wrap:nowrap;white-space:nowrap}
 .topnav a{
-  display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:7px;
-  text-decoration:none;color:var(--muted);font-size:14px;font-weight:500
+  display:inline-flex;align-items:center;min-height:38px;padding:0 10px;border-radius:7px;
+  text-decoration:none;color:var(--muted);font-size:13.5px;font-weight:500;white-space:nowrap
 }
 .topnav a:hover{background:var(--brand-soft);color:var(--brand)}
 .topnav a[aria-current="true"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
@@ -73,7 +74,7 @@ h1{font-size:clamp(1.75rem,3.2vw,2.55rem);line-height:1.15;letter-spacing:-.02em
 .btn-ghost:hover{background:var(--brand-soft);color:var(--brand)}
 
 .statrow{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;
   padding:18px 0 6px;border-top:1px solid var(--line)
 }
 .stat{padding:2px 0}
@@ -87,7 +88,7 @@ section.block{padding:38px 0;border-top:1px solid var(--line)}
 .block-head p{margin:0;color:var(--muted);max-width:70ch;font-size:.9375rem}
 .head-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
-.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .layer{
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:18px 18px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column
@@ -178,7 +179,7 @@ section.block{padding:38px 0;border-top:1px solid var(--line)}
 .tipe-val strong{color:var(--ink)}
 
 .two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
-.split-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.split-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
 .sum-card{
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:14px 16px;box-shadow:var(--shadow)
@@ -453,6 +454,67 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
 .topnav a.nav-external:hover{
   background:#dbe7f1;border-color:var(--brand-2);
 }
+
+/* Peta Sebaran & Navigasi Klaster 32 Urusan Konkuren */
+.urusan-matrix-panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;
+}
+.um-header{
+  padding:14px 18px;background:linear-gradient(180deg,#f9fbfd,#f1f5f9);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.um-title-wrap strong{display:block;font-size:1rem;color:var(--brand);margin-bottom:2px}
+.um-subtitle{display:block;font-size:.8125rem;color:var(--muted);line-height:1.4}
+.urusan-matrix-table{width:100%;border-collapse:collapse;font-size:.875rem}
+.urusan-matrix-table th{
+  background:#f4f7fa;padding:10px 12px;font-size:12px;font-weight:700;color:var(--ink);
+  border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;
+}
+.urusan-matrix-table th:first-child{text-align:center;width:55px}
+.urusan-matrix-table th:nth-child(2){text-align:left}
+.urusan-matrix-table td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.um-group-row td{
+  background:#f0f5fa;font-weight:750;font-size:12px;color:var(--brand);
+  letter-spacing:.03em;text-transform:uppercase;padding:8px 14px;
+}
+.um-row:hover{background:#fafcfe}
+.um-c-kode{text-align:center;font-weight:700;color:var(--brand-2)}
+.k1-kode{
+  display:inline-block;padding:2px 6px;border-radius:4px;background:#eef4f8;
+  font-size:11px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700;color:var(--brand);
+}
+.um-c-nama{font-weight:600}
+.um-name-link{color:var(--ink);text-decoration:none}
+.um-name-link:hover{color:var(--brand-2);text-decoration:underline}
+.um-c-num{text-align:center;font-variant-numeric:tabular-nums}
+.um-c-tot{text-align:center;white-space:nowrap}
+.um-cell-btn{
+  display:inline-block;min-width:28px;padding:2px 6px;border-radius:5px;
+  font-weight:700;font-size:12px;text-decoration:none;text-align:center;transition:all .15s;
+}
+.um-sec-ii{background:#e8f4fd;color:#0b5796;border:1px solid #cce4f7}
+.um-sec-ii:hover{background:#d5ebfb}
+.um-sec-k1{background:#f5edf8;color:#702489;border:1px solid #ebd9f0}
+.um-sec-k1:hover{background:#ecd7f2}
+.um-sec-k2{background:#fdf5e6;color:#965b0c;border:1px solid #fae6c3}
+.um-sec-k2:hover{background:#f9ebd0}
+.um-sec-k3{background:#e8f7f0;color:#0e6b3f;border:1px solid #c9ecda}
+.um-sec-k3:hover{background:#d4f2e3}
+.um-sec-k4{background:#f0f2f5;color:#495667;border:1px solid #dce2e8}
+.um-sec-k4:hover{background:#e4e8ed}
+.um-zero{color:#b0bcc8;font-size:12px}
+.um-zero-warn{color:#c2410c;font-weight:700;font-size:12px;background:#fff1eb;padding:1px 5px;border-radius:3px}
+.um-cluster-btn{
+  display:inline-block;padding:3px 10px;border-radius:6px;background:var(--brand-soft);
+  color:var(--brand);font-weight:700;font-size:11.5px;text-decoration:none;border:1px solid #cde0ed;cursor:pointer;
+}
+.um-cluster-btn:hover{background:#dbe9f3;color:#0a293e}
+.um-total-row td{
+  background:#eef4f8;font-weight:750;border-top:2px solid var(--line-strong);
+  padding:10px 12px;color:var(--brand);
+}
+
 </style>
 </head>
 <body>
@@ -466,13 +528,13 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
     </a>
     <nav class="topnav" aria-label="Navigasi utama">
       <a href="#struktur">Anatomi Regulasi</a>
-      <a href="#matriks-redline">Matriks Persandingan</a>
-      <a href="#peta-pasal">Matriks Pasal</a>
-      <a href="#pasal-ramai">Klaster Prioritas</a>
-      <a href="#pola">Karakteristik Norma</a>
-      <a href="#lampiran">Urusan Konkuren</a>
       <a href="#pengusul">Pemangku Kepentingan</a>
-      <a class="nav-external" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html" target="_blank" rel="noreferrer" title="Buka Dokumen Naskah Komparasi Lengkap (3,4 MB)">Naskah Sanding ↗</a>
+      <a href="#matriks-redline">Matriks Persandingan</a>
+      <a href="#peta-klaster-urusan">Peta 32 Urusan</a>
+      <a href="#peta-pasal" hidden>Matriks Pasal</a>
+      <a href="#pasal-ramai" hidden>Klaster Prioritas</a>
+      <a href="#pola">Karakteristik Norma</a>
+      <a href="#lampiran">Matriks Pemetaan Lampiran</a>
     </nav>
   </div>
 </header>
@@ -481,42 +543,127 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
 <div class="wrap">
 
   <section class="hero" id="atas">
-    <span class="eyebrow">DOKUMEN EVALUASI YURIDIS · 27 BAB · 411 PASAL · LAMPIRAN URUSAN KONKUREN</span>
-    <h1>Pemetaan Komprehensif Usulan Perubahan Materi Muatan Undang-Undang Nomor 23 Tahun 2014</h1>
+    <span class="eyebrow">DOKUMEN EVALUASI YURIDIS · LAMPIRAN PEMBAGIAN URUSAN KONKUREN</span>
+    <h1>Pemetaan Komprehensif Saran dan Masukan Materi Muatan Undang-Undang Nomor 23 Tahun 2014</h1>
     <p class="lead">
-      Konsolidasi resmi terhadap <span id="hUsulan">778</span> materi usulan aktif yang dihimpun dari <span id="hInstansi">40</span> instansi pemerintah,
-      terdiri atas <span id="hPemda">16</span> Pemerintah Daerah dan <span id="hKl">24</span> Kementerian/Lembaga
+      Konsolidasi resmi terhadap <span id="hUsulan">769</span> materi usulan aktif yang dihimpun dari <span id="hInstansi">40</span> instansi pemerintah,
+      terdiri atas <span id="hKl">24</span> Kementerian/Lembaga Pemerintah Pusat serta <span id="hPemda">16</span> Pemerintah Daerah (Provinsi serta Kabupaten/Kota)
       melalui <span id="hDokumen">44</span> dokumen masukan kedinasan. Seluruh substansi disinkronkan ke dalam sistematika resmi naskah
-      UU No. 23/2014. Dari total <span id="hTotal">793</span> data terhimpun, sebanyak <span id="hNonaktif">15</span> catatan
-      konsolidasi/fragmen dikecualikan guna menjaga akuntabilitas analisis. Portal ini menyajikan distribusi pembahasan per Bab,
-      konsentrasi pasal prioritas, tipologi materi muatan, serta rekapitulasi aspirasi institusional.
+      UU No. 23/2014. Dari total <span id="hTotal">814</span> data terhimpun, sebanyak <span id="hNonaktif">45</span> catatan
+      konsolidasi/fragmen dikecualikan guna menjaga akuntabilitas analisis. Portal ini menyajikan distribusi pembahasan urusan konkuren,
+      tipologi materi muatan, serta rekapitulasi aspirasi institusional.
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#struktur">Telaah Distribusi per BAB</a>
-      <a class="btn btn-ghost" href="#matriks-redline">Instrumen Matriks Persandingan ↗</a>
-      <a class="btn btn-ghost" href="#peta-pasal">Peta Matriks 411 Pasal</a>
+      <a class="btn btn-primary" href="#lampiran">Matriks Pemetaan Lampiran</a>
+      <a class="btn btn-ghost" href="#matriks-redline">Matriks Persandingan 5 Kolom</a>
+      <a class="btn btn-ghost" href="#peta-pasal" hidden>Peta Matriks 411 Pasal</a>
     </div>
 
     <dl class="statrow">
-      <div class="stat"><dt>Total Materi Usulan</dt><dd><span id="sUsulan">778</span><small id="sUsulanNote">usulan aktif · 15 konsolidasi/fragmen dikecualikan</small></dd></div>
-      <div class="stat"><dt>Pemangku Kepentingan</dt><dd><span id="sInstansi">40</span><small><span id="sPemda">16</span> Pemerintah Daerah · <span id="sKl">24</span> K/L · <span id="sDokumen">44</span> Dokumen</small></dd></div>
-      <div class="stat"><dt>Cakupan Pasal Terdampak</dt><dd><span id="sPasal">153</span><small>dari 411 pasal Batang Tubuh UU 23/2014</small></dd></div>
-      <div class="stat"><dt>Cakupan Sistematika Bab</dt><dd id="statBab">27<small>100% BAB UU 23/2014 Terinventarisasi</small></dd></div>
+      <div class="stat"><dt>Total Materi Usulan</dt><dd><span id="sUsulan">769</span><small id="sUsulanNote">usulan aktif · 45 konsolidasi/fragmen dikecualikan</small></dd></div>
+      <div class="stat"><dt>Pemangku Kepentingan</dt><dd><span id="sInstansi">40</span><small><span id="sKl">24</span> K/L · <span id="sPemda">16</span> Pemda · <span id="sDokumen">44</span> Dokumen</small></dd></div>
+      <div class="stat" id="statPasalWrap" hidden><dt>Cakupan Pasal Terdampak</dt><dd><span id="sPasal">153</span><small>dari 411 pasal Batang Tubuh UU 23/2014</small></dd></div>
+      <div class="stat" id="statBabWrap" hidden><dt>Cakupan Sistematika Bab</dt><dd id="statBab">27<small>100% BAB UU 23/2014 Terinventarisasi</small></dd></div>
     </dl>
   </section>
 
   <section class="block" id="struktur">
     <div class="block-head">
       <h2>Anatomi dan Klasifikasi Objek Perubahan Regulasi</h2>
-      <p>Sistematika UU No. 23 Tahun 2014 terbagi ke dalam tiga tingkatan materi: <b>Batang Tubuh</b> (norma pengaturan pokok),
-      <b>Lampiran Pembagian Urusan</b> (matriks kewenangan konkuren Pusat, Provinsi, dan Kabupaten/Kota),
+      <p>Sistematika evaluasi UU No. 23 Tahun 2014 terfokus pada:
+      <b>Lampiran Pembagian Urusan</b> (matriks kewenangan konkuren Pusat, Provinsi, dan Kabupaten/Kota)
       serta <b>Kajian Akademik/Naratif</b> (pertimbangan latar belakang dan penjelasan filosofis-sosiologis). Setiap aspirasi
       dikelompokkan berdasarkan objek pengaturannya guna mempermudah perumusan norma pengganti.</p>
     </div>
     <div class="layers" id="layers"></div>
   </section>
 
-  <section class="block">
+  <section class="block" id="pengusul">
+    <div class="block-head">
+      <h2>Rekapitulasi Aspirasi Pemangku Kepentingan (Pusat, Provinsi, dan Kabupaten/Kota)</h2>
+      <p>Inventarisasi kontribusi institusional Kementerian/Lembaga Pemerintah Pusat, Pemerintah Daerah Provinsi, serta Pemerintah Daerah Kabupaten dan Kota dalam evaluasi implementasi UU No. 23/2014.
+      Satu instansi dapat menyampaikan lebih dari satu dokumen dinas resmi; seluruh data diolah berdasarkan agregasi dokumen penerimaan.</p>
+    </div>
+
+    <div class="split-summary" id="splitSummary"></div>
+
+    <div class="table-card">
+      <h3>Kementerian dan Lembaga Pemerintah Non-Kementerian <span class="badge" id="badgeKl"></span></h3>
+      <div class="table-scroll">
+        <table class="stat-table" id="tblKl">
+          <caption>Tabel 6. Rekapitulasi materi usulan Kementerian dan Lembaga (24 instansi pusat, 188 materi usulan).</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="nama">Nama Kementerian/Lembaga<span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="dok" data-num="1">Dokumen Dinas<span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
+              <th scope="col">Proporsi Relatif</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h3>Pemerintah Daerah Provinsi <span class="badge" id="badgeProvinsi"></span></h3>
+      <div class="table-scroll">
+        <table class="stat-table" id="tblProvinsi">
+          <caption>Tabel 7. Rekapitulasi materi usulan Pemerintah Daerah Provinsi (6 instansi provinsi, 409 materi usulan).</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblProvinsi" data-key="nama">Nama Instansi Provinsi<span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblProvinsi" data-key="dok" data-num="1">Dokumen Dinas<span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblProvinsi" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
+              <th scope="col">Proporsi Relatif</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h3>Pemerintah Daerah Kabupaten dan Kota <span class="badge" id="badgeKabKota"></span></h3>
+      <div class="table-scroll">
+        <table class="stat-table" id="tblKabKota">
+          <caption>Tabel 8. Rekapitulasi materi usulan Pemerintah Daerah Kabupaten dan Kota (10 instansi daerah, 172 materi usulan).</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKabKota" data-key="nama">Nama Instansi Kabupaten/Kota<span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKabKota" data-key="dok" data-num="1">Dokumen Dinas<span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKabKota" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
+              <th scope="col">Proporsi Relatif</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:18px">
+      <div class="callout">
+        <h3>Pedoman Penafsiran Data dan Inventarisasi Masalah</h3>
+        <ul>
+          <li><b><span id="cRecord">769</span> materi usulan aktif</b> terhimpun dari <b><span id="cDokumen">44</span> dokumen dinas resmi</b> yang disampaikan oleh <span id="cInstansi">40</span> instansi pemerintah.</li>
+          <li hidden><b><span id="cPasalRef">316</span> usulan</b> merujuk pasal Batang Tubuh secara definitif, <b><span id="cBabOnly">65</span> usulan</b> merujuk pada tingkat Bab.</li>
+          <li><b><span id="cLamCount">313</span> usulan</b> merupakan usulan Lampiran Urusan Konkuren yang memiliki lokus definitif pada bidang dan sub-bidang urusan,
+          dan <b><span id="cSisaTanpa">97</span> usulan</b> berupa kajian pertimbangan akademik dan evaluasi filosofis.</li>
+          <li>Konsolidasi nomenklatur instansi diselaraskan sesuai struktur kabinet dan regulasi kelembagaan terkini.</li>
+          <li hidden>Penomoran pasal sepenuhnya berpedoman pada naskah otentik UU No. 23 Tahun 2014 (Pasal 1 s.d. Pasal 411).</li>
+        </ul>
+      </div>
+      <div>
+        <div class="notice" id="notice" hidden></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="block" id="sistematika-bab" hidden>
     <div class="block-head head-row">
       <div>
         <h2>Distribusi Usulan Berdasarkan Sistematika Bab</h2>
@@ -542,31 +689,31 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
     </div>
   </section>
 
-  <!-- TASK-298: Executive Instrument Showcase Card (Matriks Persandingan) -->
+  <!-- TASK-298: Executive Instrument Showcase Card (Matriks Persandingan 5 Kolom) -->
   <section class="block" id="matriks-redline">
     <div class="block-head">
-      <span class="eyebrow" style="background:#e8f0f6;color:var(--brand);margin-bottom:8px">INSTRUMEN TELAAH LEGISLATIF · SISTEMATIKA BAKU (BAGIAN I/II &amp; K1–K4)</span>
-      <h2>Naskah Persandingan Regulasi dan Harmonisasi Norma UU No. 23/2014</h2>
-      <p>Dokumen komparasi analitis yang memetakan persandingan pasal eksisting, rumusan usulan perubahan (naskah sanding), pokok permasalahan yuridis, dan rekomendasi tindak lanjut legislasi secara verbatim dan terstruktur.</p>
+      <span class="eyebrow" style="background:#e8f0f6;color:var(--brand);margin-bottom:8px">INSTRUMEN TELAAH LEGISLATIF · SISTEMATIKA MATRIKS 5 KOLOM (LAMPIRAN URUSAN)</span>
+      <h2>Naskah Persandingan Regulasi dan Harmonisasi Urusan Konkuren (Matriks 5 Kolom)</h2>
+      <p>Dokumen komparasi analitis yang memetakan persandingan ketentuan eksisting Lampiran UU 23/2014, rumusan usulan pembagian kewenangan (naskah sanding norma), pokok permasalahan yuridis, dan rekomendasi tindak lanjut legislasi secara verbatim dan terstruktur.</p>
     </div>
 
     <div class="matriks-showcase">
       <div class="matriks-header">
         <div>
           <span class="badge" style="background:#def7ec;color:#03543f">Artefak Resmi Evaluasi Yuridis</span>
-          <h3>Matriks Sanding 5 Kolom: Batang Tubuh &amp; Lampiran Pembagian Urusan Konkuren</h3>
+          <h3>Matriks Sanding 5 Kolom: Lampiran Pembagian Urusan Pemerintahan Konkuren</h3>
           <p>
             Dirancang khusus untuk mendukung perumusan Naskah Akademik dan Draf Rancangan Undang-Undang (RUU). 
-            Menyajikan komparasi komprehensif norma hukum secara granular (Bagian I: Batang Tubuh Pasal per Pasal; 
-            Bagian II: Lampiran Pembagian Urusan Klaster 1 s.d. 3; serta Bagian III: Residu Pertimbangan Makro).
+            Menyajikan komparasi komprehensif delineasi kewenangan secara granular per sub-bidang urusan pemerintahan 
+            antara Pemerintah Pusat, Daerah Provinsi, dan Daerah Kabupaten/Kota (Bagian II Lampiran Urusan Konkuren).
           </p>
         </div>
         <div class="matriks-actions">
-          <a class="btn btn-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html" target="_blank" rel="noreferrer">
-            Buka Matriks Komparasi Penuh (3,4 MB) ↗
+          <a class="btn btn-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-ii-matriks-komparasi-perubahan-lampiran-pembagian-urusan-konkuren" target="_blank" rel="noreferrer">
+            Buka Matriks Lampiran (Bagian II) ↗
           </a>
-          <a class="btn btn-ghost" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#toc" target="_blank" rel="noreferrer">
-            Navigasi Daftar Isi ↗
+          <a class="btn btn-ghost" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html" target="_blank" rel="noreferrer">
+            Buka Naskah Lengkap (1,3 MB) ↗
           </a>
         </div>
       </div>
@@ -574,7 +721,7 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
       <!-- Cuplikan Miniatur Interaktif (Sample Redline Snippet) -->
       <div class="redline-grid-preview">
         <div class="preview-bar">
-          <span>IKHTISAR PERSANDINGAN NORMA HUKUM (CUPLIKAN SISTEMATIKA)</span>
+          <span>IKHTISAR PERSANDINGAN DELINEASI KEWENANGAN (CUPLIKAN SISTEMATIKA)</span>
           <span class="tag">Format Baku Matriks Persandingan 5 Kolom</span>
         </div>
         <div class="table-scroll">
@@ -582,41 +729,52 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
             <thead>
               <tr>
                 <th class="col-no">No</th>
-                <th class="col-lokus">Lokus Regulasi</th>
-                <th class="col-asli">Ketentuan Asli UU 23/2014</th>
-                <th class="col-sanding">Rumusan Usulan Perubahan Norma</th>
+                <th class="col-lokus">Lokus Urusan / Sub-Urusan</th>
+                <th class="col-asli">Ketentuan Asli Lampiran UU 23/2014</th>
+                <th class="col-sanding">Rumusan Usulan Sanding Norma</th>
                 <th class="col-pengusul">Pengusul &amp; Sumber Verifikasi</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="col-no">32</td>
-                <td class="col-lokus"><strong>Pasal 12</strong><br><code>[SARM-KL-06-001]</code></td>
+                <td class="col-no">1</td>
+                <td class="col-lokus">
+                  <strong>Pendidikan</strong><br>
+                  <small>Sub-Urusan: Manajemen Pendidikan</small><br>
+                  <code>[SARM-DAERAH-10-014]</code>
+                </td>
                 <td class="col-asli">
-                  (2) Urusan Pemerintahan Wajib yang tidak berkaitan dengan Pelayanan Dasar sebagaimana dimaksud dalam Pasal 11 ayat (2) meliputi:...<br>
-                  o. persandian;...
+                  <strong>[Pusat]</strong> a. Penetapan standar nasional pendidikan; b. Pengelolaan pendidikan tinggi.<br>
+                  <strong>[Provinsi]</strong> a. Pengelolaan pendidikan menengah; b. Pengelolaan pendidikan khusus.<br>
+                  <strong>[Kab/Kota]</strong> a. Pengelolaan pendidikan dasar; b. Pengelolaan PAUD dan nonformal.
                 </td>
                 <td class="col-sanding">
-                  Pasal 12 ayat (2) huruf o diubah menjadi:<br>
-                  o. <ins>keamanan siber dan</ins> persandian.<br><br>
-                  <em>Rekomendasi:</em> Mengubah nomenklatur urusan dari semula <del>persandian</del> menjadi <ins>keamanan siber dan persandian</ins> guna sinkronisasi UU PDP (UU 27/2022) &amp; Perpres 28/2021.
+                  <strong>[Pusat]</strong> <ins>Standar nasional pendidikan, kurikulum, akreditasi, dan pembinaan guru nasional.</ins><br>
+                  <strong>[Provinsi]</strong> <ins>Pengelolaan SMA/SMK, SLB, dan pendidikan lintas kab/kota.</ins><br>
+                  <strong>[Kab/Kota]</strong> <ins>Pengelolaan SD, SMP, dan pendidikan nonformal.</ins><br><br>
+                  <em>Catatan:</em> Harmonisasi delineasi kewenangan pengelolaan pendidikan terpadu lintas tingkatan pemerintahan.
                 </td>
                 <td class="col-pengusul">
-                  <strong>Badan Siber dan Sandi Negara</strong><br>
-                  📄 Surat: <code>6597/BSSN/SU/KS...</code><br>
-                  <a class="link-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-u-urusan-pemerintahan-bidang-persandian-5-butir-usulan" target="_blank" rel="noreferrer">Telusuri di Dokumen ↗</a>
+                  <strong>Pemerintah Kota Pontianak</strong><br>
+                  📄 Dokumen Matriks Komparasi Daerah<br>
+                  <a class="link-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-a-urusan-pemerintahan-bidang-pendidikan-10-butir-usulan" target="_blank" rel="noreferrer">Telusuri di Dokumen ↗</a>
                 </td>
               </tr>
               <tr>
-                <td class="col-no">73</td>
-                <td class="col-lokus"><strong>Pasal 27</strong><br><code>[SARM-DAERAH-02-012]</code></td>
+                <td class="col-no">2</td>
+                <td class="col-lokus">
+                  <strong>Kelautan dan Perikanan</strong><br>
+                  <small>Sub-Urusan: Kelautan, Pesisir &amp; Pulau Kecil</small><br>
+                  <code>[SARM-DAERAH-02-012]</code>
+                </td>
                 <td class="col-asli">
-                  (1) Daerah provinsi diberi kewenangan untuk mengelola sumber daya alam di laut yang ada di wilayahnya.<br>
-                  (3) Kewenangan Daerah provinsi untuk mengelola sumber daya alam di laut... paling jauh 12 mil laut...
+                  <strong>[Pusat]</strong> Pengelolaan ruang laut di atas 12 mil, perizinan pemanfaatan ruang laut nasional.<br>
+                  <strong>[Provinsi]</strong> Pengelolaan ruang laut 0–12 mil di luar minyak dan gas bumi.<br>
+                  <strong>[Kab/Kota]</strong> Pemberdayaan nelayan kecil dan pembudidaya ikan kecil.
                 </td>
                 <td class="col-sanding">
                   Penyederhanaan alur perizinan budidaya laut (PKKPRL) bagi pembudidaya ikan skala kecil.<br>
-                  <ins>Penegasan kewenangan pembinaan pembudidaya laut</ins> pada perairan 0–12 mil tetap pada Daerah Provinsi dan Kabupaten/Kota, serta perlindungan hukum bagi nelayan lokal.
+                  <ins>Penegasan kewenangan pembinaan pembudidaya laut</ins> pada perairan 0–12 mil tetap pada Daerah Provinsi dan Kabupaten/Kota, serta <ins>pelindungan hukum bagi nelayan lokal</ins>.
                 </td>
                 <td class="col-pengusul">
                   <strong>Pemerintah Provinsi Jawa Timur</strong><br>
@@ -628,14 +786,383 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
           </table>
         </div>
         <div class="preview-footer">
-          <span>💡 <b>Catatan Analitis:</b> Cuplikan di atas hanya menyajikan 2 percontohan dari total 778 butir usulan komparasi yang tertuang utuh dalam dokumen naskah persandingan.</span>
-          <a class="link-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html" target="_blank" rel="noreferrer">Buka Lembar Kerja Matriks Lengkap (7.949 Baris HTML) ↗</a>
+          <span>💡 <b>Catatan Analitis:</b> Cuplikan di atas menyajikan percontohan komparasi delineasi dari 322 butir usulan Lampiran Urusan Konkuren yang tertuang utuh dalam dokumen naskah persandingan.</span>
+          <a class="link-redline" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-ii-matriks-komparasi-perubahan-lampiran-pembagian-urusan-konkuren" target="_blank" rel="noreferrer">Buka Lembar Kerja Matriks Lampiran Penuh ↗</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="block" id="peta-pasal">
+  <!-- Peta Sebaran & Navigasi Klaster 32 Urusan Konkuren (Bagian II vs K1–K4) -->
+  <section class="block" id="peta-klaster-urusan">
+    <div class="block-head">
+      <span class="eyebrow" style="background:#e8f0f6;color:var(--brand);margin-bottom:8px">NAVIGASI KLASTER · 32 URUSAN PEMERINTAHAN KONKUREN</span>
+      <h2>Peta Sebaran &amp; Navigasi Klaster 32 Urusan Konkuren (Bagian II vs K1–K4)</h2>
+      <p>Rekapitulasi komprehensif sebaran 397 butir materi urusan pemerintahan konkuren pada 32 urusan (Huruf A s.d. FF) serta klaster lintas bidang. Memetakan persandingan regulasi normatif (Bagian II Sanding Norma) dan klaster telaah komparasi akademik, permasalahan yuridis, harmonisasi regulasi sektoral, serta rekomendasi tindak lanjut (Bagian K1 s.d. K4).</p>
+    </div>
+    <div class="table-scroll">
+<div class="urusan-matrix-panel" id="peta-klaster-panel">
+<div class="um-header">
+<div class="um-title-wrap">
+<strong>🗺️ Peta Sebaran &amp; Navigasi Klaster 32 Urusan Konkuren (Bagian II vs K1–K4)</strong>
+<span class="um-subtitle">Klik <b>Nama Urusan</b> atau tombol <b>🗂️ Klaster Terpadu</b> untuk menyaring &amp; mengumpulkan seluruh materi urusan tersebut (II + K1 + K2 + K3 + K4) di layar baca. Klik angka pada kolom Bagian untuk langsung melompat ke irisan bagian terkait.</span>
+</div>
+</div>
+<table class="urusan-matrix-table">
+<thead><tr>
+<th scope="col">Kode</th>
+<th scope="col">Nama Urusan Pemerintahan</th>
+<th scope="col" title="Bagian II — Persandingan Norma Lampiran">Bag. II<br><small>Sanding Norma</small></th>
+<th scope="col" title="Bagian K1 — Kajian Naratif &amp; Pertimbangan Akademik">Bag. K1<br><small>Akademik</small></th>
+<th scope="col" title="Bagian K2 — Inventarisasi Masalah &amp; Kewenangan Parsial">Bag. K2<br><small>Masalah</small></th>
+<th scope="col" title="Bagian K3 — Harmonisasi Regulasi Sektoral">Bag. K3<br><small>Harmonisasi</small></th>
+<th scope="col" title="Bagian K4 — Status Rekomendasi &amp; Tindak Lanjut">Bag. K4<br><small>Tindak Lanjut</small></th>
+<th scope="col" title="Gabungan seluruh butir Urusan di Bagian II, K1, K2, K3, dan K4">Klaster Terpadu<br><small>(II + K1..K4)</small></th>
+</tr></thead>
+<tbody>
+<tr class="um-group-row"><td colspan="8">🏛️ KLASTER 1: URUSAN PEMERINTAHAN WAJIB PELAYANAN DASAR</td></tr>
+<tr class="um-row" data-urusan-row="A">
+<td class="um-c-kode"><span class="k1-kode">A</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-a" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="A" data-urusan-nama="Pendidikan" title="Fokuskan tampilan ke seluruh 13 butir Urusan Pendidikan">Pendidikan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-a" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="A" data-jump-sec="ii" title="Tampilkan 8 butir II pada Urusan A">8</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-a" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="A" data-jump-sec="k1" title="Tampilkan 2 butir K1 pada Urusan A">2</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="A" data-jump-sec="k4" title="Tampilkan 3 butir K4 pada Urusan A">3</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-a" target="_blank" rel="noreferrer" data-focus-urusan="A" data-urusan-nama="Pendidikan" title="Kumpulkan seluruh 13 butir Urusan Pendidikan dalam 1 tampilan">🗂️ 13 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="B">
+<td class="um-c-kode"><span class="k1-kode">B</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-b" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="B" data-urusan-nama="Kesehatan" title="Fokuskan tampilan ke seluruh 19 butir Urusan Kesehatan">Kesehatan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-b" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="B" data-jump-sec="ii" title="Tampilkan 4 butir II pada Urusan B">4</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-b" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="B" data-jump-sec="k1" title="Tampilkan 6 butir K1 pada Urusan B">6</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-b" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="B" data-jump-sec="k3" title="Tampilkan 4 butir K3 pada Urusan B">4</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="B" data-jump-sec="k4" title="Tampilkan 5 butir K4 pada Urusan B">5</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-b" target="_blank" rel="noreferrer" data-focus-urusan="B" data-urusan-nama="Kesehatan" title="Kumpulkan seluruh 19 butir Urusan Kesehatan dalam 1 tampilan">🗂️ 19 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="C">
+<td class="um-c-kode"><span class="k1-kode">C</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-c" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="C" data-urusan-nama="Pekerjaan Umum dan Penataan Ruang" title="Fokuskan tampilan ke seluruh 8 butir Urusan Pekerjaan Umum dan Penataan Ruang">Pekerjaan Umum dan Penataan Ruang</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-c" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="C" data-jump-sec="ii" title="Tampilkan 2 butir II pada Urusan C">2</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-c" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="C" data-jump-sec="k1" title="Tampilkan 4 butir K1 pada Urusan C">4</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k2-huruf-c" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k2" data-focus-urusan="C" data-jump-sec="k2" title="Tampilkan 1 butir K2 pada Urusan C">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="C" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan C">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-c" target="_blank" rel="noreferrer" data-focus-urusan="C" data-urusan-nama="Pekerjaan Umum dan Penataan Ruang" title="Kumpulkan seluruh 8 butir Urusan Pekerjaan Umum dan Penataan Ruang dalam 1 tampilan">🗂️ 8 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="D">
+<td class="um-c-kode"><span class="k1-kode">D</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-d" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="D" data-urusan-nama="Perumahan Rakyat dan Kawasan Permukiman" title="Fokuskan tampilan ke seluruh 30 butir Urusan Perumahan Rakyat dan Kawasan Permukiman">Perumahan Rakyat dan Kawasan Permukiman</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-d" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="D" data-jump-sec="ii" title="Tampilkan 17 butir II pada Urusan D">17</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-d" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="D" data-jump-sec="k1" title="Tampilkan 6 butir K1 pada Urusan D">6</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k2-huruf-d" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k2" data-focus-urusan="D" data-jump-sec="k2" title="Tampilkan 5 butir K2 pada Urusan D">5</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="D" data-jump-sec="k4" title="Tampilkan 2 butir K4 pada Urusan D">2</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-d" target="_blank" rel="noreferrer" data-focus-urusan="D" data-urusan-nama="Perumahan Rakyat dan Kawasan Permukiman" title="Kumpulkan seluruh 30 butir Urusan Perumahan Rakyat dan Kawasan Permukiman dalam 1 tampilan">🗂️ 30 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="E">
+<td class="um-c-kode"><span class="k1-kode">E</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-e" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="E" data-urusan-nama="Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat" title="Fokuskan tampilan ke seluruh 4 butir Urusan Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat">Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-e" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="E" data-jump-sec="ii" title="Tampilkan 1 butir II pada Urusan E">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-e" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="E" data-jump-sec="k1" title="Tampilkan 2 butir K1 pada Urusan E">2</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="E" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan E">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-e" target="_blank" rel="noreferrer" data-focus-urusan="E" data-urusan-nama="Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat" title="Kumpulkan seluruh 4 butir Urusan Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat dalam 1 tampilan">🗂️ 4 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="F">
+<td class="um-c-kode"><span class="k1-kode">F</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-f" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="F" data-urusan-nama="Sosial" title="Fokuskan tampilan ke seluruh 30 butir Urusan Sosial">Sosial</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-f" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="F" data-jump-sec="ii" title="Tampilkan 22 butir II pada Urusan F">22</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-f" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="F" data-jump-sec="k1" title="Tampilkan 1 butir K1 pada Urusan F">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-f" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="F" data-jump-sec="k3" title="Tampilkan 1 butir K3 pada Urusan F">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="F" data-jump-sec="k4" title="Tampilkan 6 butir K4 pada Urusan F">6</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-f" target="_blank" rel="noreferrer" data-focus-urusan="F" data-urusan-nama="Sosial" title="Kumpulkan seluruh 30 butir Urusan Sosial dalam 1 tampilan">🗂️ 30 Butir ▸</a></td>
+</tr>
+<tr class="um-group-row"><td colspan="8">🏢 KLASTER 2: URUSAN PEMERINTAHAN WAJIB NON-PELAYANAN DASAR</td></tr>
+<tr class="um-row" data-urusan-row="G">
+<td class="um-c-kode"><span class="k1-kode">G</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-g" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="G" data-urusan-nama="Tenaga Kerja" title="Fokuskan tampilan ke seluruh 23 butir Urusan Tenaga Kerja">Tenaga Kerja</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-g" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="G" data-jump-sec="ii" title="Tampilkan 12 butir II pada Urusan G">12</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-g" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="G" data-jump-sec="k1" title="Tampilkan 10 butir K1 pada Urusan G">10</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-g" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="G" data-jump-sec="k3" title="Tampilkan 1 butir K3 pada Urusan G">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-g" target="_blank" rel="noreferrer" data-focus-urusan="G" data-urusan-nama="Tenaga Kerja" title="Kumpulkan seluruh 23 butir Urusan Tenaga Kerja dalam 1 tampilan">🗂️ 23 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="H">
+<td class="um-c-kode"><span class="k1-kode">H</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-h" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="H" data-urusan-nama="Pemberdayaan Perempuan dan Perlindungan Anak" title="Fokuskan tampilan ke seluruh 4 butir Urusan Pemberdayaan Perempuan dan Perlindungan Anak">Pemberdayaan Perempuan dan Perlindungan Anak</a></td>
+<td class="um-c-num"><span class="um-zero-warn" title="Nihil di Bagian II, namun terdapat 4 butir usulan di K1–K4">0*</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-h" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="H" data-jump-sec="k1" title="Tampilkan 3 butir K1 pada Urusan H">3</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="H" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan H">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-h" target="_blank" rel="noreferrer" data-focus-urusan="H" data-urusan-nama="Pemberdayaan Perempuan dan Perlindungan Anak" title="Kumpulkan seluruh 4 butir Urusan Pemberdayaan Perempuan dan Perlindungan Anak dalam 1 tampilan">🗂️ 4 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="I">
+<td class="um-c-kode"><span class="k1-kode">I</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-i" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="I" data-urusan-nama="Pangan" title="Fokuskan tampilan ke seluruh 5 butir Urusan Pangan">Pangan</a></td>
+<td class="um-c-num"><span class="um-zero-warn" title="Nihil di Bagian II, namun terdapat 5 butir usulan di K1–K4">0*</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="I" data-jump-sec="k4" title="Tampilkan 5 butir K4 pada Urusan I">5</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-i" target="_blank" rel="noreferrer" data-focus-urusan="I" data-urusan-nama="Pangan" title="Kumpulkan seluruh 5 butir Urusan Pangan dalam 1 tampilan">🗂️ 5 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="J">
+<td class="um-c-kode"><span class="k1-kode">J</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-j" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="J" data-urusan-nama="Pertanahan" title="Fokuskan tampilan ke seluruh 23 butir Urusan Pertanahan">Pertanahan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-j" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="J" data-jump-sec="ii" title="Tampilkan 18 butir II pada Urusan J">18</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k2-huruf-j" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k2" data-focus-urusan="J" data-jump-sec="k2" title="Tampilkan 2 butir K2 pada Urusan J">2</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-j" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="J" data-jump-sec="k3" title="Tampilkan 1 butir K3 pada Urusan J">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="J" data-jump-sec="k4" title="Tampilkan 2 butir K4 pada Urusan J">2</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-j" target="_blank" rel="noreferrer" data-focus-urusan="J" data-urusan-nama="Pertanahan" title="Kumpulkan seluruh 23 butir Urusan Pertanahan dalam 1 tampilan">🗂️ 23 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="K">
+<td class="um-c-kode"><span class="k1-kode">K</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-k" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="K" data-urusan-nama="Lingkungan Hidup" title="Fokuskan tampilan ke seluruh 22 butir Urusan Lingkungan Hidup">Lingkungan Hidup</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-k" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="K" data-jump-sec="ii" title="Tampilkan 12 butir II pada Urusan K">12</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-k" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="K" data-jump-sec="k1" title="Tampilkan 6 butir K1 pada Urusan K">6</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-k" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="K" data-jump-sec="k3" title="Tampilkan 2 butir K3 pada Urusan K">2</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="K" data-jump-sec="k4" title="Tampilkan 2 butir K4 pada Urusan K">2</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-k" target="_blank" rel="noreferrer" data-focus-urusan="K" data-urusan-nama="Lingkungan Hidup" title="Kumpulkan seluruh 22 butir Urusan Lingkungan Hidup dalam 1 tampilan">🗂️ 22 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="L">
+<td class="um-c-kode"><span class="k1-kode">L</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-l" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="L" data-urusan-nama="Administrasi Kependudukan dan Pencatatan Sipil" title="Fokuskan tampilan ke seluruh 8 butir Urusan Administrasi Kependudukan dan Pencatatan Sipil">Administrasi Kependudukan dan Pencatatan Sipil</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-l" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="L" data-jump-sec="ii" title="Tampilkan 2 butir II pada Urusan L">2</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-l" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="L" data-jump-sec="k1" title="Tampilkan 4 butir K1 pada Urusan L">4</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-l" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="L" data-jump-sec="k3" title="Tampilkan 1 butir K3 pada Urusan L">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="L" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan L">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-l" target="_blank" rel="noreferrer" data-focus-urusan="L" data-urusan-nama="Administrasi Kependudukan dan Pencatatan Sipil" title="Kumpulkan seluruh 8 butir Urusan Administrasi Kependudukan dan Pencatatan Sipil dalam 1 tampilan">🗂️ 8 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="M">
+<td class="um-c-kode"><span class="k1-kode">M</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-m" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="M" data-urusan-nama="Pemberdayaan Masyarakat dan Desa" title="Fokuskan tampilan ke seluruh 21 butir Urusan Pemberdayaan Masyarakat dan Desa">Pemberdayaan Masyarakat dan Desa</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-m" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="M" data-jump-sec="ii" title="Tampilkan 18 butir II pada Urusan M">18</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-m" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="M" data-jump-sec="k1" title="Tampilkan 3 butir K1 pada Urusan M">3</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-m" target="_blank" rel="noreferrer" data-focus-urusan="M" data-urusan-nama="Pemberdayaan Masyarakat dan Desa" title="Kumpulkan seluruh 21 butir Urusan Pemberdayaan Masyarakat dan Desa dalam 1 tampilan">🗂️ 21 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="N">
+<td class="um-c-kode"><span class="k1-kode">N</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-n" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="N" data-urusan-nama="Pengendalian Penduduk dan Keluarga Berencana" title="Fokuskan tampilan ke seluruh 9 butir Urusan Pengendalian Penduduk dan Keluarga Berencana">Pengendalian Penduduk dan Keluarga Berencana</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-n" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="N" data-jump-sec="ii" title="Tampilkan 5 butir II pada Urusan N">5</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-n" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="N" data-jump-sec="k3" title="Tampilkan 1 butir K3 pada Urusan N">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="N" data-jump-sec="k4" title="Tampilkan 3 butir K4 pada Urusan N">3</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-n" target="_blank" rel="noreferrer" data-focus-urusan="N" data-urusan-nama="Pengendalian Penduduk dan Keluarga Berencana" title="Kumpulkan seluruh 9 butir Urusan Pengendalian Penduduk dan Keluarga Berencana dalam 1 tampilan">🗂️ 9 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="O">
+<td class="um-c-kode"><span class="k1-kode">O</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-o" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="O" data-urusan-nama="Perhubungan" title="Fokuskan tampilan ke seluruh 7 butir Urusan Perhubungan">Perhubungan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-o" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="O" data-jump-sec="ii" title="Tampilkan 4 butir II pada Urusan O">4</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-o" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="O" data-jump-sec="k1" title="Tampilkan 1 butir K1 pada Urusan O">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-o" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="O" data-jump-sec="k3" title="Tampilkan 2 butir K3 pada Urusan O">2</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-o" target="_blank" rel="noreferrer" data-focus-urusan="O" data-urusan-nama="Perhubungan" title="Kumpulkan seluruh 7 butir Urusan Perhubungan dalam 1 tampilan">🗂️ 7 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="P">
+<td class="um-c-kode"><span class="k1-kode">P</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-p" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="P" data-urusan-nama="Komunikasi dan Informatika" title="Fokuskan tampilan ke seluruh 10 butir Urusan Komunikasi dan Informatika">Komunikasi dan Informatika</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-p" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="P" data-jump-sec="ii" title="Tampilkan 8 butir II pada Urusan P">8</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-p" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="P" data-jump-sec="k1" title="Tampilkan 2 butir K1 pada Urusan P">2</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-p" target="_blank" rel="noreferrer" data-focus-urusan="P" data-urusan-nama="Komunikasi dan Informatika" title="Kumpulkan seluruh 10 butir Urusan Komunikasi dan Informatika dalam 1 tampilan">🗂️ 10 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="Q">
+<td class="um-c-kode"><span class="k1-kode">Q</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-q" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="Q" data-urusan-nama="Koperasi, Usaha Kecil, dan Menengah" title="Fokuskan tampilan ke seluruh 5 butir Urusan Koperasi, Usaha Kecil, dan Menengah">Koperasi, Usaha Kecil, dan Menengah</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-q" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="Q" data-jump-sec="ii" title="Tampilkan 1 butir II pada Urusan Q">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="Q" data-jump-sec="k4" title="Tampilkan 4 butir K4 pada Urusan Q">4</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-q" target="_blank" rel="noreferrer" data-focus-urusan="Q" data-urusan-nama="Koperasi, Usaha Kecil, dan Menengah" title="Kumpulkan seluruh 5 butir Urusan Koperasi, Usaha Kecil, dan Menengah dalam 1 tampilan">🗂️ 5 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="R">
+<td class="um-c-kode"><span class="k1-kode">R</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-r" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="R" data-urusan-nama="Penanaman Modal" title="Fokuskan tampilan ke seluruh 2 butir Urusan Penanaman Modal">Penanaman Modal</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-r" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="R" data-jump-sec="ii" title="Tampilkan 1 butir II pada Urusan R">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-r" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="R" data-jump-sec="k1" title="Tampilkan 1 butir K1 pada Urusan R">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-r" target="_blank" rel="noreferrer" data-focus-urusan="R" data-urusan-nama="Penanaman Modal" title="Kumpulkan seluruh 2 butir Urusan Penanaman Modal dalam 1 tampilan">🗂️ 2 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="S">
+<td class="um-c-kode"><span class="k1-kode">S</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-s" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="S" data-urusan-nama="Kepemudaan dan Olahraga" title="Fokuskan tampilan ke seluruh 4 butir Urusan Kepemudaan dan Olahraga">Kepemudaan dan Olahraga</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-s" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="S" data-jump-sec="ii" title="Tampilkan 3 butir II pada Urusan S">3</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="S" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan S">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-s" target="_blank" rel="noreferrer" data-focus-urusan="S" data-urusan-nama="Kepemudaan dan Olahraga" title="Kumpulkan seluruh 4 butir Urusan Kepemudaan dan Olahraga dalam 1 tampilan">🗂️ 4 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="T">
+<td class="um-c-kode"><span class="k1-kode">T</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-t" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="T" data-urusan-nama="Statistik" title="Fokuskan tampilan ke seluruh 2 butir Urusan Statistik">Statistik</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-t" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="T" data-jump-sec="ii" title="Tampilkan 1 butir II pada Urusan T">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-t" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="T" data-jump-sec="k1" title="Tampilkan 1 butir K1 pada Urusan T">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-t" target="_blank" rel="noreferrer" data-focus-urusan="T" data-urusan-nama="Statistik" title="Kumpulkan seluruh 2 butir Urusan Statistik dalam 1 tampilan">🗂️ 2 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="U">
+<td class="um-c-kode"><span class="k1-kode">U</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-u" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="U" data-urusan-nama="Persandian" title="Fokuskan tampilan ke seluruh 6 butir Urusan Persandian">Persandian</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-u" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="U" data-jump-sec="ii" title="Tampilkan 6 butir II pada Urusan U">6</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-u" target="_blank" rel="noreferrer" data-focus-urusan="U" data-urusan-nama="Persandian" title="Kumpulkan seluruh 6 butir Urusan Persandian dalam 1 tampilan">🗂️ 6 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="V">
+<td class="um-c-kode"><span class="k1-kode">V</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-v" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="V" data-urusan-nama="Kebudayaan" title="Fokuskan tampilan ke seluruh 6 butir Urusan Kebudayaan">Kebudayaan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-v" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="V" data-jump-sec="ii" title="Tampilkan 5 butir II pada Urusan V">5</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-v" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="V" data-jump-sec="k3" title="Tampilkan 1 butir K3 pada Urusan V">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-v" target="_blank" rel="noreferrer" data-focus-urusan="V" data-urusan-nama="Kebudayaan" title="Kumpulkan seluruh 6 butir Urusan Kebudayaan dalam 1 tampilan">🗂️ 6 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="W">
+<td class="um-c-kode"><span class="k1-kode">W</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-w" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="W" data-urusan-nama="Perpustakaan" title="Fokuskan tampilan ke seluruh 2 butir Urusan Perpustakaan">Perpustakaan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-w" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="W" data-jump-sec="ii" title="Tampilkan 2 butir II pada Urusan W">2</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-w" target="_blank" rel="noreferrer" data-focus-urusan="W" data-urusan-nama="Perpustakaan" title="Kumpulkan seluruh 2 butir Urusan Perpustakaan dalam 1 tampilan">🗂️ 2 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="X">
+<td class="um-c-kode"><span class="k1-kode">X</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-x" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="X" data-urusan-nama="Kearsipan" title="Fokuskan tampilan ke seluruh 3 butir Urusan Kearsipan">Kearsipan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-x" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="X" data-jump-sec="ii" title="Tampilkan 3 butir II pada Urusan X">3</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-x" target="_blank" rel="noreferrer" data-focus-urusan="X" data-urusan-nama="Kearsipan" title="Kumpulkan seluruh 3 butir Urusan Kearsipan dalam 1 tampilan">🗂️ 3 Butir ▸</a></td>
+</tr>
+<tr class="um-group-row"><td colspan="8">🏬 KLASTER 3: URUSAN PEMERINTAHAN PILIHAN</td></tr>
+<tr class="um-row" data-urusan-row="Y">
+<td class="um-c-kode"><span class="k1-kode">Y</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-y" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="Y" data-urusan-nama="Kelautan dan Perikanan" title="Fokuskan tampilan ke seluruh 25 butir Urusan Kelautan dan Perikanan">Kelautan dan Perikanan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-y" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="Y" data-jump-sec="ii" title="Tampilkan 20 butir II pada Urusan Y">20</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-y" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="Y" data-jump-sec="k1" title="Tampilkan 4 butir K1 pada Urusan Y">4</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="Y" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan Y">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-y" target="_blank" rel="noreferrer" data-focus-urusan="Y" data-urusan-nama="Kelautan dan Perikanan" title="Kumpulkan seluruh 25 butir Urusan Kelautan dan Perikanan dalam 1 tampilan">🗂️ 25 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="Z">
+<td class="um-c-kode"><span class="k1-kode">Z</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-z" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="Z" data-urusan-nama="Pariwisata" title="Fokuskan tampilan ke seluruh 15 butir Urusan Pariwisata">Pariwisata</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-z" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="Z" data-jump-sec="ii" title="Tampilkan 13 butir II pada Urusan Z">13</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-z" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="Z" data-jump-sec="k1" title="Tampilkan 2 butir K1 pada Urusan Z">2</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-z" target="_blank" rel="noreferrer" data-focus-urusan="Z" data-urusan-nama="Pariwisata" title="Kumpulkan seluruh 15 butir Urusan Pariwisata dalam 1 tampilan">🗂️ 15 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="AA">
+<td class="um-c-kode"><span class="k1-kode">AA</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-aa" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="AA" data-urusan-nama="Pertanian" title="Fokuskan tampilan ke seluruh 20 butir Urusan Pertanian">Pertanian</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-aa" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="AA" data-jump-sec="ii" title="Tampilkan 9 butir II pada Urusan AA">9</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-aa" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="AA" data-jump-sec="k1" title="Tampilkan 2 butir K1 pada Urusan AA">2</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k2-huruf-aa" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k2" data-focus-urusan="AA" data-jump-sec="k2" title="Tampilkan 5 butir K2 pada Urusan AA">5</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-aa" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="AA" data-jump-sec="k3" title="Tampilkan 1 butir K3 pada Urusan AA">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="AA" data-jump-sec="k4" title="Tampilkan 3 butir K4 pada Urusan AA">3</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-aa" target="_blank" rel="noreferrer" data-focus-urusan="AA" data-urusan-nama="Pertanian" title="Kumpulkan seluruh 20 butir Urusan Pertanian dalam 1 tampilan">🗂️ 20 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="BB">
+<td class="um-c-kode"><span class="k1-kode">BB</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-bb" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="BB" data-urusan-nama="Kehutanan" title="Fokuskan tampilan ke seluruh 22 butir Urusan Kehutanan">Kehutanan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-bb" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="BB" data-jump-sec="ii" title="Tampilkan 12 butir II pada Urusan BB">12</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-bb" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="BB" data-jump-sec="k1" title="Tampilkan 5 butir K1 pada Urusan BB">5</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k2-huruf-bb" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k2" data-focus-urusan="BB" data-jump-sec="k2" title="Tampilkan 2 butir K2 pada Urusan BB">2</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-bb" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="BB" data-jump-sec="k3" title="Tampilkan 2 butir K3 pada Urusan BB">2</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="BB" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan BB">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-bb" target="_blank" rel="noreferrer" data-focus-urusan="BB" data-urusan-nama="Kehutanan" title="Kumpulkan seluruh 22 butir Urusan Kehutanan dalam 1 tampilan">🗂️ 22 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="CC">
+<td class="um-c-kode"><span class="k1-kode">CC</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-cc" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="CC" data-urusan-nama="Energi dan Sumber Daya Mineral" title="Fokuskan tampilan ke seluruh 17 butir Urusan Energi dan Sumber Daya Mineral">Energi dan Sumber Daya Mineral</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-cc" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="CC" data-jump-sec="ii" title="Tampilkan 4 butir II pada Urusan CC">4</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-huruf-cc" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="CC" data-jump-sec="k1" title="Tampilkan 8 butir K1 pada Urusan CC">8</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k2-huruf-cc" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k2" data-focus-urusan="CC" data-jump-sec="k2" title="Tampilkan 4 butir K2 pada Urusan CC">4</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="CC" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan CC">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-cc" target="_blank" rel="noreferrer" data-focus-urusan="CC" data-urusan-nama="Energi dan Sumber Daya Mineral" title="Kumpulkan seluruh 17 butir Urusan Energi dan Sumber Daya Mineral dalam 1 tampilan">🗂️ 17 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="DD">
+<td class="um-c-kode"><span class="k1-kode">DD</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-dd" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="DD" data-urusan-nama="Perdagangan" title="Fokuskan tampilan ke seluruh 15 butir Urusan Perdagangan">Perdagangan</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-dd" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="DD" data-jump-sec="ii" title="Tampilkan 10 butir II pada Urusan DD">10</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-dd" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="DD" data-jump-sec="k3" title="Tampilkan 1 butir K3 pada Urusan DD">1</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="DD" data-jump-sec="k4" title="Tampilkan 4 butir K4 pada Urusan DD">4</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-dd" target="_blank" rel="noreferrer" data-focus-urusan="DD" data-urusan-nama="Perdagangan" title="Kumpulkan seluruh 15 butir Urusan Perdagangan dalam 1 tampilan">🗂️ 15 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="EE">
+<td class="um-c-kode"><span class="k1-kode">EE</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-ee" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="EE" data-urusan-nama="Perindustrian" title="Fokuskan tampilan ke seluruh 10 butir Urusan Perindustrian">Perindustrian</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-ee" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="EE" data-jump-sec="ii" title="Tampilkan 7 butir II pada Urusan EE">7</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k2-huruf-ee" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k2" data-focus-urusan="EE" data-jump-sec="k2" title="Tampilkan 3 butir K2 pada Urusan EE">3</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-ee" target="_blank" rel="noreferrer" data-focus-urusan="EE" data-urusan-nama="Perindustrian" title="Kumpulkan seluruh 10 butir Urusan Perindustrian dalam 1 tampilan">🗂️ 10 Butir ▸</a></td>
+</tr>
+<tr class="um-row" data-urusan-row="FF">
+<td class="um-c-kode"><span class="k1-kode">FF</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-ff" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="FF" data-urusan-nama="Transmigrasi" title="Fokuskan tampilan ke seluruh 2 butir Urusan Transmigrasi">Transmigrasi</a></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#huruf-ff" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-ii" data-focus-urusan="FF" data-jump-sec="ii" title="Tampilkan 1 butir II pada Urusan FF">1</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#bagian-k4-status-tindak-lanjut" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k4" data-focus-urusan="FF" data-jump-sec="k4" title="Tampilkan 1 butir K4 pada Urusan FF">1</a></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-ff" target="_blank" rel="noreferrer" data-focus-urusan="FF" data-urusan-nama="Transmigrasi" title="Kumpulkan seluruh 2 butir Urusan Transmigrasi dalam 1 tampilan">🗂️ 2 Butir ▸</a></td>
+</tr>
+<tr class="um-group-row"><td colspan="8">🌐 KLASTER LINTAS BIDANG &amp; NOMENKLATUR BARU</td></tr>
+<tr class="um-row" data-urusan-row="LINTAS">
+<td class="um-c-kode"><span class="k1-kode">LINTAS</span></td>
+<td class="um-c-nama"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-lintas" target="_blank" rel="noreferrer" class="um-name-link" data-focus-urusan="LINTAS" data-urusan-nama="Lintas Bidang / Nomenklatur Baru">Lintas Bidang / Nomenklatur Baru</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k1-pasal" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k1" data-focus-urusan="LINTAS" data-jump-sec="k1" title="Tampilkan 2 butir K1 pada Urusan LINTAS">2</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-num"><a href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#k3-huruf-lainnya" target="_blank" rel="noreferrer" class="um-cell-btn um-sec-k3" data-focus-urusan="LINTAS" data-jump-sec="k3" title="Tampilkan 3 butir K3 pada Urusan LINTAS">3</a></td>
+<td class="um-c-num"><span class="um-zero">—</span></td>
+<td class="um-c-tot"><a class="um-cluster-btn" href="/arsip/matriks-komparasi-perubahan-uu23-redline.html#klaster-lintas" target="_blank" rel="noreferrer" data-focus-urusan="LINTAS" data-urusan-nama="Lintas Bidang / Nomenklatur Baru">🗂️ 5 Butir ▸</a></td>
+</tr>
+<tr class="um-total-row"><td colspan="2"><b>Total Materi Lampiran 32 Urusan Konkuren</b></td><td class="um-c-num"><b>231</b></td><td class="um-c-num"><b>75</b></td><td class="um-c-num"><b>22</b></td><td class="um-c-num"><b>21</b></td><td class="um-c-num"><b>48</b></td><td class="um-c-tot"><b>397 Butir</b></td></tr>
+</tbody>
+</table>
+</div>
+
+    </div>
+  </section>
+
+  <section class="block" id="peta-pasal" hidden>
     <div class="block-head">
       <h2>Matriks Densitas Perubahan Pasal Batang Tubuh (Pasal 1–411)</h2>
       <p>Representasi visual spasial atas pasal 1 sampai dengan pasal 411 Batang Tubuh. Intensitas warna mencerminkan
@@ -662,7 +1189,7 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
     </figure>
   </section>
 
-  <section class="block" id="pasal-ramai">
+  <section class="block" id="pasal-ramai" hidden>
     <div class="block-head">
       <h2>Klaster Prioritas Materi Muatan Pasal Krusial</h2>
       <p>Inventarisasi 5 (lima) pasal dengan konsentrasi telaah tertinggi, dilengkapi identifikasi pokok permasalahan yuridis dari instansi pengusul.</p>
@@ -680,9 +1207,9 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
 
   <section class="block" id="lampiran">
     <div class="block-head">
-      <h2>Harmonisasi Pembagian Urusan Pemerintahan Konkuren (Matriks Lampiran)</h2>
+      <h2>Matriks Pemetaan dan Delineasi Urusan Pemerintahan Konkuren (Lampiran UU 23/2014)</h2>
       <p>Evaluasi terhadap <span id="lamN">313</span> usulan pembagian kewenangan konkuren Pusat, Provinsi, dan Kabupaten/Kota pada <span id="lamBidang">33</span> bidang urusan.
-      Berbeda dengan Batang Tubuh, telaah materi Lampiran berfokus pada delineasi kewenangan per sub-bidang urusan pemerintahan.</p>
+      Telaah materi Lampiran berfokus pada delineasi kewenangan per sub-bidang urusan pemerintahan.</p>
     </div>
 
     <div class="table-card">
@@ -789,72 +1316,6 @@ tr.clickable:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
     </div>
   </section>
 
-  <section class="block" id="pengusul">
-    <div class="block-head">
-      <h2>Rekapitulasi Aspirasi Pemangku Kepentingan (K/L dan Pemda)</h2>
-      <p>Inventarisasi kontribusi institusional Kementerian/Lembaga dan Pemerintah Daerah dalam evaluasi implementasi UU No. 23/2014.
-      Satu instansi dapat menyampaikan lebih dari satu dokumen dinas resmi; seluruh data diolah berdasarkan agregasi dokumen penerimaan.</p>
-    </div>
-
-    <div class="split-summary" id="splitSummary"></div>
-
-    <div class="table-card">
-      <h3>Pemerintah Daerah (Provinsi / Kabupaten / Kota) <span class="badge" id="badgeDaerah"></span></h3>
-      <div class="table-scroll">
-        <table class="stat-table" id="tblDaerah">
-          <caption>Tabel 6. Rekapitulasi materi usulan Pemerintah Daerah (16 instansi daerah, 624 materi usulan).</caption>
-          <thead>
-            <tr>
-          <th scope="col">#</th>
-          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblDaerah" data-key="nama">Nama Instansi Daerah<span class="arrow"></span></button></th>
-          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblDaerah" data-key="dok" data-num="1">Dokumen Dinas<span class="arrow"></span></button></th>
-          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblDaerah" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
-          <th scope="col">Proporsi Relatif</th>
-        </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="table-card">
-      <h3>Kementerian dan Lembaga Pemerintah Non-Kementerian <span class="badge" id="badgeKl"></span></h3>
-      <div class="table-scroll">
-        <table class="stat-table" id="tblKl">
-          <caption>Tabel 7. Rekapitulasi materi usulan Kementerian dan Lembaga (24 instansi pusat, 167 materi usulan).</caption>
-          <thead>
-            <tr>
-          <th scope="col">#</th>
-          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="nama">Nama Kementerian/Lembaga<span class="arrow"></span></button></th>
-          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="dok" data-num="1">Dokumen Dinas<span class="arrow"></span></button></th>
-          <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-table="tblKl" data-key="usulan" data-num="1">Jumlah Usulan<span class="arrow"></span></button></th>
-          <th scope="col">Proporsi Relatif</th>
-        </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="two-col" style="margin-top:18px">
-      <div class="callout">
-        <h3>Pedoman Penafsiran Data dan Inventarisasi Masalah</h3>
-        <ul>
-          <li><b><span id="cRecord">778</span> materi usulan aktif</b> terhimpun dari <b><span id="cDokumen">44</span> dokumen dinas resmi</b> yang disampaikan oleh <span id="cInstansi">40</span> instansi pemerintah.</li>
-          <li><b><span id="cPasalRef">316</span> usulan</b> merujuk pasal Batang Tubuh secara definitif, <b><span id="cBabOnly">65</span> usulan</b> merujuk pada tingkat Bab.</li>
-          <li><b><span id="cTanpaRujukan">410</span> usulan</b> merupakan usulan yang tidak merujuk langsung penomoran pasal Batang Tubuh; dari jumlah tersebut,
-          <b><span id="cLamCount">313</span> usulan</b> merupakan usulan Lampiran Urusan Konkuren yang memiliki lokus definitif pada bidang dan sub-bidang urusan,
-          dan <b><span id="cSisaTanpa">97</span> usulan</b> berupa kajian pertimbangan akademik dan evaluasi filosofis.</li>
-          <li>Konsolidasi nomenklatur instansi diselaraskan sesuai struktur kabinet dan regulasi kelembagaan terkini.</li>
-          <li>Penomoran pasal sepenuhnya berpedoman pada naskah otentik UU No. 23 Tahun 2014 (Pasal 1 s.d. Pasal 411).</li>
-        </ul>
-      </div>
-      <div>
-        <div class="notice" id="notice"></div>
-      </div>
-    </div>
-  </section>
-
 </div>
 </main>
 
@@ -917,13 +1378,16 @@ function pctLabel(n, total){
     const n = DATA.lapisan[k] || 0;
     const pct = Math.round(100*n/total);
     const m = LAYER_META[k];
-    layers.appendChild(el("article","layer",
+    const isBatangTubuh = (k === "BATANG_TUBUH");
+    const art = el("article","layer" + (isBatangTubuh ? " layer-batang-tubuh" : ""),
       '<span class="tag">'+esc(k.replace(/_/g," "))+'</span>'+
       '<p class="num">'+nf(n)+'<small>usulan</small></p>'+
       '<h3>'+esc(m.judul)+'</h3>'+
       '<p>'+esc(m.ket)+'</p>'+
       '<p class="split"><b>'+pct+'%</b> dari seluruh usulan</p>'
-    ));
+    );
+    if(isBatangTubuh) art.hidden = true;
+    layers.appendChild(art);
   });
 
   const bab = DATA.bab;
@@ -1128,9 +1592,15 @@ function pctLabel(n, total){
   }
 
   const ss = document.getElementById("splitSummary");
+  const provRows = DATA.instansi_daerah.filter(function(r){ return r.nama.indexOf("Provinsi") !== -1; });
+  const kabKotaRows = DATA.instansi_daerah.filter(function(r){ return r.nama.indexOf("Provinsi") === -1; });
+  const provTotal = provRows.reduce(function(a, r){ return a + r.n; }, 0);
+  const kabKotaTotal = kabKotaRows.reduce(function(a, r){ return a + r.n; }, 0);
+
   [
-    {lbl:"Pemerintah daerah", n:DATA.n_daerah, rec:DATA.n_daerah_kat, ket:"menjalankan UU ini di lapangan"},
-    {lbl:"Kementerian & lembaga", n:DATA.n_kl, rec:DATA.n_kl_kat, ket:"membina dan mengawasi bidang terkait"}
+    {lbl:"Kementerian & Lembaga (Pusat)", n:DATA.n_kl, rec:DATA.n_kl_kat, ket:"membina dan mengawasi urusan pemerintahan"},
+    {lbl:"Pemerintah Daerah Provinsi", n:provRows.length, rec:provTotal, ket:"pelaksanaan urusan konkuren & dekonsentrasi"},
+    {lbl:"Pemerintah Daerah Kab/Kota", n:kabKotaRows.length, rec:kabKotaTotal, ket:"pelayanan dasar & pelaksanaan urusan konkuren daerah"}
   ].forEach(function(c){
     const pct = (100*c.rec/total).toFixed(0);
     ss.appendChild(el("div","sum-card",
@@ -1140,8 +1610,9 @@ function pctLabel(n, total){
     ));
   });
 
-  renderInstTable("tblDaerah", DATA.instansi_daerah, DATA.n_daerah_kat, "badgeDaerah");
   renderInstTable("tblKl", DATA.instansi_kl, DATA.n_kl_kat, "badgeKl");
+  renderInstTable("tblProvinsi", provRows, provTotal, "badgeProvinsi");
+  renderInstTable("tblKabKota", kabKotaRows, kabKotaTotal, "badgeKabKota");
 
   function setText(id, v){ const e = document.getElementById(id); if(e) e.textContent = v; }
   const kataJumlah = function(n){

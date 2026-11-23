@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
 from shared.legal import (
@@ -17,7 +17,6 @@ from shared.legal import (
     LegalIssue,
     LegalOpinionAgent,
     RuleReference,
-    classify_instrument_type,
     detect_portfolio_overlap,
     generate_skb_framework,
     parse_regulation_text,

@@ -1,22 +1,15 @@
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Mail, 
   FileText, 
   CheckSquare, 
   Settings, 
-  BookOpen, 
   Archive, 
   FileCheck2, 
   Scale, 
-  Building2, 
-  Layers, 
   ShieldCheck, 
-  ChevronDown,
-  Landmark,
-  FileSpreadsheet,
-  Compass,
   PanelLeftClose,
   PanelLeftOpen
 } from 'lucide-react';
@@ -28,44 +21,6 @@ export interface SidebarProps {
 }
 
 export default function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
-  const [evaluasiOpen, setEvaluasiOpen] = React.useState(true);
-  const location = useLocation();
-
-  // Kelompok Evaluasi UU 23 terstruktur berdasarkan arahan klaster baru
-  const evaluasiClusters = [
-    {
-      clusterName: 'I. Sumber Norma & Regulasi',
-      items: [
-        { label: '1. Konsideran UU 23', path: '/evaluasi-uu23/konsideran', icon: Landmark, count: 'Pondasi' },
-        { label: '2. Naskah Otentik UU 23', path: '/evaluasi-uu23/naskah-asli', icon: BookOpen, count: '411' },
-        { label: '3. Inventaris 849 NSPK', path: '/evaluasi-uu23/nspk', icon: Layers, count: '849' },
-      ]
-    },
-    {
-      clusterName: 'II. Matrix Daftar Inventaris Masalah',
-      items: [
-        { label: '4. Matriks Batang Tubuh', path: '/evaluasi-uu23/batang-tubuh', icon: Scale, count: 'Dual-Lens' },
-        { label: '5. Lampiran 32 Urusan', path: '/evaluasi-uu23/lampiran', icon: Layers, count: '32 Bidang' },
-        { label: '6. Matriks DIM K/L', path: '/evaluasi-uu23/dim-kl', icon: FileSpreadsheet, count: '7 Pilar' },
-        { label: '7. DIM Kuesioner Subdit', path: '/evaluasi-uu23/dim-subdit', icon: Building2, count: '108 Subdit' },
-        { label: '8. Matriks DIM Daerah', path: '/evaluasi-uu23/dim-daerah', icon: Scale, count: '201 Butir' },
-      ]
-    },
-    {
-      clusterName: 'III. Aspirasi Masukan & Kurasi',
-      items: [
-        { label: '9. Korespondensi Masukan', path: '/evaluasi-uu23/korespondensi', icon: Mail, count: '16 Pemda' },
-        { label: '10. Meja Kurasi Usulan', path: '/evaluasi-uu23/meja-kurasi', icon: ShieldCheck, count: 'Kurasi' },
-      ]
-    },
-    {
-      clusterName: 'IV. Kelembagaan SOTK Bangda',
-      items: [
-        { label: '11. SOTK Ditjen Bangda', path: '/evaluasi-uu23/bangda-sotk', icon: Building2, count: 'ERD' },
-      ]
-    }
-  ];
-
   const administrasiItems = [
     { icon: Mail, label: 'Surat Masuk (ULA)', path: '/surat-eksternal', hint: 'Penerimaan' },
     { icon: FileCheck2, label: 'Lembar Disposisi', path: '/disposisi', hint: 'Instruksi' },
@@ -74,8 +29,6 @@ export default function Sidebar({ isCollapsed = false, onToggle }: SidebarProps)
     { icon: Archive, label: 'Arsip Digital', path: '/arsip', hint: 'Repositori' },
     { icon: ShieldCheck, label: 'Laporan SRIKANDI', path: '/srikandi', hint: 'Persuratan Resmi' },
   ];
-
-  const allEvaluasiItems = evaluasiClusters.flatMap(c => c.items);
 
   return (
     <aside className={cn(
@@ -137,107 +90,6 @@ export default function Sidebar({ isCollapsed = false, onToggle }: SidebarProps)
             <LayoutDashboard size={16} className="group-hover:scale-110 transition-transform shrink-0" />
             {!isCollapsed && <span>Dashboard Utama</span>}
           </NavLink>
-        </div>
-
-        {/* SECTION: EVALUASI UU 23/2014 */}
-        <div className="space-y-1">
-          {!isCollapsed ? (
-            /* EXPANDED EVALUASI SECTION */
-            <>
-              <div 
-                onClick={() => setEvaluasiOpen(!evaluasiOpen)}
-                className={cn(
-                  "flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer",
-                  location.pathname.startsWith('/evaluasi-uu23')
-                    ? "bg-indigo-950/70 text-indigo-300 border border-indigo-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800/70"
-                )}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Compass size={16} className="text-indigo-400" />
-                  <span>Evaluasi UU 23/2014</span>
-                </div>
-                <ChevronDown size={14} className={cn("transition-transform duration-200 text-slate-400", evaluasiOpen && "rotate-180")} />
-              </div>
-
-              {evaluasiOpen && (
-                <div className="mt-1 ml-2 pl-2.5 border-l border-slate-800/80 space-y-3 py-1">
-                  {evaluasiClusters.map((cluster, cIdx) => (
-                    <div key={cIdx} className="space-y-0.5">
-                      <div className="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                        <span className="w-1 h-1 rounded-full bg-slate-600"></span>
-                        {cluster.clusterName}
-                      </div>
-                      {cluster.items.map((sub) => {
-                        const isSubActive = location.pathname.startsWith(sub.path);
-                        return (
-                          <NavLink
-                            key={sub.path}
-                            to={sub.path}
-                            className={cn(
-                              "flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all group",
-                              isSubActive
-                                ? "bg-indigo-600 text-white shadow-sm font-semibold"
-                                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
-                            )}
-                          >
-                            <div className="flex items-center gap-2 truncate">
-                              <sub.icon size={13} className={isSubActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"} />
-                              <span className="truncate text-[11.5px]">{sub.label}</span>
-                            </div>
-                            {sub.count && (
-                              <span className={cn(
-                                "px-1.5 py-0.2 rounded text-[9.5px] font-bold shrink-0",
-                                isSubActive ? "bg-indigo-700 text-white" : "bg-slate-800/90 text-indigo-300"
-                              )}>
-                                {sub.count}
-                              </span>
-                            )}
-                          </NavLink>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            /* COLLAPSED EVALUASI ICONS */
-            <div className="space-y-1 pt-1">
-              <div 
-                className={cn(
-                  "flex items-center justify-center p-2 rounded-xl text-xs font-bold transition-all relative",
-                  location.pathname.startsWith('/evaluasi-uu23')
-                    ? "bg-indigo-950 text-indigo-300 ring-1 ring-indigo-500/40"
-                    : "text-slate-400"
-                )}
-                title="Sistem Evaluasi UU 23/2014 (10 Modul)"
-              >
-                <Compass size={16} className="text-indigo-400" />
-              </div>
-
-              <div className="space-y-0.5 pt-1 border-t border-slate-800/60">
-                {allEvaluasiItems.map((sub) => {
-                  const isSubActive = location.pathname.startsWith(sub.path);
-                  return (
-                    <NavLink
-                      key={sub.path}
-                      to={sub.path}
-                      title={sub.label}
-                      className={cn(
-                        "flex items-center justify-center p-2 rounded-lg transition-all group relative",
-                        isSubActive
-                          ? "bg-indigo-600 text-white shadow-xs"
-                          : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                      )}
-                    >
-                      <sub.icon size={15} className={isSubActive ? "text-white" : "text-slate-400 group-hover:text-white"} />
-                    </NavLink>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* SECTION: TATA KELOLA KORESPONDENSI */}
@@ -325,5 +177,3 @@ export default function Sidebar({ isCollapsed = false, onToggle }: SidebarProps)
     </aside>
   );
 }
-
-
