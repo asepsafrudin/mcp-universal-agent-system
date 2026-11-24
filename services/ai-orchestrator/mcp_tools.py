@@ -1978,10 +1978,10 @@ def search_regulation_sql(query: str, regulation_type: str = "uu23", limit: int 
                 pasal_nums = _extract_pasal_numbers(query)
                 if pasal_nums:
                     pasal_clauses = " OR ".join(
-                        [f"CAST(p.nomor_pasal AS TEXT) = %s" for _ in pasal_nums]
+                        ["CAST(p.nomor AS TEXT) = %s" for _ in pasal_nums]
                     )
                     cur.execute(f"""
-                        SELECT p.nomor_pasal, p.judul_pasal, p.teks, 'pasal' as sumber
+                        SELECT p.nomor, COALESCE(p.bagian_judul, p.label, ''), p.teks, 'pasal' as sumber
                         FROM uu23_pasal p
                         WHERE {pasal_clauses}
                         LIMIT %s
@@ -2000,8 +2000,8 @@ def search_regulation_sql(query: str, regulation_type: str = "uu23", limit: int 
                     like_query = f"%{query}%"
                     cur.execute("""
                         SELECT
-                            lsu.nama_sub_urusan,
-                            lb.nama_bidang,
+                            lsu.nama,
+                            COALESCE(lb.nama_bidang, lb.judul, ''),
                             lk.lingkup_kewenangan,
                             lk.teks_umum,
                             'kewenangan' as sumber
@@ -2010,8 +2010,8 @@ def search_regulation_sql(query: str, regulation_type: str = "uu23", limit: int 
                         JOIN uu23_lampiran_bidang lb ON lsu.bidang_id = lb.id
                         WHERE
                             lk.teks_umum ILIKE %s
-                            OR lsu.nama_sub_urusan ILIKE %s
-                            OR lb.nama_bidang ILIKE %s
+                            OR lsu.nama ILIKE %s
+                            OR COALESCE(lb.nama_bidang, lb.judul, '') ILIKE %s
                         LIMIT %s
                     """, (like_query, like_query, like_query, need))
                     for row in cur.fetchall():
@@ -2028,7 +2028,7 @@ def search_regulation_sql(query: str, regulation_type: str = "uu23", limit: int 
                     like_query = f"%{query}%"
                     cur.execute("""
                         SELECT
-                            lsu.nama_sub_urusan,
+                            lsu.nama,
                             lk.lingkup_kewenangan,
                             lkb.huruf,
                             lkb.teks,
@@ -2046,6 +2046,27 @@ def search_regulation_sql(query: str, regulation_type: str = "uu23", limit: int 
                             "judul": f"Butir {row[2]}",
                             "teks": (row[3] or "")[:500],
                         })
+
+        # ─── Strategy 4: Database Regulasi Vane (nspk_regulasi_master, MemForge, Katalog GOID/BPK) ───
+        if len(results) < limit:
+            try:
+                import sys as _sys
+                from pathlib import Path as _Path
+                _core_p = str(_Path("/home/aseps/MCP/core"))
+                if _core_p not in _sys.path:
+                    _sys.path.insert(0, _core_p)
+                from shared.legal.research.vane_connector import search_local_legal_database
+
+                vane_hits = search_local_legal_database(query, limit=limit - len(results))
+                for vh in vane_hits:
+                    results.append({
+                        "sumber": vh.get("engine", "Database Vane"),
+                        "referensi": vh.get("url", "-"),
+                        "judul": vh.get("title", ""),
+                        "teks": (vh.get("full_content") or vh.get("snippet") or "")[:600],
+                    })
+            except Exception as _ve:
+                print(f"[search_regulation_sql] Fallback Vane DB lookup skipped: {_ve}")
 
         if not results:
             return (

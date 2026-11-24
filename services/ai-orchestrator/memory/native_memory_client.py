@@ -13,73 +13,459 @@ dan kembalikan empty result (orchestrator tetap berjalan).
 from __future__ import annotations
 
 import os
+import re
 import sys
+import json
+import hashlib
 import asyncio
 import logging
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import time
+import httpx
 from .namespace_map import get_namespace, is_access_allowed, NAMESPACE_MAP
 from .metrics import memforge_metrics
 
 logger = logging.getLogger(__name__)
 
-# Path ke core/mcp-unified — agar tool dapat diimport langsung
-_MCP_UNIFIED_PATH = os.path.join(
-    os.path.dirname(__file__), "../../../../core/mcp-unified"
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+try:
+    from scripts.load_env import load_env
+    load_env(verbose=False)
+except Exception:
+    pass
+
+# Path ke core/mcp-unified (legacy fallback jika masih dimock di unit test)
+_MCP_UNIFIED_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "../../../../core/mcp-unified")
 )
-_MCP_UNIFIED_PATH = os.path.abspath(_MCP_UNIFIED_PATH)
 
 
 def _ensure_mcp_path():
-    """Pastikan core/mcp-unified ada di sys.path."""
-    if _MCP_UNIFIED_PATH not in sys.path:
+    """Pastikan core/mcp-unified ada di sys.path bila direktori ada."""
+    if os.path.isdir(_MCP_UNIFIED_PATH) and _MCP_UNIFIED_PATH not in sys.path:
         sys.path.insert(0, _MCP_UNIFIED_PATH)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Lazy import helpers — handle ImportError dengan graceful fallback
+# Native PostgreSQL (pgvector 384-dim) & SQLite MemForge Backend
+# ─────────────────────────────────────────────────────────────────────────────
+
+_NAMESPACE_PATTERN = re.compile(
+    r"^(puu:[a-z0-9_]+:[a-z0-9_]+|ghs:[a-z0-9_]+:[a-z0-9_]+|shared_[a-z0-9_]+|bot:[a-z0-9_]+:[a-z0-9_]+)$"
+)
+_MAX_CONTENT_CHARS = 2000
+
+
+def _validate_namespace(namespace: str) -> None:
+    if not namespace or namespace.strip().lower() == "default":
+        raise ValueError("Namespace 'default' dilarang keras (Zero-Leakage Policy).")
+    if not _NAMESPACE_PATTERN.match(namespace):
+        raise ValueError(
+            f"Namespace '{namespace}' tidak valid. Gunakan pola 'puu:{{domain}}:{{agent}}', "
+            f"'shared_{{domain}}', atau 'bot:{{bot_id}}:{{category}}'."
+        )
+
+
+def _sanitize_text(text: str) -> str:
+    sanitized = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text or "")
+    return sanitized[:_MAX_CONTENT_CHARS]
+
+
+def _quantize_memory_local(content: str, importance: float) -> Dict[str, Any]:
+    sentences = [s.strip() for s in re.split(r"[.!?\n]", content) if len(s.strip()) > 20]
+    facts = sentences[:5]
+    entity_candidates = re.findall(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\b", content)
+    entities = list(dict.fromkeys(entity_candidates))[:10]
+    dense = sentences[0] if sentences else content[:200]
+    return {
+        "dense_content": dense,
+        "entities": entities,
+        "facts": facts,
+        "importance": importance,
+        "outcome": "success" if importance >= 0.5 else "low_priority",
+        "quantized_at": datetime.now(timezone.utc).isoformat(),
+        "method": "local_heuristic",
+    }
+
+
+def _get_pg_dsn() -> str:
+    dsn = os.getenv("POSTGRES_URL") or os.getenv("DATABASE_URL") or ""
+    if not dsn:
+        try:
+            from scripts.load_env import load_env
+            load_env(verbose=False)
+            dsn = os.getenv("POSTGRES_URL") or os.getenv("DATABASE_URL") or ""
+        except Exception:
+            pass
+    return dsn
+
+
+def _get_pg_conn():
+    import psycopg2
+    dsn = _get_pg_dsn()
+    if not dsn:
+        raise RuntimeError("POSTGRES_URL / DATABASE_URL tidak ditemukan di environment.")
+    return psycopg2.connect(dsn)
+
+
+async def _fetch_embedding_384(text: str) -> Optional[str]:
+    """Generate embedding 384-dim via Ollama all-minilm dan format sebagai pgvector literal."""
+    ollama_url = (os.getenv("OLLAMA_URL") or "http://127.0.0.1:11434").rstrip("/")
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.post(
+                f"{ollama_url}/api/embeddings",
+                json={"model": "all-minilm", "prompt": text[:1500]},
+            )
+            if resp.status_code == 200:
+                vec = resp.json().get("embedding")
+                if isinstance(vec, list) and len(vec) == 384:
+                    return "[" + ",".join(str(float(x)) for x in vec) + "]"
+    except Exception as e:
+        logger.debug(f"[MemForge] Ollama all-minilm embedding unavailable: {e}")
+    return None
+
+
+async def agent_remember(
+    namespace: str,
+    content: str,
+    importance: float = 0.5,
+    agent_id: str = "orchestrator",
+    memory_type: str = "episodic",
+    use_llm_quantize: bool = False,
+) -> Dict[str, Any]:
+    """
+    Simpan memori agen ke PostgreSQL `public.memories` (pgvector 384-dim)
+    dan cerminkan ke SQLite `servers/memory/tools/database.py`.
+    """
+    try:
+        _validate_namespace(namespace)
+        clean_content = _sanitize_text(content)
+        importance = max(0.0, min(1.0, float(importance)))
+        quantized = _quantize_memory_local(clean_content, importance)
+        dense_text = quantized.get("dense_content", clean_content[:100])
+        content_hash = hashlib.md5(clean_content.encode("utf-8")).hexdigest()[:12]
+        key = f"{namespace.replace(':', '_')}_{content_hash}"
+
+        embedding_str = await _fetch_embedding_384(dense_text)
+
+        metadata_payload = {
+            "quantized": quantized,
+            "agent_id": agent_id,
+            "original_content_length": len(clean_content),
+        }
+
+        def _pg_write() -> str:
+            import psycopg2
+            conn = psycopg2.connect(_get_pg_dsn())
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            INSERT INTO public.memories
+                                (namespace, key, content, metadata, embedding, importance, memory_type, agent_id, updated_at)
+                            VALUES (%s, %s, %s, %s::jsonb, %s::vector, %s, %s, %s, NOW())
+                            ON CONFLICT (namespace, key) DO UPDATE SET
+                                content    = EXCLUDED.content,
+                                metadata   = EXCLUDED.metadata,
+                                embedding  = COALESCE(EXCLUDED.embedding, public.memories.embedding),
+                                importance = EXCLUDED.importance,
+                                updated_at = NOW()
+                            RETURNING id;
+                            """,
+                            (
+                                namespace,
+                                key,
+                                clean_content,
+                                json.dumps(metadata_payload, ensure_ascii=False),
+                                embedding_str,
+                                importance,
+                                memory_type,
+                                agent_id,
+                            ),
+                        )
+                        row = cur.fetchone()
+                        mem_id = str(row[0])
+
+                        # Audit log (non-fatal)
+                        try:
+                            cur.execute(
+                                """
+                                INSERT INTO public.puu_agent_audit_log
+                                    (action, namespace, agent_id, memory_id, memory_key, metadata)
+                                VALUES (%s, %s, %s, %s::uuid, %s, %s::jsonb);
+                                """,
+                                ("remember", namespace, agent_id, mem_id, key, json.dumps({})),
+                            )
+                        except Exception:
+                            pass
+                        return mem_id
+            finally:
+                conn.close()
+
+        memory_id = await asyncio.to_thread(_pg_write)
+
+        # Mirror ke SQLite servers/memory (non-fatal)
+        try:
+            from servers.memory.tools.database import save_memory
+            await asyncio.to_thread(
+                save_memory,
+                key=key,
+                content=clean_content,
+                namespace=namespace,
+                metadata=metadata_payload,
+                category="general",
+                memory_type=memory_type,
+                importance=max(1, min(10, int(round(importance * 10)))),
+                summary=dense_text[:200],
+                source=agent_id,
+            )
+        except Exception as sq_err:
+            logger.debug(f"[MemForge] SQLite mirror skipped: {sq_err}")
+
+        return {
+            "status": "stored",
+            "memory_id": memory_id,
+            "key": key,
+            "namespace": namespace,
+            "importance": importance,
+            "quantized_content": quantized,
+            "entities_extracted": len(quantized.get("entities", [])),
+        }
+    except Exception as e:
+        logger.error(f"[MemForge] agent_remember failed ({namespace}): {e}")
+        return {"status": "error", "error": str(e)}
+
+
+async def agent_recall(
+    namespace: str,
+    query: str,
+    token_budget: int = 500,
+    top_k: int = 5,
+    strategy: str = "hybrid",
+) -> Dict[str, Any]:
+    """Ambil memori relevan dari PostgreSQL `public.memories`."""
+    try:
+        _validate_namespace(namespace)
+        query_sanitized = _sanitize_text(query)
+        query_emb = await _fetch_embedding_384(query_sanitized) if strategy != "keyword" else None
+        top_k = min(int(top_k), 10)
+
+        def _pg_read():
+            import psycopg2
+            conn = psycopg2.connect(_get_pg_dsn())
+            try:
+                with conn.cursor() as cur:
+                    if query_emb:
+                        cur.execute(
+                            """
+                            SELECT id, key, content, metadata, importance, memory_type,
+                                   (0.6 * (1 - (embedding <=> %s::vector)) + 0.4 * COALESCE(importance, 0.5)) AS score
+                            FROM public.memories
+                            WHERE namespace = %s
+                              AND (embedding IS NOT NULL OR content ILIKE %s)
+                            ORDER BY score DESC
+                            LIMIT %s;
+                            """,
+                            (query_emb, namespace, f"%{query_sanitized[:50]}%", top_k),
+                        )
+                    else:
+                        cur.execute(
+                            """
+                            SELECT id, key, content, metadata, importance, memory_type,
+                                   COALESCE(importance, 0.5) AS score
+                            FROM public.memories
+                            WHERE namespace = %s
+                              AND content ILIKE %s
+                            ORDER BY importance DESC, updated_at DESC
+                            LIMIT %s;
+                            """,
+                            (namespace, f"%{query_sanitized[:50]}%", top_k),
+                        )
+                    return cur.fetchall()
+            finally:
+                conn.close()
+
+        rows = await asyncio.to_thread(_pg_read)
+        if not rows:
+            return {
+                "status": "ok",
+                "namespace": namespace,
+                "strategy": strategy,
+                "total_retrieved": 0,
+                "memories": {},
+                "context_document": "",
+            }
+
+        grouped: Dict[str, List[Dict[str, Any]]] = {}
+        for row in rows:
+            mem_id, key, content, _meta, importance, mem_type, score = row
+            mem_type = mem_type or "episodic"
+            grouped.setdefault(mem_type, []).append({
+                "id": str(mem_id),
+                "key": key,
+                "content": content,
+                "importance": float(importance or 0.5),
+                "score": round(float(score or 0.0), 3),
+            })
+
+        context_lines = [f"## Konteks Memori Agen [{namespace}]\n"]
+        char_used = len(context_lines[0])
+        for mem_type, mems in grouped.items():
+            header = f"\n### {mem_type.capitalize()}\n"
+            context_lines.append(header)
+            char_used += len(header)
+            for m in mems:
+                line = f"- [{round(m['importance'], 2)}] {m['content']}\n"
+                if char_used + len(line) > token_budget * 4:
+                    break
+                context_lines.append(line)
+                char_used += len(line)
+
+        return {
+            "status": "ok",
+            "namespace": namespace,
+            "context_document": "".join(context_lines),
+            "memories": grouped,
+            "total_retrieved": sum(len(v) for v in grouped.values()),
+            "token_used_approx": char_used // 4,
+        }
+    except Exception as e:
+        logger.error(f"[MemForge] agent_recall failed ({namespace}): {e}")
+        return {"status": "error", "error": str(e), "context_document": "", "total_retrieved": 0}
+
+
+async def agent_forget(
+    memory_id: str,
+    namespace: str,
+    agent_id: str = "orchestrator",
+) -> Dict[str, Any]:
+    """Hapus memori spesifik dari PostgreSQL `public.memories`."""
+    try:
+        _validate_namespace(namespace)
+
+        def _pg_delete():
+            import psycopg2
+            conn = psycopg2.connect(_get_pg_dsn())
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "SELECT id, key, namespace FROM public.memories WHERE id = %s::uuid;",
+                            (memory_id,),
+                        )
+                        row = cur.fetchone()
+                        if not row:
+                            return {"status": "not_found", "memory_id": memory_id}
+                        _, mem_key, mem_ns = row
+                        if mem_ns != namespace:
+                            return {"status": "forbidden", "error": f"Namespace mismatch ({mem_ns} != {namespace})"}
+                        cur.execute(
+                            "DELETE FROM public.memories WHERE id = %s::uuid;",
+                            (memory_id,),
+                        )
+                        return {"status": "deleted", "memory_id": memory_id, "namespace": namespace, "edges_removed": 0}
+            finally:
+                conn.close()
+
+        return await asyncio.to_thread(_pg_delete)
+    except Exception as e:
+        logger.error(f"[MemForge] agent_forget failed ({memory_id}): {e}")
+        return {"status": "error", "error": str(e)}
+
+
+async def agent_memory_stats(namespace: str) -> Dict[str, Any]:
+    """Ambil statistik memori untuk namespace tertentu dari PostgreSQL `public.memories`."""
+    try:
+        _validate_namespace(namespace)
+
+        def _pg_stats():
+            import psycopg2
+            conn = psycopg2.connect(_get_pg_dsn())
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT COUNT(*), AVG(importance), MAX(updated_at)
+                        FROM public.memories
+                        WHERE namespace = %s;
+                        """,
+                        (namespace,),
+                    )
+                    total, avg_imp, last_written = cur.fetchone()
+                    cur.execute(
+                        """
+                        SELECT memory_type, COUNT(*)
+                        FROM public.memories
+                        WHERE namespace = %s
+                        GROUP BY memory_type;
+                        """,
+                        (namespace,),
+                    )
+                    by_type = {r[0] or "unknown": r[1] for r in cur.fetchall()}
+                    return {
+                        "status": "ok",
+                        "namespace": namespace,
+                        "total_memories": int(total or 0),
+                        "avg_importance": round(float(avg_imp or 0.0), 3),
+                        "last_written": last_written.isoformat() if last_written else None,
+                        "by_type": by_type,
+                    }
+            finally:
+                conn.close()
+
+        return await asyncio.to_thread(_pg_stats)
+    except Exception as e:
+        logger.error(f"[MemForge] agent_memory_stats failed ({namespace}): {e}")
+        return {"status": "error", "error": str(e)}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Lazy import helpers — gunakan legacy tools.agent_memory_tools bila dimock,
+# atau gunakan implementasi native PostgreSQL di atas secara langsung.
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _get_remember_fn():
-    """Lazy-load agent_remember dari mcp-unified tools."""
     try:
         _ensure_mcp_path()
-        from tools.agent_memory_tools import agent_remember
+        from tools.agent_memory_tools import agent_remember as _legacy_remember
+        return _legacy_remember
+    except ImportError:
         return agent_remember
-    except ImportError as e:
-        logger.warning(f"[NativeMemoryClient] agent_remember tidak tersedia: {e}")
-        return None
 
 
 def _get_recall_fn():
     try:
         _ensure_mcp_path()
-        from tools.agent_memory_tools import agent_recall
+        from tools.agent_memory_tools import agent_recall as _legacy_recall
+        return _legacy_recall
+    except ImportError:
         return agent_recall
-    except ImportError as e:
-        logger.warning(f"[NativeMemoryClient] agent_recall tidak tersedia: {e}")
-        return None
 
 
 def _get_forget_fn():
     try:
         _ensure_mcp_path()
-        from tools.agent_memory_tools import agent_forget
+        from tools.agent_memory_tools import agent_forget as _legacy_forget
+        return _legacy_forget
+    except ImportError:
         return agent_forget
-    except ImportError as e:
-        logger.warning(f"[NativeMemoryClient] agent_forget tidak tersedia: {e}")
-        return None
 
 
 def _get_stats_fn():
     try:
         _ensure_mcp_path()
-        from tools.agent_memory_tools import agent_memory_stats
+        from tools.agent_memory_tools import agent_memory_stats as _legacy_stats
+        return _legacy_stats
+    except ImportError:
         return agent_memory_stats
-    except ImportError as e:
-        logger.warning(f"[NativeMemoryClient] agent_memory_stats tidak tersedia: {e}")
-        return None
 
 
 # ─────────────────────────────────────────────────────────────────────────────

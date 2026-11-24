@@ -6,11 +6,13 @@ untuk pencarian web regulasi dan pendalaman hukum Indonesia.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
 from shared.legal import VaneConnector, normalize_research_namespace
+from shared.legal.research.vane_connector import search_local_legal_database
 
 logger = logging.getLogger("servers.legal.research")
 
@@ -117,14 +119,27 @@ class VaneLegalSearchTool(BaseTool):
 
         try:
             conn = _get_connector()
-            result = await conn.research_async(
-                query=f"{query} {regulation}",
-                num_results=num_results,
-                system_prompt=legal_system_prompt,
-                mode="quality",
-            )
+            local_hits = await asyncio.to_thread(search_local_legal_database, f"{query} {regulation}".strip(), 5)
+            web_results = await conn.search_web_async(f"{query} {regulation}".strip(), num_results=num_results)
+            combined_sources = local_hits + [w for w in web_results if w.get("url") not in {h.get("url") for h in local_hits}]
+
+            if combined_sources:
+                result = await conn.synthesize_async(
+                    query=f"{query} ({regulation})",
+                    search_results=combined_sources[: max(num_results, len(local_hits))],
+                    system_prompt=legal_system_prompt,
+                    enrich_with_lightpanda=len(local_hits) == 0,
+                )
+            else:
+                result = await conn.research_async(
+                    query=f"{query} {regulation}",
+                    num_results=num_results,
+                    system_prompt=legal_system_prompt,
+                    mode="quality",
+                )
             result["query"] = query
             result["regulation"] = regulation
+            result["local_db_matches"] = len(local_hits)
             return ToolResult.success(result)
         except Exception as exc:
             logger.error("[vane_legal_search] Gagal eksekusi: %s", exc)
@@ -165,6 +180,22 @@ class VaneDeepResearchTool(BaseTool):
         all_sources: Dict[str, Any] = {}
 
         conn = _get_connector()
+        local_hits = await asyncio.to_thread(search_local_legal_database, query, 5)
+        if local_hits:
+            local_summary_lines = [
+                f"- **{h.get('title')}** (`{h.get('url')}`)\n  {h.get('snippet', '')[:400]}"
+                for h in local_hits
+            ]
+            sections.append({
+                "query": f"[Database Regulasi Internal MCP] {query}",
+                "answer": "Ditemukan referensi terverifikasi dari Database Regulasi & MemForge Internal:\n" + "\n".join(local_summary_lines),
+                "model": "postgres+local_catalog",
+            })
+            for h in local_hits:
+                url = h.get("url", "")
+                if url and url not in all_sources:
+                    all_sources[url] = h
+
         for idx, q in enumerate(all_queries):
             try:
                 res = await conn.research_async(
@@ -192,6 +223,18 @@ class VaneDeepResearchTool(BaseTool):
             f"### {s['query']}\n{s['answer']}" for s in sections
         )
 
+        save_to_kb = bool(payload.get("save_to_kb", False))
+        kb_result: Optional[Dict[str, Any]] = None
+        if save_to_kb:
+            kb_result = await conn.save_to_memforge_async(
+                result={
+                    "query": query,
+                    "answer": combined_summary,
+                    "sources": list(all_sources.values()),
+                },
+                namespace=namespace,
+            )
+
         return ToolResult.success({
             "main_query": query,
             "summary": combined_summary,
@@ -199,5 +242,6 @@ class VaneDeepResearchTool(BaseTool):
             "all_sources": list(all_sources.values()),
             "total_sources": len(all_sources),
             "namespace": namespace,
-            "saved_to_kb": bool(payload.get("save_to_kb", False)),
+            "saved_to_kb": bool(kb_result and kb_result.get("success")),
+            "kb_result": kb_result,
         })

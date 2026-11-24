@@ -70,48 +70,66 @@ class SatriaRAGHandler:
     ) -> dict[str, Any]:
         """
         Mencari regulasi yang relevan berdasarkan query pengguna dengan filter cutoff similarity.
-
-        Returns:
-            Dict berisi:
-                - success: bool
-                - query: str
-                - sources: List[Dict]
-                - context: str
-                - top_match: Optional[Dict]
+        Mendukung fallback ke Database Regulasi Vane (PostgreSQL nspk_regulasi_master,
+        memories, knowledge_documents, dan katalog GOID/BPK) apabila RAGEngine legacy tidak tersedia.
         """
         try:
-            ok = await self._ensure_initialized()
-            if not ok or self._rag_engine is None:
-                logger.error("RAGEngine gagal diinisialisasi")
-                return {"success": False, "error": "RAGEngine initialization failed", "sources": []}
-
             k = top_k or self.top_k
             cutoff = self.min_similarity if min_similarity is None else min_similarity
-            result = await self._rag_engine.query(
-                query=query,
-                namespace=self.namespace,
-                top_k=k
-            )
+            ok = await self._ensure_initialized()
+            if ok and self._rag_engine is not None:
+                result = await self._rag_engine.query(
+                    query=query,
+                    namespace=self.namespace,
+                    top_k=k
+                )
+                raw_sources = result.sources
+                sources = [s for s in raw_sources if s.get("similarity", 0) >= cutoff]
+                top_match = sources[0] if sources else None
+                return {
+                    "success": True,
+                    "query": query,
+                    "sources": sources,
+                    "context": result.context if top_match else "",
+                    "top_match": top_match,
+                    "cutoff": cutoff,
+                    "raw_count": len(raw_sources),
+                    "namespace": self.namespace
+                }
 
-            raw_sources = result.sources
-            sources = [s for s in raw_sources if s.get("similarity", 0) >= cutoff]
+            # Fallback Native: Database Regulasi Vane & Knowledge Base PostgreSQL (:5432)
+            import asyncio
+            import sys
+            from pathlib import Path
+            core_path = str(Path("/home/aseps/MCP/core"))
+            if core_path not in sys.path:
+                sys.path.insert(0, core_path)
+            from shared.legal.research.vane_connector import search_local_legal_database
+
+            hits = await asyncio.to_thread(search_local_legal_database, query, k)
+            sources = [
+                {
+                    "id": h.get("url", f"hit_{idx}"),
+                    "title": h.get("title", ""),
+                    "content": h.get("full_content") or h.get("snippet", ""),
+                    "engine": h.get("engine", "vane_local_db"),
+                    "similarity": 0.85,
+                }
+                for idx, h in enumerate(hits, 1)
+            ]
             top_match = sources[0] if sources else None
-
-            logger.info(
-                f"[RAG] Query: '{query}' -> {len(raw_sources)} hasil (setelah cutoff {cutoff}: {len(sources)}). "
-                f"Top match: {top_match.get('id') if top_match else 'None'} "
-                f"(score: {top_match.get('similarity', 0):.4f if top_match else 0.0})"
+            context_str = "\n\n".join(
+                f"[{s['title']}] ({s['id']})\n{s['content']}" for s in sources
             )
-
             return {
                 "success": True,
                 "query": query,
                 "sources": sources,
-                "context": result.context if top_match else "",
+                "context": context_str,
                 "top_match": top_match,
                 "cutoff": cutoff,
-                "raw_count": len(raw_sources),
-                "namespace": self.namespace
+                "raw_count": len(sources),
+                "namespace": self.namespace,
             }
 
         except Exception as e:

@@ -35,8 +35,8 @@ from typing import Dict, List, Any, Optional
 REPO_ROOT = Path("/home/aseps/MCP")
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-if str(REPO_ROOT / "core" / "mcp-unified") not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
+if str(REPO_ROOT / "core") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "core"))
 if str(REPO_ROOT / "services" / "ai-orchestrator") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "services" / "ai-orchestrator"))
 
@@ -69,7 +69,7 @@ logger.addHandler(console_handler)
 
 # Import VaneConnector
 try:
-    from integrations.vane_connector import VaneConnector
+    from shared.legal.research.vane_connector import VaneConnector
     _vane_available = True
 except Exception as e:
     _vane_available = False
@@ -405,13 +405,16 @@ class PeraturanBPKMonitor:
             # Tambahkan metadata ke dalam konten agar terkandung saat dikuantisasi
             content_with_meta = content + f"\n\nSource: peraturan_bpk_cron, Reg_ID: {reg_id}, PDF_Pages: {pdf_info.get('page_count', 0)}"
 
-            memory_client.remember_sync(
+            mem_res = memory_client.remember_sync(
                 content=content_with_meta,
                 agent_name="regulasi_pencari",
                 importance=0.9,
                 namespace=NAMESPACE
             )
-            logger.info(f"Saved via MemForge Native namespace '{NAMESPACE}': {title[:50]}...")
+            if isinstance(mem_res, dict) and (mem_res.get("status") in ("stored", "updated") or mem_res.get("memory_id")):
+                logger.info(f"Saved via MemForge Native namespace '{NAMESPACE}' (ID: {str(mem_res.get('memory_id'))[:12]}): {title[:50]}...")
+            else:
+                logger.warning(f"MemForge Native save degraded/failed for {reg_id}: {mem_res}")
         except Exception as e:
             logger.warning(f"MemForge Native save skipped: {e}")
 
@@ -508,11 +511,8 @@ class PeraturanBPKMonitor:
         time.sleep(1.5) # Prevent connection pool exhaustion when inserting batch
         return round(time.time() - t0, 2)
 
-    def send_telegram_alert(self, detail: Dict[str, Any], summary: str):
-        """Mengirimkan pesan ringkas ke admin via Telegram Bot."""
-        if not self.tg_bot_token or not self.tg_chat_id:
-            return
-
+    def send_whatsapp_alert(self, detail: Dict[str, Any], summary: str):
+        """Mengirimkan pesan ringkas regulasi baru ke admin via Bot WhatsApp SATRIA."""
         title = detail.get("full_title") or detail.get("title")
         meta = detail.get("metadata", {})
         status = meta.get("Status", "Berlaku")
@@ -523,25 +523,19 @@ class PeraturanBPKMonitor:
             f"📢 *REGULASI BARU TERDETEKSI (Tahun {year})*\n\n"
             f"🏛️ *{title}*\n"
             f"📌 *Status:* {status}\n"
-            f"🔗 [Buka di Peraturan BPK]({url})\n\n"
+            f"🔗 *Portal BPK:* {url}\n\n"
             f"📝 *Ringkasan Singkat:*\n"
             f"_{summary[:350]}..._"
         )
 
         try:
-            import requests
-            tg_url = f"https://api.telegram.org/bot{self.tg_bot_token}/sendMessage"
-            payload = {
-                "chat_id": self.tg_chat_id,
-                "text": text,
-                "parse_mode": "Markdown",
-                "disable_web_page_preview": False
-            }
-            resp = requests.post(tg_url, json=payload, timeout=10)
-            if resp.status_code == 200:
-                logger.info(f"Telegram alert sent for: {title[:40]}")
+            from scripts.satria_notifier import send_satria_message
+            if send_satria_message(text):
+                logger.info(f"WhatsApp alert sent for: {title[:40]}")
         except Exception as e:
-            logger.warning(f"Telegram alert error: {e}")
+            logger.warning(f"WhatsApp alert error: {e}")
+
+    send_telegram_alert = send_whatsapp_alert
 
     def run(self):
         """Menjalankan siklus pemeriksaan penuh."""
@@ -608,8 +602,8 @@ class PeraturanBPKMonitor:
             # 4. Save to pgvector
             t_db = self.save_to_knowledge_base(detail, summary, pdf_info)
 
-            # 5. Telegram Alert
-            self.send_telegram_alert(detail, summary)
+            # 5. WhatsApp Alert via SATRIA Bot
+            self.send_whatsapp_alert(detail, summary)
 
             item_total = round(time.time() - item_start, 2)
             metric = {

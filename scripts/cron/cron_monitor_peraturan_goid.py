@@ -35,8 +35,8 @@ from typing import Dict, List, Any, Optional
 REPO_ROOT = Path("/home/aseps/MCP")
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-if str(REPO_ROOT / "core" / "mcp-unified") not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
+if str(REPO_ROOT / "core") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "core"))
 if str(REPO_ROOT / "services" / "ai-orchestrator") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "services" / "ai-orchestrator"))
 
@@ -69,7 +69,7 @@ logger.addHandler(console_handler)
 
 # Import VaneConnector
 try:
-    from integrations.vane_connector import VaneConnector
+    from shared.legal.research.vane_connector import VaneConnector
     _vane_available = True
 except Exception as e:
     _vane_available = False
@@ -422,24 +422,114 @@ class PeraturanGOIDMonitor:
             # Tambahkan metadata ke dalam konten agar terkandung saat dikuantisasi
             content_with_meta = content + f"\n\nSource: peraturan_goid_cron, Reg_ID: {reg_id}, PDF_Pages: {pdf_info.get('page_count', 0)}"
 
-            memory_client.remember_sync(
+            mem_res = memory_client.remember_sync(
                 content=content_with_meta,
                 agent_name="regulasi_pencari",
                 importance=0.9,
                 namespace=NAMESPACE
             )
-            logger.info(f"Saved via MemForge Native namespace '{NAMESPACE}': {title[:50]}...")
+            if isinstance(mem_res, dict) and (mem_res.get("status") in ("stored", "updated") or mem_res.get("memory_id")):
+                logger.info(f"Saved via MemForge Native namespace '{NAMESPACE}' (ID: {str(mem_res.get('memory_id'))[:12]}): {title[:50]}...")
+            else:
+                logger.warning(f"MemForge Native save degraded/failed for {reg_id}: {mem_res}")
         except Exception as e:
             logger.warning(f"MemForge Native save skipped: {e}")
+
+        # Integrasi NSPK Living Registry (UU 23/2014)
+        try:
+            nspk_path = REPO_ROOT / "workspace" / "nspk-registry"
+            if str(nspk_path) not in sys.path:
+                sys.path.insert(0, str(nspk_path))
+
+            from nspk_core.db import get_db
+            from nspk_core.classifier.bidang_classifier import classify_text_to_bidang
+            from nspk_core.extractor.legal_pdf_extractor import LegalPdfExtractor
+
+            # 1. Klasifikasi otomatis bidang urusan konkuren A s.d. FF
+            full_context = f"{title} {summary}"
+            bidang_kode, _conf = classify_text_to_bidang(full_context)
+            if not bidang_kode:
+                bidang_kode = "GENERAL"
+
+            # 2. Pemetaan jenis regulasi kanonik
+            jenis_str = str(jenis).upper()
+            jenis_kanonik = "LAINNYA"
+            if "UNDANG-UNDANG" in jenis_str or "UU" in jenis_str:
+                jenis_kanonik = "UNDANG_UNDANG"
+            elif "PERATURAN PEMERINTAH" in jenis_str or "PP" in jenis_str:
+                jenis_kanonik = "PERATURAN_PEMERINTAH"
+            elif "PERPRES" in jenis_str or "PRESIDEN" in jenis_str:
+                jenis_kanonik = "PERPRES"
+            elif "PERMEN" in jenis_str or "MENTERI" in jenis_str:
+                jenis_kanonik = "PERMEN"
+
+            nomor_clean = str(nomor).strip()
+            if nomor_clean in ("-", "", "None"):
+                nomor_clean = str(reg_id)[:50]
+            tahun_clean = int(year) if str(year).isdigit() else 2026
+
+            status_raw = str(meta.get("Status", "BERLAKU")).upper()
+            status_kanonik = "BERLAKU"
+            if "CABUT" in status_raw:
+                status_kanonik = "DICABUT"
+            elif "UBAH" in status_raw:
+                status_kanonik = "DIUBAH"
+
+            with get_db() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT id FROM static.uu23_lampiran_bidang WHERE kode = %s;", (bidang_kode,))
+                    b_row = cur.fetchone()
+                    bidang_id = b_row[0] if b_row else None
+
+                    query = """
+                        INSERT INTO nspk_regulasi_master (
+                            bidang_kode, bidang_id, jenis_regulasi, nomor, tahun, judul,
+                            instansi_pemrakarsa, status_keberlakuan, url_sumber, url_pdf,
+                            ringkasan_nspk, sumber_data
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'CRON_GOID_AUTO')
+                        ON CONFLICT (jenis_regulasi, nomor, tahun) DO UPDATE SET
+                            bidang_kode = COALESCE(EXCLUDED.bidang_kode, nspk_regulasi_master.bidang_kode),
+                            bidang_id = COALESCE(EXCLUDED.bidang_id, nspk_regulasi_master.bidang_id),
+                            judul = EXCLUDED.judul,
+                            instansi_pemrakarsa = COALESCE(EXCLUDED.instansi_pemrakarsa, nspk_regulasi_master.instansi_pemrakarsa),
+                            status_keberlakuan = EXCLUDED.status_keberlakuan,
+                            url_sumber = COALESCE(EXCLUDED.url_sumber, nspk_regulasi_master.url_sumber),
+                            url_pdf = COALESCE(EXCLUDED.url_pdf, nspk_regulasi_master.url_pdf),
+                            ringkasan_nspk = EXCLUDED.ringkasan_nspk,
+                            updated_at = CURRENT_TIMESTAMP
+                        RETURNING id;
+                    """
+                    cur.execute(query, (
+                        bidang_kode if bidang_kode != "GENERAL" else None,
+                        bidang_id,
+                        jenis_kanonik,
+                        nomor_clean,
+                        tahun_clean,
+                        title,
+                        meta.get("Instansi", meta.get("Pemrakarsa", meta.get("Kementerian/Lembaga"))),
+                        status_kanonik,
+                        detail.get("url"),
+                        detail.get("pdf_url"),
+                        summary[:500],
+                    ))
+                    res_row = cur.fetchone()
+                    reg_id_db = res_row[0] if res_row else None
+                    conn.commit()
+
+            if reg_id_db:
+                logger.info(f"Synchronized to nspk_regulasi_master (ID: {reg_id_db}, Bidang: [{bidang_kode}])")
+                if detail.get("pdf_url"):
+                    ext_res = LegalPdfExtractor.process_pdf(reg_id_db)
+                    if ext_res.get("success"):
+                        logger.info(f"Auto-extracted {ext_res['total_klausul']} clauses into nspk_klausul_pasal.")
+        except Exception as e:
+            logger.warning(f"Sync to NSPK Living Registry skipped: {e}")
 
         time.sleep(1.5) # Prevent connection pool exhaustion when inserting batch
         return round(time.time() - t0, 2)
 
-    def send_telegram_alert(self, detail: Dict[str, Any], summary: str):
-        """Mengirimkan pesan ringkas ke admin via Telegram Bot."""
-        if not self.tg_bot_token or not self.tg_chat_id:
-            return
-
+    def send_whatsapp_alert(self, detail: Dict[str, Any], summary: str):
+        """Mengirimkan pesan ringkas regulasi baru ke admin via Bot WhatsApp SATRIA."""
         title = detail.get("full_title") or detail.get("title")
         meta = detail.get("metadata", {})
         status = meta.get("Status", "Berlaku")
@@ -450,25 +540,19 @@ class PeraturanGOIDMonitor:
             f"📢 *REGULASI BARU TERDETEKSI (Tahun {year})*\n\n"
             f"🏛️ *{title}*\n"
             f"📌 *Status:* {status}\n"
-            f"🔗 [Buka di Portal GOID]({url})\n\n"
+            f"🔗 *Portal GOID:* {url}\n\n"
             f"📝 *Ringkasan Singkat:*\n"
             f"_{summary[:350]}..._"
         )
 
         try:
-            import requests
-            tg_url = f"https://api.telegram.org/bot{self.tg_bot_token}/sendMessage"
-            payload = {
-                "chat_id": self.tg_chat_id,
-                "text": text,
-                "parse_mode": "Markdown",
-                "disable_web_page_preview": False
-            }
-            resp = requests.post(tg_url, json=payload, timeout=10)
-            if resp.status_code == 200:
-                logger.info(f"Telegram alert sent for: {title[:40]}")
+            from scripts.satria_notifier import send_satria_message
+            if send_satria_message(text):
+                logger.info(f"WhatsApp alert sent for: {title[:40]}")
         except Exception as e:
-            logger.warning(f"Telegram alert error: {e}")
+            logger.warning(f"WhatsApp alert error: {e}")
+
+    send_telegram_alert = send_whatsapp_alert
 
     def run(self):
         """Menjalankan siklus pemeriksaan penuh."""
@@ -535,8 +619,8 @@ class PeraturanGOIDMonitor:
             # 4. Save to pgvector
             t_db = self.save_to_knowledge_base(detail, summary, pdf_info)
 
-            # 5. Telegram Alert
-            self.send_telegram_alert(detail, summary)
+            # 5. WhatsApp Alert via SATRIA Bot
+            self.send_whatsapp_alert(detail, summary)
 
             item_total = round(time.time() - item_start, 2)
             metric = {

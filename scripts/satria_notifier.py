@@ -16,8 +16,19 @@ from pathlib import Path
 from typing import Dict, Any, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT))
-sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
+for _p in (
+    REPO_ROOT,
+    REPO_ROOT / "core",
+    REPO_ROOT / "workspace" / "satria-bot" / "src",
+):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+try:
+    from scripts.load_env import load_env
+    load_env(verbose=False)
+except Exception:
+    pass
 
 logger = logging.getLogger("satria_notifier")
 
@@ -37,14 +48,15 @@ def _format_time(dt: Optional[datetime] = None) -> str:
 
 
 async def send_satria_message_async(text: str, recipient_jid: str = DEFAULT_RECIPIENT_JID) -> bool:
-    """Mengirimkan pesan melalui Baileys Webhook SATRIA."""
+    """Mengirimkan pesan melalui Baileys Webhook SATRIA (port 3001)."""
     try:
-        from core.secrets import load_runtime_secrets
-        load_runtime_secrets()
-        from integrations.whatsapp.client import get_whatsapp_client
-        wa_client = get_whatsapp_client()
-        res = await wa_client.send_message(recipient_jid, text)
-        return bool(res and res.get("success", True))
+        from whatsapp_client import SatriaWhatsAppClient
+        wa_client = SatriaWhatsAppClient()
+        try:
+            res = await wa_client.send_message(user_id=recipient_jid, message=text)
+            return bool(res and res.get("success", False))
+        finally:
+            await wa_client.close()
     except Exception as e:
         logger.warning(f"Gagal mengirim pesan via SATRIA Bot: {e}")
         return False
