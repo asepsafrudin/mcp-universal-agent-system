@@ -191,13 +191,13 @@ class LegalEvaluateBphn6DTool(BaseTool):
                     context={"title": title, "version": eval_res.get("analysis_version")},
                 )
 
-            analysis_markdown = eval_res.get("analysis", "")
+            analysis_markdown = eval_res.get("analysis") or eval_res.get("analysis_6d") or ""
             return ToolResult.success(
                 {
                     "title": eval_res.get("title", title),
                     "analysis_version": eval_res.get("analysis_version", "6D-v2.0-BPHN-PHN.01.03-07"),
                     "provider": eval_res.get("provider"),
-                    "model": eval_res.get("model"),
+                    "model": eval_res.get("model") or eval_res.get("model_used"),
                     "metadata": metadata,
                     "analysis_markdown": analysis_markdown,
                     "canvas_artifact": {

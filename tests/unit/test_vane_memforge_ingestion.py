@@ -14,16 +14,12 @@ import pytest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-# Add project root and core/mcp-unified to path
+# Add project root to path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-MCP_UNIFIED_PATH = PROJECT_ROOT / "core" / "mcp-unified"
-if str(MCP_UNIFIED_PATH) not in sys.path:
-    sys.path.insert(0, str(MCP_UNIFIED_PATH))
-
-from integrations.vane_connector import (
+from shared.legal.research.vane_connector import (
     VaneConnector,
     normalize_research_namespace,
 )
@@ -95,20 +91,24 @@ class TestMemForgeFormatAndIngestion:
             }
         }
 
-        with patch("tools.agent_memory_tools.agent_remember", new_callable=AsyncMock) as mock_agent_remember:
-            mock_agent_remember.return_value = mock_remember_response
+        with patch("shared.legal.research.vane_connector.VaneConnector.save_to_memforge_async", wraps=connector.save_to_memforge_async):
+            import sys
+            from types import ModuleType
+            mock_mod = ModuleType("tools.agent_memory_tools")
+            mock_agent_remember = AsyncMock(return_value=mock_remember_response)
+            mock_mod.agent_remember = mock_agent_remember
+            with patch.dict(sys.modules, {"tools": ModuleType("tools"), "tools.agent_memory_tools": mock_mod}):
+                res = await connector.save_to_memforge_async(
+                    result=sample_result,
+                    namespace="puu:regulasi:pencari",
+                    importance=0.85,
+                    agent_id="puu:regulasi:pencari"
+                )
 
-            res = await connector.save_to_memforge_async(
-                result=sample_result,
-                namespace="puu:regulasi:pencari",
-                importance=0.85,
-                agent_id="puu:regulasi:pencari"
-            )
-
-            assert res["success"] is True
-            assert res["memory_id"] == "11111111-2222-3333-4444-555555555555"
-            assert res["namespace"] == "puu:regulasi:pencari"
-            mock_agent_remember.assert_awaited_once()
+                assert res["success"] is True
+                assert res["memory_id"] == "11111111-2222-3333-4444-555555555555"
+                assert res["namespace"] == "puu:regulasi:pencari"
+                mock_agent_remember.assert_awaited_once()
 
     @pytest.mark.asyncio
     async def test_save_to_memforge_async_auto_normalizes_legacy_namespace(self):
@@ -125,9 +125,11 @@ class TestMemForgeFormatAndIngestion:
             "namespace": "puu:regulasi:pencari"
         }
 
-        with patch("tools.agent_memory_tools.agent_remember", new_callable=AsyncMock) as mock_agent_remember:
-            mock_agent_remember.return_value = mock_remember_response
-
+        from types import ModuleType
+        mock_mod = ModuleType("tools.agent_memory_tools")
+        mock_agent_remember = AsyncMock(return_value=mock_remember_response)
+        mock_mod.agent_remember = mock_agent_remember
+        with patch.dict(sys.modules, {"tools": ModuleType("tools"), "tools.agent_memory_tools": mock_mod}):
             res = await connector.save_to_memforge_async(
                 result=sample_result,
                 namespace="legal_research_deep",  # Legacy namespace

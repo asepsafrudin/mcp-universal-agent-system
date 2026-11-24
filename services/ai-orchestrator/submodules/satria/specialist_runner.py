@@ -135,6 +135,15 @@ def _build_specialist_tools(agent_name: str) -> List[Any]:
             summarize_url,
         ]
         tools.extend(_get_optional_legal_tools())
+        try:
+            from mcp_bridge import get_dynamic_mcp_tools
+            existing_names = {getattr(t, "name", "") for t in tools}
+            for dt in get_dynamic_mcp_tools(user_segment="kantor"):
+                if dt.name.startswith(("vane_", "legal_")) and dt.name not in existing_names:
+                    tools.append(dt)
+                    existing_names.add(dt.name)
+        except Exception as exc:
+            logger.debug("Gagal memuat dynamic Vane/Legal tools untuk specialist: %s", exc)
         return tools
 
     if agent_name == "nd_laporan":

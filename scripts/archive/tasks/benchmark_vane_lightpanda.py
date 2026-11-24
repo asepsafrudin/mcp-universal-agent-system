@@ -9,9 +9,8 @@ import time
 import asyncio
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
-sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
 
 # Load environment
 try:
@@ -20,8 +19,8 @@ try:
 except Exception:
     pass
 
-from integrations.vane_connector import VaneConnector
-from core.browser.adapters.lightpanda_adapter import lightpanda_adapter
+from core.shared.legal.research.vane_connector import VaneConnector
+from core.shared.browser.adapters.lightpanda_adapter import lightpanda_adapter
 
 async def run_benchmark():
     print("=" * 70)

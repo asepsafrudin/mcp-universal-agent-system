@@ -1,59 +1,95 @@
 """
-Bridge to convert MCP Unified tools into LangChain tools.
+Bridge to convert Modular MCP Server tools (`servers/`) into MAF / LangChain dynamic tools.
 
-Phase 1 Upgrade (Roadmap Modernisasi):
-- Role-aware dynamic tool loading (per user_segment)
-- TTL-based cache instead of lru_cache(maxsize=1)
-- Domain-scoped tool filtering (mencegah overfitting tools ke semua user)
-- Thread-safe cache invalidation
+Phase 2 Upgrade (Modular Suite Alignment):
+- Auto-discovers tools directly from modular `servers/` (`servers.legal`, `servers.office`, `servers.ula`, `servers.memory`, `servers.knowledge`)
+- Role-aware dynamic tool loading per `user_segment` (`superadmin`, `kantor`, `keluarga`, `ghs`, `default`)
+- Exposes Vane v1.12.2 + Lightpanda V8 tools (`vane_search`, `vane_legal_search`, `vane_deep_research`, `vane_scrape_url`, `vane_7pillars_analyze`) dynamically to Satria Bot and specialist agents
+- Thread-safe TTL cache (15 minutes)
 """
-import sys
-import time
+from __future__ import annotations
+
 import asyncio
-import inspect
+import importlib
+import json
+import sys
 import threading
-from typing import List, Any, Optional, Tuple
-from pydantic import create_model
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+from pydantic import Field, create_model
+REPO_ROOT = Path("/home/aseps/MCP")
+ORCH_ROOT = Path(__file__).resolve().parent
+# Hanya tambahkan REPO_ROOT di akhir sys.path agar package `shared/` milik ai-orchestrator tidak tertimpa `core/shared`
+if str(REPO_ROOT) not in sys.path:
+    sys.path.append(str(REPO_ROOT))
+if str(ORCH_ROOT) not in sys.path:
+    sys.path.insert(0, str(ORCH_ROOT))
+
 from shared.tool_adapter import HybridFunctionTool
 
-
-class ToolException(Exception):
-    """Exception saat eksekusi tool MCP Bridge gagal."""
-
-mcp_unified_path = "/home/aseps/MCP/core/mcp-unified"
-if mcp_unified_path not in sys.path:
-    sys.path.insert(0, mcp_unified_path)
-
 try:
-    from execution.registry import registry, ALLOWED_CATEGORIES
+    from servers.base import BaseTool, ToolDefinition, tool_registry
 except ImportError:
-    registry = None
-    ALLOWED_CATEGORIES = []
-    print("[MCP Bridge] Warning: Could not import registry from mcp-unified")
+    tool_registry = None
+    print("[MCP Bridge] Warning: Could not import servers.base.tool_registry")
+
+# Modul tool kanonik dari suite modular `servers/`
+MODULAR_TOOL_MODULES = [
+    "servers.legal.tools.research_tools",
+    "servers.legal.tools.verification_tools",
+    "servers.legal.tools.bphn_tools",
+    "servers.legal.tools.dim_audit_tools",
+    "servers.ula.tools.intake_tools",
+    "servers.ula.tools.sla_tools",
+]
+
+_discovery_lock = threading.Lock()
+_discovered_once = False
+
+
+def _ensure_modular_tools_discovered() -> None:
+    """Import modul tool modular agar terdaftar di `tool_registry`."""
+    global _discovered_once
+    if tool_registry is None:
+        return
+    with _discovery_lock:
+        if _discovered_once and len(tool_registry._tools) > 0:
+            return
+        for mod_path in MODULAR_TOOL_MODULES:
+            try:
+                if mod_path in sys.modules:
+                    importlib.reload(sys.modules[mod_path])
+                else:
+                    importlib.import_module(mod_path)
+            except Exception as exc:
+                print(f"[MCP Bridge] Skip module {mod_path}: {exc}")
+        _discovered_once = True
+
 
 # =============================================================================
 # DOMAIN → ALLOWED_CATEGORIES PREFIX MAP
-# Maps user_segment to which MCP tool category prefixes are accessible.
+# Maps user_segment to which MCP tool prefixes are accessible.
 # Prinsip Least Privilege: setiap segment hanya mendapat tools yang relevan.
 # =============================================================================
 DOMAIN_CATEGORY_MAP = {
     "superadmin": [
-        "memory", "knowledge", "legal", "browser", "research",
+        "vane_", "legal_", "ula_", "memory", "knowledge", "browser", "research",
         "docai", "scheduler", "gdrive", "gmail", "whatsapp",
         "sql", "vision", "file", "graph", "srikandi",
     ],
     "kantor": [
-        "memory", "knowledge", "legal", "research",
+        "vane_", "legal_", "ula_", "memory", "knowledge", "research",
         "docai", "scheduler", "vision",
     ],
     "keluarga": [
-        "memory", "research",
+        "vane_search", "vane_scrape_url", "memory", "research",
     ],
     "ghs": [
-        "memory", "research",
+        "vane_search", "memory", "research",
     ],
     "default": [
-        "research",
+        "vane_search", "vane_scrape_url", "research",
     ],
 }
 
@@ -68,93 +104,57 @@ _tool_cache: dict = {}  # key: (user_segment, extra_domains_tuple) → (tools_li
 
 def invalidate_tool_cache():
     """Force-invalidate tool cache. Dipanggil saat ada update tool registry."""
+    global _discovered_once
     with _cache_lock:
         _tool_cache.clear()
+        _discovered_once = False
     print("[MCP Bridge] Tool cache di-invalidate.")
 
 
-def _create_safe_args_schema(func: Any, model_name: str):
-    """Creates a Pydantic model with primitive types to avoid JSON Schema generation errors."""
-    sig = inspect.signature(func)
-    fields = {}
-    for param_name, param in sig.parameters.items():
-        if param_name in ("self", "args", "kwargs"):
-            continue
+_JSON_TYPE_MAP = {
+    "string": str,
+    "integer": int,
+    "number": float,
+    "boolean": bool,
+    "array": list,
+    "object": dict,
+}
 
-        field_type = str
-        if param.annotation != inspect.Parameter.empty:
-            if param.annotation == str:
-                field_type = str
-            elif param.annotation == int:
-                field_type = int
-            elif param.annotation == float:
-                field_type = float
-            elif param.annotation == bool:
-                field_type = bool
-            elif param.annotation == list:
-                field_type = list
-            elif param.annotation == dict:
-                field_type = dict
-            else:
-                field_type = Any
 
-        if param.default == inspect.Parameter.empty:
-            fields[param_name] = (field_type, ...)
+def _create_schema_from_tool_definition(defn: ToolDefinition, model_name: str):
+    """Bangun Pydantic input_model dari `ToolDefinition` modular server."""
+    fields: Dict[str, Any] = {}
+    for param in defn.parameters:
+        py_type = _JSON_TYPE_MAP.get(param.type, Any)
+        if param.required and param.default is None:
+            fields[param.name] = (py_type, Field(..., description=param.description))
         else:
-            fields[param_name] = (field_type, param.default)
-
+            default_val = param.default
+            fields[param.name] = (Optional[py_type], Field(default=default_val, description=param.description))
     return create_model(model_name, **fields)
 
 
 def _build_allowed_prefixes(user_segment: str, extra_domains: Optional[Tuple[str, ...]] = None) -> List[str]:
-    """Menggabungkan prefix dari DOMAIN_CATEGORY_MAP + ALLOWED_CATEGORIES global + extra_domains."""
+    """Menggabungkan prefix dari DOMAIN_CATEGORY_MAP + extra_domains."""
     segment_prefixes = DOMAIN_CATEGORY_MAP.get(user_segment, DOMAIN_CATEGORY_MAP["default"])
-    base = list(ALLOWED_CATEGORIES) if ALLOWED_CATEGORIES else []
-
-    combined = list(set(segment_prefixes + base))
+    combined = list(set(segment_prefixes))
     if extra_domains:
         combined = list(set(combined + list(extra_domains)))
-
     return combined
 
 
-def _wrap_tool_func(tool_name: str):
-    """Membuat sync wrapper yang aman untuk async MCP tool execution."""
-    def sync_wrapper(*args, **kwargs) -> Any:
-        try:
-            loop = asyncio.get_event_loop()
-            if loop.is_running():
-                result = [None]
-                err = [None]
+def _make_async_tool_runner(tool_obj: BaseTool):
+    """Buat async runner untuk `BaseTool` modular yang mengembalikan JSON/teks bersih."""
+    async def _runner(**kwargs) -> str:
+        clean_payload = {k: v for k, v in kwargs.items() if v is not None}
+        res = await tool_obj(clean_payload)
+        if not res.success:
+            return f"[ERROR {res.error_code or 'TOOL_ERROR'}] {res.error}"
+        if isinstance(res.data, (dict, list)):
+            return json.dumps(res.data, ensure_ascii=False, indent=2)
+        return str(res.data)
 
-                def run_in_thread():
-                    new_loop = asyncio.new_event_loop()
-                    asyncio.set_event_loop(new_loop)
-                    try:
-                        result[0] = new_loop.run_until_complete(
-                            registry.execute(tool_name, kwargs)
-                        )
-                    except Exception as e:
-                        err[0] = e
-                    finally:
-                        new_loop.close()
-
-                t = threading.Thread(target=run_in_thread)
-                t.start()
-                t.join(timeout=60)  # 60-detik timeout per tool call
-                if err[0]:
-                    raise err[0]
-                return result[0]
-            else:
-                return loop.run_until_complete(registry.execute(tool_name, kwargs))
-        except RuntimeError:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
-            return loop.run_until_complete(registry.execute(tool_name, kwargs))
-        except Exception as e:
-            raise ToolException(f"Error calling MCP tool '{tool_name}': {e}")
-
-    return sync_wrapper
+    return _runner
 
 
 def get_dynamic_mcp_tools(
@@ -163,23 +163,23 @@ def get_dynamic_mcp_tools(
     max_tools: int = 64,
 ) -> List[HybridFunctionTool]:
     """
-    Mengambil tools dari MCP Unified Registry sesuai hak akses user_segment.
+    Mengambil tools dinamis dari Modular MCP Server Registry (`servers/`) sesuai hak akses `user_segment`.
 
     Args:
         user_segment: Role pengguna ('superadmin', 'kantor', 'keluarga', 'ghs', 'default').
         extra_domains: Tuple of additional category prefixes to include (optional).
-        max_tools: Batas maksimum tools yang di-load (default 64, kurangi context window pollution).
+        max_tools: Batas maksimum tools yang di-load (default 64).
 
     Returns:
         List of MAF HybridFunctionTool objects.
     """
-    if not registry:
+    _ensure_modular_tools_discovered()
+    if tool_registry is None:
         return []
 
     cache_key = (user_segment, extra_domains or ())
     now = time.time()
 
-    # Cek cache
     with _cache_lock:
         if cache_key in _tool_cache:
             cached_tools, expiry = _tool_cache[cache_key]
@@ -188,45 +188,35 @@ def get_dynamic_mcp_tools(
                 return cached_tools
 
     allowed_prefixes = _build_allowed_prefixes(user_segment, extra_domains)
-    print(f"[MCP Bridge] Building tools for segment='{user_segment}', prefixes={allowed_prefixes[:5]}...")
+    print(f"[MCP Bridge] Building modular tools for segment='{user_segment}', prefixes={allowed_prefixes[:6]}...")
 
-    mcp_tools = []
-    registered_tools = registry.list_tools()
-
-    for t in registered_tools:
+    mcp_tools: List[HybridFunctionTool] = []
+    for tool_name in tool_registry.list_tools():
         if len(mcp_tools) >= max_tools:
-            print(f"[MCP Bridge] Limit {max_tools} tools tercapai untuk segment '{user_segment}'.")
             break
 
-        tool_name = t["name"]
-
-        # Filter berdasarkan allowed prefixes
         if not any(tool_name.lower().startswith(p.lower()) for p in allowed_prefixes):
             continue
 
-        tool_desc = t.get("description", "MCP Tool")
-        tool_func = registry.get_tool(tool_name)
+        tool_obj = tool_registry.get_tool(tool_name)
+        if not tool_obj:
+            continue
 
-        if tool_func:
-            try:
-                safe_schema = _create_safe_args_schema(tool_func, f"{tool_name}_schema")
+        try:
+            defn = tool_obj.tool_definition
+            safe_schema = _create_schema_from_tool_definition(defn, f"{tool_name}_schema")
+            maf_tool = HybridFunctionTool(
+                name=tool_name,
+                description=defn.description,
+                func=_make_async_tool_runner(tool_obj),
+                input_model=safe_schema,
+            )
+            mcp_tools.append(maf_tool)
+        except Exception as e:
+            print(f"[MCP Bridge] Gagal membungkus modular tool '{tool_name}': {e}")
 
-                async def async_mcp_runner(_name=tool_name, **kwargs):
-                    return await registry.execute(_name, kwargs)
-
-                maf_tool = HybridFunctionTool(
-                    name=tool_name,
-                    description=tool_desc,
-                    func=async_mcp_runner,
-                    input_model=safe_schema,
-                )
-                mcp_tools.append(maf_tool)
-            except Exception as e:
-                print(f"[MCP Bridge] Gagal membungkus tool '{tool_name}': {e}")
-
-    # Simpan ke cache
     with _cache_lock:
         _tool_cache[cache_key] = (mcp_tools, now + _CACHE_TTL_SECONDS)
 
-    print(f"[MCP Bridge] Loaded {len(mcp_tools)} tools for segment='{user_segment}'")
+    print(f"[MCP Bridge] Loaded {len(mcp_tools)} modular tools for segment='{user_segment}'")
     return mcp_tools

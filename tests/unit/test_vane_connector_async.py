@@ -19,12 +19,12 @@ import pytest
 import httpx
 from pathlib import Path
 
-# Add core/mcp-unified to path
-MCP_UNIFIED_PATH = Path(__file__).resolve().parents[2] / "core" / "mcp-unified"
-if str(MCP_UNIFIED_PATH) not in sys.path:
-    sys.path.insert(0, str(MCP_UNIFIED_PATH))
+# Add project root to path
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-from integrations.vane_connector import VaneConnector, BLOCKED_DOMAINS
+from shared.legal.research.vane_connector import VaneConnector, BLOCKED_DOMAINS
 
 
 class TestVaneConnectorBasics:
@@ -297,4 +297,39 @@ class TestBackwardCompatibilitySync:
         res = connector.synthesize_6_dimensions("UU No. 23 Tahun 2014")
         assert res["success"] is True
         assert res["analysis_6d"] == "Analisis 6 dimensi berhasil."
+
+
+@pytest.mark.asyncio
+class TestLightpandaHybridIntegration:
+    """Tests for Lightpanda V8 reader-mode (`--strip-mode clutter`) + VaneConnector enrichment."""
+
+    async def test_lightpanda_adapter_availability_and_batch_enrichment(self, monkeypatch):
+        from shared.browser.adapters.lightpanda_adapter import lightpanda_adapter
+
+        assert lightpanda_adapter.is_available() is True
+
+        async def mock_batch_fetch(urls, timeout=18, strip_clutter=True, max_bytes=10000):
+            return [
+                {
+                    "success": True,
+                    "url": u,
+                    "markdown": f"# Konten Resmi ({u})\nPasal 12 UU 23/2014 mengatur 6 urusan wajib pelayanan dasar.",
+                    "chars_count": 90,
+                    "engine": "lightpanda-v8-batch",
+                }
+                for u in urls
+            ]
+
+        monkeypatch.setattr(lightpanda_adapter, "fetch_batch_markdown_async", mock_batch_fetch)
+
+        connector = VaneConnector()
+        sources = [
+            {"title": "UU 23/2014", "url": "https://peraturan.bpk.go.id/Details/38685/uu-no-23-tahun-2014", "snippet": "Snippet 1"},
+            {"title": "PP 2/2018", "url": "https://peraturan.bpk.go.id/Details/73070/pp-no-2-tahun-2018", "snippet": "Snippet 2"},
+        ]
+        enriched = await connector.enrich_search_results_async(sources, max_urls=2)
+        assert enriched[0].get("engine_scraper") == "lightpanda-v8-batch"
+        assert "Pasal 12 UU 23/2014" in enriched[0].get("full_content", "")
+        assert enriched[1].get("engine_scraper") == "lightpanda-v8-batch"
+
 

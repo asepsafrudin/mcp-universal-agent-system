@@ -37,7 +37,8 @@ TOOL_MODULES = [
 
 INSTRUCTIONS = (
     "Server MCP Legal & Research Ditjen Bina Pembangunan Daerah. "
-    "Menyediakan perkakas riset regulasi real-time (vane_search, vane_legal_search, vane_deep_research), "
+    "Menyediakan perkakas riset regulasi real-time (vane_search, vane_legal_search, vane_deep_research, "
+    "vane_scrape_url via Lightpanda V8, vane_7pillars_analyze), "
     "analisis kepatuhan hukum perundang-undangan (legal_verify_jurisdiction, legal_verify_hierarchy, "
     "legal_harmonization_matrix, legal_opinion_irac), evaluasi baku 6 dimensi BPHN No. PHN-HN.01.03-07 "
     "(legal_evaluate_bphn_6d), serta audit forensik & komparasi DIM RUU "

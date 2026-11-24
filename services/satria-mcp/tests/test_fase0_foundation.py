@@ -234,7 +234,7 @@ def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient) -> N
     # Admin dapat melihat record milik user-x meskipun dipanggil oleh user berbeda
     assert res_json["count"] >= 1
 
-    # 3. Administrator diizinkan mengakses scope 'internal_kedinasan'
+    # 3. Administrator diizinkan mengakses scope 'internal_kedinasan' dan 'srikandi'
     admin_kedinasan = client.post(
         "/mcp/call",
         headers={"Authorization": "Bearer tok-instansi-test", "X-User-Id": "superadmin"},
@@ -245,4 +245,29 @@ def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient) -> N
     )
     assert admin_kedinasan.status_code == 200
     assert admin_kedinasan.json()["result"]["is_admin"] is True
+
+    non_admin_srikandi = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-free-test", "X-User-Id": "user-c"},
+        json={
+            "tool_name": "lacak_korespondensi",
+            "arguments": {"action": "search", "scope": "srikandi", "query": "Bangda"},
+        },
+    )
+    assert non_admin_srikandi.status_code == 403
+
+    admin_srikandi = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-instansi-test", "X-User-Id": "superadmin"},
+        json={
+            "tool_name": "lacak_korespondensi",
+            "arguments": {"action": "search", "scope": "srikandi", "query": "Bangda"},
+        },
+    )
+    assert admin_srikandi.status_code == 200
+    srikandi_res = admin_srikandi.json()["result"]
+    assert srikandi_res["is_admin"] is True
+    assert srikandi_res["count"] >= 1
+    assert any(r["source"].startswith("srikandi_") for r in srikandi_res["records"])
+
 

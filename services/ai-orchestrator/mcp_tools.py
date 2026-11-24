@@ -866,28 +866,49 @@ def search_web(query: str) -> str:
 @tool
 def summarize_url(url: str) -> str:
     """
-    Mengambil dan merangkum teks dari sebuah tautan/URL (artikel, berita, dll).
+    Mengambil dan merangkum teks dari sebuah tautan/URL (artikel, berita, portal regulasi, dll)
+    menggunakan Lightpanda Headless Browser (V8 Zig + reader-mode `--strip-mode clutter`),
+    dengan fallback ke BeautifulSoup jika Lightpanda tidak dapat menjangkau target.
     Gunakan alat ini jika pengguna memberikan link dan memintamu untuk membacanya.
     """
-    print(f"[URL Tool] Membaca URL: {url}")
+    print(f"[URL Tool] Membaca URL via Lightpanda V8: {url}")
+    try:
+        import sys as _sys
+        from pathlib import Path as _Path
+        _repo_p = str(_Path("/home/aseps/MCP"))
+        if _repo_p not in _sys.path:
+            _sys.path.append(_repo_p)
+        from core.shared.browser.adapters.lightpanda_adapter import lightpanda_adapter
+
+        if lightpanda_adapter.is_available():
+            lp_res = lightpanda_adapter.fetch_markdown(url, timeout=15)
+            if lp_res.get("success") and lp_res.get("markdown"):
+                md_text = lp_res["markdown"]
+                md_text = md_text[:4500] + "\n...[TERPOTONG]" if len(md_text) > 4500 else md_text
+                return (
+                    f"Konten Markdown bersih dari {url} (dieksraksi via {lp_res.get('engine', 'lightpanda-v8')}):\n\n"
+                    f"{md_text}"
+                )
+    except Exception as lp_err:
+        print(f"[URL Tool] Lightpanda fallback ke requests: {lp_err}")
+
     try:
         import requests
         from bs4 import BeautifulSoup
-        
+
         headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
         response = requests.get(url, headers=headers, timeout=10)
         response.raise_for_status()
-        
+
         soup = BeautifulSoup(response.text, 'html.parser')
-        
+
         # Hapus script dan style
         for script in soup(["script", "style", "nav", "footer", "header"]):
             script.extract()
-            
+
         text = soup.get_text(separator=' ', strip=True)
-        # Ambil 3000 karakter pertama agar tidak kepanjangan
         text = text[:3000] + " ...[TERPOTONG]" if len(text) > 3000 else text
-        
+
         return f"Teks mentah dari {url} (Rangkum teks ini untuk pengguna):\n\n{text}"
     except Exception as e:
         return f"Gagal membaca URL: {e}"
@@ -2052,10 +2073,10 @@ def search_regulation_sql(query: str, regulation_type: str = "uu23", limit: int 
             try:
                 import sys as _sys
                 from pathlib import Path as _Path
-                _core_p = str(_Path("/home/aseps/MCP/core"))
-                if _core_p not in _sys.path:
-                    _sys.path.insert(0, _core_p)
-                from shared.legal.research.vane_connector import search_local_legal_database
+                _repo_p = str(_Path("/home/aseps/MCP"))
+                if _repo_p not in _sys.path:
+                    _sys.path.append(_repo_p)
+                from core.shared.legal.research.vane_connector import search_local_legal_database
 
                 vane_hits = search_local_legal_database(query, limit=limit - len(results))
                 for vh in vane_hits:

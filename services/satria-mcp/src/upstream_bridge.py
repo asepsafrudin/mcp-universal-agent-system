@@ -87,12 +87,22 @@ def determine_legal_track(
     requested_track: str,
     profile: RecursiveUserProfile,
 ) -> str:
-    """Tentukan jalur analisis MAF (Track A Drafting vs Track B Counsel vs BPHN 6 Dimensi)."""
+    """Tentukan jalur analisis MAF (Track A Drafting vs Track B Counsel vs BPHN 6 Dimensi vs 7 Pilar DIM)."""
     req = str(requested_track or "").strip().lower()
+    if req in ("7_pillars", "7pillars", "dim_7pilar", "7_pilar"):
+        return "7_pillars"
     if req in ("track_a", "track_b", "bphn_6d", "evaluasi_6d", "track_c"):
         return "bphn_6d" if req in ("bphn_6d", "evaluasi_6d", "track_c") else req
 
     lowered = text.lower()
+    pillars_signals = (
+        "7 pilar",
+        "tujuh pilar",
+        "matriks disposisi",
+        "parking_lot",
+        "alternative_vehicle",
+        "disposisi dim",
+    )
     bphn_signals = (
         "6 dimensi",
         "enam dimensi",
@@ -107,6 +117,8 @@ def determine_legal_track(
     drafting_signals = ("raperda", "perkada", "pasal", "ayat", "naskah akademik", "harmonisasi")
     counsel_signals = ("pendapat hukum", "irac", "kontrak", "perjanjian", "ptun", "sengketa")
 
+    if any(k in lowered for k in pillars_signals):
+        return "7_pillars"
     if any(k in lowered for k in bphn_signals):
         return "bphn_6d"
     if any(k in lowered for k in drafting_signals):

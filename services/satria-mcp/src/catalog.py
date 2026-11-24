@@ -63,16 +63,17 @@ RETAIL_TOOL_CATALOG: tuple[ToolMetadata, ...] = (
     ToolMetadata(
         name="lacak_korespondensi",
         slug="lacak-korespondensi",
-        title="Pelacakan Korespondensi Privat",
+        title="Pelacakan Korespondensi & Arsip SRIKANDI",
         description=(
             "Catat, cari, dan pantau status tindak lanjut surat masuk/keluar milik pengguna "
             "secara terisolasi (kepatuhan UU PDP). Khusus Administrator, didukung pencarian lintas "
-            "pengguna dan penelusuran arsip internal kedinasan."
+            "pengguna, arsip internal kedinasan (v_surat_masuk_puu), serta database hasil scraping "
+            "SRIKANDI (srikandi_surat & lampiran srikandi_vector_index)."
         ),
         zone=ToolZone.GREEN,
         min_tier=RoleTier.FREE,
-        promo_summary="Kelola agenda & progres tindak lanjut surat pribadi secara rapi.",
-        backend_target="private_correspondence_store (:5432)",
+        promo_summary="Kelola agenda & progres tindak lanjut surat pribadi maupun arsip SRIKANDI.",
+        backend_target="private_correspondence_store (:5432) + srikandi_korespondensi.db",
     ),
     ToolMetadata(
         name="kelola_profil_saya",

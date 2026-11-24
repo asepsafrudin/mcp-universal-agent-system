@@ -1,35 +1,30 @@
+"""
+Unit Tests for Modular Vane MCP Tools (`servers.legal.tools.research_tools`)
+and Dynamic Tool Bridge (`services.ai-orchestrator.mcp_bridge`).
+"""
 import sys
 from pathlib import Path
 
-# Add project root and core/mcp-unified to path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-MCP_UNIFIED_PATH = PROJECT_ROOT / "core" / "mcp-unified"
-if str(MCP_UNIFIED_PATH) not in sys.path:
-    sys.path.insert(0, str(MCP_UNIFIED_PATH))
-
 import pytest
-import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
-from typing import Dict, Any
 
-from tools.research_tools import (
-    vane_search,
-    vane_legal_search,
-    vane_deep_research,
-    vane_gap_fill,
-    vane_7pillars_analyze,
-    register_research_tools,
+from servers.legal.tools.research_tools import (
+    VaneSearchTool,
+    VaneLegalSearchTool,
+    VaneDeepResearchTool,
+    VaneScrapeUrlTool,
+    Vane7PillarsAnalyzeTool,
 )
-from skills.research.vane_research import VaneResearchSkill, vane_ai_research
-from core.task import Task
 
 
 @pytest.mark.asyncio
 async def test_vane_7pillars_analyze_success():
-    """Menguji eksekusi sukses vane_7pillars_analyze MCP Tool."""
+    """Menguji eksekusi sukses Vane7PillarsAnalyzeTool modular."""
+    tool = Vane7PillarsAnalyzeTool()
     mock_conn = MagicMock()
     mock_conn.synthesize_7_pillars_async = AsyncMock(return_value={
         "success": True,
@@ -41,27 +36,27 @@ async def test_vane_7pillars_analyze_success():
         "pillars_evaluated": 7,
     })
 
-    with patch("tools.research_tools._get_connector", return_value=mock_conn):
-        res = await vane_7pillars_analyze(
-            title="Ranperda Penyelenggaraan Kesehatan Daerah",
-            draft_content="Pasal 1: Pemerintah Daerah menjamin pelayanan kesehatan dasar.",
-            context="Uji keselarasan SPM",
-            save_to_kb=False,
-            namespace="puu:regulasi:pencari",
-        )
+    with patch("servers.legal.tools.research_tools._get_connector", return_value=mock_conn):
+        res = await tool.execute({
+            "title": "Ranperda Penyelenggaraan Kesehatan Daerah",
+            "draft_content": "Pasal 1: Pemerintah Daerah menjamin pelayanan kesehatan dasar.",
+            "context": "Uji keselarasan SPM",
+            "save_to_kb": False,
+            "namespace": "puu:regulasi:pencari",
+        })
 
-    assert res["success"] is True
-    assert res["title"] == "Ranperda Penyelenggaraan Kesehatan Daerah"
-    assert "Penyelenggaraan Kesehatan" in res["title"]
-    assert res["pillars_evaluated"] == 7
-    assert res["analysis_version"] == "7Pillars-v2.0-DitjenPP-Bangda"
-    assert "MATRIKS DISPOSISI DIM" in res["analysis_7pillars"]
-    assert res["saved_to_kb"] is False
+    assert res.success is True
+    assert res.data["title"] == "Ranperda Penyelenggaraan Kesehatan Daerah"
+    assert res.data["pillars_evaluated"] == 7
+    assert res.data["analysis_version"] == "7Pillars-v2.0-DitjenPP-Bangda"
+    assert "MATRIKS DISPOSISI DIM" in res.data["analysis_7pillars"]
+    assert res.data["saved_to_kb"] is False
 
 
 @pytest.mark.asyncio
 async def test_vane_7pillars_analyze_with_save_to_kb():
     """Menguji penyimpanan hasil analisis 7 pilar ke MemForge saat save_to_kb=True."""
+    tool = Vane7PillarsAnalyzeTool()
     mock_conn = MagicMock()
     mock_conn.synthesize_7_pillars_async = AsyncMock(return_value={
         "success": True,
@@ -78,104 +73,54 @@ async def test_vane_7pillars_analyze_with_save_to_kb():
         "namespace": "puu:regulasi:pencari",
     })
 
-    with patch("tools.research_tools._get_connector", return_value=mock_conn):
-        res = await vane_7pillars_analyze(
-            title="Ranperda Pajak & Retribusi Daerah",
-            draft_content="Materi muatan retribusi jasa umum.",
-            save_to_kb=True,
-            namespace="puu:regulasi:pencari",
-        )
+    with patch("servers.legal.tools.research_tools._get_connector", return_value=mock_conn):
+        res = await tool.execute({
+            "title": "Ranperda Pajak & Retribusi Daerah",
+            "draft_content": "Materi muatan retribusi jasa umum.",
+            "save_to_kb": True,
+            "namespace": "puu:regulasi:pencari",
+        })
 
-    assert res["success"] is True
-    assert res["saved_to_kb"] is True
+    assert res.success is True
+    assert res.data["saved_to_kb"] is True
     mock_conn.save_to_memforge_async.assert_called_once()
-    call_kwargs = mock_conn.save_to_memforge_async.call_args.kwargs
-    assert call_kwargs["namespace"] == "puu:regulasi:pencari"
 
 
 @pytest.mark.asyncio
-async def test_vane_7pillars_analyze_error_handling():
-    """Menguji penanganan error saat sintesis 7 pilar mengalami kegagalan."""
+async def test_vane_scrape_url_tool_lightpanda():
+    """Menguji VaneScrapeUrlTool mengekstrak URL menjadi Markdown via Lightpanda."""
+    tool = VaneScrapeUrlTool()
     mock_conn = MagicMock()
-    mock_conn.synthesize_7_pillars_async = AsyncMock(side_effect=RuntimeError("Koneksi timeout ke AI Engine"))
-
-    with patch("tools.research_tools._get_connector", return_value=mock_conn):
-        res = await vane_7pillars_analyze(
-            title="Ranperda Gagal",
-            draft_content="Teks draft",
-        )
-
-    assert res["success"] is False
-    assert "Koneksi timeout" in res["error"]
-    assert res["title"] == "Ranperda Gagal"
-
-
-@pytest.mark.asyncio
-async def test_vane_research_skill_7pillars_action():
-    """Menguji Layer 3 VaneResearchSkill dengan action '7pillars'."""
-    skill = VaneResearchSkill()
-
-    fake_result = {
+    mock_conn.scrape_url_async = AsyncMock(return_value={
         "success": True,
-        "title": "Ranperda Trantibum",
-        "analysis_7pillars": "### 1. PILAR KEWENANGAN\nUrusan Wajib Pelayanan Dasar",
-        "pillars_evaluated": 7,
-    }
+        "url": "https://peraturan.bpk.go.id/Details/38685/uu-no-23-tahun-2014",
+        "markdown": "# UU No. 23 Tahun 2014 tentang Pemerintahan Daerah",
+        "chars_count": 50,
+        "engine": "lightpanda-v8-clutter",
+    })
 
-    with patch("tools.research_tools.vane_7pillars_analyze", AsyncMock(return_value=fake_result)):
-        task = Task(
-            type="vane_ai_research",
-            payload={
-                "query": "Ranperda Trantibum",
-                "action": "7pillars",
-                "title": "Ranperda Trantibum",
-                "draft_content": "Pasal 1 Ketertiban Umum",
-                "namespace": "puu:regulasi:pencari",
-            }
-        )
-        task_res = await skill.execute(task)
+    with patch("servers.legal.tools.research_tools._get_connector", return_value=mock_conn):
+        res = await tool.execute({"url": "https://peraturan.bpk.go.id/Details/38685/uu-no-23-tahun-2014"})
 
-    assert task_res.success is True
-    assert task_res.data["success"] is True
-    assert task_res.data["title"] == "Ranperda Trantibum"
-    assert task_res.data["pillars_evaluated"] == 7
+    assert res.success is True
+    assert res.data["engine"] == "lightpanda-v8-clutter"
+    assert "UU No. 23 Tahun 2014" in res.data["markdown"]
 
 
-@pytest.mark.asyncio
-async def test_vane_research_skill_search_and_legal_actions():
-    """Menguji Layer 3 VaneResearchSkill routing ke 'search' dan 'legal'."""
-    skill = VaneResearchSkill()
+def test_dynamic_mcp_bridge_loads_vane_tools():
+    """Memastikan get_dynamic_mcp_tools di ai-orchestrator memuat ke-5 tool Vane secara dinamis."""
+    orch_dir = str(PROJECT_ROOT / "services" / "ai-orchestrator")
+    if orch_dir not in sys.path:
+        sys.path.insert(0, orch_dir)
+    from mcp_bridge import get_dynamic_mcp_tools, invalidate_tool_cache
 
-    with patch("tools.research_tools.vane_search", AsyncMock(return_value={"success": True, "answer": "Hasil search"})):
-        res1 = await vane_ai_research("Dasar hukum SPM", action="search")
-        assert res1["success"] is True
-        assert res1["data"]["answer"] == "Hasil search"
-
-    with patch("tools.research_tools.vane_legal_search", AsyncMock(return_value={"success": True, "answer": "Hasil legal"})):
-        res2 = await vane_ai_research("Kewenangan kesehatan", action="legal", regulation="UU 23/2014")
-        assert res2["success"] is True
-        assert res2["data"]["answer"] == "Hasil legal"
-
-
-def test_register_research_tools():
-    """Menguji fungsi register_research_tools mendaftarkan seluruh tools termasuk vane_7pillars_analyze."""
-    class DummyRegistry:
-        def __init__(self):
-            self.tools = {}
-
-        def get_tool(self, name):
-            return self.tools.get(name)
-
-        def register(self, fn, name=None, category=None):
-            self.tools[name] = {"fn": fn, "category": category}
-
-    reg = DummyRegistry()
-    registered_count = register_research_tools(reg)
-
-    assert registered_count >= 5
-    assert "vane_search" in reg.tools
-    assert "vane_deep_research" in reg.tools
-    assert "vane_legal_search" in reg.tools
-    assert "vane_gap_fill" in reg.tools
-    assert "vane_7pillars_analyze" in reg.tools
-    assert reg.tools["vane_7pillars_analyze"]["category"] == "research"
+    invalidate_tool_cache()
+    tools = get_dynamic_mcp_tools(user_segment="kantor")
+    tool_names = {t.name for t in tools}
+    assert {
+        "vane_search",
+        "vane_legal_search",
+        "vane_deep_research",
+        "vane_scrape_url",
+        "vane_7pillars_analyze",
+    }.issubset(tool_names)

@@ -186,6 +186,127 @@ class ToolDispatcher:
             logger.warning("Gagal mengambil arsip internal kedinasan: %s", e)
             return []
 
+    async def _search_srikandi_archive(
+        self,
+        query: str = "",
+        limit: int = 30,
+    ) -> list[dict[str, Any]]:
+        """Akses database hasil scraping SRIKANDI (srikandi_surat & srikandi_vector_index, khusus Administrator)."""
+        from pathlib import Path
+        import sqlite3
+
+        repo_root = getattr(self._upstream, "_repo_root", None) or Path(__file__).resolve().parents[3]
+        db_path = (repo_root / "storage/admin_data/srikandi_korespondensi.db").resolve()
+        if not db_path.is_file():
+            return []
+
+        def _query_sqlite() -> list[dict[str, Any]]:
+            results: list[dict[str, Any]] = []
+            seen_nomors: set[str] = set()
+            uri = f"file:{db_path}?mode=ro"
+            with sqlite3.connect(uri, uri=True, timeout=5.0) as conn:
+                conn.row_factory = sqlite3.Row
+                cur = conn.cursor()
+
+                # 1. Cari di tabel induk srikandi_surat
+                if query:
+                    like = f"%{query}%"
+                    cur.execute(
+                        """
+                        SELECT id, module_source, nomor_naskah, tanggal_naskah, pengirim,
+                               penerima, perihal, status_disposisi, isi_ringkas, local_file_path
+                        FROM srikandi_surat
+                        WHERE nomor_naskah LIKE ? OR perihal LIKE ? OR pengirim LIKE ?
+                              OR penerima LIKE ? OR COALESCE(isi_ringkas, '') LIKE ?
+                        ORDER BY id DESC LIMIT ?
+                        """,
+                        (like, like, like, like, like, limit),
+                    )
+                else:
+                    cur.execute(
+                        """
+                        SELECT id, module_source, nomor_naskah, tanggal_naskah, pengirim,
+                               penerima, perihal, status_disposisi, isi_ringkas, local_file_path
+                        FROM srikandi_surat
+                        ORDER BY id DESC LIMIT ?
+                        """,
+                        (limit,),
+                    )
+
+                for r in cur.fetchall():
+                    nomor = (r["nomor_naskah"] or "-").strip()
+                    seen_nomors.add(nomor)
+                    status_disp = (r["status_disposisi"] or "").strip()
+                    ringkas = (r["isi_ringkas"] or "").strip()
+                    f_path = (r["local_file_path"] or "").strip()
+                    notes = f"Modul: {r['module_source'] or '-'} | Disposisi/Verifikasi: {status_disp or '-'}"
+                    if ringkas:
+                        notes += f" | Ringkasan: {ringkas[:180]}"
+                    if f_path:
+                        notes += f" | Berkas: {Path(f_path).name}"
+                    results.append(
+                        {
+                            "record_id": f"srikandi-{r['id']}",
+                            "tenant_id": "instansi",
+                            "user_id": "srikandi_archive",
+                            "nomor_surat": nomor,
+                            "perihal": r["perihal"] or "-",
+                            "pihak_terkait": r["pengirim"] or r["penerima"] or "-",
+                            "arah": "keluar" if "keluar" in (r["module_source"] or "") or "verifikasi" in (r["module_source"] or "") else "masuk",
+                            "status": "selesai" if status_disp.upper() in ("SETUJU", "SELESAI", "TERKIRIM") else "diproses",
+                            "catatan_progres": notes[:500],
+                            "updated_at": str(r["tanggal_naskah"] or ""),
+                            "source": "srikandi_korespondensi",
+                        }
+                    )
+
+                # 2. Cari di srikandi_vector_index (isi teks lampiran PDF/DOCX) bila query spesifik
+                if query and len(results) < limit:
+                    need = limit - len(results)
+                    like = f"%{query}%"
+                    cur.execute(
+                        """
+                        SELECT id, nomor_naskah, perihal, tanggal_naskah, pengirim, filename, chunk_text
+                        FROM srikandi_vector_index
+                        WHERE chunk_text LIKE ? OR perihal LIKE ? OR nomor_naskah LIKE ? OR filename LIKE ?
+                        ORDER BY id DESC LIMIT ?
+                        """,
+                        (like, like, like, like, need * 2),
+                    )
+                    for vr in cur.fetchall():
+                        nomor = (vr["nomor_naskah"] or "-").strip()
+                        fname = (vr["filename"] or "").strip()
+                        dedup_key = f"{nomor}::{fname}"
+                        if dedup_key in seen_nomors:
+                            continue
+                        seen_nomors.add(dedup_key)
+                        snippet = " ".join((vr["chunk_text"] or "").split())[:240]
+                        results.append(
+                            {
+                                "record_id": f"srikandi-vec-{vr['id']}",
+                                "tenant_id": "instansi",
+                                "user_id": "srikandi_archive",
+                                "nomor_surat": nomor,
+                                "perihal": vr["perihal"] or "-",
+                                "pihak_terkait": vr["pengirim"] or "-",
+                                "arah": "keluar",
+                                "status": "selesai",
+                                "catatan_progres": f"Lampiran/Indeks: {fname} | Cuplikan: {snippet}"[:500],
+                                "updated_at": str(vr["tanggal_naskah"] or ""),
+                                "source": "srikandi_vector_index",
+                            }
+                        )
+                        if len(results) >= limit:
+                            break
+
+            return results
+
+        try:
+            return await asyncio.to_thread(_query_sqlite)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Gagal membaca arsip scraping SRIKANDI: %s", exc)
+            return []
+
     async def _handle_correspondence_tool(
         self,
         ctx: UserContext,
@@ -197,11 +318,11 @@ class ToolDispatcher:
         all_users = bool(args.get("all_users", False))
 
         # Pengecualian & Verifikasi Hak Akses Administrator
-        if scope in ("internal_kedinasan", "kedinasan", "semua"):
+        if scope in ("internal_kedinasan", "kedinasan", "srikandi", "semua"):
             if not ctx.is_admin:
                 raise ToolExecutionError(
                     403,
-                    "Akses ditolak: Lingkup arsip internal kedinasan hanya diizinkan untuk Administrator.",
+                    "Akses ditolak: Lingkup arsip internal kedinasan & SRIKANDI hanya diizinkan untuk Administrator.",
                 )
 
         if target_user_id or all_users:
@@ -262,7 +383,12 @@ class ToolDispatcher:
             if ctx.is_admin and scope in ("internal_kedinasan", "kedinasan", "semua"):
                 kedinasan_records = await self._search_internal_kedinasan(query_str)
 
-            combined = private_records + kedinasan_records
+            # 3. Pencarian database hasil scraping SRIKANDI (khusus Administrator)
+            srikandi_records: list[dict[str, Any]] = []
+            if ctx.is_admin and scope in ("srikandi", "internal_kedinasan", "kedinasan", "semua"):
+                srikandi_records = await self._search_srikandi_archive(query_str)
+
+            combined = private_records + kedinasan_records + srikandi_records
             return {
                 "count": len(combined),
                 "scope": scope,
@@ -484,21 +610,41 @@ class ToolDispatcher:
             query = str(arguments.get("query", "")).strip()
             if not query:
                 raise ToolExecutionError(422, "query wajib diisi.")
+            payload_reg: dict[str, Any] = {"query": query}
+            if arguments.get("regulation"):
+                payload_reg["regulation"] = str(arguments["regulation"]).strip()
+            if arguments.get("top_k"):
+                payload_reg["num_results"] = int(arguments["top_k"])
             result = await self._upstream.call_mcp_unified(
                 "vane_legal_search",
-                {"query": query},
-                timeout_seconds=25.0,
+                payload_reg,
+                timeout_seconds=35.0,
             )
         elif tool_name == "riset_cepat":
             query = str(arguments.get("query", "")).strip()
-            if not query:
+            target_url = str(arguments.get("url", "")).strip()
+            if not query and not target_url:
                 raise ToolExecutionError(422, "query wajib diisi.")
-            mode = str(arguments.get("mode", "speed")).strip()
-            result = await self._upstream.call_mcp_unified(
-                "vane_search",
-                {"query": query, "mode": mode},
-                timeout_seconds=25.0,
+            # Jika caller mengirim URL langsung di url atau query, ekstrak menggunakan Lightpanda V8
+            direct_url = target_url if target_url.startswith(("http://", "https://")) else (
+                query if query.startswith(("http://", "https://")) and " " not in query else ""
             )
+            if direct_url:
+                result = await self._upstream.call_mcp_unified(
+                    "vane_scrape_url",
+                    {"url": direct_url, "timeout": 15},
+                    timeout_seconds=25.0,
+                )
+            else:
+                mode = str(arguments.get("mode", "speed")).strip().lower()
+                if mode not in {"speed", "balanced", "quality"}:
+                    mode = "speed"
+                timeout_s = 60.0 if mode == "quality" else 30.0
+                result = await self._upstream.call_mcp_unified(
+                    "vane_search",
+                    {"query": query, "mode": mode},
+                    timeout_seconds=timeout_s,
+                )
         elif tool_name == "cek_kewenangan_daerah":
             text = str(arguments.get("text", "")).strip()
             if not text:
@@ -538,7 +684,19 @@ class ToolDispatcher:
             track = determine_legal_track(
                 text, str(arguments.get("track", "auto")), profile
             )
-            if track == "bphn_6d":
+            if track == "7_pillars":
+                title_val = str(arguments.get("title", "")).strip() or "Evaluasi 7 Pilar DIM v2.0"
+                upstream_res = await self._upstream.call_mcp_unified(
+                    "vane_7pillars_analyze",
+                    {
+                        "title": title_val,
+                        "draft_content": text,
+                        "context": str(arguments.get("context_notes", "")).strip(),
+                        "save_to_kb": False,
+                    },
+                    timeout_seconds=60.0,
+                )
+            elif track == "bphn_6d":
                 title_val = str(arguments.get("title", "")).strip() or "Evaluasi Peraturan Berdasarkan Pedoman BPHN"
                 upstream_res = await self._upstream.call_mcp_unified(
                     "legal_evaluate_bphn_6d",
@@ -574,10 +732,13 @@ class ToolDispatcher:
             query = str(arguments.get("query", "")).strip()
             if not query:
                 raise ToolExecutionError(422, "query wajib diisi.")
+            deep_payload: dict[str, Any] = {"query": query, "save_to_kb": False}
+            if isinstance(arguments.get("sub_queries"), list) and arguments["sub_queries"]:
+                deep_payload["sub_queries"] = [str(sq) for sq in arguments["sub_queries"][:4]]
             # Guardrail: cegah user ritel menulis ke database global :5433 (mcp_knowledge)
             upstream_res = await self._upstream.call_mcp_unified(
                 "vane_deep_research",
-                {"query": query, "save_to_kb": False},
+                deep_payload,
                 timeout_seconds=60.0,
             )
             result = {

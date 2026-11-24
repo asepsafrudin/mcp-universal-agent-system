@@ -11,8 +11,8 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
-from shared.legal import VaneConnector, normalize_research_namespace
-from shared.legal.research.vane_connector import search_local_legal_database
+from core.shared.legal import VaneConnector, normalize_research_namespace
+from core.shared.legal.research.vane_connector import search_local_legal_database
 
 logger = logging.getLogger("servers.legal.research")
 
@@ -245,3 +245,111 @@ class VaneDeepResearchTool(BaseTool):
             "saved_to_kb": bool(kb_result and kb_result.get("success")),
             "kb_result": kb_result,
         })
+
+
+@register_tool
+class VaneScrapeUrlTool(BaseTool):
+    """Ekstraksi cepat konten URL web/portal regulasi ke Markdown bersih via Lightpanda V8."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="vane_scrape_url",
+            description=(
+                "Ekstrak isi halaman web atau portal regulasi menjadi Markdown bersih menggunakan "
+                "Lightpanda Headless Browser (Zig V8 + reader-mode `--strip-mode clutter`)."
+            ),
+            returns="Objek JSON berisi markdown bersih, jumlah karakter, dan engine scraper",
+            parameters=[
+                ToolParameter(name="url", type="string", description="URL halaman web yang akan diekstrak", required=True),
+                ToolParameter(name="timeout", type="integer", description="Batas waktu ekstraksi dalam detik (default: 15)", default=15),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        url = str(payload.get("url", "")).strip()
+        if not url or not url.startswith(("http://", "https://")):
+            return ToolResult.failure("Parameter 'url' wajib berupa tautan http/https yang valid.", error_code="invalid_params")
+
+        timeout = int(payload.get("timeout", 15))
+        try:
+            conn = _get_connector()
+            res = await conn.scrape_url_async(url=url, timeout=timeout)
+            if not res.get("success"):
+                return ToolResult.failure(res.get("error", "Gagal mengekstrak URL."), error_code="scrape_failed")
+            return ToolResult.success(res)
+        except Exception as exc:
+            logger.error("[vane_scrape_url] Gagal eksekusi: %s", exc)
+            return ToolResult.failure(f"Gagal mengekstrak URL: {exc}", error_code="vane_scrape_error")
+
+
+@register_tool
+class Vane7PillarsAnalyzeTool(BaseTool):
+    """Analisis 7 Pilar DIM v2.0 & Matriks Disposisi (Track A Ditjen PP & Ditjen Bangda)."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="vane_7pillars_analyze",
+            description=(
+                "Evaluasi draf regulasi daerah/nasional menggunakan kerangka 7 Pilar DIM v2.0 "
+                "(Kewenangan UU 23/2014, Kelembagaan OPD, Hierarki UU 12/2011, SDM/PPNS, Finansial UU HKPD 1/2022, "
+                "Sarpras SPBE, Prosedur/SPM) beserta Matriks Disposisi 6 Kode Resmi (APPROVED, PARKING_LOT, "
+                "ENCLAVE, ALTERNATIVE_VEHICLE, OUT_OF_SCOPE, FUTURE_AGENDA)."
+            ),
+            returns="Laporan analisis 7 Pilar DIM v2.0 dan Matriks Disposisi",
+            parameters=[
+                ToolParameter(name="title", type="string", description="Judul rancangan peraturan (Raperda/Raperkada/RUU)", required=True),
+                ToolParameter(name="draft_content", type="string", description="Teks draf pasal atau materi muatan regulasi", required=False),
+                ToolParameter(name="context", type="string", description="Catatan konteks tambahan atau isu krusial", required=False),
+                ToolParameter(name="metadata", type="object", description="Metadata tambahan (daerah, tahun, pemrakarsa)", required=False),
+                ToolParameter(name="save_to_kb", type="boolean", description="Simpan ringkasan ke MemForge LTM", default=False),
+                ToolParameter(name="namespace", type="string", description="Namespace MemForge (default: puu:regulasi:pencari)", default="puu:regulasi:pencari"),
+            ],
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        title = str(payload.get("title", "")).strip()
+        draft_content = str(payload.get("draft_content") or payload.get("text", "")).strip()
+        if not title and not draft_content:
+            return ToolResult.failure("Parameter 'title' atau 'draft_content' wajib diisi.", error_code="invalid_params")
+        if not title:
+            title = draft_content.splitlines()[0][:80].strip("# \t") or "Evaluasi 7 Pilar DIM v2.0"
+
+        context_notes = str(payload.get("context") or payload.get("context_notes", "")).strip() or None
+        metadata = payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {}
+        save_to_kb = bool(payload.get("save_to_kb", False))
+        namespace = normalize_research_namespace(payload.get("namespace"))
+
+        try:
+            conn = _get_connector()
+            res = await conn.synthesize_7_pillars_async(
+                title=title,
+                metadata=metadata,
+                draft_text=draft_content,
+                context_notes=context_notes,
+            )
+            if not res.get("success"):
+                return ToolResult.failure(res.get("error", "Gagal melakukan analisis 7 Pilar."), error_code="vane_7pillars_error")
+
+            saved = False
+            kb_res = None
+            if save_to_kb:
+                kb_res = await conn.save_to_memforge_async(
+                    result={
+                        "query": f"Analisis 7 Pilar DIM: {title}",
+                        "answer": res.get("analysis_7pillars", ""),
+                        "sources": [],
+                    },
+                    namespace=namespace,
+                )
+                saved = bool(kb_res and kb_res.get("success"))
+
+            res["saved_to_kb"] = saved
+            if kb_res:
+                res["kb_result"] = kb_res
+            return ToolResult.success(res)
+        except Exception as exc:
+            logger.error("[vane_7pillars_analyze] Gagal eksekusi: %s", exc)
+            return ToolResult.failure(f"Gagal analisis 7 pilar: {exc}", error_code="vane_7pillars_error")
+

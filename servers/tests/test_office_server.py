@@ -505,7 +505,7 @@ def test_lookup_taksonomi_nota_dinas():
 
 
 def test_query_preseden_naskah_dinas():
-    """Menguji pencarian preseden naskah dinas dan aturan terpelajari."""
+    """Menguji pencarian preseden naskah dinas, arsip SRIKANDI, dan aturan terpelajari."""
     with TestClient(app) as client:
         resp = client.post(
             "/tools/call",
@@ -523,6 +523,20 @@ def test_query_preseden_naskah_dinas():
         assert "statistik" in res
         # Harusnya menemukan aturan atau preseden relevan
         assert res["statistik"]["total_preseden_cocok"] >= 1 or res["statistik"]["total_aturan_cocok"] >= 1
+
+        # Uji filter khusus database hasil scraping SRIKANDI
+        resp_srk = client.post(
+            "/tools/call",
+            json={
+                "tool": "query_preseden_naskah_dinas",
+                "payload": {"query": "Bangda", "kategori": "srikandi", "limit": 5},
+            },
+        )
+        assert resp_srk.status_code == 200
+        res_srk = resp_srk.json()["data"]
+        assert res_srk["status"] == "success"
+        assert res_srk["statistik"]["total_srikandi_cocok"] >= 1
+        assert len(res_srk["hasil"]["preseden_srikandi_cocok"]) >= 1
 
 
 def test_write_docx_returns_download_url(monkeypatch):

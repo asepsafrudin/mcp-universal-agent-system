@@ -12,6 +12,8 @@ EXPECTED_LEGAL_TOOLS = {
     "vane_search",
     "vane_legal_search",
     "vane_deep_research",
+    "vane_scrape_url",
+    "vane_7pillars_analyze",
     "legal_verify_jurisdiction",
     "legal_verify_hierarchy",
     "legal_harmonization_matrix",
@@ -29,7 +31,7 @@ def client():
 
 
 def test_health_and_tools_discovery(client):
-    """Memastikan server legal menemukan seluruh 10 tools kanonik."""
+    """Memastikan server legal menemukan seluruh 12 tools kanonik."""
     resp = client.get("/health")
     assert resp.status_code == 200
     body = resp.json()
@@ -40,7 +42,7 @@ def test_health_and_tools_discovery(client):
 
     tools_resp = client.get("/tools")
     assert tools_resp.status_code == 200
-    assert tools_resp.json()["count"] == 10
+    assert tools_resp.json()["count"] == 12
 
 
 def test_legal_verify_jurisdiction_execution(client):

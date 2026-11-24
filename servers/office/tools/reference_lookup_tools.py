@@ -19,6 +19,7 @@ _FALLBACK_KODEFIKASI_PATH = _ROOT / "workspace" / "korespondensi-server" / "stor
 _TAKSONOMI_PATH = _ROOT / "storage" / "admin_data" / "taksonomi" / "taksonomi_nota_dinas_bangda.json"
 _PREFERENSI_PATH = _ROOT / "storage" / "admin_data" / "korpus_preseden" / "preferensi_redaksional_terpelajari.json"
 _PRESEDEN_PATH = _ROOT / "storage" / "admin_data" / "korpus_preseden" / "preseden_naskah_dinas.json"
+_SRIKANDI_DB_PATH = _ROOT / "storage" / "admin_data" / "srikandi_korespondensi.db"
 
 # Master kode klasifikasi arsip Permendagri 83/2022 prioritas Ditjen Bina Bangda
 _KLASIFIKASI_BANGDA_PRIORITAS: List[Dict[str, str]] = [
@@ -391,6 +392,106 @@ def _load_json_safe(p: pathlib.Path) -> Dict[str, Any]:
     return {}
 
 
+def _search_srikandi_preseden_sync(query: str = "", limit: int = 10) -> List[Dict[str, Any]]:
+    """Cari naskah dinas dan cuplikan lampiran dari database hasil scraping SRIKANDI."""
+    import sqlite3
+
+    if not _SRIKANDI_DB_PATH.is_file():
+        return []
+
+    q = (query or "").strip()
+    limit_val = max(1, min(limit, 50))
+    results: List[Dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    try:
+        uri = f"file:{_SRIKANDI_DB_PATH}?mode=ro"
+        with sqlite3.connect(uri, uri=True, timeout=5.0) as conn:
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+
+            if q:
+                like = f"%{q}%"
+                cur.execute(
+                    """
+                    SELECT id, module_source, nomor_naskah, tanggal_naskah, pengirim,
+                           penerima, perihal, status_disposisi, isi_ringkas, local_file_path
+                    FROM srikandi_surat
+                    WHERE nomor_naskah LIKE ? OR perihal LIKE ? OR pengirim LIKE ?
+                          OR penerima LIKE ? OR COALESCE(isi_ringkas, '') LIKE ?
+                    ORDER BY id DESC LIMIT ?
+                    """,
+                    (like, like, like, like, like, limit_val),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT id, module_source, nomor_naskah, tanggal_naskah, pengirim,
+                           penerima, perihal, status_disposisi, isi_ringkas, local_file_path
+                    FROM srikandi_surat
+                    ORDER BY id DESC LIMIT ?
+                    """,
+                    (limit_val,),
+                )
+
+            for r in cur.fetchall():
+                nomor = (r["nomor_naskah"] or "-").strip()
+                seen_keys.add(nomor)
+                results.append(
+                    {
+                        "id": f"srikandi_surat:{r['id']}",
+                        "sumber": "srikandi_surat",
+                        "modul": r["module_source"] or "verifikasi_naskah",
+                        "nomor_naskah": nomor,
+                        "tanggal_naskah": r["tanggal_naskah"] or "-",
+                        "perihal": r["perihal"] or "-",
+                        "pengirim": r["pengirim"] or "-",
+                        "penerima": r["penerima"] or "-",
+                        "status_disposisi": r["status_disposisi"] or "-",
+                        "isi_ringkas": (r["isi_ringkas"] or "")[:350],
+                        "local_file_path": r["local_file_path"] or "",
+                    }
+                )
+
+            if q and len(results) < limit_val:
+                need = limit_val - len(results)
+                like = f"%{q}%"
+                cur.execute(
+                    """
+                    SELECT id, nomor_naskah, perihal, tanggal_naskah, pengirim, filename, chunk_text
+                    FROM srikandi_vector_index
+                    WHERE chunk_text LIKE ? OR perihal LIKE ? OR nomor_naskah LIKE ? OR filename LIKE ?
+                    ORDER BY id DESC LIMIT ?
+                    """,
+                    (like, like, like, like, need * 2),
+                )
+                for vr in cur.fetchall():
+                    nomor = (vr["nomor_naskah"] or "-").strip()
+                    fname = (vr["filename"] or "").strip()
+                    key = f"{nomor}::{fname}"
+                    if key in seen_keys:
+                        continue
+                    seen_keys.add(key)
+                    results.append(
+                        {
+                            "id": f"srikandi_vector:{vr['id']}",
+                            "sumber": "srikandi_vector_index",
+                            "nomor_naskah": nomor,
+                            "tanggal_naskah": vr["tanggal_naskah"] or "-",
+                            "perihal": vr["perihal"] or "-",
+                            "pengirim": vr["pengirim"] or "-",
+                            "filename": fname,
+                            "cuplikan_teks": " ".join((vr["chunk_text"] or "").split())[:400],
+                        }
+                    )
+                    if len(results) >= limit_val:
+                        break
+    except Exception:
+        return []
+
+    return results[:limit_val]
+
+
 def _query_preseden_sync(query: str = "", kategori: str = "all", limit: int = 10) -> Dict[str, Any]:
     q = (query or "").strip().lower()
     kat = (kategori or "all").strip().lower()
@@ -403,19 +504,21 @@ def _query_preseden_sync(query: str = "", kategori: str = "all", limit: int = 10
     all_preseden = preseden_data.get("preseden_naskah_dinas", [])
 
     matched_rules = []
-    for r in golden_rules:
-        r_text = f"{r.get('id', '')} {r.get('kategori', '')} {r.get('aturan', '')} {r.get('dasar_pembelajaran', '')}".lower()
-        if not q or q in r_text:
-            matched_rules.append(r)
+    if kat != "srikandi":
+        for r in golden_rules:
+            r_text = f"{r.get('id', '')} {r.get('kategori', '')} {r.get('aturan', '')} {r.get('dasar_pembelajaran', '')}".lower()
+            if not q or q in r_text:
+                matched_rules.append(r)
 
     matched_preseden = []
-    for p in all_preseden:
-        p_text = f"{p.get('hal', '')} {p.get('nomor', '')} {p.get('tool', '')} {p.get('opening', '')} {p.get('closing_request', '')}".lower()
-        if not q or q in p_text:
-            matched_preseden.append(p)
+    if kat != "srikandi":
+        for p in all_preseden:
+            p_text = f"{p.get('hal', '')} {p.get('nomor', '')} {p.get('tool', '')} {p.get('opening', '')} {p.get('closing_request', '')}".lower()
+            if not q or q in p_text:
+                matched_preseden.append(p)
 
     matched_feedback = []
-    if kat != "naskah_riil":
+    if kat not in ("naskah_riil", "srikandi"):
         for cat_name, items in feedback_per_cat.items():
             if kat not in ("all", "semua") and kat != cat_name.lower():
                 continue
@@ -425,6 +528,9 @@ def _query_preseden_sync(query: str = "", kategori: str = "all", limit: int = 10
                     matched_feedback.append(item)
 
     limit_val = max(1, min(limit, 50))
+    matched_srikandi: List[Dict[str, Any]] = []
+    if kat in ("all", "semua", "naskah_riil", "srikandi"):
+        matched_srikandi = _search_srikandi_preseden_sync(query=query, limit=limit_val)
 
     return {
         "status": "success",
@@ -433,15 +539,17 @@ def _query_preseden_sync(query: str = "", kategori: str = "all", limit: int = 10
         "hasil": {
             "aturan_emas_cocok": matched_rules,
             "preseden_naskah_cocok": matched_preseden[:limit_val],
+            "preseden_srikandi_cocok": matched_srikandi,
             "masukan_pengguna_relevan": matched_feedback[:limit_val],
         },
         "statistik": {
             "total_aturan_cocok": len(matched_rules),
             "total_preseden_cocok": len(matched_preseden),
+            "total_srikandi_cocok": len(matched_srikandi),
             "total_masukan_cocok": len(matched_feedback),
         },
         "petunjuk_agent": (
-            "Gunakan preseden naskah cocok sebagai benchmark redaksional. "
+            "Gunakan preseden naskah cocok dan preseden_srikandi_cocok sebagai benchmark redaksional. "
             "Patuhi aturan emas cocok agar tidak mengulangi koreksi pengguna di masa lalu."
         ),
     }
@@ -449,7 +557,7 @@ def _query_preseden_sync(query: str = "", kategori: str = "all", limit: int = 10
 
 @register_tool
 class QueryPresedenNaskahDinasTool(BaseTool):
-    """Mencari preseden naskah dinas riil dan aturan preferensi terpelajari dari korpus distilasi memori."""
+    """Mencari preseden naskah dinas riil, arsip hasil scraping SRIKANDI, dan aturan preferensi terpelajari."""
 
     @property
     def tool_definition(self) -> ToolDefinition:
@@ -457,21 +565,22 @@ class QueryPresedenNaskahDinasTool(BaseTool):
             name="query_preseden_naskah_dinas",
             description=(
                 "Mencari contoh preseden naskah dinas masa lalu, draf nota dinas resmi yang pernah diterbitkan, "
+                "database naskah & lampiran hasil scraping SRIKANDI (srikandi_korespondensi.db), "
                 "serta aturan emas (golden rules) preferensi pengguna hasil ekstraksi 230+ sesi percakapan Gemini."
             ),
-            returns="Objek JSON hasil pencarian preseden naskah dinas dan preferensi terpelajari",
+            returns="Objek JSON hasil pencarian preseden naskah dinas, arsip SRIKANDI, dan preferensi terpelajari",
             parameters=[
                 ToolParameter(
                     name="query",
                     type="string",
-                    description="Kata kunci pencarian (misal 'tim penilai', 'keuangan', 'pipk', 'ranperda', 'sk kpa', 'tanda tangan'). Kosongkan untuk semua preseden.",
+                    description="Kata kunci pencarian (misal 'tim penilai', 'keuangan', 'pipk', 'ranperda', 'sk kpa', 'undangan'). Kosongkan untuk semua preseden.",
                     required=False,
                     default="",
                 ),
                 ToolParameter(
                     name="kategori",
                     type="string",
-                    description="Filter kategori: 'tata_istilah', 'koordinasi_unit', 'tata_letak', 'penomoran_register', 'naskah_riil', atau 'all'.",
+                    description="Filter kategori: 'tata_istilah', 'koordinasi_unit', 'tata_letak', 'penomoran_register', 'naskah_riil', 'srikandi', atau 'all'.",
                     required=False,
                     default="all",
                 ),

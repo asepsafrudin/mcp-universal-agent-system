@@ -12,9 +12,14 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
                 "type": "string",
                 "description": "Kata kunci peraturan, pasal, atau topik hukum Indonesia.",
             },
+            "regulation": {
+                "type": "string",
+                "description": "Regulasi fokus atau dasar hukum acuan (contoh: 'UU 23/2014', 'UU 1/2022', 'PP 12/2017').",
+                "default": "UU 23/2014",
+            },
             "top_k": {
                 "type": "integer",
-                "default": 5,
+                "default": 8,
                 "minimum": 1,
                 "maximum": 20,
             },
@@ -26,12 +31,20 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         "properties": {
             "query": {
                 "type": "string",
-                "description": "Pertanyaan riset kebijakan atau informasi publik.",
+                "description": (
+                    "Pertanyaan riset kebijakan/informasi publik, atau URL langsung (https://...) "
+                    "untuk diekstrak cepat ke Markdown bersih menggunakan Lightpanda V8."
+                ),
             },
             "mode": {
                 "type": "string",
-                "enum": ["speed", "balanced"],
+                "enum": ["speed", "balanced", "quality"],
                 "default": "speed",
+                "description": "Mode Vane v1.12.2: 'speed' (cepat), 'balanced' (multi-sumber + Lightpanda), 'quality' (deep research).",
+            },
+            "url": {
+                "type": "string",
+                "description": "Opsional: URL spesifik untuk langsung di-scrape dengan Lightpanda V8 reader-mode.",
             },
         },
         "required": ["query"],
@@ -65,11 +78,13 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
             },
             "scope": {
                 "type": "string",
-                "enum": ["privat", "internal_kedinasan", "semua"],
+                "enum": ["privat", "internal_kedinasan", "srikandi", "semua"],
                 "default": "privat",
                 "description": (
-                    "Lingkup pencarian ('privat', 'internal_kedinasan', 'semua'). "
-                    "Akses kedinasan hanya diizinkan untuk Administrator."
+                    "Lingkup pencarian ('privat', 'internal_kedinasan', 'srikandi', 'semua'). "
+                    "Gunakan 'srikandi' atau 'semua' untuk menelusuri database hasil scraping SRIKANDI "
+                    "(srikandi_surat & lampiran srikandi_vector_index). "
+                    "Akses kedinasan & SRIKANDI hanya diizinkan untuk Administrator."
                 ),
             },
             "target_user_id": {
@@ -132,17 +147,18 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
             },
             "track": {
                 "type": "string",
-                "enum": ["auto", "track_a", "track_b", "bphn_6d"],
+                "enum": ["auto", "track_a", "track_b", "bphn_6d", "7_pillars"],
                 "default": "auto",
                 "description": (
                     "Jalur analisis: 'bphn_6d' (Standar Baku 6 Dimensi BPHN No. PHN-HN.01.03-07), "
+                    "'7_pillars' (Evaluasi 7 Pilar DIM v2.0 & Matriks Disposisi 6 Kode Resmi), "
                     "'track_a' (Harmonisasi & Batang Tubuh PUU), 'track_b' (Pendapat Hukum IRAC), atau 'auto'."
                 ),
             },
             "jenis_peraturan": {"type": "string", "default": "PERDA"},
             "title": {
                 "type": "string",
-                "description": "Judul regulasi atau perihal naskah untuk evaluasi BPHN.",
+                "description": "Judul regulasi atau perihal naskah untuk evaluasi BPHN / 7 Pilar DIM.",
                 "default": "Evaluasi Naskah Regulasi",
             },
             "context_notes": {
@@ -158,6 +174,11 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
             "query": {
                 "type": "string",
                 "description": "Topik riset regulasi mendalam multi-sumber.",
+            },
+            "sub_queries": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Opsional: daftar sub-kueri turunan untuk riset multi-tahap Vane.",
             },
             "save_to_private_kb": {
                 "type": "boolean",

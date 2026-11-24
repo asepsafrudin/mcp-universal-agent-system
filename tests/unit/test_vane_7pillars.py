@@ -15,16 +15,12 @@ import httpx
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-# Add project root and core/mcp-unified to path
+# Add project root to path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-MCP_UNIFIED_PATH = PROJECT_ROOT / "core" / "mcp-unified"
-if str(MCP_UNIFIED_PATH) not in sys.path:
-    sys.path.insert(0, str(MCP_UNIFIED_PATH))
-
-from integrations.vane_connector import VaneConnector
+from shared.legal.research.vane_connector import VaneConnector
 
 
 class TestVane7PillarsSynthesis:
