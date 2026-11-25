@@ -19,6 +19,9 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[17-migrasi-langgraph-ke-maf-dan-agent-harness.md](./17-migrasi-langgraph-ke-maf-dan-agent-harness.md)**: Arsitektur & rencana implementasi bertahap migrasi orkestrator LangGraph ke Microsoft Agent Framework (`agent_framework` v1.19.0 / MAF) berbasis 5 pilar Agent Harness.
 - **[18-librechat-gemini-ux-audit-dan-rencana-implementasi.md](./18-librechat-gemini-ux-audit-dan-rencana-implementasi.md)**: Hasil audit UX `librechat.yaml` (`satria-riset`, `satria-naskah`, `satria-audit`, `satria-build`), temuan backend `mcp-office`/`satria-mcp`, saran perbaikan, dan rencana implementasi bertahap pola Gemini Chat.
 - **[19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md](./19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md)**: Blueprint arsitektur penyatuan identitas & RBAC berbasis struktur organisasi lintas WhatsApp Bot dan LibreChat Workspace untuk ketahanan bisnis (*Srikandi Resilience*).
+- **[20-agent-skills-discovery-and-measurement-plan.md](./20-agent-skills-discovery-and-measurement-plan.md)**: Proposal penyatuan discovery Agent Skills lintas harness, sinkronisasi indeks MCP, tahapan implementasi, dan benchmark dampak agent.
+- **[21-roadmap-penguatan-arsitektur-suite-mcp.md](./21-roadmap-penguatan-arsitektur-suite-mcp.md)**: Roadmap bertahap untuk menyelaraskan dokumentasi, kontrak MCP, kebijakan lintas-server, operasi, data, dan pengalaman developer.
+- **[22-rencana-implementasi-rbac-dan-ltm-satria.md](./22-rencana-implementasi-rbac-dan-ltm-satria.md)**: Rencana implementasi terukur pasca-audit RBAC & akses LTM Satria Bot (WhatsApp + LibreChat): 4 fase, 31 langkah, 12 metrik baseline, gerbang G0–G3, matriks ketertelusuran temuan → langkah → metrik, serta rollback per fase.
 
 ## 📖 Related Documentation
 
