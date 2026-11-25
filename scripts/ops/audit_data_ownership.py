@@ -102,7 +102,7 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
     StorageRecord(
         storage_id="memory_sqlite_legacy",
         owner_server="memory",
-        kind="runtime",
+        kind="legacy",
         engine="sqlite",
         role="memory-sqlite",
         default_path="data/memory.sqlite",
@@ -155,7 +155,7 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
     StorageRecord(
         storage_id="knowledge_sqlite_default",
         owner_server="knowledge",
-        kind="runtime",
+        kind="legacy",
         engine="sqlite",
         role="knowledge-index",
         default_path="data/knowledge.sqlite",
@@ -164,7 +164,7 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         namespace_column="project",
         backup_coverage="automated",
         retention_days=14,
-        note="Default kode bila KNOWLEDGE_DB_PATH tidak diset; snapshot harian.",
+        note="Berkas lama di data/ (kosong); default kode kini storage/admin_data/knowledge_v2.db (TASK-324).",
     ),
     StorageRecord(
         storage_id="skills_registry",
@@ -172,7 +172,7 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         kind="runtime",
         engine="sqlite",
         role="skills-registry",
-        default_path="data/skills.sqlite",
+        default_path="storage/admin_data/skills.sqlite",
         env_vars=("SKILLS_DB_PATH",),
         schema_owner="servers/skills/tools/database.py",
         namespace_table="skills",

@@ -15,7 +15,7 @@ from contextlib import contextmanager
 logger = logging.getLogger(__name__)
 
 # Database path
-DB_PATH = os.environ.get("KNOWLEDGE_DB_PATH", "/home/aseps/MCP/data/knowledge.sqlite")
+DB_PATH = os.environ.get("KNOWLEDGE_DB_PATH", "/home/aseps/MCP/storage/admin_data/knowledge_v2.db")
 
 # Ensure data directory exists
 Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
