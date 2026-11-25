@@ -61,9 +61,9 @@ Sumber tunggal matriks ini adalah `STORAGE_REGISTRY` di `scripts/ops/audit_data_
 | 8 | `office_register_pg` | `office` | `servers/office/tools/puu_register_tools.py` | runtime | DSN `DATABASE_URL`/`POSTGRES_URL`, default `POSTGRES_DB=mcp_unified` | `POSTGRES_*` | tidak ada | — |
 | 9 | `ula_discovery` | `ula` | `servers/ula/tools/db.py` | runtime | `storage/ula_discovery/ula_discovery.db` | — | tidak ada | — |
 | 10 | `srikandi_korespondensi` | `office` | `servers/office/tools/reference_lookup_tools.py` | runtime | `storage/admin_data/srikandi_korespondensi.db` | — | tidak ada | — |
-| 11 | `document_index_active` | `document` | `docs/05-integrations/specialized/document-management.md` | artefak | `storage/databases/document_management/unified_index.db` | — | tidak ada | — |
-| 12 | `document_index_stale` | `document` | idem | legacy | `storage/document_management/unified_index.db` | — | tidak ada | — |
-| 13 | `graph_memory` | `memory` | **belum ada** | legacy | `storage/databases/graph_memory.db` | — | tidak ada | — |
+| 11 | `document_index` | `document` | `docs/05-integrations/specialized/document-management.md` | artefak | `storage/databases/document_management/unified_index.db` (otoritatif, 156 baris) | — | 2 salinan diarsipkan | — |
+
+| 13 | `graph_memory` | `memory` | **belum ada** | legacy (arsip) | `storage/archive/legacy_data/20261126-orphan-db/graph_memory.db` | — | arsip | — |
 | 14 | `pertumbuhan_ekonomi` | `knowledge` | `scripts/etl/bps_universal_pipeline.py` | artefak | `storage/database/pertumbuhan_ekonomi.db` | — | dibangun ulang (ETL BPS) | — |
 
 **Catatan penting per baris**
@@ -93,7 +93,7 @@ Sumber tunggal matriks ini adalah `STORAGE_REGISTRY` di `scripts/ops/audit_data_
 | memory SQLite (`memory_v2`) | `memories.namespace` | `_validate_namespace()` menolak string kosong dan `default`; seluruh query baca/tulis memfilter `namespace = ?` | **Ditegakkan kode** |
 | memory PostgreSQL (LTM) | `public.memories.namespace` | Konstanta `_LTM_NAMESPACE = "shared_tech"` — pemanggil tidak dapat memilih namespace | **Tetap**, tanpa multi-tenant |
 | knowledge (`knowledge_chunks`, `indexed_files`) | `project` | Filter `AND project = ?` (parameterized); `forget_project()` terbatas satu project | **Ditegakkan kode**, nilai project oleh pemanggil |
-| skills (`skills`) | `namespace` | `UNIQUE(namespace, name)`; listing/filter memakai `namespace = ?`, tetapi **tidak ada penolakan `default`** | **Celah terbuka** → TASK-319 |
+| skills (`skills`) | `namespace` | `_validate_namespace()` menolak kosong/`default` pada register/recall/list/load/update/delete; namespace skill bersifat **free-form** (bukan konvensi memori) | **Ditegakkan kode** (TASK-319) |
 
 Namespace resmi: `puu:{domain}:{agent}` (mis. `puu:naskah:penyusun`), `shared_*` (mis. `shared_tech`), atau `ghs:*` untuk domain komunitas terisolasi (`ghs:komunitas:hasanah` pada registry kanonik). Baris lama yang masih memakai `default` **tidak dihapus** pada fase ini; dibutuhkan persetujuan eksekusi (lihat §8).
 
@@ -159,8 +159,19 @@ berkas skills dipindah dengan 47 skill utuh), default namespace penulis diselara
 `shared_tech`; `namespace_map.py` → `puu:satria:memory`), dan filter `AND namespace = %s`
 ditambahkan pada dua query baca yang sebelumnya tidak memfilter. Setelah itu 120 baris
 dimigrasikan (`bot:satria:memory` → `puu:satria:memory`, `antigravity` → `shared_tech`).
-Sisa sekarang: **81 baris domain** (22 namespace) menunggu peta kepemilikan (A4-3);
-**audit storage 0 ERROR** (16 WARN, 1 INFO).
+**A4-3 (TASK-329, 26 November 2026):** 81 baris domain dimigrasikan sesuai peta berbasis bukti
+(`dashtu_supd_ii` → `puu:dashtu:supd_ii`, tiga namespace evaluasi → `puu:regulasi:evaluasi`,
+`setditjen_bangda`/`supd_iv`/`puu_bangda` → `puu:bangda:*`, `sip_dades_bakeuda` → `puu:sipdades:bakeuda`,
+`legal_agent` → `puu:legal:analyst`, `saran-masukan-*` → `puu:sarmak:kurator`, `office` → `puu:naskah:penyusun`,
+`pertumbuhan_ekonomi` → `puu:ekonomi:analis`, `sikerja` → `puu:sikerja:operator`, `contacts`/`ghs_rbac` → `shared_admin`,
+bot/uji → `shared_tech`). Berkas legacy `data/memory.sqlite` juga dirapikan (96 baris), dan alat migrasi
+kini toleran terhadap basis data tanpa tabel `memory_fts`. Hasil: **namespace legacy 0 (0 baris)**,
+`memories`/`memory_fts` tetap 736/736, tabel audit 499 baris, **audit storage 0 ERROR / 6 WARN**.
+
+**Konsolidasi & guard (TASK-321, TASK-319):** indeks dokumen kini satu salinan otoritatif (156 baris,
+dua lainnya diarsipkan); `graph_memory.db` + `ula_register.db` (0 byte) diarsipkan; `ghs_keuangan.db`
+(0 byte) dibiarkan karena dirujuk kode GHS. Skills menolak namespace kosong/`default` di enam operasi.
+
 
 
 ## 6. Migrasi skema dan rollback
@@ -464,10 +475,10 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | A1 | **Re-otorisasi Google Drive** (browser) atau pindahkan tujuan ke Shared Drive yang memberi kuota ke service account, atau perbaiki kunci Supabase. Kode/konfigurasi sudah benar: `GDRIVE_FOLDER_ID` terbaca lewat loader resmi. | Hanya manusia yang dapat menyelesaikan consent OAuth / kuota akun | `config/credentials/google/puubangda/token.json` (re-auth) atau Shared Drive; bukti saat ini: `storageQuotaExceeded` |
 | A2 | **SELESAI**: dump lokal + unggah `rclone` + **retensi remote otomatis 60 hari**; snapshot SQLite harian 01:30 (retensi 14). Sisa: beri `CREATEDB` pada peran verifikasi `:5433` agar uji restore penuh dapat dijalankan | Perubahan hak akses DB adalah keputusan DBA/pemilik data | `backup_mcp_knowledge.py` (`--no-prune-remote` untuk opt-out), cron `sqlite_snapshot.py`; grant `ALTER ROLE <peran> CREATEDB` (manusia) |
 | A3 | **SELESAI (TASK-323)**: 5 berkas data keluar dari index git; artefak decision dibangun ulang lewat fixture tes | — | §8 |
-| A4 | **A4-1 + A4-2 fase 1–2 SELESAI (TASK-320)**: 298 baris dimigrasikan (7 `default`, 81 korespondensi, 210 infra) dengan audit + rollback. Sisa 201 baris: 120 diblokir penulis kode hidup (TASK-324), 81 menunggu peta domain (A4-3) | DML pada data produksi | `migrate_memory_namespace.py`, lihat §5.3 |
-| A5 | Guard namespace `default` pada `skills` | `servers/skills/**` = perubahan lokal tak terkait sesi ini | TASK-319 |
+| A4 | **SELESAI (TASK-320/324/329)**: 492 baris dimigrasikan total, namespace legacy 0, audit 0 error | — | §5.3 |
+| A5 | **SELESAI (TASK-319)**: guard `default`/kosong di 6 operasi skills + audit free-form | — | `servers/skills/tools/database.py` |
 | A6 | Uji restore nyata dari snapshot ke berkas `*_restore_test` | Batas keras: uji restore butuh persetujuan | §7.3 |
-| A7 | Konsolidasi 3 salinan indeks dokumen + arsip `graph_memory.db` | Menyentuh/ memindahkan data | TASK-321: pilih salinan otoritatif, arsipkan sisanya ke `storage/archive/` |
+| A7 | **SELESAI (TASK-321)**: satu indeks otoritatif, 2 salinan + `graph_memory` diarsipkan ke `storage/archive/legacy_data/20261126-*` | — | `mcp_health_check.sh` diarahkan ke salinan otoritatif |
 | A8 | Langkah `sudo` (unit sistem `mcp-core-server`, henti layanan saat restore) | Dilarang `sudo` di workspace | jalankan manual oleh manusia; unit user memakai `scripts/ops/restart_mcp_servers.sh` |
 
 ## 10. Bukti verifikasi (26 November 2026)
@@ -490,7 +501,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `backup_mcp_knowledge.py --verify-restore … app …` | `ok=true`, `mcp_restore_test` berisi 24 tabel (sama dengan sumber), lalu dihapus |
 | `backup_mcp_knowledge.py --inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
 | `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `28 passed` |
-| `audit_data_ownership.py` (setelah TASK-324) | 14 storage; **0 ERROR** (15 → 14 → 13 → 8 → 4 → 3 → 0), 16 WARN, 1 INFO |
+| `audit_data_ownership.py` (setelah TASK-319/321/329) | **13 storage; 0 ERROR**, 6 WARN, 1 INFO; `--strict` exit 0 |
 | Migrasi namespace (A4-1 + A4-2) | 298 baris ter-audit; `memories`/`memory_fts` 736/736; `integrity: ok`; legacy 47 ns/492 baris → **24 ns/201 baris** |
 | `make check-cron` | 9 job terdaftar & aktif, **100% patuh** |
 | `sqlite_snapshot.py` via `env -i HOME=… PATH=/usr/bin:/bin` | 7 storage OK (meniru lingkungan cron tanpa shell env) |

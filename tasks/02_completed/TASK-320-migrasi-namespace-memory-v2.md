@@ -1,7 +1,7 @@
 # TASK-320: Migrasi Namespace Legacy dan `default` pada `memory_v2`
 
 **Dibuat:** 2026-11-26
-**Status:** PARTIAL 2026-11-26 — A4-1 + A4-2 (411 baris) SELESAI; sisa 81 baris domain menunggu peta pemilik (A4-3). Audit storage 0 ERROR.
+**Status:** COMPLETED 2026-11-26 — A4-1 + A4-2 + A4-3 (492 baris) SELESAI; namespace legacy 0; audit storage 0 error
 **Priority:** MEDIUM
 **Assignee:** Cline (A4-1) + pemilik data (A4-2)
 **Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` Sec.5 & Sec.9 (A4)

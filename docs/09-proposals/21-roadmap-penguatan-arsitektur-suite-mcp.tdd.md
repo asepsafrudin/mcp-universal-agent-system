@@ -263,3 +263,20 @@ Keputusan yang diambil:
 `pytest servers/orchestrator/tests/test_cross_server_wire.py -q` → **6 passed**: jalur `decision (:8009) → office (:8017)` memakai kode klien asli dengan router httpx lokal; metadata idempotensi dibaca dari `GET /tools/<tool>`; server mati → `network_error` (bukan sukses palsu).
 
 **Batas:** seluruh tes Fase 5 berjalan lokal tanpa kredensial; uji jaringan nyata tetap pada `make health`/`mcp_servers.py status`.
+
+---
+
+# Bukti TDD — Penutupan Temuan Fase 4 (TASK-319, TASK-321, TASK-329)
+
+> **Status: SELESAI (26 November 2026).** Tiga temuan yang tersisa ditutup: guard namespace skills, konsolidasi indeks dokumen + arsip data legacy, dan migrasi 81 baris namespace domain.
+
+| Perilaku | Bukti RED | Bukti GREEN |
+|---|---|---|
+| Skills menolak `default`/kosong pada 6 operasi | `test_skills_menolak_namespace_default`, `..._kosong`, 5 kasus operasi gagal sebelum guard | `pytest servers/tests/test_namespace_isolation.py -q` → **14 passed** |
+| Namespace skill diperlakukan free-form, `default` tetap ERROR | 2 tes free-form gagal sebelum field `namespace_free_form` | `pytest servers/tests/test_data_ownership_audit.py -q` → **29 passed** |
+| Alat migrasi toleran DB tanpa `memory_fts` | — (berkas legacy `data/memory.sqlite` gagal `no such table: memory_fts`) | `test_apply_bekerja_tanpa_tabel_fts`; migrasi legacy 96 baris berhasil |
+| Indeks dokumen satu salinan otoritatif | audit menandai `DUPLICATE_ROLE document-index` | record tunggal `document_index`; audit **13 storage, 0 error**; `mcp_health_check.sh` lulus |
+| 81 baris namespace domain berkas aktif | 22 ns / 81 baris legacy | migrasi 22 pasangan; **legacy 0 (0 baris)**; `memories`/`memory_fts` 736/736; audit 499 baris |
+| Registry agen konvensi penuh | `satria` → `bot:satria:memory` (sebelumnya) | 30 entri / 14 namespace unik, seluruhnya `puu:*`/`shared_*`/`ghs:*` |
+
+**Bukti agregat:** `audit --strict` exit 0 (13 storage, 0 error, 6 warn, 1 info); `make check-cron` 9 job patuh; health check exit 0; `make test` lihat laporan sesi.

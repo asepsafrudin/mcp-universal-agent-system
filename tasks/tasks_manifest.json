@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T02:31:10+07:00",
+  "last_updated": "2026-11-26T02:42:38+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -210,24 +210,6 @@
       "id": "TASK-318",
       "title": "TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`",
       "file": "tasks/01_active/TASK-318-perbaikan-backup-postgresql.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-319",
-      "title": "TASK-319: Guard Namespace `default` pada Skills Server",
-      "file": "tasks/01_active/TASK-319-guard-namespace-default-skills.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-320",
-      "title": "TASK-320: Migrasi Namespace Legacy dan `default` pada `memory_v2`",
-      "file": "tasks/01_active/TASK-320-migrasi-namespace-memory-v2.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-321",
-      "title": "TASK-321: Konsolidasi Indeks Dokumen dan Arsip `graph_memory.db`",
-      "file": "tasks/01_active/TASK-321-konsolidasi-indeks-dokumen-graph-memory.md",
       "progress": ""
     }
   ],
@@ -1591,6 +1573,24 @@
       "progress": ""
     },
     {
+      "id": "TASK-319",
+      "title": "TASK-319: Guard Namespace `default` pada Skills Server",
+      "file": "tasks/02_completed/TASK-319-guard-namespace-default-skills.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-320",
+      "title": "TASK-320: Migrasi Namespace Legacy dan `default` pada `memory_v2`",
+      "file": "tasks/02_completed/TASK-320-migrasi-namespace-memory-v2.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-321",
+      "title": "TASK-321: Konsolidasi Indeks Dokumen dan Arsip `graph_memory.db`",
+      "file": "tasks/02_completed/TASK-321-konsolidasi-indeks-dokumen-graph-memory.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-322",
       "title": "TASK-322: Penjadwalan Snapshot SQLite Harian (Cron 01:30)",
       "file": "tasks/02_completed/TASK-322-penjadwalan-snapshot-sqlite.md",
@@ -1630,6 +1630,12 @@
       "id": "TASK-328",
       "title": "TASK-328: Fase 5 — Tes Integrasi Lintas-Server (Orchestrator → Decision → Domain)",
       "file": "tasks/02_completed/TASK-328-fase5-integrasi-lintas-server.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-329",
+      "title": "TASK-329: A4-3 — Migrasi 22 Namespace Domain ke Konvensi",
+      "file": "tasks/02_completed/TASK-329-a4-3-migrasi-namespace-domain.md",
       "progress": ""
     }
   ],

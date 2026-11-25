@@ -1,7 +1,7 @@
 # TASK-321: Konsolidasi Indeks Dokumen dan Arsip `graph_memory.db`
 
 **Dibuat:** 2026-11-26
-**Status:** WAITING_APPROVAL — memindahkan/mengarsipkan data
+**Status:** COMPLETED 2026-11-26 — konsolidasi + arsip (tanpa penghapusan); health check diarahkan ke salinan otoritatif
 **Priority:** LOW
 **Assignee:** TBD
 **Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` §3
@@ -26,6 +26,21 @@ melakukan OCR) — jadi pemilik skema belum ada di kode.
 - `storage/databases/graph_memory.db` (6.880K; 5.460 node, 5.832 edge) — tidak dirujuk kode
   maupun dokumentasi (`grep` pada `servers/`, `scripts/`, `services/`, `shared/`, `docs/` kosong).
 - `storage/databases/ghs_keuangan.db` dan `storage/ula_discovery/ula_register.db` berukuran 0 byte.
+
+## 2. Hasil (26 November 2026)
+
+- Salinan otoritatif: `storage/databases/document_management/unified_index.db` (**156 baris**).
+- Diarsipkan (bukan dihapus) ke `storage/archive/legacy_data/20261126-document-index/`:
+  `unified_index_empty_duplicate.db` (0 baris) dan `unified_index_backup_2810rows.db` (2.810 baris).
+- `storage/databases/graph_memory.db` (7.045.120 B; 5.460 node / 5.832 edge) →
+  `storage/archive/legacy_data/20261126-orphan-db/graph_memory.db`;
+  sidecar `-shm`/`-wal` dibersihkan karena tidak ada proses pemegang.
+- `storage/ula_discovery/ula_register.db` (0 byte, tanpa rujukan kode) → arsip.
+- `storage/databases/ghs_keuangan.db` (0 byte) **tetap** karena dirujuk
+  `services/ai-orchestrator/ghs_data.py` — dicatat sebagai temuan (DB kanonik kosong).
+- `scripts/ops/mcp_health_check.sh` diarahkan ke salinan otoritatif → health check lulus.
+- Registri audit: satu record `document_index`; `graph_memory` menunjuk lokasi arsip.
+  **13 storage, 0 error**; `DUPLICATE_ROLE` untuk `document-index` hilang.
 
 ## 2. Langkah (butuh persetujuan)
 
