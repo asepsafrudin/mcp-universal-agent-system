@@ -299,6 +299,115 @@ def _drive_prefixes(target: Target) -> tuple:
     return (f"{target.name}_",) + LEGACY_DRIVE_PREFIXES.get(target.name, ())
 
 
+DEFAULT_RCLONE_REMOTE = "gdrive:"
+DEFAULT_RCLONE_PATH = "MCP-Backups/postgres"
+
+
+def rclone_remote_spec(environ: Optional[Mapping[str, str]] = None) -> str:
+    """Tujuan remote rclone: `<remote>:<path>` (default gdrive:MCP-Backups/postgres)."""
+    env = os.environ if environ is None else environ
+    remote = env.get("BACKUP_RCLONE_REMOTE") or DEFAULT_RCLONE_REMOTE
+    if not remote.endswith(":"):
+        remote = remote + ":"
+    raw_path = env.get("BACKUP_RCLONE_PATH")
+    path = DEFAULT_RCLONE_PATH if raw_path is None else raw_path
+    path = path.strip("/")
+    return f"{remote}{path}" if path else remote
+
+
+def upload_backend(
+    environ: Optional[Mapping[str, str]] = None,
+    which: Callable[[str], Optional[str]] = shutil.which,
+) -> str:
+    """Pilih backend unggah: `rclone` (bila tersedia/dipaksa) atau `google`."""
+    env = os.environ if environ is None else environ
+    pilihan = (env.get("BACKUP_UPLOAD_BACKEND") or "auto").strip().lower()
+    if pilihan in {"rclone", "google"}:
+        return pilihan
+    return "rclone" if which("rclone") else "google"
+
+
+def upload_via_rclone(
+    local_path: Path,
+    remote_spec: str,
+    runner: Callable[..., Any] = subprocess.run,
+) -> Dict[str, Any]:
+    """Unggah satu berkas memakai `rclone copyto` (kredensial dipegang rclone)."""
+    local_path = Path(local_path)
+    target = f"{remote_spec.rstrip('/')}/{local_path.name}"
+    argv = [
+        "rclone",
+        "copyto",
+        str(local_path),
+        target,
+        "--stats",
+        "0",
+        "--log-level",
+        "ERROR",
+    ]
+    proc = runner(argv, capture_output=True, text=True)
+    ok = getattr(proc, "returncode", 1) == 0
+    return {
+        "ok": ok,
+        "remote": target,
+        "detail": None if ok else str(getattr(proc, "stderr", ""))[:200],
+    }
+
+
+def prune_via_rclone(
+    remote_spec: str,
+    prefixes: Sequence[str],
+    retention_days: int,
+    dry_run: bool = True,
+    runner: Callable[..., Any] = subprocess.run,
+) -> Dict[str, Any]:
+    """Hitung (dan bila tidak dry-run, hapus) objek lama di remote per awalan."""
+    include: List[str] = []
+    for prefix in prefixes:
+        include += ["--include", f"{prefix}*"]
+    lsf = [
+        "rclone",
+        "lsf",
+        remote_spec,
+        "--files-only",
+        *include,
+        "--min-age",
+        f"{retention_days}d",
+        "--log-level",
+        "ERROR",
+    ]
+    proc = runner(lsf, capture_output=True, text=True)
+    names = [line for line in str(getattr(proc, "stdout", "")).splitlines() if line.strip()]
+    hasil: Dict[str, Any] = {
+        "ok": getattr(proc, "returncode", 1) == 0,
+        "candidates": len(names),
+        "sample": names[:3],
+        "dry_run": dry_run,
+        "deleted": 0,
+    }
+    delete = [
+        "rclone",
+        "delete",
+        remote_spec,
+        *include,
+        "--min-age",
+        f"{retention_days}d",
+        "--drive-use-trash=false",
+        "--log-level",
+        "ERROR",
+    ]
+    if dry_run:
+        delete.append("--dry-run")
+    dproc = runner(delete, capture_output=True, text=True)
+    berhasil = getattr(dproc, "returncode", 1) == 0
+    hasil["ok"] = hasil["ok"] and berhasil
+    if berhasil and not dry_run:
+        hasil["deleted"] = len(names)
+    if not berhasil:
+        hasil["detail"] = str(getattr(dproc, "stderr", ""))[:200]
+    return hasil
+
+
 def get_drive_service(creds_dir: Optional[Path] = None):
     """Buat Drive service dari OAuth2 user credentials (directory terkonfigurasi)."""
     from google.auth.transport.requests import Request
@@ -649,6 +758,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help="laporkan rencana tanpa menjalankan pg_dump atau unggah")
     parser.add_argument("--json", action="store_true", help="keluarkan JSON")
     parser.add_argument("--skip-upload", action="store_true", help="simpan lokal saja")
+    parser.add_argument(
+        "--upload-backend",
+        choices=("auto", "rclone", "google"),
+        default="auto",
+        help="backend unggah (default auto: rclone bila tersedia)",
+    )
+    parser.add_argument(
+        "--prune-remote",
+        action="store_true",
+        help="hapus objek remote lebih tua dari retensi (pakai --dry-run untuk pratinjau)",
+    )
     parser.add_argument("--backup-dir", default=str(DEFAULT_BACKUP_DIR))
     parser.add_argument("--keep", type=int, default=DEFAULT_KEEP_LOCAL,
                         help="jumlah dump lokal yang disimpan per target")
@@ -708,6 +828,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0 if result.get("ok") else 1
 
     folder_id = os.environ.get("GDRIVE_FOLDER_ID")
+    backend = upload_backend()
+    if args.upload_backend != "auto":
+        backend = args.upload_backend
+    logger.info("Backend unggah: %s", backend)
     drive_svc = None
     results: List[Dict[str, Any]] = []
     for target in targets.values():
@@ -718,7 +842,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "status": "dry_run",
                     "command": build_dump_command(target),
                     "path": str(dump_path(Path(args.backup_dir), target)),
-                    "upload": not args.skip_upload and bool(folder_id),
+                    "upload": not args.skip_upload
+                    and (backend == "rclone" or bool(folder_id)),
                 }
             )
             results.append(entry)
@@ -743,9 +868,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         if args.skip_upload:
             entry["upload"] = "skipped"
+        elif backend == "rclone":
+            remote = rclone_remote_spec()
+            hasil = upload_via_rclone(out_path, remote)
+            entry["upload_backend"] = "rclone"
+            entry["remote"] = hasil.get("remote")
+            entry["upload"] = "ok" if hasil.get("ok") else "gagal"
+            if not hasil.get("ok"):
+                entry["upload_error"] = "rclone_gagal"
+                entry["upload_detail"] = hasil.get("detail")
+            elif args.prune_remote:
+                entry["remote_prune"] = prune_via_rclone(
+                    remote,
+                    _drive_prefixes(target),
+                    target.retention_days,
+                    dry_run=args.dry_run,
+                )
         elif not folder_id:
             entry["upload"] = "folder_tidak_dikonfigurasi"
         else:
+            entry["upload_backend"] = "google"
             try:
                 if drive_svc is None:
                     drive_svc = get_drive_service(credentials_dir())

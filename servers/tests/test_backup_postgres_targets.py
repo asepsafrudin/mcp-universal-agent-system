@@ -201,6 +201,90 @@ def test_tanpa_service_account_tidak_ada_yang_ditemukan(tmp_path):
     assert mod.find_service_account_file({}, candidates=(tmp_path / "x.json",)) is None
 
 
+def test_backend_rclone_dipilih_bila_tersedia():
+    mod = _backup_module()
+
+    assert mod.upload_backend({}, which=lambda name: "/usr/bin/rclone") == "rclone"
+
+
+def test_backend_google_bila_rclone_tidak_ada():
+    mod = _backup_module()
+
+    assert mod.upload_backend({}, which=lambda name: None) == "google"
+
+
+def test_backend_bisa_dipaksa_lewat_env():
+    mod = _backup_module()
+
+    assert mod.upload_backend(
+        {"BACKUP_UPLOAD_BACKEND": "google"}, which=lambda name: "/usr/bin/rclone"
+    ) == "google"
+    assert mod.upload_backend(
+        {"BACKUP_UPLOAD_BACKEND": "rclone"}, which=lambda name: None
+    ) == "rclone"
+
+
+def test_remote_spec_default_dan_override():
+    mod = _backup_module()
+
+    assert mod.rclone_remote_spec({}) == "gdrive:MCP-Backups/postgres"
+    assert mod.rclone_remote_spec(
+        {"BACKUP_RCLONE_REMOTE": "remote2:", "BACKUP_RCLONE_PATH": "arsip/db"}
+    ) == "remote2:arsip/db"
+
+
+def test_upload_rclone_memakai_copyto(tmp_path):
+    mod = _backup_module()
+    lokal = tmp_path / "app_mcp_20260101T000000Z.sql.gz"
+    lokal.write_bytes(b"x")
+    terpanggil = {}
+
+    class _Proc:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    def runner(argv, **kwargs):
+        terpanggil["argv"] = argv
+        return _Proc()
+
+    hasil = mod.upload_via_rclone(lokal, "gdrive:Arsip/db", runner=runner)
+
+    assert hasil["ok"] is True
+    argv = terpanggil["argv"]
+    assert argv[:2] == ["rclone", "copyto"]
+    assert argv[2] == str(lokal)
+    assert argv[3] == "gdrive:Arsip/db/" + lokal.name
+
+
+def test_prune_rclone_memakai_min_age_dan_include(tmp_path):
+    mod = _backup_module()
+    argv_dipakai = []
+
+    class _Proc:
+        returncode = 0
+        stderr = ""
+
+    def runner(argv, **kwargs):
+        argv_dipakai.append(argv)
+        stdout = (
+            "app_mcp_lama.sql.gz\napp_mcp_lama2.sql.gz\n" if argv[1] == "lsf" else ""
+        )
+        return type("_P", (), {"returncode": 0, "stdout": stdout, "stderr": ""})()
+
+    hasil = mod.prune_via_rclone(
+        "gdrive:Arsip/db", ("app_",), retention_days=30, dry_run=True, runner=runner
+    )
+
+    lsf = argv_dipakai[0]
+    assert lsf[:2] == ["rclone", "lsf"]
+    assert "--min-age" in lsf and "30d" in lsf
+    assert "app_*" in lsf
+    assert hasil["candidates"] == 2
+    assert hasil["dry_run"] is True
+    assert all("--dry-run" in argv for argv in argv_dipakai[1:])
+
+
 def test_status_target_tidak_memuat_password():
     mod = _backup_module()
     target = mod.load_targets({})["knowledge"]
