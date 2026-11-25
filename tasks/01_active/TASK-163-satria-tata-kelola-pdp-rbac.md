@@ -1,7 +1,7 @@
 # TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot
 
 **Dibuat:** 2026-10-05  
-**Status:** ACTIVE ✅
+**Status:** WAITING_VERIFICATION 2026-11-26 — status lama menyatakan ✅ namun checklist 0/13 dicentang; perlu bukti/verifikasi pemilik sebelum ditutup
 **Priority:** MEDIUM (P2 — Laporan SATRIA `a4e06315-798b-49`, Area 6)  
 **Assignee:** TBD  
 **Sumber Insight:** `storage/reports/wa_reports/Laporan_SATRIA_1790860711224_a4e06315-798b-49.html` — Area 6 (Tata Kelola & Keamanan)

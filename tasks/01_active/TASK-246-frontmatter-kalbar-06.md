@@ -1,7 +1,7 @@
 # TASK-246: Front Matter Kalbar (SARM-DAERAH-06-001/002)
 
 **Dibuat:** 2026-10-21
-**Status:** ACTIVE — terbit 2026-10-21; menunggu verifikasi owner.
+**Status:** WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner.
 **Priority:** LOW
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Kualitas Data K4

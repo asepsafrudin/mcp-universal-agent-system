@@ -1,7 +1,7 @@
 # TASK-240: Matriks K2 5 Kolom (Kajian Permasalahan)
 
 **Dibuat:** 2026-10-21
-**Status:** ACTIVE — terbit 2026-10-21; menunggu verifikasi visual owner.
+**Status:** WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi visual owner.
 **Priority:** HIGH
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Konsistensi Format Matriks Kajian

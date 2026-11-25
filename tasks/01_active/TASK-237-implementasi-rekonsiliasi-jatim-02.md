@@ -1,7 +1,7 @@
 # TASK-237: Implementasi Rekonsiliasi Ekstraksi Jatim 02 (Batch Vision + Kanonik)
 
 **Dibuat:** 2026-10-20  
-**Status:** ACTIVE — implementasi 237-A…237-G dan seluruh caveat selesai; menunggu verifikasi owner.  
+**Status:** WAITING_VERIFICATION 2026-11-26 — implementasi 237-A…237-G dan seluruh caveat selesai; menunggu verifikasi owner.
 **Priority:** HIGH  
 **Assignee:** TBD  
 **Inisiatif:** Evaluasi UU 23/2014 — Rekonsiliasi Ekstraksi Jatim 02  

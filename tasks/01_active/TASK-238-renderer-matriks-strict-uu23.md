@@ -1,7 +1,7 @@
 # TASK-238: Renderer Matriks Strict UU 23/2014 (I/II + K1–K4)
 
 **Dibuat:** 2026-10-20
-**Status:** ACTIVE — 238-A…238-G selesai (publikasi 2026-10-20 dilakukan); menunggu verifikasi owner.
+**Status:** WAITING_VERIFICATION 2026-11-26 — 238-A…238-G selesai (publikasi 2026-10-20 dilakukan); menunggu verifikasi owner.
 **Priority:** HIGH
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Pemisahan Matriks Redline dan Kajian

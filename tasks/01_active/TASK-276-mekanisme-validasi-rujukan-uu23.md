@@ -1,7 +1,7 @@
 # TASK-276: Mekanisme Validasi Rujukan Hukum UU 23/2014
 
 **Dibuat:** 2026-10-24
-**Status:** SELESAI — fase 1–4 + 2b (mesin, L3, ayat/cakupan, graf relasi, parser tabel); sisa impor pasal-level UU 6/2023/1/2026/9/2015
+**Status:** PARTIAL 2026-11-26 — fase 1–4 + 2b (mesin, L3, ayat/cakupan, graf relasi, parser tabel); sisa impor pasal-level UU 6/2023/1/2026/9/2015
 **Priority:** HIGH (kualitas rujukan menentukan kredibilitas bahan paparan)
 **Inisiatif:** Pipeline Paparan UU 23/2014 (L0–L3)
 **Terkait:** TASK-274, TASK-275, `workspace/paparan-uu23-2026`

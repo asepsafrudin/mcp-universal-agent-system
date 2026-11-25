@@ -1,7 +1,7 @@
 # TASK-239: Rencana Renderer K1 Matriks 6 Kolom (Audit Tampilan K1)
 
 **Dibuat:** 2026-10-21
-**Status:** ACTIVE — F1–F4 selesai dan terbit 2026-10-21; menunggu verifikasi visual owner.
+**Status:** WAITING_VERIFICATION 2026-11-26 — F1–F4 selesai dan terbit 2026-10-21; menunggu verifikasi visual owner.
 **Priority:** HIGH
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Audit Tampilan K1

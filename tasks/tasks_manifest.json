@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T06:08:38+07:00",
+  "last_updated": "2026-11-26T06:13:15+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1648,6 +1648,12 @@
       "id": "TASK-331",
       "title": "TASK-331: Verifikasi Restore PostgreSQL Terisolasi & Higiene Audit",
       "file": "tasks/02_completed/TASK-331-verifikasi-restore-pg-dan-higiene-audit.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-332",
+      "title": "TASK-332: Triage Higiene 35 Tugas Aktif",
+      "file": "tasks/02_completed/TASK-332-triage-higiene-tugas-aktif.md",
       "progress": ""
     }
   ],

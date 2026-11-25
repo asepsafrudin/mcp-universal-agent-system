@@ -1,7 +1,7 @@
 # TASK-255: Sembunyikan Jejak Pipeline dari Kanal Publik
 
 **Dibuat:** 2026-10-21
-**Status:** ACTIVE — terbit 2026-10-21; menunggu verifikasi owner.
+**Status:** WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner.
 **Priority:** MEDIUM
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Higiene Publikasi
