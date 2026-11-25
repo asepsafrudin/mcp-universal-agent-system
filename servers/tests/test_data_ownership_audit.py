@@ -169,6 +169,24 @@ def test_namespace_legacy_hanya_peringatan(tmp_path):
     assert "FORBIDDEN_NAMESPACE" not in _codes(report)
     assert "LEGACY_NAMESPACE" in _codes(report)
     assert report["summary"]["errors"] == 0
+def test_audit_tidak_membuat_berkas_samping_wal(tmp_path):
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+    basis = root / "storage" / "data" / "mem.db"
+    with sqlite3.connect(basis) as conn:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("CREATE TABLE memories (id TEXT PRIMARY KEY, namespace TEXT)")
+        conn.execute("INSERT INTO memories VALUES ('id1', 'shared_tech')")
+    samping_sebelum = sorted(p.name for p in basis.parent.glob("mem.db-*"))
+
+    audit.evaluate(
+        root, environ={}, registry=(_record(audit),), tracked=lambda _p: False
+    )
+
+    samping_sesudah = sorted(p.name for p in basis.parent.glob("mem.db-*"))
+    assert samping_sesudah == samping_sebelum
+
+
 def test_storage_runtime_tanpa_cakupan_backup_adalah_error(tmp_path):
     audit = _load_audit()
     root = _make_root(tmp_path)

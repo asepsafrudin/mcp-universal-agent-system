@@ -187,6 +187,9 @@ scratch_update_sync.py
 config/local/
 scratch/
 *.db
+# Sampingan SQLite (transien; dibuat otomatis oleh mode WAL)
+*.sqlite-wal
+*.sqlite-shm
 *.pid.stale
 playwright_state.json
 services/ai-orchestrator/rbac_contacts.json*

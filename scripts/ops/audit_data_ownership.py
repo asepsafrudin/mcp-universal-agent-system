@@ -287,13 +287,27 @@ def make_git_tracker(root: Path) -> Callable[[str], bool]:
 
 
 def _open_readonly(path: Path) -> sqlite3.Connection:
-    """Buka SQLite mode baca-saja; tidak pernah membuat/mengubah berkas data."""
+    """Buka SQLite mode baca-saja tanpa membuat/mengubah berkas samping.
+
+    Bila `-wal` tidak ada atau kosong, `immutable=1` dipakai agar SQLite tidak
+    membuat `-shm`/`-wal` di direktori sumber. Bila ada WAL berisi data, mode
+    `ro` dipakai supaya isi WAL ikut terbaca.
+    """
+    path = Path(path)
+    wal = path.with_name(path.name + "-wal")
+    wal_pending = False
     try:
-        return sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=2.0)
-    except sqlite3.Error:
-        return sqlite3.connect(
-            f"file:{path}?mode=ro&immutable=1", uri=True, timeout=2.0
-        )
+        wal_pending = wal.exists() and wal.stat().st_size > 0
+    except OSError:
+        wal_pending = False
+    if not wal_pending:
+        try:
+            return sqlite3.connect(
+                f"file:{path}?mode=ro&immutable=1", uri=True, timeout=2.0
+            )
+        except sqlite3.Error:
+            pass
+    return sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=2.0)
 
 
 def scan_namespaces(path: Path, table: str, column: str) -> Dict[str, Any]:

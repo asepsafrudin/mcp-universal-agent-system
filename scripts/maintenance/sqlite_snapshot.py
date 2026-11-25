@@ -49,6 +49,7 @@ from scripts.ops.audit_data_ownership import (  # noqa: E402
     STORAGE_REGISTRY,
     StorageRecord,
     _effective_path,
+    _open_readonly,
 )
 
 SNAPSHOT_ROOT_REL = "storage/backups/sqlite"
@@ -139,7 +140,7 @@ def snapshot_storage(
     workspace = Path(tempfile.mkdtemp(dir=str(directory), prefix=".tmp-"))
     try:
         plain = workspace / f"{storage_id}.db"
-        reader = sqlite3.connect(f"file:{source}?mode=ro", uri=True, timeout=5)
+        reader = _open_readonly(source)
         writer = sqlite3.connect(plain)
         try:
             with writer:
