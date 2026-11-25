@@ -46,6 +46,22 @@ SKILL_QUERY_STOP_WORDS = {
 MIN_SKILL_RECALL_SCORE = 4
 
 
+def _validate_namespace(namespace: Optional[str], *, allow_none: bool = False) -> None:
+    """Tolak namespace kosong dan `default` (zero-leakage, TASK-319).
+
+    `None` hanya diizinkan untuk operasi baca yang memang berarti "semua namespace".
+    """
+    if namespace is None:
+        if allow_none:
+            return
+        raise ValueError("namespace wajib diisi")
+    bersih = str(namespace).strip()
+    if not bersih:
+        raise ValueError("namespace wajib diisi")
+    if bersih.lower() == "default":
+        raise ValueError("namespace 'default' dilarang; gunakan namespace resmi")
+
+
 def get_connection() -> sqlite3.Connection:
     """Get a database connection with WAL mode and optimizations."""
     conn = sqlite3.connect(DB_PATH)
@@ -163,6 +179,7 @@ def register_skill(
 
     If the skill exists it is updated (version bumped unless explicitly lower).
     """
+    _validate_namespace(namespace)
     with db_connection() as conn:
         existing = conn.execute(
             "SELECT id, version FROM skills WHERE name = ? AND namespace = ?",
@@ -217,6 +234,7 @@ def recall_skills(
     namespace: Optional[str] = None,
     limit: int = 5
 ) -> Dict[str, Any]:
+    _validate_namespace(namespace, allow_none=True)
     """
     Recall skills by weighted lexical overlap with meaningful query tokens.
     """
@@ -288,6 +306,7 @@ def list_skills(
     limit: int = 50
 ) -> Dict[str, Any]:
     """List registered skills (metadata only, without prompt templates)."""
+    _validate_namespace(namespace, allow_none=True)
     with db_connection() as conn:
         sql = "SELECT * FROM skills"
         params: List[Any] = []
@@ -316,6 +335,7 @@ def list_skills(
 
 def load_skill(name: str, namespace: str = "global") -> Dict[str, Any]:
     """Load a single skill with its full prompt template."""
+    _validate_namespace(namespace)
     with db_connection() as conn:
         row = conn.execute(
             "SELECT * FROM skills WHERE name = ? AND namespace = ?",
@@ -346,6 +366,7 @@ _UPDATABLE_JSON_FIELDS = {"triggers", "tools_required", "examples"}
 
 def update_skill(name: str, namespace: str, updates: Dict[str, Any]) -> Dict[str, Any]:
     """Update specific fields of an existing skill (whitelisted fields only)."""
+    _validate_namespace(namespace)
     set_clauses: List[str] = []
     params: List[Any] = []
 
@@ -380,6 +401,7 @@ def update_skill(name: str, namespace: str, updates: Dict[str, Any]) -> Dict[str
 
 def delete_skill(name: str, namespace: str = "global") -> Dict[str, Any]:
     """Delete a skill by name and namespace."""
+    _validate_namespace(namespace)
     with db_connection() as conn:
         cursor = conn.execute(
             "DELETE FROM skills WHERE name = ? AND namespace = ?",

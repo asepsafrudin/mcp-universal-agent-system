@@ -171,7 +171,7 @@ def test_seleksi_menyertakan_artefak_bila_diminta():
     )
 
     ids = {record.storage_id for record in terpilih}
-    assert "decision_router_artifact" in ids or "document_index_active" in ids
+    assert "document_index" in ids or "pertumbuhan_ekonomi" in ids
 
 
 @pytest.mark.parametrize("keep", [0, -1])

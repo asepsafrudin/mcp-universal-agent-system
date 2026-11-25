@@ -203,6 +203,56 @@ def test_namespace_ghs_diakui_sebagai_konvensi(tmp_path):
     assert "LEGACY_NAMESPACE" not in _codes(report)
 
 
+def test_namespace_free_form_tidak_dianggap_legacy(tmp_path):
+    """Registri skill memakai namespace bebas (bukan konvensi memori)."""
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+    _make_sqlite(root / "storage" / "data" / "skills.db", ["development", "network"])
+
+    report = audit.evaluate(
+        root,
+        environ={},
+        registry=(_record(audit, namespace_free_form=True, default_path="storage/data/skills.db"),),
+        tracked=lambda _p: False,
+    )
+
+    assert "LEGACY_NAMESPACE" not in _codes(report)
+    assert "FORBIDDEN_NAMESPACE" not in _codes(report)
+
+
+def test_namespace_free_form_tetap_menolak_default(tmp_path):
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+    _make_sqlite(root / "storage" / "data" / "skills.db", ["development", "default"])
+
+    report = audit.evaluate(
+        root,
+        environ={},
+        registry=(_record(audit, namespace_free_form=True, default_path="storage/data/skills.db"),),
+        tracked=lambda _p: False,
+    )
+
+    assert "FORBIDDEN_NAMESPACE" in _codes(report)
+
+
+def test_role_ganda_hanya_diperiksa_pada_storage_runtime(tmp_path):
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+    _make_sqlite(root / "storage" / "data" / "mem.db", ["shared_tech"])
+
+    report = audit.evaluate(
+        root,
+        environ={},
+        registry=(
+            _record(audit, storage_id="aktif", kind="runtime"),
+            _record(audit, storage_id="lama", kind="legacy", default_path="data/lama.db"),
+        ),
+        tracked=lambda _p: False,
+    )
+
+    assert "DUPLICATE_ROLE" not in _codes(report)
+
+
 def test_storage_runtime_tanpa_cakupan_backup_adalah_error(tmp_path):
     audit = _load_audit()
     root = _make_root(tmp_path)

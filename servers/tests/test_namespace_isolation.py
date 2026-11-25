@@ -122,18 +122,52 @@ def test_skills_listing_terisolasi_per_namespace(skills_store):
     assert [item["name"] for item in hanya_b["skills"]] == ["alur-b"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Celah Fase 4: skills belum menolak namespace 'default' (TASK-319).",
-)
-def test_skills_belum_menolak_namespace_default(skills_store):
-    with pytest.raises(ValueError):
+def test_skills_menolak_namespace_default(skills_store):
+    """Celah Fase 4 ditutup (TASK-319): `default` bukan namespace yang sah."""
+    with pytest.raises(ValueError, match="default"):
         skills_db.register_skill(
             name="celah-default",
             description="Skill pada namespace terlarang.",
             prompt_template="Langkah.",
             namespace="default",
         )
+
+
+@pytest.mark.parametrize("namespace", ["", "   "])
+def test_skills_menolak_namespace_kosong(skills_store, namespace):
+    with pytest.raises(ValueError):
+        skills_db.register_skill(
+            name="kosong",
+            description="Skill tanpa namespace.",
+            prompt_template="Langkah.",
+            namespace=namespace,
+        )
+
+
+@pytest.mark.parametrize(
+    "panggilan",
+    [
+        lambda: skills_db.list_skills(namespace="default"),
+        lambda: skills_db.load_skill("apa-saja", namespace="default"),
+        lambda: skills_db.update_skill("apa-saja", "default", {"description": "x"}),
+        lambda: skills_db.delete_skill("apa-saja", namespace="default"),
+        lambda: skills_db.recall_skills("apa saja", namespace="default"),
+    ],
+)
+def test_operasi_skills_menolak_namespace_default(skills_store, panggilan):
+    with pytest.raises(ValueError, match="default"):
+        panggilan()
+
+
+def test_list_skills_tanpa_namespace_tetap_boleh(skills_store):
+    skills_db.register_skill(
+        name="alur", description="Skill.", prompt_template="Langkah.",
+        namespace="workspace_agent_skills",
+    )
+
+    hasil = skills_db.list_skills()
+
+    assert hasil["count"] == 1
 
 
 def test_knowledge_pencarian_terisolasi_per_project(knowledge_store, tmp_path):

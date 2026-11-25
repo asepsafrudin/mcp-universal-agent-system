@@ -25,6 +25,17 @@ NAMESPACE_MAP: Dict[str, str] = {
     "satria_bot":           "puu:satria:memory",           # alias
     "satria_regulasi":      "puu:regulasi:pencari",       # alias regulasi search
 
+    # ── Domain Evaluasi Regulasi (A4-3, 26 Nov 2026) ─────────────────────────
+    "evaluasi":             "puu:regulasi:evaluasi",
+    "evaluator":            "puu:regulasi:evaluasi",       # alias
+
+    # ── Domain Saran Masukan (Sarmak) ────────────────────────────────────────
+    "kurator":              "puu:sarmak:kurator",
+    "sarmak":               "puu:sarmak:kurator",          # alias
+
+    # ── Domain Analisis Ekonomi ──────────────────────────────────────────────
+    "analis_ekonomi":       "puu:ekonomi:analis",
+
     # ── Domain Dokumen ───────────────────────────────────────────────────────
     "verifikator":          "puu:dokumen:verifikator",
     "document_verifier":    "puu:dokumen:verifikator",    # alias

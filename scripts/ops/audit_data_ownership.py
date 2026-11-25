@@ -78,6 +78,7 @@ class StorageRecord:
     backup_coverage: str = "none"
     retention_days: Optional[int] = None
     activation_env: Optional[str] = None
+    namespace_free_form: bool = False
     note: str = ""
 
 STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
@@ -177,6 +178,7 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         schema_owner="servers/skills/tools/database.py",
         namespace_table="skills",
         namespace_column="namespace",
+        namespace_free_form=True,
         backup_coverage="automated",
         retention_days=14,
         note="Registri skill prosedural; snapshot harian.",
@@ -232,7 +234,7 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         note="Surat, lampiran, dan indeks vektor hasil scraping SRIKANDI; snapshot harian.",
     ),
     StorageRecord(
-        storage_id="document_index_active",
+        storage_id="document_index",
         owner_server="document",
         kind="artifact",
         engine="sqlite",
@@ -240,18 +242,10 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         default_path="storage/databases/document_management/unified_index.db",
         schema_owner="docs/05-integrations/specialized/document-management.md",
         backup_coverage="none",
-        note="Dokumentasi menyebut aktif, tetapi tidak ada konsumen di servers/.",
-    ),
-    StorageRecord(
-        storage_id="document_index_stale",
-        owner_server="document",
-        kind="legacy",
-        engine="sqlite",
-        role="document-index",
-        default_path="storage/document_management/unified_index.db",
-        schema_owner="docs/05-integrations/specialized/document-management.md",
-        backup_coverage="none",
-        note="Salinan tanpa isi; kandidat konsolidasi ke document_index_active.",
+        note=(
+            "Salinan otoritatif (156 baris). Dua salinan lain diarsipkan ke "
+            "storage/archive/legacy_data/20261126-document-index/ (TASK-321)."
+        ),
     ),
     StorageRecord(
         storage_id="graph_memory",
@@ -259,9 +253,12 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         kind="legacy",
         engine="sqlite",
         role="graph-memory",
-        default_path="storage/databases/graph_memory.db",
+        default_path="storage/archive/legacy_data/20261126-orphan-db/graph_memory.db",
         backup_coverage="none",
-        note="Tanpa rujukan kode maupun dokumentasi; kandidat arsip.",
+        note=(
+            "Tanpa rujukan kode/dokumentasi; diarsipkan 26 Nov 2026 "
+            "(5.460 node, 5.832 edge) di storage/archive/legacy_data/ (TASK-321)."
+        ),
     ),
     StorageRecord(
         storage_id="pertumbuhan_ekonomi",
@@ -478,8 +475,11 @@ def evaluate(
     findings: list = []
     storages: list = []
     role_counts: Dict[str, int] = {}
+    # Peran ganda hanya relevan untuk storage yang benar-benar aktif (runtime);
+    # pasangan runtime+legacy justru menandakan belum ada konsolidasi, bukan split-brain.
     for record in registry:
-        role_counts[record.role] = role_counts.get(record.role, 0) + 1
+        if record.kind == "runtime":
+            role_counts[record.role] = role_counts.get(record.role, 0) + 1
 
     for record in registry:
         env_configured = {name: bool(environ.get(name)) for name in record.env_vars}
@@ -564,12 +564,14 @@ def evaluate(
                     + ", ".join(f"{name}={counts[name]}" for name in forbidden),
                 )
             )
-        legacy = sorted(
-            name
-            for name in counts
-            if name.strip().lower() not in FORBIDDEN_NAMESPACES
-            and not name.startswith(NAMESPACE_ALLOWED_PREFIXES)
-        )
+        legacy = []
+        if not record.namespace_free_form:
+            legacy = sorted(
+                name
+                for name in counts
+                if name.strip().lower() not in FORBIDDEN_NAMESPACES
+                and not name.startswith(NAMESPACE_ALLOWED_PREFIXES)
+            )
         if legacy:
             examples = ", ".join(legacy[:5]) + (" ..." if len(legacy) > 5 else "")
             storage_findings.append(
@@ -642,7 +644,7 @@ def evaluate(
                     f"tidak aktif karena {record.activation_env} tidak diset",
                 )
             )
-        if role_counts.get(record.role, 0) > 1:
+        if record.kind == "runtime" and role_counts.get(record.role, 0) > 1:
             storage_findings.append(
                 _finding(
                     "WARN",
@@ -790,6 +792,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     root = Path(args.root)
+    # Muat env resmi agar status DSN/path mencerminkan konfigurasi nyata,
+    # bukan hanya variabel shell yang kebetulan diekspor.
+    try:
+        from scripts.load_env import load_env
+
+        load_env(verbose=False)
+    except Exception:  # pragma: no cover - loader opsional
+        pass
     report = evaluate(root=root)
     if args.save:
         target = save_report(report, root)

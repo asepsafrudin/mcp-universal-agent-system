@@ -186,3 +186,32 @@ def test_basis_data_tidak_ada_ditolak(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         mod.plan(tmp_path / "tidak-ada.db", "default", "puu:dokumen:verifikator")
+
+
+SCHEMA_TANPA_FTS = """
+CREATE TABLE memories (
+    id TEXT PRIMARY KEY,
+    namespace TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+"""
+
+
+def test_apply_bekerja_tanpa_tabel_fts(tmp_path):
+    """Basis data legacy bisa saja belum punya `memory_fts`."""
+    mod = _migrasi_module()
+    db = tmp_path / "legacy.db"
+    with sqlite3.connect(db) as conn:
+        conn.executescript(SCHEMA_TANPA_FTS)
+        conn.execute(
+            "INSERT INTO memories (id, namespace, content, created_at, updated_at) "
+            "VALUES ('x1', 'legacy_ns', 'isi', '2026-01-01', '2026-01-01')"
+        )
+
+    hasil = mod.apply(db, "legacy_ns", "shared_tech", task_id="TASK-329")
+
+    assert hasil["moved"] == 1
+    assert hasil["fts_moved"] == 0
+    assert hasil["integrity"] == "ok"

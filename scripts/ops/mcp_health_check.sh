@@ -398,7 +398,7 @@ fi
 # ── 9. Cek Document Management System ──────────────────────────────
 echo ""
 echo "[6/12] Memeriksa Document Management System..."
-DMS_INDEX="$PROJECT_ROOT/storage/document_management/unified_index.db"
+DMS_INDEX="$PROJECT_ROOT/storage/databases/document_management/unified_index.db"
 if [ -f "$DMS_INDEX" ]; then
     echo "  ✅ Database SQLite (unified_index.db) - tersedia"
 else

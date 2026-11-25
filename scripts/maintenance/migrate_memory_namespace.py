@@ -152,9 +152,18 @@ def apply(
             "UPDATE memories SET namespace = ?, updated_at = ? WHERE namespace = ?",
             (target, sekarang, source),
         ).rowcount
-        fts_moved = conn.execute(
-            "UPDATE memory_fts SET namespace = ? WHERE namespace = ?", (target, source)
-        ).rowcount
+        punya_fts = bool(
+            conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory_fts'"
+            ).fetchone()
+        )
+        fts_moved = (
+            conn.execute(
+                "UPDATE memory_fts SET namespace = ? WHERE namespace = ?", (target, source)
+            ).rowcount
+            if punya_fts
+            else 0
+        )
         total_after = _count(conn, "SELECT COUNT(*) FROM memories")
         integrity = str(conn.execute("PRAGMA integrity_check").fetchone()[0])
         target_after = _count(conn, "SELECT COUNT(*) FROM memories WHERE namespace = ?", (target,))
@@ -211,15 +220,21 @@ def rollback(
         rows = conn.execute(query, params).fetchall()
         restored = 0
         fts_restored = 0
+        punya_fts = bool(
+            conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory_fts'"
+            ).fetchone()
+        )
         for row in rows:
             restored += conn.execute(
                 "UPDATE memories SET namespace = ?, updated_at = ? WHERE id = ?",
                 (row["old_namespace"], datetime.now(timezone.utc).isoformat(timespec="seconds"), row["id"]),
             ).rowcount
-            fts_restored += conn.execute(
-                "UPDATE memory_fts SET namespace = ? WHERE memory_id = ?",
-                (row["old_namespace"], row["id"]),
-            ).rowcount
+            if punya_fts:
+                fts_restored += conn.execute(
+                    "UPDATE memory_fts SET namespace = ? WHERE memory_id = ?",
+                    (row["old_namespace"], row["id"]),
+                ).rowcount
         conn.execute(f"DELETE FROM {AUDIT_TABLE} WHERE task_id = ?", (task_id,))
         integrity = str(conn.execute("PRAGMA integrity_check").fetchone()[0])
         if integrity != "ok":
