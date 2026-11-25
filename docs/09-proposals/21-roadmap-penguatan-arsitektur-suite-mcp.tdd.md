@@ -52,17 +52,29 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
 - `bash scripts/ops/mcp_health_check.sh` — **berjalan sampai selesai** (sebelumnya berhenti fatal). Loader resmi memuat 8 variabel tanpa mencetak nilai; PostgreSQL 5432/5433 menerima koneksi; database `mcp` dan `mcp_knowledge` terhubung; Redis merespons; LTM/pgvector `HEALTHY`.
 - Sebelum restart, `4/11` server menjawab `/health` (core, office, ula, legal) tetapi **semua 404** pada `/health/live` dan `/health/ready` karena proses berjalan dimuat sebelum commit `3a985c2`.
 - `scripts/ops/restart_mcp_servers.sh` (baru) memilih jalur restart sesuai pengelola: pidfile → `mcp_servers.py restart`; unit `systemd --user` → `systemctl --user restart`; unit system → dilaporkan manual (butuh `sudo`, dilarang di workspace). `mcp_servers.py restart` tidak dipakai untuk proses systemd tanpa pidfile karena menolak dengan "port already in use".
-- `bash scripts/ops/restart_mcp_servers.sh office ula legal` → ketiganya **`OK (live 200, ready 200)`**; `status` menjadi `4/11 healthy, 3/11 ready`; `mcp_health_check.sh` turun dari 7 menjadi **4 error / 10 warning**.
-- Propagasi request ID terverifikasi pada layanan berjalan: `GET /health/live` dengan `X-Request-ID: phase3-verify-<ts>-<port>` mengembalikan header identik di `:8017`, `:8018`, `:8019`, dan journal `mcp-office-server` mencatat `{"event":"http_request","request_id":"phase3-verify-...","server":"office","method":"GET","path":"/health/live","status_code":200,"duration_ms":0.6}`. `:8002` (core) tidak mengembalikan header tersebut karena masih kode lama.
-- `python3 scripts/ops/mcp_servers.py status` sesudah restart menandai `office/legal/ula` = `ready`, `core` = `n/a`; `health` JSON: `ready: 3`, `not_ready: []`, `readiness_unknown: [core]`.
+- `bash scripts/ops/restart_mcp_servers.sh office ula legal` → ketiganya **`OK (live 200, ready 200)`**. Setelah unit system `core` di-restart manual oleh pengguna (`sudo systemctl restart mcp-core-server.service`), `core` juga **`live 200, ready 200`**.
+- Status akhir: `python3 scripts/ops/mcp_servers.py status` → `4/11 healthy, 4/11 ready`; `mcp_health_check.sh` → **3 error / 10 warning** (semua error tersisa bersifat pra-Fase 3: SSE `:8000`, workspace hygiene, port registry).
+- Propagasi request ID terverifikasi pada **keempat** layanan berjalan: `GET /health/live` dengan `X-Request-ID: phase3-final-<ts>-<port>` mengembalikan header identik di `:8002`, `:8017`, `:8018`, `:8019`, dan journal mencatat event JSON, mis. `{"event":"http_request","request_id":"phase3-final-1795621551-8002","server":"core","method":"GET","path":"/health/live","status_code":200,"duration_ms":3.55}`.
+- `python3 scripts/ops/mcp_servers.py status` menandai `core/office/legal/ula` = `ready`; `health` JSON: `ready: 4`, `not_ready: []`, `readiness_unknown: []`.
 - Verifikasi in-process (tanpa menyentuh layanan): ke-11 modul `servers.*.main` diimpor dan tabel route-nya diperiksa — semuanya memuat `/health`, `/health/live`, dan `/health/ready`.
+
+## Temuan baru yang belum diperbaiki — mismatch bind vs profil local-first
+
+Ditemukan saat memverifikasi `core` pasca-restart, **tidak diubah** pada fase ini karena menyentuh unit deployment:
+
+- Unit `mcp-core-server.service` menjalankan uvicorn dengan `--host 0.0.0.0` dan **tidak** menyetel `MCP_BIND_HOST`, `MCP_API_TOKEN`, maupun `MCP_ALLOWED_HOSTS`. `install_http_hardening` membaca `MCP_BIND_HOST` dengan default `127.0.0.1`, sehingga menilai proses sebagai loopback dan mematikan proteksi non-loopback.
+- Bukti: `ss -ltnp` menunjukkan `0.0.0.0:8002`; `GET /tools` tanpa token → `200`; `POST /tools/call` tanpa token → `422` (mencapai handler, bukan `401`).
+- Opsi perbaikan (perlu keputusan/izin deployment baru, di luar Fase 3):
+  1. Ubah unit menjadi `--host 127.0.0.1` (paling sesuai profil local-first).
+  2. Atau set `MCP_BIND_HOST=0.0.0.0` **dan** `MCP_API_TOKEN` **dan** `MCP_ALLOWED_HOSTS` pada EnvironmentFile unit.
+  3. Atau tambahkan deteksi fail-closed di kode (uvicorn `--host` non-loopback tanpa `MCP_BIND_HOST`) — perubahan perilaku, butuh persetujuan tersendiri.
 
 ## Batas dan tindak lanjut
 
 - Tidak ada endpoint metrics atau dependency observability baru; tidak ada perubahan database, port, atau deployment.
 - Tidak ada pengujian dengan layanan downstream production; retry/fallback dan metadata idempotensi tetap diuji dengan test doubles.
-- **Belum terverifikasi**: readiness `core` dan readiness rantai penuh Orchestrator. Opsi langkah manusia:
-  1. `sudo systemctl restart mcp-core-server.service` (satu-satunya server dengan unit system-level), lalu ulangi `bash scripts/ops/restart_mcp_servers.sh --dry-run` untuk memastikan deteksi pengelola benar.
-  2. Hidupkan Decision (`:8009`) lalu Orchestrator (`:8010`); readiness Orchestrator memeriksa Decision sebagai satu-satunya dependensi keras dan harus `503` saat Decision mati.
-  3. Bila `SYS_DB_*`/`POSTGRES_*` tidak tersedia pada lingkungan lain, biarkan `SKIP` + warning tampil; jangan mengisi nilai karangan atau mengubah berkas rahasia.
+- **Belum terverifikasi**: readiness rantai penuh Orchestrator (dan readiness `core` yang berupa dependensi keras bila ada). Opsi langkah manusia:
+  1. Hidupkan Decision (`:8009`) lalu Orchestrator (`:8010`); readiness Orchestrator memeriksa Decision sebagai satu-satunya dependensi keras dan harus `503` saat Decision mati.
+  2. Bila `SYS_DB_*`/`POSTGRES_*` tidak tersedia pada lingkungan lain, biarkan `SKIP` + warning tampil; jangan mengisi nilai karangan atau mengubah berkas rahasia.
 - Tiga kegagalan non-Fase 3 (SSE `:8000`, workspace hygiene, port registry) memerlukan tugas tersendiri; tidak diperbaiki di sini agar perubahan tetap atomik.
+- Mismatch bind `core` (`0.0.0.0` tanpa `MCP_BIND_HOST`/token) memerlukan keputusan deployment terpisah; lihat bagian temuan di atas.
