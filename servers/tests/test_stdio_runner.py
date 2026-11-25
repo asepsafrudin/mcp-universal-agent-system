@@ -194,3 +194,38 @@ async def test_stdio_runner_returns_tool_failures_as_mcp_errors():
     assert result.root.isError is True
     assert "<REDACTED>" in error_text
     assert "abc123secret" not in error_text
+
+
+@pytest.mark.asyncio
+async def test_stdio_runner_redacts_unhandled_exception_from_response_and_log(caplog):
+    class ExplodingProbeTool(BaseTool):
+        @property
+        def tool_definition(self):
+            return ToolDefinition(
+                name="stdio_exception_probe",
+                description="Probe exception response",
+                parameters=[],
+                returns="string",
+            )
+
+        async def execute(self, payload: dict[str, Any]) -> ToolResult:
+            return ToolResult.success()
+
+        async def __call__(self, payload: dict[str, Any]) -> ToolResult:
+            raise RuntimeError("token=abc123secret")
+
+    ExplodingProbeTool.__module__ = "servers.core.tools.file_read"
+    tool_registry.register(ExplodingProbeTool())
+    core_server = create_stdio_server("core")
+    result = await core_server.request_handlers[CallToolRequest](
+        CallToolRequest(
+            method="tools/call",
+            params=CallToolRequestParams(name="stdio_exception_probe", arguments={}),
+        )
+    )
+
+    error_text = result.root.content[0].text
+    assert result.root.isError is True
+    assert "<REDACTED>" in error_text
+    assert "abc123secret" not in error_text
+    assert "abc123secret" not in caplog.text
