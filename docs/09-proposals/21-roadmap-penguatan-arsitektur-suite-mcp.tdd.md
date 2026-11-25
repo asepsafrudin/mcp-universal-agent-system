@@ -55,7 +55,8 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
 - `bash scripts/ops/restart_mcp_servers.sh office ula legal` → ketiganya **`OK (live 200, ready 200)`**. Setelah unit system `core` di-restart manual oleh pengguna (`sudo systemctl restart mcp-core-server.service`), `core` juga **`live 200, ready 200`**.
 - Setelah Decision (`:8009`) dan Orchestrator (`:8010`) dijalankan: `6/11 healthy, 6/11 ready`; `/health/ready` Orchestrator → `200 {"status":"ready","server":"orchestrator"}`.
 - **Perbaikan perataan kolom `status`**: padding dilakukan pada teks polos sebelum pewarnaan ANSI. Sebelumnya escape code ikut dihitung sehingga kolom menempel (`ready12/12`, `n/a-`); sesudahnya kolom `HEALTH`/`READY`/`TOOLS` konsisten pada TTY maupun non-TTY. Bukti RED: 2 tes baru gagal; GREEN: `8 passed` pada `test_ops_status_probe.py`, `128 passed` terarah.
-- Status akhir: `python3 scripts/ops/mcp_servers.py status` → `4/11 healthy, 4/11 ready`; `mcp_health_check.sh` → **3 error / 10 warning** (semua error tersisa bersifat pra-Fase 3: SSE `:8000`, workspace hygiene, port registry).
+- **Uji kegagalan dependensi keras pada layanan berjalan (bukti terakhir)**: `mcp_servers.py stop decision` → `GET :8010/health/ready` menghasilkan **`503 {"status":"not_ready","server":"orchestrator"}`**, sedangkan `/health/live` tetap `200`. Setelah `mcp_servers.py start decision`, readiness kembali `200 {"status":"ready","server":"orchestrator"}`. Ini membuktikan liveness ≠ readiness pada layanan nyata dan dependensi keras diambil dari manifest.
+- Status akhir: `python3 scripts/ops/mcp_servers.py status` → `6/11 healthy, 6/11 ready`; `mcp_health_check.sh` → **3 error / 8 warning** (semua error tersisa bersifat pra-Fase 3: SSE `:8000`, workspace hygiene, port registry).
 - Propagasi request ID terverifikasi pada **keempat** layanan berjalan: `GET /health/live` dengan `X-Request-ID: phase3-final-<ts>-<port>` mengembalikan header identik di `:8002`, `:8017`, `:8018`, `:8019`, dan journal mencatat event JSON, mis. `{"event":"http_request","request_id":"phase3-final-1795621551-8002","server":"core","method":"GET","path":"/health/live","status_code":200,"duration_ms":3.55}`.
 - `python3 scripts/ops/mcp_servers.py status` menandai `core/office/legal/ula` = `ready`; `health` JSON: `ready: 4`, `not_ready: []`, `readiness_unknown: []`.
 - Verifikasi in-process (tanpa menyentuh layanan): ke-11 modul `servers.*.main` diimpor dan tabel route-nya diperiksa — semuanya memuat `/health`, `/health/live`, dan `/health/ready`.
@@ -75,8 +76,7 @@ Ditemukan saat memverifikasi `core` pasca-restart, **tidak diubah** pada fase in
 
 - Tidak ada endpoint metrics atau dependency observability baru; tidak ada perubahan database, port, atau deployment.
 - Tidak ada pengujian dengan layanan downstream production; retry/fallback dan metadata idempotensi tetap diuji dengan test doubles.
-- **Belum terverifikasi**: readiness rantai penuh Orchestrator (dan readiness `core` yang berupa dependensi keras bila ada). Opsi langkah manusia:
-  1. Hidupkan Decision (`:8009`) lalu Orchestrator (`:8010`); readiness Orchestrator memeriksa Decision sebagai satu-satunya dependensi keras dan harus `503` saat Decision mati.
-  2. Bila `SYS_DB_*`/`POSTGRES_*` tidak tersedia pada lingkungan lain, biarkan `SKIP` + warning tampil; jangan mengisi nilai karangan atau mengubah berkas rahasia.
+- **Semua kriteria readiness Fase 3 sudah terverifikasi**, termasuk pembedaan liveness vs readiness saat dependensi keras mati (`503` dari Orchestrator ketika Decision dihentikan, kembali `200` setelah Decision hidup).
+- Catatan runtime yang tersisa (bukan cacat Fase 3): bila `SYS_DB_*`/`POSTGRES_*` tidak tersedia, biarkan `SKIP` + warning tampil; jangan mengisi nilai karangan atau mengubah berkas rahasia.
 - Tiga kegagalan non-Fase 3 (SSE `:8000`, workspace hygiene, port registry) memerlukan tugas tersendiri; tidak diperbaiki di sini agar perubahan tetap atomik.
 - Mismatch bind `core` (`0.0.0.0` tanpa `MCP_BIND_HOST`/token) memerlukan keputusan deployment terpisah; lihat bagian temuan di atas.

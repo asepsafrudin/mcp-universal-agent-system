@@ -1,7 +1,7 @@
 # Roadmap Penguatan Arsitektur Suite MCP untuk Pengembangan Full-Stack
 
 > **Tanggal:** 25 November 2026
-> **Status:** Fase 0–2 selesai; implementasi Fase 3 selesai dengan validasi runtime terbatas; Fase 4 belum dimulai
+> **Status:** Fase 0–3 selesai dan terverifikasi operasional (readiness liveness terbedakan pada 6/11 layanan yang hidup; sisa error bersifat pra-Fase 3); Fase 4 belum dimulai
 > **Ruang lingkup:** Suite MCP kanonik di `servers/`, kontrak antarlayanan, operasi, pengujian, dan pengalaman developer.
 > **Batas dokumen:** Ini adalah rencana kerja. Tidak mengubah kode, konfigurasi runtime, database, port, atau layanan.
 
@@ -175,7 +175,7 @@ Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beb
 - Setelah `bash scripts/ops/restart_mcp_servers.sh office ula legal` dan restart manual unit system `core` oleh pengguna: **keempat server hidup** (`core`, `office`, `ula`, `legal`) menjawab `live 200 + ready 200`. Setelah Decision (`:8009`) dan Orchestrator (`:8010`) dijalankan: **`6/11 healthy, 6/11 ready`** dan `mcp_health_check.sh` turun dari 7 menjadi **3 error/10 warning** (sisa error semuanya pra-Fase 3).
 - Kolom `READY` pada `mcp_servers.py status` diperbaiki: padding dihitung pada teks polos sebelum pewarnaan ANSI, sehingga `HEALTH`/`READY`/`TOOLS` tidak lagi menempel (`ready12/12`) baik pada TTY maupun non-TTY.
 - Propagasi request ID terverifikasi live pada keempat layanan: header `X-Request-ID: phase3-final-...` dikembalikan identik dan tercatat sebagai event JSON `{"event":"http_request","request_id":"phase3-final-...","server":"core",...}` pada journal unit.
-- Keterbatasan yang tersisa: readiness rantai penuh Orchestrator belum diuji karena Decision (`:8009`) dan Orchestrator (`:8010`) belum dijalankan. Tiga error lain (SSE `:8000`, workspace hygiene, audit port registry) bersifat pra-Fase 3 dan tidak diubah pada fase ini.
+- **Bukti kegagalan dependensi keras pada layanan berjalan:** dengan Decision dihentikan (`mcp_servers.py stop decision`), Orchestrator menjawab `503 {"status":"not_ready","server":"orchestrator"}` pada `/health/ready` sementara `/health/live` tetap `200`; setelah Decision dijalankan kembali, readiness kembali `200`. Status akhir `6/11 healthy, 6/11 ready`, `mcp_health_check.sh` `3 error/8 warning`.
 - **Temuan keamanan yang belum diperbaiki (di luar Fase 3):** unit `mcp-core-server.service` memakai `--host 0.0.0.0` tanpa menyetel `MCP_BIND_HOST`/`MCP_API_TOKEN`/`MCP_ALLOWED_HOSTS`, sehingga helper hardening menilai proses sebagai loopback. Bukti: `GET /tools` tanpa token → `200`, `POST /tools/call` tanpa token → `422` (mencapai handler). Perbaikan memerlukan keputusan deployment: bind ke `127.0.0.1`, atau set `MCP_BIND_HOST` + token + allowed hosts, atau tambahkan deteksi fail-closed di kode.
 
 
@@ -250,7 +250,7 @@ Fase 1, 2, dan 4 memerlukan baseline Fase 0, tetapi dapat dijadwalkan terpisah s
 - [ ] Fase 0 menghasilkan matriks operasi dan baseline yang disetujui.
 - [x] Kontrak tool dan isolasi registry memiliki tes lintas server pada runner stdio.
 - [x] Kebijakan HTTP dan transport konsisten serta terdokumentasi.
-- [x] Health dan log terstruktur dapat menelusuri kegagalan lintas-server; tidak ada endpoint metrics pada Fase 3. (Readiness pada layanan berjalan masih menunggu restart layanan; lihat catatan verifikasi operasional di Fase 3.)
+- [x] Health dan log terstruktur dapat menelusuri kegagalan lintas-server; tidak ada endpoint metrics pada Fase 3. (Terverifikasi operasional: `/health/live` vs `/health/ready` terbedakan, termasuk `503` Orchestrator saat Decision mati.)
 - [ ] Kepemilikan data, backup/restore, migrasi, dan rollback terdokumentasi dan teruji.
 - [ ] Gate developer menjalankan tes kontrak dan integrasi yang relevan.
 - [ ] Tidak ada perubahan kompatibilitas, database, port, atau deployment tanpa persetujuan dan verifikasi masing-masing.
