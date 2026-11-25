@@ -126,7 +126,8 @@ class TestExecution:
 
     def test_retry_then_success(self):
         results = [_fail(code="network_error"), _ok()]
-        with patch("servers.orchestrator.client.call_tool", side_effect=results):
+        with patch("servers.orchestrator.client.is_idempotent", return_value=True), \
+             patch("servers.orchestrator.client.call_tool", side_effect=results):
             result = executor.execute_step(
                 {"id": "s1", "server": "core", "tool": "list_dir",
                  "payload": {}, "fallback_chain": ["core"]}
@@ -141,7 +142,8 @@ class TestExecution:
                 return _fail(server="document", code="network_error")
             return _ok(result={"on": server})
 
-        with patch("servers.orchestrator.client.call_tool", side_effect=fake):
+        with patch("servers.orchestrator.client.is_idempotent", return_value=True), \
+             patch("servers.orchestrator.client.call_tool", side_effect=fake):
             result = executor.execute_step(
                 {"id": "s1", "server": "document", "tool": "ocr_extract_text",
                  "payload": {}, "fallback_chain": ["document", "core"]}
@@ -157,7 +159,8 @@ class TestExecution:
         def fail(*a, **k):
             return _fail(code="network_error")
 
-        with patch("servers.orchestrator.client.call_tool", side_effect=fail):
+        with patch("servers.orchestrator.client.is_idempotent", return_value=True), \
+             patch("servers.orchestrator.client.call_tool", side_effect=fail):
             result = executor.execute_step(
                 {"id": "s1", "server": "document", "tool": "ocr_extract_text",
                  "payload": {}, "fallback_chain": ["document", "core"]}
@@ -165,6 +168,43 @@ class TestExecution:
         assert result["ok"] is False
         # MAX_RETRIES attempts on primary + 1 fallback attempt, all recorded
         assert len(result["attempts"]) == config.MAX_RETRIES + 1
+
+    def test_non_idempotent_tool_is_not_retried_or_fallback(self):
+        calls = []
+
+        def fake(server, tool, payload):
+            calls.append(server)
+            return _fail(server=server, code="network_error")
+
+        with patch("servers.orchestrator.client.is_idempotent", return_value=False), \
+             patch("servers.orchestrator.client.call_tool", side_effect=fake):
+            result = executor.execute_step(
+                {"id": "s1", "server": "memory", "tool": "memory_save",
+                 "payload": {}, "fallback_chain": ["memory", "core"]}
+            )
+
+        assert result["ok"] is False
+        assert calls == ["memory"]
+        assert result["attempts"][0]["error_code"] == "network_error"
+
+    def test_fallback_requires_idempotent_tool_definition(self):
+        calls = []
+
+        def fake(server, tool, payload):
+            calls.append(server)
+            return _fail(server=server, code="network_error")
+
+        with patch(
+            "servers.orchestrator.client.is_idempotent",
+            side_effect=[True, False],
+        ), patch("servers.orchestrator.client.call_tool", side_effect=fake):
+            result = executor.execute_step(
+                {"id": "s1", "server": "memory", "tool": "list_dir",
+                 "payload": {}, "fallback_chain": ["memory", "core"]}
+            )
+
+        assert result["ok"] is False
+        assert calls == ["memory"] * config.MAX_RETRIES
 
     def test_stop_on_failure_aborts_remaining_steps(self):
         results = [_fail(), _ok()]
