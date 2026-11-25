@@ -11,6 +11,7 @@ deterministic stubs. What they guard is the *behaviour contract*:
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from unittest.mock import patch
 
@@ -248,6 +249,68 @@ def test_idempotency_metadata_request_propagates_request_id(monkeypatch):
     assert orchestrator_client.is_idempotent("core", "list_dir") is True
     assert request["url"].endswith("/tools/list_dir")
     assert request["headers"] == {"X-Request-ID": "trace-456"}
+
+
+def test_idempotency_metadata_failure_fails_closed(monkeypatch):
+    from servers.orchestrator import client as orchestrator_client
+
+    def fail_get(*args, **kwargs):
+        raise RuntimeError("downstream unavailable")
+
+    monkeypatch.setattr(orchestrator_client.httpx, "get", fail_get)
+
+    assert orchestrator_client.is_idempotent("core", "list_dir") is False
+
+
+def test_tool_call_propagates_request_id(monkeypatch):
+    from servers.orchestrator import client as orchestrator_client
+
+    request = {}
+
+    class Response:
+        status_code = 200
+
+        def json(self):
+            return {"success": True, "data": {"items": []}}
+
+    def fake_post(url, **kwargs):
+        request["url"] = url
+        request.update(kwargs)
+        return Response()
+
+    monkeypatch.setattr(orchestrator_client, "get_request_id", lambda: "trace-789")
+    monkeypatch.setattr(orchestrator_client.httpx, "post", fake_post)
+
+    result = orchestrator_client.call_tool("core", "list_dir", {})
+
+    assert result["ok"] is True
+    assert request["headers"] == {"X-Request-ID": "trace-789"}
+
+
+def test_readiness_probes_only_the_hard_dependency(monkeypatch):
+    from servers.orchestrator import client as orchestrator_client
+    from servers.orchestrator.main import _hard_dependency_ready
+
+    probes = []
+
+    def fake_health(server):
+        probes.append(server)
+        return {"reachable": True}
+
+    monkeypatch.setattr(orchestrator_client, "health", fake_health)
+
+    assert _hard_dependency_ready() is True
+    assert probes == [config.PLANNING_DEPENDENCY]
+
+
+def test_planning_dependency_matches_manifest():
+    manifest_path = ORCH_DIR.parents[1] / "config" / "modular-servers.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    orchestrator = next(
+        server for server in manifest["servers"] if server["id"] == "orchestrator"
+    )
+
+    assert orchestrator["depends_on"] == [config.PLANNING_DEPENDENCY]
 
 
 # --------------------------------------------------------------------------- #

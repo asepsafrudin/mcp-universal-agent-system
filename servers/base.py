@@ -44,6 +44,7 @@ class ToolDefinition:
     parameters: List[ToolParameter]
     returns: str
     examples: List[str] = field(default_factory=list)
+    idempotent: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -51,7 +52,8 @@ class ToolDefinition:
             "description": self.description,
             "parameters": [p.to_dict() for p in self.parameters],
             "returns": self.returns,
-            "examples": self.examples
+            "examples": self.examples,
+            "idempotent": self.idempotent,
         }
 
 
@@ -136,18 +138,39 @@ class BaseTool(ABC):
 
     async def __call__(self, payload: Dict[str, Any]) -> ToolResult:
         """Allow direct invocation."""
+        import time
+
+        started = time.perf_counter()
         self._execution_count += 1
         try:
             result = await self.execute(payload)
             if not result.success:
                 self._error_count += 1
-            return result
         except Exception as e:
             self._error_count += 1
             from servers.security_primitives import scrub_sensitive_data
 
             logger.exception("Tool %s exception", self.name)
-            return ToolResult.failure(scrub_sensitive_data(str(e))[:2000], "TOOL_EXCEPTION")
+            result = ToolResult.failure(
+                scrub_sensitive_data(str(e))[:2000],
+                "TOOL_EXCEPTION",
+            )
+
+        from servers.security_primitives import (
+            current_request_id,
+            emit_observability_event,
+        )
+
+        emit_observability_event(
+            "tool_execution",
+            request_id=current_request_id(),
+            tool=self.name,
+            idempotent=self.tool_definition.idempotent,
+            success=result.success,
+            error_code=result.error_code,
+            duration_ms=round((time.perf_counter() - started) * 1000, 2),
+        )
+        return result
 
     def get_stats(self) -> Dict[str, Any]:
         """Get tool execution statistics."""

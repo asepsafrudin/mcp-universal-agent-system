@@ -18,6 +18,10 @@ import time
 from typing import Any, Dict, List, Optional
 
 from servers.orchestrator import client, config
+from servers.security_primitives import (
+    current_request_id,
+    emit_observability_event,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -97,64 +101,110 @@ def execute_step(step: Dict[str, Any]) -> Dict[str, Any]:
 
     attempts: List[Dict[str, Any]] = []
     started = time.perf_counter()
+    final_success = False
+    final_error_code: Optional[str] = None
 
-    # 1) primary server, with retries
-    for attempt in range(1, config.MAX_RETRIES + 1):
-        result = client.call_tool(server, tool, payload)
-        attempts.append({
-            "server": server, "tool": tool, "attempt": attempt,
-            "ok": result.get("ok"),
-            "error_code": result.get("error_code"),
-            "error": result.get("error"),
-        })
-        if result.get("ok"):
-            return {
-                "step_id": step.get("id"),
-                "ok": True,
-                "server": server,
-                "tool": tool,
-                "data": result.get("data"),
-                "used_fallback": False,
-                "attempts": attempts,
-                "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
-            }
-        # A tool-not-found or validation error will not fix itself on retry
-        if result.get("error_code") in ("TOOL_NOT_FOUND", "MISSING_PARAMETERS", "UNKNOWN_TOOL"):
-            break
+    try:
+        primary_idempotent = client.is_idempotent(server, tool)
 
-    # 2) fallback servers from the decision layer's chain
-    for fallback in chain:
-        if fallback == server:
-            continue
-        result = client.call_tool(fallback, tool, payload)
-        attempts.append({
-            "server": fallback, "tool": tool, "attempt": "fallback",
-            "ok": result.get("ok"),
-            "error_code": result.get("error_code"),
-            "error": result.get("error"),
-        })
-        if result.get("ok"):
-            return {
-                "step_id": step.get("id"),
-                "ok": True,
-                "server": fallback,
-                "tool": tool,
-                "data": result.get("data"),
-                "used_fallback": True,
-                "attempts": attempts,
-                "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
-            }
+        # 1) Retry the primary only when its tool definition guarantees idempotency.
+        max_attempts = config.MAX_RETRIES if primary_idempotent else 1
+        for attempt in range(1, max_attempts + 1):
+            attempt_started = time.perf_counter()
+            result = client.call_tool(server, tool, payload)
+            attempts.append({
+                "server": server, "tool": tool, "attempt": attempt,
+                "ok": result.get("ok"),
+                "error_code": result.get("error_code"),
+                "error": result.get("error"),
+            })
+            emit_observability_event(
+                "tool_attempt",
+                request_id=current_request_id(),
+                server=server,
+                tool=tool,
+                attempt=attempt,
+                success=bool(result.get("ok")),
+                error_code=result.get("error_code"),
+                duration_ms=round((time.perf_counter() - attempt_started) * 1000, 2),
+            )
+            if result.get("ok"):
+                final_success = True
+                return {
+                    "step_id": step.get("id"),
+                    "ok": True,
+                    "server": server,
+                    "tool": tool,
+                    "data": result.get("data"),
+                    "used_fallback": False,
+                    "attempts": attempts,
+                    "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
+                }
+            if result.get("error_code") in (
+                "TOOL_NOT_FOUND",
+                "MISSING_PARAMETERS",
+                "UNKNOWN_TOOL",
+            ):
+                break
 
-    return {
-        "step_id": step.get("id"),
-        "ok": False,
-        "server": server,
-        "tool": tool,
-        "error": "all attempts failed (primary + fallback chain)",
-        "error_code": "EXECUTION_FAILED",
-        "attempts": attempts,
-        "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
-    }
+        # 2) Fallback is allowed only when both definitions explicitly permit replay.
+        if primary_idempotent:
+            for fallback in chain:
+                if fallback == server or not client.is_idempotent(fallback, tool):
+                    continue
+                attempt_started = time.perf_counter()
+                result = client.call_tool(fallback, tool, payload)
+                attempts.append({
+                    "server": fallback, "tool": tool, "attempt": "fallback",
+                    "ok": result.get("ok"),
+                    "error_code": result.get("error_code"),
+                    "error": result.get("error"),
+                })
+                emit_observability_event(
+                    "tool_attempt",
+                    request_id=current_request_id(),
+                    server=fallback,
+                    tool=tool,
+                    attempt="fallback",
+                    success=bool(result.get("ok")),
+                    error_code=result.get("error_code"),
+                    duration_ms=round((time.perf_counter() - attempt_started) * 1000, 2),
+                )
+                if result.get("ok"):
+                    final_success = True
+                    return {
+                        "step_id": step.get("id"),
+                        "ok": True,
+                        "server": fallback,
+                        "tool": tool,
+                        "data": result.get("data"),
+                        "used_fallback": True,
+                        "attempts": attempts,
+                        "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
+                    }
+
+        final_error_code = "EXECUTION_FAILED"
+        return {
+            "step_id": step.get("id"),
+            "ok": False,
+            "server": server,
+            "tool": tool,
+            "error": "all attempts failed (primary + fallback chain)",
+            "error_code": final_error_code,
+            "attempts": attempts,
+            "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
+        }
+    finally:
+        emit_observability_event(
+            "tool_execution",
+            request_id=current_request_id(),
+            server=server,
+            tool=tool,
+            success=final_success,
+            error_code=final_error_code,
+            attempt_count=len(attempts),
+            duration_ms=round((time.perf_counter() - started) * 1000, 2),
+        )
 
 
 def execute_steps(steps: List[Dict[str, Any]], stop_on_failure: bool = True) -> Dict[str, Any]:

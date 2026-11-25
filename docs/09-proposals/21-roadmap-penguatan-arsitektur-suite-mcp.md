@@ -1,7 +1,7 @@
 # Roadmap Penguatan Arsitektur Suite MCP untuk Pengembangan Full-Stack
 
 > **Tanggal:** 25 November 2026
-> **Status:** Fase 0–2 selesai; Fase 3 berikutnya
+> **Status:** Fase 0–2 selesai; implementasi Fase 3 selesai dengan validasi runtime terbatas; Fase 4 belum dimulai
 > **Ruang lingkup:** Suite MCP kanonik di `servers/`, kontrak antarlayanan, operasi, pengujian, dan pengalaman developer.
 > **Batas dokumen:** Ini adalah rencana kerja. Tidak mengubah kode, konfigurasi runtime, database, port, atau layanan.
 
@@ -140,11 +140,25 @@ Fase berikutnya dimulai setelah keluaran fase sebelumnya ditinjau. Kriteria sele
 - Bedakan liveness dari readiness; readiness memeriksa dependensi yang benar-benar diperlukan oleh server tersebut.
 - Catat latensi, error, timeout, retry, dan status degradasi pada tingkat tool/server.
 - Tetapkan timeout dan retry per jenis operasi; operasi tulis perlu perilaku retry/idempotensi yang jelas.
+- Retry dan fallback hanya boleh memutar ulang tool yang secara eksplisit menandai metadata `idempotent: true`; metadata yang hilang atau gagal dibaca berarti tidak boleh retry/fallback.
+- Gunakan log JSON terstruktur tanpa menambah endpoint metrics atau dependensi observabilitas baru.
 
 **Kriteria selesai**
 - Satu pemanggilan orchestrator dapat ditelusuri sepanjang server yang terlibat tanpa mencatat secret.
 - Health check membedakan proses hidup dari layanan siap menerima operasi.
 - Uji kegagalan dependensi, timeout, retry, serta respons parsial menghasilkan status yang eksplisit.
+
+**Keputusan pengguna dan hasil implementasi Fase 3**
+
+- Request ID dari `X-Request-ID` divalidasi (maksimum 128 karakter); ID tidak valid diganti UUID. ID yang sama muncul di header respons, event log, dan header downstream.
+- Middleware bersama mencatat event JSON untuk request HTTP dan pemanggilan tool, termasuk status/hasil dan durasi. Payload maupun isi error tidak dimasukkan ke event observabilitas.
+- Semua entrypoint HTTP menyediakan `/health/live` dan `/health/ready`. Readiness Orchestrator hanya memeriksa Decision, satu-satunya dependensi keras yang tercantum untuknya pada manifest; server lain tanpa dependensi keras dinyatakan siap jika proses hidup.
+- Metadata tool menambahkan `idempotent` dengan default `false`. `list_dir` dan `read_file` menandai operasi baca aman; retry/fallback membutuhkan metadata eksplisit pada server primer dan server fallback.
+- Endpoint metrics dan dependensi baru tidak ditambahkan.
+- Bukti RED awal: 19 tes observabilitas, readiness, korelasi request ID, dan retry-safe gagal sebelum implementasi; checkpoint tes `5701184`.
+- Bukti GREEN: `make test` menghasilkan `376 passed`; `make lint` lulus. Tes terarah untuk Fase 3 menghasilkan `116 passed`.
+- Pemeriksaan operasional `python3 scripts/ops/mcp_servers.py status` melaporkan 4/11 server hidup. `bash scripts/ops/mcp_health_check.sh` terhenti karena `SYS_DB_USER` tidak tersedia pada lingkungan; endpoint readiness pada layanan yang sedang hidup belum diverifikasi secara operasional.
+- Rincian perilaku, perintah, batas verifikasi, dan matriks tes ada di [bukti TDD Fase 3](./21-roadmap-penguatan-arsitektur-suite-mcp.tdd.md).
 
 ### Fase 4 — Kepemilikan dan siklus hidup data
 
@@ -215,7 +229,7 @@ Fase 1, 2, dan 4 memerlukan baseline Fase 0, tetapi dapat dijadwalkan terpisah s
 - [ ] Fase 0 menghasilkan matriks operasi dan baseline yang disetujui.
 - [x] Kontrak tool dan isolasi registry memiliki tes lintas server pada runner stdio.
 - [x] Kebijakan HTTP dan transport konsisten serta terdokumentasi.
-- [ ] Health, log, dan metrik dapat menelusuri kegagalan lintas-server.
+- [x] Health dan log terstruktur dapat menelusuri kegagalan lintas-server; tidak ada endpoint metrics pada Fase 3.
 - [ ] Kepemilikan data, backup/restore, migrasi, dan rollback terdokumentasi dan teruji.
 - [ ] Gate developer menjalankan tes kontrak dan integrasi yang relevan.
 - [ ] Tidak ada perubahan kompatibilitas, database, port, atau deployment tanpa persetujuan dan verifikasi masing-masing.

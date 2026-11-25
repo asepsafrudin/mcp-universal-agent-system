@@ -35,6 +35,14 @@ def test_tool_definitions_default_to_non_idempotent():
     assert definition.to_dict()["idempotent"] is False
 
 
+def test_read_only_file_tools_declare_idempotency():
+    from servers.core.tools.file_list import ListDirTool
+    from servers.core.tools.file_read import ReadFileTool
+
+    assert ListDirTool().tool_definition.to_dict()["idempotent"] is True
+    assert ReadFileTool().tool_definition.to_dict()["idempotent"] is True
+
+
 def _client(readiness_check=None):
     app = FastAPI()
     tool = SuccessfulProbeTool()

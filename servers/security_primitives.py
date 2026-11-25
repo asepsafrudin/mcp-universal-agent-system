@@ -9,13 +9,16 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import json
 import os
 import re
 import signal
 import time
+import uuid
+from contextvars import ContextVar
 from enum import Enum
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any, Callable, Iterable, Sequence
 
 WORKSPACE_ROOT = Path(os.environ.get("MCP_WORKSPACE_ROOT", "/home/aseps/MCP")).resolve()
 
@@ -25,7 +28,9 @@ _SYSTEM_PREFIXES = tuple(
 _TMP_ROOT = Path("/tmp")
 _SECRET_SUFFIXES = {".pem", ".key", ".p12", ".pfx"}
 _ENV_NAME_RE = re.compile(r"^\.env($|\.)")
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _CACHE_DIR_NAMES = {"__pycache__", ".pytest_cache", ".cache", "tmp", ".ruff_cache", ".mypy_cache"}
+_REQUEST_ID_CONTEXT: ContextVar[str | None] = ContextVar("mcp_request_id", default=None)
 
 
 class AccessMode(str, Enum):
@@ -120,6 +125,22 @@ _TOKEN_PATTERNS = [
     re.compile(r"AKIA[0-9A-Z]{16}"),
 ]
 REDACTED = "<REDACTED>"
+
+
+def current_request_id() -> str | None:
+    """Return the request ID active in this async context, if any."""
+    return _REQUEST_ID_CONTEXT.get()
+
+
+def emit_observability_event(event: str, **fields: Any) -> None:
+    """Write a JSON event without logging request payloads or error contents."""
+    import logging
+
+    record = {"event": event, **fields}
+    logging.getLogger("mcp.observability").info(
+        "%s",
+        json.dumps(record, ensure_ascii=False, separators=(",", ":"), default=str),
+    )
 
 
 def _scrub_str(text: str, extra_values: Sequence[str]) -> str:
@@ -375,12 +396,14 @@ def install_http_hardening(
     token_env: str = "MCP_API_TOKEN",
     cors_origins_env: str = "MCP_CORS_ORIGINS",
     default_cors_origins: Sequence[str] = (),
+    readiness_check: Callable[[], bool] | None = None,
 ) -> None:
-    """Pasang profil HTTP local-first dengan host, CORS, dan bearer token eksplisit.
+    """Pasang profil HTTP local-first dan endpoint observabilitas standar.
 
     Bind loopback mempertahankan token opsional untuk endpoint MCP. Bind non-loopback
     mewajibkan token dan MCP_ALLOWED_HOSTS eksplisit, lalu melindungi semua route
-    selain health check dan CORS preflight.
+    selain health probe dan CORS preflight. Readiness checker hanya mewakili
+    dependensi keras yang dideklarasikan server.
     """
     import hmac
     import logging
@@ -415,29 +438,73 @@ def install_http_hardening(
             token_env,
         )
 
+    def _live() -> dict[str, str]:
+        return {"status": "ok", "server": server_id}
+
+    def _ready():
+        if readiness_check is None or readiness_check():
+            return {"status": "ready", "server": server_id}
+        return JSONResponse({"status": "not_ready", "server": server_id}, status_code=503)
+
+    app.add_api_route("/health/live", _live, methods=["GET"])
+    app.add_api_route("/health/ready", _ready, methods=["GET"])
+
     @app.middleware("http")
     async def _require_token(request, call_next):  # noqa: ANN001
-        protected = (
-            not is_loopback
-            and request.method != "OPTIONS"
-            and request.url.path != "/health"
-        ) or (
-            token
-            and request.method == "POST"
-            and request.url.path in _PROTECTED_POST_PATHS
-        )
-        if protected:
-            supplied = request.headers.get("authorization", "")
-            expected = f"Bearer {token}"
-            if not hmac.compare_digest(supplied.encode(), expected.encode()):
-                return JSONResponse({"error": "UNAUTHORIZED"}, status_code=401)
-        return await call_next(request)
+        request_id = request.headers.get("x-request-id", "").strip()
+        if not _REQUEST_ID_RE.fullmatch(request_id):
+            request_id = str(uuid.uuid4())
+        context_token = _REQUEST_ID_CONTEXT.set(request_id)
+        started = time.perf_counter()
+        status_code = 500
+        try:
+            is_health_probe = request.url.path in {
+                "/health",
+                "/health/live",
+                "/health/ready",
+            }
+            protected = (
+                not is_loopback and request.method != "OPTIONS" and not is_health_probe
+            ) or (
+                token
+                and request.method == "POST"
+                and request.url.path in _PROTECTED_POST_PATHS
+            )
+            if protected:
+                supplied = request.headers.get("authorization", "")
+                expected = f"Bearer {token}"
+                if not hmac.compare_digest(supplied.encode(), expected.encode()):
+                    response = JSONResponse({"error": "UNAUTHORIZED"}, status_code=401)
+                else:
+                    response = await call_next(request)
+            else:
+                response = await call_next(request)
+            status_code = response.status_code
+            response.headers["X-Request-ID"] = request_id
+            return response
+        finally:
+            emit_observability_event(
+                "http_request",
+                request_id=request_id,
+                server=server_id,
+                method=request.method,
+                path=request.url.path,
+                status_code=status_code,
+                duration_ms=round((time.perf_counter() - started) * 1000, 2),
+            )
+            _REQUEST_ID_CONTEXT.reset(context_token)
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "Accept", "X-Requested-With"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Accept",
+            "X-Requested-With",
+            "X-Request-ID",
+        ],
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)

@@ -55,7 +55,8 @@ class ListDirTool(BaseTool):
                     default=""
                 )
             ],
-            returns="Dict with directories, files, and total_items"
+            returns="Dict with directories, files, and total_items",
+            idempotent=True,
         )
     
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:

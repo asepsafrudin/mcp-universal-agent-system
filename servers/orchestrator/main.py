@@ -17,7 +17,7 @@ from typing import Any, Dict, Optional
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from servers.orchestrator import config, executor
+from servers.orchestrator import client, config, executor
 from servers.base import tool_registry, discover_tools
 from servers.security_primitives import install_http_hardening
 
@@ -72,6 +72,11 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down Orchestrator Server...")
 
 
+def _hard_dependency_ready() -> bool:
+    """Check only the Decision dependency required for orchestrator planning."""
+    return bool(client.health(config.PLANNING_DEPENDENCY).get("reachable"))
+
+
 app = FastAPI(
     title="MCP Orchestrator Server",
     description="Multi-server task execution with planning, retry and fallback",
@@ -79,7 +84,11 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-install_http_hardening(app, server_id="orchestrator")
+install_http_hardening(
+    app,
+    server_id="orchestrator",
+    readiness_check=_hard_dependency_ready,
+)
 
 
 class ToolCallRequest(BaseModel):

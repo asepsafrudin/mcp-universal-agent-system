@@ -9,12 +9,27 @@ from __future__ import annotations
 
 import logging
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote
 
 import httpx
 
 from servers.orchestrator import config
+from servers.security_primitives import (
+    current_request_id,
+    emit_observability_event,
+)
 
 logger = logging.getLogger(__name__)
+
+
+def get_request_id() -> str | None:
+    """Return the request ID active in the incoming HTTP context."""
+    return current_request_id()
+
+
+def _request_headers() -> Dict[str, str]:
+    request_id = get_request_id()
+    return {"X-Request-ID": request_id} if request_id else {}
 
 
 class ServerUnreachable(RuntimeError):
@@ -32,7 +47,11 @@ def health(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:
     """Probe a server's /health endpoint."""
     timeout = timeout or config.PROBE_TIMEOUT
     try:
-        resp = httpx.get(f"{_url(server)}/health", timeout=timeout)
+        resp = httpx.get(
+            f"{_url(server)}/health",
+            headers=_request_headers(),
+            timeout=timeout,
+        )
         resp.raise_for_status()
         data = resp.json()
         return {
@@ -60,11 +79,49 @@ def list_tools(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:
     """Fetch a server's tool definitions."""
     timeout = timeout or config.CALL_TIMEOUT
     try:
-        resp = httpx.get(f"{_url(server)}/tools", timeout=timeout)
+        resp = httpx.get(
+            f"{_url(server)}/tools",
+            headers=_request_headers(),
+            timeout=timeout,
+        )
         resp.raise_for_status()
         return {"server": server, "tools": resp.json().get("tools", [])}
     except Exception as exc:  # noqa: BLE001
         return {"server": server, "error": str(exc), "tools": []}
+
+
+def is_idempotent(server: str, tool: str, timeout: Optional[float] = None) -> bool:
+        """Read tool retry metadata; missing or invalid metadata always fails closed."""
+        timeout = timeout or config.CALL_TIMEOUT
+        try:
+            response = httpx.get(
+                f"{_url(server)}/tools/{quote(tool, safe='')}",
+                headers=_request_headers(),
+                timeout=timeout,
+            )
+            response.raise_for_status()
+            definition = response.json()
+            idempotent = isinstance(definition, dict) and definition.get("idempotent") is True
+        except Exception:  # noqa: BLE001
+            emit_observability_event(
+                "tool_metadata_lookup",
+                request_id=get_request_id(),
+                server=server,
+                tool=tool,
+                outcome="unavailable",
+                idempotent=False,
+            )
+            return False
+
+        emit_observability_event(
+            "tool_metadata_lookup",
+            request_id=get_request_id(),
+            server=server,
+            tool=tool,
+            outcome="available",
+            idempotent=idempotent,
+        )
+        return idempotent
 
 
 def call_tool(
@@ -93,6 +150,7 @@ def call_tool(
         resp = httpx.post(
             url,
             json={"tool": tool, "payload": payload or {}},
+            headers=_request_headers(),
             timeout=timeout,
         )
     except Exception as exc:  # noqa: BLE001

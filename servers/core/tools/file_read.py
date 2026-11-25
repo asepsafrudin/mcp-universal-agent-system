@@ -60,7 +60,8 @@ class ReadFileTool(BaseTool):
                     required=True
                 )
             ],
-            returns="Dict with content, path, and size"
+            returns="Dict with content, path, and size",
+            idempotent=True,
         )
     
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
