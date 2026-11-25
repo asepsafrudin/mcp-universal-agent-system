@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T00:03:33+07:00",
+  "last_updated": "2026-11-26T00:50:27+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -205,6 +205,30 @@
       "title": "TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)",
       "file": "tasks/01_active/TASK-302-otomatisasi-integrasi-sikerja-kemendagri.md",
       "progress": "Task diinisiasi: Audit lingkungan lokal Groq, persiapan tab November 2026, dan perancangan Zero-Input Logbook Srikandi"
+    },
+    {
+      "id": "TASK-318",
+      "title": "TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`",
+      "file": "tasks/01_active/TASK-318-perbaikan-backup-postgresql.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-319",
+      "title": "TASK-319: Guard Namespace `default` pada Skills Server",
+      "file": "tasks/01_active/TASK-319-guard-namespace-default-skills.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-320",
+      "title": "TASK-320: Migrasi Namespace Legacy dan `default` pada `memory_v2`",
+      "file": "tasks/01_active/TASK-320-migrasi-namespace-memory-v2.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-321",
+      "title": "TASK-321: Konsolidasi Indeks Dokumen dan Arsip `graph_memory.db`",
+      "file": "tasks/01_active/TASK-321-konsolidasi-indeks-dokumen-graph-memory.md",
+      "progress": ""
     }
   ],
   "backlog_tasks": [
@@ -1558,6 +1582,12 @@
       "id": "TASK-316",
       "title": "TASK-316: Rekonsiliasi Audit Port Registry (Konflik & Port Tak Terdaftar)",
       "file": "tasks/02_completed/TASK-316-rekonsiliasi-port-registry.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-317",
+      "title": "TASK-317: Fase 4 — Kepemilikan dan Siklus Hidup Data (Inti)",
+      "file": "tasks/02_completed/TASK-317-fase4-kepemilikan-siklus-hidup-data.md",
       "progress": ""
     }
   ],
