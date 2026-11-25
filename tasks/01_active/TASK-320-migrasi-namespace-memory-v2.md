@@ -1,51 +1,52 @@
 # TASK-320: Migrasi Namespace Legacy dan `default` pada `memory_v2`
 
 **Dibuat:** 2026-11-26
-**Status:** WAITING_APPROVAL — DML pada data produksi (dilarang dieksekusi tanpa persetujuan)
+**Status:** PARTIAL 2026-11-26 — A4-1 (`default` 7 baris -> `puu:dokumen:verifikator`) SELESAI & terverifikasi; A4-2 (47 namespace legacy) menunggu peta keputusan pemilik data
 **Priority:** MEDIUM
-**Assignee:** TBD
-**Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` §5 & §9 (A4)
+**Assignee:** Cline (A4-1) + pemilik data (A4-2)
+**Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` Sec.5 & Sec.9 (A4)
 
 ---
 
-## 1. Masalah (bukti audit, read-only)
+## 1. Masalah awal (bukti audit, read-only)
 
-`scripts/ops/audit_data_ownership.py` melaporkan pada `storage/admin_data/memory_v2.db`:
-
-| Temuan | Nilai |
+| Temuan | Nilai awal |
 |---|---|
 | `FORBIDDEN_NAMESPACE` | `default` = **7 baris** |
-| `LEGACY_NAMESPACE` | **46 namespace** di luar konvensi `puu:*`/`shared_*` |
+| `LEGACY_NAMESPACE` | **47 namespace** di luar konvensi (499 baris, termasuk `default`) |
 
-Contoh namespace legacy: `mcp_unified` (28), `antigravity_brain` (112), `bot:satria:memory` (90),
-`korespondensi` (75), `antigravity` (30), `dashtu_supd_ii` (27), `mcp-unified` (14), dst.
-Namespace yang sudah patuh: `puu:korespondensi:koordinator` (111), `puu:regulasi:pencari` (77),
-`puu:naskah:penyusun` (19), `shared_tech` (12), `shared_legal` (13).
+## 2. A4-1 - SELESAI (7 baris `default`)
 
-## 2. Langkah (wajib berurutan)
+Alat: `scripts/maintenance/migrate_memory_namespace.py` (dry-run default, `--apply`, `--rollback`),
+diuji `servers/tests/test_memory_namespace_migration.py` (**11 tes**).
 
-1. **Snapshot dulu:** `sqlite_snapshot.py --storage memory_v2` (titik balik + manifest).
-2. **Inventaris + peta keputusan:** tabel `namespace_lama → namespace_baru` yang disetujui manusia.
-   `default` (7 baris) tidak boleh dibiarkan tanpa pemilik — harus dipetakan ke `puu:*`/`shared_*`.
-3. **Dry-run (SELECT saja):**
-   ```sql
-   SELECT namespace, COUNT(*) FROM memories GROUP BY namespace ORDER BY 2 DESC;
-   SELECT id, substr(content,1,60) FROM memories WHERE namespace = 'default';
-   ```
-4. **Eksekusi bertransaksi** dengan cadangan baris ke tabel audit (`memory_namespace_migration`),
-   bukan `UPDATE` langsung tanpa jejak.
-5. **Validasi pascamigrasi:** jumlah total baris sebelum = sesudah; `PRAGMA integrity_check` = ok;
-   `memory_fts` konsisten (`namespace` pada FTS ikut diperbarui bila ditulis ulang).
-6. **Rollback:** pulihkan dari snapshot, atau `UPDATE` balik dari tabel audit.
+- [x] Snapshot titik balik: `memory_v2_20261125T185950Z.db.gz` (`integrity: ok`).
+- [x] Dry-run: `eligible=7`, `fts_rows=7` (konsisten), `target_existing=3`, `total=736`.
+- [x] `--apply`: 7 baris dipindah pada **`memories` dan `memory_fts`** dalam satu transaksi; 7 baris jejak di `memory_namespace_migration`.
+- [x] Validasi: `memories.default=0`, `memory_fts.default=0`, target `10`, total `736->736`, `integrity_check=ok`.
+- [x] Bukti fungsional: `list_memories(namespace="puu:dokumen:verifikator")` = 10; `default` ditolak modul.
+- [x] Audit ulang: **4 -> 3 ERROR** (`FORBIDDEN_NAMESPACE` hilang).
 
-## 3. Kriteria Selesai
+**Rollback (satu perintah, belum dijalankan pada produksi):**
 
-- [ ] Tidak ada baris pada namespace `default`.
-- [ ] Setiap namespace berada pada `puu:*` atau `shared_*` (atau daftar pengecualian tertulis).
-- [ ] Jumlah baris total identik sebelum/sesudah; `integrity_check` = ok.
-- [ ] Audit ulang: `FORBIDDEN_NAMESPACE` hilang, `LEGACY_NAMESPACE` turun ke 0 (atau pengecualian terdokumentasi).
+```bash
+.venv/bin/python scripts/maintenance/migrate_memory_namespace.py \
+    --rollback --task-id TASK-320 --to puu:dokumen:verifikator
+```
 
-## 4. Larangan
+## 3. A4-2 - MENUNGGU PETA (47 namespace legacy / 492 baris sisa)
+
+| Grup | Namespace | Baris | Usulan |
+|---|---|---|---|
+| Infrastruktur | `mcp*`, `modular*`, `antigravity*`, `openhands*`, `cline-rules`, `agent_conversations`, `langgraph*`, `documentai`, `DocTR_Project`, `index-metadata-*` | 18 ns / 226 | `shared_tech` |
+| Korespondensi | `korespondensi`, `korespondensi-server`, `korespondensi_server` | 3 ns / 81 | `puu:korespondensi:koordinator` |
+| Domain | `bot:satria:memory` (90), `dashtu_supd_ii` (27), `uu23_lampiran_evaluasi` (9), `evaluasi_uu23` (5), `setditjen_bangda` (5), `sip_dades_bakeuda` (5), dll | 25 ns / 185 | **butuh keputusan pemilik** |
+
+Keputusan A4-2 sengaja tidak diambil agen: penetapan `puu:{domain}:{agent}` adalah keputusan
+kepemilikan data. Alat migrasi siap dieksekusi bertahap per grup (satu `--apply` per pasangan
+namespace, audit + rollback sama).
+
+## 4. Larangan yang tetap berlaku
 
 - Tidak ada `DELETE` baris; hanya `UPDATE` namespace yang dipetakan.
-- Tidak ada eksekusi tanpa snapshot terverifikasi dan persetujuan tertulis.
+- Tidak ada eksekusi tanpa snapshot segar dan tanpa jejak audit.

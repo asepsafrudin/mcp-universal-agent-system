@@ -127,6 +127,18 @@ Google API terblokir kuota/kredensial, tetapi mesin ini memiliki remote `rclone`
 | Gate tetap lulus | `make gate` exit 0 |
 | Error audit turun | **8 → 4** (`TRACKED_IN_GIT` = 0) |
 
+### A4-1 — namespace `default` dimigrasikan (TASK-320)
+
+| Perilaku | Bukti RED | Bukti GREEN |
+|---|---|---|
+| Migrasi punya dry-run yang tidak menulis | 11 tes gagal sebelum modul ada | `servers/tests/test_memory_namespace_migration.py` → **11 passed** |
+| `memories` dan `memory_fts` diperbarui bersama | idem | `test_apply_memindahkan_memories_dan_fts` |
+| Jejak audit per baris | idem | `test_apply_mencatat_audit_per_baris` |
+| Rollback presisi | idem | `test_rollback_mengembalikan_namespace_dan_fts` |
+| Namespace tujuan tidak sah ditolak | idem | `test_target_terlarang_tidak_boleh_dijadikan_tujuan`, parameterisasi pasangan tidak sah |
+
+**Eksekusi produksi (disetujui, lingkup A4-1):** dry-run `eligible=7`, `fts_rows=7`, total 736; `--apply` → `moved=7`, `fts_moved=7`, `remaining_source=0`, `target_after=10`, total `736→736`, `integrity=ok`, audit 7 baris. Verifikasi independen: `memories.default=0`, `memory_fts.default=0`, `list_memories("puu:dokumen:verifikator")=10`, `default` ditolak modul. **Audit 4 → 3 ERROR**.
+
 
 **Penghalang tersisa:** menulis ke folder lama `2026` milik `puu.bangda@gmail.com` (OAuth `invalid_grant`, SA tanpa kuota, Supabase `Invalid Compact JWS`) dan `CREATEDB` untuk restore penuh `:5433`. Salinan lokal + remote `gdrive:MCP-Backups/postgres` + snapshot SQLite harian adalah titik pemulihan yang sah dan sudah diuji.
 
