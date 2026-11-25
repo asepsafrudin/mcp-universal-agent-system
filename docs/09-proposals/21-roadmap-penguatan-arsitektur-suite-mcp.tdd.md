@@ -49,22 +49,20 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
 
 ## Verifikasi operasional (hasil aktual)
 
-- `bash scripts/ops/mcp_health_check.sh` — **berjalan sampai selesai** (sebelumnya berhenti fatal). Exit `1` dengan `7 error / 10 warning`:
-  - Loader resmi memuat 8 variabel; tidak ada nilai kredensial tercetak.
-  - PostgreSQL 5432 dan 5433 menerima koneksi; database `mcp` dan `mcp_knowledge` terhubung; Redis merespons; LTM/pgvector `HEALTHY`.
-  - `4/11` server menjawab `/health` (core, office, ula, legal) tetapi **semuanya 404 pada `/health/live` dan `/health/ready`**, karena proses berjalan dimuat sebelum commit `3a985c2`.
-  - `7/11` server tidak berjalan (profil on-demand) — dilaporkan sebagai warning, bukan kegagalan.
-  - Error lain yang bersifat pra-Fase 3 dan tidak diubah: SSE `:8000` mati, Workspace Hygiene gagal (7 symlink `infrastructure/systemd/*` rusak + `CLAIMED_BY_AGENT.md` stale), audit Port Registry melaporkan konflik.
-- `python3 scripts/ops/mcp_servers.py status` — `4/11 healthy, 0/11 ready`; empat server hidup ditandai `READY = n/a` (endpoint readiness belum tersedia pada proses lama).
-- `python3 scripts/ops/mcp_servers.py health` — JSON memuat `ready: 0`, `not_ready: []`, `readiness_unknown: [core, office, legal, ula]`, `tool_mismatches: []`.
-- Verifikasi in-process (tanpa menyentuh layanan): ke-11 modul `servers.*.main` diimpor dan tabel route-nya diperiksa — semuanya memuat `/health`, `/health/live`, dan `/health/ready`. Ini membuktikan **kode**, bukan layanan yang sedang berjalan.
+- `bash scripts/ops/mcp_health_check.sh` — **berjalan sampai selesai** (sebelumnya berhenti fatal). Loader resmi memuat 8 variabel tanpa mencetak nilai; PostgreSQL 5432/5433 menerima koneksi; database `mcp` dan `mcp_knowledge` terhubung; Redis merespons; LTM/pgvector `HEALTHY`.
+- Sebelum restart, `4/11` server menjawab `/health` (core, office, ula, legal) tetapi **semua 404** pada `/health/live` dan `/health/ready` karena proses berjalan dimuat sebelum commit `3a985c2`.
+- `scripts/ops/restart_mcp_servers.sh` (baru) memilih jalur restart sesuai pengelola: pidfile → `mcp_servers.py restart`; unit `systemd --user` → `systemctl --user restart`; unit system → dilaporkan manual (butuh `sudo`, dilarang di workspace). `mcp_servers.py restart` tidak dipakai untuk proses systemd tanpa pidfile karena menolak dengan "port already in use".
+- `bash scripts/ops/restart_mcp_servers.sh office ula legal` → ketiganya **`OK (live 200, ready 200)`**; `status` menjadi `4/11 healthy, 3/11 ready`; `mcp_health_check.sh` turun dari 7 menjadi **4 error / 10 warning**.
+- Propagasi request ID terverifikasi pada layanan berjalan: `GET /health/live` dengan `X-Request-ID: phase3-verify-<ts>-<port>` mengembalikan header identik di `:8017`, `:8018`, `:8019`, dan journal `mcp-office-server` mencatat `{"event":"http_request","request_id":"phase3-verify-...","server":"office","method":"GET","path":"/health/live","status_code":200,"duration_ms":0.6}`. `:8002` (core) tidak mengembalikan header tersebut karena masih kode lama.
+- `python3 scripts/ops/mcp_servers.py status` sesudah restart menandai `office/legal/ula` = `ready`, `core` = `n/a`; `health` JSON: `ready: 3`, `not_ready: []`, `readiness_unknown: [core]`.
+- Verifikasi in-process (tanpa menyentuh layanan): ke-11 modul `servers.*.main` diimpor dan tabel route-nya diperiksa — semuanya memuat `/health`, `/health/live`, dan `/health/ready`.
 
 ## Batas dan tindak lanjut
 
 - Tidak ada endpoint metrics atau dependency observability baru; tidak ada perubahan database, port, atau deployment.
-- Tidak ada pengujian dengan layanan downstream production; propagasi request ID dan retry diuji dengan test doubles.
-- **Belum terverifikasi secara operasional**: readiness pada layanan berjalan. Penyebab: proses yang hidup dijalankan sebelum commit `3a985c2` (HTTP 404 pada `/health/ready`). Opsi langkah manusia:
-  1. Restart server modular (mis. `python3 scripts/ops/mcp_servers.py restart core office ula legal` atau unit systemd terkait) lalu ulangi `bash scripts/ops/mcp_health_check.sh`.
-  2. Untuk readiness Orchestrator, hidupkan Decision (`:8009`) lalu Orchestrator (`:8010`), karena Decision adalah satu-satunya dependensi keras pada manifest.
+- Tidak ada pengujian dengan layanan downstream production; retry/fallback dan metadata idempotensi tetap diuji dengan test doubles.
+- **Belum terverifikasi**: readiness `core` dan readiness rantai penuh Orchestrator. Opsi langkah manusia:
+  1. `sudo systemctl restart mcp-core-server.service` (satu-satunya server dengan unit system-level), lalu ulangi `bash scripts/ops/restart_mcp_servers.sh --dry-run` untuk memastikan deteksi pengelola benar.
+  2. Hidupkan Decision (`:8009`) lalu Orchestrator (`:8010`); readiness Orchestrator memeriksa Decision sebagai satu-satunya dependensi keras dan harus `503` saat Decision mati.
   3. Bila `SYS_DB_*`/`POSTGRES_*` tidak tersedia pada lingkungan lain, biarkan `SKIP` + warning tampil; jangan mengisi nilai karangan atau mengubah berkas rahasia.
 - Tiga kegagalan non-Fase 3 (SSE `:8000`, workspace hygiene, port registry) memerlukan tugas tersendiri; tidak diperbaiki di sini agar perubahan tetap atomik.
