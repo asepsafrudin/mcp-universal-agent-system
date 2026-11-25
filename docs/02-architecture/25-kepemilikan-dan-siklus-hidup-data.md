@@ -414,7 +414,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `make lint` | `All checks passed!` — exit 0 |
 | `make gate` | `Gate OK: lint + tests + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i passed` — exit 0 |
 
-| `make test` | `454 passed, 1 xfailed` — exit 0 (baseline sebelum fase: 391 passed) |
+| `make test` | `460 passed, 1 xfailed` — exit 0 (baseline sebelum fase: 391 passed) |
 | `python -m pytest servers/tests/test_data_ownership_audit.py -q` | `23 passed` |
 | `python -m pytest servers/tests/test_sqlite_snapshot.py -q` | `13 passed` |
 | `python -m pytest servers/tests/test_namespace_isolation.py -q` | `5 passed, 1 xfailed` |
@@ -426,7 +426,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `backup_mcp_knowledge.py --skip-upload --keep 30` | `ok=true`; `knowledge` 49,3 MB + `app` 12,8 MB tersimpan lokal |
 | `backup_mcp_knowledge.py --verify-restore … app …` | `ok=true`, `mcp_restore_test` berisi 24 tabel (sama dengan sumber), lalu dihapus |
 | `backup_mcp_knowledge.py --inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
-| `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `22 passed` |
+| `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `28 passed` |
 | `audit_data_ownership.py` (setelah target PostgreSQL tercakup) | 14 storage; **14 ERROR** (turun dari 15), 14 WARN, 1 INFO |
 
 **Catatan kejujuran status:** gerbang `--strict` memang gagal hari ini. Itu bukan cacat implementasi Fase 4, melainkan representasi temuan yang belum boleh diperbaiki tanpa persetujuan (A1–A5). Setelah langkah tersebut disetujui dan dieksekusi, jumlah ERROR diharapkan turun ke 0 secara bertahap; setiap penurunan harus dibuktikan dengan audit ulang, bukan klaim.

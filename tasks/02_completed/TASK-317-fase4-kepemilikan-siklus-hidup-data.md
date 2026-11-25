@@ -29,7 +29,7 @@
 - [x] Tes TDD: 22 + 13 + 6 tes baru (RED lebih dulu untuk audit).
 - [x] Pemisahan data runtime/uji/artefak/konfigurasi terdokumentasi.
 - [x] Snapshot operasional 7 storage SQLite (18 MB, `integrity: ok`).
-- [x] `make lint` exit 0; `make gate` exit 0; `make test` 454 passed + 1 xfailed.
+- [x] `make lint` exit 0; `make gate` exit 0; `make test` 460 passed + 1 xfailed.
 - [x] Tidak ada migrasi data, DDL/DML produksi, `sudo`, port/cron/dependensi baru.
 
 ## 3. Temuan yang Didelegasikan
