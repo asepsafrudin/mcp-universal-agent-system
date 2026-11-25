@@ -21,8 +21,8 @@ NAMESPACE_MAP: Dict[str, str] = {
     "pencari":              "puu:regulasi:pencari",
     "search_regulation":    "puu:regulasi:pencari",       # alias
     "pencari_regulasi":     "puu:regulasi:pencari",       # alias
-    "satria":               "bot:satria:memory",          # Satria Cognitive Assistant
-    "satria_bot":           "bot:satria:memory",          # alias
+    "satria":               "puu:satria:memory",           # Satria Cognitive Assistant
+    "satria_bot":           "puu:satria:memory",           # alias
     "satria_regulasi":      "puu:regulasi:pencari",       # alias regulasi search
 
     # ── Domain Dokumen ───────────────────────────────────────────────────────

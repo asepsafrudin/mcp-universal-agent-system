@@ -34,12 +34,12 @@ def _is_safe_workspace_path(path_str: str) -> bool:
 # 1. SKILLS TOOL
 # =============================================================================
 @tool
-def recall_skill(query: str, namespace: str = "default") -> str:
+def recall_skill(query: str, namespace: str = "workspace_agent_skills") -> str:
     """Mencari pola koding, boilerplate, atau pedoman skill dari registry skills server.
 
     Args:
         query: Kata kunci atau topik skill yang dicari (misal: 'fastapi boilerplate', 'react setup').
-        namespace: Namespace proyek (default: 'default').
+        namespace: Namespace registry skill (default: 'workspace_agent_skills').
     """
     try:
         from servers.skills.tools.database import recall_skills
@@ -59,12 +59,12 @@ def recall_skill(query: str, namespace: str = "default") -> str:
 # 2. KNOWLEDGE & MEMORY TOOLS
 # =============================================================================
 @tool
-def search_knowledge(query: str, namespace: str = "default") -> str:
+def search_knowledge(query: str, namespace: str = "shared_tech") -> str:
     """Mencari dokumentasi arsitektur, standar proyek, dan pedoman teknis di Knowledge Base.
 
     Args:
         query: Pertanyaan atau istilah pencarian teknis.
-        namespace: Namespace RAG yang ditargetkan (default: 'default').
+        namespace: Namespace RAG yang ditargetkan (default: 'shared_tech').
     """
     try:
         import psycopg
@@ -78,8 +78,9 @@ def search_knowledge(query: str, namespace: str = "default") -> str:
         with psycopg.connect(**db_params, autocommit=True) as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT content FROM knowledge_documents WHERE content ILIKE %s LIMIT 3;",
-                    (f"%{query}%",)
+                    "SELECT content FROM knowledge_documents "
+                    "WHERE content ILIKE %s AND namespace = %s LIMIT 3;",
+                    (f"%{query}%", namespace),
                 )
                 rows = cur.fetchall()
                 if rows:
@@ -90,12 +91,12 @@ def search_knowledge(query: str, namespace: str = "default") -> str:
 
 
 @tool
-def recall_memory(query: str, namespace: str = "antigravity") -> str:
+def recall_memory(query: str, namespace: str = "shared_tech") -> str:
     """Mengingat pengalaman atau catatan masa lalu dari Long Term Memory (LTM).
 
     Args:
         query: Istilah pencarian pengalaman atau kesalahan masa lalu.
-        namespace: Namespace memori (default: 'antigravity').
+        namespace: Namespace memori (default: 'shared_tech').
     """
     try:
         import psycopg
@@ -109,8 +110,10 @@ def recall_memory(query: str, namespace: str = "antigravity") -> str:
         with psycopg.connect(**db_params, autocommit=True) as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT content FROM memories WHERE content ILIKE %s ORDER BY created_at DESC LIMIT 3;",
-                    (f"%{query}%",)
+                    "SELECT content FROM memories "
+                    "WHERE content ILIKE %s AND namespace = %s "
+                    "ORDER BY created_at DESC LIMIT 3;",
+                    (f"%{query}%", namespace),
                 )
                 rows = cur.fetchall()
                 if rows:
@@ -121,12 +124,12 @@ def recall_memory(query: str, namespace: str = "antigravity") -> str:
 
 
 @tool
-def store_memory(content: str, namespace: str = "antigravity") -> str:
+def store_memory(content: str, namespace: str = "shared_tech") -> str:
     """Menyimpan pengalaman baru, catatan sukses, atau lesson learned ke Long Term Memory (LTM).
 
     Args:
         content: Rangkuman pembelajaran atau catatan arsitektur penting.
-        namespace: Namespace memori (default: 'antigravity').
+        namespace: Namespace memori (default: 'shared_tech').
     """
     try:
         import psycopg
