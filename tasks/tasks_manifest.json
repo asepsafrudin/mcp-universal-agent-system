@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T02:15:40+07:00",
+  "last_updated": "2026-11-26T02:22:57+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1606,6 +1606,12 @@
       "id": "TASK-324",
       "title": "TASK-324: Selaraskan Penulis/Baca Namespace dan Default Path Storage",
       "file": "tasks/02_completed/TASK-324-selaraskan-namespace-dan-default-path.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-325",
+      "title": "TASK-325: Fase 5 — Matriks Tes Kontrak 11 Server × Transport",
+      "file": "tasks/02_completed/TASK-325-fase5-matriks-kontrak.md",
       "progress": ""
     }
   ],
