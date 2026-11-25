@@ -187,6 +187,22 @@ def test_audit_tidak_membuat_berkas_samping_wal(tmp_path):
     assert samping_sesudah == samping_sebelum
 
 
+def test_namespace_ghs_diakui_sebagai_konvensi(tmp_path):
+    """`ghs:*` adalah domain komunitas terisolasi pada registry namespace kanonik."""
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+    _make_sqlite(
+        root / "storage" / "data" / "mem.db",
+        ["ghs:komunitas:hasanah", "shared_tech"],
+    )
+
+    report = audit.evaluate(
+        root, environ={}, registry=(_record(audit),), tracked=lambda _p: False
+    )
+
+    assert "LEGACY_NAMESPACE" not in _codes(report)
+
+
 def test_storage_runtime_tanpa_cakupan_backup_adalah_error(tmp_path):
     audit = _load_audit()
     root = _make_root(tmp_path)

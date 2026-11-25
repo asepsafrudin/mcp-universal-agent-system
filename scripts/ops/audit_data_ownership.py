@@ -52,7 +52,9 @@ REPORT_DIR_REL = "storage/reports"
 
 SEVERITY_ORDER = {"ERROR": 0, "WARN": 1, "INFO": 2}
 FORBIDDEN_NAMESPACES = frozenset({"default"})
-NAMESPACE_ALLOWED_PREFIXES = ("puu:", "shared_")
+# `ghs:` = domain komunitas terisolasi (registry kanonik
+# services/ai-orchestrator/memory/namespace_map.py: ghs:komunitas:hasanah).
+NAMESPACE_ALLOWED_PREFIXES = ("puu:", "shared_", "ghs:")
 ALLOWED_KINDS = frozenset({"runtime", "artifact", "legacy", "config", "test"})
 ALLOWED_ENGINES = frozenset({"sqlite", "postgres", "files"})
 ALLOWED_COVERAGE = frozenset({"automated", "procedure", "none"})
