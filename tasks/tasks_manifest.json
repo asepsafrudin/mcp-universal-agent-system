@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-16T11:38:49+07:00",
+  "last_updated": "2026-11-25T23:01:00+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -205,6 +205,24 @@
       "title": "TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)",
       "file": "tasks/01_active/TASK-302-otomatisasi-integrasi-sikerja-kemendagri.md",
       "progress": "Task diinisiasi: Audit lingkungan lokal Groq, persiapan tab November 2026, dan perancangan Zero-Input Logbook Srikandi"
+    },
+    {
+      "id": "TASK-314",
+      "title": "TASK-314: Pulihkan atau Pensiunkan Legacy MCP Server SSE `:8000`",
+      "file": "tasks/01_active/TASK-314-legacy-mcp-sse-8000.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-315",
+      "title": "TASK-315: Bersihkan Broken Symlink `infrastructure/systemd/*` dan Klaim Task Stale",
+      "file": "tasks/01_active/TASK-315-bersihkan-symlink-systemd-dan-klaim-stale.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-316",
+      "title": "TASK-316: Rekonsiliasi Audit Port Registry (Konflik & Port Tak Terdaftar)",
+      "file": "tasks/01_active/TASK-316-rekonsiliasi-port-registry.md",
+      "progress": ""
     }
   ],
   "backlog_tasks": [
