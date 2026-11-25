@@ -52,5 +52,6 @@ sudo systemctl enable --now whatsapp-briefing.timer
 ```bash
 find infrastructure/systemd -maxdepth 1 -type l ! -exec test -e {} \; -print   # harus kosong
 python3 scripts/workspace_hygiene_audit.py                                      # exit 0
-grep -rl 'mcp-unified' /etc/systemd/system/*.service                            # hanya mcp-unified.service
+# hanya direktif (bukan komentar) yang menunjuk unit legacy:
+grep -rnE '^[[:space:]]*(Wants|After|Requires)=.*mcp-unified' /etc/systemd/system/*.service
 ```

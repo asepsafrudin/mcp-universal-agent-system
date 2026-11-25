@@ -188,7 +188,7 @@ Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beb
 | Verifikasi operasional | `mcp_health_check.sh` **exit 0** (`✅ SEMUA CHECK LULUS`, 7 warning opsional); `mcp_servers.py status` **6/11 healthy, 6/11 ready**; `request_id` terekam di journal; `503 not_ready` Orchestrator saat Decision dimatikan lalu `200` setelah dihidupkan |
 | Keputusan yang dipertahankan | Log JSON tanpa endpoint metrics/dependensi baru (diverifikasi: tidak ada `/metrics`, prometheus, opentelemetry, statsd); readiness hanya dependensi keras manifest; retry hanya tool `idempotent: true` |
 | Batas | Tidak ada perubahan database/port/deployment dari agen; langkah `sudo` (restart unit, edit unit, disable timer) dijalankan manusia dan terverifikasi |
-| Residual (di luar Fase 3, tidak memblokir) | 3 unit terpasang inactive masih menyebut path/unit legacy (`whatsapp-briefing`, `mcp-telegram-bot`, `extractor-scheduler`); status `failed` historis `mcp-reembed.service` dapat dibersihkan dengan `reset-failed` |
+| Residual (di luar Fase 3, tidak memblokir) | **Tidak ada lagi.** Pembersihan unit terpasang selesai 25 Nov 2026: `whatsapp-briefing.service` identik dengan repo, `mcp-telegram-bot.service` & `extractor-scheduler.service` diarsipkan ke `storage/archive/systemd/`, `mcp-reembed.service` memakai `PYTHONPATH=/home/aseps/MCP` (timer `disabled`). Tidak ada direktif unit lain yang menunjuk `mcp-unified`. |
 
 ### Fase 4 — Kepemilikan dan siklus hidup data
 

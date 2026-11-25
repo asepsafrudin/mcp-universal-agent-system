@@ -47,16 +47,16 @@ Tugas ini menutup ambiguitas tersebut: **pulihkan** layanan bila masih ada konsu
 - [x] 314-E: **Manusia** menjalankan `sudo systemctl stop/disable mcp-unified.service` + menghapus `Wants=mcp-unified` pada unit terpasang.
 - [x] 314-F: Verifikasi penutupan — `mcp-unified` `inactive`/`disabled`/`NRestarts=0`; `korespondensi-server` `Wants=` kosong, `After=….mount basic.target system.slice network.target sysinit.target`, tetap `active`.
 
-**Sisa pembersihan unit terpasang (opsional, butuh `sudo`):**
+**Pembersihan unit terpasang — SELESAI (25 November 2026):**
 
-| Unit (`/etc/systemd/system/`) | Kondisi | Tindakan |
-|---|---|---|
-| `whatsapp-briefing.service` | inactive/disabled; masih `Wants`/`After`/`PYTHONPATH` monolit | repo sudah diperbaiki → `sudo cp /home/aseps/MCP/infrastructure/systemd/whatsapp-briefing.service /etc/systemd/system/` |
-| `mcp-reembed.service` + `.timer` | ✅ **selesai** — timer `disabled`/`inactive`, tidak ada jadwal berikutnya (`list-timers` bersih). Job memang mustahil sukses karena fungsinya sudah tidak ada | (opsional) `sudo systemctl reset-failed mcp-reembed.service` untuk membersihkan status `failed` historis |
-| `mcp-telegram-bot.service` | inactive/disabled; seluruh `ExecStart`/`WorkingDirectory` menunjuk kode monolit yang dihapus | arsipkan/hapus berkas unit + `sudo systemctl daemon-reload` |
-| `extractor-scheduler.service` | inactive/disabled; `PYTHONPATH=/home/aseps/MCP/mcp-unified/...` (path tidak ada) | perbaiki/arsipkan unit |
+| Unit (`/etc/systemd/system/`) | Kondisi akhir |
+|---|---|
+| `whatsapp-briefing.service` | ✅ disalin dari repo; `diff` terhadap sumber = **IDENTIK** (tanpa `Wants`/`After`/`PYTHONPATH` monolit) |
+| `mcp-telegram-bot.service` | ✅ diarsipkan ke `storage/archive/systemd/`; `systemctl cat` → *No files found* (fungsi Telegram kini via tool `mcp-bridge-server`) |
+| `extractor-scheduler.service` | ✅ diarsipkan ke `storage/archive/systemd/`; `systemctl cat` → *No files found* (skrip & path target memang tidak ada) |
+| `mcp-reembed.service` + `.timer` | ✅ unit disalin dari repo; `PYTHONPATH=/home/aseps/MCP`; timer `disabled`/`inactive`; status `failed` historis dibersihkan (`inactive`) |
+| Verifikasi direktif | `grep -rnE '^(Wants|After|Requires)=.*mcp-unified' /etc/systemd/system/*.service` → tidak ada hasil; sisa kata `mcp-unified` hanya pada komentar dokumentasi dan pada `mcp-unified.service` itu sendiri |
 
-`sudo systemctl daemon-reload` setelah perubahan berkas unit.
 
 
 ## Dependensi
