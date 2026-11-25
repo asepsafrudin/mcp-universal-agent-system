@@ -19,6 +19,10 @@ _DEFAULTS: Dict[str, str] = {
     "document": "http://127.0.0.1:8007",
     "bridge": "http://127.0.0.1:8008",
     "decision": "http://127.0.0.1:8009",
+    "orchestrator": "http://127.0.0.1:8010",
+    "office": "http://127.0.0.1:8017",
+    "ula": "http://127.0.0.1:8018",
+    "legal": "http://127.0.0.1:8019",
 }
 
 # The orchestrator depends on the decision server for routing. It is a hard

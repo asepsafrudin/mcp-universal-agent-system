@@ -59,3 +59,18 @@ def test_dokumen_tidak_menyatakan_port_8000_masih_aktif():
     assert entri, "port 8000 hilang dari registry"
     # Skema registry memakai boolean `deprecated`, bukan string status.
     assert entri[0].get("deprecated") is True, entri[0]
+
+def test_registry_url_orchestrator_mencakup_semua_server_manifest():
+    """`servers/orchestrator/config._DEFAULTS` harus mencerminkan manifest (port sama).
+
+    Drift di sini membuat orchestrator menganggap server resmi sebagai
+    "server_not_configured" sehingga routing lintas-server gagal tanpa error jelas.
+    """
+    from servers.orchestrator import config
+
+    harapan = {spec["id"]: f"http://127.0.0.1:{spec['port']}" for spec in _servers()}
+    selisih = {
+        k: (v, config._DEFAULTS.get(k)) for k, v in harapan.items() if config._DEFAULTS.get(k) != v
+    }
+
+    assert not selisih, f"drift URL orchestrator vs manifest: {selisih}"
