@@ -1,8 +1,12 @@
 """
 Unit dan Integration Test untuk Universal MCP Stdio Runner (servers/stdio_runner.py).
 """
+from typing import Any
+
+from mcp.types import CallToolRequest, CallToolRequestParams, ListToolsRequest
 import pytest
 from servers.stdio_runner import tool_to_mcp_schema, create_stdio_server
+from servers.base import BaseTool, ToolDefinition, ToolResult
 from servers.base import tool_registry, discover_tools
 
 
@@ -10,6 +14,7 @@ from servers.base import tool_registry, discover_tools
 def isolate_tool_registry():
     """Mengisolasi state tool_registry agar test stdio runner tidak bocor ke test suite lain."""
     saved_tools = dict(tool_registry._tools)
+    tool_registry.clear()
     yield
     tool_registry._tools.clear()
     tool_registry._tools.update(saved_tools)
@@ -76,3 +81,65 @@ async def test_stdio_runner_tool_listing():
     await server._tool_manager.list_tools() if hasattr(server, "_tool_manager") else []
     # Server memiliki registered handlers
     assert server.name == "mcp-memory-server"
+
+
+@pytest.mark.asyncio
+async def test_stdio_runner_lists_only_tools_owned_by_each_server():
+    from servers.core.main import TOOL_MODULES as CORE_MODULES
+    from servers.memory.main import TOOL_MODULES as MEMORY_MODULES
+
+    await discover_tools(CORE_MODULES)
+    await discover_tools(MEMORY_MODULES)
+
+    core_server = create_stdio_server("core")
+    memory_server = create_stdio_server("memory")
+    core_result = await core_server.request_handlers[ListToolsRequest](
+        ListToolsRequest(method="tools/list")
+    )
+    memory_result = await memory_server.request_handlers[ListToolsRequest](
+        ListToolsRequest(method="tools/list")
+    )
+
+    core_names = {tool.name for tool in core_result.root.tools}
+    memory_names = {tool.name for tool in memory_result.root.tools}
+    assert len(core_names) == 12
+    assert len(memory_names) == 12
+    assert core_names.isdisjoint(memory_names)
+
+
+@pytest.mark.asyncio
+async def test_stdio_runner_rejects_call_to_tool_owned_by_another_server():
+    from servers.core.main import TOOL_MODULES as CORE_MODULES
+    from servers.memory.main import TOOL_MODULES as MEMORY_MODULES
+
+    called = False
+
+    class ForeignProbeTool(BaseTool):
+        @property
+        def tool_definition(self):
+            return ToolDefinition(
+                name="memory_scope_probe",
+                description="Probe registry scope",
+                parameters=[],
+                returns="string",
+            )
+
+        async def execute(self, payload: dict[str, Any]) -> ToolResult:
+            nonlocal called
+            called = True
+            return ToolResult.success("executed")
+
+    ForeignProbeTool.__module__ = MEMORY_MODULES[0]
+
+    await discover_tools(CORE_MODULES)
+    tool_registry.register(ForeignProbeTool())
+    core_server = create_stdio_server("core")
+    result = await core_server.request_handlers[CallToolRequest](
+        CallToolRequest(
+            method="tools/call",
+            params=CallToolRequestParams(name="memory_scope_probe", arguments={}),
+        )
+    )
+
+    assert called is False
+    assert "not found" in result.root.content[0].text.lower()
