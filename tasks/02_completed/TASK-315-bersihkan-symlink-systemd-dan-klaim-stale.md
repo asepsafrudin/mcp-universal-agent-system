@@ -1,9 +1,9 @@
 # TASK-315: Bersihkan Broken Symlink `infrastructure/systemd/*` dan Klaim Task Stale
 
 **Dibuat:** 2026-11-25  
-**Status:** BACKLOG  
+**Status:** COMPLETED  
 **Priority:** MEDIUM  
-**Assignee:** TBD
+**Assignee:** Cline
 
 ---
 
@@ -20,19 +20,20 @@ Bukti aktual (25 Nov 2026):
 
 ## Acceptance Criteria
 
-- [ ] Setiap symlink diklasifikasikan: **perbaiki target** (unit ada di lokasi lain) atau **hapus** (unit sudah dipensiunkan), dengan alasan tertulis per item.
-- [ ] Tidak ada unit systemd aktif yang bergantung pada symlink yang dihapus (`systemctl list-unit-files | grep <unit>` diperiksa).
-- [ ] `python3 scripts/workspace_hygiene_audit.py` keluar dengan kode `0`.
-- [ ] `CLAIMED_BY_AGENT.md` diperbarui ke kondisi nyata atau diarsipkan sesuai prosedur tugas.
-- [ ] `bash scripts/ops/mcp_health_check.sh` tidak lagi menampilkan `Workspace Hygiene - FAILED`.
-- [ ] Tidak ada `sudo`, tidak ada perubahan layanan berjalan.
+- [x] Setiap symlink diklasifikasikan: 7 berkas adalah **broken link** ke `deployments/systemd/*` yang tidak pernah ada di submodule (riwayat `git -C deployments log -- systemd` kosong) → dihapus, bukan dipulihkan.
+- [x] Tidak ada unit aktif bergantung pada symlink repo: `/etc/systemd/system/{mcp-supervisor,mcp-docs-agent}.{service,timer}` adalah **berkas nyata**, bukan symlink ke repo (`readlink -f` = dirinya sendiri).
+- [x] `python3 scripts/workspace_hygiene_audit.py` keluar `0` (`✅ WORKSPACE HYGIENE: OK`).
+- [x] `CLAIMED_BY_AGENT.md` diubah ke `✅ RELEASED (ditutup)` dengan timestamp 2026-11-25 23:20 dan rujukan ke TASK-315.
+- [x] `bash scripts/ops/mcp_health_check.sh` tidak lagi menampilkan `Workspace Hygiene - FAILED` (hasil akhir `✅ SEMUA CHECK LULUS`).
+- [x] Tidak ada `sudo` dan tidak ada perubahan layanan berjalan.
+- [x] `infrastructure/systemd/README.md` dibuat: menjelaskan aturan unit sumber, larangan symlink ke `deployments/`, dan daftar unit yang dikelola langsung di systemd.
 
 ## Subtasks
 
-- [ ] 315-A: Telusuri asal symlink (`git log -p infrastructure/systemd`, `deployments/` submodule).
-- [ ] 315-B: Pulihkan target atau hapus symlink per item + catat alasan.
-- [ ] 315-C: Perbarui/arsipkan `CLAIMED_BY_AGENT.md`.
-- [ ] 315-D: Jalankan audit dan health check sebagai bukti penutupan.
+- [x] 315-A: Telusuri asal symlink (`git -C deployments`, riwayat `systemd/` kosong; target tidak pernah ada).
+- [x] 315-B: Hapus 7 symlink rusak (`git rm`) + catat alasan di `infrastructure/systemd/README.md`.
+- [x] 315-C: `CLAIMED_BY_AGENT.md` diubah ke `RELEASED` (bukan dihapus, agar jejak klaim tetap ada).
+- [x] 315-D: Audit hygiene dan health check dijalankan sebagai bukti penutupan (`exit 0`).
 
 ## Dependensi
 
@@ -57,3 +58,4 @@ Bukti aktual (25 Nov 2026):
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-11-25 | BACKLOG | Cline | Task dibuat dari audit hygiene |
+| 2026-11-25 | COMPLETED | Cline | 7 symlink rusak dihapus, README infrastruktur dibuat, klaim di-RELEASE; `workspace_hygiene_audit.py` exit 0; health check `✅ SEMUA CHECK LULUS` |
