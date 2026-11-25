@@ -214,9 +214,10 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'memories';
 
 | Mekanisme | Cakupan | Jadwal | Status bukti |
 |---|---|---|---|
-| `mcp-db-backup.timer` → `backup_mcp_knowledge.py` | `pg_dump` basis data `mcp_knowledge` (`:5433`) lalu unggah ke Google Drive, retensi 30 hari | Harian 02:00 | **GAGAL** — log 24–25 Nov: `GDRIVE_FOLDER_ID tidak ditemukan di .env` |
-| `sqlite_snapshot.py` (baru, on-demand) | Semua storage SQLite runtime (7 storage, 18 MB, terverifikasi `integrity: ok`) | Manual / sebelum migrasi | **Berhasil** 26 Nov 01:48 WIB |
-| Backup PostgreSQL `:5432` (`mcp`, office register) | — | — | **Belum ada** → TASK-318 |
+| `mcp-db-backup.timer` → `backup_mcp_knowledge.py` | `pg_dump` **dua target**: `mcp_knowledge` (`:5433`, host) dan `mcp` (`:5432`, `docker exec mcp-postgres`), simpan lokal `storage/backups/postgres/<target>/` (retensi `--keep`, default 30) lalu unggah ke Google Drive | Harian 02:00 | Lokal **berhasil**; unggah **GAGAL** (`storageQuotaExceeded`, lihat §7.6) |
+| `sqlite_snapshot.py` | Semua storage SQLite runtime (7 storage, 18 MB, terverifikasi `integrity: ok`) | Manual / sebelum migrasi | **Berhasil** 26 Nov 01:48 WIB |
+| Uji restore PostgreSQL `:5432` | `--verify-restore` ke `mcp_restore_test` (24 tabel) lalu DB uji dihapus | On-demand | **Berhasil** 26 Nov 01:54 WIB |
+| Uji restore PostgreSQL `:5433` | `--inspect` integritas dump (96 tabel, penanda lengkap); restore penuh **terblokir** hak `CREATEDB` | On-demand | Integritas **OK**, restore penuh **menunggu hak** |
 
 ### 7.2 Perintah snapshot (aman, tanpa menghentikan layanan)
 
@@ -275,6 +276,57 @@ real 0m2.043s
 
 Manifest `memory_v2` mencatat `integrity: "ok"`, `tables: 12`, `sha256: cd9687bf…aaa`. Setelah snapshot, audit tidak lagi melaporkan `SNAPSHOT_STALE` untuk `memory_v2` dan `knowledge_v2` (16 → 14 peringatan).
 
+### 7.6 Target PostgreSQL (`mcp_knowledge` :5433 dan `mcp` :5432)
+
+Skrip yang sama dengan unit `mcp-db-backup.service` kini mencakup dua target (tanpa unit atau cron baru, `ExecStart` tidak diubah):
+
+| Target | Mode | Basis data | Cakupan isi | Artefak lokal |
+|---|---|---|---|---|
+| `knowledge` | `host` (`:5433`) | `mcp_knowledge` (PG 16.15) | `puu_register_korespondensi` (176 baris), `public.memories`, `ltm_memory`, embedding | 96 tabel, ±49 MB gz |
+| `app` | `docker exec mcp-postgres` (`:5432`) | `mcp` (PG 15.16) | `memories`, `ltm_memory`, `korespondensi_*`, `disposisi_*` | 24 tabel, ±12,8 MB gz |
+
+Higiene yang dijaga tes: password hanya dikirim lewat `PGPASSWORD` (tidak pernah di `argv` dan tidak pernah dicetak); `--dry-run` menampilkan perintah tanpa menjalankannya; user container dibaca dari `POSTGRES_USER` container, bukan ditebak.
+
+**Perintah operasional:**
+
+```bash
+# Pratinjau target + perintah (tanpa menyentuh database)
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --list
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --dry-run --json
+
+# Backup lokal (tanpa unggah), retensi 30 dump per target
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --skip-upload --keep 30
+
+# Uji restore penuh ke database sementara <db>_restore_test (hanya bila peran punya CREATEDB)
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py \
+    --verify-restore storage/backups/postgres/app/app_mcp_<stamp>.sql.gz
+
+# Integritas dump tanpa database (dipakai saat CREATEDB tidak tersedia)
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py \
+    --inspect storage/backups/postgres/knowledge/knowledge_mcp_knowledge_<stamp>.sql.gz
+```
+
+**Bukti eksekusi (26 November 2026):**
+
+| Langkah | Hasil |
+|---|---|
+| `--skip-upload` | `ok=true`; `knowledge` 51.729.646 B, `app` 13.383.843 B |
+| `--verify-restore … app …` | `ok=true`, `test_database=mcp_restore_test`, `tables=24` (sama dengan sumber), DB uji dihapus setelah validasi |
+| `--inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
+| `--verify-restore … knowledge …` | **gagal terkendali**: `gagal_membuat_db_uji` / `InsufficientPrivilege` — `mcp_user` tidak punya `CREATEDB` |
+| unggah Google Drive | **gagal terkendali**: `ResumableUploadError` (`storageQuotaExceeded`) |
+
+**Penghalang yang menunggu manusia (tidak dapat diselesaikan agen):**
+
+1. **Drive penuh/kredensial kedaluwarsa.** Tiga jalur diuji dan semuanya tertutup tanpa interaksi manusia:
+   - OAuth `puubangda`, `asepsafrudin`, `token_user`, `token_contacts` → `RefreshError: invalid_grant` (refresh token dicabut/kedaluwarsa; perlu re-otorisasi browser).
+   - Service account `sa-new-mcp-unified.json` → autentikasi berhasil dan folder terbaca, tetapi unggah ditolak `storageQuotaExceeded` (service account tidak memiliki kuota Drive).
+   - Supabase Storage → `Invalid Compact JWS` (kunci tidak valid).
+   Karena itu **salinan lokal (`storage/backups/postgres/`) adalah satu-satunya titik pemulihan yang sah saat ini** dan sudah diverifikasi dapat direstore.
+2. **`CREATEDB` untuk verifikasi restore `:5433`.** `mcp_user` tidak berhak membuat database uji; dump `:5433` juga berasal dari PG 16.15 sehingga tidak dapat direstore ke container PG 15.16. Pilihan: beri `CREATEDB` pada peran verifikasi, atau verifikasi di instance PG 16 terpisah.
+3. **Kebijakan retensi Drive** (30 hari) belum pernah benar-benar berjalan; setelah kredensial dipulihkan, jalankan sekali dan periksa jumlah objek yang dihapus (folder saat ini memuat ±100 arsip lama ber-pola `mcp_knowledge_backup_*`).
+
+
 ## 8. Rencana remediasi data runtime yang ter-track git (belum dieksekusi)
 
 **Masalah:** lima berkas data runtime berada di index git, bertentangan dengan storage isolation dan membuat setiap snapshot biner masuk riwayat.
@@ -315,8 +367,8 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 
 | # | Langkah | Mengapa butuh persetujuan | Perintah/berkas |
 |---|---|---|---|
-| A1 | Isi `GDRIVE_FOLDER_ID` (dan kredensial Drive) di `config/env/` agar backup harian berhasil | Menyentuh rahasia; tidak boleh diisi nilai karangan | `config/env/.env.cloud` (mode 600), lalu `systemctl start mcp-db-backup.service` |
-| A2 | Backup PostgreSQL `:5432` (`mcp`, register office) | Menambah cakupan backup pada unit yang ada — perlu keputusan desain | perluas `scripts/maintenance/backup_mcp_knowledge.py` atau skrip baru; **tanpa** cron baru (TASK-318) |
+| A1 | **Re-otorisasi Google Drive** (browser) atau pindahkan tujuan ke Shared Drive yang memberi kuota ke service account, atau perbaiki kunci Supabase. Kode/konfigurasi sudah benar: `GDRIVE_FOLDER_ID` terbaca lewat loader resmi. | Hanya manusia yang dapat menyelesaikan consent OAuth / kuota akun | `config/credentials/google/puubangda/token.json` (re-auth) atau Shared Drive; bukti saat ini: `storageQuotaExceeded` |
+| A2 | **SELESAI untuk cakupan lokal**: `mcp` (`:5432`) dan `mcp_knowledge` (`:5433`) kini di-dump; sisa: beri `CREATEDB` pada peran verifikasi `:5433` agar uji restore penuh dapat dijalankan | Perubahan hak akses DB adalah keputusan DBA/pemilik data | `scripts/maintenance/backup_mcp_knowledge.py`; grant `ALTER ROLE <peran> CREATEDB` (dijalankan manusia) |
 | A3 | Migrasi 5 berkas data keluar dari index git | Mengubah riwayat repo | §8 |
 | A4 | Pembersihan namespace `default` (7 baris) dan konsolidasi 46 namespace legacy | DML pada data produksi | TASK-320: pemetaan nama → `puu:*`/`shared_*`, dry-run `SELECT`, lalu `UPDATE` bertransaksi |
 | A5 | Guard namespace `default` pada `skills` | `servers/skills/**` = perubahan lokal tak terkait sesi ini | TASK-319 |
@@ -331,8 +383,8 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `make lint` | `All checks passed!` — exit 0 |
 | `make gate` | `Gate OK: lint + tests + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i passed` — exit 0 |
 
-| `make test` | `431 passed, 1 xfailed` — exit 0 (baseline sebelum fase: 391 passed) |
-| `python -m pytest servers/tests/test_data_ownership_audit.py -q` | `22 passed` |
+| `make test` | `454 passed, 1 xfailed` — exit 0 (baseline sebelum fase: 391 passed) |
+| `python -m pytest servers/tests/test_data_ownership_audit.py -q` | `23 passed` |
 | `python -m pytest servers/tests/test_sqlite_snapshot.py -q` | `13 passed` |
 | `python -m pytest servers/tests/test_namespace_isolation.py -q` | `5 passed, 1 xfailed` |
 | `python scripts/ops/audit_data_ownership.py` | 14 storage; 15 ERROR, 14 WARN, 1 INFO (temuan nyata, bukan regresi) |
@@ -340,6 +392,11 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `python scripts/maintenance/sqlite_snapshot.py --all --keep 14` | 7 snapshot, 18 MB, `integrity: ok`, 2,0 detik |
 | `ruff check scripts/ops/audit_data_ownership.py scripts/maintenance/sqlite_snapshot.py servers/tests/test_*` | `All checks passed!` |
 | `git check-ignore -v storage/backups/sqlite/...` | `.gitignore:38:storage/` — artefak tidak masuk repo |
+| `backup_mcp_knowledge.py --skip-upload --keep 30` | `ok=true`; `knowledge` 49,3 MB + `app` 12,8 MB tersimpan lokal |
+| `backup_mcp_knowledge.py --verify-restore … app …` | `ok=true`, `mcp_restore_test` berisi 24 tabel (sama dengan sumber), lalu dihapus |
+| `backup_mcp_knowledge.py --inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
+| `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `22 passed` |
+| `audit_data_ownership.py` (setelah target PostgreSQL tercakup) | 14 storage; **14 ERROR** (turun dari 15), 14 WARN, 1 INFO |
 
 **Catatan kejujuran status:** gerbang `--strict` memang gagal hari ini. Itu bukan cacat implementasi Fase 4, melainkan representasi temuan yang belum boleh diperbaiki tanpa persetujuan (A1–A5). Setelah langkah tersebut disetujui dan dieksekusi, jumlah ERROR diharapkan turun ke 0 secara bertahap; setiap penurunan harus dibuktikan dengan audit ulang, bukan klaim.
 

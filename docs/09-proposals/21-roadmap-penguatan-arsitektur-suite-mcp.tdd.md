@@ -76,6 +76,24 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
   - Journal startup memuat baris guard: `[core] bind host 127.0.0.1 dibaca dari argumen uvicorn (MCP_BIND_HOST tidak diset)` — membuktikan kode baru termuat pada proses berjalan.
 - **Catatan perilaku:** bila kelak unit dikembalikan ke bind jaringan tanpa token/`MCP_ALLOWED_HOSTS`, proses akan menolak start (fail-closed) sampai autentikasi dikonfigurasi.
 
+## Peninjauan lanjutan — A1/A2 (TASK-318, 26 November 2026)
+
+Akar masalah A1 bukan sekadar secret hilang: skrip backup memakai `load_dotenv("<repo>/.env")` padahal tidak ada `.env` di root, sementara `GDRIVE_FOLDER_ID` sudah tersedia di `config/env/.env.integrations`. A2 tidak punya target untuk basis data aplikasi `mcp` (`:5432`).
+
+| Perilaku | Bukti RED | Bukti GREEN | Jaminan |
+|---|---|---|---|
+| Skrip memakai loader resmi, bukan `.env` root | `pytest servers/tests/test_backup_postgres_targets.py` → **11 failed** (modul belum punya kontrak) | `22 passed` | `test_loader_resmi_dipakai_bukan_dotenv_root` |
+| Dua target default (`:5433` host, `:5432` docker) | idem | `22 passed` | `test_dua_target_default_dengan_mode_berbeda` |
+| Password tidak pernah di argv | idem | `22 passed` | `test_komando_host_tidak_membawa_password_di_argv` |
+| User container dibaca, bukan ditebak | dump `app` gagal `role "root" does not exist` | `22 passed` | `test_user_docker_diambil_dari_env_container` |
+| Restore tidak mengirim byte gzip ke psql | `--verify-restore` gagal `invalid byte sequence ... 0x8b` | `22 passed` | `test_ekstraksi_gzip_menghasilkan_sql_teks` |
+| Integritas dump dapat diperiksa tanpa DB | idem | `22 passed` | `test_inspect_dump_mendeteksi_kelengkapan_dan_objek` |
+| Retensi lokal & nama berkas per-target | idem | `22 passed` | `test_retensi_lokal_menyisakan_n_terbaru`, `test_nama_berkas_memuat_target_agar_retensi_drive_tidak_tumpang_tindih` |
+
+**Bukti eksekusi:** dump `knowledge` 51.729.646 B dan `app` 13.383.843 B; `--verify-restore app` → `mcp_restore_test` 24 tabel (sama dengan sumber) lalu dihapus; `--inspect knowledge` → `create_table=96`, `copy_blocks=96`, `complete=true`; audit turun 15 → **14 ERROR** (`NO_BACKUP_COVERAGE` PostgreSQL hilang).
+
+**Blocker yang tidak dapat diselesaikan agen (bukti, bukan asumsi):** empat token OAuth → `RefreshError: invalid_grant`; service account terautentikasi tetapi `storageQuotaExceeded`; Supabase `Invalid Compact JWS`; `mcp_user` tanpa `CREATEDB` untuk restore penuh `:5433`. Salinan lokal adalah titik pemulihan sah dan sudah diuji.
+
 ## Batas dan tindak lanjut
 
 - Tidak ada endpoint metrics atau dependency observability baru; tidak ada perubahan database, port, atau deployment.
@@ -121,7 +139,7 @@ Keputusan yang diambil:
 ## Bukti operasional (26 November 2026)
 
 - `make lint` → `All checks passed!` (exit 0).
-- `make test` → **431 passed, 1 xfailed** (exit 0); baseline sebelum fase 391 passed. Penambahan: 22 tes audit + 13 tes snapshot + 6 tes isolasi (1 `xfail` ketat).
+- `make test` → **454 passed, 1 xfailed** (exit 0); baseline sebelum fase 391 passed. Penambahan: 23 tes audit + 13 tes snapshot + 6 tes isolasi (1 `xfail` ketat) + 22 tes backup PostgreSQL (A1/A2).
 - `python3 scripts/ops/audit_data_ownership.py` → 14 storage, **15 ERROR**, 14 WARN, 1 INFO. Temuan ERROR: 4× `TRACKED_IN_GIT`, 3× `DEFAULT_PATH_OUTSIDE_STORAGE`, 6× `NO_BACKUP_COVERAGE`, 1× `FORBIDDEN_NAMESPACE` (`memory_v2`, `default`=7), 1× `BACKUP_JOB_FAILING`.
 - `python3 scripts/maintenance/sqlite_snapshot.py --all --keep 14` → 7 snapshot (18 MB) dalam 2,0 detik; manifest `memory_v2`: `integrity: "ok"`, `tables: 12`, `sha256: cd9687bf…aaa`.
 - Audit ulang setelah snapshot: `SNAPSHOT_STALE` hilang untuk `memory_v2` dan `knowledge_v2` (16 → 14 peringatan).

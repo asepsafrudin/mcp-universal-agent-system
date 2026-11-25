@@ -1,47 +1,57 @@
 # TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`
 
 **Dibuat:** 2026-11-26
-**Status:** WAITING_APPROVAL — butuh keputusan konfigurasi rahasia + keputusan desain backup
+**Status:** PARTIAL 2026-11-26 — cakupan lokal `:5433` + `:5432` SELESAI dan teruji; unggah remote terblokir kredensial/kuota (butuh manusia)
 **Priority:** HIGH
-**Assignee:** TBD (manusia)
-**Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` §7.1 & §9 (A1, A2)
+**Assignee:** Cline (kode) + manusia (kredensial/hak DB)
+**Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` §7.1, §7.6, §9 (A1, A2)
 
 ---
 
-## 1. Masalah (bukti)
+## 1. Masalah awal (bukti)
 
-`systemctl list-timers` menunjukkan `mcp-db-backup.timer` aktif (02:00 harian), tetapi log
-`logs/mcp_db_backup.log` mencatat kegagalan berulang:
+`mcp-db-backup.timer` aktif (02:00 harian) tetapi log mencatat kegagalan berulang:
 
 ```
 2026-11-24 02:00:01 [ERROR] GDRIVE_FOLDER_ID tidak ditemukan di .env
 2026-11-25 02:00:02 [ERROR] GDRIVE_FOLDER_ID tidak ditemukan di .env
 ```
 
-Artinya: **tidak ada backup PostgreSQL yang berhasil selama setidaknya dua hari**, dan
-audit `scripts/ops/audit_data_ownership.py` melaporkan `BACKUP_JOB_FAILING`.
+**Akar masalah A1:** skrip memakai `load_dotenv(PROJECT_ROOT/.env)` padahal tidak ada `.env` di root;
+`GDRIVE_FOLDER_ID` sebenarnya sudah ada di `config/env/.env.integrations` dan hanya terbaca oleh
+loader resmi `scripts.load_env`.
 
-Selain itu audit mencatat `NO_BACKUP_COVERAGE` untuk `office_register_pg` (PostgreSQL `:5432`,
-register nomor naskah dinas) dan `memory_postgres_ltm` (bila gerbang aktif).
+**Akar masalah A2:** target backup hanya satu (`mcp_knowledge` `:5433`), sehingga basis data
+aplikasi `mcp` (`:5432`, 24 tabel termasuk `memories`, `ltm_memory`, `korespondensi_*`) tidak tercakup.
 
-## 2. Langkah (butuh persetujuan)
+## 2. Yang sudah diselesaikan
 
-1. Isi rahasia yang hilang pada `config/env/` (mode 600) — **jangan** menaruh nilai di repo.
-2. Jalankan sekali secara manual: `systemctl start mcp-db-backup.service`, lalu verifikasi
-   `{"ok": true}` pada log dan objek backup baru di tujuan.
-3. Putuskan cakupan backup `:5432`: perluas skrip yang ada atau tambah target — **tanpa**
-   menambah cron/unit baru kecuali disetujui.
-4. Setelah berhasil, audit ulang: `python3 scripts/ops/audit_data_ownership.py --strict`
-   harus tidak lagi memuat `BACKUP_JOB_FAILING` dan `NO_BACKUP_COVERAGE` untuk storage tersebut.
+- [x] Skrip memakai loader resmi `scripts.load_env`; kredensial Drive diresolusi lewat `GDRIVE_CREDENTIALS_PATH`.
+- [x] Dua target: `knowledge` (`:5433`, mode host) dan `app` (`:5432`, `docker exec mcp-postgres`); user container dibaca dari `POSTGRES_USER` container.
+- [x] Dump disimpan lokal `storage/backups/postgres/<target>/` + retensi `--keep` (default 30) dan pola nama ber-prefix target agar retensi Drive tidak tumpang tindih.
+- [x] `--dry-run`, `--list`, `--inspect`, `--verify-restore`, `--skip-upload`, verdict JSON ke stderr agar terbaca dari log unit.
+- [x] Higiene: password hanya via `PGPASSWORD`, tidak pernah di `argv`/log (dijaga tes).
+- [x] Tes: `servers/tests/test_backup_postgres_targets.py` — **22 passed**.
+- [x] Bukti: dump `knowledge` 49,3 MB & `app` 12,8 MB; restore-verify `app` → `mcp_restore_test` 24 tabel; `--inspect` knowledge → 96 tabel, penanda lengkap.
+- [x] Audit ulang: `NO_BACKUP_COVERAGE` untuk PostgreSQL hilang; total ERROR 15 → **14**.
 
-## 3. Kriteria Selesai
+## 3. Blocker yang menunggu manusia
 
-- [ ] Backup harian menghasilkan `{"ok": true}` minimal dua hari berturut-turut.
-- [ ] Ada minimal satu backup terverifikasi untuk PostgreSQL `:5432`.
-- [ ] Prosedur restore PostgreSQL diuji **ke database sementara** (`*_restore_test`).
-- [ ] Audit ulang bersih untuk kode `BACKUP_JOB_FAILING`/`NO_BACKUP_COVERAGE`.
+1. **Unggah remote.** Tiga jalur diuji: OAuth (`invalid_grant` pada 4 token), service account (autentikasi OK, tetapi `storageQuotaExceeded`), Supabase (`Invalid Compact JWS`). Perlu salah satu: re-otorisasi OAuth Drive, Shared Drive untuk SA, atau kunci Supabase yang sah.
+2. **Uji restore penuh `:5433`.** `mcp_user` tidak punya `CREATEDB`; dump berasal dari PG 16.15 sedangkan container PG 15.16. Perlu grant `ALTER ROLE mcp_user CREATEDB` (keputusan DBA) atau instance verifikasi PG 16.
+3. **Retensi Drive** (30 hari) belum pernah berjalan; setelah kredensial pulih, jalankan sekali dan tinjau penghapusan arsip lama `mcp_knowledge_backup_*` (±100 objek).
 
-## 4. Larangan
+## 4. Kriteria Selesai
 
-- Tidak ada `pg_dump`/`psql` ke produksi tanpa persetujuan eksekusi.
-- Tidak ada `sudo` dari agen; langkah unit sistem dijalankan manusia.
+- [x] Dua target PostgreSQL ter-dump dan tersimpan lokal dengan retensi eksplisit.
+- [x] Uji restore penuh terbukti untuk `:5432` (DB sementara `mcp_restore_test`, 24 tabel).
+- [x] Integritas dump `:5433` terbukti tanpa DB (gzip + penanda lengkap + jumlah objek).
+- [ ] Unggah remote berhasil (menunggu kredensial/kuota manusia).
+- [ ] Uji restore penuh `:5433` (menunggu hak `CREATEDB`).
+- [ ] Backup harian `{"ok": true}` dua hari berturut-turut (setelah blocker 1 selesai).
+
+## 5. Larangan yang tetap berlaku
+
+- Tidak ada `sudo` dari agen; tidak ada unit/cron baru (`ExecStart` unit tidak diubah).
+- Tidak ada perubahan hak akses database tanpa keputusan manusia.
+

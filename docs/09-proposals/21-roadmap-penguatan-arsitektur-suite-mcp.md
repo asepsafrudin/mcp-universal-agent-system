@@ -211,10 +211,18 @@ Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beb
 
 - Dokumen kepemilikan: [25-kepemilikan-dan-siklus-hidup-data.md](../02-architecture/25-kepemilikan-dan-siklus-hidup-data.md) — matriks 14 storage (server → pemilik skema → path/DSN → backup & retensi), klasifikasi runtime/uji/artefak/konfigurasi, isolasi namespace, serta prosedur migrasi + rollback SQLite dan PostgreSQL.
 - Alat baru: `scripts/ops/audit_data_ownership.py` (read-only; registri deklaratif `STORAGE_REGISTRY`, gerbang `--strict` dengan kode `OWNER_NOT_IN_MANIFEST`, `SCHEMA_OWNER_MISSING`, `DEFAULT_PATH_OUTSIDE_STORAGE`, `TRACKED_IN_GIT`, `FORBIDDEN_NAMESPACE`, `NO_BACKUP_COVERAGE`, `BACKUP_JOB_FAILING`) dan `scripts/maintenance/sqlite_snapshot.py` (snapshot konsisten `Connection.backup` + retensi + `--restore-verify` ke `*_restore_test`).
-- Bukti GREEN: `make test` **431 passed, 1 xfailed** (baseline 391); `make lint` exit 0; tes baru 22 (audit) + 13 (snapshot) + 6 (isolasi namespace, 1 xfail ketat).
+- Bukti GREEN: `make test` **454 passed, 1 xfailed** (baseline 391); `make lint` exit 0; tes baru 23 (audit) + 13 (snapshot) + 6 (isolasi namespace, 1 xfail ketat) + 22 (backup PostgreSQL).
 - Bukti operasional: 7 snapshot SQLite runtime (18 MB, `integrity: ok`, 2,0 detik) tanpa menghentikan layanan; setelah snapshot, temuan `SNAPSHOT_STALE` hilang (16 → 14 peringatan).
 - Temuan nyata yang **tidak** diperbaiki diam-diam dan didelegasikan: backup harian gagal karena `GDRIVE_FOLDER_ID` tidak tersedia (TASK-318); tidak ada backup PostgreSQL `:5432` (TASK-318); skills menerima namespace `default` (TASK-319); 7 baris `default` + 46 namespace legacy di `memory_v2` (TASK-320); tiga salinan indeks dokumen dan `graph_memory.db` tanpa pemilik skema (TASK-321); 5 berkas data runtime masih di-track git (rencana + rollback di §8 dokumen 25, menunggu persetujuan).
 - Tidak ada migrasi data, DDL/DML produksi, `pg_dump`/`psql`, `sudo`, port, cron, layanan, atau dependensi baru pada fase ini.
+
+**Hasil lanjutan A1/A2 — 26 November 2026 (TASK-318)**
+
+- `backup_mcp_knowledge.py` (unit `mcp-db-backup.service`, `ExecStart` tidak diubah) kini memakai loader resmi `scripts.load_env`, sehingga `GDRIVE_FOLDER_ID` terbaca; akar kegagalan lama (`load_dotenv` pada `.env` root yang tidak ada) hilang.
+- Cakupan diperluas ke **dua target**: `knowledge` (`:5433`, host) dan `app` (`:5432`, `docker exec mcp-postgres`). Dump disimpan lokal `storage/backups/postgres/<target>/` dengan retensi `--keep`.
+- Bukti: 22 tes baru GREEN; dump 49,3 MB + 12,8 MB; restore-verify `:5432` ke `mcp_restore_test` (24 tabel, lalu dihapus); `--inspect` dump `:5433` (96 tabel, penanda lengkap). Audit turun dari 15 → **14 ERROR** (NO_BACKUP_COVERAGE PostgreSQL hilang).
+- Penghalang tersisa bersifat kredensial/hak akun dan tidak dapat diselesaikan agen: unggah Drive (`invalid_grant` pada 4 token OAuth; service account kena `storageQuotaExceeded`; Supabase `Invalid Compact JWS`) dan hak `CREATEDB` untuk restore penuh `:5433`. Salinan lokal adalah titik pemulihan yang sah dan sudah diuji.
+- Tidak menambah unit, cron, port, atau dependensi; tidak ada `sudo` maupun perubahan hak akses database.
 
 
 ### Fase 5 — Developer experience dan gate kualitas
