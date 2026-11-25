@@ -143,3 +143,54 @@ async def test_stdio_runner_rejects_call_to_tool_owned_by_another_server():
 
     assert called is False
     assert "not found" in result.root.content[0].text.lower()
+
+
+@pytest.mark.asyncio
+async def test_stdio_runner_rejects_invalid_tool_arguments():
+    from servers.core.main import TOOL_MODULES as CORE_MODULES
+
+    await discover_tools(CORE_MODULES)
+    core_server = create_stdio_server("core")
+    result = await core_server.request_handlers[CallToolRequest](
+        CallToolRequest(
+            method="tools/call",
+            params=CallToolRequestParams(name="read_file", arguments={}),
+        )
+    )
+
+    assert result.root.isError is True
+    assert "validation error" in result.root.content[0].text.lower()
+
+
+@pytest.mark.asyncio
+async def test_stdio_runner_returns_tool_failures_as_mcp_errors():
+    class FailingProbeTool(BaseTool):
+        @property
+        def tool_definition(self):
+            return ToolDefinition(
+                name="stdio_error_probe",
+                description="Probe error response",
+                parameters=[],
+                returns="string",
+            )
+
+        async def execute(self, payload: dict[str, Any]) -> ToolResult:
+            return ToolResult.failure(
+                "Rejected token=abc123secret",
+                "TEST_FAILURE",
+            )
+
+    FailingProbeTool.__module__ = "servers.core.tools.file_read"
+    tool_registry.register(FailingProbeTool())
+    core_server = create_stdio_server("core")
+    result = await core_server.request_handlers[CallToolRequest](
+        CallToolRequest(
+            method="tools/call",
+            params=CallToolRequestParams(name="stdio_error_probe", arguments={}),
+        )
+    )
+
+    error_text = result.root.content[0].text
+    assert result.root.isError is True
+    assert "<REDACTED>" in error_text
+    assert "abc123secret" not in error_text
