@@ -305,6 +305,76 @@ def test_http_no_token_configured_allows(monkeypatch):
     assert _client(monkeypatch).post("/tools/call").status_code == 200
 
 
+def test_http_non_loopback_bind_requires_token_and_allowed_hosts(monkeypatch):
+    from fastapi import FastAPI
+
+    monkeypatch.setenv("MCP_BIND_HOST", "0.0.0.0")
+    monkeypatch.setenv("MCP_ALLOWED_HOSTS", "mcp.example")
+    monkeypatch.delenv("MCP_API_TOKEN", raising=False)
+    with pytest.raises(RuntimeError, match="MCP_API_TOKEN"):
+        sp.install_http_hardening(FastAPI(), server_id="remote")
+
+    monkeypatch.setenv("MCP_API_TOKEN", "test-policy-token")
+    monkeypatch.delenv("MCP_ALLOWED_HOSTS", raising=False)
+    with pytest.raises(RuntimeError, match="MCP_ALLOWED_HOSTS"):
+        sp.install_http_hardening(FastAPI(), server_id="remote")
+
+
+def test_http_non_loopback_requires_token_for_routes_and_allows_configured_origin(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("MCP_BIND_HOST", "0.0.0.0")
+    monkeypatch.setenv("MCP_API_TOKEN", "test-policy-token")
+    monkeypatch.setenv("MCP_ALLOWED_HOSTS", "mcp.example")
+    monkeypatch.setenv("MCP_CORS_ORIGINS", "https://ui.example")
+    app = FastAPI()
+
+    @app.get("/health")
+    async def health():
+        return {"ok": True}
+
+    @app.get("/tools")
+    async def tools():
+        return {"tools": []}
+
+    @app.post("/tools/call")
+    async def call():
+        return {"called": True}
+
+    @app.patch("/records/1")
+    async def update_record():
+        return {"updated": True}
+
+    sp.install_http_hardening(app, server_id="remote")
+    client = TestClient(app, base_url="http://mcp.example")
+
+    assert client.get("/health").status_code == 200
+    assert client.get("/tools").status_code == 401
+    assert client.post("/tools/call").status_code == 401
+    auth = {"Authorization": "Bearer test-policy-token"}
+    assert client.get("/tools", headers=auth).status_code == 200
+    assert client.post("/tools/call", headers=auth).status_code == 200
+    preflight = client.options(
+        "/records/1",
+        headers={
+            "Origin": "https://ui.example",
+            "Access-Control-Request-Method": "PATCH",
+        },
+    )
+    assert preflight.headers.get("access-control-allow-origin") == "https://ui.example"
+    assert "PATCH" in preflight.headers.get("access-control-allow-methods", "")
+    assert "access-control-allow-credentials" not in preflight.headers
+
+
+def test_http_rejects_wildcard_cors_origin(monkeypatch):
+    from fastapi import FastAPI
+
+    monkeypatch.setenv("MCP_CORS_ORIGINS", "*")
+    with pytest.raises(ValueError, match="wildcard"):
+        sp.install_http_hardening(FastAPI(), server_id="wildcard")
+
+
 def test_basetool_exception_scrubbed():
     from servers.base import BaseTool, ToolDefinition
 
