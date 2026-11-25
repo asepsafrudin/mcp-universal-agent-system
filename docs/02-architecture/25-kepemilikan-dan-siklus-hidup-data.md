@@ -362,7 +362,7 @@ Override retensi: env `BACKUP_RETENTION_DAYS` (default 60). File lokal memakai `
 3. **Kebijakan retensi Drive** (30 hari) belum pernah benar-benar berjalan; setelah kredensial dipulihkan, jalankan sekali dan periksa jumlah objek yang dihapus (folder saat ini memuat ±100 arsip lama ber-pola `mcp_knowledge_backup_*`).
 
 
-## 8. Rencana remediasi data runtime yang ter-track git (belum dieksekusi)
+## 8. Remediasi data runtime yang ter-track git (DIEKSEKUSI 26 November 2026)
 
 **Masalah:** lima berkas data runtime berada di index git, bertentangan dengan storage isolation dan membuat setiap snapshot biner masuk riwayat.
 
@@ -374,7 +374,18 @@ Override retensi: env `BACKUP_RETENTION_DAYS` (default 60). File lokal memakai `
 | `data/decision/decision_router.joblib` | 465K | artefak turunan | dibangun ulang `python -m servers.decision.ml.trainer` |
 | `data/decision/decision_router.meta.json` | 1,2K | artefak turunan | idem |
 
-**Rencana (butuh persetujuan eksekusi):**
+**Status: SELESAI (TASK-323, commit `75f03b5`).** Disetujui pengguna dan dieksekusi 26 November 2026.
+
+Bukti: `git ls-files data/` → **0**; `git check-ignore -v data/memory.sqlite` → `.gitignore:194:/data/*.sqlite`;
+`make gate` exit 0; audit turun **8 → 4 ERROR** (seluruh `TRACKED_IN_GIT` hilang).
+
+Satu penyesuaian di luar rencana awal: artefak `decision_router.joblib` dipakai tes
+(`TestModelArtifact::test_model_loads`, `TestInferenceIsReal`), sehingga
+`servers/decision/tests/test_decision_ml.py` kini memiliki fixture `autouse` yang memanggil
+`trainer.ensure_model()`. Dibuktikan dengan memindahkan artefak keluar direktori: **30 tes decision
+tetap lulus** dan artefak dibangun ulang (476 KB, < 1 detik).
+
+**Langkah yang dijalankan (referensi):**
 
 1. Snapshot semua storage SQLite runtime (§7) dan simpan manifest sebagai titik balik.
 2. Keluarkan dari index **tanpa** menghapus berkas kerja:
@@ -394,7 +405,8 @@ Override retensi: env `BACKUP_RETENTION_DAYS` (default 60). File lokal memakai `
 **Rollback:**
 
 ```bash
-git revert <commit>      # atau: git add -f <berkas> && git commit -m "revert(data): kembalikan berkas data"
+git revert 75f03b5              # membatalkan penghapusan dari index
+git add -f data/memory.sqlite  # atau tambahkan kembali berkas tertentu
 ```
 Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalikan keanggotaan index. Bila berkas terlanjur hilang, pulihkan dari snapshot `storage/backups/sqlite/`.
 
@@ -404,7 +416,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 |---|---|---|---|
 | A1 | **Re-otorisasi Google Drive** (browser) atau pindahkan tujuan ke Shared Drive yang memberi kuota ke service account, atau perbaiki kunci Supabase. Kode/konfigurasi sudah benar: `GDRIVE_FOLDER_ID` terbaca lewat loader resmi. | Hanya manusia yang dapat menyelesaikan consent OAuth / kuota akun | `config/credentials/google/puubangda/token.json` (re-auth) atau Shared Drive; bukti saat ini: `storageQuotaExceeded` |
 | A2 | **SELESAI**: dump lokal + unggah `rclone` + **retensi remote otomatis 60 hari**; snapshot SQLite harian 01:30 (retensi 14). Sisa: beri `CREATEDB` pada peran verifikasi `:5433` agar uji restore penuh dapat dijalankan | Perubahan hak akses DB adalah keputusan DBA/pemilik data | `backup_mcp_knowledge.py` (`--no-prune-remote` untuk opt-out), cron `sqlite_snapshot.py`; grant `ALTER ROLE <peran> CREATEDB` (manusia) |
-| A3 | Migrasi 5 berkas data keluar dari index git | Mengubah riwayat repo | §8 |
+| A3 | **SELESAI (TASK-323)**: 5 berkas data keluar dari index git; artefak decision dibangun ulang lewat fixture tes | — | §8 |
 | A4 | Pembersihan namespace `default` (7 baris) dan konsolidasi 46 namespace legacy | DML pada data produksi | TASK-320: pemetaan nama → `puu:*`/`shared_*`, dry-run `SELECT`, lalu `UPDATE` bertransaksi |
 | A5 | Guard namespace `default` pada `skills` | `servers/skills/**` = perubahan lokal tak terkait sesi ini | TASK-319 |
 | A6 | Uji restore nyata dari snapshot ke berkas `*_restore_test` | Batas keras: uji restore butuh persetujuan | §7.3 |
@@ -431,7 +443,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `backup_mcp_knowledge.py --verify-restore … app …` | `ok=true`, `mcp_restore_test` berisi 24 tabel (sama dengan sumber), lalu dihapus |
 | `backup_mcp_knowledge.py --inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
 | `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `28 passed` |
-| `audit_data_ownership.py` (setelah backup PostgreSQL + cron snapshot SQLite) | 14 storage; **8 ERROR** (15 → 14 → 13 → 8), 14 WARN, 1 INFO |
+| `audit_data_ownership.py` (setelah A3) | 14 storage; **4 ERROR** (15 → 14 → 13 → 8 → 4), 14 WARN, 1 INFO |
 | `make check-cron` | 9 job terdaftar & aktif, **100% patuh** |
 | `sqlite_snapshot.py` via `env -i HOME=… PATH=/usr/bin:/bin` | 7 storage OK (meniru lingkungan cron tanpa shell env) |
 

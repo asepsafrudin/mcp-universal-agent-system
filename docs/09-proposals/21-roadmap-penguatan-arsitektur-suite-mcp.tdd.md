@@ -117,6 +117,17 @@ Google API terblokir kuota/kredensial, tetapi mesin ini memiliki remote `rclone`
 
 **Bukti operasional:** cron `30 1 * * *` (log `logs/sqlite_snapshot.log`) menjalankan `sqlite_snapshot.py --all --keep 14`; diuji dengan `env -i HOME=/home/aseps PATH=/usr/bin:/bin` (meniru cron tanpa shell env) → 7 storage OK. Audit turun **15 → 14 → 13 → 8 ERROR**; lima `NO_BACKUP_COVERAGE` SQLite hilang.
 
+### A3 — data runtime keluar dari index git (TASK-323)
+
+| Perilaku | Bukti |
+|---|---|
+| Lima berkas data tidak lagi di-track | `git ls-files data/` → `0`; `git check-ignore -v data/memory.sqlite` → `.gitignore:194:/data/*.sqlite` |
+| Berkas kerja tidak dihapus | `ls data/` masih memuat `memory.sqlite`, `knowledge.sqlite`, `skills.sqlite`, `decision/` |
+| Clone baru tetap hijau tanpa artefak model | artefak dipindahkan keluar direktori → `pytest servers/decision/tests/test_decision_ml.py` → **30 passed**, artefak dibangun ulang 476 KB |
+| Gate tetap lulus | `make gate` exit 0 |
+| Error audit turun | **8 → 4** (`TRACKED_IN_GIT` = 0) |
+
+
 **Penghalang tersisa:** menulis ke folder lama `2026` milik `puu.bangda@gmail.com` (OAuth `invalid_grant`, SA tanpa kuota, Supabase `Invalid Compact JWS`) dan `CREATEDB` untuk restore penuh `:5433`. Salinan lokal + remote `gdrive:MCP-Backups/postgres` + snapshot SQLite harian adalah titik pemulihan yang sah dan sudah diuji.
 
 ## Batas dan tindak lanjut

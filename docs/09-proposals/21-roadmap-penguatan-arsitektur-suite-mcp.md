@@ -224,6 +224,7 @@ Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beb
 - **Unggah remote SELESAI** tanpa interaksi manusia melalui backend `rclone` (remote `gdrive:` sehat, 4,8 TiB bebas) ke `gdrive:MCP-Backups/postgres`; `ok=true` dan ukuran byte terverifikasi di remote. Google API tetap tersedia via `--upload-backend google`.
 - **Retensi remote otomatis 60 hari** (disetujui 26 November 2026): prune berjalan setelah unggah berhasil; opt-out `--no-prune-remote`, pratinjau `--prune-preview`, override `BACKUP_RETENTION_DAYS`.
 - **Snapshot SQLite dijadwalkan** (disetujui 26 November 2026): cron `30 1 * * *` menjalankan `sqlite_snapshot.py --all --keep 14`, terdaftar di `config/cron-registry.json` (`make check-cron` 9 job, 100% patuh). Dampak: `NO_BACKUP_COVERAGE` untuk seluruh storage SQLite runtime hilang; audit **8 ERROR** (dari 15).
+- **A3 SELESAI (TASK-323, commit `75f03b5`)**: lima berkas data runtime keluar dari index git (`git ls-files data/` = 0) dengan pola `.gitignore`; artefak decision dibangun ulang lewat fixture `trainer.ensure_model()`. Audit turun **8 → 4 ERROR** (`TRACKED_IN_GIT` habis).
 - Tidak menambah unit, cron, port, atau dependensi; tidak ada `sudo` maupun perubahan hak akses database.
 
 

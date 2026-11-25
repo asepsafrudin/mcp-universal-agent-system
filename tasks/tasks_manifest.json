@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T01:32:58+07:00",
+  "last_updated": "2026-11-26T01:56:01+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1594,6 +1594,12 @@
       "id": "TASK-322",
       "title": "TASK-322: Penjadwalan Snapshot SQLite Harian (Cron 01:30)",
       "file": "tasks/02_completed/TASK-322-penjadwalan-snapshot-sqlite.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-323",
+      "title": "TASK-323: Keluarkan Data Runtime dari Index Git (A3)",
+      "file": "tasks/02_completed/TASK-323-keluarkan-data-runtime-dari-index-git.md",
       "progress": ""
     }
   ],
