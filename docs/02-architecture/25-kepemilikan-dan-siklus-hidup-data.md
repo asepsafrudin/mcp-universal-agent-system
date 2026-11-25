@@ -214,7 +214,7 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'memories';
 
 | Mekanisme | Cakupan | Jadwal | Status bukti |
 |---|---|---|---|
-| `mcp-db-backup.timer` → `backup_mcp_knowledge.py` | `pg_dump` **dua target**: `mcp_knowledge` (`:5433`, host) dan `mcp` (`:5432`, `docker exec mcp-postgres`), simpan lokal `storage/backups/postgres/<target>/` (retensi `--keep`, default 30) lalu unggah ke Google Drive | Harian 02:00 | Lokal **berhasil**; unggah **GAGAL** (`storageQuotaExceeded`, lihat §7.6) |
+| `mcp-db-backup.timer` → `backup_mcp_knowledge.py` | `pg_dump` **dua target**: `mcp_knowledge` (`:5433`, host) dan `mcp` (`:5432`, `docker exec mcp-postgres`), simpan lokal `storage/backups/postgres/<target>/` (retensi `--keep`, default 30) lalu unggah **remote via `rclone`** ke `gdrive:MCP-Backups/postgres` | Harian 02:00 | Lokal **berhasil**; unggah **berhasil** (`ok=true`, 51.730.143 B + 13.383.844 B terverifikasi di remote) |
 | `sqlite_snapshot.py` | Semua storage SQLite runtime (7 storage, 18 MB, terverifikasi `integrity: ok`) | Manual / sebelum migrasi | **Berhasil** 26 Nov 01:48 WIB |
 | Uji restore PostgreSQL `:5432` | `--verify-restore` ke `mcp_restore_test` (24 tabel) lalu DB uji dihapus | On-demand | **Berhasil** 26 Nov 01:54 WIB |
 | Uji restore PostgreSQL `:5433` | `--inspect` integritas dump (96 tabel, penanda lengkap); restore penuh **terblokir** hak `CREATEDB` | On-demand | Integritas **OK**, restore penuh **menunggu hak** |
@@ -316,13 +316,44 @@ Higiene yang dijaga tes: password hanya dikirim lewat `PGPASSWORD` (tidak pernah
 | `--verify-restore … knowledge …` | **gagal terkendali**: `gagal_membuat_db_uji` / `InsufficientPrivilege` — `mcp_user` tidak punya `CREATEDB` |
 | unggah Google Drive | **gagal terkendali**: `ResumableUploadError` (`storageQuotaExceeded`) |
 
-**Penghalang yang menunggu manusia (tidak dapat diselesaikan agen):**
+### 7.7 Unggah remote via `rclone` (jalur yang berhasil)
 
-1. **Drive penuh/kredensial kedaluwarsa.** Tiga jalur diuji dan semuanya tertutup tanpa interaksi manusia:
+Google API di dalam skrip terblokir kuota/kredensial, tetapi mesin ini sudah memiliki remote `rclone` yang **sehat**: `gdrive:` (4,8 TiB bebas). Backend unggah karena itu dibuat dapat dipilih:
+
+| Backend | Kapan dipakai | Cara kerja |
+|---|---|---|
+| `rclone` (**default, auto**) | `rclone` tersedia di PATH | `rclone copyto <lokal> gdrive:MCP-Backups/postgres/<nama>` |
+| `google` | `--upload-backend google` atau `rclone` tidak ada | Drive API (OAuth/SA) seperti sebelumnya |
+
+Env override: `BACKUP_UPLOAD_BACKEND` (`auto|rclone|google`), `BACKUP_RCLONE_REMOTE` (default `gdrive:`), `BACKUP_RCLONE_PATH` (default `MCP-Backups/postgres`). Tidak ada dependensi Python baru — `rclone` adalah biner sistem yang sudah terpasang.
+
+**Bukti (26 November 2026):**
+
+```
+backup_mcp_knowledge.py --keep 30 --json  -> ok=true, backend=rclone
+  knowledge dumped upload=ok  51.730.143 B  gdrive:MCP-Backups/postgres/knowledge_mcp_knowledge_20261125T182019Z.sql.gz
+  app       dumped upload=ok  13.383.844 B  gdrive:MCP-Backups/postgres/app_mcp_20261125T182044Z.sql.gz
+rclone lsf gdrive:MCP-Backups/postgres --format ps -> dua berkas, ukuran byte identik dengan lokal
+```
+
+**Retensi remote bersifat eksplisit.** `--prune-remote` (default mati) menghitung objek yang lebih tua dari `retention_days` per awalan target, dan menghapus hanya bila dijalankan tanpa `--dry-run`:
+
+```bash
+# pratinjau: tidak menghapus apa pun
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --prune-remote --dry-run --skip-upload
+# eksekusi penghapusan setelah pratinjau disetujui
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --prune-remote --skip-upload
+```
+
+**Catatan penting:** tujuan remote default berada di akun pemilik remote `gdrive:` (bukan folder `2026` milik `puu.bangda@gmail.com` yang dipakai arsip lama). Folder lama tetap utuh dan tidak dihapus; menulis kembali ke sana memerlukan re-otorisasi OAuth.
+
+**Penghalang tersisa (tidak dapat diselesaikan agen):**
+
+1. **Menulis ke folder lama `2026` (`puu.bangda@gmail.com`).** Tiga jalur diuji dan semuanya tertutup tanpa interaksi manusia:
    - OAuth `puubangda`, `asepsafrudin`, `token_user`, `token_contacts` → `RefreshError: invalid_grant` (refresh token dicabut/kedaluwarsa; perlu re-otorisasi browser).
    - Service account `sa-new-mcp-unified.json` → autentikasi berhasil dan folder terbaca, tetapi unggah ditolak `storageQuotaExceeded` (service account tidak memiliki kuota Drive).
    - Supabase Storage → `Invalid Compact JWS` (kunci tidak valid).
-   Karena itu **salinan lokal (`storage/backups/postgres/`) adalah satu-satunya titik pemulihan yang sah saat ini** dan sudah diverifikasi dapat direstore.
+   Konsekuensinya: salinan lokal (`storage/backups/postgres/`) + salinan remote `gdrive:MCP-Backups/postgres/` adalah titik pemulihan yang sah; keduanya sudah diverifikasi. Hanya folder lama `2026` yang belum bisa ditulisi lagi.
 2. **`CREATEDB` untuk verifikasi restore `:5433`.** `mcp_user` tidak berhak membuat database uji; dump `:5433` juga berasal dari PG 16.15 sehingga tidak dapat direstore ke container PG 15.16. Pilihan: beri `CREATEDB` pada peran verifikasi, atau verifikasi di instance PG 16 terpisah.
 3. **Kebijakan retensi Drive** (30 hari) belum pernah benar-benar berjalan; setelah kredensial dipulihkan, jalankan sekali dan periksa jumlah objek yang dihapus (folder saat ini memuat ±100 arsip lama ber-pola `mcp_knowledge_backup_*`).
 

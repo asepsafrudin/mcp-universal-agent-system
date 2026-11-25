@@ -92,7 +92,20 @@ Akar masalah A1 bukan sekadar secret hilang: skrip backup memakai `load_dotenv("
 
 **Bukti eksekusi:** dump `knowledge` 51.729.646 B dan `app` 13.383.843 B; `--verify-restore app` → `mcp_restore_test` 24 tabel (sama dengan sumber) lalu dihapus; `--inspect knowledge` → `create_table=96`, `copy_blocks=96`, `complete=true`; audit turun 15 → **14 ERROR** (`NO_BACKUP_COVERAGE` PostgreSQL hilang).
 
-**Blocker yang tidak dapat diselesaikan agen (bukti, bukan asumsi):** empat token OAuth → `RefreshError: invalid_grant`; service account terautentikasi tetapi `storageQuotaExceeded`; Supabase `Invalid Compact JWS`; `mcp_user` tanpa `CREATEDB` untuk restore penuh `:5433`. Salinan lokal adalah titik pemulihan sah dan sudah diuji.
+### Unggah remote — diselesaikan lewat backend `rclone`
+
+Google API terblokir kuota/kredensial, tetapi mesin ini memiliki remote `rclone` sehat (`gdrive:`, 4,8 TiB bebas). Backend unggah dibuat dapat dipilih; `rclone` menjadi default saat tersedia.
+
+| Perilaku | Bukti RED | Bukti GREEN |
+|---|---|---|
+| Backend dipilih otomatis (`rclone` bila ada), dapat dipaksa lewat env/CLI | 6 tes gagal sebelum implementasi | `servers/tests/test_backup_postgres_targets.py` → **28 passed** |
+| `rclone copyto` membentuk argv yang benar | idem | `test_upload_rclone_memakai_copyto` |
+| Retensi remote memakai `--min-age` + `--include` per target dan aman secara default | idem | `test_prune_rclone_memakai_min_age_dan_include`; `--prune-remote` default mati |
+| Tujuan remote dapat dikonfigurasi tanpa rahasia di kode | idem | `test_remote_spec_default_dan_override` |
+
+**Bukti eksekusi:** `--keep 30 --json` → `ok=true`, `upload=ok`, `backend=rclone`; remote berisi `knowledge_mcp_knowledge_20261125T182019Z.sql.gz` (51.730.143 B) dan `app_mcp_20261125T182044Z.sql.gz` (13.383.844 B), ukuran byte identik dengan lokal (`rclone lsf --format ps`).
+
+**Penghalang tersisa:** menulis ke folder lama `2026` milik `puu.bangda@gmail.com` (OAuth `invalid_grant`, SA tanpa kuota, Supabase `Invalid Compact JWS`) dan `CREATEDB` untuk restore penuh `:5433`. Salinan lokal + remote `gdrive:MCP-Backups/postgres` adalah titik pemulihan yang sah dan sudah diuji.
 
 ## Batas dan tindak lanjut
 

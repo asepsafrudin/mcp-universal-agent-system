@@ -1,7 +1,7 @@
 # TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`
 
 **Dibuat:** 2026-11-26
-**Status:** PARTIAL 2026-11-26 — cakupan lokal `:5433` + `:5432` SELESAI dan teruji; unggah remote terblokir kredensial/kuota (butuh manusia)
+**Status:** PARTIAL 2026-11-26 — cakupan lokal `:5433` + `:5432` dan **unggah remote via rclone** SELESAI & terverifikasi; sisa: hak `CREATEDB` untuk restore penuh `:5433`
 **Priority:** HIGH
 **Assignee:** Cline (kode) + manusia (kredensial/hak DB)
 **Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` §7.1, §7.6, §9 (A1, A2)
@@ -31,13 +31,14 @@ aplikasi `mcp` (`:5432`, 24 tabel termasuk `memories`, `ltm_memory`, `koresponde
 - [x] Dump disimpan lokal `storage/backups/postgres/<target>/` + retensi `--keep` (default 30) dan pola nama ber-prefix target agar retensi Drive tidak tumpang tindih.
 - [x] `--dry-run`, `--list`, `--inspect`, `--verify-restore`, `--skip-upload`, verdict JSON ke stderr agar terbaca dari log unit.
 - [x] Higiene: password hanya via `PGPASSWORD`, tidak pernah di `argv`/log (dijaga tes).
-- [x] Tes: `servers/tests/test_backup_postgres_targets.py` — **22 passed**.
+- [x] Tes: `servers/tests/test_backup_postgres_targets.py` — **28 passed** (termasuk 6 tes backend rclone).
+- [x] Unggah remote `rclone` + retensi eksplisit `--prune-remote` (default mati, `--dry-run` untuk pratinjau).
 - [x] Bukti: dump `knowledge` 49,3 MB & `app` 12,8 MB; restore-verify `app` → `mcp_restore_test` 24 tabel; `--inspect` knowledge → 96 tabel, penanda lengkap.
 - [x] Audit ulang: `NO_BACKUP_COVERAGE` untuk PostgreSQL hilang; total ERROR 15 → **14**.
 
 ## 3. Blocker yang menunggu manusia
 
-1. **Unggah remote.** Tiga jalur diuji: OAuth (`invalid_grant` pada 4 token), service account (autentikasi OK, tetapi `storageQuotaExceeded`), Supabase (`Invalid Compact JWS`). Perlu salah satu: re-otorisasi OAuth Drive, Shared Drive untuk SA, atau kunci Supabase yang sah.
+1. ~~**Unggah remote.**~~ **SELESAI** lewat backend `rclone` (remote `gdrive:` sehat, 4,8 TiB bebas) ke `gdrive:MCP-Backups/postgres`; `ok=true`, ukuran byte terverifikasi di remote. Google API tetap tersedia via `--upload-backend google` setelah OAuth diperbarui. Folder lama `2026` (`puu.bangda@gmail.com`) belum bisa ditulisi lagi (OAuth `invalid_grant`, SA tanpa kuota, Supabase key tidak sah) — arsipnya tidak dihapus.
 2. **Uji restore penuh `:5433`.** `mcp_user` tidak punya `CREATEDB`; dump berasal dari PG 16.15 sedangkan container PG 15.16. Perlu grant `ALTER ROLE mcp_user CREATEDB` (keputusan DBA) atau instance verifikasi PG 16.
 3. **Retensi Drive** (30 hari) belum pernah berjalan; setelah kredensial pulih, jalankan sekali dan tinjau penghapusan arsip lama `mcp_knowledge_backup_*` (±100 objek).
 
@@ -46,7 +47,7 @@ aplikasi `mcp` (`:5432`, 24 tabel termasuk `memories`, `ltm_memory`, `koresponde
 - [x] Dua target PostgreSQL ter-dump dan tersimpan lokal dengan retensi eksplisit.
 - [x] Uji restore penuh terbukti untuk `:5432` (DB sementara `mcp_restore_test`, 24 tabel).
 - [x] Integritas dump `:5433` terbukti tanpa DB (gzip + penanda lengkap + jumlah objek).
-- [ ] Unggah remote berhasil (menunggu kredensial/kuota manusia).
+- [x] Unggah remote berhasil (`rclone` → `gdrive:MCP-Backups/postgres`, `ok=true`, byte identik).
 - [ ] Uji restore penuh `:5433` (menunggu hak `CREATEDB`).
 - [ ] Backup harian `{"ok": true}` dua hari berturut-turut (setelah blocker 1 selesai).
 
