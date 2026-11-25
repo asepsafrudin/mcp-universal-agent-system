@@ -368,6 +368,65 @@ def test_http_non_loopback_requires_token_for_routes_and_allows_configured_origi
     assert "access-control-allow-credentials" not in preflight.headers
 
 
+# =====================  Bind host aktual (argv uvicorn)  =====================
+def test_effective_bind_host_prefers_env_then_argv(monkeypatch):
+    monkeypatch.delenv("MCP_BIND_HOST", raising=False)
+    monkeypatch.setattr("sys.argv", ["uvicorn", "servers.core.main:app", "--host", "0.0.0.0"])
+    assert sp.effective_bind_host() == ("0.0.0.0", "argv")
+
+    monkeypatch.setenv("MCP_BIND_HOST", "10.0.0.5")
+    assert sp.effective_bind_host() == ("10.0.0.5", "env")
+
+    monkeypatch.delenv("MCP_BIND_HOST", raising=False)
+    monkeypatch.setattr("sys.argv", ["pytest", "-q"])
+    assert sp.effective_bind_host() == ("127.0.0.1", "default")
+
+
+def test_http_non_loopback_from_argv_requires_token(monkeypatch):
+    """Unit yang bind 0.0.0.0 tanpa MCP_BIND_HOST tidak boleh lolos sebagai loopback."""
+    from fastapi import FastAPI
+
+    monkeypatch.delenv("MCP_BIND_HOST", raising=False)
+    monkeypatch.delenv("MCP_API_TOKEN", raising=False)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["python", "-m", "uvicorn", "servers.core.main:app", "--host", "0.0.0.0"],
+    )
+
+    with pytest.raises(RuntimeError, match="MCP_API_TOKEN"):
+        sp.install_http_hardening(FastAPI(), server_id="argv-remote")
+
+
+def test_http_non_loopback_from_argv_protects_routes(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    monkeypatch.delenv("MCP_BIND_HOST", raising=False)
+    monkeypatch.setenv("MCP_API_TOKEN", "argv-token")
+    monkeypatch.setenv("MCP_ALLOWED_HOSTS", "mcp.example")
+    monkeypatch.setattr(
+        "sys.argv",
+        ["python", "-m", "uvicorn", "app:app", "--host=0.0.0.0"],
+    )
+    app = FastAPI()
+
+    @app.get("/health/live")
+    async def live():
+        return {"status": "ok"}
+
+    @app.get("/tools")
+    async def tools():
+        return {"tools": []}
+
+    sp.install_http_hardening(app, server_id="argv-remote")
+    client = TestClient(app, base_url="http://mcp.example")
+
+    assert client.get("/health/live").status_code == 200
+    assert client.get("/tools").status_code == 401
+    auth = {"Authorization": "Bearer argv-token"}
+    assert client.get("/tools", headers=auth).status_code == 200
+
+
 def test_http_rejects_wildcard_cors_origin(monkeypatch):
     from fastapi import FastAPI
 

@@ -13,6 +13,7 @@ import json
 import os
 import re
 import signal
+import sys
 import time
 import uuid
 from contextvars import ContextVar
@@ -386,6 +387,26 @@ def _env_list(name: str, default: Sequence[str]) -> list[str]:
     return values
 
 
+def effective_bind_host() -> tuple[str, str]:
+    """Host bind efektif dan sumbernya: ``env`` | ``argv`` | ``default``.
+
+    ``MCP_BIND_HOST`` tetap otoritatif. Bila variabel itu tidak diset, argumen
+    uvicorn (``--host``/``--host=``) dibaca agar unit yang bind ke jaringan
+    tidak salah dinilai sebagai loopback (proteksi non-loopback tetap aktif).
+    """
+    env_value = os.environ.get("MCP_BIND_HOST", "").strip()
+    if env_value:
+        return env_value, "env"
+
+    argv = list(sys.argv or ())
+    for index, item in enumerate(argv):
+        if item == "--host" and index + 1 < len(argv):
+            return argv[index + 1].strip(), "argv"
+        if item.startswith("--host="):
+            return item.split("=", 1)[1].strip(), "argv"
+    return "127.0.0.1", "default"
+
+
 _warned_no_token: set = set()
 
 
@@ -414,9 +435,15 @@ def install_http_hardening(
 
     log = logging.getLogger(__name__)
     token = os.environ.get(token_env, "").strip()
-    bind_host = os.environ.get("MCP_BIND_HOST", "127.0.0.1").strip()
+    bind_host, bind_source = effective_bind_host()
     if not bind_host:
         raise ValueError("MCP_BIND_HOST must not be empty")
+    if bind_source == "argv":
+        log.info(
+            "[%s] bind host %s dibaca dari argumen uvicorn (MCP_BIND_HOST tidak diset)",
+            server_id,
+            bind_host,
+        )
     try:
         is_loopback = ipaddress.ip_address(bind_host).is_loopback
     except ValueError:
