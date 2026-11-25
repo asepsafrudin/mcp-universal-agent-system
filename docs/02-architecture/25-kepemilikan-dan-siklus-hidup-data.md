@@ -84,6 +84,25 @@ Sumber tunggal matriks ini adalah `STORAGE_REGISTRY` di `scripts/ops/audit_data_
 | **legacy** | Tidak lagi dirujuk kode, atau digantikan | `document_index_stale`, `graph_memory`, `memory_sqlite_legacy` | Wajib diputuskan: arsip ke `storage/archive/` atau konsolidasi; bukan penghapusan diam-diam |
 | **konfigurasi** | Berkas yang menentukan perilaku, bukan data | `config/modular-servers.json`, `config/port-registry.json`, `config/cron-registry.json`, `config/env/.env.*` | Tetap di repo untuk konfigurasi non-rahasia; rahasia hanya di `config/env/` (mode 600) |
 
+### 4.1 Batas kepemilikan: hub vs proyek `workspace/`
+
+| Wilayah | Kepemilikan | Diaudit registri hub? | Contoh |
+|---|---|---|---|
+| `storage/` (hub) | Hub/suite MCP | **Ya** | `storage/admin_data/memory_v2.db` |
+| `data/` (hub, legacy) | Hub, sedang dipensiunkan | **Ya** (sebagai arsip/legacy) | arsip `storage/archive/legacy_data/` |
+| `workspace/<proyek>/` | **Proyek itu sendiri** (`PROJECT.md`) | **Tidak** | `workspace/ghs-keuangan/storage/ghs_keuangan.db` (58 tabel, 73 warga) |
+
+Proyek di `workspace/` adalah unit kerja mandiri: aturan akhirnya (quality gate, port, daemon, skema
+data) ditetapkan pada `PROJECT.md` proyek tersebut, merujuk
+[`23-the-factory-architecture-dan-ekosistem-workspace.md`](./23-the-factory-architecture-dan-ekosistem-workspace.md) §4–§5.
+Scaffolder menyiapkan `workspace/<project>/storage` sebagai **symlink** ke `../../storage`; pada
+praktiknya beberapa proyek lama memakai **direktori nyata** (diperiksa 26 November 2026: `ghs-keuangan`,
+`korespondensi-server`, `DASHTU-SUPD-II`, `SIP-DADES-BAKEUDA`). Keduanya sah selama kepemilikan dan
+retensi dicatat oleh proyek; yang tidak boleh adalah mencampur data proyek ke registri hub atau sebaliknya.
+
+Konsekuensi untuk audit: `STORAGE_REGISTRY` **hanya** memuat path hub. Invarian ini dijaga tes
+`test_registri_hub_tidak_menunjuk_path_workspace`.
+
 ## 5. Isolasi namespace dan tenant
 
 ### 5.1 Aturan yang berlaku

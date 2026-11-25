@@ -179,6 +179,12 @@ Setiap proyek di `workspace/` wajib memiliki file `PROJECT.md` di root-nya:
 - **Quality Gate**: `npm run build` && `python3 -m pytest`
 ```
 
+> **Catatan kondisi aktual (26 November 2026):** template di atas menyatakan `Storage : ./storage -> ../../storage`,
+> tetapi beberapa proyek yang lebih dulu ada memakai **direktori `storage/` nyata** di dalam proyek
+> (`ghs-keuangan`, `korespondensi-server`, `DASHTU-SUPD-II`, `SIP-DADES-BAKEUDA`). Keduanya sah:
+> kepemilikan data mengikuti proyek dan dicatat pada `PROJECT.md`; registri storage hub tidak mencakup
+> path `workspace/` (lihat [dokumen 25 §4.1](./25-kepemilikan-dan-siklus-hidup-data.md)).
+
 ---
 
 ## 6. Roadmap Penerapan The Factory

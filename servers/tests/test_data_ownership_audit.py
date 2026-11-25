@@ -521,6 +521,23 @@ def test_semua_pemilik_registri_nyata_ada_di_manifest():
         assert record.owner_server in manifest_ids, record.storage_id
 
 
+def test_registri_hub_tidak_menunjuk_path_workspace():
+    """Registri hub hanya mengelola `storage/` dan `data/`; data proyek milik `workspace/`.
+
+    Proyek di `workspace/<proyek>/` punya atributnya sendiri (PROJECT.md), termasuk basis
+    data; mencampurnya ke registri hub akan mengaburkan kepemilikan.
+    """
+    audit = _load_audit()
+
+    menyimpang = [
+        (record.storage_id, record.default_path)
+        for record in audit.STORAGE_REGISTRY
+        if record.default_path and record.default_path.startswith("workspace/")
+    ]
+
+    assert not menyimpang, f"registri hub menunjuk data proyek workspace: {menyimpang}"
+
+
 def test_registri_nyata_id_unik():
     audit = _load_audit()
     ids = [record.storage_id for record in audit.STORAGE_REGISTRY]

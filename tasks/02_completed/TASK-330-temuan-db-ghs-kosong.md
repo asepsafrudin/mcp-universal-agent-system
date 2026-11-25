@@ -18,6 +18,12 @@ Yang bermasalah hanya **salinan orphan** `storage/databases/ghs_keuangan.db` (0 
 dirujuk kode mana pun; sudah diarsipkan ke
 `storage/archive/legacy_data/20261126-orphan-db/ghs_keuangan_empty_orphan.db`.
 
+**Batas kepemilikan:** proyek di `workspace/` dikerjakan sebagai unit mandiri sehingga atributnya
+(termasuk basis data) mengikuti proyek dan dicatat pada `PROJECT.md` proyek tersebut; registri storage
+hub sengaja tidak mencakup `workspace/`. Karena itu `workspace/ghs-keuangan/database.sqlite` (0 byte,
+di root proyek) dinilai dengan konvensi proyek — bukan pelanggaran storage isolation hub — dan tidak
+disentuh oleh agen.
+
 ## 1. Temuan
 
 Saat konsolidasi TASK-321, ditemukan bahwa **database kanonik** yang dirujuk kode adalah berkas kosong:
