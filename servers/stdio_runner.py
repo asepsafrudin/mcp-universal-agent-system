@@ -52,7 +52,7 @@ logger = logging.getLogger("mcp-stdio-runner")
 from mcp.server import Server  # noqa: E402
 from mcp.server.stdio import stdio_server  # noqa: E402
 from mcp.types import EmbeddedResource, ImageContent, TextContent, Tool  # noqa: E402
-from servers.base import discover_tools, tool_registry  # noqa: E402
+from servers.base import BaseTool, ToolResult, discover_tools, tool_registry  # noqa: E402
 from servers.security_primitives import scrub_sensitive_data  # noqa: E402
 
 
@@ -101,6 +101,17 @@ def _clean_server_name(server_name: str) -> str:
     return clean
 
 
+def _get_server_tools(server_name: str) -> Dict[str, BaseTool]:
+    """Ambil hanya tool yang kelasnya berasal dari paket server ini."""
+    module_prefix = f"servers.{server_name}."
+    tools: Dict[str, BaseTool] = {}
+    for tool_name in tool_registry.list_tools():
+        tool = tool_registry.get_tool(tool_name)
+        if tool and tool.__class__.__module__.startswith(module_prefix):
+            tools[tool_name] = tool
+    return tools
+
+
 def create_stdio_server(server_name: str) -> Server:
     """Membuat instance MCP Server dengan handler tools untuk server_name."""
     clean_name = _clean_server_name(server_name)
@@ -122,7 +133,10 @@ def create_stdio_server(server_name: str) -> Server:
     @server.list_tools()
     async def handle_list_tools() -> List[Tool]:
         """Mengembalikan seluruh tool yang terdaftar di server ini."""
-        definitions = tool_registry.get_all_definitions()
+        definitions = [
+            tool.tool_definition.to_dict()
+            for tool in _get_server_tools(clean_name).values()
+        ]
         tools: List[Tool] = []
         for defn in definitions:
             schema = tool_to_mcp_schema(defn)
@@ -141,7 +155,12 @@ def create_stdio_server(server_name: str) -> Server:
     ) -> List[TextContent | ImageContent | EmbeddedResource]:
         """Mengeksekusi tool yang dipanggil melalui protokol MCP stdio."""
         try:
-            result = await tool_registry.execute_tool(name, arguments or {})
+            tool = _get_server_tools(clean_name).get(name)
+            result = (
+                await tool(arguments or {})
+                if tool
+                else ToolResult.failure(f"Tool '{name}' not found", "TOOL_NOT_FOUND")
+            )
             if not result.success:
                 err_msg = scrub_sensitive_data(f"Error executing tool '{name}': {result.error}")
                 logger.error(err_msg)
@@ -180,14 +199,15 @@ async def run_server(server_name: str) -> None:
 
     async def _start_mcp_loop():
         # Pastikan tools ter-discover jika lifespan tidak melakukannya
-        if not tool_registry.list_tools() and tool_modules:
+        if not _get_server_tools(clean_name) and tool_modules:
             await discover_tools(tool_modules)
 
+        server_tool_names = list(_get_server_tools(clean_name))
         logger.info(
             "Server '%s' ready with %d tools: %s",
             clean_name,
-            len(tool_registry.list_tools()),
-            tool_registry.list_tools(),
+            len(server_tool_names),
+            server_tool_names,
         )
 
         # Pulihkan stdout dan stdin asli tepat sebelum loop stdio dimulai
