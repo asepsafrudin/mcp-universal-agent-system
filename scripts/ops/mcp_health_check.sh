@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==========================================
-# MCP-UNIFIED Health Check Script v2.1
+# MCP-UNIFIED Health Check Script v2.5
 # ==========================================
 # Memeriksa kesehatan seluruh ekosistem MCP.
 # Mengambil konfigurasi dari .env secara dinamis.
@@ -9,6 +9,11 @@
 #                    fail-fast untuk env var kosong (no hardcoded passwords).
 # v2.4 (2026-10-12): Isolasi Serena dari radar (migrasi Symbol Indexer
 #                    TASK-123); whitelist root .env (config via config/env/).
+# v2.5 (2026-11-25): Fase 3 — konfigurasi dimuat via loader resmi
+#                    (scripts/load_env.py, tanpa mencetak secret); kredensial
+#                    DB yang tidak tersedia menjadi SKIP eksplisit, bukan
+#                    menghentikan skrip; tambah probe /health/live dan
+#                    /health/ready untuk semua server di manifest.
 # ==========================================
 
 # ── 1. Dynamic Directory Resolution ──────────────────────────
@@ -58,10 +63,10 @@ print(json.dumps(data))
 }
 
 if [ "$JSON_MODE" = true ]; then
-    echo "{\"project_root\": \"$PROJECT_ROOT\", \"version\": \"2.4\", \"mode\": \"json\"}"
+    echo "{\"project_root\": \"$PROJECT_ROOT\", \"version\": \"2.5\", \"mode\": \"json\"}"
 else
     echo "=========================================="
-    echo "🛡️  MCP-UNIFIED Health Check v2.4"
+    echo "🛡️  MCP-UNIFIED Health Check v2.5"
     echo "=========================================="
     echo "[*] Project Root: $PROJECT_ROOT"
     echo ""
@@ -71,28 +76,55 @@ ERRORS=0
 WARNINGS=0
 
 # ── 2. Load Environment Variables ────────────────────────────────
+# Sumber konfigurasi resmi: config/env/ melalui scripts/load_env.py (loader
+# hierarkis yang juga dipakai server). Nilai kredensial dialirkan lewat pipe
+# NUL-delimited lalu di-export; TIDAK dicetak ke log dan TIDAK ditulis ke
+# berkas sementara.
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+ENV_LOADER="$PROJECT_ROOT/scripts/load_env.py"
+ENV_KEYS="SYS_DB_HOST SYS_DB_PORT SYS_DB_USER SYS_DB_PASS SYS_DB_NAME \
+POSTGRES_HOST POSTGRES_SERVER POSTGRES_PORT POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB"
+
 load_env() {
-    local env_file="$PROJECT_ROOT/.env"
-    if [ -f "$env_file" ]; then
-        echo "[*] Loading configuration from .env..."
-        while IFS= read -r line || [ -n "$line" ]; do
-            [[ "$line" =~ ^#.*$ ]] && continue
-            [[ -z "$line" ]] && continue
-            if [[ "$line" =~ ^([^=]+)=(.*)$ ]]; then
-                local key="${BASH_REMATCH[1]}"
-                local val="${BASH_REMATCH[2]}"
-                val="${val%\"}"
-                val="${val#\"}"
-                val="${val%\'}"
-                val="${val#\'}"
-                export "$key"="$val"
-            fi
-        done < "$env_file"
+    if [ ! -f "$ENV_LOADER" ]; then
+        echo "  ⚠️  Loader resmi tidak ditemukan ($ENV_LOADER); memakai environment proses apa adanya."
+        return 0
+    fi
+
+    echo "[*] Memuat konfigurasi via loader resmi (config/env/ + root .env bila ada)..."
+
+    local loaded=0
+    while IFS= read -r -d '' kv; do
+        export "$kv"
+        loaded=$((loaded + 1))
+    done < <("$PYTHON_BIN" - "$PROJECT_ROOT" "$ENV_KEYS" <<'PY'
+import os
+import sys
+
+root, keys = sys.argv[1], sys.argv[2].split()
+sys.path.insert(0, root)
+
+try:
+    from scripts.load_env import load_env as _load_env
+except Exception as exc:  # noqa: BLE001
+    print(f"[load_env] loader resmi gagal diimpor: {exc}", file=sys.stderr)
+    raise SystemExit(0)
+
+_load_env(load_root_dotenv=True)
+
+# Hanya variabel yang dibutuhkan skrip ini yang dikeluarkan; nilai tidak
+# pernah dicetak, hanya dialirkan ke pipe.
+for key in keys:
+    value = os.environ.get(key)
+    if value:
+        sys.stdout.write(f"{key}={value}\0")
+PY
+    )
+
+    if [ "$loaded" -eq 0 ]; then
+        echo "  ⚠️  Loader resmi tidak menghasilkan variabel yang dibutuhkan."
     else
-        # WHITELISTED (2026-10-12, TASK health follow-up): Root .env sengaja
-        # TIDAK ada — konfigurasi mengikuti config/env/.env.<domain> sesuai
-        # aturan "satu kunci satu tempat" (TASK-154). Tidak dihitung warning.
-        echo "[i] Root .env tidak ditemukan - WHITELISTED (menggunakan config/env/ + default values)."
+        echo "  ✅ Konfigurasi dimuat dari loader resmi ($loaded variabel)."
     fi
 }
 
@@ -101,33 +133,35 @@ load_env
 # ── 3. Database Check Configuration ─────────────────────────────
 # DB 1: System DB (Default: port 5432, user aseps, db mcp)
 # SECURITY: Hardcoded password defaults REMOVED 2026-07-08 (Cline Agent).
-# Script now FAILS FAST jika env var wajib kosong, dibanding menggunakan
-# weak default password (anti-pattern: never commit credentials).
+# Kredensial yang tidak tersedia TIDAK diisi nilai karangan dan TIDAK
+# menggagalkan seluruh skrip: pemeriksaan yang tidak butuh kredensial
+# (health/readiness) tetap berjalan, sedangkan pemeriksaan DB dilaporkan
+# sebagai SKIP eksplisit + WARNING.
 SYS_DB_HOST="${SYS_DB_HOST:-localhost}"
 SYS_DB_PORT="${SYS_DB_PORT:-5432}"
-SYS_DB_USER="${SYS_DB_USER:-}"
-if [ -z "$SYS_DB_USER" ]; then
-    echo "  ❌ FATAL: SYS_DB_USER not set. Set di .env atau export manual."; exit 1
-fi
-SYS_DB_PASS="${SYS_DB_PASS:-}"
-if [ -z "$SYS_DB_PASS" ]; then
-    echo "  ❌ FATAL: SYS_DB_PASS not set. Set di .env atau export manual."; exit 1
-fi
 SYS_DB_NAME="${SYS_DB_NAME:-mcp}"
+SYS_DB_USER="${SYS_DB_USER:-}"
+SYS_DB_PASS="${SYS_DB_PASS:-}"
+SYS_DB_CHECK="ok"
+if [ -z "$SYS_DB_USER" ] || [ -z "$SYS_DB_PASS" ]; then
+    SYS_DB_CHECK="skip"
+    WARNINGS=$((WARNINGS + 1))
+    echo "  ⚠️  SKIP kredensial System DB: SYS_DB_USER/SYS_DB_PASS tidak tersedia."
+fi
 
 # DB 2: Knowledge DB (Default: port 5433, user mcp_user, db mcp_knowledge)
 # If POSTGRES_PORT is set in env, use it as primary RAG database config
 RAG_DB_HOST="${POSTGRES_HOST:-${POSTGRES_SERVER:-localhost}}"
 RAG_DB_PORT="${POSTGRES_PORT:-5433}"
 RAG_DB_USER="${POSTGRES_USER:-}"
-if [ -z "$RAG_DB_USER" ]; then
-    echo "  ❌ FATAL: POSTGRES_USER not set. Set di .env atau export manual."; exit 1
-fi
 RAG_DB_PASS="${POSTGRES_PASSWORD:-}"
-if [ -z "$RAG_DB_PASS" ]; then
-    echo "  ❌ FATAL: POSTGRES_PASSWORD not set. Set di .env atau export manual."; exit 1
-fi
 RAG_DB_NAME="${POSTGRES_DB:-mcp_knowledge}"
+RAG_DB_CHECK="ok"
+if [ -z "$RAG_DB_USER" ] || [ -z "$RAG_DB_PASS" ]; then
+    RAG_DB_CHECK="skip"
+    WARNINGS=$((WARNINGS + 1))
+    echo "  ⚠️  SKIP kredensial RAG DB: POSTGRES_USER/POSTGRES_PASSWORD tidak tersedia."
+fi
 
 # ── 4. Pengecekan PostgreSQL ──────────────────────────────────────
 echo ""
@@ -178,34 +212,142 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
+# ── 6b. Cek Liveness & Readiness Server Modular ───────────────────
+# Memakai endpoint resmi /health/live dan /health/ready Fase 3 pada port
+# yang sudah terdaftar di manifest (koneksi loopback; tidak membuka port).
+echo ""
+echo "[3b/12] Memeriksa Liveness & Readiness server modular (loopback)..."
+MODULAR_MANIFEST="$PROJECT_ROOT/config/modular-servers.json"
+if [ -f "$MODULAR_MANIFEST" ]; then
+    set +e
+    PROBE_REPORT=$("$PYTHON_BIN" - "$MODULAR_MANIFEST" <<'PY'
+import json
+import sys
+import urllib.error
+import urllib.request
+
+
+def probe(port, path):
+    url = f"http://127.0.0.1:{port}{path}"
+    try:
+        with urllib.request.urlopen(url, timeout=2) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        return exc.code, None
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    manifest = json.load(handle)
+
+errors = 0
+warnings = 0
+for spec in manifest.get("servers", []):
+    server_id, port = spec["id"], spec["port"]
+    live_status, _ = probe(port, "/health/live")
+    ready_status, ready_body = probe(port, "/health/ready")
+
+    if live_status is None:
+        marker, label = "WARN", "down"
+        note = "tidak berjalan (boleh untuk profil on-demand)"
+        warnings += 1
+    elif live_status != 200:
+        marker, label = "FAIL", "live-error"
+        if live_status == 404:
+            note = "/health/live belum ada; proses lama perlu restart layanan"
+        else:
+            note = f"status liveness HTTP {live_status}"
+        errors += 1
+    elif ready_status == 200:
+        marker, label = "OK", "ready"
+        note = "liveness & readiness OK"
+    elif ready_status == 503:
+        reason = (ready_body or {}).get("reason", "dependensi keras belum siap")
+        marker, label = "FAIL", "not-ready"
+        note = f"HTTP 503 ({reason})"
+        errors += 1
+    elif ready_status == 404:
+        marker, label = "WARN", "stale-process"
+        note = "endpoint /health/ready belum ada; perlu restart layanan"
+        warnings += 1
+    else:
+        marker, label = "FAIL", "ready-error"
+        note = f"status readiness HTTP {ready_status}"
+        errors += 1
+
+    print(f"PROBE\t{marker}\t{server_id}\t{port}\t{label}\t{note}")
+
+print(f"TOTALS\t{errors}\t{warnings}")
+PY
+)
+    PROBE_STATUS=$?
+    set -e
+
+    if [ $PROBE_STATUS -ne 0 ]; then
+        echo "  ❌ Probe liveness/readiness gagal dijalankan"
+        ERRORS=$((ERRORS + 1))
+    else
+        while IFS=$'\t' read -r kind field1 field2 field3 field4 field5; do
+            if [ "$kind" = "PROBE" ]; then
+                case "$field1" in
+                    OK)   printf '  ✅ %s (:%s) - %s: %s\n' "$field2" "$field3" "$field4" "$field5" ;;
+                    FAIL) printf '  ❌ %s (:%s) - %s: %s\n' "$field2" "$field3" "$field4" "$field5" ;;
+                    *)    printf '  ⚠️  %s (:%s) - %s: %s\n' "$field2" "$field3" "$field4" "$field5" ;;
+                esac
+            elif [ "$kind" = "TOTALS" ]; then
+                ERRORS=$((ERRORS + field1))
+                WARNINGS=$((WARNINGS + field2))
+            fi
+        done <<< "$PROBE_REPORT"
+    fi
+else
+    echo "  ⚠️  Manifest tidak ditemukan ($MODULAR_MANIFEST); probe dilewati"
+    WARNINGS=$((WARNINGS + 1))
+fi
+
 # ── 7. Cek Database Connection ────────────────────────────────────
 echo ""
 echo "[4/12] Memeriksa Koneksi Database..."
 
 # Connect System DB
-set +e
-PGPASSWORD="$SYS_DB_PASS" psql -h "$SYS_DB_HOST" -p "$SYS_DB_PORT" -U "$SYS_DB_USER" -d "$SYS_DB_NAME" -c "SELECT 1;" > /dev/null 2>&1
-SYS_CONN_STATUS=$?
-set -e
-
-if [ $SYS_CONN_STATUS -eq 0 ]; then
-    echo "  ✅ Database '$SYS_DB_NAME' - connected"
+if [ "$SYS_DB_CHECK" = "skip" ]; then
+    echo "  ⚠️  SKIP koneksi System DB '$SYS_DB_NAME' - kredensial tidak tersedia"
+elif ! command -v psql > /dev/null 2>&1; then
+    echo "  ⚠️  SKIP koneksi System DB - psql tidak terpasang"
+    WARNINGS=$((WARNINGS + 1))
 else
-    echo "  ❌ Database '$SYS_DB_NAME' - GAGAL TERHUBUNG (user: $SYS_DB_USER, port: $SYS_DB_PORT)"
-    ERRORS=$((ERRORS + 1))
+    set +e
+    PGPASSWORD="$SYS_DB_PASS" psql -h "$SYS_DB_HOST" -p "$SYS_DB_PORT" -U "$SYS_DB_USER" -d "$SYS_DB_NAME" -c "SELECT 1;" > /dev/null 2>&1
+    SYS_CONN_STATUS=$?
+    set -e
+
+    if [ $SYS_CONN_STATUS -eq 0 ]; then
+        echo "  ✅ Database '$SYS_DB_NAME' - connected"
+    else
+        echo "  ❌ Database '$SYS_DB_NAME' - GAGAL TERHUBUNG (user: $SYS_DB_USER, port: $SYS_DB_PORT)"
+        ERRORS=$((ERRORS + 1))
+    fi
 fi
 
 # Connect RAG DB
-set +e
-PGPASSWORD="$RAG_DB_PASS" psql -h "$RAG_DB_HOST" -p "$RAG_DB_PORT" -U "$RAG_DB_USER" -d "$RAG_DB_NAME" -c "SELECT 1;" > /dev/null 2>&1
-RAG_CONN_STATUS=$?
-set -e
-
-if [ $RAG_CONN_STATUS -eq 0 ]; then
-    echo "  ✅ Database '$RAG_DB_NAME' - connected"
+if [ "$RAG_DB_CHECK" = "skip" ]; then
+    echo "  ⚠️  SKIP koneksi RAG DB '$RAG_DB_NAME' - kredensial tidak tersedia"
+elif ! command -v psql > /dev/null 2>&1; then
+    echo "  ⚠️  SKIP koneksi RAG DB - psql tidak terpasang"
+    WARNINGS=$((WARNINGS + 1))
 else
-    echo "  ❌ Database '$RAG_DB_NAME' - GAGAL TERHUBUNG (user: $RAG_DB_USER, port: $RAG_DB_PORT)"
-    ERRORS=$((ERRORS + 1))
+    set +e
+    PGPASSWORD="$RAG_DB_PASS" psql -h "$RAG_DB_HOST" -p "$RAG_DB_PORT" -U "$RAG_DB_USER" -d "$RAG_DB_NAME" -c "SELECT 1;" > /dev/null 2>&1
+    RAG_CONN_STATUS=$?
+    set -e
+
+    if [ $RAG_CONN_STATUS -eq 0 ]; then
+        echo "  ✅ Database '$RAG_DB_NAME' - connected"
+    else
+        echo "  ❌ Database '$RAG_DB_NAME' - GAGAL TERHUBUNG (user: $RAG_DB_USER, port: $RAG_DB_PORT)"
+        ERRORS=$((ERRORS + 1))
+    fi
 fi
 
 # ── 8. Cek MCP Tools ──────────────────────────────────────────────
@@ -424,7 +566,7 @@ if [ "$JSON_MODE" = true ]; then
   "errors": $ERRORS,
   "warnings": $WARNINGS,
   "project_root": "$PROJECT_ROOT",
-  "version": "2.4"
+  "version": "2.5"
 }
 EOF
     exit $EXIT_CODE

@@ -31,6 +31,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -177,8 +178,30 @@ def http_json(url: str, timeout: float = 3.0) -> Optional[Dict[str, Any]]:
         return None
 
 
+def probe_readiness(port: int, timeout: float = 3.0) -> Optional[bool]:
+    """Probe `/health/ready`; ``None`` berarti endpoint tidak tersedia.
+
+    ``True``  — layanan siap menerima operasi.
+    ``False`` — proses hidup tetapi dependensi keras tidak siap (HTTP 503).
+    ``None``  — endpoint belum ada (proses pra-Fase-3) atau proses tidak terjangkau,
+                sehingga readiness tidak dapat disimpulkan dan tidak boleh
+                disamakan dengan sukses.
+    """
+    url = f"http://127.0.0.1:{port}/health/ready"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        return body.get("status") == "ready"
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
+        return False
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def probe_health(spec: Dict[str, Any]) -> Dict[str, Any]:
-    """Probe a server's /health and compare against the manifest."""
+    """Probe a server's /health, its readiness, and compare against the manifest."""
     port = spec["port"]
     data = http_json(f"http://127.0.0.1:{port}/health")
     if data is None:
@@ -193,6 +216,7 @@ def probe_health(spec: Dict[str, Any]) -> Dict[str, Any]:
         "tools_available": tools,
         "expected_tools": expected,
         "tools_match": (tools == expected) if expected is not None else None,
+        "readiness": probe_readiness(port),
         "detail": data,
     }
 
@@ -353,6 +377,7 @@ def collect_status(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
             "pid": pid,
             "listening": listening,
             "healthy": bool(health.get("reachable")),
+            "readiness": health.get("readiness"),
             "tools": health.get("tools_available"),
             "expected_tools": spec.get("expected_tools"),
             "tools_match": health.get("tools_match"),
@@ -361,16 +386,31 @@ def collect_status(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
+def _readiness_label(readiness: Optional[bool]) -> str:
+    """Label readiness tanpa menyamakan 'tidak diketahui' dengan siap."""
+    if readiness is True:
+        return green("ready")
+    if readiness is False:
+        return red("not-ready")
+    return yellow("n/a")
+
+
 def cmd_status(manifest: Dict[str, Any]) -> int:
     rows = collect_status(manifest)
     print(blue("Modular MCP Server Status"))
-    print(f"{'SERVER':<16}{'PORT':<7}{'PID':<9}{'LISTEN':<8}{'HEALTH':<15}{'TOOLS':<10}")
-    print("-" * 62)
+    print(
+        f"{'SERVER':<16}{'PORT':<7}{'PID':<9}{'LISTEN':<8}{'HEALTH':<15}"
+        f"{'READY':<11}{'TOOLS':<10}"
+    )
+    print("-" * 73)
 
     problems = 0
     for r in rows:
-        if r["healthy"] and r["tools_match"] is not False:
+        if r["healthy"] and r["tools_match"] is not False and r["readiness"] is not False:
             state, marker = green("ok"), "✓"
+        elif r["healthy"] and r["readiness"] is False:
+            state, marker = red("not-ready"), "!"
+            problems += 1
         elif r["healthy"]:
             state, marker = yellow("tool-mismatch"), "!"
             problems += 1
@@ -386,16 +426,19 @@ def cmd_status(manifest: Dict[str, Any]) -> int:
         tools = f"{r['tools']}/{r['expected_tools']}" if r["tools"] is not None else "-"
         print(
             f"{marker} {r['id']:<14}{r['port']:<7}{str(r['pid'] or '-'):<9}"
-            f"{str(r['listening']):<8}{state:<15}{tools:<10}"
+            f"{str(r['listening']):<8}{state:<15}"
+            f"{_readiness_label(r['readiness']):<11}{tools:<10}"
         )
 
     healthy = sum(1 for r in rows if r["healthy"])
-    print("-" * 62)
-    summary = f"{healthy}/{len(rows)} healthy"
-    print(green(summary) if healthy == len(rows) else yellow(summary))
+    ready = sum(1 for r in rows if r["readiness"] is True)
+    not_ready = sum(1 for r in rows if r["readiness"] is False)
+    print("-" * 73)
+    summary = f"{healthy}/{len(rows)} healthy, {ready}/{len(rows)} ready"
+    print(green(summary) if healthy == len(rows) and not not_ready else yellow(summary))
     if problems:
         print(red(f"{problems} server(s) need attention"))
-    return 0 if healthy == len(rows) else 1
+    return 0 if healthy == len(rows) and not not_ready else 1
 
 
 def cmd_health(manifest: Dict[str, Any]) -> int:
@@ -404,11 +447,17 @@ def cmd_health(manifest: Dict[str, Any]) -> int:
     payload = {
         "total": len(rows),
         "healthy": sum(1 for r in rows if r["healthy"]),
+        "ready": sum(1 for r in rows if r["readiness"] is True),
+        "not_ready": [r["id"] for r in rows if r["readiness"] is False],
+        "readiness_unknown": [
+            r["id"] for r in rows if r["healthy"] and r["readiness"] is None
+        ],
         "tool_mismatches": [r["id"] for r in rows if r["tools_match"] is False],
         "servers": rows,
     }
     print(json.dumps(payload, indent=2))
-    return 0 if payload["healthy"] == payload["total"] else 1
+    failed = payload["healthy"] != payload["total"] or bool(payload["not_ready"])
+    return 1 if failed else 0
 
 
 def cmd_logs(manifest: Dict[str, Any], sid: str, lines: int) -> int:

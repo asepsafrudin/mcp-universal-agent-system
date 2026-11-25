@@ -1,0 +1,119 @@
+"""Tes probe status/readiness pada alat ops `scripts/ops/mcp_servers.py`.
+
+Fase 3 memisahkan liveness dari readiness. Alat ops resmi harus dapat
+membedakan proses yang hidup dari layanan yang siap menerima operasi, dan
+tidak boleh menyamakan proses pra-Fase-3 (belum punya `/health/ready`) dengan
+layanan yang gagal readiness.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import urllib.error
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE_PATH = ROOT / "scripts" / "ops" / "mcp_servers.py"
+
+
+def _load_manager():
+    spec = importlib.util.spec_from_file_location("mcp_servers_probe", MODULE_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class _FakeResponse:
+    def __init__(self, payload):
+        self._payload = payload
+
+    def read(self):
+        return json.dumps(self._payload).encode("utf-8")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        return False
+
+
+def _http_error(url: str, code: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError(url, code, "error", None, None)
+
+
+def test_readiness_probe_reports_ready(monkeypatch):
+    manager = _load_manager()
+    monkeypatch.setattr(
+        manager.urllib.request,
+        "urlopen",
+        lambda url, timeout=3.0: _FakeResponse({"status": "ready"}),
+    )
+
+    assert manager.probe_readiness(8002) is True
+
+
+def test_readiness_probe_reports_not_ready_on_503(monkeypatch):
+    manager = _load_manager()
+
+    def unavailable(url, timeout=3.0):
+        raise _http_error(url, 503)
+
+    monkeypatch.setattr(manager.urllib.request, "urlopen", unavailable)
+
+    assert manager.probe_readiness(8002) is False
+
+
+def test_readiness_probe_returns_none_when_endpoint_absent(monkeypatch):
+    manager = _load_manager()
+
+    def legacy_process(url, timeout=3.0):
+        raise _http_error(url, 404)
+
+    monkeypatch.setattr(manager.urllib.request, "urlopen", legacy_process)
+
+    assert manager.probe_readiness(8002) is None
+
+
+def test_readiness_probe_returns_none_when_process_unreachable(monkeypatch):
+    manager = _load_manager()
+
+    def down(url, timeout=3.0):
+        raise urllib.error.URLError("connection refused")
+
+    monkeypatch.setattr(manager.urllib.request, "urlopen", down)
+
+    assert manager.probe_readiness(8002) is None
+
+
+def test_probe_health_includes_readiness_without_hiding_liveness(monkeypatch):
+    manager = _load_manager()
+    monkeypatch.setattr(
+        manager,
+        "http_json",
+        lambda url, timeout=3.0: {"status": "ok", "tools_available": 12},
+    )
+    monkeypatch.setattr(manager, "probe_readiness", lambda port: False)
+
+    health = manager.probe_health({"id": "core", "port": 8002, "expected_tools": 12})
+
+    assert health["reachable"] is True
+    assert health["readiness"] is False
+    assert health["tools_match"] is True
+
+
+def test_collect_status_publishes_readiness(monkeypatch):
+    manager = _load_manager()
+    monkeypatch.setattr(manager, "read_pid", lambda spec: None)
+    monkeypatch.setattr(manager, "port_is_open", lambda port: True)
+    monkeypatch.setattr(
+        manager,
+        "probe_health",
+        lambda spec: {"reachable": True, "tools_available": 1, "readiness": False},
+    )
+
+    manifest = {"servers": [{"id": "core", "port": 8002, "expected_tools": 1}]}
+    rows = manager.collect_status(manifest)
+
+    assert rows[0]["healthy"] is True
+    assert rows[0]["readiness"] is False

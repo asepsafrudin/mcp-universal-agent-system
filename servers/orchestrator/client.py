@@ -61,12 +61,21 @@ def health(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:
             "tools_available": data.get("tools_available"),
             "detail": data,
         }
+    except httpx.TimeoutException as exc:
+        return {
+            "server": server,
+            "reachable": False,
+            "status": "unreachable",
+            "error": str(exc),
+            "error_code": "timeout",
+        }
     except Exception as exc:  # noqa: BLE001
         return {
             "server": server,
             "reachable": False,
             "status": "unreachable",
             "error": str(exc),
+            "error_code": "network_error",
         }
 
 
@@ -153,6 +162,12 @@ def call_tool(
             headers=_request_headers(),
             timeout=timeout,
         )
+    except httpx.TimeoutException as exc:
+        return {
+            "server": server, "tool": tool, "ok": False,
+            "error": f"request timed out after {timeout}s: {exc}",
+            "error_code": "timeout",
+        }
     except Exception as exc:  # noqa: BLE001
         return {
             "server": server, "tool": tool, "ok": False,

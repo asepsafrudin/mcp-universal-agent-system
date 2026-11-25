@@ -43,7 +43,7 @@ def test_read_only_file_tools_declare_idempotency():
     assert ReadFileTool().tool_definition.to_dict()["idempotent"] is True
 
 
-def _client(readiness_check=None):
+def _client(readiness_check=None, cors_origins=()):
     app = FastAPI()
     tool = SuccessfulProbeTool()
 
@@ -59,6 +59,7 @@ def _client(readiness_check=None):
     install_http_hardening(
         app,
         server_id="observability-test",
+        default_cors_origins=cors_origins,
         readiness_check=readiness_check,
     )
     return TestClient(app, base_url="http://127.0.0.1")
@@ -111,3 +112,28 @@ def test_liveness_route_does_not_depend_on_readiness():
 
     assert client.get("/health/live").status_code == 200
     assert client.get("/health/live").json()["status"] == "ok"
+
+
+def test_readiness_check_exception_is_reported_as_not_ready():
+    def boom():
+        raise RuntimeError("dependency probe exploded: secret-token-abc")
+
+    response = _client(readiness_check=boom).get("/health/ready")
+
+    assert response.status_code == 503
+    assert response.json()["status"] == "not_ready"
+    assert response.json()["reason"] == "readiness_check_failed"
+    assert "exploded" not in response.text
+    assert "secret-token-abc" not in response.text
+
+
+def test_cors_exposes_request_id_header():
+    client = _client(cors_origins=("http://localhost:3000",))
+
+    response = client.get(
+        "/health/live",
+        headers={"Origin": "http://localhost:3000"},
+    )
+
+    exposed = response.headers.get("access-control-expose-headers", "")
+    assert "x-request-id" in exposed.lower()

@@ -160,6 +160,20 @@ Fase berikutnya dimulai setelah keluaran fase sebelumnya ditinjau. Kriteria sele
 - Pemeriksaan operasional `python3 scripts/ops/mcp_servers.py status` melaporkan 4/11 server hidup. `bash scripts/ops/mcp_health_check.sh` terhenti karena `SYS_DB_USER` tidak tersedia pada lingkungan; endpoint readiness pada layanan yang sedang hidup belum diverifikasi secara operasional.
 - Rincian perilaku, perintah, batas verifikasi, dan matriks tes ada di [bukti TDD Fase 3](./21-roadmap-penguatan-arsitektur-suite-mcp.tdd.md).
 
+**Penyempurnaan Fase 3 — 25 November 2026 (peninjauan lanjutan)**
+
+Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beberapa detail kontrak; tidak ada fitur Fase 3 yang ditulis ulang dan tidak ada perubahan database/deployment.
+
+- `scripts/ops/mcp_health_check.sh` (v2.5) memuat konfigurasi lewat loader resmi `scripts/load_env.py`; nilai kredensial dialirkan lewat pipe dan tidak pernah dicetak. Kredensial DB yang tidak tersedia menjadi `SKIP` eksplisit + warning, bukan `exit 1` sebelum pemeriksaan lain. Skrip kini juga memeriksa `/health/live` dan `/health/ready` untuk setiap port di manifest (koneksi loopback, tanpa membuka port).
+- Readiness yang gagal karena exception probe dilaporkan sebagai `503 {"status":"not_ready","reason":"readiness_check_failed"}` tanpa membocorkan detail exception.
+- Timeout downstream dipetakan eksplisit menjadi `error_code="timeout"` (sebelumnya `network_error`) pada `call_tool` dan `health`.
+- Header `X-Request-ID` di-expose melalui CORS agar klien browser dapat membaca ID korelasi.
+- `scripts/ops/mcp_servers.py` memisahkan `READY` dari `HEALTH`: `probe_readiness` mengembalikan `ready`/`not-ready`/`n/a` (endpoint belum ada), dan ringkasan JSON menambahkan `ready`, `not_ready`, serta `readiness_unknown`. Exit code `status`/`health` menjadi bukan nol bila ada server `not-ready`.
+- Bukti RED: 10 tes baru gagal sebelum implementasi (`2` observabilitas, `2` orchestrator, `6` probe ops). Bukti GREEN: `126 passed` pada tes terarah Fase 3; `make test` `386 passed`; `make lint` lulus.
+- Verifikasi operasional: `bash scripts/ops/mcp_health_check.sh` kini berjalan sampai selesai (exit `1`, 7 error/10 warning). Loader memuat 8 variabel; PostgreSQL 5432 dan 5433 menerima koneksi; database `mcp` dan `mcp_knowledge` terhubung. Empat server yang hidup (core, office, ula, legal) menjawab **404** pada `/health/live` karena prosesnya dijalankan sebelum commit `3a985c2`; route `live`/`ready` sudah ada pada kode ke-11 entrypoint (diverifikasi lewat tabel route). `python3 scripts/ops/mcp_servers.py status` melaporkan `4/11 healthy, 0/11 ready`.
+- Keterbatasan yang tersisa: readiness **belum** terverifikasi pada layanan berjalan dan memerlukan restart layanan (keputusan manusia). Tujuh error/warning lain (SSE `:8000` mati, 7 server on-demand mati, workspace hygiene, audit port registry) bersifat pra-Fase 3 dan tidak diubah pada fase ini.
+
+
 ### Fase 4 — Kepemilikan dan siklus hidup data
 
 **Tujuan:** Menjelaskan lokasi, pemilik, retensi, backup, serta pemulihan data untuk tiap domain.
@@ -229,7 +243,7 @@ Fase 1, 2, dan 4 memerlukan baseline Fase 0, tetapi dapat dijadwalkan terpisah s
 - [ ] Fase 0 menghasilkan matriks operasi dan baseline yang disetujui.
 - [x] Kontrak tool dan isolasi registry memiliki tes lintas server pada runner stdio.
 - [x] Kebijakan HTTP dan transport konsisten serta terdokumentasi.
-- [x] Health dan log terstruktur dapat menelusuri kegagalan lintas-server; tidak ada endpoint metrics pada Fase 3.
+- [x] Health dan log terstruktur dapat menelusuri kegagalan lintas-server; tidak ada endpoint metrics pada Fase 3. (Readiness pada layanan berjalan masih menunggu restart layanan; lihat catatan verifikasi operasional di Fase 3.)
 - [ ] Kepemilikan data, backup/restore, migrasi, dan rollback terdokumentasi dan teruji.
 - [ ] Gate developer menjalankan tes kontrak dan integrasi yang relevan.
 - [ ] Tidak ada perubahan kompatibilitas, database, port, atau deployment tanpa persetujuan dan verifikasi masing-masing.

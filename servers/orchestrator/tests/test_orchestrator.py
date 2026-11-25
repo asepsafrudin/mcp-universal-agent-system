@@ -303,6 +303,38 @@ def test_readiness_probes_only_the_hard_dependency(monkeypatch):
     assert probes == [config.PLANNING_DEPENDENCY]
 
 
+def test_downstream_timeout_is_reported_explicitly(monkeypatch):
+    import httpx
+
+    from servers.orchestrator import client as orchestrator_client
+
+    def timeout_post(*args, **kwargs):
+        raise httpx.TimeoutException("read timed out")
+
+    monkeypatch.setattr(orchestrator_client.httpx, "post", timeout_post)
+
+    result = orchestrator_client.call_tool("core", "list_dir", {})
+
+    assert result["ok"] is False
+    assert result["error_code"] == "timeout"
+
+
+def test_health_probe_timeout_is_reported_explicitly(monkeypatch):
+    import httpx
+
+    from servers.orchestrator import client as orchestrator_client
+
+    def timeout_get(*args, **kwargs):
+        raise httpx.TimeoutException("connect timed out")
+
+    monkeypatch.setattr(orchestrator_client.httpx, "get", timeout_get)
+
+    health = orchestrator_client.health("core")
+
+    assert health["reachable"] is False
+    assert health["error_code"] == "timeout"
+
+
 def test_planning_dependency_matches_manifest():
     manifest_path = ORCH_DIR.parents[1] / "config" / "modular-servers.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))

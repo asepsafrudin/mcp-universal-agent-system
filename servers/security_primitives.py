@@ -442,7 +442,25 @@ def install_http_hardening(
         return {"status": "ok", "server": server_id}
 
     def _ready():
-        if readiness_check is None or readiness_check():
+        try:
+            ready = readiness_check is None or bool(readiness_check())
+        except Exception:  # noqa: BLE001
+            # Kegagalan probe dependensi dilaporkan eksplisit; detail exception
+            # tidak pernah dikembalikan ke pemanggil.
+            log.warning(
+                "[%s] readiness check gagal; dilaporkan not_ready",
+                server_id,
+                exc_info=True,
+            )
+            return JSONResponse(
+                {
+                    "status": "not_ready",
+                    "server": server_id,
+                    "reason": "readiness_check_failed",
+                },
+                status_code=503,
+            )
+        if ready:
             return {"status": "ready", "server": server_id}
         return JSONResponse({"status": "not_ready", "server": server_id}, status_code=503)
 
@@ -506,5 +524,6 @@ def install_http_hardening(
             "X-Requested-With",
             "X-Request-ID",
         ],
+        expose_headers=["X-Request-ID"],
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
