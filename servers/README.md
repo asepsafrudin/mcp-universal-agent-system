@@ -1,9 +1,10 @@
 # Modular MCP Servers
 
-> **STATUS: ✅ AKTIF — target migrasi dari monolith.**
-> Suite modular kanonik `servers/` (`:8002–:8010`); menggantikan `core/mcp-unified` secara bertahap.
+> **STATUS: ✅ AKTIF — suite MCP kanonik.**
+> Suite modular `servers/` berisi 11 domain; IDE memakai stdio dan HTTP persisten digunakan selektif sesuai konsumen.
 > Stack legacy `services/modular-mcp/` berstatus **DEPRECATED** (tidak aktif di Cline).
-> Rujukan status lengkap: root [`README.md`](../README.md) → §Stack Kanonik. Phase 8–9 masih pending (lihat tabel Status).
+> Retirement monolit `core/mcp-unified` / `:8000` masih **pending** sampai konsumen tersisa dimigrasikan dan diverifikasi.
+> Sumber server/port: [`config/modular-servers.json`](../config/modular-servers.json).
 
 This directory contains the modular, independently-runnable MCP servers that replace the monolithic
 `core/mcp-unified` service. Each server owns a focused tool set and its own storage, and can be
@@ -14,14 +15,17 @@ started on its own port.
 ```
 servers/
 ├── base.py            # Shared tool base classes + global registry (NO import side effects)
-├── orchestrator/      # MAF task routing                    (Phase 8)
-├── decision/          # SemIf/JEV-CPU triage & routing      (Phase 8)
-├── core/              # Filesystem, shell, security, web     (Phase 2) ✅
-├── memory/            # LTM: SQLite + sqlite-vec             (Phase 3) ✅
-├── knowledge/         # Workspace RAG: hybrid search         (Phase 4) ✅
-├── document/          # OCR & PDF (PP-StructureV3)           (Phase 6)
-├── skills/            # Procedural memory registry           (Phase 5)
-└── bridge/            # External integrations               (Phase 7)
+├── core/              # Filesystem, shell, system, web
+├── memory/            # Memory SQLite + PostgreSQL LTM
+├── knowledge/         # Workspace RAG
+├── skills/            # Procedural memory registry
+├── document/          # OCR & PDF processing
+├── bridge/            # External integrations
+├── decision/          # Task routing and risk/priority
+├── orchestrator/      # Multi-server task execution
+├── office/            # Office document workflows
+├── ula/               # Intake, SLA, and recap workflows
+└── legal/             # Legal verification and research
 ```
 
 ## Architecture rules
@@ -54,16 +58,17 @@ Ports are registered in [`config/port-registry.json`](../config/port-registry.js
 
 | Port | Server | Tools |
 |------|--------|-------|
-| 8000 | mcp-unified-sse (legacy) | — |
-| 8001 | mcp-unified-gateway (legacy) | — |
 | 8002 | `servers/core` | 12 |
-| 8004 | `servers/memory` | 6 |
+| 8004 | `servers/memory` | 12 |
 | 8005 | `servers/knowledge` | 5 |
 | 8006 | `servers/skills` | 7 |
 | 8007 | `servers/document` | 2 |
 | 8008 | `servers/bridge` | 17 |
 | 8009 | `servers/decision` | 6 |
 | 8010 | `servers/orchestrator` | 5 |
+| 8017 | `servers/office` | 23 |
+| 8018 | `servers/ula` | 9 |
+| 8019 | `servers/legal` | 12 |
 
 > Port 8003 is allocated to `workspace/DASHTU-SUPD-II`; do not reuse it.
 
@@ -80,6 +85,28 @@ Every server exposes the same surface:
 | POST | `/tools/call` | Execute a tool (REST) |
 | POST | `/messages/` | Execute a tool (MCP JSON-RPC) |
 | GET | `/registry` | Registry metadata |
+
+## HTTP access profile (local-first)
+
+All 11 HTTP entrypoints use `install_http_hardening` from
+[`security_primitives.py`](security_primitives.py). The default bind is loopback
+(`MCP_BIND_HOST=127.0.0.1`); trusted hosts default to loopback addresses, and
+wildcard hosts/origins are rejected. CORS credentials are disabled.
+
+- On loopback, bearer auth remains optional for compatibility. If configured,
+  `MCP_API_TOKEN` protects MCP tool-call endpoints; Legal, Office, and ULA keep
+  their existing `LEGAL_MCP_TOKEN`, `OFFICE_MCP_TOKEN`, and `ULA_MCP_TOKEN`
+  names.
+- A non-loopback bind requires the applicable token and an explicit
+  `MCP_ALLOWED_HOSTS` list. All routes except `/health` and CORS preflight then
+  require that bearer token.
+- `MCP_CORS_ORIGINS` configures explicit browser origins for standard servers.
+  Legal, Office, and ULA retain their existing `LEGAL_CORS_ORIGINS`,
+  `OFFICE_CORS_ORIGINS`, and `ULA_CORS_ORIGINS` allowlists. Standard servers
+  allow no browser origins unless configured.
+- Keep HTTP on loopback unless a registered service-to-service consumer needs
+  network access. For network binds, configure the token, allowed hosts, and
+  any required browser origins before starting the service.
 
 ## External service dependencies
 
@@ -178,27 +205,21 @@ Cloud Console (the API Keys API is not enabled on these projects).
 
 ## Storage
 
-Modular servers use local SQLite with WAL mode under `data/`:
+Default/runtime SQLite paths (environment variables may override them):
 
-| File | Owner | Override env var |
+| Path | Owner | Override env var |
 |------|-------|------------------|
-| `data/memory.sqlite` | memory | `MEMORY_DB_PATH` |
-| `data/knowledge.sqlite` | knowledge | `KNOWLEDGE_DB_PATH` |
+| `storage/admin_data/memory_v2.db` | memory | `MEMORY_DB_PATH` |
+| `data/knowledge.sqlite` (default; `.mcp.json` sets `storage/admin_data/knowledge_v2.db`) | knowledge | `KNOWLEDGE_DB_PATH` |
 | `data/skills.sqlite` | skills | `SKILLS_DB_PATH` |
 
-## Status
+## Mode operasi dan status snapshot
 
-| Phase | Server | Status |
-|-------|--------|--------|
-| 1 | Foundation & Shared Infra | ✅ Complete |
-| 2 | Core Server | ✅ Complete |
-| 3 | Memory Server | ✅ Complete |
-| 4 | Knowledge Server | ✅ Complete |
-| 5 | Skills Server | ✅ Complete |
-| 6 | Document Server | ✅ Complete |
-| 7 | Bridge Server | ✅ Complete |
-| 8 | Decision & Orchestrator | Pending |
-| 9 | Deployment & Dev Experience | Pending |
+- [`.mcp.json`](../.mcp.json) mengonfigurasi 11 domain modular melalui stdio untuk IDE/on-demand.
+- HTTP persisten digunakan selektif bagi konsumen service-to-service; Office, ULA, dan Legal juga menyediakan SSE.
+- Orchestrator membutuhkan Decision Server (`:8009`) dan memanggil server domain melalui HTTP; server tujuan harus tersedia saat tool Orchestrator digunakan.
+- Systemd dan Compose dapat menjalankan profil HTTP, tetapi bukan berarti setiap server wajib selalu aktif.
+- Pemeriksaan pada 25 November 2026 menunjukkan 4/11 endpoint HTTP sehat. Monolit `mcp-unified.service` masih berstatus `auto-restart`, sedangkan `127.0.0.1:8000/health` tidak merespons. Lihat [ikhtisar arsitektur](../docs/02-architecture/01-system-overview.md) dan [roadmap retirement](../docs/09-proposals/21-roadmap-penguatan-arsitektur-suite-mcp.md).
 
 ## Related documentation
 

@@ -1,0 +1,232 @@
+# Roadmap Penguatan Arsitektur Suite MCP untuk Pengembangan Full-Stack
+
+> **Tanggal:** 25 November 2026
+> **Status:** Fase 0–2 selesai; Fase 3 berikutnya
+> **Ruang lingkup:** Suite MCP kanonik di `servers/`, kontrak antarlayanan, operasi, pengujian, dan pengalaman developer.
+> **Batas dokumen:** Ini adalah rencana kerja. Tidak mengubah kode, konfigurasi runtime, database, port, atau layanan.
+
+## 1. Ringkasan
+
+Suite MCP telah memiliki 11 server modular, manifest pusat, runner stdio, deployment systemd/Compose, serta tes konsistensi. Peningkatan yang paling penting berikutnya adalah mengurangi ketidaksinkronan antara dokumentasi dan runtime, menetapkan model operasional yang eksplisit, dan menyatukan kontrak serta kebijakan lintas-server.
+
+Roadmap ini mengusulkan fase berurutan dengan keluaran dan kriteria selesai yang dapat diverifikasi. Tidak ada server, port, teknologi, atau UI baru yang ditambahkan hanya untuk memenuhi roadmap.
+
+## 2. Kondisi Awal dan Temuan
+
+| Area | Bukti saat peninjauan | Dampak |
+|---|---|---|
+| Arsitektur terdokumentasi | Dokumen awal berbeda dalam status retirement, jumlah server, dan mode operasi. Status monolit kini dinyatakan retirement pending; detail historis ditandai sebagai catatan historis. | Onboarding dan keputusan teknis dapat mengikuti arsitektur yang sudah tidak berlaku. |
+| Status suite | [Manifest](../../config/modular-servers.json) mendefinisikan 11 server. Pemeriksaan `python3 scripts/ops/mcp_servers.py status` pada 25 November 2026 melaporkan 4/11 sehat dan keluar dengan status gagal. | Belum jelas server mana yang wajib selalu hidup dan mana yang memang dijalankan on-demand melalui stdio. |
+| Registry dan kontrak | [servers/base.py](../../servers/base.py) menggunakan registry global proses; [stdio_runner.py](../../servers/stdio_runner.py) menyajikan tool dari registry tersebut dan mengubah definisi internal ke skema MCP. | Batas isolasi dan kontrak tool perlu dibuktikan untuk penggunaan multi-server dalam satu proses serta semua transport. |
+| Kebijakan HTTP | Primitif bersama tersedia di [security_primitives.py](../../servers/security_primitives.py), tetapi penerapannya tidak seragam pada entrypoint server. | Autentikasi, CORS, host, dan perilaku error dapat berbeda antar-domain. |
+| Pengujian | [test_modular_manifest.py](../../servers/tests/test_modular_manifest.py) memeriksa konsistensi statis lintas manifest, unit, dan Compose; cakupan kontrak protokol belum menjadi gate seragam bagi seluruh server. | Perubahan transport atau kontrak bisa lolos tanpa uji perilaku ujung-ke-ujung. |
+
+Temuan status adalah snapshot, bukan bukti bahwa seluruh 11 server harus selalu aktif. Pada Fase 0 pengguna menyetujui profil **campuran**: stdio untuk IDE/on-demand dan HTTP persisten hanya untuk konsumen service-to-service yang terdaftar. Pengguna juga menetapkan bahwa `:8000` dipensiunkan setelah inventaris dan migrasi konsumen selesai.
+
+Inventaris menunjukkan `.mcp.json` menghubungkan 11 server modular lewat stdio; Satria MCP memiliki default Legal `:8019`; unit Korespondensi yang aktif masih menyatakan dependensi `Wants=mcp-unified.service`; unit Telegram yang diperiksa tidak aktif; sejumlah skrip dan template masih menyebut `:8000`. Pada pemeriksaan 25 November 2026, `mcp-unified.service` berada pada `auto-restart`, tetapi port `:8000` tidak merespons. Decision `:8009` dan Orchestrator `:8010` juga tidak sehat; Orchestrator memerlukan Decision dan server domain melalui HTTP saat dipakai. Referensi legacy harus diklasifikasikan dan ditutup sebelum service dipensiunkan.
+
+**Keputusan dan keluaran Fase 0**
+
+- Profil deployment: `mixed_on_demand` — stdio sebagai jalur IDE/on-demand; HTTP persisten hanya bagi konsumen service-to-service yang terdaftar.
+- Kebijakan port `:8000`: `retire_after_migration` — jangan menghentikan atau menghapus jalur legacy sebelum konsumen tersisa dimigrasikan dan diverifikasi.
+- Dokumentasi README, ikhtisar arsitektur, panduan server, dan ikhtisar generated kini menyatakan status dan profil operasi yang sama.
+- Pemeriksaan baseline tersimpan sebagai snapshot; daftar konsumen pada dokumen [ikhtisar arsitektur](../02-architecture/01-system-overview.md) tetap harus diverifikasi pemiliknya pada fase migrasi.
+
+## 3. Prinsip dan Batasan
+
+1. `config/modular-servers.json` tetap menjadi sumber kebenaran untuk identitas server, port, modul, dependensi, serta jumlah tool.
+2. Dokumentasi dan konfigurasi turunan harus dapat ditelusuri ke sumber kanonik; hindari salinan manual yang menyimpang.
+3. Pertahankan transport dan perilaku klien yang sudah digunakan kecuali ada keputusan migrasi dan uji kompatibilitas.
+4. Isolasi domain dan data tetap menjadi prioritas; tidak menggabungkan server hanya demi mengurangi jumlah proses.
+5. Semua error, status degradasi, dan dependensi yang gagal harus terlihat, bukan disamarkan sebagai sukses.
+6. Keamanan lintas-server akan diselaraskan, tetapi audit keamanan mendalam dan perubahan kebijakan akses perlu ruang lingkup serta persetujuan tersendiri.
+7. Tidak menambah port, cron, layanan berbayar, ketergantungan baru, atau UI operasional tanpa kebutuhan dan persetujuan yang jelas.
+8. Perubahan database memerlukan desain migrasi dan prosedur rollback tersendiri; roadmap ini tidak mengizinkan DDL/DML.
+
+## 4. Arah Target
+
+```mermaid
+flowchart LR
+    C[IDE / aplikasi / agen] --> T[Profil transport yang terdokumentasi]
+    T --> S1[Server MCP per domain]
+    T --> S2[Server MCP per domain]
+    S1 --> D1[Data dan layanan milik domain]
+    S2 --> D2[Data dan layanan milik domain]
+    S1 --> O[Kontrak, logging, health, dan kebijakan bersama]
+    S2 --> O
+    M[Manifest kanonik] --> T
+    M --> S1
+    M --> S2
+    M --> Q[Validasi dan tes kontrak di CI]
+```
+
+Targetnya bukan mengganti suite. Targetnya memastikan konfigurasi manifest, transport, tool schema, kebijakan lintas-server, health check, dan tes menggambarkan sistem yang sama.
+
+## 5. Rencana Implementasi Bertahap
+
+Fase berikutnya dimulai setelah keluaran fase sebelumnya ditinjau. Kriteria selesai adalah gate untuk melanjutkan; fase yang belum disetujui tidak otomatis dikerjakan.
+
+### Fase 0 — Baseline, keputusan operasi, dan pembenahan dokumentasi
+
+**Tujuan:** Menetapkan kondisi terukur dan memilih model operasi yang didukung sebelum mengubah runtime.
+
+**Pekerjaan**
+- Inventarisasi konsumsi aktual per server: stdio, HTTP persisten, atau keduanya.
+- Tandai server yang wajib aktif, on-demand, atau opsional; definisikan arti `healthy`, `degraded`, dan `down`.
+- Rekonsiliasi dokumen arsitektur dan runbook dengan manifest serta stack kanonik saat ini.
+- Catat baseline health, jumlah tool, transport, dependensi, dan perintah verifikasi.
+- Ajukan keputusan eksplisit mengenai profil deployment: lokal stdio, daemon HTTP, Compose, atau kombinasi yang memang didukung.
+
+**Kriteria selesai**
+- Matriks server → konsumen → transport → profil deployment tersedia dan telah ditinjau.
+- Snapshot health dapat dibedakan antara kegagalan nyata dan server on-demand.
+- Dokumen yang menyatakan status monolit, port, dan jumlah server tidak saling bertentangan.
+- Tidak ada perubahan pada perilaku runtime atau database.
+
+### Fase 1 — Kontrak MCP dan isolasi registry
+
+**Tujuan:** Menyamakan penemuan dan pemanggilan tool pada seluruh server dan transport.
+
+**Pekerjaan**
+- Tetapkan bentuk normatif metadata dan JSON Schema input tool.
+- Tentukan registry ber-scope per server agar hanya tool domain terkait yang diekspos.
+- Samakan envelope sukses/error dan pemetaan error ke MCP JSON-RPC serta transport lokal.
+- Pertahankan kompatibilitas klien; perubahan kontrak yang breaking memerlukan versi atau periode transisi.
+
+**Kriteria selesai**
+- Tes memastikan setiap server hanya menampilkan tool miliknya, termasuk ketika beberapa server dimuat dalam satu proses.
+- Tes skema tool mencakup parameter wajib, opsional, default, array, dan input tidak valid.
+- Perilaku error konsisten dan tidak membocorkan detail sensitif.
+- Tidak ada perubahan nama tool atau payload publik tanpa rencana kompatibilitas.
+
+**Hasil Fase 1 — 25 November 2026**
+
+- Runner stdio kini memfilter daftar dan pemanggilan tool berdasarkan paket domain pemiliknya; startup juga melakukan discovery bila registry global hanya berisi tool domain lain.
+- Bukti RED isolasi: `/home/aseps/MCP/.venv/bin/python -m pytest -q servers/tests/test_stdio_runner.py -k 'lists_only_tools_owned or rejects_call_to_tool_owned'` menghasilkan `2 failed` karena daftar tool tercampur dan tool lintas-domain dapat dipanggil.
+- Bukti RED error: tes kontrak error gagal karena respons tool gagal memiliki `isError=False` dan exception sensitif tercatat mentah pada log.
+- Bukti GREEN akhir: `/home/aseps/MCP/.venv/bin/python -m pytest -q servers/tests/test_stdio_runner.py` menghasilkan `8 passed`; `.venv/bin/ruff check servers/stdio_runner.py servers/tests/test_stdio_runner.py` dan pemeriksaan whitespace terarah lulus.
+- Tes mencakup daftar dan pemanggilan core/memory, skema wajib/opsional/default/array, penolakan input wajib yang hilang, `isError=True` pada kegagalan, serta redaksi data sensitif dari respons dan log exception.
+- Checkpoint TDD: `ef1cfc6`, `7b857a4`, `6e51f1a`, `9e0f7ec`, dan `838dcd3`.
+- Batas yang disepakati: perubahan kontrak pada fase ini untuk stdio. Layanan HTTP berjalan terpisah per domain; konsistensi kebijakan HTTP ditangani pada Fase 2, bukan diubah dalam fase ini.
+
+### Fase 2 — Kebijakan lintas-server dan middleware bersama
+
+**Tujuan:** Mengurangi perbedaan perilaku HTTP yang tidak disengaja.
+
+**Pekerjaan**
+- Dokumentasikan dan terapkan profil bersama untuk bind host, autentikasi, CORS, trusted host, validasi request, serta redaksi error.
+- Bedakan konfigurasi lokal-only dari deployment jaringan/container; jangan mengasumsikan nilai aman dari konfigurasi developer berlaku di semua lingkungan.
+- Standarkan konfigurasi melalui loader dan manifest yang ada, bukan salinan nilai tersebar.
+
+**Kriteria selesai**
+- Setiap entrypoint mengikuti profil yang disetujui dan memiliki tes konfigurasi.
+- Permintaan yang tidak memenuhi kebijakan ditolak dengan status serta error code yang konsisten.
+- Tes memastikan endpoint baca yang memang publik dan endpoint aksi mengikuti aturan akses yang terdokumentasi.
+
+**Keputusan pengguna dan hasil Fase 2 — 25 November 2026**
+
+- Profil **local-first**: loopback tetap menjadi bind default; bind non-loopback mensyaratkan token dan `MCP_ALLOWED_HOSTS` eksplisit.
+- Semua 11 entrypoint HTTP kini memakai trusted-host dan CORS bersama. Wildcard host/origin ditolak; credentials CORS dimatikan. `/health` dan preflight tetap publik; pada bind jaringan semua route lain mensyaratkan bearer token.
+- Token Legal/Office/ULA tetap memakai nama variabel yang sudah ada; server lain memakai `MCP_API_TOKEN`. Origin eksplisit per-domain dipertahankan untuk Legal/Office/ULA, sedangkan server lain tidak mengizinkan origin browser sebelum dikonfigurasi.
+- Validasi: `make test` menghasilkan `363 passed`; lint Ruff pada helper, seluruh entrypoint, dan tes Fase 2 lulus.
+- Batas verifikasi: variabel deployment aktual dan konsumen HTTP eksternal tidak diubah atau diuji terhadap layanan berjalan; perubahan ini tidak membuka bind jaringan secara otomatis.
+
+### Fase 3 — Reliabilitas dan observabilitas
+
+**Tujuan:** Membuat alur permintaan lintas-server dapat ditelusuri dan kegagalan dependensi dapat didiagnosis.
+
+**Pekerjaan**
+- Standarkan log terstruktur dan request/correlation ID dari pemanggil hingga downstream.
+- Bedakan liveness dari readiness; readiness memeriksa dependensi yang benar-benar diperlukan oleh server tersebut.
+- Catat latensi, error, timeout, retry, dan status degradasi pada tingkat tool/server.
+- Tetapkan timeout dan retry per jenis operasi; operasi tulis perlu perilaku retry/idempotensi yang jelas.
+
+**Kriteria selesai**
+- Satu pemanggilan orchestrator dapat ditelusuri sepanjang server yang terlibat tanpa mencatat secret.
+- Health check membedakan proses hidup dari layanan siap menerima operasi.
+- Uji kegagalan dependensi, timeout, retry, serta respons parsial menghasilkan status yang eksplisit.
+
+### Fase 4 — Kepemilikan dan siklus hidup data
+
+**Tujuan:** Menjelaskan lokasi, pemilik, retensi, backup, serta pemulihan data untuk tiap domain.
+
+**Pekerjaan**
+- Buat matriks server → storage → pemilik skema → konfigurasi path/DSN → backup dan retensi.
+- Dokumentasikan migrasi skema dan rollback untuk SQLite dan PostgreSQL yang dipakai suite.
+- Verifikasi isolasi namespace/tenant pada operasi baca dan tulis yang relevan.
+- Bedakan data runtime, data uji, artefak, dan konfigurasi; jangan memindahkan data produksi sebagai bagian dari refactor kontrak.
+
+**Kriteria selesai**
+- Setiap storage aktif memiliki pemilik dan prosedur backup/restore yang dapat diuji.
+- Migrasi memiliki dry-run/impact plan bila berlaku, validasi pascamigrasi, dan rollback.
+- Uji akses membuktikan batas namespace yang didokumentasikan.
+- Fase ini tidak melakukan migrasi data tanpa persetujuan eksekusi terpisah.
+
+### Fase 5 — Developer experience dan gate kualitas
+
+**Tujuan:** Membuat pengembangan satu server maupun alur lintas-server dapat direproduksi.
+
+**Pekerjaan**
+- Sediakan panduan satu alur dari setup lingkungan, menjalankan server terpilih, handshake, tes, hingga pemeriksaan health.
+- Tambahkan tes kontrak `initialize`, `tools/list`, dan `tools/call` untuk semua server/transport yang didukung.
+- Tambahkan tes integrasi lintas-server pada jalur utama orchestrator dan dependensinya.
+- Hubungkan validasi manifest, drift dokumentasi yang dapat diuji, lint, serta tes relevan ke gate CI yang sudah ada.
+- Definisikan fixture dan mock lokal agar tes tidak bergantung pada credential atau layanan berbayar.
+
+**Kriteria selesai**
+- Developer baru dapat mengikuti runbook dan menjalankan tes representatif tanpa mengubah konfigurasi global.
+- Perubahan server yang melanggar kontrak, manifest, atau tes protokol gagal pada gate.
+- Tes eksternal/berbayar terpisah dari gate lokal default dan statusnya dilaporkan jelas.
+
+## 6. Dependensi Fase
+
+```text
+Fase 0: baseline dan keputusan
+    ├── Fase 1: kontrak dan isolasi registry
+    │       └── Fase 5: tes kontrak dan gate
+    ├── Fase 2: kebijakan bersama
+    │       └── Fase 3: observabilitas dan reliabilitas
+    └── Fase 4: kepemilikan dan siklus hidup data
+```
+
+Fase 1, 2, dan 4 memerlukan baseline Fase 0, tetapi dapat dijadwalkan terpisah setelah disetujui. Fase 5 mengunci kontrak yang disepakati pada Fase 1–3.
+
+## 7. Di Luar Ruang Lingkup
+
+- Menambah produk, server domain, tool bisnis, atau frontend/admin console.
+- Mengganti FastAPI, SDK MCP, database, orchestrator, atau transport tanpa bukti kebutuhan dan ADR.
+- Membuka port publik, menambah cron, menjalankan migrasi data, atau mengaktifkan layanan berbayar.
+- Memensiunkan endpoint atau mengubah kontrak klien tanpa inventaris konsumen dan rencana transisi.
+- Menganggap semua server harus hidup terus-menerus hanya karena tercantum di manifest.
+
+## 8. Risiko dan Mitigasi
+
+| Risiko | Mitigasi |
+|---|---|
+| Perubahan kontrak memutus klien yang ada | Inventarisasi konsumen di Fase 0; uji kompatibilitas dan lakukan transisi eksplisit. |
+| Registry per-server mengubah perilaku saat pengujian atau startup | Tambahkan tes isolasi sebelum migrasi implementasi; pertahankan registry lama sampai hasil setara terverifikasi. |
+| Penerapan middleware seragam mengganggu klien lokal | Profilkan akses berdasarkan transport dan lingkungan; uji konfigurasi klien yang didukung. |
+| Health gate menandai server on-demand sebagai gagal | Definisikan ekspektasi per mode; jangan menyamakan tidak berjalan dengan tidak sehat. |
+| Perubahan observabilitas mencatat data sensitif | Redaksi pada batas logging dan tes output log dengan fixture sensitif. |
+| Roadmap berkembang menjadi refactor luas | Tiap fase dibatasi oleh keluaran dan kriteria selesai; perubahan tambahan memerlukan keputusan baru. |
+
+## 9. Definition of Done Roadmap
+
+- [ ] Fase 0 menghasilkan matriks operasi dan baseline yang disetujui.
+- [x] Kontrak tool dan isolasi registry memiliki tes lintas server pada runner stdio.
+- [x] Kebijakan HTTP dan transport konsisten serta terdokumentasi.
+- [ ] Health, log, dan metrik dapat menelusuri kegagalan lintas-server.
+- [ ] Kepemilikan data, backup/restore, migrasi, dan rollback terdokumentasi dan teruji.
+- [ ] Gate developer menjalankan tes kontrak dan integrasi yang relevan.
+- [ ] Tidak ada perubahan kompatibilitas, database, port, atau deployment tanpa persetujuan dan verifikasi masing-masing.
+
+## 10. Referensi Implementasi Saat Ini
+
+- [Suite dan runbook server](../../servers/README.md)
+- [Manifest server modular](../../config/modular-servers.json)
+- [Runner stdio](../../servers/stdio_runner.py)
+- [Registry dan definisi tool](../../servers/base.py)
+- [Primitif keamanan HTTP bersama](../../servers/security_primitives.py)
+- [Tes konsistensi manifest](../../servers/tests/test_modular_manifest.py)
+- [Dokumentasi arsitektur sistem](../02-architecture/01-system-overview.md)
+- [Evaluasi migrasi dari monolit ke suite modular](../02-architecture/24-evaluasi-arsitektur-mcp-unified-dan-rencana-migrasi.md)

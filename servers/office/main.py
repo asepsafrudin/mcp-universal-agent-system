@@ -14,12 +14,12 @@ from typing import Any, Dict, Optional
 import uuid
 
 from fastapi import FastAPI, Header, HTTPException, Query, Response
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from servers.base import discover_tools, tool_registry
 from servers.office.tools.download_signer import OUTPUT_DIR as _OUTPUT_DIR, verify_download_signature
+from servers.security_primitives import install_http_hardening
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -59,15 +59,12 @@ _DEFAULT_CORS_ORIGINS = [
     "http://localhost:3080",
     "https://satria.supd2.net",
 ]
-_cors_env = os.environ.get("OFFICE_CORS_ORIGINS", "").strip()
-_ALLOWED_ORIGINS = [o.strip() for o in _cors_env.split(",") if o.strip()] if _cors_env else _DEFAULT_CORS_ORIGINS
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=_ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+install_http_hardening(
+    app,
+    server_id="office",
+    token_env="OFFICE_MCP_TOKEN",
+    cors_origins_env="OFFICE_CORS_ORIGINS",
+    default_cors_origins=_DEFAULT_CORS_ORIGINS,
 )
 
 

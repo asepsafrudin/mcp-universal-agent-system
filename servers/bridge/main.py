@@ -11,12 +11,12 @@ from contextlib import asynccontextmanager
 from typing import Dict, Any, Optional
 
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from servers.bridge.tools.bridge_status import _static_status
 from servers.bridge.tools import credentials as creds
 from servers.base import tool_registry, discover_tools
+from servers.security_primitives import install_http_hardening
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -64,13 +64,7 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+install_http_hardening(app, server_id="bridge")
 
 
 class ToolCallRequest(BaseModel):

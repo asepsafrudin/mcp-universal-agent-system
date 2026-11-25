@@ -8,6 +8,7 @@ Aturan modul (shared_module_contract di storage/reports/mcp_hardening_baseline_v
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import os
 import re
 import signal
@@ -356,22 +357,30 @@ _DEFAULT_ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]", "::1"]
 _PROTECTED_POST_PATHS = ("/tools/call", "/messages/", "/messages")
 
 
-def _env_list(name: str, default: list) -> list:
+def _env_list(name: str, default: Sequence[str]) -> list[str]:
     raw = os.environ.get(name)
-    if raw is None:
-        return list(default)
-    return [x.strip() for x in raw.split(",") if x.strip()]
+    values = list(default) if raw is None else [x.strip() for x in raw.split(",") if x.strip()]
+    if any("*" in value for value in values):
+        raise ValueError(f"{name} must not contain wildcard entries")
+    return values
 
 
 _warned_no_token: set = set()
 
 
-def install_http_hardening(app: Any, *, server_id: str) -> None:
-    """Pasang TrustedHost + CORS ketat + token bearer opsional pada aplikasi FastAPI.
+def install_http_hardening(
+    app: Any,
+    *,
+    server_id: str,
+    token_env: str = "MCP_API_TOKEN",
+    cors_origins_env: str = "MCP_CORS_ORIGINS",
+    default_cors_origins: Sequence[str] = (),
+) -> None:
+    """Pasang profil HTTP local-first dengan host, CORS, dan bearer token eksplisit.
 
-    - MCP_ALLOWED_HOSTS (koma) default loopback; menolak Host asing (DNS rebinding).
-    - MCP_CORS_ORIGINS (koma) default kosong; credentials dimatikan.
-    - MCP_API_TOKEN: bila diisi, POST /tools/call dan /messages/ wajib ``Authorization: Bearer``.
+    Bind loopback mempertahankan token opsional untuk endpoint MCP. Bind non-loopback
+    mewajibkan token dan MCP_ALLOWED_HOSTS eksplisit, lalu melindungi semua route
+    selain health check dan CORS preflight.
     """
     import hmac
     import logging
@@ -381,14 +390,43 @@ def install_http_hardening(app: Any, *, server_id: str) -> None:
     from starlette.middleware.trustedhost import TrustedHostMiddleware
 
     log = logging.getLogger(__name__)
-    token = os.environ.get("MCP_API_TOKEN", "")
+    token = os.environ.get(token_env, "").strip()
+    bind_host = os.environ.get("MCP_BIND_HOST", "127.0.0.1").strip()
+    if not bind_host:
+        raise ValueError("MCP_BIND_HOST must not be empty")
+    try:
+        is_loopback = ipaddress.ip_address(bind_host).is_loopback
+    except ValueError:
+        is_loopback = bind_host.lower() == "localhost"
+
+    allowed_hosts = _env_list("MCP_ALLOWED_HOSTS", _DEFAULT_ALLOWED_HOSTS)
+    if not is_loopback:
+        if not token:
+            raise RuntimeError(f"{token_env} is required when MCP_BIND_HOST is non-loopback")
+        if "MCP_ALLOWED_HOSTS" not in os.environ or not allowed_hosts:
+            raise RuntimeError("MCP_ALLOWED_HOSTS must be explicitly configured for non-loopback binds")
+
+    cors_origins = _env_list(cors_origins_env, default_cors_origins)
     if not token and server_id not in _warned_no_token:
         _warned_no_token.add(server_id)
-        log.warning("[%s] MCP_API_TOKEN tidak diset: endpoint tool tanpa autentikasi (hanya dibatasi Host/CORS)", server_id)
+        log.warning(
+            "[%s] %s tidak diset: endpoint aksi MCP hanya dibatasi pada bind loopback",
+            server_id,
+            token_env,
+        )
 
     @app.middleware("http")
     async def _require_token(request, call_next):  # noqa: ANN001
-        if token and request.method == "POST" and request.url.path in _PROTECTED_POST_PATHS:
+        protected = (
+            not is_loopback
+            and request.method != "OPTIONS"
+            and request.url.path != "/health"
+        ) or (
+            token
+            and request.method == "POST"
+            and request.url.path in _PROTECTED_POST_PATHS
+        )
+        if protected:
             supplied = request.headers.get("authorization", "")
             expected = f"Bearer {token}"
             if not hmac.compare_digest(supplied.encode(), expected.encode()):
@@ -397,9 +435,9 @@ def install_http_hardening(app: Any, *, server_id: str) -> None:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=_env_list("MCP_CORS_ORIGINS", []),
+        allow_origins=cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept", "X-Requested-With"],
     )
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_env_list("MCP_ALLOWED_HOSTS", _DEFAULT_ALLOWED_HOSTS))
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)

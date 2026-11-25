@@ -17,11 +17,11 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 from fastapi import FastAPI, Header, HTTPException, Query, Response
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from servers.base import discover_tools, tool_registry
+from servers.security_primitives import install_http_hardening
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -72,15 +72,12 @@ _DEFAULT_CORS_ORIGINS = [
     "http://localhost:8107",
     "https://satria.supd2.net",
 ]
-_cors_env = os.environ.get("LEGAL_CORS_ORIGINS", "").strip()
-_ALLOWED_ORIGINS = [o.strip() for o in _cors_env.split(",") if o.strip()] if _cors_env else _DEFAULT_CORS_ORIGINS
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=_ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+install_http_hardening(
+    app,
+    server_id="legal",
+    token_env="LEGAL_MCP_TOKEN",
+    cors_origins_env="LEGAL_CORS_ORIGINS",
+    default_cors_origins=_DEFAULT_CORS_ORIGINS,
 )
 
 

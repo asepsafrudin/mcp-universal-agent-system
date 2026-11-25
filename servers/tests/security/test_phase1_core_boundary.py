@@ -1,5 +1,6 @@
 """Tes Fase 1B.2 — CRIT-A01 (shell.py). Recorder wajib: tes negatif tidak boleh mengeksekusi apa pun."""
 import asyncio
+import importlib
 
 import pytest
 
@@ -373,6 +374,34 @@ def test_http_rejects_wildcard_cors_origin(monkeypatch):
     monkeypatch.setenv("MCP_CORS_ORIGINS", "*")
     with pytest.raises(ValueError, match="wildcard"):
         sp.install_http_hardening(FastAPI(), server_id="wildcard")
+
+
+@pytest.mark.parametrize(
+    "module_name",
+    [
+        "servers.core.main",
+        "servers.memory.main",
+        "servers.knowledge.main",
+        "servers.skills.main",
+        "servers.document.main",
+        "servers.bridge.main",
+        "servers.decision.main",
+        "servers.orchestrator.main",
+        "servers.office.main",
+        "servers.ula.main",
+        "servers.legal.main",
+    ],
+)
+def test_all_http_entrypoints_use_shared_hardening(module_name):
+    from fastapi.middleware.cors import CORSMiddleware
+    from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+    app = importlib.import_module(module_name).app
+    middleware_by_class = {middleware.cls: middleware for middleware in app.user_middleware}
+
+    assert CORSMiddleware in middleware_by_class
+    assert TrustedHostMiddleware in middleware_by_class
+    assert "*" not in middleware_by_class[CORSMiddleware].kwargs["allow_origins"]
 
 
 def test_basetool_exception_scrubbed():
