@@ -1,0 +1,355 @@
+# Kepemilikan dan Siklus Hidup Data (Roadmap Fase 4)
+
+> **Tanggal:** 26 November 2026
+> **Status:** Fase 4 diimplementasikan (dokumen + alat audit read-only + prosedur backup/restore). **Belum ada migrasi data** yang dijalankan.
+> **Rujukan:** [`21-roadmap-penguatan-arsitektur-suite-mcp.md`](../09-proposals/21-roadmap-penguatan-arsitektur-suite-mcp.md) §Fase 4 dan [bukti TDD](../09-proposals/21-roadmap-penguatan-arsitektur-suite-mcp.tdd.md).
+> **Alat:** [`scripts/ops/audit_data_ownership.py`](../../scripts/ops/audit_data_ownership.py) (read-only) dan [`scripts/maintenance/sqlite_snapshot.py`](../../scripts/maintenance/sqlite_snapshot.py) (snapshot + uji restore).
+
+## 1. Tujuan dan batas
+
+Dokumen ini menjawab empat pertanyaan untuk setiap penyimpanan data suite MCP:
+
+1. **Siapa pemiliknya** — server domain (manifest) dan berkas pemilik skema.
+2. **Di mana datanya** — path efektif (env override atau default) atau DSN PostgreSQL.
+3. **Bagaimana melindunginya** — cakupan backup, retensi, dan prosedur restore yang dapat diuji.
+4. **Bagaimana mengubahnya dengan aman** — dampak, dry-run, validasi pascamigrasi, dan rollback.
+
+**Batas keras yang dipatuhi pada fase ini:**
+
+- Tidak ada `pg_dump`/`psql`/`ALTER`/`DROP`/`DELETE`/`UPDATE` ke basis data produksi.
+- Tidak ada migrasi data, penghapusan berkas, atau perubahan keanggotaan git yang dijalankan.
+- Tidak ada `sudo`, port baru, cron baru, layanan berbayar, atau dependensi baru.
+- Tidak menyentuh perubahan lokal tak terkait (`servers/memory/**`, `servers/skills/**`, `Makefile`, `config/modular-servers.json`, submodule, dan berkas lain yang tercatat di prompt sesi).
+
+## 2. Ringkasan temuan (bukti audit)
+
+Perintah: `python3 scripts/ops/audit_data_ownership.py` (26 November 2026).
+
+| Metrik | Nilai |
+|---|---|
+| Storage terdaftar di registri | 14 |
+| Temuan ERROR | 15 |
+| Temuan WARN | 14 |
+| Temuan INFO | 1 |
+| Storage di-snapshot (bukti prosedur) | 7 (total 18 MB, integrity `ok`) |
+
+**Temuan ERROR yang harus ditindaklanjuti (bukan diperbaiki diam-diam):**
+
+| Kode | Storage | Ringkas |
+|---|---|---|
+| `TRACKED_IN_GIT` | `memory_sqlite_legacy`, `knowledge_sqlite_default`, `skills_registry`, `decision_router_artifact` | 5 berkas data runtime masih di-track git |
+| `DEFAULT_PATH_OUTSIDE_STORAGE` | sama (3 SQLite) | default kode menunjuk `data/` bukan `storage/` |
+| `NO_BACKUP_COVERAGE` | `memory_sqlite_legacy`, `knowledge_sqlite_default`, `skills_registry`, `office_register_pg`, `ula_discovery`, `srikandi_korespondensi` | belum ada cakupan backup/restore tertulis |
+| `FORBIDDEN_NAMESPACE` | `memory_v2` | namespace `default` masih berisi **7 baris** |
+| `BACKUP_JOB_FAILING` | `mcp-db-backup.timer` | unit berjalan tiap 02:00 tetapi gagal: `GDRIVE_FOLDER_ID` tidak tersedia |
+
+**Temuan WARN utama:** 46 namespace legacy pada `memory_v2` (di luar konvensi `puu:*`/`shared_*`), peran ganda `memory-sqlite` (2 storage), `knowledge-index` (2 storage), `document-index` (2 storage), storage legacy tanpa pemilik skema (`graph_memory`), dan DSN PostgreSQL yang tidak tersedia di lingkungan audit.
+
+## 3. Matriks server → storage → pemilik skema → path/DSN → backup & retensi
+
+Sumber tunggal matriks ini adalah `STORAGE_REGISTRY` di `scripts/ops/audit_data_ownership.py`; setiap perubahan storage wajib mengubah registri tersebut agar audit tetap sahih.
+
+| # | Storage | Pemilik (server) | Pemilik skema | Jenis | Path efektif / DSN | Env override | Backup | Retensi |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `memory_v2` | `memory` | `servers/memory/tools/database.py` | runtime | `storage/admin_data/memory_v2.db` | `MEMORY_DB_PATH` | prosedur `sqlite_snapshot.py` | 14 hari |
+| 2 | `memory_sqlite_legacy` | `memory` | `servers/memory/tools/database.py` | runtime | `data/memory.sqlite` | — | tidak ada | — |
+| 3 | `memory_postgres_ltm` | `memory` | `servers/memory/tools/postgres_tools.py` | runtime (gerbang) | DSN `POSTGRES_URL`/`DATABASE_URL`, tabel `public.memories`, namespace tetap `shared_tech` | `MCP_MEMORY_POSTGRES_ENABLED` | tidak ada | — |
+| 4 | `knowledge_v2` | `knowledge` | `servers/knowledge/tools/database.py` | runtime | `storage/admin_data/knowledge_v2.db` | `KNOWLEDGE_DB_PATH` | prosedur `sqlite_snapshot.py` | 14 hari |
+| 5 | `knowledge_sqlite_default` | `knowledge` | `servers/knowledge/tools/database.py` | runtime | `data/knowledge.sqlite` | `KNOWLEDGE_DB_PATH` (bila kosong) | tidak ada | — |
+| 6 | `skills_registry` | `skills` | `servers/skills/tools/database.py` | runtime | `data/skills.sqlite` | `SKILLS_DB_PATH` | tidak ada | — |
+| 7 | `decision_router_artifact` | `decision` | `servers/decision/ml/trainer.py` | artefak (turunan) | `data/decision/decision_router.joblib` + `.meta.json` | — | dibangun ulang (`trainer`) | — |
+| 8 | `office_register_pg` | `office` | `servers/office/tools/puu_register_tools.py` | runtime | DSN `DATABASE_URL`/`POSTGRES_URL`, default `POSTGRES_DB=mcp_unified` | `POSTGRES_*` | tidak ada | — |
+| 9 | `ula_discovery` | `ula` | `servers/ula/tools/db.py` | runtime | `storage/ula_discovery/ula_discovery.db` | — | tidak ada | — |
+| 10 | `srikandi_korespondensi` | `office` | `servers/office/tools/reference_lookup_tools.py` | runtime | `storage/admin_data/srikandi_korespondensi.db` | — | tidak ada | — |
+| 11 | `document_index_active` | `document` | `docs/05-integrations/specialized/document-management.md` | artefak | `storage/databases/document_management/unified_index.db` | — | tidak ada | — |
+| 12 | `document_index_stale` | `document` | idem | legacy | `storage/document_management/unified_index.db` | — | tidak ada | — |
+| 13 | `graph_memory` | `memory` | **belum ada** | legacy | `storage/databases/graph_memory.db` | — | tidak ada | — |
+| 14 | `pertumbuhan_ekonomi` | `knowledge` | `scripts/etl/bps_universal_pipeline.py` | artefak | `storage/database/pertumbuhan_ekonomi.db` | — | dibangun ulang (ETL BPS) | — |
+
+**Catatan penting per baris**
+
+- **Baris 1–2 dan 4–5 (split-brain path):** kode memakai default `data/*.sqlite`, sedangkan seluruh klien MCP aktif (`.mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `.kimi-code/mcp.json`) menyetel `MEMORY_DB_PATH`/`KNOWLEDGE_DB_PATH` ke `storage/admin_data/*`. Bila env hilang (mis. unit systemd baru atau proses tanpa loader), server akan **diam-diam** membaca/menulis basis data lain. Ini alasan `DUPLICATE_ROLE` menjadi WARN wajib.
+- **Baris 3:** namespace LTM PostgreSQL adalah konstanta `shared_tech`, bukan masukan pemanggil; isolasi antar-tenant tidak tersedia — semua penulisan masuk namespace yang sama.
+- **Baris 8:** register nomor naskah dinas PUU berada di PostgreSQL; tidak ada backup otomatis untuk basis data ini.
+- **Baris 11–13:** dokumentasi menyebut indeks dokumen "aktif", tetapi tidak ada modul di `servers/document/` yang membaca/menulisnya (server document hanya OCR). Terdapat tiga salinan indeks (`storage/databases/document_management/`, `storage/document_management/`, plus `unified_index_backup.db`) dengan isi berbeda: 156 baris, 0 baris, dan 2.810 baris.
+- **`graph_memory.db` (6.880K, 5.460 node / 5.832 edge)** tidak dirujuk kode maupun dokumentasi mana pun — kandidat arsip, bukan penghapusan (butuh persetujuan).
+
+## 4. Klasifikasi data: runtime, uji, artefak, konfigurasi
+
+| Kelas | Definisi | Contoh | Aturan |
+|---|---|---|---|
+| **runtime** | Data yang lahir dari operasi layanan dan tidak dapat dipulihkan tanpa backup | `memory_v2`, `skills_registry`, `ula_discovery`, `srikandi_korespondensi`, `office_register_pg` | Wajib punya pemilik skema, cakupan backup, dan retensi tertulis |
+| **artefak** | Turunan yang dapat dibangun ulang dari sumber/kode | `decision_router.joblib`, `pertumbuhan_ekonomi.db`, indeks dokumen | Boleh tanpa backup, tetapi wajib menyebut perintah pembangun ulang |
+| **uji** | Data yang hanya hidup di `tmp_path`/`storage/test_fixtures`/`storage/temp` | basis data di `servers/tests/**`, `tests/**` | Tidak boleh memakai path produksi; dilarang menulis ke `storage/admin_data/` |
+| **legacy** | Tidak lagi dirujuk kode, atau digantikan | `document_index_stale`, `graph_memory`, `memory_sqlite_legacy` | Wajib diputuskan: arsip ke `storage/archive/` atau konsolidasi; bukan penghapusan diam-diam |
+| **konfigurasi** | Berkas yang menentukan perilaku, bukan data | `config/modular-servers.json`, `config/port-registry.json`, `config/cron-registry.json`, `config/env/.env.*` | Tetap di repo untuk konfigurasi non-rahasia; rahasia hanya di `config/env/` (mode 600) |
+
+## 5. Isolasi namespace dan tenant
+
+### 5.1 Aturan yang berlaku
+
+| Domain | Kolom pemisah | Penegakan | Status |
+|---|---|---|---|
+| memory SQLite (`memory_v2`) | `memories.namespace` | `_validate_namespace()` menolak string kosong dan `default`; seluruh query baca/tulis memfilter `namespace = ?` | **Ditegakkan kode** |
+| memory PostgreSQL (LTM) | `public.memories.namespace` | Konstanta `_LTM_NAMESPACE = "shared_tech"` — pemanggil tidak dapat memilih namespace | **Tetap**, tanpa multi-tenant |
+| knowledge (`knowledge_chunks`, `indexed_files`) | `project` | Filter `AND project = ?` (parameterized); `forget_project()` terbatas satu project | **Ditegakkan kode**, nilai project oleh pemanggil |
+| skills (`skills`) | `namespace` | `UNIQUE(namespace, name)`; listing/filter memakai `namespace = ?`, tetapi **tidak ada penolakan `default`** | **Celah terbuka** → TASK-319 |
+
+Namespace resmi: `puu:{domain}:{agent}` (mis. `puu:naskah:penyusun`) atau `shared_*` (mis. `shared_tech`). Baris lama yang masih memakai `default` **tidak dihapus** pada fase ini; dibutuhkan persetujuan eksekusi (lihat §8).
+
+### 5.2 Bukti uji akses
+
+Perintah: `.venv/bin/python -m pytest servers/tests/test_namespace_isolation.py servers/tests/test_memory_database.py -q`
+
+| Tes | Yang dibuktikan |
+|---|---|
+| `test_memory_menolak_namespace_default` | `save_memory(namespace="default")` gagal dengan `ValueError` |
+| `test_memory_baca_tidak_menyeberang_namespace` | `search_memories`/`list_memories` hanya mengembalikan baris namespace yang diminta |
+| `test_skills_listing_terisolasi_per_namespace` | Dua skill pada namespace berbeda tidak saling muncul di listing |
+| `test_skills_belum_menolak_namespace_default` (`xfail` ketat) | Mendokumentasikan celah: `register_skill(namespace="default")` masih diterima. `xfail(strict=True)` akan **gagal** bila kelak guard ditambahkan, sehingga tes wajib diperbarui saat celah ditutup |
+| `test_knowledge_pencarian_terisolasi_per_project` | `search_chunks(project="proyek-a")` tidak mengembalikan chunk `proyek-b` |
+| `test_knowledge_forget_hanya_menghapus_project_sasaran` | `forget_project` tidak menyentuh project lain |
+| `test_search_and_delete_are_namespace_scoped`, `test_rejects_default_namespace_and_unsupported_embeddings` (tes lama) | Regresi batas namespace memory dipertahankan |
+
+**Celah yang dinyatakan terbuka (bukan disembunyikan):**
+
+1. `skills` menerima namespace `default` (TASK-319) — `servers/skills/**` termasuk perubahan lokal tak terkait pada sesi ini sehingga tidak disentuh.
+2. `memory_v2` masih menyimpan **7 baris** pada namespace `default` dan **46 namespace legacy** (`mcp_unified`, `antigravity`, `bot:satria:memory`, dll.). Data lama tidak dimigrasikan sepihak (lihat §8).
+
+## 6. Migrasi skema dan rollback
+
+> **Tidak satu pun perintah di bagian ini dijalankan pada fase ini.** Semua migrasi memerlukan persetujuan eksekusi terpisah dan hanya dijalankan setelah snapshot/backup terverifikasi.
+
+### 6.1 Prinsip wajib untuk semua migrasi
+
+1. **Titik balik lebih dulu:** buat snapshot/backup dan uji restore sebelum menyentuh skema (§7).
+2. **Impact plan:** daftar objek yang berubah (tabel/kolom/indeks/constraint), perkiraan jumlah baris, dan pemilik yang menyetujui.
+3. **Dry-run:** jalankan seluruh DDL di dalam transaksi lalu `ROLLBACK`.
+4. **Validasi pascamigrasi:** jumlah baris per tabel, `PRAGMA integrity_check` (SQLite) / constraint check (PostgreSQL), lalu uji fungsional minimal pada server pemilik.
+5. **Rollback tertulis:** perintah eksplisit untuk membalik DDL; bila rollback tidak mungkin, restore dari snapshot/backup.
+6. **Satu perubahan satu langkah:** dilarang menggabungkan DDL dengan pemindahan data produksi.
+
+### 6.2 SQLite (memory_v2, knowledge, skills, ula, korespondensi)
+
+**Dry-run (tidak mengubah apa pun):**
+
+```bash
+# 1) Titik balik
+.venv/bin/python scripts/maintenance/sqlite_snapshot.py --storage memory_v2 --keep 14
+
+# 2) Simulasi DDL dalam transaksi yang selalu dibatalkan
+.venv/bin/python - <<'PY'
+import sqlite3
+conn = sqlite3.connect("storage/admin_data/memory_v2.db")
+try:
+    conn.execute("BEGIN")
+    conn.execute("<DDL yang akan diterapkan>")
+    print("dry-run: DDL valid, dibatalkan")
+finally:
+    conn.rollback()
+    conn.close()
+PY
+```
+
+**Validasi pascamigrasi:**
+
+```bash
+.venv/bin/python - <<'PY'
+import sqlite3
+conn = sqlite3.connect("file:storage/admin_data/memory_v2.db?mode=ro", uri=True)
+print("integrity:", conn.execute("PRAGMA integrity_check").fetchone()[0])
+for table in ("memories", "memory_fts"):
+    print(table, conn.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0])
+print("foreign_key_check:", conn.execute("PRAGMA foreign_key_check").fetchall())
+conn.close()
+PY
+```
+
+**Rollback:**
+
+- Belum commit → `ROLLBACK`.
+- Sudah commit → DDL kebalikan yang terdokumentasi (`DROP COLUMN`, `DROP INDEX`, dsb.) **atau** restore snapshot:
+  ```bash
+  gunzip -c storage/backups/sqlite/memory_v2/memory_v2_<stamp>.db.gz \
+      > storage/temp/rollback/memory_v2.db
+  # validasi integrity_check = ok sebelum dipakai; penggantian berkas produksi
+  # hanya setelah konsumen dihentikan dan disetujui (lihat §8)
+  ```
+
+### 6.3 PostgreSQL (office register, knowledge pgvector `:5433`, LTM `:5432`)
+
+**Impact plan dan dry-run:**
+
+```sql
+BEGIN;
+ALTER TABLE public.memories ADD COLUMN contoh_kolom text;
+SELECT count(*) FROM public.memories;
+ROLLBACK;
+```
+
+**Validasi pascamigrasi (read-only):**
+
+```sql
+SELECT count(*) FROM public.memories;
+SELECT conname, convalidated FROM pg_constraint WHERE conrelid = 'public.memories'::regclass;
+SELECT indexname FROM pg_indexes WHERE tablename = 'memories';
+```
+
+**Rollback:**
+
+- Belum commit → `ROLLBACK`.
+- Sudah commit → DDL kebalikan (`DROP COLUMN`, `DROP INDEX`, `ALTER ... DROP CONSTRAINT`) atau restore backup logis **ke database uji**:
+  ```bash
+  # HANYA setelah disetujui, dan HANYA ke database sementara:
+  createdb mcp_restore_test
+  gunzip -c <backup>.sql.gz | psql -d mcp_restore_test
+  # validasi di mcp_restore_test; database produksi tidak disentuh
+  ```
+
+**Larangan tegas:** `pg_dump`/`psql`/`ALTER`/`DROP`/`DELETE`/`UPDATE` ke basis data produksi tidak dijalankan pada fase ini dan hanya boleh dieksekusi setelah persetujuan eksplisit.
+
+## 7. Prosedur backup dan restore (dapat diuji)
+
+### 7.1 Cakupan saat ini
+
+| Mekanisme | Cakupan | Jadwal | Status bukti |
+|---|---|---|---|
+| `mcp-db-backup.timer` → `backup_mcp_knowledge.py` | `pg_dump` basis data `mcp_knowledge` (`:5433`) lalu unggah ke Google Drive, retensi 30 hari | Harian 02:00 | **GAGAL** — log 24–25 Nov: `GDRIVE_FOLDER_ID tidak ditemukan di .env` |
+| `sqlite_snapshot.py` (baru, on-demand) | Semua storage SQLite runtime (7 storage, 18 MB, terverifikasi `integrity: ok`) | Manual / sebelum migrasi | **Berhasil** 26 Nov 01:48 WIB |
+| Backup PostgreSQL `:5432` (`mcp`, office register) | — | — | **Belum ada** → TASK-318 |
+
+### 7.2 Perintah snapshot (aman, tanpa menghentikan layanan)
+
+```bash
+# Pratinjau target tanpa menulis apa pun
+.venv/bin/python scripts/maintenance/sqlite_snapshot.py --list
+.venv/bin/python scripts/maintenance/sqlite_snapshot.py --all --dry-run
+
+# Snapshot seluruh storage runtime + retensi 14 snapshot per storage
+.venv/bin/python scripts/maintenance/sqlite_snapshot.py --all --keep 14
+
+# Satu storage saja (mis. sebelum migrasi skema memory)
+.venv/bin/python scripts/maintenance/sqlite_snapshot.py --storage memory_v2
+```
+
+Artefak: `storage/backups/sqlite/<storage_id>/<storage_id>_<UTC>.db.gz` + manifest `.json` berisi `sha256`, `integrity`, `tables`, `rows`, `source_bytes`, `snapshot_bytes`. Direktori ini tercakup `.gitignore` (`storage/`), sehingga tidak mengotori repo.
+
+Konsistensi dijamin `sqlite3.Connection.backup` — pembacaan snapshot tidak terpengaruh penulisan bersamaan, dan berkas sumber dibuka `mode=ro` sehingga tidak diubah.
+
+### 7.3 Uji restore (wajib ke berkas sementara)
+
+```bash
+.venv/bin/python scripts/maintenance/sqlite_snapshot.py \
+    --restore-verify storage/backups/sqlite/memory_v2/memory_v2_<UTC>.db.gz
+```
+
+- Keluaran ditulis ke `storage/temp/restore_test/<nama>_restore_test.db`.
+- Validasi: `PRAGMA integrity_check` harus `ok`; jumlah tabel/baris dilaporkan untuk dibandingkan dengan manifest.
+- Gagal gzip, berkas bukan SQLite, dan snapshot hilang menghasilkan exit code ≠ 0 dengan alasan eksplisit (`gzip_atau_io_gagal`, `sqlite_tidak_terbaca`, `snapshot_tidak_ada`).
+
+### 7.4 Retensi dan pemulihan
+
+- **Retensi:** `--keep N` menyisakan N snapshot terbaru per storage dan menghapus sisanya beserta manifest pasangannya. `keep <= 0` ditolak (`ValueError`).
+- **Pemulihan produksi (butuh persetujuan + henti konsumen):**
+  1. Hentikan konsumen storage (`scripts/ops/restart_mcp_servers.sh` untuk unit user; unit sistem butuh `sudo`, lihat §8).
+  2. `gunzip -c <snapshot> > <path tujuan>`.
+  3. Validasi `PRAGMA integrity_check` dan jumlah baris terhadap manifest.
+  4. Jalankan ulang konsumen, lalu verifikasi `/health/ready` dan uji fungsional tool terkait.
+  5. Bila validasi gagal, kembalikan berkas sebelumnya (simpan salinan sebelum penggantian).
+
+### 7.5 Bukti operasional (26 November 2026)
+
+```
+OK   memory_v2                  14160K -> 6694K  .../memory_v2_20261125T174823Z.db.gz
+OK   memory_sqlite_legacy       352K -> 44K      ...
+OK   knowledge_v2               100K -> 2K       ...
+OK   knowledge_sqlite_default   96K  -> 1K       ...
+OK   skills_registry            436K -> 136K     ...
+OK   ula_discovery              804K -> 75K      ...
+OK   srikandi_korespondensi     27220K -> 10635K ...
+real 0m2.043s
+```
+
+Manifest `memory_v2` mencatat `integrity: "ok"`, `tables: 12`, `sha256: cd9687bf…aaa`. Setelah snapshot, audit tidak lagi melaporkan `SNAPSHOT_STALE` untuk `memory_v2` dan `knowledge_v2` (16 → 14 peringatan).
+
+## 8. Rencana remediasi data runtime yang ter-track git (belum dieksekusi)
+
+**Masalah:** lima berkas data runtime berada di index git, bertentangan dengan storage isolation dan membuat setiap snapshot biner masuk riwayat.
+
+| Berkas | Ukuran | Jenis | Sumber kebenaran |
+|---|---|---|---|
+| `data/memory.sqlite` | 352K | runtime legacy | `storage/admin_data/memory_v2.db` |
+| `data/knowledge.sqlite` | 96K | runtime default | `storage/admin_data/knowledge_v2.db` |
+| `data/skills.sqlite` | 436K | runtime | `data/skills.sqlite` (belum dipindahkan) |
+| `data/decision/decision_router.joblib` | 465K | artefak turunan | dibangun ulang `python -m servers.decision.ml.trainer` |
+| `data/decision/decision_router.meta.json` | 1,2K | artefak turunan | idem |
+
+**Rencana (butuh persetujuan eksekusi):**
+
+1. Snapshot semua storage SQLite runtime (§7) dan simpan manifest sebagai titik balik.
+2. Keluarkan dari index **tanpa** menghapus berkas kerja:
+   ```bash
+   git rm --cached data/memory.sqlite data/knowledge.sqlite data/skills.sqlite \
+       data/decision/decision_router.joblib data/decision/decision_router.meta.json
+   ```
+3. Tambahkan pola abaikan (`data/*.sqlite`, `data/decision/`) ke `.gitignore`.
+4. Commit atomik: `chore(data): keluarkan basis data runtime dari index git`.
+5. Verifikasi: `git status -sb` bersih, `git ls-files data/` kosong, `make gate` lulus, server memory/knowledge/skills tetap berfungsi (baca-tulis pada path `storage/`).
+
+**Dampak yang sudah dinilai:**
+
+- Clone baru tidak lagi menerima data contoh; memory/knowledge mulai kosong (skema dibuat otomatis oleh `init_database()`), decision membangun ulang artefak. Tidak ada data produksi hilang karena berkas kerja tidak dihapus.
+- Mesin yang sudah memakai `storage/admin_data/*` (semua klien MCP aktif) **tidak terpengaruh**.
+
+**Rollback:**
+
+```bash
+git revert <commit>      # atau: git add -f <berkas> && git commit -m "revert(data): kembalikan berkas data"
+```
+Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalikan keanggotaan index. Bila berkas terlanjur hilang, pulihkan dari snapshot `storage/backups/sqlite/`.
+
+## 9. Langkah yang menunggu manusia/persetujuan
+
+| # | Langkah | Mengapa butuh persetujuan | Perintah/berkas |
+|---|---|---|---|
+| A1 | Isi `GDRIVE_FOLDER_ID` (dan kredensial Drive) di `config/env/` agar backup harian berhasil | Menyentuh rahasia; tidak boleh diisi nilai karangan | `config/env/.env.cloud` (mode 600), lalu `systemctl start mcp-db-backup.service` |
+| A2 | Backup PostgreSQL `:5432` (`mcp`, register office) | Menambah cakupan backup pada unit yang ada — perlu keputusan desain | perluas `scripts/maintenance/backup_mcp_knowledge.py` atau skrip baru; **tanpa** cron baru (TASK-318) |
+| A3 | Migrasi 5 berkas data keluar dari index git | Mengubah riwayat repo | §8 |
+| A4 | Pembersihan namespace `default` (7 baris) dan konsolidasi 46 namespace legacy | DML pada data produksi | TASK-320: pemetaan nama → `puu:*`/`shared_*`, dry-run `SELECT`, lalu `UPDATE` bertransaksi |
+| A5 | Guard namespace `default` pada `skills` | `servers/skills/**` = perubahan lokal tak terkait sesi ini | TASK-319 |
+| A6 | Uji restore nyata dari snapshot ke berkas `*_restore_test` | Batas keras: uji restore butuh persetujuan | §7.3 |
+| A7 | Konsolidasi 3 salinan indeks dokumen + arsip `graph_memory.db` | Menyentuh/ memindahkan data | TASK-321: pilih salinan otoritatif, arsipkan sisanya ke `storage/archive/` |
+| A8 | Langkah `sudo` (unit sistem `mcp-core-server`, henti layanan saat restore) | Dilarang `sudo` di workspace | jalankan manual oleh manusia; unit user memakai `scripts/ops/restart_mcp_servers.sh` |
+
+## 10. Bukti verifikasi (26 November 2026)
+
+| Perintah | Hasil |
+|---|---|
+| `make lint` | `All checks passed!` — exit 0 |
+| `make test` | `430 passed, 1 xfailed` — exit 0 (baseline sebelum fase: 391 passed) |
+| `python -m pytest servers/tests/test_data_ownership_audit.py -q` | `21 passed` |
+| `python -m pytest servers/tests/test_sqlite_snapshot.py -q` | `13 passed` |
+| `python -m pytest servers/tests/test_namespace_isolation.py -q` | `5 passed, 1 xfailed` |
+| `python scripts/ops/audit_data_ownership.py` | 14 storage; 15 ERROR, 14 WARN, 1 INFO (temuan nyata, bukan regresi) |
+| `python scripts/ops/audit_data_ownership.py --strict` | exit 1 — gerbang sengaja **merah** sampai A1–A5 ditutup |
+| `python scripts/maintenance/sqlite_snapshot.py --all --keep 14` | 7 snapshot, 18 MB, `integrity: ok`, 2,0 detik |
+| `ruff check scripts/ops/audit_data_ownership.py scripts/maintenance/sqlite_snapshot.py servers/tests/test_*` | `All checks passed!` |
+| `git check-ignore -v storage/backups/sqlite/...` | `.gitignore:38:storage/` — artefak tidak masuk repo |
+
+**Catatan kejujuran status:** gerbang `--strict` memang gagal hari ini. Itu bukan cacat implementasi Fase 4, melainkan representasi temuan yang belum boleh diperbaiki tanpa persetujuan (A1–A5). Setelah langkah tersebut disetujui dan dieksekusi, jumlah ERROR diharapkan turun ke 0 secara bertahap; setiap penurunan harus dibuktikan dengan audit ulang, bukan klaim.
+
+## 11. Tindak lanjut
+
+| Task | Isi |
+|---|---|
+| TASK-317 | Fase 4 inti: matriks kepemilikan, audit read-only, prosedur backup/restore, dokumen ini |
+| TASK-318 | Perbaikan backup PostgreSQL `:5432` dan `GDRIVE_FOLDER_ID` (A1, A2) |
+| TASK-319 | Guard namespace `default` pada skills server (A5) |
+| TASK-320 | Migrasi namespace legacy & `default` pada `memory_v2` (A4) |
+| TASK-321 | Konsolidasi indeks dokumen + arsip `graph_memory.db` (A7) |
+
+Perubahan storage baru (tabel, path, env, backup) **wajib** disertai pembaruan `STORAGE_REGISTRY` dan audit ulang; bila tidak, Fase 4 kehilangan alat verifikasinya.
+
+
+
+

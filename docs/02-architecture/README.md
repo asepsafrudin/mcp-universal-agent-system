@@ -22,6 +22,7 @@ Dokumentasi arsitektur untuk MCP Unified Server mencakup system design, data flo
 | [`22-platform-ai-satria-librechat-mcp.md`](./22-platform-ai-satria-librechat-mcp.md) | Cetak biru & laporan Fase 0 Platform AI Berdaulat (LibreChat + `satria-mcp` + FerretDB/PostgreSQL + integrasi JEV/MAF/Vane/`mcp-ula`) |
 | [`23-the-factory-architecture-dan-ekosistem-workspace.md`](./23-the-factory-architecture-dan-ekosistem-workspace.md) | **The Factory Architecture**: Blueprint mesin pemroduksi perangkat lunak 6-layer (Substrat ke Produk), integrasi MAF, pemisahan mode Builder vs Resident, dan ekosistem `workspace/` |
 | [`24-evaluasi-arsitektur-mcp-unified-dan-rencana-migrasi.md`](./24-evaluasi-arsitektur-mcp-unified-dan-rencana-migrasi.md) | **Evaluasi Arsitektur `core/mcp-unified` & Rencana Migrasi**: Hasil audit empiris ketergantungan port 8000, klasifikasi 276 tools, dan rencana transisi penuh ke suite modular `servers/` |
+| [`25-kepemilikan-dan-siklus-hidup-data.md`](./25-kepemilikan-dan-siklus-hidup-data.md) | **Kepemilikan & Siklus Hidup Data (Roadmap Fase 4)**: matriks 14 storage → pemilik skema → path/DSN → backup & retensi, klasifikasi runtime/uji/artefak/konfigurasi, isolasi namespace, migrasi + rollback SQLite/PostgreSQL, prosedur snapshot dan uji restore (`audit_data_ownership.py`, `sqlite_snapshot.py`) |
 
 ## 🏗️ System Overview
 

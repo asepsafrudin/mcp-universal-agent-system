@@ -213,6 +213,13 @@ Default/runtime SQLite paths (environment variables may override them):
 | `data/knowledge.sqlite` (default; `.mcp.json` sets `storage/admin_data/knowledge_v2.db`) | knowledge | `KNOWLEDGE_DB_PATH` |
 | `data/skills.sqlite` | skills | `SKILLS_DB_PATH` |
 
+> **Pemilik, backup, dan retensi:** matriks lengkap 14 storage (termasuk PostgreSQL, artefak, dan
+> storage legacy) beserta prosedur migrasi/rollback ada di
+> [Kepemilikan dan Siklus Hidup Data](../docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md).
+> Audit read-only: `python3 scripts/ops/audit_data_ownership.py`. Snapshot + uji restore:
+> `python3 scripts/maintenance/sqlite_snapshot.py --all --keep 14`.
+
+
 ## Mode operasi dan status snapshot
 
 - [`.mcp.json`](../.mcp.json) mengonfigurasi 11 domain modular melalui stdio untuk IDE/on-demand.
