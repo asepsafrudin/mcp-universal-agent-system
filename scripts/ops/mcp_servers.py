@@ -386,13 +386,19 @@ def collect_status(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
+def _cell(text: str, width: int, color=None) -> str:
+    """Pad teks polos lalu warnai, agar escape ANSI tidak merusak perataan."""
+    padded = f"{text:<{width}}"
+    return color(padded) if color else padded
+
+
 def _readiness_label(readiness: Optional[bool]) -> str:
-    """Label readiness tanpa menyamakan 'tidak diketahui' dengan siap."""
+    """Label readiness (sudah dipad) tanpa menyamakan 'tidak diketahui' dengan siap."""
     if readiness is True:
-        return green("ready")
+        return _cell("ready", 11, green)
     if readiness is False:
-        return red("not-ready")
-    return yellow("n/a")
+        return _cell("not-ready", 11, red)
+    return _cell("n/a", 11, yellow)
 
 
 def cmd_status(manifest: Dict[str, Any]) -> int:
@@ -407,27 +413,28 @@ def cmd_status(manifest: Dict[str, Any]) -> int:
     problems = 0
     for r in rows:
         if r["healthy"] and r["tools_match"] is not False and r["readiness"] is not False:
-            state, marker = green("ok"), "✓"
+            state, marker, color = "ok", "✓", green
         elif r["healthy"] and r["readiness"] is False:
-            state, marker = red("not-ready"), "!"
+            state, marker, color = "not-ready", "!", red
             problems += 1
         elif r["healthy"]:
-            state, marker = yellow("tool-mismatch"), "!"
+            state, marker, color = "tool-mismatch", "!", yellow
             problems += 1
         elif r["listening"]:
-            state, marker = yellow("no-health"), "!"
+            state, marker, color = "no-health", "!", yellow
             problems += 1
         elif r["pid"]:
-            state, marker = red("dead-pid"), "✗"
+            state, marker, color = "dead-pid", "✗", red
             problems += 1
         else:
-            state, marker = "down", "•"
+            state, marker, color = "down", "•", None
 
         tools = f"{r['tools']}/{r['expected_tools']}" if r["tools"] is not None else "-"
         print(
-            f"{marker} {r['id']:<14}{r['port']:<7}{str(r['pid'] or '-'):<9}"
-            f"{str(r['listening']):<8}{state:<15}"
-            f"{_readiness_label(r['readiness']):<11}{tools:<10}"
+            f"{marker} {_cell(r['id'], 14)}{_cell(str(r['port']), 7)}"
+            f"{_cell(str(r['pid'] or '-'), 9)}{_cell(str(r['listening']), 8)}"
+            f"{_cell(state, 15, color)}{_readiness_label(r['readiness'])}"
+            f"{_cell(tools, 10)}"
         )
 
     healthy = sum(1 for r in rows if r["healthy"])

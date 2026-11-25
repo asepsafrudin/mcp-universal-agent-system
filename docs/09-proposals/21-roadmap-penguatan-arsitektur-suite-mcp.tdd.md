@@ -41,8 +41,8 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
 
 ## Validasi akhir
 
-- `.venv/bin/python -m pytest -q servers/tests/test_observability.py servers/tests/test_ops_status_probe.py servers/orchestrator/tests/test_orchestrator.py servers/tests/security/test_phase1_core_boundary.py` — `126 passed`.
-- `make test` — `386 passed`, 9 warning deprecation dari dependensi/kode yang sudah ada.
+- `.venv/bin/python -m pytest -q servers/tests/test_observability.py servers/tests/test_ops_status_probe.py servers/orchestrator/tests/test_orchestrator.py servers/tests/security/test_phase1_core_boundary.py` — `128 passed`.
+- `make test` — `388 passed`, 9 warning deprecation dari dependensi/kode yang sudah ada.
 - `make lint` — lulus.
 - Lint terarah untuk berkas yang disentuh (termasuk `scripts/ops/mcp_servers.py`) — lulus; `bash -n scripts/ops/mcp_health_check.sh` — lulus.
 - Coverage terarah pada modul yang disentuh — 70% total; executor 98%, base 79%, client 61%, main 46%, security primitives 68%. Angka modul gabungan dipengaruhi fungsi lama di berkas luas yang tidak menjadi sasaran fase ini; coverage global 80% tidak dibuktikan dan tidak dikejar dengan tes kode lama.
@@ -53,6 +53,8 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
 - Sebelum restart, `4/11` server menjawab `/health` (core, office, ula, legal) tetapi **semua 404** pada `/health/live` dan `/health/ready` karena proses berjalan dimuat sebelum commit `3a985c2`.
 - `scripts/ops/restart_mcp_servers.sh` (baru) memilih jalur restart sesuai pengelola: pidfile → `mcp_servers.py restart`; unit `systemd --user` → `systemctl --user restart`; unit system → dilaporkan manual (butuh `sudo`, dilarang di workspace). `mcp_servers.py restart` tidak dipakai untuk proses systemd tanpa pidfile karena menolak dengan "port already in use".
 - `bash scripts/ops/restart_mcp_servers.sh office ula legal` → ketiganya **`OK (live 200, ready 200)`**. Setelah unit system `core` di-restart manual oleh pengguna (`sudo systemctl restart mcp-core-server.service`), `core` juga **`live 200, ready 200`**.
+- Setelah Decision (`:8009`) dan Orchestrator (`:8010`) dijalankan: `6/11 healthy, 6/11 ready`; `/health/ready` Orchestrator → `200 {"status":"ready","server":"orchestrator"}`.
+- **Perbaikan perataan kolom `status`**: padding dilakukan pada teks polos sebelum pewarnaan ANSI. Sebelumnya escape code ikut dihitung sehingga kolom menempel (`ready12/12`, `n/a-`); sesudahnya kolom `HEALTH`/`READY`/`TOOLS` konsisten pada TTY maupun non-TTY. Bukti RED: 2 tes baru gagal; GREEN: `8 passed` pada `test_ops_status_probe.py`, `128 passed` terarah.
 - Status akhir: `python3 scripts/ops/mcp_servers.py status` → `4/11 healthy, 4/11 ready`; `mcp_health_check.sh` → **3 error / 10 warning** (semua error tersisa bersifat pra-Fase 3: SSE `:8000`, workspace hygiene, port registry).
 - Propagasi request ID terverifikasi pada **keempat** layanan berjalan: `GET /health/live` dengan `X-Request-ID: phase3-final-<ts>-<port>` mengembalikan header identik di `:8002`, `:8017`, `:8018`, `:8019`, dan journal mencatat event JSON, mis. `{"event":"http_request","request_id":"phase3-final-1795621551-8002","server":"core","method":"GET","path":"/health/live","status_code":200,"duration_ms":3.55}`.
 - `python3 scripts/ops/mcp_servers.py status` menandai `core/office/legal/ula` = `ready`; `health` JSON: `ready: 4`, `not_ready: []`, `readiness_unknown: []`.

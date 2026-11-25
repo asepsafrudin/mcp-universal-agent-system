@@ -102,6 +102,45 @@ def test_probe_health_includes_readiness_without_hiding_liveness(monkeypatch):
     assert health["tools_match"] is True
 
 
+def test_status_columns_stay_aligned_with_color(monkeypatch):
+    """Padding harus dihitung tanpa escape ANSI agar kolom tidak menempel."""
+    import re as _re
+
+    manager = _load_manager()
+    monkeypatch.setattr(manager, "_TTY", True)
+
+    plain = _re.sub(r"\x1b\[[0-9;]*m", "", manager._readiness_label(True))
+
+    assert plain == f"{'ready':<11}"
+
+
+def test_status_header_and_rows_use_same_widths(monkeypatch):
+    import re as _re
+
+    manager = _load_manager()
+    monkeypatch.setattr(manager, "_TTY", True)
+    monkeypatch.setattr(manager, "read_pid", lambda spec: None)
+    monkeypatch.setattr(manager, "port_is_open", lambda port: True)
+    monkeypatch.setattr(
+        manager,
+        "probe_health",
+        lambda spec: {"reachable": True, "tools_available": 12, "readiness": True},
+    )
+
+    manifest = {"servers": [{"id": "core", "port": 8002, "expected_tools": 12}]}
+    printed = []
+    monkeypatch.setattr("builtins.print", lambda *a, **k: printed.append("".join(map(str, a))))
+
+    exit_code = manager.cmd_status(manifest)
+    plain_lines = [_re.sub(r"\x1b\[[0-9;]*m", "", line) for line in printed]
+    row = next(line for line in plain_lines if line.lstrip("✓!•✗ ").startswith("core"))
+
+    assert exit_code == 0
+    assert "ok" in row and "ready" in row
+    # kolom HEALTH, READY, dan TOOLS harus dipisah minimal satu spasi
+    assert _re.search(r"ok\s+ready\s+12/12", row)
+
+
 def test_collect_status_publishes_readiness(monkeypatch):
     manager = _load_manager()
     monkeypatch.setattr(manager, "read_pid", lambda spec: None)
