@@ -225,6 +225,31 @@ class TestExecution:
         assert result["error_code"] == "missing_tool"
 
 
+def test_idempotency_metadata_request_propagates_request_id(monkeypatch):
+    from servers.orchestrator import client as orchestrator_client
+
+    request = {}
+
+    class Response:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"idempotent": True}
+
+    def fake_get(url, **kwargs):
+        request["url"] = url
+        request.update(kwargs)
+        return Response()
+
+    monkeypatch.setattr(orchestrator_client, "get_request_id", lambda: "trace-456")
+    monkeypatch.setattr(orchestrator_client.httpx, "get", fake_get)
+
+    assert orchestrator_client.is_idempotent("core", "list_dir") is True
+    assert request["url"].endswith("/tools/list_dir")
+    assert request["headers"] == {"X-Request-ID": "trace-456"}
+
+
 # --------------------------------------------------------------------------- #
 # run_task end-to-end (planning + execution, dependencies mocked)
 # --------------------------------------------------------------------------- #

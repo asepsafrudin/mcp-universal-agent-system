@@ -402,6 +402,9 @@ def test_all_http_entrypoints_use_shared_hardening(module_name):
     assert CORSMiddleware in middleware_by_class
     assert TrustedHostMiddleware in middleware_by_class
     assert "*" not in middleware_by_class[CORSMiddleware].kwargs["allow_origins"]
+    route_paths = {getattr(route, "path", None) for route in app.routes}
+    assert "/health/live" in route_paths
+    assert "/health/ready" in route_paths
 
 
 def test_basetool_exception_scrubbed():

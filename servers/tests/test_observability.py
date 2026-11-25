@@ -24,6 +24,17 @@ class SuccessfulProbeTool(BaseTool):
         return ToolResult.success("ok")
 
 
+def test_tool_definitions_default_to_non_idempotent():
+    definition = ToolDefinition(
+        name="unknown_side_effect",
+        description="Unclassified tool",
+        parameters=[],
+        returns="string",
+    )
+
+    assert definition.to_dict()["idempotent"] is False
+
+
 def _client(readiness_check=None):
     app = FastAPI()
     tool = SuccessfulProbeTool()
