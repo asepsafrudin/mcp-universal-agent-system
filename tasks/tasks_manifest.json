@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T02:09:38+07:00",
+  "last_updated": "2026-11-26T02:15:40+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1600,6 +1600,12 @@
       "id": "TASK-323",
       "title": "TASK-323: Keluarkan Data Runtime dari Index Git (A3)",
       "file": "tasks/02_completed/TASK-323-keluarkan-data-runtime-dari-index-git.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-324",
+      "title": "TASK-324: Selaraskan Penulis/Baca Namespace dan Default Path Storage",
+      "file": "tasks/02_completed/TASK-324-selaraskan-namespace-dan-default-path.md",
       "progress": ""
     }
   ],

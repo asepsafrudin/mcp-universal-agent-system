@@ -1,7 +1,7 @@
 # TASK-320: Migrasi Namespace Legacy dan `default` pada `memory_v2`
 
 **Dibuat:** 2026-11-26
-**Status:** PARTIAL 2026-11-26 — A4-1 (`default`) + A4-2 fase 1–2 (korespondensi & infra, 291 baris) SELESAI & terverifikasi; sisa 201 baris: 120 diblokir penulis kode hidup (TASK-324) + 81 baris domain menunggu peta pemilik
+**Status:** PARTIAL 2026-11-26 — A4-1 + A4-2 (411 baris) SELESAI; sisa 81 baris domain menunggu peta pemilik (A4-3). Audit storage 0 ERROR.
 **Priority:** MEDIUM
 **Assignee:** Cline (A4-1) + pemilik data (A4-2)
 **Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` Sec.5 & Sec.9 (A4)
@@ -54,7 +54,7 @@ Titik balik: `memory_v2_20261125T190524Z.db.gz`. Rollback per target:
 
 | Kategori | Namespace | Baris | Alasan belum dieksekusi |
 |---|---|---|---|
-| Diblokir penulis kode hidup | `bot:satria:memory` (90), `antigravity` (30) | 120 | `namespace_map.py` memetakan satria ke `bot:satria:memory`; `tool_bindings.py` memakai default `namespace="antigravity"`. Migrasi tanpa mengubah penulis akan memecah data -> TASK-324 |
+| ~~Diblokir penulis kode hidup~~ | `bot:satria:memory` (90), `antigravity` (30) | **SELESAI via TASK-324** | Penulis diselaraskan lebih dulu (`namespace_map.py` → `puu:satria:memory`; `tool_bindings.py` → `shared_tech` + filter namespace), lalu 120 baris dimigrasikan |
 | Domain (butuh peta pemilik) | `dashtu_supd_ii` (27), `uu23_lampiran_evaluasi` (9), `evaluasi_uu23` (5), `setditjen_bangda` (5), `sip_dades_bakeuda` (5), `legal_agent` (3), `saran-masukan-kementerian` (3), `whatsapp_bot` (3), `kebijakan_daerah` (2), `puu_bangda` (2), `saran-masukan-daerah` (2), `satria` (2), `supd_iv` (2), `test_vision` (2), `whatsapp_agent` (2), `contacts` (1), `evaluasi_regulasi` (1), `ghs_rbac` (1), `office` (1), `pertumbuhan_ekonomi` (1), `sikerja` (1), `whatsapp-bot-ai` (1) | 81 | Penetapan `puu:{domain}:{agent}` adalah keputusan kepemilikan data |
 
 Kriteria `default`: terpenuhi (0 baris). Kriteria legacy: belum 0 (201 baris) dengan alasan tertulis.

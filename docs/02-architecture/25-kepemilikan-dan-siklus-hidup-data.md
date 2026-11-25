@@ -52,11 +52,11 @@ Sumber tunggal matriks ini adalah `STORAGE_REGISTRY` di `scripts/ops/audit_data_
 | # | Storage | Pemilik (server) | Pemilik skema | Jenis | Path efektif / DSN | Env override | Backup | Retensi |
 |---|---|---|---|---|---|---|---|---|
 | 1 | `memory_v2` | `memory` | `servers/memory/tools/database.py` | runtime | `storage/admin_data/memory_v2.db` | `MEMORY_DB_PATH` | prosedur `sqlite_snapshot.py` | 14 hari |
-| 2 | `memory_sqlite_legacy` | `memory` | `servers/memory/tools/database.py` | runtime | `data/memory.sqlite` | — | tidak ada | — |
+| 2 | `memory_sqlite_legacy` | `memory` | `servers/memory/tools/database.py` | **legacy** (berkas lama) | `data/memory.sqlite` | — | arsip | — |
 | 3 | `memory_postgres_ltm` | `memory` | `servers/memory/tools/postgres_tools.py` | runtime (gerbang) | DSN `POSTGRES_URL`/`DATABASE_URL`, tabel `public.memories`, namespace tetap `shared_tech` | `MCP_MEMORY_POSTGRES_ENABLED` | tidak ada | — |
 | 4 | `knowledge_v2` | `knowledge` | `servers/knowledge/tools/database.py` | runtime | `storage/admin_data/knowledge_v2.db` | `KNOWLEDGE_DB_PATH` | prosedur `sqlite_snapshot.py` | 14 hari |
-| 5 | `knowledge_sqlite_default` | `knowledge` | `servers/knowledge/tools/database.py` | runtime | `data/knowledge.sqlite` | `KNOWLEDGE_DB_PATH` (bila kosong) | tidak ada | — |
-| 6 | `skills_registry` | `skills` | `servers/skills/tools/database.py` | runtime | `data/skills.sqlite` | `SKILLS_DB_PATH` | tidak ada | — |
+| 5 | `knowledge_sqlite_default` | `knowledge` | `servers/knowledge/tools/database.py` | **legacy** (berkas lama, kosong) | `data/knowledge.sqlite` | — | arsip | — |
+| 6 | `skills_registry` | `skills` | `servers/skills/tools/database.py` | runtime | `storage/admin_data/skills.sqlite` | `SKILLS_DB_PATH` | otomatis (cron) | 14 hari |
 | 7 | `decision_router_artifact` | `decision` | `servers/decision/ml/trainer.py` | artefak (turunan) | `data/decision/decision_router.joblib` + `.meta.json` | — | dibangun ulang (`trainer`) | — |
 | 8 | `office_register_pg` | `office` | `servers/office/tools/puu_register_tools.py` | runtime | DSN `DATABASE_URL`/`POSTGRES_URL`, default `POSTGRES_DB=mcp_unified` | `POSTGRES_*` | tidak ada | — |
 | 9 | `ula_discovery` | `ula` | `servers/ula/tools/db.py` | runtime | `storage/ula_discovery/ula_discovery.db` | — | tidak ada | — |
@@ -152,8 +152,15 @@ Titik balik: `storage/backups/sqlite/memory_v2/memory_v2_20261125T185950Z.db.gz`
 
 Hasil: `memories`/`memory_fts` tetap **736/736**, `integrity: ok`, `shared_tech` 12 → **222**,
 `puu:surat:koordinator` 0 → **81**, tabel audit **298** baris, legacy turun 47 ns/492 baris → **24 ns/201 baris**.
-Sisa: **120 baris** diblokir penulis kode hidup (`bot:satria:memory`, `antigravity` → TASK-324) dan
-**81 baris** domain menunggu peta kepemilikan (A4-3).
+**TASK-324 (26 November 2026) menutup sisa yang terblokir:** default path kode dipindahkan ke
+`storage/` (`knowledge` → `storage/admin_data/knowledge_v2.db`, `skills` → `storage/admin_data/skills.sqlite`,
+berkas skills dipindah dengan 47 skill utuh), default namespace penulis diselaraskan
+(`recall_skill` → `workspace_agent_skills`; `search_knowledge`/`recall_memory`/`store_memory` →
+`shared_tech`; `namespace_map.py` → `puu:satria:memory`), dan filter `AND namespace = %s`
+ditambahkan pada dua query baca yang sebelumnya tidak memfilter. Setelah itu 120 baris
+dimigrasikan (`bot:satria:memory` → `puu:satria:memory`, `antigravity` → `shared_tech`).
+Sisa sekarang: **81 baris domain** (22 namespace) menunggu peta kepemilikan (A4-3);
+**audit storage 0 ERROR** (16 WARN, 1 INFO).
 
 
 ## 6. Migrasi skema dan rollback
@@ -483,7 +490,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `backup_mcp_knowledge.py --verify-restore … app …` | `ok=true`, `mcp_restore_test` berisi 24 tabel (sama dengan sumber), lalu dihapus |
 | `backup_mcp_knowledge.py --inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
 | `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `28 passed` |
-| `audit_data_ownership.py` (setelah A3 + A4-1) | 14 storage; **3 ERROR** (15 → 14 → 13 → 8 → 4 → 3), 14 WARN, 1 INFO |
+| `audit_data_ownership.py` (setelah TASK-324) | 14 storage; **0 ERROR** (15 → 14 → 13 → 8 → 4 → 3 → 0), 16 WARN, 1 INFO |
 | Migrasi namespace (A4-1 + A4-2) | 298 baris ter-audit; `memories`/`memory_fts` 736/736; `integrity: ok`; legacy 47 ns/492 baris → **24 ns/201 baris** |
 | `make check-cron` | 9 job terdaftar & aktif, **100% patuh** |
 | `sqlite_snapshot.py` via `env -i HOME=… PATH=/usr/bin:/bin` | 7 storage OK (meniru lingkungan cron tanpa shell env) |
