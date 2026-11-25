@@ -253,6 +253,34 @@ def test_role_ganda_hanya_diperiksa_pada_storage_runtime(tmp_path):
     assert "DUPLICATE_ROLE" not in _codes(report)
 
 
+def test_storage_archive_tidak_memunculkan_warning_siklus_hidup(tmp_path):
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+    arsip = root / "storage" / "archive" / "lama.db"
+    arsip.parent.mkdir(parents=True, exist_ok=True)
+    _make_sqlite(arsip, ["shared_tech"])
+
+    report = audit.evaluate(
+        root,
+        environ={},
+        registry=(
+            _record(
+                audit,
+                kind="archive",
+                default_path="storage/archive/lama.db",
+                schema_owner=None,
+                backup_coverage="none",
+            ),
+        ),
+        tracked=lambda _p: False,
+    )
+
+    codes = _codes(report)
+    assert "LEGACY_STORAGE" not in codes
+    assert "SCHEMA_OWNER_MISSING" not in codes
+    assert "NO_BACKUP_COVERAGE" not in codes
+
+
 def test_storage_runtime_tanpa_cakupan_backup_adalah_error(tmp_path):
     audit = _load_audit()
     root = _make_root(tmp_path)

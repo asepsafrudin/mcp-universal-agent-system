@@ -45,6 +45,11 @@ ROOT = next(
     ),
     Path(__file__).resolve().parents[2],
 )
+# Jalankan sebagai skrip (`python3 scripts/ops/...`): pastikan root repo ada di sys.path
+# agar `scripts.load_env` dapat diimpor dan DSN/env terbaca dengan benar.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 MANIFEST_REL = "config/modular-servers.json"
 BACKUP_LOG_REL = "logs/mcp_db_backup.log"
 SNAPSHOT_DIR_REL = "storage/backups/sqlite"
@@ -55,7 +60,7 @@ FORBIDDEN_NAMESPACES = frozenset({"default"})
 # `ghs:` = domain komunitas terisolasi (registry kanonik
 # services/ai-orchestrator/memory/namespace_map.py: ghs:komunitas:hasanah).
 NAMESPACE_ALLOWED_PREFIXES = ("puu:", "shared_", "ghs:")
-ALLOWED_KINDS = frozenset({"runtime", "artifact", "legacy", "config", "test"})
+ALLOWED_KINDS = frozenset({"runtime", "artifact", "legacy", "archive", "config", "test"})
 ALLOWED_ENGINES = frozenset({"sqlite", "postgres", "files"})
 ALLOWED_COVERAGE = frozenset({"automated", "procedure", "none"})
 _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -103,10 +108,10 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
     StorageRecord(
         storage_id="memory_sqlite_legacy",
         owner_server="memory",
-        kind="legacy",
+        kind="archive",
         engine="sqlite",
         role="memory-sqlite",
-        default_path="data/memory.sqlite",
+        default_path="storage/archive/legacy_data/20261126-orphan-db/memory_legacy_213rows.sqlite",
         schema_owner="servers/memory/tools/database.py",
         namespace_table="memories",
         namespace_column="namespace",
@@ -156,10 +161,10 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
     StorageRecord(
         storage_id="knowledge_sqlite_default",
         owner_server="knowledge",
-        kind="legacy",
+        kind="archive",
         engine="sqlite",
         role="knowledge-index",
-        default_path="data/knowledge.sqlite",
+        default_path="storage/archive/legacy_data/20261126-orphan-db/knowledge_empty_legacy.sqlite",
         schema_owner="servers/knowledge/tools/database.py",
         namespace_table="knowledge_chunks",
         namespace_column="project",
@@ -250,7 +255,7 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
     StorageRecord(
         storage_id="graph_memory",
         owner_server="memory",
-        kind="legacy",
+        kind="archive",
         engine="sqlite",
         role="graph-memory",
         default_path="storage/archive/legacy_data/20261126-orphan-db/graph_memory.db",
@@ -509,7 +514,7 @@ def evaluate(
                     f"pemilik '{record.owner_server}' tidak terdaftar di {MANIFEST_REL}",
                 )
             )
-        if not record.schema_owner:
+        if not record.schema_owner and record.kind != "archive":
             storage_findings.append(
                 _finding(
                     "ERROR" if record.kind == "runtime" else "WARN",
@@ -518,7 +523,7 @@ def evaluate(
                     "storage tanpa pemilik skema tertulis",
                 )
             )
-        elif not (root / record.schema_owner).exists():
+        elif record.schema_owner and not (root / record.schema_owner).exists():
             storage_findings.append(
                 _finding(
                     "ERROR" if record.kind == "runtime" else "WARN",
@@ -633,6 +638,15 @@ def evaluate(
                     "LEGACY_STORAGE",
                     record.storage_id,
                     "storage legacy tanpa siklus hidup; perlu arsip atau konsolidasi",
+                )
+            )
+        elif record.kind == "archive":
+            storage_findings.append(
+                _finding(
+                    "INFO",
+                    "STORAGE_ARCHIVED",
+                    record.storage_id,
+                    "data sudah diarsipkan; tidak ada kewajiban backup aktif",
                 )
             )
         if not active:

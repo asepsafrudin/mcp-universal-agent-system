@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-DB_PATH="${1:-/home/aseps/MCP/data/memory.sqlite}"
+DB_PATH="${1:-/home/aseps/MCP/storage/admin_data/memory_v2.db}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "=== SQLite Migration Script ==="
