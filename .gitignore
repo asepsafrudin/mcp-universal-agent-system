@@ -190,6 +190,9 @@ scratch/
 # Sampingan SQLite (transien; dibuat otomatis oleh mode WAL)
 *.sqlite-wal
 *.sqlite-shm
+# Data runtime di root data/ — storage isolation (TASK-323)
+/data/*.sqlite
+/data/decision/
 *.pid.stale
 playwright_state.json
 services/ai-orchestrator/rbac_contacts.json*

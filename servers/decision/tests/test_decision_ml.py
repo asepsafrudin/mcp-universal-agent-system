@@ -26,6 +26,17 @@ MIN_CV_ACCURACY = 0.85
 MAX_INFERENCE_MS = 500.0
 
 
+@pytest.fixture(autouse=True)
+def _pastikan_artefak_model():
+    """Bangun artefak model bila belum ada.
+
+    Artefak `data/decision/decision_router.joblib` adalah turunan dan tidak lagi
+    di-track git (TASK-323), sehingga clone baru harus membangunnya lebih dulu.
+    Pelatihan berjalan di bawah satu detik sesuai rancangan trainer.
+    """
+    trainer.ensure_model()
+
+
 # --------------------------------------------------------------------------- #
 # Dataset integrity
 # --------------------------------------------------------------------------- #
