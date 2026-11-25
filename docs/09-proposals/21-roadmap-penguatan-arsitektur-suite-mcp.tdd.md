@@ -85,3 +85,63 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
 - Tiga kegagalan pra-Fase 3 sudah **ditutup** melalui `TASK-314` (SSE `:8000` RETIRED), `TASK-315` (symlink + klaim stale), dan `TASK-316` (port registry) — ketiganya berstatus COMPLETED.
 - Sisa pembersihan unit terpasang **selesai** (25 Nov 2026): `whatsapp-briefing.service` identik dengan repo, `mcp-telegram-bot.service` dan `extractor-scheduler.service` diarsipkan ke `storage/archive/systemd/`, `mcp-reembed.service` memakai `PYTHONPATH=/home/aseps/MCP` dengan timer `disabled`. Tidak ada direktif unit yang menunjuk `mcp-unified` selain unit legacy itu sendiri.
 - Bind `core` sudah ditutup: guard `effective_bind_host` aktif dan unit kini `127.0.0.1:8002` (tanpa listener `0.0.0.0`).
+
+---
+
+# Bukti TDD — Fase 4: Kepemilikan dan Siklus Hidup Data
+
+> **Status: SELESAI untuk lingkup dokumen + alat + prosedur (26 November 2026).** Tidak ada migrasi data, DDL/DML produksi, atau perubahan runtime layanan. Temuan basi data didelegasikan ke TASK-318…321 dan menunggu persetujuan eksekusi terpisah.
+
+## Cakupan dan keputusan
+
+User journey: operator/agen dapat membuktikan siapa pemilik setiap storage, di mana datanya berada, bagaimana melindunginya, dan bagaimana mengubah skemanya tanpa kehilangan kemampuan rollback.
+
+Keputusan yang diambil:
+
+- Matriks kepemilikan dinyatakan sebagai **data terstruktur** (`STORAGE_REGISTRY` di `scripts/ops/audit_data_ownership.py`), bukan tabel prosa, agar dapat diverifikasi mesin dan tidak bisa basi diam-diam.
+- Audit bersifat **read-only** dan punya mode `--strict`; gerbang sengaja dibiarkan **merah** selama temuan nyata belum diperbaiki (tidak ada pelunakan severity untuk membuat gate hijau).
+- Backup SQLite dibuat sebagai **prosedur on-demand** memakai `sqlite3.Connection.backup`, tanpa cron/unit baru (batas keras fase).
+- Uji restore selalu ke berkas `*_restore_test`; uji restore atas data nyata tetap menunggu persetujuan (A6).
+
+## Bukti RED/GREEN
+
+| Perilaku | Bukti RED | Bukti GREEN | Jaminan |
+|---|---|---|---|
+| Setiap storage punya pemilik server yang ada di manifest dan pemilik skema yang benar-benar ada | `pytest servers/tests/test_data_ownership_audit.py -q` → **19 failed** (modul belum ada) | `21 passed` | `OWNER_NOT_IN_MANIFEST` dan `SCHEMA_OWNER_MISSING` (ERROR untuk runtime) |
+| Path default runtime tidak boleh di luar `storage/` | idem (RED) | `21 passed` | `DEFAULT_PATH_OUTSIDE_STORAGE` |
+| Data runtime yang di-track git terdeteksi | idem (RED) | `21 passed` | `TRACKED_IN_GIT` (runtime/artefak/legacy) |
+| Namespace `default` = ERROR, namespace legacy = WARN | idem (RED) | `21 passed` | `FORBIDDEN_NAMESPACE` vs `LEGACY_NAMESPACE` |
+| Storage runtime tanpa cakupan backup = ERROR; prosedur tanpa snapshot = WARN | idem (RED) | `21 passed` | `NO_BACKUP_COVERAGE`, `SNAPSHOT_STALE` |
+| Nilai env/DSN tidak pernah tercetak | idem (RED) | `21 passed` (`test_nilai_env_tidak_pernah_dicetak`) | Laporan hanya memuat boolean `env_configured` |
+| Snapshot konsisten + manifest SHA-256 tanpa mengubah sumber | `pytest servers/tests/test_sqlite_snapshot.py -q` → **13 failed** (modul belum ada) | `13 passed` | `test_snapshot_tidak_mengubah_sumber`, `test_snapshot_menghasilkan_gzip_dan_manifest` |
+| Retensi snapshot deterministik | idem (RED) | `13 passed` | `test_retensi_menyisakan_n_snapshot_terbaru`; `keep <= 0` → `ValueError` |
+| Uji restore menolak gzip rusak/bukan SQLite dan hanya menulis `*_restore_test` | idem (RED) | `13 passed` | `gzip_atau_io_gagal`, `sqlite_tidak_terbaca`, `snapshot_tidak_ada` |
+| Batas namespace/tenant terbukti lewat uji akses | modul tes baru, 3 tes gagal pada bentuk respons (`total` vs `count`) sebelum disesuaikan ke kontrak nyata | `5 passed, 1 xfailed` | Memory menolak `default`; knowledge terisolasi per `project`; celah skills didokumentasikan |
+
+## Bukti operasional (26 November 2026)
+
+- `make lint` → `All checks passed!` (exit 0).
+- `make test` → **430 passed, 1 xfailed** (exit 0); baseline sebelum fase 391 passed. Penambahan: 21 tes audit + 13 tes snapshot + 6 tes isolasi (1 `xfail` ketat).
+- `python3 scripts/ops/audit_data_ownership.py` → 14 storage, **15 ERROR**, 14 WARN, 1 INFO. Temuan ERROR: 4× `TRACKED_IN_GIT`, 3× `DEFAULT_PATH_OUTSIDE_STORAGE`, 6× `NO_BACKUP_COVERAGE`, 1× `FORBIDDEN_NAMESPACE` (`memory_v2`, `default`=7), 1× `BACKUP_JOB_FAILING`.
+- `python3 scripts/maintenance/sqlite_snapshot.py --all --keep 14` → 7 snapshot (18 MB) dalam 2,0 detik; manifest `memory_v2`: `integrity: "ok"`, `tables: 12`, `sha256: cd9687bf…aaa`.
+- Audit ulang setelah snapshot: `SNAPSHOT_STALE` hilang untuk `memory_v2` dan `knowledge_v2` (16 → 14 peringatan).
+- `git check-ignore -v storage/backups/sqlite/...` → `.gitignore:38:storage/` (artefak tidak mengotori repo).
+
+## Temuan nyata yang didelegasikan (tidak diperbaiki diam-diam)
+
+| Temuan | Bukti | Tindak lanjut |
+|---|---|---|
+| Backup harian gagal | `logs/mcp_db_backup.log` 24–25 Nov: `GDRIVE_FOLDER_ID tidak ditemukan di .env` | TASK-318 (butuh pengisian rahasia oleh manusia) |
+| Tidak ada backup PostgreSQL `:5432` | `NO_BACKUP_COVERAGE` pada `office_register_pg` | TASK-318 |
+| Skills menerima namespace `default` | `xfail(strict=True)` pada `test_skills_belum_menolak_namespace_default` | TASK-319 (menyentuh `servers/skills/**`) |
+| 7 baris `default` + 46 namespace legacy | audit `memory_v2` | TASK-320 (DML produksi, butuh persetujuan) |
+| 3 salinan indeks dokumen, `graph_memory.db` tanpa pemilik | audit `document_index_*`, `graph_memory` | TASK-321 |
+| 5 berkas data runtime di-track git | `TRACKED_IN_GIT` | §8 dokumen 25 (rencana + rollback, butuh persetujuan) |
+
+## Batas dan tindak lanjut
+
+- **Tidak ada** migrasi data, `pg_dump`/`psql`, `ALTER`/`DROP`/`DELETE`/`UPDATE` ke produksi, `sudo`, port baru, cron baru, layanan berbayar, atau dependensi baru.
+- Uji restore atas snapshot data nyata **belum** dijalankan (batas keras A6); jalur restore sudah terbukti lewat tes dengan basis data sintetis.
+- Gerbang `--strict` sengaja keluar dengan kode 1 sampai temuan A1–A5 ditutup dan dibuktikan dengan audit ulang.
+- Perubahan storage baru wajib memperbarui `STORAGE_REGISTRY`; tanpa itu alat verifikasi Fase 4 tidak lagi sahih.
+

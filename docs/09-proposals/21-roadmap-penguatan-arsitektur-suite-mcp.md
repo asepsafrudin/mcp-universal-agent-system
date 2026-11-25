@@ -1,7 +1,8 @@
 # Roadmap Penguatan Arsitektur Suite MCP untuk Pengembangan Full-Stack
 
 > **Tanggal:** 25 November 2026
-> **Status:** **Fase 0–3 SELESAI FINAL (25 November 2026)** — implementasi, tes, dan verifikasi operasional terbukti; Fase 4 **belum dimulai** dan menunggu persetujuan terpisah
+> **Status:** **Fase 0–3 SELESAI FINAL (25 November 2026)**; **Fase 4 SELESAI untuk lingkup dokumen + alat + prosedur (26 November 2026)** tanpa migrasi data — tindak lanjut basi data didelegasikan ke TASK-318…321 dan menunggu persetujuan eksekusi terpisah; **Fase 5 belum dimulai**.
+
 > **Ruang lingkup:** Suite MCP kanonik di `servers/`, kontrak antarlayanan, operasi, pengujian, dan pengalaman developer.
 > **Batas dokumen:** Ini adalah rencana kerja. Tidak mengubah kode, konfigurasi runtime, database, port, atau layanan.
 
@@ -205,6 +206,16 @@ Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beb
 - Migrasi memiliki dry-run/impact plan bila berlaku, validasi pascamigrasi, dan rollback.
 - Uji akses membuktikan batas namespace yang didokumentasikan.
 - Fase ini tidak melakukan migrasi data tanpa persetujuan eksekusi terpisah.
+
+**Hasil Fase 4 — 26 November 2026**
+
+- Dokumen kepemilikan: [25-kepemilikan-dan-siklus-hidup-data.md](../02-architecture/25-kepemilikan-dan-siklus-hidup-data.md) — matriks 14 storage (server → pemilik skema → path/DSN → backup & retensi), klasifikasi runtime/uji/artefak/konfigurasi, isolasi namespace, serta prosedur migrasi + rollback SQLite dan PostgreSQL.
+- Alat baru: `scripts/ops/audit_data_ownership.py` (read-only; registri deklaratif `STORAGE_REGISTRY`, gerbang `--strict` dengan kode `OWNER_NOT_IN_MANIFEST`, `SCHEMA_OWNER_MISSING`, `DEFAULT_PATH_OUTSIDE_STORAGE`, `TRACKED_IN_GIT`, `FORBIDDEN_NAMESPACE`, `NO_BACKUP_COVERAGE`, `BACKUP_JOB_FAILING`) dan `scripts/maintenance/sqlite_snapshot.py` (snapshot konsisten `Connection.backup` + retensi + `--restore-verify` ke `*_restore_test`).
+- Bukti GREEN: `make test` **430 passed, 1 xfailed** (baseline 391); `make lint` exit 0; tes baru 21 (audit) + 13 (snapshot) + 6 (isolasi namespace, 1 xfail ketat).
+- Bukti operasional: 7 snapshot SQLite runtime (18 MB, `integrity: ok`, 2,0 detik) tanpa menghentikan layanan; setelah snapshot, temuan `SNAPSHOT_STALE` hilang (16 → 14 peringatan).
+- Temuan nyata yang **tidak** diperbaiki diam-diam dan didelegasikan: backup harian gagal karena `GDRIVE_FOLDER_ID` tidak tersedia (TASK-318); tidak ada backup PostgreSQL `:5432` (TASK-318); skills menerima namespace `default` (TASK-319); 7 baris `default` + 46 namespace legacy di `memory_v2` (TASK-320); tiga salinan indeks dokumen dan `graph_memory.db` tanpa pemilik skema (TASK-321); 5 berkas data runtime masih di-track git (rencana + rollback di §8 dokumen 25, menunggu persetujuan).
+- Tidak ada migrasi data, DDL/DML produksi, `pg_dump`/`psql`, `sudo`, port, cron, layanan, atau dependensi baru pada fase ini.
+
 
 ### Fase 5 — Developer experience dan gate kualitas
 
