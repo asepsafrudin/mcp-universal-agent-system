@@ -236,6 +236,9 @@ Artefak: `storage/backups/sqlite/<storage_id>/<storage_id>_<UTC>.db.gz` + manife
 
 Konsistensi dijamin `sqlite3.Connection.backup` — pembacaan snapshot tidak terpengaruh penulisan bersamaan, dan berkas sumber dibuka `mode=ro` sehingga tidak diubah.
 
+Pembacaan read-only memakai `immutable=1` bila tidak ada `-wal` berisi data, sehingga audit dan snapshot **tidak meninggalkan berkas samping** `-shm`/`-wal` di direktori sumber (dijaga tes `test_audit_tidak_membuat_berkas_samping_wal`; pola `*.sqlite-wal`/`*.sqlite-shm` juga diabaikan git).
+
+
 ### 7.3 Uji restore (wajib ke berkas sementara)
 
 ```bash
@@ -326,8 +329,10 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | Perintah | Hasil |
 |---|---|
 | `make lint` | `All checks passed!` — exit 0 |
-| `make test` | `430 passed, 1 xfailed` — exit 0 (baseline sebelum fase: 391 passed) |
-| `python -m pytest servers/tests/test_data_ownership_audit.py -q` | `21 passed` |
+| `make gate` | `Gate OK: lint + tests + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i passed` — exit 0 |
+
+| `make test` | `431 passed, 1 xfailed` — exit 0 (baseline sebelum fase: 391 passed) |
+| `python -m pytest servers/tests/test_data_ownership_audit.py -q` | `22 passed` |
 | `python -m pytest servers/tests/test_sqlite_snapshot.py -q` | `13 passed` |
 | `python -m pytest servers/tests/test_namespace_isolation.py -q` | `5 passed, 1 xfailed` |
 | `python scripts/ops/audit_data_ownership.py` | 14 storage; 15 ERROR, 14 WARN, 1 INFO (temuan nyata, bukan regresi) |

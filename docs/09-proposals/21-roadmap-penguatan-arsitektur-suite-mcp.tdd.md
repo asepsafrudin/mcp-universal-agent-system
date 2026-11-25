@@ -107,7 +107,7 @@ Keputusan yang diambil:
 
 | Perilaku | Bukti RED | Bukti GREEN | Jaminan |
 |---|---|---|---|
-| Setiap storage punya pemilik server yang ada di manifest dan pemilik skema yang benar-benar ada | `pytest servers/tests/test_data_ownership_audit.py -q` → **19 failed** (modul belum ada) | `21 passed` | `OWNER_NOT_IN_MANIFEST` dan `SCHEMA_OWNER_MISSING` (ERROR untuk runtime) |
+| Setiap storage punya pemilik server yang ada di manifest dan pemilik skema yang benar-benar ada | `pytest servers/tests/test_data_ownership_audit.py -q` → **19 failed** (modul belum ada) | `22 passed` | `OWNER_NOT_IN_MANIFEST` dan `SCHEMA_OWNER_MISSING` (ERROR untuk runtime) |
 | Path default runtime tidak boleh di luar `storage/` | idem (RED) | `21 passed` | `DEFAULT_PATH_OUTSIDE_STORAGE` |
 | Data runtime yang di-track git terdeteksi | idem (RED) | `21 passed` | `TRACKED_IN_GIT` (runtime/artefak/legacy) |
 | Namespace `default` = ERROR, namespace legacy = WARN | idem (RED) | `21 passed` | `FORBIDDEN_NAMESPACE` vs `LEGACY_NAMESPACE` |
@@ -121,7 +121,7 @@ Keputusan yang diambil:
 ## Bukti operasional (26 November 2026)
 
 - `make lint` → `All checks passed!` (exit 0).
-- `make test` → **430 passed, 1 xfailed** (exit 0); baseline sebelum fase 391 passed. Penambahan: 21 tes audit + 13 tes snapshot + 6 tes isolasi (1 `xfail` ketat).
+- `make test` → **431 passed, 1 xfailed** (exit 0); baseline sebelum fase 391 passed. Penambahan: 22 tes audit + 13 tes snapshot + 6 tes isolasi (1 `xfail` ketat).
 - `python3 scripts/ops/audit_data_ownership.py` → 14 storage, **15 ERROR**, 14 WARN, 1 INFO. Temuan ERROR: 4× `TRACKED_IN_GIT`, 3× `DEFAULT_PATH_OUTSIDE_STORAGE`, 6× `NO_BACKUP_COVERAGE`, 1× `FORBIDDEN_NAMESPACE` (`memory_v2`, `default`=7), 1× `BACKUP_JOB_FAILING`.
 - `python3 scripts/maintenance/sqlite_snapshot.py --all --keep 14` → 7 snapshot (18 MB) dalam 2,0 detik; manifest `memory_v2`: `integrity: "ok"`, `tables: 12`, `sha256: cd9687bf…aaa`.
 - Audit ulang setelah snapshot: `SNAPSHOT_STALE` hilang untuk `memory_v2` dan `knowledge_v2` (16 → 14 peringatan).

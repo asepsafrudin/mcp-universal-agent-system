@@ -26,10 +26,10 @@
 - [x] Registri storage deklaratif (`STORAGE_REGISTRY`) dengan pemilik server + berkas pemilik skema.
 - [x] Audit read-only: manifest, git tracking, namespace, cakupan backup, status log backup.
 - [x] Prosedur snapshot konsisten (`Connection.backup`) + retensi + uji restore ke `*_restore_test`.
-- [x] Tes TDD: 21 + 13 + 6 tes baru (RED lebih dulu untuk audit).
+- [x] Tes TDD: 22 + 13 + 6 tes baru (RED lebih dulu untuk audit).
 - [x] Pemisahan data runtime/uji/artefak/konfigurasi terdokumentasi.
 - [x] Snapshot operasional 7 storage SQLite (18 MB, `integrity: ok`).
-- [x] `make lint` exit 0; `make test` 430 passed + 1 xfailed.
+- [x] `make lint` exit 0; `make gate` exit 0; `make test` 431 passed + 1 xfailed.
 - [x] Tidak ada migrasi data, DDL/DML produksi, `sudo`, port/cron/dependensi baru.
 
 ## 3. Temuan yang Didelegasikan
