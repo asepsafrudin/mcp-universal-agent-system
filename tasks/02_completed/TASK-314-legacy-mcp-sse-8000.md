@@ -52,7 +52,7 @@ Tugas ini menutup ambiguitas tersebut: **pulihkan** layanan bila masih ada konsu
 | Unit (`/etc/systemd/system/`) | Kondisi | Tindakan |
 |---|---|---|
 | `whatsapp-briefing.service` | inactive/disabled; masih `Wants`/`After`/`PYTHONPATH` monolit | repo sudah diperbaiki → `sudo cp /home/aseps/MCP/infrastructure/systemd/whatsapp-briefing.service /etc/systemd/system/` |
-| `mcp-reembed.service` + `.timer` | **timer enabled & aktif**, job gagal tiap 04:00 (`No module named 'memory'`) | `sudo systemctl disable --now mcp-reembed.timer` (fungsi job sudah tidak ada) |
+| `mcp-reembed.service` + `.timer` | ✅ **selesai** — timer `disabled`/`inactive`, tidak ada jadwal berikutnya (`list-timers` bersih). Job memang mustahil sukses karena fungsinya sudah tidak ada | (opsional) `sudo systemctl reset-failed mcp-reembed.service` untuk membersihkan status `failed` historis |
 | `mcp-telegram-bot.service` | inactive/disabled; seluruh `ExecStart`/`WorkingDirectory` menunjuk kode monolit yang dihapus | arsipkan/hapus berkas unit + `sudo systemctl daemon-reload` |
 | `extractor-scheduler.service` | inactive/disabled; `PYTHONPATH=/home/aseps/MCP/mcp-unified/...` (path tidak ada) | perbaiki/arsipkan unit |
 
@@ -84,4 +84,4 @@ Dilarang `sudo` dari agen. Jika restore memerlukan unit system, siapkan perintah
 |---------|--------|------|---------|
 | 2026-11-25 | BACKLOG | Cline | Task dibuat dari temuan health check Fase 3 |
 | 2026-11-25 | IN_PROGRESS | Cline | Retire diterapkan: registry `deprecated`, konsumen dimigrasikan, health check `RETIRED`, `mcp_health_check.sh` exit 0. Sisa: `sudo` stop/disable unit + `Wants` korespondensi. |
-| 2026-11-25 | COMPLETED | Manusia + Cline | Unit `mcp-unified` stop/disable (`NRestarts=0`), `korespondensi-server` bersih dari dependency legacy dan tetap active. Sisa opsional: 4 unit terpasang lain (whatsapp-briefing, mcp-reembed+timer, mcp-telegram-bot, extractor-scheduler) — didokumentasikan di atas. |
+| 2026-11-25 | COMPLETED | Manusia + Cline | Unit `mcp-unified` stop/disable (`NRestarts=0`), `korespondensi-server` bersih dari dependency legacy dan tetap active. `mcp-reembed.timer` di-disable (kegagalan harian 04:00 berhenti). Sisa opsional: 3 unit terpasang lain (whatsapp-briefing, mcp-telegram-bot, extractor-scheduler). |
