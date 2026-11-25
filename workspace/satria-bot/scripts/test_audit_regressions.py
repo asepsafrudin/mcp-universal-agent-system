@@ -11,7 +11,6 @@ Memverifikasi secara deterministik dan terisolasi:
 
 from __future__ import annotations
 
-import os
 import sys
 import time
 from pathlib import Path
@@ -29,9 +28,12 @@ ensure_paths()
 
 from main import app
 from memory_manager import satria_memory
-from routers.common import PENDING_HITL_TICKETS, issue_hitl_ticket
+from routers.common import PENDING_HITL_TICKETS, admin_secrets, issue_hitl_ticket
 
-SECRET = os.getenv("MCP_WEBHOOK_SECRET") or os.getenv("WEBHOOK_SECRET", "mcp_unified_webhook_2026")
+# S0-5: jalur admin memakai kredensial khusus (SATRIA_ADMIN_SECRET), bukan
+# secret webhook gateway. Fallback lama hanya berlaku bila kredensial khusus
+# belum dikonfigurasi.
+SECRET = (admin_secrets() or [""])[0]
 AUTH_HEADERS = {"X-Admin-Token": SECRET}
 
 

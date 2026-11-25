@@ -103,14 +103,14 @@ pg_isready -h 127.0.0.1 -p 5432            # accepting connections
 | PIC / Estimasi | `AGENT` (konfigurasi) + `OWNER` (nilai token) / 45 menit |
 | Dependensi | — |
 
-**Aksi:** tambahkan `MCP_API_TOKEN=<random-64-hex>` ke env yang sudah dimuat `infrastructure/systemd/mcp-memory-server.service` (mis. `config/env/.env.workspace`), restart unit. Token tidak ditulis ke repo dan tidak di-echo; tambahkan `Authorization: Bearer ...` pada klien `.mcp.json`.
+**Aksi:** tambahkan `MEMORY_MCP_TOKEN=<random-64-hex>` ke env yang sudah dimuat `infrastructure/systemd/mcp-memory-server.service` (mis. `config/env/.env.workspace`), lalu pasang `install_http_hardening(app, server_id="memory", token_env="MEMORY_MCP_TOKEN")`. **Jangan** memakai nama bersama `MCP_API_TOKEN`: nama itu default untuk semua server MCP sehingga menambahkannya ke env global memaksa core/knowledge/skills/dll. ikut menuntut token (blast-radius). Token tidak ditulis ke repo dan tidak di-echo; klien HTTP orchestrator mengirim `Authorization: Bearer` **hanya** ke server `memory`.
 
 **Verifikasi:**
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:8004/tools/call \
   -H 'content-type: application/json' -d '{"tool":"ltm_stats","payload":{}}'      # 401
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8004/health             # 200
-grep -c '^MCP_API_TOKEN=' config/env/.env.workspace                               # 1 (tanpa nilainya)
+grep -c '^MEMORY_MCP_TOKEN=' config/env/.env.workspace                            # 1 (tanpa nilainya)
 ```
 **Ambang lulus:** POST tanpa token = `401`; `/health` = `200`; klien MCP resmi tetap berfungsi.
 **Rollback:** hapus variabel, restart; dicatat sebagai risiko diterima (tidak disarankan).
@@ -153,6 +153,8 @@ python3 -c "import yaml;d=yaml.safe_load(open('services/librechat/librechat.yaml
 **Ambang lulus:** akun `PUBLIC_RETAIL` tidak melihat tool office/ULA di UI; pemanggilan `allocate_nomor_puu` dari sesi uji publik gagal.
 **Rollback:** kembalikan entri YAML (hanya bila gerbang Fase 1 belum siap).
 **Bukti:** daftar server YAML + daftar tool pada sesi uji publik.
+
+> **AMANDEM 2026-11-26 (saat eksekusi).** Penghapusan entri global **tidak dijalankan**: 5 Agent di `librechat_app.agents` mereferensikan `mcp-office`/`mcp-ula` lewat `mcpServerNames`, sehingga menghapus definisi server memutus 4 Agent (`Draft Naskah`, `Audit & Ekstraksi`, `Build & Diagram`, `Loket ULA Bangda`). Yang dieksekusi: `chatMenu: false` pada `mcp-office` (setara `mcp-ula`) **plus** `requestHeaders` `X-User-Id`/`X-User-Email` agar gerbang capability S1-3 dapat bekerja. **Status G0-M6 = PARSIAL**; penutupan fungsional (menolak `allocate_nomor_puu` dan arsip internal bagi `PUBLIC_RETAIL`) wajib selesai pada S1-3 sebelum Fase 1 dinyatakan lulus.
 
 ### S0-5 — Pisahkan secret admin dari secret webhook
 
@@ -198,18 +200,37 @@ ls -lh storage/backups/rbac-ltm/ | tail -5
 **Rollback:** tidak ada perubahan data.
 **Bukti:** daftar berkas + hitungan baris per namespace.
 
-### Gerbang Fase 0 (G0)
+### Gerbang Fase 0 (G0) — Hasil Eksekusi 26 November 2026
 
-| Metrik | Ambang | Lulus? |
+| Metrik | Ambang | Hasil | Status |
+|---|---|---|---|
+| M7 listener `:5432` | hanya loopback | `127.0.0.1` saja; container `mcp-postgres` dibuat ulang, data utuh | ✅ |
+| Token server memori | POST tanpa token = `401` | `health=200`, tanpa token `401`, dengan token `200` | ✅ |
+| M12 registrasi | tertutup/allowlist | `/api/config` → `registrationEnabled=false`; 7 user & 5 Agent utuh | ✅ |
+| M6 server internal global | 0 | `chatMenu=false` + identitas per-sesi; **capability gate belum** | ⚠️ parsial (S1-3) |
+| W-02 pemisahan secret | webhook ≠ admin | webhook `401`, admin `200`, `/webhook/wa` tetap `422` (auth lolos) | ✅ |
+| M3 snapshot | baseline tercatat | 17 MB SQLite + 2 MB dump PG; baseline JSON tersimpan | ✅ |
+
+**Bukti:** `storage/reports/rbac-ltm/S0-1.txt` … `S0-6-baseline.json`, `G0-post-fase0.json`.
+
+**Ringkasan eksekusi per langkah**
+
+| Langkah | Aksi nyata | Bukti |
 |---|---|---|
-| M7 listener `:5432` | hanya loopback | ☐ |
-| Token server memori | POST tanpa token = 401 | ☐ |
-| M12 registrasi | tertutup/allowlist | ☐ |
-| M6 server internal global | 0 | ☐ |
-| W-02 pemisahan secret | webhook ≠ admin | ☐ |
-| M3 snapshot | baseline tercatat | ☐ |
+| S0-1 | `deployments/services/database/compose.yaml` → `127.0.0.1:5432:5432`; container direkreasikan pada volume `postgres_data` | `S0-1.txt` |
+| S0-2 | `MEMORY_MCP_TOKEN` (64 hex, mode 600) + `token_env` khusus + klien orchestrator mengirim Bearer hanya ke `memory` | `S0-2.txt` |
+| S0-3 | `ALLOW_REGISTRATION=false`; container web dibuat ulang via `run-librechat.sh` | `S0-3.txt` |
+| S0-4 | `chatMenu:false` + `requestHeaders` identitas untuk `mcp-office`; penghapusan global ditunda (amandemen) | `S0-4.txt` |
+| S0-5 | `SATRIA_ADMIN_SECRET` di `config/env/.env.satria-admin` (600, gitignored); `X-Webhook-Secret` bukan admin lagi | `S0-5.txt` |
+| S0-6 | Backup + `scripts/ops/rbac_ltm_metrics.py` + baseline | `S0-6-baseline.json` |
 
-> **Aturan:** bila satu butir belum lulus, Fase 1 **tidak dimulai**. Pengecualian + risiko yang diterima dicatat di `TASK-333`.
+**Efek samping yang ditemukan & diperbaiki saat eksekusi**
+
+1. `MCP_API_TOKEN` adalah token default **semua** server MCP → sempat memicu 14 kegagalan test (core/knowledge/skills dll. ikut menuntut token). Diganti `MEMORY_MCP_TOKEN` + `token_env` khusus → kembali hijau.
+2. Test yang mengunci perilaku lama diperbarui ke kontrak baru: `servers/tests/test_contract_http_matrix.py` (kirim Bearer untuk memory) dan `workspace/satria-bot/scripts/test_audit_regressions.py` / `test_staging_endpoints.py` (kredensial admin baru).
+3. Regresi terverifikasi: **510+ test lulus**, 0 gagal pada suite `servers/tests` + `workspace/satria-bot/scripts/test_*.py`.
+
+> **Aturan:** M6 parsial berarti **S1-3 adalah pembuka Fase 1** dan harus selesai sebelum gerbang G1 dinyatakan lulus. Pengecualian ini dicatat di `TASK-333` beserta mitigasi kompensasi (registrasi ditutup, 7 akun teridentifikasi, identitas per-sesi sudah dikirim).
 
 ---
 
@@ -912,12 +933,13 @@ ss -ltn | grep ':5432'
 |---|---|
 | WhatsApp gateway | `services/whatsapp-bot-ai/index.js`, `admin_routes.js`, `memory/schema.sql`, `memory/store.js` |
 | Bot FastAPI | `workspace/satria-bot/src/memory_manager.py`, `src/routers/common.py`, `src/routers/chat.py`, `src/sandbox_executor.py`, `src/main.py`, `src/handlers/ocr_handler.py` |
-| MCP memory | `servers/memory/main.py`, `servers/memory/tools/database.py`, `servers/memory/tools/postgres_tools.py`, `servers/stdio_runner.py`, `servers/security_primitives.py` |
+| MCP memory | `servers/memory/main.py` (token khusus `MEMORY_MCP_TOKEN`), `servers/memory/tools/database.py`, `servers/memory/tools/postgres_tools.py`, `servers/stdio_runner.py`, `servers/security_primitives.py`, `servers/orchestrator/client.py` (Bearer hanya ke `memory`) |
+| Infrastruktur DB | `deployments/services/database/compose.yaml` (bind `127.0.0.1:5432`), `infrastructure/systemd/mcp-memory-server.service` |
 | MCP office/ULA | `servers/office/main.py`, `servers/office/tools/puu_register_tools.py`, `servers/office/tools/reference_lookup_tools.py`, `servers/ula/main.py`, `servers/identity_rbac.py` |
 | Satria MCP | `services/satria-mcp/src/server.py`, `src/rbac.py`, `src/entitlement_store.py`, `src/dispatcher.py`, `src/config.py` |
 | LibreChat | `services/librechat/librechat.yaml`, `config/env/.env.librechat` |
 | Orkestrasi | `services/ai-orchestrator/rbac.py`, `services/ai-orchestrator/memory/namespace_map.py` |
-| Build & gate | `Makefile`, `servers/tests/test_rbac_ltm_plan.py` (baru), `scripts/ops/rbac_ltm_metrics.py` (baru), `scripts/maintenance/migrate_ltm_namespace_satria.py` (baru) |
+| Build & gate | `Makefile`, `servers/tests/test_rbac_ltm_plan.py` (baru), `servers/tests/test_contract_http_matrix.py` (Bearer memory), `scripts/ops/rbac_ltm_metrics.py` (baru), `scripts/maintenance/migrate_ltm_namespace_satria.py` (baru) |
 | Dokumentasi | `docs/09-proposals/22-...md` (ini), `docs/02-architecture/26-rbac-dan-ltm-runbook.md` (baru), `docs/09-proposals/README.md`, `tasks/01_active/TASK-333-...md` |
 
 ### 14.2 Format bukti per langkah
@@ -947,6 +969,7 @@ catatan: tidak ada perubahan data
 | Tanggal | Status | Oleh | Catatan |
 |---|---|---|---|
 | 2026-11-26 | DISETUJUI | Cline | Rencana 4 fase, 31 langkah terukur, 12 metrik baseline, matriks ketertelusuran lengkap |
+| 2026-11-26 | EKSEKUSI FASE 0 | Cline | S0-1, S0-2, S0-3, S0-5, S0-6 lulus; S0-4 parsial (amandemen: capability gate → S1-3). Token memori menjadi `MEMORY_MCP_TOKEN`; regresi 514 test hijau |
 
 
 

@@ -9,7 +9,6 @@ Memvalidasi fungsionalitas live di http://127.0.0.1:8105:
 5. POST /api/v1/chat/completions (OpenAI SSE Streaming output real-time)
 """
 
-import os
 import sys
 from pathlib import Path
 
@@ -23,8 +22,11 @@ from _bootstrap_path import ensure_paths
 
 ensure_paths()
 
+from routers.common import admin_secrets
+
 BASE_URL = "http://127.0.0.1:8105"
-SECRET = os.getenv("MCP_WEBHOOK_SECRET") or os.getenv("WEBHOOK_SECRET", "")
+# S0-5: jalur admin memakai SATRIA_ADMIN_SECRET, bukan secret webhook gateway.
+SECRET = (admin_secrets() or [""])[0]
 HEADERS = {
     "Authorization": f"Bearer {SECRET}",
     "Content-Type": "application/json",

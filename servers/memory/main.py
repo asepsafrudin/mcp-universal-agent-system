@@ -1,5 +1,5 @@
 """
-MCP Memory Server - Long-term Memory with SQLite + sqlite-vec
+MCP Memory Server - SQLite workspace memory and PostgreSQL MemForge LTM
 
 Auto-discovery tool registry with FastAPI + MCP protocol.
 """
@@ -26,6 +26,7 @@ TOOL_MODULES = [
     "servers.memory.tools.memory_delete",
     "servers.memory.tools.memory_quantize",
     "servers.memory.tools.memory_evaluate",
+    "servers.memory.tools.postgres_tools",
 ]
 
 
@@ -49,12 +50,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MCP Memory Server",
-    description="Long-term Memory with SQLite + sqlite-vec",
+    description="SQLite workspace memory, PostgreSQL pgvector LTM and read-only public table access",
     version="1.0.0",
     lifespan=lifespan
 )
 
-install_http_hardening(app, server_id="memory")
+install_http_hardening(app, server_id="memory", token_env="MEMORY_MCP_TOKEN")
 
 
 class ToolCallRequest(BaseModel):

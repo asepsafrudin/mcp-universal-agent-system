@@ -8,6 +8,7 @@ a downstream outage can never be mistaken for a successful (empty) result.
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote
 
@@ -27,9 +28,19 @@ def get_request_id() -> str | None:
     return current_request_id()
 
 
-def _request_headers() -> Dict[str, str]:
+def _request_headers(server: Optional[str] = None) -> Dict[str, str]:
+    """Header observabilitas + token server khusus yang mewajibkannya.
+
+    Token hanya dikirim ke server yang memerlukan (saat ini ``memory``), agar
+    kredensial satu server tidak bocor ke seluruh downstream lain (S0-2).
+    """
     request_id = get_request_id()
-    return {"X-Request-ID": request_id} if request_id else {}
+    headers: Dict[str, str] = {"X-Request-ID": request_id} if request_id else {}
+    if server == "memory":
+        token = os.environ.get("MEMORY_MCP_TOKEN", "").strip()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+    return headers
 
 
 class ServerUnreachable(RuntimeError):
@@ -49,7 +60,7 @@ def health(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:
     try:
         resp = httpx.get(
             f"{_url(server)}/health",
-            headers=_request_headers(),
+            headers=_request_headers(server),
             timeout=timeout,
         )
         resp.raise_for_status()
@@ -90,7 +101,7 @@ def list_tools(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:
     try:
         resp = httpx.get(
             f"{_url(server)}/tools",
-            headers=_request_headers(),
+            headers=_request_headers(server),
             timeout=timeout,
         )
         resp.raise_for_status()
@@ -105,7 +116,7 @@ def is_idempotent(server: str, tool: str, timeout: Optional[float] = None) -> bo
         try:
             response = httpx.get(
                 f"{_url(server)}/tools/{quote(tool, safe='')}",
-                headers=_request_headers(),
+                headers=_request_headers(server),
                 timeout=timeout,
             )
             response.raise_for_status()
@@ -159,7 +170,7 @@ def call_tool(
         resp = httpx.post(
             url,
             json={"tool": tool, "payload": payload or {}},
-            headers=_request_headers(),
+            headers=_request_headers(server),
             timeout=timeout,
         )
     except httpx.TimeoutException as exc:

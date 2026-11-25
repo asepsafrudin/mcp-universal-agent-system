@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Metrik read-only untuk gerbang RBAC & isolasi LTM (TASK-333).
+
+Menghitung metrik M2-M4, M7, M8, M11, dan M12 tanpa mengekstrak PII:
+tidak ada kolom identitas yang dibaca, hanya agregat dan status konfigurasi.
+
+Jalankan: .venv/bin/python scripts/ops/rbac_ltm_metrics.py
+Keluaran : JSON satu baris ke stdout (exit 0 walau sebagian metrik gagal).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parents[2]
+ENV_CORE = BASE / "config" / "env" / ".env.core"
+
+
+def _load_env(path: Path) -> None:
+    """Muat KEY=VALUE tanpa menimpa environment yang sudah ada."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^([A-Z0-9_]+)=(.*)$", line.strip())
+        if match:
+            os.environ.setdefault(match.group(1), match.group(2).strip().strip('"').strip("'"))
+
+
+def _pg():
+    import psycopg2
+
+    return psycopg2.connect(
+        dbname=os.getenv("PG_DB", "mcp_knowledge"),
+        user=os.getenv("PG_USER", "mcp_user"),
+        password=os.getenv("POSTGRES_PASSWORD", ""),
+        host=os.getenv("PG_HOST", "127.0.0.1"),
+        port=os.getenv("PG_PORT", "5433"),
+        connect_timeout=4,
+    )
+
+
+def _listener(port: int) -> list[str]:
+    try:
+        out = subprocess.run(
+            ["ss", "-ltn"], capture_output=True, text=True, timeout=5, check=False
+        ).stdout
+    except Exception:  # noqa: BLE001
+        return []
+    hosts: list[str] = []
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 4 and parts[3].rsplit(":", 1)[-1] == str(port):
+            hosts.append(parts[3].rsplit(":", 1)[0])
+    return sorted(set(hosts))
+
+
+def _librechat_registration() -> str | None:
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:3080/api/config", timeout=3) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return "open" if data.get("registrationEnabled") else "closed"
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def main() -> int:
+    _load_env(ENV_CORE)
+    result: dict[str, object] = {
+        "date": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+    }
+    try:
+        conn = _pg()
+        with conn.cursor() as cur:
+            cur.execute("SELECT count(*), count(DISTINCT namespace) FROM public.memories")
+            total, distinct = cur.fetchone()
+            cur.execute(
+                "SELECT count(*) FROM public.memories "
+                "WHERE namespace IN ('default', 'bot:satria:memory')"
+            )
+            legacy = cur.fetchone()[0]
+            cur.execute("SELECT count(*) FROM public.memories WHERE namespace = 'shared_tech'")
+            shared = cur.fetchone()[0]
+            cur.execute(
+                "SELECT count(*) FROM whatsapp_bot.memories WHERE scope_id LIKE '%@%'"
+            )
+            raw_jid = cur.fetchone()[0]
+            cur.execute(
+                "SELECT count(*) FROM pg_class WHERE relname IN "
+                "('memories','member_profiles','satria_user_profiles',"
+                "'satria_private_correspondence','satria_user_entitlements',"
+                "'satria_billing_orders') AND relrowsecurity"
+            )
+            rls_on = cur.fetchone()[0]
+            cur.execute(
+                "SELECT count(*) FROM pg_class WHERE relname IN "
+                "('memories','member_profiles') AND relnamespace = 'public'::regnamespace"
+            )
+            rls_expected = cur.fetchone()[0]
+        conn.rollback()
+        conn.close()
+        result.update(
+            {
+                "M2_distinct_namespace": distinct,
+                "M3_legacy_rows": legacy,
+                "M4_coverage_pct": round(100 * shared / total, 2) if total else 0.0,
+                "M8_rls": f"{rls_on}/{rls_expected}",
+                "M11_raw_jid_rows": raw_jid,
+            }
+        )
+    except Exception as exc:  # noqa: BLE001
+        result["db_error"] = type(exc).__name__
+    result["M7_5432_hosts"] = _listener(5432)
+    result["M12_registration"] = _librechat_registration()
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

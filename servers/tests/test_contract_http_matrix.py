@@ -14,6 +14,7 @@ diimpor dalam satu proses, sehingga jumlah tool tidak lagi mencerminkan domain.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +23,27 @@ from typing import Tuple
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def _memory_token() -> str:
+    """Token khusus server memori (S0-2), dibaca dari env atau berkas env resmi."""
+    token = os.environ.get("MEMORY_MCP_TOKEN", "").strip()
+    if token:
+        return token
+    try:
+        for line in (ROOT / "config" / "env" / ".env.workspace").read_text(
+            encoding="utf-8"
+        ).splitlines():
+            if line.startswith("MEMORY_MCP_TOKEN="):
+                return line.split("=", 1)[1].strip()
+    except OSError:
+        return ""
+    return ""
+
+
+MEMORY_TOKEN = _memory_token()
+if MEMORY_TOKEN:
+    os.environ.setdefault("MEMORY_MCP_TOKEN", MEMORY_TOKEN)
 MANIFEST = json.loads((ROOT / "config" / "modular-servers.json").read_text(encoding="utf-8"))
 SERVERS: Tuple[Tuple[str, str, int], ...] = tuple(
     (spec["id"], spec["module"], int(spec["expected_tools"])) for spec in MANIFEST["servers"]
@@ -31,15 +53,19 @@ DEFAULT_CROSS_TOOL = "read_file"
 
 PROBE = r"""
 import json
+import os
 from fastapi.testclient import TestClient
+
+token = os.environ.get("MEMORY_MCP_TOKEN", "")
+headers = {"Authorization": f"Bearer {token}"} if token else {}
 
 module = __import__(MODULE, fromlist=["app"])
 # `with TestClient(...)` menjalankan lifespan: registrasi tool terjadi di startup,
 # sehingga tanpa konteks ini /tools akan tampak kosong meski runtime sebenarnya terisi.
 with TestClient(getattr(module, "app")) as client:
-    health = client.get("/health")
-    tools = client.get("/tools")
-    cross = client.post("/tools/call", json={"tool": CROSS, "payload": {}})
+    health = client.get("/health", headers=headers)
+    tools = client.get("/tools", headers=headers)
+    cross = client.post("/tools/call", headers=headers, json={"tool": CROSS, "payload": {}})
     hasil = {
         "health_status": health.status_code,
         "tools_status": tools.status_code,

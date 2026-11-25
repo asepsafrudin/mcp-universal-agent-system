@@ -11,6 +11,7 @@ import json
 import os
 import time
 import uuid
+from pathlib import Path
 from typing import Any
 
 from fastapi import Header, HTTPException
@@ -18,6 +19,29 @@ from fastapi import Header, HTTPException
 # ---------------------------------------------------------------------------
 # Otentikasi Admin
 # ---------------------------------------------------------------------------
+
+# Berkas khusus agar SATRIA_ADMIN_SECRET tidak ikut termuat ke environment
+# proses lain (gateway WhatsApp, orchestrator, MCP server). Lihat S0-5.
+_ADMIN_ENV_FILE = (
+    Path(os.getenv("MCP_ROOT", Path(__file__).resolve().parents[4]))
+    / "config"
+    / "env"
+    / ".env.satria-admin"
+)
+
+
+def _load_admin_secret_file() -> None:
+    """Muat SATRIA_ADMIN_SECRET dari berkas terpisah (mode 600) bila belum ada."""
+    if os.getenv("SATRIA_ADMIN_SECRET"):
+        return
+    try:
+        for raw in _ADMIN_ENV_FILE.read_text(encoding="utf-8").splitlines():
+            key, _, value = raw.strip().partition("=")
+            if key == "SATRIA_ADMIN_SECRET" and value.strip():
+                os.environ["SATRIA_ADMIN_SECRET"] = value.strip().strip('"').strip("'")
+                return
+    except OSError:
+        return
 
 
 def accepted_secrets() -> list[str]:
@@ -32,6 +56,30 @@ def secret_valid(provided: str | None) -> bool:
     return any(hmac.compare_digest(provided, s) for s in accepted_secrets())
 
 
+def admin_secrets() -> list[str]:
+    """Kredensial khusus admin/sandbox, terpisah dari secret webhook (S0-5).
+
+    Bila kredensial khusus belum diisi, konfigurasi lama dipakai agar konsol
+    admin tidak terkunci saat transisi. Begitu diisi, secret webhook tidak lagi
+    berlaku pada jalur admin (fail-closed).
+    """
+    _load_admin_secret_file()
+    dedicated = [
+        s for s in (os.getenv("SATRIA_ADMIN_SECRET"), os.getenv("MCP_ADMIN_TOKEN")) if s
+    ]
+    return dedicated or accepted_secrets()
+
+
+def admin_secret_valid(provided: str | None) -> bool:
+    """Perbandingan konstan terhadap kredensial admin yang dikonfigurasi."""
+    if not provided:
+        return False
+    return any(hmac.compare_digest(provided, s) for s in admin_secrets())
+
+
+_LEGACY_ADMIN_VALUES = {"1", "true", "yes", "on"}
+
+
 def verify_admin_auth(
     authorization: str | None = Header(None),
     x_admin_token: str | None = Header(None),
@@ -39,19 +87,21 @@ def verify_admin_auth(
 ) -> bool:
     """FastAPI Dependency untuk verifikasi otentikasi admin.
 
-    Menerima Bearer token, X-Admin-Token, atau X-Webhook-Secret.
-    Menolak token literal hardcoded (Audit P0-3) dan melempar HTTPException(401)
-    jika tidak valid.
+    Menerima Bearer token atau X-Admin-Token. ``X-Webhook-Secret`` hanya
+    diterima bila ``SATRIA_ALLOW_LEGACY_ADMIN`` diaktifkan eksplisit, sehingga
+    pemegang secret gateway tidak otomatis menjadi admin.
     """
     token = None
     if authorization and authorization.lower().startswith("bearer "):
         token = authorization[7:].strip()
     elif x_admin_token:
         token = x_admin_token.strip()
-    elif x_webhook_secret:
+    elif x_webhook_secret and (
+        os.getenv("SATRIA_ALLOW_LEGACY_ADMIN", "0").strip().lower() in _LEGACY_ADMIN_VALUES
+    ):
         token = x_webhook_secret.strip()
 
-    if not token or not secret_valid(token):
+    if not token or not admin_secret_valid(token):
         raise HTTPException(status_code=401, detail="Akses Ditolak: Kredensial Admin Tidak Valid")
     return True
 

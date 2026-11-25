@@ -136,9 +136,15 @@ mcpServers:
     type: sse
     url: http://127.0.0.1:8017/sse
     timeout: 60000
+    # S0-4: tidak tampil di menu chat global; hanya tersedia via Agent yang
+    # memang membutuhkannya (Draft Naskah, Audit & Ekstraksi, Build & Diagram).
+    chatMenu: false
     serverInstructions: true
     headers:
       Authorization: 'Bearer ${OFFICE_MCP_TOKEN}'
+    requestHeaders:
+      X-User-Id: '{{LIBRECHAT_USER_ID}}'
+      X-User-Email: '{{LIBRECHAT_USER_EMAIL}}'
 
   mcp-ula:
     type: sse

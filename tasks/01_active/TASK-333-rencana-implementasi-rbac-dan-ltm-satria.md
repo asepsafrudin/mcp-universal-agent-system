@@ -14,6 +14,25 @@ Menindaklanjuti audit RBAC & akses LTM database (26 November 2026) yang menemuka
 
 Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk. **Setiap langkah hanya boleh ditandai selesai bila perintah verifikasi dan ambang lulusnya terbukti** (bukti disimpan di `storage/reports/rbac-ltm/`).
 
+## Progres Fase 0 — 26 November 2026
+
+| Langkah | Status | Hasil terukur | Bukti |
+|---|---|---|---|
+| S0-1 | ✅ | `:5432` hanya `127.0.0.1`; data `satria_retail` utuh (2/1/4/4) | `storage/reports/rbac-ltm/S0-1.txt` |
+| S0-2 | ✅ | `/health=200`, POST tanpa token `401`, dengan token `200` | `S0-2.txt` |
+| S0-3 | ✅ | `registrationEnabled=false`; 7 user & 5 Agent utuh | `S0-3.txt` |
+| S0-4 | ⚠️ parsial | `chatMenu=false` + `requestHeaders` identitas; penghapusan global ditunda karena 5 Agent mereferensikan server | `S0-4.txt` |
+| S0-5 | ✅ | webhook `401`, admin `200`, `/webhook/wa` tetap `422` | `S0-5.txt` |
+| S0-6 | ✅ | backup 17 MB SQLite + 2 MB PG; baseline JSON | `S0-6-baseline.json`, `G0-post-fase0.json` |
+
+**Keputusan yang masih terbuka**
+
+1. **S0-4 penuh = S1-3**: capability gate `allocate_nomor_puu` + `query_preseden_naskah_dinas`/`query_register_puu` di `servers/office`. Ini pembuka Fase 1 dan wajib selesai sebelum G1.
+2. **Klien konsol admin** yang masih memakai secret webhook harus beralih ke `SATRIA_ADMIN_SECRET` (di `config/env/.env.satria-admin`). Fallback lama hanya aktif bila `SATRIA_ALLOW_LEGACY_ADMIN=1`.
+3. **Server memori** belum dijalankan sebagai unit (template `infrastructure/systemd/mcp-memory-server.service` belum terpasang); penyalaan permanen dijadwalkan S2-7.
+
+**Catatan teknis penting:** token memori **wajib** bernama `MEMORY_MCP_TOKEN` (bukan `MCP_API_TOKEN`). `MCP_API_TOKEN` adalah token default seluruh server MCP; memakainya untuk satu server memicu kegagalan lintas-server (terbukti saat eksekusi dan sudah diperbaiki).
+
 ## Acceptance Criteria
 
 - [ ] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat.
@@ -25,7 +44,7 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 ## Subtasks
 
-- [ ] TASK-333-A: Fase 0 — Containment (S0-1…S0-6) + gerbang G0
+- [ ] TASK-333-A: Fase 0 — Containment (S0-1…S0-6) + gerbang G0 — 5/6 lulus, S0-4 parsial (capability gate dipindah ke S1-3)
 - [ ] TASK-333-B: Fase 1a — ULA & office (S1-1…S1-3)
 - [ ] TASK-333-C: Fase 1b — Identitas & tier satria-mcp (S1-4, S1-9…S1-11)
 - [ ] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
@@ -63,3 +82,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-11-26 | ACTIVE | Cline | Task dibuat dari audit RBAC & LTM; Fase 0 siap dijalankan, menunggu eksekusi OWNER/DBA untuk S0-1/S0-3 |
+| 2026-11-26 | ACTIVE | Cline | Fase 0 dieksekusi: S0-1, S0-2, S0-3, S0-5, S0-6 lulus; S0-4 parsial (capability gate → S1-3). Regresi: 510+ test hijau; temuan blast-radius `MCP_API_TOKEN` dikoreksi menjadi `MEMORY_MCP_TOKEN` |
