@@ -61,19 +61,19 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
 - `python3 scripts/ops/mcp_servers.py status` menandai `core/office/legal/ula` = `ready`; `health` JSON: `ready: 4`, `not_ready: []`, `readiness_unknown: []`.
 - Verifikasi in-process (tanpa menyentuh layanan): ke-11 modul `servers.*.main` diimpor dan tabel route-nya diperiksa — semuanya memuat `/health`, `/health/live`, dan `/health/ready`.
 
-## Temuan bind `core` — guard sudah diterapkan, unit menunggu `sudo`
+## Temuan bind `core` — SELESAI (guard + unit loopback terverifikasi)
 
-- **Akar masalah:** unit `mcp-core-server.service` menjalankan uvicorn dengan `--host 0.0.0.0` tetapi **tidak** menyetel `MCP_BIND_HOST`; helper hardening hanya membaca env (default `127.0.0.1`) sehingga menilai proses sebagai loopback. Bukti: `ss -ltnp` → `0.0.0.0:8002`; `GET /tools` tanpa token → `200`; `POST /tools/call` tanpa token → `422` (mencapai handler).
-- **Perbaikan kode (sudah):** `effective_bind_host()` membaca `MCP_BIND_HOST` (otoritatif) lalu argumen uvicorn (`--host`/`--host=`), dan mencatat sumbernya. Proteksi non-loopback (token + `MCP_ALLOWED_HOSTS`) kini aktif berdasarkan bind **aktual**.
-  - Bukti: import `servers.core.main` dengan `argv=['...','--host','0.0.0.0']` tanpa token → `RuntimeError: MCP_API_TOKEN is required when MCP_BIND_HOST is non-loopback`; dengan `MCP_BIND_HOST=127.0.0.1` eksplisit → import berhasil.
-  - Tes: 3 tes baru (`test_effective_bind_host_prefers_env_then_argv`, `test_http_non_loopback_from_argv_requires_token`, `test_http_non_loopback_from_argv_protects_routes`); RED 3 gagal → GREEN `89 passed` pada `test_phase1_core_boundary.py`.
-- **Konsekuensi operasional:** proses `core` yang sedang berjalan masih memuat kode lama (tetap `0.0.0.0` tanpa auth). Bila unit di-restart/reboot **sebelum** unit diperbaiki, `core` akan **gagal start** (fail-closed) — ini disengaja agar celah tidak berlanjut.
-- **Langkah manusia (butuh `sudo`, belum dijalankan agen):**
-  1. Loopback (sesuai profil local-first):
-     `sudo sed -i 's#--host 0.0.0.0 --port 8002#--host 127.0.0.1 --port 8002#' /etc/systemd/system/mcp-core-server.service`
-     lalu `sudo systemctl daemon-reload && sudo systemctl restart mcp-core-server.service`.
-  2. Atau tetap `0.0.0.0` dengan autentikasi: set `MCP_BIND_HOST=0.0.0.0`, `MCP_API_TOKEN` (nilai acak panjang), dan `MCP_ALLOWED_HOSTS` pada berkas env unit (bukan di repo), lalu daemon-reload + restart.
-- Verifikasi setelah perbaikan: `ss -ltnp | grep :8002` (harus `127.0.0.1:8002` untuk opsi 1), `python3 scripts/ops/mcp_servers.py status` (`core … ready`), dan `curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8002/tools/call` (opsi 1 boleh `422`; opsi 2 harus `401` tanpa token).
+- **Akar masalah:** unit `mcp-core-server.service` menjalankan uvicorn dengan `--host 0.0.0.0` tanpa `MCP_BIND_HOST`; helper hardening hanya membaca env (default `127.0.0.1`) sehingga menilai proses sebagai loopback. Bukti lama: `0.0.0.0:8002`; `GET /tools` tanpa token → `200`; `POST /tools/call` tanpa token → `422`.
+- **Perbaikan kode:** `effective_bind_host()` membaca `MCP_BIND_HOST` (otoritatif) lalu argumen uvicorn (`--host`/`--host=`), dan mencatat sumbernya. Import `servers.core.main` dengan `--host 0.0.0.0` tanpa token kini gagal keras: `RuntimeError: MCP_API_TOKEN is required when MCP_BIND_HOST is non-loopback`.
+- **Perbaikan unit (dijalankan manusia dengan `sudo`):** `--host 0.0.0.0 --port 8002` → `--host 127.0.0.1 --port 8002`, lalu `daemon-reload` + `restart`.
+- **Bukti penutupan (25 Nov 2026, 23:04):**
+  - `ss -ltnp | grep ':8002'` → `127.0.0.1:8002` (pid 456931); tidak ada listener `0.0.0.0:8002`.
+  - `GET /health/live` → `200`, `GET /health/ready` → `200 {"status":"ready","server":"core"}`.
+  - `GET /tools` tanpa token → `200` dan `POST /tools/call` tanpa token → `422`: sesuai kebijakan loopback (token tetap opsional pada bind lokal).
+  - `X-Request-ID` di-echo identik dan journal mencatat `{"event":"http_request","request_id":"...","server":"core","path":"/health/live","status_code":200}`.
+  - Journal startup memuat baris guard: `[core] bind host 127.0.0.1 dibaca dari argumen uvicorn (MCP_BIND_HOST tidak diset)` — membuktikan kode baru termuat pada proses berjalan.
+- **Catatan perilaku:** bila kelak unit dikembalikan ke bind jaringan tanpa token/`MCP_ALLOWED_HOSTS`, proses akan menolak start (fail-closed) sampai autentikasi dikonfigurasi.
+
 
 
 ## Batas dan tindak lanjut
@@ -83,4 +83,4 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
 - **Semua kriteria readiness Fase 3 sudah terverifikasi**, termasuk pembedaan liveness vs readiness saat dependensi keras mati (`503` dari Orchestrator ketika Decision dihentikan, kembali `200` setelah Decision hidup).
 - Catatan runtime yang tersisa (bukan cacat Fase 3): bila `SYS_DB_*`/`POSTGRES_*` tidak tersedia, biarkan `SKIP` + warning tampil; jangan mengisi nilai karangan atau mengubah berkas rahasia.
 - Tiga kegagalan non-Fase 3 (SSE `:8000`, workspace hygiene, port registry) memerlukan tugas tersendiri; tidak diperbaiki di sini agar perubahan tetap atomik.
-- Mismatch bind `core` sudah ditutup di kode (`effective_bind_host`); unit `/etc/systemd/system/mcp-core-server.service` menunggu perbaikan `sudo` oleh manusia — lihat bagian temuan di atas.
+- Bind `core` sudah ditutup: guard `effective_bind_host` aktif dan unit kini `127.0.0.1:8002` (tanpa listener `0.0.0.0`).
