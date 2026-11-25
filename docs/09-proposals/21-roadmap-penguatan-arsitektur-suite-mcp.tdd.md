@@ -105,7 +105,19 @@ Google API terblokir kuota/kredensial, tetapi mesin ini memiliki remote `rclone`
 
 **Bukti eksekusi:** `--keep 30 --json` → `ok=true`, `upload=ok`, `backend=rclone`; remote berisi `knowledge_mcp_knowledge_20261125T182019Z.sql.gz` (51.730.143 B) dan `app_mcp_20261125T182044Z.sql.gz` (13.383.844 B), ukuran byte identik dengan lokal (`rclone lsf --format ps`).
 
-**Penghalang tersisa:** menulis ke folder lama `2026` milik `puu.bangda@gmail.com` (OAuth `invalid_grant`, SA tanpa kuota, Supabase `Invalid Compact JWS`) dan `CREATEDB` untuk restore penuh `:5433`. Salinan lokal + remote `gdrive:MCP-Backups/postgres` adalah titik pemulihan yang sah dan sudah diuji.
+### Retensi otomatis 60 hari dan penjadwalan snapshot SQLite
+
+| Perilaku | Bukti RED | Bukti GREEN |
+|---|---|---|
+| Retensi default 60 hari (bukan 30) | 4 tes retensi gagal sebelum implementasi | `servers/tests/test_backup_postgres_targets.py` → 32 passed; `test_retensi_default_60_hari` |
+| Prune otomatis setelah unggah berhasil | idem | `test_prune_otomatis_setelah_upload_berhasil` (dipanggil `(60, False)` per target) |
+| Dapat dimatikan dan dapat dipratinjau | idem | `test_no_prune_remote_mematikan_prune`, `test_prune_preview_tidak_menghapus` |
+| Cakupan `automated` wajib punya snapshot segar (SQLite saja) | `test_cakupan_automated_tanpa_snapshot_hanya_peringatan` gagal | `servers/tests/test_data_ownership_audit.py` → 25 passed |
+| Penjadwalan patuh registry | — | `make check-cron` → 9 job, **100% patuh** |
+
+**Bukti operasional:** cron `30 1 * * *` (log `logs/sqlite_snapshot.log`) menjalankan `sqlite_snapshot.py --all --keep 14`; diuji dengan `env -i HOME=/home/aseps PATH=/usr/bin:/bin` (meniru cron tanpa shell env) → 7 storage OK. Audit turun **15 → 14 → 13 → 8 ERROR**; lima `NO_BACKUP_COVERAGE` SQLite hilang.
+
+**Penghalang tersisa:** menulis ke folder lama `2026` milik `puu.bangda@gmail.com` (OAuth `invalid_grant`, SA tanpa kuota, Supabase `Invalid Compact JWS`) dan `CREATEDB` untuk restore penuh `:5433`. Salinan lokal + remote `gdrive:MCP-Backups/postgres` + snapshot SQLite harian adalah titik pemulihan yang sah dan sudah diuji.
 
 ## Batas dan tindak lanjut
 
@@ -152,7 +164,7 @@ Keputusan yang diambil:
 ## Bukti operasional (26 November 2026)
 
 - `make lint` → `All checks passed!` (exit 0).
-- `make test` → **460 passed, 1 xfailed** (exit 0); baseline sebelum fase 391 passed. Penambahan: 23 tes audit + 13 tes snapshot + 6 tes isolasi (1 `xfail` ketat) + 28 tes backup PostgreSQL (A1/A2).
+- `make test` → **466 passed, 1 xfailed** (exit 0); baseline sebelum fase 391 passed. Penambahan: 23 tes audit + 13 tes snapshot + 6 tes isolasi (1 `xfail` ketat) + 28 tes backup PostgreSQL (A1/A2).
 - `python3 scripts/ops/audit_data_ownership.py` → 14 storage, **15 ERROR**, 14 WARN, 1 INFO. Temuan ERROR: 4× `TRACKED_IN_GIT`, 3× `DEFAULT_PATH_OUTSIDE_STORAGE`, 6× `NO_BACKUP_COVERAGE`, 1× `FORBIDDEN_NAMESPACE` (`memory_v2`, `default`=7), 1× `BACKUP_JOB_FAILING`.
 - `python3 scripts/maintenance/sqlite_snapshot.py --all --keep 14` → 7 snapshot (18 MB) dalam 2,0 detik; manifest `memory_v2`: `integrity: "ok"`, `tables: 12`, `sha256: cd9687bf…aaa`.
 - Audit ulang setelah snapshot: `SNAPSHOT_STALE` hilang untuk `memory_v2` dan `knowledge_v2` (16 → 14 peringatan).

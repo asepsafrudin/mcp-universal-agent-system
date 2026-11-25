@@ -215,7 +215,7 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'memories';
 | Mekanisme | Cakupan | Jadwal | Status bukti |
 |---|---|---|---|
 | `mcp-db-backup.timer` → `backup_mcp_knowledge.py` | `pg_dump` **dua target**: `mcp_knowledge` (`:5433`, host) dan `mcp` (`:5432`, `docker exec mcp-postgres`), simpan lokal `storage/backups/postgres/<target>/` (retensi `--keep`, default 30) lalu unggah **remote via `rclone`** ke `gdrive:MCP-Backups/postgres` | Harian 02:00 | Lokal **berhasil**; unggah **berhasil** (`ok=true`, 51.730.143 B + 13.383.844 B terverifikasi di remote) |
-| `sqlite_snapshot.py` | Semua storage SQLite runtime (7 storage, 18 MB, terverifikasi `integrity: ok`) | Manual / sebelum migrasi | **Berhasil** 26 Nov 01:48 WIB |
+| `sqlite_snapshot.py` via **cron `30 1 * * *`** | Semua storage SQLite runtime (7 storage, terverifikasi `integrity: ok`), retensi 14 snapshot/target, log `logs/sqlite_snapshot.log` | Harian 01:30 (sebelum `mcp-db-backup` 02:00) | **Berhasil**; terdaftar di `config/cron-registry.json` (9 job, 100% patuh) |
 | Uji restore PostgreSQL `:5432` | `--verify-restore` ke `mcp_restore_test` (24 tabel) lalu DB uji dihapus | On-demand | **Berhasil** 26 Nov 01:54 WIB |
 | Uji restore PostgreSQL `:5433` | `--inspect` integritas dump (96 tabel, penanda lengkap); restore penuh **terblokir** hak `CREATEDB` | On-demand | Integritas **OK**, restore penuh **menunggu hak** |
 
@@ -336,14 +336,18 @@ backup_mcp_knowledge.py --keep 30 --json  -> ok=true, backend=rclone
 rclone lsf gdrive:MCP-Backups/postgres --format ps -> dua berkas, ukuran byte identik dengan lokal
 ```
 
-**Retensi remote bersifat eksplisit.** `--prune-remote` (default mati) menghitung objek yang lebih tua dari `retention_days` per awalan target, dan menghapus hanya bila dijalankan tanpa `--dry-run`:
+**Retensi remote otomatis 60 hari** (disetujui 26 November 2026). Setelah unggah berhasil, skrip menghitung objek lebih tua dari `retention_days` (default **60**) per awalan target lalu menghapusnya. Perilaku ini dapat dimatikan kapan saja:
 
 ```bash
-# pratinjau: tidak menghapus apa pun
-.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --prune-remote --dry-run --skip-upload
-# eksekusi penghapusan setelah pratinjau disetujui
-.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --prune-remote --skip-upload
+# default: unggah + prune otomatis objek >60 hari
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py
+# tanpa menghapus apa pun
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --no-prune-remote
+# pratinjau kandidat (tidak menghapus)
+.venv/bin/python scripts/maintenance/backup_mcp_knowledge.py --prune-preview --skip-upload
 ```
+
+Override retensi: env `BACKUP_RETENTION_DAYS` (default 60). File lokal memakai `--keep` (default 30 berkas per target).
 
 **Catatan penting:** tujuan remote default berada di akun pemilik remote `gdrive:` (bukan folder `2026` milik `puu.bangda@gmail.com` yang dipakai arsip lama). Folder lama tetap utuh dan tidak dihapus; menulis kembali ke sana memerlukan re-otorisasi OAuth.
 
@@ -399,7 +403,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | # | Langkah | Mengapa butuh persetujuan | Perintah/berkas |
 |---|---|---|---|
 | A1 | **Re-otorisasi Google Drive** (browser) atau pindahkan tujuan ke Shared Drive yang memberi kuota ke service account, atau perbaiki kunci Supabase. Kode/konfigurasi sudah benar: `GDRIVE_FOLDER_ID` terbaca lewat loader resmi. | Hanya manusia yang dapat menyelesaikan consent OAuth / kuota akun | `config/credentials/google/puubangda/token.json` (re-auth) atau Shared Drive; bukti saat ini: `storageQuotaExceeded` |
-| A2 | **SELESAI untuk cakupan lokal**: `mcp` (`:5432`) dan `mcp_knowledge` (`:5433`) kini di-dump; sisa: beri `CREATEDB` pada peran verifikasi `:5433` agar uji restore penuh dapat dijalankan | Perubahan hak akses DB adalah keputusan DBA/pemilik data | `scripts/maintenance/backup_mcp_knowledge.py`; grant `ALTER ROLE <peran> CREATEDB` (dijalankan manusia) |
+| A2 | **SELESAI**: dump lokal + unggah `rclone` + **retensi remote otomatis 60 hari**; snapshot SQLite harian 01:30 (retensi 14). Sisa: beri `CREATEDB` pada peran verifikasi `:5433` agar uji restore penuh dapat dijalankan | Perubahan hak akses DB adalah keputusan DBA/pemilik data | `backup_mcp_knowledge.py` (`--no-prune-remote` untuk opt-out), cron `sqlite_snapshot.py`; grant `ALTER ROLE <peran> CREATEDB` (manusia) |
 | A3 | Migrasi 5 berkas data keluar dari index git | Mengubah riwayat repo | §8 |
 | A4 | Pembersihan namespace `default` (7 baris) dan konsolidasi 46 namespace legacy | DML pada data produksi | TASK-320: pemetaan nama → `puu:*`/`shared_*`, dry-run `SELECT`, lalu `UPDATE` bertransaksi |
 | A5 | Guard namespace `default` pada `skills` | `servers/skills/**` = perubahan lokal tak terkait sesi ini | TASK-319 |
@@ -427,7 +431,9 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `backup_mcp_knowledge.py --verify-restore … app …` | `ok=true`, `mcp_restore_test` berisi 24 tabel (sama dengan sumber), lalu dihapus |
 | `backup_mcp_knowledge.py --inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
 | `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `28 passed` |
-| `audit_data_ownership.py` (setelah target PostgreSQL tercakup) | 14 storage; **14 ERROR** (turun dari 15), 14 WARN, 1 INFO |
+| `audit_data_ownership.py` (setelah backup PostgreSQL + cron snapshot SQLite) | 14 storage; **8 ERROR** (15 → 14 → 13 → 8), 14 WARN, 1 INFO |
+| `make check-cron` | 9 job terdaftar & aktif, **100% patuh** |
+| `sqlite_snapshot.py` via `env -i HOME=… PATH=/usr/bin:/bin` | 7 storage OK (meniru lingkungan cron tanpa shell env) |
 
 **Catatan kejujuran status:** gerbang `--strict` memang gagal hari ini. Itu bukan cacat implementasi Fase 4, melainkan representasi temuan yang belum boleh diperbaiki tanpa persetujuan (A1–A5). Setelah langkah tersebut disetujui dan dieksekusi, jumlah ERROR diharapkan turun ke 0 secara bertahap; setiap penurunan harus dibuktikan dengan audit ulang, bukan klaim.
 
