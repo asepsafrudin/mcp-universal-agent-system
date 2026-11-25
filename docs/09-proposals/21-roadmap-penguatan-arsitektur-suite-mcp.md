@@ -1,7 +1,7 @@
 # Roadmap Penguatan Arsitektur Suite MCP untuk Pengembangan Full-Stack
 
 > **Tanggal:** 25 November 2026
-> **Status:** **Fase 0–3 SELESAI FINAL (25 November 2026)**; **Fase 4 SELESAI untuk lingkup dokumen + alat + prosedur (26 November 2026)** tanpa migrasi data — tindak lanjut basi data didelegasikan ke TASK-318…321 dan menunggu persetujuan eksekusi terpisah; **Fase 5 belum dimulai**.
+> **Status:** **Fase 0–4 SELESAI (25–26 November 2026)**; **Fase 5 (kontrak, DX, gate) SELESAI 26 November 2026** — 22 tes kontrak, smoke 11/11, gate memuat drift dokumen + audit storage. Sisa Fase 4 bersifat kepemilikan data (81 baris namespace domain → A4-3) dan hak DB (`CREATEDB`), tidak memblokir Fase 5.
 
 > **Ruang lingkup:** Suite MCP kanonik di `servers/`, kontrak antarlayanan, operasi, pengujian, dan pengalaman developer.
 > **Batas dokumen:** Ini adalah rencana kerja. Tidak mengubah kode, konfigurasi runtime, database, port, atau layanan.
@@ -244,6 +244,16 @@ Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beb
 - Developer baru dapat mengikuti runbook dan menjalankan tes representatif tanpa mengubah konfigurasi global.
 - Perubahan server yang melanggar kontrak, manifest, atau tes protokol gagal pada gate.
 - Tes eksternal/berbayar terpisah dari gate lokal default dan statusnya dilaporkan jelas.
+
+**Hasil Fase 5 — 26 November 2026**
+
+- **F5.1 matriks kontrak**: `servers/tests/test_contract_stdio_matrix.py` (SDK `stdio_client`, proses per server) dan `test_contract_http_matrix.py` (TestClient + lifespan). Setiap server: `initialize` (protocolVersion, serverInfo), `tools/list` == `expected_tools` manifest dengan `inputSchema` objek, `tools/call` lintas domain ditolak; HTTP: `/health` 200, `/tools` == manifest, lintas domain ditolak tanpa traceback. **22 tes GREEN.**
+- **F5.2 alur developer**: `scripts/ops/dev_smoke.py` (`--plan/--quick/--server/--json`) + runbook `docs/02-architecture/26-alur-developer-satu-jalur.md`. Smoke **11/11 server lulus** pada stdio dan HTTP.
+- **F5.3 gate kualitas**: `make gate` kini menjalankan `docs-drift-check` dan `storage-audit`; target baru `contract-check`, `docs-drift-check`, `storage-audit`, `dev-smoke`; `MODULAR_SCRIPTS` mencakup lima skrip baru sehingga `make lint` mengawasinya.
+- **Integrasi lintas-server**: `servers/orchestrator/tests/test_cross_server_wire.py` menguji jalur `decision → domain` memakai kode klien asli dengan router httpx lokal (tanpa port/kredensial). Menemukan drift nyata: `config._DEFAULTS` hanya memuat 7 dari 11 server → diperbaiki dan dijaga drift test.
+- Drift dokumentasi ikut tertangkap: `docs/generated/mcp-stack.md` masih menyebut retirement `:8000` pending → diperbarui ke status retired (TASK-314).
+- **Gate lokal tanpa layanan eksternal**: seluruh tes Fase 5 memakai proses lokal/double; tes yang butuh kredensial (OCR berbayar, WhatsApp, Gmail, Mikrotik) tetap di luar `make gate` dan dijalankan manual.
+
 
 ## 6. Dependensi Fase
 

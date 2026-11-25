@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T02:28:26+07:00",
+  "last_updated": "2026-11-26T02:31:10+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1624,6 +1624,12 @@
       "id": "TASK-327",
       "title": "TASK-327: Fase 5 — Sambungkan Gate Kualitas (Kontrak, Drift Dokumen, Audit Storage)",
       "file": "tasks/02_completed/TASK-327-fase5-gate-kualitas.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-328",
+      "title": "TASK-328: Fase 5 — Tes Integrasi Lintas-Server (Orchestrator → Decision → Domain)",
+      "file": "tasks/02_completed/TASK-328-fase5-integrasi-lintas-server.md",
       "progress": ""
     }
   ],

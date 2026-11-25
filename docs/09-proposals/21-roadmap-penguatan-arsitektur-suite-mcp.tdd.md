@@ -226,3 +226,40 @@ Keputusan yang diambil:
 - Gerbang `--strict` sengaja keluar dengan kode 1 sampai temuan A1–A5 ditutup dan dibuktikan dengan audit ulang.
 - Perubahan storage baru wajib memperbarui `STORAGE_REGISTRY`; tanpa itu alat verifikasi Fase 4 tidak lagi sahih.
 
+---
+
+# Bukti TDD — Fase 5: Developer Experience dan Gate Kualitas
+
+> **Status: SELESAI (26 November 2026).** Kontrak 11 server teruji pada dua transport, smoke satu jalur tersedia, dan gate memuat drift dokumen + audit storage.
+
+## F5.1 — Matriks kontrak
+
+| Perilaku | Bukti |
+|---|---|
+| `initialize` + `tools/list` sesuai manifest pada stdio | `pytest servers/tests/test_contract_stdio_matrix.py -q` → **11 passed** |
+| `initialize` + `/tools` sesuai manifest pada HTTP/ASGI | `pytest servers/tests/test_contract_http_matrix.py -q` → **11 passed** |
+| Tool lintas domain ditolak pada kedua transport | asersi `isError` (stdio) dan `success=false`/4xx (HTTP) di berkas yang sama |
+| Gap nyata: `/tools` 0 tanpa lifespan | probe diperbaiki ke `with TestClient(app) as client:`, bukan asersi dilonggarkan |
+
+## F5.2 — Alur developer
+
+| Perilaku | Bukti |
+|---|---|
+| Rencana dari manifest (bukan daftar hardcoded) | `pytest servers/tests/test_dev_smoke.py -q` → **8 passed** |
+| Smoke 11/11 pada stdio + HTTP | `python3 scripts/ops/dev_smoke.py --json` → `ok=true`, total 11 |
+| Gap nyata: host `testserver` ditolak (400) | probe menyuntik `MCP_ALLOWED_HOSTS` dan mem-parse body defensif |
+
+## F5.3 — Gate kualitas
+
+| Perilaku | Bukti |
+|---|---|
+| Drift dokumen vs manifest | `pytest tests/test_docs_manifest_drift.py -q` → **5 passed** (identitas server, jumlah tool, klaim `:8000`) |
+| Drift URL orchestrator vs manifest | `test_registry_url_orchestrator_mencakup_semua_server_manifest` (menemukan 4 server hilang dari `_DEFAULTS`) |
+| Gate menjalankan drift + audit storage | `make gate` → `Gate OK: ... + docs-drift + storage-audit passed` (exit 0) |
+| Lint mengawasi skrip baru | `make lint` → `All checks passed!` termasuk 5 skrip maintenance/ops |
+
+## Integrasi lintas-server
+
+`pytest servers/orchestrator/tests/test_cross_server_wire.py -q` → **6 passed**: jalur `decision (:8009) → office (:8017)` memakai kode klien asli dengan router httpx lokal; metadata idempotensi dibaca dari `GET /tools/<tool>`; server mati → `network_error` (bukan sukses palsu).
+
+**Batas:** seluruh tes Fase 5 berjalan lokal tanpa kredensial; uji jaringan nyata tetap pada `make health`/`mcp_servers.py status`.
