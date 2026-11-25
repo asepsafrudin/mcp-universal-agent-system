@@ -1,34 +1,35 @@
-# MCP Unified Active Stack Overview
+# Ikhtisar Tumpukan MCP Modular Aktif
 
 > Dokumen referensi tumpukan server dan domain MCP aktif di workspace `/home/aseps/MCP`.
 > File ini dirujuk oleh `AGENTS.md` untuk memisahkan daftar inventaris tools dari aturan inti agen.
 
-## 1. Arsitektur Dual-Transport & Tumpukan Server Aktif
+Orchestrator menggunakan Decision Server (`:8009`) sebagai hard dependency dan memanggil server domain melalui HTTP. Saat Orchestrator digunakan, server tujuan yang dirutekan juga harus tersedia.
 
-Workspace `/home/aseps/MCP` mengadopsi arsitektur dual-transport:
-1. **Suite Server Modular (`servers/`)**: Suite mikro-server independen yang ringan, dipanggil via runner generic `servers.stdio_runner <domain>` untuk stdio IDE (Antigravity, Cline, Command Code).
-2. **Monolitik Daemon (`core/mcp-unified`)**: Daemon background persistent via systemd (`mcp-unified.service`) di port 8000 SSE untuk otomasi persuratan dan integrasi eksternal.
+## 1. Arsitektur dan Server Aktif
 
-| Server Identifier | Transport | Command / Endpoint | Fungsi & Kapabilitas Utama |
+Workspace `/home/aseps/MCP` menggunakan suite server modular independen di `servers/`. Runner stdio untuk klien Copilot/IDE adalah `python -m servers.stdio_runner <domain>`. Office, ULA, dan Legal juga menyediakan SSE pada port terdaftar masing-masing. Monolit `core/mcp-unified` bukan stack kanonik dan **sudah dipensiunkan**: port `:8000` ditandai `deprecated` pada `config/port-registry.json`, unit legacy `mcp-unified.service` berada pada keadaan inactive/disabled (TASK-314, 25 November 2026). Konsumen yang tersisa harus diarahkan ke suite modular; menghidupkan kembali `:8000` tidak diizinkan.
+
+Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` = `disabled`, dan tidak ada listener pada `127.0.0.1:8000`. Referensi historis yang masih menyebut `:8000` pada dokumen lama diperlakukan sebagai catatan sejarah, bukan sebagai petunjuk operasional.
+
+| Identitas Server | Transport | Perintah / Endpoint | Fungsi & Kapabilitas Utama |
 | :--- | :---: | :--- | :--- |
-| **`mcp-core-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner core` | Filesystem guards, safe shell runner, rate limiter, http request (12 tools) |
-| **`mcp-memory-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner memory` | Long-term memory WAL SQLite + sqlite-vec di `storage/admin_data/memory_v2.db` (6 tools) |
-| **`mcp-knowledge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner knowledge` | Workspace RAG, indexing, chunking & hybrid retrieval di `storage/admin_data/knowledge_v2.db` (5 tools) |
-| **`mcp-skills-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner skills` | Procedural memory & reusable skill registry semantic recall (7 tools) |
-| **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office` (`:8017`) | Primitif manipulasi dokumen murni (`shared.office`: DOCX, XLSX, PDF) & kaskade nota dinas (18 tools) |
-| **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula` (`:8018`) | ULA SOP & non-SRIKANDI intake, SLA tracker, pre-check, dan rekapitulasi harian (9 tools) |
-| **`mcp-legal-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner legal` (`:8019`) | Riset hukum Vane AI, uji hierarki UU 12/2011, analisis kewenangan UU 23/2014, matriks harmonisasi, dan Legal Opinion IRAC (7 tools) |
-| **`mcp-bridge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner bridge` | Integrasi eksternal terpadu: Telegram, Gmail, Gemini, Vision OCR, Mikrotik (17 tools) |
-| **`mcp-github-bridge`** | `stdio` | `bash scripts/ops/run_github_bridge.sh` | 15 tools manajemen repositori, issues, PRs, dan commits GitHub |
-| **`mcp-supabase-bridge`** | `stdio` | `bash scripts/ops/run_supabase_bridge.sh` | 10 tools manipulasi tabel, SQL query, RPC Supabase |
-| **`mcp-unified-sse`** | `sse` | `http://localhost:8000/sse` | ⛔ **RETIRED / DEPRECATED** (Dinonaktifkan permanen, digantikan oleh suite `servers/`) |
-| **`mcp-unified`** | `stdio` | `.venv/bin/python scripts/ops/run_mcp_unified_stdio.py` | ⛔ **RETIRED / ARCHIVED** (Legacy monolitik) |
-| **`rust-mcp-filesystem`** | `stdio` | `npx @rustmcp/rust-mcp-filesystem` | Utilitas filesystem berkecepatan tinggi bawaan IDE |
+| **`mcp-core-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner core` | Filesystem, shell, system, dan web tools (12 tools) |
+| **`mcp-memory-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner memory` | SQLite memory, pgvector LTM `shared_tech`, dan inspeksi baca-saja 74 tabel PostgreSQL (12 tools) |
+| **`mcp-knowledge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner knowledge` | Workspace RAG, indexing, dan hybrid retrieval (5 tools) |
+| **`mcp-skills-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner skills` | Registry procedural memory dan pencarian semantik (7 tools) |
+| **`mcp-document-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner document` | OCR dan pemrosesan PDF (2 tools) |
+| **`mcp-bridge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner bridge` | Integrasi Telegram, Gmail, Gemini, Vision OCR, dan Mikrotik (17 tools) |
+| **`mcp-decision-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner decision` | Routing tugas dan penilaian risiko/prioritas (6 tools) |
+| **`mcp-orchestrator-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner orchestrator` | Eksekusi tugas lintas-server dengan retry/fallback (5 tools) |
+| **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office`; SSE `:8017` | Administrasi dokumen dan generator naskah dinas (23 tools) |
+| **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula`; SSE `:8018` | Intake, SLA, validasi, dan rekap ULA (9 tools) |
+| **`mcp-legal-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner legal`; SSE `:8019` | Analisis hukum, verifikasi regulasi, audit DIM, dan riset (12 tools) |
 
 ## 2. Pemisahan Domain & "Code is Code, Data is Storage"
-- **Office Engine**: Logika manipulasi murni berada di `shared/office/` (`shared.office`), decoupled dari runtime monolitik `core/mcp-unified`.
+- **Office Engine**: Logika manipulasi murni berada di `shared/office/` (`shared.office`), terpisah dari transport server.
 - **Database Kanonik**:
   - Memory SQLite: `storage/admin_data/memory_v2.db`
   - Knowledge SQLite: `storage/admin_data/knowledge_v2.db`
   - PostgreSQL Relasional: Port 5433 / `mcp_knowledge` (user `mcp_user`)
 - **Manifest Otoritatif**: `config/modular-servers.json` (Single Source of Truth port & server ID).
+- **Konfigurasi workspace Copilot**: `.mcp.json` di root dengan `chat.mcp.workspaceRootConfig.enabled`; `.vscode/mcp.json` hanya untuk kompatibilitas klien Local/legacy.

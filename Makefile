@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check
+.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check contract-check docs-drift-check storage-audit dev-smoke
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py
+MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py
 
 # Default target
 help:
@@ -27,6 +27,11 @@ help:
 	@echo "  make hooks-check    - Verify Command Code hooks (config + offline behavior)"
 	@echo "  make tasks-check    - Verify tasks manifest matches task files on disk"
 	@echo "  make global-rules-check - Verify global Antigravity config (~/.gemini) matches repo source"
+	@echo "  make copilot-skills-check - Test and verify native Copilot skill mirror"
+	@echo "  make contract-check   - Tes kontrak 11 server pada stdio + HTTP"
+	@echo "  make docs-drift-check - Drift docs/generated/mcp-stack.md vs manifest"
+	@echo "  make storage-audit    - Audit kepemilikan/backup/namespace storage (strict)"
+	@echo "  make dev-smoke        - Smoke check developer (core + memory)"
 	@echo "  make test-uu23-parity   - Verify UU 23/2014 relational baseline parity with kanonik JSON"
 	@echo "  make test-bagian-i      - Gate bertingkat Bagian I (FAIL blokir, WARN telaah)"
 	@echo "  make test-pgvector-retrieval - Verify pgvector index hygiene, zero-result, recall, isolation, consumer runtime"
@@ -89,13 +94,18 @@ reference-check:
 		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint test hooks-check tasks-check global-rules-check agents-rules-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i
-	@echo "Gate OK: lint + tests + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i passed."
+gate: lint test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check storage-audit
+	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit passed."
 
 # Verify AGENTS.md length, links, and skill frontmatter alignment
 agents-rules-check:
 	@echo "Checking AGENTS.md and skills alignment..."
 	$(PYTHON) scripts/ops/lint_agents_rules.py
+
+copilot-skills-check:
+	@echo "Checking native Copilot skill mirror and drift..."
+	$(PYTHON) -m pytest tests/test_sync_copilot_skills.py -q
+	$(PYTHON) scripts/ops/sync_copilot_skills.py --check
 
 # Verify Dual-Audit Runner (unit tests + self-audit on frontend tools)
 dual-audit-check:
@@ -112,6 +122,25 @@ hooks-check:
 tasks-check:
 	@echo "Checking tasks manifest drift..."
 	$(PYTHON) -m pytest tests/test_tasks_manifest.py -q
+
+# Kontrak MCP: 11 server x (stdio, HTTP) — cepat, tanpa kredensial
+contract-check:
+	@echo "Checking MCP contract matrix (stdio + HTTP, 11 servers)..."
+	$(PYTHON) -m pytest servers/tests/test_contract_stdio_matrix.py servers/tests/test_contract_http_matrix.py -q
+
+# Drift dokumen tumpukan vs manifest + klaim port retired
+docs-drift-check:
+	@echo "Checking docs/generated/mcp-stack.md drift vs manifest..."
+	$(PYTHON) -m pytest tests/test_docs_manifest_drift.py -q
+
+# Audit kepemilikan/backup/namespace storage (read-only, strict)
+storage-audit:
+	@echo "Auditing data ownership, backup coverage, and namespace isolation..."
+	$(PYTHON) scripts/ops/audit_data_ownership.py --strict
+
+# Smoke satu jalur untuk developer (core + memory, stdio + HTTP)
+dev-smoke:
+	$(PYTHON) scripts/ops/dev_smoke.py --quick
 
 # Verify global Antigravity config (~/.gemini) stays in sync with repo source
 global-rules-check:
