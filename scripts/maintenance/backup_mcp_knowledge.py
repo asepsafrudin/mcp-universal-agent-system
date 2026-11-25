@@ -1,321 +1,806 @@
 #!/usr/bin/env python3
-"""
-Backup MCP Knowledge Database to Google Drive & Supabase Storage
-================================================================
-Script ini melakukan pg_dump pada database lokal mcp_knowledge,
-mengompresinya, dan mengunggahnya ke Google Drive dan Supabase Storage.
-Backup yang lebih lama dari 30 hari akan dihapus secara otomatis.
-"""
+"""Backup PostgreSQL suite MCP: mcp_knowledge (:5433) dan mcp (:5432).
 
-import os
-import sys
+Perluasan TASK-318 (Fase 4 / A1 + A2):
+
+- **A1** — memuat konfigurasi lewat loader resmi `scripts.load_env` (bukan
+  `load_dotenv(".env")` di root yang tidak ada), sehingga `GDRIVE_FOLDER_ID`
+  dan kredensial Drive benar-benar terbaca.
+- **A2** — mencakup dua target: `mcp_knowledge` (`:5433`, mode `host`) dan
+  `mcp` (`:5432`, mode `docker exec mcp-postgres`, berisi `memories`,
+  `ltm_memory`, dan tabel korespondensi).
+
+Berkas dump disimpan lokal di `storage/backups/postgres/<target>/` dengan
+retensi eksplisit (storage isolation), lalu diunggah ke Google Drive dengan
+retensi berbasis nama-per-target.
+
+Higiene: password tidak pernah masuk argv (hanya `PGPASSWORD`) dan tidak pernah
+dicetak/di-log.
+
+Usage:
+    python3 scripts/maintenance/backup_mcp_knowledge.py --dry-run
+    python3 scripts/maintenance/backup_mcp_knowledge.py --target knowledge --skip-upload
+    python3 scripts/maintenance/backup_mcp_knowledge.py --keep 30
+    python3 scripts/maintenance/backup_mcp_knowledge.py --list
+    python3 scripts/maintenance/backup_mcp_knowledge.py \
+        --verify-restore storage/backups/postgres/app/app_<ts>.sql.gz
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
 import json
-import time
 import logging
+import os
+import shutil
 import subprocess
-import requests
-from datetime import datetime, timedelta
+import sys
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from dotenv import load_dotenv
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
-# ── 1. Logger Setup to stderr ──────────────────────────────────────
-logging.basicConfig(
-    level=logging.INFO, 
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    handlers=[
-        logging.StreamHandler(sys.stderr)
-    ]
+PROJECT_ROOT = next(
+    (
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "config" / "modular-servers.json").exists()
+    ),
+    Path(__file__).resolve().parents[2],
 )
-log = logging.getLogger("mcp_db_backup")
+if str(PROJECT_ROOT) not in sys.path:  # pragma: no cover - import bootstrap
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-# ── 2. Dynamic Path Resolution ─────────────────────────────────────
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = next((str(p) for p in Path(__file__).resolve().parents if (p / "config" / "modular-servers.json").exists()), "/home/aseps/MCP")
-load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
-
-# Database Configuration
-PG_HOST = os.getenv("POSTGRES_HOST", "localhost")
-PG_PORT = os.getenv("POSTGRES_PORT", "5433")
-PG_DB = os.getenv("POSTGRES_DB", "mcp_knowledge")
-PG_USER = os.getenv("POSTGRES_USER", "mcp_user")
-PG_PASSWORD = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
-
-# Google Drive Configuration
-GDRIVE_FOLDER_ID = os.getenv("GDRIVE_FOLDER_ID")
-CREDENTIALS_DIR = os.path.join(PROJECT_ROOT, "config", "credentials", "google", "puubangda")
-CLIENT_SECRET_FILE = os.path.join(CREDENTIALS_DIR, "client_secret.json")
-TOKEN_FILE = os.path.join(CREDENTIALS_DIR, "token.json")
-
-# Supabase Configuration
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-SUPABASE_BUCKET = "database-backups"
-
+DEFAULT_BACKUP_DIR = PROJECT_ROOT / "storage" / "backups" / "postgres"
+DEFAULT_KEEP_LOCAL = 30
 RETENTION_DAYS = 30
+DEFAULT_CONTAINER = "mcp-postgres"
+GZIP_MAGIC = b"\x1f\x8b"
 
-def get_drive_service():
-    """Buat Drive service menggunakan OAuth2 user credentials (puubangda)."""
-    from google.oauth2.credentials import Credentials
+logger = logging.getLogger("mcp_db_backup")
+
+
+@dataclass(frozen=True)
+class Target:
+    """Satu target backup PostgreSQL."""
+
+    name: str
+    mode: str
+    database: str
+    port: int
+    host: str = "localhost"
+    user: Optional[str] = None
+    password: Optional[str] = None
+    container: Optional[str] = None
+    retention_days: int = RETENTION_DAYS
+
+
+def _first(environ: Mapping[str, str], *names: str, default: Optional[str] = None) -> Optional[str]:
+    for name in names:
+        value = environ.get(name)
+        if value:
+            return str(value)
+    return default
+
+
+def _as_int(value: Any, fallback: int) -> int:
+    try:
+        return int(str(value))
+    except (TypeError, ValueError):
+        return fallback
+
+
+def load_targets(environ: Optional[Mapping[str, str]] = None) -> Dict[str, Target]:
+    """Bangun target backup dari env; `{}` berarti tanpa fallback os.environ."""
+    env = os.environ if environ is None else environ
+
+    knowledge = Target(
+        name="knowledge",
+        mode=_first(env, "BACKUP_PG_KNOWLEDGE_MODE", default="host") or "host",
+        host=_first(env, "BACKUP_PG_KNOWLEDGE_HOST") or _first(env, "POSTGRES_HOST", default="localhost") or "localhost",
+        port=_as_int(_first(env, "BACKUP_PG_KNOWLEDGE_PORT") or env.get("POSTGRES_PORT"), 5433),
+        database=_first(env, "BACKUP_PG_KNOWLEDGE_DB") or _first(env, "POSTGRES_DB", default="mcp_knowledge") or "mcp_knowledge",
+        user=_first(env, "BACKUP_PG_KNOWLEDGE_USER") or _first(env, "POSTGRES_USER", default="mcp_user"),
+        password=_first(env, "BACKUP_PG_KNOWLEDGE_PASSWORD")
+        or _first(env, "PG_PASSWORD", "POSTGRES_PASSWORD"),
+        container=None,
+        retention_days=_as_int(env.get("BACKUP_RETENTION_DAYS"), RETENTION_DAYS),
+    )
+
+    app = Target(
+        name="app",
+        mode=_first(env, "BACKUP_PG_APP_MODE", default="docker") or "docker",
+        host=_first(env, "BACKUP_PG_APP_HOST", default="localhost") or "localhost",
+        port=_as_int(_first(env, "BACKUP_PG_APP_PORT"), 5432),
+        database=_first(env, "BACKUP_PG_APP_DB", default="mcp") or "mcp",
+        user=_first(env, "BACKUP_PG_APP_USER"),
+        password=_first(env, "BACKUP_PG_APP_PASSWORD"),
+        container=_first(env, "BACKUP_PG_APP_CONTAINER", default=DEFAULT_CONTAINER),
+        retention_days=_as_int(env.get("BACKUP_RETENTION_DAYS"), RETENTION_DAYS),
+    )
+
+    return {"knowledge": knowledge, "app": app}
+
+
+def container_user(
+    container: str,
+    runner: Callable[..., Any] = subprocess.run,
+) -> Optional[str]:
+    """Ambil POSTGRES_USER dari env container (bukan rahasia, hanya nama user).
+
+    `pg_dump` di dalam container default ke user OS (mis. `root`), sehingga
+    `-U` harus eksplisit agar peran yang benar dipakai.
+    """
+    try:
+        proc = runner(
+            [
+                "docker",
+                "inspect",
+                container,
+                "--format",
+                "{{range .Config.Env}}{{println .}}{{end}}",
+            ],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    if getattr(proc, "returncode", 1) != 0:
+        return None
+    for line in str(getattr(proc, "stdout", "")).splitlines():
+        if line.startswith("POSTGRES_USER="):
+            value = line.split("=", 1)[1].strip()
+            return value or None
+    return None
+
+
+def build_dump_command(target: Target) -> List[str]:
+    """Bangun argv pg_dump tanpa pernah menyertakan password."""
+    base = ["pg_dump", "--no-owner", "--no-privileges", "--compress=9"]
+    if target.mode == "docker":
+        argv = ["docker", "exec", target.container or DEFAULT_CONTAINER, *base]
+        if target.user:
+            argv += ["-U", target.user]
+        argv += ["-d", target.database]
+        return argv
+    argv = list(base)
+    argv += ["-h", target.host, "-p", str(target.port)]
+    if target.user:
+        argv += ["-U", target.user]
+    argv += ["-d", target.database]
+    return argv
+
+
+def _stamp() -> str:
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def dump_path(backup_dir: Path, target: Target, timestamp: Optional[str] = None) -> Path:
+    stamp = timestamp or _stamp()
+    return Path(backup_dir) / target.name / f"{target.name}_{target.database}_{stamp}.sql.gz"
+
+
+def dump_target(
+    target: Target,
+    out_path: Path,
+    runner: Callable[..., Any] = subprocess.run,
+) -> Dict[str, Any]:
+    """Jalankan pg_dump ke berkas .sql.gz (tervalidasi magic gzip)."""
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    partial = out_path.with_name(out_path.name + ".partial")
+    env = dict(os.environ)
+    if target.mode == "host" and target.password:
+        env["PGPASSWORD"] = target.password
+
+    argv = build_dump_command(target)
+    try:
+        with open(partial, "wb") as handle:
+            proc = runner(argv, stdout=handle, stderr=subprocess.PIPE, env=env)
+    except OSError as exc:
+        partial.unlink(missing_ok=True)
+        return {"ok": False, "reason": "pg_dump_tidak_dapat_dijalankan", "detail": type(exc).__name__}
+
+    if getattr(proc, "returncode", 1) != 0:
+        partial.unlink(missing_ok=True)
+        detail = (getattr(proc, "stderr", b"") or b"")[:200]
+        return {
+            "ok": False,
+            "reason": "pg_dump_gagal",
+            "detail": detail.decode("utf-8", "replace") if isinstance(detail, bytes) else str(detail),
+        }
+
+    size = partial.stat().st_size
+    with open(partial, "rb") as handle:
+        magic = handle.read(2)
+    if size == 0 or magic != GZIP_MAGIC:
+        partial.unlink(missing_ok=True)
+        return {"ok": False, "reason": "keluaran_bukan_gzip", "bytes": size}
+
+    partial.replace(out_path)
+    return {"ok": True, "path": str(out_path), "bytes": size}
+
+
+def prune_local(directory: Path, keep: int = DEFAULT_KEEP_LOCAL) -> List[Path]:
+    """Sisakan `keep` dump terbaru pada direktori target."""
+    if keep <= 0:
+        raise ValueError("keep harus bilangan bulat positif")
+    directory = Path(directory)
+    if not directory.is_dir():
+        return []
+    dumps = sorted(directory.glob("*.sql.gz"), key=lambda path: path.name, reverse=True)
+    removed: List[Path] = []
+    for stale in dumps[keep:]:
+        stale.unlink()
+        removed.append(stale)
+    return removed
+
+
+def load_environment() -> None:
+    """A1: muat env lewat loader resmi (bukan `.env` root yang tidak ada)."""
+    try:
+        from scripts.load_env import load_env
+
+        load_env(verbose=False)
+    except Exception as exc:  # pragma: no cover - loader opsional saat diuji
+        logger.warning("loader env resmi tidak tersedia: %s", type(exc).__name__)
+
+
+def credentials_dir(environ: Optional[Mapping[str, str]] = None) -> Path:
+    env = os.environ if environ is None else environ
+    base = env.get("GDRIVE_CREDENTIALS_PATH") or str(PROJECT_ROOT / "config" / "credentials" / "google")
+    path = Path(base)
+    nested = path / "puubangda"
+    return nested if nested.is_dir() else path
+
+
+def describe_target(target: Target) -> Dict[str, Any]:
+    """Ringkasan target tanpa nilai rahasia (hanya boolean)."""
+    return {
+        "target": target.name,
+        "mode": target.mode,
+        "host": target.host,
+        "port": target.port,
+        "database": target.database,
+        "user_set": bool(target.user),
+        "password_set": bool(target.password),
+        "container": target.container,
+        "retention_days": target.retention_days,
+    }
+
+
+DEFAULT_SERVICE_ACCOUNT_CANDIDATES = (
+    PROJECT_ROOT / "config" / "credentials" / "google" / "asepsafrudin" / "sa-new-mcp-unified.json",
+)
+
+
+def find_service_account_file(
+    environ: Optional[Mapping[str, str]] = None,
+    candidates: Sequence[Path] = DEFAULT_SERVICE_ACCOUNT_CANDIDATES,
+) -> Optional[Path]:
+    """Cari kredensial service account yang benar-benar ada (A1)."""
+    env = os.environ if environ is None else environ
+    ordered: List[Path] = []
+    override = env.get("GDRIVE_SERVICE_ACCOUNT_FILE")
+    if override:
+        ordered.append(Path(override).expanduser())
+    ordered.extend(Path(item) for item in candidates)
+    for candidate in ordered:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+LEGACY_DRIVE_PREFIXES = {"knowledge": ("mcp_knowledge_backup_",)}
+
+
+def _drive_prefixes(target: Target) -> tuple:
+    """Awalan nama berkas di Drive: pola baru + pola legacy bila ada."""
+    return (f"{target.name}_",) + LEGACY_DRIVE_PREFIXES.get(target.name, ())
+
+
+def get_drive_service(creds_dir: Optional[Path] = None):
+    """Buat Drive service dari OAuth2 user credentials (directory terkonfigurasi)."""
     from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
 
-    if not os.path.exists(TOKEN_FILE):
-        raise FileNotFoundError(f"Token file not found: {TOKEN_FILE}")
+    service_account = find_service_account_file()
+    if service_account is not None:
+        from google.oauth2 import service_account as sa_module
 
-    with open(TOKEN_FILE) as f:
-        tok = json.load(f)
-    with open(CLIENT_SECRET_FILE) as f:
-        cs = json.load(f)
-    
-    web = cs.get("web") or cs.get("installed", {})
+        creds = sa_module.Credentials.from_service_account_file(
+            str(service_account),
+            scopes=["https://www.googleapis.com/auth/drive"],
+        )
+        logger.info("Drive auth: service account (%s)", service_account.name)
+        return build("drive", "v3", credentials=creds, cache_discovery=False)
+
+    directory = Path(creds_dir) if creds_dir else credentials_dir()
+    token_file = directory / "token.json"
+    client_file = directory / "client_secret.json"
+    if not token_file.exists():
+        raise FileNotFoundError(f"Token file tidak ditemukan di {directory}")
+
+    with open(token_file, encoding="utf-8") as handle:
+        token = json.load(handle)
+    client = {}
+    if client_file.exists():
+        with open(client_file, encoding="utf-8") as handle:
+            raw = json.load(handle)
+        client = raw.get("web") or raw.get("installed", {})
 
     creds = Credentials(
-        token=tok.get("token"),
-        refresh_token=tok.get("refresh_token"),
-        token_uri=tok.get("token_uri", "https://oauth2.googleapis.com/token"),
-        client_id=web.get("client_id", tok.get("client_id")),
-        client_secret=web.get("client_secret", tok.get("client_secret")),
-        scopes=tok.get("scopes", ["https://www.googleapis.com/auth/drive"]),
+        token=token.get("token"),
+        refresh_token=token.get("refresh_token"),
+        token_uri=token.get("token_uri", "https://oauth2.googleapis.com/token"),
+        client_id=client.get("client_id", token.get("client_id")),
+        client_secret=client.get("client_secret", token.get("client_secret")),
+        scopes=token.get("scopes", ["https://www.googleapis.com/auth/drive"]),
     )
-    
     if creds.expired and creds.refresh_token:
-        log.info("Refreshing OAuth2 token...")
+        logger.info("Menyegarkan token OAuth2...")
         creds.refresh(Request())
-        new_tok = {**tok, "token": creds.token}
-        new_tok.setdefault("client_id", web.get("client_id"))
-        new_tok.setdefault("client_secret", web.get("client_secret"))
-        with open(TOKEN_FILE, "w") as f:
-            json.dump(new_tok, f, indent=2)
+        refreshed = {**token, "token": creds.token}
+        refreshed.setdefault("client_id", client.get("client_id"))
+        refreshed.setdefault("client_secret", client.get("client_secret"))
+        with open(token_file, "w", encoding="utf-8") as handle:
+            json.dump(refreshed, handle, indent=2)
 
     return build("drive", "v3", credentials=creds, cache_discovery=False)
 
-def perform_pg_dump() -> str:
-    """Melakukan dump database lokal dan return path file."""
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup_filename = f"mcp_knowledge_backup_{timestamp}.sql.gz"
-    backup_path = f"/tmp/{backup_filename}"
-    
-    log.info(f"Memulai pg_dump ke {backup_path}")
-    env = os.environ.copy()
-    env["PGPASSWORD"] = PG_PASSWORD
-    
-    cmd = [
-        "pg_dump",
-        "-h", PG_HOST,
-        "-p", PG_PORT,
-        "-U", PG_USER,
-        "-d", PG_DB,
-        "-Z", "9", # gzip compression
-        "-f", backup_path
-    ]
-    
-    result = subprocess.run(cmd, env=env, capture_output=True, text=True)
-    if result.returncode != 0:
-        log.error(f"pg_dump failed: {result.stderr}")
-        raise RuntimeError("Gagal melakukan pg_dump")
-    
-    file_size = os.path.getsize(backup_path) / (1024 * 1024)
-    log.info(f"pg_dump berhasil. Ukuran: {file_size:.2f} MB")
-    
-    return backup_path
 
-def upload_to_gdrive(drive_svc, filepath: str, folder_id: str) -> str:
+def upload_to_gdrive(drive_svc, filepath: Path, folder_id: str) -> str:
     from googleapiclient.http import MediaFileUpload
-    
-    filename = os.path.basename(filepath)
-    log.info(f"Mengunggah {filename} ke Google Drive...")
-    
-    media = MediaFileUpload(filepath, mimetype="application/gzip", resumable=True)
-    file_meta = {
-        "name": filename,
-        "parents": [folder_id]
-    }
-    
-    f = drive_svc.files().create(
-        body=file_meta,
-        media_body=media,
-        fields="id,webViewLink"
-    ).execute()
-    
-    log.info(f"Berhasil diunggah ke GDrive. URL: {f.get('webViewLink')}")
-    return f.get("id")
 
-def cleanup_gdrive_old_backups(drive_svc, folder_id: str):
-    """Menghapus file backup lama (lebih dari RETENTION_DAYS) di Google Drive"""
-    log.info("Membersihkan file backup lama di Google Drive...")
-    cutoff_date = (datetime.utcnow() - timedelta(days=RETENTION_DAYS)).isoformat() + 'Z'
-    query = f"'{folder_id}' in parents and name contains 'mcp_knowledge_backup_' and createdTime < '{cutoff_date}' and trashed = false"
-    
-    try:
-        results = drive_svc.files().list(q=query, fields="files(id, name, createdTime)").execute()
-        files = results.get("files", [])
-        
-        if not files:
-            log.info("Tidak ada backup lama di GDrive yang perlu dihapus.")
-            return
+    filepath = Path(filepath)
+    media = MediaFileUpload(str(filepath), mimetype="application/gzip", resumable=True)
+    created = (
+        drive_svc.files()
+        .create(
+            body={"name": filepath.name, "parents": [folder_id]},
+            media_body=media,
+            fields="id,webViewLink",
+        )
+        .execute()
+    )
+    logger.info("Terunggah: %s", created.get("webViewLink"))
+    return str(created.get("id"))
 
-        for file in files:
-            log.info(f"Menghapus {file['name']} dari GDrive (Dibuat: {file['createdTime']})")
-            drive_svc.files().delete(fileId=file['id']).execute()
-            
-    except Exception as e:
-        log.error(f"Gagal membersihkan GDrive: {e}")
 
-def upload_to_supabase(filepath: str):
-    """Mengunggah file ke Supabase Storage (menggunakan REST API)."""
-    if not SUPABASE_URL or not SUPABASE_KEY:
-        log.warning("Supabase URL atau Key tidak dikonfigurasi. Skip upload ke Supabase.")
+def cleanup_gdrive_old_backups(
+    drive_svc,
+    folder_id: str,
+    prefixes: Sequence[str],
+    retention_days: int,
+) -> int:
+    """Hapus backup lama di Drive untuk satu atau beberapa awalan nama."""
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=retention_days)).isoformat()
+    if isinstance(prefixes, str):
+        prefixes = (prefixes,)
+    removed = 0
+    for prefix in prefixes:
+        query = (
+            f"'{folder_id}' in parents and name contains '{prefix}' "
+            f"and createdTime < '{cutoff}' and trashed = false"
+        )
+        try:
+            files = (
+                drive_svc.files()
+                .list(q=query, fields="files(id,name,createdTime)")
+                .execute()
+                .get("files", [])
+            )
+            for item in files:
+                drive_svc.files().delete(fileId=item["id"]).execute()
+                removed += 1
+                logger.info("Dihapus dari Drive: %s", item.get("name"))
+        except Exception as exc:  # pragma: no cover - jaringan/izin
+            logger.error("Gagal membersihkan Drive: %s", type(exc).__name__)
+    return removed
+
+
+def _exec_base(target: Target, *, stdin: bool = False) -> List[str]:
+    if target.mode == "docker":
+        argv = ["docker", "exec"]
+        if stdin:
+            argv.append("-i")
+        argv.append(target.container or DEFAULT_CONTAINER)
+        return argv
+    return []
+
+
+def _create_test_db(target: Target, testdb: str, runner) -> None:
+    if target.mode == "docker":
+        argv = _exec_base(target) + ["createdb"]
+        if target.user:
+            argv += ["-U", target.user]
+        argv.append(testdb)
+        proc = runner(argv, capture_output=True, text=True)
+        if getattr(proc, "returncode", 1) != 0:
+            raise RuntimeError("createdb gagal")
         return
+    import psycopg2
 
-    filename = os.path.basename(filepath)
-    log.info(f"Mengunggah {filename} ke Supabase Storage (bucket: {SUPABASE_BUCKET})...")
-    
-    headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}"
-    }
-    
-    # 1. Pastikan bucket ada
-    bucket_url = f"{SUPABASE_URL}/storage/v1/bucket/{SUPABASE_BUCKET}"
-    r = requests.get(bucket_url, headers=headers)
-    
-    if r.status_code == 404:
-        log.info(f"Bucket {SUPABASE_BUCKET} tidak ditemukan, membuat bucket baru...")
-        create_payload = {"id": SUPABASE_BUCKET, "name": SUPABASE_BUCKET, "public": False}
-        r_create = requests.post(f"{SUPABASE_URL}/storage/v1/bucket", headers=headers, json=create_payload)
-        if r_create.status_code not in (200, 201):
-            log.error(f"Gagal membuat bucket Supabase: {r_create.text}")
-            return
-    
-    # 2. Upload file
-    upload_url = f"{SUPABASE_URL}/storage/v1/object/{SUPABASE_BUCKET}/{filename}"
-    upload_headers = headers.copy()
-    upload_headers["Content-Type"] = "application/gzip"
-    
-    with open(filepath, 'rb') as f:
-        r_upload = requests.post(upload_url, headers=upload_headers, data=f)
-        
-    if r_upload.status_code in (200, 201):
-        log.info(f"Berhasil diunggah ke Supabase Storage.")
-    else:
-        log.error(f"Gagal unggah ke Supabase: {r_upload.status_code} - {r_upload.text}")
-
-def cleanup_supabase_old_backups():
-    """Menghapus file backup lama di Supabase Storage."""
-    if not SUPABASE_URL or not SUPABASE_KEY:
-        return
-        
-    log.info("Membersihkan file backup lama di Supabase Storage...")
-    headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}"
-    }
-    
-    # List isi bucket
-    list_url = f"{SUPABASE_URL}/storage/v1/object/list/{SUPABASE_BUCKET}"
-    payload = {"limit": 1000, "offset": 0, "sortBy": {"column": "created_at", "order": "asc"}}
-    
+    conn = psycopg2.connect(
+        host=target.host,
+        port=target.port,
+        dbname="postgres",
+        user=target.user,
+        password=target.password,
+        connect_timeout=5,
+    )
+    conn.autocommit = True
     try:
-        r = requests.post(list_url, headers=headers, json=payload)
-        if r.status_code != 200:
-            log.error(f"Gagal list file Supabase: {r.text}")
-            return
-            
-        files = r.json()
-        cutoff_date = datetime.utcnow() - timedelta(days=RETENTION_DAYS)
-        files_to_delete = []
-        
-        for file in files:
-            # Skip folder placeholder .emptyFolderPlaceholder
-            if file['name'] == '.emptyFolderPlaceholder' or file['name'] is None:
-                continue
-                
-            created_at_str = file.get('created_at', '')
-            if not created_at_str:
-                continue
-                
-            # Parse created_at e.g. 2026-06-03T01:20:00.000Z
-            try:
-                # hapus Z dan parse
-                parsed_time = datetime.fromisoformat(created_at_str.replace('Z', '+00:00')).replace(tzinfo=None)
-                if parsed_time < cutoff_date:
-                    files_to_delete.append(file['name'])
-            except Exception as e:
-                log.error(f"Parse error date {created_at_str}: {e}")
-                
-        if files_to_delete:
-            log.info(f"Menghapus {len(files_to_delete)} file lama dari Supabase: {files_to_delete}")
-            delete_url = f"{SUPABASE_URL}/storage/v1/object/{SUPABASE_BUCKET}"
-            r_del = requests.delete(delete_url, headers=headers, json={"prefixes": files_to_delete})
-            if r_del.status_code != 200:
-                log.error(f"Gagal hapus file Supabase: {r_del.text}")
-        else:
-            log.info("Tidak ada backup lama di Supabase yang perlu dihapus.")
-
-    except Exception as e:
-        log.error(f"Exception cleanup Supabase: {e}")
-
-def main():
-    log.info("=== Memulai Database Backup ===")
-    
-    if not GDRIVE_FOLDER_ID:
-        log.error("GDRIVE_FOLDER_ID tidak ditemukan di .env")
-        print(json.dumps({"ok": False, "error": "GDRIVE_FOLDER_ID tidak ditemukan di .env", "timestamp": datetime.now().isoformat()}))
-        sys.exit(1)
-        
-    try:
-        drive_svc = get_drive_service()
-    except Exception as e:
-        log.error(f"Gagal inisialisasi GDrive Service: {e}")
-        print(json.dumps({"ok": False, "error": f"Gagal inisialisasi GDrive Service: {e}", "timestamp": datetime.now().isoformat()}))
-        sys.exit(1)
-        
-    backup_path = None
-    success = False
-    error_msg = ""
-    
-    try:
-        # 1. Dump DB
-        backup_path = perform_pg_dump()
-        
-        # 2. Upload GDrive
-        upload_to_gdrive(drive_svc, backup_path, GDRIVE_FOLDER_ID)
-        
-        # 3. Cleanup GDrive
-        cleanup_gdrive_old_backups(drive_svc, GDRIVE_FOLDER_ID)
-        
-        # 4. Upload Supabase (DISABLED SEMENTARA)
-        # upload_to_supabase(backup_path)
-        log.warning("⚠️ Fitur upload ke Supabase Storage dinonaktifkan sementara karena NameResolutionError.")
-        
-        # 5. Cleanup Supabase (DISABLED SEMENTARA)
-        # cleanup_supabase_old_backups()
-        
-        success = True
-    except Exception as e:
-        log.error(f"Terjadi error saat backup: {e}")
-        error_msg = str(e)
+        with conn.cursor() as cur:
+            cur.execute(f'CREATE DATABASE "{testdb}"')
     finally:
-        if backup_path and os.path.exists(backup_path):
-            log.info(f"Menghapus file lokal sementara {backup_path}")
-            os.remove(backup_path)
-            
-    log.info("=== Backup Selesai ===")
-    
-    if success:
-        print(json.dumps({
-            "ok": True, 
-            "message": "Database backup completed successfully to Google Drive & Supabase.", 
-            "timestamp": datetime.now().isoformat()
-        }))
-        sys.exit(0)
-    else:
-        print(json.dumps({
-            "ok": False, 
-            "error": error_msg, 
-            "timestamp": datetime.now().isoformat()
-        }))
-        sys.exit(1)
+        conn.close()
 
-if __name__ == "__main__":
-    main()
+
+def _drop_test_db(target: Target, testdb: str, runner) -> None:
+    if target.mode == "docker":
+        argv = _exec_base(target) + ["dropdb", "--if-exists"]
+        if target.user:
+            argv += ["-U", target.user]
+        argv.append(testdb)
+        runner(argv, capture_output=True, text=True)
+        return
+    import psycopg2
+
+    conn = psycopg2.connect(
+        host=target.host,
+        port=target.port,
+        dbname="postgres",
+        user=target.user,
+        password=target.password,
+        connect_timeout=5,
+    )
+    conn.autocommit = True
+    try:
+        with conn.cursor() as cur:
+            cur.execute(f'DROP DATABASE IF EXISTS "{testdb}"')
+    finally:
+        conn.close()
+
+
+def _count_tables(target: Target, testdb: str, runner) -> Optional[int]:
+    sql = (
+        "select count(*) from information_schema.tables "
+        "where table_schema not in ('pg_catalog','information_schema')"
+    )
+    if target.mode == "docker":
+        argv = _exec_base(target) + ["psql"]
+        if target.user:
+            argv += ["-U", target.user]
+        argv += ["-d", testdb, "-Atc", sql]
+        proc = runner(argv, capture_output=True, text=True)
+        if getattr(proc, "returncode", 1) != 0:
+            return None
+        try:
+            return int(str(proc.stdout).strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            return None
+    import psycopg2
+
+    conn = psycopg2.connect(
+        host=target.host,
+        port=target.port,
+        dbname=testdb,
+        user=target.user,
+        password=target.password,
+        connect_timeout=5,
+    )
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql)
+            return int(cur.fetchone()[0])
+    finally:
+        conn.close()
+
+
+RESTORE_TEMP_REL = "storage/temp/postgres_restore_test"
+
+
+def inspect_dump(dump_file: Path) -> Dict[str, Any]:
+    """Periksa integritas dump tanpa basis data (gzip + penanda + jumlah objek).
+
+    Berguna ketika peran DB tidak punya hak CREATEDB sehingga uji restore penuh
+    tidak dapat dijalankan; minimal dump terbukti utuh dan lengkap.
+    """
+    dump_file = Path(dump_file)
+    if not dump_file.exists():
+        return {"ok": False, "reason": "dump_tidak_ada", "dump": str(dump_file)}
+    create_table = 0
+    copy_blocks = 0
+    complete = False
+    try:
+        with gzip.open(dump_file, "rt", encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                if line.startswith("CREATE TABLE"):
+                    create_table += 1
+                elif line.startswith("COPY "):
+                    copy_blocks += 1
+                elif line.startswith("-- PostgreSQL database dump complete"):
+                    complete = True
+    except (OSError, EOFError):
+        return {"ok": False, "reason": "gzip_rusak", "dump": str(dump_file)}
+    return {
+        "ok": complete,
+        "reason": None if complete else "penanda_lengkap_tidak_ditemukan",
+        "dump": str(dump_file),
+        "bytes": dump_file.stat().st_size,
+        "create_table": create_table,
+        "copy_blocks": copy_blocks,
+        "complete": complete,
+    }
+
+
+def extract_sql(dump_file: Path, target_dir: Optional[Path] = None) -> Path:
+    """Ekstrak dump .sql.gz ke berkas .sql nyata untuk piping ke psql.
+
+    `subprocess` memakai `fileno()` sehingga objek GzipFile akan mengirim byte
+    terkompresi; karena itu dekompresi dilakukan ke berkas sementara dahulu.
+    """
+    dump_file = Path(dump_file)
+    directory = Path(target_dir) if target_dir else PROJECT_ROOT / RESTORE_TEMP_REL
+    directory.mkdir(parents=True, exist_ok=True)
+    out_path = directory / (dump_file.name[: -len(".gz")] if dump_file.name.endswith(".gz") else dump_file.name + ".sql")
+    with gzip.open(dump_file, "rb") as reader, open(out_path, "wb") as writer:
+        shutil.copyfileobj(reader, writer)
+    return out_path
+
+
+def verify_restore(
+    dump_file: Path,
+    target: Target,
+    runner: Callable[..., Any] = subprocess.run,
+) -> Dict[str, Any]:
+    """Uji restore ke database sementara `<db>_restore_test` (bukan produksi)."""
+    dump_file = Path(dump_file)
+    if not dump_file.exists():
+        return {"ok": False, "reason": "dump_tidak_ada", "dump": str(dump_file)}
+
+    testdb = f"{target.database}_restore_test"
+    if target.mode == "host" and shutil.which("psql") is None:
+        return {"ok": False, "reason": "psql_tidak_tersedia", "dump": str(dump_file)}
+
+    try:
+        _create_test_db(target, testdb, runner)
+    except Exception as exc:
+        return {
+            "ok": False,
+            "reason": "gagal_membuat_db_uji",
+            "detail": type(exc).__name__,
+            "dump": str(dump_file),
+        }
+
+    try:
+        if target.mode == "docker":
+            argv = _exec_base(target, stdin=True) + ["psql"]
+            if target.user:
+                argv += ["-U", target.user]
+            argv += ["-d", testdb, "-v", "ON_ERROR_STOP=1", "-q"]
+            env = dict(os.environ)
+        else:
+            argv = ["psql", "-h", target.host, "-p", str(target.port)]
+            if target.user:
+                argv += ["-U", target.user]
+            argv += ["-d", testdb, "-v", "ON_ERROR_STOP=1", "-q"]
+            env = dict(os.environ)
+            if target.password:
+                env["PGPASSWORD"] = target.password
+
+        sql_file = extract_sql(dump_file)
+        try:
+            with open(sql_file, "rb") as handle:
+                proc = runner(argv, stdin=handle, capture_output=True, text=True, env=env)
+        finally:
+            sql_file.unlink(missing_ok=True)
+        if getattr(proc, "returncode", 1) != 0:
+            return {
+                "ok": False,
+                "reason": "restore_gagal",
+                "detail": str(getattr(proc, "stderr", ""))[:200],
+                "dump": str(dump_file),
+            }
+        tables = _count_tables(target, testdb, runner)
+        return {
+            "ok": tables is not None,
+            "reason": None if tables is not None else "hitung_tabel_gagal",
+            "dump": str(dump_file),
+            "test_database": testdb,
+            "tables": tables,
+            "integrity": "restored_into_temp_db",
+        }
+    finally:
+        _drop_test_db(target, testdb, runner)
+
+
+def _configure_logging() -> None:
+    """Log ke stderr agar keluaran `--json` di stdout tetap dapat di-parse."""
+    root = logging.getLogger()
+    for handler in list(root.handlers):
+        if isinstance(handler, logging.StreamHandler) and getattr(handler, "stream", None) is sys.stderr:
+            return
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        handlers=[logging.StreamHandler(sys.stderr)],
+    )
+
+
+def _emit(payload: Any, as_json: bool, teks: Optional[str] = None) -> None:
+    if as_json:
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+    elif teks:
+        print(teks)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    _configure_logging()
+    parser = argparse.ArgumentParser(
+        description="Backup PostgreSQL suite MCP (mcp_knowledge :5433 dan mcp :5432)."
+    )
+    parser.add_argument("--target", action="append", default=[], metavar="NAMA",
+                        help="target backup: knowledge | app (boleh berulang)")
+    parser.add_argument("--list", action="store_true", help="tampilkan target terkonfigurasi")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="laporkan rencana tanpa menjalankan pg_dump atau unggah")
+    parser.add_argument("--json", action="store_true", help="keluarkan JSON")
+    parser.add_argument("--skip-upload", action="store_true", help="simpan lokal saja")
+    parser.add_argument("--backup-dir", default=str(DEFAULT_BACKUP_DIR))
+    parser.add_argument("--keep", type=int, default=DEFAULT_KEEP_LOCAL,
+                        help="jumlah dump lokal yang disimpan per target")
+    parser.add_argument("--verify-restore", metavar="DUMP",
+                        help="uji restore dump ke database sementara *_restore_test")
+    parser.add_argument("--inspect", metavar="DUMP",
+                        help="periksa integritas dump tanpa basis data")
+    args = parser.parse_args(argv)
+
+    load_environment()
+    targets = load_targets()
+    resolved: Dict[str, Target] = {}
+    for name, target in targets.items():
+        if target.mode == "docker" and not target.user:
+            user = container_user(target.container or DEFAULT_CONTAINER)
+            if user:
+                target = replace(target, user=user)
+        resolved[name] = target
+    targets = resolved
+    if args.target:
+        unknown = [name for name in args.target if name not in targets]
+        if unknown:
+            print("target tidak dikenal: " + ", ".join(unknown), file=sys.stderr)
+            return 2
+        targets = {name: targets[name] for name in args.target}
+
+    if args.list:
+        rows = [describe_target(target) for target in targets.values()]
+        teks = "\n".join(
+            f"{row['target']:10} mode={row['mode']:7} {row['database']:16} "
+            f":{row['port']} user_set={row['user_set']} password_set={row['password_set']}"
+            for row in rows
+        )
+        _emit(rows, args.json, teks)
+        return 0
+
+    if args.inspect:
+        hasil = inspect_dump(Path(args.inspect))
+        teks = (
+            f"inspect: {'OK' if hasil.get('ok') else 'GAGAL'} "
+            f"create_table={hasil.get('create_table')} copy={hasil.get('copy_blocks')} "
+            f"bytes={hasil.get('bytes')} alasan={hasil.get('reason')}"
+        )
+        _emit(hasil, args.json, teks)
+        return 0 if hasil.get("ok") else 1
+
+    if args.verify_restore:
+        dump_file = Path(args.verify_restore)
+        name = dump_file.parent.name
+        target = targets.get(name) or next(iter(targets.values()))
+        result = verify_restore(dump_file, target)
+        teks = (
+            f"restore-verify {target.database}: {'OK' if result.get('ok') else 'GAGAL'} "
+            f"tabel={result.get('tables')} alasan={result.get('reason')}"
+        )
+        _emit(result, args.json, teks)
+        return 0 if result.get("ok") else 1
+
+    folder_id = os.environ.get("GDRIVE_FOLDER_ID")
+    drive_svc = None
+    results: List[Dict[str, Any]] = []
+    for target in targets.values():
+        entry: Dict[str, Any] = describe_target(target)
+        if args.dry_run:
+            entry.update(
+                {
+                    "status": "dry_run",
+                    "command": build_dump_command(target),
+                    "path": str(dump_path(Path(args.backup_dir), target)),
+                    "upload": not args.skip_upload and bool(folder_id),
+                }
+            )
+            results.append(entry)
+            continue
+
+        out_path = dump_path(Path(args.backup_dir), target)
+        dump = dump_target(target, out_path)
+        if not dump.get("ok"):
+            entry.update({"status": "dump_gagal", "reason": dump.get("reason"),
+                          "detail": dump.get("detail")})
+            results.append(entry)
+            continue
+
+        entry.update(
+            {
+                "status": "dumped",
+                "path": dump.get("path"),
+                "bytes": dump.get("bytes"),
+                "pruned": [p.name for p in prune_local(out_path.parent, keep=args.keep)],
+            }
+        )
+
+        if args.skip_upload:
+            entry["upload"] = "skipped"
+        elif not folder_id:
+            entry["upload"] = "folder_tidak_dikonfigurasi"
+        else:
+            try:
+                if drive_svc is None:
+                    drive_svc = get_drive_service(credentials_dir())
+                upload_to_gdrive(drive_svc, out_path, folder_id)
+                entry["upload"] = "ok"
+                entry["gdrive_deleted"] = cleanup_gdrive_old_backups(
+                    drive_svc, folder_id, _drive_prefixes(target),
+                    target.retention_days,
+                )
+            except Exception as exc:
+                entry["upload"] = "gagal"
+                entry["upload_error"] = type(exc).__name__
+        results.append(entry)
+
+    ok = all(
+        item.get("status") == "dry_run"
+        or (item.get("status") == "dumped" and item.get("upload") in {"ok", "skipped"})
+        for item in results
+    )
+    payload = {
+        "ok": ok,
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "backup_dir": args.backup_dir,
+        "results": results,
+    }
+    teks = "\n".join(
+        f"{item['target']:10} status={item.get('status'):12} upload={item.get('upload', '-')}"
+        for item in results
+    )
+    _emit(payload, args.json, teks)
+    # Verdict ringkas tanpa rahasia ke stderr agar terbaca dari log unit
+    # (`mcp_health_check`/audit mencari baris JSON terakhir).
+    print(
+        json.dumps(
+            {
+                "ok": ok,
+                "generated_at": payload["generated_at"],
+                "results": [
+                    {
+                        "target": item["target"],
+                        "status": item.get("status"),
+                        "upload": item.get("upload"),
+                        "upload_error": item.get("upload_error"),
+                        "reason": item.get("reason"),
+                    }
+                    for item in results
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        file=sys.stderr,
+    )
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":  # pragma: no cover - entrypoint CLI
+    raise SystemExit(main())
+

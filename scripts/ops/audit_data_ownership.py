@@ -117,9 +117,13 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         schema_owner="servers/memory/tools/postgres_tools.py",
         namespace_table="memories",
         namespace_column="namespace",
-        backup_coverage="none",
+        backup_coverage="automated",
+        retention_days=30,
         activation_env="MCP_MEMORY_POSTGRES_ENABLED",
-        note="Tabel public.memories di PostgreSQL; aktif hanya bila gerbang menyala.",
+        note=(
+            "Tabel public.memories di :5433 mcp_knowledge (namespace shared_tech); "
+            "tercakup target backup `knowledge`. Aktif hanya bila gerbang menyala."
+        ),
     ),
     StorageRecord(
         storage_id="knowledge_v2",
@@ -182,8 +186,12 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         role="office-register",
         env_vars=("DATABASE_URL", "POSTGRES_URL"),
         schema_owner="servers/office/tools/puu_register_tools.py",
-        backup_coverage="none",
-        note="Register nomor naskah dinas PUU di PostgreSQL.",
+        backup_coverage="automated",
+        retention_days=30,
+        note=(
+            "Tabel public.puu_register_korespondensi (176 baris) berada di "
+            "`:5433/mcp_knowledge` menurut DSN aktif; tercakup target backup `knowledge`."
+        ),
     ),
     StorageRecord(
         storage_id="ula_discovery",
@@ -347,11 +355,14 @@ def last_backup_status(log_path: Optional[Path]) -> Dict[str, Any]:
         except json.JSONDecodeError:
             continue
         ok = payload.get("ok")
+        detail = _redact(payload.get("error"))
+        if isinstance(ok, bool) and not ok and detail is None:
+            detail = _redact(_backup_results_reason(payload))
         return {
             "present": True,
             "ok": bool(ok) if isinstance(ok, bool) else None,
-            "timestamp": payload.get("timestamp"),
-            "error_class": None if ok else _redact(payload.get("error")),
+            "timestamp": payload.get("timestamp") or payload.get("generated_at"),
+            "error_class": None if ok else detail,
         }
     return {"present": True, "ok": None, "timestamp": None}
 
@@ -362,6 +373,21 @@ def _redact(value: Any) -> Optional[str]:
         return None
     head = value.split(":", 1)[0].strip()
     return head[:120] if head else None
+
+
+def _backup_results_reason(payload: Mapping[str, Any]) -> Optional[str]:
+    """Ambil alasan kegagalan dari format JSON baru (daftar `results`)."""
+    results = payload.get("results")
+    if not isinstance(results, list):
+        return None
+    for item in results:
+        if not isinstance(item, dict):
+            continue
+        for key in ("upload_error", "reason", "detail"):
+            value = item.get(key)
+            if value:
+                return str(value)
+    return None
 
 
 def newest_snapshot_dir(root: Path) -> Path:

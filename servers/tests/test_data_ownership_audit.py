@@ -304,6 +304,36 @@ def test_backup_yang_gagal_terdeteksi_dari_log(tmp_path):
     assert report["backup_job"]["ok"] is False
 
 
+def test_backup_gagal_format_baru_membawa_detail(tmp_path):
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+    _make_sqlite(root / "storage" / "data" / "mem.db", ["puu:naskah:penyusun"])
+    (root / "logs").mkdir(parents=True)
+    log = root / "logs" / "mcp_db_backup.log"
+    log.write_text(
+        json.dumps(
+            {
+                "ok": False,
+                "generated_at": "2026-11-26T01:05:57+00:00",
+                "results": [
+                    {"target": "knowledge", "status": "dumped", "upload": "gagal",
+                     "upload_error": "ResumableUploadError"}
+                ],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    report = audit.evaluate(
+        root, environ={}, registry=(_record(audit),), tracked=lambda _p: False,
+        backup_log=log,
+    )
+
+    pesan = [f["message"] for f in report["findings"] if f["code"] == "BACKUP_JOB_FAILING"]
+    assert pesan and "ResumableUploadError" in pesan[0]
+
+
 def test_exit_code_strict_mengikuti_temuan_error(tmp_path):
     audit = _load_audit()
     root = _make_root(tmp_path)
