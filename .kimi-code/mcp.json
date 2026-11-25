@@ -1,53 +1,169 @@
 {
   "mcpServers": {
-    "mcp-unified": {
+    "mcp-core-server": {
+      "type": "stdio",
       "command": "/home/aseps/MCP/.venv/bin/python",
-      "args": ["/home/aseps/MCP/scripts/run_mcp_unified_stdio.py"],
-      "cwd": "/home/aseps/MCP/core/mcp-unified",
-      "env": {},
-      "enabled": true,
-      "startupTimeoutMs": 60000,
-      "toolTimeoutMs": 120000,
-      "disabledTools": [
-        "agent_callback",
-        "arsip_pending_status",
-        "auto_discovered_tool",
-        "backup_knowledge_db",
-        "check_ssh_access",
-        "cleanup_workspace",
-        "create_plan",
-        "create_workspace",
-        "list_vision_results",
-        "memory_status_report",
-        "ocr_augment_data",
-        "ocr_export_coco",
-        "ocr_export_yolo",
-        "ocr_prepare_training_data",
-        "ocr_preview_augmentation",
-        "ocr_split_dataset",
-        "ocr_visualize_dataset",
-        "puu_posisi_analysis",
-        "re_embed_null_entries",
-        "save_plan_experience",
-        "scheduler_create_job",
-        "scheduler_delete_job",
-        "scheduler_run_job_now",
-        "scheduler_update_job",
-        "sip_dades_ocr_process",
-        "whatsapp_gateway_status",
-        "whatsapp_get_messages",
-        "whatsapp_get_qr",
-        "whatsapp_get_status",
-        "whatsapp_list_chats",
-        "whatsapp_send_message"
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "core"
+      ],
+      "env": {
+        "LOG_LEVEL": "INFO",
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-memory-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "memory"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "MEMORY_DB_PATH": "/home/aseps/MCP/storage/admin_data/memory_v2.db",
+        "MCP_MEMORY_POSTGRES_ENABLED": "true",
+        "OLLAMA_URL": "http://localhost:11434",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-knowledge-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "knowledge"
+      ],
+      "env": {
+        "KNOWLEDGE_DB_PATH": "/home/aseps/MCP/storage/admin_data/knowledge_v2.db",
+        "MCP_ROOT": "/home/aseps/MCP",
+        "OLLAMA_URL": "http://localhost:11434",
+        "PYTHONPATH": "/home/aseps/MCP",
+        "WORKSPACE_ROOT": "/home/aseps/MCP/workspace"
+      }
+    },
+    "mcp-skills-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "skills"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "OLLAMA_URL": "http://localhost:11434",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-document-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "document"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-bridge-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "bridge"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-decision-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "decision"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-orchestrator-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "orchestrator"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-office-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "office"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-ula-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "ula"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-legal-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "legal"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
+    "mcp-github-bridge": {
+      "type": "stdio",
+      "command": "/bin/bash",
+      "args": [
+        "/home/aseps/MCP/scripts/ops/run_github_bridge.sh"
       ]
     },
-    "mcp-unified-sse": {
-      "transport": "sse",
-      "url": "http://127.0.0.1:8000/sse",
-      "enabled": false,
-      "startupTimeoutMs": 10000,
-      "toolTimeoutMs": 60000
+    "mcp-supabase-bridge": {
+      "type": "stdio",
+      "command": "/bin/bash",
+      "args": [
+        "/home/aseps/MCP/scripts/ops/run_supabase_bridge.sh"
+      ]
     }
   }
 }

@@ -30,7 +30,7 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 1. Root workspace: `/home/aseps/MCP`
 2. Python environment default: `/home/aseps/MCP/.venv`
 3. MCP server baseline:
-   - `mcp-unified` via `scripts/run_mcp_unified_stdio.py` (launcher kanonik — memuat `config/env/` hierarkis & menetapkan `PYTHONPATH` penuh)
+   - `mcp-unified` digantikan suite modular: gunakan `python -m servers.stdio_runner <domain>` (lihat `.mcp.json`). Launcher lama `scripts/ops/run_mcp_unified_stdio.py` kini hanya shim ke runner modular (TASK-314).
    - `rust-mcp-filesystem` aktif (scope terbatas: `/home/aseps`)
    - ~~`serena`~~ **RETIRED (2026-10-12)** → digantikan `symbol-indexer`/`semantic-tools`
 4. Untuk scope `korespondensi-server`, referensi tambahan boleh memakai entry di `.cursor/mcp.json`.

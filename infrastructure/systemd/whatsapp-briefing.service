@@ -1,13 +1,12 @@
 [Unit]
 Description=MCP WhatsApp Morning Fun Briefing Service
-After=docker.service mcp-unified.service
-Wants=mcp-unified.service
+After=docker.service
 
 [Service]
 Type=oneshot
 User=aseps
 WorkingDirectory=/home/aseps/MCP
-Environment=PYTHONPATH=/home/aseps/MCP/core/mcp-unified
+Environment=PYTHONPATH=/home/aseps/MCP
 EnvironmentFile=/home/aseps/MCP/config/env/.env.core
 EnvironmentFile=/home/aseps/MCP/config/env/.env.messaging
 # Legacy: kept for compatibility, can be removed after 2026-10

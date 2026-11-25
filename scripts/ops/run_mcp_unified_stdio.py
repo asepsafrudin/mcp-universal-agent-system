@@ -1,37 +1,65 @@
 #!/usr/bin/env python3
-"""
-run_mcp_unified_stdio.py — Launcher untuk MCP Unified (stdio mode) via Cline.
+"""Shim stdio legacy → runner modular kanonik.
 
-Memuat environment variables dari config/env/ (hierarkis) lalu exec
-mcp_server.py. Digunakan sebagai command di cline_mcp_settings.json agar
-secret (POSTGRES_PASSWORD, dll) TIDAK hardcoded di file settings.
+Launcher lama (`core/mcp-unified/mcp_server.py`) sudah **dihapus** pada
+retirement monolit (TASK-314). Skrip ini dipertahankan agar pemanggil lama
+tidak gagal dengan error yang membingungkan, lalu meneruskan ke runner
+modular kanonik `servers.stdio_runner`.
 
-Usage (dari cline_mcp_settings.json):
-    "command": "/home/aseps/MCP/.venv/bin/python",
-    "args": ["/home/aseps/MCP/scripts/run_mcp_unified_stdio.py"]
+Usage:
+    python3 scripts/ops/run_mcp_unified_stdio.py [domain]
+
+`domain` default `core`; pakai argumen pertama untuk domain lain (memory,
+knowledge, skills, document, bridge, decision, orchestrator, office, ula,
+legal). Konfigurasi `.mcp.json`/`.kimi-code/mcp.json` sebaiknya memakai
+`python -m servers.stdio_runner <domain>` secara langsung.
 """
+from __future__ import annotations
+
 import os
 import sys
 
-# Pastikan repo root ada di sys.path agar `from scripts.load_env import load_env` berhasil
 REPO_ROOT = "/home/aseps/MCP"
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-from scripts.load_env import load_env  # noqa: E402
+KNOWN_DOMAINS = {
+    "core",
+    "memory",
+    "knowledge",
+    "skills",
+    "document",
+    "bridge",
+    "decision",
+    "orchestrator",
+    "office",
+    "ula",
+    "legal",
+}
 
-# Load semua env dari config/env/ + root .env (override)
-load_env(verbose=False)
 
-# Set PYTHONPATH standar (sama dengan .env.example)
-pythonpath = (
-    "/home/aseps/MCP/core/mcp-unified:."
-    ":/home/aseps/MCP"
-    ":/home/aseps/MCP/workspace/korespondensi-server"
-)
-os.environ["PYTHONPATH"] = pythonpath
+def main(argv: list[str]) -> int:
+    domain = argv[1] if len(argv) > 1 else "core"
+    if domain not in KNOWN_DOMAINS:
+        print(
+            f"[run_mcp_unified_stdio] domain tidak dikenal: {domain}. "
+            f"Pilihan: {', '.join(sorted(KNOWN_DOMAINS))}",
+            file=sys.stderr,
+        )
+        return 2
 
-# Exec mcp_server.py (menggantikan proses ini)
-server = "/home/aseps/MCP/core/mcp-unified/mcp_server.py"
-python = "/home/aseps/MCP/.venv/bin/python"
-os.execv(python, [python, server])
+    # Muat env hierarkis resmi agar secret tidak perlu hardcoded di config klien.
+    from scripts.load_env import load_env
+
+    load_env(verbose=False)
+    os.environ["PYTHONPATH"] = REPO_ROOT
+
+    python = os.environ.get(
+        "MCP_VENV_PYTHON", os.path.join(REPO_ROOT, ".venv", "bin", "python")
+    )
+    os.execv(python, [python, "-m", "servers.stdio_runner", domain])
+    return 1  # tidak tercapai
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

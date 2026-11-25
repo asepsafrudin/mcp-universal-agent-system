@@ -3,7 +3,7 @@
   "title": "MCP Unified Port Registry",
   "description": "Official registry of port allocations across the MCP Unified ecosystem to prevent port conflicts.",
   "version": "1.5",
-  "last_updated": "2026-11-12",
+  "last_updated": "2026-11-25",
   "allocations": [
     {
       "port": 22,
@@ -83,7 +83,8 @@
       "service": "mcp-unified-sse",
       "owner": "aseps",
       "path": "/home/aseps/MCP/core/mcp-unified/mcp_server_sse.py",
-      "description": "MCP Unified Server SSE daemon"
+      "description": "RETIRED 2026-11-25: monolit core/mcp-unified sudah dihapus; unit mcp-unified.service harus dihentikan/di-disable oleh pemilik (TASK-314)",
+      "deprecated": true
     },
     {
       "port": 8001,
@@ -187,7 +188,7 @@
       "service": "mcp-bridge-gmail",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gmail_server.py",
-      "description": "MCP Gmail Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Gmail Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -196,7 +197,7 @@
       "service": "mcp-bridge-telegram",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/telegram_server.py",
-      "description": "MCP Telegram Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Telegram Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -205,7 +206,7 @@
       "service": "mcp-bridge-gemini",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gemini_server.py",
-      "description": "MCP Gemini Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Gemini Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -214,7 +215,7 @@
       "service": "mcp-bridge-vision",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/vision_server.py",
-      "description": "MCP Vision Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Vision Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -440,6 +441,30 @@
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/librechat",
       "description": "MongoDB 7 internal untuk LibreChat (bind 127.0.0.1; fallback dari FerretDB v1 karena TTL index expireAfterSeconds)"
+    },
+    {
+      "port": 20243,
+      "protocol": "tcp",
+      "service": "cloudflared-tunnel-3",
+      "owner": "aseps",
+      "path": "/home/aseps/.cloudflared",
+      "description": "Cloudflare tunnel ke-3 (listener lokal proses cloudflared)"
+    },
+    {
+      "port": 20244,
+      "protocol": "tcp",
+      "service": "cloudflared-tunnel-4",
+      "owner": "aseps",
+      "path": "/home/aseps/.cloudflared",
+      "description": "Cloudflare tunnel ke-4 (listener lokal proses cloudflared)"
+    },
+    {
+      "port": 40120,
+      "protocol": "tcp",
+      "service": "vscode-server",
+      "owner": "aseps",
+      "path": "/home/aseps/.vscode-server",
+      "description": "VS Code Remote Server (tooling IDE, bukan layanan proyek)"
     }
   ]
 }

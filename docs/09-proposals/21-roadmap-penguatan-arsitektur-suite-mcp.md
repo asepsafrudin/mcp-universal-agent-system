@@ -28,7 +28,7 @@ Inventaris menunjukkan `.mcp.json` menghubungkan 11 server modular lewat stdio; 
 **Keputusan dan keluaran Fase 0**
 
 - Profil deployment: `mixed_on_demand` — stdio sebagai jalur IDE/on-demand; HTTP persisten hanya bagi konsumen service-to-service yang terdaftar.
-- Kebijakan port `:8000`: `retire_after_migration` — jangan menghentikan atau menghapus jalur legacy sebelum konsumen tersisa dimigrasikan dan diverifikasi.
+- Kebijakan port `:8000`: `retire_after_migration` — **dieksekusi 25 November 2026 (TASK-314)**: monolit `core/mcp-unified` dihapus, konsumen dikonfigurasi ulang ke suite modular, port ditandai `deprecated` di registry, dan health check melaporkannya sebagai `RETIRED`. Sisa langkah manusia: `sudo systemctl stop/disable mcp-unified.service` dan hapus `Wants=mcp-unified` pada unit terpasang.
 - Dokumentasi README, ikhtisar arsitektur, panduan server, dan ikhtisar generated kini menyatakan status dan profil operasi yang sama.
 - Pemeriksaan baseline tersimpan sebagai snapshot; daftar konsumen pada dokumen [ikhtisar arsitektur](../02-architecture/01-system-overview.md) tetap harus diverifikasi pemiliknya pada fase migrasi.
 
@@ -177,7 +177,7 @@ Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beb
 - Propagasi request ID terverifikasi live pada keempat layanan: header `X-Request-ID: phase3-final-...` dikembalikan identik dan tercatat sebagai event JSON `{"event":"http_request","request_id":"phase3-final-...","server":"core",...}` pada journal unit.
 - **Bukti kegagalan dependensi keras pada layanan berjalan:** dengan Decision dihentikan (`mcp_servers.py stop decision`), Orchestrator menjawab `503 {"status":"not_ready","server":"orchestrator"}` pada `/health/ready` sementara `/health/live` tetap `200`; setelah Decision dijalankan kembali, readiness kembali `200`. Status akhir `6/11 healthy, 6/11 ready`, `mcp_health_check.sh` `3 error/8 warning`.
 - **Temuan keamanan bind `core` — SELESAI & terverifikasi:** `effective_bind_host()` membaca `MCP_BIND_HOST` lalu argumen uvicorn sehingga bind jaringan tanpa token gagal keras (fail-closed). Unit `/etc/systemd/system/mcp-core-server.service` sudah diubah manusia ke `--host 127.0.0.1` (dijalankan dengan `sudo`). Bukti: `ss -ltnp` → `127.0.0.1:8002` (tanpa listener `0.0.0.0`), `/health/live` & `/health/ready` `200`, `X-Request-ID` di-echo, dan journal memuat `[core] bind host 127.0.0.1 dibaca dari argumen uvicorn`.
-- Tiga kegagalan operasional pra-Fase 3 dicatat sebagai tugas terpisah: `TASK-314` (legacy SSE `:8000`), `TASK-315` (symlink systemd rusak + klaim stale), `TASK-316` (rekonsiliasi port registry).
+- Tiga kegagalan operasional pra-Fase 3 **dieksekusi 25 November 2026**: `TASK-314` (SSE `:8000` → RETIRED + konsumen dimigrasikan), `TASK-315` (7 symlink systemd rusak dihapus, klaim stale ditutup, audit hygiene `exit 0`), `TASK-316` (3 port tak terdaftar diregistrasi, audit port `exit 0`). Hasil akhir: `mcp_health_check.sh` **`✅ SEMUA CHECK LULUS (7 warning)`**.
 
 
 

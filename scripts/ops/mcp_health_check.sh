@@ -195,21 +195,45 @@ fi
 
 # ── 6. Cek MCP Server SSE ─────────────────────────────────────────
 echo ""
-echo "[3/12] Memeriksa MCP Server SSE..."
-HEALTH=""
-# Disable fail-on-error temporarily for curl
-set +e
-HEALTH=$(curl -s --max-time 5 http://localhost:8000/health 2>/dev/null)
-CURL_STATUS=$?
-set -e
+echo "[3/12] Memeriksa MCP Server SSE (:8000)..."
+# Port :8000 hanya diperiksa bila TIDAK ditandai deprecated pada registry.
+# Setelah TASK-314, monolit core/mcp-unified dihapus sehingga statusnya retired.
+SSE_RETIRED=$("$PYTHON_BIN" - "$PROJECT_ROOT/config/port-registry.json" <<'PY'
+import json
+import sys
 
-if [ $CURL_STATUS -eq 0 ] && [ -n "$HEALTH" ]; then
-    echo "  ✅ MCP Server SSE - running"
-    echo "  📊 Status: $HEALTH"
+try:
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        registry = json.load(handle)
+except Exception:  # noqa: BLE001
+    print("false")
+else:
+    retired = any(
+        item.get("port") == 8000 and item.get("deprecated")
+        for item in registry.get("allocations", [])
+    )
+    print("true" if retired else "false")
+PY
+)
+HEALTH=""
+
+if [ "$SSE_RETIRED" = "true" ]; then
+    echo "  ℹ️  MCP Server SSE (:8000) - RETIRED (deprecated di config/port-registry.json)"
 else
-    echo "  ❌ MCP Server SSE - TIDAK BERJALAN"
-    echo "  💡 Jalankan: cd $PROJECT_ROOT/core/mcp-unified && ./run.sh atau systemctl restart mcp-unified"
-    ERRORS=$((ERRORS + 1))
+    # Disable fail-on-error temporarily for curl
+    set +e
+    HEALTH=$(curl -s --max-time 5 http://localhost:8000/health 2>/dev/null)
+    CURL_STATUS=$?
+    set -e
+
+    if [ $CURL_STATUS -eq 0 ] && [ -n "$HEALTH" ]; then
+        echo "  ✅ MCP Server SSE - running"
+        echo "  📊 Status: $HEALTH"
+    else
+        echo "  ❌ MCP Server SSE - TIDAK BERJALAN"
+        echo "  💡 Periksa unit legacy mcp-unified.service atau tandai deprecated di registry"
+        ERRORS=$((ERRORS + 1))
+    fi
 fi
 
 # ── 6b. Cek Liveness & Readiness Server Modular ───────────────────
@@ -363,8 +387,12 @@ if [ -n "$HEALTH" ]; then
         WARNINGS=$((WARNINGS + 1))
     fi
 else
-    echo "  ⚠️  MCP Server down, tidak bisa memverifikasi tools"
-    WARNINGS=$((WARNINGS + 1))
+    if [ "$SSE_RETIRED" = "true" ]; then
+        echo "  ℹ️  Tools legacy tidak diperiksa (SSE :8000 retired; gunakan probe modular [3b/12])"
+    else
+        echo "  ⚠️  MCP Server down, tidak bisa memverifikasi tools"
+        WARNINGS=$((WARNINGS + 1))
+    fi
 fi
 
 # ── 9. Cek Document Management System ──────────────────────────────
