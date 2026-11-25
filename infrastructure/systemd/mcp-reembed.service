@@ -1,7 +1,13 @@
 [Unit]
-Description=MCP Re-embed NULL Memories Job
+Description=MCP Re-embed NULL Memories Job (RETIRED — lihat komentar)
 After=network.target postgresql.service
 Wants=postgresql.service
+# RETIRED (2026-11-25, TASK-314): fungsi `memory.longterm.re_embed_null_entries`
+# sudah tidak ada setelah monolit core/mcp-unified dihapus. Timer unit ini
+# gagal setiap 04:00 (ModuleNotFoundError: No module named 'memory').
+# Jangan re-enable sebelum job diimplementasikan ulang di suite modular
+# (servers/memory). Nonaktifkan timer terpasang dengan:
+#   sudo systemctl disable --now mcp-reembed.timer
 
 [Service]
 Type=oneshot

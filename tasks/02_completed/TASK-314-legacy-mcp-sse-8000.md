@@ -1,7 +1,7 @@
 # TASK-314: Pulihkan atau Pensiunkan Legacy MCP Server SSE `:8000`
 
 **Dibuat:** 2026-11-25  
-**Status:** IN_PROGRESS (sisa langkah `sudo` oleh manusia)  
+**Status:** COMPLETED  
 **Priority:** HIGH  
 **Assignee:** Cline
 
@@ -31,18 +31,11 @@ Tugas ini menutup ambiguitas tersebut: **pulihkan** layanan bila masih ada konsu
 - [x] Tidak ada perubahan database, tidak ada `sudo` dari agen, tidak ada port baru dibuka.
 - [x] `README.md`, `docs/02-architecture/01-system-overview.md`, `docs/03-development/02-config-precedence.md`, dan roadmap Fase 0 diperbarui.
 
-**Sisa langkah manusia (butuh `sudo`, belum dijalankan agen):**
+**Bukti penutupan (dijalankan manusia dengan `sudo`):**
 
-```bash
-# Hentikan unit legacy yang masih crash-loop (status=200/CHDIR, >21.000 restart)
-sudo systemctl stop mcp-unified.service
-sudo systemctl disable mcp-unified.service
-systemctl is-active mcp-unified.service      # harapan: inactive
-
-# Hapus dependensi mati pada unit terpasang
-sudo systemctl edit korespondensi-server.service   # hapus baris Wants=mcp-unified.service
-sudo systemctl daemon-reload
-```
+- Unit legacy dihentikan dan di-disable: `is-active=inactive`, `is-enabled=disabled`, `NRestarts=0`, `Result=success` (crash-loop `status=200/CHDIR` berhenti).
+- `korespondensi-server.service` diedit penuh (`systemctl edit --full`): `Wants=` kosong dan `After=network.target` (tanpa `mcp-unified`); layanan tetap `active`.
+  - Catatan penting: drop-in `override.conf` dengan `Wants=`/`After=` kosong **tidak** me-reset dependency pada systemd 255 (diuji empiris dengan unit user sekali-pakai), sehingga edit penuh adalah jalur yang benar.
 
 
 ## Subtasks
@@ -51,7 +44,20 @@ sudo systemctl daemon-reload
 - [x] 314-B: Putuskan restore vs retire — **retire** (kode monolit sudah dihapus).
 - [x] 314-C: Terapkan keputusan (registry `deprecated`, konsumen dimigrasikan, health check `RETIRED`).
 - [x] 314-D: Perbarui dokumentasi (README, arsitektur, config-precedence, roadmap).
-- [ ] 314-E: **Manusia** menjalankan `sudo systemctl stop/disable mcp-unified.service` + hapus `Wants=` pada unit terpasang.
+- [x] 314-E: **Manusia** menjalankan `sudo systemctl stop/disable mcp-unified.service` + menghapus `Wants=mcp-unified` pada unit terpasang.
+- [x] 314-F: Verifikasi penutupan — `mcp-unified` `inactive`/`disabled`/`NRestarts=0`; `korespondensi-server` `Wants=` kosong, `After=….mount basic.target system.slice network.target sysinit.target`, tetap `active`.
+
+**Sisa pembersihan unit terpasang (opsional, butuh `sudo`):**
+
+| Unit (`/etc/systemd/system/`) | Kondisi | Tindakan |
+|---|---|---|
+| `whatsapp-briefing.service` | inactive/disabled; masih `Wants`/`After`/`PYTHONPATH` monolit | repo sudah diperbaiki → `sudo cp /home/aseps/MCP/infrastructure/systemd/whatsapp-briefing.service /etc/systemd/system/` |
+| `mcp-reembed.service` + `.timer` | **timer enabled & aktif**, job gagal tiap 04:00 (`No module named 'memory'`) | `sudo systemctl disable --now mcp-reembed.timer` (fungsi job sudah tidak ada) |
+| `mcp-telegram-bot.service` | inactive/disabled; seluruh `ExecStart`/`WorkingDirectory` menunjuk kode monolit yang dihapus | arsipkan/hapus berkas unit + `sudo systemctl daemon-reload` |
+| `extractor-scheduler.service` | inactive/disabled; `PYTHONPATH=/home/aseps/MCP/mcp-unified/...` (path tidak ada) | perbaiki/arsipkan unit |
+
+`sudo systemctl daemon-reload` setelah perubahan berkas unit.
+
 
 ## Dependensi
 
@@ -78,3 +84,4 @@ Dilarang `sudo` dari agen. Jika restore memerlukan unit system, siapkan perintah
 |---------|--------|------|---------|
 | 2026-11-25 | BACKLOG | Cline | Task dibuat dari temuan health check Fase 3 |
 | 2026-11-25 | IN_PROGRESS | Cline | Retire diterapkan: registry `deprecated`, konsumen dimigrasikan, health check `RETIRED`, `mcp_health_check.sh` exit 0. Sisa: `sudo` stop/disable unit + `Wants` korespondensi. |
+| 2026-11-25 | COMPLETED | Manusia + Cline | Unit `mcp-unified` stop/disable (`NRestarts=0`), `korespondensi-server` bersih dari dependency legacy dan tetap active. Sisa opsional: 4 unit terpasang lain (whatsapp-briefing, mcp-reembed+timer, mcp-telegram-bot, extractor-scheduler) — didokumentasikan di atas. |

@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-25T23:15:13+07:00",
+  "last_updated": "2026-11-26T00:03:33+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -205,12 +205,6 @@
       "title": "TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)",
       "file": "tasks/01_active/TASK-302-otomatisasi-integrasi-sikerja-kemendagri.md",
       "progress": "Task diinisiasi: Audit lingkungan lokal Groq, persiapan tab November 2026, dan perancangan Zero-Input Logbook Srikandi"
-    },
-    {
-      "id": "TASK-314",
-      "title": "TASK-314: Pulihkan atau Pensiunkan Legacy MCP Server SSE `:8000`",
-      "file": "tasks/01_active/TASK-314-legacy-mcp-sse-8000.md",
-      "progress": ""
     }
   ],
   "backlog_tasks": [
@@ -1546,6 +1540,12 @@
       "id": "TASK-313",
       "title": "TASK-313: Implementasi The Factory — Scaffolder Otomatis, Katalog Arketipe, dan Standardisasi Kontrak Workspace",
       "file": "tasks/02_completed/TASK-313-implementasi-the-factory-scaffolder-dan-workspace.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-314",
+      "title": "TASK-314: Pulihkan atau Pensiunkan Legacy MCP Server SSE `:8000`",
+      "file": "tasks/02_completed/TASK-314-legacy-mcp-sse-8000.md",
       "progress": ""
     },
     {
