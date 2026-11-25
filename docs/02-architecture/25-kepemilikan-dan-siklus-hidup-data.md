@@ -95,7 +95,7 @@ Sumber tunggal matriks ini adalah `STORAGE_REGISTRY` di `scripts/ops/audit_data_
 | knowledge (`knowledge_chunks`, `indexed_files`) | `project` | Filter `AND project = ?` (parameterized); `forget_project()` terbatas satu project | **Ditegakkan kode**, nilai project oleh pemanggil |
 | skills (`skills`) | `namespace` | `UNIQUE(namespace, name)`; listing/filter memakai `namespace = ?`, tetapi **tidak ada penolakan `default`** | **Celah terbuka** → TASK-319 |
 
-Namespace resmi: `puu:{domain}:{agent}` (mis. `puu:naskah:penyusun`) atau `shared_*` (mis. `shared_tech`). Baris lama yang masih memakai `default` **tidak dihapus** pada fase ini; dibutuhkan persetujuan eksekusi (lihat §8).
+Namespace resmi: `puu:{domain}:{agent}` (mis. `puu:naskah:penyusun`), `shared_*` (mis. `shared_tech`), atau `ghs:*` untuk domain komunitas terisolasi (`ghs:komunitas:hasanah` pada registry kanonik). Baris lama yang masih memakai `default` **tidak dihapus** pada fase ini; dibutuhkan persetujuan eksekusi (lihat §8).
 
 ### 5.2 Bukti uji akses
 
@@ -143,8 +143,17 @@ Hasil eksekusi 26 November 2026 (disetujui pengguna, lingkup A4-1):
 | Audit storage | 4 ERROR | **3 ERROR** |
 
 Titik balik: `storage/backups/sqlite/memory_v2/memory_v2_20261125T185950Z.db.gz` (`integrity: ok`).
-A4-2 (47 namespace legacy, 492 baris) **belum** dijalankan: penetapan `puu:{domain}:{agent}` adalah
-keputusan kepemilikan data, bukan pilihan teknis.
+**A4-2 fase 1–2 dieksekusi 26 November 2026** (291 baris, titik balik `memory_v2_20261125T190524Z.db.gz`):
+
+| Fase | Namespace | Baris | Tujuan |
+|---|---|---|---|
+| 1 | `korespondensi`, `korespondensi-server`, `korespondensi_server` | 81 | `puu:surat:koordinator` (nama kanonik registry) |
+| 2 | 19 namespace infra (`mcp*`, `modular*`, `openhands*`, `agent_conversations`, `cline-rules`, `langgraph*`, `antigravity_brain`, `documentai`, `DocTR_Project`, `index-metadata-*`) | 210 | `shared_tech` |
+
+Hasil: `memories`/`memory_fts` tetap **736/736**, `integrity: ok`, `shared_tech` 12 → **222**,
+`puu:surat:koordinator` 0 → **81**, tabel audit **298** baris, legacy turun 47 ns/492 baris → **24 ns/201 baris**.
+Sisa: **120 baris** diblokir penulis kode hidup (`bot:satria:memory`, `antigravity` → TASK-324) dan
+**81 baris** domain menunggu peta kepemilikan (A4-3).
 
 
 ## 6. Migrasi skema dan rollback
@@ -448,7 +457,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | A1 | **Re-otorisasi Google Drive** (browser) atau pindahkan tujuan ke Shared Drive yang memberi kuota ke service account, atau perbaiki kunci Supabase. Kode/konfigurasi sudah benar: `GDRIVE_FOLDER_ID` terbaca lewat loader resmi. | Hanya manusia yang dapat menyelesaikan consent OAuth / kuota akun | `config/credentials/google/puubangda/token.json` (re-auth) atau Shared Drive; bukti saat ini: `storageQuotaExceeded` |
 | A2 | **SELESAI**: dump lokal + unggah `rclone` + **retensi remote otomatis 60 hari**; snapshot SQLite harian 01:30 (retensi 14). Sisa: beri `CREATEDB` pada peran verifikasi `:5433` agar uji restore penuh dapat dijalankan | Perubahan hak akses DB adalah keputusan DBA/pemilik data | `backup_mcp_knowledge.py` (`--no-prune-remote` untuk opt-out), cron `sqlite_snapshot.py`; grant `ALTER ROLE <peran> CREATEDB` (manusia) |
 | A3 | **SELESAI (TASK-323)**: 5 berkas data keluar dari index git; artefak decision dibangun ulang lewat fixture tes | — | §8 |
-| A4 | **A4-1 SELESAI (TASK-320)**: `default` 7 baris → `puu:dokumen:verifikator` dengan tabel audit + rollback. A4-2 (47 namespace legacy / 492 baris) menunggu peta kepemilikan | DML pada data produksi | `scripts/maintenance/migrate_memory_namespace.py` (`--apply`/`--rollback`), lihat §5.3 |
+| A4 | **A4-1 + A4-2 fase 1–2 SELESAI (TASK-320)**: 298 baris dimigrasikan (7 `default`, 81 korespondensi, 210 infra) dengan audit + rollback. Sisa 201 baris: 120 diblokir penulis kode hidup (TASK-324), 81 menunggu peta domain (A4-3) | DML pada data produksi | `migrate_memory_namespace.py`, lihat §5.3 |
 | A5 | Guard namespace `default` pada `skills` | `servers/skills/**` = perubahan lokal tak terkait sesi ini | TASK-319 |
 | A6 | Uji restore nyata dari snapshot ke berkas `*_restore_test` | Batas keras: uji restore butuh persetujuan | §7.3 |
 | A7 | Konsolidasi 3 salinan indeks dokumen + arsip `graph_memory.db` | Menyentuh/ memindahkan data | TASK-321: pilih salinan otoritatif, arsipkan sisanya ke `storage/archive/` |
@@ -475,6 +484,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `backup_mcp_knowledge.py --inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
 | `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `28 passed` |
 | `audit_data_ownership.py` (setelah A3 + A4-1) | 14 storage; **3 ERROR** (15 → 14 → 13 → 8 → 4 → 3), 14 WARN, 1 INFO |
+| Migrasi namespace (A4-1 + A4-2) | 298 baris ter-audit; `memories`/`memory_fts` 736/736; `integrity: ok`; legacy 47 ns/492 baris → **24 ns/201 baris** |
 | `make check-cron` | 9 job terdaftar & aktif, **100% patuh** |
 | `sqlite_snapshot.py` via `env -i HOME=… PATH=/usr/bin:/bin` | 7 storage OK (meniru lingkungan cron tanpa shell env) |
 

@@ -1,7 +1,7 @@
 # TASK-320: Migrasi Namespace Legacy dan `default` pada `memory_v2`
 
 **Dibuat:** 2026-11-26
-**Status:** PARTIAL 2026-11-26 — A4-1 (`default` 7 baris -> `puu:dokumen:verifikator`) SELESAI & terverifikasi; A4-2 (47 namespace legacy) menunggu peta keputusan pemilik data
+**Status:** PARTIAL 2026-11-26 — A4-1 (`default`) + A4-2 fase 1–2 (korespondensi & infra, 291 baris) SELESAI & terverifikasi; sisa 201 baris: 120 diblokir penulis kode hidup (TASK-324) + 81 baris domain menunggu peta pemilik
 **Priority:** MEDIUM
 **Assignee:** Cline (A4-1) + pemilik data (A4-2)
 **Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` Sec.5 & Sec.9 (A4)
@@ -34,17 +34,30 @@ diuji `servers/tests/test_memory_namespace_migration.py` (**11 tes**).
     --rollback --task-id TASK-320 --to puu:dokumen:verifikator
 ```
 
-## 3. A4-2 - MENUNGGU PETA (47 namespace legacy / 492 baris sisa)
+## 3. A4-2 — FASE 1 & 2 SELESAI (291 baris)
 
-| Grup | Namespace | Baris | Usulan |
+Dasar keputusan: registry kanonik `services/ai-orchestrator/memory/namespace_map.py`
+(korespondensi/koordinator -> `puu:surat:koordinator`) + pemindaian rujukan kode per namespace.
+
+| Fase | Namespace | Baris | Tujuan |
 |---|---|---|---|
-| Infrastruktur | `mcp*`, `modular*`, `antigravity*`, `openhands*`, `cline-rules`, `agent_conversations`, `langgraph*`, `documentai`, `DocTR_Project`, `index-metadata-*` | 18 ns / 226 | `shared_tech` |
-| Korespondensi | `korespondensi`, `korespondensi-server`, `korespondensi_server` | 3 ns / 81 | `puu:korespondensi:koordinator` |
-| Domain | `bot:satria:memory` (90), `dashtu_supd_ii` (27), `uu23_lampiran_evaluasi` (9), `evaluasi_uu23` (5), `setditjen_bangda` (5), `sip_dades_bakeuda` (5), dll | 25 ns / 185 | **butuh keputusan pemilik** |
+| 1 | `korespondensi`, `korespondensi-server`, `korespondensi_server` | 81 | `puu:surat:koordinator` (kanonik) |
+| 2 | `mcp_unified`, `mcp-unified`, `mcp_unified_system`, `mcp`, `mcp_system`, `mcp-universal-agent-system`, `modular-mcp`, `modular_mcp_migration`, `multiple-mcp-server-by-kimi`, `openhands_experience`, `agent_conversations`, `cline-rules`, `langgraph-ide-integration`, `antigravity_brain`, `index-metadata-brother-scanner`, `documentai`, `DocTR_Project`, `mcp_knowledge_base`, `mcp_tasks` | 210 | `shared_tech` |
 
-Keputusan A4-2 sengaja tidak diambil agen: penetapan `puu:{domain}:{agent}` adalah keputusan
-kepemilikan data. Alat migrasi siap dieksekusi bertahap per grup (satu `--apply` per pasangan
-namespace, audit + rollback sama).
+Bukti: tiap `--apply` melaporkan `total=736` stabil dan `integrity=ok`; total `memories`/`memory_fts` =
+**736/736**; `shared_tech` 12 -> **222**; `puu:surat:koordinator` 0 -> **81**; tabel audit **298** baris
+(7 A4-1 + 81 + 210); legacy turun 47 ns/492 baris -> **24 ns/201 baris**.
+Titik balik: `memory_v2_20261125T190524Z.db.gz`. Rollback per target:
+`--rollback --task-id TASK-320 --to <namespace tujuan>`.
+
+## 3b. Sisa A4-2 (201 baris)
+
+| Kategori | Namespace | Baris | Alasan belum dieksekusi |
+|---|---|---|---|
+| Diblokir penulis kode hidup | `bot:satria:memory` (90), `antigravity` (30) | 120 | `namespace_map.py` memetakan satria ke `bot:satria:memory`; `tool_bindings.py` memakai default `namespace="antigravity"`. Migrasi tanpa mengubah penulis akan memecah data -> TASK-324 |
+| Domain (butuh peta pemilik) | `dashtu_supd_ii` (27), `uu23_lampiran_evaluasi` (9), `evaluasi_uu23` (5), `setditjen_bangda` (5), `sip_dades_bakeuda` (5), `legal_agent` (3), `saran-masukan-kementerian` (3), `whatsapp_bot` (3), `kebijakan_daerah` (2), `puu_bangda` (2), `saran-masukan-daerah` (2), `satria` (2), `supd_iv` (2), `test_vision` (2), `whatsapp_agent` (2), `contacts` (1), `evaluasi_regulasi` (1), `ghs_rbac` (1), `office` (1), `pertumbuhan_ekonomi` (1), `sikerja` (1), `whatsapp-bot-ai` (1) | 81 | Penetapan `puu:{domain}:{agent}` adalah keputusan kepemilikan data |
+
+Kriteria `default`: terpenuhi (0 baris). Kriteria legacy: belum 0 (201 baris) dengan alasan tertulis.
 
 ## 4. Larangan yang tetap berlaku
 

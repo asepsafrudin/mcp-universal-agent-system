@@ -139,6 +139,21 @@ Google API terblokir kuota/kredensial, tetapi mesin ini memiliki remote `rclone`
 
 **Eksekusi produksi (disetujui, lingkup A4-1):** dry-run `eligible=7`, `fts_rows=7`, total 736; `--apply` → `moved=7`, `fts_moved=7`, `remaining_source=0`, `target_after=10`, total `736→736`, `integrity=ok`, audit 7 baris. Verifikasi independen: `memories.default=0`, `memory_fts.default=0`, `list_memories("puu:dokumen:verifikator")=10`, `default` ditolak modul. **Audit 4 → 3 ERROR**.
 
+### A4-2 fase 1–2 — korespondensi & infra (TASK-320)
+
+Dasar: registry kanonik `services/ai-orchestrator/memory/namespace_map.py` (korespondensi/koordinator → `puu:surat:koordinator`) dan pemindaian rujukan kode per namespace (33 ns dirujuk kode, 14 ns tanpa rujukan).
+
+| Grup | Namespace | Baris | Tujuan | Hasil |
+|---|---|---|---|---|
+| Korespondensi | 3 | 81 | `puu:surat:koordinator` | `total=736`, `integrity=ok` |
+| Infra | 19 | 210 | `shared_tech` | `total=736`, `integrity=ok` |
+
+Bukti akhir: `memories`/`memory_fts` **736/736**; `shared_tech` 12 → **222**; `puu:surat:koordinator` 0 → **81**; audit **298** baris; legacy 47 ns/492 baris → **24 ns/201 baris**; audit tetap **3 ERROR** (semua `DEFAULT_PATH_OUTSIDE_STORAGE`).
+
+Dua namespace **tidak** dimigrasikan karena masih ditulis kode hidup — `bot:satria:memory` (90) lewat `namespace_map.py` dan `antigravity` (30) lewat default parameter `tool_bindings.py`; migrasi tanpa mengubah penulis akan memecah data (TASK-324). Sisa 81 baris domain menunggu peta kepemilikan (A4-3).
+
+Temuan tambahan: registry kanonik memakai prefiks ketiga `ghs:` (`ghs:komunitas:hasanah`) sehingga audit diperluas dan diberi tes regresi (`test_namespace_ghs_diakui_sebagai_konvensi`).
+
 
 **Penghalang tersisa:** menulis ke folder lama `2026` milik `puu.bangda@gmail.com` (OAuth `invalid_grant`, SA tanpa kuota, Supabase `Invalid Compact JWS`) dan `CREATEDB` untuk restore penuh `:5433`. Salinan lokal + remote `gdrive:MCP-Backups/postgres` + snapshot SQLite harian adalah titik pemulihan yang sah dan sudah diuji.
 
