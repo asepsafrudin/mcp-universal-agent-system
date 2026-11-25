@@ -90,9 +90,12 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         schema_owner="servers/memory/tools/database.py",
         namespace_table="memories",
         namespace_column="namespace",
-        backup_coverage="procedure",
+        backup_coverage="automated",
         retention_days=14,
-        note="MemForge LTM v2; namespace wajib puu:* atau shared_*.",
+        note=(
+            "MemForge LTM v2; namespace wajib puu:* atau shared_*; "
+            "snapshot harian via cron sqlite_snapshot.py."
+        ),
     ),
     StorageRecord(
         storage_id="memory_sqlite_legacy",
@@ -104,8 +107,12 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         schema_owner="servers/memory/tools/database.py",
         namespace_table="memories",
         namespace_column="namespace",
-        backup_coverage="none",
-        note="Path default lama; masih hidup bila MEMORY_DB_PATH tidak diset.",
+        backup_coverage="automated",
+        retention_days=14,
+        note=(
+            "Path default lama; masih hidup bila MEMORY_DB_PATH tidak diset; "
+            "snapshot harian via cron sqlite_snapshot.py."
+        ),
     ),
     StorageRecord(
         storage_id="memory_postgres_ltm",
@@ -136,9 +143,12 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         schema_owner="servers/knowledge/tools/database.py",
         namespace_table="knowledge_chunks",
         namespace_column="project",
-        backup_coverage="procedure",
+        backup_coverage="automated",
         retention_days=14,
-        note="Path efektif klien MCP (KNOWLEDGE_DB_PATH di .mcp.json).",
+        note=(
+            "Path efektif klien MCP (KNOWLEDGE_DB_PATH di .mcp.json); "
+            "snapshot harian via cron sqlite_snapshot.py."
+        ),
     ),
     StorageRecord(
         storage_id="knowledge_sqlite_default",
@@ -150,8 +160,9 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         schema_owner="servers/knowledge/tools/database.py",
         namespace_table="knowledge_chunks",
         namespace_column="project",
-        backup_coverage="none",
-        note="Default kode bila KNOWLEDGE_DB_PATH tidak diset.",
+        backup_coverage="automated",
+        retention_days=14,
+        note="Default kode bila KNOWLEDGE_DB_PATH tidak diset; snapshot harian.",
     ),
     StorageRecord(
         storage_id="skills_registry",
@@ -164,8 +175,9 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         schema_owner="servers/skills/tools/database.py",
         namespace_table="skills",
         namespace_column="namespace",
-        backup_coverage="none",
-        note="Registri skill prosedural.",
+        backup_coverage="automated",
+        retention_days=14,
+        note="Registri skill prosedural; snapshot harian.",
     ),
     StorageRecord(
         storage_id="decision_router_artifact",
@@ -201,8 +213,9 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         role="ula-discovery",
         default_path="storage/ula_discovery/ula_discovery.db",
         schema_owner="servers/ula/tools/db.py",
-        backup_coverage="none",
-        note="Intake ULA non-SRIKANDI, status SLA, dan audit log.",
+        backup_coverage="automated",
+        retention_days=14,
+        note="Intake ULA non-SRIKANDI, status SLA, dan audit log; snapshot harian.",
     ),
     StorageRecord(
         storage_id="srikandi_korespondensi",
@@ -212,8 +225,9 @@ STORAGE_REGISTRY: Tuple[StorageRecord, ...] = (
         role="korespondensi",
         default_path="storage/admin_data/srikandi_korespondensi.db",
         schema_owner="servers/office/tools/reference_lookup_tools.py",
-        backup_coverage="none",
-        note="Surat, lampiran, dan indeks vektor hasil scraping SRIKANDI.",
+        backup_coverage="automated",
+        retention_days=14,
+        note="Surat, lampiran, dan indeks vektor hasil scraping SRIKANDI; snapshot harian.",
     ),
     StorageRecord(
         storage_id="document_index_active",
@@ -573,7 +587,7 @@ def evaluate(
                     "storage runtime aktif tanpa cakupan backup/restore",
                 )
             )
-        if record.backup_coverage == "procedure":
+        if record.engine == "sqlite" and record.backup_coverage in {"procedure", "automated"}:
             age = _snapshot_age_days(snapshot)
             limit = record.retention_days or 14
             if age is None or age > limit:

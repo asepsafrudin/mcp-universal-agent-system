@@ -53,7 +53,7 @@ if str(PROJECT_ROOT) not in sys.path:  # pragma: no cover - import bootstrap
 
 DEFAULT_BACKUP_DIR = PROJECT_ROOT / "storage" / "backups" / "postgres"
 DEFAULT_KEEP_LOCAL = 30
-RETENTION_DAYS = 30
+RETENTION_DAYS = 60
 DEFAULT_CONTAINER = "mcp-postgres"
 GZIP_MAGIC = b"\x1f\x8b"
 
@@ -766,8 +766,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument(
         "--prune-remote",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="hapus objek remote lebih tua dari retensi setelah unggah berhasil (default: aktif)",
+    )
+    parser.add_argument(
+        "--prune-preview",
         action="store_true",
-        help="hapus objek remote lebih tua dari retensi (pakai --dry-run untuk pratinjau)",
+        help="tampilkan kandidat penghapusan remote tanpa menghapus apa pun",
     )
     parser.add_argument("--backup-dir", default=str(DEFAULT_BACKUP_DIR))
     parser.add_argument("--keep", type=int, default=DEFAULT_KEEP_LOCAL,
@@ -831,7 +837,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     backend = upload_backend()
     if args.upload_backend != "auto":
         backend = args.upload_backend
-    logger.info("Backend unggah: %s", backend)
+    logger.info("Backend unggah: %s (retensi %s hari)", backend, RETENTION_DAYS)
+    remote_spec = rclone_remote_spec() if backend == "rclone" else None
     drive_svc = None
     results: List[Dict[str, Any]] = []
     for target in targets.values():
@@ -846,6 +853,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     and (backend == "rclone" or bool(folder_id)),
                 }
             )
+            if args.prune_preview and remote_spec:
+                entry["remote_prune"] = prune_via_rclone(
+                    remote_spec,
+                    _drive_prefixes(target),
+                    target.retention_days,
+                    dry_run=True,
+                )
             results.append(entry)
             continue
 
@@ -868,9 +882,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         if args.skip_upload:
             entry["upload"] = "skipped"
-        elif backend == "rclone":
-            remote = rclone_remote_spec()
-            hasil = upload_via_rclone(out_path, remote)
+            if args.prune_preview and remote_spec:
+                entry["remote_prune"] = prune_via_rclone(
+                    remote_spec,
+                    _drive_prefixes(target),
+                    target.retention_days,
+                    dry_run=True,
+                )
+        elif backend == "rclone" and remote_spec:
+            hasil = upload_via_rclone(out_path, remote_spec)
             entry["upload_backend"] = "rclone"
             entry["remote"] = hasil.get("remote")
             entry["upload"] = "ok" if hasil.get("ok") else "gagal"
@@ -879,10 +899,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 entry["upload_detail"] = hasil.get("detail")
             elif args.prune_remote:
                 entry["remote_prune"] = prune_via_rclone(
-                    remote,
+                    remote_spec,
                     _drive_prefixes(target),
                     target.retention_days,
-                    dry_run=args.dry_run,
+                    dry_run=False,
                 )
         elif not folder_id:
             entry["upload"] = "folder_tidak_dikonfigurasi"

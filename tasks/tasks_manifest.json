@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T00:50:27+07:00",
+  "last_updated": "2026-11-26T01:32:58+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1588,6 +1588,12 @@
       "id": "TASK-317",
       "title": "TASK-317: Fase 4 — Kepemilikan dan Siklus Hidup Data (Inti)",
       "file": "tasks/02_completed/TASK-317-fase4-kepemilikan-siklus-hidup-data.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-322",
+      "title": "TASK-322: Penjadwalan Snapshot SQLite Harian (Cron 01:30)",
+      "file": "tasks/02_completed/TASK-322-penjadwalan-snapshot-sqlite.md",
       "progress": ""
     }
   ],

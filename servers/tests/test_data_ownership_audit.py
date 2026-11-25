@@ -215,6 +215,48 @@ def test_prosedur_backup_tanpa_snapshot_hanya_peringatan(tmp_path):
     assert "SNAPSHOT_STALE" in _codes(report)
 
 
+def test_cakupan_automated_tanpa_snapshot_hanya_peringatan(tmp_path):
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+    _make_sqlite(root / "storage" / "data" / "mem.db", ["puu:naskah:penyusun"])
+
+    report = audit.evaluate(
+        root,
+        environ={},
+        registry=(_record(audit, backup_coverage="automated", retention_days=14),),
+        tracked=lambda _p: False,
+    )
+
+    assert "NO_BACKUP_COVERAGE" not in _codes(report)
+    assert "SNAPSHOT_STALE" in _codes(report)
+
+
+def test_postgres_automated_tidak_diperiksa_snapshot_sqlite(tmp_path):
+    audit = _load_audit()
+    root = _make_root(tmp_path)
+
+    report = audit.evaluate(
+        root,
+        environ={},
+        registry=(
+            _record(
+                audit,
+                storage_id="mem-pg",
+                engine="postgres",
+                default_path=None,
+                namespace_table=None,
+                namespace_column=None,
+                env_vars=("POSTGRES_URL",),
+                backup_coverage="automated",
+                role="memory-postgres",
+            ),
+        ),
+        tracked=lambda _p: False,
+    )
+
+    assert "SNAPSHOT_STALE" not in _codes(report)
+
+
 def test_postgres_tanpa_dsn_hanya_peringatan(tmp_path):
     audit = _load_audit()
     root = _make_root(tmp_path)

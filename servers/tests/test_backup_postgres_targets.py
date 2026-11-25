@@ -285,6 +285,73 @@ def test_prune_rclone_memakai_min_age_dan_include(tmp_path):
     assert all("--dry-run" in argv for argv in argv_dipakai[1:])
 
 
+def test_retensi_default_60_hari():
+    mod = _backup_module()
+
+    targets = mod.load_targets({})
+
+    assert targets["app"].retention_days == 60
+    assert targets["knowledge"].retention_days == 60
+    assert mod.RETENTION_DAYS == 60
+
+
+def _siapkan_uji_main(monkeypatch, tmp_path, catatan):
+    mod = _backup_module()
+    monkeypatch.setattr(mod, "load_environment", lambda: None)
+    monkeypatch.setattr(mod, "container_user", lambda *a, **k: None)
+    monkeypatch.setattr(
+        mod,
+        "dump_target",
+        lambda target, out_path, runner=None: {
+            "ok": True,
+            "path": str(out_path),
+            "bytes": 1024,
+        },
+    )
+    monkeypatch.setattr(
+        mod,
+        "upload_via_rclone",
+        lambda local, remote, runner=None: {"ok": True, "remote": f"{remote}/{local.name}"},
+    )
+
+    def _prune(remote, prefixes, retention_days, dry_run=True, runner=None):
+        catatan.setdefault("prune", []).append((retention_days, dry_run))
+        return {"ok": True, "candidates": 0, "deleted": 0, "dry_run": dry_run}
+
+    monkeypatch.setattr(mod, "prune_via_rclone", _prune)
+    return mod
+
+
+def test_prune_otomatis_setelah_upload_berhasil(monkeypatch, tmp_path):
+    catatan = {}
+    mod = _siapkan_uji_main(monkeypatch, tmp_path, catatan)
+
+    kode = mod.main(["--backup-dir", str(tmp_path / "pb"), "--json"])
+
+    assert kode == 0
+    assert catatan["prune"] == [(60, False), (60, False)]
+
+
+def test_no_prune_remote_mematikan_prune(monkeypatch, tmp_path):
+    catatan = {}
+    mod = _siapkan_uji_main(monkeypatch, tmp_path, catatan)
+
+    kode = mod.main(["--no-prune-remote", "--backup-dir", str(tmp_path / "pb"), "--json"])
+
+    assert kode == 0
+    assert "prune" not in catatan
+
+
+def test_prune_preview_tidak_menghapus(monkeypatch, tmp_path):
+    catatan = {}
+    mod = _siapkan_uji_main(monkeypatch, tmp_path, catatan)
+
+    kode = mod.main(["--prune-preview", "--skip-upload", "--backup-dir", str(tmp_path / "pb"), "--json"])
+
+    assert kode == 0
+    assert catatan["prune"] == [(60, True), (60, True)]
+
+
 def test_status_target_tidak_memuat_password():
     mod = _backup_module()
     target = mod.load_targets({})["knowledge"]
