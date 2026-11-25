@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T02:42:38+07:00",
+  "last_updated": "2026-11-26T02:47:31+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -210,6 +210,12 @@
       "id": "TASK-318",
       "title": "TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`",
       "file": "tasks/01_active/TASK-318-perbaikan-backup-postgresql.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-330",
+      "title": "TASK-330: Temuan — Database Kanonik GHS Kosong (0 byte)",
+      "file": "tasks/01_active/TASK-330-temuan-db-ghs-kosong.md",
       "progress": ""
     }
   ],
