@@ -51,7 +51,7 @@ logger = logging.getLogger("mcp-stdio-runner")
 
 from mcp.server import Server  # noqa: E402
 from mcp.server.stdio import stdio_server  # noqa: E402
-from mcp.types import EmbeddedResource, ImageContent, TextContent, Tool  # noqa: E402
+from mcp.types import CallToolResult, TextContent, Tool  # noqa: E402
 from servers.base import BaseTool, ToolResult, discover_tools, tool_registry  # noqa: E402
 from servers.security_primitives import scrub_sensitive_data  # noqa: E402
 
@@ -152,7 +152,7 @@ def create_stdio_server(server_name: str) -> Server:
     @server.call_tool()
     async def handle_call_tool(
         name: str, arguments: Dict[str, Any]
-    ) -> List[TextContent | ImageContent | EmbeddedResource]:
+    ) -> CallToolResult:
         """Mengeksekusi tool yang dipanggil melalui protokol MCP stdio."""
         try:
             tool = _get_server_tools(clean_name).get(name)
@@ -164,18 +164,27 @@ def create_stdio_server(server_name: str) -> Server:
             if not result.success:
                 err_msg = scrub_sensitive_data(f"Error executing tool '{name}': {result.error}")
                 logger.error(err_msg)
-                return [TextContent(type="text", text=err_msg)]
+                return CallToolResult(
+                    content=[TextContent(type="text", text=err_msg)],
+                    isError=True,
+                )
 
             if isinstance(result.data, (dict, list)):
                 text = json.dumps(result.data, ensure_ascii=False, indent=2)
             else:
                 text = str(result.data)
 
-            return [TextContent(type="text", text=text)]
+            return CallToolResult(
+                content=[TextContent(type="text", text=text)],
+                isError=False,
+            )
         except Exception as exc:
             err_msg = scrub_sensitive_data(f"Unhandled exception in tool '{name}': {exc}")
-            logger.exception("Unhandled exception in tool '%s'", name)
-            return [TextContent(type="text", text=err_msg)]
+            logger.error(err_msg)
+            return CallToolResult(
+                content=[TextContent(type="text", text=err_msg)],
+                isError=True,
+            )
 
     return server
 
