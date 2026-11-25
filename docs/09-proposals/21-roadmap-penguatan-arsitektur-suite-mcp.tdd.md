@@ -280,3 +280,17 @@ Keputusan yang diambil:
 | Registry agen konvensi penuh | `satria` → `bot:satria:memory` (sebelumnya) | 30 entri / 14 namespace unik, seluruhnya `puu:*`/`shared_*`/`ghs:*` |
 
 **Bukti agregat:** `audit --strict` exit 0 (13 storage, 0 error, 6 warn, 1 info); `make check-cron` 9 job patuh; health check exit 0; `make test` lihat laporan sesi.
+
+## Penutupan terakhir — verifikasi restore & higiene audit (TASK-331)
+
+| Perilaku | Bukti |
+|---|---|
+| Dump PostgreSQL 16 dapat direstore penuh | `verify_pg_restore.py --dump knowledge_mcp_knowledge_20261125T190001Z.sql.gz --expect-tables 96` → `ok=true`, **119 tabel**, `mode=temporary_pg16_socket_only` |
+| Isolasi ketat | klaster di `storage/temp/pg_restore_verify/`, `initdb --auth=trust`, `-h ''` (tanpa TCP), dihentikan + dihapus pada `finally` |
+| Data terarsip tidak lagi menghasilkan warning palsu | `kind="archive"` + tes `test_storage_archive_tidak_memunculkan_warning_siklus_hidup` (30 tes audit GREEN) |
+| `DSN_UNCONFIGURED` palsu hilang | `sys.path` root disisipkan sebelum impor `scripts.load_env` |
+| Audit bersih | **13 storage, 0 error, 0 peringatan, 4 info**; `--strict` exit 0 |
+
+Diagnosis yang dikoreksi: `storage/databases/ghs_keuangan.db` (0 byte) bukan DB kanonik — `ghs_data.py`
+memakai `workspace/ghs-keuangan/storage/ghs_keuangan.db` (58 tabel, 73 warga, 76 users). Salinan orphan
+diarsipkan; tidak ada dataset GHS yang hilang (TASK-330 dikoreksi).

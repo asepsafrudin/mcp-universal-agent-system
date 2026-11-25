@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T02:47:31+07:00",
+  "last_updated": "2026-11-26T06:00:36+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -210,12 +210,6 @@
       "id": "TASK-318",
       "title": "TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`",
       "file": "tasks/01_active/TASK-318-perbaikan-backup-postgresql.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-330",
-      "title": "TASK-330: Temuan — Database Kanonik GHS Kosong (0 byte)",
-      "file": "tasks/01_active/TASK-330-temuan-db-ghs-kosong.md",
       "progress": ""
     }
   ],
@@ -1642,6 +1636,18 @@
       "id": "TASK-329",
       "title": "TASK-329: A4-3 — Migrasi 22 Namespace Domain ke Konvensi",
       "file": "tasks/02_completed/TASK-329-a4-3-migrasi-namespace-domain.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-330",
+      "title": "TASK-330: Temuan — Database Kanonik GHS Kosong (0 byte)",
+      "file": "tasks/02_completed/TASK-330-temuan-db-ghs-kosong.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-331",
+      "title": "TASK-331: Verifikasi Restore PostgreSQL Terisolasi & Higiene Audit",
+      "file": "tasks/02_completed/TASK-331-verifikasi-restore-pg-dan-higiene-audit.md",
       "progress": ""
     }
   ],

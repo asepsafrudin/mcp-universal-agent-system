@@ -477,7 +477,7 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | A3 | **SELESAI (TASK-323)**: 5 berkas data keluar dari index git; artefak decision dibangun ulang lewat fixture tes | — | §8 |
 | A4 | **SELESAI (TASK-320/324/329)**: 492 baris dimigrasikan total, namespace legacy 0, audit 0 error | — | §5.3 |
 | A5 | **SELESAI (TASK-319)**: guard `default`/kosong di 6 operasi skills + audit free-form | — | `servers/skills/tools/database.py` |
-| A6 | Uji restore nyata dari snapshot ke berkas `*_restore_test` | Batas keras: uji restore butuh persetujuan | §7.3 |
+| A6 | **SELESAI (TASK-331)**: restore dump PG 16 ke klaster sementara (socket-only) → 119 tabel; snapshot SQLite diuji lewat unit test | — | `scripts/maintenance/verify_pg_restore.py` |
 | A7 | **SELESAI (TASK-321)**: satu indeks otoritatif, 2 salinan + `graph_memory` diarsipkan ke `storage/archive/legacy_data/20261126-*` | — | `mcp_health_check.sh` diarahkan ke salinan otoritatif |
 | A8 | Langkah `sudo` (unit sistem `mcp-core-server`, henti layanan saat restore) | Dilarang `sudo` di workspace | jalankan manual oleh manusia; unit user memakai `scripts/ops/restart_mcp_servers.sh` |
 
@@ -501,7 +501,8 @@ Berkas kerja tetap ada selama langkah 2–3, sehingga rollback hanya mengembalik
 | `backup_mcp_knowledge.py --verify-restore … app …` | `ok=true`, `mcp_restore_test` berisi 24 tabel (sama dengan sumber), lalu dihapus |
 | `backup_mcp_knowledge.py --inspect … knowledge …` | `ok=true`, `create_table=96`, `copy_blocks=96`, `complete=true` |
 | `python -m pytest servers/tests/test_backup_postgres_targets.py -q` | `28 passed` |
-| `audit_data_ownership.py` (setelah TASK-319/321/329) | **13 storage; 0 ERROR**, 6 WARN, 1 INFO; `--strict` exit 0 |
+| `audit_data_ownership.py` (setelah TASK-331) | **13 storage; 0 ERROR, 0 WARN**, 4 INFO; `--strict` exit 0 |
+| `verify_pg_restore.py --dump knowledge_…sql.gz --expect-tables 96` | `ok=true`, **119 tabel** pada klaster PG 16 sementara (socket-only, lalu dihapus) |
 | Migrasi namespace (A4-1 + A4-2) | 298 baris ter-audit; `memories`/`memory_fts` 736/736; `integrity: ok`; legacy 47 ns/492 baris → **24 ns/201 baris** |
 | `make check-cron` | 9 job terdaftar & aktif, **100% patuh** |
 | `sqlite_snapshot.py` via `env -i HOME=… PATH=/usr/bin:/bin` | 7 storage OK (meniru lingkungan cron tanpa shell env) |

@@ -1,12 +1,22 @@
 # TASK-330: Temuan — Database Kanonik GHS Kosong (0 byte)
 
 **Dibuat:** 2026-11-26
-**Status:** WAITING_APPROVAL — butuh sumber data/backup yang sah; bukan pekerjaan kode
+**Status:** COMPLETED 2026-11-26 — diagnosis dikoreksi: berkas 0 byte adalah salinan orphan; DB kanonik di workspace sehat
 **Priority:** MEDIUM
 **Assignee:** pemilik data GHS
 **Terkait:** TASK-321 (audit arsip data), `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md`
 
 ---
+
+## 0. Koreksi diagnosis (26 November 2026)
+
+`services/ai-orchestrator/ghs_data.py` **tidak** memakai `storage/databases/ghs_keuangan.db`,
+melainkan `GHS_DB_PATH` dengan default `/home/aseps/MCP/workspace/ghs-keuangan/storage/ghs_keuangan.db`.
+Berkas itu diperiksa dan **sehat**: 1.318.912 byte, **58 tabel**, 73 baris `warga`, 76 baris `users`.
+
+Yang bermasalah hanya **salinan orphan** `storage/databases/ghs_keuangan.db` (0 byte) yang tidak
+dirujuk kode mana pun; sudah diarsipkan ke
+`storage/archive/legacy_data/20261126-orphan-db/ghs_keuangan_empty_orphan.db`.
 
 ## 1. Temuan
 
