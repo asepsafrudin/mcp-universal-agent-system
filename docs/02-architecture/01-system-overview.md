@@ -1,150 +1,75 @@
-# Arsitektur Project MCP
+# Arsitektur Sistem MCP Modular
 
-Dokumentasi arsitektur untuk MCP (Model Context Protocol) project yang mencakup MCP server universal dan sistem sub-agent otonom.
+Dokumen ini menggambarkan suite MCP kanonik di [`servers/`](../../servers/), bukan monolit legacy `core/mcp-unified`.
 
-## Overview
+## Status dan profil operasi
 
-Project ini telah berevolusi menjadi **MCP Unified System**, sebuah infrastruktur terpusat yang menggabungkan berbagai kapabilitas dalam satu framework yang koheren:
+- [`config/modular-servers.json`](../../config/modular-servers.json) adalah sumber kebenaran identitas server, port, dependensi, dan jumlah tool.
+- Workspace IDE menghubungkan 11 domain modular lewat stdio di [`.mcp.json`](../../.mcp.json).
+- Profil yang disepakati: stdio untuk IDE/on-demand; HTTP persisten hanya untuk konsumen service-to-service yang terdaftar. Office, ULA, dan Legal juga menyediakan SSE.
+- Status health HTTP tidak mewajibkan seluruh 11 server terus aktif. Pada pemeriksaan 25 November 2026 (pasca-Fase 3), **6/11 server sehat dan 6/11 `ready`**; lima server lainnya adalah profil on-demand yang memang tidak berjalan.
+- Orchestrator yang terdaftar di `.mcp.json` memiliki hard dependency ke Decision Server `:8009` dan memanggil server domain melalui HTTP. Pada pemeriksaan yang sama, Decision dan Orchestrator keduanya `ready`; saat Decision dihentikan, `/health/ready` Orchestrator terbukti memberi `503` (liveness tetap `200`).
+- Monolit `core/mcp-unified` **sudah dipensiunkan (25 November 2026, TASK-314)**: kode sumber dihapus, port `:8000` ditandai `deprecated` pada [`config/port-registry.json`](../../config/port-registry.json), health check melaporkannya sebagai `RETIRED`, dan unit `mcp-unified.service` kini `inactive`/`disabled` (`NRestarts=0`).
 
-1. **MCP Unified Server** (`mcp-unified/`) - Server utama yang mengelola Tool Registry, Intelligence Layer, dan Memory Interface.
-2. **Knowledge Base** (`knowledge/` & PostgreSQL) - Lapisan memori jangka panjang berbasis vektor untuk pemahaman konteks lintas-proyek.
-3. **Autonomous Task System** (`tasks/` & OpenHands) - Sistem untuk eksekusi tugas mandiri dengan pelacakan status yang ketat.
-4. **Service Integration Layer** (`deployments/` & `mcp-unified/integrations/`) - Hosting layanan eksternal (deployments) dan skrip konektor MCP ke layanan pihak ketiga (integrations).
-
-## Struktur Direktori Utama
-
-> **Catatan Path**: `mcp-unified/` dan `shared/` di root adalah **symlink** ke `core/mcp-unified/` dan `core/shared/`. Untuk operasi Git/modul internal, gunakan path fisik asli `core/`.
-
-```
-/home/aseps/MCP/
-├── core/
-│   ├── mcp-unified/         # Core MCP Server (Layered Architecture) [fisik]
-│   │   ├── agents/         # Layer 4: Decision Making (Profiles)
-│   │   ├── skills/         # Layer 3: Intelligence (Task Composition)
-│   │   ├── tools/          # Layer 2: Execution (File, Shell, DB)
-│   │   ├── core/           # Layer 1: Foundational (Task, Registry)
-│   │   ├── execution/      # (Implementasi konkret untuk tools)
-│   │   ├── memory/         # Vector memory interface
-│   │   ├── integrations/   # Third-party connectors (Telegram, WA, dll)
-│   │   ├── mcp_server.py   # Entry point (stdio)
-│   │   └── mcp_server_sse.py # Entry point (SSE, port 8000)
-│   └── shared/              # Shared utilities (mcp_client.py, dll)
-│
-├── mcp-unified -> core/mcp-unified   # Symlink (backward compat)
-├── shared -> core/shared             # Symlink (backward compat)
-├── knowledge/               # LTM (Long Term Memory) repository
-├── korespondensi-server/    # Service khusus administrasi surat
-├── sql-server/              # MCP Server untuk akses database SQL
-├── deployments/             # External services deployment (Vane, Database, WAHA, dll)
-├── tasks/                   # Task tracking & workspace (Active/Completed)
-├── workspace/               # Area kerja sementara untuk sub-agent
-├── logs/                    # Log sistem terpusat
-├── scripts/                 # Utility scripts (Cleanup, Audit, Sync, MCP launchers)
-└── docs/                    # Dokumentasi sistem (Source of Truth)
-```
-
-## Component Interactions
+## Diagram komponen
 
 ```mermaid
-graph TB
-    subgraph "External Interface"
-        Z[Agentic IDE / Client]
-    end
+flowchart TD
+    IDE[IDE / Copilot / klien lokal] -->|stdio, on-demand| RUNNER[servers.stdio_runner]
+    RUNNER --> CORE[Core]
+    RUNNER --> MEM[Memory]
+    RUNNER --> KNOW[Knowledge]
+    RUNNER --> SKILL[Skills]
+    RUNNER --> DOMAIN[Document / Bridge / Decision / Orchestrator / Office / ULA / Legal]
 
-    subgraph "Universal Gateway (Port 8000)"
-        Gateway[Starlette Proxy Hub]
-    end
-    
-    subgraph "Internal Services"
-        MCP[MCP Unified Port 8000]
-        KOR[Korespondensi Port 8082]
-        VANE[Vane Search Port 3001]
-        WAHA[WhatsApp Port 3000]
-    end
-    
-    subgraph "Storage & Intelligence"
-        DB[(PostgreSQL + pgvector)]
-        REDIS[(Redis Cache)]
-    end
-    
-    Z --> Gateway
-    Gateway -- "/sse" --> MCP
-    Gateway -- "/services/kor" --> KOR
-    Gateway -- "/services/vane" --> VANE
-    Gateway -- "/services/waha" --> WAHA
-    
-    MCP --> DB
-    MCP --> REDIS
-    KOR --> DB
+    CLIENT[Integrasi service-to-service] -->|HTTP sesuai konsumen| HTTP[Server modular terpilih]
+    HTTP --> DOMAIN
+    MANIFEST[config/modular-servers.json] --> RUNNER
+    MANIFEST --> HTTP
+    DOMAIN --> DATA[(Storage dan dependensi per domain)]
+
+    LEGACY[core/mcp-unified :8000<br/>RETIRED 25 Nov 2026] -. kode dihapus; unit inactive/disabled .-> CLIENT
 ```
 
-## Data Flow
+## Batas tanggung jawab
 
-### 1. 4-Layer Autonomous Workflow
-```
-User Request → Agents (Layer 4)
-    ↓
-Planning Skill (Layer 3) → Implementation Plan
-    ↓
-Domain Skills (Layer 3) → Tool Composition
-    ↓
-Tools (Layer 2) → Concrete I/O (File/Shell/DB)
-    ↓
-Core (Layer 1) → Task/Context Tracking
-```
+| Lapisan | Tanggung jawab |
+|---|---|
+| Klien dan transport | IDE menggunakan stdio; HTTP/SSE dipakai hanya oleh konsumen yang dicatat dan memerlukan server persisten. |
+| Server domain | Server di `servers/` memiliki tool dan dependensi sesuai domain; manifest mendeskripsikan modul, port, jumlah tool, serta dependensi layanan. |
+| Orkestrasi | `servers/orchestrator` mengoordinasikan pemanggilan lintas-server; `servers/decision` menyediakan routing/penilaian yang dipakai orkestrator. |
+| Data dan dependensi | Masing-masing domain memakai storage atau layanan eksternal yang dikonfigurasikan untuk domain tersebut. Detail kepemilikan, backup, dan migrasi dirinci pada fase siklus hidup data. |
+| Operasi | Systemd/Compose menyediakan profil daemon HTTP; status harapan dan readiness perlu ditetapkan per konsumen, bukan disimpulkan dari daftar port saja. |
 
-### 2. Multi-Agent Workflow (CrewAI)
-```
-User Request → crew/main.py
-    ↓
-Agents (Researcher, Writer, Checker)
-    ↓
-shared/mcp_client.py → Memory Server → Tools
-```
+## Konsumen legacy `:8000` — status penutupan (25 Nov 2026)
 
-## Key Design Decisions
+Inventaris awal sudah ditindaklanjuti pada TASK-314:
 
-### Shared Utilities (`shared/`)
-- **Purpose**: Menghindari duplikasi kode antar komponen.
-- **Content**: `mcp_client.py` - universal client untuk komunikasi antar MCP server.
+| Konsumen/rujukan | Tindakan |
+|---|---|
+| `.mcp.json` (IDE) | Sudah memakai 13 entri modular stdio; tanpa `:8000`. |
+| `.kimi-code/mcp.json` & `.mcp.json.full` | Entri `mcp-unified-sse` (disabled) dihapus; `mcp.json` kini mencerminkan `.mcp.json`. |
+| `scripts/ops/run_mcp_unified_stdio.py` | Dialihkan menjadi shim ke `servers.stdio_runner <domain>` (target monolit sudah dihapus). |
+| `infrastructure/systemd/whatsapp-briefing.service`, `mcp-reembed.service` | `Wants`/`After` ke `mcp-unified` dan `PYTHONPATH` ke path monolit dihapus; salinan terpasang di `/etc/systemd/system/` sudah disamakan dengan repo. |
+| Unit terpasang `korespondensi-server.service` | ✅ Dibersihkan manusia via `systemctl edit --full`: `Wants=` kosong dan `After=network.target`; layanan tetap `active`. Catatan: drop-in `Wants=`/`After=` kosong tidak me-reset dependency pada systemd 255. |
+| Unit `mcp-unified.service` (system) | ✅ `inactive` / `disabled`, `NRestarts=0` — crash-loop `status=200/CHDIR` berhenti. |
+| `mcp-telegram-bot.service`, `extractor-scheduler.service` | ✅ Diarsipkan ke `storage/archive/systemd/` (kode target sudah tidak ada). Telegram kini via tool `mcp-bridge-server`. |
+| Skrip/skill legacy (`sse_handshake.py` default `:8000`) | Default lama hanya dipakai bila `MCP_SSE_URL` tidak diset; pakai SSE modular Office `:8017`/ULA `:8018`/Legal `:8019`. |
 
-### Modular Memory
-- `mcp-unified` bertindak sebagai single source of truth untuk konteks proyek yang bisa digunakan oleh berbagai sistem agent.
+Daftar ini adalah status akhir migrasi, bukan lagi rencana. Port `:8000` tidak dialokasikan ulang.
 
-### Separation of Concerns
-- **Sub-Agent System**: Fokus pada penyelesaian tugas teknis yang memerlukan dekomposisi.
-- **CrewAI**: Fokus pada kolaborasi tingkat tinggi dan pembuatan dokumen.
-- **Memory Server**: Fokus pada penyimpanan dan pengambilan informasi berbasis semantik.
+## Verifikasi arsitektur
 
-## Technology Stack
+1. Jalankan `bash scripts/ops/mcp_health_check.sh` (harus `✅ SEMUA CHECK LULUS`; warning on-demand bukan error).
+2. Periksa manifest dan readiness dengan `python3 scripts/ops/mcp_servers.py status` (kolom `READY`).
+3. Untuk transport stdio, uji handshake `initialize` dan `tools/list` pada domain yang dituju.
+4. Untuk konsumen HTTP/SSE, verifikasi hanya endpoint yang terdaftar bagi konsumen tersebut.
+5. Perlakukan kegagalan server on-demand berbeda dari kegagalan dependency yang diwajibkan oleh service persisten.
 
-### Core
-- **Python 3.12+**
-- **FastAPI** - MCP server endpoints
-- **CrewAI 1.7.2+** - Multi-agent orchestration
+## Referensi
 
-### Database
-- **PostgreSQL 16** - Long-term memory
-- **pgvector** - Vector similarity search
-
-### Infrastructure
-- **Bash scripts** - Startup & Automation scripts
-- **Docker** - Containerization (optional)
-
-## Maintenance Guidelines
-
-### Updating Documentation
-1. Selalu pastikan `docs/ARCHITECTURE.md` sinkron dengan struktur folder aktual.
-2. Perbarui diagram Mermaid jika ada perubahan interaksi antar komponen.
-
-### Cleanup
-```bash
-# Gunakan cleanup script untuk laporanan lama
-python scripts/cleanup_old_reports.py --execute --days 7
-```
-
-## References
-
-- [MCP Protocol Specification](https://modelcontextprotocol.io/)
-- [CrewAI Documentation](https://docs.crewai.com/)
-- [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [Suite dan runbook modular](../../servers/README.md)
+- [Manifest server](../../config/modular-servers.json)
+- [Runner stdio](../../servers/stdio_runner.py)
+- [Roadmap penguatan arsitektur](../09-proposals/21-roadmap-penguatan-arsitektur-suite-mcp.md)
+- [Evaluasi migrasi monolit](./24-evaluasi-arsitektur-mcp-unified-dan-rencana-migrasi.md)
