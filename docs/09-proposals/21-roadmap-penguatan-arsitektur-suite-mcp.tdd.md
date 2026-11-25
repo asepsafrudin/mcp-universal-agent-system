@@ -1,5 +1,7 @@
 # Bukti TDD — Fase 3: Reliabilitas dan Observabilitas
 
+> **Status: FINAL (25 November 2026).** Semua kriteria fase ini terverifikasi melalui tes, lint, dan pemeriksaan operasional. Residual yang tersisa bersifat pra-Fase 3 dan sudah ditutup melalui TASK-314/315/316.
+
 ## Cakupan dan keputusan
 
 User journey: pemanggil mengirim request ke server MCP, request dapat ditelusuri lewat downstream dengan ID yang tervalidasi, readiness hanya bergantung pada dependensi keras, dan operasi gagal tidak diulang kecuali metadata tool secara eksplisit menyatakan idempoten.
@@ -74,13 +76,12 @@ Perintah RED: `.venv/bin/python -m pytest -q servers/tests/test_observability.py
   - Journal startup memuat baris guard: `[core] bind host 127.0.0.1 dibaca dari argumen uvicorn (MCP_BIND_HOST tidak diset)` — membuktikan kode baru termuat pada proses berjalan.
 - **Catatan perilaku:** bila kelak unit dikembalikan ke bind jaringan tanpa token/`MCP_ALLOWED_HOSTS`, proses akan menolak start (fail-closed) sampai autentikasi dikonfigurasi.
 
-
-
 ## Batas dan tindak lanjut
 
 - Tidak ada endpoint metrics atau dependency observability baru; tidak ada perubahan database, port, atau deployment.
 - Tidak ada pengujian dengan layanan downstream production; retry/fallback dan metadata idempotensi tetap diuji dengan test doubles.
 - **Semua kriteria readiness Fase 3 sudah terverifikasi**, termasuk pembedaan liveness vs readiness saat dependensi keras mati (`503` dari Orchestrator ketika Decision dihentikan, kembali `200` setelah Decision hidup).
 - Catatan runtime yang tersisa (bukan cacat Fase 3): bila `SYS_DB_*`/`POSTGRES_*` tidak tersedia, biarkan `SKIP` + warning tampil; jangan mengisi nilai karangan atau mengubah berkas rahasia.
-- Tiga kegagalan non-Fase 3 (SSE `:8000`, workspace hygiene, port registry) memerlukan tugas tersendiri; tidak diperbaiki di sini agar perubahan tetap atomik.
+- Tiga kegagalan pra-Fase 3 sudah **ditutup** melalui `TASK-314` (SSE `:8000` RETIRED), `TASK-315` (symlink + klaim stale), dan `TASK-316` (port registry) — ketiganya berstatus COMPLETED.
+- Sisa pembersihan opsional (di luar Fase 3, semua unit `inactive`): `whatsapp-briefing.service`, `mcp-telegram-bot.service`, `extractor-scheduler.service` pada `/etc/systemd/system` masih menyebut path/unit legacy; `mcp-reembed.timer` sudah dinonaktifkan.
 - Bind `core` sudah ditutup: guard `effective_bind_host` aktif dan unit kini `127.0.0.1:8002` (tanpa listener `0.0.0.0`).

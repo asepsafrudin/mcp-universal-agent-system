@@ -1,7 +1,7 @@
 # Roadmap Penguatan Arsitektur Suite MCP untuk Pengembangan Full-Stack
 
 > **Tanggal:** 25 November 2026
-> **Status:** Fase 0–3 selesai dan terverifikasi operasional (readiness liveness terbedakan pada 6/11 layanan yang hidup; sisa error bersifat pra-Fase 3); Fase 4 belum dimulai
+> **Status:** **Fase 0–3 SELESAI FINAL (25 November 2026)** — implementasi, tes, dan verifikasi operasional terbukti; Fase 4 **belum dimulai** dan menunggu persetujuan terpisah
 > **Ruang lingkup:** Suite MCP kanonik di `servers/`, kontrak antarlayanan, operasi, pengujian, dan pengalaman developer.
 > **Batas dokumen:** Ini adalah rencana kerja. Tidak mengubah kode, konfigurasi runtime, database, port, atau layanan.
 
@@ -179,8 +179,16 @@ Peninjauan ulang menemukan celah nyata pada jalur verifikasi operasional dan beb
 - **Temuan keamanan bind `core` — SELESAI & terverifikasi:** `effective_bind_host()` membaca `MCP_BIND_HOST` lalu argumen uvicorn sehingga bind jaringan tanpa token gagal keras (fail-closed). Unit `/etc/systemd/system/mcp-core-server.service` sudah diubah manusia ke `--host 127.0.0.1` (dijalankan dengan `sudo`). Bukti: `ss -ltnp` → `127.0.0.1:8002` (tanpa listener `0.0.0.0`), `/health/live` & `/health/ready` `200`, `X-Request-ID` di-echo, dan journal memuat `[core] bind host 127.0.0.1 dibaca dari argumen uvicorn`.
 - Tiga kegagalan operasional pra-Fase 3 **dieksekusi 25 November 2026**: `TASK-314` (SSE `:8000` → RETIRED + konsumen dimigrasikan), `TASK-315` (7 symlink systemd rusak dihapus, klaim stale ditutup, audit hygiene `exit 0`), `TASK-316` (3 port tak terdaftar diregistrasi, audit port `exit 0`). Hasil akhir: `mcp_health_check.sh` **`✅ SEMUA CHECK LULUS (7 warning)`**.
 
+**Status akhir Fase 3 — FINAL (25 November 2026)**
 
-
+| Aspek | Bukti penutupan |
+|---|---|
+| Implementasi | `/health/live` + `/health/ready` pada 11 entrypoint; middleware log JSON `mcp.observability`; `X-Request-ID` tervalidasi + diteruskan downstream; metadata `idempotent` fail-closed; `effective_bind_host` (guard non-loopback); retry/fallback hanya untuk tool idempoten |
+| Tes | `make test` **391 passed**; `make lint` lulus; `make tasks-check` 3 passed; tes terarah Fase 3 **128 passed** |
+| Verifikasi operasional | `mcp_health_check.sh` **exit 0** (`✅ SEMUA CHECK LULUS`, 7 warning opsional); `mcp_servers.py status` **6/11 healthy, 6/11 ready**; `request_id` terekam di journal; `503 not_ready` Orchestrator saat Decision dimatikan lalu `200` setelah dihidupkan |
+| Keputusan yang dipertahankan | Log JSON tanpa endpoint metrics/dependensi baru (diverifikasi: tidak ada `/metrics`, prometheus, opentelemetry, statsd); readiness hanya dependensi keras manifest; retry hanya tool `idempotent: true` |
+| Batas | Tidak ada perubahan database/port/deployment dari agen; langkah `sudo` (restart unit, edit unit, disable timer) dijalankan manusia dan terverifikasi |
+| Residual (di luar Fase 3, tidak memblokir) | 3 unit terpasang inactive masih menyebut path/unit legacy (`whatsapp-briefing`, `mcp-telegram-bot`, `extractor-scheduler`); status `failed` historis `mcp-reembed.service` dapat dibersihkan dengan `reset-failed` |
 
 ### Fase 4 — Kepemilikan dan siklus hidup data
 
