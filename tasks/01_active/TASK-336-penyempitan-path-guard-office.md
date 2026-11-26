@@ -62,7 +62,47 @@ termasuk milik unit lain.
 | Path dinamis dari chat (nama berkas saja) | resolusi dilakukan di server, bukan menerima path mentah dari pengguna |
 | Folder bersama antar-unit | daftar `shared_prefixes` terpisah, ditinjau OWNER |
 
-## 6. Log
+## 7. Usulan peta cakupan (menunggu keputusan OWNER)
+
+Rancangan berkas `config/office-path-scope.json` (belum dibuat/diterapkan):
+
+```json
+{
+  "version": 1,
+  "enforce": false,
+  "shared_prefixes": ["/home/aseps/MCP/docs", "/home/aseps/MCP/storage/shared"],
+  "always_denied": [
+    "/home/aseps/MCP/config/env",
+    "/home/aseps/MCP/storage/backups",
+    "/home/aseps/MCP/.git"
+  ],
+  "roles": {
+    "STAF_UNIT": "unit:{unit_code}",
+    "PIMPINAN_UNIT": "unit:*",
+    "LOKET_ULA": "unit:*",
+    "SUPERADMIN": "*"
+  },
+  "units": {
+    "SETDITJEN": ["/home/aseps/MCP/workspace/setditjen"],
+    "SUPD_II": ["/mnt/c/Users/aseps/OneDrive/PUU BANGDA"],
+    "SUPD_III": []
+  }
+}
+```
+
+Rencana penerapan dua tahap (pola yang sama dengan RLS):
+1. `enforce: false` → mode **log-only**: setiap path di luar cakupan dicatat
+   (`office_path_scope_would_deny`) tetapi tetap dilayani, selama 3–7 hari.
+2. Tinjau log → `enforce: true` → penolakan nyata (403) + test regresi 6 kasus.
+
+**Yang saya butuhkan dari OWNER:**
+- peta `units` → direktori (khususnya `SUPD_II`, `SUPD_III`, `SETDITJEN`),
+- apakah `OneDrive/PUU BANGDA` dibagi semua unit atau hanya subdirektorat tertentu,
+- apakah `Downloads`/`Documents` tetap diizinkan (sekarang ya) atau dicabut.
+
+Tanpa jawaban itu, saya tidak mengubah `path_guard.py` agar tidak memutus tool yang sah.
+
+## 8. Log
 
 | Tanggal | Status | Oleh | Catatan |
 |---|---|---|---|
