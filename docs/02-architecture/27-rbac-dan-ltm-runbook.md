@@ -166,7 +166,7 @@ Rollback cepat: `NO FORCE` (data tidak berubah).
 | Klaster | Status | Perintah verifikasi |
 |---|---|---|
 | `:5432` (container) | aktif: `log_connections=on`, `log_disconnections=on`, `log_statement=ddl` | `docker exec mcp-postgres psql -U aseps -d postgres -c "SHOW log_statement"` |
-| `:5433` | **belum** (butuh superuser) | `ALTER SYSTEM SET log_connections='on'; ALTER SYSTEM SET log_statement='ddl'; SELECT pg_reload_conf();` |
+| `:5433` | **aktif**: `log_connections=on`, `log_disconnections=on`, `log_statement=ddl` (SIGHUP 26 Nov 2026 09:29) | `bash scripts/ops/enforce_rls_and_audit.sh --stage audit-verify` |
 
 Retensi memori: `recent` 30 hari (trigger `expires_at`); baris kedaluwarsa tidak muncul pada `list/search`
 (diuji `servers/tests/test_memory_database.py::test_memori_kedaluwarsa_tidak_terlihat`).
@@ -187,9 +187,18 @@ sudo -u postgres psql -p 5433 -d postgres -c \
   "select name, setting from pg_settings
    where name in ('log_connections','log_disconnections','log_statement') order by 1"
 
-# 3) cek lokasi & ruang disk log
-sudo -u postgres psql -p 5433 -d postgres -c "show log_directory; show log_filename;"
+# 3) cek ruang disk & rotasi
+#    Catatan: logging_collector=off (stderr), tetapi paket Debian menangkapnya ke
+#    /var/log/postgresql/postgresql-16-main.log; GUC log_directory/log_filename
+#    tidak berlaku dan `pg_current_logfile()` butuh superuser.
 df -h /var/log/postgresql
+ls -lt /var/log/postgresql | head -3
+cat /etc/logrotate.d/postgresql-common
+
+# 3b) bukti isi log — TANPA sudo (user `aseps` ada di grup `adm`)
+bash scripts/ops/enforce_rls_and_audit.sh --stage audit-verify
+grep 'connection authorized' /var/log/postgresql/postgresql-*-main.log | tail -3
+grep 'LOG:  statement:' /var/log/postgresql/postgresql-*-main.log | tail -3
 
 # 4) rollback bila perlu
 sudo -u postgres psql -p 5433 -d postgres \
@@ -230,6 +239,7 @@ aktif (default paket Debian sudah menyediakannya). Untuk audit DML penuh gunakan
 
 ```bash
 .venv/bin/python scripts/ops/rbac_ltm_metrics.py     # M2/M3/M4/M8/M11/M12
+bash scripts/ops/enforce_rls_and_audit.sh --stage audit-verify   # settings + bukti log :5433
 make tasks-check
 make gate                                             # lint + seluruh test
 bash scripts/ops/mcp_health_check.sh

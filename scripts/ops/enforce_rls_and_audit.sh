@@ -85,6 +85,29 @@ check_api() {
   echo "[api] /mcp/tools dengan identitas owner -> HTTP $code (harap 200)"
 }
 
+audit_verify() {
+  # Read-only, tanpa sudo: `aseps` ada di grup `adm` sehingga log 640 postgres:adm terbaca.
+  load_env
+  PGPASSWORD="${POSTGRES_PASSWORD:-}" psql -h 127.0.0.1 -p "$PORT" -U "${PG_USER:-mcp_user}" \
+    -d postgres -c \
+    "select name, setting from pg_settings
+     where name in ('log_connections','log_disconnections','log_statement',
+                    'logging_collector','log_destination') order by 1;"
+  local logdir logfile
+  logdir="${PG_LOG_DIR:-/var/log/postgresql}"
+  logfile=$(ls -1t "$logdir"/*.log 2>/dev/null | head -1 || true)
+  if [[ -n "$logfile" && -r "$logfile" ]]; then
+    echo "[log] berkas: $logfile"
+    echo "[log] koneksi terakhir:"
+    grep -h 'connection authorized' "$logfile" | tail -3 || true
+    echo "[log] DDL terakhir:"
+    grep -h 'LOG:  statement:' "$logfile" | tail -3 || true
+  else
+    echo "[log] tidak terbaca: $logdir/*.log"
+    echo "[log] jalankan sebagai Anda (grup adm) atau: sudo -u postgres tail -n 20 <berkas>"
+  fi
+}
+
 case "$STAGE" in
   profiles)
     backup_table "member_profiles"
@@ -118,6 +141,9 @@ case "$STAGE" in
     verify_flags
     "$ROOT/.venv/bin/python" "$ROOT/scripts/ops/rbac_ltm_metrics.py"
     check_api
+    ;;
+  audit-verify)
+    audit_verify
     ;;
   rollback-profiles)
     psql_super "$DB" -c "ALTER TABLE public.member_profiles NO FORCE ROW LEVEL SECURITY;"
