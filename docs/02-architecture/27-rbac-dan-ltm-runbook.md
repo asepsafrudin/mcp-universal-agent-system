@@ -1,7 +1,7 @@
 # Runbook RBAC & LTM — Satria (WhatsApp, LibreChat, MCP)
 
 > **Tanggal:** 26 November 2026
-> **Status:** Aktif — Fase 0–2 terpasang, Fase 3 terpasang dengan satu langkah DBA tertunda (RLS `FORCE` di `:5433`)
+> **Status:** Aktif — Fase 0–3 terpasang penuh per 26 Nov 2026 (RLS `FORCE` pada `public.*` dan `whatsapp_bot.memories`; `M8_whatsapp_bot_rls=on`)
 > **Rujukan:** `docs/09-proposals/22-rencana-implementasi-rbac-dan-ltm-satria.md`, `docs/09-proposals/19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md`
 > **Pemilik operasional:** OWNER (kredensial & keputusan) · DBA (hak/parameter PostgreSQL) · AGENT (kode & verifikasi)
 
@@ -78,6 +78,8 @@ Bentrok `(namespace,key)` diselesaikan dengan sufiks `#legacy-<id>`; laporan JSO
 | `SATRIA_MCP_{FREE,PRO,INSTANSI}_TOKEN` | tier LibreChat | `config/env/.env.satria-mcp` | LibreChat header |
 | `OFFICE_MCP_TOKEN`, `ULA_MCP_TOKEN` | server MCP internal | `config/env/.env.office` | LibreChat servers |
 | `WA_SCOPE_SALT` | HMAC `scope_id` | `config/env/.env.messaging` | `--rotate` menghitung ulang hash |
+| `WA_MEMORY_PG_DSN` | DSN role `satria_bot` untuk baca/tulis `whatsapp_bot.memories` (skrip ops & orchestrator) | `config/env/.env.memory-bot` (600) | restart konsumen; berkas ini **tidak boleh** memuat `DATABASE_URL` |
+| `DATABASE_URL` bot | identitas DB bot WhatsApp | `config/env/.env.whatsapp-bot` (600, `EnvironmentFile` **terakhir** unit bot) | restart `whatsapp-bot-ai` |
 | `MCP_IDENTITY_PG_*` | lookup `member_profiles` | `config/env/.env.satria-mcp` | restart satria-mcp |
 
 Prosedur rotasi: (1) tambahkan nilai baru, (2) restart konsumen, (3) verifikasi 200/401, (4) hapus nilai lama.
@@ -91,6 +93,7 @@ Jangan pernah menulis nilai ke repo/log; semua berkas env mode `600` dan di-*ign
 |---|---|---|---|
 | `:5433` mcp_knowledge | `public.memories` | **ENABLE + FORCE** (26 Nov 2026 09:34) | tanpa GUC = 0 baris; 801 baris utuh; `app.namespace_all='on'` untuk audit |
 | `:5433` | `public.member_profiles` | **ENABLE + FORCE** (26 Nov 2026 09:21) | lookup identitas men-set `app.identity_lookup` |
+| `:5433` | `whatsapp_bot.memories` | **ENABLE + FORCE** (26 Nov 2026 13:23) | per-scope `app.wa_scope_hash` (HMAC `scope_id`); lintas-scope `app.identity_lookup='on'`; tanpa GUC = 0 baris **termasuk owner**; view `v_*` `security_invoker=true` |
 | `:5432` satria_retail | `satria_user_profiles` | **ENABLE + FORCE** | policy `app.tenant_id` |
 | `:5432` | `satria_private_correspondence` | **ENABLE + FORCE** | policy `app.tenant_id` |
 | `:5432` | `satria_user_entitlements`, `satria_billing_orders` | **ENABLE + FORCE** (26 Nov 2026 12:20) | tanpa GUC = 0; `app.user_email` = 1; `app.identity_lookup='on'` = 4 |
@@ -99,7 +102,7 @@ Jangan pernah menulis nilai ke repo/log; semua berkas env mode `600` dan di-*ign
 Perintah yang benar: `docker exec -i mcp-postgres psql -U aseps -d satria_retail …`
 (`sudo -u postgres psql -p 5432` akan gagal: socket tidak ada).
 
-GUC yang dipakai: `app.namespace` (memori), `app.namespace_all` (audit/migrasi), `app.identity_lookup`, `app.tenant_id` (`*` = admin).
+GUC yang dipakai: `app.namespace` (memori), `app.namespace_all` (audit/migrasi), `app.identity_lookup`, `app.tenant_id` (`*` = admin), `app.wa_scope_hash` (isolasi per-scope bot WhatsApp).
 Metrik & migrasi lintas-namespace **wajib** `set_config('app.namespace_all','on')`; tanpa itu hasilnya 0 dan menyesatkan.
 
 **Prasyarat aplikasi (sudah dipasang 26 Nov 2026).** Semua jalur produksi men-set GUC:
@@ -162,6 +165,25 @@ curl -s http://127.0.0.1:8105/health | python3 -c "import sys,json;d=json.load(s
 
 Jika ada jalur yang lupa men-set GUC, gejalanya **0 baris/insert ditolak**, bukan error koneksi.
 Rollback cepat: `NO FORCE` (data tidak berubah).
+
+**Tahap 2 — `whatsapp_bot.memories` (TASK-334, 26 Nov 2026)**
+
+Prasyarat kode: `services/whatsapp-bot-ai/memory/db.js` (`runWithScope`; hash dihitung di SQL dengan
+ekspresi identik trigger `migration_061`) dan `memory/store.js` (15 fungsi per-scope + 9 lintas-scope).
+Prasyarat identitas: schema dimiliki `satria_bot`, `mcp_user` tanpa USAGE, kedua view `security_invoker=true`.
+
+```bash
+# 1) ENABLE + policy (owner masih bypass, belum mengubah perilaku)
+set -a; . config/env/.env.whatsapp-bot; set +a
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 < config/sql/2026_11_26_rls_whatsapp_bot_memories.sql
+# 2) uji 1 pesan WhatsApp
+# 3) FORCE (owner pun tunduk pada policy)
+psql "$DATABASE_URL" -c "ALTER TABLE whatsapp_bot.memories FORCE ROW LEVEL SECURITY;"
+```
+
+Verifikasi: tanpa GUC = 0 baris (**termasuk owner**); GUC scope A hanya baris A; bot tetap menulis;
+`M8_whatsapp_bot_rls=on` dan `M8_outside_public[].force=true`.
+Rollback: `ALTER TABLE whatsapp_bot.memories NO FORCE ROW LEVEL SECURITY;`
 
 
 ---
@@ -228,15 +250,24 @@ aktif (default paket Debian sudah menyediakannya). Untuk audit DML penuh gunakan
 4. **Migrasi namespace** — lihat §3; wajib `--dry-run` + backup.
 5. **Insiden kebocoran LTM** — (a) hentikan penulis, (b) identifikasi namespace/pelaku via `metadata.sender_id`, (c) `memory_delete`/karantina, (d) rotasi `WA_SCOPE_SALT` bila identifier bocor, (e) catat di `TASK-333`.
 6. **Menambah tabel ke `db_select`** — pastikan bukan tabel identitas; bila ber-tenant, tambahkan ke `_TENANT_FILTER_REQUIRED` dan tulis test.
-7. **Celah diketahui — `whatsapp_bot.memories`** (LTM bot WhatsApp, Node `:3001`):
-   - Kondisi 26 Nov 2026: **5.905 baris / 14 MB**, `relrowsecurity=f`, `relforcerowsecurity=f`.
-   - Mengapa belum ditegakkan: `services/whatsapp-bot-ai/memory/db.js` memakai pool `search_path=whatsapp_bot`
-     tanpa GUC; `FORCE` akan memutus percakapan (insert ditolak).
-   - Kompensasi aktif: `db_select` hard-coded schema `public`; ACL tabel hanya `mcp_user`
-     (tidak ada `PUBLIC`/`satria_readonly`).
-   - Deteksi: `M8_whatsapp_bot_rls` pada `rbac_ltm_metrics.py` (kini `off`).
-   - Rencana penutupan: **TASK-334** — tahap 1 role khusus `satria_bot` + transfer kepemilikan tabel;
-     tahap 2 RLS + GUC `app.wa_scope_hash` di Node.
+7. **`whatsapp_bot.memories`** (LTM bot WhatsApp, Node `:3001`) — **TERTUTUP 26 Nov 2026 (TASK-334)**
+   - Kepemilikan: schema + tabel + view + sequence → `satria_bot`; `mcp_user` **tanpa** USAGE schema
+     (`has_schema_privilege=false`), sehingga SELECT langsung maupun lewat view ditolak.
+   - RLS: `ENABLE + FORCE`, policy `whatsapp_bot_memories_scope`
+     (`scope_id_hash = current_setting('app.wa_scope_hash') OR app.identity_lookup='on'`).
+     Tanpa GUC = 0 baris, **termasuk owner**.
+   - Kode: `memory/db.js` membungkus setiap operasi dalam transaksi + `SET LOCAL` (hash dihitung di SQL,
+     identik dengan trigger `migration_061`); `memory/store.js` membungkus 15 fungsi per-scope dan
+     9 fungsi lintas-scope (laporan/GDPR/konsolidasi).
+   - Konsumen baca: skrip ops & orchestrator memakai `WA_MEMORY_PG_DSN` dari `config/env/.env.memory-bot`.
+   - **Jebakan terbukti:** jangan memasang `config/env/.env.whatsapp-bot` (memuat `DATABASE_URL`) sebagai
+     `EnvironmentFile` di unit lain — identitas DB unit itu tertimpa dan akses `public.memories` gagal
+     dengan `permission denied`.
+   - Insiden transisi: `permission denied for table scope_salt/group_configs` muncul bila GRANT belum
+     dijalankan; remediasi = `GRANT SELECT ON whatsapp_bot.scope_salt` + DML `group_configs` ke `satria_bot`.
+   - Deteksi: `M8_whatsapp_bot_rls=on` + `M8_outside_public[].force=true`.
+   - Rollback: `ALTER TABLE whatsapp_bot.memories NO FORCE ROW LEVEL SECURITY;` (satu baris);
+     pemulihan kepemilikan memakai blok ROLLBACK di `config/sql/2026_11_26_owner_whatsapp_bot_ownership.sql`.
 
 ---
 
@@ -252,8 +283,8 @@ curl -s http://127.0.0.1:8105/health | python3 -m json.tool   # ltm_*
 curl -s http://127.0.0.1:8001/health | python3 -m json.tool   # runtime=maf
 ```
 
-Ambang: M3=0, M4≥95 %, M11=0, `M8_rls 2/2`, `M8_satria_rls 4/4` (kini **2/4** → TASK-335), `make gate` exit 0.
-`M8_whatsapp_bot_rls=off` masih **diketahui dan diterima** sampai TASK-334 selesai; setelahnya wajib `on`.
+Ambang: M3=0, M4≥95 %, M11=0, `M8_rls 2/2`, `M8_satria_rls 4/4`, `M8_whatsapp_bot_rls=on`, `make gate` exit 0.
+Status 26 Nov 2026: seluruh ambang terpenuhi — `whatsapp_bot.memories` **ENABLE + FORCE** sejak 13:23 (TASK-334).
 
 ---
 

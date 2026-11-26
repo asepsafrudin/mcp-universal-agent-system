@@ -1,7 +1,7 @@
 # TASK-333: Rencana Implementasi RBAC & Isolasi LTM Satria (WhatsApp + LibreChat)
 
 **Dibuat:** 2026-11-26
-**Status:** ACTIVE — G0 ditutup 26 Nov 2026; penutupan akhir menunggu TASK-334 (isolasi `whatsapp_bot.memories`) + residu TASK-336 (path guard office)
+**Status:** ✅ SELESAI (26 Nov 2026) — G0–G3 lulus, TASK-334 (isolasi `whatsapp_bot.memories`) & TASK-335 (RLS billing) selesai; residu path guard dilacak di **TASK-336**
 **Priority:** HIGH
 **Assignee:** Cline (kode & verifikasi) + OWNER (kredensial/restart) + DBA (hak & konfigurasi PostgreSQL)
 **Terkait:** `docs/09-proposals/22-rencana-implementasi-rbac-dan-ltm-satria.md` (rencana induk), `docs/09-proposals/19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md` (blueprint), `docs/09-proposals/18-librechat-gemini-ux-audit-dan-rencana-implementasi.md`, TASK-318 (postur PostgreSQL), TASK-324 (namespace legacy)
@@ -116,8 +116,8 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 - [x] Gerbang G1 lulus: ULA fail-closed 6/6 kasus, capability per tool, `PUBLIC_RETAIL` 403 pada 3 alat office internal, spoof identitas 403, 0 endpoint gateway tanpa auth, 0 CORS wildcard, admin hanya `SUPERADMIN`, tanpa email = FREE, tanpa tenant = 400.
 - [x] Gerbang G2 lulus: 0 kebocoran pada 6 skenario isolasi, 1 konvensi namespace (`puu:satria:memory`), 0 baris `default`/`bot:satria:memory`, cakupan tool ≥ 95 %, otorisasi namespace 4/4, 0 JID mentah pada log baru, health LTM jujur.
 - [x] Gerbang G3 lulus: **RLS 6/6 ✅** (`public.memories`, `public.member_profiles` + 4 tabel `satria_*` semuanya FORCE), 7/7 kolom PII ditolak `db_select`, **role DB 3/3 ✅** (`satria_readonly`, `memory_ro` NOLOGIN+SELECT, `satria_bot` LOGIN+DML terbatas), audit log aktif (`:5432` + `:5433` ✅), `make gate` exit 0, runbook tersedia.
-- [ ] `make tasks-check` dan `make gate` exit 0; `git status -sb` bersih; commit atomik per langkah.
-- [ ] Tidak ada `sudo` dari agen; tidak ada penghapusan data tanpa backup terverifikasi.
+- [x] `make tasks-check` dan `make gate` exit 0; `git status -sb` bersih untuk seluruh path TASK-333/334; commit atomik per langkah. *(Catatan: drift pra-ada di `.agents/*`, `.mcp.json`, `config/modular-servers.json`, `core`, `.github/*` bukan bagian task ini dan tidak diubah.)*
+- [x] Tidak ada `sudo` dari agen; tidak ada penghapusan data tanpa backup terverifikasi. *(Langkah superuser dijalankan OWNER; agen hanya DDL sebagai pemilik tabel `satria_bot` yang tidak butuh sudo.)*
 
 ## Subtasks
 
@@ -175,3 +175,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | **G3 RLS 6/6 tercapai**: TASK-335 policy+FORCE 2/2 via container `mcp-postgres` (tanpa GUC=0, user=1, service=4; tier `pro` tetap). Sisa G3: role `memory_ro`/`satria_bot` (butuh `sudo` lokal) |
 | 2026-11-26 | ACTIVE | OWNER+Cline | **G3 LULUS**: role terverifikasi — `satria_bot` LOGIN non-super (DML `whatsapp_bot.memories`), `memory_ro` NOLOGIN (SELECT `public.memories`/`member_profiles`) → role 3/3. Proyek `workspace/satria-billing` kini dilacak Git (`.gitignore` dikecualikan; `.env.example` template ikut) |
 | 2026-11-26 | ACTIVE | OWNER+Cline | **G0 LULUS 6/6** — S0-4 diverifikasi ulang secara mekanisme: 4 server tetap di YAML (wajib LibreChat), `chatMenu=false` memblokir chat non-Agent, penugasan per-Agent via `agent.mcpServerNames`, `db.mcpservers=0`. Residu `interface.agents=true` diterima OWNER (opsi A); residu path guard office → **TASK-336**. Bukti: `storage/reports/rbac-ltm/G0-s0-4.txt` |
+| 2026-11-26 | ✅ SELESAI | OWNER+Cline | **TASK DITUTUP**: G0–G3 lulus; TASK-334 (kepemilikan `satria_bot` + RLS per-scope `whatsapp_bot.memories`, `M8_whatsapp_bot_rls=on`) dan TASK-335 (RLS billing) selesai; `make gate` → **Gate OK**; runbook §4/§5/§7.7/§8 diperbarui. Residu path guard office dilanjutkan di TASK-336 |

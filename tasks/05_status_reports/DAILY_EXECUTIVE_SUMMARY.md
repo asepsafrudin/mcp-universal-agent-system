@@ -1,16 +1,16 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-11-24 06:00:01  
+**Generated:** 2026-11-26 06:00:01  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
 ## 1. Audit Summary
 
-**Total Issues Found:** 160
+**Total Issues Found:** 177
 
 - 🔴 Status mismatch: 122
 - 🟠 Missing status file: 0
-- ⚪ Lainnya: 38
+- ⚪ Lainnya: 55
 
 ### Detail Issues
 ```
@@ -19,6 +19,7 @@ TASK-206: Status mismatch (task: BACKLOG (Fase 1 selesai; **tahanan Fase 5 DILEP
 TASK-303: Missing status file
 TASK-304: Missing status file
 TASK-220: Status mismatch (task: REVIEW OWNER (Fase 1–4 selesai; laporan terbit; menunggu persetujuan Gate 4), status: REVIEW OWNER)
+TASK-330: Missing status file
 TASK-255: Status mismatch (task: ACTIVE — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
 TASK-248: Status mismatch (task: ACTIVE — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
 TASK-163: Status mismatch (task: ACTIVE ✅, status: ACTIVE)
@@ -42,6 +43,7 @@ TASK-252: Status mismatch (task: ACTIVE — terbit 2026-10-21; menunggu verifika
 TASK-269: Missing status file
 TASK-276: Missing status file
 TASK-251: Status mismatch (task: ACTIVE — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
+TASK-318: Missing status file
 TASK-239: Status mismatch (task: ACTIVE — F1–F4 selesai dan terbit 2026-10-21; menunggu verifikasi visual owner., status: ACTIVE — semua fase selesai, terbit; menunggu verifikasi visual owner)
 TASK-257: Status mismatch (task: ACTIVE — diterapkan & terbit; menunggu verifikasi owner., status: ACTIVE — diterapkan & terbit; menunggu verifikasi owner)
 TASK-302: Missing status file
@@ -64,6 +66,7 @@ TASK-044: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-173: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-046: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-043: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-316: Missing status file
 TASK-125: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-283: Status mismatch (task: COMPLETED (sesi L10), status: ✅ COMPLETED)
 TASK-186: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
@@ -74,6 +77,7 @@ TASK-218: Status mismatch (task: SELESAI (Gate 4) — terbit 2026-10-18, status:
 TASK-025: Status mismatch (task: ✅ COMPLETED, status: 🟢 **COMPLETED**)
 TASK-286: Status mismatch (task: COMPLETED (sesi L12), status: COMPLETED — Resolver Semantik Berjenjang Berhasil 100%)
 TASK-171: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-317: Missing status file
 TASK-278: Missing status file
 TASK-165: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-126: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
@@ -91,8 +95,10 @@ TASK-295: Missing status file
 TASK-191: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-287: Status mismatch (task: COMPLETED (sesi L13), status: **COMPLETED** (Selesai Penuh))
 TASK-288: Status mismatch (task: COMPLETED (sesi L14), status: **COMPLETED** (Selesai Penuh))
+TASK-322: Missing status file
 TASK-004: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-147: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-323: Missing status file
 TASK-040: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-289: Status mismatch (task: ACTIVE, status: **COMPLETED** (Selesai Penuh))
 TASK-135: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
@@ -111,15 +117,19 @@ TASK-114: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-175: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-299: Missing status file
 TASK-183: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-314: Missing status file
 TASK-115: Status mismatch (task: COMPLETED (Fase 1-8 selesai; disempurnakan oleh TASK-310), status: IN_PROGRESS)
 TASK-181: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-290: Missing status file
+TASK-327: Missing status file
+TASK-329: Missing status file
 TASK-272: Missing status file
 TASK-301: Missing status file
 TASK-174: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-123: Status mismatch (task: ✅ COMPLETED, status: COMPLETED)
 TASK-169: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-274: Missing status file
+TASK-328: Missing status file
 TASK-232: Status mismatch (task: COMPLETED — 2026-10-19, status: COMPLETED)
 TASK-048: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-300: Missing status file
@@ -128,6 +138,7 @@ TASK-141: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-104: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-119: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-047: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-324: Missing status file
 TASK-033: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-005: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-146: Status mismatch (task: COMPLETED (Opsi A — diimplementasi sebagai Phase 8 TASK-115, 2026-09-29), status: COMPLETED)
@@ -138,6 +149,7 @@ TASK-207: Status mismatch (task: COMPLETED (Fase 1–3 selesai, 2026-10-17), sta
 TASK-222: Status mismatch (task: COMPLETED — Fase 3 apply terverifikasi (2026-10-18), status: COMPLETED)
 TASK-091: Status mismatch (task: COMPLETED ✅ (091-A, 091-B, 091-C, 091-D selesai; 091-E manual oleh user), status: COMPLETED)
 TASK-110: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-326: Missing status file
 TASK-026: Status mismatch (task: ✅ COMPLETED, status: 🟢 **COMPLETED**)
 TASK-167: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-001: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
@@ -157,11 +169,15 @@ TASK-264: Missing status file
 TASK-262: Status mismatch (task: SELESAI — fase 1–3 aktif; `make test-bagian-i` berjalan mode `strict`., status: SELESAI — fase 1–3 aktif; `make test-bagian-i` mode `strict`)
 TASK-309: Missing status file
 TASK-268: Missing status file
+TASK-321: Missing status file
 TASK-285: Status mismatch (task: COMPLETED (sesi L11 / P0.2), status: COMPLETED — Pengayaan Visual Figur & Pengalihan Pembaca Berhasil 100%)
 TASK-210: Status mismatch (task: COMPLETED (2026-10-17), status: **COMPLETED** (diarsipkan ke `tasks/02_completed/`))
+TASK-315: Missing status file
+TASK-320: Missing status file
 TASK-293: Missing status file
 TASK-031: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-168: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-319: Missing status file
 TASK-049: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-045: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-138: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
@@ -173,6 +189,7 @@ TASK-291: Status mismatch (task: COMPLETED, status: ACTIVE (F0 selesai, gate akh
 TASK-275: Missing status file
 TASK-265: Missing status file
 TASK-172: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-325: Missing status file
 TASK-292: Status mismatch (task: COMPLETED, status: ACTIVE (errata aman selesai, 4 entri menunggu keputusan))
 ```
 
@@ -256,6 +273,8 @@ TASK LIST
   TASK-297: kurasi taksonomi formal landingpage
   TASK-298: integrasi elegan matriks redline landingpage
   TASK-302: otomatisasi integrasi sikerja kemendagri
+  TASK-318: perbaikan backup postgresql
+  TASK-330: temuan db ghs kosong
 
 ✅ COMPLETED:
   TASK-001: autonomous scheduler
@@ -443,6 +462,21 @@ TASK LIST
   TASK-311: restrukturisasi dan tata kelola scripts
   TASK-312: konsolidasi dokumentasi dan hierarki tri tier
   TASK-313: implementasi the factory scaffolder dan workspace
+  TASK-314: legacy mcp sse 8000
+  TASK-315: bersihkan symlink systemd dan klaim stale
+  TASK-316: rekonsiliasi port registry
+  TASK-317: fase4 kepemilikan siklus hidup data
+  TASK-319: guard namespace default skills
+  TASK-320: migrasi namespace memory v2
+  TASK-321: konsolidasi indeks dokumen graph memory
+  TASK-322: penjadwalan snapshot sqlite
+  TASK-323: keluarkan data runtime dari index git
+  TASK-324: selaraskan namespace dan default path
+  TASK-325: fase5 matriks kontrak
+  TASK-326: fase5 alur developer satu jalur
+  TASK-327: fase5 gate kualitas
+  TASK-328: fase5 integrasi lintas server
+  TASK-329: a4 3 migrasi namespace domain
 
 ```
 
