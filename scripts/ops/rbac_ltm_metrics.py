@@ -69,6 +69,39 @@ def _librechat_registration() -> str | None:
         return None
 
 
+def _env_file_value(path: Path, key: str) -> str | None:
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith(key + "="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    except OSError:
+        return None
+    return None
+
+
+def _satria_rls() -> str | None:
+    """RLS + FORCE pada tabel satria_* (:5432), dibaca dari DSN layanan."""
+    dsn = os.getenv("SATRIA_MCP_PG_DSN") or _env_file_value(
+        BASE / "config" / "env" / ".env.satria-mcp", "SATRIA_MCP_PG_DSN"
+    )
+    if not dsn:
+        return None
+    try:
+        import psycopg
+
+        with psycopg.connect(dsn, connect_timeout=3) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT count(*), count(*) FILTER (WHERE relforcerowsecurity) "
+                    "FROM pg_class WHERE relname IN "
+                    "('satria_user_profiles','satria_private_correspondence')"
+                )
+                total, forced = cur.fetchone()
+        return f"{forced}/{total}"
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def main() -> int:
     _load_env(ENV_CORE)
     result: dict[str, object] = {
@@ -128,6 +161,7 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         result["db_error"] = type(exc).__name__
     result["M7_5432_hosts"] = _listener(5432)
+    result["M8_satria_rls"] = _satria_rls()
     result["M12_registration"] = _librechat_registration()
     print(json.dumps(result, ensure_ascii=False))
     return 0

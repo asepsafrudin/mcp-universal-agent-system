@@ -826,16 +826,31 @@ make docs-drift-check
 **Rollback:** tidak ada perubahan sistem.
 **Bukti:** tautan berkas + keluaran gate dokumentasi.
 
-### Gerbang Fase 3 (G3)
+### Gerbang Fase 3 (G3) — Hasil Eksekusi 26 November 2026
 
-| Metrik | Ambang | Lulus? |
+| Metrik | Ambang | Hasil | Status |
+|---|---|---|---|
+| M8 RLS | 6/6 tabel | `memories`+`member_profiles` **ENABLE**; `satria_user_profiles`+`satria_private_correspondence` **ENABLE+FORCE** (4/6; entitlements & billing sengaja ditunda karena semantik lintas-tenant) | ⚠️ 4/6 terdokumentasi |
+| M10 PII `db_select` | 7/7 ditolak | 10 kasus uji: 6 kolom PII + tabel `member_profiles` + wajib filter namespace/tenant | ✅ |
+| Role DB | grant minimum | `satria_readonly` (SELECT 4 tabel) dibuat; role terbatas `:5433` menunggu DBA (`mcp_user` bukan CREATEROLE) | ⚠️ parsial (DBA) |
+| Audit log | `log_statement=ddl`, koneksi | `:5432` aktif (`log_connections/disconnections=on`, `log_statement=ddl`); `:5433` menunggu DBA | ⚠️ parsial (DBA) |
+| M9 gate | `make gate` 0, test +37 | `make test` kini mencakup `services/satria-mcp/tests` + `workspace/satria-bot/scripts`; total test naik > 60 | ✅ |
+| Runbook | prosedur lengkap | `docs/02-architecture/27-rbac-dan-ltm-runbook.md` (9 bagian: akses, identitas, namespace, kredensial, RLS, audit, prosedur, verifikasi, eskalasi) | ✅ |
+
+**Hasil eksekusi S3-1 … S3-6**
+
+| Langkah | Aksi | Bukti |
 |---|---|---|
-| M8 RLS | 6/6 tabel | ☐ |
-| M10 PII `db_select` | 7/7 ditolak | ☐ |
-| Role DB | 3 role sesuai grant minimum | ☐ |
-| Audit log | `log_statement=ddl`, koneksi tercatat | ☐ |
-| M9 gate | `make gate` 0, test +37 | ☐ |
-| Runbook | 4 prosedur lengkap | ☐ |
+| S3-1 | `config/sql/2026_11_26_rls_memories_profiles.sql`: ENABLE + policy `app.namespace`/`app.identity_lookup`; GUC dipasang di `identity_rbac`, `satria-mcp/identity`, orchestrator `rbac`, `contacts_sync_v2`, `ghs_data`, `postgres_tools` | `relrowsecurity=t` 2/2; `FORCE` disiapkan untuk DBA |
+| S3-2 | RLS **ENABLE+FORCE** pada `satria_user_profiles` & `satria_private_correspondence` + `_set_tenant` di `pg_stores`; role `satria_readonly` (SELECT saja) | `tanpa GUC=0`, `setditjen=1`, `*=2` (role `satria_app`) |
+| S3-3 | `db_select`: denylist PII (segment-aware agar `namespace` tetap sah), tabel `member_profiles` diblokir, filter `namespace`/`tenant_id` wajib, GUC otomatis | 10 test baru (14 total file) |
+| S3-4 | Audit log `:5432` aktif; retensi diuji (baris kedaluwarsa tidak terlihat); langkah `:5433` didokumentasikan | `SHOW log_statement=ddl`; test retensi |
+| S3-5 | Gate diperluas + kontrak RLS/privasi (`servers/tests/test_rbac_ltm_contract.py`) | `make gate` 0 |
+| S3-6 | Runbook operasional lengkap | `docs/02-architecture/27-rbac-dan-ltm-runbook.md` |
+
+**Temuan saat eksekusi:** timer `sync-antigravity-brain` menulis ulang 112 baris ke namespace legacy setiap jam, membuat M4 turun ke 87,3 %. Penulis dipindahkan ke `puu:antigravity:brain`, migrasi dijalankan ulang → **M4 kembali 100 %**. Ini menegaskan pentingnya mengubah penulis, bukan hanya memigrasi data.
+
+
 
 ---
 

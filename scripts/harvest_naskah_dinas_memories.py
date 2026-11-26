@@ -20,7 +20,7 @@ import logging
 import os
 import pathlib
 import re
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("memory-harvester")
@@ -210,7 +210,7 @@ def query_postgres_memories() -> List[Dict[str, Any]]:
                OR namespace LIKE 'korespondensi%'
                OR namespace LIKE 'shared_legal%'
                OR namespace LIKE 'setditjen_bangda%'
-               OR namespace = 'antigravity_brain'
+               OR namespace = 'puu:antigravity:brain'
             ORDER BY created_at DESC;
             """
         )

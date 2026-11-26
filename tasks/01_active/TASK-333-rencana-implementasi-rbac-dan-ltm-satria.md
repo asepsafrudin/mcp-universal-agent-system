@@ -94,6 +94,21 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 **Deviasi terdokumentasi:** M4 diukur sebagai higiene namespace (bukan visibilitas global tool); tool `ltm_*` tetap least-privilege pada `shared_tech`.
 
+## Progres Fase 3 — 26 November 2026 (S3-1 … S3-6)
+
+| Langkah | Status | Hasil terukur | Bukti |
+|---|---|---|---|
+| S3-1 RLS memori/profil | ⚠️ terpasang, FORCE menunggu DBA | ENABLE 2/2 + policy `app.namespace`/`app.identity_lookup`; GUC dipasang di 6 jalur | `relrowsecurity=t` |
+| S3-2 RLS tenant satria | ✅ | FORCE 2/2; `tanpa GUC=0`, `setditjen=1`, `*=2`; role `satria_readonly` | live |
+| S3-3 `db_select` PII | ✅ | 6 kolom PII + tabel `member_profiles` + filter namespace/tenant wajib | 10 test |
+| S3-4 audit & retensi | ⚠️ parsial | `:5432` log aktif; retensi diuji; `:5433` menunggu DBA | `SHOW` |
+| S3-5 gate & kontrak | ✅ | `make test` mencakup satria-mcp + satria-bot; 6 test kontrak | gate |
+| S3-6 runbook | ✅ | `docs/02-architecture/27-rbac-dan-ltm-runbook.md` | — |
+
+**Temuan:** penulis `sync-antigravity-brain` mengembalikan 112 baris ke namespace legacy tiap jam → dipindah ke `puu:antigravity:brain`; M4 kembali 100 %.
+
+**Sisa yang butuh DBA/OWNER:** `FORCE RLS` + role terbatas di `:5433`, dan audit log `:5433` (langkah SQL tersedia di runbook §5–§6).
+
 ## Acceptance Criteria
 
 - [ ] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat.
@@ -111,8 +126,8 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 - [x] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
 - [x] TASK-333-E: Fase 2a — Resolver namespace, migrasi data, filter isolasi (S2-1…S2-3)
 - [x] TASK-333-F: Fase 2b — Otorisasi namespace, redaksi PII, health (S2-4…S2-7) + gerbang G2
-- [ ] TASK-333-G: Fase 3a — RLS, role DB, denylist PII, audit (S3-1…S3-4)
-- [ ] TASK-333-H: Fase 3b — Gate regresi, 6 kelompok test baru, runbook (S3-5, S3-6) + gerbang G3
+- [ ] TASK-333-G: Fase 3a — RLS, role DB, denylist PII, audit (S3-1…S3-4) — 2 langkah butuh DBA (`:5433` FORCE + log)
+- [x] TASK-333-H: Fase 3b — Gate regresi, test kontrak, runbook (S3-5, S3-6)
 
 ## Dependensi
 
@@ -149,3 +164,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | Fase 1 selesai: S1-6 CORS allowlist, S1-8 rate-limit+dedup webhook (5 test), S1-12 chatMenu+tier; G1 11/11 lulus |
 | 2026-11-26 | ACTIVE | Cline | Fase 2 selesai: namespace kanonik (57→20), migrasi 134 baris legacy + karantina, isolasi eksak, authz+principal, hash JID 5.901 baris, health jujur; G2 7/7 |
 | 2026-11-26 | ACTIVE | Cline | Koreksi: jalur WhatsApp memakai MAF di `:8001`; `/health` memisahkan `maf_runtime` dari `legacy_mcp_init`; `POST /api/v1/chat/sync` diverifikasi 200 (5,4 s) |
+| 2026-11-26 | ACTIVE | Cline | Fase 3: RLS `:5433` ENABLE (FORCE menunggu DBA), RLS+FORCE tenant `:5432` terbukti (0/1/2), `db_select` PII ditutup, audit `:5432` aktif, gate diperluas, runbook; M4 100% |

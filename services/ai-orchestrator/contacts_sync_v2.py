@@ -228,6 +228,8 @@ def upsert_to_db(contacts: dict, dry_run: bool = False) -> dict:
         conn = psycopg2.connect(**DB_DSN)
         with conn:
             with conn.cursor() as cur:
+                # S3-1: sinkronisasi kontak adalah jalur identitas yang sah.
+                cur.execute("SET app.identity_lookup = 'on'")
                 for jid, info in contacts.items():
                     try:
                         cur.execute(

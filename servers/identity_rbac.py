@@ -165,6 +165,8 @@ def _query_profile_from_pg(
         )
         with conn:
             with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                # S3-1: RLS member_profiles hanya terbuka untuk jalur lookup identitas.
+                cur.execute("SELECT set_config('app.identity_lookup', 'on', true)")
                 cur.execute(sql, tuple(params))
                 row = cur.fetchone()
                 return dict(row) if row else None

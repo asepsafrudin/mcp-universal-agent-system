@@ -52,7 +52,42 @@ CREATE TABLE IF NOT EXISTS satria_private_correspondence (
 
 CREATE INDEX IF NOT EXISTS idx_satria_corr_owner
     ON satria_private_correspondence (tenant_id, user_id, status);
+
+-- S3-2: isolasi tenant ditegakkan di level database.
+ALTER TABLE satria_user_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE satria_user_profiles FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS satria_profiles_tenant ON satria_user_profiles;
+CREATE POLICY satria_profiles_tenant ON satria_user_profiles
+    USING (
+        current_setting('app.tenant_id', true) = '*'
+        OR tenant_id = current_setting('app.tenant_id', true)
+    )
+    WITH CHECK (
+        current_setting('app.tenant_id', true) = '*'
+        OR tenant_id = current_setting('app.tenant_id', true)
+    );
+
+ALTER TABLE satria_private_correspondence ENABLE ROW LEVEL SECURITY;
+ALTER TABLE satria_private_correspondence FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS satria_corr_tenant ON satria_private_correspondence;
+CREATE POLICY satria_corr_tenant ON satria_private_correspondence
+    USING (
+        current_setting('app.tenant_id', true) = '*'
+        OR tenant_id = current_setting('app.tenant_id', true)
+    )
+    WITH CHECK (
+        current_setting('app.tenant_id', true) = '*'
+        OR tenant_id = current_setting('app.tenant_id', true)
+    );
 """
+
+
+async def _set_tenant(cur, tenant_id: str | None) -> None:
+    """Set GUC transaksi untuk RLS tenant (S3-2); '*' = audit lintas-tenant."""
+    await cur.execute(
+        "SELECT set_config('app.tenant_id', %s, true)",
+        ("*" if tenant_id is None else tenant_id,),
+    )
 
 
 async def ensure_retail_schema(dsn: str) -> None:
@@ -72,6 +107,7 @@ class PostgresProfileStore:
     async def get(self, tenant_id: str, user_id: str) -> RecursiveUserProfile:
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_tenant(cur, tenant_id)
                 await cur.execute(
                     """
                     SELECT tenant_id, user_id, profession_segment, jurisdiction_level,
@@ -118,6 +154,7 @@ class PostgresProfileStore:
 
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_tenant(cur, tenant_id)
                 await cur.execute(
                     """
                     INSERT INTO satria_user_profiles (
@@ -154,6 +191,7 @@ class PostgresProfileStore:
     async def reset(self, tenant_id: str, user_id: str) -> RecursiveUserProfile:
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_tenant(cur, tenant_id)
                 await cur.execute(
                     "DELETE FROM satria_user_profiles WHERE tenant_id = %s AND user_id = %s",
                     (tenant_id, user_id),
@@ -192,6 +230,7 @@ class PostgresCorrespondenceStore:
         )
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_tenant(cur, tenant_id)
                 await cur.execute(
                     """
                     INSERT INTO satria_private_correspondence (
@@ -244,6 +283,7 @@ class PostgresCorrespondenceStore:
 
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_tenant(cur, tenant_id)
                 await cur.execute("\n".join(sql), tuple(params))
                 rows = await cur.fetchall()
 
@@ -298,6 +338,7 @@ class PostgresCorrespondenceStore:
 
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_tenant(cur, tenant_id)
                 await cur.execute("\n".join(sql), tuple(params))
                 rows = await cur.fetchall()
 
@@ -327,6 +368,7 @@ class PostgresCorrespondenceStore:
     ) -> CorrespondenceRecord | None:
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_tenant(cur, tenant_id)
                 await cur.execute(
                     """
                     UPDATE satria_private_correspondence

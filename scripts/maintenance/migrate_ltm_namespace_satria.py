@@ -48,6 +48,8 @@ SMART_ALIASES: dict[str, str] = {
     "whatsapp-bot-ai": "puu:satria:memory",
     "whatsapp_agent": "puu:satria:memory",
     "whatsapp_bot": "puu:satria:memory",
+    "antigravity_brain": "puu:antigravity:brain",
+    "antigravity": "puu:antigravity:brain",
 }
 REPORT_DIR = BASE / "storage" / "reports" / "rbac-ltm"
 BACKUP_DIR = BASE / "storage" / "backups" / "rbac-ltm"

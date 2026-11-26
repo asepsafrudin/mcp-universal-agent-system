@@ -43,6 +43,8 @@ def load_from_postgres():
         )
         with conn:
             with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                # S3-1: RLS member_profiles hanya untuk jalur lookup identitas.
+                cur.execute("SELECT set_config('app.identity_lookup', 'on', true)")
                 cur.execute("SELECT whatsapp_id, segment FROM public.member_profiles WHERE segment IS NOT NULL")
                 return {row["whatsapp_id"]: row["segment"] for row in cur.fetchall()}
         conn.close()

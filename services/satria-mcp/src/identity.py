@@ -68,6 +68,8 @@ def resolve_identity_by_email(email: Optional[str]) -> Optional[IdentityProfile]
         try:
             with psycopg.connect(**kwargs) as conn:
                 with conn.cursor() as cur:
+                    # S3-1: buka policy RLS khusus lookup identitas.
+                    cur.execute("SELECT set_config('app.identity_lookup', 'on', true)")
                     cur.execute(
                         "SELECT canonical_user_id, email, name, segment, unit_code, "
                         "functional_role, tier FROM public.member_profiles "

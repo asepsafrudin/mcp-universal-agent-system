@@ -59,8 +59,12 @@ setup:
 
 # Run unit tests (shared infra + all modular server suites)
 test:
-	@echo "Running unit tests..."
+	@echo "Running unit tests (hub)..."
 	$(PYTHON) -m pytest shared/tests/ servers/ -q
+	@echo "Running unit tests (satria-mcp)..."
+	$(PYTHON) -m pytest services/satria-mcp/tests -q
+	@echo "Running unit tests (satria-bot scripts)..."
+	$(PYTHON) -m pytest workspace/satria-bot/scripts/test_*.py -q
 
 # Gate Bagian I (TASK-262 fase 3): strict = FAIL memblokir + WARN baru di luar baseline memblokir.
 test-bagian-i:

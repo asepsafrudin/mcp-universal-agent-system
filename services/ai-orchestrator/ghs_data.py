@@ -409,6 +409,8 @@ def sync_ghs_profiles_to_rbac(dry_run: bool = False) -> str:
         import psycopg
         with psycopg.connect(dsn) as conn:
             with conn.cursor() as cur:
+                # S3-1: sinkronisasi profil GHS adalah jalur identitas yang sah.
+                cur.execute("SET app.identity_lookup = 'on'")
                 for it in items:
                     wa_id = str(it["whatsapp_id"])
                     meta_patch = json.dumps({"block": it["block"], "ghs_roles": it["roles"]})

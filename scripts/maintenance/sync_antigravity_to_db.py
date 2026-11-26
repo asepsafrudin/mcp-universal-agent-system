@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Sync Antigravity Knowledge → LTM (PostgreSQL `memories` table, namespace `antigravity`).
+Sync Antigravity Knowledge → LTM (PostgreSQL `memories` table, namespace `puu:antigravity:brain`).
 
 Membaca knowledge topic dari filesystem Antigravity:
     ~/.gemini/antigravity/knowledge/<topic>/
@@ -9,7 +9,7 @@ Membaca knowledge topic dari filesystem Antigravity:
         └── artifacts/
             └── experience_report.md  → konten utama (disimpan sebagai `content`)
 
-Lalu melakukan UPSERT ke tabel `memories` dengan namespace `antigravity`,
+Lalu melakukan UPSERT ke tabel `memories` dengan namespace `puu:antigravity:brain`,
 sehingga knowledge Antigravity tersedia untuk dibaca oleh Cline (dan agent lain)
 via MCP `memory_search` / `memory_list`.
 
@@ -46,7 +46,7 @@ from psycopg2.extras import Json
 # Config
 # ─────────────────────────────────────────────────────────────────────────────
 DEFAULT_KNOWLEDGE_DIR = os.path.expanduser("~/.gemini/antigravity/knowledge")
-NAMESPACE = "antigravity"
+NAMESPACE = "puu:antigravity:brain"
 SOURCE_TAG = "antigravity"
 LOG_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Sync Antigravity Brain → LTM (PostgreSQL `memories` table, namespace `antigravity_brain`).
+Sync Antigravity Brain → LTM (PostgreSQL `memories` table, namespace `puu:antigravity:brain`).
 
 Membaca folder percakapan dari Antigravity IDE:
     ~/.gemini/antigravity-ide/brain/<conversation_id>/
@@ -11,7 +11,7 @@ Membaca folder percakapan dari Antigravity IDE:
             ├── logs/transcript.jsonl  → transcript percakapan (untuk ekstrak keputusan)
             └── tasks/task-*.log       → log eksekusi perintah
 
-Lalu melakukan UPSERT ke tabel `memories` dengan namespace `antigravity_brain`,
+Lalu melakukan UPSERT ke tabel `memories` dengan namespace `puu:antigravity:brain`,
 sehingga riwayat percakapan Antigravity tersedia untuk dibaca oleh Cline (dan agent lain)
 via MCP `memory_search` / `memory_list`.
 
@@ -50,7 +50,7 @@ from psycopg2.extras import Json
 # Config
 # ─────────────────────────────────────────────────────────────────────────────
 DEFAULT_BRAIN_DIR = os.path.expanduser("~/.gemini/antigravity-ide/brain")
-NAMESPACE = "antigravity_brain"
+NAMESPACE = "puu:antigravity:brain"
 SOURCE_TAG = "antigravity_brain"
 LOG_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
