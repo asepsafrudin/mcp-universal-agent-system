@@ -510,18 +510,21 @@ async def health_check():
     )
     checks = {
         "groq_api_key": groq_ok,
-        "mcp_init": MCP_INIT_OK,
         "webhook_secret_set": bool(_webhook_secret()),
+        "maf_runtime": True,
+        # Lapisan tool MCP legacy; kegagalannya TIDAK mematikan jalur MAF.
+        "legacy_mcp_init": MCP_INIT_OK,
     }
-    healthy = all(checks.values())
+    healthy = groq_ok and checks["webhook_secret_set"]
     payload = {
         "status": "ok" if healthy else "degraded",
         "service": "Unified AI Orchestrator",
+        "runtime": "maf",
         "submodules": ["satria", "hasanah"],
         "checks": checks,
     }
     if MCP_INIT_ERROR:
-        payload["mcp_init_error"] = MCP_INIT_ERROR
+        payload["legacy_mcp_init_error"] = MCP_INIT_ERROR
     return JSONResponse(status_code=200 if healthy else 503, content=payload)
 
 

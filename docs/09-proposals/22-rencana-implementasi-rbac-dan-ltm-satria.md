@@ -696,6 +696,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8004/health        # 2
 | S2-6 | Migrasi `migration_061_scope_privacy.sql` + trigger HMAC/masking + `set_wa_scope_salt.py`; log gateway memakai `sha256:<8>` | 5.901/5.901 ter-hash; 0 tanpa hash |
 | S2-7 | `/health` melaporkan `ltm_transport`, `ltm_namespace`, `ltm_active`, `ltm_degraded` | health live |
 
+> **Koreksi catatan arsitektur (26 Nov 2026):** jalur WhatsApp **sudah bermigrasi ke Microsoft Agent Framework (MAF)** di `:8001` (`services/ai-orchestrator/main.py`, `process_ai_task` → MAF submodules). `/health` kini memisahkan `maf_runtime: true` dari `legacy_mcp_init` (lapisan tool MCP lama). Kegagalan `legacy_mcp_init` (mis. `core.bootstrap` tidak ada) **tidak** memutus chat — diverifikasi `POST /api/v1/chat/sync` → `200` `{"message":"SIAP"}` dalam 5,4 s. Pemulihan submodule `core` hanya diperlukan bila fitur tool MCP legacy hendak dipakai kembali.
+
 
 
 ---

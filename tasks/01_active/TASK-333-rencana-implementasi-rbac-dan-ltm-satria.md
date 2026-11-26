@@ -148,3 +148,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | S1-4/S1-5/S1-7/S1-9/S1-10/S1-11 selesai: identitas dari `member_profiles`, gateway WA 5 endpoint ber-auth, admin hanya SUPERADMIN, entitlement & tenant fail-closed; 26 test satria-mcp hijau |
 | 2026-11-26 | ACTIVE | Cline | Fase 1 selesai: S1-6 CORS allowlist, S1-8 rate-limit+dedup webhook (5 test), S1-12 chatMenu+tier; G1 11/11 lulus |
 | 2026-11-26 | ACTIVE | Cline | Fase 2 selesai: namespace kanonik (57→20), migrasi 134 baris legacy + karantina, isolasi eksak, authz+principal, hash JID 5.901 baris, health jujur; G2 7/7 |
+| 2026-11-26 | ACTIVE | Cline | Koreksi: jalur WhatsApp memakai MAF di `:8001`; `/health` memisahkan `maf_runtime` dari `legacy_mcp_init`; `POST /api/v1/chat/sync` diverifikasi 200 (5,4 s) |

@@ -152,6 +152,9 @@ async def recall_context_hook(
         context = await recall_context_hook("Apa isi Pasal 5 UU 23/2014?", "regulasi")
         # Returns: "## Konteks Memori Agen [puu:regulasi:pencari]\n### Episodic\n- [0.85] ..."
     """
+    if not user_message or not user_message.strip():
+        # Kueri kosong tidak perlu memanggil LTM (hemat biaya & sesuai kontrak hook).
+        return ""
     try:
         agent_name = _resolve_agent(tool_domain)
         client = _get_client()
