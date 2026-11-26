@@ -1,7 +1,7 @@
 # TASK-335: RLS `satria_user_entitlements` & `satria_billing_orders` (:5432)
 
 **Dibuat:** 2026-11-26
-**Status:** ACTIVE (rencana — menunggu persetujuan implementasi)
+**Status:** ACTIVE — tahap 1 (kode + test) **selesai**; tahap 2 (policy/FORCE) menunggu DBA
 **Priority:** HIGH
 **Assignee:** Cline (kode & verifikasi) + DBA (policy/ FORCE di klaster `:5432`)
 **Terkait:** TASK-333 (G3 4/6), `services/satria-mcp/src/entitlement_store.py`, `workspace/satria-billing/src/ledger.py`
@@ -24,13 +24,17 @@ Keduanya berisi data sensitif (tier berbayar, kuota, nominal, `snap_token`, `mid
 
 ## 2. Rencana (dua tahap, tidak boleh langsung FORCE)
 
-### Tahap 1 — kode men-set GUC (agen, tanpa risiko)
+### Tahap 1 — kode men-set GUC (agen, tanpa risiko) — ✅ SELESAI 26 Nov 2026
 
-1. `entitlement_store.py`: sebelum `SELECT`/`UPDATE`, jalankan
-   `SELECT set_config('app.user_email', %s, true)` di transaksi yang sama.
-2. `workspace/satria-billing/src/ledger.py`: jalankan `SELECT set_config('app.identity_lookup','on',true)`
-   (scope layanan billing; operasi sah lintas-email untuk pembuatan order).
-3. Test baru: `services/satria-mcp/tests` — GUC terkirim sebelum query; tier efektif tetap benar.
+1. ✅ `entitlement_store.py`: `_set_entitlement_context()` menjalankan
+   `SELECT set_config('app.user_email', %s, true)` sebelum `SELECT`/`UPDATE`.
+2. ✅ `workspace/satria-billing/src/ledger.py`: `_set_billing_rls_context()` menjalankan
+   `SELECT set_config('app.identity_lookup','on',true)` di `create_order`, `get_order`,
+   `claim_paid_order`, `mark_order_status`.
+3. ✅ Test kontrak: `services/satria-mcp/tests/test_rls_guc_contract.py` — **6 test**
+   (GUC selalu query pertama; tabel yang benar pada query kedua). Suite satria-mcp: **32 passed**.
+4. ✅ Berkas SQL DBA: `config/sql/2026_11_26_rls_satria_entitlements_billing.sql` (idempoten,
+   `FORCE` masih dikomentari).
 
 ### Tahap 2 — policy + FORCE (DBA)
 
@@ -77,3 +81,4 @@ ALTER TABLE public.satria_billing_orders FORCE ROW LEVEL SECURITY;
 | Tanggal | Status | Oleh | Catatan |
 |---|---|---|---|
 | 2026-11-26 | ACTIVE | Cline | Temuan 2/4 tabel tanpa RLS; rencana disusun, menunggu persetujuan implementasi tahap 1 |
+| 2026-11-26 | ACTIVE | Cline | **Tahap 1 selesai**: GUC `app.user_email` (entitlement) + `app.identity_lookup` (billing) dipasang di 6 titik akses; 6 test kontrak baru (suite satria-mcp 32 passed); SQL DBA siap. Tahap 2 menunggu eksekusi DBA |

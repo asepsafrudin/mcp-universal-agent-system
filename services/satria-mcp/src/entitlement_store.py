@@ -9,6 +9,14 @@ from pydantic import BaseModel
 
 from rbac import TIER_RANK, RoleTier, UserContext
 
+# TASK-335: policy RLS satria_user_entitlements membaca GUC ini per transaksi.
+_RLS_USER_EMAIL_SQL = "SELECT set_config('app.user_email', %s, true)"
+
+
+async def _set_entitlement_context(cur, email: str) -> None:
+    """Siapkan konteks RLS per-user sebelum menyentuh satria_user_entitlements."""
+    await cur.execute(_RLS_USER_EMAIL_SQL, (email,))
+
 
 class UserEntitlement(BaseModel):
     """Status paket aktif dan sisa kuota berbayar milik satu pengguna."""
@@ -101,6 +109,7 @@ class PostgresEntitlementStore:
             return None
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_entitlement_context(cur, clean)
                 await cur.execute(
                     """
                     SELECT email, active_tier, ocr_pages_remaining, heavy_ops_remaining
@@ -143,6 +152,7 @@ class PostgresEntitlementStore:
         )
         async with await psycopg.AsyncConnection.connect(self._dsn) as conn:
             async with conn.cursor() as cur:
+                await _set_entitlement_context(cur, clean)
                 await cur.execute(query, (cost, clean, cost))
                 row = await cur.fetchone()
             await conn.commit()
