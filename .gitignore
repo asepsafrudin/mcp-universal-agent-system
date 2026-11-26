@@ -22,6 +22,9 @@ workspace/evaluasi-uu23-2014/storage/reports/*
 !workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl
 workspace/evaluasi-uu23-2014/review/out/
 !workspace/satria-bot/
+!workspace/satria-billing/
+workspace/satria-billing/.pytest_cache/
+workspace/satria-billing/**/__pycache__/
 !workspace/sikerja_kemendagri/
 workspace/sikerja_kemendagri/data/
 workspace/sikerja_kemendagri/*_state.json
@@ -130,6 +133,8 @@ Bangda_PUU
 # Workspace Secrets, Credentials and Caches
 credentials/
 .env.*
+# Templat aman (tanpa nilai rahasia) tetap dilacak
+!workspace/satria-billing/.env.example
 # Backup and temporary files
 *.bak
 *.backup*
