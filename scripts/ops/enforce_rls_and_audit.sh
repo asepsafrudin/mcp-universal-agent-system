@@ -41,6 +41,13 @@ psql_super() {
   sudo -u postgres psql -p "$PORT" -d "$1" "${@:2}"
 }
 
+psql_super_file() {
+  # Berkas dibaca oleh shell pemanggil (aseps), bukan oleh user postgres:
+  # /home/aseps bermode 750 sehingga `psql -f` sebagai postgres akan "Permission denied".
+  local db="$1" file="$2"
+  sudo -u postgres psql -p "$PORT" -d "$db" -v ON_ERROR_STOP=1 < "$file"
+}
+
 backup_table() {
   local table="$1" out
   mkdir -p "$BACKUP_DIR"
@@ -71,7 +78,7 @@ check_api() {
 case "$STAGE" in
   profiles)
     backup_table "member_profiles"
-    psql_super "$DB" -v ON_ERROR_STOP=1 -f "$SQL_POLICY"
+    psql_super_file "$DB" "$SQL_POLICY"
     psql_super "$DB" -c "ALTER TABLE public.member_profiles FORCE ROW LEVEL SECURITY;"
     verify_flags
     check_api

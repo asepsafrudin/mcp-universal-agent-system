@@ -112,8 +112,10 @@ PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -h 127.0.0.1 -p 5433 -U mcp_user -d mcp_
   -t public.member_profiles -Fc -f "storage/backups/rbac-ltm/pre_force_profiles_$(date +%Y%m%dT%H%M%S).dump"
 
 # 2) terapkan policy + FORCE (butuh superuser kluster sistem)
+#    Catatan: SQL dialirkan lewat stdin karena /home/aseps bermode 750 —
+#    user postgres tidak dapat membaca berkas langsung (psql -f => Permission denied).
 sudo -u postgres psql -p 5433 -d mcp_knowledge -v ON_ERROR_STOP=1 \
-  -f /home/aseps/MCP/config/sql/2026_11_26_rls_memories_profiles.sql
+  < /home/aseps/MCP/config/sql/2026_11_26_rls_memories_profiles.sql
 sudo -u postgres psql -p 5433 -d mcp_knowledge \
   -c "ALTER TABLE public.member_profiles FORCE ROW LEVEL SECURITY;"
 
