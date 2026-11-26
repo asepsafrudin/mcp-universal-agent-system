@@ -98,23 +98,23 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 | Langkah | Status | Hasil terukur | Bukti |
 |---|---|---|---|
-| S3-1 RLS memori/profil | ⚠️ terpasang, FORCE menunggu DBA | ENABLE 2/2 + policy `app.namespace`/`app.identity_lookup`; GUC dipasang di 6 jalur | `relrowsecurity=t` |
-| S3-2 RLS tenant satria | ✅ | FORCE 2/2; `tanpa GUC=0`, `setditjen=1`, `*=2`; role `satria_readonly` | live |
-| S3-3 `db_select` PII | ✅ | 6 kolom PII + tabel `member_profiles` + filter namespace/tenant wajib | 10 test |
-| S3-4 audit & retensi | ⚠️ parsial | `:5432` log aktif; retensi diuji; `:5433` menunggu DBA | `SHOW` |
+| S3-1 RLS memori/profil | ✅ | `public.memories` + `member_profiles` **FORCE 2/2**; tanpa GUC = 0 baris, dengan GUC = 801 baris/21 ns; GUC di 8 jalur + 6 tambahan | live + `make gate` |
+| S3-2 RLS tenant satria | ⚠️ 2/4 | `satria_user_profiles` & `satria_private_correspondence` FORCE; `satria_user_entitlements`/`satria_billing_orders` belum → **TASK-335** | live |
+| S3-3 `db_select` PII | ✅ | 6 kolom PII + tabel `member_profiles` + filter namespace/tenant wajib + allowlist namespace | 11 test |
+| S3-4 audit & retensi | ✅ | `:5432` + `:5433` aktif (`on/on/ddl`, SIGHUP 09:29); bukti `connection authorized` + DDL probe di log | `S3-audit-5433.txt` |
 | S3-5 gate & kontrak | ✅ | `make test` mencakup satria-mcp + satria-bot; 6 test kontrak | gate |
 | S3-6 runbook | ✅ | `docs/02-architecture/27-rbac-dan-ltm-runbook.md` | — |
 
 **Temuan:** penulis `sync-antigravity-brain` mengembalikan 112 baris ke namespace legacy tiap jam → dipindah ke `puu:antigravity:brain`; M4 kembali 100 %.
 
-**Sisa yang butuh DBA/OWNER:** `FORCE RLS` + role terbatas di `:5433`, dan audit log `:5433` (langkah SQL tersedia di runbook §5–§6).
+**Sisa yang butuh DBA/OWNER:** role DB terbatas (`memory_ro`, `satria_bot`), RLS 2 tabel satria (**TASK-335**), dan isolasi `whatsapp_bot.memories` (**TASK-334**).
 
 ## Acceptance Criteria
 
 - [ ] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat.
 - [x] Gerbang G1 lulus: ULA fail-closed 6/6 kasus, capability per tool, `PUBLIC_RETAIL` 403 pada 3 alat office internal, spoof identitas 403, 0 endpoint gateway tanpa auth, 0 CORS wildcard, admin hanya `SUPERADMIN`, tanpa email = FREE, tanpa tenant = 400.
 - [x] Gerbang G2 lulus: 0 kebocoran pada 6 skenario isolasi, 1 konvensi namespace (`puu:satria:memory`), 0 baris `default`/`bot:satria:memory`, cakupan tool ≥ 95 %, otorisasi namespace 4/4, 0 JID mentah pada log baru, health LTM jujur.
-- [ ] Gerbang G3 lulus: RLS 6/6 tabel sensitif, 7/7 kolom PII ditolak `db_select`, 3 role DB dengan grant minimum, audit log aktif, `make gate` exit 0 dengan pertambahan ≥ 37 test, runbook tersedia.
+- [ ] Gerbang G3 lulus: RLS 6/6 tabel sensitif (**kini 4/6** — `satria_user_entitlements`/`satria_billing_orders` → TASK-335), 7/7 kolom PII ditolak `db_select`, 3 role DB dengan grant minimum (`satria_readonly` ✅; `memory_ro`/`satria_bot` menunggu DBA), audit log aktif (`:5432` + `:5433` ✅), `make gate` exit 0 dengan pertambahan ≥ 37 test, runbook tersedia.
 - [ ] `make tasks-check` dan `make gate` exit 0; `git status -sb` bersih; commit atomik per langkah.
 - [ ] Tidak ada `sudo` dari agen; tidak ada penghapusan data tanpa backup terverifikasi.
 
@@ -126,7 +126,7 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 - [x] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
 - [x] TASK-333-E: Fase 2a — Resolver namespace, migrasi data, filter isolasi (S2-1…S2-3)
 - [x] TASK-333-F: Fase 2b — Otorisasi namespace, redaksi PII, health (S2-4…S2-7) + gerbang G2
-- [ ] TASK-333-G: Fase 3a — RLS, role DB, denylist PII, audit (S3-1…S3-4) — 2 langkah butuh DBA (`:5433` FORCE + log)
+- [ ] TASK-333-G: Fase 3a — RLS, role DB, denylist PII, audit (S3-1…S3-4) — RLS+audit selesai; sisa role DB (DBA) + 2 tabel satria (TASK-335)
 - [x] TASK-333-H: Fase 3b — Gate regresi, test kontrak, runbook (S3-5, S3-6)
 
 ## Dependensi
@@ -169,3 +169,5 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | OWNER | **Tahap 1a selesai**: `member_profiles` `relforcerowsecurity=t` (backup `storage/backups/rbac-ltm/pre_force_member_profiles_20261126T092341.dump`); `/mcp/tools` identitas owner tetap HTTP 200 |
 | 2026-11-26 | ACTIVE | Cline | Temuan verifikasi: `whatsapp_bot.memories` (5.905 baris/14 MB) RLS **off** di luar schema `public`; tidak di-FORCE agar bot `:3001` tidak putus → **TASK-334**; metrik `M8_whatsapp_bot_rls=off` ditambahkan + verifikasi skrip kini schema-qualified |
 | 2026-11-26 | ACTIVE | OWNER+Cline | **Audit `:5433` aktif & terbukti**: SIGHUP 09:29 mencatat `log_connections/disconnections=on`, `log_statement=ddl`; `connection authorized` dan DDL probe ter-log. Bukti: `storage/reports/rbac-ltm/S3-audit-5433.txt`. Tahap 1b (`memories`) menunggu jendela 24 jam |
+| 2026-11-26 | ACTIVE | OWNER+Cline | **Tahap 1b selesai**: `public.memories` FORCE (`t\|t`); tanpa GUC = 0 baris, dengan bypass = **801 baris/21 ns** (data utuh); probe INSERT+ROLLBACK sukses; 24 test memori lulus; antigravity dry-run membaca 112 baris |
+| 2026-11-26 | ACTIVE | Cline | Metrik pasca-FORCE dipulihkan: `app.namespace_all='on'` di `rbac_ltm_metrics.py` + `migrate_ltm_namespace_satria.py` (sebelumnya 0 baris → M4 0 %); hasil M2=21, M4=100 %. Temuan `satria_user_entitlements`/`satria_billing_orders` RLS off → **TASK-335** |

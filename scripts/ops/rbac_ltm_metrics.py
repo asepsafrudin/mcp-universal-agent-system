@@ -80,7 +80,7 @@ def _env_file_value(path: Path, key: str) -> str | None:
 
 
 def _satria_rls() -> str | None:
-    """RLS + FORCE pada tabel satria_* (:5432), dibaca dari DSN layanan."""
+    """RLS + FORCE pada tabel sensitif satria_* (:5432), dibaca dari DSN layanan."""
     dsn = os.getenv("SATRIA_MCP_PG_DSN") or _env_file_value(
         BASE / "config" / "env" / ".env.satria-mcp", "SATRIA_MCP_PG_DSN"
     )
@@ -94,7 +94,8 @@ def _satria_rls() -> str | None:
                 cur.execute(
                     "SELECT count(*), count(*) FILTER (WHERE relforcerowsecurity) "
                     "FROM pg_class WHERE relname IN "
-                    "('satria_user_profiles','satria_private_correspondence')"
+                    "('satria_user_profiles','satria_private_correspondence',"
+                    "'satria_user_entitlements','satria_billing_orders')"
                 )
                 total, forced = cur.fetchone()
         return f"{forced}/{total}"
@@ -109,6 +110,10 @@ def main() -> int:
     }
     try:
         conn = _pg()
+        # FORCE RLS aktif: agregat lintas-namespace butuh bypass audit eksplisit
+        # (tanpa ini semua hitungan = 0 dan laporan menyesatkan).
+        with conn.cursor() as cur:
+            cur.execute("SELECT set_config('app.namespace_all', 'on', false)")
         with conn.cursor() as cur:
             cur.execute("SELECT count(*), count(DISTINCT namespace) FROM public.memories")
             total, distinct = cur.fetchone()

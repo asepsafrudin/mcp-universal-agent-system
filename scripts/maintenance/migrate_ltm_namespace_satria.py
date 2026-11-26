@@ -92,7 +92,7 @@ def _sqlite_counts(conn: sqlite3.Connection) -> Counter[str]:
 def _pg_connect():
     import psycopg2
 
-    return psycopg2.connect(
+    conn = psycopg2.connect(
         dbname=os.getenv("PG_DB", "mcp_knowledge"),
         user=os.getenv("PG_USER", "mcp_user"),
         password=os.getenv("POSTGRES_PASSWORD", ""),
@@ -100,6 +100,12 @@ def _pg_connect():
         port=os.getenv("PG_PORT", "5433"),
         connect_timeout=5,
     )
+    # Migrasi ini memang lintas-namespace; setelah FORCE RLS (TASK-333 S3-1)
+    # koneksi tanpa bypass akan melihat 0 baris dan migrasi diam-diam no-op.
+    with conn.cursor() as cur:
+        cur.execute("SELECT set_config('app.namespace_all', 'on', false)")
+    conn.commit()
+    return conn
 
 
 def _pg_counts() -> Counter[str]:

@@ -8,7 +8,7 @@
 -- PENTING: `ENABLE` saja belum menegakkan apa pun bagi pemilik tabel (mcp_user).
 -- Untuk menegakkan, DBA menjalankan bagian "ENFORCEMENT" di bawah **setelah**
 -- memastikan seluruh jalur aplikasi men-set GUC (lihat runbook
--- docs/02-architecture/26-rbac-dan-ltm-runbook.md).
+-- docs/02-architecture/27-rbac-dan-ltm-runbook.md).
 --
 -- Idempoten: aman dijalankan berulang.
 -- =============================================================================

@@ -89,13 +89,14 @@ Jangan pernah menulis nilai ke repo/log; semua berkas env mode `600` dan di-*ign
 
 | Klaster | Tabel | Status | Keterangan |
 |---|---|---|---|
-| `:5433` mcp_knowledge | `public.memories` | ENABLE, belum FORCE | owner `mcp_user` masih melewati policy |
-| `:5433` | `public.member_profiles` | ENABLE, belum FORCE | lookup identitas men-set `app.identity_lookup` |
+| `:5433` mcp_knowledge | `public.memories` | **ENABLE + FORCE** (26 Nov 2026 09:34) | tanpa GUC = 0 baris; 801 baris utuh; `app.namespace_all='on'` untuk audit |
+| `:5433` | `public.member_profiles` | **ENABLE + FORCE** (26 Nov 2026 09:21) | lookup identitas men-set `app.identity_lookup` |
 | `:5432` satria_retail | `satria_user_profiles` | **ENABLE + FORCE** | policy `app.tenant_id` |
 | `:5432` | `satria_private_correspondence` | **ENABLE + FORCE** | policy `app.tenant_id` |
-| `:5432` | `satria_user_entitlements`, `satria_billing_orders` | belum RLS | semantik lintas-tenant (billing) — ditunda |
+| `:5432` | `satria_user_entitlements`, `satria_billing_orders` | **belum RLS** → TASK-335 | 4 baris/tabel; `entitlement_store` & `satria-billing/ledger` belum set GUC |
 
-GUC yang dipakai: `app.namespace` (memori), `app.namespace_all` (audit), `app.identity_lookup`, `app.tenant_id` (`*` = admin).
+GUC yang dipakai: `app.namespace` (memori), `app.namespace_all` (audit/migrasi), `app.identity_lookup`, `app.tenant_id` (`*` = admin).
+Metrik & migrasi lintas-namespace **wajib** `set_config('app.namespace_all','on')`; tanpa itu hasilnya 0 dan menyesatkan.
 
 **Prasyarat aplikasi (sudah dipasang 26 Nov 2026).** Semua jalur produksi men-set GUC:
 `servers/identity_rbac.py`, `services/satria-mcp/src/identity.py`, `services/ai-orchestrator/{rbac,contacts_sync_v2,ghs_data,sync_contacts}.py`,
@@ -247,7 +248,7 @@ curl -s http://127.0.0.1:8105/health | python3 -m json.tool   # ltm_*
 curl -s http://127.0.0.1:8001/health | python3 -m json.tool   # runtime=maf
 ```
 
-Ambang: M3=0, M4≥95 %, M11=0, `M8_rls 2/2`, `M8_satria_rls 2/2`, `make gate` exit 0.
+Ambang: M3=0, M4≥95 %, M11=0, `M8_rls 2/2`, `M8_satria_rls 4/4` (kini **2/4** → TASK-335), `make gate` exit 0.
 `M8_whatsapp_bot_rls=off` masih **diketahui dan diterima** sampai TASK-334 selesai; setelahnya wajib `on`.
 
 ---
