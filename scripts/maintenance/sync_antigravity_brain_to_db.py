@@ -508,6 +508,8 @@ def main():
 
     try:
         with conn.cursor() as cur:
+            # S3-1: RLS memori — namespace sesi untuk upsert/hapus.
+            cur.execute("SET app.namespace = %s", (NAMESPACE,))
             active_keys = set()
             for conversation in conversations:
                 active_keys.add(conversation["key"])

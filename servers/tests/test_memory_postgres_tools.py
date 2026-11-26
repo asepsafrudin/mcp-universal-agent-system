@@ -116,7 +116,7 @@ def test_db_select_menolak_kolom_pii(monkeypatch, column):
     _patch_columns(monkeypatch, [(column, "text", "YES")])
 
     with pytest.raises(ValueError, match="restricted"):
-        postgres_tools._select_rows("memories", [column], {"namespace": "puu:a:b"}, 5)
+        postgres_tools._select_rows("memories", [column], {"namespace": "shared_tech"}, 5)
 
 
 def test_db_select_menolak_tabel_member_profiles(monkeypatch):
@@ -148,9 +148,7 @@ def test_db_select_memories_dengan_namespace_lolos_dan_set_guc(monkeypatch):
     connection = _patch_connection(monkeypatch)
     _patch_columns(monkeypatch, [("namespace", "text", "YES"), ("content", "text", "YES")])
 
-    result = postgres_tools._select_rows(
-        "memories", ["content"], {"namespace": "puu:satria:memory"}, 5
-    )
+    result = postgres_tools._select_rows("memories", ["content"], {"namespace": "shared_tech"}, 5)
 
     assert result["count"] == 0
     executed = " ".join(str(query) for query, _params in connection.cursor_instance.executed)
@@ -173,3 +171,13 @@ def test_ltm_save_inserts_only_in_shared_tech(monkeypatch):
     assert params[2] == "Concise technical memory"
     assert result["namespace"] == "shared_tech"
     assert connection.closed is True
+
+
+def test_db_select_memories_namespace_tidak_diizinkan(monkeypatch):
+    _patch_connection(monkeypatch)
+    _patch_columns(monkeypatch, [("namespace", "text", "YES"), ("content", "text", "YES")])
+
+    with pytest.raises(ValueError, match="tidak diizinkan"):
+        postgres_tools._select_rows(
+            "memories", ["content"], {"namespace": "puu:satria:memory"}, 5
+        )

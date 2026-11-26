@@ -566,6 +566,8 @@ def save_ltm_memory(key: str, dense_content: str, entities: str, facts: str, out
     try:
         with psycopg.connect(DATABASE_URL) as conn:
             with conn.cursor() as cur:
+                # S3-1: RLS memori — namespace transaksi.
+                cur.execute("SELECT set_config('app.namespace', %s, true)", (namespace,))
                 # Menggunakan UPSERT (ON CONFLICT) jika namespace + key sudah ada
                 cur.execute("""
                     INSERT INTO memories (namespace, key, content, metadata, embedding)
@@ -595,6 +597,8 @@ def search_ltm_memory(query: str, namespace: str = "whatsapp_agent") -> str:
     try:
         with psycopg.connect(DATABASE_URL) as conn:
             with conn.cursor() as cur:
+                # S3-1: RLS memori — namespace transaksi.
+                cur.execute("SELECT set_config('app.namespace', %s, true)", (namespace,))
                 # Cari memori yang paling relevan (top 3)
                 cur.execute("""
                     SELECT key, content, metadata

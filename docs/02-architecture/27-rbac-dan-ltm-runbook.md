@@ -50,6 +50,7 @@ Modul tunggal: `servers/memory/namespace.py` (`BOT_SATRIA = puu:satria:memory`, 
 | Penulisan | wajib kanonik; legacy hanya bila `MEMORY_ALLOW_LEGACY_NAMESPACE=1` |
 | Principal stdio | `MCP_PRINCIPAL_NAMESPACE` (disuntikkan `servers/stdio_runner.py`) |
 | Mode ketat | `MEMORY_REQUIRE_PRINCIPAL=1` menolak semua tulis tanpa principal |
+| Allowlist `db_select` | `MEMORY_DB_SELECT_NAMESPACES` (default `shared_tech`) |
 
 **Migrasi/karantina**
 
@@ -96,22 +97,65 @@ Jangan pernah menulis nilai ke repo/log; semua berkas env mode `600` dan di-*ign
 
 GUC yang dipakai: `app.namespace` (memori), `app.namespace_all` (audit), `app.identity_lookup`, `app.tenant_id` (`*` = admin).
 
-**Langkah DBA untuk menegakkan `:5433`** (hanya setelah aplikasi diverifikasi):
+**Prasyarat aplikasi (sudah dipasang 26 Nov 2026).** Semua jalur produksi men-set GUC:
+`servers/identity_rbac.py`, `services/satria-mcp/src/identity.py`, `services/ai-orchestrator/{rbac,contacts_sync_v2,ghs_data,sync_contacts}.py`,
+`servers/orchestrator/workflows/tool_bindings.py`, `services/ai-orchestrator/{mcp_tools,memory/native_memory_client}.py`,
+`servers/memory/tools/postgres_tools.py`, `scripts/maintenance/sync_antigravity_*.py`, `scripts/harvest_naskah_dinas_memories.py`.
 
-```sql
--- 1) backup: pg_dump -Fc -t public.memories -t public.member_profiles mcp_knowledge
--- 2) terapkan policy (idempoten)
-\i config/sql/2026_11_26_rls_memories_profiles.sql
--- 3) aktifkan penegakan
-ALTER TABLE public.memories FORCE ROW LEVEL SECURITY;
-ALTER TABLE public.member_profiles FORCE ROW LEVEL SECURITY;
--- 4) verifikasi
-SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class
-WHERE relname IN ('memories','member_profiles');
+**Tahap 1a — `member_profiles` (paling aman, lakukan lebih dulu)**
+
+```bash
+cd /home/aseps/MCP
+# 1) backup
+set -a; . config/env/.env.core; set +a
+PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -h 127.0.0.1 -p 5433 -U mcp_user -d mcp_knowledge \
+  -t public.member_profiles -Fc -f "storage/backups/rbac-ltm/pre_force_profiles_$(date +%Y%m%dT%H%M%S).dump"
+
+# 2) terapkan policy + FORCE (butuh superuser kluster sistem)
+sudo -u postgres psql -p 5433 -d mcp_knowledge -v ON_ERROR_STOP=1 \
+  -f /home/aseps/MCP/config/sql/2026_11_26_rls_memories_profiles.sql
+sudo -u postgres psql -p 5433 -d mcp_knowledge \
+  -c "ALTER TABLE public.member_profiles FORCE ROW LEVEL SECURITY;"
+
+# 3) verifikasi flag
+sudo -u postgres psql -p 5433 -d mcp_knowledge -c \
+  "select relname, relrowsecurity, relforcerowsecurity from pg_class
+   where relname='member_profiles';"
+
+# 4) verifikasi fungsional (harus 200 + namespace benar)
+curl -s -H "Authorization: Bearer $SATRIA_MCP_INSTANSI_TOKEN" \
+  -H "X-User-Email: asepsafrudin@gmail.com" http://127.0.0.1:8107/mcp/tools | head -c 300
 ```
 
-Rollback: `ALTER TABLE ... NO FORCE ROW LEVEL SECURITY;` lalu `DISABLE` bila perlu.
-Isolasi tenant `:5432` sudah terbukti: tanpa GUC → 0 baris; `setditjen` → 1; `*` → semua.
+Rollback: `ALTER TABLE public.member_profiles NO FORCE ROW LEVEL SECURITY;`
+
+**Tahap 1b — `memories` (setelah 1a stabil minimal 24 jam)**
+
+```bash
+# backup
+PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -h 127.0.0.1 -p 5433 -U mcp_user -d mcp_knowledge \
+  -t public.memories -Fc -f "storage/backups/rbac-ltm/pre_force_memories_$(date +%Y%m%dT%H%M%S).dump"
+# FORCE
+sudo -u postgres psql -p 5433 -d mcp_knowledge \
+  -c "ALTER TABLE public.memories FORCE ROW LEVEL SECURITY;"
+# verifikasi: ltm_search (MCP) harus tetap berfungsi; db_select hanya shared_tech
+.venv/bin/python scripts/ops/rbac_ltm_metrics.py
+```
+
+**Pemeriksaan pasca-FORCE (wajib):**
+
+```bash
+# identitas & LTM
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $SATRIA_MCP_INSTANSI_TOKEN" \
+  -H "X-User-Email: asepsafrudin@gmail.com" http://127.0.0.1:8107/mcp/tools     # 200
+curl -s http://127.0.0.1:8105/health | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['ltm_active'],d['ltm_namespace'])"
+# job terjadwal (antigravity) sekali manual
+.venv/bin/python scripts/maintenance/sync_antigravity_brain_to_db.py --dry-run
+```
+
+Jika ada jalur yang lupa men-set GUC, gejalanya **0 baris/insert ditolak**, bukan error koneksi.
+Rollback cepat: `NO FORCE` (data tidak berubah).
+
 
 ---
 
@@ -125,6 +169,38 @@ Isolasi tenant `:5432` sudah terbukti: tanpa GUC → 0 baris; `setditjen` → 1;
 Retensi memori: `recent` 30 hari (trigger `expires_at`); baris kedaluwarsa tidak muncul pada `list/search`
 (diuji `servers/tests/test_memory_database.py::test_memori_kedaluwarsa_tidak_terlihat`).
 Arsipkan log ≥14 hari ke `storage/logs/`.
+
+**Langkah Anda untuk audit log `:5433`** (butuh superuser kluster sistem):
+
+```bash
+# 1) aktifkan (berlaku untuk sesi baru)
+sudo -u postgres psql -p 5433 -d postgres -v ON_ERROR_STOP=1 \
+  -c "ALTER SYSTEM SET log_connections = 'on'" \
+  -c "ALTER SYSTEM SET log_disconnections = 'on'" \
+  -c "ALTER SYSTEM SET log_statement = 'ddl'" \
+  -c "SELECT pg_reload_conf()"
+
+# 2) verifikasi (koneksi baru)
+sudo -u postgres psql -p 5433 -d postgres -c \
+  "select name, setting from pg_settings
+   where name in ('log_connections','log_disconnections','log_statement') order by 1"
+
+# 3) cek lokasi & ruang disk log
+sudo -u postgres psql -p 5433 -d postgres -c "show log_directory; show log_filename;"
+df -h /var/log/postgresql
+
+# 4) rollback bila perlu
+sudo -u postgres psql -p 5433 -d postgres \
+  -c "ALTER SYSTEM RESET log_connections" \
+  -c "ALTER SYSTEM RESET log_disconnections" \
+  -c "ALTER SYSTEM RESET log_statement" \
+  -c "SELECT pg_reload_conf()"
+```
+
+Catatan: `log_statement='ddl'` hanya mencatat DDL (volume kecil). `log_connections`/`log_disconnections`
+menambah satu baris per koneksi; pantau `df -h` dan pastikan `logrotate` untuk `/var/log/postgresql/*.log`
+aktif (default paket Debian sudah menyediakannya). Untuk audit DML penuh gunakan `pgaudit`, bukan `log_statement='all'`.
+
 
 ---
 

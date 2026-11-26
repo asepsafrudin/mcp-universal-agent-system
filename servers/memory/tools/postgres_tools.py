@@ -301,7 +301,17 @@ def _select_rows(table: str, columns: list[str], filters: dict, limit: int) -> d
                         f"Table '{table}' requires an explicit '{required_filter}' filter."
                     )
                 if table == "memories":
-                    _set_memory_namespace(cur, str(filters['namespace']))
+                    requested = str(filters['namespace'])
+                    allowed_raw = os.getenv(
+                        "MEMORY_DB_SELECT_NAMESPACES", "shared_tech"
+                    )
+                    allowed = {item.strip() for item in allowed_raw.split(",") if item.strip()}
+                    if requested not in allowed:
+                        raise ValueError(
+                            f"Namespace '{requested}' tidak diizinkan untuk db_select "
+                            f"(allowlist: {sorted(allowed)})."
+                        )
+                    _set_memory_namespace(cur, requested)
                 elif required_filter == "tenant_id":
                     cur.execute(
                         "SELECT set_config('app.tenant_id', %s, true)",

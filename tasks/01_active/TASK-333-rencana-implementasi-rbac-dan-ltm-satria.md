@@ -165,3 +165,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | Fase 2 selesai: namespace kanonik (57→20), migrasi 134 baris legacy + karantina, isolasi eksak, authz+principal, hash JID 5.901 baris, health jujur; G2 7/7 |
 | 2026-11-26 | ACTIVE | Cline | Koreksi: jalur WhatsApp memakai MAF di `:8001`; `/health` memisahkan `maf_runtime` dari `legacy_mcp_init`; `POST /api/v1/chat/sync` diverifikasi 200 (5,4 s) |
 | 2026-11-26 | ACTIVE | Cline | Fase 3: RLS `:5433` ENABLE (FORCE menunggu DBA), RLS+FORCE tenant `:5432` terbukti (0/1/2), `db_select` PII ditutup, audit `:5432` aktif, gate diperluas, runbook; M4 100% |
+| 2026-11-26 | ACTIVE | Cline | Prasyarat FORCE dilengkapi: GUC di `tool_bindings`, `mcp_tools`, `native_memory_client`, `sync_antigravity_*`, `harvest_naskah`, `sync_contacts`; `db_select` allowlist namespace; runbook prosedur 2 tahap (1a profil, 1b memori) |

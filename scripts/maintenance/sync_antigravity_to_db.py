@@ -337,6 +337,8 @@ def main():
 
     try:
         with conn.cursor() as cur:
+            # S3-1: RLS memori — namespace sesi untuk upsert/hapus.
+            cur.execute("SET app.namespace = %s", (NAMESPACE,))
             active_keys = set()
             for topic in topics:
                 active_keys.add(topic["key"])

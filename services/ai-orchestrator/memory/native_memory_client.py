@@ -168,6 +168,9 @@ async def agent_remember(
                 with conn:
                     with conn.cursor() as cur:
                         cur.execute(
+                            "SELECT set_config('app.namespace', %s, true)", (namespace,)
+                        )
+                        cur.execute(
                             """
                             INSERT INTO public.memories
                                 (namespace, key, content, metadata, embedding, importance, memory_type, agent_id, updated_at)
@@ -263,6 +266,7 @@ async def agent_recall(
             conn = psycopg2.connect(_get_pg_dsn())
             try:
                 with conn.cursor() as cur:
+                    cur.execute("SET app.namespace = %s", (namespace,))
                     if query_emb:
                         cur.execute(
                             """
@@ -357,6 +361,7 @@ async def agent_forget(
             try:
                 with conn:
                     with conn.cursor() as cur:
+                        cur.execute("SET app.namespace = %s", (namespace,))
                         cur.execute(
                             "SELECT id, key, namespace FROM public.memories WHERE id = %s::uuid;",
                             (memory_id,),
@@ -391,6 +396,7 @@ async def agent_memory_stats(namespace: str) -> Dict[str, Any]:
             conn = psycopg2.connect(_get_pg_dsn())
             try:
                 with conn.cursor() as cur:
+                    cur.execute("SET app.namespace = %s", (namespace,))
                     cur.execute(
                         """
                         SELECT COUNT(*), AVG(importance), MAX(updated_at)

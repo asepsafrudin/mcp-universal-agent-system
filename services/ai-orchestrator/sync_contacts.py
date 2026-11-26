@@ -150,6 +150,8 @@ def main():
             port="5433"
         )
         cur = conn.cursor()
+        # S3-1: RLS member_profiles hanya untuk jalur sinkronisasi identitas.
+        cur.execute("SET app.identity_lookup = 'on'")
         
         inserted = 0
         for wa_id, info in rbac_data.items():

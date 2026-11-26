@@ -202,6 +202,8 @@ def query_postgres_memories() -> List[Dict[str, Any]]:
             connect_timeout=3,
         )
         cur = conn.cursor()
+        # S3-1: harvest membaca lintas namespace (audit).
+        cur.execute("SET app.namespace_all = 'on'")
         cur.execute(
             """
             SELECT namespace, key, content, metadata, created_at

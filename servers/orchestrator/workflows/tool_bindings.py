@@ -109,6 +109,8 @@ def recall_memory(query: str, namespace: str = "shared_tech") -> str:
         }
         with psycopg.connect(**db_params, autocommit=True) as conn:
             with conn.cursor() as cur:
+                # S3-1: RLS memori — set namespace pada sesi autocommit.
+                cur.execute("SELECT set_config('app.namespace', %s, false)", (namespace,))
                 cur.execute(
                     "SELECT content FROM memories "
                     "WHERE content ILIKE %s AND namespace = %s "
@@ -142,6 +144,8 @@ def store_memory(content: str, namespace: str = "shared_tech") -> str:
         }
         with psycopg.connect(**db_params, autocommit=True) as conn:
             with conn.cursor() as cur:
+                # S3-1: RLS memori — set namespace pada sesi autocommit.
+                cur.execute("SELECT set_config('app.namespace', %s, false)", (namespace,))
                 cur.execute(
                     "INSERT INTO memories (namespace, content, created_at) VALUES (%s, %s, NOW());",
                     (namespace, content)

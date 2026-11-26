@@ -841,9 +841,9 @@ make docs-drift-check
 
 | Langkah | Aksi | Bukti |
 |---|---|---|
-| S3-1 | `config/sql/2026_11_26_rls_memories_profiles.sql`: ENABLE + policy `app.namespace`/`app.identity_lookup`; GUC dipasang di `identity_rbac`, `satria-mcp/identity`, orchestrator `rbac`, `contacts_sync_v2`, `ghs_data`, `postgres_tools` | `relrowsecurity=t` 2/2; `FORCE` disiapkan untuk DBA |
+| S3-1 | `config/sql/2026_11_26_rls_memories_profiles.sql`: ENABLE + policy; GUC dipasang di **seluruh** jalur: `identity_rbac`, `satria-mcp/identity`, orchestrator `rbac`/`mcp_tools`/`native_memory_client`/`tool_bindings`/`contacts_sync_v2`/`ghs_data`/`sync_contacts`, `postgres_tools`, `sync_antigravity_*`, `harvest_naskah` | `relrowsecurity=t` 2/2; prosedur FORCE 2 tahap siap di runbook |
 | S3-2 | RLS **ENABLE+FORCE** pada `satria_user_profiles` & `satria_private_correspondence` + `_set_tenant` di `pg_stores`; role `satria_readonly` (SELECT saja) | `tanpa GUC=0`, `setditjen=1`, `*=2` (role `satria_app`) |
-| S3-3 | `db_select`: denylist PII (segment-aware agar `namespace` tetap sah), tabel `member_profiles` diblokir, filter `namespace`/`tenant_id` wajib, GUC otomatis | 10 test baru (14 total file) |
+| S3-3 | `db_select`: denylist PII (segment-aware), `member_profiles` diblokir, filter `namespace`/`tenant_id` wajib, **allowlist namespace** (`MEMORY_DB_SELECT_NAMESPACES`, default `shared_tech`), GUC otomatis | 11 test baru (15 total file) |
 | S3-4 | Audit log `:5432` aktif; retensi diuji (baris kedaluwarsa tidak terlihat); langkah `:5433` didokumentasikan | `SHOW log_statement=ddl`; test retensi |
 | S3-5 | Gate diperluas + kontrak RLS/privasi (`servers/tests/test_rbac_ltm_contract.py`) | `make gate` 0 |
 | S3-6 | Runbook operasional lengkap | `docs/02-architecture/27-rbac-dan-ltm-runbook.md` |
