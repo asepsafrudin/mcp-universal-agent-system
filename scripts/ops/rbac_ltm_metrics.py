@@ -136,6 +136,10 @@ def _wa_memory_stats() -> tuple[int, int] | None:
 
 def main() -> int:
     _load_env(ENV_CORE)
+    # TASK-334: setelah kepemilikan whatsapp_bot berpindah ke satria_bot, mcp_user
+    # tidak lagi bisa membaca tabel memori bot. Env bot menyediakan
+    # WA_MEMORY_PG_DSN sehingga M11 tetap terukur tanpa menambah hak mcp_user.
+    _load_env(BASE / "config" / "env" / ".env.whatsapp-bot")
     result: dict[str, object] = {
         "date": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
     }
