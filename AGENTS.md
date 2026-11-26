@@ -24,6 +24,10 @@
   `git status -sb && git log -n 5 --oneline` untuk membaca branch aktif dan kronologi commit terakhir.
 - **Sebelum menyatakan selesai**: jalankan health check & test yang relevan, dan
   sertakan bukti eksekusinya.
+- **Operasi destruktif fail-closed**: hapus massal hanya lewat manifest + dry-run default
+  + abort bila daftar proteksi kosong (gunakan `scripts/ops/prune_storage_backups.py`);
+  jangan pernah mendasarkan keputusan hapus pada berkas hasil perintah yang dieksekusi
+  paralel. Lihat `storage/reports/INSIDEN-prune-backup-20261126.md`.
 
 ## Tooling inti (gunakan yang sudah ada, jangan duplikasi)
 
