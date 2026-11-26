@@ -1,7 +1,7 @@
 # TASK-334: Isolasi & Least-Privilege `whatsapp_bot.memories` (LTM Bot WhatsApp)
 
 **Dibuat:** 2026-11-26
-**Status:** ACTIVE — tahap 1 (least privilege) **SELESAI 26 Nov 2026** (G4-1 ✅, G4-2 ✅); tahap 2 (RLS per-scope, G4-3/G4-4) menunggu F5
+**Status:** ACTIVE — tahap 1 & 2 **SELESAI 26 Nov 2026** (G4-1 ✅ G4-2 ✅ G4-3 ✅ G4-4 ✅, `FORCE` aktif); sisa G4-5 (`make gate`) + penutupan task
 **Priority:** HIGH
 **Assignee:** Cline (kode & verifikasi) + OWNER (restart Node) + DBA (role/kepemilikan PostgreSQL)
 **Terkait:** TASK-333 (induk), `docs/02-architecture/27-rbac-dan-ltm-runbook.md` §7.7, `scripts/ops/rbac_ltm_metrics.py`
@@ -162,8 +162,8 @@ Rollback F5: `ALTER TABLE whatsapp_bot.memories NO FORCE ROW LEVEL SECURITY;` (s
 |---|---|---|---|
 | G4-1 | `mcp_user` tidak dapat membaca `whatsapp_bot.memories` | `has_table_privilege(...)=false` | ✅ **false**; ditambah `has_schema_privilege(USAGE)=false` dan SELECT nyata ditolak (`permission denied for schema whatsapp_bot`) |
 | G4-2 | Bot tetap berfungsi | 1 pesan masuk+keluar sukses, baris `created_at` bertambah | ✅ 5.907 → **5.909**; `max(created_at)` 10:09:46 → **13:12:52**; 0 error `saveMessage`; health `healthy` |
-| G4-3 | RLS per-scope (tahap 2) | tanpa GUC = 0 baris; GUC A = hanya A | ⏳ belum — tabel masih `rls=false force=false policies=0` (F5) |
-| G4-4 | Metrik | `M8_whatsapp_bot_rls=on`, `M8_outside_public` memuat `rls:true` | ⏳ `off` (menunggu F5) |
+| G4-3 | RLS per-scope (tahap 2) | tanpa GUC = 0 baris; GUC A = hanya A | ✅ **tanpa GUC = 0** (termasuk owner); GUC scope A = **308 baris / 1 hash**; bypass = 5.911 |
+| G4-4 | Metrik | `M8_whatsapp_bot_rls=on`, `M8_outside_public` memuat `rls:true` | ✅ `on` + `rls:true, force:true`; `M8_rls=2/2`, `M8_satria_rls=4/4`, `M11=0` |
 | G4-5 | Gate | `make gate` exit 0 | ⏳ dijalankan pada F6 |
 
 Bukti: `storage/reports/rbac-ltm/TASK-334-G4-1-mcp-user-revoked.txt`,
@@ -177,3 +177,4 @@ Bukti: `storage/reports/rbac-ltm/TASK-334-G4-1-mcp-user-revoked.txt`,
 | 2026-11-26 | ACTIVE | Cline | **Tahap 1 persiapan selesai**: unit systemd memuat `.env.whatsapp-bot` sebagai baris terakhir; SQL ownership baru (schema/table/view/sequence → `satria_bot`, REVOKE `mcp_user`); 3 konsumen operasional beralih ke `WA_MEMORY_PG_DSN` + `app.identity_lookup`; **temuan bocor**: 2 view tanpa `security_invoker` membaca 5.762 baris sebagai owner → diperbaiki di SQL. 10 test kontrak lulus. Menunggu OWNER: env 600 + restart + SQL |
 | 2026-11-26 | ACTIVE | OWNER+Cline | **Tahap 1 SELESAI**: SQL ownership dieksekusi — schema+tabel+view+sequence → `satria_bot`, kedua view `security_invoker=true`, REVOKE `mcp_user`. **G4-1 ✅** `has_table_privilege=false`, `has_schema_privilege(USAGE)=false`, SELECT nyata ditolak. **G4-2 ✅** 5.907→5.909 baris, `max(created_at)` 13:12:52, 0 error `saveMessage`. Insiden transisi `permission denied for scope_salt/group_configs` diremediasi lewat GRANT aditif (tanpa sudo, tanpa kehilangan data). Bukti: `TASK-334-G4-1-*.txt`, `TASK-334-G4-2-*.txt` |
 | 2026-11-26 | ACTIVE | Cline | **Tahap 2 (kode) siap**: `memory/db.js` `runWithScope`+`AsyncLocalStorage` (hash dihitung di SQL, identik trigger), `memory/store.js` 15 fungsi per-scope + 9 lintas-scope dibungkus, CLI & e2e disesuaikan, SQL RLS baru. Bukti runtime: hash 64 hex, 306 baris visible untuk 1 scope, lintas-scope 5.909, `hash_cocok_trigger=5909/5909`, 14 test kontrak lulus. Menunggu restart + `ENABLE`/`FORCE` |
+| 2026-11-26 | ACTIVE | Cline | **Tahap 2 SELESAI**: kode baru dideploy (PID 13:21, penanda `Scope context aktif`), pesan live tersimpan (5.909→5.911), `ENABLE`+policy lalu `FORCE` diterapkan. **G4-3 ✅** tanpa GUC=0 (termasuk owner), GUC scope A=308/1 hash, bypass=5.911. **G4-4 ✅** `M8_whatsapp_bot_rls=on` `rls:true force:true`. Probe tulis di bawah FORCE (jalur `ON CONFLICT`) sukses & bersih. Bukti: `TASK-334-G4-3-4-rls-force.txt` |
