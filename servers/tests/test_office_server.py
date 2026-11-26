@@ -4,11 +4,30 @@ Unit dan integration tests untuk MCP Office Server (port 8017).
 from __future__ import annotations
 
 import pathlib
+
+import pytest
 from fastapi.testclient import TestClient
 
+from servers import capability_guard, identity_rbac
 from servers.office.main import app
 from servers.office.tools.naskah_dinas_tools import check_redaksional
 from servers.office.tools.path_guard import is_safe_path
+
+
+@pytest.fixture(autouse=True)
+def _grant_full_office_capabilities(monkeypatch):
+    """Test fungsional office berjalan sebagai SUPERADMIN.
+
+    Kontrak RBAC/capability diuji terpisah di ``test_rbac_ltm_plan.py``; fixture ini
+    mencegah test fungsional bergantung pada isi PostgreSQL.
+    """
+    monkeypatch.setattr(
+        capability_guard,
+        "capabilities_for_email",
+        lambda _email, **_kwargs: identity_rbac.ROLE_CAPABILITIES[
+            identity_rbac.FunctionalRole.SUPERADMIN
+        ],
+    )
 
 EXPECTED_OFFICE_TOOLS = {
     "read_docx",

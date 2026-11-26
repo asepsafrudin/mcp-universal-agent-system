@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from servers.base import discover_tools, tool_registry
+from servers.capability_guard import enforce_capability
 from servers.office.tools.download_signer import OUTPUT_DIR as _OUTPUT_DIR, verify_download_signature
 from servers.security_primitives import install_http_hardening
 
@@ -33,6 +34,31 @@ TOOL_MODULES = [
     "servers.office.tools.puu_register_tools",
     "servers.office.tools.slide_tools",
 ]
+
+# S1-3 (TASK-333): capability minimum per tool yang menyentuh aset internal.
+# Tool yang tidak terdaftar di sini bersifat read-only/utilitas dan tetap terbuka.
+TOOL_REQUIRED_CAPABILITY: dict[str, str] = {
+    # Penomoran resmi & audit trail
+    "allocate_nomor_puu": "office_nomor_puu",
+    # Arsip internal (register PUU & preseden SRIKANDI)
+    "query_register_puu": "office_arsip_internal",
+    "query_preseden_naskah_dinas": "office_arsip_internal",
+    # Primitif baca berkas: path_guard mengizinkan seluruh workspace & OneDrive
+    # PUU, sehingga ini adalah jalur baca data internal, bukan utilitas publik.
+    "read_docx": "office_arsip_internal",
+    "read_xlsx": "office_arsip_internal",
+    "extract_text_pdf": "office_arsip_internal",
+    "compress_pdf": "office_arsip_internal",
+    # Produksi naskah dinas
+    "write_docx": "office_naskah",
+    "render_docx_template": "office_naskah",
+    "convert_to_pdf": "office_naskah",
+    "compose_naskah_dinas_skeleton": "office_naskah",
+    "validate_naskah_dinas_text": "office_naskah",
+    "generate_nota_dinas": "office_naskah",
+    "generate_surat_dinas": "office_naskah",
+    "preview_nota_dinas_markdown": "office_naskah",
+}
 
 
 @asynccontextmanager
@@ -116,9 +142,16 @@ async def get_tool_definition(tool_name: str):
 async def call_tool(
     request: ToolCallRequest,
     authorization: Optional[str] = Header(default=None),
+    x_user_email: Optional[str] = Header(default=None, alias="X-User-Email"),
 ):
     """Eksekusi tool berdasarkan nama dan payload."""
     _verify_bearer_token(authorization)
+    enforce_capability(
+        request.tool,
+        x_user_email,
+        TOOL_REQUIRED_CAPABILITY,
+        server_label="mcp-office",
+    )
     result = await tool_registry.execute_tool(request.tool, request.payload)
     return ToolCallResponse(
         success=result.success,
@@ -243,6 +276,7 @@ async def mcp_messages(
     request: Dict[str, Any],
     session_id: Optional[str] = Query(default=None),
     authorization: Optional[str] = Header(default=None),
+    x_user_email: Optional[str] = Header(default=None, alias="X-User-Email"),
 ):
     """Endpoint MCP JSON-RPC (kompatibel REST langsung maupun SSE session)."""
     _verify_bearer_token(authorization)
@@ -275,6 +309,12 @@ async def mcp_messages(
         elif method == "tools/call":
             tool_name = params.get("name")
             arguments = params.get("arguments", {})
+            enforce_capability(
+                str(tool_name or ""),
+                x_user_email,
+                TOOL_REQUIRED_CAPABILITY,
+                server_label="mcp-office",
+            )
             result = await tool_registry.execute_tool(tool_name, arguments)
             if result.success:
                 response = {
@@ -324,6 +364,8 @@ async def mcp_messages(
                 "id": request_id,
                 "error": {"code": -32601, "message": f"Method '{method}' not found"},
             }
+    except HTTPException:
+        raise
     except Exception as exc:
         logger.error("MCP message error: %s", exc)
         response = {

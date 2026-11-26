@@ -21,6 +21,7 @@ from pydantic import BaseModel
 
 from servers.base import discover_tools, tool_registry
 from servers.ula.api import router as ula_api_router
+from servers.capability_guard import enforce_capability
 from servers.security_primitives import install_http_hardening
 
 logging.basicConfig(level=logging.INFO)
@@ -124,7 +125,7 @@ async def call_tool(
 ):
     """Eksekusi tool berdasarkan nama dan payload."""
     _verify_bearer_token(authorization)
-    _verify_user_access(x_user_email)
+    _enforce_tool_access(request.tool, x_user_email)
     result = await tool_registry.execute_tool(request.tool, request.payload)
     return ToolCallResponse(
         success=result.success,
@@ -152,14 +153,39 @@ _ALLOWED_OPERATOR_EMAILS = {
     "asepsafrudin@gmail.com",
 }
 
+# S1-2 (TASK-333): capability minimum per tool. Tool di luar peta ini tetap
+# memerlukan allowlist pengguna tetapi tidak menuntut capability tambahan.
+_ULA_TOOL_CAPABILITY: dict[str, str] = {
+    "ula_register_intake": "ula_write_register",
+    "ula_update_intake_status": "ula_write_register",
+    "ula_dispatch_sla_reminder": "hitl_approve",
+    "ula_search_intake": "ula_read_unit",
+    "ula_check_klasifikasi_dan_pra_kirim": "ula_read_unit",
+    "ula_track_disposisi_sla": "ula_read_unit",
+    "ula_generate_daily_rekap": "ula_read_unit",
+    "ula_get_register_status": "ula_read_unit",
+    "ula_discovery_get_status": "ula_read_unit",
+}
+
+
+def _operator_allowlist() -> set[str]:
+    """Allowlist operator eksplisit (env ``ULA_ALLOWED_EMAILS`` menimpa default)."""
+    raw = os.environ.get("ULA_ALLOWED_EMAILS", "")
+    parsed = {item.strip().lower() for item in raw.split(",") if item.strip()}
+    return parsed or {item.lower() for item in _ALLOWED_OPERATOR_EMAILS}
+
 
 def _is_authorized_ula_user(email: Optional[str]) -> bool:
-    """Periksa apakah email diizinkan mengakses perkakas ULA (DB RBAC + fallback whitelist)."""
-    if not email or email.strip().startswith("{{"):
-        return True
+    """Periksa apakah email diizinkan mengakses perkakas ULA (DB RBAC + allowlist).
+
+    Fail-closed: email kosong atau literal template ``{{...}}`` **bukan** pengguna sah.
+    """
+    if not email:
+        return False
     email_clean = email.strip().lower()
-    allowed_env = os.environ.get("ULA_ALLOWED_EMAILS", "")
-    allowed = {e.strip().lower() for e in allowed_env.split(",") if e.strip()} if allowed_env else _ALLOWED_OPERATOR_EMAILS
+    if not email_clean or email_clean.startswith("{{"):
+        return False
+    allowed = _operator_allowlist()
     if email_clean in allowed:
         return True
     try:
@@ -180,6 +206,18 @@ def _verify_user_access(email: Optional[str]) -> None:
             status_code=403,
             detail=f"Akses ULA dibatasi: Akun '{email_clean}' tidak berwenang mengakses loket ULA Ditjen Bangda.",
         )
+
+
+def _enforce_tool_access(tool_name: str, email: Optional[str]) -> None:
+    """Allowlist pengguna + capability minimum tool (S1-2), fail-closed."""
+    _verify_user_access(email)
+    enforce_capability(
+        tool_name,
+        email,
+        _ULA_TOOL_CAPABILITY,
+        fallback_allowlist=_operator_allowlist(),
+        server_label="mcp-ula",
+    )
 
 
 def _tool_to_mcp_schema(defn: Dict[str, Any]) -> Dict[str, Any]:
@@ -224,7 +262,9 @@ async def mcp_sse_endpoint(
 ):
     """SSE endpoint untuk handshake transport MCP via HTTP/SSE."""
     _verify_bearer_token(authorization)
-    if not os.environ.get("ULA_MCP_TOKEN", "").strip():
+    # Fail-closed bila identitas dikirim tetapi tidak berwenang. Sambungan tanpa
+    # email tetap boleh dibuka untuk indexing, tetapi setiap tools/call akan 403.
+    if x_user_email and not _is_authorized_ula_user(x_user_email):
         _verify_user_access(x_user_email)
     session_id = str(uuid.uuid4())
     queue: asyncio.Queue = asyncio.Queue()
@@ -344,10 +384,10 @@ async def mcp_messages_endpoint(
         return Response(status_code=202)
 
     elif method == "tools/call":
-        _verify_user_access(effective_email)
         params = request_data.get("params", {})
         tool_name = params.get("name")
         arguments = params.get("arguments", {})
+        _enforce_tool_access(str(tool_name or ""), effective_email)
 
         result = await tool_registry.execute_tool(tool_name, arguments)
         if result.success:

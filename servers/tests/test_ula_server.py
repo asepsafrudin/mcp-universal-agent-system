@@ -6,12 +6,30 @@ from __future__ import annotations
 from pathlib import Path
 import tempfile
 
+import pytest
 from fastapi.testclient import TestClient
 import fitz
 
+from servers.ula import main as ula_main
 from servers.ula.main import app
 from servers.ula.tools.path_guard import is_safe_path
 from servers.ula.tools.pdf_extractor import parse_letter_metadata_from_text
+
+
+@pytest.fixture(autouse=True)
+def _grant_full_ula_capabilities(monkeypatch, request):
+    """Test fungsional ULA berjalan tanpa gerbang capability.
+
+    Dua test kontrak RBAC (whitelist & SSE) sengaja **tidak** di-bypass karena
+    keduanya justru memverifikasi perilaku otorisasi. Kontrak capability itu
+    sendiri diuji di ``test_rbac_ltm_plan.py``.
+    """
+    if request.node.name in {
+        "test_user_whitelist_access_control",
+        "test_mcp_sse_ping_instructions_and_bearer_token",
+    }:
+        return
+    monkeypatch.setattr(ula_main, "_enforce_tool_access", lambda _tool, _email: None)
 
 EXPECTED_ULA_TOOLS = {
     "ula_register_intake",
@@ -437,7 +455,8 @@ def test_mcp_sse_ping_instructions_and_bearer_token(monkeypatch):
         assert ok_call.status_code == 200
         assert ok_call.json()["success"] is True
 
-        # Placeholder LibreChat yang belum tersubstitusi tidak boleh memicu 403 saat Bearer valid
+        # S1-1: placeholder LibreChat yang belum tersubstitusi HARUS ditolak
+        # (fail-closed), bukan dianggap pengguna sah.
         placeholder_call = client.post(
             "/tools/call",
             json={"tool": "ula_discovery_get_status", "payload": {}},
@@ -446,7 +465,7 @@ def test_mcp_sse_ping_instructions_and_bearer_token(monkeypatch):
                 "X-User-Email": "{{LIBRECHAT_USER_EMAIL}}",
             },
         )
-        assert placeholder_call.status_code == 200
+        assert placeholder_call.status_code == 403
 
         # Non-ULA user saat ULA_MCP_TOKEN aktif: tools/list SSE mengembalikan [] secara graceful
         sid_retail = "test-session-retail-graceful"

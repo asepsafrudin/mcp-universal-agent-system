@@ -468,19 +468,31 @@ python3 -c "import yaml;d=yaml.safe_load(open('services/librechat/librechat.yaml
 **Rollback:** kembalikan YAML (server tetap ada, hanya visibilitas).
 **Bukti:** daftar tool per tier.
 
-### Gerbang Fase 1 (G1)
+### Gerbang Fase 1 (G1) — Status per 26 November 2026
 
-| Metrik | Ambang | Lulus? |
+| Metrik | Ambang | Status | Bukti |
+|---|---|---|---|
+| ULA fail-open | 0 jalur lolos tanpa email | ✅ S1-1 | `S1-1.txt` |
+| Capability ULA | matriks peran × tool sesuai | ✅ S1-2 | `S1-2.txt` |
+| Office | `PUBLIC_RETAIL` 403 pada alat internal | ✅ S1-3 | `S1-3.txt` |
+| Identity spoof | 403 pada mismatch | ☐ S1-4 | — |
+| M5 endpoint gateway | 0 tanpa auth | ☐ S1-5 | — |
+| M12b CORS | 0 wildcard | ☐ S1-6 | — |
+| Admin | hanya `SUPERADMIN` | ☐ S1-7 | — |
+| Entitlement | tanpa email = FREE | ☐ S1-10 | — |
+| Tenant | tanpa tenant = 400 | ☐ S1-11 | — |
+
+**Hasil eksekusi S1-1 … S1-3**
+
+| Langkah | Aksi | Bukti live |
 |---|---|---|
-| ULA fail-open | 0 jalur lolos tanpa email | ☐ |
-| Capability ULA | matriks peran × tool sesuai | ☐ |
-| Office | `PUBLIC_RETAIL` 403 pada 3 alat internal | ☐ |
-| Identity spoof | 403 pada mismatch | ☐ |
-| M5 endpoint gateway | 0 tanpa auth | ☐ |
-| M12b CORS | 0 wildcard | ☐ |
-| Admin | hanya `SUPERADMIN` | ☐ |
-| Entitlement | tanpa email = FREE | ☐ |
-| Tenant | tanpa tenant = 400 | ☐ |
+| S1-1 | `_is_authorized_ula_user` fail-closed untuk email kosong/spasi/literal `{{...}}`; handshake menolak email tak berwenang, sambungan tanpa email hanya boleh indexing (aksi tetap 403) | ULA `ula_search_intake`: tanpa email **403**, owner **200**, unknown **403** |
+| S1-2 | Peta capability 9 tool ULA: tulis register → `ula_write_register`, reminder → `hitl_approve`, sisanya `ula_read_unit`; ditegakkan di `/tools/call` **dan** `/messages` | unit: STAF `ula_register_intake` **403**, LOKET **lolos**, PUBLIC `ula_search_intake` **403** |
+| S1-3 | `servers/capability_guard.py` + peta 12 tool office; ditegakkan di `/tools/call` dan `/messages` (HTTPException diteruskan, bukan 500) | `query_register_puu`: tanpa email **403**, owner **200**, unknown **403**; `allocate_nomor_puu` unknown **403**; STAF `read_docx` **200** tetapi `allocate_nomor_puu` **403** |
+
+**Temuan tambahan saat S1-3 (dicatat, sudah dimitigasi):** `servers/office/tools/path_guard.py` mengizinkan seluruh `/home/aseps/MCP` **dan** OneDrive PUU, sehingga `read_docx`/`read_xlsx`/`extract_text_pdf`/`compress_pdf` adalah jalur baca data internal — bukan utilitas publik. Keempatnya ikut dipetakan ke `office_arsip_internal` (STAF ke atas). Sisa risiko: path guard masih terlalu luas untuk peran internal; penyempitan ke direktori per-pengguna dijadwalkan pada Fase 3.
+
+> **Catatan arsitektur:** modul `servers/capability_guard.py` adalah satu-satunya tempat logika capability; server lain cukup mendaftarkan peta tool → capability. Resolusi identitas tetap dari `member_profiles` (bukan header mentah), dan email kosong/literal template selalu menghasilkan capability kosong.
 
 ---
 
@@ -970,6 +982,7 @@ catatan: tidak ada perubahan data
 |---|---|---|---|
 | 2026-11-26 | DISETUJUI | Cline | Rencana 4 fase, 31 langkah terukur, 12 metrik baseline, matriks ketertelusuran lengkap |
 | 2026-11-26 | EKSEKUSI FASE 0 | Cline | S0-1, S0-2, S0-3, S0-5, S0-6 lulus; S0-4 parsial (amandemen: capability gate → S1-3). Token memori menjadi `MEMORY_MCP_TOKEN`; regresi 514 test hijau |
+| 2026-11-26 | EKSEKUSI FASE 1a | Cline | S1-1/S1-2/S1-3 lulus: ULA fail-closed + capability 9 tool, office capability 12 tool via `servers/capability_guard.py`; 18 test regresi; primitif baca office ikut di-gate |
 
 
 

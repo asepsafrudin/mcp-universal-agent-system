@@ -25,17 +25,36 @@ class FunctionalRole(str, Enum):
 
 ROLE_CAPABILITIES: dict[FunctionalRole, frozenset[str]] = {
     FunctionalRole.PUBLIC_RETAIL: frozenset({"public_research"}),
-    FunctionalRole.STAF_UNIT: frozenset({"public_research", "office_naskah", "ula_read_unit"}),
+    FunctionalRole.STAF_UNIT: frozenset(
+        {"public_research", "office_naskah", "office_arsip_internal", "ula_read_unit"}
+    ),
     FunctionalRole.LOKET_ULA: frozenset(
-        {"public_research", "office_naskah", "ula_read_unit", "ula_read_all", "ula_write_register"}
+        {
+            "public_research",
+            "office_naskah",
+            "office_arsip_internal",
+            "office_nomor_puu",
+            "ula_read_unit",
+            "ula_read_all",
+            "ula_write_register",
+        }
     ),
     FunctionalRole.PIMPINAN_UNIT: frozenset(
-        {"public_research", "office_naskah", "ula_read_unit", "ula_read_all", "hitl_approve"}
+        {
+            "public_research",
+            "office_naskah",
+            "office_arsip_internal",
+            "ula_read_unit",
+            "ula_read_all",
+            "hitl_approve",
+        }
     ),
     FunctionalRole.SUPERADMIN: frozenset(
         {
             "public_research",
             "office_naskah",
+            "office_arsip_internal",
+            "office_nomor_puu",
             "ula_read_unit",
             "ula_read_all",
             "ula_write_register",

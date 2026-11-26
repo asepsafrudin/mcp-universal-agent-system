@@ -33,6 +33,20 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 **Catatan teknis penting:** token memori **wajib** bernama `MEMORY_MCP_TOKEN` (bukan `MCP_API_TOKEN`). `MCP_API_TOKEN` adalah token default seluruh server MCP; memakainya untuk satu server memicu kegagalan lintas-server (terbukti saat eksekusi dan sudah diperbaiki).
 
+## Progres Fase 1 — 26 November 2026 (S1-1 … S1-3)
+
+| Langkah | Status | Hasil terukur | Bukti |
+|---|---|---|---|
+| S1-1 ULA fail-closed | ✅ | tanpa email `403`; owner `200`; unknown `403`; 4 unit case fail-closed | `S1-1.txt` |
+| S1-2 Capability ULA | ✅ | 9 tool dipetakan; STAF `ula_register_intake` `403`, LOKET lolos, PUBLIC `ula_search_intake` `403` | `S1-2.txt` |
+| S1-3 Capability office | ✅ | `query_register_puu`: no-email `403`, owner `200`; `allocate` unknown `403`; STAF `read_docx` `200` tetapi `allocate` `403` | `S1-3.txt` |
+
+**Modul baru:** `servers/capability_guard.py` — satu sumber logika capability (`capabilities_for_email`, `enforce_capability`), dipakai `servers.office` dan `servers.ula`; 18 test regresi di `servers/tests/test_rbac_ltm_plan.py`.
+
+**Temuan tambahan (sudah dimitigasi):** `servers/office/tools/path_guard.py` mengizinkan seluruh `/home/aseps/MCP` + OneDrive PUU, sehingga `read_docx`/`read_xlsx`/`extract_text_pdf`/`compress_pdf` adalah jalur baca data internal. Keempatnya ikut di-gate `office_arsip_internal`. Penyempitan path guard per-pengguna dijadwalkan Fase 3.
+
+**Sisa Fase 1 (belum dieksekusi):** S1-4 identitas server-side, S1-5 auth endpoint gateway WA, S1-6 CORS, S1-7 hapus default `superadmin`, S1-8 rate limit, S1-9 `is_admin`, S1-10 entitlement fail-closed, S1-11 tenant wajib, S1-12 visibilitas tier.
+
 ## Acceptance Criteria
 
 - [ ] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat.
@@ -45,7 +59,7 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 ## Subtasks
 
 - [ ] TASK-333-A: Fase 0 — Containment (S0-1…S0-6) + gerbang G0 — 5/6 lulus, S0-4 parsial (capability gate dipindah ke S1-3)
-- [ ] TASK-333-B: Fase 1a — ULA & office (S1-1…S1-3)
+- [x] TASK-333-B: Fase 1a — ULA & office (S1-1…S1-3)
 - [ ] TASK-333-C: Fase 1b — Identitas & tier satria-mcp (S1-4, S1-9…S1-11)
 - [ ] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
 - [ ] TASK-333-E: Fase 2a — Resolver namespace, migrasi data, filter isolasi (S2-1…S2-3)
@@ -83,3 +97,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 |---------|--------|------|---------|
 | 2026-11-26 | ACTIVE | Cline | Task dibuat dari audit RBAC & LTM; Fase 0 siap dijalankan, menunggu eksekusi OWNER/DBA untuk S0-1/S0-3 |
 | 2026-11-26 | ACTIVE | Cline | Fase 0 dieksekusi: S0-1, S0-2, S0-3, S0-5, S0-6 lulus; S0-4 parsial (capability gate → S1-3). Regresi: 510+ test hijau; temuan blast-radius `MCP_API_TOKEN` dikoreksi menjadi `MEMORY_MCP_TOKEN` |
+| 2026-11-26 | ACTIVE | Cline | S1-1/S1-2/S1-3 selesai: ULA fail-closed, capability ULA 9 tool, capability office 12 tool via `servers/capability_guard.py`; 18 test regresi; bukti live 403/200 sesuai matriks peran |
