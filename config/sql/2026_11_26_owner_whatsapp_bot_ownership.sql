@@ -111,9 +111,11 @@ REVOKE ALL ON whatsapp_bot.v_recent_memories FROM mcp_user;
 REVOKE ALL ON whatsapp_bot.v_durable_memories FROM mcp_user;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA whatsapp_bot FROM mcp_user;
 
--- Pengetatan lanjutan (opsional; aktifkan hanya bila tidak ada tooling lain
--- yang butuh USAGE — metrik memakai pg_class sehingga tetap bekerja tanpa ini):
--- REVOKE ALL ON SCHEMA whatsapp_bot FROM mcp_user;
+-- Catatan (terbukti 26 Nov 2026): perpindahan kepemilikan schema otomatis mencabut hak
+-- implisit mcp_user, sehingga `has_schema_privilege('mcp_user','whatsapp_bot','USAGE')`
+-- sudah false tanpa perintah tambahan (nspacl akhir: {satria_bot=UC/satria_bot}).
+-- Bila kelak butuh akses baca terbatas untuk pelaporan, berikan GRANT eksplisit ke
+-- role khusus (mis. satria_readonly / memory_ro), BUKAN ke mcp_user.
 
 -- 8) Verifikasi
 SELECT 'owner_memories=' || pg_get_userbyid(relowner) AS owner_memories
