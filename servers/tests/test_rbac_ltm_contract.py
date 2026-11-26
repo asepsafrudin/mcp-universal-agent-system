@@ -133,6 +133,12 @@ class TestWhatsappBotOwnershipContract:
         assert env_lines, "unit tidak memuat EnvironmentFile"
         assert env_lines[-1] == "EnvironmentFile=-/home/aseps/MCP/config/env/.env.whatsapp-bot"
 
+    def test_unit_orchestrator_memuat_env_bot(self) -> None:
+        # Tool SUPERADMIN `list_durable_memory` membaca whatsapp_bot.memories dari
+        # orchestrator; tanpa DSN bot tool itu kehilangan akses setelah TASK-334.
+        unit = _read("infrastructure/systemd/mcp-ai-orchestrator.service")
+        assert "EnvironmentFile=-/home/aseps/MCP/config/env/.env.whatsapp-bot" in unit
+
     def test_konsumen_memakai_dsn_khusus_dan_bypass(self) -> None:
         for relative in (
             "scripts/ops/rbac_ltm_metrics.py",
