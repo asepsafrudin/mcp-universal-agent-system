@@ -63,6 +63,32 @@ class TestDbSelectGuardContract:
         assert "requires an explicit" in source
 
 
+class TestMemberProfileUpsertContract:
+    """TASK-338: upsert kontak bot via fungsi SECURITY DEFINER (hak minimum)."""
+
+    SQL = "config/sql/2026_11_26_upsert_member_profile_function.sql"
+
+    def test_fungsi_security_definer_dengan_hak_minimum(self) -> None:
+        sql = _read(self.SQL)
+        assert "CREATE OR REPLACE FUNCTION public.upsert_member_profile" in sql
+        assert "SECURITY DEFINER" in sql
+        assert "REVOKE ALL ON FUNCTION public.upsert_member_profile" in sql
+        assert "GRANT EXECUTE ON FUNCTION public.upsert_member_profile" in sql
+        assert "TO satria_bot" in sql
+        assert "app.identity_lookup" in sql
+
+    def test_nilai_source_sesuai_check_constraint(self) -> None:
+        # Kolom source varchar(16) + CHECK ('google','whatsapp','manual','merged').
+        body = _read(self.SQL).split("-- 1) Fungsi upsert")[1]
+        assert "'whatsapp'" in body
+        assert "whatsapp_realtime" not in body
+
+    def test_bot_memanggil_fungsi_bukan_insert_langsung(self) -> None:
+        source = _read("services/whatsapp-bot-ai/index.js")
+        assert "public.upsert_member_profile" in source
+        assert "INSERT INTO public.member_profiles" not in source
+
+
 class TestWhatsappBotRlsContract:
     """TASK-334 tahap 3 — konteks scope di Node + policy RLS per-scope."""
 
