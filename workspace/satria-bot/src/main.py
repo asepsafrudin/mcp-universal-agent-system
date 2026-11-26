@@ -44,6 +44,7 @@ from memory_manager import satria_memory
 from routers import chat_router, sandbox_router, tor_router
 from routers.common import accepted_secrets, secret_valid
 from sandbox_executor import SatriaSandboxExecutor
+from webhook_guard import WebhookGuard
 from whatsapp_client import satria_wa_client
 
 # ---------------------------------------------------------------------------
@@ -64,6 +65,9 @@ SATRIA_HOST = os.getenv("SATRIA_HOST", "127.0.0.1")
 SATRIA_PORT = int(os.getenv("SATRIA_PORT", "8105"))
 UPSTREAM_URL = os.getenv("SATRIA_UPSTREAM_URL", "http://127.0.0.1:8001/api/v1/chat")
 UPSTREAM_TIMEOUT = float(os.getenv("SATRIA_UPSTREAM_TIMEOUT", "12"))  # < timeout Baileys 15s
+
+# S1-8: penjaga laju & idempotensi webhook (in-memory per proses).
+_WEBHOOK_GUARD = WebhookGuard.from_env()
 
 
 # ---------------------------------------------------------------------------
@@ -117,13 +121,44 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+def _cors_origins() -> list[str]:
+    """Allowlist origin eksplisit untuk webhook/akses (S1-6).
+
+    ``SATRIA_CORS_ORIGINS`` (dipisah koma) menimpa default. Wildcard ``*``
+    selalu dibuang agar konfigurasi tidak pernah kembali ke mode terbuka.
+    """
+    raw = os.getenv("SATRIA_CORS_ORIGINS", "")
+    candidates = [item.strip() for item in raw.split(",") if item.strip()] if raw.strip() else [
+        "http://127.0.0.1:8105",
+        "http://localhost:8105",
+        "https://satria.supd2.net",
+    ]
+    return [origin for origin in candidates if "*" not in origin]
+
+
+def _cors_allow_credentials() -> bool:
+    return os.getenv("SATRIA_CORS_ALLOW_CREDENTIALS", "0").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 # Integrasi Frontend Studio & Akses Lintas Asal (CORS) (doc 07 Fase 3)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_cors_origins(),
+    allow_credentials=_cors_allow_credentials(),
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=[
+        "authorization",
+        "content-type",
+        "x-admin-token",
+        "x-webhook-secret",
+        "x-request-id",
+    ],
+    max_age=600,
 )
 
 # Registrasi Router Modular (Audit Fase 2 §4.5)
@@ -150,6 +185,21 @@ async def wa_webhook(
     """
     if not secret_valid(x_webhook_secret):
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
+
+    allowed, reason = _WEBHOOK_GUARD.check(payload.user_id, payload.request_id)
+    if not allowed:
+        if reason == "duplicate":
+            if _WEBHOOK_GUARD.dedup_mode == "reject":
+                raise HTTPException(status_code=409, detail="request_id duplikat")
+            return JSONResponse(
+                status_code=200,
+                content={"status": "duplicate_ignored", "request_id": payload.request_id},
+            )
+        raise HTTPException(
+            status_code=429,
+            detail="Terlalu banyak permintaan webhook; coba lagi nanti.",
+            headers={"Retry-After": str(int(_WEBHOOK_GUARD.window_seconds))},
+        )
 
     ula_result = await try_handle_ula_reply(payload, satria_wa_client)
     if ula_result is not None:
@@ -213,6 +263,7 @@ async def health_check():
         "ula_discovery_active": ula_discovery_ready(),
         "sandbox_active": hasattr(SatriaSandboxExecutor, "execute_command_stream"),
         "sandbox_tiers": ["tier1_virtualenv", "streaming_shell"],
+        "webhook_guard": _WEBHOOK_GUARD.stats(),
     }
 
 

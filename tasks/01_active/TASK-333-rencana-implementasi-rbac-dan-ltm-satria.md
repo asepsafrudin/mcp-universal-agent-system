@@ -66,10 +66,22 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 **Sisa Fase 1:** S1-6 (CORS), S1-8 (rate limit/dedup webhook), S1-12 (visibilitas tier LibreChat).
 
+## Progres Fase 1c — 26 November 2026 (S1-6, S1-8, S1-12) — **Fase 1 selesai**
+
+| Langkah | Status | Hasil terukur | Bukti |
+|---|---|---|---|
+| S1-6 CORS | ✅ | origin jahat tanpa ACAO; origin resmi ACAO benar; wildcard dibuang dari konfigurasi | `S1-6.txt` |
+| S1-8 rate limit + dedup | ✅ | duplikat → `duplicate_ignored`; `/health.webhook_guard` `accepted=1, blocked=1`; 429 saat kuota habis (test) | `S1-8.txt` |
+| S1-12 visibilitas tier | ✅ | 4 server MCP `chatMenu:false`; FREE 6 tool; PRO token tanpa entitlement 6 tool; PRO ber-entitlement 9 tool | `S1-12.txt` |
+
+**Modul baru:** `workspace/satria-bot/src/webhook_guard.py` + `scripts/test_webhook_guard.py` (5 test).
+
+**G1: 11/11 metrik lulus.** Fase 2 (isolasi & unifikasi LTM) siap dibuka.
+
 ## Acceptance Criteria
 
 - [ ] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat.
-- [ ] Gerbang G1 lulus: ULA fail-closed 6/6 kasus, capability per tool, `PUBLIC_RETAIL` 403 pada 3 alat office internal, spoof identitas 403, 0 endpoint gateway tanpa auth, 0 CORS wildcard, admin hanya `SUPERADMIN`, tanpa email = FREE, tanpa tenant = 400.
+- [x] Gerbang G1 lulus: ULA fail-closed 6/6 kasus, capability per tool, `PUBLIC_RETAIL` 403 pada 3 alat office internal, spoof identitas 403, 0 endpoint gateway tanpa auth, 0 CORS wildcard, admin hanya `SUPERADMIN`, tanpa email = FREE, tanpa tenant = 400.
 - [ ] Gerbang G2 lulus: 0 kebocoran pada 6 skenario isolasi, 1 konvensi namespace (`puu:satria:memory`), 0 baris `default`/`bot:satria:memory`, cakupan tool ≥ 95 %, otorisasi namespace 4/4, 0 JID mentah pada log baru, health LTM jujur.
 - [ ] Gerbang G3 lulus: RLS 6/6 tabel sensitif, 7/7 kolom PII ditolak `db_select`, 3 role DB dengan grant minimum, audit log aktif, `make gate` exit 0 dengan pertambahan ≥ 37 test, runbook tersedia.
 - [ ] `make tasks-check` dan `make gate` exit 0; `git status -sb` bersih; commit atomik per langkah.
@@ -80,7 +92,7 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 - [ ] TASK-333-A: Fase 0 — Containment (S0-1…S0-6) + gerbang G0 — 5/6 lulus, S0-4 parsial (capability gate dipindah ke S1-3)
 - [x] TASK-333-B: Fase 1a — ULA & office (S1-1…S1-3)
 - [x] TASK-333-C: Fase 1b — Identitas & tier satria-mcp (S1-4, S1-9…S1-11)
-- [ ] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
+- [x] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
 - [ ] TASK-333-E: Fase 2a — Resolver namespace, migrasi data, filter isolasi (S2-1…S2-3)
 - [ ] TASK-333-F: Fase 2b — Otorisasi namespace, redaksi PII, health (S2-4…S2-7) + gerbang G2
 - [ ] TASK-333-G: Fase 3a — RLS, role DB, denylist PII, audit (S3-1…S3-4)
@@ -118,3 +130,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | Fase 0 dieksekusi: S0-1, S0-2, S0-3, S0-5, S0-6 lulus; S0-4 parsial (capability gate → S1-3). Regresi: 510+ test hijau; temuan blast-radius `MCP_API_TOKEN` dikoreksi menjadi `MEMORY_MCP_TOKEN` |
 | 2026-11-26 | ACTIVE | Cline | S1-1/S1-2/S1-3 selesai: ULA fail-closed, capability ULA 9 tool, capability office 12 tool via `servers/capability_guard.py`; 18 test regresi; bukti live 403/200 sesuai matriks peran |
 | 2026-11-26 | ACTIVE | Cline | S1-4/S1-5/S1-7/S1-9/S1-10/S1-11 selesai: identitas dari `member_profiles`, gateway WA 5 endpoint ber-auth, admin hanya SUPERADMIN, entitlement & tenant fail-closed; 26 test satria-mcp hijau |
+| 2026-11-26 | ACTIVE | Cline | Fase 1 selesai: S1-6 CORS allowlist, S1-8 rate-limit+dedup webhook (5 test), S1-12 chatMenu+tier; G1 11/11 lulus |

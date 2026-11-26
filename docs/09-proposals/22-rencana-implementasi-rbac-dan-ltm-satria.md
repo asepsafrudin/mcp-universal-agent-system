@@ -477,10 +477,12 @@ python3 -c "import yaml;d=yaml.safe_load(open('services/librechat/librechat.yaml
 | Office | `PUBLIC_RETAIL` 403 pada alat internal | ✅ S1-3 | `S1-3.txt` |
 | Identity spoof | 403 pada mismatch | ✅ S1-4 | `S1-4.txt` |
 | M5 endpoint gateway | 0 tanpa auth | ✅ S1-5 | `S1-5.txt` |
-| M12b CORS | 0 wildcard | ☐ S1-6 | — |
+| M12b CORS | 0 wildcard | ✅ S1-6 | `S1-6.txt` |
 | Admin | hanya `SUPERADMIN` | ✅ S1-7/S1-9 | `S1-7.txt`, `S1-9.txt` |
 | Entitlement | tanpa email = FREE | ✅ S1-10 | `S1-10.txt` |
 | Tenant | tanpa tenant = 400 | ✅ S1-11 (403) | `S1-11.txt` |
+| Abuse webhook | 429 & dedup `request_id` | ✅ S1-8 | `S1-8.txt` |
+| Visibilitas tier | FREE 6 tool · PRO 9 tool | ✅ S1-12 | `S1-12.txt` |
 
 **Hasil eksekusi S1-1 … S1-3**
 
@@ -510,6 +512,17 @@ python3 -c "import yaml;d=yaml.safe_load(open('services/librechat/librechat.yaml
 2. **Identity env khusus.** `satria-mcp` tidak lagi memuat `.env.core`; identitas memakai `MCP_IDENTITY_PG_*` di `config/env/.env.satria-mcp` (mode 600).
 3. **Admin lintas-tenant.** `search_all` menerima `tenant_id=None` hanya ketika `ctx.is_admin`; pengguna biasa tetap terisolasi per unit.
 4. **Deviasi kecil:** tenant tidak sah mengembalikan **403** (bukan 400) agar konsisten dengan kegagalan otorisasi lain.
+
+**Hasil eksekusi S1-6, S1-8, S1-12**
+
+| Langkah | Aksi | Bukti live |
+|---|---|---|
+| S1-6 | CORS `:8105` memakai allowlist eksplisit (`SATRIA_CORS_ORIGINS`, wildcard dibuang); `allow_credentials` default mati; metode/header dipersempit | `Origin: https://jahat.example` → **tanpa ACAO**; `https://satria.supd2.net` → ACAO benar |
+| S1-8 | `workspace/satria-bot/src/webhook_guard.py`: sliding window per-user & global + dedup `request_id`; mode default `ignore` (200 idempoten, aman untuk retry) dengan opsi `reject` (409); status terekspos di `/health` | request duplikat → `{"status":"duplicate_ignored"}`; `/health.webhook_guard` = `accepted:1, blocked:1`; test: 429 saat kuota habis |
+| S1-12 | `chatMenu: false` untuk `satria-free`, `satria-pro`, `mcp-office`, `mcp-ula`; tier tetap ditegakkan server-side | FREE tanpa email → `free` 6 tool; token PRO tanpa entitlement → `free` 6 tool; PRO + owner ber-entitlement → `pro` 9 tool |
+
+> **Catatan S1-8:** default dedup `ignore` dipilih agar retry gateway dengan `request_id` sama tidak berubah menjadi kegagalan pengiriman; mode `reject` (409) tetap tersedia lewat `SATRIA_WEBHOOK_DEDUP_MODE=reject`.
+
 
 **Temuan tambahan saat S1-3 (dicatat, sudah dimitigasi):** `servers/office/tools/path_guard.py` mengizinkan seluruh `/home/aseps/MCP` **dan** OneDrive PUU, sehingga `read_docx`/`read_xlsx`/`extract_text_pdf`/`compress_pdf` adalah jalur baca data internal — bukan utilitas publik. Keempatnya ikut dipetakan ke `office_arsip_internal` (STAF ke atas). Sisa risiko: path guard masih terlalu luas untuk peran internal; penyempitan ke direktori per-pengguna dijadwalkan pada Fase 3.
 
@@ -1005,6 +1018,7 @@ catatan: tidak ada perubahan data
 | 2026-11-26 | EKSEKUSI FASE 0 | Cline | S0-1, S0-2, S0-3, S0-5, S0-6 lulus; S0-4 parsial (amandemen: capability gate → S1-3). Token memori menjadi `MEMORY_MCP_TOKEN`; regresi 514 test hijau |
 | 2026-11-26 | EKSEKUSI FASE 1a | Cline | S1-1/S1-2/S1-3 lulus: ULA fail-closed + capability 9 tool, office capability 12 tool via `servers/capability_guard.py`; 18 test regresi; primitif baca office ikut di-gate |
 | 2026-11-26 | EKSEKUSI FASE 1b | Cline | S1-4/S1-5/S1-7/S1-9/S1-10/S1-11 lulus: identitas dari `member_profiles`, gateway WA ber-auth, admin hanya SUPERADMIN, entitlement & tenant fail-closed; sisa S1-6, S1-8, S1-12 |
+| 2026-11-26 | FASE 1 SELESAI | Cline | S1-6 CORS allowlist, S1-8 rate-limit+dedup webhook, S1-12 visibilitas tier (chatMenu) lulus; G1 lengkap 11/11 |
 
 
 

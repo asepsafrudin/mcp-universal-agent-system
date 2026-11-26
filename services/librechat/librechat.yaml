@@ -125,6 +125,9 @@ mcpServers:
     type: sse
     url: http://127.0.0.1:8107/sse
     timeout: 90000
+    # S1-12: tidak tampil di menu chat global. Tier tetap ditegakkan server-side
+    # (entitlement + capability), sehingga token PRO tidak bisa melewati paket user.
+    chatMenu: false
     serverInstructions: true
     headers:
       Authorization: 'Bearer ${SATRIA_MCP_PRO_TOKEN}'
