@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T13:43:11+07:00",
+  "last_updated": "2026-11-26T16:44:53+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -222,12 +222,6 @@
       "id": "TASK-337",
       "title": "TASK-337: Hardening Autentikasi PostgreSQL `:5433` (temuan residu TASK-334)",
       "file": "tasks/01_active/TASK-337-hardening-auth-postgres-5433.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-338",
-      "title": "TASK-338: Registrasi Kontak WhatsApp Setelah Bot Beralih ke `satria_bot` (residu TASK-334)",
-      "file": "tasks/01_active/TASK-338-registrasi-kontak-bot-satria-bot.md",
       "progress": ""
     }
   ],
@@ -1690,6 +1684,12 @@
       "id": "TASK-335",
       "title": "TASK-335: RLS `satria_user_entitlements` & `satria_billing_orders` (:5432)",
       "file": "tasks/02_completed/TASK-335-rls-entitlements-billing.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-338",
+      "title": "TASK-338: Registrasi Kontak WhatsApp Setelah Bot Beralih ke `satria_bot` (residu TASK-334)",
+      "file": "tasks/02_completed/TASK-338-registrasi-kontak-bot-satria-bot.md",
       "progress": ""
     }
   ],

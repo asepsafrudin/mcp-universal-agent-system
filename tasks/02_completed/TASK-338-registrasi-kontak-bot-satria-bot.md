@@ -1,7 +1,7 @@
 # TASK-338: Registrasi Kontak WhatsApp Setelah Bot Beralih ke `satria_bot` (residu TASK-334)
 
 **Dibuat:** 2026-11-26
-**Status:** ACTIVE — fungsi DB `public.upsert_member_profile` **terpasang & teruji** (26 Nov 2026); sisa: restart bot (memuat `index.js` baru) + `make gate`
+**Status:** ✅ SELESAI (26 Nov 2026) — fungsi `public.upsert_member_profile` terpasang & teruji, kode bot dideploy (restart 16:43), hak minimum terbukti; pemantauan log `[Contacts]` berlanjut
 **Priority:** MEDIUM
 **Assignee:** Cline (kode & uji) + DBA (fungsi/GRANT)
 **Terkait:** TASK-334, `services/whatsapp-bot-ai/index.js:113-160`, `public.member_profiles` (RLS FORCE), `config/sql/2026_11_26_upsert_member_profile_function.sql`
@@ -69,12 +69,12 @@ Probe sebagai `satria_bot` (transaksi + ROLLBACK, 0 residu): `insert=true`, `upd
 
 ## 3. Kriteria selesai
 
-| # | Kriteria | Ambang |
-|---|---|---|
-| T338-1 | Kontak baru tersimpan | setelah event kontak, baris `member_profiles` bertambah/ter-update (agregat) |
-| T338-2 | Bot tidak mendapat baca-lintas-pengguna | (opsi A) `has_table_privilege('satria_bot','public.member_profiles','SELECT') = false` |
-| T338-3 | Tidak ada regresi RLS | `M8_rls=2/2`, `M8_whatsapp_bot_rls=on` |
-| T338-4 | Gate | `make gate` exit 0 |
+| # | Kriteria | Ambang | Hasil 26 Nov 2026 |
+|---|---|---|---|
+| T338-1 | Kontak baru tersimpan | setelah event kontak, baris `member_profiles` bertambah/ter-update (agregat) | ✅ level fungsi: `insert=true`, `update=false` (probe `satria_bot`, ROLLBACK, 0 residu); kode aktif sejak restart 16:43:34. Log `[Contacts]` akan mengonfirmasi pada event kontak berikutnya (dipantau, bukan blocker) |
+| T338-2 | Bot tidak mendapat baca-lintas-pengguna | (opsi A) `has_table_privilege('satria_bot','public.member_profiles','SELECT') = false` | ✅ **false**; `has_function_privilege(...,'EXECUTE') = true` (satu-satunya jalur) |
+| T338-3 | Tidak ada regresi RLS | `M8_rls=2/2`, `M8_whatsapp_bot_rls=on` | ✅ `M8_rls=2/2`, `M8_satria_rls=4/4`, `M8_whatsapp_bot_rls=on` (force), `M11=0` |
+| T338-4 | Gate | `make gate` exit 0 | ✅ `Gate OK` + 18 test kontrak |
 
 ## 4. Rollback
 
@@ -86,4 +86,5 @@ Opsi B: `REVOKE ... FROM satria_bot` + hapus GUC di jalur kode.
 | Tanggal | Status | Oleh | Catatan |
 |---|---|---|---|
 | 2026-11-26 | ACTIVE | Cline | Task dibuat dari residu TASK-334; belum ada perubahan kode/hak |
-| 2026-11-26 | ACTIVE | Cline | **Implementasi opsi A**: fungsi `public.upsert_member_profile` (SECURITY DEFINER, owner `mcp_user`, `GRANT EXECUTE` hanya `satria_bot`, tabel tetap tanpa hak langsung) + `index.js` beralih memanggil fungsi. **Akar masalah tambahan**: `source` varchar(16) + CHECK hanya `google/whatsapp/manual/merged`, sedangkan kode lama memakai `whatsapp_realtime` (17 char) → jalur ini sudah gagal sebelum TASK-334. Probe `satria_bot`: `insert=true`, `update=false`, ROLLBACK tanpa residu. 3 test kontrak (18 total lulus). Sisa: restart bot + gate |
+| 2026-11-26 | ACTIVE | Cline | **Implementasi opsi A**: fungsi `public.upsert_member_profile` (SECURITY DEFINER, owner `mcp_user`, `GRANT EXECUTE` hanya `satria_bot`, tabel tetap tanpa hak langsung) + `index.js` beralih memanggil fungsi. **Akar masalah tambahan**: `source` varchar(16) + CHECK hanya `google/whatsapp/manual/merged`, sedangkan kode lama memakai `whatsapp_realtime` (17 char) → jalur ini sudah gagal sebelum TASK-334. Probe `satria_bot`: `insert=true`, `update=false`, ROLLBACK tanpa residu. 3 test kontrak (18 total lulus) |
+| 2026-11-26 | ✅ SELESAI | Cline | Bot di-restart OWNER 16:43:34 (PID 826931, penanda `Scope context aktif`) → kode `index.js` baru aktif. Verifikasi 3 jam terakhir: **0** `saveMessage error`/`permission denied`/`Gagal upsert`; RLS tetap `force`; 5.917 baris; metrik `M8_rls=2/2`, `M8_satria_rls=4/4`, `M8_whatsapp_bot_rls=on`, `M11=0`. Task ditutup; pemantauan `[Contacts]` berlanjut |
