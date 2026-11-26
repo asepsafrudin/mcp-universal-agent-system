@@ -54,6 +54,25 @@ def _test_settings() -> SatriaMcpSettings:
     )
 
 
+PRO_EMAIL = "pro@satria.test"
+
+
+def _pro_store():
+    """Entitlement PRO untuk email uji (kontrak S1-10)."""
+    from entitlement_store import InMemoryEntitlementStore, UserEntitlement
+
+    return InMemoryEntitlementStore(
+        {
+            PRO_EMAIL: UserEntitlement(
+                email=PRO_EMAIL,
+                active_tier=RoleTier.PRO,
+                ocr_pages_remaining=1000,
+                heavy_ops_remaining=1000,
+            )
+        }
+    )
+
+
 def test_sse_rejects_missing_or_invalid_token() -> None:
     app = create_app(_test_settings())
     client = TestClient(app)
@@ -69,7 +88,7 @@ def test_sse_rejects_missing_or_invalid_token() -> None:
 async def test_mcp_server_list_tools_respects_rbac_session(tmp_path: Path) -> None:
     cfg = _test_settings()
     bridge = FakeUpstreamBridge(cfg, repo_root=tmp_path)
-    app = create_app(cfg, upstream_bridge=bridge)
+    app = create_app(cfg, upstream_bridge=bridge, entitlement_store=_pro_store())
     mcp_server = app.state.mcp_server
 
     # Simulasi sesi SSE untuk user Free vs Pro melalui ContextVar
@@ -89,7 +108,9 @@ async def test_mcp_server_list_tools_respects_rbac_session(tmp_path: Path) -> No
     finally:
         active_sse_user.reset(token_free)
 
-    token_pro = active_sse_user.set(UserContext(user_id="u2", tier=RoleTier.PRO))
+    token_pro = active_sse_user.set(
+        UserContext(user_id="u2", tier=RoleTier.PRO, email=PRO_EMAIL)
+    )
     try:
         res_pro = await handler(ListToolsRequest())
         pro_names = {t.name for t in res_pro.root.tools}
@@ -102,12 +123,16 @@ async def test_mcp_server_list_tools_respects_rbac_session(tmp_path: Path) -> No
 def test_riset_mendalam_blocks_global_kb_write_and_tracks_maf_profile(tmp_path: Path) -> None:
     cfg = _test_settings()
     bridge = FakeUpstreamBridge(cfg, repo_root=tmp_path)
-    client = TestClient(create_app(cfg, upstream_bridge=bridge))
+    client = TestClient(create_app(cfg, upstream_bridge=bridge, entitlement_store=_pro_store()))
 
     # riset_mendalam memaksa save_to_kb=False di upstream agar :5433 aman
     res = client.post(
         "/mcp/call",
-        headers={"Authorization": "Bearer tok-pro-test", "X-User-Id": "u-pro"},
+        headers={
+            "Authorization": "Bearer tok-pro-test",
+            "X-User-Id": "u-pro",
+            "X-User-Email": PRO_EMAIL,
+        },
         json={
             "tool_name": "riset_mendalam",
             "arguments": {"query": "Urusan pemerintahan konkuren bidang lingkungan"},
@@ -123,7 +148,11 @@ def test_riset_mendalam_blocks_global_kb_write_and_tracks_maf_profile(tmp_path: 
     # analisis_naskah_hukum memilih Track A otomatis untuk Raperda & memperkaya profil rekursif
     res_maf = client.post(
         "/mcp/call",
-        headers={"Authorization": "Bearer tok-pro-test", "X-User-Id": "u-pro"},
+        headers={
+            "Authorization": "Bearer tok-pro-test",
+            "X-User-Id": "u-pro",
+            "X-User-Email": PRO_EMAIL,
+        },
         json={
             "tool_name": "analisis_naskah_hukum",
             "arguments": {"text": "Rancangan Pasal 4 Raperda tentang Pajak Daerah."},
@@ -134,7 +163,11 @@ def test_riset_mendalam_blocks_global_kb_write_and_tracks_maf_profile(tmp_path: 
 
     prof = client.post(
         "/mcp/call",
-        headers={"Authorization": "Bearer tok-pro-test", "X-User-Id": "u-pro"},
+        headers={
+            "Authorization": "Bearer tok-pro-test",
+            "X-User-Id": "u-pro",
+            "X-User-Email": PRO_EMAIL,
+        },
         json={"tool_name": "kelola_profil_saya", "arguments": {"action": "view"}},
     )
     assert prof.json()["result"]["profile"]["preferred_legal_track"] == "track_a_drafting"
@@ -149,9 +182,9 @@ async def test_ekstrak_dokumen_sandbox_and_async_job_queue(tmp_path: Path) -> No
 
     cfg = _test_settings()
     bridge = FakeUpstreamBridge(cfg, repo_root=tmp_path)
-    app = create_app(cfg, upstream_bridge=bridge)
+    app = create_app(cfg, upstream_bridge=bridge, entitlement_store=_pro_store())
     dispatcher = app.state.dispatcher
-    ctx = UserContext(user_id="u-pro", tier=RoleTier.PRO)
+    ctx = UserContext(user_id="u-pro", tier=RoleTier.PRO, email=PRO_EMAIL)
 
     # Path traversal / path absolut wajib ditolak 422
     from dispatcher import ToolExecutionError

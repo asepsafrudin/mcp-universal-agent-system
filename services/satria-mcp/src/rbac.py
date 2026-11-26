@@ -33,12 +33,7 @@ TIER_RANK: dict[RoleTier, int] = {
 }
 
 
-ADMIN_ROLES: frozenset[str] = frozenset([
-    "admin", "superadmin", "administrator", "super_admin", "pejabat"
-])
-ADMIN_USER_IDS: frozenset[str] = frozenset([
-    "superadmin", "admin_asep", "191022999048285@lid", "asep"
-])
+ADMIN_ROLES: frozenset[str] = frozenset(["SUPERADMIN"])
 
 
 class UserContext(BaseModel):
@@ -57,12 +52,8 @@ class UserContext(BaseModel):
 
     @property
     def is_admin(self) -> bool:
-        """Cek apakah konteks merupakan Administrator (tier instansi, role admin, atau superadmin)."""
-        return (
-            self.tier == RoleTier.INSTANSI
-            or self.role.lower() in ADMIN_ROLES
-            or self.user_id.lower() in ADMIN_USER_IDS
-        )
+        """Administrator hanya bila peran fungsional terverifikasi = SUPERADMIN (S1-9)."""
+        return self.role.strip().upper() in ADMIN_ROLES
 
 
 def resolve_tier_from_token(token: str, settings: SatriaMcpSettings) -> RoleTier | None:

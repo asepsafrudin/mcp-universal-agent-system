@@ -37,11 +37,10 @@ class EnforcementError(Exception):
 
 HAS_MCP_CORE = True
 
-# Daftar identitas resmi Superadmin Asep (JID WhatsApp & Username Auth)
+# Identitas Superadmin resmi (JID WhatsApp). Tidak ada klaim string literal:
+# identitas lain diverifikasi terhadap profil di PostgreSQL (S1-7).
 SUPERADMIN_IDENTIFIERS = frozenset([
     "191022999048285@lid",   # WhatsApp LID resmi Asep PUU
-    "superadmin",            # Internal Superadmin claim
-    "admin_asep",            # Sesi web console Admin Asep
 ])
 
 # Daftar pola berbahaya yang diblokir mutlak
@@ -82,14 +81,31 @@ class SatriaSandboxExecutor:
 
     @staticmethod
     def verify_rbac(user_identifier: str) -> bool:
+        """Validasi hak akses Superadmin berdasarkan identitas terverifikasi.
+
+        Sumber kebenaran: JID resmi (konstanta), allowlist env darurat
+        ``SATRIA_SUPERADMIN_IDS``, atau profil ``member_profiles`` dengan
+        ``functional_role = SUPERADMIN``. Klaim string seperti ``superadmin``
+        tidak lagi diterima (S1-7).
         """
-        Validasi apakah pengguna memiliki hak akses Superadmin.
-        Hanya mengizinkan identitas yang terdaftar dalam SUPERADMIN_IDENTIFIERS.
-        """
-        if not user_identifier:
+        if not user_identifier or not str(user_identifier).strip():
             return False
-        cleaned_id = str(user_identifier).strip().lower()
-        return cleaned_id in {ident.lower() for ident in SUPERADMIN_IDENTIFIERS}
+        cleaned = str(user_identifier).strip()
+        allowed = {item.lower() for item in SUPERADMIN_IDENTIFIERS}
+        extra = os.getenv("SATRIA_SUPERADMIN_IDS", "")
+        allowed |= {item.strip().lower() for item in extra.split(",") if item.strip()}
+        if cleaned.lower() in allowed:
+            return True
+        try:
+            from servers.identity_rbac import FunctionalRole, resolve_unified_profile
+
+            profile = resolve_unified_profile(whatsapp_id=cleaned)
+            return (
+                profile.resolved_from == "postgres"
+                and profile.functional_role == FunctionalRole.SUPERADMIN
+            )
+        except Exception:  # noqa: BLE001
+            return False
 
     @staticmethod
     def validate_command(command: str) -> CommandValidationResult:

@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from config import SatriaMcpSettings
+from rbac import RoleTier
 from server import create_app
 
 
@@ -27,9 +28,53 @@ def _test_settings() -> SatriaMcpSettings:
     )
 
 
+PRO_EMAIL = "pro@satria.test"
+
+
+def _pro_store():
+    """Entitlement PRO untuk email uji (kontrak S1-10: PRO butuh email + paket)."""
+    from entitlement_store import InMemoryEntitlementStore, UserEntitlement
+
+    return InMemoryEntitlementStore(
+        {
+            PRO_EMAIL: UserEntitlement(
+                email=PRO_EMAIL,
+                active_tier=RoleTier.PRO,
+                ocr_pages_remaining=1000,
+                heavy_ops_remaining=1000,
+            )
+        }
+    )
+
+
 @pytest.fixture()
 def client() -> TestClient:
-    return TestClient(create_app(_test_settings()))
+    return TestClient(create_app(_test_settings(), entitlement_store=_pro_store()))
+
+
+@pytest.fixture()
+def admin_identity(monkeypatch):
+    """Stub resolusi identitas: email admin@satria.test = SUPERADMIN terverifikasi.
+
+    Kontrak S1-4/S1-9: `is_admin` hanya dari profil, bukan tier token atau header.
+    """
+    import server as server_module
+    from identity import IdentityProfile
+
+    def _fake(email):
+        if (email or "").strip().lower() == "admin@satria.test":
+            return IdentityProfile(
+                canonical_user_id="admin-puu",
+                email="admin@satria.test",
+                name="Admin Uji",
+                segment="superadmin",
+                unit_code="SETDITJEN",
+                functional_role="SUPERADMIN",
+                tier="instansi",
+            )
+        return None
+
+    monkeypatch.setattr(server_module, "resolve_identity_by_email", _fake)
 
 
 def test_health_and_public_catalog_has_9_tools(client: TestClient) -> None:
@@ -57,7 +102,11 @@ def test_rbac_free_vs_pro_tools_filtering(client: TestClient) -> None:
 
     pro_res = client.get(
         "/mcp/tools",
-        headers={"Authorization": "Bearer tok-pro-test", "X-User-Id": "u-pro"},
+        headers={
+            "Authorization": "Bearer tok-pro-test",
+            "X-User-Id": "u-pro",
+            "X-User-Email": PRO_EMAIL,
+        },
     )
     assert pro_res.status_code == 200
     pro_names = {t["name"] for t in pro_res.json()["tools"]}
@@ -182,7 +231,7 @@ def test_lacak_korespondensi_strict_per_user_isolation(client: TestClient) -> No
     assert upd_b.status_code == 404
 
 
-def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient) -> None:
+def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient, admin_identity) -> None:
     # 1. Non-admin (free user) dilarang mengakses scope 'internal_kedinasan' atau 'all_users'
     res_non_admin_kedinasan = client.post(
         "/mcp/call",
@@ -222,7 +271,11 @@ def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient) -> N
     # Administrator (tok-instansi-test) diizinkan melakukan pencarian lintas pengguna (all_users)
     admin_search_all = client.post(
         "/mcp/call",
-        headers={"Authorization": "Bearer tok-instansi-test", "X-User-Id": "admin-puu"},
+        headers={
+            "Authorization": "Bearer tok-instansi-test",
+            "X-User-Id": "admin-puu",
+            "X-User-Email": "admin@satria.test",
+        },
         json={
             "tool_name": "lacak_korespondensi",
             "arguments": {"action": "search", "all_users": True},
@@ -237,7 +290,11 @@ def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient) -> N
     # 3. Administrator diizinkan mengakses scope 'internal_kedinasan' dan 'srikandi'
     admin_kedinasan = client.post(
         "/mcp/call",
-        headers={"Authorization": "Bearer tok-instansi-test", "X-User-Id": "superadmin"},
+        headers={
+            "Authorization": "Bearer tok-instansi-test",
+            "X-User-Id": "superadmin",
+            "X-User-Email": "admin@satria.test",
+        },
         json={
             "tool_name": "lacak_korespondensi",
             "arguments": {"action": "search", "scope": "internal_kedinasan", "query": "BU"},
@@ -258,7 +315,11 @@ def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient) -> N
 
     admin_srikandi = client.post(
         "/mcp/call",
-        headers={"Authorization": "Bearer tok-instansi-test", "X-User-Id": "superadmin"},
+        headers={
+            "Authorization": "Bearer tok-instansi-test",
+            "X-User-Id": "superadmin",
+            "X-User-Email": "admin@satria.test",
+        },
         json={
             "tool_name": "lacak_korespondensi",
             "arguments": {"action": "search", "scope": "srikandi", "query": "Bangda"},

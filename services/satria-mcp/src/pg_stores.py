@@ -265,18 +265,24 @@ class PostgresCorrespondenceStore:
 
     async def search_all(
         self,
-        tenant_id: str,
+        tenant_id: str | None,
         query: str = "",
         status: CorrespondenceStatus | None = None,
     ) -> list[CorrespondenceRecord]:
-        """Cari korespondensi lintas pengguna dalam satu tenant (khusus Administrator)."""
+        """Cari korespondensi lintas pengguna (khusus Administrator).
+
+        ``tenant_id=None`` berarti audit lintas-tenant (kapabilitas admin_system).
+        """
         sql = [
             "SELECT record_id, tenant_id, user_id, nomor_surat, perihal,",
             "       pihak_terkait, arah, status, catatan_progres, updated_at",
             "FROM satria_private_correspondence",
-            "WHERE tenant_id = %s",
+            "WHERE 1 = 1",
         ]
-        params: list[object] = [tenant_id]
+        params: list[object] = []
+        if tenant_id:
+            sql.append("AND tenant_id = %s")
+            params.append(tenant_id)
         if status is not None:
             sql.append("AND status = %s")
             params.append(status.value)

@@ -38,10 +38,12 @@ def test_unpaid_user_with_email_header_downgraded_to_free_even_on_pro_token(tmp_
     bridge = FakeUpstreamBridge(cfg, repo_root=tmp_path)
     client = TestClient(create_app(cfg, upstream_bridge=bridge, entitlement_store=ent_store))
 
-    # Tanpa X-User-Email (inspeksi startup LibreChat) -> 9 schema terlihat untuk satria-pro
+    # S1-10: tanpa email terverifikasi, tier diturunkan ke FREE (6 tool).
+    # Sesi inspeksi startup tidak lagi otomatis mendapat seluruh schema PRO.
     startup_res = client.get("/mcp/tools", headers={"Authorization": "Bearer tok-pro-test"})
     assert startup_res.status_code == 200
-    assert len(startup_res.json()["tools"]) == 9
+    assert startup_res.json()["tier"] == "free"
+    assert len(startup_res.json()["tools"]) == 6
 
     # User nyata yang belum top-up -> tier turun ke 'free' (6 tool) & ditolak 403 di tool Pro
     free_user_tools = client.get(

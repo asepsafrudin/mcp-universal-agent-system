@@ -36,7 +36,9 @@ class ChatCompletionPayload(BaseModel):
     messages: list[ChatMessage]
     stream: bool | None = False
     temperature: float | None = 0.2
-    user_id: str | None = "superadmin"
+    # S1-7: tidak ada default superadmin. Identitas wajib dikirim eksplisit dan
+    # diverifikasi terhadap profil (bukan klaim bebas).
+    user_id: str | None = None
 
 
 @router.post("/completions")
@@ -48,7 +50,12 @@ async def chat_completions(
 
     Mengalirkan hasil perintah CLI atau penalaran kognitif ke klien Android.
     """
-    if not SatriaSandboxExecutor.verify_rbac(payload.user_id or "superadmin"):
+    if not payload.user_id or not payload.user_id.strip():
+        raise HTTPException(
+            status_code=403,
+            detail="Akses Ditolak: user_id wajib diisi dan terverifikasi sebagai Superadmin",
+        )
+    if not SatriaSandboxExecutor.verify_rbac(payload.user_id):
         raise HTTPException(status_code=403, detail="Akses Ditolak: Identitas bukan Superadmin Asep")
 
     user_msg = payload.messages[-1].content.strip() if payload.messages else ""

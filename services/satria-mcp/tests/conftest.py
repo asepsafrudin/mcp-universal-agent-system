@@ -12,6 +12,7 @@ _LOCAL_MODULES = (
     "correspondence_store",
     "dispatcher",
     "entitlement_store",
+    "identity",
     "mcp_sse",
     "pg_stores",
     "profile_store",

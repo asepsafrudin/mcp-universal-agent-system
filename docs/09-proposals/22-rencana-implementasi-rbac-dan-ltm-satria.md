@@ -475,12 +475,12 @@ python3 -c "import yaml;d=yaml.safe_load(open('services/librechat/librechat.yaml
 | ULA fail-open | 0 jalur lolos tanpa email | ✅ S1-1 | `S1-1.txt` |
 | Capability ULA | matriks peran × tool sesuai | ✅ S1-2 | `S1-2.txt` |
 | Office | `PUBLIC_RETAIL` 403 pada alat internal | ✅ S1-3 | `S1-3.txt` |
-| Identity spoof | 403 pada mismatch | ☐ S1-4 | — |
-| M5 endpoint gateway | 0 tanpa auth | ☐ S1-5 | — |
+| Identity spoof | 403 pada mismatch | ✅ S1-4 | `S1-4.txt` |
+| M5 endpoint gateway | 0 tanpa auth | ✅ S1-5 | `S1-5.txt` |
 | M12b CORS | 0 wildcard | ☐ S1-6 | — |
-| Admin | hanya `SUPERADMIN` | ☐ S1-7 | — |
-| Entitlement | tanpa email = FREE | ☐ S1-10 | — |
-| Tenant | tanpa tenant = 400 | ☐ S1-11 | — |
+| Admin | hanya `SUPERADMIN` | ✅ S1-7/S1-9 | `S1-7.txt`, `S1-9.txt` |
+| Entitlement | tanpa email = FREE | ✅ S1-10 | `S1-10.txt` |
+| Tenant | tanpa tenant = 400 | ✅ S1-11 (403) | `S1-11.txt` |
 
 **Hasil eksekusi S1-1 … S1-3**
 
@@ -489,6 +489,27 @@ python3 -c "import yaml;d=yaml.safe_load(open('services/librechat/librechat.yaml
 | S1-1 | `_is_authorized_ula_user` fail-closed untuk email kosong/spasi/literal `{{...}}`; handshake menolak email tak berwenang, sambungan tanpa email hanya boleh indexing (aksi tetap 403) | ULA `ula_search_intake`: tanpa email **403**, owner **200**, unknown **403** |
 | S1-2 | Peta capability 9 tool ULA: tulis register → `ula_write_register`, reminder → `hitl_approve`, sisanya `ula_read_unit`; ditegakkan di `/tools/call` **dan** `/messages` | unit: STAF `ula_register_intake` **403**, LOKET **lolos**, PUBLIC `ula_search_intake` **403** |
 | S1-3 | `servers/capability_guard.py` + peta 12 tool office; ditegakkan di `/tools/call` dan `/messages` (HTTPException diteruskan, bukan 500) | `query_register_puu`: tanpa email **403**, owner **200**, unknown **403**; `allocate_nomor_puu` unknown **403**; STAF `read_docx` **200** tetapi `allocate_nomor_puu` **403** |
+
+**Hasil eksekusi S1-4 … S1-11 (identitas & gateway)**
+
+| Langkah | Aksi | Bukti live |
+|---|---|---|
+| S1-4 | `services/satria-mcp/src/identity.py`: identitas efektif dari `member_profiles` via email; `X-User-Id` hanya petunjuk dan tidak dipakai untuk otorisasi; `canonical_user_id` menjadi `user_id`; header bertipe WhatsApp yang tidak cocok → 403 | owner → namespace `satria:user:setditjen:ed9e7161-…`; `X-User-Id: 628999…@s.whatsapp.net` → **403** |
+| S1-5 | Middleware `requireGatewaySecret`/`requireAdminPage` (timing-safe) pada `/api/contacts`, `/api/group/*/members`, `/api/group/*/messages`, `/api/qr-raw`, `/qr` | tanpa secret **401**; dengan secret **200** (semua 5 endpoint) |
+| S1-6 | CORS allowlist eksplisit | **belum** (sisa Fase 1) |
+| S1-7 | Bot: `user_id` tanpa default, klaim `superadmin`/`admin_asep` dihapus; `verify_rbac` memakai JID resmi + profil DB | tanpa `user_id` **403**, `superadmin` **403**, JID resmi **200** |
+| S1-8 | Rate limit & dedup webhook | **belum** (sisa Fase 1) |
+| S1-9 | `is_admin` hanya `functional_role = SUPERADMIN`; `ADMIN_USER_IDS` literal dihapus; audit lintas-tenant hanya untuk admin (`search_all(tenant_id=None)`) | audit internal owner **200**; unit test peran non-superadmin `is_admin=False` |
+| S1-10 | `compute_effective_context`: tanpa email → `FREE`; entitlement wajib untuk PRO | token PRO tanpa email → `free` (6 tool); token PRO + email tak dikenal → `free` |
+| S1-11 | Tenant diturunkan dari profil (`unit_code`/`instansi`/`retail`); tenant eksplisit yang tidak sesuai → **403** | `X-Tenant-Id: tenant-liar` → **403** |
+| S1-12 | Visibilitas tier di LibreChat | **belum** (sisa Fase 1) |
+
+**Dampak perilaku yang disengaja**
+
+1. **PRO wajib email + entitlement.** Sesi tanpa email (termasuk indexing startup LibreChat) kini hanya melihat 6 tool zona hijau. Pemilik paket PRO harus memiliki baris di `satria_user_entitlements`.
+2. **Identity env khusus.** `satria-mcp` tidak lagi memuat `.env.core`; identitas memakai `MCP_IDENTITY_PG_*` di `config/env/.env.satria-mcp` (mode 600).
+3. **Admin lintas-tenant.** `search_all` menerima `tenant_id=None` hanya ketika `ctx.is_admin`; pengguna biasa tetap terisolasi per unit.
+4. **Deviasi kecil:** tenant tidak sah mengembalikan **403** (bukan 400) agar konsisten dengan kegagalan otorisasi lain.
 
 **Temuan tambahan saat S1-3 (dicatat, sudah dimitigasi):** `servers/office/tools/path_guard.py` mengizinkan seluruh `/home/aseps/MCP` **dan** OneDrive PUU, sehingga `read_docx`/`read_xlsx`/`extract_text_pdf`/`compress_pdf` adalah jalur baca data internal — bukan utilitas publik. Keempatnya ikut dipetakan ke `office_arsip_internal` (STAF ke atas). Sisa risiko: path guard masih terlalu luas untuk peran internal; penyempitan ke direktori per-pengguna dijadwalkan pada Fase 3.
 
@@ -983,6 +1004,7 @@ catatan: tidak ada perubahan data
 | 2026-11-26 | DISETUJUI | Cline | Rencana 4 fase, 31 langkah terukur, 12 metrik baseline, matriks ketertelusuran lengkap |
 | 2026-11-26 | EKSEKUSI FASE 0 | Cline | S0-1, S0-2, S0-3, S0-5, S0-6 lulus; S0-4 parsial (amandemen: capability gate → S1-3). Token memori menjadi `MEMORY_MCP_TOKEN`; regresi 514 test hijau |
 | 2026-11-26 | EKSEKUSI FASE 1a | Cline | S1-1/S1-2/S1-3 lulus: ULA fail-closed + capability 9 tool, office capability 12 tool via `servers/capability_guard.py`; 18 test regresi; primitif baca office ikut di-gate |
+| 2026-11-26 | EKSEKUSI FASE 1b | Cline | S1-4/S1-5/S1-7/S1-9/S1-10/S1-11 lulus: identitas dari `member_profiles`, gateway WA ber-auth, admin hanya SUPERADMIN, entitlement & tenant fail-closed; sisa S1-6, S1-8, S1-12 |
 
 
 

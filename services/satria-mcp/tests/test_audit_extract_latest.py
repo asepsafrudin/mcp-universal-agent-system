@@ -19,6 +19,24 @@ from server import create_app  # noqa: E402
 from upstream_bridge import UpstreamBridge, resolve_safe_upload_path  # noqa: E402
 from vision_reconstructor import is_weak_ocr, prepare_image_bytes  # noqa: E402
 
+PRO_EMAIL = "pro@satria.test"
+
+
+def _pro_store():
+    """Entitlement PRO untuk email uji (kontrak S1-10)."""
+    from entitlement_store import InMemoryEntitlementStore, UserEntitlement
+
+    return InMemoryEntitlementStore(
+        {
+            PRO_EMAIL: UserEntitlement(
+                email=PRO_EMAIL,
+                active_tier=RoleTier.PRO,
+                ocr_pages_remaining=1000,
+                heavy_ops_remaining=1000,
+            )
+        }
+    )
+
 
 def test_resolve_latest_upload_isolated_per_user(tmp_path: Path) -> None:
     u1_dir = tmp_path / "storage" / "librechat" / "uploads" / "user-a"
@@ -77,10 +95,10 @@ async def test_ekstrak_dokumen_sync_tier0_pdf_latest(tmp_path: Path) -> None:
         doctr_ocr_url="http://127.0.0.1:8090",
     )
     bridge = UpstreamBridge(cfg, repo_root=tmp_path)
-    app = create_app(cfg, upstream_bridge=bridge)
+    app = create_app(cfg, upstream_bridge=bridge, entitlement_store=_pro_store())
     dispatcher = app.state.dispatcher
 
-    ctx = UserContext(user_id="u-audit", tier=RoleTier.PRO)
+    ctx = UserContext(user_id="u-audit", tier=RoleTier.PRO, email=PRO_EMAIL)
     res = await dispatcher.execute_tool(ctx, "ekstrak_dokumen", {"file_path": "latest"})
 
     payload = res["result"]
@@ -203,10 +221,10 @@ async def test_ekstrak_dokumen_image_and_weak_ocr_vlm_reconstruction(
         doctr_ocr_url="http://127.0.0.1:8090",
     )
     bridge = UpstreamBridge(cfg, repo_root=tmp_path)
-    app = create_app(cfg, upstream_bridge=bridge)
+    app = create_app(cfg, upstream_bridge=bridge, entitlement_store=_pro_store())
     dispatcher = app.state.dispatcher
 
-    ctx = UserContext(user_id="u-vis", tier=RoleTier.PRO)
+    ctx = UserContext(user_id="u-vis", tier=RoleTier.PRO, email=PRO_EMAIL)
     res = await dispatcher.execute_tool(
         ctx,
         "ekstrak_dokumen",
@@ -258,10 +276,10 @@ async def test_analisis_naskah_hukum_bphn_6d_and_verified_cache(tmp_path: Path, 
 
     monkeypatch.setattr(bridge, "call_mcp_unified", _mock_call_mcp)
 
-    app = create_app(cfg, upstream_bridge=bridge)
+    app = create_app(cfg, upstream_bridge=bridge, entitlement_store=_pro_store())
     dispatcher = app.state.dispatcher
 
-    ctx = UserContext(user_id="u-faisal", tier=RoleTier.PRO)
+    ctx = UserContext(user_id="u-faisal", tier=RoleTier.PRO, email=PRO_EMAIL)
 
     # 1. Panggil analisis_naskah_hukum dengan text="latest" dan track="bphn_6d"
     res = await dispatcher.execute_tool(

@@ -47,6 +47,25 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 **Sisa Fase 1 (belum dieksekusi):** S1-4 identitas server-side, S1-5 auth endpoint gateway WA, S1-6 CORS, S1-7 hapus default `superadmin`, S1-8 rate limit, S1-9 `is_admin`, S1-10 entitlement fail-closed, S1-11 tenant wajib, S1-12 visibilitas tier.
 
+## Progres Fase 1b — 26 November 2026 (S1-4, S1-5, S1-7, S1-9, S1-10, S1-11)
+
+| Langkah | Status | Hasil terukur | Bukti |
+|---|---|---|---|
+| S1-4 identitas server-side | ✅ | owner → `satria:user:setditjen:ed9e7161-…`; spoof `X-User-Id` WhatsApp → `403` | `S1-4.txt` |
+| S1-5 auth gateway WA | ✅ | 5 endpoint: tanpa secret `401`, dengan secret `200` | `S1-5.txt` |
+| S1-7 hapus default superadmin | ✅ | tanpa `user_id` `403`; `superadmin` `403`; JID resmi `200` | `S1-7.txt` |
+| S1-9 admin hanya SUPERADMIN | ✅ | audit internal owner `200`; peran non-superadmin `is_admin=False` | `S1-9.txt` |
+| S1-10 entitlement fail-closed | ✅ | token PRO tanpa email → `free` (6 tool); email tak dikenal → `free` | `S1-10.txt` |
+| S1-11 tenant terverifikasi | ✅ | `X-Tenant-Id: tenant-liar` → `403` | `S1-11.txt` |
+
+**Modul/berkas baru:** `services/satria-mcp/src/identity.py` (resolusi profil dari `member_profiles`), `services/satria-mcp/tests/test_identity_s1.py` (7 test).
+
+**Perubahan env (lokal, mode 600, gitignored):** `MCP_IDENTITY_PG_{HOST,PORT,DB,USER,PASSWORD}` di `config/env/.env.satria-mcp` agar proses tidak perlu memuat seluruh `.env.core`.
+
+**Perubahan perilaku disengaja:** PRO kini wajib email + baris `satria_user_entitlements`; sesi tanpa email hanya melihat 6 tool zona hijau; admin lintas-tenant memakai `search_all(tenant_id=None)`.
+
+**Sisa Fase 1:** S1-6 (CORS), S1-8 (rate limit/dedup webhook), S1-12 (visibilitas tier LibreChat).
+
 ## Acceptance Criteria
 
 - [ ] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat.
@@ -60,7 +79,7 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 - [ ] TASK-333-A: Fase 0 — Containment (S0-1…S0-6) + gerbang G0 — 5/6 lulus, S0-4 parsial (capability gate dipindah ke S1-3)
 - [x] TASK-333-B: Fase 1a — ULA & office (S1-1…S1-3)
-- [ ] TASK-333-C: Fase 1b — Identitas & tier satria-mcp (S1-4, S1-9…S1-11)
+- [x] TASK-333-C: Fase 1b — Identitas & tier satria-mcp (S1-4, S1-9…S1-11)
 - [ ] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
 - [ ] TASK-333-E: Fase 2a — Resolver namespace, migrasi data, filter isolasi (S2-1…S2-3)
 - [ ] TASK-333-F: Fase 2b — Otorisasi namespace, redaksi PII, health (S2-4…S2-7) + gerbang G2
@@ -98,3 +117,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | Task dibuat dari audit RBAC & LTM; Fase 0 siap dijalankan, menunggu eksekusi OWNER/DBA untuk S0-1/S0-3 |
 | 2026-11-26 | ACTIVE | Cline | Fase 0 dieksekusi: S0-1, S0-2, S0-3, S0-5, S0-6 lulus; S0-4 parsial (capability gate → S1-3). Regresi: 510+ test hijau; temuan blast-radius `MCP_API_TOKEN` dikoreksi menjadi `MEMORY_MCP_TOKEN` |
 | 2026-11-26 | ACTIVE | Cline | S1-1/S1-2/S1-3 selesai: ULA fail-closed, capability ULA 9 tool, capability office 12 tool via `servers/capability_guard.py`; 18 test regresi; bukti live 403/200 sesuai matriks peran |
+| 2026-11-26 | ACTIVE | Cline | S1-4/S1-5/S1-7/S1-9/S1-10/S1-11 selesai: identitas dari `member_profiles`, gateway WA 5 endpoint ber-auth, admin hanya SUPERADMIN, entitlement & tenant fail-closed; 26 test satria-mcp hijau |

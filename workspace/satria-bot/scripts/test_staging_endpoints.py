@@ -54,7 +54,7 @@ def test_sandbox_exec():
             "command": "python3 --version",
             "cwd": "/home/aseps/MCP",
             "timeout_seconds": 10,
-            "user_id": "superadmin",
+            "user_id": "191022999048285@lid",
         }
         r = client.post(f"{BASE_URL}/api/v1/sandbox/exec", json=payload_safe, headers=HEADERS)
         assert r.status_code == 200, f"Status bukan 200: {r.status_code} ({r.text})"
@@ -66,7 +66,7 @@ def test_sandbox_exec():
         # Perintah terlarang: sudo
         payload_sudo = {
             "command": "sudo whoami",
-            "user_id": "superadmin",
+            "user_id": "191022999048285@lid",
         }
         r_sudo = client.post(f"{BASE_URL}/api/v1/sandbox/exec", json=payload_sudo, headers=HEADERS)
         assert r_sudo.status_code == 400, f"Harusnya 400 tapi mendapat: {r_sudo.status_code}"
@@ -81,7 +81,7 @@ def test_hitl_workflow():
         # Perintah sensitif: systemctl status
         payload_hitl = {
             "command": "systemctl restart satria-cognitive-webhook",
-            "user_id": "superadmin",
+            "user_id": "191022999048285@lid",
         }
         r = client.post(f"{BASE_URL}/api/v1/sandbox/exec", json=payload_hitl, headers=HEADERS)
         assert r.status_code == 202, f"Harusnya 202 (Accepted) tapi mendapat: {r.status_code}"
@@ -96,7 +96,7 @@ def test_hitl_workflow():
             "action_ticket_id": ticket_id,
             "command": payload_hitl["command"],
             "decision": "reject",
-            "user_id": "superadmin",
+            "user_id": "191022999048285@lid",
         }
         r_conf = client.post(f"{BASE_URL}/api/v1/sandbox/confirm", json=confirm_payload, headers=HEADERS)
         assert r_conf.status_code == 200, f"Confirm reject gagal: {r_conf.status_code}"
@@ -114,7 +114,7 @@ def test_chat_completions_streaming():
                 {"role": "user", "content": "!cli echo 'STREAM_TEST_OK'"}
             ],
             "stream": True,
-            "user_id": "superadmin",
+            "user_id": "191022999048285@lid",
         }
         with client.stream("POST", f"{BASE_URL}/api/v1/chat/completions", json=payload, headers=HEADERS) as response:
             assert response.status_code == 200, f"SSE streaming bukan 200: {response.status_code}"

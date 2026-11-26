@@ -102,15 +102,18 @@ class InMemoryCorrespondenceStore:
 
     def search_all(
         self,
-        tenant_id: str,
+        tenant_id: str | None,
         query: str = "",
         status: CorrespondenceStatus | None = None,
     ) -> list[CorrespondenceRecord]:
-        """Cari korespondensi lintas seluruh pengguna dalam satu tenant (khusus Administrator)."""
+        """Cari korespondensi lintas pengguna (khusus Administrator).
+
+        ``tenant_id=None`` berarti audit lintas-tenant (kapabilitas admin_system).
+        """
         q = query.strip().lower()
         results: list[CorrespondenceRecord] = []
         for (t_id, _), records in self._items.items():
-            if t_id != tenant_id:
+            if tenant_id and t_id != tenant_id:
                 continue
             for rec in records.values():
                 if status is not None and rec.status != status:

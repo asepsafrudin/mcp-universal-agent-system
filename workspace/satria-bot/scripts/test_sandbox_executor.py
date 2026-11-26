@@ -28,8 +28,9 @@ from sandbox_executor import SatriaSandboxExecutor  # noqa: E402
 def test_rbac_verification():
     print("🧪 [Test 1] Pengujian RBAC Superadmin Asep...")
     assert SatriaSandboxExecutor.verify_rbac("191022999048285@lid") is True, "Gagal mengenali WhatsApp LID Asep PUU"
-    assert SatriaSandboxExecutor.verify_rbac("superadmin") is True, "Gagal mengenali claim superadmin"
-    assert SatriaSandboxExecutor.verify_rbac("admin_asep") is True, "Gagal mengenali admin_asep"
+    # S1-7: klaim string literal tidak lagi diterima sebagai Superadmin.
+    assert SatriaSandboxExecutor.verify_rbac("superadmin") is False, "Klaim literal harus ditolak"
+    assert SatriaSandboxExecutor.verify_rbac("admin_asep") is False, "Klaim literal harus ditolak"
     assert SatriaSandboxExecutor.verify_rbac("628123456789@s.whatsapp.net") is False, "Salah mengizinkan pengguna umum"
     assert SatriaSandboxExecutor.verify_rbac("") is False, "Salah mengizinkan ID kosong"
     print("   ✅ RBAC Verification: LULUS (Isolasi hak akses Superadmin valid)")

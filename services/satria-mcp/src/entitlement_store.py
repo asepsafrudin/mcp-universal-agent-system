@@ -38,13 +38,14 @@ def compute_effective_context(
 ) -> UserContext:
     """Hitung tier efektif berdasarkan token koneksi DAN entitlement user nyata.
 
-    - Jika `ctx.email` kosong (sesi inspeksi startup LibreChat atau unit test tanpa header email),
-      pertahankan tier dari token agar LibreChat dapat mengindeks seluruh schema tool.
-    - Jika `ctx.email` tersedia (sesi pengguna nyata), effective tier dibatasi oleh tier paket
-      aktif user (`min(token_tier, entitlement.active_tier)`).
+    Fail-closed (S1-10): tanpa email terverifikasi, tier selalu diturunkan ke
+    ``FREE``. Untuk email nyata, tier efektif = min(token, entitlement); email
+    yang tidak punya entitlement juga berakhir ``FREE``.
     """
     if not ctx.email:
-        return ctx
+        if ctx.tier == RoleTier.FREE:
+            return ctx
+        return ctx.model_copy(update={"tier": RoleTier.FREE})
     ent_tier = entitlement.active_tier if entitlement is not None else RoleTier.FREE
     effective_tier = ctx.tier if TIER_RANK[ctx.tier] <= TIER_RANK[ent_tier] else ent_tier
     if effective_tier == ctx.tier:

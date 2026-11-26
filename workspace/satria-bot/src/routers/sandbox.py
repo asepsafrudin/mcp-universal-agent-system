@@ -30,14 +30,15 @@ class SandboxExecPayload(BaseModel):
     command: str = Field(..., min_length=1, max_length=2000)
     cwd: str | None = "/home/aseps/MCP"
     timeout_seconds: int | None = 30
-    user_id: str | None = "superadmin"
+    # S1-7: identitas wajib eksplisit (tanpa default superadmin).
+    user_id: str | None = None
 
 
 class HitlConfirmPayload(BaseModel):
     action_ticket_id: str
     command: str
     decision: str = Field(..., pattern="^(approve|reject)$")
-    user_id: str | None = "superadmin"
+    user_id: str | None = None
 
 
 @router.post("/exec")
@@ -46,7 +47,9 @@ async def sandbox_exec(
     _auth: Annotated[bool, Depends(verify_admin_auth)],
 ) -> dict[str, Any]:
     """Eksekusi perintah terminal deterministik terisolasi (Superadmin Only)."""
-    if not SatriaSandboxExecutor.verify_rbac(payload.user_id or "superadmin"):
+    if not payload.user_id or not payload.user_id.strip():
+        raise HTTPException(status_code=403, detail="Akses Ditolak: user_id wajib diisi")
+    if not SatriaSandboxExecutor.verify_rbac(payload.user_id):
         raise HTTPException(status_code=403, detail="Akses Ditolak: Identitas bukan Superadmin Asep")
 
     validation = SatriaSandboxExecutor.validate_command(payload.command)
@@ -107,10 +110,13 @@ async def sandbox_confirm(
         PENDING_HITL_TICKETS.pop(payload.action_ticket_id, None)
         raise HTTPException(status_code=410, detail="Tiket persetujuan kedaluwarsa (lewat 10 menit).")
 
-    # Tiket terikat ke identitas pengaju — sesi lain tidak boleh mengonfirmasi (P1-6)
+    # Tiket terikat ke identitas pengaju — sesi lain tidak boleh mengonfirmasi (P1-6).
+    # S1-7: identitas kosong tidak lagi dianggap "bebas"; wajib sama dengan pengaju.
+    if not payload.user_id or not payload.user_id.strip():
+        raise HTTPException(status_code=403, detail="Akses Ditolak: user_id wajib diisi")
     creator = str(ticket.get("created_by", "")).lower()
-    requester = str(payload.user_id or "").lower()
-    if creator not in ("", "unknown") and requester not in ("", "unknown") and creator != requester:
+    requester = payload.user_id.strip().lower()
+    if creator not in ("", "unknown") and creator != requester:
         raise HTTPException(status_code=403, detail="Tiket persetujuan milik identitas admin lain.")
 
     # Lolos semua pemeriksaan -> konsumsi tiket (sekali pakai)

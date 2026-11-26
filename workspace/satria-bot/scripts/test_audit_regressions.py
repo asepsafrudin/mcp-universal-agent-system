@@ -88,10 +88,10 @@ def test_regression_p03_reject_literal_admin_tokens(client: TestClient):
     )
     assert r3.status_code == 401, f"Request tanpa auth seharusnya 401, didapat {r3.status_code}"
 
-    # 4. Token valid dari environment
+    # 4. Token valid dari environment + identitas resmi (S1-7: user_id wajib)
     r4 = client.post(
         "/api/v1/sandbox/exec",
-        json={"command": "python3 --version"},
+        json={"command": "python3 --version", "user_id": "191022999048285@lid"},
         headers=AUTH_HEADERS,
     )
     assert r4.status_code == 200, f"Token environment sah harus 200, didapat {r4.status_code}"
@@ -105,7 +105,7 @@ def test_regression_p11_timeout_exit_code_124(client: TestClient):
         "command": "sleep 5",
         "cwd": "/home/aseps/MCP",
         "timeout_seconds": 1,
-        "user_id": "superadmin",
+        "user_id": "191022999048285@lid",
     }
     resp = client.post("/api/v1/sandbox/exec", json=payload, headers=AUTH_HEADERS)
     assert resp.status_code == 200
@@ -121,7 +121,7 @@ def test_regression_p18_cwd_sandbox_guard(client: TestClient):
     payload_invalid = {
         "command": "pwd",
         "cwd": "/etc",
-        "user_id": "superadmin",
+        "user_id": "191022999048285@lid",
     }
     resp_invalid = client.post("/api/v1/sandbox/exec", json=payload_invalid, headers=AUTH_HEADERS)
     assert resp_invalid.status_code == 200
@@ -134,7 +134,7 @@ def test_regression_p18_cwd_sandbox_guard(client: TestClient):
     payload_valid = {
         "command": "pwd",
         "cwd": "/home/aseps/MCP",
-        "user_id": "superadmin",
+        "user_id": "191022999048285@lid",
     }
     resp_valid = client.post("/api/v1/sandbox/exec", json=payload_valid, headers=AUTH_HEADERS)
     assert resp_valid.status_code == 200

@@ -58,11 +58,11 @@ class ToolDispatcher:
         self._bg_tasks: set[asyncio.Task[Any]] = set()
 
     async def resolve_context(self, ctx: UserContext) -> UserContext:
-        """Sinkronkan tier RBAC efektif dengan tabel entitlement user (:5432)."""
-        if self._entitlements is None or not ctx.email:
-            return ctx
-        ent = await self._entitlements.get_entitlement(ctx.email)
-        return compute_effective_context(ctx, ent)
+        """Sinkronkan tier RBAC efektif dengan entitlement user (fail-closed S1-10)."""
+        entitlement = None
+        if self._entitlements is not None and ctx.email:
+            entitlement = await self._entitlements.get_entitlement(ctx.email)
+        return compute_effective_context(ctx, entitlement)
 
     async def _get_profile(self, ctx: UserContext) -> RecursiveUserProfile:
         res = self._profiles.get(ctx.tenant_id, ctx.user_id)
@@ -363,7 +363,7 @@ class ToolDispatcher:
             if scope in ("privat", "semua"):
                 if ctx.is_admin and all_users and hasattr(self._corr, "search_all"):
                     res = self._corr.search_all(
-                        tenant_id=ctx.tenant_id,
+                        tenant_id=None,
                         query=query_str,
                         status=status_filter,
                     )

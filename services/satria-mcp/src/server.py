@@ -19,6 +19,7 @@ from entitlement_store import (
     InMemoryEntitlementStore,
     PostgresEntitlementStore,
 )
+from identity import IdentityProfile, resolve_identity_by_email
 from mcp_sse import mount_mcp_sse
 from pg_stores import PostgresCorrespondenceStore, PostgresProfileStore, ensure_retail_schema
 from profile_store import InMemoryProfileStore
@@ -39,6 +40,39 @@ class ToolCallRequest(BaseModel):
 
     tool_name: str = Field(..., min_length=1, max_length=128)
     arguments: dict[str, Any] = Field(default_factory=dict)
+
+
+_PUBLIC_ROLE = "PUBLIC_RETAIL"
+
+
+def _resolve_tenant(identity: IdentityProfile | None, requested: str | None) -> str:
+    """Tentukan tenant efektif; tenant eksplisit harus sesuai profil (S1-11)."""
+    clean = (requested or "").strip().lower()
+    if identity is None:
+        if clean and clean != "retail":
+            raise HTTPException(
+                status_code=403,
+                detail="Tenant tidak sah untuk identitas yang belum terverifikasi.",
+            )
+        return "retail"
+
+    internal = identity.functional_role != _PUBLIC_ROLE
+    if internal:
+        allowed = {"instansi", "setditjen", "admin"}
+        if identity.unit_code and identity.unit_code != "EXTERNAL":
+            allowed.add(identity.unit_code.strip().lower())
+    else:
+        allowed = {"retail", "external"}
+
+    if clean and clean not in allowed:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Tenant '{clean}' tidak sesuai dengan profil pengguna.",
+        )
+    if clean:
+        return clean
+    return (identity.unit_code.strip().lower() if internal and identity.unit_code else
+            ("instansi" if internal else "retail"))
 
 
 def create_app(
@@ -123,10 +157,36 @@ def create_app(
         tier = resolve_tier_from_token(token, cfg)
         if tier is None:
             return None
-        user_id = (x_user_id or "anonymous-session").strip() or "anonymous-session"
-        tenant_id = (x_tenant_id or "retail").strip() or "retail"
+
         email = (x_user_email or "").strip().lower()
-        return UserContext(user_id=user_id, tenant_id=tenant_id, email=email, tier=tier)
+        identity = resolve_identity_by_email(email) if email else None
+        header_user = (x_user_id or "").strip()
+
+        if identity is not None:
+            # Header bertipe WhatsApp/LID yang tidak cocok dengan profil = spoof (S1-4).
+            if header_user and "@" in header_user:
+                candidates = {
+                    (identity.canonical_user_id or "").lower(),
+                    (identity.email or "").lower(),
+                }
+                if header_user.lower() not in candidates:
+                    raise HTTPException(
+                        status_code=403,
+                        detail="Identitas header tidak cocok dengan profil terverifikasi.",
+                    )
+            user_id = identity.canonical_user_id or identity.email or header_user
+            role = identity.functional_role
+        else:
+            user_id = header_user or "anonymous-session"
+            role = "ritel"
+
+        return UserContext(
+            user_id=user_id,
+            tenant_id=_resolve_tenant(identity, x_tenant_id),
+            email=email,
+            tier=tier,
+            role=role,
+        )
 
     async def get_user_context(
         authorization: str | None = Header(default=None),
