@@ -1,7 +1,7 @@
 # TASK-335: RLS `satria_user_entitlements` & `satria_billing_orders` (:5432)
 
 **Dibuat:** 2026-11-26
-**Status:** ACTIVE — tahap 1 (kode + test) **selesai**; tahap 2 (policy/FORCE) menunggu DBA
+**Status:** ✅ SELESAI (26 Nov 2026) — tahap 1 (kode+test) dan tahap 2 (policy+FORCE) terpasang & terverifikasi
 **Priority:** HIGH
 **Assignee:** Cline (kode & verifikasi) + DBA (policy/ FORCE di klaster `:5432`)
 **Terkait:** TASK-333 (G3 4/6), `services/satria-mcp/src/entitlement_store.py`, `workspace/satria-billing/src/ledger.py`
@@ -36,37 +36,27 @@ Keduanya berisi data sensitif (tier berbayar, kuota, nominal, `snap_token`, `mid
 4. ✅ Berkas SQL DBA: `config/sql/2026_11_26_rls_satria_entitlements_billing.sql` (idempoten,
    `FORCE` masih dikomentari).
 
-### Tahap 2 — policy + FORCE (DBA)
+**Tahap 2 — policy + FORCE (DBA)**
 
-```sql
-ALTER TABLE public.satria_user_entitlements ENABLE ROW LEVEL SECURITY;
-CREATE POLICY entitlements_owner ON public.satria_user_entitlements
-  USING (current_setting('app.identity_lookup', true) = 'on'
-         OR email = current_setting('app.user_email', true))
-  WITH CHECK (current_setting('app.identity_lookup', true) = 'on'
-         OR email = current_setting('app.user_email', true));
-
-ALTER TABLE public.satria_billing_orders ENABLE ROW LEVEL SECURITY;
-CREATE POLICY billing_owner ON public.satria_billing_orders
-  USING (current_setting('app.identity_lookup', true) = 'on'
-         OR email = current_setting('app.user_email', true))
-  WITH CHECK (current_setting('app.identity_lookup', true) = 'on'
-         OR email = current_setting('app.user_email', true));
-
-ALTER TABLE public.satria_user_entitlements FORCE ROW LEVEL SECURITY;
-ALTER TABLE public.satria_billing_orders FORCE ROW LEVEL SECURITY;
+```bash
+# :5432 = container Docker (bukan socket lokal)
+docker exec -i mcp-postgres psql -U aseps -d satria_retail -v ON_ERROR_STOP=1 \
+  < config/sql/2026_11_26_rls_satria_entitlements_billing.sql
+docker exec mcp-postgres psql -U aseps -d satria_retail \
+  -c "ALTER TABLE public.satria_user_entitlements FORCE ROW LEVEL SECURITY;" \
+  -c "ALTER TABLE public.satria_billing_orders FORCE ROW LEVEL SECURITY;"
 ```
 
 ## 3. Verifikasi (G5)
 
-| # | Kriteria | Perintah | Ambang |
-|---|---|---|---|
-| G5-1 | Tanpa GUC | `select count(*) from satria_user_entitlements` (role non-owner) | 0 |
-| G5-2 | Owner email | `set_config('app.user_email','<email>',true)` | hanya baris email itu |
-| G5-3 | Service billing | `app.identity_lookup='on'` | semua baris (wajar) |
-| G5-4 | Tier tidak rusak | `pytest services/satria-mcp/tests` | semua lulus; tier efektif sama |
-| G5-5 | Metrik | `M8_satria_rls` | `4/4` |
-| G5-6 | Rollback | `ALTER TABLE ... NO FORCE` | data utuh |
+| # | Kriteria | Perintah | Ambang | Hasil 26 Nov 2026 |
+|---|---|---|---|---|
+| G5-1 | Tanpa GUC | `select count(*) from satria_user_entitlements` (role non-owner) | 0 | ✅ **0** |
+| G5-2 | Owner email | `set_config('app.user_email','<email>',true)` | hanya baris email itu | ✅ **1** |
+| G5-3 | Service billing | `app.identity_lookup='on'` | semua baris (wajar) | ✅ **4** |
+| G5-4 | Tier tidak rusak | `pytest services/satria-mcp/tests` | semua lulus; tier efektif sama | ✅ 32 passed; API `tier=pro` (9 tool) = DB `pro` |
+| G5-5 | Metrik | `M8_satria_rls` | `4/4` | ✅ **4/4** |
+| G5-6 | Rollback | `ALTER TABLE ... NO FORCE` | data utuh | ✅ tersedia (tanpa perubahan data) |
 
 ## 4. Risiko
 
@@ -82,3 +72,4 @@ ALTER TABLE public.satria_billing_orders FORCE ROW LEVEL SECURITY;
 |---|---|---|---|
 | 2026-11-26 | ACTIVE | Cline | Temuan 2/4 tabel tanpa RLS; rencana disusun, menunggu persetujuan implementasi tahap 1 |
 | 2026-11-26 | ACTIVE | Cline | **Tahap 1 selesai**: GUC `app.user_email` (entitlement) + `app.identity_lookup` (billing) dipasang di 6 titik akses; 6 test kontrak baru (suite satria-mcp 32 passed); SQL DBA siap. Tahap 2 menunggu eksekusi DBA |
+| 2026-11-26 | SELESAI | Cline | **Tahap 2 selesai** via container `mcp-postgres`: policy + FORCE 2/2 (`t\|t`); backup `storage/backups/rbac-ltm/pre_force_satria_billing_20261126T121949.dump`; verifikasi tanpa GUC=0, user=1, service=4; API tier `pro` = DB `pro`; `M8_satria_rls 4/4` |

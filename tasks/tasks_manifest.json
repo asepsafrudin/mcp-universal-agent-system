@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T09:36:55+07:00",
+  "last_updated": "2026-11-26T12:20:33+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -222,12 +222,6 @@
       "id": "TASK-334",
       "title": "TASK-334: Isolasi & Least-Privilege `whatsapp_bot.memories` (LTM Bot WhatsApp)",
       "file": "tasks/01_active/TASK-334-isolasi-whatsapp-bot-memories.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-335",
-      "title": "TASK-335: RLS `satria_user_entitlements` & `satria_billing_orders` (:5432)",
-      "file": "tasks/01_active/TASK-335-rls-entitlements-billing.md",
       "progress": ""
     }
   ],
@@ -1672,6 +1666,12 @@
       "id": "TASK-332",
       "title": "TASK-332: Triage Higiene 35 Tugas Aktif",
       "file": "tasks/02_completed/TASK-332-triage-higiene-tugas-aktif.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-335",
+      "title": "TASK-335: RLS `satria_user_entitlements` & `satria_billing_orders` (:5432)",
+      "file": "tasks/02_completed/TASK-335-rls-entitlements-billing.md",
       "progress": ""
     }
   ],

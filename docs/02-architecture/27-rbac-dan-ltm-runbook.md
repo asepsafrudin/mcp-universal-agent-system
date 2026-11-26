@@ -93,7 +93,11 @@ Jangan pernah menulis nilai ke repo/log; semua berkas env mode `600` dan di-*ign
 | `:5433` | `public.member_profiles` | **ENABLE + FORCE** (26 Nov 2026 09:21) | lookup identitas men-set `app.identity_lookup` |
 | `:5432` satria_retail | `satria_user_profiles` | **ENABLE + FORCE** | policy `app.tenant_id` |
 | `:5432` | `satria_private_correspondence` | **ENABLE + FORCE** | policy `app.tenant_id` |
-| `:5432` | `satria_user_entitlements`, `satria_billing_orders` | **belum RLS** → TASK-335 (kode GUC ✅, policy siap) | 4 baris/tabel; `entitlement_store` & `satria-billing/ledger` sudah set GUC; FORCE menunggu DBA |
+| `:5432` | `satria_user_entitlements`, `satria_billing_orders` | **ENABLE + FORCE** (26 Nov 2026 12:20) | tanpa GUC = 0; `app.user_email` = 1; `app.identity_lookup='on'` = 4 |
+
+**Penting — `:5432` adalah container Docker** (`mcp-postgres`), bukan klaster socket lokal.
+Perintah yang benar: `docker exec -i mcp-postgres psql -U aseps -d satria_retail …`
+(`sudo -u postgres psql -p 5432` akan gagal: socket tidak ada).
 
 GUC yang dipakai: `app.namespace` (memori), `app.namespace_all` (audit/migrasi), `app.identity_lookup`, `app.tenant_id` (`*` = admin).
 Metrik & migrasi lintas-namespace **wajib** `set_config('app.namespace_all','on')`; tanpa itu hasilnya 0 dan menyesatkan.
