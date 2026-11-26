@@ -59,9 +59,19 @@ backup_table() {
 }
 
 verify_flags() {
+  # Wajib schema-qualified: ada juga whatsapp_bot.memories (milik bot Node) yang
+  # tidak tercakup policy public.* dan sengaja belum di-FORCE.
   psql_super "$DB" -c \
-    "select relname, relrowsecurity, relforcerowsecurity from pg_class
-     where relname in ('memories','member_profiles') order by relname;"
+    "select n.nspname as schema, c.relname, c.relrowsecurity as rls,
+            c.relforcerowsecurity as force
+     from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where c.relname in ('memories','member_profiles')
+     order by 1,2;"
+  psql_super "$DB" -c \
+    "select n.nspname as schema, c.relname
+     from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where c.relname in ('memories','member_profiles')
+       and n.nspname <> 'public' and not c.relrowsecurity;"
 }
 
 check_api() {

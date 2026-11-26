@@ -135,17 +135,29 @@ def main() -> int:
                 )
             unhashed = cur.fetchone()[0]
             cur.execute(
-                "SELECT count(*) FROM pg_class WHERE relname IN "
-                "('memories','member_profiles','satria_user_profiles',"
-                "'satria_private_correspondence','satria_user_entitlements',"
-                "'satria_billing_orders') AND relrowsecurity"
+                "SELECT count(*) FROM pg_class c "
+                "WHERE c.relnamespace = 'public'::regnamespace "
+                "AND c.relname IN ('memories','member_profiles') AND c.relrowsecurity"
             )
             rls_on = cur.fetchone()[0]
             cur.execute(
-                "SELECT count(*) FROM pg_class WHERE relname IN "
-                "('memories','member_profiles') AND relnamespace = 'public'::regnamespace"
+                "SELECT count(*) FROM pg_class c "
+                "WHERE c.relnamespace = 'public'::regnamespace "
+                "AND c.relname IN ('memories','member_profiles')"
             )
             rls_expected = cur.fetchone()[0]
+            # Tabel bernama sama di schema lain TIDAK tercakup policy public.*
+            # (mis. whatsapp_bot.memories milik bot Node) — laporkan apa adanya.
+            cur.execute(
+                "SELECT n.nspname, c.relname, c.relrowsecurity, c.relforcerowsecurity "
+                "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                "WHERE c.relname IN ('memories','member_profiles') "
+                "AND n.nspname <> 'public' ORDER BY 1,2"
+            )
+            outside = [
+                {"schema": s, "table": t, "rls": bool(rls), "force": bool(force)}
+                for s, t, rls, force in cur.fetchall()
+            ]
         conn.rollback()
         conn.close()
         result.update(
@@ -155,6 +167,15 @@ def main() -> int:
                 "M4_canonical_pct": round(100 * canonical / total, 2) if total else 0.0,
                 "M4_shared_rows": shared,
                 "M8_rls": f"{rls_on}/{rls_expected}",
+                "M8_outside_public": outside,
+                "M8_whatsapp_bot_rls": next(
+                    (
+                        "on" if entry["rls"] else "off"
+                        for entry in outside
+                        if entry["schema"] == "whatsapp_bot" and entry["table"] == "memories"
+                    ),
+                    "absent",
+                ),
                 "M11_unhashed_rows": unhashed,
             }
         )

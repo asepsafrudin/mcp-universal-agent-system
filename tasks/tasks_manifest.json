@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T06:33:11+07:00",
+  "last_updated": "2026-11-26T09:26:09+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -216,6 +216,12 @@
       "id": "TASK-333",
       "title": "TASK-333: Rencana Implementasi RBAC & Isolasi LTM Satria (WhatsApp + LibreChat)",
       "file": "tasks/01_active/TASK-333-rencana-implementasi-rbac-dan-ltm-satria.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-334",
+      "title": "TASK-334: Isolasi & Least-Privilege `whatsapp_bot.memories` (LTM Bot WhatsApp)",
+      "file": "tasks/01_active/TASK-334-isolasi-whatsapp-bot-memories.md",
       "progress": ""
     }
   ],

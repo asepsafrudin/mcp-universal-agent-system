@@ -138,7 +138,7 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 | Risiko | Mitigasi |
 |--------|----------|
-| RLS memutus kueri aplikasi | `SET LOCAL app.namespace` di semua jalur koneksi; uji DB salinan; rollback `DISABLE ROW LEVEL SECURITY` |
+| RLS memutus kueri aplikasi | `SET LOCAL app.namespace` di semua jalur koneksi; uji DB salinan; rollback `NO FORCE` (lalu `DISABLE` bila perlu) |
 | Migrasi namespace kehilangan baris | `--dry-run` wajib, backup S0-6, idempoten, verifikasi total baris sebelum = sesudah |
 | Rotasi token memutus klien | jendela dual-token 24 jam; restart berurutan; monitor 401 |
 | Perubahan `listen_addresses` memutus layanan | maintenance terjadwal; `pg_isready` + koneksi aplikasi diverifikasi |
@@ -166,3 +166,5 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | Koreksi: jalur WhatsApp memakai MAF di `:8001`; `/health` memisahkan `maf_runtime` dari `legacy_mcp_init`; `POST /api/v1/chat/sync` diverifikasi 200 (5,4 s) |
 | 2026-11-26 | ACTIVE | Cline | Fase 3: RLS `:5433` ENABLE (FORCE menunggu DBA), RLS+FORCE tenant `:5432` terbukti (0/1/2), `db_select` PII ditutup, audit `:5432` aktif, gate diperluas, runbook; M4 100% |
 | 2026-11-26 | ACTIVE | Cline | Prasyarat FORCE dilengkapi: GUC di `tool_bindings`, `mcp_tools`, `native_memory_client`, `sync_antigravity_*`, `harvest_naskah`, `sync_contacts`; `db_select` allowlist namespace; runbook prosedur 2 tahap (1a profil, 1b memori) |
+| 2026-11-26 | ACTIVE | OWNER | **Tahap 1a selesai**: `member_profiles` `relforcerowsecurity=t` (backup `storage/backups/rbac-ltm/pre_force_member_profiles_20261126T092341.dump`); `/mcp/tools` identitas owner tetap HTTP 200 |
+| 2026-11-26 | ACTIVE | Cline | Temuan verifikasi: `whatsapp_bot.memories` (5.905 baris/14 MB) RLS **off** di luar schema `public`; tidak di-FORCE agar bot `:3001` tidak putus → **TASK-334**; metrik `M8_whatsapp_bot_rls=off` ditambahkan + verifikasi skrip kini schema-qualified |

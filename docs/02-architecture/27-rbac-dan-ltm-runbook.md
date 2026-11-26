@@ -214,6 +214,15 @@ aktif (default paket Debian sudah menyediakannya). Untuk audit DML penuh gunakan
 4. **Migrasi namespace** — lihat §3; wajib `--dry-run` + backup.
 5. **Insiden kebocoran LTM** — (a) hentikan penulis, (b) identifikasi namespace/pelaku via `metadata.sender_id`, (c) `memory_delete`/karantina, (d) rotasi `WA_SCOPE_SALT` bila identifier bocor, (e) catat di `TASK-333`.
 6. **Menambah tabel ke `db_select`** — pastikan bukan tabel identitas; bila ber-tenant, tambahkan ke `_TENANT_FILTER_REQUIRED` dan tulis test.
+7. **Celah diketahui — `whatsapp_bot.memories`** (LTM bot WhatsApp, Node `:3001`):
+   - Kondisi 26 Nov 2026: **5.905 baris / 14 MB**, `relrowsecurity=f`, `relforcerowsecurity=f`.
+   - Mengapa belum ditegakkan: `services/whatsapp-bot-ai/memory/db.js` memakai pool `search_path=whatsapp_bot`
+     tanpa GUC; `FORCE` akan memutus percakapan (insert ditolak).
+   - Kompensasi aktif: `db_select` hard-coded schema `public`; ACL tabel hanya `mcp_user`
+     (tidak ada `PUBLIC`/`satria_readonly`).
+   - Deteksi: `M8_whatsapp_bot_rls` pada `rbac_ltm_metrics.py` (kini `off`).
+   - Rencana penutupan: **TASK-334** — tahap 1 role khusus `satria_bot` + transfer kepemilikan tabel;
+     tahap 2 RLS + GUC `app.wa_scope_hash` di Node.
 
 ---
 
@@ -229,6 +238,7 @@ curl -s http://127.0.0.1:8001/health | python3 -m json.tool   # runtime=maf
 ```
 
 Ambang: M3=0, M4≥95 %, M11=0, `M8_rls 2/2`, `M8_satria_rls 2/2`, `make gate` exit 0.
+`M8_whatsapp_bot_rls=off` masih **diketahui dan diterima** sampai TASK-334 selesai; setelahnya wajib `on`.
 
 ---
 
