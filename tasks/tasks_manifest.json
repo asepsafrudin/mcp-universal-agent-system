@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T16:44:53+07:00",
+  "last_updated": "2026-11-26T16:53:11+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -216,12 +216,6 @@
       "id": "TASK-336",
       "title": "TASK-336: Penyempitan Path Guard Office per-Pengguna (residu S1-3)",
       "file": "tasks/01_active/TASK-336-penyempitan-path-guard-office.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-337",
-      "title": "TASK-337: Hardening Autentikasi PostgreSQL `:5433` (temuan residu TASK-334)",
-      "file": "tasks/01_active/TASK-337-hardening-auth-postgres-5433.md",
       "progress": ""
     }
   ],
@@ -1684,6 +1678,12 @@
       "id": "TASK-335",
       "title": "TASK-335: RLS `satria_user_entitlements` & `satria_billing_orders` (:5432)",
       "file": "tasks/02_completed/TASK-335-rls-entitlements-billing.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-337",
+      "title": "TASK-337: Hardening Autentikasi PostgreSQL `:5433` (temuan residu TASK-334)",
+      "file": "tasks/02_completed/TASK-337-hardening-auth-postgres-5433.md",
       "progress": ""
     },
     {

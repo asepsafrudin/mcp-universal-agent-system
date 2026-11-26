@@ -1,7 +1,7 @@
 # TASK-337: Hardening Autentikasi PostgreSQL `:5433` (temuan residu TASK-334)
 
 **Dibuat:** 2026-11-26
-**Status:** ACTIVE
+**Status:** ✅ SELESAI (26 Nov 2026) — `pg_hba` loopback + socket diperketat (`scram-sha-256`/`peer`), password `mcp_user` dipulihkan, matriks verifikasi lulus
 **Priority:** HIGH (defense-in-depth)
 **Assignee:** OWNER (perubahan `pg_hba.conf` + reload) + Cline (uji regresi)
 **Terkait:** TASK-333/TASK-334 (RLS), `config/env/.env.core`, `.env.whatsapp-bot`, `.env.memory-bot`
@@ -80,7 +80,46 @@ make gate
 **Catatan:** setelah `scram`, probe yang memakai DSN **tanpa** password (mis. `postgresql://satria_bot@127.0.0.1:5433/...`)
 akan gagal — itu memang tujuannya. Gunakan DSN dari `config/env/.env.*`.
 
-## 3. Verifikasi
+## 2c. Hasil eksekusi — 26 Nov 2026 16:4x WIB (OWNER)
+
+`pg_hba.conf` diubah (backup: `/root/pg_hba.conf.bak-2026-11-26_*`):
+
+| Baris | Sebelum | Sesudah |
+|---|---|---|
+| `local all postgres` | `trust` | **`peer`** |
+| `local all all` | `trust` | **`peer`** |
+| `host all all 127.0.0.1/32` | `trust` | **`scram-sha-256`** |
+| `host all all ::1/128` | `trust` | **`scram-sha-256`** |
+| `local/host replication …` | `trust` | dibiarkan (tidak ada replikasi aktif) |
+
+### Dua temuan kritis yang terungkap
+
+1. **Lubang superuser via socket.** `local all all trust` + `local all postgres trust` membuat
+   proses lokal mana pun masuk sebagai `postgres` (superuser) **tanpa password** — membatalkan
+   seluruh RLS. Dibuktikan sebelum perbaikan:
+   `psql -p 5433 -U postgres -c "select current_user"` → `postgres`, `rolsuper=true`.
+   Setelah perbaikan: `FATAL: Peer authentication failed for user "postgres"` ✅
+2. **Password `mcp_user` tidak pernah valid.** `DATABASE_URL` dan `POSTGRES_PASSWORD` di
+   `.env.core` berisi nilai yang **tidak cocok** dengan role (hash keduanya identik); selama ini
+   lolos karena `trust`. Setelah `scram`, semua koneksi `mcp_user` gagal
+   (`password authentication failed`). Diperbaiki dengan
+   `ALTER ROLE mcp_user PASSWORD :'pw'` memakai nilai yang sudah ada di `.env.core` (tanpa
+   mengubah berkas env, tanpa mencetak rahasia).
+
+### Matriks verifikasi
+
+| # | Cek | Hasil |
+|---|---|---|
+| T337-1 | Password salah `mcp_user` (host) | ✅ `FATAL: password authentication failed` |
+| T337-1 | Password salah `satria_bot` (host) | ✅ `FATAL: password authentication failed` |
+| T337-1 | Socket `postgres` tanpa sudo | ✅ `FATAL: Peer authentication failed` |
+| T337-2 | `DATABASE_URL` `.env.core` | ✅ `ok mcp_user` |
+| T337-2 | DSN `.env.whatsapp-bot` / `.env.memory-bot` | ✅ `ok satria_bot` |
+| T337-2 | Metrik | ✅ tanpa `db_error`; `M2=21`, `M3=0`, `M4=100 %`, `M8_rls=2/2`, `M8_satria_rls=4/4`, `M8_whatsapp_bot_rls=on`, `M11=0` |
+| T337-2 | Layanan | ✅ `:3001/:8001/:8105/:8107/:8108` = 200; 0 error orchestrator/bot 10 menit |
+| T337-4 | Gate | ✅ `Gate OK` (16:53 WIB): lint + tests + hooks + tasks + global/agents-rules + dual-audit + uu23-parity + pgvector + docs-drift + storage-audit |
+
+## 3. Verifikasi (rencana awal — dipertahankan sebagai rujukan)
 
 | # | Kriteria | Ambang |
 |---|---|---|
@@ -99,3 +138,4 @@ Kembalikan baris `pg_hba` ke `trust` + `sudo pg_ctlcluster 16 main reload` (tanp
 |---|---|---|---|
 | 2026-11-26 | ACTIVE | Cline | Task dibuat dari temuan verifikasi TASK-334; `pg_hba.conf` mode 640 `postgres:postgres` sehingga hanya OWNER yang dapat membacanya. Belum ada perubahan konfigurasi |
 | 2026-11-26 | ACTIVE | Cline | **Preflight selesai** (`scripts/ops/check_pg_auth_readiness.py --strict` → exit 0): 6 DSN, semuanya ber-password; 4 pemakaian `psql` ke 5433 diaudit (2 = skrip ini, 1 setup, 1 dokumentasi); `~/.pgpass` tidak ada. Menunggu OWNER mengubah `pg_hba` (127.0.0.1 **dan** ::1) + `reload` |
+| 2026-11-26 | ✅ SELESAI | OWNER+Cline | **`pg_hba` diperketat** (`local`→`peer`, host loopback→`scram-sha-256`, reload). Dua temuan kritis: (a) socket `local all all trust` membolehkan masuk sebagai `postgres` **superuser tanpa password** (kini `Peer authentication failed`); (b) password `mcp_user` di `.env.core` **tidak pernah valid** (lolos karena trust) → dipulihkan via `ALTER ROLE` memakai nilai yang sudah ada. Matriks verifikasi lulus: password salah ditolak (mcp_user & satria_bot), DSN env berhasil, metrik tanpa `db_error`, 5 layanan 200, 0 error orchestrator/bot |

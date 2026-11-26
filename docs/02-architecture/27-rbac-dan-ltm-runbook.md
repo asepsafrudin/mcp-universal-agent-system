@@ -102,6 +102,15 @@ Jangan pernah menulis nilai ke repo/log; semua berkas env mode `600` dan di-*ign
 Perintah yang benar: `docker exec -i mcp-postgres psql -U aseps -d satria_retail …`
 (`sudo -u postgres psql -p 5432` akan gagal: socket tidak ada).
 
+**Autentikasi `:5433` (diperketat 26 Nov 2026 — TASK-337).** Baris `local` memakai `peer`
+(hanya OS user yang sama) dan host loopback (`127.0.0.1/32`, `::1/128`) memakai `scram-sha-256`.
+Konsekuensi operasional:
+- `sudo -u postgres psql -p 5433 …` **tetap** berjalan (jalur DBA, peer untuk OS user `postgres`).
+- `psql -U <role>` lewat socket **tanpa** `sudo` ditolak → gunakan DSN dari `config/env/.env.*`.
+- Password salah kini **ditolak**; jangan berasumsi password lama masih berlaku (dulu lolos karena `trust`).
+- Sebelum mengubah `pg_hba` lagi, jalankan preflight:
+  `python3 scripts/ops/check_pg_auth_readiness.py --strict` (memastikan semua DSN punya password).
+
 GUC yang dipakai: `app.namespace` (memori), `app.namespace_all` (audit/migrasi), `app.identity_lookup`, `app.tenant_id` (`*` = admin), `app.wa_scope_hash` (isolasi per-scope bot WhatsApp).
 Metrik & migrasi lintas-namespace **wajib** `set_config('app.namespace_all','on')`; tanpa itu hasilnya 0 dan menyesatkan.
 
