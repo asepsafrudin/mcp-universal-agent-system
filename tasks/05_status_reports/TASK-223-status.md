@@ -85,3 +85,9 @@ menghasilkan diff tanpa menimpa matriks terbit, baseline, atau master.
 ## Blockers
 
 Tidak ada. Publikasi matriks menunggu persetujuan eksplisit owner.
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

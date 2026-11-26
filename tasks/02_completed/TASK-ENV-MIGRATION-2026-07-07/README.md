@@ -50,3 +50,9 @@ Task migrasi dependency `.env` root (`/home/aseps/MCP/.env`) ke struktur hierark
 
 - Lihat: `docs/04-operations/07-environment-configuration.md` untuk struktur domain
 - Lihat: `docs/04-operations/reports/env-migration-audit-2026-07-07.md` untuk detail audit
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

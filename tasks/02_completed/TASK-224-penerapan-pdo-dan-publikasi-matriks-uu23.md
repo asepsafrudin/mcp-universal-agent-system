@@ -166,3 +166,9 @@ Dry-run TASK-223: 248 tetap, 26 pindah (17 warisan TASK-222 + 9 perbaikan resolv
 |---------|--------|------|---------|
 | 2026-10-18 | BACKLOG | Command Code Agent | Task dibuat dari hasil TASK-223: 7 remap + 2 restrukturisasi + publikasi matriks. |
 | 2026-10-19 | COMPLETED | Command Code Agent | 7 remap + 3 multi-sub diterapkan; matriks resmi diregenerasi; audit/lint/test hijau. |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

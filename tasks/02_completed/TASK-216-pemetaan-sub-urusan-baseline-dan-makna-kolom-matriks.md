@@ -153,3 +153,9 @@ Bukti lengkap: `storage/reports/temuan-makna-kolom-naskah-asli-kesehatan.md`.
 | 2026-10-17 | BACKLOG | agent | Fase 4 selesai: diff 12 mapped, 109 placeholder, 5 move, 0 isi tak disetujui |
 | 2026-10-17 | BACKLOG | agent | Publikasi ditahan: audit KL-28 menemukan 29 record fragmen OCR |
 | 2026-10-17 | COMPLETED | agent | Fase 5: publikasi terbit; 802 record, 7 KL-28, 99/99 Jatim, PII 0, HTTP 200, arsip=public |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

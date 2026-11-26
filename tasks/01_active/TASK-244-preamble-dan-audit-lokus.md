@@ -75,3 +75,9 @@ layak masuk II; keduanya tetap K4 dengan badge `Tidak diatur — bukan usulan`. 
 | :--- | :--- | :--- | :--- |
 | 2026-10-21 | ACTIVE | agent | Preamble dipetakan + konsiderans tampil; audit 25 baris selesai; penerapan menunggu keputusan |
 | 2026-10-21 | ACTIVE | agent | Reklasifikasi pipeline diterapkan: II 223 · K2 117 · K4 106; 011/012 tetap K4 (tidak diatur); pytest 33; terbit |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

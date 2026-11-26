@@ -351,3 +351,9 @@ sudo systemctl restart mcp-unified
 **Changelog**:
 - **2026-07-07** (v1.1): Migrasi dependency selesai. 62 file → 0 referensi aktif. `.env` root di-deprecate.
 - **2026-07-07** (v1.0): Initial hierarchical structure. Migrasi dari 8 file `.env` tersebar ke 7 file domain + 1 master template.
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

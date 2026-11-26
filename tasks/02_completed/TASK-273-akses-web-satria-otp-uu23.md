@@ -478,3 +478,9 @@ Bukti log `evaluasi-uu23-access.service` (setelah restart 15:12:39):
   dengan jumlah sama seperti boot 13–14 Okt → noise lama, bukan regresi.
 
 Rotasi selesai penuh; tidak ada lagi jalur fallback secret.
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

@@ -182,3 +182,9 @@ Total atom residual unik: **16** (8 konten/urutan + 10 flag presence − 2 overl
 | 2026-10-19 | BACKLOG | Command Code Agent | Task dibuat dari temuan drift isi 9 atom pasca TASK-230/231; belum ada mutasi. |
 | 2026-10-20 | COMPLETED | Antigravity Agent | Selesai Fase 0-3: 9 atom tersinkronkan (+14 butir), paritas 100%, test relasional lulus di make gate. |
 | 2026-10-20 | VERIFIED | Command Code Agent | Verifikasi independen: 9/9 target exact; 431 `kosong` True→False; 475/481 `teks_umum` dikosongkan; 579 butir; 8 residual pra-eksisting terdaftar; guard paritas 492 atom ditambahkan (5 passed); tautan task diperbaiki. |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

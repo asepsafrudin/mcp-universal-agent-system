@@ -174,3 +174,9 @@ pindah ke N, dan `10-019` masuk G.
 |---------|--------|------|---------|
 | 2026-10-19 | BACKLOG | Command Code Agent | Task dibuat dari temuan HTML arsip stale: 3 warning Huruf G dan header 25→24. |
 | 2026-10-19 | COMPLETED | Command Code Agent | Regenerasi, publikasi, arsip, dan audit selesai. HTML `43544cef…` = publik = arsip; G 24 baris/9 warning sah; 787 ID utuh; `tasks-check` + `lint` lulus. |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

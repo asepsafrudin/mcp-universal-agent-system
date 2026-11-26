@@ -144,3 +144,9 @@ BAGIAN IV — 12 poin Bandung
 | 2026-10-21 | DONE | agent | Audit 32 HITL: 26 usul keluar (19 K2-R · 6 K2-I · 1 K4-BU), 6 tetap I |
 | 2026-10-21 | DONE | agent | 04-012 (Bali) I → K4 `BUKAN_USULAN` (restatement Pasal 250 ayat (1)); I 122 · K4 101 · 778; tes 33; terbit |
 | 2026-10-21 | DONE | agent | Batch audit: 25 baris I → K2 (19 rekomendasi + 6 instruksi draf); 6 draft normatif tetap I; I 97 · K2 182 · 778; tes 33; terbit |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

@@ -74,3 +74,9 @@ Perilaku:
 | :--- | :--- | :--- | :--- |
 | 2026-10-22 | DONE | agent | Details ekspand (102) + jangkar baris + tautan rujukan; 50 tes; terbit |
 | 2026-10-22 | DONE | agent | Tambah sorot baris tujuan (`baris-target`) + `scroll-margin-top`; uji Playwright: scroll 3528 + highlight |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

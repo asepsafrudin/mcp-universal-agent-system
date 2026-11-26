@@ -148,3 +148,9 @@ baris naratif tampil sebagai matriks.
 |---------|--------|------|---------|
 | 2026-10-19 | ACTIVE | Command Code Agent | Fase 0 read-only selesai; 10 record KL-07 narrative table; menunggu Gate 0. |
 | 2026-10-19 | COMPLETED | Command Code Agent | Token `SETUJU TASK-232 <token>`; 10 record KL-07 → KAJIAN_NARATIF; target 444/259/73; lampiran 271/259; G 11/7; KAJIAN +10; atomizer/generator guard; render/publikasi/arsip v1.0.8; PII 0; gates hijau. |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

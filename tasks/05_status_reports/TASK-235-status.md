@@ -79,3 +79,9 @@ TASK-235 telah **selesai 100% (COMPLETED)**. Seluruh 16 residual relasional base
 - [x] **Fase 2 — Apply + rekonsiliasi 16 atom + idempotensi** (SELESAI: 11 update DB + 2 JSON)
 - [x] **Fase 3 — Hapus whitelist + test 492 atom + cross-check audit** (SELESAI: whitelist dihapus, 0 presence mismatch)
 - [x] **Fase 4 — Finalisasi dokumentasi & gate repo** (SELESAI)
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

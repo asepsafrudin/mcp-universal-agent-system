@@ -86,3 +86,9 @@ Skrip: `workspace/evaluasi-uu23-2014/scripts/clean_bagian_i.py`.
 | 2026-10-21 | ACTIVE | agent | 39 HITL default `PERTAHANKAN_I`; hash ledger disegarkan ke master aktif `ac1e7079…`; validator LULUS (0 error, 39 warning same-person); applier no-op. Setelah TASK-257: I 134 · K2 146 |
 | 2026-10-21 | ACTIVE | agent | TASK-258: 5 baris saran umum Sulsel (08-128..132) I → K2 `REKOMENDASI` + badge; I 129 · K2 151 · 778; tes 33 |
 | 2026-10-22 | DONE | agent | Final: 39 HITL (33 K2 · 5 I · 1 K4) + review manual 8 → K2; I 86 · K2 193 · 778; 50 tes; gate validator I backlog |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

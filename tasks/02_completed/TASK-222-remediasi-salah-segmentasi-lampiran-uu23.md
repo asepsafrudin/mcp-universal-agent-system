@@ -115,3 +115,9 @@ TASK-220 mengklasifikasi **43 record** sebagai `SALAH_SEGMENTASI`: **28** dapat 
 | 2026-10-18 | BACKLOG | Command Code Agent | Task dibuat dari rekomendasi TASK-220: remediasi 43 record `SALAH_SEGMENTASI`. |
 | 2026-10-18 | IN_PROGRESS | Command Code Agent | Fase 0–2 selesai: manifest 43/43, 28/28 target valid, 15/15 keputusan eksplisit, delta coverage +17 record/+4 sub. Nol mutasi; menunggu persetujuan token `94cc1e1436694c06`. |
 | 2026-10-18 | COMPLETED | Command Code Agent | Owner menyetujui paket lengkap. Apply 28 remap/44 field dengan backup `20261018_183931`; 787 record, 0 teks berubah, 0 field di luar segmentasi, target 28/28, audit P1=0. Catatan: percobaan pertama sempat menulis 46 field (2 kapitalisasi); dipulihkan dari backup lalu di-apply ulang sesuai manifest. |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

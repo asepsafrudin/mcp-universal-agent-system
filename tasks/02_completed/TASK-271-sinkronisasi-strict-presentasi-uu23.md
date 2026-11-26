@@ -90,3 +90,9 @@ Dua API generator v4 yang sudah hilang dipulihkan agar rantai bisa berjalan:
 > root, `public/assets`, matriks arsip, dan `index.html` arsip semuanya
 > **0 tautan Drive / 0 `/review`**. `--verify` LOLOS, rute 200, tanpa overflow
 > (1440px dan 390px). `public/manifest.json` v1.0.9 (769 butir, sha256 baru).
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

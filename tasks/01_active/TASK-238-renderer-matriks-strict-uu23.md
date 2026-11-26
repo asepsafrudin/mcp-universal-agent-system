@@ -146,3 +146,9 @@ $P -m pytest workspace/evaluasi-uu23-2014/tests -q
 | 2026-10-20 | ACTIVE | agent | Task dibuat sebagai handoff renderer strict; master/publik belum diubah |
 | 2026-10-20 | ACTIVE | agent | Publikasi (238-F) selesai: backup, render, publish, arsip; `/dokumen` `/arsip` `/review` HTTP 200; matrix arsip 778 ID; PII 0. Menunggu verifikasi owner |
 | 2026-10-20 | ACTIVE | agent | 238-A..E + G selesai: renderer strict I/II + K1–K4; dry-run/diff 364 tetap · 414 pindah · 0 hilang; test 24+34 passed; publikasi (238-F) menunggu persetujuan |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

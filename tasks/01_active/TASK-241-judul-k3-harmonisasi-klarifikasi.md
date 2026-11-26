@@ -66,3 +66,9 @@ dipakai sebagai penentu tema karena 62 baris bertipe `MODIFIKASI`.
 | :--- | :--- | :--- | :--- |
 | 2026-10-21 | ACTIVE | agent | Judul + komposisi K3; format tabel tetap; pytest 32 passed |
 | 2026-10-21 | ACTIVE | agent | Format 5 kolom diterapkan (datar, `kajian_table`): 99 baris · 60 teks pasal · 12 BAB · 17 bidang · 9 void; K4 tetap 53 heading; pytest 33 passed; snapshot `task-241-k3table-20261021_105439` |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

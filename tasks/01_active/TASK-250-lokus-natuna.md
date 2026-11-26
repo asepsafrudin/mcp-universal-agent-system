@@ -47,3 +47,9 @@ Simulasi pipeline: `target=LAMPIRAN_URUSAN` + status **BERSIH** (kategori
 | Tanggal | Status | Oleh | Catatan |
 | :--- | :--- | :--- | :--- |
 | 2026-10-21 | ACTIVE | agent | Natuna → II lokus Tenaga Kerja/Pengawasan Ketenagakerjaan; II 224 · K4 104 · 778 |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

@@ -165,3 +165,9 @@ $P -m pytest workspace/evaluasi-uu23-2014/tests -q
 | 2026-10-20 | ACTIVE | agent | Task dibuat setelah 5 batch vision selesai diintake; belum ada mutasi kanonik |
 | 2026-10-20 | ACTIVE | agent | 237-A…237-G dieksekusi: master 788→791 (Jatim 98→101: 100 aktif + 1 FRAGMEN); 072/073→LAMPIRAN (sub `Perikanan Tangkap`); inline 047–049/067 dipisah; 092 dikoreksi; narasi 100/101. Backup `task-237-20261020-151444` + `task-237-20261020-152733`. Gate: lint master 791 LOLOS, manifest LULUS (791/273), sidecar LULUS, pytest 16 passed, PII 0, HTTP 200. Laporan: `workspace/evaluasi-uu23-2014/storage/reports/task-237-laporan-eksekusi.md` |
 | 2026-10-20 | ACTIVE | agent | Penutupan caveat: matriks publik diregenerasi (**778** butir; 316/261/75/126; diff 19/21 baris, non-Jatim hanya renumbering); atestasi `DAERAH-07` direbase (5 baris, 0 field berubah, `TERVERIFIKASI` pulih 1); batch sync `DAERAH-08-179` + `Akreditasi` allow-list → **lint batch 341 LOLOS**. Backup `task-237-matriks-20261020-153657`, `task-237-attest-*`, `task-237-sync-batch-20261020-153418`. Gate akhir: master 791 LOLOS · batch 341 LOLOS · manifest LULUS · pytest 16 · tasks-check 3 · PII 0 · HTTP 200 |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

@@ -167,3 +167,9 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8085/arsip/matriks-ko
 | 2026-10-21 | ACTIVE | agent | Konsolidasi 5 kolom: "Data Kajian Lain" dihapus (kewenangan 31/31 & isu 27/48 duplikat); tipe perubahan → C2; 14 kolom asli + 10 substansi unik → C4 (Pertimbangan 23%→34%, 401px). pytest 28 passed; snapshot `task-239-5kol-20261021_095553`; terbit 1.607.485 B |
 | 2026-10-21 | ACTIVE | agent | Placeholder PII dibersihkan: NIP dibuang sebelum render (`clean_pii_text`) di C6 dan verif_cell; `«NIP/NIK teredaksi»` 141 → 0. pytest 30 passed; snapshot `task-239-pii-20261021_100310`; terbit 1.603.814 B |
 | 2026-10-21 | ACTIVE | agent | Judul K1 menjadi "KAJIAN EKSPLISIT (NARATIF LAMPIRAN)" + komposisi 73 bidang · 1 tanpa · 1 campuran batang tubuh; anchor lama dipertahankan. pytest 31 passed |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

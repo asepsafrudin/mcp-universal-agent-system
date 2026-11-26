@@ -131,3 +131,9 @@ Menjadikan **[`servers/`](file:///home/aseps/MCP/servers/)** sebagai **Single So
 | 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 3 selesai: mcp_config.json IDE berhasil dialihkan ke servers.stdio_runner (core, memory, knowledge, skills, office). |
 | 2026-11-16 | IN_PROGRESS | Antigravity AI | Fase 4 selesai: services/modular-mcp, src/document_management, dan brain/ diarsipkan ke storage/archive/; symlink ganda dibersihkan. |
 | 2026-11-16 | COMPLETED | Antigravity AI | Fase 5 selesai: seluruh pengujian (48 tests) lulus hijau 100%, lineage arsitektur dimutakhirkan, dan manifest tugas diselesaikan. |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

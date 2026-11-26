@@ -97,3 +97,9 @@ diterapkan dan memberi nilai tambah karena **lokus K2 nyata** (bukan inferensi):
 | :--- | :--- | :--- | :--- |
 | 2026-10-21 | ACTIVE | agent | Studi + implementasi + publikasi; 116 baris, 5 kolom, gate G1–G10 lulus; pytest 31 passed |
 | 2026-10-21 | ACTIVE | agent | Judul + komposisi: K1 "(NARATIF LAMPIRAN)" — 73 bidang · 1 tanpa · 1 campuran; K2 "(BATANG TUBUH & LAMPIRAN)" — 93 batang tubuh · 22 Lampiran · 1 tanpa lokus. Anchor lama dipertahankan (`bagian-k1-kajian-eksplisit`, `bagian-k2-kajian-permasalahan`); pytest 31 passed |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

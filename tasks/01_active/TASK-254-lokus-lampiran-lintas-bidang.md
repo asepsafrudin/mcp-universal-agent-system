@@ -63,3 +63,9 @@ Opsi memecah record menjadi 20 sub-usulan per urusan tidak diambil pada tahap in
 | Tanggal | Status | Oleh | Catatan |
 | :--- | :--- | :--- | :--- |
 | 2026-10-21 | ACTIVE | agent | 17-002 → K2 lokus Lampiran lintas bidang; K2 122 · K4 100 · 778 |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

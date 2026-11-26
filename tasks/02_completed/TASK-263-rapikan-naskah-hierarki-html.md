@@ -78,3 +78,9 @@ menyeberangi blok.
 - HTML: `public/assets/matriks-komparasi-perubahan-uu23-redline.html`
 - Arsip: `storage/reports/arsip_html_publik/matriks-komparasi-perubahan-uu23-redline.html`
 - Backup sebelum perubahan: `storage/backups/task-263-layout-20261022_115916`
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

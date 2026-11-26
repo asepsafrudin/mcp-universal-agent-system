@@ -69,3 +69,9 @@ digital bersinggungan dengan Q/Z — dicatat sebagai locus sekunder, tidak dipil
 | Tanggal | Status | Oleh | Catatan |
 | :--- | :--- | :--- | :--- |
 | 2026-10-21 | ACTIVE | agent | 13-005/006/007 → lokus Kominfo (LOKUS_INFERENSI); 006/007 pindah K2; K2 121 · K4 101 |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

@@ -141,3 +141,9 @@ Merekonstruksi dokumen 28 dari PDF/OCR, mengganti 29 record fragmen dengan recor
 | 2026-10-17 | IN_PROGRESS | agent | Lampiran II p18 dipisahkan sebagai entitas (4 kolom × 11 baris); bukan record matriks |
 | 2026-10-17 | IN_PROGRESS | agent | Fase 3: 6 record 031–036; guard + 7 unit test; master 802, batch 21, diff +6; Gate 3 lulus |
 | 2026-10-17 | COMPLETED | agent | Fase 4: matriks 802, publikasi terbit, 99/99 Jatim, PII 0, HTTP 200, arsip=public |
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.

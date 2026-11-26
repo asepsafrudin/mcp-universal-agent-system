@@ -137,3 +137,9 @@ NIP — lalu pindai ulang dengan pola audit TASK-264 sebagai gerbang.
   tanpa overflow (1440px dan 390px). `public/manifest.json` v1.0.9, sha/bytes
   cocok.
 
+
+<!-- prune-backup-note-20261126 -->
+> **Catatan pemangkasan (26 Nov 2026):** sebagian rujukan `storage/backups/...` pada
+> dokumen ini sudah dipangkas saat pembersihan backup. Jejak lengkap (nama, ukuran,
+> umur) ada di `storage/reports/prune-backups-20261126.txt`; kronologi dan alasannya di
+> `storage/reports/INSIDEN-prune-backup-20261126.md`.
