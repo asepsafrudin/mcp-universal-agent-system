@@ -24,6 +24,7 @@ class MemoryDeleteTool(BaseTool):
             parameters=[
                 ToolParameter(name="key", type="string", description="Memory key to delete", required=True),
                 ToolParameter(name="namespace", type="string", description="Namespace of the memory", required=True),
+                ToolParameter(name="principal", type="string", description="Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)", required=False),
             ],
             returns="Dict with success status and deleted key"
         )
@@ -38,7 +39,9 @@ class MemoryDeleteTool(BaseTool):
                 "MISSING_PARAMETERS"
             )
         
-        result = delete_memory(key=key, namespace=namespace)
+        result = delete_memory(
+            key=key, namespace=namespace, principal=payload.get("principal")
+        )
         
         if result.get("success"):
             return ToolResult.success(result)

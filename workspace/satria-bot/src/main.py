@@ -248,14 +248,18 @@ async def health_check():
         _probe_upstream(),
         satria_wa_client.check_gateway_health(),
     )
+    ltm_active = satria_memory.ensure_ready()
     return {
         "status": "ok",
         "agent": "satria_cognitive_hub",
         "mode": SATRIA_MODE,
         "upstream": UPSTREAM_URL,
         "upstream_reachable": upstream_ok,
+        # S2-7: laporkan transport nyata agar tidak ada klaim sehat yang palsu.
+        "ltm_transport": "direct_sqlite",
         "ltm_namespace": satria_memory.namespace,
-        "ltm_active": satria_memory.ensure_ready(),
+        "ltm_active": ltm_active,
+        "ltm_degraded": not ltm_active,
         "ocr_endpoint": satria_ocr.ocr_endpoint_id,
         "ocr_active": satria_ocr.ensure_ready(),
         "outbound_gateway": satria_wa_client.gateway_url,

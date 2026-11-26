@@ -140,4 +140,6 @@ async def test_placeholder_headers_from_librechat_cleaned() -> None:
         headers={"Authorization": "Bearer tok-pro-test", "X-User-Email": "   ", "X-User-Id": ""},
     )
     assert res.status_code == 200
-    assert res.json()["namespace"] == "satria:user:retail:anonymous-session"
+    # S2-1: namespace kanonik; S1-10: tanpa email -> tier FREE.
+    assert res.json()["namespace"] == "puu:satria:retail-anonymous-session"
+    assert res.json()["tier"] == "free"

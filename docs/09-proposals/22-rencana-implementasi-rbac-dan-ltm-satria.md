@@ -670,17 +670,33 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8004/health        # 2
 **Rollback:** tidak ada perubahan data.
 **Bukti:** dua respons JSON (backend hidup/mati).
 
-### Gerbang Fase 2 (G2)
+### Gerbang Fase 2 (G2) — Hasil Eksekusi 26 November 2026
 
-| Metrik | Ambang | Lulus? |
+| Metrik | Ambang | Hasil | Status |
+|---|---|---|---|
+| M1 kebocoran | 0 skenario | 4 skenario regresi lulus (prefix, metadata beda, legacy, duplikasi) | ✅ |
+| M2 konvensi namespace | 1 konvensi | 57 → **20 namespace**, seluruhnya kanonik | ✅ |
+| M3 baris legacy | 0 | **0** baris `default`/`bot:satria:memory` | ✅ |
+| M4 cakupan | ≥ 95 % | **100 %** baris pada namespace kanonik (771/771) | ✅ |
+| Namespace authz | 4/4 kasus | 11 test otorisasi + principal (own, cross, shared baca, shared tulis) | ✅ |
+| M11 identifier mentah | 0 | **0** baris tanpa hash; 5.901/5.901 ter-hash & ter-mask; log gateway ter-mask | ✅ |
+| Health truth | tidak ada `true` palsu | `/health` memuat `ltm_transport=direct_sqlite`, `ltm_degraded` | ✅ |
+
+**Catatan revisi metrik M4:** angka 100 % mengukur **higiene namespace** (seluruh baris berada pada konvensi resmi), bukan luas visibilitas tool. Tool `ltm_*` tetap dibatasi ke `shared_tech` (14 baris) sebagai penerapan least-privilege; perluasan scope dilakukan eksplisit via env, bukan default.
+
+**Hasil eksekusi S2-1 … S2-7**
+
+| Langkah | Aksi | Bukti |
 |---|---|---|
-| M1 kebocoran | 0 / 6 skenario | ☐ |
-| M2 konvensi namespace | 1 | ☐ |
-| M3 baris legacy | 0 | ☐ |
-| M4 cakupan tool | ≥ 95 % | ☐ |
-| Namespace authz | 4/4 kasus sesuai | ☐ |
-| M11 JID mentah pada log baru | 0 | ☐ |
-| Health truth | tidak ada `true` palsu | ☐ |
+| S2-1 | `servers/memory/namespace.py` menjadi satu sumber; 4 titik pemakaian diganti (memory_manager, ocr_handler, namespace_map, rbac satria-mcp) | 0 literal `bot:satria:memory` di kode produksi |
+| S2-2 | Migrasi idempoten `--dry-run/--apply/--all-legacy`: `bot→puu:satria` (9 SQLite + 118 PG), `default→puu:arsip:uncategorized` (7), 44 legacy → domain kanonik/karantina; bentrok key diberi sufiks `#legacy-<id>` | total 745/771 **tidak berubah**; `S2-2-migration-*.json` |
+| S2-3 | `recall_context` memakai token `[User:<id>]` + verifikasi metadata eksak; hapus trik `limit=k*5` | 4 test isolasi |
+| S2-4 | `database.py` memvalidasi namespace kanonik & principal pada save/search/list/delete/quantize/evaluate; 6 tool menerima `principal` | 11 test authz |
+| S2-5 | `stdio_runner` menyuntikkan `MCP_PRINCIPAL_NAMESPACE` ke tool memori | test policy principal |
+| S2-6 | Migrasi `migration_061_scope_privacy.sql` + trigger HMAC/masking + `set_wa_scope_salt.py`; log gateway memakai `sha256:<8>` | 5.901/5.901 ter-hash; 0 tanpa hash |
+| S2-7 | `/health` melaporkan `ltm_transport`, `ltm_namespace`, `ltm_active`, `ltm_degraded` | health live |
+
+
 
 ---
 

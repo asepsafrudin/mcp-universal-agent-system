@@ -101,7 +101,7 @@ def test_admin_terverifikasi_diambil_dari_profil(client: TestClient, stub_identi
         },
     )
     assert res.status_code == 200
-    assert res.json()["namespace"] == "satria:user:setditjen:admin-puu"
+    assert res.json()["namespace"] == "puu:satria:setditjen-admin-puu"
 
 
 def test_header_whatsapp_tidak_cocok_ditolak(client: TestClient, stub_identity) -> None:

@@ -1,44 +1,74 @@
-"""
-Memory Server Database Module
+"""Memory operations for the canonical MemForge SQLite v2 database."""
+from __future__ import annotations
 
-SQLite + sqlite-vec with WAL mode for vector embeddings.
-"""
-import sqlite3
+import base64
+from contextlib import contextmanager
+from datetime import datetime, timezone
 import json
 import logging
 import os
 from pathlib import Path
-from typing import Dict, Any, List, Optional
-from contextlib import contextmanager
+import sqlite3
+from typing import Any, Dict, Iterator, List, Optional
+import uuid
+
+from servers.memory import namespace as memory_namespace
 
 logger = logging.getLogger(__name__)
 
-# Database path
-DB_PATH = os.environ.get("MEMORY_DB_PATH", "/home/aseps/MCP/data/memory.sqlite")
+DB_PATH = os.environ.get(
+    "MEMORY_DB_PATH",
+    "/home/aseps/MCP/storage/admin_data/memory_v2.db",
+)
 
-# Ensure data directory exists
-Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
+_REQUIRED_COLUMNS = {
+    "id",
+    "namespace",
+    "content",
+    "summary",
+    "category",
+    "tags",
+    "importance",
+    "access_count",
+    "quant_level",
+    "memory_type",
+    "validation_status",
+    "source_task_id",
+    "is_archived",
+    "source",
+    "project",
+    "created_at",
+    "updated_at",
+    "expires_at",
+}
+_REQUIRED_FTS_COLUMNS = {
+    "memory_id",
+    "namespace",
+    "content",
+    "summary",
+    "category",
+    "tags",
+}
+_KEY_TAG_PREFIX = "__mcp_legacy_key__:"
+_METADATA_TAG_PREFIX = "__mcp_legacy_metadata__:"
+_VALIDATION_STATUSES = {"pending", "verified", "rejected"}
+_QUANTIZATION_LEVELS = {"summary", "compressed"}
 
 
 def get_connection() -> sqlite3.Connection:
-    """Get a database connection with WAL mode and optimizations."""
-    conn = sqlite3.connect(DB_PATH)
+    """Open the configured database without changing its persistent journal mode."""
+    conn = sqlite3.connect(DB_PATH, timeout=5)
     conn.row_factory = sqlite3.Row
-    
-    # Enable WAL mode for better concurrency
-    conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute("PRAGMA busy_timeout=5000")
-    conn.execute("PRAGMA cache_size=-32768")  # 32MB cache
+    conn.execute("PRAGMA cache_size=-32768")
     conn.execute("PRAGMA temp_store=MEMORY")
-    conn.execute("PRAGMA mmap_size=268435456")  # 256MB mmap
-    
+    conn.execute("PRAGMA mmap_size=268435456")
     return conn
 
 
 @contextmanager
-def db_connection():
-    """Context manager for database connections."""
+def db_connection() -> Iterator[sqlite3.Connection]:
     conn = get_connection()
     try:
         yield conn
@@ -51,70 +81,147 @@ def db_connection():
 
 
 def init_database() -> None:
-    """Initialize database with memories table and vector index."""
-    with db_connection() as conn:
-        # Create memories table
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS memories (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                key TEXT NOT NULL,
-                content TEXT NOT NULL,
-                metadata TEXT,  -- JSON
-                namespace TEXT NOT NULL,
-                category TEXT DEFAULT 'general',
-                memory_type TEXT DEFAULT 'semantic',
-                validation_status TEXT DEFAULT 'pending',
-                source_task_id TEXT,
-                tags TEXT,  -- JSON array
-                importance INTEGER DEFAULT 5,
-                summary TEXT,
-                project TEXT,
-                source TEXT,
-                expires_at TIMESTAMP,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                embedding BLOB  -- sqlite-vec vector (serialized)
-            )
-        """)
-        
-        # Create indexes for common queries
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_namespace ON memories(namespace)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_category ON memories(category)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_key ON memories(key)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_created_at ON memories(created_at)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_source_task ON memories(source_task_id)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_namespace_key ON memories(namespace, key)")
-        
-        # Create trigger for updated_at
-        conn.execute("""
-            CREATE TRIGGER IF NOT EXISTS update_memories_timestamp
-            AFTER UPDATE ON memories
-            BEGIN
-                UPDATE memories SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
-            END
-        """)
-        
-        logger.info("Database initialized: %s", DB_PATH)
+    """Validate the existing v2 schema; never create or migrate database objects."""
+    path = Path(DB_PATH)
+    if not path.is_file():
+        raise FileNotFoundError(f"MemForge v2 database not found: {path}")
+
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as conn:
+        rows = conn.execute("PRAGMA table_info(memories)").fetchall()
+        columns = {row[1] for row in rows}
+        fts_rows = conn.execute("PRAGMA table_info(memory_fts)").fetchall()
+        fts_columns = {row[1] for row in fts_rows}
+
+    if not columns:
+        raise RuntimeError(f"MemForge v2 table 'memories' is missing in {path}")
+    missing = _REQUIRED_COLUMNS - columns
+    if missing:
+        raise RuntimeError(
+            f"MemForge v2 schema mismatch in {path}; missing columns: "
+            f"{', '.join(sorted(missing))}"
+        )
+    id_type = next(row[2].upper() for row in rows if row[1] == "id")
+    if id_type != "TEXT":
+        raise RuntimeError(
+            f"MemForge v2 schema mismatch in {path}; memories.id must be TEXT, "
+            f"found {id_type or 'untyped'}"
+        )
+    missing_fts = _REQUIRED_FTS_COLUMNS - fts_columns
+    if missing_fts:
+        raise RuntimeError(
+            f"MemForge v2 schema mismatch in {path}; memory_fts missing columns: "
+            f"{', '.join(sorted(missing_fts))}"
+        )
+    logger.info("Validated existing MemForge v2 database: %s", path)
 
 
-def serialize_embedding(embedding: List[float]) -> bytes:
-    """Serialize embedding list to bytes for sqlite-vec."""
-    import struct
-    return struct.pack(f"{len(embedding)}f", *embedding)
+def _validate_namespace(
+    namespace: str,
+    *,
+    write: bool = False,
+    principal: str | None = None,
+) -> str:
+    """Validasi namespace kanonik + otorisasi principal (S2-1/S2-4).
+
+    ``write=True`` mewajibkan konvensi resmi (``puu:*``, ``ghs:*``, ``shared_*``).
+    Bila ``principal`` diberikan, akses lintas-namespace ditolak kecuali
+    ``shared_*`` untuk baca.
+    """
+    clean = (
+        memory_namespace.validate_write(namespace)
+        if write
+        else memory_namespace.validate_read(namespace)
+    )
+    if principal is not None and not memory_namespace.allows(
+        principal, clean, write=write
+    ):
+        raise ValueError(
+            f"NAMESPACE_FORBIDDEN: principal '{principal}' tidak berhak "
+            f"{'menulis' if write else 'membaca'} namespace '{clean}'"
+        )
+    return clean
 
 
-def deserialize_embedding(data: bytes) -> List[float]:
-    """Deserialize bytes to embedding list."""
-    import struct
-    count = len(data) // 4
-    return list(struct.unpack(f"{count}f", data))
+def _legacy_id(key: str, namespace: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"mcp-memory:{namespace}:{key}"))
+
+
+def _encode_tag(prefix: str, value: Any) -> str:
+    raw = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return prefix + base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def _decode_tag(prefix: str, value: str) -> Any:
+    encoded = value[len(prefix):]
+    encoded += "=" * (-len(encoded) % 4)
+    return json.loads(base64.urlsafe_b64decode(encoded).decode("utf-8"))
+
+
+def _serialize_tags(
+    tags: Optional[List[str]], key: str, metadata: Optional[Dict[str, Any]]
+) -> str:
+    stored = [tag for tag in (tags or []) if isinstance(tag, str)]
+    stored.extend((_encode_tag(_KEY_TAG_PREFIX, key),))
+    if metadata:
+        stored.append(_encode_tag(_METADATA_TAG_PREFIX, metadata))
+    return json.dumps(stored, ensure_ascii=False)
+
+
+def _memory_from_row(row: sqlite3.Row) -> Dict[str, Any]:
+    memory = dict(row)
+    try:
+        stored_tags = json.loads(memory.get("tags") or "[]")
+    except (TypeError, json.JSONDecodeError):
+        stored_tags = []
+
+    tags: List[str] = []
+    for tag in stored_tags if isinstance(stored_tags, list) else []:
+        if not isinstance(tag, str):
+            continue
+        if tag.startswith(_KEY_TAG_PREFIX):
+            memory["key"] = _decode_tag(_KEY_TAG_PREFIX, tag)
+        elif tag.startswith(_METADATA_TAG_PREFIX):
+            memory["metadata"] = _decode_tag(_METADATA_TAG_PREFIX, tag)
+        else:
+            tags.append(tag)
+    memory["tags"] = tags
+    memory.setdefault("key", None)
+    memory.setdefault("metadata", {})
+    return memory
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _visible_memory_filter() -> str:
+    return "(is_archived = 0 AND (expires_at IS NULL OR julianday(expires_at) IS NULL OR julianday(expires_at) > julianday('now')))"
+
+
+def _update_fts(
+    conn: sqlite3.Connection,
+    memory_id: str,
+    namespace: str,
+    content: str,
+    summary: Optional[str],
+    category: str,
+    tags: str,
+) -> None:
+    conn.execute("DELETE FROM memory_fts WHERE memory_id = ?", (memory_id,))
+    conn.execute(
+        """
+        INSERT INTO memory_fts (memory_id, namespace, content, summary, category, tags)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (memory_id, namespace, content, summary or "", category, tags),
+    )
 
 
 def save_memory(
     key: str,
     content: str,
     namespace: str,
-    metadata: Optional[Dict] = None,
+    metadata: Optional[Dict[str, Any]] = None,
     category: str = "general",
     memory_type: str = "semantic",
     validation_status: str = "pending",
@@ -125,60 +232,82 @@ def save_memory(
     project: Optional[str] = None,
     source: Optional[str] = None,
     expires_at: Optional[str] = None,
-    embedding: Optional[List[float]] = None
+    embedding: Optional[List[float]] = None,
+    principal: str | None = None,
 ) -> Dict[str, Any]:
-    """Save a memory entry."""
+    """Create or update a memory using the legacy tool contract over v2 columns."""
+    namespace = _validate_namespace(namespace, write=True, principal=principal)
+    if not key or not content:
+        raise ValueError("key dan content wajib diisi")
+    if not 1 <= importance <= 10:
+        raise ValueError("importance harus di antara 1 dan 10")
+    if validation_status not in _VALIDATION_STATUSES:
+        raise ValueError(f"validation_status harus salah satu dari {sorted(_VALIDATION_STATUSES)}")
+    if embedding is not None:
+        raise ValueError(
+            "embedding manual tidak didukung; gunakan jalur MemForge v2 yang menghasilkan embedding"
+        )
+
+    memory_id = _legacy_id(key, namespace)
+    timestamp = _now_iso()
+    encoded_tags = _serialize_tags(tags, key, metadata)
     with db_connection() as conn:
-        # Check if key exists in namespace
         existing = conn.execute(
-            "SELECT id FROM memories WHERE key = ? AND namespace = ?",
-            (key, namespace)
+            "SELECT id FROM memories WHERE id = ? AND namespace = ?",
+            (memory_id, namespace),
         ).fetchone()
-        
-        embedding_blob = serialize_embedding(embedding) if embedding else None
-        
         if existing:
-            # Update existing
-            conn.execute("""
+            conn.execute(
+                """
                 UPDATE memories SET
-                    content = ?, metadata = ?, category = ?, memory_type = ?,
-                    validation_status = ?, source_task_id = ?, tags = ?,
-                    importance = ?, summary = ?, project = ?, source = ?,
-                    expires_at = ?, embedding = ?, updated_at = CURRENT_TIMESTAMP
-                WHERE id = ?
-            """, (
-                content, json.dumps(metadata or {}), category, memory_type,
-                validation_status, source_task_id, json.dumps(tags or []),
-                importance, summary, project, source, expires_at,
-                embedding_blob, existing["id"]
-            ))
-            memory_id = existing["id"]
+                    content = ?, summary = ?, category = ?, tags = ?, importance = ?,
+                    quant_level = 'raw', memory_type = ?, validation_status = ?,
+                    source_task_id = ?, is_archived = 0, source = ?, project = ?,
+                    updated_at = ?, expires_at = ?
+                WHERE id = ? AND namespace = ?
+                """,
+                (
+                    content, summary or key, category, encoded_tags, importance,
+                    memory_type, validation_status, source_task_id, source, project,
+                    timestamp, expires_at, memory_id, namespace,
+                ),
+            )
             action = "updated"
         else:
-            # Insert new
-            cursor = conn.execute("""
+            conn.execute(
+                """
                 INSERT INTO memories (
-                    key, content, metadata, namespace, category, memory_type,
-                    validation_status, source_task_id, tags, importance,
-                    summary, project, source, expires_at, embedding
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                key, content, json.dumps(metadata or {}), namespace, category, memory_type,
-                validation_status, source_task_id, json.dumps(tags or []),
-                importance, summary, project, source, expires_at, embedding_blob
-            ))
-            memory_id = cursor.lastrowid
+                    id, namespace, content, summary, category, tags, importance,
+                    access_count, quant_level, memory_type, validation_status,
+                    source_task_id, is_archived, source, project, created_at,
+                    updated_at, expires_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'raw', ?, ?, ?, 0, ?, ?, ?, ?, ?)
+                """,
+                (
+                    memory_id, namespace, content, summary or key, category,
+                    encoded_tags, importance, memory_type, validation_status,
+                    source_task_id, source, project, timestamp, timestamp, expires_at,
+                ),
+            )
             action = "created"
-        
-        logger.info("Memory %s: id=%d key=%s namespace=%s", action, memory_id, key, namespace)
-        
-        return {
-            "success": True,
-            "id": memory_id,
-            "key": key,
-            "namespace": namespace,
-            "action": action
-        }
+        _update_fts(
+            conn,
+            memory_id,
+            namespace,
+            content,
+            summary or key,
+            category,
+            encoded_tags,
+        )
+
+    logger.info("Memory %s: id=%s namespace=%s", action, memory_id, namespace)
+    return {
+        "success": True,
+        "id": memory_id,
+        "key": key,
+        "namespace": namespace,
+        "action": action,
+    }
 
 
 def search_memories(
@@ -187,170 +316,176 @@ def search_memories(
     limit: int = 10,
     offset: int = 0,
     category: Optional[str] = None,
-    min_importance: int = 1
+    min_importance: int = 1,
+    principal: str | None = None,
 ) -> Dict[str, Any]:
-    """Search memories using keyword matching (semantic search requires sqlite-vec)."""
+    """Search active memories by text in the selected namespace."""
+    namespace = _validate_namespace(namespace, principal=principal)
+    if not query.strip():
+        raise ValueError("query wajib diisi")
+    if limit < 1 or offset < 0:
+        raise ValueError("limit harus positif dan offset tidak boleh negatif")
+    escaped_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    pattern = f"%{escaped_query}%"
+    clauses = [
+        "namespace = ?",
+        "importance >= ?",
+        _visible_memory_filter(),
+        "(content LIKE ? ESCAPE '\\' OR summary LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')",
+    ]
+    params: List[Any] = [namespace, min_importance, pattern, pattern, pattern]
+    if category:
+        clauses.append("category = ?")
+        params.append(category)
+    where = " AND ".join(clauses)
+
     with db_connection() as conn:
-        # Build query
-        sql = """
-            SELECT * FROM memories 
-            WHERE namespace = ? 
-            AND importance >= ?
-            AND (content LIKE ? OR key LIKE ? OR summary LIKE ?)
-        """
-        params = [namespace, min_importance, f"%{query}%", f"%{query}%", f"%{query}%"]
-        
-        if category:
-            sql += " AND category = ?"
-            params.append(category)
-        
-        sql += " ORDER BY importance DESC, created_at DESC LIMIT ? OFFSET ?"
-        params.extend([limit, offset])
-        
-        rows = conn.execute(sql, params).fetchall()
-        
-        # Get total count
-        count_sql = """
-            SELECT COUNT(*) FROM memories 
-            WHERE namespace = ? 
-            AND importance >= ?
-            AND (content LIKE ? OR key LIKE ? OR summary LIKE ?)
-        """
-        count_params = [namespace, min_importance, f"%{query}%", f"%{query}%", f"%{query}%"]
-        if category:
-            count_sql += " AND category = ?"
-            count_params.append(category)
-        
-        total = conn.execute(count_sql, count_params).fetchone()[0]
-        
-        results = []
-        for row in rows:
-            results.append(dict(row))
-        
-        return {
-            "success": True,
-            "results": results,
-            "total": total,
-            "limit": limit,
-            "offset": offset
-        }
+        rows = conn.execute(
+            f"SELECT * FROM memories WHERE {where} "
+            "ORDER BY importance DESC, created_at DESC LIMIT ? OFFSET ?",
+            (*params, limit, offset),
+        ).fetchall()
+        total = conn.execute(
+            f"SELECT COUNT(*) FROM memories WHERE {where}", params
+        ).fetchone()[0]
+
+    return {
+        "success": True,
+        "results": [_memory_from_row(row) for row in rows],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    }
 
 
 def list_memories(
     namespace: str,
     limit: int = 10,
     offset: int = 0,
-    category: Optional[str] = None
+    category: Optional[str] = None,
+    principal: str | None = None,
 ) -> Dict[str, Any]:
-    """List memories in a namespace."""
+    """List active memories in one namespace."""
+    namespace = _validate_namespace(namespace, principal=principal)
+    if limit < 1 or offset < 0:
+        raise ValueError("limit harus positif dan offset tidak boleh negatif")
+    clauses = ["namespace = ?", _visible_memory_filter()]
+    params: List[Any] = [namespace]
+    if category:
+        clauses.append("category = ?")
+        params.append(category)
+    where = " AND ".join(clauses)
+
     with db_connection() as conn:
-        sql = "SELECT * FROM memories WHERE namespace = ?"
-        params = [namespace]
-        
-        if category:
-            sql += " AND category = ?"
-            params.append(category)
-        
-        sql += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
-        params.extend([limit, offset])
-        
-        rows = conn.execute(sql, params).fetchall()
-        
-        # Get total count
-        count_sql = "SELECT COUNT(*) FROM memories WHERE namespace = ?"
-        count_params = [namespace]
-        if category:
-            count_sql += " AND category = ?"
-            count_params.append(category)
-        
-        total = conn.execute(count_sql, count_params).fetchone()[0]
-        
-        memories = [dict(row) for row in rows]
-        
-        return {
-            "success": True,
-            "memories": memories,
-            "total": total,
-            "limit": limit,
-            "offset": offset
-        }
+        rows = conn.execute(
+            f"SELECT * FROM memories WHERE {where} "
+            "ORDER BY created_at DESC LIMIT ? OFFSET ?",
+            (*params, limit, offset),
+        ).fetchall()
+        total = conn.execute(
+            f"SELECT COUNT(*) FROM memories WHERE {where}", params
+        ).fetchone()[0]
+
+    return {
+        "success": True,
+        "memories": [_memory_from_row(row) for row in rows],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    }
 
 
-def delete_memory(key: str, namespace: str) -> Dict[str, Any]:
-    """Delete a memory by key and namespace."""
-    with db_connection() as conn:
-        cursor = conn.execute(
-            "DELETE FROM memories WHERE key = ? AND namespace = ?",
-            (key, namespace)
-        )
-        
-        if cursor.rowcount > 0:
-            logger.info("Memory deleted: key=%s namespace=%s", key, namespace)
-            return {"success": True, "deleted": True, "key": key}
-        else:
-            return {"success": False, "error": "Memory not found", "key": key}
-
-
-def quantize_memory(memory_id: int, level: str = "summary") -> Dict[str, Any]:
-    """Quantize/compress a memory (placeholder for future implementation)."""
-    with db_connection() as conn:
-        row = conn.execute(
-            "SELECT * FROM memories WHERE id = ?", (memory_id,)
-        ).fetchone()
-        
-        if not row:
-            return {"success": False, "error": "Memory not found"}
-        
-        # TODO: Implement actual quantization logic
-        # For now, just mark as quantized
-        conn.execute(
-            "UPDATE memories SET validation_status = ? WHERE id = ?",
-            (f"quantized_{level}", memory_id)
-        )
-        
-        return {
-            "success": True,
-            "memory_id": memory_id,
-            "level": level,
-            "note": "Quantization placeholder - needs implementation"
-        }
-
-
-def evaluate_memory(memory_id: int, status: str) -> Dict[str, Any]:
-    """Evaluate/validate a memory."""
-    valid_statuses = ["pending", "verified", "rejected"]
-    if status not in valid_statuses:
-        return {"success": False, "error": f"Invalid status. Must be one of: {valid_statuses}"}
-    
+def delete_memory(
+    key: str, namespace: str, principal: str | None = None
+) -> Dict[str, Any]:
+    """Delete only the legacy-keyed memory in the selected namespace."""
+    namespace = _validate_namespace(namespace, write=True, principal=principal)
+    memory_id = _legacy_id(key, namespace)
     with db_connection() as conn:
         cursor = conn.execute(
-            "UPDATE memories SET validation_status = ? WHERE id = ?",
-            (status, memory_id)
+            "DELETE FROM memories WHERE id = ? AND namespace = ?",
+            (memory_id, namespace),
         )
-        
-        if cursor.rowcount > 0:
-            return {"success": True, "memory_id": memory_id, "status": status}
-        else:
-            return {"success": False, "error": "Memory not found"}
+        if cursor.rowcount:
+            conn.execute(
+                "DELETE FROM memory_fts WHERE memory_id = ? AND namespace = ?",
+                (memory_id, namespace),
+            )
+    return {
+        "success": cursor.rowcount > 0,
+        "deleted": cursor.rowcount > 0,
+        "key": key,
+    }
 
 
-def get_memory_stats(namespace: Optional[str] = None) -> Dict[str, Any]:
-    """Get memory statistics."""
+def quantize_memory(
+    memory_id: str,
+    namespace: str,
+    level: str = "summary",
+    principal: str | None = None,
+) -> Dict[str, Any]:
+    """Set the v2 quantization marker for one memory."""
+    namespace = _validate_namespace(namespace, write=True, principal=principal)
+    if level not in _QUANTIZATION_LEVELS:
+        raise ValueError(f"level harus salah satu dari {sorted(_QUANTIZATION_LEVELS)}")
+    with db_connection() as conn:
+        cursor = conn.execute(
+            "UPDATE memories SET quant_level = ?, updated_at = ? WHERE id = ? AND namespace = ?",
+            (level, _now_iso(), str(memory_id), namespace),
+        )
+    return {
+        "success": cursor.rowcount > 0,
+        "memory_id": str(memory_id),
+        "namespace": namespace,
+        "level": level,
+        "error": None if cursor.rowcount > 0 else "Memory not found",
+    }
+
+
+def evaluate_memory(
+    memory_id: str,
+    namespace: str,
+    status: str,
+    principal: str | None = None,
+) -> Dict[str, Any]:
+    """Update validation status for one v2 memory."""
+    namespace = _validate_namespace(namespace, write=True, principal=principal)
+    if status not in _VALIDATION_STATUSES:
+        raise ValueError(f"status harus salah satu dari {sorted(_VALIDATION_STATUSES)}")
+    with db_connection() as conn:
+        cursor = conn.execute(
+            "UPDATE memories SET validation_status = ?, updated_at = ? WHERE id = ? AND namespace = ?",
+            (status, _now_iso(), str(memory_id), namespace),
+        )
+    return {
+        "success": cursor.rowcount > 0,
+        "memory_id": str(memory_id),
+        "namespace": namespace,
+        "status": status if cursor.rowcount > 0 else None,
+        "error": None if cursor.rowcount > 0 else "Memory not found",
+    }
+
+
+def get_memory_stats(
+    namespace: Optional[str] = None, principal: str | None = None
+) -> Dict[str, Any]:
+    """Return counts grouped by category and validation status."""
+    if namespace is not None:
+        namespace = _validate_namespace(namespace, principal=principal)
     with db_connection() as conn:
         if namespace:
             total = conn.execute(
                 "SELECT COUNT(*) FROM memories WHERE namespace = ?", (namespace,)
             ).fetchone()[0]
-            
-            by_category = dict(conn.execute("""
-                SELECT category, COUNT(*) FROM memories 
-                WHERE namespace = ? GROUP BY category
-            """, (namespace,)).fetchall())
-            
-            by_status = dict(conn.execute("""
-                SELECT validation_status, COUNT(*) FROM memories 
-                WHERE namespace = ? GROUP BY validation_status
-            """, (namespace,)).fetchall())
+            by_category = dict(conn.execute(
+                "SELECT category, COUNT(*) FROM memories WHERE namespace = ? GROUP BY category",
+                (namespace,),
+            ).fetchall())
+            by_status = dict(conn.execute(
+                "SELECT validation_status, COUNT(*) FROM memories "
+                "WHERE namespace = ? GROUP BY validation_status",
+                (namespace,),
+            ).fetchall())
         else:
             total = conn.execute("SELECT COUNT(*) FROM memories").fetchone()[0]
             by_category = dict(conn.execute(
@@ -359,10 +494,9 @@ def get_memory_stats(namespace: Optional[str] = None) -> Dict[str, Any]:
             by_status = dict(conn.execute(
                 "SELECT validation_status, COUNT(*) FROM memories GROUP BY validation_status"
             ).fetchall())
-        
-        return {
-            "success": True,
-            "total": total,
-            "by_category": by_category,
-            "by_status": by_status
-        }
+    return {
+        "success": True,
+        "total": total,
+        "by_category": by_category,
+        "by_status": by_status,
+    }

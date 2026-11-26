@@ -11,6 +11,8 @@ Konvensi namespace: puu:{domain}:{agent_name}
 from __future__ import annotations
 from typing import Dict, Optional
 
+from servers.memory.namespace import BOT_SATRIA
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Registry namespace per agen PUU
@@ -21,8 +23,8 @@ NAMESPACE_MAP: Dict[str, str] = {
     "pencari":              "puu:regulasi:pencari",
     "search_regulation":    "puu:regulasi:pencari",       # alias
     "pencari_regulasi":     "puu:regulasi:pencari",       # alias
-    "satria":               "puu:satria:memory",           # Satria Cognitive Assistant
-    "satria_bot":           "puu:satria:memory",           # alias
+    "satria":               BOT_SATRIA,                     # Satria Cognitive Assistant
+    "satria_bot":           BOT_SATRIA,                     # alias
     "satria_regulasi":      "puu:regulasi:pencari",       # alias regulasi search
 
     # ── Domain Evaluasi Regulasi (A4-3, 26 Nov 2026) ─────────────────────────

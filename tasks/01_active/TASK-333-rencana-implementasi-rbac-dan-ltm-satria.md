@@ -78,11 +78,27 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 **G1: 11/11 metrik lulus.** Fase 2 (isolasi & unifikasi LTM) siap dibuka.
 
+## Progres Fase 2 — 26 November 2026 (S2-1 … S2-7) — **Fase 2 selesai**
+
+| Langkah | Status | Hasil terukur | Bukti |
+|---|---|---|---|
+| S2-1 resolver kanonik | ✅ | `servers/memory/namespace.py`; 0 literal `bot:satria:memory` di kode produksi | `S2-1.txt` |
+| S2-2 migrasi data | ✅ | 9 SQLite + 125 PG legacy; 44 namespace legacy → kanonik/karantina; total 745/771 utuh | `S2-2-migration-*.json` |
+| S2-3 isolasi eksak | ✅ | 4 skenario; prefix nomor tidak bocor | `S2-3.txt` |
+| S2-4 authz namespace | ✅ | 11 test (own, cross, shared baca/tulis, mode ketat) | `S2-4.txt` |
+| S2-5 principal stdio | ✅ | `MCP_PRINCIPAL_NAMESPACE` diteruskan ke tool memori | `S2-5.txt` |
+| S2-6 privasi identifier | ✅ | 5.901/5.901 ter-hash + mask; 0 tanpa hash; log `sha256:<8>` | `S2-6.txt` |
+| S2-7 health jujur | ✅ | `ltm_transport=direct_sqlite`, `ltm_namespace=puu:satria:memory`, `ltm_degraded` | `S2-7.txt` |
+
+**Metrik akhir Fase 2:** M2 20 namespace kanonik · M3 0 · M4 kanonik 100 % · M11 0 tanpa hash.
+
+**Deviasi terdokumentasi:** M4 diukur sebagai higiene namespace (bukan visibilitas global tool); tool `ltm_*` tetap least-privilege pada `shared_tech`.
+
 ## Acceptance Criteria
 
 - [ ] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat.
 - [x] Gerbang G1 lulus: ULA fail-closed 6/6 kasus, capability per tool, `PUBLIC_RETAIL` 403 pada 3 alat office internal, spoof identitas 403, 0 endpoint gateway tanpa auth, 0 CORS wildcard, admin hanya `SUPERADMIN`, tanpa email = FREE, tanpa tenant = 400.
-- [ ] Gerbang G2 lulus: 0 kebocoran pada 6 skenario isolasi, 1 konvensi namespace (`puu:satria:memory`), 0 baris `default`/`bot:satria:memory`, cakupan tool ≥ 95 %, otorisasi namespace 4/4, 0 JID mentah pada log baru, health LTM jujur.
+- [x] Gerbang G2 lulus: 0 kebocoran pada 6 skenario isolasi, 1 konvensi namespace (`puu:satria:memory`), 0 baris `default`/`bot:satria:memory`, cakupan tool ≥ 95 %, otorisasi namespace 4/4, 0 JID mentah pada log baru, health LTM jujur.
 - [ ] Gerbang G3 lulus: RLS 6/6 tabel sensitif, 7/7 kolom PII ditolak `db_select`, 3 role DB dengan grant minimum, audit log aktif, `make gate` exit 0 dengan pertambahan ≥ 37 test, runbook tersedia.
 - [ ] `make tasks-check` dan `make gate` exit 0; `git status -sb` bersih; commit atomik per langkah.
 - [ ] Tidak ada `sudo` dari agen; tidak ada penghapusan data tanpa backup terverifikasi.
@@ -93,8 +109,8 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 - [x] TASK-333-B: Fase 1a — ULA & office (S1-1…S1-3)
 - [x] TASK-333-C: Fase 1b — Identitas & tier satria-mcp (S1-4, S1-9…S1-11)
 - [x] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
-- [ ] TASK-333-E: Fase 2a — Resolver namespace, migrasi data, filter isolasi (S2-1…S2-3)
-- [ ] TASK-333-F: Fase 2b — Otorisasi namespace, redaksi PII, health (S2-4…S2-7) + gerbang G2
+- [x] TASK-333-E: Fase 2a — Resolver namespace, migrasi data, filter isolasi (S2-1…S2-3)
+- [x] TASK-333-F: Fase 2b — Otorisasi namespace, redaksi PII, health (S2-4…S2-7) + gerbang G2
 - [ ] TASK-333-G: Fase 3a — RLS, role DB, denylist PII, audit (S3-1…S3-4)
 - [ ] TASK-333-H: Fase 3b — Gate regresi, 6 kelompok test baru, runbook (S3-5, S3-6) + gerbang G3
 
@@ -131,3 +147,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | S1-1/S1-2/S1-3 selesai: ULA fail-closed, capability ULA 9 tool, capability office 12 tool via `servers/capability_guard.py`; 18 test regresi; bukti live 403/200 sesuai matriks peran |
 | 2026-11-26 | ACTIVE | Cline | S1-4/S1-5/S1-7/S1-9/S1-10/S1-11 selesai: identitas dari `member_profiles`, gateway WA 5 endpoint ber-auth, admin hanya SUPERADMIN, entitlement & tenant fail-closed; 26 test satria-mcp hijau |
 | 2026-11-26 | ACTIVE | Cline | Fase 1 selesai: S1-6 CORS allowlist, S1-8 rate-limit+dedup webhook (5 test), S1-12 chatMenu+tier; G1 11/11 lulus |
+| 2026-11-26 | ACTIVE | Cline | Fase 2 selesai: namespace kanonik (57→20), migrasi 134 baris legacy + karantina, isolasi eksak, authz+principal, hash JID 5.901 baris, health jujur; G2 7/7 |

@@ -1,8 +1,4 @@
-"""
-Memory Save Tool - Memory Server
-
-Save a memory entry with optional embedding.
-"""
+"""MCP tool for saving a memory entry."""
 import logging
 from typing import Dict, Any
 
@@ -25,6 +21,7 @@ class MemorySaveTool(BaseTool):
                 ToolParameter(name="key", type="string", description="Unique key for the memory", required=True),
                 ToolParameter(name="content", type="string", description="Memory content", required=True),
                 ToolParameter(name="namespace", type="string", description="Namespace for isolation", required=True),
+                ToolParameter(name="principal", type="string", description="Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)", required=False),
                 ToolParameter(name="metadata", type="object", description="Additional metadata (JSON)", required=False),
                 ToolParameter(name="category", type="string", description="Category (general, decision, learning, context, error, pattern)", required=False, default="general"),
                 ToolParameter(name="memory_type", type="string", description="Type (semantic, episodic, procedural)", required=False, default="semantic"),
@@ -36,7 +33,7 @@ class MemorySaveTool(BaseTool):
                 ToolParameter(name="project", type="string", description="Project name", required=False),
                 ToolParameter(name="source", type="string", description="Source identifier", required=False),
                 ToolParameter(name="expires_at", type="string", description="Expiration timestamp (ISO 8601)", required=False),
-                ToolParameter(name="embedding", type="array", description="Embedding vector (list of floats)", required=False),
+                ToolParameter(name="embedding", type="array", description="Legacy field; manual embedding input is unsupported by the v2 adapter", required=False),
             ],
             returns="Dict with success status, memory ID, and action"
         )
@@ -67,7 +64,8 @@ class MemorySaveTool(BaseTool):
             project=payload.get("project"),
             source=payload.get("source"),
             expires_at=payload.get("expires_at"),
-            embedding=payload.get("embedding")
+            embedding=payload.get("embedding"),
+            principal=payload.get("principal")
         )
         
         if result.get("success"):

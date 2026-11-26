@@ -23,6 +23,7 @@ class MemoryListTool(BaseTool):
             description="List memories in a namespace with pagination",
             parameters=[
                 ToolParameter(name="namespace", type="string", description="Namespace to list", required=True),
+                ToolParameter(name="principal", type="string", description="Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)", required=False),
                 ToolParameter(name="limit", type="integer", description="Maximum results", required=False, default=10),
                 ToolParameter(name="offset", type="integer", description="Offset for pagination", required=False, default=0),
                 ToolParameter(name="category", type="string", description="Filter by category", required=False),
@@ -43,7 +44,8 @@ class MemoryListTool(BaseTool):
             namespace=namespace,
             limit=payload.get("limit", 10),
             offset=payload.get("offset", 0),
-            category=payload.get("category")
+            category=payload.get("category"),
+            principal=payload.get("principal")
         )
         
         if result.get("success"):

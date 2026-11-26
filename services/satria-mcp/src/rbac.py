@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import secrets
 from enum import Enum
 
@@ -47,8 +48,13 @@ class UserContext(BaseModel):
 
     @property
     def namespace(self) -> str:
-        """Namespace terisolasi per tenant dan user (dilarang memakai 'default')."""
-        return f"satria:user:{self.tenant_id}:{self.user_id}"
+        """Namespace kanonik per tenant & user (TASK-333 S2-1)."""
+        try:
+            from servers.memory.namespace import user_namespace
+        except ImportError:  # pragma: no cover - fallback bila sys.path berbeda
+            slug = re.sub(r"[^a-z0-9]+", "-", f"{self.tenant_id}-{self.user_id}".lower())
+            return f"puu:satria:{slug.strip('-')[:60] or 'anonymous'}"
+        return user_namespace(self.tenant_id, self.user_id)
 
     @property
     def is_admin(self) -> bool:

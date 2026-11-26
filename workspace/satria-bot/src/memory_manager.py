@@ -5,7 +5,7 @@ Satria Cognitive Assistant
 Mengelola retensi memori jangka panjang (LTM) percakapan per pengguna WhatsApp
 menggunakan standar MemForge Native (`agent_remember`, `agent_recall`) di MCP Unified Hub.
 
-Namespace: bot:satria:memory (mematuhi 02-TDD-Satria-Bot.md & AGENTS.md §5)
+Namespace: puu:satria:memory (kanonik; lihat servers/memory/namespace.py)
 Kebijakan: Zero-Leakage Policy — isolasi riwayat percakapan berbasis sender_id / nomor HP.
 """
 
@@ -25,14 +25,14 @@ from _bootstrap_path import ensure_env, ensure_paths
 
 ensure_paths()
 
+from servers.memory.namespace import BOT_SATRIA as DEFAULT_BOT_NAMESPACE  # noqa: E402
+
 try:
     from core.secrets import load_runtime_secrets  # noqa: E402
 except ImportError:
     load_runtime_secrets = ensure_env
 
 logger = logging.getLogger("satria_memory_manager")
-
-DEFAULT_BOT_NAMESPACE = "bot:satria:memory"
 
 
 class SatriaMemoryManager:
@@ -220,36 +220,61 @@ class SatriaMemoryManager:
 
         clean_sender = self.sanitize_sender_id(sender_id)
         k = top_k or self.default_top_k
+        marker = f"[User:{clean_sender}]"
 
         try:
             start_t = time.time()
+            # Kueri utama memakai token kepemilikan persis (dengan kurung tutup),
+            # sehingga `[User:6281111]` tidak pernah cocok dengan `[User:62811112]`.
             res = await asyncio.to_thread(
                 self._search_fn,
-                query=clean_sender,
+                query=marker,
                 namespace=self.namespace,
-                limit=k * 5,
+                limit=max(k * 2, k + 5),
                 min_importance=1,
             )
+            raw_memories = list(res.get("results", []))
+
+            # Fallback untuk baris legacy tanpa marker: kueri luas, tetap difilter eksak.
+            if len(raw_memories) < k:
+                fallback = await asyncio.to_thread(
+                    self._search_fn,
+                    query=clean_sender,
+                    namespace=self.namespace,
+                    limit=k * 3,
+                    min_importance=1,
+                )
+                raw_memories.extend(fallback.get("results", []))
+
             duration = time.time() - start_t
+            user_memories: list[dict[str, Any]] = []
+            seen_ids: set[str] = set()
 
-            raw_memories = res.get("results", [])
-            user_memories = []
-
-            # Filter Zero-Leakage: Pastikan memori milik sender_id ini
+            # Filter Zero-Leakage: kepemilikan harus PERSIS sama (bukan substring).
             for m in raw_memories:
                 if not isinstance(m, dict):
                     continue
-                m_content = m.get("content", "")
+                mem_key = str(m.get("id") or m.get("key") or "")
+                if mem_key and mem_key in seen_ids:
+                    continue
+                m_content = str(m.get("content") or "")
                 m_meta = m.get("metadata", {})
                 if isinstance(m_meta, str):
                     try:
                         m_meta = json.loads(m_meta)
                     except Exception:
                         m_meta = {}
+                owner = str((m_meta or {}).get("sender_id") or "").strip()
 
-                # Cek kepemilikan
-                if clean_sender in m_content or m_meta.get("sender_id") == clean_sender:
-                    user_memories.append(m)
+                if owner:
+                    if owner != clean_sender:
+                        continue
+                elif marker not in m_content:
+                    continue
+
+                if mem_key:
+                    seen_ids.add(mem_key)
+                user_memories.append(m)
 
             # Jika ada current_query spesifik, urutkan berdasarkan kecocokan kata kunci
             query_words = [w.lower() for w in re.findall(r"\w+", current_query) if len(w) > 3]

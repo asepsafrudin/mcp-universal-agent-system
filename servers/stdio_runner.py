@@ -17,6 +17,7 @@ import asyncio
 import builtins
 import json
 import logging
+import os
 import re
 import sys
 from pathlib import Path
@@ -156,8 +157,14 @@ def create_stdio_server(server_name: str) -> Server:
         """Mengeksekusi tool yang dipanggil melalui protokol MCP stdio."""
         try:
             tool = _get_server_tools(clean_name).get(name)
+            payload = dict(arguments or {})
+            principal = os.environ.get("MCP_PRINCIPAL_NAMESPACE", "").strip()
+            if principal and clean_name == "memory" and "principal" not in payload:
+                # S2-5: teruskan principal proses agar otorisasi namespace berlaku
+                # juga pada transport stdio (bukan hanya HTTP).
+                payload["principal"] = principal
             result = (
-                await tool(arguments or {})
+                await tool(payload)
                 if tool
                 else ToolResult.failure(f"Tool '{name}' not found", "TOOL_NOT_FOUND")
             )

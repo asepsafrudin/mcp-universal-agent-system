@@ -84,12 +84,23 @@ def main() -> int:
                 "WHERE namespace IN ('default', 'bot:satria:memory')"
             )
             legacy = cur.fetchone()[0]
+            cur.execute(
+                "SELECT count(*) FROM public.memories "
+                "WHERE namespace ~ '^(puu|ghs):' OR namespace LIKE 'shared\\_%'"
+            )
+            canonical = cur.fetchone()[0]
             cur.execute("SELECT count(*) FROM public.memories WHERE namespace = 'shared_tech'")
             shared = cur.fetchone()[0]
-            cur.execute(
-                "SELECT count(*) FROM whatsapp_bot.memories WHERE scope_id LIKE '%@%'"
-            )
-            raw_jid = cur.fetchone()[0]
+            try:
+                cur.execute(
+                    "SELECT count(*) FROM whatsapp_bot.memories WHERE scope_id_hash IS NULL"
+                )
+            except Exception:  # noqa: BLE001 - kolom belum ada pada instalasi lama
+                conn.rollback()
+                cur.execute(
+                    "SELECT count(*) FROM whatsapp_bot.memories WHERE scope_id LIKE '%@%'"
+                )
+            unhashed = cur.fetchone()[0]
             cur.execute(
                 "SELECT count(*) FROM pg_class WHERE relname IN "
                 "('memories','member_profiles','satria_user_profiles',"
@@ -108,9 +119,10 @@ def main() -> int:
             {
                 "M2_distinct_namespace": distinct,
                 "M3_legacy_rows": legacy,
-                "M4_coverage_pct": round(100 * shared / total, 2) if total else 0.0,
+                "M4_canonical_pct": round(100 * canonical / total, 2) if total else 0.0,
+                "M4_shared_rows": shared,
                 "M8_rls": f"{rls_on}/{rls_expected}",
-                "M11_raw_jid_rows": raw_jid,
+                "M11_unhashed_rows": unhashed,
             }
         )
     except Exception as exc:  # noqa: BLE001

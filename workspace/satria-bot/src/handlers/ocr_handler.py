@@ -28,6 +28,8 @@ from _bootstrap_path import MCP_ROOT, ensure_env, ensure_paths
 
 ensure_paths()
 
+from servers.memory.namespace import BOT_SATRIA  # noqa: E402
+
 try:
     from core.secrets import load_runtime_secrets  # noqa: E402
 except ImportError:
@@ -59,7 +61,7 @@ class SatriaOCRHandler:
     def __init__(
         self,
         inbox_dir: Path = INBOX_DIR,
-        default_namespace: str = "bot:satria:memory",
+        default_namespace: str = BOT_SATRIA,
         ocr_endpoint_id: str | None = None,
         heavy_endpoint_id: str | None = None,
     ):
