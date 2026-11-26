@@ -67,6 +67,13 @@
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/sqlite_snapshot.log",
       "description": "Daily consistent snapshot of runtime SQLite storages (memory, knowledge, skills, ula, korespondensi) with 14-snapshot retention; runs at 01:30, sebelum mcp-db-backup 02:00 (Fase 4 / TASK-322)."
+    },
+    {
+      "schedule": "0 5 1 1,3,5,7,9,11 *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/ops/storage_maintenance_bimonthly.py --apply",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/storage_maintenance.log",
+      "description": "Perawatan storage 2-bulanan (tanggal 1, bulan ganjil, 05:00 WIB): prune backup >60 hari via scripts/ops/prune_storage_backups.py (fail-closed: abort bila daftar rujukan kosong, dry-run default, keep 1 terbaru per keluarga), hapus installer usang >30 hari di storage/downloads, tulis laporan ke storage/reports/, lalu kirim SATU notifikasi penyelesaian via SATRIA Bot."
     }
   ]
 }

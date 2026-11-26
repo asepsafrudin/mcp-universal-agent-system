@@ -68,12 +68,49 @@ def dir_size_mb(path: Path) -> int:
     return int(out[0]) if out else 0
 
 
-def build_candidates(backups: Path, refs: set[str], min_age_days: float):
-    """Daftar direktori yang layak dipangkas (bukan PROTECTED, bukan rujukan)."""
-    candidates = []
+FAMILY_RE = re.compile(r"^(.*?)[-_]?\d{8}(?:[_-]?\d{4,6})?[A-Za-z0-9_-]*$")
+
+
+def dir_family(name: str) -> str:
+    """Nama 'keluarga' direktori: timestamp di belakang dibuang.
+
+    Contoh: task-236-arsip-20261105_145804 -> task-236-arsip
+            pgvector-uu23-sync-20261019-apply -> pgvector-uu23-sync
+    """
+    match = FAMILY_RE.match(name)
+    base = match.group(1) if match else name
+    return base.strip("-_") or name
+
+
+def build_candidates(backups: Path, refs: set[str], min_age_days: float,
+                     protect: set[str] | None = None, keep_newest: int = 0):
+    """Daftar direktori yang layak dipangkas.
+
+    - Selalu mengecualikan PROTECTED, `protect` (dari CLI), dan nama yang dirujuk.
+    - `keep_newest` > 0 mempertahankan N direktori terbaru pada setiap keluarga
+      (mis. hanya menyisakan 1 `pgvector-uu23-sync-*` terbaru).
+    """
+    protect = protect or set()
     now = time.time()
-    for entry in sorted(backups.iterdir()):
-        if not entry.is_dir() or entry.name in PROTECTED or entry.name in refs:
+    entries = [d for d in backups.iterdir() if d.is_dir()]
+
+    # Nama yang dilindungi karena menjadi anggota terbaru sebuah keluarga.
+    family_keep: set[str] = set()
+    if keep_newest > 0:
+        families: dict[str, list[Path]] = {}
+        for entry in entries:
+            if entry.name in PROTECTED or entry.name in protect or entry.name in refs:
+                continue
+            families.setdefault(dir_family(entry.name), []).append(entry)
+        for members in families.values():
+            for entry in sorted(members, key=lambda p: p.stat().st_mtime, reverse=True)[:keep_newest]:
+                family_keep.add(entry.name)
+
+    candidates = []
+    for entry in sorted(entries):
+        if entry.name in PROTECTED or entry.name in protect or entry.name in refs:
+            continue
+        if entry.name in family_keep:
             continue
         age_days = (now - entry.stat().st_mtime) / 86400
         if age_days >= min_age_days:
@@ -89,6 +126,10 @@ def main() -> int:
     parser.add_argument("--min-age-days", type=float, default=30.0, help="Usia minimum direktori (hari)")
     parser.add_argument("--min-refs", type=int, default=1,
                         help="Minimum rujukan yang harus terdeteksi; bila kurang, skrip MENOLAK jalan (fail-closed)")
+    parser.add_argument("--protect", action="append", default=None,
+                        help="Nama direktori yang selalu dilindungi (boleh berulang)")
+    parser.add_argument("--keep-newest-per-family", type=int, default=0,
+                        help="Pertahankan N direktori terbaru pada setiap keluarga nama (default: 0)")
     parser.add_argument("--apply", action="store_true", help="Benar-benar hapus (tanpa ini hanya dry-run)")
     parser.add_argument("--manifest-dir", default=str(REPO_ROOT / "storage" / "reports"),
                         help="Direktori manifest audit")
@@ -112,7 +153,13 @@ def main() -> int:
         )
         return 2
 
-    candidates = build_candidates(backups, refs, args.min_age_days)
+    candidates = build_candidates(
+        backups,
+        refs,
+        args.min_age_days,
+        protect=set(args.protect or ()),
+        keep_newest=args.keep_newest_per_family,
+    )
     total_mb = sum(mb for mb, _, _ in candidates)
 
     print(f"Rujukan dokumen terdeteksi : {len(refs)}")
