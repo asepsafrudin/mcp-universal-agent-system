@@ -137,7 +137,11 @@ class TestWhatsappBotOwnershipContract:
         # Tool SUPERADMIN `list_durable_memory` membaca whatsapp_bot.memories dari
         # orchestrator; tanpa DSN bot tool itu kehilangan akses setelah TASK-334.
         unit = _read("infrastructure/systemd/mcp-ai-orchestrator.service")
-        assert "EnvironmentFile=-/home/aseps/MCP/config/env/.env.whatsapp-bot" in unit
+        assert "EnvironmentFile=-/home/aseps/MCP/config/env/.env.memory-bot" in unit
+        # .env.whatsapp-bot memuat DATABASE_URL; memakainya di sini akan menimpa
+        # identitas DB utama orchestrator (terbukti 26 Nov 2026: public.memories
+        # jadi "permission denied").
+        assert "config/env/.env.whatsapp-bot" not in unit
 
     def test_konsumen_memakai_dsn_khusus_dan_bypass(self) -> None:
         for relative in (

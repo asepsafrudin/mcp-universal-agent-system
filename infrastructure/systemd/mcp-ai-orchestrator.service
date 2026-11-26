@@ -20,10 +20,11 @@ EnvironmentFile=/home/aseps/MCP/config/env/.env.integrations
 EnvironmentFile=/home/aseps/MCP/config/env/.env.openhands
 EnvironmentFile=/home/aseps/MCP/config/env/.env.remote-access
 # TASK-334: tool SUPERADMIN `list_durable_memory` membaca whatsapp_bot.memories.
-# Tabel itu kini dimiliki satria_bot (mcp_user dicabut) dan ber-RLS per-scope,
-# sehingga orchestrator memakai DSN khusus + bypass audit `app.identity_lookup`.
-# Berkas yang sama dipakai unit bot; tidak ada duplikasi kredensial.
-EnvironmentFile=-/home/aseps/MCP/config/env/.env.whatsapp-bot
+# Tabel itu kini dimiliki satria_bot (mcp_user dicabut) dan ber-RLS per-scope.
+# Berkas ini HANYA memuat WA_MEMORY_PG_DSN (tanpa DATABASE_URL) agar identitas
+# DB utama orchestrator tetap mcp_user — menimpa DATABASE_URL akan memutus
+# akses ke public.memories.
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.memory-bot
 StandardOutput=journal
 StandardError=journal
 

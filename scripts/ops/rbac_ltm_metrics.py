@@ -137,9 +137,14 @@ def _wa_memory_stats() -> tuple[int, int] | None:
 def main() -> int:
     _load_env(ENV_CORE)
     # TASK-334: setelah kepemilikan whatsapp_bot berpindah ke satria_bot, mcp_user
-    # tidak lagi bisa membaca tabel memori bot. Env bot menyediakan
-    # WA_MEMORY_PG_DSN sehingga M11 tetap terukur tanpa menambah hak mcp_user.
-    _load_env(BASE / "config" / "env" / ".env.whatsapp-bot")
+    # tidak lagi bisa membaca tabel memori bot. Env khusus konsumen baca menyediakan
+    # WA_MEMORY_PG_DSN (tanpa DATABASE_URL, agar identitas DB utama tidak tertimpa).
+    # Fallback lama dipertahankan untuk instalasi yang belum punya berkas baru.
+    for candidate in (".env.memory-bot", ".env.whatsapp-bot"):
+        path = BASE / "config" / "env" / candidate
+        if path.is_file():
+            _load_env(path)
+            break
     result: dict[str, object] = {
         "date": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
     }
