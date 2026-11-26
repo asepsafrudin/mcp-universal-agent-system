@@ -25,6 +25,7 @@ import sys
 import json
 import time
 import argparse
+import hashlib
 import logging
 import subprocess
 from pathlib import Path
@@ -61,6 +62,24 @@ def _env_flag(name: str, default: str = "0") -> bool:
 
 WA_DETAIL_ALERTS = _env_flag("CRON_WA_DETAIL_ALERTS", "0")
 WA_START_NOTIFY  = _env_flag("CRON_WA_START_NOTIFY", "0")
+
+# Batas entri `history` di state file (anti-bloat state) dan penulisan atomik.
+HISTORY_LIMIT = int(os.getenv("CRON_STATE_HISTORY_LIMIT", "2000"))
+
+
+def _atomic_write_json(path: Path, payload: Dict[str, Any]) -> None:
+    """Tulis JSON secara atomik (tmp + fsync + os.replace).
+
+    Re-run harus idempoten: proses yang dibunuh di tengah siklus tidak boleh
+    meninggalkan state JSON rusak, karena state rusak memicu re-proses total
+    (unduh ulang + ingest ulang + notifikasi ulang).
+    """
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 # Setup Logger & Dirs
 LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -136,15 +155,46 @@ class PeraturanGOIDMonitor:
         }
 
     def _save_state(self):
-        """Menyimpan state riwayat secara persisten."""
+        """Menyimpan state riwayat secara persisten & idempoten.
+
+        - `processed_ids`/`processed_urls` di-dedup (urutan dipertahankan).
+        - `history` dipangkas ke HISTORY_LIMIT entri terakhir (anti-bloat state).
+        - Penulisan atomik agar proses yang dibunuh di tengah siklus tidak
+          menghasilkan JSON rusak.
+        """
         self.state["last_check"] = datetime.now().isoformat()
-        self.state["regulations_count"] = len(self.state.get("processed_ids", []))
+        self.state["processed_ids"] = list(dict.fromkeys(self.state.get("processed_ids", [])))
+        self.state["processed_urls"] = list(dict.fromkeys(self.state.get("processed_urls", [])))
+        history = self.state.get("history", [])
+        if len(history) > HISTORY_LIMIT:
+            history = history[-HISTORY_LIMIT:]
+        self.state["history"] = history
+        self.state["regulations_count"] = len(self.state["processed_ids"])
         try:
-            with open(STATE_FILE, "w", encoding="utf-8") as f:
-                json.dump(self.state, f, indent=2, ensure_ascii=False)
+            _atomic_write_json(STATE_FILE, self.state)
             logger.info(f"State saved successfully ({self.state['regulations_count']} regulations tracked)")
         except Exception as e:
             logger.error(f"Gagal menulis state file {STATE_FILE}: {e}")
+
+    def _mark_processed(self, reg_id: str, url: Optional[str], history_entry: Dict[str, Any]) -> None:
+        """Tandai satu regulasi selesai secara idempoten (tanpa duplikasi)."""
+        ids = self.state.setdefault("processed_ids", [])
+        if reg_id not in ids:
+            ids.append(reg_id)
+        urls = self.state.setdefault("processed_urls", [])
+        if url and url not in urls:
+            urls.append(url)
+        history = self.state.setdefault("history", [])
+        if not any(h.get("id") == reg_id for h in history):
+            history.append(history_entry)
+
+    def _report_fingerprint(self, batch_ids: List[str]) -> str:
+        """Sidik jari siklus: mencegah laporan penyelesaian terkirim dobel."""
+        sig = (
+            f"{datetime.now():%Y-%m-%d}|{len(batch_ids)}|"
+            f"{','.join(sorted(batch_ids))[:1500]}|{self.state.get('regulations_count', 0)}"
+        )
+        return hashlib.md5(sig.encode("utf-8")).hexdigest()[:12]
 
     def _fetch_html(self, url: str, timeout: int = 20) -> str:
         """
@@ -306,6 +356,7 @@ class PeraturanGOIDMonitor:
         reg_id = detail["id"]
         res = {
             "downloaded": False,
+            "reused": False,
             "pdf_path": None,
             "download_time": 0.0,
             "extract_time": 0.0,
@@ -318,18 +369,28 @@ class PeraturanGOIDMonitor:
 
         pdf_path = PDF_DIR / f"{reg_id}.pdf"
         t0 = time.time()
-        try:
-            cmd = ["curl", "-s", "-L", "-m", "25", "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MCP-Monitor/1.0", "-o", str(pdf_path), pdf_url]
-            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if pdf_path.exists() and pdf_path.stat().st_size > 1000:
-                res["downloaded"] = True
-                res["pdf_path"] = str(pdf_path)
-                res["download_time"] = round(time.time() - t0, 2)
-                file_kb = round(pdf_path.stat().st_size / 1024, 1)
-                logger.info(f"Downloaded PDF {reg_id}.pdf ({file_kb} KB in {res['download_time']}s)")
-        except Exception as e:
-            logger.warning(f"Failed downloading PDF {pdf_url}: {e}")
-            return res
+
+        # Idempoten: berkas utuh yang sudah ada dipakai ulang (tanpa unduh ulang),
+        # sehingga re-run tidak menambah churn I/O dan hasil ekstraksi konsisten.
+        if pdf_path.exists() and pdf_path.stat().st_size > 1000:
+            res["downloaded"] = True
+            res["reused"] = True
+            res["pdf_path"] = str(pdf_path)
+            file_kb = round(pdf_path.stat().st_size / 1024, 1)
+            logger.info(f"Reused existing PDF {reg_id}.pdf ({file_kb} KB, unduh dilewati)")
+        else:
+            try:
+                cmd = ["curl", "-s", "-L", "-m", "25", "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MCP-Monitor/1.0", "-o", str(pdf_path), pdf_url]
+                subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if pdf_path.exists() and pdf_path.stat().st_size > 1000:
+                    res["downloaded"] = True
+                    res["pdf_path"] = str(pdf_path)
+                    res["download_time"] = round(time.time() - t0, 2)
+                    file_kb = round(pdf_path.stat().st_size / 1024, 1)
+                    logger.info(f"Downloaded PDF {reg_id}.pdf ({file_kb} KB in {res['download_time']}s)")
+            except Exception as e:
+                logger.warning(f"Failed downloading PDF {pdf_url}: {e}")
+                return res
 
         # Extract text via PyMuPDF
         if res["downloaded"] and _fitz_available:
@@ -617,21 +678,26 @@ class PeraturanGOIDMonitor:
 
         if not all_new_items:
             logger.info("✅ Seluruh regulasi tahun 2025–2026 sudah tersinkronisasi 100%.")
+            report_fp = self._report_fingerprint([])
+            if self.state.get("last_report_fingerprint") == report_fp:
+                logger.info("Laporan penyelesaian siklus ini sudah dikirim; dilewati (idempoten).")
+            else:
+                # Tetap kirim SATU laporan penyelesaian agar admin tahu siklus tuntas.
+                try:
+                    from scripts.satria_notifier import notify_cron_finish
+                    notify_cron_finish(
+                        service_name="Monitoring Regulasi GOID (peraturan.go.id)",
+                        total_processed=0,
+                        total_downloaded=0,
+                        total_pages=0,
+                        duration_seconds=round(time.time() - overall_start, 2),
+                        total_in_db=self.state.get("regulations_count", 0),
+                        extra_stats={"Catatan": "Tidak ada regulasi baru pada siklus ini"},
+                    )
+                    self.state["last_report_fingerprint"] = report_fp
+                except Exception as e:
+                    logger.debug(f"SATRIA Notifier Finish error: {e}")
             self._save_state()
-            # Tetap kirim SATU laporan penyelesaian agar admin tahu siklus tuntas.
-            try:
-                from scripts.satria_notifier import notify_cron_finish
-                notify_cron_finish(
-                    service_name="Monitoring Regulasi GOID (peraturan.go.id)",
-                    total_processed=0,
-                    total_downloaded=0,
-                    total_pages=0,
-                    duration_seconds=round(time.time() - overall_start, 2),
-                    total_in_db=self.state.get("regulations_count", 0),
-                    extra_stats={"Catatan": "Tidak ada regulasi baru pada siklus ini"},
-                )
-            except Exception as e:
-                logger.debug(f"SATRIA Notifier Finish error: {e}")
             return
 
         batch = all_new_items[:self.max_batch]
@@ -683,10 +749,8 @@ class PeraturanGOIDMonitor:
             }
             self.metrics.append(metric)
 
-            # Update state
-            self.state.setdefault("processed_ids", []).append(reg_id)
-            self.state.setdefault("processed_urls", []).append(item["url"])
-            self.state.setdefault("history", []).append({
+            # Update state (idempoten: entri ganda tidak ditambahkan)
+            self._mark_processed(reg_id, item["url"], {
                 "id": reg_id,
                 "title": title,
                 "year": item["year"],
@@ -721,24 +785,30 @@ class PeraturanGOIDMonitor:
         logger.info(f"• Status Akhir Database     : {self.state['regulations_count']} regulasi terindeks di pgvector")
         logger.info("=" * 70)
 
-        # 2. Kirim notifikasi FINISH via SATRIA Bot
-        try:
-            from scripts.satria_notifier import notify_cron_finish
-            notify_cron_finish(
-                service_name="Monitoring Regulasi GOID (peraturan.go.id)",
-                total_processed=success_count,
-                total_downloaded=total_pdf_downloaded,
-                total_pages=total_pages_extracted,
-                duration_seconds=overall_duration,
-                total_in_db=self.state.get("regulations_count", 0),
-                extra_stats={
-                    "Throughput": f"{throughput_per_min} reg/menit",
-                    "Rata-rata Sintesis": f"{avg_synth_time}s / reg",
-                    "Mode Notifikasi": "Ringkas (laporan penyelesaian saja)"
-                }
-            )
-        except Exception as e:
-            logger.debug(f"SATRIA Notifier Finish error: {e}")
+        # 2. Kirim notifikasi FINISH via SATRIA Bot (idempoten: sekali per siklus)
+        report_fp = self._report_fingerprint([i["id"] for i in batch])
+        if self.state.get("last_report_fingerprint") == report_fp:
+            logger.info("Laporan penyelesaian siklus ini sudah dikirim; dilewati (idempoten).")
+        else:
+            try:
+                from scripts.satria_notifier import notify_cron_finish
+                notify_cron_finish(
+                    service_name="Monitoring Regulasi GOID (peraturan.go.id)",
+                    total_processed=success_count,
+                    total_downloaded=total_pdf_downloaded,
+                    total_pages=total_pages_extracted,
+                    duration_seconds=overall_duration,
+                    total_in_db=self.state.get("regulations_count", 0),
+                    extra_stats={
+                        "Throughput": f"{throughput_per_min} reg/menit",
+                        "Rata-rata Sintesis": f"{avg_synth_time}s / reg",
+                        "Mode Notifikasi": "Ringkas (laporan penyelesaian saja)"
+                    }
+                )
+                self.state["last_report_fingerprint"] = report_fp
+                self._save_state()
+            except Exception as e:
+                logger.debug(f"SATRIA Notifier Finish error: {e}")
 
 
 def main():
