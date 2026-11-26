@@ -63,6 +63,47 @@ class TestDbSelectGuardContract:
         assert "requires an explicit" in source
 
 
+class TestWhatsappBotRlsContract:
+    """TASK-334 tahap 3 — konteks scope di Node + policy RLS per-scope."""
+
+    SQL = "config/sql/2026_11_26_rls_whatsapp_bot_memories.sql"
+
+    def test_sql_memuat_policy_per_scope_dan_rollback(self) -> None:
+        sql = _read(self.SQL)
+        assert "ALTER TABLE whatsapp_bot.memories ENABLE ROW LEVEL SECURITY" in sql
+        assert "whatsapp_bot_memories_scope" in sql
+        assert "current_setting('app.wa_scope_hash', true)" in sql
+        assert "current_setting('app.identity_lookup', true) = 'on'" in sql
+        assert "FORCE ROW LEVEL SECURITY" in sql
+        assert "NO FORCE ROW LEVEL SECURITY" in sql
+
+    def test_db_menyediakan_konteks_scope(self) -> None:
+        source = _read("services/whatsapp-bot-ai/memory/db.js")
+        assert "AsyncLocalStorage" in source
+        assert "runWithScope" in source
+        assert "app.wa_scope_hash" in source
+        assert "hmac(" in source
+        assert "app.identity_lookup" in source
+        # query() wajib memakai client transaksi saat berada dalam konteks scope
+        assert "ctx.client" in source
+
+    def test_store_membungkus_per_scope_dan_lintas_scope(self) -> None:
+        source = _read("services/whatsapp-bot-ai/memory/store.js")
+        assert "function scoped(fn, scopeIndex)" in source
+        assert "function crossScope(fn)" in source
+        assert "saveMessage: scoped(saveMessage, 1)" in source
+        assert "getMemoryStats: crossScope(getMemoryStats)" in source
+        assert "runConsolidationJob: crossScope(runConsolidationJob)" in source
+        # transaksi manual (merge & undo) juga wajib men-set bypass audit
+        assert source.count("SELECT set_config('app.identity_lookup', 'on', true)") >= 2
+
+    def test_skrip_cli_lintas_scope_memakai_bypass(self) -> None:
+        assert "db.runWithScope(null" in _read("services/whatsapp-bot-ai/list_groups_db.js")
+        assert "app.identity_lookup" in _read(
+            "services/whatsapp-bot-ai/test_e2e/TASK-055-migration.test.js"
+        )
+
+
 class TestWhatsappBotOwnershipContract:
     """TASK-334 tahap 2 — kepemilikan & least-privilege ``whatsapp_bot.memories``.
 

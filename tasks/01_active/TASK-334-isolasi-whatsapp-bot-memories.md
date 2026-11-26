@@ -104,6 +104,47 @@ sudo -u postgres psql -p 5433 -d mcp_knowledge -v ON_ERROR_STOP=1 \
 
 **Jangan** menaruh `DATABASE_URL` di `.env.messaging` — berkas itu dipakai 6 unit lain.
 
+### Tahap 2 (RLS per-scope) — kode siap, menunggu ENABLE/FORCE
+
+| Berkas | Perubahan |
+|---|---|
+| `memory/db.js` | `AsyncLocalStorage` + `runWithScope(scopeId, fn)`: `BEGIN` → `SET LOCAL app.wa_scope_hash` (hash dihitung **di SQL** dengan ekspresi identik trigger) atau `app.identity_lookup='on'` → `COMMIT`; `query()` otomatis memakai client transaksi saat berada di konteks |
+| `memory/store.js` | 15 fungsi per-scope dibungkus `scoped(fn, idx)`; 9 fungsi lintas-scope dibungkus `crossScope(fn)`; `mergeDurableMemories`/`undoConsolidation` men-set bypass di transaksi manualnya |
+| `list_groups_db.js` | query daftar grup (lintas-scope) dibungkus `db.runWithScope(null, …)` |
+| `test_e2e/TASK-055-migration.test.js` | `SET app.identity_lookup='on'` pada client uji |
+| `config/sql/2026_11_26_rls_whatsapp_bot_memories.sql` | **baru**: `ENABLE` + policy `whatsapp_bot_memories_scope` + index `idx_memories_scope_hash`; blok `FORCE` disediakan terpisah (ENFORCEMENT) + rollback `NO FORCE` |
+
+**Bukti runtime (proses Node terpisah, read-only):**
+
+```json
+{"hash_panjang":64,
+ "baris_sesuai_guc":306,
+ "scope_type_terlihat":["personal"],
+ "identity_lookup_saat_lintas_scope":{"guc":"on","baris":5909},
+ "store":{"countByScope":296,"getRecentTurns":3,"stats_total":5909}}
+```
+
+Plus verifikasi kesetaraan hash: `hash_cocok_trigger=5909/5909` — ekspresi hash yang dipakai GUC
+menghasilkan nilai yang sama dengan `scope_id_hash` tersimpan untuk **seluruh** baris.
+14 test kontrak lulus (`servers/tests/test_rbac_ltm_contract.py`).
+
+**Urutan F5 (wajib, tidak boleh dibalik):**
+
+```bash
+# 1) deploy kode baru (proses bot masih memakai kode lama)
+sudo systemctl restart whatsapp-bot-ai
+# 2) uji 1 pesan WhatsApp -> agen verifikasi baris bertambah
+# 3) ENABLE + policy (owner masih bypass, belum ada perubahan perilaku)
+sudo -u postgres psql -p 5433 -d mcp_knowledge -v ON_ERROR_STOP=1 \
+     < config/sql/2026_11_26_rls_whatsapp_bot_memories.sql
+# 4) uji lagi 1 pesan
+# 5) FORCE (owner pun tunduk pada policy)
+sudo -u postgres psql -p 5433 -d mcp_knowledge \
+     -c "ALTER TABLE whatsapp_bot.memories FORCE ROW LEVEL SECURITY;"
+```
+
+Rollback F5: `ALTER TABLE whatsapp_bot.memories NO FORCE ROW LEVEL SECURITY;` (satu baris, data aman).
+
 ## 4. Kriteria selesai (G4)
 
 | # | Kriteria | Ambang | Hasil 26 Nov 2026 |
@@ -124,3 +165,4 @@ Bukti: `storage/reports/rbac-ltm/TASK-334-G4-1-mcp-user-revoked.txt`,
 | 2026-11-26 | ACTIVE | Cline | Temuan 5.905 baris/14 MB RLS off saat verifikasi FORCE `member_profiles`; metrik `M8_whatsapp_bot_rls` ditambahkan; kompensasi `db_select` public-only terverifikasi |
 | 2026-11-26 | ACTIVE | Cline | **Tahap 1 persiapan selesai**: unit systemd memuat `.env.whatsapp-bot` sebagai baris terakhir; SQL ownership baru (schema/table/view/sequence → `satria_bot`, REVOKE `mcp_user`); 3 konsumen operasional beralih ke `WA_MEMORY_PG_DSN` + `app.identity_lookup`; **temuan bocor**: 2 view tanpa `security_invoker` membaca 5.762 baris sebagai owner → diperbaiki di SQL. 10 test kontrak lulus. Menunggu OWNER: env 600 + restart + SQL |
 | 2026-11-26 | ACTIVE | OWNER+Cline | **Tahap 1 SELESAI**: SQL ownership dieksekusi — schema+tabel+view+sequence → `satria_bot`, kedua view `security_invoker=true`, REVOKE `mcp_user`. **G4-1 ✅** `has_table_privilege=false`, `has_schema_privilege(USAGE)=false`, SELECT nyata ditolak. **G4-2 ✅** 5.907→5.909 baris, `max(created_at)` 13:12:52, 0 error `saveMessage`. Insiden transisi `permission denied for scope_salt/group_configs` diremediasi lewat GRANT aditif (tanpa sudo, tanpa kehilangan data). Bukti: `TASK-334-G4-1-*.txt`, `TASK-334-G4-2-*.txt` |
+| 2026-11-26 | ACTIVE | Cline | **Tahap 2 (kode) siap**: `memory/db.js` `runWithScope`+`AsyncLocalStorage` (hash dihitung di SQL, identik trigger), `memory/store.js` 15 fungsi per-scope + 9 lintas-scope dibungkus, CLI & e2e disesuaikan, SQL RLS baru. Bukti runtime: hash 64 hex, 306 baris visible untuk 1 scope, lintas-scope 5.909, `hash_cocok_trigger=5909/5909`, 14 test kontrak lulus. Menunggu restart + `ENABLE`/`FORCE` |
