@@ -1,10 +1,10 @@
 # Rencana Implementasi RBAC & Isolasi LTM — Satria Bot (WhatsApp & LibreChat)
 
 > **Tanggal:** 26 November 2026
-> **Status:** Disetujui untuk eksekusi bertahap — Fase 0 siap dijalankan
+> **Status:** ✅ **SELESAI DIEKSEKUSI 26 Nov 2026** — Fase 0–3 terpasang; TASK-333 & TASK-334 ditutup; residu dilacak di TASK-336/337/338
 > **Dasar:** Laporan audit RBAC & akses LTM database, sesi 26 November 2026 (basis commit `e66c017`)
 > **Ruang lingkup:** `workspace/satria-bot`, `services/whatsapp-bot-ai`, `services/librechat`, `services/satria-mcp`, `servers/memory`, `servers/office`, `servers/ula`, PostgreSQL `:5432` & `:5433`
-> **Task pelaksana:** [`TASK-333`](../../tasks/01_active/TASK-333-rencana-implementasi-rbac-dan-ltm-satria.md)
+> **Task pelaksana:** [`TASK-333`](../../tasks/02_completed/TASK-333-rencana-implementasi-rbac-dan-ltm-satria.md)
 > **Dokumen terkait:** [`19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md`](./19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md) (blueprint identitas), [`18-librechat-gemini-ux-audit-dan-rencana-implementasi.md`](./18-librechat-gemini-ux-audit-dan-rencana-implementasi.md), [`21-roadmap-penguatan-arsitektur-suite-mcp.md`](./21-roadmap-penguatan-arsitektur-suite-mcp.md)
 
 ---
@@ -1019,7 +1019,7 @@ ss -ltn | grep ':5432'
 | LibreChat | `services/librechat/librechat.yaml`, `config/env/.env.librechat` |
 | Orkestrasi | `services/ai-orchestrator/rbac.py`, `services/ai-orchestrator/memory/namespace_map.py` |
 | Build & gate | `Makefile`, `servers/tests/test_rbac_ltm_plan.py` (baru), `servers/tests/test_contract_http_matrix.py` (Bearer memory), `scripts/ops/rbac_ltm_metrics.py` (baru), `scripts/maintenance/migrate_ltm_namespace_satria.py` (baru) |
-| Dokumentasi | `docs/09-proposals/22-...md` (ini), `docs/02-architecture/26-rbac-dan-ltm-runbook.md` (baru), `docs/09-proposals/README.md`, `tasks/01_active/TASK-333-...md` |
+| Dokumentasi | `docs/09-proposals/22-...md` (ini), `docs/02-architecture/27-rbac-dan-ltm-runbook.md` (baru), `docs/09-proposals/README.md`, `tasks/02_completed/TASK-333-...md` |
 
 ### 14.2 Format bukti per langkah
 
