@@ -145,6 +145,17 @@ sudo -u postgres psql -p 5433 -d mcp_knowledge \
 
 Rollback F5: `ALTER TABLE whatsapp_bot.memories NO FORCE ROW LEVEL SECURITY;` (satu baris, data aman).
 
+**Catatan pelacakan kode (26 Nov 2026).** `services/whatsapp-bot-ai/` tidak dilacak Git
+(`.gitignore:165`; direktori 147 MB — `auth_info/` 27 MB berisi sesi WhatsApp, `node_modules/`
+117 MB). **Keputusan OWNER: `.gitignore` tidak diubah pada sesi ini.** Konsekuensinya:
+
+- Snapshot kode pasca-perubahan: `storage/backups/rbac-ltm/bot-memory-20261126/`
+  (`db.js`, `store.js`, `list_groups_db.js`, `TASK-055-migration.test.js`).
+- Rollback kode (tanpa menyentuh data): hapus pembungkusan `scoped()`/`crossScope()` di
+  `memory/store.js` dan helper `runWithScope`/`scopeContext` di `memory/db.js`, atau pulihkan
+  dari snapshot di atas lalu `sudo systemctl restart whatsapp-bot-ai`.
+- Pelacakan Git source bot akan diurus OWNER secara terpisah (di luar TASK-334).
+
 ## 4. Kriteria selesai (G4)
 
 | # | Kriteria | Ambang | Hasil 26 Nov 2026 |
