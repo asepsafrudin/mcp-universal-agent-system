@@ -45,14 +45,14 @@
       "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/cron_monitor_peraturan_bpk.py",
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/cron_monitor_peraturan_bpk.log",
-      "description": "Automated monitoring and MemForge ingestion of new regulations (2025-2026) from peraturan.bpk.go.id every 5 days at 21:00 WIB."
+      "description": "Automated monitoring and MemForge ingestion of new regulations (2025-2026) from peraturan.bpk.go.id every 5 days at 21:00 WIB. Notifikasi WhatsApp anti-bloat: HANYA satu laporan penyelesaian (FINISH) per siklus; alert per-regulasi & notifikasi START nonaktif (CRON_WA_DETAIL_ALERTS=0, CRON_WA_START_NOTIFY=0)."
     },
     {
       "schedule": "0 21 */5 * *",
       "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/cron_monitor_peraturan_goid.py",
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/cron_monitor_peraturan_goid.log",
-      "description": "Automated monitoring and MemForge ingestion of new regulations from peraturan.go.id every 5 days at 21:00 WIB."
+      "description": "Automated monitoring and MemForge ingestion of new regulations from peraturan.go.id every 5 days at 21:00 WIB. Notifikasi WhatsApp anti-bloat: HANYA satu laporan penyelesaian (FINISH) per siklus; alert per-regulasi & notifikasi START nonaktif (CRON_WA_DETAIL_ALERTS=0, CRON_WA_START_NOTIFY=0)."
     },
     {
       "schedule": "0 6,12 * * *",

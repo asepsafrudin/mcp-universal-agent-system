@@ -11,7 +11,7 @@ Fitur:
 3. Ekstraksi teks digital halaman awal (konsiderans & pasal pokok) via PyMuPDF.
 4. Sintesis substansi hukum & analisis dampak urusan daerah via Vane AI (Groq/RunPod).
 5. Ingestion ke Knowledge Base Vector Store PostgreSQL (namespace: legal_regulations_2025_2026).
-6. Pengiriman notifikasi alert ke bot Telegram admin.
+6. Notifikasi Bot WhatsApp SATRIA: HANYA satu laporan penyelesaian (FINISH) per siklus.
 7. Pelaporan performa komprehensif (kecepatan crawl, download, ekstraksi teks, & inferensi AI).
 
 Author: Antigravity Agent (TASK-126)
@@ -49,6 +49,19 @@ PDF_DIR    = REPO_ROOT / "storage" / "documents" / "peraturan_bpk"
 LOG_FILE   = REPO_ROOT / "logs" / "cron_monitor_peraturan_bpk.log"
 NAMESPACE  = "puu:regulasi:pencari"
 
+# ==============================================================================
+# Kebijakan Notifikasi (anti-bloat notifikasi WhatsApp)
+# ==============================================================================
+# Default: TIDAK ada alert per-regulasi dan TIDAK ada notifikasi START.
+# Yang dikirim ke admin hanya SATU laporan penyelesaian (FINISH) per siklus.
+# Override bila benar-benar perlu: CRON_WA_DETAIL_ALERTS=1 / CRON_WA_START_NOTIFY=1
+def _env_flag(name: str, default: str = "0") -> bool:
+    return str(os.getenv(name, default)).strip().lower() in {"1", "true", "yes", "on"}
+
+
+WA_DETAIL_ALERTS = _env_flag("CRON_WA_DETAIL_ALERTS", "0")
+WA_START_NOTIFY  = _env_flag("CRON_WA_START_NOTIFY", "0")
+
 # Setup Logger & Dirs
 LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -63,9 +76,13 @@ file_handler = logging.FileHandler(LOG_FILE, encoding="utf-8")
 file_handler.setFormatter(formatter)
 logger.addHandler(file_handler)
 
-console_handler = logging.StreamHandler(sys.stdout)
-console_handler.setFormatter(formatter)
-logger.addHandler(console_handler)
+# Handler konsol hanya dipasang saat interaktif (TTY). Bila dijalankan cron
+# dengan ">> LOG_FILE 2>&1", handler ini membuat setiap baris log tertulis DUA
+# KALI (bloat ~50%). Saat non-TTY, cukup FileHandler + redirect cron.
+if sys.stdout.isatty():
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setFormatter(formatter)
+    logger.addHandler(console_handler)
 
 # Import VaneConnector
 try:
@@ -512,7 +529,17 @@ class PeraturanBPKMonitor:
         return round(time.time() - t0, 2)
 
     def send_whatsapp_alert(self, detail: Dict[str, Any], summary: str):
-        """Mengirimkan pesan ringkas regulasi baru ke admin via Bot WhatsApp SATRIA."""
+        """Alert per-regulasi via Bot WhatsApp SATRIA (default NONAKTIF).
+
+        Anti-bloat: satu pesan per naskah membanjiri admin (mis. 65 pesan dalam
+        satu siklus BPK). Laporan penyelesaian dikirim SEKALI di akhir siklus
+        oleh notify_cron_finish(). Aktifkan lagi hanya bila perlu dengan
+        CRON_WA_DETAIL_ALERTS=1.
+        """
+        if not WA_DETAIL_ALERTS:
+            logger.debug("Alert per-regulasi dilewati (mode ringkas: laporan FINISH saja).")
+            return
+
         title = detail.get("full_title") or detail.get("title")
         meta = detail.get("metadata", {})
         status = meta.get("Status", "Berlaku")
@@ -544,15 +571,19 @@ class PeraturanBPKMonitor:
         logger.info("🚀 MEMULAI FULL INDEXING UPDATE PERATURAN BPK (2025–2026)")
         logger.info("=" * 70)
 
-        # 1. Kirim notifikasi START via SATRIA Bot
-        try:
-            from scripts.satria_notifier import notify_cron_start, notify_cron_finish, notify_cron_error
-            notify_cron_start(
-                service_name="Monitoring Regulasi BPK RI (peraturan.bpk.go.id)",
-                target_info=f"Tahun {', '.join(map(str, self.target_years))} (Batch Max: {self.max_batch})"
-            )
-        except Exception as e:
-            logger.debug(f"SATRIA Notifier Start error: {e}")
+        # 1. Notifikasi START hanya bila diaktifkan eksplisit (default: diam),
+        #    agar admin hanya menerima laporan penyelesaian.
+        if WA_START_NOTIFY:
+            try:
+                from scripts.satria_notifier import notify_cron_start
+                notify_cron_start(
+                    service_name="Monitoring Regulasi BPK RI (peraturan.bpk.go.id)",
+                    target_info=f"Tahun {', '.join(map(str, self.target_years))} (Batch Max: {self.max_batch})"
+                )
+            except Exception as e:
+                logger.debug(f"SATRIA Notifier Start error: {e}")
+        else:
+            logger.info("Notifikasi START dilewati (mode ringkas: hanya laporan penyelesaian).")
 
         processed_ids = set(self.state.get("processed_ids", []))
         all_new_items = []
@@ -570,6 +601,20 @@ class PeraturanBPKMonitor:
         if not all_new_items:
             logger.info("✅ Seluruh regulasi tahun 2025–2026 sudah tersinkronisasi 100%.")
             self._save_state()
+            # Tetap kirim SATU laporan penyelesaian agar admin tahu siklus tuntas.
+            try:
+                from scripts.satria_notifier import notify_cron_finish
+                notify_cron_finish(
+                    service_name="Monitoring Regulasi BPK RI (peraturan.bpk.go.id)",
+                    total_processed=0,
+                    total_downloaded=0,
+                    total_pages=0,
+                    duration_seconds=round(time.time() - overall_start, 2),
+                    total_in_db=self.state.get("regulations_count", 0),
+                    extra_stats={"Catatan": "Tidak ada regulasi baru pada siklus ini"},
+                )
+            except Exception as e:
+                logger.debug(f"SATRIA Notifier Finish error: {e}")
             return
 
         batch = all_new_items[:self.max_batch]
@@ -671,7 +716,8 @@ class PeraturanBPKMonitor:
                 total_in_db=self.state.get("regulations_count", 0),
                 extra_stats={
                     "Throughput": f"{throughput_per_min} reg/menit",
-                    "Rata-rata Sintesis": f"{avg_synth_time}s / reg"
+                    "Rata-rata Sintesis": f"{avg_synth_time}s / reg",
+                    "Mode Notifikasi": "Ringkas (laporan penyelesaian saja)"
                 }
             )
         except Exception as e:
