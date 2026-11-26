@@ -1,7 +1,7 @@
 # TASK-333: Rencana Implementasi RBAC & Isolasi LTM Satria (WhatsApp + LibreChat)
 
 **Dibuat:** 2026-11-26
-**Status:** ACTIVE
+**Status:** ACTIVE — G0 ditutup 26 Nov 2026; penutupan akhir menunggu TASK-334 (isolasi `whatsapp_bot.memories`) + residu TASK-336 (path guard office)
 **Priority:** HIGH
 **Assignee:** Cline (kode & verifikasi) + OWNER (kredensial/restart) + DBA (hak & konfigurasi PostgreSQL)
 **Terkait:** `docs/09-proposals/22-rencana-implementasi-rbac-dan-ltm-satria.md` (rencana induk), `docs/09-proposals/19-arsitektur-rbac-lintas-kanal-wa-librechat-srikandi-resilience.md` (blueprint), `docs/09-proposals/18-librechat-gemini-ux-audit-dan-rencana-implementasi.md`, TASK-318 (postur PostgreSQL), TASK-324 (namespace legacy)
@@ -21,15 +21,16 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | S0-1 | ✅ | `:5432` hanya `127.0.0.1`; data `satria_retail` utuh (2/1/4/4) | `storage/reports/rbac-ltm/S0-1.txt` |
 | S0-2 | ✅ | `/health=200`, POST tanpa token `401`, dengan token `200` | `S0-2.txt` |
 | S0-3 | ✅ | `registrationEnabled=false`; 7 user & 5 Agent utuh | `S0-3.txt` |
-| S0-4 | ⚠️ parsial | `chatMenu=false` + `requestHeaders` identitas; penghapusan global ditunda karena 5 Agent mereferensikan server | `S0-4.txt` |
+| S0-4 | ✅ | 4 server tetap terdefinisi di YAML (wajib oleh LibreChat), tetapi `chatMenu=false` memblokir chat non-Agent (dibuktikan docstring SDK v0.8.8) dan penugasan efektif per-Agent via `agent.mcpServerNames` (office→3 Agent, ula→1 Agent); `db.mcpservers`=0. Residu `interface.agents=true` diterima OWNER (opsi A) | `G0-s0-4.txt`, `S0-4.txt` |
 | S0-5 | ✅ | webhook `401`, admin `200`, `/webhook/wa` tetap `422` | `S0-5.txt` |
 | S0-6 | ✅ | backup 17 MB SQLite + 2 MB PG; baseline JSON | `S0-6-baseline.json`, `G0-post-fase0.json` |
 
 **Keputusan yang masih terbuka**
 
-1. **S0-4 penuh = S1-3**: capability gate `allocate_nomor_puu` + `query_preseden_naskah_dinas`/`query_register_puu` di `servers/office`. Ini pembuka Fase 1 dan wajib selesai sebelum G1.
-2. **Klien konsol admin** yang masih memakai secret webhook harus beralih ke `SATRIA_ADMIN_SECRET` (di `config/env/.env.satria-admin`). Fallback lama hanya aktif bila `SATRIA_ALLOW_LEGACY_ADMIN=1`.
-3. **Server memori** belum dijalankan sebagai unit (template `infrastructure/systemd/mcp-memory-server.service` belum terpasang); penyalaan permanen dijadwalkan S2-7.
+1. ~~**S0-4 penuh = S1-3**~~ — **TERTUTUP (26 Nov 2026)**: capability gate `allocate_nomor_puu` + `query_preseden_naskah_dinas`/`query_register_puu` sudah terpasang di `servers/office` (S1-3), dan S0-4 diverifikasi ulang secara mekanisme (bukti `storage/reports/rbac-ltm/G0-s0-4.txt`).
+2. **Klien konsol admin** wajib beralih ke `SATRIA_ADMIN_SECRET` (`config/env/.env.satria-admin`). Fallback legacy **default mati** dan hanya aktif bila `SATRIA_ALLOW_LEGACY_ADMIN=1` dieksplisitkan → aman secara default, tidak perlu task lanjutan.
+3. **Server memori tidak dijalankan sebagai unit** — keputusan S2-7: transport terpilih `direct_sqlite` (`/health :8105` → `ltm_transport=direct_sqlite`, `ltm_active=true`), sehingga template unit sengaja tidak dipasang. Dicatat sebagai keputusan, bukan residu.
+4. **Residu path guard** (temuan S1-3): penyempitan cakupan berkas office per-pengguna → **TASK-336**.
 
 **Catatan teknis penting:** token memori **wajib** bernama `MEMORY_MCP_TOKEN` (bukan `MCP_API_TOKEN`). `MCP_API_TOKEN` adalah token default seluruh server MCP; memakainya untuk satu server memicu kegagalan lintas-server (terbukti saat eksekusi dan sudah diperbaiki).
 
@@ -111,7 +112,7 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 ## Acceptance Criteria
 
-- [ ] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat.
+- [x] Gerbang G0 lulus 6/6: `:5432` hanya loopback, token server memori aktif (POST tanpa token = 401), registrasi tertutup, 0 server internal global, secret webhook ≠ admin, snapshot baseline tercatat. **S0-4 diverifikasi ulang 26 Nov 2026**: 0 server internal terjangkau chat non-Agent (bukti `storage/reports/rbac-ltm/G0-s0-4.txt`; residu `interface.agents=true` diterima OWNER, opsi A).
 - [x] Gerbang G1 lulus: ULA fail-closed 6/6 kasus, capability per tool, `PUBLIC_RETAIL` 403 pada 3 alat office internal, spoof identitas 403, 0 endpoint gateway tanpa auth, 0 CORS wildcard, admin hanya `SUPERADMIN`, tanpa email = FREE, tanpa tenant = 400.
 - [x] Gerbang G2 lulus: 0 kebocoran pada 6 skenario isolasi, 1 konvensi namespace (`puu:satria:memory`), 0 baris `default`/`bot:satria:memory`, cakupan tool ≥ 95 %, otorisasi namespace 4/4, 0 JID mentah pada log baru, health LTM jujur.
 - [x] Gerbang G3 lulus: **RLS 6/6 ✅** (`public.memories`, `public.member_profiles` + 4 tabel `satria_*` semuanya FORCE), 7/7 kolom PII ditolak `db_select`, **role DB 3/3 ✅** (`satria_readonly`, `memory_ro` NOLOGIN+SELECT, `satria_bot` LOGIN+DML terbatas), audit log aktif (`:5432` + `:5433` ✅), `make gate` exit 0, runbook tersedia.
@@ -120,7 +121,7 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 
 ## Subtasks
 
-- [ ] TASK-333-A: Fase 0 — Containment (S0-1…S0-6) + gerbang G0 — 5/6 lulus, S0-4 parsial (capability gate dipindah ke S1-3)
+- [x] TASK-333-A: Fase 0 — Containment (S0-1…S0-6) + gerbang G0 — **6/6 lulus** (S0-4 diverifikasi ulang 26 Nov 2026; capability gate tetap di S1-3 sebagai lapisan kedua)
 - [x] TASK-333-B: Fase 1a — ULA & office (S1-1…S1-3)
 - [x] TASK-333-C: Fase 1b — Identitas & tier satria-mcp (S1-4, S1-9…S1-11)
 - [x] TASK-333-D: Fase 1c — Gateway WhatsApp & LibreChat (S1-5…S1-8, S1-12) + gerbang G1
@@ -173,3 +174,4 @@ Task ini mengeksekusi 31 langkah dalam 4 fase sebagaimana dokumen rencana induk.
 | 2026-11-26 | ACTIVE | Cline | Metrik pasca-FORCE dipulihkan: `app.namespace_all='on'` di `rbac_ltm_metrics.py` + `migrate_ltm_namespace_satria.py` (sebelumnya 0 baris → M4 0 %); hasil M2=21, M4=100 %. Temuan `satria_user_entitlements`/`satria_billing_orders` RLS off → **TASK-335** |
 | 2026-11-26 | ACTIVE | Cline | **G3 RLS 6/6 tercapai**: TASK-335 policy+FORCE 2/2 via container `mcp-postgres` (tanpa GUC=0, user=1, service=4; tier `pro` tetap). Sisa G3: role `memory_ro`/`satria_bot` (butuh `sudo` lokal) |
 | 2026-11-26 | ACTIVE | OWNER+Cline | **G3 LULUS**: role terverifikasi — `satria_bot` LOGIN non-super (DML `whatsapp_bot.memories`), `memory_ro` NOLOGIN (SELECT `public.memories`/`member_profiles`) → role 3/3. Proyek `workspace/satria-billing` kini dilacak Git (`.gitignore` dikecualikan; `.env.example` template ikut) |
+| 2026-11-26 | ACTIVE | OWNER+Cline | **G0 LULUS 6/6** — S0-4 diverifikasi ulang secara mekanisme: 4 server tetap di YAML (wajib LibreChat), `chatMenu=false` memblokir chat non-Agent, penugasan per-Agent via `agent.mcpServerNames`, `db.mcpservers=0`. Residu `interface.agents=true` diterima OWNER (opsi A); residu path guard office → **TASK-336**. Bukti: `storage/reports/rbac-ltm/G0-s0-4.txt` |

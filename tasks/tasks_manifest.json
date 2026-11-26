@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T12:20:33+07:00",
+  "last_updated": "2026-11-26T12:47:06+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -222,6 +222,12 @@
       "id": "TASK-334",
       "title": "TASK-334: Isolasi & Least-Privilege `whatsapp_bot.memories` (LTM Bot WhatsApp)",
       "file": "tasks/01_active/TASK-334-isolasi-whatsapp-bot-memories.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-336",
+      "title": "TASK-336: Penyempitan Path Guard Office per-Pengguna (residu S1-3)",
+      "file": "tasks/01_active/TASK-336-penyempitan-path-guard-office.md",
       "progress": ""
     }
   ],
