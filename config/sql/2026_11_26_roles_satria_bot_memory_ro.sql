@@ -11,6 +11,13 @@
 -- Idempoten. Tidak ada DROP/penghapusan data.
 -- =============================================================================
 
+-- Pengaman: jangan pernah membuat role dengan password kosong.
+\if :{?bot_password}
+\else
+  \echo 'GAGAL: variabel bot_password wajib diisi (psql -v bot_password=...).'
+  \quit 3
+\endif
+
 -- 1) Role bot WhatsApp (pemilik schema whatsapp_bot setelah migrasi tahap 2)
 SELECT format('CREATE ROLE satria_bot LOGIN PASSWORD %L', :'bot_password')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'satria_bot')
