@@ -1311,9 +1311,13 @@ def list_durable_memory(scope_type: str = "personal", user_id: str = "", limit: 
 
     try:
         import psycopg as _psycopg
-        db_url = os.getenv("DATABASE_URL")
+        # TASK-334: whatsapp_bot.memories kini dimiliki role `satria_bot` dan
+        # ber-RLS FORCE. Tool ini milik SUPERADMIN dan bersifat lintas-scope,
+        # sehingga memakai DSN khusus bot + bypass audit eksplisit.
+        db_url = os.getenv("WA_MEMORY_PG_DSN") or os.getenv("DATABASE_URL")
         with _psycopg.connect(db_url) as conn:
             with conn.cursor() as cur:
+                cur.execute("SELECT set_config('app.identity_lookup', 'on', true)")
                 cur.execute("""
                     SELECT id, content, confidence_score, version, consolidated_at, created_at
                     FROM whatsapp_bot.memories

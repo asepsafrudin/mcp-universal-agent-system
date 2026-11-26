@@ -19,6 +19,14 @@ sys.path.insert(0, str(BASE))
 def _connect():
     import psycopg2
 
+    # TASK-334: setelah kepemilikan schema whatsapp_bot berpindah ke role
+    # `satria_bot`, `mcp_user` tidak lagi punya SELECT/UPDATE di tabel memori.
+    # Skrip operasional ini memakai DSN khusus bila tersedia, dan tetap
+    # kompatibel dengan kredensial lama selama migrasi belum dijalankan.
+    dsn = (os.getenv("WA_MEMORY_PG_DSN") or "").strip()
+    if dsn:
+        return psycopg2.connect(dsn, connect_timeout=5)
+
     return psycopg2.connect(
         dbname=os.getenv("PG_DB", "mcp_knowledge"),
         user=os.getenv("PG_USER", "mcp_user"),
@@ -46,6 +54,10 @@ def main() -> int:
     conn = _connect()
     try:
         with conn, conn.cursor() as cur:
+            # Rotasi salt menyentuh seluruh baris (lintas-scope). Setelah RLS
+            # FORCE aktif pada whatsapp_bot.memories, bypass audit eksplisit ini
+            # menjadi wajib — tanpa itu operasi hanya melihat 0 baris.
+            cur.execute("SELECT set_config('app.identity_lookup', 'on', true)")
             cur.execute("SELECT salt FROM whatsapp_bot.scope_salt WHERE id = 1")
             row = cur.fetchone()
             if row and not args.rotate:

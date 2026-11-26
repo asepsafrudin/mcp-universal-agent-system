@@ -61,3 +61,43 @@ class TestDbSelectGuardContract:
         assert "member_profiles" in source
         assert "_TENANT_FILTER_REQUIRED" in source
         assert "requires an explicit" in source
+
+
+class TestWhatsappBotOwnershipContract:
+    """TASK-334 tahap 2 — kepemilikan & least-privilege ``whatsapp_bot.memories``.
+
+    Mencegah regresi: SQL ownership tidak boleh kehilangan REVOKE, unit systemd
+    harus memuat env bot sebagai baris terakhir (agar DATABASE_URL menimpa
+    .env.core), dan konsumen operasional harus memakai DSN khusus + bypass
+    eksplisit agar tidak ikut mati saat ``mcp_user`` dicabut.
+    """
+
+    SQL = "config/sql/2026_11_26_owner_whatsapp_bot_ownership.sql"
+
+    def test_sql_memindahkan_kepemilikan_dan_mencabut_mcp_user(self) -> None:
+        sql = _read(self.SQL)
+        assert "ALTER SCHEMA whatsapp_bot OWNER TO satria_bot" in sql
+        assert "OWNER TO satria_bot" in sql
+        assert "REVOKE ALL ON whatsapp_bot.memories FROM mcp_user" in sql
+        assert "has_table_privilege('mcp_user', 'whatsapp_bot.memories', 'SELECT')" in sql
+        assert "bot_password" in sql
+
+    def test_view_tidak_menembus_rls(self) -> None:
+        # View dieksekusi sebagai pemilik; tanpa security_invoker ia melewati RLS.
+        assert "security_invoker = true" in _read(self.SQL)
+
+    def test_unit_memuat_env_bot_sebagai_baris_terakhir(self) -> None:
+        unit = _read("infrastructure/systemd/whatsapp-bot-ai.service")
+        env_lines = [ln.strip() for ln in unit.splitlines() if ln.startswith("EnvironmentFile")]
+        assert env_lines, "unit tidak memuat EnvironmentFile"
+        assert env_lines[-1] == "EnvironmentFile=-/home/aseps/MCP/config/env/.env.whatsapp-bot"
+
+    def test_konsumen_memakai_dsn_khusus_dan_bypass(self) -> None:
+        for relative in (
+            "scripts/ops/rbac_ltm_metrics.py",
+            "scripts/ops/set_wa_scope_salt.py",
+            "services/ai-orchestrator/mcp_tools.py",
+        ):
+            source = _read(relative)
+            assert "WA_MEMORY_PG_DSN" in source, relative
+            assert "app.identity_lookup" in source, relative

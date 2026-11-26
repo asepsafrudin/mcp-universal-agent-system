@@ -56,6 +56,54 @@ dan gagal menyimpan. Karena itu penegakan wajib dua tahap dan tidak boleh dilaku
 **Aturan**: setiap tahap hanya ditandai selesai bila perintah verifikasi dan ambang lulusnya terbukti;
 bukti disimpan di `storage/reports/rbac-ltm/`.
 
+## 3a. Status eksekusi — 26 November 2026
+
+### Tahap 1 (least privilege) — persiapan selesai, menunggu OWNER
+
+| # | Berkas | Perubahan | Status |
+|---|---|---|---|
+| 1 | `infrastructure/systemd/whatsapp-bot-ai.service` | `EnvironmentFile=-/home/aseps/MCP/config/env/.env.whatsapp-bot` ditambahkan sebagai **baris terakhir** | ✅ repo |
+| 2 | `config/sql/2026_11_26_owner_whatsapp_bot_ownership.sql` | `ALTER SCHEMA/TABLE/VIEW/SEQUENCE → satria_bot`, GRANT bot, REVOKE `mcp_user`, verifikasi + rollback | ✅ baru |
+| 3 | `scripts/ops/rbac_ltm_metrics.py` | M11 lewat `WA_MEMORY_PG_DSN` + `app.identity_lookup='on'`; fallback lama bila DSN kosong | ✅ |
+| 4 | `scripts/ops/set_wa_scope_salt.py` | DSN khusus + bypass (rotasi salt bersifat lintas-scope) | ✅ |
+| 5 | `services/ai-orchestrator/mcp_tools.py` | `list_durable_memory` (SUPERADMIN) DSN khusus + bypass | ✅ |
+| 6 | `servers/tests/test_rbac_ltm_contract.py` | 4 test kontrak baru (SQL, `security_invoker`, urutan env, konsumen) | ✅ 10 passed |
+
+**Temuan penting — jalur bocor yang ditutup:** `whatsapp_bot.v_recent_memories` dan
+`v_durable_memories` dieksekusi sebagai **pemilik view**. Terbukti `mcp_user` membaca
+**5.762 baris** lewat `v_recent_memories` meski RLS tabel belum aktif. Berkas SQL kini
+menetapkan `ALTER VIEW ... SET (security_invoker = true)` sehingga query lewat view tetap
+tunduk pada RLS. Tanpa langkah ini, FORCE pada tabel tidak akan menutup kebocoran.
+
+### Langkah OWNER (berurutan, tidak boleh dibalik)
+
+```bash
+cd /home/aseps/MCP
+umask 077
+# 1) env bot — nilai diisi OWNER, jangan di-commit
+printf '%s\n' \
+  'DATABASE_URL=postgresql://satria_bot:<PASSWORD>@127.0.0.1:5433/mcp_knowledge' \
+  'WA_MEMORY_PG_DSN=postgresql://satria_bot:<PASSWORD>@127.0.0.1:5433/mcp_knowledge' \
+  > config/env/.env.whatsapp-bot
+chmod 600 config/env/.env.whatsapp-bot
+
+# 2) pasang unit + restart (system unit → butuh sudo)
+sudo cp infrastructure/systemd/whatsapp-bot-ai.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl restart whatsapp-bot-ai
+systemctl show whatsapp-bot-ai -p EnvironmentFiles | tail -2   # env bot harus terakhir
+
+# 3) uji 1 pesan WhatsApp dulu — agen memverifikasi baris baru bertambah
+
+# 4) baru jalankan SQL ownership (WAJIB via stdin; /home/aseps mode 750)
+set -a; . config/env/.env.core; set +a
+sudo -u postgres psql -p 5433 -d mcp_knowledge -v ON_ERROR_STOP=1 \
+     -v bot_password="$SATRIA_BOT_DB_PASSWORD" \
+     < config/sql/2026_11_26_owner_whatsapp_bot_ownership.sql
+```
+
+**Jangan** menaruh `DATABASE_URL` di `.env.messaging` — berkas itu dipakai 6 unit lain.
+
 ## 4. Kriteria selesai (G4)
 
 | # | Kriteria | Ambang |
@@ -71,3 +119,4 @@ bukti disimpan di `storage/reports/rbac-ltm/`.
 | Tanggal | Status | Oleh | Catatan |
 |---|---|---|---|
 | 2026-11-26 | ACTIVE | Cline | Temuan 5.905 baris/14 MB RLS off saat verifikasi FORCE `member_profiles`; metrik `M8_whatsapp_bot_rls` ditambahkan; kompensasi `db_select` public-only terverifikasi |
+| 2026-11-26 | ACTIVE | Cline | **Tahap 1 persiapan selesai**: unit systemd memuat `.env.whatsapp-bot` sebagai baris terakhir; SQL ownership baru (schema/table/view/sequence → `satria_bot`, REVOKE `mcp_user`); 3 konsumen operasional beralih ke `WA_MEMORY_PG_DSN` + `app.identity_lookup`; **temuan bocor**: 2 view tanpa `security_invoker` membaca 5.762 baris sebagai owner → diperbaiki di SQL. 10 test kontrak lulus. Menunggu OWNER: env 600 + restart + SQL |

@@ -103,6 +103,37 @@ def _satria_rls() -> str | None:
         return None
 
 
+def _wa_memory_stats() -> tuple[int, int] | None:
+    """Statistik ``whatsapp_bot.memories`` via DSN khusus bot (opsional).
+
+    TASK-334 memindahkan kepemilikan schema ``whatsapp_bot`` ke role
+    ``satria_bot`` dan mencabut SELECT ``mcp_user``. Bila ``WA_MEMORY_PG_DSN``
+    tersedia, metrik dibaca lewat koneksi terpisah; operasi agregat ini
+    lintas-scope sehingga memakai bypass audit ``app.identity_lookup`` (wajib
+    setelah RLS FORCE). Bila variabel belum diisi, pemanggil memakai jalur lama
+    agar skrip tetap kompatibel selama masa transisi.
+
+    Returns: ``(total_baris, baris_tanpa_hash)`` atau ``None`` bila tidak tersedia.
+    """
+    dsn = (os.getenv("WA_MEMORY_PG_DSN") or "").strip()
+    if not dsn:
+        return None
+    try:
+        import psycopg2
+
+        with psycopg2.connect(dsn, connect_timeout=4) as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT set_config('app.identity_lookup', 'on', true)")
+                cur.execute(
+                    "SELECT count(*), count(*) FILTER (WHERE scope_id_hash IS NULL) "
+                    "FROM whatsapp_bot.memories"
+                )
+                total, missing = cur.fetchone()
+        return int(total), int(missing)
+    except Exception:  # noqa: BLE001 - metrik tidak boleh menggagalkan skrip
+        return None
+
+
 def main() -> int:
     _load_env(ENV_CORE)
     result: dict[str, object] = {
@@ -129,16 +160,21 @@ def main() -> int:
             canonical = cur.fetchone()[0]
             cur.execute("SELECT count(*) FROM public.memories WHERE namespace = 'shared_tech'")
             shared = cur.fetchone()[0]
-            try:
-                cur.execute(
-                    "SELECT count(*) FROM whatsapp_bot.memories WHERE scope_id_hash IS NULL"
-                )
-            except Exception:  # noqa: BLE001 - kolom belum ada pada instalasi lama
-                conn.rollback()
-                cur.execute(
-                    "SELECT count(*) FROM whatsapp_bot.memories WHERE scope_id LIKE '%@%'"
-                )
-            unhashed = cur.fetchone()[0]
+            wa_stats = _wa_memory_stats()
+            if wa_stats is not None:
+                wa_total, unhashed = wa_stats
+                result["M8_whatsapp_bot_rows"] = wa_total
+            else:
+                try:
+                    cur.execute(
+                        "SELECT count(*) FROM whatsapp_bot.memories WHERE scope_id_hash IS NULL"
+                    )
+                except Exception:  # noqa: BLE001 - kolom belum ada pada instalasi lama
+                    conn.rollback()
+                    cur.execute(
+                        "SELECT count(*) FROM whatsapp_bot.memories WHERE scope_id LIKE '%@%'"
+                    )
+                unhashed = cur.fetchone()[0]
             cur.execute(
                 "SELECT count(*) FROM pg_class c "
                 "WHERE c.relnamespace = 'public'::regnamespace "

@@ -20,6 +20,10 @@ EnvironmentFile=-/home/aseps/MCP/config/env/.env.cloud
 EnvironmentFile=-/home/aseps/MCP/config/env/.env.integrations
 EnvironmentFile=-/home/aseps/MCP/config/env/.env.openhands
 EnvironmentFile=-/home/aseps/MCP/config/env/.env.remote-access
+# TASK-334: identitas DB khusus bot WhatsApp (role satria_bot, pemilik schema
+# whatsapp_bot). WAJIB tetap baris TERAKHIR agar DATABASE_URL di sini menimpa
+# nilai dari .env.core, tanpa mengubah 6 unit lain yang memakai .env.messaging.
+EnvironmentFile=-/home/aseps/MCP/config/env/.env.whatsapp-bot
 StandardOutput=journal
 StandardError=journal
 
