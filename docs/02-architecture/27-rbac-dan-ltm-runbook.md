@@ -20,6 +20,28 @@
 Sumber kebenaran: `servers/identity_rbac.py` (`ROLE_CAPABILITIES`) dan `servers/capability_guard.py`.
 Tier efektif = `min(tier token, entitlement aktif)`; **tanpa email → selalu `free`**.
 
+### 1.1 Cakupan path per unit (TASK-336)
+
+`servers/office/tools/path_guard.py` mendelegasikan keputusan ke
+`servers/office/path_scope.py` dengan peta `config/office-path-scope.json`.
+
+| Elemen | Perilaku |
+|---|---|
+| `always_denied` | `config/env`, `storage/backups`, `.git`, `/root`, `/etc` **selalu** 403; daftar minimum tidak dapat dilonggarkan berkas konfigurasi |
+| `enforce=false` (status sekarang) | mode log-only: path di luar cakupan dicatat `office_path_scope_would_deny` (basename saja, tanpa PII) lalu tetap dilayani |
+| `enforce=true` | path di luar cakupan peran/unit → `unsafe_path` / `PathScopeDenied` |
+| Rollback | `OFFICE_PATH_SCOPE_ENFORCE=0` tanpa deploy kode |
+| Fail-safe | `enforce=true` **diabaikan** + warning `office_path_scope_enforce_ignored` bila `units` masih kosong |
+| Tanpa konteks | runner stdio tidak membawa email → perilaku legacy (batas luar tetap berlaku) |
+
+Cakupan peran: `STAF_UNIT` = unit sendiri + `shared_prefixes`; `PIMPINAN_UNIT` dan
+`LOKET_ULA` = seluruh unit + `shared_prefixes`; `SUPERADMIN` = semua prefix global
+(kecuali `always_denied`). Identitas diresolusi dari `X-User-Email` pada jalur HTTP
+`/tools/call` dan `/messages`; log hanya memuat hash pendek email, bukan alamatnya.
+
+Status 26 Nov 2026: WP1 terpasang dengan `enforce: false`; `units` dan
+`shared_prefixes` masih kosong dan menunggu keputusan OWNER untuk WP2.
+
 ---
 
 ## 2. Alur identitas

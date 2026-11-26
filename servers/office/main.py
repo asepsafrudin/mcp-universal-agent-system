@@ -19,6 +19,8 @@ from pydantic import BaseModel
 
 from servers.base import discover_tools, tool_registry
 from servers.capability_guard import enforce_capability
+from servers.identity_rbac import resolve_unified_profile
+from servers.office import path_scope
 from servers.office.tools.download_signer import OUTPUT_DIR as _OUTPUT_DIR, verify_download_signature
 from servers.security_primitives import install_http_hardening
 
@@ -59,6 +61,19 @@ TOOL_REQUIRED_CAPABILITY: dict[str, str] = {
     "generate_surat_dinas": "office_naskah",
     "preview_nota_dinas_markdown": "office_naskah",
 }
+
+
+def _resolve_scope_context(email: str | None) -> path_scope.CallerContext:
+    """Bangun konteks cakupan path dari email yang sudah diverifikasi server-side."""
+    clean = (email or "").strip().lower()
+    if not clean or clean.startswith("{{"):
+        return path_scope.CallerContext()
+    try:
+        profile = resolve_unified_profile(email=clean)
+    except Exception:  # noqa: BLE001
+        logger.warning("office_path_scope_profile_unresolved")
+        return path_scope.CallerContext(email_hash=path_scope.hash_email(clean))
+    return path_scope.CallerContext.from_profile(profile)
 
 
 @asynccontextmanager
@@ -152,7 +167,11 @@ async def call_tool(
         TOOL_REQUIRED_CAPABILITY,
         server_label="mcp-office",
     )
-    result = await tool_registry.execute_tool(request.tool, request.payload)
+    scope_token = path_scope.set_caller(_resolve_scope_context(x_user_email))
+    try:
+        result = await tool_registry.execute_tool(request.tool, request.payload)
+    finally:
+        path_scope.reset_caller(scope_token)
     return ToolCallResponse(
         success=result.success,
         data=result.data,
@@ -315,7 +334,11 @@ async def mcp_messages(
                 TOOL_REQUIRED_CAPABILITY,
                 server_label="mcp-office",
             )
-            result = await tool_registry.execute_tool(tool_name, arguments)
+            scope_token = path_scope.set_caller(_resolve_scope_context(x_user_email))
+            try:
+                result = await tool_registry.execute_tool(tool_name, arguments)
+            finally:
+                path_scope.reset_caller(scope_token)
             if result.success:
                 response = {
                     "jsonrpc": "2.0",

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "description": "Peta cakupan path MCP Office per peran/unit (TASK-336). Mode transisi: enforce=false berarti log-only (office_path_scope_would_deny) tanpa memutus tool.",
+  "last_updated": "2026-11-26",
+  "enforce": false,
+  "shared_prefixes": [],
+  "always_denied": [
+    "/home/aseps/MCP/config/env",
+    "/home/aseps/MCP/storage/backups",
+    "/home/aseps/MCP/.git",
+    "/root",
+    "/etc"
+  ],
+  "roles": {
+    "STAF_UNIT": "unit:{unit_code}",
+    "PIMPINAN_UNIT": "unit:*",
+    "LOKET_ULA": "unit:*",
+    "SUPERADMIN": "*"
+  },
+  "units": {},
+  "notes": [
+    "always_denied bersifat wajib: nilai minimum digabung di kode (path_scope.MANDATORY_DENIED) walau berkas ini menghapusnya.",
+    "units kosong berarti peta unit belum diputuskan OWNER; enforce=true akan DIABAIKAN (log-only + warning) sampai units terisi.",
+    "Sebelum enforce=true: isi units + shared_prefixes, termasuk direktori operasional seperti storage/naskah_dinas_output dan storage/templates yang dipakai tool tulis naskah.",
+    "Rollback instan tanpa deploy: OFFICE_PATH_SCOPE_ENFORCE=0."
+  ]
+}

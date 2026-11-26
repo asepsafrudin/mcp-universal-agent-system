@@ -3,25 +3,22 @@ Path Guard untuk MCP Office Server.
 
 Validasi jalur file lokal secara ketat agar tidak ada path traversal
 maupun penulisan ke direktori sistem.
+
+Sejak TASK-336, keputusan cakupan didelegasikan ke ``servers.office.path_scope``
+yang menambahkan dimensi peran/unit. Signature ``is_safe_path`` sengaja tidak
+berubah agar seluruh pemanggil (office_primitives, naskah_dinas_tools) tetap valid.
 """
 import logging
 import pathlib
 from typing import FrozenSet
 
+from servers.office import path_scope
+
 logger = logging.getLogger(__name__)
 
-ALLOWED_PATH_PREFIXES: FrozenSet[str] = frozenset((
-    "/home/aseps/MCP",
-    "/mnt/c/Users/aseps/OneDrive/PUU BANGDA",
-    "/mnt/c/Users/aseps/Downloads",
-    "/mnt/c/Users/aseps/Documents",
-    "/tmp",
-))
+ALLOWED_PATH_PREFIXES: FrozenSet[str] = frozenset(path_scope.GLOBAL_BASE_PREFIXES)
 
-ALWAYS_REJECT_PREFIXES: FrozenSet[str] = frozenset((
-    "/etc", "/root", "/proc", "/sys", "/dev",
-    "/boot", "/bin", "/sbin", "/usr/bin", "/usr/sbin",
-))
+ALWAYS_REJECT_PREFIXES: FrozenSet[str] = frozenset(path_scope.ALWAYS_REJECT_PREFIXES)
 
 SUPPORTED_OFFICE_EXTENSIONS: FrozenSet[str] = frozenset((
     ".docx", ".xlsx", ".pptx", ".pdf",
@@ -29,32 +26,20 @@ SUPPORTED_OFFICE_EXTENSIONS: FrozenSet[str] = frozenset((
 
 
 def is_safe_path(path_arg: str) -> bool:
-    """Memastikan path absolut berada di bawah direktori yang diizinkan."""
-    if not path_arg or not path_arg.strip():
-        return False
+    """Memastikan path absolut berada di bawah cakupan yang diizinkan.
 
-    stripped = path_arg.strip()
-    if not stripped.startswith("/"):
-        logger.warning("relative_path_rejected: path=%s", path_arg)
-        return False
-
-    try:
-        resolved = str(pathlib.Path(stripped).resolve())
-    except (OSError, ValueError) as exc:
-        logger.warning("path_resolve_failed: path=%s err=%s", path_arg, exc)
-        return False
-
-    for bad in ALWAYS_REJECT_PREFIXES:
-        if resolved == bad or resolved.startswith(bad + "/"):
-            logger.warning("system_path_rejected: path=%s", resolved)
-            return False
-
-    for allowed in ALLOWED_PATH_PREFIXES:
-        if resolved == allowed or resolved.startswith(allowed + "/"):
-            return True
-
-    logger.warning("outside_allowed_prefixes: path=%s", resolved)
-    return False
+    Konteks peran/unit dibaca dari ``ContextVar`` yang dipasang ``main.py`` per
+    tool call. Tanpa konteks (mis. runner stdio) perilaku legacy dipertahankan;
+    ``always_denied`` tetap ditolak pada kedua kondisi.
+    """
+    allowed, reason = path_scope.check(path_arg)
+    if not allowed:
+        logger.warning(
+            "office_path_rejected reason=%s path=%s",
+            reason,
+            pathlib.Path(str(path_arg).strip()).name if path_arg else "",
+        )
+    return allowed
 
 
 def validate_extension(path_arg: str, allowed_exts: FrozenSet[str]) -> bool:

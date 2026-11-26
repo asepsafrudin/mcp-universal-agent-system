@@ -100,10 +100,32 @@ Rencana penerapan dua tahap (pola yang sama dengan RLS):
 - apakah `OneDrive/PUU BANGDA` dibagi semua unit atau hanya subdirektorat tertentu,
 - apakah `Downloads`/`Documents` tetap diizinkan (sekarang ya) atau dicabut.
 
-Tanpa jawaban itu, saya tidak mengubah `path_guard.py` agar tidak memutus tool yang sah.
+Tanpa jawaban itu, agen hanya menjalankan WP1 (fondasi log-only) dan tidak
+mengaktifkan penolakan nyata agar tidak memutus tool yang sah.
+
+### 7.1 Implementasi WP1 (26 November 2026)
+
+| Berkas | Perubahan |
+|---|---|
+| `config/office-path-scope.json` | baru; `enforce: false`, `shared_prefixes: []`, `always_denied` 5 minimum, `units: {}` |
+| `servers/office/path_scope.py` | baru; loader+cache mtime, `ContextVar` pemanggil, `check(path, ctx) → (allowed, reason)` |
+| `servers/office/tools/path_guard.py` | delegasi ke `path_scope.check()`; signature `is_safe_path` tidak berubah |
+| `servers/office/main.py` | konteks identitas dipasang per tool call (`/tools/call` dan `/messages`) lalu direset di `finally` |
+| `servers/tests/test_office_path_scope.py` | baru; 26 test (unit sendiri/lintas unit, rahasia, traversal, symlink, log-only, rollback, fallback) |
+
+Keputusan teknis WP1:
+
+- `always_denied` bersifat wajib: `MANDATORY_DENIED` digabung di kode sehingga berkas
+  konfigurasi tidak dapat melonggarkannya.
+- Fail-safe: `enforce: true` **diabaikan** bila `units` masih kosong, mencegah seluruh
+  tool tulis naskah terputus sebelum peta unit tersedia.
+- Tanpa konteks identitas (runner stdio) perilaku legacy dipertahankan; batas luar dan
+  `always_denied` tetap berlaku.
+- Log hanya memuat basename, peran, unit, dan alasan — tanpa path penuh dan tanpa email.
 
 ## 8. Log
 
 | Tanggal | Status | Oleh | Catatan |
 |---|---|---|---|
 | 2026-11-26 | ACTIVE | Cline | Task dibuat dari residu temuan S1-3 saat penutupan G0 (TASK-333); belum ada perubahan kode |
+| 2026-11-26 | ACTIVE (WP1) | Cline | WP1 terpasang: `config/office-path-scope.json` (`enforce: false`), modul `path_scope`, delegasi `path_guard`, konteks identitas di `main.py`, 26 test baru; perilaku tool tetap (log-only). WP2 menunggu peta unit dari OWNER |
