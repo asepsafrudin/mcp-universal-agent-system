@@ -18,11 +18,15 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.section import WD_ORIENT
+from docx.enum.table import WD_ALIGN_VERTICAL
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.properties import PageSetupProperties
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WIB = timezone(timedelta(hours=7))
@@ -81,13 +85,19 @@ def tulis_xlsx(keluaran: Path, rows: list[list[str]], jejak: dict, tanpa_slot: d
         sel.font = Font(bold=True, color="FFFFFF")
         sel.fill = kepala
         sel.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-    for indeks, ukuran in enumerate([58, 20, 20, 70, 70], start=1):
+    for indeks, ukuran in enumerate([56, 19, 19, 62, 62], start=1):
         lembar.column_dimensions[get_column_letter(indeks)].width = ukuran
     for baris in lembar.iter_rows(min_row=2):
         for sel in baris:
             sel.alignment = Alignment(vertical="top", wrap_text=True)
     lembar.freeze_panes = "A2"
     lembar.auto_filter.ref = f"A1:E{len(rows) + 1}"
+    lembar.page_setup.orientation = "landscape"
+    lembar.page_setup.paperSize = lembar.PAPERSIZE_A4
+    lembar.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    lembar.page_setup.fitToWidth = 1
+    lembar.page_setup.fitToHeight = 0
+    lembar.print_title_rows = "1:1"
 
     jejak_sheet = buku.create_sheet("Jejak")
     jejak_sheet.append(
@@ -163,19 +173,37 @@ def tulis_docx(
 
     tabel = dokumen.add_table(rows=1, cols=6)
     tabel.style = "Table Grid"
+    tabel.autofit = False
+    lebar_kolom = [Cm(0.9), Cm(5.8), Cm(3.3), Cm(3.3), Cm(6.7), Cm(6.7)]
     for indeks, teks in enumerate(["No", *HEADER]):
         sel = tabel.rows[0].cells[indeks]
         sel.text = ""
-        run = sel.paragraphs[0].add_run(teks)
+        sel.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+        par = sel.paragraphs[0]
+        par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run = par.add_run(teks)
         run.bold = True
         run.font.size = Pt(8)
+    # Header berulang pada setiap halaman cetak.
+    tr_pr = tabel.rows[0]._tr.get_or_add_trPr()
+    penanda = OxmlElement("w:tblHeader")
+    penanda.set(qn("w:val"), "true")
+    tr_pr.append(penanda)
+
     for nomor, baris in enumerate(rows, start=1):
         sel = tabel.add_row().cells
         for indeks, nilai in enumerate([str(nomor), *baris]):
             sel[indeks].text = ""
+            sel[indeks].width = lebar_kolom[indeks]
+            sel[indeks].vertical_alignment = WD_ALIGN_VERTICAL.TOP
             par = sel[indeks].paragraphs[0]
             par.paragraph_format.space_after = Pt(0)
-            par.add_run(nilai).font.size = Pt(7)
+            if indeks == 0:
+                par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            run = par.add_run(nilai)
+            run.font.size = Pt(7)
+    for indeks, sel in enumerate(tabel.rows[0].cells):
+        sel.width = lebar_kolom[indeks]
 
     dokumen.add_paragraph()
     dokumen.add_paragraph().add_run(
