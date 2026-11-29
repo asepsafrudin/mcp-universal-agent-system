@@ -22,6 +22,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[20-agent-skills-discovery-and-measurement-plan.md](./20-agent-skills-discovery-and-measurement-plan.md)**: Proposal penyatuan discovery Agent Skills lintas harness, sinkronisasi indeks MCP, tahapan implementasi, dan benchmark dampak agent.
 - **[21-roadmap-penguatan-arsitektur-suite-mcp.md](./21-roadmap-penguatan-arsitektur-suite-mcp.md)**: Roadmap bertahap untuk menyelaraskan dokumentasi, kontrak MCP, kebijakan lintas-server, operasi, data, dan pengalaman developer.
 - **[22-rencana-implementasi-rbac-dan-ltm-satria.md](./22-rencana-implementasi-rbac-dan-ltm-satria.md)**: Rencana implementasi terukur pasca-audit RBAC & akses LTM Satria Bot (WhatsApp + LibreChat): 4 fase, 31 langkah, 12 metrik baseline, gerbang G0–G3, matriks ketertelusuran temuan → langkah → metrik, serta rollback per fase.
+- **[23-pematangan-backend-pelaporan-sikerja.md](./23-pematangan-backend-pelaporan-sikerja.md)**: Rencana pematangan backend pipeline pelaporan SIKERJA (payload guard, rekonsiliasi state berbasis bukti, kontrak portal, telemetri per baris, diskriminator nomor surat) — 5 fase dengan gate, diturunkan dari insiden injeksi November 2026, plus prompt pembuka sesi lanjutan.
 
 ## 📖 Related Documentation
 
