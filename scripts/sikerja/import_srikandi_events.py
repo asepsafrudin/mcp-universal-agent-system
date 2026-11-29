@@ -54,6 +54,81 @@ _RE_TANGGAL = re.compile(
     re.IGNORECASE,
 )
 _RE_ISO = re.compile(r"(20\d{2})-(\d{2})-(\d{2})")
+_RE_SUBSTANSI = re.compile(
+    r"(?:Dalam rangka|Sehubungan dengan|Menindaklanjuti)\b[^.]{20,240}", re.IGNORECASE
+)
+_RE_UNIT = re.compile(
+    r"^(direktorat|sekretariat|biro|inspektorat|kementerian|badan|deputi|asisten)\b", re.IGNORECASE
+)
+
+
+def cari_substansi(teks: str) -> str:
+    """Ambil klausa substansi (tujuan/konteks) apa adanya dari body surat."""
+
+    rapi = normalize_whitespace(teks)
+    for cocok in _RE_SUBSTANSI.finditer(rapi):
+        klausa = rapi[cocok.start(): cocok.start() + 240].rstrip(" ,;:")
+        if len(klausa) >= 30:
+            return klausa
+    return ""
+
+
+def unit_pengirim(nilai: str) -> str:
+    """Ambil nama unit dari kolom pengirim (bukan nama orang)."""
+
+    rapi = normalize_whitespace(nilai)
+    for bagian in (item.strip() for item in re.split(r"\s+-\s+", rapi)):
+        if bagian and _RE_UNIT.match(bagian):
+            return bagian
+    return rapi if rapi and _RE_UNIT.match(rapi) else ""
+
+
+def status_nomor(nomor: str) -> str:
+    """Tandai nomor yang belum final (placeholder XXX) sebagai draf."""
+
+    rapi = normalize_whitespace(nomor)
+    if not rapi or "xxx" in rapi.lower():
+        return "draf"
+    return "final"
+
+
+def baca_body(con: sqlite3.Connection, nomor: str, maks_halaman: int = 2) -> str:
+    """Ambil teks body surat dari lampiran PDF SRIKANDI (native, OCR bila perlu)."""
+
+    if not nomor:
+        return ""
+    baris = con.execute(
+        "select local_path from srikandi_lampiran where nomor_naskah=?", (nomor,)
+    ).fetchall()
+    for (jalur,) in baris:
+        if not jalur:
+            continue
+        path = Path(jalur)
+        if not path.is_file() or path.suffix.lower() != ".pdf":
+            continue
+        try:
+            import fitz
+
+            with fitz.open(str(path)) as dokumen:
+                teks = "\n".join(halaman.get_text() for halaman in dokumen)
+            if len(normalize_whitespace(teks)) >= 120:
+                return teks
+            import pytesseract
+            from PIL import Image, ImageOps
+
+            potongan = []
+            with fitz.open(str(path)) as dokumen:
+                for indeks, halaman in enumerate(dokumen):
+                    if indeks >= maks_halaman:
+                        break
+                    pix = halaman.get_pixmap(dpi=300)
+                    gambar = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                    siap = ImageOps.autocontrast(gambar.convert("L"))
+                    potongan.append(pytesseract.image_to_string(siap, lang="ind"))
+            return "\n".join(potongan)
+        except Exception:  # noqa: BLE001 - lampiran rusak tidak boleh menggagalkan impor
+            continue
+    return ""
 
 
 @dataclass
@@ -116,15 +191,12 @@ def impor(db: Path, periode: str, sumber_modul: tuple[str, ...]) -> HasilImpor:
     tempat = ",".join("?" for _ in sumber_modul)
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
-    try:
-        baris = con.execute(
-            "select id, nomor_naskah, tanggal_naskah, tanggal_diterima, pengirim,"
-            " perihal, status_disposisi, raw_text, module_source"
-            f" from srikandi_surat where module_source in ({tempat}) order by id",
-            sumber_modul,
-        ).fetchall()
-    finally:
-        con.close()
+    baris = con.execute(
+        "select id, nomor_naskah, tanggal_naskah, tanggal_diterima, pengirim,"
+        " perihal, status_disposisi, raw_text, module_source"
+        f" from srikandi_surat where module_source in ({tempat}) order by id",
+        sumber_modul,
+    ).fetchall()
 
     hasil.total_baris = len(baris)
     terlihat: set[tuple[str, str]] = set()
@@ -167,6 +239,15 @@ def impor(db: Path, periode: str, sumber_modul: tuple[str, ...]) -> HasilImpor:
             f"diterima={normalize_whitespace(item['tanggal_diterima'])[:32]!r}; "
             f"status={normalize_whitespace(item['status_disposisi'])[:20]!r}"
         )
+        substansi = cari_substansi(item["raw_text"] or "")
+        asal_substansi = "raw_text" if substansi else ""
+        if not substansi and status_nomor(nomor) == "final":
+            # Nomor draf (XXX) tidak unik antar surat, sehingga lampiran tidak
+            # dapat dipastikan milik surat ini → substansi tidak diambil.
+            substansi = cari_substansi(baca_body(con, nomor))
+            asal_substansi = "lampiran_pdf" if substansi else ""
+        if not substansi:
+            catatan.append("SUBSTANSI_TIDAK_TERSEDIA (hanya perihal)")
         hasil.kejadian.append(
             {
                 "id": f"SRI-{len(hasil.kejadian) + 1:04d}",
@@ -178,6 +259,10 @@ def impor(db: Path, periode: str, sumber_modul: tuple[str, ...]) -> HasilImpor:
                 "kategori": "surat_masuk",
                 "nomor_surat": nomor,
                 "pengirim": normalize_whitespace(item["pengirim"]),
+                "penyelenggara": unit_pengirim(item["pengirim"] or ""),
+                "substansi": substansi,
+                "substansi_dari": asal_substansi,
+                "status_dokumen": status_nomor(nomor),
                 "sumber": [
                     {
                         "file": str(db.relative_to(REPO_ROOT)),
@@ -190,6 +275,7 @@ def impor(db: Path, periode: str, sumber_modul: tuple[str, ...]) -> HasilImpor:
                 "catatan": "; ".join(catatan),
             }
         )
+    con.close()
     return hasil
 
 

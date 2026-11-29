@@ -197,6 +197,26 @@ def unit_pengirim(nilai: str) -> str:
     return rapi if _UNIT_PENYELENGGARA.match(rapi) else ""
 
 
+_RE_TENTANG = re.compile(r"\btentang\s+([^.;]{8,170})", re.IGNORECASE)
+
+
+def lengkapi_tentang(kegiatan: str, substansi: str) -> str:
+    """Lengkapi perihal yang menggantung ('… Surat Edaran Menteri Dalam Negeri')
+    dengan klausa 'tentang …' dari body surat.
+    """
+
+    if re.search(r"\btentang\b", kegiatan, re.IGNORECASE):
+        return kegiatan
+    cocok = _RE_TENTANG.search(substansi or "")
+    if not cocok:
+        return kegiatan
+    klausa = re.sub(r"\s*sebagaimana terlampir.*$", "", cocok.group(1), flags=re.IGNORECASE)
+    klausa = klausa.strip(" ,;:")
+    if len(klausa) < 8:
+        return kegiatan
+    return f"{kegiatan.rstrip(' .;:')} tentang {klausa}"
+
+
 def substansi_berguna(kegiatan: str, substansi: str) -> bool:
     """True bila substansi menambah informasi (bukan sekadar mengulang uraian acara)."""
 
@@ -230,7 +250,12 @@ def buat_e(
     if peran:
         e = e.rstrip(".") + f" sebagai {peran}."
     unit = unit_pengirim(penyelenggara)
-    if nomor_surat:
+    if nomor_surat and "xxx" in nomor_surat.lower():
+        ekor = " berdasarkan dokumen draf (nomor belum ditetapkan)"
+        if unit:
+            ekor += f" dari {unit}"
+        e = e.rstrip(".") + ekor + "."
+    elif nomor_surat:
         ekor = f" sesuai surat Nomor {nomor_surat}"
         if unit:
             ekor += f" dari {unit}"
@@ -356,6 +381,11 @@ def normalkan(
                         item.get("penyelenggara") or item.get("pengirim")
                     ),
                     "substansi": normalize_whitespace(item.get("substansi")),
+                    "status_dokumen": (
+                        "draf"
+                        if "xxx" in normalize_whitespace(item.get("nomor_surat")).lower()
+                        else "final"
+                    ),
                 }
             )
     return keluar
@@ -624,7 +654,7 @@ def main(argv: list[str] | None = None) -> int:
             nomor, teks_a, alasan = pilih_opsi(
                 item["jenis_naskah"], item["kegiatan"], taksonomi
             )
-        keterangan = item["kegiatan"]
+        keterangan = lengkapi_tentang(item["kegiatan"], item.get("substansi", ""))
         if substansi_berguna(keterangan, item.get("substansi", "")):
             keterangan = f"{keterangan}. {item['substansi']}".strip()
         teks_e, catatan_e = buat_e(
@@ -658,6 +688,7 @@ def main(argv: list[str] | None = None) -> int:
                 "kategori_taksonomi": taksonomi["_kategori"][nomor],
                 "alasan_mapping": alasan,
                 "kolom_e": catatan_e,
+                "status_dokumen": item.get("status_dokumen", "final"),
                 "confidence": item["confidence"],
             }
         )
