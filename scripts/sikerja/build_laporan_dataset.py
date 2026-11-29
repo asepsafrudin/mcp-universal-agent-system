@@ -220,16 +220,22 @@ def ekspansi_multi_hari(catatan: str, tanggal: date, maks_hari: int = 5) -> list
 
 
 def cocokkan_dokumentasi(item: dict, daftar: list[dict]) -> dict | None:
-    """Cocokkan kejadian dengan keputusan 'dokumentasi saja' (tidak dihadiri)."""
+    """Cocokkan kejadian dengan keputusan 'dokumentasi saja' (tidak dihadiri).
+
+    Bila aturan menyebut ``berkas`` dan ``penanda``, **keduanya** harus cocok agar
+    frasa umum (mis. "Pengelolaan Keuangan Daerah") tidak menyeret dokumen lain.
+    """
 
     for aturan in daftar:
         penanda = (aturan.get("penanda") or "").lower()
         berkas = (aturan.get("berkas") or "").lower()
         if not penanda and not berkas:
             continue
-        if (penanda and penanda in item["kegiatan"].lower()) or (
-            berkas and berkas == item["file"].lower()
-        ):
+        cocok_berkas = bool(berkas) and berkas == item["file"].lower()
+        cocok_penanda = bool(penanda) and penanda in item["kegiatan"].lower()
+        if (berkas and penanda and cocok_berkas and cocok_penanda) or (
+            berkas and not penanda and cocok_berkas
+        ) or (penanda and not berkas and cocok_penanda):
             return aturan
     return None
 
