@@ -675,7 +675,7 @@ def kejadian_undangan(berkas: Berkas) -> Kejadian | None:
 
     mulai, selesai = cari_waktu_berlabel(rapi)
     isi_acara = label_pertama(_RE_LABEL_ACARA, rapi, minimal=8)
-    if not layak_kegiatan(isi_acara, minimal=20):
+    if not layak_kegiatan(isi_acara, minimal=20, dari_label=True):
         isi_acara = label_pertama(_RE_LABEL_HAL, rapi, minimal=20)
     tempat = label_pertama(_RE_LABEL_TEMPAT, rapi, minimal=3)
 
@@ -773,7 +773,9 @@ def kejadian_surat(berkas: Berkas) -> Kejadian | None:
 
     cocok_hal = _RE_LABEL_HAL.search(rapi)
     kegiatan = _potong_label(cocok_hal.group(1)) if cocok_hal else ""
-    if not layak_kegiatan(kegiatan, minimal=12) or not terbaca_sebagai_naskah(kegiatan):
+    if not layak_kegiatan(kegiatan, minimal=12, dari_label=True) or not terbaca_sebagai_naskah(
+        kegiatan
+    ):
         kegiatan = ""
     catatan = ["tanggal = tanggal surat; jam pelaksanaan tidak tercantum"]
     if not kegiatan:
@@ -843,13 +845,17 @@ _KOP_PREFIKS = ("KEMENTERIAN ", "REPUBLIK INDONESIA", "DIREKTORAT JENDERAL", "SE
 _RE_FRASA_RANGKA = re.compile(r"\bDalam rangka\b[^.]{10,260}", re.IGNORECASE)
 
 
-def layak_kegiatan(nilai: str, minimal: int = 12) -> bool:
-    """Saring nilai yang bukan judul kegiatan (kop surat, metadata, URL, daftar peserta)."""
+def layak_kegiatan(nilai: str, minimal: int = 12, dari_label: bool = False) -> bool:
+    """Saring nilai yang bukan judul kegiatan (kop surat, metadata, URL, daftar peserta).
+
+    ``dari_label`` = nilai diambil langsung dari label ``acara``/``hal`` (verbatim),
+    sehingga huruf kecil di awal ("acara : rapat koordinasi …") tetap diterima.
+    """
 
     rapi = nilai.strip()
     if len(rapi) < minimal:
         return False
-    if rapi[:1].islower() and not re.match(
+    if not dari_label and rapi[:1].islower() and not re.match(
         r"(dalam|untuk|pada|sebagai|berkaitan)\b", rapi, re.IGNORECASE
     ):
         return False
@@ -867,7 +873,7 @@ def layak_kegiatan(nilai: str, minimal: int = 12) -> bool:
 def kegiatan_undangan(teks: str, isi_acara: str) -> str:
     """Pakai baris acara; bila tidak ada, ambil frasa "Dalam rangka ..." apa adanya."""
 
-    if layak_kegiatan(isi_acara, minimal=20):
+    if layak_kegiatan(isi_acara, minimal=20, dari_label=True):
         return isi_acara
     rapi = normalize_whitespace(teks)
     for cocok in _RE_FRASA_RANGKA.finditer(rapi):

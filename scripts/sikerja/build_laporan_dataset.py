@@ -179,12 +179,18 @@ def _huruf_kecil_awal(teks: str) -> str:
     return kata.lower() + (f" {sisa}" if sisa else "")
 
 
-def buat_e(nomor: int, uraian_a: str, keterangan_d: str) -> tuple[str, str]:
-    """Susun kolom E dari A + D, lalu uji guardrail token fakta."""
+def buat_e(nomor: int, uraian_a: str, keterangan_d: str, peran: str | None = None) -> tuple[str, str]:
+    """Susun kolom E dari A + D, lalu uji guardrail token fakta.
+
+    ``peran`` diisi hanya bila pemilik data menetapkan perannya (mis. "panitia
+    penyusun undangan") — bukan tambahan fakta dari mesin.
+    """
 
     dasar = kalimat_baku(perluas_eyd(_buang_prefiks(_rapikan(keterangan_d))))
     inti = _huruf_kecil_awal(dasar.rstrip(" .;:"))
     e = POLA_E[nomor].format(d=inti)
+    if peran:
+        e = e.rstrip(".") + f" sebagai {peran}."
     semesta = token_fakta(perluas_eyd(uraian_a)) | token_fakta(perluas_eyd(keterangan_d))
     sisa = token_fakta(e) - semesta
     if sisa:
@@ -274,18 +280,21 @@ def normalkan(
             catatan = item.get("catatan", "")
         for hari in hari_list:
             jam = jam_mulai
+            peran = None
             for aturan_jam in jam_per_hari or []:
                 if (
                     aturan_jam.get("berkas", "").lower() in sumber.get("file", "").lower()
                     and aturan_jam.get("tanggal") == hari.isoformat()
                 ):
                     jam = aturan_jam["jam"]
+                    peran = aturan_jam.get("peran")
             keluar.append(
                 {
                     "sumber_id": item.get("id", ""),
                     "asal": asal,
                     "tanggal": hari,
                     "jam_mulai": jam,
+                    "peran": peran,
                     "jenis_naskah": jenis,
                     "kegiatan": normalize_whitespace(item.get("kegiatan")),
                     "nomor": normalize_whitespace(item.get("nomor_surat")),
@@ -327,6 +336,7 @@ def acara_tambahan(daftar: list[dict]) -> list[dict]:
                 "confidence": 1.0,
                 "catatan": aturan.get("catatan", ""),
                 "paksa_opsi": aturan.get("opsi"),
+                "peran": aturan.get("peran"),
             }
         )
     return keluar
@@ -561,7 +571,7 @@ def main(argv: list[str] | None = None) -> int:
             nomor, teks_a, alasan = pilih_opsi(
                 item["jenis_naskah"], item["kegiatan"], taksonomi
             )
-        teks_e, catatan_e = buat_e(nomor, teks_a, item["kegiatan"])
+        teks_e, catatan_e = buat_e(nomor, teks_a, item["kegiatan"], item.get("peran"))
         hitung_opsi[nomor] = hitung_opsi.get(nomor, 0) + 1
         baris.append(
             [
