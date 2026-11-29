@@ -203,11 +203,19 @@ def dump_target(
 
     if getattr(proc, "returncode", 1) != 0:
         partial.unlink(missing_ok=True)
-        detail = (getattr(proc, "stderr", b"") or b"")[:200]
+        detail = (getattr(proc, "stderr", b"") or b"")[:800]
+        detail_text = detail.decode("utf-8", "replace") if isinstance(detail, bytes) else str(detail)
+        # Klasifikasi agar audit/alert menunjuk akar masalah, bukan "pg_dump_gagal" generik.
+        reason = "pg_dump_gagal"
+        lowered = detail_text.lower()
+        if "permission denied for schema" in lowered:
+            reason = "schema_tanpa_privilege"
+        elif "row-level security policy" in lowered:
+            reason = "rls_memblokir_dump"
         return {
             "ok": False,
-            "reason": "pg_dump_gagal",
-            "detail": detail.decode("utf-8", "replace") if isinstance(detail, bytes) else str(detail),
+            "reason": reason,
+            "detail": detail_text,
         }
 
     size = partial.stat().st_size
