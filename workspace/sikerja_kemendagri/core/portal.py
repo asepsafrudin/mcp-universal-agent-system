@@ -7,6 +7,7 @@ mengandung apostrof/backtick tidak merusak skrip (temuan P2-9).
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from playwright.sync_api import Page
@@ -44,9 +45,9 @@ JS_FILL_DATETIME = """(payload) => {
     return true;
 }"""
 
-JS_SCRAPE_ROWS = """() => {
+JS_SCRAPE_TABLE = """(tableId) => {
     const rows = [];
-    $('#table_belum_diperiksa tbody tr').each(function () {
+    $('#' + tableId + ' tbody tr').each(function () {
         const tds = $(this).find('td');
         if (tds.length >= 5) {
             rows.push({
@@ -59,9 +60,29 @@ JS_SCRAPE_ROWS = """() => {
     return rows;
 }"""
 
-JS_HAS_NEXT_PAGE = """() => !$('#table_belum_diperiksa_next').hasClass('disabled')"""
+JS_TABLE_HAS_NEXT = """(tableId) => {
+    const selector = '#' + tableId + '_next';
+    return $(selector).length > 0 && !$(selector).hasClass('disabled');
+}"""
 
-JS_CLICK_NEXT_PAGE = """() => { $('#table_belum_diperiksa_next a').click(); return true; }"""
+JS_TABLE_CLICK_NEXT = """(tableId) => {
+    $('#' + tableId + '_next a').click();
+    return true;
+}"""
+
+JS_TAB_INVENTORY = """() => {
+    const tabs = [];
+    $('li[id^="tab_"]').each(function () {
+        tabs.push({
+            tab_id: this.id,
+            label: $(this).find('a').first().text().trim(),
+            anchor: $(this).find('a').first().attr('href') || ''
+        });
+    });
+    const tables = [];
+    $('table[id^="table_"]').each(function () { tables.push(this.id); });
+    return { tabs: tabs, tables: tables };
+}"""
 
 JS_CLICK_SAVE = """() => { $('#btn_save').click(); return true; }"""
 
@@ -131,24 +152,62 @@ def _ui_datetime(raw: object) -> tuple[str, str]:
         jam = normalize_time(remainder)
     return tanggal or token, jam
 
-def scrape_belum_diperiksa(
-    page: Page,
-    timeout_ms: int = DEFAULT_TIMEOUT_MS,
-    max_pages: int = MAX_PAGES,
-) -> list[RemoteRecord]:
-    """Ambil seluruh baris tab "Tahap Belum diperiksa" (menembus paginasi)."""
+@dataclass(frozen=True)
+class TabRef:
+    """Satu tabel status pada halaman transaksi."""
 
-    page.goto(TRANSAKSI_URL, wait_until="domcontentloaded", timeout=timeout_ms)
-    try:
-        page.click("#tab_belum_diperiksa a")
-        page.wait_for_timeout(OVERLAY_PAUSE_MS)
-    except Exception:
-        pass
-    page.wait_for_selector("#table_belum_diperiksa", state="attached", timeout=timeout_ms)
+    tab_id: str | None
+    label: str
+    table_id: str
+
+
+@dataclass
+class ScrapeResult:
+    """Hasil sapuan seluruh tab status."""
+
+    tabs: list[TabRef] = field(default_factory=list)
+    records: list[RemoteRecord] = field(default_factory=list)
+    counts: dict[str, int] = field(default_factory=dict)
+
+
+def build_tab_plan(inventory: dict) -> list[TabRef]:
+    """Susun rencana sapuan dari inventaris DOM (murni, dapat diuji tanpa browser).
+
+    Pasangan ``tab_<suffix>`` → ``table_<suffix>`` dipakai lebih dulu; tabel yang
+    tidak punya tab tetap disapu (fail-safe) dengan label = id tabel.
+    """
+
+    tables = [str(item) for item in (inventory.get("tables") or [])]
+    plan: list[TabRef] = []
+    covered: set[str] = set()
+
+    for item in inventory.get("tabs") or []:
+        tab_id = str(item.get("tab_id") or "")
+        if not tab_id:
+            continue
+        suffix = tab_id[len("tab_") :] if tab_id.startswith("tab_") else tab_id
+        table_id = f"table_{suffix}"
+        if table_id not in tables:
+            continue
+        covered.add(table_id)
+        label = normalize_whitespace(item.get("label") or "") or suffix
+        plan.append(TabRef(tab_id=tab_id, label=label, table_id=table_id))
+
+    for table_id in tables:
+        if table_id in covered:
+            continue
+        plan.append(TabRef(tab_id=None, label=table_id, table_id=table_id))
+
+    return plan
+
+
+def _collect_rows(page: Page, table_id: str, label: str, timeout_ms: int, max_pages: int) -> list[RemoteRecord]:
+    if page.locator(f"#{table_id}").count() == 0:
+        return []
 
     collected: list[RemoteRecord] = []
     for _ in range(max_pages):
-        for row in page.evaluate(JS_SCRAPE_ROWS) or []:
+        for row in page.evaluate(JS_SCRAPE_TABLE, table_id) or []:
             tanggal, jam = _ui_datetime(row.get("tanggal", ""))
             if not tanggal:
                 continue
@@ -158,13 +217,61 @@ def scrape_belum_diperiksa(
                     jam_mulai=jam,
                     uraian_tugas=normalize_whitespace(row.get("uraian_tugas", "")),
                     keterangan=normalize_whitespace(row.get("keterangan", "")),
+                    sumber=label,
                 )
             )
-        if not page.evaluate(JS_HAS_NEXT_PAGE):
+        if not page.evaluate(JS_TABLE_HAS_NEXT, table_id):
             break
-        page.evaluate(JS_CLICK_NEXT_PAGE)
+        page.evaluate(JS_TABLE_CLICK_NEXT, table_id)
         page.wait_for_timeout(OVERLAY_PAUSE_MS)
     return collected
+
+
+def scrape_table(
+    page: Page,
+    table_id: str,
+    label: str = "",
+    timeout_ms: int = DEFAULT_TIMEOUT_MS,
+    max_pages: int = MAX_PAGES,
+) -> list[RemoteRecord]:
+    """Sapu satu tabel status, termasuk seluruh halaman paginasi."""
+
+    try:
+        page.wait_for_selector(f"#{table_id}", state="attached", timeout=timeout_ms)
+    except Exception:
+        return []
+    return _collect_rows(page, table_id, label or table_id, timeout_ms, max_pages)
+
+
+def scrape_all_status(
+    page: Page,
+    timeout_ms: int = DEFAULT_TIMEOUT_MS,
+    max_pages: int = MAX_PAGES,
+) -> ScrapeResult:
+    """Sapu **seluruh** tab status (Belum diperiksa / Disetujui / Ditolak / lain).
+
+    Rekaman yang sudah disetujui atau ditolak tetap terhitung "sudah ada"
+    sehingga tidak diinjeksi ulang (idempotensi lintas status).
+    """
+
+    page.goto(TRANSAKSI_URL, wait_until="domcontentloaded", timeout=timeout_ms)
+    inventory = page.evaluate(JS_TAB_INVENTORY) or {}
+    plan = build_tab_plan(inventory)
+    if not plan:
+        raise PortalError("tidak ada tabel status yang ditemukan pada halaman transaksi")
+
+    result = ScrapeResult(tabs=plan)
+    for tab in plan:
+        if tab.tab_id:
+            try:
+                page.click(f"#{tab.tab_id} a", timeout=5_000)
+                page.wait_for_timeout(OVERLAY_PAUSE_MS)
+            except Exception:
+                pass
+        rows = scrape_table(page, tab.table_id, tab.label, timeout_ms, max_pages)
+        result.counts[tab.label] = len(rows)
+        result.records.extend(rows)
+    return result
 
 
 def open_add_form(page: Page, timeout_ms: int = DEFAULT_TIMEOUT_MS) -> None:
@@ -230,3 +337,22 @@ def submit_record(page: Page, timeout_ms: int = SUBMIT_TIMEOUT_MS) -> tuple[bool
         return False, None
     response = info.value
     return response.status == 200, response.status
+
+
+def scrape_belum_diperiksa(
+    page: Page,
+    timeout_ms: int = DEFAULT_TIMEOUT_MS,
+    max_pages: int = MAX_PAGES,
+) -> list[RemoteRecord]:
+    """Kompatibilitas: sapu hanya tab "Tahap Belum diperiksa".
+
+    Untuk idempotensi lintas status gunakan :func:`scrape_all_status`.
+    """
+
+    page.goto(TRANSAKSI_URL, wait_until="domcontentloaded", timeout=timeout_ms)
+    try:
+        page.click("#tab_belum_diperiksa a")
+        page.wait_for_timeout(OVERLAY_PAUSE_MS)
+    except Exception:
+        pass
+    return scrape_table(page, "table_belum_diperiksa", "Tahap Belum diperiksa", timeout_ms, max_pages)

@@ -27,9 +27,22 @@ entrypoint produksi:
 | `core/matcher.py` | Pencocokan tanggal + jam + kemiripan teks, konsumsi 1:1 |
 | `core/skp.py` | Pemetaan uraian tugas *fail-closed* → `SKIP_UNMAPPED` |
 | `core/state.py` | State atomik (`flock` + `os.replace`); korup = gagal keras |
-| `core/portal.py` | Satu-satunya modul yang menyentuh Playwright |
+| `core/portal.py` | Satu-satunya modul yang menyentuh Playwright; sapuan **semua tab status** |
 | `core/runner.py` | Orkestrasi + laporan rekonsiliasi ke `storage/sikerja/reports/` |
+| `core/verify.py` | Bandingkan state vs portal (matched / orphan / untracked / duplikat) |
 | `core/compat.py` | Pembungkus runner lama (bawaan *dry-run*) |
+
+Idempotensi tidak bergantung pada satu tab: laporan yang sudah **disetujui atau
+ditolak** tetap dihitung sebagai "sudah ada". Bantuannya:
+
+```bash
+# ringkasan state (current vs legacy)
+.venv/bin/python workspace/sikerja_kemendagri/state_tool.py stats
+# pisahkan entri hash lama (dry-run; tambahkan --apply untuk menulis)
+.venv/bin/python workspace/sikerja_kemendagri/state_tool.py archive-legacy
+# audit drift state vs portal (butuh login)
+.venv/bin/python workspace/sikerja_kemendagri/state_tool.py verify
+```
 
 Skrip lama (`pipeline_sikerja.py`, `sikerja_injector.py`, `validator.py`,
 `scripts/sikerja_injector.py`, `scripts/inject_oktober_sikerja.py`) kini hanya

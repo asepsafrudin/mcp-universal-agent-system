@@ -182,13 +182,16 @@ secret-scan:
 	$(PYTHON) scripts/ops/scan_secrets.py
 	$(PYTHON) -m pytest tests/test_sikerja_credentials.py tests/test_scan_secrets.py -q
 
-# Modul laporan SIKERJA (Fase 2): tes logika inti + smoke offline entrypoint produksi.
+# Modul laporan SIKERJA (Fase 2-3): tes logika inti + smoke offline entrypoint.
 sikerja-check:
-	@echo "Checking SIKERJA core logic (loader/matcher/skp/state/runner)..."
-	$(PYTHON) -m pytest tests/test_sikerja_core_loader.py tests/test_sikerja_core_match_state_skp.py tests/test_sikerja_core_runner.py -q
+	@echo "Checking SIKERJA core logic (loader/matcher/skp/state/verify/runner)..."
+	$(PYTHON) -m pytest tests/test_sikerja_core_loader.py tests/test_sikerja_core_match_state_skp.py \
+		tests/test_sikerja_core_tabs_state.py tests/test_sikerja_core_verify.py \
+		tests/test_sikerja_core_runner.py -q
 	$(PYTHON) workspace/sikerja_kemendagri/run_laporan.py \
 		--json workspace/sikerja_kemendagri/data/single_record.json \
 		--offline --report-dir storage/sikerja/checks
+	$(PYTHON) workspace/sikerja_kemendagri/state_tool.py stats
 
 # Format with black (only new code)
 format:

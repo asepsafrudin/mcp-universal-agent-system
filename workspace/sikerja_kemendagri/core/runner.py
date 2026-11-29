@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 from core import portal
 from core.guard import WIB
 from core.loader import Record, SkippedRow, load_records
-from core.matcher import DEFAULT_THRESHOLD, DiffResult, diff
+from core.matcher import DEFAULT_THRESHOLD, DiffResult, diff, find_duplicate_slots
 from core.skp import DEFAULT_MIN_SCORE, SKIP_UNMAPPED, UnmappedTaskError, choose_option
 from core.state import StateCorruptError, SyncState
 from sikerja_credentials import SikerjaCredentialError, load_sikerja_credentials
@@ -62,6 +62,8 @@ class RunReport:
     skipped: list[SkippedRow] = field(default_factory=list)
     remote_before: int = 0
     missing_before: int = 0
+    tabs: list[dict] = field(default_factory=list)
+    duplicates: list[dict] = field(default_factory=list)
     outcomes: list[RecordOutcome] = field(default_factory=list)
     remote_after: int | None = None
     still_missing_after: int | None = None
@@ -104,6 +106,24 @@ def _render_markdown(report: RunReport) -> str:
         lines.append(f"- **Rekaman portal (sesudah):** {report.remote_after}")
     if report.still_missing_after is not None:
         lines.append(f"- **Masih belum terverifikasi (sesudah):** {report.still_missing_after}")
+
+    if report.tabs:
+        lines += [
+            "",
+            "## Cakupan Tab Status",
+            "",
+            "| Tab | Label | Tabel | Baris |",
+            "|---|---|---|---|",
+        ]
+        for tab in report.tabs:
+            lines.append(f"| {tab['tab']} | {tab['label']} | {tab['tabel']} | {tab['baris']} |")
+
+    if report.duplicates:
+        lines += ["", f"## Duplikat Terdeteksi di Portal ({len(report.duplicates)})", ""]
+        for dup in report.duplicates:
+            lines.append(
+                f"- slot `{dup['slot']}` ×{dup['jumlah']} ({dup['sumber']}): {dup['contoh']}"
+            )
 
     counts = report.counts()
     if counts:
@@ -220,8 +240,40 @@ def _inject_one(
         state.mark_failure(record.hash_id, record.keterangan, f"HTTP {status}")
         return _outcome(record, STATUS_FAILED, f"respons simpan gagal (HTTP {status})", match.score)
 
-    state.mark_success(record.hash_id, record.keterangan, skp=match.text[:80])
+    state.mark_success(
+        record.hash_id,
+        record.keterangan,
+        slot=record.slot,
+        tanggal=record.tanggal,
+        jam_mulai=record.jam_mulai,
+        skp=match.text[:80],
+    )
     return _outcome(record, STATUS_INJECTED, f"opsi SKP: {match.text[:70]}", match.score)
+
+def _scrape_all(page, report: RunReport) -> list:
+    """Sapu semua tab status dan catat cakupan + duplikat ke laporan."""
+
+    scrape = portal.scrape_all_status(page)
+    report.tabs = [
+        {
+            "tab": tab.tab_id or "-",
+            "label": tab.label,
+            "tabel": tab.table_id,
+            "baris": scrape.counts.get(tab.label, 0),
+        }
+        for tab in scrape.tabs
+    ]
+    report.duplicates = [
+        {
+            "slot": slot,
+            "jumlah": len(items),
+            "sumber": items[0].sumber,
+            "contoh": items[0].keterangan[:80],
+        }
+        for slot, items in find_duplicate_slots(scrape.records)
+    ]
+    return scrape.records
+
 
 def _execute(
     report: RunReport,
@@ -259,7 +311,7 @@ def _execute(
             except portal.LoginError as exc:
                 raise _Aborted(str(exc)) from exc
 
-            remote_before = portal.scrape_belum_diperiksa(page)
+            remote_before = _scrape_all(page, report)
             report.remote_before = len(remote_before)
             initial = diff(records, remote_before, threshold)
             report.missing_before = len(initial.missing)
@@ -283,7 +335,7 @@ def _execute(
                     if index < len(initial.missing):
                         time.sleep(max(pause_seconds, 0))
 
-                remote_after = portal.scrape_belum_diperiksa(page)
+                remote_after = _scrape_all(page, report)
                 report.remote_after = len(remote_after)
                 after = diff(records, remote_after, threshold)
                 report.still_missing_after = len(after.missing)

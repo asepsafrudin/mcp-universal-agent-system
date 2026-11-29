@@ -67,6 +67,21 @@ def format_iso_date(moment: datetime) -> str:
     return moment.strftime("%Y-%m-%d")
 
 
+def normalize_time(value: object) -> str:
+    """Normalisasi jam menjadi ``HH:MM`` (teks asli bila tidak dapat diurai)."""
+
+    text = normalize_whitespace(value)
+    if not text:
+        return ""
+    parts = text.split(":")
+    if len(parts) < 2:
+        return text
+    try:
+        return f"{int(parts[0]):02d}:{int(parts[1]):02d}"
+    except ValueError:
+        return text
+
+
 def is_future(moment: datetime, now: datetime | None = None) -> bool:
     """True bila ``moment`` melewati waktu acuan (default: sekarang WIB)."""
 

@@ -9,10 +9,17 @@ modul lain murni sehingga dapat diuji unit tanpa browser.
 """
 
 from core.guard import WIB, InvalidDateTimeError, now_wib
-from core.loader import LoadResult, Record, SkippedRow, load_records
-from core.matcher import DiffResult, RemoteRecord, diff, similarity
+from core.loader import LoadResult, Record, SkippedRow, compute_hash, compute_slot_key, load_records
+from core.matcher import (
+    DiffResult,
+    RemoteRecord,
+    diff,
+    find_duplicate_slots,
+    similarity,
+)
 from core.skp import Match, Option, UnmappedTaskError, choose_option
-from core.state import StateCorruptError, SyncState
+from core.state import StateCorruptError, SyncState, is_legacy_hash
+from core.verify import StateVerification, verify_state
 
 __all__ = [
     "WIB",
@@ -25,11 +32,17 @@ __all__ = [
     "RemoteRecord",
     "SkippedRow",
     "StateCorruptError",
+    "StateVerification",
     "SyncState",
     "UnmappedTaskError",
     "choose_option",
+    "compute_hash",
+    "compute_slot_key",
     "diff",
+    "find_duplicate_slots",
+    "is_legacy_hash",
     "load_records",
     "now_wib",
     "similarity",
+    "verify_state",
 ]

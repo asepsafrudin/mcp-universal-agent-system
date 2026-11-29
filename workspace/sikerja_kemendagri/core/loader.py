@@ -24,6 +24,7 @@ from core.guard import (
     format_ui_date,
     format_ui_time,
     is_future,
+    normalize_time,
     normalize_whitespace,
     parse_sheet_datetime,
 )
@@ -53,6 +54,7 @@ class Record:
     jam_mulai: str
     jam_selesai: str
     keterangan: str
+    slot: str = ""
 
 
 @dataclass(frozen=True)
@@ -80,13 +82,30 @@ class LoadResult:
 
 
 def compute_hash(tanggal: str, jam_mulai: str, jam_selesai: str, uraian: str) -> str:
-    """Hash deterministik untuk idempotensi (tanpa teks keterangan)."""
+    """Hash identitas baris (termasuk jam selesai) untuk idempotensi."""
 
     raw = "|".join(
         [
             normalize_whitespace(tanggal),
-            normalize_whitespace(jam_mulai),
-            normalize_whitespace(jam_selesai),
+            normalize_time(jam_mulai),
+            normalize_time(jam_selesai),
+            normalize_whitespace(uraian).lower(),
+        ]
+    )
+    return hashlib.md5(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def compute_slot_key(tanggal: str, jam_mulai: str, uraian: str) -> str:
+    """Slot ringkas ``tanggal|jam mulai|uraian`` — dapat dihitung dari dua sisi.
+
+    Dipakai untuk deteksi duplikat di portal dan verifikasi state, karena
+    kolom jam selesai tidak selalu tersedia pada tabel portal.
+    """
+
+    raw = "|".join(
+        [
+            normalize_whitespace(tanggal),
+            normalize_time(jam_mulai),
             normalize_whitespace(uraian).lower(),
         ]
     )
@@ -201,6 +220,7 @@ def load_records(path: str | Path, now=None, header_rows: int = 1) -> LoadResult
                 jam_mulai=jam_mulai,
                 jam_selesai=jam_selesai,
                 keterangan=keterangan,
+                slot=compute_slot_key(tanggal, jam_mulai, uraian),
             )
         )
     return result

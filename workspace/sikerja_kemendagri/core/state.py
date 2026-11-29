@@ -26,6 +26,21 @@ class StateCorruptError(RuntimeError):
     """Berkas state tidak dapat dibaca sebagai JSON objek."""
 
 
+CURRENT_HASH_LENGTH = 12
+
+
+def is_managed_hash(hash_id: str) -> bool:
+    """Kunci internal (mis. ``_legacy``) bukan entri idempotensi."""
+
+    return not hash_id.startswith("_")
+
+
+def is_legacy_hash(hash_id: str) -> bool:
+    """Entri lama memakai hash 8 karakter (sebelum Fase 2)."""
+
+    return is_managed_hash(hash_id) and len(hash_id) != CURRENT_HASH_LENGTH
+
+
 class SyncState:
     """Berkas state ``hash_id -> {status, timestamp, keterangan}``."""
 
@@ -58,8 +73,84 @@ class SyncState:
         return {
             key
             for key, value in self.entries().items()
-            if isinstance(value, dict) and value.get("status") == "SUCCESS"
+            if is_managed_hash(key) and isinstance(value, dict) and value.get("status") == "SUCCESS"
         }
+
+    def legacy_entries(self) -> dict:
+        """Entri hash lama (8 karakter) yang tidak dapat diverifikasi ulang."""
+
+        return {
+            key: value for key, value in self.entries().items() if is_legacy_hash(key)
+        }
+
+    def current_entries(self) -> dict:
+        return {
+            key: value
+            for key, value in self.entries().items()
+            if is_managed_hash(key) and not is_legacy_hash(key)
+        }
+
+    def slot_index(self) -> dict[str, dict]:
+        """Peta ``slot -> entri`` untuk entri SUCCESS yang menyimpan slot."""
+
+        index: dict[str, dict] = {}
+        for entry in self.current_entries().values():
+            if not isinstance(entry, dict) or entry.get("status") != "SUCCESS":
+                continue
+            slot = entry.get("slot")
+            if isinstance(slot, str) and slot:
+                index[slot] = entry
+        return index
+
+    def stats(self) -> dict:
+        data = self.entries()
+        managed = {key: value for key, value in data.items() if is_managed_hash(key)}
+        by_status: dict[str, int] = {}
+        timestamps: list[str] = []
+        for entry in managed.values():
+            if not isinstance(entry, dict):
+                continue
+            status = str(entry.get("status") or "UNKNOWN")
+            by_status[status] = by_status.get(status, 0) + 1
+            stamp = entry.get("timestamp")
+            if isinstance(stamp, str) and stamp:
+                timestamps.append(stamp)
+        archived = data.get("_legacy")
+        return {
+            "path": str(self.path),
+            "total": len(managed),
+            "current": sum(1 for key in managed if not is_legacy_hash(key)),
+            "legacy": sum(1 for key in managed if is_legacy_hash(key)),
+            "archived_legacy": len(archived) if isinstance(archived, dict) else 0,
+            "status": by_status,
+            "oldest": min(timestamps) if timestamps else None,
+            "newest": max(timestamps) if timestamps else None,
+        }
+
+    def archive_legacy(self, apply: bool = False) -> tuple[int, dict]:
+        """Pindahkan entri hash lama ke kunci ``_legacy`` (dry-run bawaan).
+
+        Entri tidak dihapus, hanya dipisahkan agar tidak lagi dianggap bagian
+        dari idempotensi. Mengembalikan ``(jumlah, isi state hasil)``.
+        """
+
+        with self._locked():
+            data = self.entries()
+            legacy = {key: value for key, value in data.items() if is_legacy_hash(key)}
+            if not legacy:
+                return 0, data
+            remaining = {
+                key: value
+                for key, value in data.items()
+                if not is_legacy_hash(key) and key != "_legacy"
+            }
+            archived = data.get("_legacy")
+            merged = dict(archived) if isinstance(archived, dict) else {}
+            merged.update(legacy)
+            remaining["_legacy"] = merged
+            if apply:
+                self._write_atomic(remaining)
+            return len(legacy), remaining
 
     # --- penulisan -----------------------------------------------------
     def mark_success(self, hash_id: str, keterangan: str, **extra: object) -> None:

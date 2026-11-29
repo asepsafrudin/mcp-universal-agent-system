@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
-from core.guard import normalize_whitespace
-from core.loader import Record
+from core.guard import normalize_time, normalize_whitespace
+from core.loader import Record, compute_slot_key
 
 DEFAULT_THRESHOLD = 0.72
 CONTAINMENT_SCORE = 0.95
@@ -26,6 +26,7 @@ class RemoteRecord:
     jam_mulai: str
     uraian_tugas: str
     keterangan: str
+    sumber: str = ""
 
 
 @dataclass
@@ -64,21 +65,6 @@ def _is_contained(left: object, right: object) -> bool:
     return shorter in longer
 
 
-def normalize_time(value: object) -> str:
-    """Normalisasi jam menjadi ``HH:MM`` (kosong bila tidak dapat diurai)."""
-
-    text = normalize_whitespace(value)
-    if not text:
-        return ""
-    parts = text.split(":")
-    if len(parts) < 2:
-        return text
-    try:
-        return f"{int(parts[0]):02d}:{int(parts[1]):02d}"
-    except ValueError:
-        return text
-
-
 def match_score(record: Record, remote: RemoteRecord) -> float:
     """Skor 0 bila tanggal/jam berbeda; selain itu kemiripan keterangan."""
 
@@ -92,6 +78,27 @@ def match_score(record: Record, remote: RemoteRecord) -> float:
     if _is_contained(record.keterangan, remote.keterangan):
         return max(score, CONTAINMENT_SCORE)
     return score
+
+
+def remote_slot(remote: RemoteRecord) -> str:
+    """Slot key dari rekaman portal (tanggal + jam mulai + uraian tugas)."""
+
+    return compute_slot_key(remote.tanggal, remote.jam_mulai, remote.uraian_tugas)
+
+
+def find_duplicate_slots(remote: list[RemoteRecord]) -> list[tuple[str, list[RemoteRecord]]]:
+    """Kelompokkan rekaman portal yang benar-benar redundan.
+
+    Pengelompokan memakai slot **dan** keterangan: dua kegiatan sah pada slot
+    sama (mis. durasi berbeda) tidak dianggap duplikat, sedangkan hasil injeksi
+    ganda dengan teks identik akan terdeteksi.
+    """
+
+    grouped: dict[tuple[str, str], list[RemoteRecord]] = {}
+    for item in remote:
+        key = (remote_slot(item), normalize_for_match(item.keterangan))
+        grouped.setdefault(key, []).append(item)
+    return [(slot, items) for (slot, _keterangan), items in grouped.items() if len(items) > 1]
 
 
 def diff(

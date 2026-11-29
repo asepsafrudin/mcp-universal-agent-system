@@ -28,6 +28,7 @@ workspace/satria-billing/**/__pycache__/
 !workspace/sikerja_kemendagri/
 workspace/sikerja_kemendagri/data/
 workspace/sikerja_kemendagri/*_state.json
+workspace/sikerja_kemendagri/*.json.lock
 !workspace/Gdrive-sync/
 workspace/Gdrive-sync/Pertumbuhan-ekonomi/
 workspace/Gdrive-sync/rakor-evaluasi-kebijakan-daerah-okt2026/
