@@ -105,7 +105,7 @@ def rentang_bulan(periode: str) -> tuple[date, date]:
     return awal, date.fromordinal(berikutnya.toordinal() - 1)
 
 
-def impor(db: Path, periode: str) -> HasilImpor:
+def impor(db: Path, periode: str, sumber_modul: tuple[str, ...]) -> HasilImpor:
     """Baca tabel ``srikandi_surat`` tanpa menulis apa pun ke basis data."""
 
     hasil = HasilImpor()
@@ -113,13 +113,15 @@ def impor(db: Path, periode: str) -> HasilImpor:
         raise SystemExit(f"basis data SRIKANDI tidak ditemukan: {db}")
     awal, akhir = rentang_bulan(periode)
 
+    tempat = ",".join("?" for _ in sumber_modul)
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
         baris = con.execute(
             "select id, nomor_naskah, tanggal_naskah, tanggal_diterima, pengirim,"
-            " perihal, status_disposisi, raw_text"
-            " from srikandi_surat where module_source = 'surat_masuk' order by id"
+            " perihal, status_disposisi, raw_text, module_source"
+            f" from srikandi_surat where module_source in ({tempat}) order by id",
+            sumber_modul,
         ).fetchall()
     finally:
         con.close()
@@ -160,6 +162,7 @@ def impor(db: Path, periode: str) -> HasilImpor:
         terlihat.add(kunci)
 
         catatan.append(
+            f"sumber={normalize_whitespace(item['module_source'])}; "
             f"tanggal_naskah={normalize_whitespace(item['tanggal_naskah'])[:40]!r}; "
             f"diterima={normalize_whitespace(item['tanggal_diterima'])[:32]!r}; "
             f"status={normalize_whitespace(item['status_disposisi'])[:20]!r}"
@@ -195,11 +198,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--db", default=str(DB_DEFAULT), help="Path basis data SRIKANDI")
     parser.add_argument("--periode", default="November 2026", help="Periode target")
     parser.add_argument("--keluaran", default="", help="Path keluaran JSON")
+    parser.add_argument(
+        "--module-source",
+        default="surat_masuk,verifikasi_naskah",
+        help="Daftar module_source yang dihitung (pisahkan koma). Bawaan: surat_masuk+verifikasi_naskah",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    sumber_modul = tuple(item.strip() for item in args.module_source.split(",") if item.strip())
+    if not sumber_modul:
+        raise SystemExit("--module-source tidak boleh kosong")
     slug = re.sub(r"[^a-z0-9]+", "-", args.periode.lower()).strip("-")
     keluaran = (
         Path(args.keluaran)
@@ -207,14 +218,14 @@ def main(argv: list[str] | None = None) -> int:
         else REPO_ROOT / "storage" / "sikerja" / "source" / f"{slug}-raw" / "srikandi-events.json"
     )
 
-    hasil = impor(Path(args.db), args.periode)
+    hasil = impor(Path(args.db), args.periode, sumber_modul)
     keluaran.parent.mkdir(parents=True, exist_ok=True)
     muatan = {
         "periode": args.periode,
         "dibuat": datetime.now(WIB).isoformat(timespec="seconds"),
         "sumber_db": str(Path(args.db).relative_to(REPO_ROOT)),
         "filter": {
-            "module_source": "surat_masuk",
+            "module_source": list(sumber_modul),
             "tanggal": "tanggal_diterima || tanggal_naskah",
         },
         "ringkasan": {

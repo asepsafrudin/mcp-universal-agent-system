@@ -142,6 +142,8 @@ def kalimat_baku(teks: str) -> str:
             inti = re.sub(r"[^A-Za-z]", "", kata)
             if inti and inti.isupper() and len(inti) >= 2:
                 hasil.append(kata)
+            elif inti.lower() in BULAN:
+                hasil.append(kata[:1].upper() + kata[1:].lower())
             elif not hasil:
                 hasil.append(kata[:1].upper() + kata[1:].lower() if inti else kata)
             else:
@@ -248,6 +250,7 @@ def gabung(daftar_per_asal: list[list[dict]]) -> tuple[list[dict], list[dict]]:
     """Gabungkan sumber (M1/M2): folder menang, SRIKANDI melengkapi metadata."""
 
     utama: dict[str, dict] = {}
+    peta_isi: dict[str, dict] = {}
     dibuang: list[dict] = []
     urutan = sorted(daftar_per_asal, key=lambda isi: 0 if isi and isi[0]["asal"] == "folder" else 1)
 
@@ -258,9 +261,23 @@ def gabung(daftar_per_asal: list[list[dict]]) -> tuple[list[dict], list[dict]]:
                 if item["nomor"]
                 else f"{item['tanggal']}|{_slug(item['kegiatan'])}"
             )
+            kunci_isi = f"{item['tanggal']}|{_slug(item['kegiatan'])}"
             ada = utama.get(kunci)
             if ada is None:
+                kembar_isi = peta_isi.get(kunci_isi)
+                if kembar_isi is not None and kembar_isi["sumber_id"] != item["sumber_id"]:
+                    dibuang.append(
+                        {
+                            "sumber_id": item["sumber_id"],
+                            "file": item["file"],
+                            "alasan": "DUPLIKAT_KONTEN",
+                            "kutipan": item["kegiatan"][:160],
+                            "catatan": f"uraian sama dengan {kembar_isi['sumber_id']} (nomor berbeda)",
+                        }
+                    )
+                    continue
                 utama[kunci] = item
+                peta_isi.setdefault(kunci_isi, item)
                 continue
             if item["asal"] != ada["asal"]:
                 ada["nomor"] = ada["nomor"] or item["nomor"]
@@ -295,9 +312,21 @@ def blok_untuk(jam: str | None, blok_kerja: list[dict]) -> dict | None:
     return blok_kerja[0] if jam < "12:00" else blok_kerja[1]
 
 
-def susun(kejadian: list[dict], taksonomi: dict, awal: date, akhir: date, sekarang: datetime):
-    """Tempatkan kejadian ke slot blok kerja (maks 2/hari) dan siapkan baris."""
+def susun(
+    kejadian: list[dict],
+    taksonomi: dict,
+    awal: date,
+    akhir: date,
+    sekarang: datetime,
+    pilihan: dict[str, str] | None = None,
+):
+    """Tempatkan kejadian ke slot blok kerja (maks 2/hari) dan siapkan baris.
 
+    ``pilihan`` memuat keputusan manusia: ``{"2026-11-19": "EV-0009"}`` —
+    kejadian tersebut didahulukan saat memperebutkan blok yang sama.
+    """
+
+    pilihan = pilihan or {}
     aturan = taksonomi["aturan"]
     blok_kerja = aturan["blok_kerja"]
     maks = int(aturan["maks_baris_per_hari"])
@@ -324,12 +353,19 @@ def susun(kejadian: list[dict], taksonomi: dict, awal: date, akhir: date, sekara
 
     for hari in sorted(per_hari):
         isi = per_hari[hari]
+        dipilih = pilihan.get(hari.isoformat(), "")
         pelaksanaan = sorted(
             (e for e in isi if e["jam_mulai"]),
-            key=lambda e: (e["jam_mulai"], e["nomor"], e["sumber_id"]),
+            key=lambda e: (
+                0 if e["sumber_id"] == dipilih else 1,
+                e["jam_mulai"],
+                e["nomor"],
+                e["sumber_id"],
+            ),
         )
         dokumentasi = sorted(
-            (e for e in isi if not e["jam_mulai"]), key=lambda e: (e["nomor"], e["sumber_id"])
+            (e for e in isi if not e["jam_mulai"]),
+            key=lambda e: (0 if e["sumber_id"] == dipilih else 1, e["nomor"], e["sumber_id"]),
         )
         slot: dict[str, dict] = {}
         for item in pelaksanaan + dokumentasi:
@@ -370,6 +406,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--periode", default="November 2026", help="Periode target")
     parser.add_argument("--keluaran", required=True, help="Path data/<periode>.json")
     parser.add_argument("--penempatan", default="", help="Path jejak keputusan penempatan")
+    parser.add_argument(
+        "--pilihan",
+        default="",
+        help='JSON keputusan slot manusia, mis. {"2026-11-19": "EV-0009"}',
+    )
     parser.add_argument("--dry-run", action="store_true", help="Hitung saja, tanpa menulis berkas")
     return parser
 
@@ -379,6 +420,10 @@ def main(argv: list[str] | None = None) -> int:
     taksonomi = muat_taksonomi(Path(args.taksonomi))
     awal, akhir = rentang_bulan(args.periode)
     sekarang = datetime.now(WIB)
+    pilihan: dict[str, str] = {}
+    if args.pilihan:
+        muatan_pilihan = json.loads(Path(args.pilihan).read_text(encoding="utf-8"))
+        pilihan = muatan_pilihan.get("pilihan", muatan_pilihan)
 
     berkas_sumber = [(Path(args.index), "folder")] + [(Path(p), "srikandi") for p in args.tambahan]
     per_asal: list[list[dict]] = []
@@ -388,7 +433,7 @@ def main(argv: list[str] | None = None) -> int:
         per_asal.append(normalkan(json.loads(path.read_text(encoding="utf-8")), asal))
 
     kejadian, dibuang = gabung(per_asal)
-    diterima, ditolak = susun(kejadian, taksonomi, awal, akhir, sekarang)
+    diterima, ditolak = susun(kejadian, taksonomi, awal, akhir, sekarang, pilihan)
 
     baris: list[list[str]] = []
     penempatan: list[dict] = []
@@ -440,6 +485,7 @@ def main(argv: list[str] | None = None) -> int:
             for alasan in sorted({d["alasan"] for d in ditolak})
         },
         "digabung": len(dibuang),
+        "pilihan_slot": pilihan,
     }
 
     if not args.dry_run:
