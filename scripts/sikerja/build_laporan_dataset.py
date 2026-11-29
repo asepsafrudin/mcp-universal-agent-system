@@ -219,7 +219,24 @@ def ekspansi_multi_hari(catatan: str, tanggal: date, maks_hari: int = 5) -> list
     return [date.fromordinal(o) for o in range(awal.toordinal(), akhir.toordinal() + 1)]
 
 
-def normalkan(muatan: dict, asal: str) -> list[dict]:
+def cocokkan_dokumentasi(item: dict, daftar: list[dict]) -> dict | None:
+    """Cocokkan kejadian dengan keputusan 'dokumentasi saja' (tidak dihadiri)."""
+
+    for aturan in daftar:
+        penanda = (aturan.get("penanda") or "").lower()
+        berkas = (aturan.get("berkas") or "").lower()
+        if not penanda and not berkas:
+            continue
+        if (penanda and penanda in item["kegiatan"].lower()) or (
+            berkas and berkas == item["file"].lower()
+        ):
+            return aturan
+    return None
+
+
+def normalkan(
+    muatan: dict, asal: str, dokumentasi_saja: list[dict] | None = None
+) -> list[dict]:
     """Ubah event index/SRIKANDI menjadi struktur internal per hari."""
 
     keluar: list[dict] = []
@@ -230,13 +247,29 @@ def normalkan(muatan: dict, asal: str) -> list[dict]:
         hari_ini = date.fromisoformat(tanggal)
         jenis = (item.get("jenis_naskah") or item.get("kategori") or "").strip()
         sumber = (item.get("sumber") or [{}])[0]
-        for hari in ekspansi_multi_hari(item.get("catatan", ""), hari_ini):
+        aturan = cocokkan_dokumentasi(
+            {
+                "kegiatan": item.get("kegiatan", ""),
+                "file": sumber.get("file", ""),
+            },
+            dokumentasi_saja or [],
+        )
+        if aturan:
+            hari_list = [date.fromisoformat(aturan["tanggal"])]
+            jenis = "surat_masuk"
+            jam_mulai = None
+            catatan = f"{item.get('catatan', '')}; DOKUMENTASI_SAJA: {aturan.get('catatan', '')}"
+        else:
+            hari_list = ekspansi_multi_hari(item.get("catatan", ""), hari_ini)
+            jam_mulai = item.get("jam_mulai")
+            catatan = item.get("catatan", "")
+        for hari in hari_list:
             keluar.append(
                 {
                     "sumber_id": item.get("id", ""),
                     "asal": asal,
                     "tanggal": hari,
-                    "jam_mulai": item.get("jam_mulai"),
+                    "jam_mulai": jam_mulai,
                     "jenis_naskah": jenis,
                     "kegiatan": normalize_whitespace(item.get("kegiatan")),
                     "nomor": normalize_whitespace(item.get("nomor_surat")),
@@ -244,7 +277,7 @@ def normalkan(muatan: dict, asal: str) -> list[dict]:
                     "file": sumber.get("file", ""),
                     "lokasi": sumber.get("lokasi", ""),
                     "confidence": sumber.get("confidence", 1.0),
-                    "catatan": item.get("catatan", ""),
+                    "catatan": catatan,
                 }
             )
     return keluar
@@ -437,16 +470,22 @@ def main(argv: list[str] | None = None) -> int:
     awal, akhir = rentang_bulan(args.periode)
     sekarang = datetime.now(WIB)
     pilihan: dict[str, str] = {}
+    dokumentasi_saja: list[dict] = []
     if args.pilihan:
         muatan_pilihan = json.loads(Path(args.pilihan).read_text(encoding="utf-8"))
         pilihan = muatan_pilihan.get("pilihan", muatan_pilihan)
+        dokumentasi_saja = muatan_pilihan.get("dokumentasi_saja", [])
 
     berkas_sumber = [(Path(args.index), "folder")] + [(Path(p), "srikandi") for p in args.tambahan]
     per_asal: list[list[dict]] = []
     for path, asal in berkas_sumber:
         if not path.is_file():
             raise SystemExit(f"berkas sumber tidak ditemukan: {path}")
-        per_asal.append(normalkan(json.loads(path.read_text(encoding="utf-8")), asal))
+        per_asal.append(
+            normalkan(
+                json.loads(path.read_text(encoding="utf-8")), asal, dokumentasi_saja
+            )
+        )
 
     kejadian, dibuang = gabung(per_asal)
     diterima, ditolak = susun(kejadian, taksonomi, awal, akhir, sekarang, pilihan)
@@ -538,8 +577,46 @@ def main(argv: list[str] | None = None) -> int:
             encoding="utf-8",
         )
         jejak_sementara.replace(jejak)
+
+        daftar_tanpa_slot = [
+            {
+                "sumber_id": d["sumber_id"],
+                "asal": d["asal"],
+                "file": d["file"],
+                "lokasi": d["lokasi"],
+                "tanggal": d["tanggal"].isoformat(),
+                "jam_dokumen": d["jam_mulai"],
+                "jenis_naskah": d["jenis_naskah"],
+                "nomor": d["nomor"],
+                "kegiatan": d["kegiatan"],
+            }
+            for d in ditolak
+            if d["alasan"] == "TANPA_SLOT"
+        ]
+        berkas_tanpa_slot = jejak.parent / "tanpa-slot.json"
+        sementara_ts = berkas_tanpa_slot.with_suffix(".json.tmp")
+        sementara_ts.write_text(
+            json.dumps(
+                {
+                    "periode": args.periode,
+                    "dibuat": sekarang.isoformat(timespec="seconds"),
+                    "keterangan": (
+                        "Kejadian yang tidak mendapat slot blok (maksimal 2 baris/hari kerja). "
+                        "Dipisahkan agar tidak hilang; bukan bagian data/november.json."
+                    ),
+                    "jumlah": len(daftar_tanpa_slot),
+                    "item": daftar_tanpa_slot,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        sementara_ts.replace(berkas_tanpa_slot)
         ringkas["keluaran"] = str(keluaran)
         ringkas["penempatan"] = str(jejak)
+        ringkas["tanpa_slot_berkas"] = str(berkas_tanpa_slot)
 
     print(json.dumps(ringkas, ensure_ascii=False, indent=2))
     return 0 if baris else 2
