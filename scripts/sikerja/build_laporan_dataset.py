@@ -179,23 +179,72 @@ def _huruf_kecil_awal(teks: str) -> str:
     return kata.lower() + (f" {sisa}" if sisa else "")
 
 
-def buat_e(nomor: int, uraian_a: str, keterangan_d: str, peran: str | None = None) -> tuple[str, str]:
+_UNIT_PENYELENGGARA = re.compile(
+    r"^(direktorat|sekretariat|biro|inspektorat|kementerian|badan|deputi|asisten)\b", re.IGNORECASE
+)
+
+
+def unit_pengirim(nilai: str) -> str:
+    """Ambil nama unit (bukan nama orang) untuk frasa 'dari …' pada kolom E."""
+
+    rapi = normalize_whitespace(nilai)
+    if not rapi:
+        return ""
+    bagian = [item.strip() for item in re.split(r"\s+-\s+", rapi) if item.strip()]
+    for calon in bagian:
+        if _UNIT_PENYELENGGARA.match(calon):
+            return calon
+    return rapi if _UNIT_PENYELENGGARA.match(rapi) else ""
+
+
+def substansi_berguna(kegiatan: str, substansi: str) -> bool:
+    """True bila substansi menambah informasi (bukan sekadar mengulang uraian acara)."""
+
+    if not substansi:
+        return False
+    kata_acara = {k for k in re.findall(r"[a-z]{4,}", kegiatan.lower())}
+    if not kata_acara:
+        return True
+    kata_substansi = {k for k in re.findall(r"[a-z]{4,}", substansi.lower())}
+    return len(kata_acara & kata_substansi) / len(kata_acara) < 0.6
+
+
+def buat_e(
+    nomor: int,
+    uraian_a: str,
+    keterangan_d: str,
+    peran: str | None = None,
+    nomor_surat: str = "",
+    penyelenggara: str = "",
+) -> tuple[str, str]:
     """Susun kolom E dari A + D, lalu uji guardrail token fakta.
 
-    ``peran`` diisi hanya bila pemilik data menetapkan perannya (mis. "panitia
-    penyusun undangan") — bukan tambahan fakta dari mesin.
+    ``peran``/``nomor_surat``/``penyelenggara`` hanya diisi dari keputusan pemilik
+    data atau isi surat (data dukung), bukan tambahan fakta dari mesin.
     """
 
     dasar = kalimat_baku(perluas_eyd(_buang_prefiks(_rapikan(keterangan_d))))
     inti = _huruf_kecil_awal(dasar.rstrip(" .;:"))
+    inti = re.sub(r"\.\s+", ", ", inti)
     e = POLA_E[nomor].format(d=inti)
     if peran:
         e = e.rstrip(".") + f" sebagai {peran}."
-    semesta = token_fakta(perluas_eyd(uraian_a)) | token_fakta(perluas_eyd(keterangan_d))
+    unit = unit_pengirim(penyelenggara)
+    if nomor_surat:
+        ekor = f" sesuai surat Nomor {nomor_surat}"
+        if unit:
+            ekor += f" dari {unit}"
+        e = e.rstrip(".") + ekor + "."
+    semesta = (
+        token_fakta(perluas_eyd(uraian_a))
+        | token_fakta(perluas_eyd(keterangan_d))
+        | token_fakta(nomor_surat)
+        | token_fakta(penyelenggara)
+    )
     sisa = token_fakta(e) - semesta
     if sisa:
         return keterangan_d, "E jatuh ke D (token baru: " + ", ".join(sorted(sisa)) + ")"
-    return e, "E dari template A+D (EYD, tanpa fakta baru)"
+    return e, "E dari template A+D + data dukung (EYD, tanpa fakta baru)"
 
 
 def _normal(teks: object) -> str:
@@ -303,6 +352,10 @@ def normalkan(
                     "lokasi": sumber.get("lokasi", ""),
                     "confidence": sumber.get("confidence", 1.0),
                     "catatan": catatan,
+                    "penyelenggara": normalize_whitespace(
+                        item.get("penyelenggara") or item.get("pengirim")
+                    ),
+                    "substansi": normalize_whitespace(item.get("substansi")),
                 }
             )
     return keluar
@@ -571,14 +624,24 @@ def main(argv: list[str] | None = None) -> int:
             nomor, teks_a, alasan = pilih_opsi(
                 item["jenis_naskah"], item["kegiatan"], taksonomi
             )
-        teks_e, catatan_e = buat_e(nomor, teks_a, item["kegiatan"], item.get("peran"))
+        keterangan = item["kegiatan"]
+        if substansi_berguna(keterangan, item.get("substansi", "")):
+            keterangan = f"{keterangan}. {item['substansi']}".strip()
+        teks_e, catatan_e = buat_e(
+            nomor,
+            teks_a,
+            keterangan,
+            item.get("peran"),
+            item.get("nomor", ""),
+            item.get("penyelenggara", ""),
+        )
         hitung_opsi[nomor] = hitung_opsi.get(nomor, 0) + 1
         baris.append(
             [
                 teks_a,
                 f"{item['tanggal'].isoformat()} {item['blok']['mulai']}:00",
                 f"{item['tanggal'].isoformat()} {item['blok']['selesai']}:00",
-                item["kegiatan"],
+                keterangan,
                 teks_e,
             ]
         )

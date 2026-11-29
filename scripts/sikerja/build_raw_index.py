@@ -120,6 +120,8 @@ class Kejadian:
     kategori: str
     nomor_surat: str
     sumber: Sumber
+    penyelenggara: str = ""
+    substansi: str = ""
     keterangan_perbaikan: str | None = None
     multi_hari: bool = False
     usulan_skp: str | None = None
@@ -560,6 +562,35 @@ def normalisasi_singkatan_bulan(teks: str) -> str:
     )
 
 
+_RE_PENYELENGGARA = re.compile(
+    r"(DIREKTORAT JENDERAL [A-Z][A-Z ]{3,60}|SEKRETARIAT JENDERAL|SEKRETARIAT DIREKTORAT JENDERAL|"
+    r"BIRO [A-Z][A-Z ]{3,40}|INSPEKTORAT JENDERAL)",
+)
+_RE_SUBSTANSI = re.compile(
+    r"(?:Dalam rangka|Sehubungan dengan|Menindaklanjuti)\b[^.]{20,220}", re.IGNORECASE
+)
+
+
+def cari_penyelenggara(teks: str) -> str:
+    """Ambil nama unit pengirim dari kop surat (mis. 'DIREKTORAT JENDERAL BINA KEUANGAN DAERAH')."""
+
+    cocok = _RE_PENYELENGGARA.search(teks[:900].upper())
+    if not cocok:
+        return ""
+    return " ".join(kata.capitalize() if kata.isupper() and len(kata) > 3 else kata
+                    for kata in cocok.group(1).split())
+
+
+def cari_substansi(teks: str) -> str:
+    """Ambil satu klausa substansi (tujuan/konteks kegiatan) apa adanya dari surat."""
+
+    for cocok in _RE_SUBSTANSI.finditer(teks):
+        klausa = normalize_whitespace(cocok.group(0)).rstrip(" ,;:")
+        if len(klausa) >= 30:
+            return klausa[:220]
+    return ""
+
+
 def _potong_label(nilai: str) -> str:
     """Buang sisa label/kalimat setelah nilai (jaring pengaman terakhir)."""
 
@@ -692,6 +723,10 @@ def kejadian_undangan(berkas: Berkas) -> Kejadian | None:
     if not kegiatan:
         catatan.append("KEGIATAN_TIDAK_TERBACA (tidak ada baris acara/hal)")
 
+    substansi = cari_substansi(rapi)
+    if substansi and kegiatan and substansi.lower()[:40] in kegiatan.lower():
+        substansi = ""
+
     return Kejadian(
         tanggal=awal,
         tanggal_akhir=akhir,
@@ -700,6 +735,8 @@ def kejadian_undangan(berkas: Berkas) -> Kejadian | None:
         kegiatan=kegiatan,
         kategori=UNDANGAN,
         nomor_surat=_nomor_dari(berkas.teks),
+        penyelenggara=cari_penyelenggara(berkas.teks),
+        substansi=substansi,
         sumber=Sumber(berkas.rel, lokasi or "teks ! awal", potongan[:240], berkas.confidence),
         multi_hari=akhir is not None,
         catatan=catatan,
@@ -1157,6 +1194,8 @@ def bangun_index(
                 "alasan_status": alasan,
                 "kategori": kejadian.kategori,
                 "nomor_surat": kejadian.nomor_surat,
+                "penyelenggara": kejadian.penyelenggara,
+                "substansi": kejadian.substansi,
             }
         )
 
