@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check contract-check docs-drift-check storage-audit dev-smoke
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check contract-check docs-drift-check storage-audit dev-smoke
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -98,8 +98,8 @@ reference-check:
 		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check storage-audit
-	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit passed."
+gate: lint test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check storage-audit sikerja-check
+	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja-check passed."
 
 # Verify AGENTS.md length, links, and skill frontmatter alignment
 agents-rules-check:
@@ -181,6 +181,14 @@ secret-scan:
 	@echo "Scanning for hardcoded credentials (fail-closed)..."
 	$(PYTHON) scripts/ops/scan_secrets.py
 	$(PYTHON) -m pytest tests/test_sikerja_credentials.py tests/test_scan_secrets.py -q
+
+# Modul laporan SIKERJA (Fase 2): tes logika inti + smoke offline entrypoint produksi.
+sikerja-check:
+	@echo "Checking SIKERJA core logic (loader/matcher/skp/state/runner)..."
+	$(PYTHON) -m pytest tests/test_sikerja_core_loader.py tests/test_sikerja_core_match_state_skp.py tests/test_sikerja_core_runner.py -q
+	$(PYTHON) workspace/sikerja_kemendagri/run_laporan.py \
+		--json workspace/sikerja_kemendagri/data/single_record.json \
+		--offline --report-dir storage/sikerja/checks
 
 # Format with black (only new code)
 format:

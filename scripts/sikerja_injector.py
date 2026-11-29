@@ -1,180 +1,26 @@
-import json
+#!/usr/bin/env python3
+"""Runner kompatibilitas: delegasi ke ``core.runner`` (Fase 2).
+
+Seluruh aturan (Strict Ingestion, Future-Date Guard, pemetaan SKP fail-closed,
+state atomik) berada di ``workspace/sikerja_kemendagri/core``. Tanpa ``--live``
+skrip ini hanya dry-run.
+"""
+
+from __future__ import annotations
+
 import os
 import sys
-import time
 
-from playwright.sync_api import sync_playwright
+PROJECT_DIR = "/home/aseps/MCP/workspace/sikerja_kemendagri"
+sys.path.insert(0, PROJECT_DIR)
 
-sys.path.insert(0, "/home/aseps/MCP/workspace/sikerja_kemendagri")
-from sikerja_credentials import (  # noqa: E402
-    SikerjaCredentialError,
-    load_sikerja_credentials,
+from core.compat import legacy_main  # noqa: E402
+
+DEFAULT_SOURCE = os.environ.get(
+    "SIKERJA_DATA_PATH",
+    f"{PROJECT_DIR}/data/september.json",
 )
 
-DATA_PATH = os.environ.get("SIKERJA_DATA_PATH", "/home/aseps/MCP/workspace/Gdrive-sync/sikerja/september.json")
-
-def load_data():
-    with open(DATA_PATH, "r") as f:
-        data = json.load(f)
-    # values is a list of lists. First row is header.
-    values = data.get("values", [])
-    if not values:
-        return []
-    
-    header = values[0]
-    records = []
-    for row in values[1:]:
-        # row: [uraian_tugas, mulai, selesai, ket, perbaikan_ket]
-        # Some rows might not have 5 elements, handle gracefully
-        uraian_tugas = row[0] if len(row) > 0 else ""
-        mulai = row[1] if len(row) > 1 else ""
-        selesai = row[2] if len(row) > 2 else ""
-        ket = row[3] if len(row) > 3 else ""
-        perbaikan_ket = row[4] if len(row) > 4 else ket
-        
-        final_ket = perbaikan_ket.strip() if perbaikan_ket.strip() else ket.strip()
-        if not uraian_tugas.strip() or not final_ket or not mulai or not selesai:
-            continue
-
-            
-        try:
-            date_part, time_mulai = mulai.split(" ")
-            _, time_selesai = selesai.split(" ")
-            
-            # Pastikan format jam 08:00 bukan 8:00
-            if time_mulai[1] == ':': time_mulai = "0" + time_mulai
-            if time_selesai[1] == ':': time_selesai = "0" + time_selesai
-            
-            # dd-mm-yyyy for Sikerja UI? Usually datepicker needs specific format.
-            # Assuming date_part is yyyy-mm-dd
-            y, m, d = date_part.split("-")
-            formatted_date = f"{d}-{m}-{y}"
-        except:
-            continue
-            
-        records.append({
-            "uraian_tugas": uraian_tugas,
-            "tanggal": formatted_date,
-            "jam_mulai": time_mulai,
-            "jam_selesai": time_selesai,
-            "keterangan": final_ket
-        })
-    return records
-
-def check_server_status(page):
-    try:
-        # Check if login or dashboard is responsive
-        response = page.request.get("https://sikerja.kemendagri.go.id/", ignore_https_errors=True)
-        if response.status != 200:
-            print(f"Warning: Server status {response.status}")
-            return False
-        return True
-    except Exception as e:
-        print(f"Error checking server status: {e}")
-        return False
-
-def run_automation():
-    records = load_data()
-    print(f"Loaded {len(records)} records for processing.")
-    
-    # Load credentials (fail-closed; tanpa default, tanpa hardcode)
-    try:
-        kredensial = load_sikerja_credentials("ASEP")
-    except SikerjaCredentialError as exc:
-        print(f"[FATAL] {exc}")
-        raise SystemExit(2) from exc
-
-    username = kredensial.username
-    password = kredensial.password
-    
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(viewport={"width": 1280, "height": 720}, ignore_https_errors=True)
-        page = context.new_page()
-        
-        # Initial check
-        if not check_server_status(page):
-            print("Server is not ready. Aborting.")
-            browser.close()
-            return
-            
-        print("Logging in...")
-        try:
-            page.goto("https://sikerja.kemendagri.go.id/admin", wait_until="domcontentloaded", timeout=60000)
-            page.fill("input[name='nip']", username)
-            page.fill("input[name='password']", password)
-            page.click("#btnlogin")
-            page.wait_for_url("**/dashboard/home1**", timeout=60000)
-            print("Login successful.")
-        except Exception as e:
-            print(f"Login failed: {e}")
-            browser.close()
-            return
-            
-        for i, record in enumerate(records):
-            print(f"\nProcessing record {i+1}/{len(records)}: {record['tanggal']} - {record['keterangan'][:30]}...")
-            
-            try:
-                # Safe Navigation Protocol
-                page.goto("https://sikerja.kemendagri.go.id/transaksi/home2/add", wait_until="domcontentloaded", timeout=120000)
-                
-                # Dynamic Dropdown Selection for Uraian Tugas
-                u_text = record["uraian_tugas"]
-                script = f"""() => {{
-                let uVal = $('#urtug option').filter(function() {{ return $(this).text().includes('{u_text}'); }}).first().val();
-                if(uVal) {{
-                    $('#urtug').val(uVal).trigger('change');
-                }} else {{
-                    // Fallback to first available task if exact text not found
-                    uVal = $('#urtug option').eq(1).val();
-                    $('#urtug').val(uVal).trigger('change');
-                }}
-                return uVal;
-                }}"""
-                selected_val = page.evaluate(script)
-                if not selected_val:
-                    print(f"(FAILED) Could not select Uraian Tugas for '{u_text}'")
-                    continue
-                    
-                # Wait for ajax overlay (assuming #loadprosess)
-                try:
-                    page.wait_for_selector("#loadprosess", state="hidden", timeout=10000)
-                except:
-                    pass # Ignore if not present or hidden fast
-                    
-                # Date and Time
-                page.evaluate(f"""() => {{
-                $('#tgl_mulai').val('{record['tanggal']}');
-                $('#tgl_selesai').val('{record['tanggal']}');
-                $('#jam_mulai').val('{record['jam_mulai']}');
-                $('#jam_selesai').val('{record['jam_selesai']}');
-                }}""")
-                
-                # Keterangan
-                # Since textarea might not trigger validation if updated via val(), let's use fill
-                page.fill("textarea[name='ket_pekerjaan']", record['keterangan'])
-                
-                # Submit
-                page.click('#btn_save')
-                
-                # Wait for success modal or reload
-                # Usually there's a SweetAlert, we can just wait a bit
-                time.sleep(4)
-                print("(SUCCESS) Data saved.")
-                
-            except Exception as e:
-                print(f"(FAILED) Error processing record {i+1}: {e}")
-                
-            # Jeda 3-5 detik sesuai kesepakatan
-            print("Waiting 4 seconds before next entry...")
-            time.sleep(4)
-            
-            if not check_server_status(page):
-                print("Server connection lost. Pausing...")
-                time.sleep(10)
-                
-        browser.close()
-        print("Automation complete.")
 
 if __name__ == "__main__":
-    run_automation()
+    raise SystemExit(legacy_main(DEFAULT_SOURCE, "scripts/sikerja_injector"))

@@ -2,6 +2,39 @@
 
 Repositori ini memuat otomatisasi (*End-to-End Pipeline*) cerdas berbasis Playwright untuk mengelola, menginput, dan memvalidasi rekaman laporan pekerjaan ke sistem Sikerja Kementerian Dalam Negeri Republik Indonesia.
 
+## Entrypoint Produksi (Fase 2 — satu sumber logika)
+
+Sejak 2026-11-29 seluruh aturan bisnis berada di paket `core/` dan hanya ada satu
+entrypoint produksi:
+
+```bash
+# 1) validasi berkas sumber saja (tanpa browser)
+/home/aseps/MCP/.venv/bin/python workspace/sikerja_kemendagri/run_laporan.py \
+    --json workspace/sikerja_kemendagri/data/november.json --offline
+
+# 2) hitung selisih terhadap portal tanpa mengirim data
+/home/aseps/MCP/.venv/bin/python workspace/sikerja_kemendagri/run_laporan.py \
+    --json workspace/sikerja_kemendagri/data/november.json --dry-run
+
+# 3) eksekusi penuh + verifikasi ulang + laporan rekonsiliasi
+/home/aseps/MCP/.venv/bin/python workspace/sikerja_kemendagri/run_laporan.py \
+    --json workspace/sikerja_kemendagri/data/november.json
+```
+
+| Modul | Tanggung jawab |
+|---|---|
+| `core/loader.py` | Strict Ingestion + Future-Date Guard (tanpa narasi dummy) |
+| `core/matcher.py` | Pencocokan tanggal + jam + kemiripan teks, konsumsi 1:1 |
+| `core/skp.py` | Pemetaan uraian tugas *fail-closed* → `SKIP_UNMAPPED` |
+| `core/state.py` | State atomik (`flock` + `os.replace`); korup = gagal keras |
+| `core/portal.py` | Satu-satunya modul yang menyentuh Playwright |
+| `core/runner.py` | Orkestrasi + laporan rekonsiliasi ke `storage/sikerja/reports/` |
+| `core/compat.py` | Pembungkus runner lama (bawaan *dry-run*) |
+
+Skrip lama (`pipeline_sikerja.py`, `sikerja_injector.py`, `validator.py`,
+`scripts/sikerja_injector.py`, `scripts/inject_oktober_sikerja.py`) kini hanya
+pembungkus: injeksi nyata mensyaratkan `--live` eksplisit.
+
 ## Arsitektur Alur Kerja (*Workflow*)
 
 ```mermaid

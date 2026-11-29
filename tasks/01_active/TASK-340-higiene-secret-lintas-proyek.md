@@ -48,6 +48,22 @@ tetapi **tidak boleh dibiarkan**:
 
 ---
 
+## 3a. Pengingat Tertunda (atas permintaan pengguna, 2026-11-29)
+
+Dua rotasi kredensial **sengaja ditunda** dan hanya dicatat sebagai pengingat.
+Tidak ada pekerjaan otomatis yang menunggu; cukup dijadwalkan manual.
+
+| # | Item | Status | Pemilik | Catatan |
+|---|------|--------|---------|---------|
+| R-1 | Rotasi password SSO SIKERJA (`SIKERJA_USER_ASEP`) | ⏸️ DITUNDA | manusia | Literal sudah dihapus dari kode & dokumentasi, tetapi nilai lama masih ada di riwayat Git `757e2b4`. Wajib rotasi sebelum dianggap tuntas. |
+| R-2 | Rotasi token Cloudflare tunnel (`TUNNEL_TOKEN`) | ⏸️ DITUNDA | manusia | Token JWT tertanam di `workspace/korespondensi-server/start_puu_tunnel.sh:14`. Rotasi di dashboard Cloudflare, lalu pindahkan ke `config/env/.env.cloud`. |
+
+**Cara mengaktifkan kembali:** buka kembali task ini, kerjakan R-1/R-2, lalu hapus
+entri terkait dari `config/secret-scan-baseline.json` dan jalankan
+`make secret-scan --no-baseline` (harus 0 temuan).
+
+---
+
 ## 4. Catatan
 
 Riwayat Git masih memuat kredensial SIKERJA pada commit `757e2b4`. Penulisan
