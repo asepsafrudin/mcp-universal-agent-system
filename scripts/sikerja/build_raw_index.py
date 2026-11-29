@@ -257,13 +257,18 @@ def baca_pdf(berkas: Path) -> tuple[str, str]:
 
 
 def ocr_gambar(berkas: Path, bahasa: str = "ind") -> tuple[str, float]:
-    """OCR satu gambar; kembalikan teks + rata-rata keyakinan kata (0..1)."""
+    """OCR satu gambar; kembalikan teks + rata-rata keyakinan kata (0..1).
+
+    Citra dinormalkan lebih dulu (grayscale + autocontrast) karena pindaian
+    naskah dinas sering memiliki latar tidak rata.
+    """
 
     import pytesseract
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     with Image.open(str(berkas)) as gambar:
-        data = pytesseract.image_to_data(gambar, lang=bahasa, output_type=pytesseract.Output.DICT)
+        siap = ImageOps.autocontrast(gambar.convert("L"))
+        data = pytesseract.image_to_data(siap, lang=bahasa, output_type=pytesseract.Output.DICT)
 
     baris: dict[tuple[int, int, int], list[str]] = {}
     keyakinan: list[float] = []
@@ -286,8 +291,42 @@ def ocr_gambar(berkas: Path, bahasa: str = "ind") -> tuple[str, float]:
     return teks, round(min(rata, 1.0), 3)
 
 
-def ocr_pdf(berkas: Path, maks_halaman: int = 2, dpi: int = 200) -> tuple[str, float]:
-    """Rasterisasi halaman awal PDF lalu OCR; dibatasi ``maks_halaman``."""
+_RE_KATA_KUNCI_NASKAH = re.compile(
+    r"\b(rapat|undangan|penyusunan|pembahasan|penyampaian|evaluasi|koordinasi|laporan|"
+    r"fasilitasi|harmonisasi|permohonan|asistensi|sosialisasi|workshop|seminar|rembuk|"
+    r"penjaringan|net/konsep|pengelolaan|rancangan|peraturan|kebijakan)\b",
+    re.IGNORECASE,
+)
+
+
+def terbaca_sebagai_naskah(nilai: str, minimal_kata: int = 3) -> bool:
+    """Gerbang keterbacaan: tolak teks OCR yang tidak berbentuk kalimat naskah.
+
+    Halaman stempel/disposisi yang dipindai sering menghasilkan rangkaian huruf
+    acak; teks seperti itu tidak boleh menjadi uraian kegiatan.
+    """
+
+    rapi = normalize_whitespace(nilai)
+    kata = [k for k in rapi.split() if len(k) >= 4]
+    if len(kata) < minimal_kata:
+        return False
+    return bool(_RE_KATA_KUNCI_NASKAH.search(rapi))
+
+
+def _skor_halaman(teks: str) -> int:
+    """Kepadatan label naskah pada satu halaman OCR (untuk memilih halaman terbaik)."""
+
+    label = len(re.findall(r"(?:hari|tanggal|waktu|pukul|acara|hal|tempat)\s*[.:]", teks, re.I))
+    rangka = len(re.findall(r"dalam rangka", teks, re.I))
+    return label + 2 * rangka
+
+
+def ocr_pdf(berkas: Path, maks_halaman: int = 3, dpi: int = 300) -> tuple[str, float]:
+    """Rasterisasi halaman awal PDF lalu OCR; dibatasi ``maks_halaman``.
+
+    DPI 300 dipilih karena pindaian 200 DPI kehilangan baris ``hari/tanggal``
+    pada naskah dinas (terbukti pada 1034-UND-PUU-2026.pdf).
+    """
 
     import fitz
 
@@ -305,6 +344,9 @@ def ocr_pdf(berkas: Path, maks_halaman: int = 2, dpi: int = 200) -> tuple[str, f
                 nilai.append(konf)
     if not nilai:
         return "", 0.0
+    # Halaman dengan label naskah terbanyak ditaruh paling depan agar parser
+    # membaca suratnya, bukan halaman stempel/disposisi.
+    potongan.sort(key=_skor_halaman, reverse=True)
     return "\n".join(potongan), round(sum(nilai) / len(nilai), 3)
 
 
@@ -643,7 +685,11 @@ def kejadian_undangan(berkas: Berkas) -> Kejadian | None:
     konflik = konflik_hari(rapi, awal)
     if konflik:
         catatan.append(konflik)
-    if not isi_acara:
+    kegiatan = kegiatan_undangan(berkas.teks, isi_acara)
+    if kegiatan and not terbaca_sebagai_naskah(kegiatan):
+        catatan.append("KEGIATAN_TIDAK_TERBACA (teks OCR tidak berbentuk naskah)")
+        kegiatan = ""
+    if not kegiatan:
         catatan.append("KEGIATAN_TIDAK_TERBACA (tidak ada baris acara/hal)")
 
     return Kejadian(
@@ -651,7 +697,7 @@ def kejadian_undangan(berkas: Berkas) -> Kejadian | None:
         tanggal_akhir=akhir,
         jam_mulai=mulai,
         jam_selesai=selesai,
-        kegiatan=kegiatan_undangan(berkas.teks, isi_acara),
+        kegiatan=kegiatan,
         kategori=UNDANGAN,
         nomor_surat=_nomor_dari(berkas.teks),
         sumber=Sumber(berkas.rel, lokasi or "teks ! awal", potongan[:240], berkas.confidence),
@@ -727,7 +773,7 @@ def kejadian_surat(berkas: Berkas) -> Kejadian | None:
 
     cocok_hal = _RE_LABEL_HAL.search(rapi)
     kegiatan = _potong_label(cocok_hal.group(1)) if cocok_hal else ""
-    if not layak_kegiatan(kegiatan, minimal=12):
+    if not layak_kegiatan(kegiatan, minimal=12) or not terbaca_sebagai_naskah(kegiatan):
         kegiatan = ""
     catatan = ["tanggal = tanggal surat; jam pelaksanaan tidak tercantum"]
     if not kegiatan:
@@ -785,6 +831,11 @@ _KOP_PENANDA = (
     "nomor :",
     "sifat :",
     "lampiran :",
+    "pimpinan rapat",
+    "meeting id",
+    "kode sandi",
+    "no. surat",
+    "passcode",
 )
 _KOP_PREFIKS = ("KEMENTERIAN ", "REPUBLIK INDONESIA", "DIREKTORAT JENDERAL", "SEKRETARIAT JENDERAL")
 
@@ -1129,7 +1180,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--periode", default="November 2026", help="Periode target, mis. 'November 2026'")
     parser.add_argument("--keluaran", default="", help="Path index.json (bawaan: storage/sikerja/source/<slug>-raw/)")
     parser.add_argument("--tanpa-ocr", action="store_true", help="Jangan panggil OCR (hanya teks native)")
-    parser.add_argument("--maks-halaman-ocr", type=int, default=2, help="Batas halaman PDF yang di-OCR")
+    parser.add_argument(
+        "--maks-halaman-ocr", type=int, default=3, help="Batas halaman PDF yang di-OCR (bawaan 3)"
+    )
     parser.add_argument("--skp-min-score", type=float, default=DEFAULT_MIN_SCORE, help="Ambang SKP (0-1)")
     parser.add_argument("--peta-skp", default="", help="JSON {'kategori': 'teks opsi kanonik'} yang sudah disetujui")
     return parser

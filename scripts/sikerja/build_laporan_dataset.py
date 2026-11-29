@@ -200,8 +200,12 @@ def _slug(teks: str, lebar: int = 45) -> str:
     return re.sub(r"[^a-z0-9]+", "-", _normal(teks))[:lebar].strip("-")
 
 
-def ekspansi_multi_hari(catatan: str, tanggal: date) -> list[date]:
-    """Ambil rentang MULTI_HARI dari catatan index; default satu hari."""
+def ekspansi_multi_hari(catatan: str, tanggal: date, maks_hari: int = 5) -> list[date]:
+    """Ambil rentang MULTI_HARI dari catatan index; default satu hari.
+
+    Rentang lebih dari ``maks_hari`` dianggap salah baca (mis. pindaian yang
+    memuat beberapa tanggal acara sekaligus) sehingga hanya hari pertama dipakai.
+    """
 
     cocok = re.search(
         r"MULTI_HARI\s+(\d{4}-\d{2}-\d{2})\s+s\.d\.\s+(\d{4}-\d{2}-\d{2})", catatan or ""
@@ -210,7 +214,7 @@ def ekspansi_multi_hari(catatan: str, tanggal: date) -> list[date]:
         return [tanggal]
     awal = date.fromisoformat(cocok.group(1))
     akhir = date.fromisoformat(cocok.group(2))
-    if akhir < awal:
+    if akhir < awal or (akhir - awal).days + 1 > maks_hari:
         return [tanggal]
     return [date.fromordinal(o) for o in range(awal.toordinal(), akhir.toordinal() + 1)]
 
@@ -312,6 +316,18 @@ def blok_untuk(jam: str | None, blok_kerja: list[dict]) -> dict | None:
     return blok_kerja[0] if jam < "12:00" else blok_kerja[1]
 
 
+def _dipilih(item: dict, penanda: str) -> bool:
+    """Cocokkan keputusan manusia dengan kejadian: id ATAU potongan uraian.
+
+    ID kejadian (``EV-xxxx``) dapat bergeser ketika index dibangun ulang, sehingga
+    penanda berbasis uraian lebih tahan lama.
+    """
+
+    if not penanda:
+        return False
+    return item["sumber_id"] == penanda or penanda.lower() in item["kegiatan"].lower()
+
+
 def susun(
     kejadian: list[dict],
     taksonomi: dict,
@@ -322,8 +338,8 @@ def susun(
 ):
     """Tempatkan kejadian ke slot blok kerja (maks 2/hari) dan siapkan baris.
 
-    ``pilihan`` memuat keputusan manusia: ``{"2026-11-19": "EV-0009"}`` —
-    kejadian tersebut didahulukan saat memperebutkan blok yang sama.
+    ``pilihan`` memuat keputusan manusia: ``{"2026-11-19": "Harmonisasi Kemenkum"}`` —
+    kejadian yang cocok (id atau potongan uraian) didahulukan pada blok yang sama.
     """
 
     pilihan = pilihan or {}
@@ -357,7 +373,7 @@ def susun(
         pelaksanaan = sorted(
             (e for e in isi if e["jam_mulai"]),
             key=lambda e: (
-                0 if e["sumber_id"] == dipilih else 1,
+                0 if _dipilih(e, dipilih) else 1,
                 e["jam_mulai"],
                 e["nomor"],
                 e["sumber_id"],
@@ -365,7 +381,7 @@ def susun(
         )
         dokumentasi = sorted(
             (e for e in isi if not e["jam_mulai"]),
-            key=lambda e: (0 if e["sumber_id"] == dipilih else 1, e["nomor"], e["sumber_id"]),
+            key=lambda e: (0 if _dipilih(e, dipilih) else 1, e["nomor"], e["sumber_id"]),
         )
         slot: dict[str, dict] = {}
         for item in pelaksanaan + dokumentasi:
