@@ -22,20 +22,56 @@ Ekosistem MCP Unified menjalankan berbagai tugas berkala (seperti sinkronisasi d
 
 Tugas terjadwal terdaftar resmi saat ini dapat dilihat pada file [`config/cron-registry.json`](../../config/cron-registry.json). Berikut adalah ringkasan pembagian waktu eksekusi:
 
-| Waktu Eksekusi | Jadwal (Cron) | Layanan / Script | Tujuan & Output |
+| Waktu (WIB) | Jadwal (Cron) | Script | Log |
 | :--- | :--- | :--- | :--- |
-| **Setiap Jam (:00)** | `0 * * * *` | `indexer.py --sync` | Sinkronisasi metadata dokumen |
-| **Setiap Jam (:00)** | `0 * * * *` | `process_arsip_to_vision.py` | Ingest arsip & OCR (max 35) |
-| **Setiap Jam (:30)** | `30 * * * *` | `generate_arsip_vectors.py` | Update indeks vektor pgvector |
-| **Harian (00:00)** | `0 0 * * *` | `rotate_logs.sh` | Rotasi log server |
-| **Harian (00:00)** | `0 0 * * *` | `abstract_ltm_to_knowledge.py` | Pemadatan memori LTM ke RAG |
-| **Harian (02:00)** | `0 2 * * *` | `backup_to_supabase_storage.py` | Backup data harian ke cloud |
-| **Harian (02:00)** | `0 2 * * *` | `cron_daily_docs_ingest.sh` | Ingest regulasi baru |
-| **Harian (03:00)** | `0 3 * * *` | `abstraction_layer2_v1.py` | Distilasi knowledge RAG |
-| **Harian (09:00)** | `0 9 * * *` | `check_baileys_islatest.sh` | Cek update library WhatsApp |
-| **Semi-Harian** | `15 8,13 * * *` | `finalize_to_unified_db.py` | Sinkronisasi vault (08:15 & 13:15) |
-| **Malam (Hari Kerja)** | `0 21 * * 1-5` | `scanner_pipeline.py` (Gdrive) | Ingest pindaian scanner |
-| **Mingguan (Jumat)** | `0 21 * * 5` | `serena-mcp-server` | Pemeliharaan server Serena |
+| Setiap 5 menit | `*/5 * * * *` | `scripts/ops/mcp_tier1_monitor.sh` (health + watchdog) | `logs/mcp_tier1_monitor.log` |
+| Harian 01:30 | `30 1 * * *` | `scripts/maintenance/sqlite_snapshot.py --all --keep 14` | `logs/sqlite_snapshot.log` |
+| Harian 06:00 & 12:00 | `0 6,12 * * *` | `scripts/cron/scrape_srikandi.py --profile default --module surat_masuk --pages 2 --download --sync-db` | `logs/cron_srikandi_sync.log` |
+| Harian 07:30 | `30 7 * * *` | `workspace/ghs-keuangan/scripts/cron_ucapan_ulang_tahun.py` (HasanahBot, dedup tahunan) | `logs/cron_ucapan_ulang_tahun.log` |
+| Harian 08:15 & 13:15 | `15 8,13 * * *` | `workspace/korespondensi-server/src/scripts/finalize_to_unified_db.py` | `workspace/korespondensi-server/logs/vault_sync.log` |
+| Harian 23:30 | `30 23 * * *` | `scripts/ops/verify_wa_notification_policy.py` (verifikasi anti-bloat) | `logs/verify_wa_notification.log` |
+| Tiap 5 hari 21:00 | `0 21 */5 * *` | `scripts/cron/cron_monitor_peraturan_bpk.py` | `logs/cron_monitor_peraturan_bpk.log` |
+| Tiap 5 hari 21:00 | `0 21 */5 * *` | `scripts/cron/cron_monitor_peraturan_goid.py` | `logs/cron_monitor_peraturan_goid.log` |
+| Jumat 09:00 | `0 9 * * 5` | `workspace/ghs-keuangan/scripts/cron_polling_mingguan.py` (HasanahBot) | `logs/cron_polling_mingguan.log` |
+| Sabtu 17:00 | `0 17 * * 6` | `workspace/ghs-keuangan/scripts/cron_pengingat_ronda.py` (HasanahBot) | `logs/cron_pengingat_ronda.log` |
+| Tiap 2 bulan (tgl 1, bulan ganjil) 05:00 | `0 5 1 1,3,5,7,9,11 *` | `scripts/ops/storage_maintenance_bimonthly.py --apply` | `logs/storage_maintenance.log` |
+
+Total: **11 job**, `python3 scripts/cron_registry_audit.py` → **100 % patuh** (tidak ada job aktif tanpa entri registry).
+
+### 2.1 Kebijakan notifikasi WhatsApp (anti-bloat) & verifikasi harian
+
+Siklus `cron_monitor_peraturan_bpk`/`goid` **tidak boleh** mengirim satu pesan per naskah.
+Kebijakan yang ditegakkan:
+
+| Aspek | Aturan | Override |
+| :--- | :--- | :--- |
+| Alert per-regulasi | **NONAKTIF** default (dulu ±99 pesan/siklus) | `CRON_WA_DETAIL_ALERTS=1` |
+| Notifikasi START | **NONAKTIF** default | `CRON_WA_START_NOTIFY=1` |
+| Laporan penyelesaian | **Tepat satu** per siklus, dijaga `_report_fingerprint()` (idempoten) | — |
+| Jejak audit | `[Notify] Laporan penyelesaian terkirim (fingerprint …)` / `… dilewati` | — |
+
+**Verifikasi otomatis:** `scripts/ops/verify_wa_notification_policy.py` (cron `30 23 * * *`)
+membaca log aktif **dan** rotasi (`.log.N`/`.gz`) untuk tanggal berjalan, lalu menetapkan
+`PASS` / `FAIL_BLOAT` / `FAIL_MULTI_REPORT` / `WARN_NO_MARKER` / `NO_CYCLE`:
+
+```bash
+# cek manual (tanpa mengirim WhatsApp)
+/home/aseps/MCP/.venv/bin/python scripts/ops/verify_wa_notification_policy.py --date 2026-12-01 --no-notify
+# bukti: storage/reports/wa-notification-verify-<tanggal>.{md,json}
+```
+
+Exit code `1` bila terdeteksi regresi (bloat atau laporan ganda), sehingga kegagalan
+tidak lolos diam-diam. Ringkasan WhatsApp dikirim **satu kali** per (tanggal, hasil).
+
+### 2.2 Perawatan storage & plafon log
+
+| Mekanisme | Aturan | Bukti/Referensi |
+| :--- | :--- | :--- |
+| `storage_maintenance_bimonthly.py` | prune backup **>60 hari** via `prune_storage_backups.py` (fail-closed: abort bila daftar rujukan kosong; dry-run default; `--keep-newest-per-family 1`), hapus installer usang >30 hari, tulis laporan + 1 notifikasi | `logs/storage_maintenance.log`, `storage/reports/storage-maintenance-*.md` |
+| `prune_storage_backups.py` | wajib `--apply` untuk menghapus, manifest ditulis lebih dulu, exit `2` bila rujukan < `--min-refs` | `storage/reports/prune-backups-*.txt` |
+| Plafon journald | `SystemMaxUse=1G`, `SystemMaxFileSize=100M`, `SystemMaxFiles=20` (drop-in `/etc/systemd/journald.conf.d/50-mcp-cap.conf`) | `config/journald-mcp.conf`; cek: `bash scripts/ops/apply_journald_cap.sh --check` |
+| Log berkas | `logrotate` (`/etc/logrotate.d/mcp-logs`, weekly/rotate 4/maxsize 50M) | — |
+
 
 ---
 
@@ -70,4 +106,4 @@ Setiap kali AI Agent atau developer ingin menambahkan cron job baru, **WAJIB** m
 
 ---
 
-*Last Updated: 2026-08-07*
+*Last Updated: 2026-11-29 (sinkron dengan `config/cron-registry.json` 11 job; kebijakan notifikasi WA anti-bloat + verifikasi harian; perawatan storage 2-bulanan)*

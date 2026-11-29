@@ -41,7 +41,7 @@ Perintah: `python3 scripts/ops/audit_data_ownership.py` (26 November 2026).
 | `DEFAULT_PATH_OUTSIDE_STORAGE` | sama (3 SQLite) | default kode menunjuk `data/` bukan `storage/` |
 | `NO_BACKUP_COVERAGE` | `memory_sqlite_legacy`, `knowledge_sqlite_default`, `skills_registry`, `office_register_pg`, `ula_discovery`, `srikandi_korespondensi` | belum ada cakupan backup/restore tertulis |
 | `FORBIDDEN_NAMESPACE` | `memory_v2` | namespace `default` masih berisi **7 baris** |
-| `BACKUP_JOB_FAILING` | `mcp-db-backup.timer` | unit berjalan tiap 02:00 tetapi gagal: `GDRIVE_FOLDER_ID` tidak tersedia |
+| `BACKUP_JOB_FAILING` | `mcp-db-backup.timer` | **SELESAI 29 Nov 2026.** Sebab terakhir: RLS di-*force* + `permission denied for schema whatsapp_bot`. Dipulihkan via role khusus `mcp_backup` (LOGIN **BYPASSRLS**) + `config/env/.env.backup` + drop-in `10-backup-role.conf`. Unit kini `status=0/SUCCESS`, JSON `ok=true` |
 
 **Temuan WARN utama:** 46 namespace legacy pada `memory_v2` (di luar konvensi `puu:*`/`shared_*`), peran ganda `memory-sqlite` (2 storage), `knowledge-index` (2 storage), `document-index` (2 storage), storage legacy tanpa pemilik skema (`graph_memory`), dan DSN PostgreSQL yang tidak tersedia di lingkungan audit.
 
@@ -291,8 +291,10 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'memories';
 
 | Mekanisme | Cakupan | Jadwal | Status bukti |
 |---|---|---|---|
-| `mcp-db-backup.timer` → `backup_mcp_knowledge.py` | `pg_dump` **dua target**: `mcp_knowledge` (`:5433`, host) dan `mcp` (`:5432`, `docker exec mcp-postgres`), simpan lokal `storage/backups/postgres/<target>/` (retensi `--keep`, default 30) lalu unggah **remote via `rclone`** ke `gdrive:MCP-Backups/postgres` | Harian 02:00 | Lokal **berhasil**; unggah **berhasil** (`ok=true`, 51.730.143 B + 13.383.844 B terverifikasi di remote) |
-| `sqlite_snapshot.py` via **cron `30 1 * * *`** | Semua storage SQLite runtime (7 storage, terverifikasi `integrity: ok`), retensi 14 snapshot/target, log `logs/sqlite_snapshot.log` | Harian 01:30 (sebelum `mcp-db-backup` 02:00) | **Berhasil**; terdaftar di `config/cron-registry.json` (9 job, 100% patuh) |
+| `mcp-db-backup.timer` → `backup_mcp_knowledge.py` | `pg_dump` **dua target**: `mcp_knowledge` (`:5433`, host) dan `mcp` (`:5432`, `docker exec mcp-postgres`), simpan lokal `storage/backups/postgres/<target>/` (retensi `--keep`, default 30) lalu unggah **remote via `rclone`** ke `gdrive:MCP-Backups/postgres` | Harian 02:00 | Lokal **berhasil**; unggah **berhasil** (`ok=true`; verifikasi 29 Nov 2026: 53.106.996 B + 13.383.843 B). **Dump memakai role khusus `mcp_backup` (LOGIN BYPASSRLS) via `config/env/.env.backup`** karena RLS `FORCE` memblokir `mcp_user`; role aplikasi `mcp_user` tetap `bypassrls=false` |
+| `sqlite_snapshot.py` via **cron `30 1 * * *`** | Semua storage SQLite runtime (7 storage, terverifikasi `integrity: ok`), retensi 14 snapshot/target, log `logs/sqlite_snapshot.log` | Harian 01:30 (sebelum `mcp-db-backup` 02:00) | **Berhasil**; terdaftar di `config/cron-registry.json` (**11 job**, 100% patuh) |
+| `storage_maintenance_bimonthly.py` via **cron `0 5 1 1,3,5,7,9,11 *`** | prune backup >60 hari (fail-closed, `--keep-newest-per-family 1`) + hapus installer usang >30 hari; laporan + **satu** notifikasi | Tiap 2 bulan (tgl 1, bulan ganjil) 05:00 | Laporan `storage/reports/storage-maintenance-<ts>.md`, log `logs/storage_maintenance.log` |
+| `verify_wa_notification_policy.py` via **cron `30 23 * * *`** | Verifikasi kebijakan notifikasi WA: **0** alert per-regulasi + **tepat 1** laporan penyelesaian per job | Harian 23:30 (keluar cepat bila tidak ada siklus) | `storage/reports/wa-notification-verify-<tanggal>.{md,json}`; exit `1` bila terdeteksi regresi |
 | Uji restore PostgreSQL `:5432` | `--verify-restore` ke `mcp_restore_test` (24 tabel) lalu DB uji dihapus | On-demand | **Berhasil** 26 Nov 01:54 WIB |
 | Uji restore PostgreSQL `:5433` | `--inspect` integritas dump (96 tabel, penanda lengkap); restore penuh **terblokir** hak `CREATEDB` | On-demand | Integritas **OK**, restore penuh **menunggu hak** |
 

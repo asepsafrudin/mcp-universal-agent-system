@@ -42,7 +42,8 @@ Konsolidasi ini menghasilkan **struktur hierarkis per domain** yang dapat di-loa
 │       ├── .env.cloud                # Cloudflare, Supabase
 │       ├── .env.messaging            # Telegram, WhatsApp (WAHA)
 │       ├── .env.integrations         # Canva, Unsplash, Noun Project, Pexels, SIKERJA
-│       └── .env.openhands            # OpenHands native SDK
+│       ├── .env.openhands            # OpenHands native SDK
+│       ├── .env.backup               # [KREDENSIAL BACKUP] role `mcp_backup` (BYPASSRLS) untuk mcp-db-backup — mode 600, gitignored
 │
 ├── scripts/
 │   └── load_env.py                   # [BARU] Loader hierarkis otomatis
@@ -72,6 +73,18 @@ Konsolidasi ini menghasilkan **struktur hierarkis per domain** yang dapat di-loa
   - Security: `MCP_JWT_SECRET`, `MCP_WEBHOOK_SECRET`
   - Self-healing: `MCP_SELF_HEALING_ENABLED`, `MCP_SELF_HEALING_DAILY_TIME`
   - Path: `PYTHONPATH`
+
+### 3.1b `.env.backup` — Kredensial Backup (khusus `mcp-db-backup`)
+- **Loaded by**: unit `mcp-db-backup.service` melalui drop-in
+  `/etc/systemd/system/mcp-db-backup.service.d/10-backup-role.conf`.
+- **Isi utama**: `BACKUP_PG_KNOWLEDGE_USER=mcp_backup` dan
+  `BACKUP_PG_KNOWLEDGE_PASSWORD` — role khusus `LOGIN BYPASSRLS` yang dibuat oleh
+  [`scripts/ops/apply_backup_rls_fix.sh`](../../scripts/ops/apply_backup_rls_fix.sh).
+- **Alasan**: RLS `FORCE` (TASK-334/336) membuat `mcp_user` tidak bisa `pg_dump`.
+  `BYPASSRLS` **hanya** diberikan ke `mcp_backup`; `mcp_user` tetap `bypassrls=false`
+  agar RLS aplikasi utuh.
+- **Aturan**: mode `600`, milik `aseps`, **gitignored** (`.gitignore` → `*.env.backup*`).
+  Jangan pernah menaruh kredensial ini di file env lain atau di repo.
 
 ### 3.2 `.env.ai` — AI / LLM Providers
 - **Loaded by**: AI agents, OCR pipeline, vision tools.
