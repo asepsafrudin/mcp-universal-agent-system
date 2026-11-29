@@ -26,7 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from core.matcher import DEFAULT_THRESHOLD  # noqa: E402
 from core.runner import (  # noqa: E402
     DEFAULT_PAUSE_SECONDS,
+    DEFAULT_QUARANTINE_DIR,
     DEFAULT_REPORT_DIR,
+    DEFAULT_SETTLE_SECONDS,
     DEFAULT_STATE_PATH,
     RUN_ABORTED,
     RUN_NO_DATA,
@@ -53,6 +55,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--skp-min-score", type=float, default=DEFAULT_MIN_SCORE, help="Ambang pemetaan uraian tugas (0-1)"
     )
     parser.add_argument("--pause", type=float, default=DEFAULT_PAUSE_SECONDS, help="Jeda antar entri (detik)")
+    parser.add_argument(
+        "--settle",
+        type=float,
+        default=DEFAULT_SETTLE_SECONDS,
+        help="Jeda sebelum sapuan verifikasi (detik)",
+    )
+    parser.add_argument(
+        "--retry-unverified",
+        type=int,
+        default=0,
+        help="Ronde retry untuk record yang belum terbukti (bawaan 0 = tanpa retry)",
+    )
+    parser.add_argument(
+        "--quarantine-dir", default=str(DEFAULT_QUARANTINE_DIR), help="Direktori karantina record tak terbukti"
+    )
     parser.add_argument("--state", default=str(DEFAULT_STATE_PATH), help="Path berkas state idempotensi")
     parser.add_argument("--report-dir", default=str(DEFAULT_REPORT_DIR), help="Direktori laporan rekonsiliasi")
     return parser
@@ -71,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
         state_path=args.state,
         report_dir=args.report_dir,
         pause_seconds=args.pause,
+        settle_seconds=args.settle,
+        retry_unverified=args.retry_unverified,
+        quarantine_dir=args.quarantine_dir,
     )
 
     print(f"Status      : {report.status}")

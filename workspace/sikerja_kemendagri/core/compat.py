@@ -13,7 +13,15 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from core.runner import RUN_ABORTED, RUN_NO_DATA, RUN_OK, RUN_PARTIAL, run
+from core.runner import (
+    DEFAULT_QUARANTINE_DIR,
+    DEFAULT_SETTLE_SECONDS,
+    RUN_ABORTED,
+    RUN_NO_DATA,
+    RUN_OK,
+    RUN_PARTIAL,
+    run,
+)
 
 _DEPRECATION = "modul ini sudah dipensiunkan; gunakan run_laporan.py (Fase 2)"
 
@@ -32,6 +40,18 @@ def legacy_main(default_source: str, script_name: str, argv: list[str] | None = 
     parser.add_argument("--headed", action="store_true", help="Tampilkan browser")
     parser.add_argument("--threshold", type=float, default=None, help="Ambang pencocokan keterangan")
     parser.add_argument("--skp-min-score", type=float, default=None, help="Ambang pemetaan uraian tugas")
+    parser.add_argument(
+        "--settle", type=float, default=DEFAULT_SETTLE_SECONDS, help="Jeda sebelum verifikasi (detik)"
+    )
+    parser.add_argument(
+        "--retry-unverified",
+        type=int,
+        default=0,
+        help="Ronde retry untuk record belum terbukti (bawaan 0)",
+    )
+    parser.add_argument(
+        "--quarantine-dir", default=str(DEFAULT_QUARANTINE_DIR), help="Direktori karantina"
+    )
     parser.add_argument("--state", default=None, help="Path berkas state idempotensi")
     parser.add_argument("--report-dir", default=None, help="Direktori laporan rekonsiliasi")
     args = parser.parse_args(argv)
@@ -46,6 +66,9 @@ def legacy_main(default_source: str, script_name: str, argv: list[str] | None = 
         "dry_run": not args.live,
         "offline": args.offline,
         "headless": not args.headed,
+        "settle_seconds": args.settle,
+        "retry_unverified": args.retry_unverified,
+        "quarantine_dir": args.quarantine_dir,
     }
     if args.threshold is not None:
         kwargs["threshold"] = args.threshold

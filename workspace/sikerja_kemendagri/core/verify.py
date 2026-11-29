@@ -15,7 +15,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from core.matcher import RemoteRecord, find_duplicate_slots, remote_slot
+from core.matcher import (
+    DEFAULT_THRESHOLD,
+    RemoteRecord,
+    find_duplicate_slots,
+    match_score,
+    remote_slot,
+)
+from core.loader import Record
 from core.state import is_legacy_hash, is_managed_hash
 
 
@@ -100,4 +107,65 @@ def verify_state(entries: dict, remote: list[RemoteRecord]) -> StateVerification
             result.untracked_remote.extend(items)
 
     result.duplicates = find_duplicate_slots(remote)
+    return result
+
+@dataclass
+class InjectionVerification:
+    """Hasil pembuktian upaya injeksi terhadap sapuan portal."""
+
+    verified: list[tuple[Record, str, RemoteRecord]] = field(default_factory=list)
+    unverified: list[Record] = field(default_factory=list)
+    remote_total: int = 0
+    per_tab: dict[str, int] = field(default_factory=dict)
+
+    def ringkas(self) -> dict:
+        methods: dict[str, int] = {}
+        for _record, method, _remote in self.verified:
+            methods[method] = methods.get(method, 0) + 1
+        return {
+            "remote_total": self.remote_total,
+            "verified": len(self.verified),
+            "unverified": len(self.unverified),
+            "metode": methods,
+            "per_tab": dict(self.per_tab),
+        }
+
+
+def verify_injection(
+    records: list[Record],
+    remote: list[RemoteRecord],
+    threshold: float = DEFAULT_THRESHOLD,
+) -> InjectionVerification:
+    """Buktikan record yang baru diinjeksi benar-benar ada pada sapuan portal.
+
+    Dua tahap: (1) cocok **slot** persis — bukti terkuat; (2) kemiripan teks
+    sebagai toleransi bila portal memotong/mengubah teks. Record yang lolos
+    tahap pertama tidak dipertimbangkan lagi di tahap kedua.
+    """
+
+    result = InjectionVerification(remote_total=len(remote), per_tab=_count_tabs(remote))
+    pool = list(remote)
+    pending: list[Record] = []
+
+    for record in records:
+        found_index = next(
+            (index for index, item in enumerate(pool) if record.slot and remote_slot(item) == record.slot),
+            -1,
+        )
+        if found_index >= 0:
+            result.verified.append((record, "slot", pool.pop(found_index)))
+        else:
+            pending.append(record)
+
+    for record in pending:
+        if not pool:
+            result.unverified.append(record)
+            continue
+        best_index = max(range(len(pool)), key=lambda index: match_score(record, pool[index]))
+        best_score = match_score(record, pool[best_index])
+        if best_score >= threshold:
+            result.verified.append((record, "similarity", pool.pop(best_index)))
+        else:
+            result.unverified.append(record)
+
     return result

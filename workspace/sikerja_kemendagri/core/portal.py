@@ -7,6 +7,7 @@ mengandung apostrof/backtick tidak merusak skrip (temuan P2-9).
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -322,21 +323,84 @@ def _is_save_response(response) -> bool:
     return path.endswith("/transaksi/home2/add")
 
 
-def submit_record(page: Page, timeout_ms: int = SUBMIT_TIMEOUT_MS) -> tuple[bool, int | None]:
-    """Klik simpan dan tunggu respons POST penyimpanan.
+@dataclass(frozen=True)
+class SubmitResult:
+    """Hasil satu upaya penyimpanan (belum berarti terverifikasi)."""
 
-    Returns:
-        (True, status) bila portal membalas HTTP 200; (False, status|None) bila
-        tidak ada respons atau status bukan 200.
+    ok: bool
+    status_code: int | None
+    schema: str
+    indicator: str | None
+    detail: str = ""
+
+    @property
+    def submitted(self) -> bool:
+        return self.ok
+
+
+_FAIL_WORDS = {"error", "fail", "failure", "false", "0", "gagal"}
+_OK_WORDS = {"success", "ok", "true", "1", "berhasil"}
+
+
+def classify_save_response(status_code: int | None, body: str | None) -> SubmitResult:
+    """Nilai respons simpan secara terstruktur (murni, dapat diuji tanpa browser).
+
+    Aturan: ``ok`` hanya bila HTTP 200 **dan** tidak ada indikator kegagalan
+    eksplisit. Respons non-JSON (HTML) dianggap "diterima, belum terbukti" —
+    pembuktian tetap dilakukan lewat sapuan verifikasi.
+    """
+
+    if status_code != 200:
+        return SubmitResult(False, status_code, "none", None, f"HTTP {status_code}")
+
+    text = (body or "").strip()
+    if not text:
+        return SubmitResult(True, status_code, "empty", None, "respons kosong")
+
+    try:
+        payload = json.loads(text)
+    except (ValueError, TypeError):
+        return SubmitResult(True, status_code, "html", None, "respons non-JSON")
+
+    if not isinstance(payload, dict):
+        return SubmitResult(True, status_code, "json", None, "JSON non-objek")
+
+    for key in ("success", "ok", "status", "result"):
+        value = payload.get(key)
+        if isinstance(value, bool):
+            return SubmitResult(value, status_code, "json", "ok" if value else "fail", f"{key}={value}")
+        if isinstance(value, str):
+            lowered = value.strip().lower()
+            if lowered in _FAIL_WORDS:
+                return SubmitResult(False, status_code, "json", "fail", f"{key}={value}")
+            if lowered in _OK_WORDS:
+                return SubmitResult(True, status_code, "json", "ok", f"{key}={value}")
+
+    if payload.get("error"):
+        return SubmitResult(False, status_code, "json", "fail", "field error terisi")
+
+    return SubmitResult(True, status_code, "json", None, "JSON tanpa indikator eksplisit")
+
+
+def submit_record(page: Page, timeout_ms: int = SUBMIT_TIMEOUT_MS) -> SubmitResult:
+    """Klik simpan, tunggu respons POST, lalu klasifikasikan hasilnya.
+
+    Catatan: ``ok`` hanya berarti portal **menerima** permintaan. Status akhir
+    wajib dibuktikan dengan sapuan verifikasi (:func:`core.verify.verify_injection`).
     """
 
     try:
         with page.expect_response(_is_save_response, timeout=timeout_ms) as info:
             page.evaluate(JS_CLICK_SAVE)
-    except Exception:
-        return False, None
+    except Exception as exc:
+        return SubmitResult(False, None, "none", None, f"tidak ada respons simpan: {exc}")
+
     response = info.value
-    return response.status == 200, response.status
+    try:
+        body = response.text()
+    except Exception:
+        body = None
+    return classify_save_response(response.status, body)
 
 
 def scrape_belum_diperiksa(

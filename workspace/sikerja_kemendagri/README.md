@@ -44,6 +44,22 @@ ditolak** tetap dihitung sebagai "sudah ada". Bantuannya:
 .venv/bin/python workspace/sikerja_kemendagri/state_tool.py verify
 ```
 
+## Verifikasi Hasil (Fase 4)
+
+`INJECTED` bukan sukses — status akhir hanya ditetapkan lewat sapuan ulang:
+
+| Status | Arti |
+|---|---|
+| `VERIFIED` | Terbukti ada di portal (slot persis, atau kemiripan ≥ ambang) |
+| `UNVERIFIED` | Terkirim tetapi tidak terbukti → dikarantina + state `FAILED` |
+| `FAILED` | Ditolak portal / error UI |
+| `SKIP_UNMAPPED` | Tidak ada opsi SKP yang memenuhi ambang |
+
+```bash
+# jeda sebelum verifikasi & retry opt-in (bawaan 0 = anti-duplikat)
+run_laporan.py --json data/november.json --settle 8 --retry-unverified 1
+```
+
 Skrip lama (`pipeline_sikerja.py`, `sikerja_injector.py`, `validator.py`,
 `scripts/sikerja_injector.py`, `scripts/inject_oktober_sikerja.py`) kini hanya
 pembungkus: injeksi nyata mensyaratkan `--live` eksplisit.

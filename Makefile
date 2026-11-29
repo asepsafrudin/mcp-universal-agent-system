@@ -187,7 +187,7 @@ sikerja-check:
 	@echo "Checking SIKERJA core logic (loader/matcher/skp/state/verify/runner)..."
 	$(PYTHON) -m pytest tests/test_sikerja_core_loader.py tests/test_sikerja_core_match_state_skp.py \
 		tests/test_sikerja_core_tabs_state.py tests/test_sikerja_core_verify.py \
-		tests/test_sikerja_core_runner.py -q
+		tests/test_sikerja_core_submit_verify.py tests/test_sikerja_core_runner.py -q
 	$(PYTHON) workspace/sikerja_kemendagri/run_laporan.py \
 		--json workspace/sikerja_kemendagri/data/single_record.json \
 		--offline --report-dir storage/sikerja/checks

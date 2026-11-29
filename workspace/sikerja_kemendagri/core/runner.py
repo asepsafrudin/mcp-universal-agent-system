@@ -17,18 +17,21 @@ from playwright.sync_api import sync_playwright
 from core import portal
 from core.guard import WIB
 from core.loader import Record, SkippedRow, load_records
-from core.matcher import DEFAULT_THRESHOLD, DiffResult, diff, find_duplicate_slots
+from core.matcher import DEFAULT_THRESHOLD, diff, find_duplicate_slots
 from core.skp import DEFAULT_MIN_SCORE, SKIP_UNMAPPED, UnmappedTaskError, choose_option
 from core.state import StateCorruptError, SyncState
+from core.verify import verify_injection
 from sikerja_credentials import SikerjaCredentialError, load_sikerja_credentials
 
 DEFAULT_STATE_PATH = Path("/home/aseps/MCP/workspace/sikerja_kemendagri/sikerja_sync_state.json")
 DEFAULT_REPORT_DIR = Path("/home/aseps/MCP/storage/sikerja/reports")
+DEFAULT_QUARANTINE_DIR = Path("/home/aseps/MCP/storage/sikerja/quarantine")
 DEFAULT_PAUSE_SECONDS = 3.0
+DEFAULT_SETTLE_SECONDS = 5.0
 
-STATUS_INJECTED = "INJECTED"
-STATUS_VERIFIED = "INJECTED_VERIFIED"
-STATUS_UNVERIFIED = "INJECTED_UNVERIFIED"
+STATUS_INJECTED = "INJECTED"  # status internal: terkirim, belum terbukti
+STATUS_VERIFIED = "VERIFIED"
+STATUS_UNVERIFIED = "UNVERIFIED"
 STATUS_ALREADY = "ALREADY_PRESENT"
 STATUS_DRY_RUN = "DRY_RUN"
 STATUS_UNMAPPED = SKIP_UNMAPPED
@@ -67,6 +70,8 @@ class RunReport:
     outcomes: list[RecordOutcome] = field(default_factory=list)
     remote_after: int | None = None
     still_missing_after: int | None = None
+    verification: dict = field(default_factory=dict)
+    quarantine: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     report_paths: list[str] = field(default_factory=list)
 
@@ -124,6 +129,19 @@ def _render_markdown(report: RunReport) -> str:
             lines.append(
                 f"- slot `{dup['slot']}` ×{dup['jumlah']} ({dup['sumber']}): {dup['contoh']}"
             )
+
+    if report.verification:
+        ringkas = report.verification
+        lines += ["", "## Hasil Verifikasi", "", "| Metrik | Nilai |", "|---|---|"]
+        lines.append(f"| Rekaman portal saat verifikasi | {ringkas.get('remote_total', 0)} |")
+        lines.append(f"| Terverifikasi | {ringkas.get('verified', 0)} |")
+        lines.append(f"| Belum terverifikasi | {ringkas.get('unverified', 0)} |")
+        for method, total in sorted((ringkas.get("metode") or {}).items()):
+            lines.append(f"| Metode `{method}` | {total} |")
+
+    if report.quarantine:
+        lines += ["", "## Karantina", ""]
+        lines += [f"- `{path}`" for path in report.quarantine]
 
     counts = report.counts()
     if counts:
@@ -231,24 +249,18 @@ def _inject_one(
         portal.wait_overlay_hidden(page)
         portal.fill_record(page, record)
         portal.wait_overlay_hidden(page)
-        ok, status = portal.submit_record(page)
+        submit = portal.submit_record(page)
     except Exception as exc:
         state.mark_failure(record.hash_id, record.keterangan, STATUS_FAILED)
         return _outcome(record, STATUS_FAILED, f"error UI: {exc}", match.score)
 
-    if not ok:
-        state.mark_failure(record.hash_id, record.keterangan, f"HTTP {status}")
-        return _outcome(record, STATUS_FAILED, f"respons simpan gagal (HTTP {status})", match.score)
+    detail = f"opsi SKP: {match.text[:60]} | respons: {submit.schema} ({submit.detail})"
+    if not submit.ok:
+        state.mark_failure(record.hash_id, record.keterangan, f"submit ditolak: {submit.detail}")
+        return _outcome(record, STATUS_FAILED, f"ditolak portal: {submit.detail}", match.score)
 
-    state.mark_success(
-        record.hash_id,
-        record.keterangan,
-        slot=record.slot,
-        tanggal=record.tanggal,
-        jam_mulai=record.jam_mulai,
-        skp=match.text[:80],
-    )
-    return _outcome(record, STATUS_INJECTED, f"opsi SKP: {match.text[:70]}", match.score)
+    # Jangan tandai SUCCESS di sini: status akhir ditentukan oleh verifikasi.
+    return _outcome(record, STATUS_INJECTED, detail, match.score)
 
 def _scrape_all(page, report: RunReport) -> list:
     """Sapu semua tab status dan catat cakupan + duplikat ke laporan."""
@@ -286,6 +298,9 @@ def _execute(
     account: str,
     state_path: Path,
     pause_seconds: float,
+    settle_seconds: float,
+    retry_unverified: int,
+    quarantine_dir: Path,
 ) -> None:
     try:
         credentials = load_sikerja_credentials(account)
@@ -335,33 +350,28 @@ def _execute(
                     if index < len(initial.missing):
                         time.sleep(max(pause_seconds, 0))
 
-                remote_after = _scrape_all(page, report)
+                records_by_hash = {record.hash_id: record for record in records}
+                remote_after = _finalize_injection(
+                    page,
+                    report,
+                    outcomes,
+                    records_by_hash,
+                    state,
+                    threshold=threshold,
+                    min_score=skp_min_score,
+                    settle_seconds=settle_seconds,
+                    retry_unverified=retry_unverified,
+                    pause_seconds=pause_seconds,
+                    quarantine_dir=quarantine_dir,
+                )
                 report.remote_after = len(remote_after)
                 after = diff(records, remote_after, threshold)
                 report.still_missing_after = len(after.missing)
-                _apply_verification(after, outcomes)
         finally:
             browser.close()
 
     report.outcomes = [outcomes[record.hash_id] for record in records if record.hash_id in outcomes]
 
-
-def _apply_verification(after: DiffResult, outcomes: dict[str, RecordOutcome]) -> None:
-    """Tandai hasil injeksi berdasarkan scrape verifikasi (bukan HTTP saja)."""
-
-    for record in after.missing:
-        current = outcomes.get(record.hash_id)
-        if current is None:
-            outcomes[record.hash_id] = _outcome(
-                record, STATUS_UNVERIFIED, "tidak ditemukan pada scrape verifikasi"
-            )
-        elif current.status == STATUS_INJECTED:
-            current.status = STATUS_UNVERIFIED
-            current.detail = (current.detail + " | tidak ditemukan pada verifikasi").strip(" |")
-    for record, _remote, _score in after.matched:
-        current = outcomes.get(record.hash_id)
-        if current is not None and current.status == STATUS_INJECTED:
-            current.status = STATUS_VERIFIED
 
 def run(
     json_path: str | Path,
@@ -376,6 +386,9 @@ def run(
     report_dir: str | Path = DEFAULT_REPORT_DIR,
     now=None,
     pause_seconds: float = DEFAULT_PAUSE_SECONDS,
+    settle_seconds: float = DEFAULT_SETTLE_SECONDS,
+    retry_unverified: int = 0,
+    quarantine_dir: str | Path = DEFAULT_QUARANTINE_DIR,
 ) -> RunReport:
     """Jalankan pipeline lengkap dan hasilkan :class:`RunReport`.
 
@@ -397,6 +410,9 @@ def run(
     )
     report.notes.append(
         f"ambang pencocokan={threshold:.2f}; ambang SKP={skp_min_score:.2f}; state={state_path}"
+    )
+    report.notes.append(
+        f"verifikasi: settle={settle_seconds:.1f}s; retry_unverified={max(retry_unverified, 0)}"
     )
 
     if not loaded.records:
@@ -429,6 +445,9 @@ def run(
             account=account,
             state_path=Path(state_path),
             pause_seconds=pause_seconds,
+            settle_seconds=settle_seconds,
+            retry_unverified=max(retry_unverified, 0),
+            quarantine_dir=Path(quarantine_dir),
         )
     except _Aborted as exc:
         report.status = RUN_ABORTED
@@ -443,3 +462,110 @@ def run(
 
     write_reports(report, report_dir)
     return report
+
+def _mark_verification(verification, outcomes, state, records_by_hash) -> None:
+    """Promosikan INJECTED → VERIFIED dan catat SUCCESS setelah terbukti."""
+
+    for record, method, _remote in verification.verified:
+        outcome = outcomes.get(record.hash_id)
+        if outcome is None or outcome.status != STATUS_INJECTED:
+            continue
+        outcome.status = STATUS_VERIFIED
+        outcome.detail = (outcome.detail + f" | terverifikasi via {method}").strip(" |")
+        state.mark_success(
+            record.hash_id,
+            record.keterangan,
+            slot=record.slot,
+            tanggal=record.tanggal,
+            jam_mulai=record.jam_mulai,
+            verifikasi=method,
+        )
+
+
+def _write_quarantine(records, quarantine_dir, report) -> None:
+    """Simpan record terkirim yang tidak terbukti (bahan tindak lanjut manual)."""
+
+    if not records:
+        return
+    target = Path(quarantine_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(WIB).strftime("%Y%m%d-%H%M%S")
+    path = target / f"unverified-{stamp}.json"
+    payload = {
+        "dibuat": _timestamp(),
+        "jumlah": len(records),
+        "records": [
+            {
+                "row": record.row,
+                "hash_id": record.hash_id,
+                "slot": record.slot,
+                "tanggal": record.tanggal,
+                "jam_mulai": record.jam_mulai,
+                "jam_selesai": record.jam_selesai,
+                "uraian_tugas": record.uraian_tugas,
+                "keterangan": record.keterangan,
+            }
+            for record in records
+        ],
+    }
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    report.quarantine.append(str(path))
+    report.notes.append(f"karantina: {path} ({len(records)} record)")
+
+def _finalize_injection(
+    page,
+    report: RunReport,
+    outcomes: dict[str, RecordOutcome],
+    records_by_hash: dict[str, Record],
+    state: SyncState,
+    *,
+    threshold: float,
+    min_score: float,
+    settle_seconds: float,
+    retry_unverified: int,
+    pause_seconds: float,
+    quarantine_dir: Path | str,
+) -> list:
+    """Buktikan hasil injeksi, (opsional) retry terbatas, lalu karantina sisanya."""
+
+    attempt = 0
+    remote: list = []
+    while True:
+        pending = [item for item in outcomes.values() if item.status == STATUS_INJECTED]
+        if pending and settle_seconds > 0:
+            time.sleep(settle_seconds)
+        remote = _scrape_all(page, report)
+        verification = verify_injection(
+            [records_by_hash[item.hash_id] for item in pending], remote, threshold
+        )
+        report.verification = verification.ringkas()
+        _mark_verification(verification, outcomes, state, records_by_hash)
+
+        pending = [item for item in outcomes.values() if item.status == STATUS_INJECTED]
+        if not pending or attempt >= retry_unverified:
+            break
+        attempt += 1
+        report.notes.append(f"retry verifikasi ronde {attempt}: {len(pending)} record")
+        for item in list(pending):
+            record = records_by_hash[item.hash_id]
+            outcomes[item.hash_id] = _inject_one(page, record, state, min_score)
+            if pause_seconds > 0:
+                time.sleep(pause_seconds)
+
+    _finalize_leftover(outcomes, records_by_hash, state, quarantine_dir, report)
+    return remote
+
+
+def _finalize_leftover(outcomes, records_by_hash, state, quarantine_dir, report) -> int:
+    """Tandai sisa INJECTED sebagai UNVERIFIED + karantina (dapat diuji langsung)."""
+
+    leftover = [item for item in outcomes.values() if item.status == STATUS_INJECTED]
+    for item in leftover:
+        item.status = STATUS_UNVERIFIED
+        item.detail = (item.detail + " | tidak terbukti pada verifikasi").strip(" |")
+        state.mark_failure(
+            item.hash_id, records_by_hash[item.hash_id].keterangan, STATUS_UNVERIFIED
+        )
+    report.verification["unverified_final"] = len(leftover)
+    _write_quarantine([records_by_hash[item.hash_id] for item in leftover], quarantine_dir, report)
+    return len(leftover)
