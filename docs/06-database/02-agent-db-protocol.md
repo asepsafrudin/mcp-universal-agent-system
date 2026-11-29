@@ -31,7 +31,28 @@ Catatan runtime:
 - Knowledge config: `mcp-unified/knowledge/config.py`
 - OpenHands prompt rules: `mcp-unified/plugins/openhands/prompt_templates.py`
 
-## Catatan Operasional
+## Peran (Role) PostgreSQL — Inventaris & Aturan
+
+| Role | Kegunaan | Atribut penting | Kredensial |
+|---|---|---|---|
+| `mcp_user` | **Aplikasi** (MCP servers, korespondensi, knowledge) | `LOGIN`, **`bypassrls = false`** (tunduk RLS) | `config/env/.env.core` |
+| `satria_bot` | Pemilik skema `whatsapp_bot` (data bot WhatsApp) | `LOGIN`, bukan superuser | `config/env/.env.whatsapp-bot`, `.env.memory-bot` |
+| `mcp_backup` | **Khusus `pg_dump`** job `mcp-db-backup` | `LOGIN`, **`bypassrls = true`** | `config/env/.env.backup` (600, gitignored) |
+| `postgres` | Superuser lokal (maintenance manual) | `SUPERUSER` | tidak disimpan di repo |
+
+**Aturan keras:**
+1. **Jangan** memberi `BYPASSRLS` ke `mcp_user` — itu melumpuhkan RLS untuk seluruh aplikasi.
+2. RLS `FORCE` (TASK-334/336) membuat **pemilik tabel pun** tunduk RLS, sehingga dump
+   harus memakai role ber-`BYPASSRLS` (`mcp_backup`), bukan sekadar pemilik tabel.
+3. `pg_dump` juga memerlukan `USAGE` pada **semua** skema yang ada; skema milik role lain
+   (mis. `whatsapp_bot`) wajib diberi `GRANT USAGE/SELECT` oleh pemiliknya.
+4. Grant default sudah disiapkan (`ALTER DEFAULT PRIVILEGES`) agar tabel baru pada skema
+   yang di-grant otomatis terbaca role backup.
+5. Perbaikan/pembuatan role backup bersifat **root-only** dan idempoten:
+   `sudo bash scripts/ops/apply_backup_rls_fix.sh`
+   (membuat role, grant, menulis `.env.backup`, memasang drop-in systemd, dan memverifikasi
+   `pg_dump`). Bukti terakhir: 29 Nov 2026 — `pg_dump` 53,1 MB, unit `status=0/SUCCESS`.
+
 
 - Jangan asumsikan `localhost` di dalam sandbox adalah host machine.
 - Jika agent berada di container/sandbox terpisah, cek apakah DB bisa dijangkau dari environment itu.
