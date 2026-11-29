@@ -1,7 +1,7 @@
 # TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`
 
 **Dibuat:** 2026-11-26
-**Status:** PARTIAL 2026-11-26 — cakupan lokal `:5433` + `:5432`, unggah remote `rclone`, dan **retensi otomatis 60 hari** SELESAI & terverifikasi; sisa: hak `CREATEDB` untuk restore penuh `:5433` Sisa: observasi dua malam backup terjadwal. Kebutuhan `CREATEDB` **tidak lagi berlaku** karena verifikasi restore kini memakai klaster PG sementara (TASK-331).
+**Status:** PARTIAL 2026-11-26 — cakupan lokal `:5433` + `:5432`, unggah remote `rclone`, dan **retensi otomatis 60 hari** SELESAI & terverifikasi; sisa: hak `CREATEDB` untuk restore penuh `:5433` Sisa: observasi dua malam backup terjadwal. Kebutuhan `CREATEDB` **tidak lagi berlaku** karena verifikasi restore kini memakai klaster PG sementara (TASK-331). **Update 29 Nov 2026:** blocker baru (RLS `FORCE` + `permission denied for schema whatsapp_bot`) membuat dump `knowledge` gagal 27–29 Nov; **teratasi** via role khusus `mcp_backup` (BYPASSRLS) + `.env.backup` — lihat TASK-339; unit kini `status=0/SUCCESS`. Observasi terjadwal dilanjutkan untuk **30 Nov & 1 Des 2026 02:00**.
 **Priority:** HIGH
 **Assignee:** Cline (kode) + manusia (kredensial/hak DB)
 **Terkait:** TASK-317, `docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md` §7.1, §7.6, §9 (A1, A2)
