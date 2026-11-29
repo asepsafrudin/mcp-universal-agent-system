@@ -420,3 +420,55 @@ def scrape_belum_diperiksa(
     except Exception:
         pass
     return scrape_table(page, "table_belum_diperiksa", "Tahap Belum diperiksa", timeout_ms, max_pages)
+
+JS_DELETABLE_ROWS = """(tableId) => {
+    const rows = [];
+    $('#' + tableId + ' tbody tr').each(function () {
+        const cells = $(this).find('td');
+        if (cells.length < 5) { return; }
+        const link = $(this).find('a[onclick*="del"], button[onclick*="del"], a.btn-danger').first();
+        rows.push({
+            tabel: tableId,
+            teks: $(this).text(),
+            onclick: link.attr('onclick') || '',
+            ada_tombol: link.length > 0
+        });
+    });
+    return rows;
+}"""
+
+JS_DELETE_RECORD = """(itemId) => { window.del(itemId); return true; }"""
+
+CONFIRM_SELECTOR = ".swal2-confirm, button:has-text('Yes'), .modal button.btn-success, .confirm"
+
+
+def scrape_deletable_rows(page: Page, table_id: str, timeout_ms: int = DEFAULT_TIMEOUT_MS) -> list[dict]:
+    """Ambil baris tabel beserta tombol hapus (onclick) untuk keperluan audit."""
+
+    try:
+        page.wait_for_selector(f"#{table_id}", state="attached", timeout=timeout_ms)
+    except Exception:
+        return []
+    return page.evaluate(JS_DELETABLE_ROWS, table_id) or []
+
+
+def confirm_delete(page: Page, timeout_ms: int = 5_000) -> bool:
+    """Klik tombol konfirmasi dialog SweetAlert bila muncul."""
+
+    try:
+        page.locator(CONFIRM_SELECTOR).first.click(timeout=timeout_ms)
+        return True
+    except Exception:
+        return False
+
+
+def delete_record(page: Page, item_id: str, wait_ms: int = 2_000) -> bool:
+    """Hapus satu rekaman lewat ``window.del`` (argumen terparameter, bukan f-string)."""
+
+    if not item_id:
+        return False
+    page.evaluate(JS_DELETE_RECORD, str(item_id))
+    page.wait_for_timeout(min(wait_ms, 2_000))
+    confirm_delete(page)
+    page.wait_for_timeout(1_000)
+    return True

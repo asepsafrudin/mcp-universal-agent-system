@@ -1,106 +1,142 @@
 ---
 name: sikerja-automation
 description: Otomatisasi pengisian laporan kinerja harian SIKERJA Kemendagri via Playwright dan spreadsheet.
-version: 1.0.0
+version: 2.0.0
 ---
 # 📋 SIKERJA Kemendagri Automation & Reporting Pipeline
 
-Skill ini adalah panduan standar operasional (SOP) dan otomatisasi pengisian laporan harian pada portal **SIKERJA Kemendagri** (`https://sikerja.kemendagri.go.id/`).
+SOP otomatisasi laporan kinerja harian pada portal **SIKERJA Kemendagri**
+(`https://sikerja.kemendagri.go.id/`). Sejak 2026-11-29 seluruh logika berada di
+`workspace/sikerja_kemendagri/core/` dengan **satu entrypoint produksi**:
+`run_laporan.py`.
 
 ---
 
 ## 1. Arsitektur & Komponen
 
-1. **Sumber Data (Google Spreadsheet)**:
-   - Nama Dokumen: `"Laporan sikerja 2026"`
-   - Spreadsheet ID: `1Zqgs66mY8SR_5FYEWUcSDTB31M7P1h-eXTk-pgH42zk`
-   - Tab Tersedia: `data`, `Mei`, `Juni`, `Juli`, `Agustus`, `September`, `Oktober`, `November`, `Desember`
-   - Kredensial Akses: Service Account `sa-new-mcp-unified.json` (`new-mcp-unified@mcp-gmail-482015.iam.gserviceaccount.com`).
-2. **Sinkronisasi Tab ke JSON**:
-   - Skrip: `scripts/fetch_sikerja_sheet.py`
-   - Output File: `workspace/sikerja_kemendagri/data/{nama_bulan}.json`
+1. **Sumber data (Google Spreadsheet)**
+   - Dokumen: `"Laporan sikerja 2026"` — ID `1Zqgs66mY8SR_5FYEWUcSDTB31M7P1h-eXTk-pgH42zk`
+   - Tab: `data`, `Mei` … `Desember`
+   - Service Account: `config/credentials/google/asepsafrudin/sa-new-mcp-unified.json`
+2. **Sinkronisasi tab → JSON**: `scripts/fetch_sikerja_sheet.py <Tab>`
+   → `workspace/sikerja_kemendagri/data/<tab>.json`
+3. **Entrypoint produksi**: `workspace/sikerja_kemendagri/run_laporan.py`
+   - Mode: `--offline` (validasi data) · `--dry-run` (diff vs portal) · bawaan = eksekusi penuh
+   - `--settle`, `--retry-unverified`, `--quarantine-dir`, `--threshold`, `--skp-min-score`, `--state`
+4. **Kredensial**: `SIKERJA_USER_ASEP` / `SIKERJA_PASSWORD_ASEP` dari
+   `config/env/.env.integrations`, dibaca oleh `sikerja_credentials.py` (fail-closed,
+   tanpa nilai default). Rotasi kredensial tercatat sebagai pengingat di TASK-340 §3a.
+5. **Laporan & artefak**: `storage/sikerja/reports/`, karantina di
+   `storage/sikerja/quarantine/`, manifest pembersihan di `storage/sikerja/cleanup/`.
 
-3. **Pipeline Injeksi / Automasi UI**:
-   - Skrip: `scripts/sikerja_injector.py` (atau `workspace/sikerja_kemendagri/pipeline_sikerja.py`)
-   - Engine: Playwright (Chromium Headless) + DOM jQuery injector.
-   - Kredensial App: `SIKERJA_USER_ASEP` dan `SIKERJA_PASSWORD_ASEP` dimuat dari `config/env/.env.integrations`.
+> Skrip lama (`pipeline_sikerja.py`, `sikerja_injector.py`, `validator.py`,
+> `scripts/sikerja_injector.py`, `scripts/inject_oktober_sikerja.py`) hanyalah
+> pembungkus tipis. Injeksi nyata mensyaratkan `--live`.
 
 ---
 
 ## 2. Struktur Data Entri (5 Kolom)
 
-Setiap tab memiliki 5 kolom utama:
-| No | Nama Kolom Header | Deskripsi & Format |
+| No | Header | Deskripsi |
 |---|---|---|
-| 1 | `Uraian Tugas` | Teks butir kegiatan SKP/tupoksi yang mencocokkan `<select id="urtug">` |
-| 2 | `Tanggal, Jam Mulai` | Format: `YYYY-MM-DD HH:mm:ss` (contoh: `2026-10-01 08:00:00`) |
-| 3 | `Tanggal, Jam Selesai` | Format: `YYYY-MM-DD HH:mm:ss` (contoh: `2026-10-01 12:00:00`) |
-| 4 | `Keterangan Pekerjaan` | Narasi ringkas mentah kegiatan / nomor surat / nama acara |
-| 5 | `Perbaikan Keterangan Pekerjaan` | Narasi formal hasil kurasi PUEBI yang diinjeksikan ke `ket_pekerjaan` |
+| 1 | `Uraian Tugas` | Butir SKP/tupoksi yang harus cocok dengan `<select id="urtug">` |
+| 2 | `Tanggal, Jam Mulai` | `YYYY-MM-DD HH:mm[:ss]` |
+| 3 | `Tanggal, Jam Selesai` | `YYYY-MM-DD HH:mm[:ss]` |
+| 4 | `Keterangan Pekerjaan` | Narasi mentah kegiatan |
+| 5 | `Perbaikan Keterangan Pekerjaan` | Narasi formal (EYD) yang diinjeksikan |
 
 > [!IMPORTANT]
-> **Aturan Integritas Data & Guard Waktu (Strict Ingestion Policy)**:
-> 1. **Dilarang Mengisi Jika Sumber Data Kosong**: Jika kolom `Uraian Tugas` atau `Keterangan Pekerjaan` pada Google Sheet kosong, baris tersebut **WAJIB dilewati (SKIP)**. Tidak diperkenankan membuat narasi fallback bawaan atau placeholder sepihak tanpa data riil.
-> 2. **Aturan Waktu Masa Depan (Future Date Guard)**: Jangan mengisi kegiatan dengan waktu selesai yang belum terjadi (`record_dt > now_wib`). Hanya entri yang telah selesai dilaksanakan yang diinjeksi ke SIKERJA.
-
+> **Aturan integritas (ditegakkan `core/loader.py`)**:
+> 1. **Strict Ingestion** — baris tanpa `Uraian Tugas` / `Keterangan Pekerjaan` /
+>    jam **dilewati** (`SKIP_EMPTY_*`). Tidak ada narasi dummy.
+> 2. **Future-Date Guard** — jam selesai melewati WIB sekarang → `SKIP_FUTURE`.
+> 3. **SKP fail-closed** — uraian tanpa opsi dropdown yang cocok → `SKIP_UNMAPPED`
+>    (tidak pernah memilih opsi pertama secara diam-diam).
+> 4. **Idempotensi lintas status** — rekaman di tab Belum/Disetujui/Ditolak
+>    dihitung "sudah ada".
+> 5. **Sukses = `VERIFIED`** — dibuktikan sapuan ulang; `INJECTED` bukan sukses.
 
 ---
 
 ## 3. Langkah Operasional (SOP)
 
-### Langkah 1: Sinkronisasi Tab Bulan Berjalan dari Google Sheet
-Untuk mengunduh dan memperbarui dataset JSON dari tab yang diinginkan (misalnya Oktober):
+### Langkah 1 — Sinkronisasi tab bulan berjalan
 ```bash
-/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/fetch_sikerja_sheet.py Oktober
-```
-Data otomatis tersimpan di `/home/aseps/MCP/workspace/Gdrive-sync/sikerja/oktober.json`.
-
-### Langkah 2: Audit dan Verifikasi Data
-Periksa apakah ada baris yang kosong atau format jam/tanggal yang tidak valid:
-```bash
-/home/aseps/MCP/.venv/bin/python -c "
-import json
-with open('/home/aseps/MCP/workspace/Gdrive-sync/sikerja/oktober.json') as f:
-    d = json.load(f)
-rows = [r for r in d['values'][1:] if len(r) >= 4 and r[0].strip()]
-print(f'Total baris valid siap proses: {len(rows)}')
-"
+/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/fetch_sikerja_sheet.py November
+# hasil: /home/aseps/MCP/workspace/sikerja_kemendagri/data/november.json
 ```
 
-### Langkah 3: Eksekusi Injeksi SIKERJA
-Set variabel lingkungan `SIKERJA_DATA_PATH` ke file JSON target, lalu jalankan:
+### Langkah 2 — Audit data tanpa menyentuh portal
 ```bash
-SIKERJA_DATA_PATH="/home/aseps/MCP/workspace/sikerja_kemendagri/data/oktober.json" \
-/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/inject_oktober_sikerja.py
+/home/aseps/MCP/.venv/bin/python \
+  /home/aseps/MCP/workspace/sikerja_kemendagri/run_laporan.py \
+  --json /home/aseps/MCP/workspace/sikerja_kemendagri/data/november.json --offline
+```
+Menampilkan jumlah baris valid, alasan `SKIP_*`, dan menulis laporan ke
+`storage/sikerja/reports/`.
+
+### Langkah 3 — Pratinjau selisih terhadap portal
+```bash
+/home/aseps/MCP/.venv/bin/python \
+  /home/aseps/MCP/workspace/sikerja_kemendagri/run_laporan.py \
+  --json /home/aseps/MCP/workspace/sikerja_kemendagri/data/november.json --dry-run
+```
+Memastikan inventaris tab status terbaca dan jumlah "belum ada" wajar.
+
+### Langkah 4 — Eksekusi + verifikasi
+```bash
+/home/aseps/MCP/.venv/bin/python \
+  /home/aseps/MCP/workspace/sikerja_kemendagri/run_laporan.py \
+  --json /home/aseps/MCP/workspace/sikerja_kemendagri/data/november.json --settle 8
+```
+Status akhir per baris: `VERIFIED` / `UNVERIFIED` / `FAILED` / `SKIP_UNMAPPED` /
+`ALREADY_PRESENT`. Record `UNVERIFIED` masuk karantina — **jangan** menaikkan
+`--retry-unverified` sebelum menaikkan `--settle`.
+
+### Langkah 5 — Audit state (opsional)
+```bash
+/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/sikerja_kemendagri/state_tool.py stats
+/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/sikerja_kemendagri/state_tool.py verify
 ```
 
-### Penanganan Kendala Server & Timeout
-- Portal SIKERJA Kemendagri sering mengalami beban tinggi atau down pada awal/akhir bulan.
-- Skrip dilengkapi `check_server_status(page)` dan jeda 4 detik antar pengiriman entri untuk mencegah pembatasan akses atau error 500.
+### Pembersihan rekaman uji (fail-closed)
+```bash
+# lihat kandidat (bawaan dry-run, tidak menghapus)
+/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/clean_sikerja_test_records.py \
+  --marker "[TEST UJI INJEKSI]"
+# eksekusi: manifest ditulis lebih dulu, hapus satu per satu + verifikasi
+/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/clean_sikerja_test_records.py \
+  --marker "[TEST UJI INJEKSI]" --apply
+```
+
+### Penanganan kendala portal
+- Pre-flight `server_ready` + laporan `ABORTED` bila portal tidak merespons.
+- Jeda antar entri `--pause` (bawaan 3 s), jeda verifikasi `--settle` (bawaan 5 s).
+- Kegagalan tersimpan sebagai laporan + karantina, bukan traceback di tengah batch.
 
 ---
 
-## 4. AI Logbook Auto-Filler (Groq AI Engine)
+## 4. AI Logbook Auto-Filler (Groq)
 
-Logika pemetaan SKP dan perumusan narasi formal birokrasi (EYD) dari script Google Apps Script (`script_sikerja.txt`) kini diboyong ke server lokal:
-- File Engine: [`workspace/sikerja_kemendagri/groq_logbook_processor.py`](file:///home/aseps/MCP/workspace/sikerja_kemendagri/groq_logbook_processor.py)
-- Model: `openai/gpt-oss-120b` via Groq API.
-- Cara Menjalankan:
-  ```bash
-  # Mengisi baris Uraian Tugas (Kolom A) dan Perbaikan (Kolom E) yang kosong pada tab bulan tertentu:
-  /home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/sikerja_kemendagri/groq_logbook_processor.py Oktober
-  ```
+- Engine: `workspace/sikerja_kemendagri/groq_logbook_processor.py`
+- Model: `openai/gpt-oss-120b` via Groq API (`GROQ_API_KEY` dari `config/env/.env.ai`).
+- **Keluaran divalidasi terhadap `DAFTAR_TUGAS`** — kalimat di luar daftar ditolak
+  (fail-closed), bukan ditulis ke sheet.
+- Penulisan kolom A & E memakai `values.batchUpdate` (satu permintaan per baris).
 
+```bash
+# pratinjau (bawaan dry-run)
+/home/aseps/MCP/.venv/bin/python \
+  /home/aseps/MCP/workspace/sikerja_kemendagri/groq_logbook_processor.py --tab November
+# menulis ke spreadsheet
+... --tab November --apply
+```
 
 ---
 
-## 4. MCP Tools Native (Tersedia di `mcp-unified`)
+## 5. MCP Tools — status jujur
 
-Sistem SIKERJA kini terintegrasi langsung sebagai suite tools MCP di `core/mcp-unified/tools/browser/sikerja_tools.py` dan `bootstrap.py`:
-
-| Nama Tool MCP | Deskripsi Singkat | Parameter Utama |
-|---|---|---|
-| `sikerja_sync_sheet` | Mengunduh tab bulanan dari Google Spreadsheet `"Laporan sikerja 2026"` ke JSON lokal. | `tab_name` (wajib), `output_path` (opsional) |
-| `sikerja_get_status` | Memeriksa status sesi login dan jumlah laporan per tab (*Belum diperiksa*, *Disetujui*, *Ditolak*). | - |
-| `sikerja_inject_laporan` | Menginjeksi batch data laporan kegiatan dengan proteksi *Future-Date Guard* (WIB). | `json_path` (wajib), `dry_run` (opsional) |
-
+Tidak ada tool MCP native (`sikerja_sync_sheet`, `sikerja_get_status`,
+`sikerja_inject_laporan`) di repo ini. Klaim lama pada skill/TASK-302 tidak pernah
+terimplementasi; seluruh operasi dijalankan sebagai CLI di atas. Bila diperlukan,
+usulan pembungkus MCP dicatat pada laporan Fase 5 (bukan bagian pekerjaan ini).
