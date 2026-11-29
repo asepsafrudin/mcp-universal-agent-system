@@ -527,8 +527,9 @@ _RE_POTONG_LABEL = re.compile(
     re.IGNORECASE,
 )
 _RE_AKHIR_KALIMAT = re.compile(
-    r"\s(?:Sehubungan\s+dengan|Mengingat|Demikian|Atas\s+kehadiran|Untuk\s+informasi|"
-    r"Apabila|Yth\.?)\b",
+    r"\s(?:Sehubungan\s+dengan|Mengingat|Demikian|Atas\s+kehadiran|Atas\s+perhatian|"
+    r"Untuk\s+informasi|Apabila|Yth\.?|Kami\s+(?:sangat\s+)?mengharapkan|Bapak/Ibu|"
+    r"dalam\s+pertemuan\s+ini|Adapun|Selanjutnya|Oleh\s+karena\s+itu|Hormat\s+kami)\b",
     re.IGNORECASE,
 )
 _SINGKATAN_BULAN = {
@@ -567,8 +568,31 @@ _RE_PENYELENGGARA = re.compile(
     r"BIRO [A-Z][A-Z ]{3,40}|INSPEKTORAT JENDERAL)",
 )
 _RE_SUBSTANSI = re.compile(
-    r"(?:Dalam rangka|Sehubungan dengan|Menindaklanjuti)\b[^.]{20,220}", re.IGNORECASE
+    r"(?:Dalam rangka|Sehubungan dengan|Menindaklanjuti)\b", re.IGNORECASE
 )
+_RE_SUBSTANSI_STOP = re.compile(
+    r"\b(?:Demikian|Atas\s+perhatian|Kami|Bapak/Ibu|Mengingat|Sehubungan\s+dengan|"
+    r"Adapun|Selanjutnya|Oleh\s+karena\s+itu|Apabila|Yth)\b",
+    re.IGNORECASE,
+)
+_KATA_GANTUNG = {
+    "dan",
+    "atau",
+    "dalam",
+    "ke",
+    "dari",
+    "untuk",
+    "yang",
+    "pada",
+    "dengan",
+    "serta",
+    "di",
+    "sebagai",
+    "terhadap",
+    "bagi",
+    "oleh",
+    "antara",
+}
 
 
 def cari_penyelenggara(teks: str) -> str:
@@ -581,14 +605,52 @@ def cari_penyelenggara(teks: str) -> str:
                     for kata in cocok.group(1).split())
 
 
-def cari_substansi(teks: str) -> str:
-    """Ambil satu klausa substansi (tujuan/konteks kegiatan) apa adanya dari surat."""
+def potong_rapi(teks: str, batas: int = 300) -> str:
+    """Potong teks pada batas kata/koma terdekat agar tidak terputus di tengah frasa."""
 
-    for cocok in _RE_SUBSTANSI.finditer(teks):
-        klausa = normalize_whitespace(cocok.group(0)).rstrip(" ,;:")
-        if len(klausa) >= 30:
-            return klausa[:220]
-    return ""
+    rapi = teks.strip()
+    if len(rapi) <= batas:
+        return rapi
+    potong = rapi[:batas]
+    koma = potong.rfind(",")
+    if koma >= int(batas * 0.6):
+        return potong[:koma].rstrip(" ,;:")
+    return potong.rsplit(" ", 1)[0].rstrip(" ,;:")
+
+
+def cari_substansi(teks: str) -> str:
+    """Ambil satu klausa substansi (tujuan/konteks kegiatan) apa adanya.
+
+    Klausa berhenti pada akhir kalimat atau pada penanda kalimat berikutnya
+    (mis. "Kami sangat mengharapkan…"), lalu dipotong pada batas kata/koma
+    dan ekor kata gantung dibuang agar tidak terputus di tengah frasa.
+    """
+
+    rapi = normalize_whitespace(teks)
+    awal = None
+    for cocok in _RE_SUBSTANSI.finditer(rapi):
+        awal = cocok.start()
+        break
+    if awal is None:
+        return ""
+
+    sisa = rapi[awal:]
+    akhir = len(sisa)
+    titik = sisa.find(".")
+    if 0 < titik < akhir:
+        akhir = titik
+    henti = _RE_SUBSTANSI_STOP.search(sisa[3:])
+    if henti:
+        akhir = min(akhir, 3 + henti.start())
+
+    klausa = potong_rapi(sisa[:akhir].strip(" ,;:"))
+    kata = klausa.split()
+    while kata and kata[-1].lower().strip(",.;:") in _KATA_GANTUNG:
+        kata.pop()
+    klausa = " ".join(kata).rstrip(" ,;:")
+    if len(klausa) < 30:
+        return ""
+    return klausa
 
 
 def _potong_label(nilai: str) -> str:

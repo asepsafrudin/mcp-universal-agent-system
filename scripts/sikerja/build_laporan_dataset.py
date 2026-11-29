@@ -200,6 +200,22 @@ def unit_pengirim(nilai: str) -> str:
 _RE_TENTANG = re.compile(r"\btentang\s+([^.;]{8,170})", re.IGNORECASE)
 
 
+_KATA_GANTUNG = {
+    "dan", "atau", "dalam", "ke", "dari", "untuk", "yang", "pada", "dengan",
+    "serta", "di", "sebagai", "terhadap", "bagi", "oleh", "antara",
+}
+
+
+def pecah_keterangan(keterangan: str) -> tuple[str, str]:
+    """Pisahkan kalimat pertama (acara) dari kalimat substansi berikutnya."""
+
+    bersih = _rapikan(keterangan)
+    bagian = [b.strip(" .;:") for b in re.split(r"(?<=\.)\s+", bersih) if b.strip(" .;:")]
+    if not bagian:
+        return "", ""
+    return bagian[0], ". ".join(bagian[1:])
+
+
 def lengkapi_tentang(kegiatan: str, substansi: str) -> str:
     """Lengkapi perihal yang menggantung ('… Surat Edaran Menteri Dalam Negeri')
     dengan klausa 'tentang …' dari body surat.
@@ -212,6 +228,14 @@ def lengkapi_tentang(kegiatan: str, substansi: str) -> str:
         return kegiatan
     klausa = re.sub(r"\s*sebagaimana terlampir.*$", "", cocok.group(1), flags=re.IGNORECASE)
     klausa = klausa.strip(" ,;:")
+    if len(klausa) > 170:
+        potong = klausa[:170]
+        koma = potong.rfind(",")
+        klausa = potong[:koma] if koma >= 100 else potong.rsplit(" ", 1)[0]
+    kata = klausa.split()
+    while kata and kata[-1].lower().strip(",.;:") in _KATA_GANTUNG:
+        kata.pop()
+    klausa = " ".join(kata).strip(" ,;:")
     if len(klausa) < 8:
         return kegiatan
     return f"{kegiatan.rstrip(' .;:')} tentang {klausa}"
@@ -243,12 +267,17 @@ def buat_e(
     data atau isi surat (data dukung), bukan tambahan fakta dari mesin.
     """
 
-    dasar = kalimat_baku(perluas_eyd(_buang_prefiks(_rapikan(keterangan_d))))
-    inti = _huruf_kecil_awal(dasar.rstrip(" .;:"))
-    inti = re.sub(r"\.\s+", ", ", inti)
+    utama, lanjutan = pecah_keterangan(keterangan_d)
+    inti = _huruf_kecil_awal(
+        kalimat_baku(perluas_eyd(_buang_prefiks(utama))).rstrip(" .;:")
+    )
     e = POLA_E[nomor].format(d=inti)
     if peran:
         e = e.rstrip(".") + f" sebagai {peran}."
+    if lanjutan:
+        kalimat_lanjutan = kalimat_baku(perluas_eyd(lanjutan)).rstrip(" .;:")
+        if kalimat_lanjutan:
+            e = e.rstrip(".") + ". " + kalimat_lanjutan + "."
     unit = unit_pengirim(penyelenggara)
     if nomor_surat and "xxx" in nomor_surat.lower():
         ekor = " berdasarkan dokumen draf (nomor belum ditetapkan)"
@@ -654,8 +683,12 @@ def main(argv: list[str] | None = None) -> int:
             nomor, teks_a, alasan = pilih_opsi(
                 item["jenis_naskah"], item["kegiatan"], taksonomi
             )
-        keterangan = lengkapi_tentang(item["kegiatan"], item.get("substansi", ""))
-        if substansi_berguna(keterangan, item.get("substansi", "")):
+        asal_kegiatan = item["kegiatan"]
+        keterangan = lengkapi_tentang(asal_kegiatan, item.get("substansi", ""))
+        tentang_ditambah = keterangan != asal_kegiatan
+        if not tentang_ditambah and substansi_berguna(
+            keterangan, item.get("substansi", "")
+        ):
             keterangan = f"{keterangan}. {item['substansi']}".strip()
         teks_e, catatan_e = buat_e(
             nomor,
@@ -688,6 +721,7 @@ def main(argv: list[str] | None = None) -> int:
                 "kategori_taksonomi": taksonomi["_kategori"][nomor],
                 "alasan_mapping": alasan,
                 "kolom_e": catatan_e,
+                "substansi": item.get("substansi", ""),
                 "status_dokumen": item.get("status_dokumen", "final"),
                 "confidence": item["confidence"],
             }
