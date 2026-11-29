@@ -1,0 +1,194 @@
+{
+  "versi": "1.0.0",
+  "disetujui": "2026-11-29",
+  "disetujui_oleh": "aseps (pemilik data SIKERJA)",
+  "dasar": [
+    "DAFTAR_TUGAS pada workspace/sikerja_kemendagri/groq_logbook_processor.py (8 opsi dropdown SIKERJA)",
+    "Perluasan makna taksonomi yang disusun pemilik data (2026-11-29)",
+    "Praktik historis data/september.json & data/oktober.json (2 blok/hari kerja)"
+  ],
+  "catatan_konvensi": [
+    "Teks opsi 7 pada dropdown berbunyi '...baik secara tertulis maupun lisan'; pembedaan tertulis (opsi 7) vs lisan (opsi 8) adalah KONVENSI KERJA, bukan teks resmi. Teks kanonik tidak boleh diubah.",
+    "Opsi 2 dipakai mulai November 2026 atas keputusan pemilik data (penyusunan laporan dihitung sebagai pekerjaan); pada September-Oktober 2026 opsi ini tidak dipakai.",
+    "Opsi 4, 5, dan 8 hanya dipakai bila ada bukti eksplisit; memaksakan pemakaian agar '8 opsi terpakai' dilarang."
+  ],
+  "prioritas_penentuan": ["jenis_naskah", "bukti_kehadiran", "kata_kunci_isi"],
+  "aturan": {
+    "maks_baris_per_hari": 2,
+    "blok_kerja": [
+      { "nama": "PAGI", "mulai": "08:00", "selesai": "12:00" },
+      { "nama": "SIANG", "mulai": "13:00", "selesai": "16:00" }
+    ],
+    "batas_akhir_jam_kerja": "16:00",
+    "opsi_wajib_bukti": [4, 5, 8],
+    "sumber_tanggal": {
+      "pelaksanaan": "tanggal_acara",
+      "dokumentasi": "tanggal_dokumen",
+      "surat_srikandi": "tanggal_diterima_lalu_tanggal_naskah"
+    }
+  },
+  "pemetaan_default": {
+    "undangan": 1,
+    "surat_masuk": 1,
+    "laporan_rapat": 2,
+    "paparan": 2,
+    "surat": 7
+  },
+  "override": [
+    {
+      "nama": "fasilitasi_rembuk",
+      "opsi": 6,
+      "syarat": {
+        "kata_kunci_isi": ["rembuk", "pendampingan teknis"],
+        "berlaku_untuk": ["undangan", "surat_masuk", "laporan_rapat"]
+      },
+      "catatan": "Sengaja dipersempit: kata 'fasilitasi' tidak dipakai sebagai pemicu karena muncul pada nama program ('fasilitasi dukungan urusan pemerintahan') sehingga menimbulkan positif palsu.",
+      "alasan": "cakupan opsi 6: fasilitasi/rembuk/pendampingan teknis"
+    },
+    {
+      "nama": "rapat_dihadiri",
+      "opsi": 3,
+      "syarat": { "bukti_kehadiran": true, "berlaku_untuk": ["undangan", "surat_masuk"] },
+      "alasan": "rapat dihadiri dengan bukti (daftar hadir/laporan) tanpa dokumen laporan"
+    }
+  ],
+  "opsi": [
+    {
+      "no": 1,
+      "teks_kanonik": "Memeriksa, mengagendakan, dan menyimpan surat masuk atau nota dinas di lingkungan badan",
+      "kategori": "Tata Usaha / Korespondensi",
+      "makna": "Pengelolaan siklus korespondensi masuk: penerimaan, verifikasi kelengkapan, pencatatan/agenda, distribusi/disposisi, dan pengarsipan fisik/digital",
+      "cakupan": [
+        "surat masuk",
+        "nota dinas",
+        "undangan",
+        "disposisi",
+        "email resmi",
+        "surat edaran",
+        "dokumen via aplikasi persuratan (e-office/SRIKANDI)",
+        "arsip digital"
+      ],
+      "kata_kunci": ["periksa", "agenda", "simpan", "arsip", "disposisi", "korespondensi masuk"],
+      "jenis_naskah": ["undangan", "surat_masuk", "nota_dinas"],
+      "kata_kunci_terlarang": ["tugas tambahan", "lisan"]
+    },
+    {
+      "no": 2,
+      "teks_kanonik": "Menyusun laporan operasional yang meliputi kinerja, pengeluaran, dan pencapaian tujuan",
+      "kategori": "Penyusunan Laporan",
+      "makna": "Perencanaan, pengumpulan bahan, penyusunan, dan finalisasi laporan operasional periodik maupun insidental",
+      "cakupan": [
+        "laporan bulanan/triwulan/semester/tahunan",
+        "LAKIP/LKj",
+        "laporan realisasi anggaran",
+        "laporan capaian program",
+        "notulen rapat yang diformalkan",
+        "nota dinas laporan"
+      ],
+      "kata_kunci": ["susun laporan", "laporan", "kinerja", "anggaran", "capaian", "finalisasi"],
+      "jenis_naskah": ["laporan_rapat", "paparan"],
+      "kata_kunci_terlarang": ["undangan"]
+    },
+    {
+      "no": 3,
+      "teks_kanonik": "Mengumpulkan, menganalisis, dan mengevaluasi data pelayanan operasional sesuai prosedur untuk menyusun laporan",
+      "kategori": "Analisis & Evaluasi Data",
+      "makna": "Siklus pengelolaan data pelayanan operasional: identifikasi kebutuhan, pengumpulan, validasi, pengolahan, analisis, evaluasi, dan rekomendasi",
+      "cakupan": [
+        "data capaian layanan",
+        "data kinerja unit",
+        "hasil rapat kerja",
+        "survei/kuesioner",
+        "data sekunder K/L/pemda",
+        "olahan statistik",
+        "evaluasi program layanan"
+      ],
+      "kata_kunci": ["kumpul", "analisis", "evaluasi", "validasi", "olah data", "rekomendasi"],
+      "jenis_naskah": ["rapat_kerja"],
+      "kata_kunci_terlarang": ["undangan"]
+    },
+    {
+      "no": 4,
+      "teks_kanonik": "Meminta data dan informasi terkait program/rencana dan kegiatan",
+      "kategori": "Koordinasi & Permintaan Data",
+      "makna": "Koordinasi dan penghimpunan data/informasi lintas pihak untuk perencanaan dan pelaksanaan program/kegiatan",
+      "cakupan": [
+        "surat permintaan data",
+        "email/WA resmi",
+        "permintaan data ke K/L/pemda/unit internal",
+        "klarifikasi data",
+        "konfirmasi jadwal/kegiatan"
+      ],
+      "kata_kunci": ["minta data", "permintaan data", "klarifikasi", "konfirmasi", "informasi program"],
+      "jenis_naskah": ["surat_permintaan"],
+      "kata_kunci_terlarang": ["laporan"]
+    },
+    {
+      "no": 5,
+      "teks_kanonik": "Menentukan teknis penyusunan laporan pelaksanaan tugas",
+      "kategori": "Perencanaan Teknis Laporan",
+      "makna": "Perancangan metode dan teknis penyusunan laporan: format, sistematika, sumber data, alur kerja, pembagian peran",
+      "cakupan": [
+        "rapat teknis penyusunan laporan",
+        "outline/kerangka laporan",
+        "template",
+        "koordinasi teknis",
+        "arahan teknis (disposisi/instruksi)"
+      ],
+      "kata_kunci": ["tentukan teknis", "sistematika", "outline", "arahan teknis"],
+      "jenis_naskah": ["rapat_teknis"],
+      "kata_kunci_terlarang": ["undangan"]
+    },
+    {
+      "no": 6,
+      "teks_kanonik": "Melakukan tata kelola layanan teknis sesuai dengan prosedur dan ketentuan yang berlaku",
+      "kategori": "Layanan Teknis / Fasilitasi",
+      "makna": "Pelaksanaan dan pengelolaan layanan teknis sesuai SOP/regulasi, termasuk fasilitasi, pendampingan, dan pemenuhan standar layanan",
+      "cakupan": [
+        "fasilitasi rembuk otonomi daerah",
+        "pendampingan teknis",
+        "layanan konsultasi",
+        "pemenuhan SOP",
+        "koordinasi teknis dengan pemangku kepentingan"
+      ],
+      "kata_kunci": ["tata kelola", "layanan teknis", "sop", "fasilitasi", "pendampingan", "rembuk"],
+      "jenis_naskah": ["fasilitasi"],
+      "kata_kunci_terlarang": []
+    },
+    {
+      "no": 7,
+      "teks_kanonik": "Melaksanakan tugas kedinasan lain yang diberikan oleh atasan baik secara tertulis maupun lisan",
+      "kategori": "Tugas Kedinasan Tambahan (Tertulis)",
+      "makna": "Pelaksanaan penugasan kedinasan tambahan berbasis instruksi tertulis di luar tugas pokok (konvensi kerja: berbasis naskah)",
+      "cakupan": [
+        "surat tugas",
+        "surat keluar",
+        "nota dinas penugasan",
+        "disposisi tertulis",
+        "penyampaian dokumen",
+        "laporan penugasan",
+        "undangan mewakili atasan"
+      ],
+      "kata_kunci": ["tugas tambahan", "surat tugas", "penugasan", "surat keluar", "mewakili"],
+      "jenis_naskah": ["surat", "surat_keluar"],
+      "kata_kunci_terlarang": ["laporan", "lisan"]
+    },
+    {
+      "no": 8,
+      "teks_kanonik": "Melaksanakan tugas kedinasan lain sesuai perintah pimpinan",
+      "kategori": "Tugas Kedinasan Tambahan (Lisan)",
+      "makna": "Pelaksanaan penugasan kedinasan tambahan berbasis instruksi lisan di luar tugas pokok (konvensi kerja: tanpa naskah)",
+      "cakupan": [
+        "perintah lisan atasan",
+        "disposisi lisan",
+        "tugas mendadak",
+        "pendampingan/representasi tanpa naskah",
+        "koordinasi langsung",
+        "tugas insidental"
+      ],
+      "kata_kunci": ["lisan", "perintah pimpinan", "insidental", "representasi"],
+      "jenis_naskah": ["tugas_lisan"],
+      "kata_kunci_terlarang": ["surat tugas", "laporan"]
+    }
+  ]
+}
