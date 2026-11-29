@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26T16:53:11+07:00",
+  "last_updated": "2026-11-29T10:25:57+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1690,6 +1690,12 @@
       "id": "TASK-338",
       "title": "TASK-338: Registrasi Kontak WhatsApp Setelah Bot Beralih ke `satria_bot` (residu TASK-334)",
       "file": "tasks/02_completed/TASK-338-registrasi-kontak-bot-satria-bot.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-339",
+      "title": "TASK-339: Anti-Bloat Notifikasi WhatsApp, Idempotensi Siklus Cron, dan Perawatan Storage Terjadwal",
+      "file": "tasks/02_completed/TASK-339-antiblot-notifikasi-wa-idempotensi-cron-perawatan-storage.md",
       "progress": ""
     }
   ],
