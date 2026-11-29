@@ -1,10 +1,15 @@
-import os
 import json
+import os
+import sys
 import time
-from playwright.sync_api import sync_playwright
-from dotenv import load_dotenv
 
-load_dotenv("/home/aseps/MCP/config/env/.env.integrations")
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, "/home/aseps/MCP/workspace/sikerja_kemendagri")
+from sikerja_credentials import (  # noqa: E402
+    SikerjaCredentialError,
+    load_sikerja_credentials,
+)
 
 DATA_PATH = os.environ.get("SIKERJA_DATA_PATH", "/home/aseps/MCP/workspace/Gdrive-sync/sikerja/september.json")
 
@@ -72,13 +77,15 @@ def run_automation():
     records = load_data()
     print(f"Loaded {len(records)} records for processing.")
     
-    # Load credentials
-    username = os.environ.get("SIKERJA_USER_ASEP")
-    password = os.environ.get("SIKERJA_PASSWORD_ASEP")
-    
-    if not username or not password:
-        print("Credentials not found in environment.")
-        return
+    # Load credentials (fail-closed; tanpa default, tanpa hardcode)
+    try:
+        kredensial = load_sikerja_credentials("ASEP")
+    except SikerjaCredentialError as exc:
+        print(f"[FATAL] {exc}")
+        raise SystemExit(2) from exc
+
+    username = kredensial.username
+    password = kredensial.password
     
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)

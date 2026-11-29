@@ -1,11 +1,22 @@
-import os
+import sys
 import time
-from dotenv import load_dotenv
+
 from playwright.sync_api import sync_playwright
 
-load_dotenv("/home/aseps/MCP/workspace/sikerja_kemendagri/.env")
-username = os.environ.get("SIKERJA_USER_ASEP")
-password = os.environ.get("SIKERJA_PASSWORD_ASEP")
+sys.path.insert(0, "/home/aseps/MCP/workspace/sikerja_kemendagri")
+from sikerja_credentials import (  # noqa: E402
+    SikerjaCredentialError,
+    load_sikerja_credentials,
+)
+
+try:
+    _kredensial = load_sikerja_credentials("ASEP")
+except SikerjaCredentialError as exc:
+    print(f"[FATAL] {exc}")
+    raise SystemExit(2) from exc
+
+username = _kredensial.username
+password = _kredensial.password
 
 def delete_test_records():
     print("Membuka browser untuk memeriksa dan menghapus data uji...", flush=True)

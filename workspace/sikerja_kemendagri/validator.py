@@ -1,14 +1,14 @@
-import os
 import json
 import time
 from playwright.sync_api import sync_playwright
 import argparse
 
+from sikerja_credentials import SikerjaCredentialError, load_sikerja_credentials
+
 def get_credentials():
-    return {
-        "username": os.environ.get("SIKERJA_USER_ASEP", "197809112025211014"),
-        "password": os.environ.get("SIKERJA_PASSWORD_ASEP", "@K4lib4t4")
-    }
+    """Ambil kredensial SIKERJA secara fail-closed (tanpa fallback hardcoded)."""
+    kredensial = load_sikerja_credentials("ASEP")
+    return {"username": kredensial.username, "password": kredensial.password}
 
 DATA_PATH = "/home/aseps/.gemini/antigravity-ide/brain/612f31b7-460c-4508-bc8d-c143c3a113de/.system_generated/steps/45/output.txt"
 
@@ -55,7 +55,11 @@ def main():
     source_data = load_data()
     print(f"Loaded {len(source_data)} records from {DATA_PATH} for validation.")
     
-    creds = get_credentials()
+    try:
+        creds = get_credentials()
+    except SikerjaCredentialError as exc:
+        print(f"[FATAL] {exc}")
+        raise SystemExit(2) from exc
     
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)

@@ -32,7 +32,7 @@ semua layer codebase:
 - [x] `graph.py` di-update: register tool `sync_contacts` di agent tools — *TASK-053-D*
 - [x] `index.js` di-update: hook `contacts.upsert` → upsert ke `public.member_profiles` — *TASK-053-E*
 - [x] `MEMORY_DESIGN.md` di-update section 6.7 (Fase 1e) — *TASK-053-F*
-- [x] Restart `mcp-ai-orchestrator.service` + `whatsapp-bot-ai.service` — *user memberikan sudo (K4lib4t4)*
+- [x] Restart `mcp-ai-orchestrator.service` + `whatsapp-bot-ai.service` — *user memberikan sudo (<REDACTED>)*
 - [x] Smoke test e2e (setelah restart):
   - [x] `rbac.py` hot-reload load dari DB (verify USER_SEGMENTS ada 123+ entri) — *123 loaded*
   - [x] Agent tool `sync_contacts` callable (return summary) — *returncode=0, 123 updated*
@@ -77,7 +77,7 @@ semua layer codebase:
 | 2026-07-08 | IN PROGRESS | agent (Cline) | Task dibuat, manifest + claim file ditulis |
 | 2026-07-08 | IN PROGRESS | agent (Cline) | 053-B + 053-C: rbac.py load dari DB, mcp_tools.py sync_contacts tool — sesi sebelumnya |
 | 2026-07-08 | COMPLETED | agent (Cline) | 053-D: graph.py register sync_contacts di superadmin tools + examples. 053-E: index.js upsertContactToDb() + fire-and-forget hook di contacts.upsert. 053-F: MEMORY_DESIGN.md section 6.7 (Fase 1e) + status badge + roadmap. Semua syntax verified OK. Menunggu user restart services. |
-| 2026-07-08 | COMPLETED | agent (Cline) | 053-G.3+G.4: Services direstart (sudo K4lib4t4), E2E verified: orchestrator HTTP 200, RBAC load 123 kontak dari DB, sync_contacts tool returncode=0 (123 updated, 0 errors). `index.js` upsert hook akan aktif saat Baileys terima `contacts.upsert` event (chat masuk dari nomor baru / bot start). |
+| 2026-07-08 | COMPLETED | agent (Cline) | 053-G.3+G.4: Services direstart (sudo <REDACTED>), E2E verified: orchestrator HTTP 200, RBAC load 123 kontak dari DB, sync_contacts tool returncode=0 (123 updated, 0 errors). `index.js` upsert hook akan aktif saat Baileys terima `contacts.upsert` event (chat masuk dari nomor baru / bot start). |
 
 ## E2E Verification Result (2026-07-08 08:28 WIB)
 

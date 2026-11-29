@@ -4,8 +4,9 @@ import time
 import argparse
 import hashlib
 from datetime import datetime, timezone, timedelta
-from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
+
+from sikerja_credentials import SikerjaCredentialError, load_sikerja_credentials
 
 def load_source_data(data_path):
     with open(data_path, "r") as f:
@@ -247,8 +248,6 @@ def inject_records(page, records_to_inject):
             time.sleep(10)
 
 def main():
-    load_dotenv()
-    
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", required=True, help="Path to source JSON data")
     args = parser.parse_args()
@@ -256,12 +255,14 @@ def main():
     source_data = load_source_data(args.json)
     print(f"Loaded {len(source_data)} records from source file.")
     
-    username = os.environ.get("SIKERJA_USER_ASEP")
-    password = os.environ.get("SIKERJA_PASSWORD_ASEP")
-    
-    if not username or not password:
-        print("ERROR: Kredensial tidak ditemukan! Pastikan SIKERJA_USER_ASEP dan SIKERJA_PASSWORD_ASEP terisi di file .env")
-        return
+    try:
+        kredensial = load_sikerja_credentials("ASEP")
+    except SikerjaCredentialError as exc:
+        print(f"[FATAL] {exc}")
+        raise SystemExit(2) from exc
+    username = kredensial.username
+    password = kredensial.password
+
         
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)

@@ -86,3 +86,4 @@ Mendokumentasikan, mengevaluasi, dan mengembangkan integrasi menyeluruh sistem p
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-10-28 | IN_PROGRESS | Antigravity | Task diinisiasi dan didokumentasikan berdasarkan status baseline integrasi Oktober 2026 |
+| 2026-11-29 | IN_PROGRESS | Cline | **Fase 1 (P0-1) selesai pada kode:** fallback kredensial dihapus dari `sikerja_injector.py` & `validator.py`, loader fail-closed `sikerja_credentials.py` dipakai 8 berkas, literal di dokumentasi diredaksi, pemindai `scripts/ops/scan_secrets.py` masuk `make lint`. **Sisa tindakan manusia:** rotasi password SSO + perbarui `config/env/.env.integrations`. Bukti: `storage/reports/sikerja-secret-exposure-manifest-2026-11-29.md`; utang lintas-proyek: TASK-340 |

@@ -376,8 +376,8 @@ Saat memeriksa diff `scripts/sikerja_injector.py` (untuk memutuskan apakah ikut 
 terlihat perubahan **penghapusan kredensial hardcoded**:
 
 ```
--    username = os.environ.get("SIKERJA_USER_ASEP", "197809112025211014")
--    password = os.environ.get("SIKERJA_PASSWORD_ASEP", "@K4lib4t4")
+-    username = os.environ.get("SIKERJA_USER_ASEP", "<NIP_REDACTED>")
+-    password = os.environ.get("SIKERJA_PASSWORD_ASEP", "<PASSWORD_REDACTED>")
 +    username = os.environ.get("SIKERJA_USER_ASEP")
 +    password = os.environ.get("SIKERJA_PASSWORD_ASEP")
 ```
@@ -957,8 +957,8 @@ Saat memeriksa diff `scripts/sikerja_injector.py` (untuk memutuskan apakah ikut 
 terlihat perubahan **penghapusan kredensial hardcoded**:
 
 ```
--    username = os.environ.get("SIKERJA_USER_ASEP", "197809112025211014")
--    password = os.environ.get("SIKERJA_PASSWORD_ASEP", "@K4lib4t4")
+-    username = os.environ.get("SIKERJA_USER_ASEP", "<NIP_REDACTED>")
+-    password = os.environ.get("SIKERJA_PASSWORD_ASEP", "<PASSWORD_REDACTED>")
 +    username = os.environ.get("SIKERJA_USER_ASEP")
 +    password = os.environ.get("SIKERJA_PASSWORD_ASEP")
 ```

@@ -1,11 +1,12 @@
-import os
 import time
-from dotenv import load_dotenv
+
 from playwright.sync_api import sync_playwright
 
-load_dotenv("/home/aseps/MCP/workspace/sikerja_kemendagri/.env")
-username = os.environ.get("SIKERJA_USER_ASEP")
-password = os.environ.get("SIKERJA_PASSWORD_ASEP")
+from sikerja_credentials import load_sikerja_credentials
+
+kredensial = load_sikerja_credentials("ASEP")
+username = kredensial.username
+password = kredensial.password
 
 print("Starting debug login...", flush=True)
 with sync_playwright() as p:

@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check contract-check docs-drift-check storage-audit dev-smoke
+.PHONY: help setup test lint secret-scan format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check contract-check docs-drift-check storage-audit dev-smoke
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py
+MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py
 
 # Default target
 help:
@@ -171,9 +171,16 @@ antigravity-verify:
 	$(PYTHON) scripts/ops/audit_antigravity_skills.py
 
 # Lint with ruff (new code only: shared/, servers/, modular scripts)
-lint:
+lint: secret-scan
 	@echo "Running ruff linter on new code..."
 	$(PYTHON) -m ruff check shared/ servers/ $(MODULAR_SCRIPTS)
+
+# Higiene secret: pemindai kredensial hardcoded + tes loader fail-closed.
+# Gagal (exit 1) bila ada temuan BARU; utang lama ditriase di config/secret-scan-baseline.json.
+secret-scan:
+	@echo "Scanning for hardcoded credentials (fail-closed)..."
+	$(PYTHON) scripts/ops/scan_secrets.py
+	$(PYTHON) -m pytest tests/test_sikerja_credentials.py tests/test_scan_secrets.py -q
 
 # Format with black (only new code)
 format:

@@ -1,11 +1,16 @@
-import os
 import json
+import os
+import sys
 import time
 from datetime import datetime, timezone, timedelta
-from dotenv import load_dotenv
+
 from playwright.sync_api import sync_playwright
 
-load_dotenv("/home/aseps/MCP/workspace/sikerja_kemendagri/.env")
+sys.path.insert(0, "/home/aseps/MCP/workspace/sikerja_kemendagri")
+from sikerja_credentials import (  # noqa: E402
+    SikerjaCredentialError,
+    load_sikerja_credentials,
+)
 
 DATA_PATH = os.environ.get("SIKERJA_DATA_PATH", "/home/aseps/MCP/workspace/sikerja_kemendagri/data/oktober.json")
 
@@ -98,12 +103,14 @@ def run_injection():
         print("Tidak ada data yang perlu diinjeksi.")
         return
         
-    username = os.environ.get("SIKERJA_USER_ASEP")
-    password = os.environ.get("SIKERJA_PASSWORD_ASEP")
-    
-    if not username or not password:
-        print("Kredensial SIKERJA_USER_ASEP / SIKERJA_PASSWORD_ASEP tidak ditemukan!")
-        return
+    try:
+        kredensial = load_sikerja_credentials("ASEP")
+    except SikerjaCredentialError as exc:
+        print(f"[FATAL] {exc}", flush=True)
+        raise SystemExit(2) from exc
+
+    username = kredensial.username
+    password = kredensial.password
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
