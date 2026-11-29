@@ -140,3 +140,32 @@ Tidak ada tool MCP native (`sikerja_sync_sheet`, `sikerja_get_status`,
 `sikerja_inject_laporan`) di repo ini. Klaim lama pada skill/TASK-302 tidak pernah
 terimplementasi; seluruh operasi dijalankan sebagai CLI di atas. Bila diperlukan,
 usulan pembungkus MCP dicatat pada laporan Fase 5 (bukan bagian pekerjaan ini).
+
+---
+
+## 6. Pipeline pembentukan data (sejak 2026-11-29)
+
+Rantai **berkas mentah → `data/<periode>.json`** dijalankan sebelum injeksi. Empat CLI
+(seluruhnya di `scripts/sikerja/`, tanpa menyentuh portal):
+
+| # | Perintah | Keluaran |
+|---|---|---|
+| 1 | `build_raw_index.py --sumber <folder> --periode "November 2026"` | `storage/sikerja/source/<slug>-raw/index.json` (+ `tanpa-slot.json` saat generator dijalankan) |
+| 2 | `import_srikandi_events.py --periode "November 2026"` | `<slug>-raw/srikandi-events.json` (DB dibuka `mode=ro`) |
+| 3 | `build_laporan_dataset.py --index … --tambahan … --pilihan … --keluaran data/<periode>.json` | `data/<periode>.json` + `<slug>-raw/penempatan.json` + `<slug>-raw/tanpa-slot.json` |
+| 4 | `export_dataset.py --data … --penempatan … --tanpa-slot … --keluaran <dir>` | `.xlsx` (3 sheet) · `.docx` · `.md` (+ PDF via LibreOffice) |
+
+**Keputusan manusia** disimpan pada `<slug>-raw/pilihan-slot.json`: `pilihan` (blok yang
+diperebutkan), `dokumentasi_saja` (undangan yang tidak dihadiri), `jam_per_hari`
+(override jam dari lampiran jadwal), `tambahan_acara` (kegiatan berbasis keputusan
+pemilik data), `rembuk_rutin` (konvensi acara mingguan).
+
+**Invariant yang dijaga:**
+
+1. Taksonomi `config/sikerja/taksonomi-skp.json` → kolom A = teks kanonik dropdown (uji drift).
+2. 2 blok/hari kerja (08.00–12.00, 13.00–16.00); kelebihan → `tanpa-slot.json`, bukan dibuang.
+3. Nomor `XXX` = **draf**: kolom E menulis "berdasarkan dokumen draf", lampiran tidak diambil.
+4. Substansi diambil verbatim dari body surat; berhenti di akhir kalimat/penanda penutup,
+   dipotong pada batas kata (uji regresi `tests/test_sikerja_substansi.py`).
+5. Validasi wajib sesudahnya: `run_laporan.py --json data/<periode>.json --offline`
+   (target 0 baris tanpa penjelasan).

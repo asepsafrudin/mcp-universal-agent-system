@@ -141,3 +141,40 @@ Agar asisten AI (*Agent*) selanjutnya dapat mengenali dan mengeksekusi *pipeline
 1. **`run_command`**: Mengeksekusi `/home/aseps/MCP/.venv/bin/python workspace/sikerja_kemendagri/pipeline_sikerja.py --json <path_to_data>`.
 2. **`view_file` / `read_file`**: Digunakan untuk membaca _file_ sumber `.json` atau hasil *output log* dari proses sebelumnya.
 3. **`mcp_health_check`** / **`run_shell`**: Jika terjadi *timeout* di node `[B] Ping Server`, AI akan menggunakan *tool* jaringan untuk melacak status *downtime* server Kemendagri dari perspektif *host* lokal.
+
+---
+
+## Pipeline Data Mentah → `data/<periode>.json` (2026-11-29)
+
+Sebelum injeksi, berkas mentah diproses menjadi dataset 5 kolom oleh empat CLI di
+`scripts/sikerja/` (tidak menyentuh portal):
+
+```bash
+# 1) index kejadian dari folder berkas mentah (OCR 300 DPI bila pindaian)
+.venv/bin/python scripts/sikerja/build_raw_index.py \
+  --sumber "/mnt/c/Users/aseps/OneDrive/PUU BANGDA/PUU 2026/November" --periode "November 2026"
+
+# 2) kejadian dari basis data SRIKANDI (read-only; surat_masuk + verifikasi_naskah)
+.venv/bin/python scripts/sikerja/import_srikandi_events.py --periode "November 2026"
+
+# 3) dataset 5 kolom + jejak penempatan + daftar tanpa slot
+.venv/bin/python scripts/sikerja/build_laporan_dataset.py \
+  --index storage/sikerja/source/november-2026-raw/index.json \
+  --tambahan storage/sikerja/source/november-2026-raw/srikandi-events.json \
+  --pilihan storage/sikerja/source/november-2026-raw/pilihan-slot.json \
+  --periode "November 2026" --keluaran workspace/sikerja_kemendagri/data/november.json
+
+# 4) validasi (wajib)
+.venv/bin/python workspace/sikerja_kemendagri/run_laporan.py \
+  --json workspace/sikerja_kemendagri/data/november.json --offline
+
+# 5) ekspor untuk dibaca manusia (xlsx/docx/md; PDF via LibreOffice)
+.venv/bin/python scripts/sikerja/export_dataset.py \
+  --data workspace/sikerja_kemendagri/data/november.json \
+  --penempatan storage/sikerja/source/november-2026-raw/penempatan.json \
+  --tanpa-slot storage/sikerja/source/november-2026-raw/tanpa-slot.json \
+  --periode "November 2026" --keluaran storage/sikerja/source/november-2026-raw/ekspor
+```
+
+Rujukan aturan & keputusan: `config/sikerja/taksonomi-skp.json`,
+`docs/03-development/taksonomi-skp.md`, dan `storage/reports/sikerja-november-2026-rekonsiliasi.md`.

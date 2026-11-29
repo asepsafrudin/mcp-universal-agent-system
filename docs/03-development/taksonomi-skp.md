@@ -52,3 +52,23 @@ Dokumen ini adalah padanan manusia dari manifest JSON. Sumber kebenaran teks ops
 - `storage/reports/sikerja-november-2026-rekonsiliasi.md` — hasil penerapan pada data November.
 - `.agents/skills/sikerja-automation/SKILL.md` — SOP pipeline.
 - `workspace/sikerja_kemendagri/core/skp.py` — pencocokan fail-closed saat injeksi.
+
+---
+
+## 6. Mekanisme pipeline yang memakai taksonomi (2026-11-29)
+
+| Mekanisme | Berkas kontrol | Perilaku |
+|---|---|---|
+| `pemetaan_default` | `taksonomi-skp.json` | `undangan`/`surat_masuk` → opsi 1 · `laporan_rapat` → 2 · `surat` → 7 |
+| `override` | idem | `rembuk`/`pendampingan teknis` → 6; hanya untuk jenis naskah terdaftar |
+| Blok kerja | `aturan.blok_kerja` | 2 baris/hari kerja: PAGI 08.00–12.00, SIANG 13.00–16.00 |
+| `dokumentasi_saja` | `pilihan-slot.json` | Undangan yang **tidak dihadiri**: 1 baris, opsi 1, tanggal dokumen |
+| `jam_per_hari` | `pilihan-slot.json` | Override jam per hari (mis. Lampiran II jadwal: 25 Nov 13.00, 26 Nov 08.00) |
+| `tambahan_acara` | `pilihan-slot.json` | Kegiatan dari keputusan pemilik data (`lokasi: keputusan pemilik data`) |
+| `pilihan` | `pilihan-slot.json` | Memenangkan blok yang diperebutkan; penanda berupa potongan uraian (tahan-ID) |
+| Status draf | otomatis | Nomor memuat `XXX` → `status_dokumen=draf`; E menulis "berdasarkan dokumen draf", lampiran tidak diambil |
+| Substansi | otomatis | Klausa `Dalam rangka`/`Sehubungan dengan`/`Menindaklanjuti` dari body surat; berhenti di penanda penutup; dipotong pada batas kata |
+| Tanpa slot | `tanpa-slot.json` | Kelebihan kegiatan **dipisahkan**, tidak dibuang diam-diam |
+
+**Urutan penentuan kolom A:** jenis naskah → override terdaftar → (fallback) opsi 7.
+Kolom E = template opsi + `sebagai {peran}` (bila ditetapkan) + rujukan nomor/unit.
