@@ -74,6 +74,13 @@
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/storage_maintenance.log",
       "description": "Perawatan storage 2-bulanan (tanggal 1, bulan ganjil, 05:00 WIB): prune backup >60 hari via scripts/ops/prune_storage_backups.py (fail-closed: abort bila daftar rujukan kosong, dry-run default, keep 1 terbaru per keluarga), hapus installer usang >30 hari di storage/downloads, tulis laporan ke storage/reports/, lalu kirim SATU notifikasi penyelesaian via SATRIA Bot."
+    },
+    {
+      "schedule": "30 23 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/ops/verify_wa_notification_policy.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/verify_wa_notification.log",
+      "description": "Verifikasi kebijakan notifikasi WhatsApp siklus regulasi (harian 23:30; keluar cepat bila tidak ada siklus): assert 0 alert per-regulasi dan tepat 1 laporan penyelesaian per job (membaca log aktif + rotasi .log.N/.gz), tulis bukti ke storage/reports/wa-notification-verify-<tanggal>.md, kirim SATU ringkasan WA (dedup per tanggal+hasil). Exit 1 bila terdeteksi regresi."
     }
   ]
 }

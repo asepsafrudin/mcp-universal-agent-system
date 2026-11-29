@@ -663,7 +663,7 @@ class PeraturanBPKMonitor:
             logger.info("✅ Seluruh regulasi tahun 2025–2026 sudah tersinkronisasi 100%.")
             report_fp = self._report_fingerprint([])
             if self.state.get("last_report_fingerprint") == report_fp:
-                logger.info("Laporan penyelesaian siklus ini sudah dikirim; dilewati (idempoten).")
+                logger.info("[Notify] Laporan penyelesaian sudah terkirim pada siklus ini (fingerprint %s) — dilewati", report_fp)
             else:
                 # Tetap kirim SATU laporan penyelesaian agar admin tahu siklus tuntas.
                 try:
@@ -677,6 +677,7 @@ class PeraturanBPKMonitor:
                         total_in_db=self.state.get("regulations_count", 0),
                         extra_stats={"Catatan": "Tidak ada regulasi baru pada siklus ini"},
                     )
+                    logger.info("[Notify] Laporan penyelesaian terkirim (fingerprint %s)", report_fp)
                     self.state["last_report_fingerprint"] = report_fp
                 except Exception as e:
                     logger.debug(f"SATRIA Notifier Finish error: {e}")
@@ -771,7 +772,7 @@ class PeraturanBPKMonitor:
         # 2. Kirim notifikasi FINISH via SATRIA Bot (idempoten: sekali per siklus)
         report_fp = self._report_fingerprint([i["id"] for i in batch])
         if self.state.get("last_report_fingerprint") == report_fp:
-            logger.info("Laporan penyelesaian siklus ini sudah dikirim; dilewati (idempoten).")
+            logger.info("[Notify] Laporan penyelesaian sudah terkirim pada siklus ini (fingerprint %s) — dilewati", report_fp)
         else:
             try:
                 from scripts.satria_notifier import notify_cron_finish
@@ -788,6 +789,7 @@ class PeraturanBPKMonitor:
                         "Mode Notifikasi": "Ringkas (laporan penyelesaian saja)"
                     }
                 )
+                logger.info("[Notify] Laporan penyelesaian terkirim (fingerprint %s)", report_fp)
                 self.state["last_report_fingerprint"] = report_fp
                 self._save_state()
             except Exception as e:
