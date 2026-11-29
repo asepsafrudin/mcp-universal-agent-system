@@ -72,3 +72,41 @@ Dokumen ini adalah padanan manusia dari manifest JSON. Sumber kebenaran teks ops
 
 **Urutan penentuan kolom A:** jenis naskah → override terdaftar → (fallback) opsi 7.
 Kolom E = template opsi + `sebagai {peran}` (bila ditetapkan) + rujukan nomor/unit.
+
+## 7. Override saat dropdown memuat opsi kembar (2026-11-29)
+
+**Fakta lapangan:** dropdown `#urtug` pada form *Tambah Data Kinerja* memuat **9 opsi**, dan
+dua di antaranya bertekst **100% identik** (hanya berbeda nomor tampilan):
+
+| Nomor | `value` | Teks |
+|---:|---|---|
+| 2 | `757022` | Memeriksa, mengagendakan, dan menyimpan surat masuk atau nota dinas di lingkungan badan |
+| 8 | `757016` | (teks sama persis) |
+
+Tidak ada `optgroup`, tidak ada AJAX saat `change`, dan tidak ada field pembeda — jadi portal
+**tidak menyediakan** informasi untuk memilih di antara keduanya. Akibatnya `choose_option`
+menolak memilih (skor seri 0.9831 vs 0.9831 < `MIN_MARGIN` 0.02) dan baris berstatus
+`SKIP_UNMAPPED`.
+
+**Keputusan pemilik data (2026-11-29): pakai `value=757022`**, dicatat di manifest:
+
+```json
+"pemetaan_uraian_tugas": {
+  "peta": [
+    { "teks_uraian": "Memeriksa, mengagendakan, …", "value": "757022", "value_kembar": "757016" }
+  ]
+}
+```
+
+**Cara kerja:** `core.skp.load_peta_uraian()` membaca blok itu (di-cache per `mtime`), lalu
+`choose_option(uraian, options, min_score, peta=None)` memakai `peta` bila `None`.
+Bila teks uraian cocok tetapi `value` hasil keputusan **tidak ada** di dropdown, pemilihan tetap
+**gagal keras** (`UnmappedTaskError`) — tidak ada fallback ke opsi lain.
+
+Dijaga oleh 4 tes di `tests/test_sikerja_core_match_state_skp.py`:
+override menang saat opsi kembar · `value` hilang tetap fail-closed · peta kosong tetap ambigu ·
+peta manifest resmi konsisten dengan teks kanonik.
+
+> Catatan: penyelesaian paling bersih jangka panjang adalah menghapus duplikat baris uraian di
+> portal (butuh hak administrator). Selama belum bisa, override ini yang menjaga determinisme.
+

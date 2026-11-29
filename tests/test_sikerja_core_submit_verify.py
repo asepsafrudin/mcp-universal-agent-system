@@ -102,6 +102,52 @@ def test_missing_status_is_rejected():
     assert classify_save_response(None, None).ok is False
 
 
+def test_json_status_integer_satu_diterima():
+    """Portal menjawab ``{"status": 1}`` saat simpan diterima (bukti 2026-11-29)."""
+
+    result = classify_save_response(200, json.dumps({"status": 1}))
+    assert result.ok is True
+    assert result.indicator == "ok"
+
+
+def test_json_status_integer_nol_ditolak():
+    result = classify_save_response(200, json.dumps({"status": 0}))
+    assert result.ok is False
+    assert result.indicator == "fail"
+
+
+class _FakeRequest:
+    def __init__(self, method: str) -> None:
+        self.method = method
+
+
+class _FakeResponse:
+    def __init__(self, url: str, method: str = "POST") -> None:
+        self.url = url
+        self.request = _FakeRequest(method)
+
+
+def test_endpoint_simpan_add_pekerjaan_without_file_dikenali():
+    """Regresi: POST ke endpoint simpan nyata harus dikenali sebagai respons simpan."""
+
+    from core.portal import _is_save_response
+
+    assert _is_save_response(
+        _FakeResponse("https://sikerja.kemendagri.go.id/transaksi/add_pekerjaan_without_file/")
+    )
+    assert _is_save_response(
+        _FakeResponse("https://sikerja.kemendagri.go.id/transaksi/home2/add/")
+    )
+    assert not _is_save_response(
+        _FakeResponse("https://sikerja.kemendagri.go.id/transaksi/refresh_data/0/counter_proses")
+    )
+    assert not _is_save_response(
+        _FakeResponse(
+            "https://sikerja.kemendagri.go.id/transaksi/add_pekerjaan_without_file/", method="GET"
+        )
+    )
+
+
 def test_slot_match_is_verified_with_slot_method():
     verification = verify_injection([_record()], [_remote()])
     assert [method for _r, method, _m in verification.verified] == ["slot"]

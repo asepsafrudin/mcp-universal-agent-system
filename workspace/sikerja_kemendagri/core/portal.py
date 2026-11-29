@@ -316,11 +316,22 @@ def fill_record(page: Page, record: Record) -> None:
     page.fill("textarea[name='ket_pekerjaan']", record.keterangan)
 
 
+SAVE_PATHS = ("/transaksi/home2/add", "/transaksi/add_pekerjaan_without_file")
+
+
 def _is_save_response(response) -> bool:
+    """Respons simpan portal.
+
+    Portal memakai dua jalur berbeda: ``/transaksi/home2/add`` (dokumen lama) dan
+    ``/transaksi/add_pekerjaan_without_file`` (tombol Simpan pada form Tambah Data
+    Kinerja saat tanpa lampiran). Keduanya wajib dikenali; bila tidak, submit yang
+    sebenarnya **berhasil** akan salah diklasifikasikan gagal (temuan 2026-11-29).
+    """
+
     if response.request.method != "POST":
         return False
     path = response.url.split("?", 1)[0].rstrip("/")
-    return path.endswith("/transaksi/home2/add")
+    return path.endswith(SAVE_PATHS)
 
 
 @dataclass(frozen=True)
@@ -369,6 +380,10 @@ def classify_save_response(status_code: int | None, body: str | None) -> SubmitR
         value = payload.get(key)
         if isinstance(value, bool):
             return SubmitResult(value, status_code, "json", "ok" if value else "fail", f"{key}={value}")
+        if isinstance(value, int) and value in (0, 1):
+            # Portal SIKERJA menjawab {"status": 1} saat simpan diterima, {"status": 0} saat gagal.
+            ok = value == 1
+            return SubmitResult(ok, status_code, "json", "ok" if ok else "fail", f"{key}={value}")
         if isinstance(value, str):
             lowered = value.strip().lower()
             if lowered in _FAIL_WORDS:

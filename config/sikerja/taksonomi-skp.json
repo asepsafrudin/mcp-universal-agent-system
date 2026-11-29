@@ -190,5 +190,22 @@
       "jenis_naskah": ["tugas_lisan"],
       "kata_kunci_terlarang": ["surat tugas", "laporan"]
     }
-  ]
+  ],
+  "pemetaan_uraian_tugas": {
+    "versi": "1.0.0",
+    "disetujui": "2026-11-29",
+    "disetujui_oleh": "aseps (pemilik data SIKERJA)",
+    "dasar": "Dropdown #urtug pada form Tambah Data Kinerja memuat DUA opsi bertekst 100% identik (value 757022 bernomor '2.' dan value 757016 bernomor '8.'). Pemilik data memilih value 757022. Klien tidak memiliki hak administrator untuk membersihkan duplikat di portal.",
+    "bukti": "storage/reports/sikerja-november-2026-dropdown-uraian.json + storage/reports/sikerja-dropdown-pembeda.json (tanpa optgroup, tanpa AJAX pembeda, tanpa field pembeda)",
+    "peta": [
+      {
+        "teks_uraian": "Memeriksa, mengagendakan, dan menyimpan surat masuk atau nota dinas di lingkungan badan",
+        "value": "757022",
+        "teks_opsi_terpilih": "2. Memeriksa, mengagendakan, dan menyimpan surat masuk atau nota dinas di lingkungan badan",
+        "value_kembar": "757016",
+        "teks_opsi_kembar": "8. Memeriksa, mengagendakan, dan menyimpan surat masuk atau nota dinas di lingkungan badan",
+        "catatan": "Kedua value menampilkan teks yang sama; yang berbeda hanya baris induk tempat jam kinerja dibukukan. Pilihan ini deterministik agar pipeline tidak ambigu."
+      }
+    ]
+  }
 }

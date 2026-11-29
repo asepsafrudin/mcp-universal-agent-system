@@ -17,7 +17,7 @@ from core.matcher import (
     find_duplicate_slots,
     similarity,
 )
-from core.skp import Match, Option, UnmappedTaskError, choose_option
+from core.skp import Match, Option, UnmappedTaskError, choose_option, load_peta_uraian
 from core.state import StateCorruptError, SyncState, is_legacy_hash
 from core.verify import StateVerification, verify_state
 
@@ -41,6 +41,7 @@ __all__ = [
     "diff",
     "find_duplicate_slots",
     "is_legacy_hash",
+    "load_peta_uraian",
     "load_records",
     "now_wib",
     "similarity",

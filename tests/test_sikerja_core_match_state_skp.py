@@ -11,7 +11,7 @@ sys.path.insert(0, str(REPO_ROOT / "workspace" / "sikerja_kemendagri"))
 
 from core.loader import Record  # noqa: E402
 from core.matcher import RemoteRecord, diff, similarity  # noqa: E402
-from core.skp import Option, UnmappedTaskError, choose_option  # noqa: E402
+from core.skp import Option, UnmappedTaskError, choose_option, load_peta_uraian  # noqa: E402
 from core.state import StateCorruptError, SyncState  # noqa: E402
 
 
@@ -122,6 +122,52 @@ def test_no_fallback_to_first_option():
     options = [Option("1", "Memeriksa surat masuk"), Option("2", "Menyusun laporan")]
     with pytest.raises(UnmappedTaskError):
         choose_option("Mengikuti apel pagi", options)
+
+
+# --- peta uraian tugas (keputusan pemilik data atas dropdown kembar) ----
+
+PETA_TEKS = (
+    "Memeriksa, mengagendakan, dan menyimpan surat masuk atau nota dinas di lingkungan badan"
+)
+
+
+def _opsi_kembar():
+    """Dua opsi dropdown yang teksnya identik (kasus nyata portal, ID 757022/757016)."""
+
+    return [
+        Option("757022", f"2. {PETA_TEKS}"),
+        Option("757016", f"8. {PETA_TEKS}"),
+    ]
+
+
+def test_peta_uraian_memilih_value_keputusan_pemilik_data():
+    match = choose_option(PETA_TEKS, _opsi_kembar(), peta={PETA_TEKS.lower(): "757022"})
+    assert match.value == "757022"
+    assert match.score == 1.0
+
+
+def test_peta_uraian_value_tidak_ada_di_dropdown_tetap_fail_closed():
+    with pytest.raises(UnmappedTaskError) as excinfo:
+        choose_option(PETA_TEKS, _opsi_kembar(), peta={PETA_TEKS.lower(): "999999"})
+    assert "999999" in str(excinfo.value)
+
+
+def test_tanpa_peta_opsi_kembar_tetap_ditolak():
+    """Tanpa keputusan eksplisit, dua opsi kembar wajib tetap ambigu (fail-closed)."""
+
+    with pytest.raises(UnmappedTaskError):
+        choose_option(PETA_TEKS, _opsi_kembar(), peta={})
+
+
+def test_peta_dari_manifest_resmi_valid_dan_konsisten():
+    peta = load_peta_uraian()
+    assert peta, "blok 'pemetaan_uraian_tugas' wajib ada di manifest"
+    assert peta.get(PETA_TEKS.lower()) == "757022"
+
+    manifest = json.loads((REPO_ROOT / "config" / "sikerja" / "taksonomi-skp.json").read_text(encoding="utf-8"))
+    kanonik = {item["teks_kanonik"] for item in manifest["opsi"]}
+    for teks in peta:
+        assert teks in {teks_kanonik.lower() for teks_kanonik in kanonik}, teks
 
 
 # --- state -------------------------------------------------------------
