@@ -241,7 +241,10 @@ def cocokkan_dokumentasi(item: dict, daftar: list[dict]) -> dict | None:
 
 
 def normalkan(
-    muatan: dict, asal: str, dokumentasi_saja: list[dict] | None = None
+    muatan: dict,
+    asal: str,
+    dokumentasi_saja: list[dict] | None = None,
+    jam_per_hari: list[dict] | None = None,
 ) -> list[dict]:
     """Ubah event index/SRIKANDI menjadi struktur internal per hari."""
 
@@ -270,12 +273,19 @@ def normalkan(
             jam_mulai = item.get("jam_mulai")
             catatan = item.get("catatan", "")
         for hari in hari_list:
+            jam = jam_mulai
+            for aturan_jam in jam_per_hari or []:
+                if (
+                    aturan_jam.get("berkas", "").lower() in sumber.get("file", "").lower()
+                    and aturan_jam.get("tanggal") == hari.isoformat()
+                ):
+                    jam = aturan_jam["jam"]
             keluar.append(
                 {
                     "sumber_id": item.get("id", ""),
                     "asal": asal,
                     "tanggal": hari,
-                    "jam_mulai": jam_mulai,
+                    "jam_mulai": jam,
                     "jenis_naskah": jenis,
                     "kegiatan": normalize_whitespace(item.get("kegiatan")),
                     "nomor": normalize_whitespace(item.get("nomor_surat")),
@@ -286,6 +296,39 @@ def normalkan(
                     "catatan": catatan,
                 }
             )
+    return keluar
+
+
+def acara_tambahan(daftar: list[dict]) -> list[dict]:
+    """Bangun kejadian dari keputusan manusia (acara yang dibuktikan pemilik data).
+
+    Dipakai untuk kegiatan yang buktinya di luar folder/DB (mis. undangan yang
+    hanya tercatat di SRIKANDI) dan ditetapkan sendiri tanggal serta jamnya.
+    """
+
+    keluar: list[dict] = []
+    for indeks, aturan in enumerate(daftar, start=1):
+        if not aturan.get("tanggal"):
+            continue
+        keluar.append(
+            {
+                "sumber_id": aturan.get("id") or f"MAN-{indeks:03d}",
+                "asal": "manual",
+                "tanggal": date.fromisoformat(aturan["tanggal"]),
+                "jam_mulai": aturan.get("jam"),
+                "jenis_naskah": aturan.get("jenis_naskah", "undangan"),
+                "kegiatan": normalize_whitespace(
+                    aturan.get("kegiatan") or aturan.get("penanda", "")
+                ),
+                "nomor": normalize_whitespace(aturan.get("nomor", "")),
+                "pengirim": "",
+                "file": aturan.get("berkas", ""),
+                "lokasi": "keputusan pemilik data",
+                "confidence": 1.0,
+                "catatan": aturan.get("catatan", ""),
+                "paksa_opsi": aturan.get("opsi"),
+            }
+        )
     return keluar
 
 
@@ -477,10 +520,14 @@ def main(argv: list[str] | None = None) -> int:
     sekarang = datetime.now(WIB)
     pilihan: dict[str, str] = {}
     dokumentasi_saja: list[dict] = []
+    jam_per_hari: list[dict] = []
+    tambahan_acara: list[dict] = []
     if args.pilihan:
         muatan_pilihan = json.loads(Path(args.pilihan).read_text(encoding="utf-8"))
         pilihan = muatan_pilihan.get("pilihan", muatan_pilihan)
         dokumentasi_saja = muatan_pilihan.get("dokumentasi_saja", [])
+        jam_per_hari = muatan_pilihan.get("jam_per_hari", [])
+        tambahan_acara = muatan_pilihan.get("tambahan_acara", [])
 
     berkas_sumber = [(Path(args.index), "folder")] + [(Path(p), "srikandi") for p in args.tambahan]
     per_asal: list[list[dict]] = []
@@ -489,9 +536,14 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"berkas sumber tidak ditemukan: {path}")
         per_asal.append(
             normalkan(
-                json.loads(path.read_text(encoding="utf-8")), asal, dokumentasi_saja
+                json.loads(path.read_text(encoding="utf-8")),
+                asal,
+                dokumentasi_saja,
+                jam_per_hari,
             )
         )
+    if tambahan_acara:
+        per_asal.append(acara_tambahan(tambahan_acara))
 
     kejadian, dibuang = gabung(per_asal)
     diterima, ditolak = susun(kejadian, taksonomi, awal, akhir, sekarang, pilihan)
@@ -500,7 +552,15 @@ def main(argv: list[str] | None = None) -> int:
     penempatan: list[dict] = []
     hitung_opsi: dict[int, int] = {}
     for item in diterima:
-        nomor, teks_a, alasan = pilih_opsi(item["jenis_naskah"], item["kegiatan"], taksonomi)
+        paksa = item.get("paksa_opsi")
+        if paksa:
+            nomor = int(paksa)
+            teks_a = taksonomi["_teks"][nomor]
+            alasan = "ditetapkan pemilik data (acara tambahan)"
+        else:
+            nomor, teks_a, alasan = pilih_opsi(
+                item["jenis_naskah"], item["kegiatan"], taksonomi
+            )
         teks_e, catatan_e = buat_e(nomor, teks_a, item["kegiatan"])
         hitung_opsi[nomor] = hitung_opsi.get(nomor, 0) + 1
         baris.append(
