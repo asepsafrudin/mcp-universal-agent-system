@@ -10,6 +10,8 @@ Menangani proteksi loop pesan otomatis pada lapis backend bot:
    dalam rentang waktu singkat (< 10 detik).
 4. Velocity Burst Guard: Membatasi frekuensi lonjakan request ekstrem (> 5 pesan / 3 detik)
    dari satu grup/user untuk mematikan eskalasi loop tak berhingga.
+5. Outbound Echo Guard: Menolak pesan masuk yang teksnya identik dengan balasan bot
+   yang baru dikirim (mencegah self-echo meski template/trigger berubah).
 """
 
 import os
@@ -27,6 +29,7 @@ class LoopGuardStats(BaseModel):
     blocked_by_system_marker: int = 0
     blocked_by_duplicate: int = 0
     blocked_by_velocity: int = 0
+    blocked_by_outbound_echo: int = 0
     last_blocked_reason: Optional[str] = None
     last_blocked_at: Optional[float] = None
 
@@ -68,6 +71,10 @@ class BackendLoopGuard:
             "halo! saya hasanahbot, bot informasi warga rt griya hasanah sukaasih",
             "_hasanahbot — pos keamanan rt griya hasanah sukaasih_",
             "_hasanahbot — sahabat komunitas green garden ghs_",
+            "_hasanahbot — pos keamanan ghs_",
+            "_hasanahbot — asisten digital warga ghs_",
+            "_pengurus rt ghs_",
+            "_bendahara rt ghs_",
             "_satria — asisten ai ditjen bina bangda_",
             "🤖 *satria assistant*",
             "[paused-by-hasanahbot]",
@@ -84,6 +91,11 @@ class BackendLoopGuard:
         self._velocity_history: Dict[str, deque] = {}
         # hash_key -> deque of timestamps
         self._duplicate_history: Dict[str, deque] = {}
+        # hash teks balasan bot -> deque of timestamps (anti self-echo)
+        self._outbound_history: Dict[str, deque] = {}
+        self.outbound_echo_window_sec = float(
+            os.getenv("LOOP_OUTBOUND_ECHO_WINDOW_SEC", "300")
+        )
 
         # Statistik observability
         self.stats = LoopGuardStats()
@@ -149,6 +161,41 @@ class BackendLoopGuard:
         history.append(now)
         return len(history) > self.duplicate_max_count
 
+    @staticmethod
+    def _hash_text(text: str) -> str:
+        norm = " ".join((text or "").lower().strip().split())
+        return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:16]
+
+    def register_outbound(self, text: str) -> None:
+        """Catat teks balasan bot agar echo-nya dapat diblokir bila masuk kembali."""
+        if not text or not str(text).strip():
+            return
+        now = time.time()
+        key = self._hash_text(text)
+        history = self._outbound_history.setdefault(key, deque())
+        history.append(now)
+        while history and now - history[0] > self.outbound_echo_window_sec:
+            history.popleft()
+        if len(self._outbound_history) > 500:
+            for stale_key in list(self._outbound_history):
+                dq = self._outbound_history[stale_key]
+                while dq and now - dq[0] > self.outbound_echo_window_sec:
+                    dq.popleft()
+                if not dq:
+                    self._outbound_history.pop(stale_key, None)
+
+    def is_outbound_echo(self, text: str) -> bool:
+        """True bila teks identik dengan balasan bot yang baru dikirim."""
+        if not text or not str(text).strip():
+            return False
+        now = time.time()
+        history = self._outbound_history.get(self._hash_text(text))
+        if not history:
+            return False
+        while history and now - history[0] > self.outbound_echo_window_sec:
+            history.popleft()
+        return bool(history)
+
     def check_velocity_burst(self, scope_id: str) -> bool:
         """Mencegah ledakan frekuensi pesan cepat dari satu scope dalam velocity_window_sec."""
         now = time.time()
@@ -196,6 +243,14 @@ class BackendLoopGuard:
             self._record_block(reason, now)
             return True, reason
 
+        # 2b. Outbound Echo Guard: teks identik dengan balasan bot yang baru dikirim
+        if self.is_outbound_echo(message):
+            self.stats.total_blocked += 1
+            self.stats.blocked_by_outbound_echo += 1
+            reason = "OUTBOUND_ECHO_BLOCKED: pesan identik dengan balasan bot yang baru dikirim"
+            self._record_block(reason, now)
+            return True, reason
+
         # 3. Duplicate Flood Guard (Terutama di grup atau broadcast loop)
         scope_key = f"{platform}:{user_id}"
         if self.check_duplicate_flood(f"{scope_key}:{self._clean_jid_or_phone(sender_id)}", message):
@@ -226,6 +281,7 @@ class BackendLoopGuard:
         """Reset antrean cache (berguna untuk unit test)."""
         self._velocity_history.clear()
         self._duplicate_history.clear()
+        self._outbound_history.clear()
 
 
 # Global Singleton Instance

@@ -132,3 +132,36 @@ def test_duplicate_window_is_per_sender():
     for i in range(5):
         blocked, _ = guard.inspect("whatsapp", "g2@g.us", "!hadir A", f"62812000000{i}@s.whatsapp.net")
         assert blocked is False
+
+
+def test_outbound_echo_blocked():
+    guard = BackendLoopGuard()
+    reply = "Halo! Saya HasanahBot (GHS). Layanan administrasi & kas via Japri atau portal warga."
+    guard.register_outbound(reply)
+
+    blocked, reason = guard.inspect(
+        platform="whatsapp",
+        user_id="120363426109888899@g.us",
+        message=reply,
+        sender_id="6281234567890@s.whatsapp.net",
+    )
+    assert blocked is True
+    assert "OUTBOUND_ECHO_BLOCKED" in reason
+
+    blocked_other, reason_other = guard.inspect(
+        platform="whatsapp",
+        user_id="120363426109888899@g.us",
+        message="Pertanyaan lain yang berbeda",
+        sender_id="6281234567890@s.whatsapp.net",
+    )
+    assert blocked_other is False
+    assert reason_other == "OK"
+
+    guard.reset_history()
+    blocked_after_reset, _ = guard.inspect(
+        platform="whatsapp",
+        user_id="120363426109888899@g.us",
+        message=reply,
+        sender_id="6281234567890@s.whatsapp.net",
+    )
+    assert blocked_after_reset is False

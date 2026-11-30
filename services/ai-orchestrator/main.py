@@ -369,6 +369,9 @@ async def _deliver_response_with_retry(req: ChatRequest, response_text: str):
             req.document_mimetype = auto_mime
             print(f"[TASK-161] 📄 Auto-attaching generated document to webhook: {auto_name} ({auto_mime})")
 
+    # Anti self-echo: catat teks final yang akan dikirim agar echo-nya diblokir.
+    backend_loop_guard.register_outbound(response_text)
+
     last_err = None
     for attempt in range(1, WEBHOOK_MAX_RETRY + 1):
         try:
