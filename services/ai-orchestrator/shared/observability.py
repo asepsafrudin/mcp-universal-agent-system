@@ -28,6 +28,7 @@ class OrchestratorMetrics:
         self._bucket_counts: Dict[Tuple[str, str, str], int] = defaultdict(int)
         self._samples: Dict[str, List[float]] = defaultdict(list)
         self._events: Dict[Tuple[str, Tuple[Tuple[str, str], ...]], int] = defaultdict(int)
+        self._gauges: Dict[str, float] = {}
 
     def observe(self, name: str, seconds: float, status: str = "ok") -> None:
         """Catat satu durasi operasi (detik)."""
@@ -51,6 +52,11 @@ class OrchestratorMetrics:
         key = (metric, tuple(sorted((str(k), str(v)) for k, v in labels.items())))
         with self._lock:
             self._events[key] += 1
+
+    def set_gauge(self, name: str, value: float) -> None:
+        """Set nilai gauge (mis. jumlah task tertunda)."""
+        with self._lock:
+            self._gauges[name] = float(value)
 
     @staticmethod
     def _quantile(samples: List[float], q: float) -> float:
@@ -84,6 +90,7 @@ class OrchestratorMetrics:
             "status": "healthy",
             "nodes": nodes,
             "events": events,
+            "gauges": dict(self._gauges),
             "total_observations": sum(self._counts.values()),
         }
 
@@ -125,6 +132,19 @@ class OrchestratorMetrics:
             lines.append(
                 f'orchestrator_node_last_duration_seconds{{node="{name}",status="{status}"}} {value}'
             )
+
+        with self._lock:
+            gauges = dict(self._gauges)
+        if gauges:
+            lines.extend(
+                [
+                    "",
+                    "# HELP orchestrator_gauge Nilai gauge internal orkestrator",
+                    "# TYPE orchestrator_gauge gauge",
+                ]
+            )
+            for name, value in sorted(gauges.items()):
+                lines.append(f'orchestrator_gauge{{name="{name}"}} {value}')
 
         if events:
             lines.extend(

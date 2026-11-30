@@ -253,7 +253,10 @@ async def run_maf_agent_with_failover(
     if hasattr(llm, "candidates") and hasattr(llm, "build_chat_client"):
         last_err: Optional[Exception] = None
         for idx, cand in enumerate(llm.candidates):
-            client, http_client = llm.build_chat_client(cand, max_iterations=max_iterations, fresh_http=True)
+            if hasattr(llm, "build_shared_chat_client"):
+                client, _ = llm.build_shared_chat_client(cand, max_iterations=max_iterations)
+            else:
+                client, _ = llm.build_chat_client(cand, max_iterations=max_iterations)
             token_mw = MAFTokenTrackerMiddleware(
                 task_id=task_id,
                 agent_id=agent_id,
@@ -281,11 +284,6 @@ async def run_maf_agent_with_failover(
                     len(llm.candidates),
                     exc,
                 )
-            finally:
-                try:
-                    await http_client.aclose()
-                except Exception:
-                    pass
         raise RuntimeError(f"Semua provider MAF {agent_name} gagal: {last_err}")
 
     if hasattr(llm, "chat_client"):

@@ -204,6 +204,14 @@ async def _run_orchestrator_for_request(req: ChatRequest, forced_submodule: Opti
 # Concurrency Semaphore untuk menjaga beban CPU/GPU saat lonjakan trafik berkas/OCR
 HEAVY_MEDIA_SEMAPHORE = asyncio.Semaphore(3)
 
+# Batas konkurensi & antrean task teks (P3-10) agar lonjakan pesan tidak
+# membanjiri provider LLM.
+AI_TASK_MAX_CONCURRENT = int(os.getenv("ORCHESTRATOR_MAX_CONCURRENT_TASKS", "4"))
+AI_TASK_MAX_PENDING = int(os.getenv("ORCHESTRATOR_MAX_PENDING_TASKS", "50"))
+AI_TASK_SEMAPHORE = asyncio.Semaphore(AI_TASK_MAX_CONCURRENT)
+AI_TASK_REGISTRY: set = set()
+orchestrator_metrics.set_gauge("orchestrator_pending_tasks", 0)
+
 
 async def _notify_ignored(req: ChatRequest) -> None:
     """
@@ -269,8 +277,40 @@ async def process_ai_task(req: ChatRequest, forced_submodule: Optional[str] = No
         traceback.print_exc()
 
 
+async def _run_ai_task_guarded(req: ChatRequest, forced_submodule: Optional[str], guard_checked: bool) -> None:
+    async with AI_TASK_SEMAPHORE:
+        await process_ai_task(req, forced_submodule=forced_submodule, _guard_checked=guard_checked)
+
+
+def _spawn_ai_task(
+    req: ChatRequest,
+    forced_submodule: Optional[str] = None,
+    guard_checked: bool = False,
+):
+    """Jadwalkan process_ai_task dengan batas konkurensi + registry anti-GC."""
+    if len(AI_TASK_REGISTRY) >= AI_TASK_MAX_PENDING:
+        orchestrator_metrics.increment("orchestrator_tasks_rejected_total", reason="queue_full")
+        print(
+            f"[MAIN] ⚠️ Antrean task penuh ({len(AI_TASK_REGISTRY)}/{AI_TASK_MAX_PENDING}); "
+            "request ditolak."
+        )
+        return None
+
+    task = asyncio.create_task(_run_ai_task_guarded(req, forced_submodule, guard_checked))
+    AI_TASK_REGISTRY.add(task)
+    orchestrator_metrics.set_gauge("orchestrator_pending_tasks", len(AI_TASK_REGISTRY))
+
+    def _done(finished) -> None:
+        AI_TASK_REGISTRY.discard(finished)
+        orchestrator_metrics.set_gauge("orchestrator_pending_tasks", len(AI_TASK_REGISTRY))
+
+    task.add_done_callback(_done)
+    return task
+
+
 async def process_ai_task_sync(req: ChatRequest, forced_submodule: Optional[str] = None) -> str:
     """
+
     TASK-120: Synchronous variant for IDE/agent callers.
     Runs MAF Orchestrator and returns the response text directly WITHOUT webhook delivery.
     """
@@ -425,8 +465,12 @@ async def chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header(None)):
             "request_id": req.request_id
         }
 
-    # Immediate background task scheduling on event loop
-    asyncio.create_task(process_ai_task(req, _guard_checked=True))
+    # Immediate background task scheduling on event loop (dibatasi semaphore)
+    if _spawn_ai_task(req, guard_checked=True) is None:
+        return JSONResponse(
+            status_code=429,
+            content={"status": "busy", "message": "Server AI sedang sibuk. Silakan coba lagi."},
+        )
     return {"status": "queued", "message": "Pesan diterima, sedang diproses di dapur AI."}
 
 @app.post("/api/v1/chat/sync")
@@ -458,7 +502,8 @@ async def chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = Header(No
             "request_id": req.request_id,
         }
 
-    response_text = await process_ai_task_sync(req)
+    async with AI_TASK_SEMAPHORE:
+        response_text = await process_ai_task_sync(req)
     return {
         "status": "ok",
         "message": response_text,
@@ -479,7 +524,11 @@ async def satria_chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header(
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
     if not req.request_id:
         req.request_id = str(uuid.uuid4())
-    asyncio.create_task(process_ai_task(req, forced_submodule="satria"))
+    if _spawn_ai_task(req, forced_submodule="satria") is None:
+        return JSONResponse(
+            status_code=429,
+            content={"status": "busy", "submodule": "satria", "message": "Server AI sedang sibuk."},
+        )
     return {"status": "queued", "submodule": "satria", "message": "Pesan diterima oleh Sub-Modul Satria."}
 
 
@@ -490,7 +539,8 @@ async def satria_chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = He
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
     if not req.request_id:
         req.request_id = str(uuid.uuid4())
-    response_text = await process_ai_task_sync(req, forced_submodule="satria")
+    async with AI_TASK_SEMAPHORE:
+        response_text = await process_ai_task_sync(req, forced_submodule="satria")
     return {"status": "ok", "submodule": "satria", "message": response_text, "request_id": req.request_id}
 
 
@@ -501,7 +551,11 @@ async def hasanah_chat_endpoint(req: ChatRequest, x_webhook_secret: str = Header
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
     if not req.request_id:
         req.request_id = str(uuid.uuid4())
-    asyncio.create_task(process_ai_task(req, forced_submodule="hasanah"))
+    if _spawn_ai_task(req, forced_submodule="hasanah") is None:
+        return JSONResponse(
+            status_code=429,
+            content={"status": "busy", "submodule": "hasanah", "message": "Server AI sedang sibuk."},
+        )
     return {"status": "queued", "submodule": "hasanah", "message": "Pesan diterima oleh Sub-Modul Hasanah."}
 
 
@@ -512,7 +566,8 @@ async def hasanah_chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = H
         raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
     if not req.request_id:
         req.request_id = str(uuid.uuid4())
-    response_text = await process_ai_task_sync(req, forced_submodule="hasanah")
+    async with AI_TASK_SEMAPHORE:
+        response_text = await process_ai_task_sync(req, forced_submodule="hasanah")
     return {"status": "ok", "submodule": "hasanah", "message": response_text, "request_id": req.request_id}
 
 

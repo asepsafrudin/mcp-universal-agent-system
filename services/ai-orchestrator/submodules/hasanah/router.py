@@ -7,6 +7,7 @@ Mengelola:
 """
 
 import asyncio
+import os
 from typing import Optional, Any
 import httpx
 from rbac import USER_SEGMENTS
@@ -126,7 +127,15 @@ async def dispatch_to_ghs_backend(req: Any) -> Optional[str]:
             "caption": req.message,
         }
         async with httpx.AsyncClient(timeout=10.0) as client:
-            resp_ghs = await client.post("http://127.0.0.1:8088/api/satria/webhook/incoming", json=payload_ghs)
+            resp_ghs = await client.post(
+                "http://127.0.0.1:8088/api/satria/webhook/incoming",
+                json=payload_ghs,
+                headers={
+                    "x-webhook-secret": os.getenv("WEBHOOK_SECRET")
+                    or os.getenv("MCP_WEBHOOK_SECRET")
+                    or ""
+                },
+            )
             if resp_ghs.status_code == 200:
                 ghs_data = resp_ghs.json()
                 action_ghs = ghs_data.get("action")

@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import concurrent.futures
 import os
+import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -23,6 +24,10 @@ if OpenAIChatClient is None:
     from agent_framework.openai import OpenAIChatCompletionClient as OpenAIChatClient  # type: ignore[no-redef]
 
 FRONTEND_PERSONAS = {"frontend-designer", "frontend-critic"}
+
+# Cache klien HTTP/AsyncOpenAI per event loop agar koneksi TCP/TLS dipakai ulang.
+_SHARED_CLIENT_CACHE: Dict[Tuple[Any, ...], Tuple[Any, Any]] = {}
+_SHARED_CLIENT_LOCK = threading.Lock()
 
 _REAL_HTTPX_SYNC = None
 _REAL_HTTPX_ASYNC = None
@@ -110,24 +115,50 @@ class MAFChatClientWrapper:
         )
         return client, http_client
 
+    def build_shared_chat_client(
+        self,
+        candidate: Optional[Dict[str, Any]] = None,
+        max_iterations: Optional[int] = None,
+    ) -> Tuple[Any, Any]:
+        """Bangun/pakai ulang klien chat per (loop, provider, model) untuk connection pooling."""
+        cfg = candidate or self._primary
+        try:
+            loop_id = id(asyncio.get_running_loop())
+        except RuntimeError:
+            loop_id = 0
+        key = (
+            loop_id,
+            cfg.get("provider"),
+            cfg.get("base_url"),
+            cfg.get("model"),
+            cfg.get("timeout"),
+            cfg.get("api_key"),
+            max_iterations,
+        )
+        with _SHARED_CLIENT_LOCK:
+            # Buang klien milik event loop lama agar tidak menumpuk.
+            stale = [k for k in _SHARED_CLIENT_CACHE if k[0] != loop_id]
+            for stale_key in stale:
+                _SHARED_CLIENT_CACHE.pop(stale_key, None)
+            cached = _SHARED_CLIENT_CACHE.get(key)
+        if cached is not None:
+            return cached
+
+        client, http_client = self.build_chat_client(cfg, max_iterations=max_iterations)
+        with _SHARED_CLIENT_LOCK:
+            _SHARED_CLIENT_CACHE[key] = (client, http_client)
+        return client, http_client
+
     @property
     def chat_client(self) -> Any:
-        try:
-            running_loop = asyncio.get_running_loop()
-        except RuntimeError:
-            running_loop = None
-
-        if self._cached_client is None or (running_loop is not None and self._cached_loop is not running_loop):
-            client, _ = self.build_chat_client(self._primary)
-            self._cached_client = client
-            self._cached_loop = running_loop
-        return self._cached_client
+        client, _ = self.build_shared_chat_client(self._primary)
+        return client
 
     def get_failover_clients(self, max_iterations: Optional[int] = None) -> List[Dict[str, Any]]:
         """Mengembalikan daftar (provider, model, client) sesuai urutan prioritas failover."""
         result = []
         for cand in self.candidates:
-            client, _ = self.build_chat_client(cand, max_iterations=max_iterations)
+            client, _ = self.build_shared_chat_client(cand, max_iterations=max_iterations)
             result.append({
                 "provider": cand["provider"],
                 "model": cand["model"],
@@ -141,7 +172,7 @@ class MAFChatClientWrapper:
         last_err: Optional[Exception] = None
 
         for idx, cand in enumerate(self.candidates):
-            client, http_client = self.build_chat_client(cand, fresh_http=True)
+            client, _ = self.build_shared_chat_client(cand)
             started = time.perf_counter()
             try:
                 resp = await client.get_response(
@@ -189,11 +220,6 @@ class MAFChatClientWrapper:
                     f"[MAF/LLM] Provider {cand['provider']} ({cand['model']}) gagal "
                     f"({idx + 1}/{len(self.candidates)}): {exc}"
                 )
-            finally:
-                try:
-                    await http_client.aclose()
-                except Exception:
-                    pass
 
         raise RuntimeError(f"Semua provider LLM MAF gagal: {last_err}")
 
