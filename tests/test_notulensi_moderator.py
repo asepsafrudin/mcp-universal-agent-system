@@ -306,3 +306,31 @@ def test_moderator_garis_titik_diterima(spesifikasi: dict, tmp_path: Path) -> No
     kode = {item["kode"] for item in nb.periksa_dokumen(jalur)}
     assert "TTD_NAMA" not in kode and "PLACEHOLDER" not in kode
 
+# ---------------------------------------------------------------------------
+# Aset caption distribusi WhatsApp (Satria Bot, SKILL.md §10)
+# ---------------------------------------------------------------------------
+
+CAPTION_WA = (
+    REPO_ROOT / ".agents/skills/notulensi-moderator/assets/caption-whatsapp.txt"
+)
+
+
+def test_caption_whatsapp_memuat_placeholder_wajib() -> None:
+    teks = CAPTION_WA.read_text(encoding="utf-8")
+    for wajib in (
+        "{judul_notulen}",
+        "{tanggal}",
+        "{jumlah_halaman}",
+        "{jumlah_konfirmasi}",
+        "[konfirmasi: <deskripsi>]",
+    ):
+        assert wajib in teks, wajib
+    assert "Satu berkas per pesan" in teks
+    assert "Jangan menyebut nama peserta" in teks
+
+
+def test_caption_whatsapp_tanpa_elipsis_ascii() -> None:
+    teks = CAPTION_WA.read_text(encoding="utf-8")
+    assert "..." not in teks
+    assert len(teks) < 2000, "caption WhatsApp harus ringkas"
+

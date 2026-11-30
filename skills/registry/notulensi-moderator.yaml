@@ -13,12 +13,15 @@ description: |
   - Normalisasi salah ketik baku (Perundang-undangan, s.d., Direktorat Jenderal)
   - Notulen induk + notulen per sesi untuk rapat multi-moderator
   - Penanda data belum tersedia dan garis tanda tangan untuk diisi manual
+  - Distribusi hasil via Satria Bot WhatsApp (lampiran PDF, caption baku, aturan PDP)
   - Konversi PDF via Wordcraft dengan fallback LibreOffice
 triggers:
   - notulensi moderator
   - notulen rapat
   - notulen per sesi
   - notulen sesi
+  - kirim notulen whatsapp
+  - satria bot
   - notulis
   - format notulensi
   - notulen sidang
@@ -45,6 +48,9 @@ prompt_template: |
      mengeluarkan kode error.
   5. Verifikasi hasil (--check, PDF, audit halaman terakhir: bukan halaman kosong
      dan blok MODERATOR utuh) dan laporkan field yang masih kosong.
+  6. Bila pengguna meminta hasil dikirim ke seseorang, gunakan Satria Bot WhatsApp
+     (POST /webhook/whatsapp atau SatriaWhatsAppClient.send_document) dengan PDF
+     final, caption baku, secret dari env, dan tanpa data pribadi peserta.
   Format: A4, margin 2/3/2,49/2 cm, Arial 11 tanpa tebal, empat tabel borderless
   tiga kolom, penomoran Word mulai dari 1, tanda tangan MODERATOR.
 tools_required:
@@ -59,4 +65,4 @@ examples:
   - Ekspor PDF khusus LibreOffice: python .agents/skills/notulensi-moderator/scripts/build_notulensi.py --spec spec.json --out notulen.docx --pdf --pdf-engine libreoffice
   - Validasi format notulen yang sudah ada: python .agents/skills/notulensi-moderator/scripts/build_notulensi.py --check storage/reports/notulensi/notulen.docx
   - Cetak spesifikasi contoh: python .agents/skills/notulensi-moderator/scripts/build_notulensi.py --contoh
-version: 2
+version: 3

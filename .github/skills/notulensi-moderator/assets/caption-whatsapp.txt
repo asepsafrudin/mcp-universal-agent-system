@@ -1,0 +1,21 @@
+*NOTULEN RAPAT* — {judul_notulen}
+Hari/tanggal: {hari}, {tanggal}
+Waktu: {waktu}
+Sesi: {sesi} ({jumlah_halaman} halaman)
+
+Terlampir notulen dalam format PDF.
+
+Catatan: {jumlah_konfirmasi} bagian masih bertanda [konfirmasi: <deskripsi>] dan nama
+moderator diisi manual pada blok tanda tangan.
+
+Mohon diperiksa. Bila sudah sesuai, dokumen dapat ditandatangani.
+
+---
+Panduan pengisian (hapus sebelum dikirim):
+- {judul_notulen}  : judul rapat sesuai tabel identitas, bukan judul berkas
+- {hari}/{tanggal} : hari penyampaian materi
+- {sesi}           : "Rapat penuh" untuk notulen induk, atau "Sesi n — <tema>"
+- {jumlah_halaman} : jumlah halaman PDF
+- {jumlah_konfirmasi} : hitung sisa penanda [konfirmasi: <deskripsi>]
+- Jangan menyebut nama peserta, NIP, atau nomor telepon.
+- Satu berkas per pesan; kirim PDF final, bukan DOCX.

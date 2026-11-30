@@ -14,6 +14,7 @@ description: Menyusun, membakukan, dan memvalidasi Notulen Sidang/Rapat format m
 > **Contoh spesifikasi:** [`assets/contoh_spesifikasi.json`](assets/contoh_spesifikasi.json)
 > **Contoh spesifikasi satu sesi:** [`assets/contoh_spesifikasi_sesi.json`](assets/contoh_spesifikasi_sesi.json)
 > **Template laporan akhir:** [`assets/template-laporan-notulen.md`](assets/template-laporan-notulen.md)
+> **Caption WhatsApp:** [`assets/caption-whatsapp.txt`](assets/caption-whatsapp.txt) (§10)
 
 ---
 
@@ -133,7 +134,7 @@ Daftar usulan       →  "Terhadap ... terdapat beberapa usulan, di antaranya:" 
 8. **Moderator yang belum ditetapkan dan akan diisi manual:** isi field `moderator`
    dengan garis titik `"…"` (U+2026) ±20 karakter sehingga tercetak
    `(……………………………………………………)`. Jangan memakai `...` (tiga titik ASCII) dan jangan memakai
-   teks `[konfirmasi: ...]` di blok tanda tangan — keduanya mengganggu audit visual
+   teks `[konfirmasi: <deskripsi>]` di blok tanda tangan — keduanya mengganggu audit visual
    dan menyisakan teks meta pada dokumen yang akan ditandatangani.
 9. **Penanda data belum tersedia:** `[konfirmasi: <deskripsi singkat>]` **tanpa
    elipsis**, mis. `[konfirmasi: jabatan sekretaris sidang]`. Dilarang memakai `{{ }}`,
@@ -322,7 +323,7 @@ Catatan kontrak:
 
 - `acara` minimal satu butir; satu butir dirender sebagai paragraf polos (butir `-`
   hanya muncul untuk butir kedua dan seterusnya).
-- Field wajib yang belum diketahui diisi `[konfirmasi: ...]` **tanpa elipsis**
+- Field wajib yang belum diketahui diisi `[konfirmasi: <deskripsi>]` **tanpa elipsis**
   sehingga lolos pemeriksaan `FIELD_KOSONG` sekaligus tidak memicu temuan audit
   "tidak boleh ada `...`".
 
@@ -400,8 +401,8 @@ make copilot-skills-check
 | Gejala | Penyebab | Tindakan |
 |---|---|---|
 | PDF berakhir dengan halaman kosong | Paragraf penutup kosong meluber satu baris; Wordcraft dan LibreOffice dapat berbeda 1 baris | Padatkan satu kalimat berulang (jangan menambah isi), bangun ulang, cek `len(d[-1].get_text().strip()) > 0` |
-| Validator `FIELD_KOSONG` | Field wajib kosong | Isi `[konfirmasi: ...]` tanpa elipsis, bukan string kosong |
-| Validator `PLACEHOLDER` | Tersisa `{{ }}`, `TODO`, `TBD`, `XXX`, `Lorem ipsum` | Hapus penanda; gunakan `[konfirmasi: ...]` |
+| Validator `FIELD_KOSONG` | Field wajib kosong | Isi `[konfirmasi: <deskripsi>]` tanpa elipsis, bukan string kosong |
+| Validator `PLACEHOLDER` | Tersisa `{{ }}`, `TODO`, `TBD`, `XXX`, `Lorem ipsum` | Hapus penanda; gunakan `[konfirmasi: <deskripsi>]` |
 | Validator `TTD_NAMA` | Nama moderator tidak dalam tanda kurung | Field `moderator` harus terisi (garis titik diperbolehkan) |
 | `KesalahanSpesifikasi: blok ... harus objek` | Fragmen JSON tergabung salah | Validasi tiap fragmen dengan `json.loads("[" + isi + "]")` sebelum digabung |
 | Semua daftar mulai dari nomor lanjutan | Dua daftar memakai `abstractNum` sama | Jangan menyunting `numbering.xml`; biarkan generator membuat satu `abstractNum` per daftar |
@@ -429,3 +430,109 @@ done
 Aturan serah-terima: gunakan `cp -n` (jangan pernah menimpa), verifikasi checksum
 sebelum melaporkan selesai, catat jumlah berkas dan hasil verifikasi di laporan, dan
 jangan menyalin bahan mentah (PDF/PPTX/DOCX sumber) ke repositori.
+
+---
+
+## 📤 10. Distribusi Hasil via Satria Bot WhatsApp
+
+Dipakai **hanya bila pengguna meminta secara eksplisit** ("kirim ke …", "share ke WA
+…"). Jangan mengirim atas inisiatif sendiri.
+
+### 10.1 Prasyarat teknis (terverifikasi di workspace)
+
+| Komponen | Nilai |
+|---|---|
+| Gateway Baileys | `http://127.0.0.1:3001` (port-registry: `whatsapp-bot-ai`) |
+| Endpoint pesan + lampiran | `POST /webhook/whatsapp` |
+| Endpoint teks singkat | `POST /api/send` (khusus localhost, pesan 1..4096 karakter) |
+| Autentikasi | header `X-Webhook-Secret` dari env `WHATSAPP_WEBHOOK_SECRET` / `WEBHOOK_SECRET` / `MCP_WEBHOOK_SECRET` |
+| Klien Python | `workspace/satria-bot/src/whatsapp_client.py` → `SatriaWhatsAppClient.send_document()` |
+| Format lampiran yang didukung | `.docx`, `.pdf`, `.xlsx` (pratinjau teks otomatis 3.800 karakter) |
+| Batas media masuk ke bot | `WA_MAX_MEDIA_BYTES` (default 15 MB) |
+| Idempotensi | `request_id` unik; pengiriman ulang dengan id sama diabaikan (dedup) |
+
+Muat env lewat `scripts/load_env.py` (`load_env()`), **jangan** menulis secret di
+perintah, skrip, atau dokumen. Cek gateway lebih dulu:
+
+```bash
+curl -s localhost:3001/health
+```
+
+### 10.2 Prosedur pengiriman
+
+1. Pastikan PDF final sudah lolos validator (bukan DOCX, kecuali diminta).
+2. Normalisasi tujuan: `08xx…` → `628xx…@s.whatsapp.net`; grup → `<id>@g.us`
+   (sertakan `sender_id` bila perlu mention).
+3. Kirim melalui klien Python (dari akar repo, memakai `.venv`):
+
+```bash
+.venv/bin/python - <<'PY'
+import asyncio, sys
+sys.path.insert(0, "workspace/satria-bot/src")
+from whatsapp_client import SatriaWhatsAppClient
+
+async def main():
+    klien = SatriaWhatsAppClient()
+    hasil = await klien.send_document(
+        user_id="62812xxxxxxx@s.whatsapp.net",
+        document_path="storage/reports/notulensi/<slug>/notulen-rakor-revisi-uu-23.pdf",
+        caption=open(".agents/skills/notulensi-moderator/assets/caption-whatsapp.txt",
+                     encoding="utf-8").read(),
+        mimetype="application/pdf",
+        request_id="notulen-rakor-uu23-20261124-induk",
+    )
+    print(hasil)
+    await klien.close()
+
+asyncio.run(main())
+PY
+```
+
+4. Alternatif HTTP (secret diambil dari env, bukan ditulis literal):
+
+```bash
+curl -s -X POST http://127.0.0.1:3001/webhook/whatsapp \
+  -H "Content-Type: application/json" \
+  -H "X-Webhook-Secret: $WHATSAPP_WEBHOOK_SECRET" \
+  -d '{"user_id":"62812xxxxxxx@s.whatsapp.net",
+       "response":"<caption>",
+       "document_path":"/home/aseps/MCP/storage/reports/notulensi/<slug>/notulen.pdf",
+       "document_name":"notulen-rakor-revisi-uu-23.pdf",
+       "document_mimetype":"application/pdf",
+       "request_id":"notulen-rakor-uu23-20261124-induk"}'
+```
+
+5. Verifikasi respons `success: true` + `message_id`, lalu catat di laporan:
+   waktu kirim, penerima **tersamar** (mis. `62812…889`), nama berkas, ukuran, dan
+   `request_id`.
+
+### 10.3 Caption baku
+
+Gunakan [`assets/caption-whatsapp.txt`](assets/caption-whatsapp.txt): judul, hari dan
+tanggal, sesi, jumlah halaman, jumlah bagian yang masih `[konfirmasi: <deskripsi>]`, dan
+pengingat bahwa nama moderator diisi manual. Satu berkas per pesan agar caption tidak
+tertukar.
+
+### 10.4 Aturan PDP, whitelist, dan etika
+
+1. **Jangan** mengirim daftar hadir, NIP, atau nomor telepon peserta; redaksi identitas
+   pada caption maupun log (UU PDP No. 27/2022; invariant proyek `satria-bot`).
+2. **PDF sumber** (bahan paparan/undangan) tidak boleh dikirim bebas: hanya untuk
+   whitelist administrator sesuai `TASK-301` dan melalui mekanisme pratinjau
+   view-only, bukan unduhan.
+3. Kirim hanya hasil kerja (notulen PDF), bukan berkas mentah OneDrive, bukan DOCX
+   antara, dan bukan `spesifikasi.json`.
+4. Jangan mengirim ke grup tanpa instruksi eksplisit. Bila ke grup, sebutkan
+   `sender_id` agar mention tepat.
+5. Patuhi larangan `sudo` dan larangan menulis secret ke disk/commit.
+
+### 10.5 Kegagalan umum
+
+| Respons | Arti | Tindakan |
+|---|---|---|
+| `403 Forbidden: Invalid Webhook Secret` | secret salah/kosong | muat ulang env via `load_env()`, jangan hardcode |
+| `403 Forbidden: Localhost only` | memanggil `/api/send` dari non-loopback | gunakan `/webhook/whatsapp` atau jalankan dari host yang sama |
+| `503 WhatsApp socket belum siap` | sesi Baileys belum terhubung | tunggu, cek `/health`, jangan spam kirim |
+| `400` format/panjang pesan | `to`/`message` salah atau >4096 karakter | perbaiki payload; caption panjang → lampiran |
+| `504`/timeout | gateway lambat | ulangi sekali dengan `request_id` sama (aman karena dedup) |
+| Berkas tidak terkirim | `document_path` tidak ada di disk | pastikan path absolut dan berkas sudah dibuat |
