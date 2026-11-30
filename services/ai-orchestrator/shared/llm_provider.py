@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import concurrent.futures
 import os
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -55,7 +56,7 @@ class MAFChatClientWrapper:
     def __init__(
         self,
         candidates: List[Dict[str, Any]],
-        max_iterations: int = 12,
+        max_iterations: int = 6,
     ) -> None:
         if not candidates:
             raise ValueError("MAFChatClientWrapper memerlukan minimal 1 kandidat provider.")
@@ -141,11 +142,13 @@ class MAFChatClientWrapper:
 
         for idx, cand in enumerate(self.candidates):
             client, http_client = self.build_chat_client(cand, fresh_http=True)
+            started = time.perf_counter()
             try:
                 resp = await client.get_response(
                     maf_messages,
                     options={"temperature": cand.get("temperature", 0.0)},
                 )
+                latency_ms = (time.perf_counter() - started) * 1000.0
                 usage = getattr(resp, "usage_details", None)
                 usage_dict = dict(usage) if isinstance(usage, dict) else (
                     {
@@ -162,6 +165,8 @@ class MAFChatClientWrapper:
                                 prompt_tokens=usage_dict.get("input_token_count") or usage_dict.get("prompt_tokens") or 0,
                                 completion_tokens=usage_dict.get("output_token_count") or usage_dict.get("completion_tokens") or 0,
                                 model_name=cand["model"],
+                                source="maf_ainvoke",
+                                latency_ms=latency_ms,
                             )
                         elif hasattr(cb, "on_llm_end") and usage_dict:
                             class _FakeRes:
@@ -241,8 +246,15 @@ def _frontend_llm(ecc_persona: str) -> Optional[MAFChatClientWrapper]:
     return MAFChatClientWrapper(candidates=candidates, max_iterations=12)
 
 
+def _llm_timeout_for_role(role: str) -> int:
+    """Batas waktu per panggilan LLM agar total tetap di bawah timeout orkestrator."""
+    defaults = {"router": 10, "chat": 15, "complex": 20}
+    return int(os.getenv(f"LLM_TIMEOUT_{role.upper()}_SEC", str(defaults.get(role, 20))))
+
+
 def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, Any]]:
     candidates: List[Dict[str, Any]] = []
+    role_timeout = _llm_timeout_for_role(role)
     deepseek_key = os.getenv("DEEPSEEK_API_KEY")
     groq_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP") or os.getenv("GROQ_API_KEY")
     or_key = os.getenv("OPENROUTER_API_KEY")
@@ -256,8 +268,8 @@ def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, 
             "base_url": "https://api.deepseek.com",
             "model": os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
             "temperature": 0,
-            "timeout": 30,
-            "max_retries": 2,
+            "timeout": role_timeout,
+            "max_retries": 1,
         })
 
     # 2. Groq (Ultra-cepat untuk router & chat)
@@ -268,8 +280,8 @@ def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, 
             "base_url": "https://api.groq.com/openai/v1",
             "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
             "temperature": temperature,
-            "timeout": 30,
-            "max_retries": 2,
+            "timeout": role_timeout,
+            "max_retries": 1,
         })
 
     # 3. OpenRouter (google/gemini-2.5-flash)
@@ -280,8 +292,8 @@ def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, 
             "base_url": "https://openrouter.ai/api/v1",
             "model": os.getenv("OPENROUTER_CHAT_MODEL", "google/gemini-2.5-flash"),
             "temperature": temperature,
-            "timeout": 30,
-            "max_retries": 2,
+            "timeout": role_timeout,
+            "max_retries": 1,
         })
 
     # 4. DeepSeek fallback (jika role != complex)
@@ -292,8 +304,8 @@ def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, 
             "base_url": "https://api.deepseek.com",
             "model": os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
             "temperature": temperature,
-            "timeout": 30,
-            "max_retries": 2,
+            "timeout": role_timeout,
+            "max_retries": 1,
         })
 
     # 5. OpenAI Direct (hanya jika diaktifkan eksplisit)
@@ -304,8 +316,8 @@ def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, 
             "base_url": None,
             "model": "gpt-4o",
             "temperature": temperature,
-            "timeout": 30,
-            "max_retries": 2,
+            "timeout": role_timeout,
+            "max_retries": 1,
         })
 
     return candidates
@@ -315,7 +327,7 @@ def get_maf_client(
     role: str,
     platform: str,
     ecc_persona: Optional[str] = None,
-    max_iterations: int = 12,
+    max_iterations: int = 6,
 ) -> Optional[MAFChatClientWrapper]:
     """Mendapatkan MAFChatClientWrapper dengan rantai failover multi-vendor."""
     if ecc_persona and ecc_persona in FRONTEND_PERSONAS:

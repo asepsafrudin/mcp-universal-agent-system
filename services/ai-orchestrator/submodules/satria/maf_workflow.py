@@ -382,7 +382,7 @@ async def satria_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, Any
             instructions=sys_prompt,
             messages_history=trimmed_history,
             tools=tools,
-            max_iterations=12,
+            max_iterations=6,
             task_id=state.get("conversation_id") or "unknown",
             agent_id=effective_user_id,
         )

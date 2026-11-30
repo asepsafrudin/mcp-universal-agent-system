@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import datetime
 import json as _json
+import os
 from typing import Any, Dict, Optional, Sequence, TypedDict
 
 from mcp_tools import save_ltm_memory
@@ -34,6 +35,7 @@ from shared.text_utils import (
     token_manager,
 )
 from shared.tool_adapter import invoke_llm_async, run_coro_sync, run_maf_agent_with_failover
+from shared.observability import orchestrator_metrics, track_node
 from token_callback import TokenTrackerCallback
 
 from .prompts import (
@@ -42,6 +44,50 @@ from .prompts import (
     get_hasanah_persona,
 )
 from .tools import get_hasanah_tools
+
+
+# Batas waktu berjenjang (dapat di-override env). Total orchestrator default 38 s
+# sehingga rantai aman: LLM < orchestrator < gateway (40 s) < watchdog (45 s).
+_ROUTER_LLM_TIMEOUT_SEC = float(os.getenv("HASANAH_ROUTER_LLM_TIMEOUT_SEC", "8"))
+_GENERAL_LLM_TIMEOUT_SEC = float(os.getenv("HASANAH_GENERAL_LLM_TIMEOUT_SEC", "18"))
+_COMPLEX_TIMEOUT_SEC = float(os.getenv("HASANAH_COMPLEX_TIMEOUT_SEC", "30"))
+_LTM_SAVE_TIMEOUT_SEC = float(os.getenv("HASANAH_LTM_SAVE_TIMEOUT_SEC", "5"))
+_COMPLEX_MAX_ITERATIONS = int(os.getenv("HASANAH_MAX_ITERATIONS", "6"))
+
+# Kata kunci deterministik: bila cocok, tidak perlu memanggil LLM router.
+_COMPLEX_INTENT_KEYWORDS = (
+    "jam berapa", "hari apa", "tanggal berapa", "pukul berapa",
+    "jadwal", "ronda", "iuran", "tagihan", "tunggakan", "bayar",
+    "denda", "tamu", "patroli", "mutasi", "hadir", "alpha", "pengumuman",
+    "aturan", "ad/art", "ad-art", "anggaran dasar", "anggaran rumah tangga",
+    "cron", "anggota grup", "pesan terakhir", "ringkas", "rangkum",
+    "http://", "https://", "cari di web", "googling", "cek internet",
+    "berapa", "kapan", "siapa", "di mana", "dimana", "bagaimana cara",
+    "tolong cek", "tolong carikan", "carikan",
+)
+
+
+def _classify_hasanah_intent(text: str) -> Optional[str]:
+    """
+    Klasifikasi deterministik sebelum fallback LLM.
+
+    Return "COMPLEX_TASK", "GENERAL_CHAT", atau None (ambigu -> LLM).
+    """
+    normalized = (text or "").strip().lower()
+    if not normalized:
+        return "GENERAL_CHAT"
+    if is_simple_greeting(normalized):
+        return "GENERAL_CHAT"
+    if normalized.startswith("!"):
+        return "COMPLEX_TASK"
+    if detect_ghs_rules_keywords(normalized):
+        return "COMPLEX_TASK"
+    if any(keyword in normalized for keyword in _COMPLEX_INTENT_KEYWORDS):
+        return "COMPLEX_TASK"
+    words = normalized.split()
+    if "?" in normalized or len(words) >= 8:
+        return None
+    return "GENERAL_CHAT"
 
 
 class HasanahAgentState(TypedDict):
@@ -59,20 +105,31 @@ class HasanahAgentState(TypedDict):
 
 
 def _build_safe_token_cb(state: Dict[str, Any], agent_id: str, llm: Any) -> TokenTrackerCallback:
+    conversation = state.get("conversation_id") or "unknown"
     return TokenTrackerCallback(
-        task_id=state.get("conversation_id") or "unknown",
-        agent_id=agent_id,
+        task_id=f"{conversation}@{agent_id}",
+        agent_id="hasanah",
         model_name=getattr(llm, "model_name", "unknown"),
     )
 
 
+@track_node("hasanah.router")
 async def hasanah_intent_router_node_async(state: Dict[str, Any]) -> Dict[str, Any]:
     print(f"[Hasanah/Router] Menganalisis pesan warga/petugas dari {_sanitize_message(state['user_id'])}")
     last_message = state["messages"][-1].content if state.get("messages") else ""
 
+    # 1) Sapaan: tidak perlu LLM.
     if is_simple_greeting(last_message):
+        orchestrator_metrics.increment("hasanah_router_route_total", route="greeting")
         return {"intent": "GENERAL_CHAT", "tool_domain": "ghs"}
 
+    # 2) Aturan deterministik: perintah/jadwal/iuran/aturan/URL langsung COMPLEX.
+    rule_intent = _classify_hasanah_intent(last_message)
+    if rule_intent is not None:
+        orchestrator_metrics.increment("hasanah_router_route_total", route="rule")
+        return {"intent": rule_intent, "tool_domain": "ghs"}
+
+    # 3) Fallback LLM hanya untuk pesan ambigu, dengan batas waktu ketat.
     prompt = f"""
 You are an intent router for HasanahBot (asisten warga & keamanan Perumahan Griya Hasanah Sukaasih / GHS).
 Classify the user message into EXACTLY ONE of these two intents:
@@ -92,20 +149,27 @@ User message: {last_message}
 Return ONLY the exact string: GENERAL_CHAT or COMPLEX_TASK.
 """
     intent = "GENERAL_CHAT"
-    if detect_ghs_rules_keywords(last_message):
-        intent = "COMPLEX_TASK"
-    else:
-        llm = get_llm(role="router", platform=state["platform"])
-        if llm:
-            try:
-                cb = _build_safe_token_cb(state, state.get("sender_id") or state.get("user_id", "unknown"), llm)
-                scrubbed_prompt, _ = scrub_prompt_injection(_truncate_prompt(prompt))
-                raw_intent = await invoke_llm_async(llm, [HumanMessage(content=scrubbed_prompt)], cb=cb)
-                if "COMPLEX" in raw_intent.strip().upper():
-                    intent = "COMPLEX_TASK"
-            except Exception as exc:
-                print(f"[Hasanah/Router] Fallback ke GENERAL_CHAT: {exc}")
+    route = "llm_unavailable"
+    llm = get_llm(role="router", platform=state["platform"])
+    if llm:
+        try:
+            cb = _build_safe_token_cb(state, state.get("sender_id") or state.get("user_id", "unknown"), llm)
+            scrubbed_prompt, _ = scrub_prompt_injection(_truncate_prompt(prompt))
+            raw_intent = await asyncio.wait_for(
+                invoke_llm_async(llm, [HumanMessage(content=scrubbed_prompt)], cb=cb),
+                timeout=_ROUTER_LLM_TIMEOUT_SEC,
+            )
+            route = "llm"
+            if "COMPLEX" in raw_intent.strip().upper():
+                intent = "COMPLEX_TASK"
+        except asyncio.TimeoutError:
+            route = "llm_timeout"
+            print(f"[Hasanah/Router] LLM router timeout {_ROUTER_LLM_TIMEOUT_SEC:.1f}s; fallback GENERAL_CHAT")
+        except Exception as exc:
+            route = "llm_error"
+            print(f"[Hasanah/Router] Fallback ke GENERAL_CHAT: {exc}")
 
+    orchestrator_metrics.increment("hasanah_router_route_total", route=route)
     return {"intent": intent, "tool_domain": "ghs"}
 
 
@@ -113,6 +177,7 @@ def hasanah_intent_router_node(state: Dict[str, Any]) -> Dict[str, Any]:
     return run_coro_sync(hasanah_intent_router_node_async(state))
 
 
+@track_node("hasanah.general_chat")
 async def hasanah_general_chat_node_async(state: Dict[str, Any]) -> Dict[str, Any]:
     print("[Hasanah/Agent] Masuk ke jalur General Chat GHS (MAF)")
     llm = get_llm(role="chat", platform=state["platform"])
@@ -148,7 +213,15 @@ async def hasanah_general_chat_node_async(state: Dict[str, Any]) -> Dict[str, An
                     sanitized_msgs.append(m)
 
             cb = _build_safe_token_cb(state, effective_user_id, llm)
-            response = await invoke_llm_async(llm, [sys_msg] + sanitized_msgs, cb=cb)
+            response = await asyncio.wait_for(
+                invoke_llm_async(llm, [sys_msg] + sanitized_msgs, cb=cb),
+                timeout=_GENERAL_LLM_TIMEOUT_SEC,
+            )
+        except asyncio.TimeoutError:
+            response = (
+                "⚠️ Maaf, proses jawaban memakan waktu terlalu lama. "
+                "Silakan coba lagi dengan pesan yang lebih singkat."
+            )
         except Exception as exc:
             response = f"Maaf, HasanahBot sedang mengalami gangguan koneksi. (Error: {exc})"
     else:
@@ -165,6 +238,7 @@ def hasanah_general_chat_node(state: Dict[str, Any]) -> Dict[str, Any]:
     return run_coro_sync(hasanah_general_chat_node_async(state))
 
 
+@track_node("hasanah.complex_task")
 async def hasanah_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, Any]:
     print("[Hasanah/Agent] Masuk ke jalur Tugas Komunitas GHS (MAF Harness)")
     last_user_msg = state["messages"][-1].content if state.get("messages") else ""
@@ -255,15 +329,23 @@ async def hasanah_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, An
             token_mgr=token_manager,
         )
 
-        response, _ = await run_maf_agent_with_failover(
-            llm=llm,
-            agent_name="HasanahBotAgent",
-            instructions=sys_prompt,
-            messages_history=trimmed_history,
-            tools=tools,
-            max_iterations=10,
-            task_id=state.get("conversation_id") or "unknown",
-            agent_id=effective_user_id,
+        response, _ = await asyncio.wait_for(
+            run_maf_agent_with_failover(
+                llm=llm,
+                agent_name="HasanahBotAgent",
+                instructions=sys_prompt,
+                messages_history=trimmed_history,
+                tools=tools,
+                max_iterations=_COMPLEX_MAX_ITERATIONS,
+                task_id=f"{state.get('conversation_id') or 'unknown'}@{effective_user_id}",
+                agent_id="hasanah",
+            ),
+            timeout=_COMPLEX_TIMEOUT_SEC,
+        )
+    except asyncio.TimeoutError:
+        response = (
+            "⚠️ Maaf, permintaan ini memakan waktu terlalu lama. "
+            "Silakan coba lagi dengan pertanyaan yang lebih singkat."
         )
     except Exception as exc:
         response = f"(Error pada HasanahBot Agent: {exc})"
@@ -288,6 +370,7 @@ def hasanah_fast_greeting_node(state: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+@track_node("hasanah.context_memory")
 async def hasanah_context_memory_node_async(state: Dict[str, Any]) -> Dict[str, Any]:
     """Menyimpan memori interaksi kompleks HasanahBot ke namespace terisolasi ghs:komunitas:hasanah."""
     final_response = state.get("final_response", "")
@@ -321,8 +404,13 @@ async def hasanah_context_memory_node_async(state: Dict[str, Any]) -> Dict[str, 
             "outcome": "success",
         }
         # Simpan LTM (embedding HTTP + PostgreSQL) di luar event loop agar
-        # tidak memblokir permintaan lain.
-        await asyncio.to_thread(save_ltm_memory.invoke, payload)
+        # tidak memblokir permintaan lain; batasi agar tidak memperpanjang respons.
+        await asyncio.wait_for(
+            asyncio.to_thread(save_ltm_memory.invoke, payload),
+            timeout=_LTM_SAVE_TIMEOUT_SEC,
+        )
+    except asyncio.TimeoutError:
+        print(f"[Hasanah/ContextMemory] Simpan LTM > {_LTM_SAVE_TIMEOUT_SEC:.1f}s (dilewati, non-fatal)")
     except Exception as exc:
         print(f"[Hasanah/ContextMemory] Gagal simpan LTM (non-fatal): {exc}")
 

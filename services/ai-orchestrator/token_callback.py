@@ -34,6 +34,7 @@ class TokenTrackerCallback:
         completion_tokens: int,
         model_name: Optional[str] = None,
         source: str = "maf_callback",
+        latency_ms: Optional[float] = None,
     ) -> None:
         try:
             track_tokens(
@@ -43,6 +44,8 @@ class TokenTrackerCallback:
                 prompt_tokens=int(prompt_tokens or 0),
                 completion_tokens=int(completion_tokens or 0),
                 metadata={"source": source},
+                source=source,
+                latency_ms=latency_ms,
             )
         except Exception as exc:
             print(f"Error tracking tokens: {exc}")

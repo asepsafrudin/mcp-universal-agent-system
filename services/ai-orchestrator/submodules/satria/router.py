@@ -15,7 +15,7 @@ from rbac import USER_SEGMENTS
 from .graph import run_satria_orchestrator
 
 
-async def handle_satria_request(req: Any, timeout_sec: float = 90.0) -> str:
+async def handle_satria_request(req: Any, timeout_sec: float = 38.0) -> str:
     """
     Handler utama untuk permintaan yang masuk ke Sub-Modul Satria Bot.
     """

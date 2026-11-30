@@ -142,7 +142,7 @@ async def dispatch_to_ghs_backend(req: Any) -> Optional[str]:
     return None
 
 
-async def handle_hasanah_request(req: Any, timeout_sec: float = 90.0) -> str:
+async def handle_hasanah_request(req: Any, timeout_sec: float = 38.0) -> str:
     """
     Handler utama Sub-Modul Hasanah Bot:
     1. Coba eksekusi command deterministik di Backend GHS Port 8088.

@@ -17,6 +17,7 @@ import logging
 import os
 import re
 import sys
+import time
 from dataclasses import dataclass
 from typing import Any, Callable, List, Optional, Sequence, Tuple
 
@@ -333,7 +334,9 @@ class MAFTokenTrackerMiddleware(ChatMiddleware):
         self.total_completion_tokens: int = 0
 
     async def process(self, context: ChatContext, call_next: Callable[[], Any]) -> None:
+        started = time.perf_counter()
         await call_next()
+        latency_ms = (time.perf_counter() - started) * 1000.0
 
         result = getattr(context, "result", None)
         usage = getattr(result, "usage_details", None) if result is not None else None
@@ -358,6 +361,8 @@ class MAFTokenTrackerMiddleware(ChatMiddleware):
                     prompt_tokens=prompt_tokens,
                     completion_tokens=completion_tokens,
                     metadata={"source": "maf_middleware"},
+                    source="maf_middleware",
+                    latency_ms=latency_ms,
                 )
             except Exception as exc:
                 logger.debug("[MAF TokenTracker] Non-fatal error tracking tokens: %s", exc)

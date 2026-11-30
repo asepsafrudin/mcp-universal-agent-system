@@ -1,6 +1,7 @@
 import os
 import asyncio
 import sys
+import time
 import uuid
 from pathlib import Path
 from fastapi import FastAPI, Request, BackgroundTasks, HTTPException, Header, Response
@@ -8,6 +9,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 import httpx
+
+from shared.observability import orchestrator_metrics
 
 # Load env (TASK-047 + TASK-051 fix)
 # Tambahkan parent dir ke sys.path agar 'scripts.load_env' bisa di-import
@@ -51,7 +54,7 @@ def _webhook_secret():
 # - WEBHOOK_MAX_RETRY: jumlah percobaan kirim balasan ke webhook bot.
 # - MCP_INIT_OK / MCP_INIT_ERROR: status init MCP untuk deep /health.
 # =============================================================================
-ORCHESTRATOR_TIMEOUT_SEC = float(os.getenv("ORCHESTRATOR_TIMEOUT_SEC", "90"))
+ORCHESTRATOR_TIMEOUT_SEC = float(os.getenv("ORCHESTRATOR_TIMEOUT_SEC", "38"))
 WEBHOOK_MAX_EXTRACTED_CHARS = int(os.getenv("DOC_MAX_CHARS", "2000"))
 WEBHOOK_MAX_RETRY = int(os.getenv("WEBHOOK_MAX_RETRY", "3"))
 MCP_INIT_OK = False
@@ -159,19 +162,37 @@ async def _run_orchestrator_for_request(req: ChatRequest, forced_submodule: Opti
         )
     )
 
+    started_at = time.perf_counter()
+    submodule = "hasanah" if route_to_hasanah else "satria"
+    outcome = "ok"
+
     try:
         if route_to_hasanah:
             response_text = await handle_hasanah_request(req, timeout_sec=ORCHESTRATOR_TIMEOUT_SEC)
             if response_text == "":
+                outcome = "ignored"
                 return ""
         else:
             response_text = await handle_satria_request(req, timeout_sec=ORCHESTRATOR_TIMEOUT_SEC)
     except asyncio.TimeoutError:
+        outcome = "timeout"
         print(f"[{req.platform.upper()}] ⏱️ Orchestrator TIMEOUT {ORCHESTRATOR_TIMEOUT_SEC}s (request_id={req.request_id})")
         response_text = "⚠️ Maaf, permintaan Anda memakan waktu terlalu lama. Coba lagi dengan pertanyaan yang lebih singkat."
     except Exception as e:
+        outcome = "error"
         print(f"[{req.platform.upper()}] ❌ Orchestrator error (request_id={req.request_id}): {e!r}")
         response_text = "⚠️ Maaf, terjadi gangguan saat memproses pesan Anda. Silakan coba lagi."
+    finally:
+        orchestrator_metrics.observe(
+            "orchestrator_request_seconds",
+            time.perf_counter() - started_at,
+            status=submodule,
+        )
+        orchestrator_metrics.increment(
+            "orchestrator_requests_total",
+            submodule=submodule,
+            outcome=outcome,
+        )
 
     if not response_text:
         response_text = "⚠️ Maaf, saya tidak mendapatkan jawaban. Silakan coba lagi."
@@ -647,17 +668,23 @@ async def memory_extract_endpoint(req: ExtractRequest, x_webhook_secret: str = H
 
 @app.get("/metrics")
 async def prometheus_metrics():
-    """Endpoint Prometheus metrics untuk scraping SATRIA adapter & MemForge telemetry."""
+    """Prometheus metrics: latensi node orkestrator, token LLM, dan MemForge."""
     metrics_parts = []
-    
-    # 1. SATRIA timeout guard metrics
-    try:
-        from integrations.whatsapp.timeout_guard import satria_timeout_guard
-        metrics_parts.append(satria_timeout_guard.export_prometheus_metrics())
-    except Exception as e:
-        metrics_parts.append(f"# SATRIA metrics error: {e}\n")
 
-    # 2. TASK-116 Epic 3 (116-M): MemForge Native Memory telemetry
+    # 1. Latensi & route orkestrator (Hasanah/Satria)
+    try:
+        metrics_parts.append(orchestrator_metrics.export_prometheus_metrics())
+    except Exception as e:
+        metrics_parts.append(f"# Orchestrator metrics error: {e}\n")
+
+    # 2. Pemakaian token LLM (SQLite, penulis latar)
+    try:
+        from memory.token_tracker import get_token_tracker
+        metrics_parts.append(get_token_tracker().export_prometheus_metrics())
+    except Exception as e:
+        metrics_parts.append(f"# Token metrics error: {e}\n")
+
+    # 3. TASK-116 Epic 3 (116-M): MemForge Native Memory telemetry
     try:
         from memory.metrics import memforge_metrics
         memforge_text = memforge_metrics.export_prometheus_metrics()
@@ -668,6 +695,27 @@ async def prometheus_metrics():
 
     full_text = "\n".join(metrics_parts)
     return Response(content=full_text, media_type="text/plain; version=0.0.4; charset=utf-8")
+
+
+@app.get("/metrics/summary")
+async def metrics_summary(hours: int = 24):
+    """Ringkasan JSON (latensi p50/p95, token, memori) untuk audit cepat."""
+    payload = {}
+    try:
+        payload["orchestrator"] = orchestrator_metrics.get_summary()
+    except Exception as e:
+        payload["orchestrator"] = {"status": "error", "error": str(e)}
+    try:
+        from memory.token_tracker import get_token_tracker
+        payload["tokens"] = get_token_tracker().get_summary(hours=hours)
+    except Exception as e:
+        payload["tokens"] = {"status": "error", "error": str(e)}
+    try:
+        from memory.metrics import memforge_metrics
+        payload["memforge"] = memforge_metrics.get_summary()
+    except Exception as e:
+        payload["memforge"] = {"status": "error", "error": str(e)}
+    return payload
 
 
 @app.get("/api/v1/memory/stats")
