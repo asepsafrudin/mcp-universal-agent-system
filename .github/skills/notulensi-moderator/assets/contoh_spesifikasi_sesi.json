@@ -1,0 +1,57 @@
+{
+  "sidang_rapat": "Rapat Koordinasi Contoh (Sesi 2: Pembahasan Materi Kedua)",
+  "hari_tanggal": "Selasa, 24 November 2026",
+  "surat_undangan": "Nomor 100.4.2/00000/Bangda tanggal 17 November 2026",
+  "waktu": "09.00 WIB s.d. 12.00 WIB",
+  "acara": [
+    "Pembahasan Materi Kedua (Nama Unit Penyampai)"
+  ],
+  "pimpinan": {
+    "ketua": "Sekretaris Direktorat Jenderal Bina Pembangunan Daerah, Kementerian Dalam Negeri",
+    "sekretaris": "[konfirmasi: jabatan sekretaris sidang]",
+    "pencatat": "[konfirmasi: nama dan unit kerja pencatat]",
+    "peserta": [
+      "Direktur Pemerintahan, Keuangan Daerah dan Transfer ke Daerah, Kementerian PPN/Bappenas;",
+      "Asisten Deputi Koordinasi Bidang Desentralisasi dan Otonomi Daerah, Kementerian Koordinator Bidang Politik dan Keamanan."
+    ]
+  },
+  "kegiatan": [
+    {
+      "blok": [
+        {
+          "tipe": "paragraf",
+          "teks": "Paparan disampaikan oleh narasumber sesi ini. Materi memuat pokok bahasan yang menjadi dasar pembahasan rapat."
+        },
+        {
+          "tipe": "subjudul",
+          "teks": "Pokok Bahasan"
+        },
+        {
+          "tipe": "paragraf",
+          "teks": "Terdapat beberapa pokok bahasan yang disampaikan, di antaranya:"
+        },
+        {
+          "tipe": "daftar",
+          "penomoran": "angka",
+          "butir": [
+            "Pokok bahasan pertama sesuai bahan paparan;",
+            "Pokok bahasan kedua sesuai bahan paparan."
+          ]
+        },
+        {
+          "tipe": "paragraf",
+          "teks": "Terhadap pokok bahasan tersebut terdapat beberapa usulan, di antaranya:"
+        },
+        {
+          "tipe": "daftar",
+          "penomoran": "huruf",
+          "butir": [
+            "Usulan pertama sesuai bahan paparan;",
+            "Usulan kedua sesuai bahan paparan."
+          ]
+        }
+      ]
+    }
+  ],
+  "moderator": "……………………………………………………"
+}

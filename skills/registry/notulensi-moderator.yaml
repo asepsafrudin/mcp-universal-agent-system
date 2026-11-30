@@ -1,0 +1,62 @@
+name: notulensi-moderator
+namespace: document
+category: legal-administration
+description: |
+  Menyusun dan memvalidasi Notulen Sidang/Rapat format moderator Ditjen Bina
+  Pembangunan Daerah (DOCX A4, Arial 11, tabel borderless 3 kolom, penomoran
+  otomatis, blok tanda tangan MODERATOR) dari surat undangan, daftar hadir,
+  paparan, dan catatan/transkrip rapat.
+
+  Fitur:
+  - Generator DOCX deterministik berbasis spesifikasi JSON
+  - Validator format (halaman, tipografi, struktur tabel, placeholder)
+  - Normalisasi salah ketik baku (Perundang-undangan, s.d., Direktorat Jenderal)
+  - Notulen induk + notulen per sesi untuk rapat multi-moderator
+  - Penanda data belum tersedia dan garis tanda tangan untuk diisi manual
+  - Konversi PDF via Wordcraft dengan fallback LibreOffice
+triggers:
+  - notulensi moderator
+  - notulen rapat
+  - notulen per sesi
+  - notulen sesi
+  - notulis
+  - format notulensi
+  - notulen sidang
+  - rapikan notulen
+  - catatan rapat
+  - daftar hadir rapat
+  - blok moderator
+prompt_template: |
+  Anda menyusun Notulen Sidang/Rapat format moderator Ditjen Bina Pembangunan
+  Daerah. Alur wajib:
+  1. Inventaris sumber (undangan, daftar hadir, paparan, transkrip). Jangan
+     mengarang nama, jabatan, nomor surat, atau angka. Periksa apakah rapat
+     multi-hari/multi-sesi dan apakah penyampai pada slide berbeda dari jadwal
+     undangan; laporkan perbedaannya, jangan menimpa nama.
+  2. Bila rapat bersesi, tanyakan sekali apakah perlu notulen per sesi; bila ya,
+     buat notulen induk lebih dahulu lalu turunkan berkas sesi (judul + "(Sesi n:
+     tema)", acara satu butir, kegiatan satu baris, moderator sesi).
+  3. Susun spesifikasi JSON sesuai kontrak
+     .agents/skills/notulensi-moderator/SKILL.md (sidang_rapat, hari_tanggal,
+     surat_undangan, waktu, acara, pimpinan, kegiatan, moderator). Data yang belum
+     ada diisi "[konfirmasi: ...]" tanpa elipsis; nama moderator yang akan diisi
+     manual memakai garis titik U+2026.
+  4. Bangun dokumen dengan scripts/build_notulensi.py; perbaiki bila validator
+     mengeluarkan kode error.
+  5. Verifikasi hasil (--check, PDF, audit halaman terakhir: bukan halaman kosong
+     dan blok MODERATOR utuh) dan laporkan field yang masih kosong.
+  Format: A4, margin 2/3/2,49/2 cm, Arial 11 tanpa tebal, empat tabel borderless
+  tiga kolom, penomoran Word mulai dari 1, tanda tangan MODERATOR.
+tools_required:
+  - read_docx
+  - extract_text_pdf
+  - convert_to_pdf
+  - read_file
+  - write_file
+examples:
+  - Susun notulen dari undangan dan daftar hadir: python .agents/skills/notulensi-moderator/scripts/build_notulensi.py --spec spec.json --out storage/reports/notulensi/notulen.docx --pdf --pratinjau --info
+  - Ekspor PDF khusus Wordcraft: python .agents/skills/notulensi-moderator/scripts/build_notulensi.py --spec spec.json --out notulen.docx --pdf --pdf-engine wordcraft
+  - Ekspor PDF khusus LibreOffice: python .agents/skills/notulensi-moderator/scripts/build_notulensi.py --spec spec.json --out notulen.docx --pdf --pdf-engine libreoffice
+  - Validasi format notulen yang sudah ada: python .agents/skills/notulensi-moderator/scripts/build_notulensi.py --check storage/reports/notulensi/notulen.docx
+  - Cetak spesifikasi contoh: python .agents/skills/notulensi-moderator/scripts/build_notulensi.py --contoh
+version: 2

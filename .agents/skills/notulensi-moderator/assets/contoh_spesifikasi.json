@@ -1,0 +1,66 @@
+{
+  "sidang_rapat": "Evaluasi dan Percepatan Penyelesaian Penyusunan Peraturan Perundang-undangan di Lingkungan Direktorat Jenderal Bina Pembangunan Daerah",
+  "hari_tanggal": "Selasa, 22 September 2026",
+  "surat_undangan": "Nomor ... tanggal ...",
+  "waktu": "09.00 WIB s.d. 12.00 WIB",
+  "acara": [
+    "Penyelarasan Substansi dengan Peraturan Perundang-undangan (Nama Narasumber, Jabatan)",
+    "Pembahasan dan percepatan penyelesaian penyusunan Rancangan Permendagri Tahun 2026"
+  ],
+  "pimpinan": {
+    "ketua": "Sekretaris Direktorat Jenderal Bina Pembangunan Daerah",
+    "sekretaris": "",
+    "pencatat": "Nama Pencatat, S.H. (Unit Kerja)",
+    "peserta": [
+      "Sekretaris Direktorat Jenderal Bina Pembangunan Daerah, Kementerian Dalam Negeri;",
+      "Kepala Biro Hukum, Kementerian Dalam Negeri;",
+      "Kepala Subbagian Tata Usaha Direktorat SUPD II, Kementerian Dalam Negeri."
+    ]
+  },
+  "kegiatan": [
+    {
+      "blok": [
+        {
+          "tipe": "paragraf",
+          "teks": "Adapun yang menjadi pembahasan dalam rapat adalah"
+        },
+        {
+          "tipe": "daftar",
+          "penomoran": "angka",
+          "butir": [
+            "Penyusunan Rancangan Permendagri di Lingkungan Direktorat Jenderal Bina Pembangunan Daerah Tahun 2026",
+            {
+              "teks": "Kepmendagri tentang Propmendagri Tahun 2026, diantaranya:",
+              "butir": [
+                "Rancangan Permendagri tentang Pedoman Umum Pelaksanaan Pengarusutamaan Gender di Daerah",
+                "Rancangan Permendagri tentang Pedoman Pembentukan Tim Pengendalian Inflasi Daerah"
+              ]
+            }
+          ]
+        },
+        {
+          "tipe": "subjudul",
+          "teks": "Pembahasan Permasalahan di Daerah"
+        },
+        {
+          "tipe": "paragraf",
+          "teks": "Dalam pelaksanaan program terdapat beberapa permasalahan, antara lain kapasitas layanan, tata kelola, dan keberlanjutan pembiayaan."
+        },
+        {
+          "tipe": "paragraf",
+          "teks": "Terhadap permasalahan tersebut terdapat beberapa usulan, di antaranya:"
+        },
+        {
+          "tipe": "daftar",
+          "penomoran": "huruf",
+          "butir": [
+            "Pelaksanaan program perlu memperhatikan kesiapan masing-masing daerah;",
+            "Penyelesaian permasalahan daerah perlu melibatkan instrumen pemerintahan daerah yang tersedia;",
+            "Diperlukan dasar hukum yang kuat bagi pimpinan daerah dalam mengambil kebijakan."
+          ]
+        }
+      ]
+    }
+  ],
+  "moderator": "Nama Moderator, S.H."
+}
