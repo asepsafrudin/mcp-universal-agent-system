@@ -88,6 +88,20 @@
       "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
       "log_path": "/home/aseps/MCP/logs/wa_guard.log",
       "description": "WA Guard: memantau kesehatan gateway WhatsApp (connectionState, antrean, 403) dan menulis alarm ke storage/reports/wa_alert_state.json; dry-run default, freeze hanya dengan --apply --freeze."
+    },
+    {
+      "schedule": "0 3 1 * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/maintenance/prune_whatsapp_logs.py --days 180 --apply",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/prune_whatsapp_logs.log",
+      "description": "Retensi whatsapp_logs 180 hari (fail-closed: manifest + dry-run default, --apply eksplisit)."
+    },
+    {
+      "schedule": "35 7 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/ops/wa_daily_digest.py",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/wa_daily_digest.log",
+      "description": "Ringkasan harian status kanal WhatsApp (gateway, 403, kuota, log, DB) ke storage/reports/wa-status-harian.md."
     }
   ]
 }
