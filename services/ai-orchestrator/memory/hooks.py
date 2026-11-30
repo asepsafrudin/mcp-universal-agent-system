@@ -265,26 +265,29 @@ def recall_context_sync(
 ) -> str:
     """
     Synchronous wrapper untuk recall_context_hook.
-    Digunakan di node workflow yang berjalan synchronous (non-async).
+    Digunakan HANYA di node workflow sinkron (di luar event loop).
 
-    Catatan: Tidak bisa dipanggil dari dalam event loop yang sudah berjalan.
-    Untuk konteks async, gunakan await recall_context_hook() langsung.
+    Catatan penting: fungsi ini dilarang dipanggil dari dalam event loop yang
+    sedang berjalan. Sebelumnya jalur tersebut memakai `future.result(timeout=5)`
+    pada loop yang sama sehingga loop terblokir 5 detik dan recall selalu gagal
+    (head-of-line blocking). Kini jalur tersebut dijeda dan mengembalikan ""
+    agar aman; untuk konteks async gunakan `await recall_context_hook()`.
     """
     try:
-        # Cek apakah ada running event loop
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            # Kita sedang dalam async context — jalankan sebagai coroutine via run_coroutine_threadsafe
-            import concurrent.futures
-            future = asyncio.run_coroutine_threadsafe(
-                recall_context_hook(user_message, tool_domain, user_id),
-                loop
-            )
-            return future.result(timeout=5.0)  # 5 detik timeout
-        else:
-            return loop.run_until_complete(
-                recall_context_hook(user_message, tool_domain, user_id)
-            )
+        asyncio.get_running_loop()
+    except RuntimeError:
+        pass
+    else:
+        logger.warning(
+            "[recall_sync] Dipanggil di dalam event loop; recall dilewati. "
+            "Gunakan `await recall_context_hook(...)` atau recall_async()."
+        )
+        return ""
+
+    try:
+        return asyncio.run(
+            recall_context_hook(user_message, tool_domain, user_id)
+        )
     except Exception as e:
         logger.warning(f"[recall_sync] Non-fatal: {e}")
         return ""

@@ -13,7 +13,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 _ORCHESTRATOR_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _ORCHESTRATOR_DIR in sys.path:
@@ -54,9 +54,10 @@ class TestMAFHasanahWorkflow(unittest.TestCase):
 
     def test_general_chat_hasanah_uses_ghs_namespace(self):
         fake_llm = _FakeLLM("Waalaikumsalam, ada yang bisa dibantu warga GHS?")
+        recall_mock = AsyncMock(return_value="")
         with patch("submodules.hasanah.maf_workflow.get_llm", return_value=fake_llm), patch(
-            "submodules.hasanah.maf_workflow.MemForgeContextAdapter.recall", return_value=""
-        ) as mock_recall:
+            "submodules.hasanah.maf_workflow.MemForgeContextAdapter.recall_async", new=recall_mock
+        ):
             reply = asyncio.run(
                 run_hasanah_orchestrator(
                     user_id="247871219699963@lid",
@@ -67,13 +68,14 @@ class TestMAFHasanahWorkflow(unittest.TestCase):
                 )
             )
             self.assertIn("warga GHS", reply)
-            mock_recall.assert_called_once()
-            self.assertEqual(mock_recall.call_args.kwargs["tool_domain"], "ghs")
+            recall_mock.assert_awaited_once()
+            self.assertEqual(recall_mock.call_args.kwargs["tool_domain"], "ghs")
 
     def test_complex_task_hasanah_and_ltm_save(self):
         fake_llm = _FakeLLM("Aturan ronda warga GHS mewajibkan jadwal bergilir per blok.")
+        recall_mock = AsyncMock(return_value="")
         with patch("submodules.hasanah.maf_workflow.get_llm", return_value=fake_llm), patch(
-            "submodules.hasanah.maf_workflow.MemForgeContextAdapter.recall", return_value=""
+            "submodules.hasanah.maf_workflow.MemForgeContextAdapter.recall_async", new=recall_mock
         ), patch("submodules.hasanah.maf_workflow.MemForgeContextAdapter.remember") as mock_remember, patch(
             "submodules.hasanah.maf_workflow.save_ltm_memory.invoke"
         ) as mock_save_ltm:
@@ -148,7 +150,7 @@ class TestMAFSatriaWorkflow(unittest.TestCase):
             return router_llm if role == "router" else agent_llm
 
         with patch("submodules.satria.maf_workflow.get_llm", side_effect=_llm_selector), patch(
-            "submodules.satria.maf_workflow.MemForgeContextAdapter.recall", return_value=""
+            "submodules.satria.maf_workflow.MemForgeContextAdapter.recall_async", new=AsyncMock(return_value="")
         ), patch("submodules.satria.maf_workflow.MemForgeContextAdapter.remember") as mock_rem, patch(
             "submodules.satria.maf_workflow.save_ltm_memory.invoke"
         ), patch(

@@ -9,6 +9,7 @@ beserta 5 Pilar Agent Harness:
 
 from __future__ import annotations
 
+import asyncio
 import datetime
 import json as _json
 from typing import Any, Dict, Optional, Sequence, TypedDict
@@ -129,7 +130,7 @@ async def hasanah_general_chat_node_async(state: Dict[str, Any]) -> Dict[str, An
             memforge_context = ""
             if state.get("messages"):
                 last_msg = state["messages"][-1].content
-                memforge_context = MemForgeContextAdapter.recall(
+                memforge_context = await MemForgeContextAdapter.recall_async(
                     user_message=last_msg,
                     tool_domain="ghs",
                     user_id=effective_user_id,
@@ -226,7 +227,7 @@ async def hasanah_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, An
 
         memforge_context = ""
         if last_user_msg:
-            memforge_context = MemForgeContextAdapter.recall(
+            memforge_context = await MemForgeContextAdapter.recall_async(
                 user_message=last_user_msg,
                 tool_domain="ghs",
                 user_id=effective_user_id,
@@ -287,7 +288,7 @@ def hasanah_fast_greeting_node(state: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def hasanah_context_memory_node(state: Dict[str, Any]) -> Dict[str, Any]:
+async def hasanah_context_memory_node_async(state: Dict[str, Any]) -> Dict[str, Any]:
     """Menyimpan memori interaksi kompleks HasanahBot ke namespace terisolasi ghs:komunitas:hasanah."""
     final_response = state.get("final_response", "")
     user_id = state.get("user_id", "unknown")
@@ -312,15 +313,16 @@ def hasanah_context_memory_node(state: Dict[str, Any]) -> Dict[str, Any]:
             },
             ensure_ascii=False,
         )
-        save_ltm_memory.invoke(
-            {
-                "key": f"ghs_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}",
-                "dense_content": ltm_content[:1800],
-                "entities": _json.dumps([user_id, "ghs"]),
-                "facts": _json.dumps(["domain:ghs"]),
-                "outcome": "success",
-            }
-        )
+        payload = {
+            "key": f"ghs_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}",
+            "dense_content": ltm_content[:1800],
+            "entities": _json.dumps([user_id, "ghs"]),
+            "facts": _json.dumps(["domain:ghs"]),
+            "outcome": "success",
+        }
+        # Simpan LTM (embedding HTTP + PostgreSQL) di luar event loop agar
+        # tidak memblokir permintaan lain.
+        await asyncio.to_thread(save_ltm_memory.invoke, payload)
     except Exception as exc:
         print(f"[Hasanah/ContextMemory] Gagal simpan LTM (non-fatal): {exc}")
 
@@ -333,6 +335,11 @@ def hasanah_context_memory_node(state: Dict[str, Any]) -> Dict[str, Any]:
         conversation_id=conversation_id or "",
     )
     return state
+
+
+def hasanah_context_memory_node(state: Dict[str, Any]) -> Dict[str, Any]:
+    """Shim sinkron (kompatibilitas) untuk pemanggil non-async."""
+    return run_coro_sync(hasanah_context_memory_node_async(state))
 
 
 def _route_hasanah_intent(state: Dict[str, Any]) -> str:
@@ -368,7 +375,7 @@ class MAFHasanahWorkflow:
             state["messages"] = list(state.get("messages", [])) + list(out.get("messages", []))
             state["final_response"] = out.get("final_response", "")
             state["tool_domain"] = out.get("tool_domain", "ghs")
-            state = hasanah_context_memory_node(state)
+            state = await hasanah_context_memory_node_async(state)
             return state
 
         out = await hasanah_general_chat_node_async(state)

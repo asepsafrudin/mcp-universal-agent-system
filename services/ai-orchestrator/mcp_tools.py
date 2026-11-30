@@ -512,13 +512,26 @@ def list_synced_contacts() -> str:
 
 # --- LTM (Long Term Memory) Tools ---
 LTM_EMBEDDING_MODEL = "all-minilm"
+# `all-minilm` di Ollama memiliki konteks kecil. Hasil uji 30 Nov 2026:
+# 300 karakter OK, 800/1.800 karakter -> HTTP 500 "input length exceeds the context length".
+# Batasi teks yang di-embed; konten penuh tetap disimpan di kolom `content`.
+LTM_EMBEDDING_MAX_CHARS = int(os.getenv("LTM_EMBEDDING_MAX_CHARS", "240"))
 
 def generate_ltm_embedding(text: str) -> List[float]:
-    """Menggunakan Ollama (all-minilm) untuk mengubah teks menjadi vector (embedding) khusus untuk LTM (384 dimensi)."""
+    """Menggunakan Ollama (all-minilm) untuk mengubah teks menjadi vector (embedding) khusus untuk LTM (384 dimensi).
+
+    Teks dipotong ke `LTM_EMBEDDING_MAX_CHARS` agar tidak melampaui konteks model
+    (penyebab HTTP 500 yang membuat memori LTM gagal tersimpan).
+    """
+    safe_text = (text or "").strip()
+    if not safe_text:
+        return []
+    if len(safe_text) > LTM_EMBEDDING_MAX_CHARS:
+        safe_text = safe_text[:LTM_EMBEDDING_MAX_CHARS]
     try:
         response = requests.post(
             f"{OLLAMA_URL}/api/embeddings",
-            json={"model": LTM_EMBEDDING_MODEL, "prompt": text},
+            json={"model": LTM_EMBEDDING_MODEL, "prompt": safe_text},
             timeout=10
         )
         response.raise_for_status()

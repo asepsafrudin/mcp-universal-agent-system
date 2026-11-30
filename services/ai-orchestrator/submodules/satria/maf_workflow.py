@@ -183,7 +183,7 @@ async def satria_general_chat_node_async(state: Dict[str, Any]) -> Dict[str, Any
             memforge_context = ""
             if state.get("messages"):
                 last_msg = state["messages"][-1].content
-                memforge_context = MemForgeContextAdapter.recall(
+                memforge_context = await MemForgeContextAdapter.recall_async(
                     user_message=last_msg,
                     tool_domain="general",
                     user_id=effective_user_id,
@@ -347,7 +347,7 @@ async def satria_complex_task_node_async(state: Dict[str, Any]) -> Dict[str, Any
 
         memforge_context = ""
         if last_user_msg:
-            memforge_context = MemForgeContextAdapter.recall(
+            memforge_context = await MemForgeContextAdapter.recall_async(
                 user_message=last_user_msg,
                 tool_domain=resolved_domain,
                 user_id=effective_user_id,

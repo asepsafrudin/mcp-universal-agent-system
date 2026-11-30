@@ -10,6 +10,7 @@ Menyediakan 5 pilar harness untuk services/ai-orchestrator:
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import importlib.util
 import logging
@@ -402,7 +403,24 @@ class MemForgeContextAdapter:
 
     @classmethod
     def recall(cls, user_message: str, tool_domain: str, user_id: str) -> str:
+        """
+        Recall LTM versi sinkron (kompatibilitas).
+
+        DILARANG dipanggil dari dalam event loop: gunakan `recall_async()`.
+        Bila terdeteksi berada di dalam loop, recall dilewati agar tidak
+        memblokir loop (lihat insiden 5 detik pada audit 30 Nov 2026).
+        """
         if not user_message:
+            return ""
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            logger.warning(
+                "[MAF MemForge] recall() sinkron dipanggil di dalam event loop; "
+                "gunakan recall_async(). Recall dilewati."
+            )
             return ""
         cls.resolve_agent_and_namespace(tool_domain)
         try:
@@ -415,6 +433,24 @@ class MemForgeContextAdapter:
             ) or ""
         except Exception as exc:
             logger.debug("[MAF MemForge] recall non-fatal: %s", exc)
+            return ""
+
+    @classmethod
+    async def recall_async(cls, user_message: str, tool_domain: str, user_id: str) -> str:
+        """Recall LTM non-blocking untuk node async (jalur wajib di dalam event loop)."""
+        if not user_message:
+            return ""
+        cls.resolve_agent_and_namespace(tool_domain)
+        try:
+            from memory.hooks import recall_context_hook
+
+            return await recall_context_hook(
+                user_message=user_message,
+                tool_domain=tool_domain,
+                user_id=user_id,
+            ) or ""
+        except Exception as exc:
+            logger.debug("[MAF MemForge] recall_async non-fatal: %s", exc)
             return ""
 
     @classmethod
