@@ -588,8 +588,12 @@ def build_lampiran(doc) -> None:
     set_p(catatan,
           "Catatan: unit dan penanggung jawab mengacu pada kolom Penanggung Jawab dalam Matriks "
           "Data Dukung Indeks Reformasi Hukum Tahun 2027 pada Surat Nomor 100.4.3/2652/Biro Hukum "
-          "tanggal 24 November 2026. Penetapan penanggung jawab internal Direktorat Jenderal Bina "
-          "Pembangunan Daerah dilakukan melalui surat tugas tersendiri.",
+          "tanggal 24 November 2026. Penyampaian data dukung kepada Biro Hukum dilakukan melalui "
+          "folder Variabel 1, Variabel 2, dan Variabel 3 pada tautan yang tercantum dalam surat "
+          "tersebut. Variabel 4 tidak memerlukan folder tersendiri karena nilainya merupakan "
+          "konversi Penilaian Kinerja Anggota JDIHN melalui integrasi Aplikasi IRH dengan Aplikasi "
+          "e-Report. Penetapan penanggung jawab internal Direktorat Jenderal Bina Pembangunan "
+          "Daerah dilakukan melalui surat tugas tersendiri.",
           size=10, before=6, after=0)
 
     brk2 = doc.add_paragraph()
