@@ -63,6 +63,8 @@ dari narasi pemilik data. Google Spreadsheet **tidak** ditulis pada task ini.
 - [x] Kolom A = opsi kanonik **1** (verbatim); kolom E formal tanpa apostrof/tanda kurung tanggal
 - [x] Tulis `data/desember-2026-12-01.json` → **1 baris** (08.00–12.00)
 - [ ] Narasi blok siang — **belum ada** (rapat IRH 13.00 WIB; perlu jam selesai riil)
+- [~] **Disposisi mengikuti rapat diterima** (keterangan pemilik data, 2026-12-01). Baris blok siang
+      **belum ditulis**: menunggu jam selesai riil (Future-Date Guard) + bukti berkas disposisi.
 
 ### Tahap 2 — Validasi & pratinjau
 - [x] Snapshot state + dataset ke `storage/sikerja/backups/` (`*-20261201T112947.json`)
@@ -117,6 +119,7 @@ dari narasi pemilik data. Google Spreadsheet **tidak** ditulis pada task ini.
 | 2026-12-01 11:26–11:28 | Tahap 0 SELESAI | Cline | Baseline terverifikasi: `make sikerja-check` **EXIT=0**, playwright 1.58.0, kredensial ada, tab `Desember` 47 baris (A/D/E kosong), B1 `0/46 → 46×SKIP_EMPTY_URAIAN exit 2`, B2 `2×SKIP_FUTURE`, B3 OneDrive hanya bahan 23–26 Nov & DB SRIKANDI 0 baris Desember 2026. |
 | 2026-12-01 11:29 | Dataset blok pagi ditulis | Cline | Narasi: menerima undangan via WhatsApp lalu mengagendakan. Bukti `undangan peserta IRH 1 Desember 2026.pdf` di-OCR (Tesseract+Vision+crop): Nomor **100.4.2/2606/Biro Hukum**, perihal **Undangan Rapat**, acara Selasa 1 Des 2026 13.00 WIB. Opsi kanonik **1**. `data/desember-2026-12-01.json` = 1 baris 08.00–12.00. `--offline` pra-12.00 → `1×SKIP_FUTURE` (exit 2, gerbang waktu). |
 | 2026-12-01 11:31 | Strategi diubah | Pemilik data | **"tidak usah live, kita kumpulkan data saja dulu selama beberapa hari ke depan"** → Tahap 3 & 4 ditahan; `--dry-run`/injeksi dibatalkan; beralih ke **mode akumulasi** (lihat §8). |
+| 2026-12-01 11:40 | Disposisi mengikuti rapat | Pemilik data | Diterima **disposisi untuk mengikuti** Rapat Persiapan dan Pemenuhan Data Dukung IRH Tahun 2027 (surat No. 100.4.2/2606/Biro Hukum). Blok siang direncanakan **opsi 7**; baris **belum ditulis** karena jam selesai belum lewat dan jam selesai riil belum diberikan. Bukti disposisi (berkas/nomor/tanggal) belum ada di OneDrive maupun SRIKANDI → diminta ke pemilik data. |
 
 ---
 
