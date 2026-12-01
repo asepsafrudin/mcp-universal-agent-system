@@ -61,15 +61,18 @@ dari narasi pemilik data. Google Spreadsheet **tidak** ditulis pada task ini.
 - [x] Bukti surat diverifikasi OCR (Tesseract `ind` + Google Vision + crop 4–5×):
       Nomor **100.4.2/2606/Biro Hukum**, perihal **Undangan Rapat**, acara **Selasa 1 Des 2026 13.00 WIB**
 - [x] Kolom A = opsi kanonik **1** (verbatim); kolom E formal tanpa apostrof/tanda kurung tanggal
-- [x] Tulis `data/desember-2026-12-01.json` → **1 baris** (08.00–12.00)
-- [ ] Narasi blok siang — **belum ada** (rapat IRH 13.00 WIB; perlu jam selesai riil)
-- [~] **Disposisi mengikuti rapat diterima** (keterangan pemilik data, 2026-12-01). Baris blok siang
-      **belum ditulis**: menunggu jam selesai riil (Future-Date Guard) + bukti berkas disposisi.
+- [x] Tulis `data/desember-2026-12-01.json` → **2 baris** (08.00–12.00 dan 13.00–16.00)
+- [x] **Disposisi mengikuti rapat diterima** — bukti: tangkapan layar grup WhatsApp "Bagian PUU"
+      pukul **11.36 WIB**, "Mas asep hadir" oleh **Lady Diana Handayani, MH**; transkripsi di
+      `storage/sikerja/bukti/2026-12-01-disposisi-irh/ringkasan-bukti-wa.md`
+- [x] Jam selesai blok siang **16.00** (jam kantor) — instruksi pemilik data, bukan karangan
 
 ### Tahap 2 — Validasi & pratinjau
-- [x] Snapshot state + dataset ke `storage/sikerja/backups/` (`*-20261201T112947.json`)
-- [x] `--offline` pra-12.00 → `1 × SKIP_FUTURE`, exit 2 (**gerbang waktu**, bukan cacat data)
-- [ ] `--offline` pasca-12.00 → wajib exit 0, 0 `SKIP_*` (penunggu `logs/sikerja/gate-1200-*.log`)
+- [x] Snapshot state + dataset ke `storage/sikerja/backups/` (`*-20261201T112947.json`, `*-114650*.json`)
+- [x] `--offline` pra-12.00 → `1 × SKIP_FUTURE` (1 baris saat itu), exit 2 — gerbang waktu, bukan cacat data
+- [x] `--offline` 11.46 (2 baris) → `2 × SKIP_FUTURE`, struktur 5 kolom & opsi 1/7 sah, tanpa apostrof
+- [ ] `--offline` pasca-12.00 → penunggu `logs/sikerja/gate-1200-*.log`
+- [ ] `--offline` pasca-16.00 → wajib exit 0, 0 `SKIP_*` — penunggu `logs/sikerja/gate-1600-*.log`
 - [ ] `--dry-run` → **DITUNDA** (butuh login; tidak diminta pada mode akumulasi)
 
 ### Tahap 3 — Persetujuan → ⏸ DITUNDA
@@ -121,6 +124,7 @@ dari narasi pemilik data. Google Spreadsheet **tidak** ditulis pada task ini.
 | 2026-12-01 11:31 | Strategi diubah | Pemilik data | **"tidak usah live, kita kumpulkan data saja dulu selama beberapa hari ke depan"** → Tahap 3 & 4 ditahan; `--dry-run`/injeksi dibatalkan; beralih ke **mode akumulasi** (lihat §8). |
 | 2026-12-01 11:40 | Disposisi mengikuti rapat | Pemilik data | Diterima **disposisi untuk mengikuti** Rapat Persiapan dan Pemenuhan Data Dukung IRH Tahun 2027 (surat No. 100.4.2/2606/Biro Hukum). Bukti disposisi berupa **teks WhatsApp** — tidak ada lembar disposisi/SRIKANDI; penanganan bukti dicatat di `storage/sikerja/bukti/2026-12-01-disposisi-irh/README.md`. |
 | 2026-12-01 11:44 | Keputusan dikunci | Pemilik data | **Disetujui** ("setuju"): (1) blok siang memakai **opsi kanonik 7**; (2) rencana bukti disposisi level 3 (screenshot + ekspor chat + konfirmasi), target naik ke level 1/2; (3) kalimat kolom D/E sebagaimana disusun. **Sisa blocker:** jam selesai riil rapat. |
+| 2026-12-01 11:46 | Blok siang ditulis + bukti disposisi masuk | Pemilik data | Bukti disposisi = tangkapan layar grup WA **Bagian PUU** 11.36 WIB, "Mas asep hadir" oleh **Lady Diana Handayani, MH** (transkripsi: `storage/sikerja/bukti/2026-12-01-disposisi-irh/ringkasan-bukti-wa.md`). Jam selesai **16.00** ditetapkan pemilik data sebagai **jam kantor**. Dataset menjadi **2 baris** (opsi 1 & 7). `--offline` 11:46 → `2 × SKIP_FUTURE` (gerbang waktu). Penunggu 16.00: `logs/sikerja/gate-1600-20261201T114650.log`. |
 
 ---
 
