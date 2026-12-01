@@ -124,8 +124,10 @@ PAPARAN += [
             "Pedoman Menteri Hukum Nomor M.HH-9.OT.03.01 Tahun 2026 tentang Penilaian Indeks "
             "Reformasi Hukum pada Kementerian/Lembaga yang dapat diakses melalui laman resmi Badan "
             "Pembinaan Hukum Nasional",
-            "data dukung untuk setiap indikator digabungkan menjadi satu dokumen PDF tunggal dan "
-            "tidak boleh berupa tautan penyimpanan awan maupun berkas terkompresi",
+            "penyampaian data dukung dari unit kerja kepada Biro Hukum dilakukan melalui tautan "
+            "sebagaimana tercantum dalam Surat Nomor 100.4.3/2652/Biro Hukum, sedangkan pengunggahan "
+            "ke Aplikasi IRH wajib berupa satu dokumen PDF tunggal untuk setiap indikator tanpa "
+            "tautan penyimpanan awan maupun berkas terkompresi",
             "kelengkapan data dukung wajib mencapai seratus persen, dan data dukung yang tidak lengkap "
             "berisiko dinilai dengan catatan verifikator atau tidak dapat dinilai",
             "kementerian dan lembaga menetapkan Tim Kerja dan Tim Asesor Indeks Reformasi Hukum "
