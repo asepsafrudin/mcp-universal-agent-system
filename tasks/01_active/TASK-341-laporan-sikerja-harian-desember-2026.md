@@ -1,7 +1,8 @@
 # TASK-341: Laporan SIKERJA Harian 1 Desember 2026 (Jalur A — Dataset Lokal)
 
 **Dibuat:** 2026-12-01
-**Status:** OPEN — menunggu narasi kegiatan riil dari pemilik data
+**Status:** OPEN — **MODE AKUMULASI** (injeksi live DITAHAN atas keputusan pemilik data,
+2026-12-01 11:31 WIB). Data dikumpulkan beberapa hari ke depan, tanpa `--dry-run`/live.
 **Priority:** HIGH
 **Assignee:** Cline (operator pipeline) + aseps (pemilik data SIKERJA)
 **Terkait:** TASK-302, `.agents/skills/sikerja-automation/SKILL.md`,
@@ -46,50 +47,52 @@ dari narasi pemilik data. Google Spreadsheet **tidak** ditulis pada task ini.
 
 ## 4. Checklist pelaksanaan
 
-### Tahap 0 — Baseline read-only
-- [ ] `git status -sb && git log -n 5 --oneline`
-- [ ] `make sikerja-check` (catat exit code)
-- [ ] Kredensial `SIKERJA_USER_ASEP`/`SIKERJA_PASSWORD_ASEP` **ada** (tanpa mencetak nilai)
-- [ ] `import playwright` OK
-- [ ] Konfirmasi read-only `Desember!A1:F5` (kolom A/D/E kosong)
+### Tahap 0 — Baseline read-only — ✅ SELESAI (2026-12-01 11:26–11:28 WIB)
+- [x] `git status -sb && git log -n 5 --oneline` → branch `main`, ahead 246, HEAD `303e998`
+- [x] `make sikerja-check` → **EXIT=0**; state 34 (SUCCESS 29 / FAILED 5); `duplicates: 0`
+- [x] Kredensial `SIKERJA_USER_ASEP`/`SIKERJA_PASSWORD_ASEP` **ada & non-kosong** (nilai tidak dicetak)
+- [x] `import playwright` → **1.58.0**
+- [x] Konfirmasi read-only `Desember!A1:F5` → 47 baris; kolom A/D/E baris 2–47 **kosong 100%**
+- [x] Bukti blocker: `storage/sikerja/checks/bukti-b1-ekspor-desember-apa-adanya.json`
+      (`0/46`, `46 × SKIP_EMPTY_URAIAN`, exit 2) dan `bukti-b2-uji-future-guard.json` (`2 × SKIP_FUTURE`)
 
-### Tahap 1 — Dataset lokal (butuh narasi)
-- [ ] Narasi blok pagi: jam mulai, jam selesai, kegiatan, nomor surat, perihal, bukti
-- [ ] Narasi blok siang: idem
-- [ ] Kolom A = opsi kanonik; kolom E = formal tanpa apostrof/tanda kurung tanggal
-- [ ] Tulis `data/desember-2026-12-01.json` (hanya blok yang jam selesainya sudah lewat)
+### Tahap 1 — Dataset lokal
+- [x] Narasi blok pagi: "menerima undangan melalui WhatsApp lalu mengagendakan" + path berkas bukti
+- [x] Bukti surat diverifikasi OCR (Tesseract `ind` + Google Vision + crop 4–5×):
+      Nomor **100.4.2/2606/Biro Hukum**, perihal **Undangan Rapat**, acara **Selasa 1 Des 2026 13.00 WIB**
+- [x] Kolom A = opsi kanonik **1** (verbatim); kolom E formal tanpa apostrof/tanda kurung tanggal
+- [x] Tulis `data/desember-2026-12-01.json` → **1 baris** (08.00–12.00)
+- [ ] Narasi blok siang — **belum ada** (rapat IRH 13.00 WIB; perlu jam selesai riil)
 
 ### Tahap 2 — Validasi & pratinjau
-- [ ] `run_laporan.py --offline` → exit 0, 0 `SKIP_*`, valid = jumlah blok disetujui
-- [ ] Snapshot `sikerja_sync_state.json` + dataset ke `storage/sikerja/backups/`
-- [ ] `run_laporan.py --dry-run` → rekaman portal, `missing`, `ALREADY_PRESENT`, tab status
-- [ ] Hentikan bila `missing` jauh melebihi jumlah baris / tab status tak terbaca
+- [x] Snapshot state + dataset ke `storage/sikerja/backups/` (`*-20261201T112947.json`)
+- [x] `--offline` pra-12.00 → `1 × SKIP_FUTURE`, exit 2 (**gerbang waktu**, bukan cacat data)
+- [ ] `--offline` pasca-12.00 → wajib exit 0, 0 `SKIP_*` (penunggu `logs/sikerja/gate-1200-*.log`)
+- [ ] `--dry-run` → **DITUNDA** (butuh login; tidak diminta pada mode akumulasi)
 
-### Tahap 3 — Persetujuan
-- [ ] Ajukan `--settle 8 --pause 4 --retry-unverified 0` + jam eksekusi per blok
-- [ ] Persetujuan eksplisit "YA, INJEKSI" tercatat di sesi
+### Tahap 3 — Persetujuan → ⏸ DITUNDA
+- [~] Keputusan pemilik data 2026-12-01 11:31 WIB: **tidak usah live**, data dikumpulkan beberapa hari
 
-### Tahap 4 — Live + verifikasi
-- [ ] `run_laporan.py --settle 8 --pause 4 --retry-unverified 0` (log ke `logs/sikerja/`)
-- [ ] Laporkan per status: `VERIFIED`/`UNVERIFIED`/`FAILED`/`SKIP_*`/`ALREADY_PRESENT`
-- [ ] `UNVERIFIED` → karantina; naikkan `--settle` sebelum `--retry-unverified`
+### Tahap 4 — Live + verifikasi → ⏸ DITAHAN
+- [~] Tidak dieksekusi. Tidak ada `POST /transaksi/add_pekerjaan_without_file/`
+- [~] `VERIFIED`/`ALREADY_PRESENT` baru relevan setelah injeksi disetujui
 
 ### Tahap 5 — Bukti & penutupan
-- [ ] `state_tool.py stats` + `state_tool.py verify` (`duplicates: 0`)
-- [ ] Tulis `storage/reports/sikerja-harian-2026-12-01.md`
+- [x] Register akumulasi: `storage/reports/sikerja-akumulasi-desember-2026.md`
+- [ ] `state_tool.py stats` + `verify` final (saat periode akumulasi ditutup)
 - [ ] `python3 scripts/maintenance/sync_tasks_manifest.py`
-- [ ] `make sikerja-check` + commit atomik `feat(sikerja): laporan harian 1 Desember 2026 terinjeksi (Jalur A)`
+- [ ] `make sikerja-check` + commit atomik (Bahasa Indonesia)
 
 ---
 
 ## 5. Acceptance Criteria
 
-- [ ] `--offline` exit 0, 0 `SKIP_*`, jumlah baris valid = jumlah blok yang disetujui.
-- [ ] `--dry-run` bersih; `missing` sesuai jumlah baris.
-- [ ] Setiap baris berakhir `VERIFIED` (atau `ALREADY_PRESENT` bila memang sudah ada).
-- [ ] `state_tool verify` → `duplicates: 0`.
-- [ ] Bukti lengkap: laporan rekonsiliasi, log live, snapshot dataset/state.
-- [ ] Tidak ada penulisan ke Google Spreadsheet dan tidak ada perubahan `core/*`.
+- [ ] Setiap berkas harian `--offline` exit 0, 0 `SKIP_*`, valid = jumlah blok yang disetujui.
+- [ ] Tidak ada baris ber-jam selesai masa depan (Future-Date Guard dihormati; jam tidak dikarang).
+- [ ] Register `storage/reports/sikerja-akumulasi-desember-2026.md` mutakhir per hari.
+- [ ] `state_tool verify` → `duplicates: 0` (diperiksa saat periode akumulasi ditutup).
+- [ ] Snapshot dataset/state tersimpan di `storage/sikerja/backups/`.
+- [ ] Tidak ada injeksi live, tidak ada penulisan ke Google Spreadsheet, `core/*` tidak berubah.
 
 ---
 
@@ -111,3 +114,25 @@ dari narasi pemilik data. Google Spreadsheet **tidak** ditulis pada task ini.
 | Tanggal | Status | Oleh | Catatan |
 |---|---|---|---|
 | 2026-12-01 | OPEN | Cline | Task dibuat bersama prompt sesi `storage/reports/sikerja-prompt-sesi-2026-12-01.md`. Baseline: tab `Desember` kosong di A/D/E, tidak ada bahan mentah 1 Des 2026, SRIKANDI 0 surat Desember. Jalur A dipilih pemilik data. |
+| 2026-12-01 11:26–11:28 | Tahap 0 SELESAI | Cline | Baseline terverifikasi: `make sikerja-check` **EXIT=0**, playwright 1.58.0, kredensial ada, tab `Desember` 47 baris (A/D/E kosong), B1 `0/46 → 46×SKIP_EMPTY_URAIAN exit 2`, B2 `2×SKIP_FUTURE`, B3 OneDrive hanya bahan 23–26 Nov & DB SRIKANDI 0 baris Desember 2026. |
+| 2026-12-01 11:29 | Dataset blok pagi ditulis | Cline | Narasi: menerima undangan via WhatsApp lalu mengagendakan. Bukti `undangan peserta IRH 1 Desember 2026.pdf` di-OCR (Tesseract+Vision+crop): Nomor **100.4.2/2606/Biro Hukum**, perihal **Undangan Rapat**, acara Selasa 1 Des 2026 13.00 WIB. Opsi kanonik **1**. `data/desember-2026-12-01.json` = 1 baris 08.00–12.00. `--offline` pra-12.00 → `1×SKIP_FUTURE` (exit 2, gerbang waktu). |
+| 2026-12-01 11:31 | Strategi diubah | Pemilik data | **"tidak usah live, kita kumpulkan data saja dulu selama beberapa hari ke depan"** → Tahap 3 & 4 ditahan; `--dry-run`/injeksi dibatalkan; beralih ke **mode akumulasi** (lihat §8). |
+
+---
+
+## 8. Mode akumulasi (berlaku sejak 2026-12-01 11:31 WIB)
+
+| Aspek | Ketentuan |
+|---|---|
+| Tujuan | Mengumpulkan dataset harian `data/desember-2026-12-DD.json` tanpa menyentuh portal |
+| Validasi | Hanya `--offline`; wajib `EXIT=0` & `0 SKIP_*` **setelah** jam selesai blok terlewati (WIB) |
+| Injeksi live | **DILARANG** sampai pemilik data memberi persetujuan eksplisit baru |
+| `--dry-run` | Tidak dijalankan (butuh login; tidak diminta) |
+| Google Spreadsheet | Read-only (Jalur A), tidak ditulis |
+| Register harian | `storage/reports/sikerja-akumulasi-desember-2026.md` |
+| Aturan isi | Kolom A verbatim taksonomi; D = narasi apa adanya; E = formal (tanpa apostrof/kurung tanggal); maks 2 baris/hari |
+| Larangan tetap | Mengarang jam/uraian/nomor; menurunkan `--threshold`/`--skp-min-score`; `groq_logbook_processor.py --apply` |
+
+**Cara melanjutkan:** pemilik data mengirim 6 butir per blok (jam mulai riil, jam selesai riil,
+uraian apa adanya, nomor surat, perihal, bukti pendukung) → operator menulis berkas harian →
+`--offline` → catat di register. Tanpa butir 3, operator **berhenti dan bertanya**.
