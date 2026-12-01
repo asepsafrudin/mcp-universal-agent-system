@@ -59,10 +59,12 @@ PELAKSANAAN_1 = (
     "Merdeka Utara Nomor 7, Jakarta Pusat, serta diikuti secara daring melalui Zoom Meeting."
 )
 PELAKSANAAN_2 = (
-    "Kegiatan dihadiri oleh 15 akun peserta yang tercatat pada daftar peserta Zoom Meeting, dari 20 "
-    "jabatan yang diundang sebagaimana tercantum dalam lampiran Surat Undangan, yang terdiri atas "
-    "Sekretaris Direktorat Jenderal dan pejabat pada unit kerja Eselon I di lingkungan Kementerian "
-    "Dalam Negeri. Dokumentasi kehadiran daring disampaikan dalam Lampiran."
+    "Kegiatan dihadiri oleh peserta sebagaimana Daftar Peserta Rapat yang tercantum dalam lampiran "
+    "Surat Undangan, yang mengikuti secara luring di Ruang Rapat Biro Hukum Gedung B Lantai 7 dan "
+    "secara daring melalui Zoom Meeting sebanyak 15 akun peserta. Daftar peserta dimaksud memuat 20 "
+    "jabatan yang terdiri atas Sekretaris Direktorat Jenderal dan pejabat pada unit kerja Eselon I "
+    "di lingkungan Kementerian Dalam Negeri. Dokumentasi kehadiran daring disampaikan dalam "
+    "Lampiran."
 )
 
 # Rujukan: paparan BPHN hlm. 1 (judul materi) dan hlm. 2 (dasar hukum)
