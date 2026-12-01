@@ -119,11 +119,12 @@ PAPARAN += [
     (
         "Tata Cara Penyiapan dan Pengunggahan Data Dukung",
         [
-            "penyiapan data dukung berpedoman pada Peraturan Menteri Hukum Nomor 44 Tahun 2025 "
-            "tentang Pengukuran Indeks Pembangunan Hukum dan Penilaian Indeks Reformasi Hukum serta "
-            "Pedoman Menteri Hukum Nomor M.HH-9.OT.03.01 Tahun 2026 tentang Penilaian Indeks "
-            "Reformasi Hukum pada Kementerian/Lembaga yang dapat diakses melalui laman resmi Badan "
-            "Pembinaan Hukum Nasional",
+            "penyiapan data dukung berpedoman pada Peraturan Menteri Hukum Nomor 21 Tahun 2026 tentang "
+            "Pembangunan Hukum Nasional yang mulai berlaku pada tanggal 15 Oktober 2026 dan "
+            "menggantikan Peraturan Menteri Hukum Nomor 44 Tahun 2025, serta Pedoman Menteri Hukum "
+            "Nomor M.HH-9.OT.03.01 Tahun 2026 tentang Penilaian Indeks Reformasi Hukum pada "
+            "Kementerian/Lembaga yang ditetapkan berdasarkan Pasal 8 ayat (3) peraturan menteri "
+            "tersebut dan dapat diakses melalui laman resmi Badan Pembinaan Hukum Nasional",
             "penyampaian data dukung dari unit kerja kepada Biro Hukum dilakukan melalui tautan "
             "sebagaimana tercantum dalam Surat Nomor 100.4.3/2652/Biro Hukum, sedangkan pengunggahan "
             "ke Aplikasi IRH wajib berupa satu dokumen PDF tunggal untuk setiap indikator tanpa "
