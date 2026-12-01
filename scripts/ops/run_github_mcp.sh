@@ -40,6 +40,11 @@ fi
 export GITHUB_PERSONAL_ACCESS_TOKEN="${GITHUB_PAT}"
 
 # Jalankan GitHub MCP Server via Docker
+# --memory/--memory-swap: batas wajib agar kontainer ini tidak menelan RAM
+# tanpa kendali di dalam VM WSL (insiden kernel panic 2026-12-01).
+# Lihat storage/reports/INVESTIGASI-vscode-crash-wsl-20261201.md.
 exec docker run -i --rm \
+    --memory 256m \
+    --memory-swap 384m \
     -e GITHUB_PERSONAL_ACCESS_TOKEN \
     ghcr.io/github/github-mcp-server
