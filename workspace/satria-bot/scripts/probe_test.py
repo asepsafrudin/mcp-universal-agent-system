@@ -13,12 +13,35 @@ from _bootstrap_path import ensure_paths  # noqa: E402
 
 ensure_paths()
 
-from knowledge.rag_engine import RAGEngine  # noqa: E402
-from core.secrets import load_runtime_secrets  # noqa: E402
+try:
+    from core.secrets import load_runtime_secrets  # noqa: E402
+except ModuleNotFoundError:  # runtime minimal, mis. saat `pytest scripts`
+    def load_runtime_secrets(*_args, **_kwargs):
+        return None
+
+try:
+    from knowledge.rag_engine import RAGEngine  # noqa: E402
+    _RAG_IMPORT_ERROR = None
+except ModuleNotFoundError as exc:  # paket `knowledge` hanya tersedia di runtime penuh
+    RAGEngine = None
+    _RAG_IMPORT_ERROR = exc
+
+# Berkas ini adalah SKRIP PROBE MANUAL, bukan unit test. Namanya cocok dengan
+# pola pytest `*_test.py`, sehingga tanpa penanda ini `pytest scripts` akan
+# mengoleksinya dan gagal pada impor `knowledge` — menyembunyikan 64 tes yang sehat.
+# Rujukan: REKOMENDASI-IMPROVE-BAILEYS-20261201.md R-12.
+__test__ = False
 
 
 async def main():
     load_runtime_secrets()
+    if RAGEngine is None:
+        print(
+            f"[SKIP] RAGEngine tidak tersedia ({_RAG_IMPORT_ERROR}). "
+            "Probe retrieval dilewati; jalankan di runtime yang memuat paket `knowledge`."
+        )
+        return 2
+
     rag = RAGEngine()
     await rag.initialize()
 
@@ -67,4 +90,4 @@ async def main():
             print(f"  JDIH: {jdih}")
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    raise SystemExit(asyncio.run(main()))
