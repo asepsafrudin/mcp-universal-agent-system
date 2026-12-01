@@ -91,6 +91,38 @@ PID=$(systemctl show -p MainPID --value whatsapp-bot-ai)
 tr '\0' '\n' < /proc/$PID/environ | grep -E '^(WA_SEND_MIN_INTERVAL_MS|WA_SEND_WINDOW|WA_DAILY_CAP|WA_PER_RECIPIENT_DAILY_CAP|WA_OTP_DAILY_CAP|RECONNECT_MAX_ATTEMPTS|WA_BROADCAST_MODE|WA_OUTBOUND_ENABLED)='
 ```
 
+### 5.1 Di mana nilai itu tinggal
+
+Unit `whatsapp-bot-ai` memuat beberapa `EnvironmentFile`, dan **berkas terakhir menimpa
+yang sebelumnya**:
+
+```
+config/env/.env.core → .env.ai → .env.messaging → ... → .env.whatsapp-bot  ← MENIMPA
+```
+
+Sejak **1 Des 2026** nilai anti-blokir dipatok di **`config/env/.env.whatsapp-bot`**
+(mode `600`, sengaja **tidak** dilacak git karena `.gitignore` baris `.env.*`):
+
+```ini
+WA_OUTBOUND_ENABLED=0        # ← UBAH KE 1 HANYA SAAT AKTIVASI (langkah T0)
+WA_SEND_MIN_INTERVAL_MS=12000
+WA_SEND_JITTER_MS=3000
+WA_SEND_WINDOW=07:00-21:00
+WA_SEND_TIMEZONE=Asia/Jakarta
+WA_DAILY_CAP=10
+WA_PER_RECIPIENT_DAILY_CAP=2
+WA_OTP_DAILY_CAP=5
+RECONNECT_MAX_ATTEMPTS=5
+```
+
+**Konsekuensi penting:** selama `WA_OUTBOUND_ENABLED=0`, gateway yang dinyalakan akan
+menolak **semua** pengiriman (`OUTBOUND_SUPPRESSED`) — termasuk bila dinyalakan tanpa
+sengaja. Ini disengaja (*fail-closed*): HOLD tetap berlaku meski unit dinyalakan.
+
+> ⚠️ Khusus GHS (`:8088`): backend ini **belum** berjalan di bawah systemd dan tidak
+> membaca `config/env/`. Nilainya diberikan saat proses dijalankan. Bila GHS di-restart,
+> **verifikasi ulang** `WA_OUTBOUND_ENABLED` pada prosesnya sebelum melanjutkan T3.
+
 ---
 
 ## 6. Tahapan aktivasi
