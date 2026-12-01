@@ -114,6 +114,7 @@ class SatriaWhatsAppClient:
         document_path: str | None = None,
         document_name: str | None = None,
         document_mimetype: str | None = None,
+        message_type: str = "service",
     ) -> dict[str, Any]:
         """
         Kirim pesan teks atau pesan dengan dokumen ke pengguna WhatsApp.
@@ -126,6 +127,8 @@ class SatriaWhatsAppClient:
             document_path     : Path absolut ke file lampiran di disk (opsional)
             document_name     : Nama file yang ditampilkan di WhatsApp (opsional)
             document_mimetype : Tipe MIME dokumen (opsional, e.g. 'application/pdf', 'text/html')
+            message_type      : 'service' (bawaan, balasan percakapan) | 'notification' |
+                                'otp' | 'poll'. Menentukan kuota & jendela jam di gateway.
 
         Returns:
             Dict berisi status pengiriman {success: bool, status_code: int, duration_ms: float, ...}
@@ -137,6 +140,10 @@ class SatriaWhatsAppClient:
             "user_id": user_id,
             "response": message,
             "request_id": request_id or f"satria_out_{int(time.time() * 1000)}",
+            # R-01/K-5: SATRIA adalah asisten percakapan -> bawaannya 'service'
+            # (respons atas pesan masuk, dikecualikan dari kuota broadcast).
+            # Untuk notifikasi proaktif, pemanggil WAJIB mengisi message_type lain.
+            "message_type": message_type or "service",
         }
         if sender_id:
             payload["sender_id"] = sender_id
