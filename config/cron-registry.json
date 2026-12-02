@@ -3,7 +3,7 @@
   "title": "MCP Unified Cron Job Registry",
   "description": "Official registry of cron jobs scheduled in the system to prevent overlapping tasks and track background executions.",
   "version": "1.1",
-  "last_updated": "2026-11-30",
+  "last_updated": "2026-12-02",
   "cron_jobs": [
     {
       "schedule": "0 9 * * 5",
@@ -102,6 +102,13 @@
       "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
       "log_path": "/home/aseps/MCP/logs/wa_daily_digest.log",
       "description": "Ringkasan harian status kanal WhatsApp (gateway, 403, kuota, log, DB) ke storage/reports/wa-status-harian.md."
+    },
+    {
+      "schedule": "*/5 * * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/ops/wa_campaign_worker.py --apply",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/wa_campaign_worker.log",
+      "description": "K-4 v2 campaign worker: proses SATU penerima opt-in per run; kuota/jeda/jendela gateway; pause saat THROTTLED/FAILED/gateway down; tanpa retry."
     }
   ]
 }
