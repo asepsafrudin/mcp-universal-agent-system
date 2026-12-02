@@ -104,8 +104,21 @@ class ChatRequest(BaseModel):
     document_name: Optional[str] = None
     document_mimetype: Optional[str] = None
 
+class MenuCheckRequest(BaseModel):
+    """Preflight gateway: keputusan supresi pesan Japri sebelum ACK/forward."""
+    platform: str = "whatsapp"
+    user_id: str
+    sender_id: Optional[str] = None
+    group_name: Optional[str] = None
+    message: str = ""
+    media_path: Optional[str] = None
+
 from graph import run_orchestrator, generate_briefing
-from submodules.hasanah.router import is_hasanah_context, handle_hasanah_request
+from submodules.hasanah.router import (
+    evaluate_menu_check,
+    handle_hasanah_request,
+    is_hasanah_context,
+)
 from submodules.satria.router import handle_satria_request
 
 # QUICK WIN #1: Import document intelligence pipeline
@@ -572,6 +585,21 @@ async def hasanah_chat_sync_endpoint(req: ChatRequest, x_webhook_secret: str = H
     async with AI_TASK_SEMAPHORE:
         response_text = await process_ai_task_sync(req, forced_submodule="hasanah")
     return {"status": "ok", "submodule": "hasanah", "message": response_text, "request_id": req.request_id}
+
+
+@app.post("/api/v1/hasanah/menu-check")
+async def hasanah_menu_check(req: MenuCheckRequest, x_webhook_secret: str = Header(None)):
+    """Preflight gateway: apakah pesan Japri harus disupresi sebelum ACK/forward."""
+    if x_webhook_secret != _webhook_secret():
+        raise HTTPException(status_code=403, detail="Akses Ditolak: Webhook Secret Tidak Valid")
+    return evaluate_menu_check(
+        user_id=req.user_id,
+        sender_id=req.sender_id,
+        group_name=req.group_name,
+        message=req.message,
+        platform=req.platform,
+        media_path=req.media_path,
+    )
 
 
 @app.get("/health")

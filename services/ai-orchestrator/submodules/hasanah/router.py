@@ -12,6 +12,11 @@ from typing import Optional, Any
 import httpx
 from rbac import USER_SEGMENTS
 from .graph import run_hasanah_orchestrator
+from .menu_policy import (
+    PESAN_MENU_TIDAK_TERSEDIA,
+    is_menu_command,
+    menu_only_applies,
+)
 
 GHS_GROUP_KEYWORDS = ("griya hasanah", "ghs", "sukaasih")
 HASANAH_EXPLICIT_TRIGGERS = ("!hasanah", "@hasanah", "hasanahbot", "!hasanahbot", "!ghs")
@@ -25,6 +30,7 @@ GHS_PASSTHROUGH_PREFIXES = (
     "!izin",
     "!satpam",
     "!menu",
+    "!bantuan",
 )
 GHS_PRIVATE_CMD_PREFIXES = (
     "klaim ",
@@ -37,6 +43,12 @@ GHS_PRIVATE_CMD_PREFIXES = (
     "jawab aud-",
 )
 SATRIA_EXPLICIT_OVERRIDES = ("!satria", "@satria", "tanya satria", "satria:", "!telaah", "!kaji")
+
+
+def _is_group_request(req: Any) -> bool:
+    group_name = getattr(req, "group_name", None)
+    user_id = getattr(req, "user_id", "") or ""
+    return bool((group_name and str(group_name).strip()) or user_id.endswith("@g.us"))
 
 
 def _resolve_user_segment(sender_phone: Optional[str], user_id: str) -> str:
@@ -81,6 +93,41 @@ def is_hasanah_context(
             return True
 
     return False
+
+
+def evaluate_menu_check(
+    *,
+    user_id: str,
+    sender_id: Optional[str],
+    group_name: Optional[str],
+    message: Optional[str],
+    platform: str = "whatsapp",
+    media_path: Optional[str] = None,
+) -> dict:
+    """
+    Keputusan preflight untuk gateway: apakah pesan Japri harus disupresi
+    sebelum ACK/forward? Sumber kebijakan tetap menu_policy + is_hasanah_context.
+    """
+    is_group = bool(
+        (group_name and str(group_name).strip())
+        or (user_id or "").endswith("@g.us")
+    )
+    in_hasanah = is_hasanah_context(
+        user_id=user_id,
+        sender_id=sender_id,
+        group_name=group_name,
+        message=message or "",
+        platform=platform,
+    )
+    if not in_hasanah:
+        return {"submodule": "satria", "suppress": False, "reason": "not_hasanah"}
+    if not menu_only_applies(is_group):
+        return {"submodule": "hasanah", "suppress": False, "reason": "menu_only_off"}
+    if media_path:
+        return {"submodule": "hasanah", "suppress": False, "reason": "media"}
+    if is_menu_command(message):
+        return {"submodule": "hasanah", "suppress": False, "reason": "menu_command"}
+    return {"submodule": "hasanah", "suppress": True, "reason": "menu_only_free_text"}
 
 
 async def dispatch_to_ghs_backend(req: Any) -> Optional[str]:
@@ -155,11 +202,24 @@ async def handle_hasanah_request(req: Any, timeout_sec: float = 38.0) -> str:
     """
     Handler utama Sub-Modul Hasanah Bot:
     1. Coba eksekusi command deterministik di Backend GHS Port 8088.
-    2. Jika bukan command deterministik (atau di-ACK), jalankan MAF Workflow Hasanah Bot.
+    2. Bila menu-only aktif (Japri), teks bebas diabaikan tanpa memanggil LLM.
+    3. Jika bukan command deterministik (atau di-ACK), jalankan MAF Workflow Hasanah Bot.
     """
     backend_reply = await dispatch_to_ghs_backend(req)
     if backend_reply is not None:
         return backend_reply
+
+    is_group = _is_group_request(req)
+    media_path = getattr(req, "media_path", None)
+    if menu_only_applies(is_group) and not media_path:
+        sender = getattr(req, "sender_id", None) or getattr(req, "user_id", "unknown")
+        if is_menu_command(req.message):
+            # Command menu valid tetapi GHS tidak membalas (mis. layanan mati).
+            # Jangan lempar ke LLM agar tidak ada jawaban bebas/halusinasi.
+            print(f"[Hasanah/MenuOnly] ⚠️ Menu tidak tersedia untuk {sender}")
+            return PESAN_MENU_TIDAK_TERSEDIA
+        print(f"[Hasanah/MenuOnly] ⏭️ Menyembunyikan teks bebas Japri dari {sender}")
+        return ""
 
     return await asyncio.wait_for(
         run_hasanah_orchestrator(

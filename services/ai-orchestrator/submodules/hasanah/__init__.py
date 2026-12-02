@@ -12,7 +12,18 @@ from .prompts import (
 )
 from .tools import get_hasanah_tools
 from .graph import run_hasanah_orchestrator, compiled_hasanah_app
-from .router import is_hasanah_context, handle_hasanah_request, dispatch_to_ghs_backend
+from .router import (
+    dispatch_to_ghs_backend,
+    evaluate_menu_check,
+    handle_hasanah_request,
+    is_hasanah_context,
+)
+from .menu_policy import (
+    PESAN_MENU_TIDAK_TERSEDIA,
+    is_menu_command,
+    menu_only_applies,
+    menu_only_enabled,
+)
 
 __all__ = [
     "HASANAH_PERSONA",
@@ -26,4 +37,9 @@ __all__ = [
     "is_hasanah_context",
     "handle_hasanah_request",
     "dispatch_to_ghs_backend",
+    "evaluate_menu_check",
+    "PESAN_MENU_TIDAK_TERSEDIA",
+    "is_menu_command",
+    "menu_only_applies",
+    "menu_only_enabled",
 ]

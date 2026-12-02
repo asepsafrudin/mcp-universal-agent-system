@@ -87,7 +87,7 @@ Konsolidasi ini menghasilkan **struktur hierarkis per domain** yang dapat di-loa
   Jangan pernah menaruh kredensial ini di file env lain atau di repo.
 
 ### 3.2 `.env.ai` — AI / LLM Providers
-- **Loaded by**: AI agents, OCR pipeline, vision tools.
+- **Loaded by**: AI agents, OCR pipeline, vision tools, `mcp-ai-orchestrator`.
 - **Isi utama**:
   - Groq: `GROQ_API_KEY`, `GROQ_MODEL`
   - OpenAI: `OPENAI_API_KEY`, `OPENAI_API_KEY_AGENTIC_SCHEDULER`
@@ -97,6 +97,30 @@ Konsolidasi ini menghasilkan **struktur hierarkis per domain** yang dapat di-loa
   - Ollama: `OLLAMA_URL`, `OLLAMA_MODEL`
   - Kimi (Moonshot): `KIMI_API_KEY`
   - OCR LLM: `OCR_USE_LLM`, `OCR_LLM_PROVIDER`, `OCR_LLM_MODEL`
+  - HasanahBot: `HASANAH_MENU_ONLY`, `HASANAH_MENU_ONLY_SCOPE` (lihat §3.2b)
+
+### 3.2b HasanahBot menu-only (Japri)
+- `HASANAH_MENU_ONLY=1` membuat HasanahBot hanya membalas perintah/menu
+  terdaftar di Japri; teks bebas diabaikan **tanpa** memanggil LLM.
+- `HASANAH_MENU_ONLY_SCOPE=private` (bawaan) atau `all`. Pada `private`,
+  percakapan grup tetap mengikuti `HASANAH_GROUP_LLM_ENABLED`.
+- Bukti bayar (media) selalu diizinkan agar alur pembayaran tidak putus.
+- Implementasi: `services/ai-orchestrator/submodules/hasanah/menu_policy.py`.
+- Pre-filter gateway: `WA_HASANAH_MENU_PREFILTER=1` di `.env.whatsapp-bot`.
+  Gateway memanggil `POST /api/v1/hasanah/menu-check` **sebelum** mengirim
+  `⏳`; `suppress=true` berarti tidak ada ACK, forward, atau simpan memori.
+  Endpoint memakai `is_hasanah_context` + `menu_policy`, sehingga routing
+  segmen GHS/SATRIA tetap akurat. Fail-open bila preflight gagal/timeout.
+- Rollback: set `HASANAH_MENU_ONLY=0`, lalu restart orchestrator.
+- Restart tanpa sudo (unit berjalan sebagai `User=aseps` + `Restart=always`):
+  ```bash
+  bash scripts/ops/restart_orchestrator_nosudo.sh --timeout 60
+  ```
+  Skrip memverifikasi kepemilikan proses dan kebijakan `Restart=always`
+  sebelum mengirim `SIGTERM`, lalu menunggu `/health` 200. Bila prasyarat
+  berubah (mis. unit bukan `User=aseps`), skrip menolak dan menyarankan jalur
+  resmi `systemctl`. Migrasi kepemilikan kontrol ke user-systemd/polkit tetap
+  memerlukan `sudo` satu kali.
 
 ### 3.3 `.env.workspace` — Google Workspace / Drive
 - **Loaded by**: korespondensi-server, ETL pipelines, Gmail tools, GDrive tools.
@@ -148,6 +172,7 @@ Setiap variabel WAJIB menggunakan prefix sesuai domainnya untuk menghindari konf
 | `TG_` | Telegram | `TG_BOT_TOKEN` |
 | `WAHA_` | WhatsApp Gateway | `WAHA_WEBHOOK_PORT` |
 | `WA_` | WhatsApp (legacy) | `WA_RECIPIENT` |
+| `HASANAH_` | HasanahBot (GHS) | `HASANAH_MENU_ONLY` |
 | `GROQ_` | Groq LLM | `GROQ_API_KEY` |
 | `OPENAI_` | OpenAI | `OPENAI_API_KEY` |
 | `GEMINI_` | Google Gemini | `GEMINI_API_KEY` |
