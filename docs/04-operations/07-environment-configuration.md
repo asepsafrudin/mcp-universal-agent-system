@@ -122,6 +122,18 @@ Konsolidasi ini menghasilkan **struktur hierarkis per domain** yang dapat di-loa
   resmi `systemctl`. Migrasi kepemilikan kontrol ke user-systemd/polkit tetap
   memerlukan `sudo` satu kali.
 
+### 3.2c Pilot OTP WhatsApp
+- `OTP_WHATSAPP_ENABLED` (`1`/`0`) — saklar OTP WhatsApp.
+- `OTP_PILOT_PHONES` — daftar nomor (dipisah koma, dinormalisasi) yang boleh
+  meminta OTP saat uji terbatas. Kosong = semua nomor eligible (produksi).
+- Gate di `POST /api/auth/request-otp`: saklar → allowlist → kesehatan gateway →
+  preflight kuota OTP. Status `THROTTLED` kini jujur (`success=false`), bukan
+  diklaim terkirim. Jalur darurat pengurus tetap melewati gate ini.
+- `GHS_BACKEND_URL` (env orchestrator, bawaan `http://127.0.0.1:8088`) — URL
+  backend GHS untuk dispatcher Hasanah. Di WSL, `127.0.0.1` dapat dialihkan
+  policy route ke host; gunakan IP WSL yang stabil, mis.
+  `http://10.255.255.254:8088`.
+
 ### 3.3 `.env.workspace` — Google Workspace / Drive
 - **Loaded by**: korespondensi-server, ETL pipelines, Gmail tools, GDrive tools.
 - **Isi utama**:

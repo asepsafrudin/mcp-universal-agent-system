@@ -19,6 +19,9 @@ from .menu_policy import (
 )
 
 GHS_GROUP_KEYWORDS = ("griya hasanah", "ghs", "sukaasih")
+# URL backend GHS. Di WSL, 127.0.0.1 dapat dialihkan policy route ke host;
+# karena itu dapat dioverride ke IP WSL yang stabil (mis. 10.255.255.254).
+GHS_BACKEND_URL = os.getenv("GHS_BACKEND_URL", "http://127.0.0.1:8088").rstrip("/")
 HASANAH_EXPLICIT_TRIGGERS = ("!hasanah", "@hasanah", "hasanahbot", "!hasanahbot", "!ghs")
 GHS_PASSTHROUGH_PREFIXES = (
     "!hadir",
@@ -175,7 +178,7 @@ async def dispatch_to_ghs_backend(req: Any) -> Optional[str]:
         }
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp_ghs = await client.post(
-                "http://127.0.0.1:8088/api/satria/webhook/incoming",
+                f"{GHS_BACKEND_URL}/api/satria/webhook/incoming",
                 json=payload_ghs,
                 headers={
                     "x-webhook-secret": os.getenv("WEBHOOK_SECRET")
