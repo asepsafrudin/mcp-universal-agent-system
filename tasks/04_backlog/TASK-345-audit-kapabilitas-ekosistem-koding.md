@@ -158,7 +158,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 - [x] 345-A: Audit read-only + kumpulkan bukti perintah (Fase 0)
 - [x] 345-B: Tulis kontrak tool dev + test RED (Fase 1)
 - [x] 345-C: Implementasi `run_tests` & `run_lint` ber-guard (Fase 2)
-- [ ] 345-D: Implementasi `apply_patch` (dry-run default) (Fase 3a)
+- [x] 345-D: Implementasi `apply_patch` (dry-run default) (Fase 3a)
 - [ ] 345-E: Implementasi `git_status`/`git_commit` terkendali (Fase 3b)
 - [x] 345-F: Reparasi `mcp_registry` + workflow orchestrator + buang `run_sandbox_command` (Fase 4)
 - [ ] 345-G: Karantina 40 modul uji legacy + target `typecheck`/`coverage` + segarkan dokumen & port registry (Fase 5)

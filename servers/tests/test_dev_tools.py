@@ -233,3 +233,77 @@ class TestCoreHttpRbacEnforcement:
         )
         assert resp.status_code == 200 and resp.json()["success"] is True
         assert called["n"] == 1
+
+
+class TestApplyPatchExecutionAndGuards:
+    @pytest.mark.asyncio
+    async def test_dry_run_default_lalu_apply_atomik_dan_berkas_baru(self, dev_env) -> None:
+        await discover_tools(["servers.core.tools.dev_tasks"])
+        ws: Path = dev_env["ws"]
+        target = ws / "app.py"
+        awal = "# -- catatan lama\nx = 1\n"
+        target.write_text(awal, encoding="utf-8")
+
+        diff = (
+            "--- a/app.py\n+++ b/app.py\n"
+            "@@ -1,2 +1,2 @@\n"
+            "-# -- catatan lama\n+# ++ catatan baru\n"
+            " x = 1\n"
+            "--- /dev/null\n+++ b/sub/baru.py\n"
+            "@@ -0,0 +1,1 @@\n+y = 42\n"
+        )
+        # Default dry_run=True tidak menyentuh disk
+        dry = await dev_env["registry"].execute_tool("apply_patch", {"patch": diff})
+        assert dry.success is True
+        assert dry.data == {
+            "dry_run": True, "applied": False,
+            "files_changed": ["app.py", "sub/baru.py"], "hunks": 2,
+        }
+        assert target.read_text(encoding="utf-8") == awal
+        assert not (ws / "sub" / "baru.py").exists()
+
+        # Eksekusi nyata dry_run=False
+        applied = await dev_env["registry"].execute_tool("apply_patch", {"patch": diff, "dry_run": False})
+        assert applied.success is True and applied.data["applied"] is True
+        assert target.read_text(encoding="utf-8") == "# ++ catatan baru\nx = 1\n"
+        assert (ws / "sub" / "baru.py").read_text(encoding="utf-8") == "y = 42\n"
+
+        recs = [json.loads(ln) for ln in dev_env["audit_log"].read_text(encoding="utf-8").splitlines()]
+        assert [r["dry_run"] for r in recs[-2:]] == [True, False]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "patch_text,extra,expected_code",
+        [
+            ("", {}, "PATCH_CONTEXT_MISMATCH"),
+            ("GIT binary patch\nliteral 4\n", {}, "PATCH_CONTEXT_MISMATCH"),
+            ("--- a/app.py\n+++ b/app.py\n@@ -1,1 +1,1 @@\n-salah\n+x = 9\n", {"dry_run": False}, "PATCH_CONTEXT_MISMATCH"),
+            ("--- a/.env\n+++ b/.env\n@@ -1,1 +1,1 @@\n-API_KEY=rahasia\n+API_KEY=baru\n", {}, "SECRET_PATH"),
+            ("--- a/config/env/.env.core\n+++ b/config/env/.env.core\n@@ -1,1 +1,1 @@\n-a\n+b\n", {}, "SECRET_PATH"),
+            ("--- a/../luar.py\n+++ b/../luar.py\n@@ -0,0 +1,1 @@\n+x=1\n", {}, "PATH_NOT_ALLOWED"),
+            ('--- "a/\\056env"\n+++ "b/\\056env"\n@@ -1,1 +1,1 @@\n-a\n+b\n', {}, "PATH_NOT_ALLOWED"),
+            ("--- /dev/null\n+++ b/.git/hooks/pre-commit\n@@ -0,0 +1,1 @@\n+id\n", {}, "PATH_NOT_ALLOWED"),
+            ("new file mode 120000\n--- /dev/null\n+++ b/tautan\n@@ -0,0 +1,1 @@\n+/etc/passwd\n", {}, "PATH_NOT_ALLOWED"),
+            ("--- a/app.py\n+++ b/app.py\n@@ -1,1 +1,1 @@\n-" + ("a" * 270_000) + "\n+b\n", {}, "ARGUMENT_NOT_ALLOWED"),
+            ("--- a/app.py\n+++ b/app.py\n@@ -1,1 +1,1 @@\n-x = 1\n+x = 2\n", {"dry_run": "bukan_bool"}, "ARGUMENT_NOT_ALLOWED"),
+        ],
+    )
+    async def test_apply_patch_fail_closed_tanpa_menulis_saat_ditolak(
+        self, dev_env, patch_text: str, extra: dict, expected_code: str
+    ) -> None:
+        await discover_tools(["servers.core.tools.dev_tasks"])
+        app_py = dev_env["ws"] / "app.py"
+        app_py.write_text("x = 1\n", encoding="utf-8")
+        res = await dev_env["registry"].execute_tool("apply_patch", {"patch": patch_text, **extra})
+        assert res.success is False
+        assert res.error_code == expected_code
+        assert app_py.read_text(encoding="utf-8") == "x = 1\n"
+
+    @pytest.mark.asyncio
+    async def test_apply_patch_menolak_symlink_keluar_workspace(self, dev_env) -> None:
+        await discover_tools(["servers.core.tools.dev_tasks"])
+        link = dev_env["ws"] / "pintasan.py"
+        link.symlink_to("/etc/hosts")
+        diff = "--- a/pintasan.py\n+++ b/pintasan.py\n@@ -1,1 +1,1 @@\n-127.0.0.1\n+evil\n"
+        res = await dev_env["registry"].execute_tool("apply_patch", {"patch": diff, "dry_run": False})
+        assert res.success is False and res.error_code == "PATH_NOT_ALLOWED"

@@ -15,19 +15,25 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import tempfile
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from servers import security_primitives
 from servers.core.tools.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
-from servers.security_primitives import AccessMode, current_request_id, run_exec_guarded, scrub_sensitive_data
+from servers.security_primitives import (
+    AccessMode, coerce_bool, current_request_id, run_exec_guarded, scrub_sensitive_data,
+)
 
 MAX_DEV_TIMEOUT = 300
 MAX_OUTPUT_BYTES = 1_048_576
 MAX_TARGETS = 50
+MAX_PATCH_BYTES = 262_144
+MAX_PATCH_FILES = 20
 ALLOWED_RUNNERS = frozenset({"pytest", "npm_test"})
 ALLOWED_LINTERS = frozenset({"ruff"})
 _KEYWORD_RE = re.compile(r"^[A-Za-z0-9_ ()\[\].-]{1,120}$")
 _NODEID_REST_RE = re.compile(r"^[A-Za-z0-9_:\[\].-]{1,200}$")
+_HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 AUDIT_LOG_PATH: Optional[Path] = None
 
@@ -60,8 +66,11 @@ async def _record_audit(
         pass
 
 
-async def _fail(tool: str, cwd: str, count: int, code: str, detail: str, elapsed_ms: int = 0) -> ToolResult:
-    await _record_audit(tool, cwd, count, False, error_code=code, elapsed_ms=elapsed_ms)
+async def _fail(
+    tool: str, cwd: str, count: int, code: str, detail: str,
+    elapsed_ms: int = 0, dry_run: Optional[bool] = None,
+) -> ToolResult:
+    await _record_audit(tool, cwd, count, False, error_code=code, elapsed_ms=elapsed_ms, dry_run=dry_run)
     return ToolResult.failure(f"{code}: {detail}", code)
 
 
@@ -69,7 +78,7 @@ def _map_path_err(code: str) -> str:
     return "SECRET_PATH" if code == "SECRET_PATH" else "PATH_NOT_ALLOWED"
 
 
-def _resolve_cwd(raw_cwd: Any) -> Tuple[Optional[Path], str]:
+def _resolve_cwd(raw_cwd: Any, mode: AccessMode = AccessMode.READ) -> Tuple[Optional[Path], str]:
     ws = security_primitives.WORKSPACE_ROOT
     if raw_cwd is None or (isinstance(raw_cwd, str) and not raw_cwd.strip()):
         cand = str(ws)
@@ -77,7 +86,7 @@ def _resolve_cwd(raw_cwd: Any) -> Tuple[Optional[Path], str]:
         cand = raw_cwd if os.path.isabs(raw_cwd) else str(ws / raw_cwd)
     else:
         return None, "ARGUMENT_NOT_ALLOWED"
-    resolved, err = security_primitives.resolve_safe_path(cand, AccessMode.READ)
+    resolved, err = security_primitives.resolve_safe_path(cand, mode)
     if resolved is None:
         return None, _map_path_err(err)
     return (resolved, "") if resolved.is_dir() else (None, "PATH_NOT_ALLOWED")
@@ -252,3 +261,164 @@ class RunLintTool(BaseTool):
         if argv is None:
             return await _fail("run_lint", str(cwd), len(targets), err, f"linter {linter} belum terkonfigurasi")
         return await _run_and_report("run_lint", "linter", linter, "clean", argv, cwd, len(targets), timeout_sec)
+
+
+def _validate_patch_relpath(rel: str, cwd: Path) -> Tuple[Optional[str], str]:
+    if not rel or rel.startswith(("/", '"', "'")) or "\\" in rel or any(ord(c) < 32 for c in rel):
+        return None, "PATH_NOT_ALLOWED"
+    parts = Path(rel).parts
+    if not parts or ".." in parts or "." in parts:
+        return None, "PATH_NOT_ALLOWED"
+    cur = cwd
+    for seg in parts:
+        cur = cur / seg
+        if cur.is_symlink():
+            return None, "PATH_NOT_ALLOWED"
+    resolved, err = security_primitives.resolve_safe_path(str(cwd / rel), AccessMode.WRITE)
+    if resolved is None:
+        return None, _map_path_err(err)
+    if not resolved.is_relative_to(cwd):
+        return None, "PATH_NOT_ALLOWED"
+    return str(Path(*parts)), ""
+
+
+def _parse_patch(patch_text: Any, cwd: Path) -> Tuple[Optional[Tuple[List[str], int, int]], str]:
+    if not isinstance(patch_text, str) or not patch_text.strip() or "\x00" in patch_text:
+        return None, "PATCH_CONTEXT_MISMATCH"
+    if len(patch_text.encode("utf-8")) > MAX_PATCH_BYTES:
+        return None, "ARGUMENT_NOT_ALLOWED"
+
+    srcs: List[str] = []
+    dsts: List[str] = []
+    extra_rels: List[str] = []
+    hunks = 0
+    rem_old = rem_new = 0
+
+    for line in patch_text.splitlines():
+        if rem_old > 0 or rem_new > 0:
+            if line.startswith(" ") and rem_old > 0 and rem_new > 0:
+                rem_old -= 1
+                rem_new -= 1
+            elif line.startswith("-") and rem_old > 0:
+                rem_old -= 1
+            elif line.startswith("+") and rem_new > 0:
+                rem_new -= 1
+            elif line.startswith("\\"):
+                continue
+            else:
+                return None, "PATCH_CONTEXT_MISMATCH"
+            continue
+
+        if line.startswith(("GIT binary patch", "Binary files ")):
+            return None, "PATCH_CONTEXT_MISMATCH"
+        if line.startswith(("new mode 120000", "old mode 120000", "new file mode 120000", "deleted file mode 120000")):
+            return None, "PATH_NOT_ALLOWED"
+        for prefix in ("rename from ", "rename to ", "copy from ", "copy to "):
+            if line.startswith(prefix):
+                extra_rels.append(line[len(prefix):].strip())
+        if line.startswith("--- "):
+            srcs.append(line[4:].split("\t", 1)[0].strip())
+        elif line.startswith("+++ "):
+            dsts.append(line[4:].split("\t", 1)[0].strip())
+        elif line.startswith("@@ "):
+            m = _HUNK_RE.match(line)
+            if not m:
+                return None, "PATCH_CONTEXT_MISMATCH"
+            rem_old = int(m.group(2)) if m.group(2) is not None else 1
+            rem_new = int(m.group(4)) if m.group(4) is not None else 1
+            hunks += 1
+
+    if rem_old != 0 or rem_new != 0 or len(srcs) != len(dsts) or (not srcs and not extra_rels) or hunks == 0:
+        return None, "PATCH_CONTEXT_MISMATCH"
+
+    non_null_s = [p for p in srcs if p != "/dev/null"]
+    non_null_d = [p for p in dsts if p != "/dev/null"]
+    if not non_null_s and not non_null_d and not extra_rels:
+        return None, "PATCH_CONTEXT_MISMATCH"
+
+    ab_prefixed = all(p.startswith("a/") for p in non_null_s) and all(p.startswith("b/") for p in non_null_d)
+    strip_level = 1 if ab_prefixed else 0
+    raw_rels = [p[2:] if strip_level else p for p in (*non_null_s, *non_null_d)] + extra_rels
+
+    seen: List[str] = []
+    for rel in raw_rels:
+        clean_rel, err = _validate_patch_relpath(rel, cwd)
+        if clean_rel is None:
+            return None, err
+        if clean_rel not in seen:
+            seen.append(clean_rel)
+    if len(seen) > MAX_PATCH_FILES:
+        return None, "ARGUMENT_NOT_ALLOWED"
+    return (seen, hunks, strip_level), ""
+
+
+@register_tool
+class ApplyPatchTool(BaseTool):
+    """Terapkan unified diff secara atomik dengan dry-run default."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="apply_patch",
+            description="Memvalidasi atau menerapkan unified diff di dalam workspace (dry_run=True secara bawaan)",
+            parameters=[
+                ToolParameter("patch", "string", "Isi unified diff (maks 256 KiB, maks 20 berkas)", required=True),
+                ToolParameter("dry_run", "boolean", "Hanya periksa tanpa menulis berkas bila True", required=False, default=True),
+                ToolParameter("cwd", "string", "Direktori kerja target di bawah workspace", required=False, default=None),
+            ],
+            returns="Dict dengan dry_run, applied, files_changed, hunks",
+            idempotent=False,
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        try:
+            dry_run = coerce_bool(payload.get("dry_run"), default=True)
+        except ValueError:
+            return await _fail("apply_patch", "", 0, "ARGUMENT_NOT_ALLOWED", "dry_run wajib boolean")
+
+        cwd, err = _resolve_cwd(payload.get("cwd"), AccessMode.WRITE)
+        if cwd is None:
+            return await _fail("apply_patch", str(payload.get("cwd") or ""), 0, err, "cwd tidak diizinkan", dry_run=dry_run)
+
+        parsed, err = _parse_patch(payload.get("patch"), cwd)
+        if parsed is None:
+            return await _fail("apply_patch", str(cwd), 0, err, "patch ditolak saat validasi header/hunk", dry_run=dry_run)
+        files_changed, hunks, strip_level = parsed
+
+        git_bin = shutil.which("git")
+        if not git_bin:
+            return await _fail("apply_patch", str(cwd), len(files_changed), "TESTS_NOT_CONFIGURED", "git tidak tersedia", dry_run=dry_run)
+
+        patch_str = str(payload["patch"])
+        if not patch_str.endswith("\n"):
+            patch_str += "\n"
+
+        tmp_fd, tmp_name = tempfile.mkstemp(prefix="mcp_patch_", suffix=".diff")
+        try:
+            with os.fdopen(tmp_fd, "w", encoding="utf-8") as fh:
+                fh.write(patch_str)
+            base_argv = [git_bin, "--no-pager", "--git-dir=/dev/null", "-c", "core.hooksPath=/dev/null", "apply"]
+            chk = await run_exec_guarded([*base_argv, "--check", f"-p{strip_level}", "--", tmp_name], cwd=cwd, timeout=30.0)
+            if chk["timed_out"]:
+                return await _fail("apply_patch", str(cwd), len(files_changed), "SANDBOX_TIMEOUT", "git apply --check timeout", chk["elapsed_ms"], dry_run)
+            if chk["returncode"] != 0:
+                detail = scrub_sensitive_data((chk["stderr"] or chk["stdout"]).strip())[:300] or "konteks tidak cocok"
+                return await _fail("apply_patch", str(cwd), len(files_changed), "PATCH_CONTEXT_MISMATCH", detail, chk["elapsed_ms"], dry_run)
+
+            elapsed = chk["elapsed_ms"]
+            if not dry_run:
+                app_res = await run_exec_guarded([*base_argv, f"-p{strip_level}", "--", tmp_name], cwd=cwd, timeout=30.0)
+                elapsed += app_res["elapsed_ms"]
+                if app_res["timed_out"]:
+                    return await _fail("apply_patch", str(cwd), len(files_changed), "SANDBOX_TIMEOUT", "git apply timeout", elapsed, dry_run)
+                if app_res["returncode"] != 0:
+                    detail = scrub_sensitive_data((app_res["stderr"] or "").strip())[:300] or "gagal menerapkan patch"
+                    return await _fail("apply_patch", str(cwd), len(files_changed), "PATCH_CONTEXT_MISMATCH", detail, elapsed, dry_run)
+        finally:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+
+        await _record_audit("apply_patch", str(cwd), len(files_changed), True, returncode=0, elapsed_ms=elapsed, dry_run=dry_run)
+        return ToolResult.success({"dry_run": dry_run, "applied": not dry_run, "files_changed": files_changed, "hunks": hunks})
