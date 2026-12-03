@@ -77,6 +77,17 @@ Dry-run selalu diizinkan agar pesan dapat ditinjau; pengiriman tidak pernah otom
 5. Kirim ke grup hanya bila diminta eksplisit; sertakan `sender_id` bila perlu mention.
 6. Secret gateway hanya dari env; jangan ditulis di pesan atau skrip.
 
+## Lampiran: PDF vs HTML
+
+| Format | Kapan dipakai | Aturan |
+|---|---|---|
+| **PDF** (kanonik) | naskah dinas, tanda tangan, arsip resmi | bawaan; tanpa flag tambahan |
+| **HTML** (interaktif) | laporan internal yang butuh tab/grafik dan data lengkap | wajib `--allow-html`; berkas harus *self-contained* |
+
+Guard `send_whatsapp.py --allow-html` menolak HTML yang memuat `http://`/`https://`,
+`<script src`, atau `<iframe`, serta berkas > 2 MB. Naskah dinas tetap PDF; HTML hanya
+pelengkap agar seluruh data terbaca di peramban (tidak semua ponsel punya preview HTML).
+
 ## Pengiriman
 
 Gateway Baileys: `http://127.0.0.1:3001` (port registry `whatsapp-bot-ai`).

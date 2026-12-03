@@ -250,7 +250,7 @@ adalah otoritas format; jangan menyuntingnya dan jangan membuat template tanding
 | Halaman terakhir | > 0 karakter | Padatkan kalimat berulang |
 | HTML detektor | `exit 0` | Perbaiki temuan primer |
 | Render | 0 error konsol, 0 overflow | Perbaiki CSS/JS |
-| WhatsApp | ≤ 4.096 karakter (ideal ≤ 1.200), tanpa emoji/NIP | Ringkas dan lampirkan PDF |
+| WhatsApp | ≤ 4.096 karakter (ideal ≤ 1.200), tanpa emoji/NIP | Ringkas dan lampirkan PDF (HTML interaktif: `--allow-html`) |
 
 ---
 
@@ -314,6 +314,8 @@ Aturan pengiriman:
   disebut eksplisit; dry-run tetap boleh untuk meninjau.
 - Gateway tidak aktif (`health.reachable = false`) selalu membatalkan `--send`.
 - Kirim hanya PDF laporan/brief, bukan bahan mentah, DOCX antara, atau spesifikasi.
+- Lampiran HTML hanya untuk versi interaktif *self-contained*: `--allow-html` (guard
+  menolak aset eksternal/iframe; naskah dinas resmi tetap PDF).
 - Jangan menulis NIP, nomor peserta, atau daftar hadir pada pesan.
 - Masking penerima pada log; jangan mencetak secret gateway.
 - Grup hanya bila diminta eksplisit; sertakan `sender_id` bila perlu mention.

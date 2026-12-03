@@ -230,6 +230,32 @@ def test_wa_validate_menolak_lampiran_bukan_pdf(tmp_path: Path) -> None:
     assert any("PDF" in e for e in errors)
 
 
+def test_wa_html_butuh_flag(tmp_path: Path) -> None:
+    dokumen = tmp_path / "laporan.html"
+    dokumen.write_text("<html><body>Rp9,02 T</body></html>", encoding="utf-8")
+    errors, _warnings, _blocked = sender.validate_outgoing("Laporan terlampir.", dokumen)
+    assert any("--allow-html" in e for e in errors)
+
+
+def test_wa_html_diterima_dengan_flag(tmp_path: Path) -> None:
+    dokumen = tmp_path / "laporan.html"
+    dokumen.write_text("<html><body>Rp9,02 T</body></html>", encoding="utf-8")
+    errors, _warnings, blocked = sender.validate_outgoing(
+        "Laporan terlampir.", dokumen, allow_html=True
+    )
+    assert errors == []
+    assert blocked is False
+
+
+def test_wa_html_beraset_eksternal_ditolak(tmp_path: Path) -> None:
+    dokumen = tmp_path / "laporan.html"
+    dokumen.write_text('<script src="https://contoh.test/x.js"></script>', encoding="utf-8")
+    errors, _warnings, _blocked = sender.validate_outgoing(
+        "Laporan.", dokumen, allow_html=True
+    )
+    assert any("aset eksternal" in e for e in errors)
+
+
 def test_wa_validate_menolak_dokumen_tanpa_caption(tmp_path: Path) -> None:
     dokumen = tmp_path / "laporan.pdf"
     dokumen.write_bytes(b"%PDF-1.4")

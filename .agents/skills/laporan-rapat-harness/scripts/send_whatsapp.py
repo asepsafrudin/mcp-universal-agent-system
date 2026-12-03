@@ -65,20 +65,50 @@ def read(path: str | None) -> str:
     return Path(path).read_text(encoding="utf-8").strip() if path else ""
 
 
+HTML_SUFFIXES = frozenset({".html", ".htm"})
+MAX_HTML_BYTES = 2 * 1024 * 1024
+HTML_FORBIDDEN = ("<script src", "<iframe", "http://", "https://")
+
+
+def inspect_html(document: Path) -> list[str]:
+    """Guard lampiran HTML: tolak aset eksternal/iframe dan berkas kebesaran."""
+    if document.stat().st_size > MAX_HTML_BYTES:
+        return [f"LAMPIRAN: HTML melebihi {MAX_HTML_BYTES // (1024 * 1024)} MB"]
+    teks = document.read_text(encoding="utf-8", errors="ignore").lower()
+    return [
+        f"LAMPIRAN: HTML memuat '{penanda}' (aset eksternal/iframe dilarang)"
+        for penanda in HTML_FORBIDDEN
+        if penanda in teks
+    ]
+
+
 def validate_outgoing(
     text: str,
     document: Path | None,
     allow_warnings: bool = False,
+    allow_html: bool = False,
 ) -> tuple[list[str], list[str], bool]:
     """Validasi pesan sebelum dikirim.
 
     Mengembalikan (errors, warnings, blocked). `blocked` bernilai True bila ada
     peringatan dan pengguna belum menyetujui lewat `allow_warnings`.
     """
-    errors, warnings = check_message(text, document.name if document else None)
+    suffix = document.suffix.lower() if document else ""
+    lampiran_nama = None if (suffix in HTML_SUFFIXES and allow_html) else (
+        document.name if document else None
+    )
+    errors, warnings = check_message(text, lampiran_nama)
     if document is not None:
-        if document.suffix.lower() != ".pdf":
-            errors.append(f"LAMPIRAN: hanya PDF yang boleh dikirim ({document.name})")
+        if suffix in HTML_SUFFIXES:
+            if not allow_html:
+                errors.append(f"LAMPIRAN: HTML memerlukan --allow-html ({document.name})")
+            else:
+                errors.extend(inspect_html(document))
+        elif suffix != ".pdf":
+            errors.append(
+                "LAMPIRAN: hanya PDF (atau HTML dengan --allow-html) "
+                f"yang boleh dikirim ({document.name})"
+            )
         if not text.strip():
             errors.append("PESAN: caption pengantar wajib diisi bila melampirkan dokumen")
     return errors, warnings, bool(warnings) and not allow_warnings
@@ -96,7 +126,9 @@ async def run(args) -> int:
         print(f"❌ Dokumen tidak ditemukan: {document}", file=sys.stderr)
         return 1
 
-    errors, warnings, blocked = validate_outgoing(caption, document, args.allow_warnings)
+    errors, warnings, blocked = validate_outgoing(
+        caption, document, args.allow_warnings, args.allow_html
+    )
     request_id = args.request_id or f"laporan_{int(time.time() * 1000)}"
     target = normalize(args.to)
 
@@ -195,6 +227,11 @@ def main() -> int:
         "--allow-warnings",
         action="store_true",
         help="Izinkan pengiriman meski ada peringatan pesan (tinjau pratinjau lebih dahulu)",
+    )
+    ap.add_argument(
+        "--allow-html",
+        action="store_true",
+        help="Izinkan lampiran HTML (self-contained) setelah guard aset eksternal",
     )
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
