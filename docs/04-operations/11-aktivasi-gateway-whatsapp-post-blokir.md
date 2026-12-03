@@ -279,6 +279,10 @@ Keluaran: `storage/reports/wa-verifier/<stamp>-<browser>/` berisi `whatsapp-web.
 > **Catatan headless:** mode `--headless` mengirim User-Agent Chrome biasa karena WhatsApp
 > menolak UA `HeadlessChrome`. Bila tetap ditolak, jalankan tanpa `--headless` (WSLg) atau
 > `--browser firefox`.
+>
+> **Pembersihan sesi:** `--logout-self --confirm` me-logout sesi verifier ini saja.
+> Aksi ini sengaja di luar daftar read-only dan hanya berjalan dengan `--confirm`.
+> Hasilnya diverifikasi lewat status `BUTUH_PINDAI` (halaman QR kembali).
 
 ## 12. Unit systemd (pemulihan 3 Des 2026)
 

@@ -10,10 +10,14 @@ Profil persisten membuat sesi verifikasi bertahan, sehingga tidak perlu memindai
 berulang kali. Sesi ini adalah perangkat tertaut tersendiri; gunakan hanya untuk
 observasi, bukan untuk pengiriman.
 
+Pembersihan sesi: `--logout-self --confirm` me-logout sesi verifier ini saja (di luar
+daftar read-only, hanya berjalan dengan konfirmasi eksplisit).
+
 Contoh:
   .venv/bin/python scripts/ops/wa_web_verifier.py --devices
   .venv/bin/python scripts/ops/wa_web_verifier.py --headless --require-login --json
   .venv/bin/python scripts/ops/wa_web_verifier.py --browser firefox
+  .venv/bin/python scripts/ops/wa_web_verifier.py --logout-self --confirm
 """
 from __future__ import annotations
 
@@ -45,6 +49,9 @@ UNSUPPORTED_MARKERS = (
 
 # Daftar putih aksi: verifier tidak boleh mengirim atau mengubah apa pun.
 READ_ONLY_ACTIONS = frozenset({"navigate", "screenshot", "open-linked-devices"})
+# Satu-satunya aksi di luar read-only: logout sesi verifier itu sendiri, dan hanya
+# boleh berjalan bila pengguna menyebut --confirm secara eksplisit.
+DESTRUCTIVE_ACTIONS = frozenset({"logout-self"})
 
 QR_SELECTORS = (
     "canvas[aria-label*='Scan']",
@@ -60,11 +67,21 @@ CHAT_SELECTORS = (
     "[contenteditable='true'][data-tab='3']",
 )
 # Indikator sesi sudah tertaut (muncul di halaman chat WhatsApp Web).
+# Frasa "terenkripsi end-to-end" sengaja TIDAK dipakai: kalimat itu juga muncul di
+# halaman login sehingga menimbulkan salah klasifikasi.
 LOGIN_MARKERS = (
-    "end-to-end encrypted",
-    "terenkripsi end-to-end",
-    "log out",
-    "keluar",
+    "obrolan baru",
+    "new chat",
+    "ketik pesan",
+    "type a message",
+)
+# Indikator halaman login/QR.
+LOGIN_PAGE_MARKERS = (
+    "pindai kode qr",
+    "scan the qr code",
+    "pindai untuk login",
+    "login dengan nomor telepon",
+    "link with phone number",
 )
 SETTINGS_SELECTORS = (
     "[aria-label='Anda']",
@@ -87,12 +104,32 @@ ACCOUNT_SELECTORS = (
     "div[role='button']:has-text('Account')",
     "text=Account",
 )
+LOGOUT_SELECTORS = (
+    "[aria-label='Logout']",
+    "text=Logout",
+    "[aria-label='Keluar']",
+    "text=Keluar",
+)
+LOGOUT_CONFIRM_SELECTORS = (
+    "div[role='dialog'] button:has-text('Logout')",
+    "div[role='dialog'] button:has-text('Keluar')",
+    "button:has-text('Logout')",
+    "button:has-text('Keluar')",
+)
 
 
 def assert_read_only(action: str) -> None:
     """Tolak aksi apa pun di luar daftar baca-saja."""
     if action not in READ_ONLY_ACTIONS:
         raise PermissionError(f"aksi '{action}' ditolak: verifier bersifat read-only")
+
+
+def assert_confirmed(action: str, confirmed: bool) -> None:
+    """Aksi destruktif terdaftar hanya boleh berjalan dengan konfirmasi eksplisit."""
+    if action not in DESTRUCTIVE_ACTIONS:
+        raise PermissionError(f"aksi '{action}' bukan aksi destruktif terdaftar")
+    if not confirmed:
+        raise PermissionError(f"aksi '{action}' memerlukan --confirm")
 
 
 def profile_dir(browser: str) -> Path:
@@ -112,6 +149,7 @@ def artifact_paths(
         "main": folder / "whatsapp-web.png",
         "qr": folder / "qr-verifier.png",
         "devices": folder / "perangkat-tertaut.png",
+        "logout": folder / "logout-verifier.png",
         "report": folder / "verifikasi.json",
     }
 
@@ -149,6 +187,12 @@ def looks_logged_in(text: str) -> bool:
     return any(marker in lowered for marker in LOGIN_MARKERS)
 
 
+def looks_login_page(text: str) -> bool:
+    """Deteksi halaman login/QR (sesi belum tertaut) dari teks yang tampak."""
+    lowered = text.lower()
+    return any(marker in lowered for marker in LOGIN_PAGE_MARKERS)
+
+
 def state_now(page) -> tuple[str, str | None]:
     """Baca status halaman saat ini; mengembalikan (status, selector QR)."""
     qr_selector = _first_visible(page, QR_SELECTORS)
@@ -158,7 +202,7 @@ def state_now(page) -> tuple[str, str | None]:
     except Exception:  # noqa: BLE001
         body_text = ""
     state = classify_state(
-        has_qr=qr_selector is not None,
+        has_qr=qr_selector is not None or looks_login_page(body_text),
         has_chat_list=has_chat or looks_logged_in(body_text),
         unsupported_browser=looks_unsupported(body_text),
     )
@@ -208,7 +252,7 @@ def run(args) -> int:
         context = browser_type.launch_persistent_context(
             str(profile),
             headless=args.headless,
-            viewport={"width": 1280, "height": 900},
+            viewport={"width": 1280, "height": 1000},
             user_agent=HEADLESS_USER_AGENT if args.headless else None,
             args=launch_args,
         )
@@ -261,7 +305,42 @@ def run(args) -> int:
                 else:
                     notes.append("Masa tunggu habis; sesi verifier belum tertaut.")
 
-            if args.devices:
+            if args.logout_self:
+                assert_confirmed("logout-self", args.confirm)
+                if _first_visible(page, LOGOUT_SELECTORS, timeout_ms=1200) is None:
+                    panel = _first_visible(page, SETTINGS_SELECTORS)
+                    if panel:
+                        page.locator(panel).first.click()
+                        page.wait_for_timeout(1500)
+                        page.mouse.wheel(0, 700)  # item Logout ada di bawah lipatan panel
+                        page.wait_for_timeout(700)
+                tombol = _first_visible(page, LOGOUT_SELECTORS)
+                if not tombol:
+                    notes.append("Tombol Logout tidak ditemukan; sesi tidak diubah.")
+                else:
+                    target_logout = page.locator(tombol).first
+                    try:
+                        target_logout.scroll_into_view_if_needed(timeout=4000)
+                    except Exception:  # noqa: BLE001
+                        pass
+                    target_logout.click()
+                    page.wait_for_timeout(1800)
+                    konfirmasi = _first_visible(page, LOGOUT_CONFIRM_SELECTORS)
+                    if konfirmasi:
+                        page.locator(konfirmasi).first.click()
+                        page.wait_for_timeout(4500)
+                    state_setelah, _ = state_now(page)
+                    berhasil = state_setelah != "TERTAUT"
+                    report["logout_state"] = state_setelah
+                    report["logout_berhasil"] = berhasil
+                    report["screenshot_logout"] = str(paths["logout"])
+                    page.screenshot(path=str(paths["logout"]), full_page=False)
+                    notes.append(
+                        "Sesi verifier sudah di-logout."
+                        if berhasil
+                        else "Logout belum terverifikasi; periksa tangkapan layar."
+                    )
+            elif args.devices:
                 if state != "TERTAUT":
                     notes.append("Panel perangkat tertaut dilewati karena sesi belum tertaut.")
                 else:
@@ -306,6 +385,10 @@ def run(args) -> int:
         print(f"QR sesi verifier: {report['qr']}")
     if report["screenshot_perangkat"]:
         print(f"Perangkat tertaut: {report['screenshot_perangkat']}")
+    if report.get("screenshot_logout"):
+        print(
+            f"Logout: {report['screenshot_logout']} | berhasil: {report.get('logout_berhasil')}"
+        )
     print(f"Laporan: {paths['report']}")
     for note in notes:
         print(f"  - {mask_numbers(note)}")
@@ -331,6 +414,12 @@ def main() -> int:
         help="Tahan browser terbuka N detik sambil menunggu QR dipindai",
     )
     ap.add_argument("--require-login", action="store_true", help="Keluar 2 bila sesi belum tertaut")
+    ap.add_argument(
+        "--logout-self",
+        action="store_true",
+        help="Logout sesi verifier ini (di luar read-only; wajib disertai --confirm)",
+    )
+    ap.add_argument("--confirm", action="store_true", help="Konfirmasi eksplisit aksi destruktif")
     ap.add_argument("--json", action="store_true")
     return run(ap.parse_args())
 

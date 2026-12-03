@@ -34,7 +34,17 @@ def test_aksi_kirim_ditolak() -> None:
         verifier.assert_read_only("send_message")
     with pytest.raises(PermissionError):
         verifier.assert_read_only("delete_linked_device")
+    with pytest.raises(PermissionError):
+        verifier.assert_read_only("logout-self")
     verifier.assert_read_only("screenshot")
+
+
+def test_aksi_destruktif_wajib_konfirmasi() -> None:
+    with pytest.raises(PermissionError):
+        verifier.assert_confirmed("logout-self", confirmed=False)
+    verifier.assert_confirmed("logout-self", confirmed=True)
+    with pytest.raises(PermissionError):
+        verifier.assert_confirmed("send_message", confirmed=True)
 
 
 def test_daftar_aksi_bebas_kirim() -> None:
@@ -111,8 +121,10 @@ def test_deteksi_penolakan_browser() -> None:
 
 
 def test_deteksi_sesi_tertaut() -> None:
-    assert verifier.looks_logged_in("Loading your chats\nEnd-to-end encrypted\nLog out") is True
-    assert verifier.looks_logged_in("Scan the QR code to log in") is False
+    assert verifier.looks_logged_in("Obrolan baru\nKetik pesan") is True
+    assert verifier.looks_logged_in("Pindai kode QR untuk login") is False
+    assert verifier.looks_login_page("Pindai kode QR dengan kamera telepon Anda") is True
+    assert verifier.looks_login_page("Obrolan baru\nKetik pesan") is False
 
 
 def test_artefak_menyertakan_berkas_qr() -> None:
