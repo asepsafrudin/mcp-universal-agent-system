@@ -1,7 +1,7 @@
 # TASK-345: Audit Kapabilitas Ekosistem Koding MCP & Rencana Fase Implementasi
 
 **Dibuat:** 2026-12-03
-**Status:** IN_PROGRESS — Fase 0, Fase 1 & Fase 2 SELESAI (bukti terverifikasi); Fase 3–5 menunggu go-ahead pemilik
+**Status:** IN_PROGRESS — Fase 0, Fase 1, Fase 2 & Fase 4 SELESAI (bukti terverifikasi); Fase 3 & Fase 5 menunggu go-ahead pemilik
 **Priority:** HIGH (integritas klaim "MCP bisa koding" + keamanan eksekusi)
 **Assignee:** Cline (audit & usulan) + aseps (keputusan go-ahead per fase)
 **Terkait:** TASK-314 (pensiun `core/mcp-unified`), TASK-333 (capability guard), `docs/02-architecture/17-lineage-modular-mcp-vs-kimi.md`, `docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md`
@@ -129,7 +129,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 - **Exit criteria:** test patch konflik → ditolak tanpa menulis; commit uji di repo tmp (fixture) → `git log -1` sesuai format.
 - **Est.:** 4 berkas, ±300 baris (dipecah 3a patch / 3b git bila melebihi).
 
-### Fase 4 — Reparasi jalur agen (G2, G3, G7)
+### Fase 4 — Reparasi jalur agen (G2, G3, G7) ✅ SELESAI
 - **Berkas:** `core/agent-framework/mcp_registry.py`, `servers/orchestrator/workflows/tool_bindings.py`, `tests/test_agent_framework_registry.py` (baru).
 - **Aksi:** arahkan registry ke `servers.stdio_runner <domain>` (atau `scripts/ops/run_mcp_unified_stdio.py` bila memang dipilih), lengkapi profil `coding` (`read_file, write_file, grep_files, list_dir, run_shell, run_tests`), hapus binding `execution.*`, hapus/quarantine `run_sandbox_command`.
 - **Gate anti-regresi:** `grep -rn 'execution\.tools\|core/mcp-unified' servers/ core/agent-framework/` → **0 hasil**.
@@ -160,7 +160,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 - [x] 345-C: Implementasi `run_tests` & `run_lint` ber-guard (Fase 2)
 - [ ] 345-D: Implementasi `apply_patch` (dry-run default) (Fase 3a)
 - [ ] 345-E: Implementasi `git_status`/`git_commit` terkendali (Fase 3b)
-- [ ] 345-F: Reparasi `mcp_registry` + workflow orchestrator + buang `run_sandbox_command` (Fase 4)
+- [x] 345-F: Reparasi `mcp_registry` + workflow orchestrator + buang `run_sandbox_command` (Fase 4)
 - [ ] 345-G: Karantina 40 modul uji legacy + target `typecheck`/`coverage` + segarkan dokumen & port registry (Fase 5)
 
 ## 9. Dependensi
@@ -188,6 +188,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 | 2026-12-03 | BACKLOG | Cline | Task dibuat dari audit read-only; Fase 0 SELESAI; Fase 1–5 menunggu go-ahead |
 | 2026-12-03 | FASE 1 | Antigravity | Kontrak `docs/02-architecture/26-kontrak-tool-dev-mcp.md` + tautan `docs/README.md` & `docs/02-architecture/README.md` + `servers/tests/test_dev_tools_contract.py` selesai. Bukti RED: `pytest servers/tests/test_dev_tools_contract.py --runxfail` → `4 failed, 3 passed`; suite hijau: `make lint` (0 temuan baru, ruff OK), `make test` (`719 passed, 1 skipped, 4 xfailed` + `32 passed` + `71 passed`), `make contract-check` (`22 passed`), `make tasks-check` (`3 passed`), `make docs-drift-check` (`5 passed`). |
 | 2026-12-03 | FASE 2 | Antigravity | Implementasi `run_tests` & `run_lint` tanpa shell (`run_exec_guarded`) di `servers/core/tools/dev_tasks.py`, RBAC `TOOL_REQUIRED_CAPABILITY` (`admin_system`) di `servers/core/main.py`, `core.expected_tools` `12 → 14` di `config/modular-servers.json` & `docs/generated/mcp-stack.md` (commit `bf2366b`, 2a), serta 27 tes keamanan/audit/RBAC di `servers/tests/test_dev_tools.py` + sinkronisasi `test_stdio_runner.py` (2b). Bukti GREEN: `make lint` (0 temuan baru, ruff OK), `make test` (`748 passed, 1 skipped, 2 xfailed` + `32 passed` + `71 passed`), `make contract-check` (`22 passed`), `make dev-smoke` (`core OK 14/14`, `memory OK 12/12`), `make docs-drift-check` (`5 passed`), `make storage-audit` (`0 error`). |
+| 2026-12-03 | FASE 4 | Antigravity | Reparasi G2/G3/G7 (`core` commit `ef1e9c0`, root commit `b60d8e2`): `DynamicMCPRegistry` diarahkan ke `servers.stdio_runner <domain>` + profil `coding` dilengkapi tool file/shell/`run_tests`/`run_lint`; `tool_bindings.py` bebas `shell=True` (`run_sandbox_command` didelegasikan ke `_run_shell_impl`, `run_tests` ke `RunTestsTool`, guard path ke `resolve_safe_path`); rujukan monolit dibersihkan di `servers/README.md` & test MAF. Bukti RED: `pytest servers/tests/test_agent_framework_registry.py` → `7 failed`; bukti GREEN: `make lint` OK, `make test` (`755 passed, 1 skipped, 2 xfailed` + `32 passed` + `71 passed`), `make contract-check` (`22 passed`), `test_maf_core.py` & `test_maf_advanced.py` lulus, `grep -rn 'execution\.tools\|core/mcp-unified' servers/ core/agent-framework/` → `0 hasil`. |
 
 
 
