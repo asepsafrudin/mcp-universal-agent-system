@@ -44,6 +44,7 @@ SPEC_DEFAULT = ROOT / "storage/tmp/rapat-ruu-kepulauan/spesifikasi.json"
 FONT = "Arial"
 SIZE_ISI = 12
 SIZE_TABEL = 10
+BATAS_BAWAH_CM = 2.5
 NOMOR_MARKER = "000.1.5/                 /PUU"
 TANGGAL = "3 Desember 2026"
 
@@ -457,6 +458,10 @@ def build_docx(out_docx=OUT_DOCX):
         raise SystemExit("ABORT: kop Garuda (<w:drawing>) tidak ditemukan pada template")
     if len(doc.tables) != 2:
         raise SystemExit(f"ABORT: jumlah tabel template tak terduga ({len(doc.tables)})")
+
+    # Baku margin bawah 2,5 cm (kanon §8); margin atas/kiri/kanan tidak diubah.
+    for seksi in doc.sections:
+        seksi.bottom_margin = Cm(BATAS_BAWAH_CM)
 
     # --- koleksi jangkar SEBELUM mutasi (indeks akan bergeser setelah clone/drop)
     p_nota = find_par(doc, "NOTA DINAS")

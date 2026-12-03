@@ -12,7 +12,7 @@
 | :--- | :---: | :--- |
 | **Ukuran Kertas** | **A4** ($21.0\text{ cm} \times 29.7\text{ cm}$) | Standar Naskah Dinas Pemerintahan |
 | **Margin Atas (*Top*)** | **$2.0\text{ cm}$** | Disesuaikan dengan posisi Kop Surat Vektor |
-| **Margin Bawah (*Bottom*)** | **$1.5\text{ cm}$** | Baku. Dapat digeser dalam rentang **$1.5\text{–}2.5\text{ cm}$** hanya untuk menjaga paragraf penutup tetap satu halaman dengan blok tanda tangan (§8) |
+| **Margin Bawah (*Bottom*)** | **$2.5\text{ cm}$** | Baku (kanon 3 Desember 2026). Dapat digeser menurun dalam rentang **$1.5\text{–}2.5\text{ cm}$** hanya untuk menjaga paragraf penutup tetap satu halaman dengan blok tanda tangan (§8) |
 | **Margin Kiri (*Left*)** | **$2.5\text{ cm}$** | Standar jilid/arsip dinas |
 | **Margin Kanan (*Right*)** | **$2.0\text{ cm}$** | Standar tepi kanan naskah dinas |
 
@@ -196,7 +196,7 @@ Kanon ini divalidasi terhadap naskah yang disunting pemilik data (`rapat IRH/ND_
 
 1. Paragraf penutup (`Demikian kami laporkan …`) dan seluruh blok tanda tangan (jabatan, nama, pangkat, NIP) **wajib** berada pada satu halaman, yaitu halaman terakhir.
 2. Instrumen pertama adalah `keep_with_next` pada paragraf penutup sampai baris nama penandatangan (sudah diterapkan generator).
-3. Bila tetap terpisah, **margin bawah boleh digeser** dalam rentang **1,5–2,5 cm** (langkah 0,1 cm) sampai paragraf penutup ikut ke halaman tanda tangan. Margin atas, kiri, dan kanan **tidak** boleh diubah.
+3. Bila tetap terpisah, **margin bawah boleh digeser** dalam rentang **1,5–2,5 cm** (langkah 0,1 cm) sampai paragraf penutup ikut ke halaman tanda tangan. Karena baku berada di batas atas, arah penyesuaian efektif adalah **menurun** (2,4 · 2,3 · … · 1,5). Margin atas, kiri, dan kanan **tidak** boleh diubah.
 4. Jumlah halaman **tidak boleh bertambah** akibat pergeseran margin.
 5. Bila tidak ada nilai margin dalam rentang yang memenuhi, **jangan** memaksakan. Perbaiki sumbernya: padatkan kalimat, kurangi ruang tanda tangan, atau pecah lampiran. Laporkan sebagai temuan terbuka.
 6. Efektivitas tuas margin terbatas: hanya mampu menggeser paragraf yang berada dalam jarak sekitar **1 cm** dari batas bawah halaman. Jarak lebih besar tidak dapat ditutup dengan margin.

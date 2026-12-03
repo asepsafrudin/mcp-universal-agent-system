@@ -149,7 +149,7 @@ Lalu pastikan paragraf penutup tidak terpisah dari blok tanda tangan:
   storage/reports/laporan-rapat/<slug>/laporan-rapat.docx
 ```
 
-Alat menggeser margin bawah dalam rentang 1,5–2,5 cm sampai penutup + tanda tangan berada pada halaman terakhir yang sama. `exit 1` = tidak ada margin memenuhi; padatkan kalimat, jangan memaksakan margin.
+Alat menggeser margin bawah dari baku 2,5 cm dalam rentang 1,5–2,5 cm sampai penutup + tanda tangan berada pada halaman terakhir yang sama. `exit 1` = tidak ada margin memenuhi; padatkan kalimat, jangan memaksakan margin.
 
 ### Langkah 4 — Susun brief HTML
 

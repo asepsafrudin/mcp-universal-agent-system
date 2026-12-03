@@ -23,7 +23,7 @@ Skill ini digunakan oleh AI Agent saat pengguna meminta penyusunan laporan hasil
 * **Ukuran Kertas:** **A4** ($21.0\text{ cm} \times 29.7\text{ cm}$)
 * **Margin Atas (*Top*):** **$2.0\text{ cm}$**
 * **Margin Bawah (*Bottom*):** **$1.5\text{ cm}$**
-* **Penyesuaian Margin Bawah:** baku $1.5\text{ cm}$. Boleh digeser dalam rentang **$1.5\text{–}2.5\text{ cm}$** (langkah $0.1$ cm) **hanya** agar paragraf penutup ikut ke halaman blok tanda tangan; margin atas/kiri/kanan tidak diubah dan jumlah halaman tidak boleh bertambah (lihat `docs/00-meta/05-pattern-nota-dinas-laporan.md` §8).
+* **Penyesuaian Margin Bawah:** baku $2.5\text{ cm}$. Boleh digeser menurun dalam rentang **$1.5\text{–}2.5\text{ cm}$** (langkah $0.1$ cm) **hanya** agar paragraf penutup ikut ke halaman blok tanda tangan; margin atas/kiri/kanan tidak diubah dan jumlah halaman tidak boleh bertambah (lihat `docs/00-meta/05-pattern-nota-dinas-laporan.md` §8).
 * **Margin Kiri (*Left*):** **$2.5\text{ cm}$**
 * **Margin Kanan (*Right*):** **$2.0\text{ cm}$**
 
@@ -113,7 +113,7 @@ Skill ini digunakan oleh AI Agent saat pengguna meminta penyusunan laporan hasil
    * Isi baris data dengan mempertahankan properti asli sel: border atas/bawah header tebal ($6\text{ sz}$), garis pemisah baris abu-abu tipis ($4\text{ sz}$, warna `#D3D3D3`), tanpa border samping, dan shading `#F2F2F2`.
    * Teks kolom nomor: alignment **Center**, font Arial 10 pt.
    * Teks kolom isu & rekomendasi: alignment **Justify**, font Arial 10 pt.
-5. **Penjagaan Blok Autentikasi (wajib):** setelah DOCX dibangun, jalankan `.venv/bin/python scripts/ops/fit_autentikasi_nota.py NASKAH.docx` atau `make naskah-fit NASKAH=...`. Alat memeriksa apakah paragraf penutup dan blok tanda tangan berada pada halaman terakhir yang sama; bila terpisah, margin bawah digeser bertahap dalam rentang 1,5–2,5 cm. Keluaran `exit 1` berarti tidak ada margin yang memenuhi — padatkan naskah, jangan memaksakan margin.
+5. **Penjagaan Blok Autentikasi (wajib):** setelah DOCX dibangun, jalankan `.venv/bin/python scripts/ops/fit_autentikasi_nota.py NASKAH.docx` atau `make naskah-fit NASKAH=...`. Alat memeriksa apakah paragraf penutup dan blok tanda tangan berada pada halaman terakhir yang sama; bila terpisah, margin bawah digeser bertahap dari baku 2,5 cm menuju 1,5 cm. Keluaran `exit 1` berarti tidak ada margin yang memenuhi — padatkan naskah, jangan memaksakan margin.
 6. **Verifikasi Integritas Pasca-Eksekusi:**
    * Sebelum menyerahkan hasil ke pengguna, jalankan **`make naskah-check NASKAH=<berkas.docx>`** (pembungkus `scripts/ops/lint_naskah_docx.py`). Gate ini memeriksa placeholder, sapaan, tebal/garis bawah, font non-Arial, page break yatim, media tak terpakai, nomor manual, dan penanda nomor kosong. Lewat MCP, tool **`docx_inspect`** (`profile="nota"`) memberi hasil yang sama.
    * Pastikan berkas hasil dapat dibuka sempurna tanpa dialog perbaikan (repair prompt) di Microsoft Word.

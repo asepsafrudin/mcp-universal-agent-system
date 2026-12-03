@@ -35,6 +35,7 @@ from docx.shared import Cm
 
 BATAS_MIN_CM = 1.5
 BATAS_MAX_CM = 2.5
+MARGIN_BAKU_CM = 2.5
 LANGKAH_CM = 0.1
 TOLERANSI_CM = 0.05
 
@@ -175,12 +176,17 @@ def teks_per_halaman(pdf_path) -> list[str]:
 
 def kandidat_margin(margin_min: float, margin_max: float, langkah: float,
                     sekarang: float) -> list[float]:
-    """Nilai margin kandidat, mulai dari kanon (paling kecil) lalu naik."""
+    """Nilai margin kandidat, diurutkan dari yang paling dekat dengan nilai sekarang.
+
+    Dengan baku 2,5 cm (batas atas), urutan efektifnya menurun: 2,4 · 2,3 · … · 1,5.
+    Dengan baku 1,5 cm (batas bawah), urutannya menaik: 1,6 · 1,7 · … · 2,5.
+    """
     nilai, v = [], margin_min
     while v <= margin_max + 1e-9:
         if abs(v - sekarang) > TOLERANSI_CM:
             nilai.append(round(v, 2))
         v += langkah
+    nilai.sort(key=lambda x: (round(abs(x - sekarang), 2), x))
     return nilai
 
 
