@@ -1,7 +1,7 @@
 # TASK-345: Audit Kapabilitas Ekosistem Koding MCP & Rencana Fase Implementasi
 
 **Dibuat:** 2026-12-03
-**Status:** BACKLOG — audit Fase 0 SELESAI (bukti terverifikasi); Fase 1–5 menunggu go-ahead pemilik
+**Status:** IN_PROGRESS — Fase 0 & Fase 1 SELESAI (bukti terverifikasi); Fase 2–5 menunggu go-ahead pemilik
 **Priority:** HIGH (integritas klaim "MCP bisa koding" + keamanan eksekusi)
 **Assignee:** Cline (audit & usulan) + aseps (keputusan go-ahead per fase)
 **Terkait:** TASK-314 (pensiun `core/mcp-unified`), TASK-333 (capability guard), `docs/02-architecture/17-lineage-modular-mcp-vs-kimi.md`, `docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md`
@@ -110,7 +110,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 - Deliverable: berkas task ini (temuan, bukti, rekomendasi, rencana fase).
 - Exit criteria: seluruh angka dibuktikan perintah nyata; tidak ada perubahan kode.
 
-### Fase 1 — Kontrak tool dev (dokumen + test RED, tanpa kode produksi)
+### Fase 1 — Kontrak tool dev (dokumen + test RED, tanpa kode produksi) ✅ SELESAI
 - **Berkas:** `docs/02-architecture/26-kontrak-tool-dev-mcp.md` (baru), `servers/tests/test_dev_tools_contract.py` (baru, RED).
 - **Isi kontrak:** nama tool, skema parameter, kode error (`TESTS_NOT_CONFIGURED`, `SANDBOX_TIMEOUT`, `PATCH_CONTEXT_MISMATCH`, `PATH_NOT_ALLOWED`, `SECRET_PATH`), batas output, audit log, matriks kapabilitas RBAC.
 - **Exit criteria:** `pytest servers/tests/test_dev_tools_contract.py` **gagal** karena tool belum ada (bukti RED); dokumen kontrak ditautkan dari `docs/README.md`.
@@ -156,7 +156,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 ## 8. Subtasks
 
 - [x] 345-A: Audit read-only + kumpulkan bukti perintah (Fase 0)
-- [ ] 345-B: Tulis kontrak tool dev + test RED (Fase 1)
+- [x] 345-B: Tulis kontrak tool dev + test RED (Fase 1)
 - [ ] 345-C: Implementasi `run_tests` & `run_lint` ber-guard (Fase 2)
 - [ ] 345-D: Implementasi `apply_patch` (dry-run default) (Fase 3a)
 - [ ] 345-E: Implementasi `git_status`/`git_commit` terkendali (Fase 3b)
@@ -186,6 +186,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-03 | BACKLOG | Cline | Task dibuat dari audit read-only; Fase 0 SELESAI; Fase 1–5 menunggu go-ahead |
+| 2026-12-03 | FASE 1 | Antigravity | Kontrak `docs/02-architecture/26-kontrak-tool-dev-mcp.md` + tautan `docs/README.md` & `docs/02-architecture/README.md` + `servers/tests/test_dev_tools_contract.py` selesai. Bukti RED: `pytest servers/tests/test_dev_tools_contract.py --runxfail` → `4 failed, 3 passed`; suite hijau: `make lint` (0 temuan baru, ruff OK), `make test` (`719 passed, 1 skipped, 4 xfailed` + `32 passed` + `71 passed`), `make contract-check` (`22 passed`), `make tasks-check` (`3 passed`), `make docs-drift-check` (`5 passed`). |
 
 
 
