@@ -20,7 +20,12 @@ class KnowledgeSearchTool(BaseTool):
     def tool_definition(self) -> ToolDefinition:
         return ToolDefinition(
             name="knowledge_search",
-            description="Search knowledge chunks using hybrid semantic + keyword retrieval",
+            description=(
+                "Search knowledge chunks. mode=keyword (LIKE + term count), "
+                "semantic (cosine on stored embeddings), or hybrid (both). "
+                "Response reports mode_effective + degraded_reason when embeddings "
+                "are unavailable"
+            ),
             parameters=[
                 ToolParameter(name="query", type="string", description="Search query", required=True),
                 ToolParameter(name="project", type="string", description="Optional project filter", required=False),

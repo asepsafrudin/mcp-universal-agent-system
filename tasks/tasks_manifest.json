@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-01T11:32:15+07:00",
+  "last_updated": "2026-12-03T13:48:45+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -453,6 +453,12 @@
       "title": "TASK-304: Transformasi Komprehensif SATRIA WhatsApp — Personal AI Companion Humanis, Multi-Skill & Precision Retrieval",
       "file": "tasks/04_backlog/TASK-304-transformasi-persona-satria-whatsapp-companion.md",
       "progress": "Selesai 100%: Persona Companion Humanis, Modular Prompts, Anti-Slop HTML (Exit 0), HyDE pgvector, Smart NL2SQL Trigram, & Multi-Hop ReAct Loop lulus uji 6 benchmark skenario."
+    },
+    {
+      "id": "TASK-342",
+      "title": "TASK-342: Registry Hunian & Mutasi Kependudukan GHS — Proposal & Uji Kasus",
+      "file": "tasks/04_backlog/TASK-342-registry-hunian-mutasi-kependudukan-proposal.md",
+      "progress": ""
     }
   ],
   "completed_tasks": [
@@ -1708,6 +1714,12 @@
       "id": "TASK-339",
       "title": "TASK-339: Anti-Bloat Notifikasi WhatsApp, Idempotensi Siklus Cron, dan Perawatan Storage Terjadwal",
       "file": "tasks/02_completed/TASK-339-antiblot-notifikasi-wa-idempotensi-cron-perawatan-storage.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-343",
+      "title": "TASK-343: Hardening Knowledge Index — Fase 0 (Redaksi Secret, Sandbox Root, Embedding Batch)",
+      "file": "tasks/02_completed/TASK-343-hardening-knowledge-index-fase-0.md",
       "progress": ""
     }
   ],

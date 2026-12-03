@@ -1,6 +1,14 @@
 # Ollama configuration for embedding client
-# Override with environment variable: OLLAMA_ENDPOINT
+# Override with environment variable: OLLAMA_ENDPOINT (endpoint) / OLLAMA_EMBED_MODEL (model)
+#
+# Catatan pemilihan model (Fase 0 knowledge index, 2026-12-03):
+# - nomic-embed-text : 768 dimensi, konteks 8192 token. Aman untuk chunk 1.000
+#   karakter yang padat token (markdown/kode). Dimensi selaras dengan skema
+#   pgvector legacy `knowledge_documents.vector(768)`.
+# - all-minilm       : 384 dimensi, sangat cepat (~12 ms/chunk) tetapi konteks
+#   hanya 512 token sehingga chunk padat token ditolak ("the input length
+#   exceeds the context length"). Pakai hanya untuk korpus pendek/eksperimen.
 
 ollama_endpoint: "http://localhost:11434"
-default_model: "all-minilm"
+default_model: "nomic-embed-text"
 timeout_seconds: 30

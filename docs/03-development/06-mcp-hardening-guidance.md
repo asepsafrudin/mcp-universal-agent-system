@@ -188,6 +188,7 @@ Hasil audit holistik lintas berkas menemukan **12 celah keamanan dan kelemahan a
      - `discover_files` mengindeks `.json`, `.yaml`, `.ini`, `.cfg`, `.sh`, `.toml`, tetapi daftar `excludes` (`#L199-L202`) belum menyertakan `config/env`, `services/modular-mcp`, `storage/admin_data`, atau berkas bernama `*secret*` / `*credential*` / `*token*`.
    - **Arahan Hardening (Opus $\rightarrow$ Sonnet)**:
      - Wajibkan `resolved_root` lolos `is_safe_path`, sanitasi nama `project` (`^[a-zA-Z0-9._-]+$`), dan tambahkan pengecualian wajib pada `discover_files` untuk direktori `config/env`, `.env*`, `storage/admin_data`, serta jalankan `creds.scrub()` sebelum menyimpan potongan teks (`chunk`) ke SQLite.
+   - **Status (2026-12-03): ✅ SELESAI — Fase 0.** `knowledge_index.sanitize_project()` menolak `..`/separator/nama >64 karakter, `resolve_root()` mewajibkan `resolve_safe_path` (fallback default `<workspace>/<project>` → `<repo>/<project>`), `database.discover_files()` mengecualikan `config/env`, `config/credentials`, `config/local`, `config/backups`, `storage/admin_data|backups|librechat`, `logs`, `.ssh`, `.gnupg`, serta nama berkas kredensial; isi berkas diredaksi `scrub_sensitive_data` sebelum INSERT. Uji: `servers/tests/test_knowledge_index_hardening.py`.
 
 10. **`[MED-C03]` Panggilan SQLite Sinkron di Coroutine Async & Validasi Input `skills` Server**
     - **Lokasi**: [`servers/skills/tools/database.py`](../../servers/skills/tools/database.py), [`servers/memory/tools/database.py`](../../servers/memory/tools/database.py), [`servers/knowledge/tools/database.py`](../../servers/knowledge/tools/database.py).
@@ -195,6 +196,7 @@ Hasil audit holistik lintas berkas menemukan **12 celah keamanan dan kelemahan a
       - Operasi indeksasi masif (`run_index` di `knowledge_index.py`) berjalan secara sinkron di dalam `async def execute`, memblokir event loop saat memproses ratusan berkas dan memanggil embedding HTTP.
     - **Arahan Hardening (Opus $\rightarrow$ Sonnet)**:
       - Bungkus operasi I/O/DB berat seperti `run_index` dengan `await asyncio.to_thread(...)` dan tambahkan validasi batas ukuran input pada `skill_register` / `skill_update`.
+   - **Status knowledge_index (2026-12-03): ✅ SELESAI — Fase 0.** `KnowledgeIndexTool.execute()` kini memanggil `asyncio.to_thread(run_index, ...)`; embedding dihitung batch via `shared.embedding_client.get_embeddings` (`/api/embed`, model default `nomic-embed-text` 768 dimensi, fallback legacy + pemotongan bertahap). `knowledge_search` melaporkan `mode_effective` + `degraded_reason` supaya klaim "hybrid" jujur saat embedding tidak tersedia.
 
 ---
 
