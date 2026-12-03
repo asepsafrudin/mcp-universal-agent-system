@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check naskah-check contract-check docs-drift-check storage-audit dev-smoke
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -30,6 +30,7 @@ help:
 	@echo "  make global-rules-check - Verify global Antigravity config (~/.gemini) matches repo source"
 	@echo "  make copilot-skills-check - Test and verify native Copilot skill mirror"
 	@echo "  make wa-web-check     - Uji verifier WhatsApp Web (read-only, tanpa browser)"
+	@echo "  make wa-ops-check     - Uji skill wa-gateway-operations + verifier read-only"
 	@echo "  make contract-check   - Tes kontrak 11 server pada stdio + HTTP"
 	@echo "  make docs-drift-check - Drift docs/generated/mcp-stack.md vs manifest"
 	@echo "  make storage-audit    - Audit kepemilikan/backup/namespace storage (strict)"
@@ -127,6 +128,11 @@ laporan-rapat-check:
 wa-web-check:
 	@echo "Checking WhatsApp Web verifier (read-only)..."
 	$(PYTHON) -m pytest tests/test_wa_web_verifier.py -q
+
+# Kontrak operasional WhatsApp: skill wa-gateway-operations + verifier read-only
+wa-ops-check:
+	@echo "Checking WhatsApp ops (skill + verifier)..."
+	$(PYTHON) -m pytest tests/test_wa_gateway_skill.py tests/test_wa_web_verifier.py -q
 
 # Audit format DOCX naskah dinas sebelum diserahkan (wajib pra-serah naskah)
 naskah-check:

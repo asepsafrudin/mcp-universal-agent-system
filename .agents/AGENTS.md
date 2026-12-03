@@ -78,7 +78,9 @@ Alasan ditulis ringkas di tiap aturan supaya Anda dapat menalar kasus tepi (*edg
 | `diagram-artifacts` | Diagram visual arsitektur, flowchart, ERD, sequence diagram, Canvas Artifacts & Unicode Box-Drawing |
 | `tool-implementer-standards` | Standar teknis menulis tools baru: async httpx, ProcessGuard, pencegahan FD leak, CommonMark |
 | `legal-research-vane` | Riset web hukum, Vane engine, SearxNG failover, 3-Tier LLM synthesis, 7 Pilar DIM v2.0 & Matriks Disposisi |
-| `mcp-unified-operations` | SOP operasional server stdio modular (`servers/`) & daemon SSE, env, cheatsheet tools ekosistem |
+| `mcp-unified-operations` | SOP operasional suite modular (`servers/`), transport stdio/SSE per server, env & tools ekosistem |
+| `wa-gateway-operations` | Operasional gateway WhatsApp Baileys (`:3001`): diagnosis "hidup tapi tuli", re-link QR, bedakan perangkat "(Ubuntu)" vs "(Linux)", arsip `auth_info`, verifier read-only |
 | `daerah-revision-extractor` | Ekstraksi dan rekonstruksi dokumen masukan pemda terhadap evaluasi UU 23/2014 |
+| `notulensi-moderator` | Notulen Sidang/Rapat format moderator (A4 Arial 11, tabel borderless, penomoran otomatis, blok MODERATOR) |
 
 *Daftar tumpukan server dan domain tools aktif dimuat otomatis dari:* [`docs/generated/mcp-stack.md`](docs/generated/mcp-stack.md).

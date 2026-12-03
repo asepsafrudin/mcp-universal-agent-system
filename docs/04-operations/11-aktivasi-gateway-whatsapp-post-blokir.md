@@ -313,4 +313,5 @@ lingkup sistem) kembali dapat menemukan `MainPID` untuk membekukan atau menyalak
 - Alat: `workspace/ghs-keuangan/scripts/ops/wa_guard.py`, `wa_recover.py`, `wa_daily_digest.py`
 - Pengamanan secret: [`02-security-hardening.md`](./02-security-hardening.md)
 - Layanan persisten: [`05-persistent-service.md`](./05-persistent-service.md)
+- Playbook agen (lintas-agen): skill [`wa-gateway-operations`](../../.agents/skills/wa-gateway-operations/SKILL.md)
 
