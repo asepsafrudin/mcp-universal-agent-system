@@ -307,3 +307,88 @@ class TestApplyPatchExecutionAndGuards:
         diff = "--- a/pintasan.py\n+++ b/pintasan.py\n@@ -1,1 +1,1 @@\n-127.0.0.1\n+evil\n"
         res = await dev_env["registry"].execute_tool("apply_patch", {"patch": diff, "dry_run": False})
         assert res.success is False and res.error_code == "PATH_NOT_ALLOWED"
+
+
+def _init_git_repo(repo_dir: Path) -> None:
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo_dir, check=True)
+    subprocess.run(["git", "config", "user.email", "uji@satria.local"], cwd=repo_dir, check=True)
+    subprocess.run(["git", "config", "user.name", "Penguji MCP"], cwd=repo_dir, check=True)
+
+
+class TestGitToolsExecutionAndGuards:
+    @pytest.mark.asyncio
+    async def test_git_status_dan_git_commit_hanya_menyentuh_paths_eksplisit(self, dev_env) -> None:
+        import subprocess
+
+        await discover_tools(["servers.core.tools.dev_tasks"])
+        ws: Path = dev_env["ws"]
+        _init_git_repo(ws)
+        (ws / "fitur.py").write_text("x = 10\n", encoding="utf-8")
+        (ws / "sampingan.py").write_text("y = 20\n", encoding="utf-8")
+
+        st_awal = await dev_env["registry"].execute_tool("git_status", {})
+        assert st_awal.success is True
+        assert st_awal.data["branch"] == "main"
+        assert "fitur.py" in st_awal.data["untracked"]
+
+        st_no_u = await dev_env["registry"].execute_tool("git_status", {"include_untracked": False})
+        assert st_no_u.success is True and st_no_u.data["untracked"] == []
+
+        # Stage sampingan.py lebih dulu untuk membuktikan git_commit hanya meng-commit fitur.py
+        subprocess.run(["git", "add", "sampingan.py"], cwd=ws, check=True)
+        cm = await dev_env["registry"].execute_tool(
+            "git_commit", {"paths": ["fitur.py"], "message": "feat(core): tambah modul fitur uji"}
+        )
+        assert cm.success is True
+        assert cm.data["branch"] == "main" and cm.data["files_committed"] == ["fitur.py"]
+        assert len(cm.data["commit_sha"]) >= 7
+
+        subj = subprocess.check_output(["git", "log", "-1", "--pretty=%s"], cwd=ws, text=True).strip()
+        files = subprocess.check_output(["git", "show", "--name-only", "--format=", "HEAD"], cwd=ws, text=True).split()
+        assert subj == "feat(core): tambah modul fitur uji"
+        assert files == ["fitur.py"]
+
+        st_akhir = await dev_env["registry"].execute_tool("git_status", {"include_untracked": False})
+        assert st_akhir.data["staged"] == ["sampingan.py"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "payload,expected_code",
+        [
+            ({"paths": ["fitur.py"], "message": "update cepat tanpa tipe"}, "ARGUMENT_NOT_ALLOWED"),
+            ({"paths": ["fitur.py"], "message": "feat(core): selipkan --no-verify"}, "ARGUMENT_NOT_ALLOWED"),
+            ({"paths": ["."], "message": "feat(core): larang titik"}, "ARGUMENT_NOT_ALLOWED"),
+            ({"paths": ["-A"], "message": "feat(core): larang flag"}, "ARGUMENT_NOT_ALLOWED"),
+            ({"paths": ["*.py"], "message": "feat(core): larang wildcard"}, "ARGUMENT_NOT_ALLOWED"),
+            ({"paths": [".env"], "message": "feat(core): larang env"}, "SECRET_PATH"),
+            ({"paths": ["config/env/.env.core"], "message": "feat(core): larang env core"}, "SECRET_PATH"),
+            ({"paths": [".git/config"], "message": "feat(core): larang git config"}, "SECRET_PATH"),
+            ({"paths": ["/etc/passwd"], "message": "feat(core): larang sistem"}, "PATH_NOT_ALLOWED"),
+        ],
+    )
+    async def test_git_commit_menolak_input_terlarang(self, dev_env, payload: dict, expected_code: str) -> None:
+        await discover_tools(["servers.core.tools.dev_tasks"])
+        ws: Path = dev_env["ws"]
+        _init_git_repo(ws)
+        (ws / "fitur.py").write_text("x = 1\n", encoding="utf-8")
+        res = await dev_env["registry"].execute_tool("git_commit", payload)
+        assert res.success is False and res.error_code == expected_code
+
+    @pytest.mark.asyncio
+    async def test_git_commit_tetap_menjalankan_pre_commit_hook(self, dev_env) -> None:
+        await discover_tools(["servers.core.tools.dev_tasks"])
+        ws: Path = dev_env["ws"]
+        _init_git_repo(ws)
+        (ws / "fitur.py").write_text("x = 1\n", encoding="utf-8")
+        hook = ws / ".git" / "hooks" / "pre-commit"
+        hook.write_text("#!/bin/sh\necho 'hook menolak commit' >&2\nexit 1\n", encoding="utf-8")
+        hook.chmod(0o755)
+
+        res = await dev_env["registry"].execute_tool(
+            "git_commit", {"paths": ["fitur.py"], "message": "feat(core): uji penolakan hook"}
+        )
+        assert res.success is False
+        assert res.error_code == "ARGUMENT_NOT_ALLOWED"
+        assert "hook menolak commit" in (res.error or "")

@@ -12,7 +12,7 @@
       "module": "servers.core.main",
       "path": "servers/core",
       "log": "logs/mcp-core-server.log",
-      "expected_tools": 15,
+      "expected_tools": 17,
       "depends_on": [],
       "start_order": 10,
       "description": "Filesystem, shell, system and web tools with path/command guards"

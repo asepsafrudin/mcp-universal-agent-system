@@ -13,7 +13,7 @@ Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` =
 
 | Identitas Server | Transport | Perintah / Endpoint | Fungsi & Kapabilitas Utama |
 | :--- | :---: | :--- | :--- |
-| **`mcp-core-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner core` | Filesystem, shell, system, web, dan dev tools (15 tools) |
+| **`mcp-core-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner core` | Filesystem, shell, system, web, dan dev tools (17 tools) |
 | **`mcp-memory-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner memory` | SQLite memory, pgvector LTM `shared_tech`, dan inspeksi baca-saja 74 tabel PostgreSQL (12 tools) |
 | **`mcp-knowledge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner knowledge` | Workspace RAG, indexing, dan hybrid retrieval (5 tools) |
 | **`mcp-skills-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner skills` | Registry procedural memory dan pencarian semantik (7 tools) |

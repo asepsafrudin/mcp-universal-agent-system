@@ -29,11 +29,15 @@ MAX_OUTPUT_BYTES = 1_048_576
 MAX_TARGETS = 50
 MAX_PATCH_BYTES = 262_144
 MAX_PATCH_FILES = 20
+MAX_COMMIT_PATHS = 50
 ALLOWED_RUNNERS = frozenset({"pytest", "npm_test"})
 ALLOWED_LINTERS = frozenset({"ruff"})
 _KEYWORD_RE = re.compile(r"^[A-Za-z0-9_ ()\[\].-]{1,120}$")
 _NODEID_REST_RE = re.compile(r"^[A-Za-z0-9_:\[\].-]{1,200}$")
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+_COMMIT_MSG_RE = re.compile(r"^(feat|fix|docs|test|refactor|chore|perf|ci|build|security)\([a-z0-9._/-]+\): .{5,120}$")
+_AHEAD_RE = re.compile(r"\bahead (\d+)\b")
+_BEHIND_RE = re.compile(r"\bbehind (\d+)\b")
 
 AUDIT_LOG_PATH: Optional[Path] = None
 
@@ -422,3 +426,180 @@ class ApplyPatchTool(BaseTool):
 
         await _record_audit("apply_patch", str(cwd), len(files_changed), True, returncode=0, elapsed_ms=elapsed, dry_run=dry_run)
         return ToolResult.success({"dry_run": dry_run, "applied": not dry_run, "files_changed": files_changed, "hunks": hunks})
+
+
+def _parse_porcelain_status(output: str) -> Dict[str, Any]:
+    branch = "HEAD"
+    ahead = behind = 0
+    staged: List[str] = []
+    modified: List[str] = []
+    untracked: List[str] = []
+
+    for line in output.splitlines():
+        if line.startswith("## "):
+            head_info = line[3:].strip()
+            if head_info.startswith("No commits yet on "):
+                branch = head_info[len("No commits yet on "):].strip()
+            else:
+                branch = head_info.split("...", 1)[0].split(" [", 1)[0].strip()
+            m_a, m_b = _AHEAD_RE.search(head_info), _BEHIND_RE.search(head_info)
+            ahead = int(m_a.group(1)) if m_a else 0
+            behind = int(m_b.group(1)) if m_b else 0
+            continue
+        if len(line) < 4:
+            continue
+        x, y, raw_path = line[0], line[1], line[3:]
+        clean_path = scrub_sensitive_data(raw_path.split(" -> ", 1)[-1])
+        if x == "?" and y == "?":
+            untracked.append(clean_path)
+        else:
+            if x not in (" ", "?", "!"):
+                staged.append(clean_path)
+            if y not in (" ", "?", "!"):
+                modified.append(clean_path)
+
+    return {
+        "branch": scrub_sensitive_data(branch),
+        "ahead": ahead,
+        "behind": behind,
+        "staged": staged,
+        "modified": modified,
+        "untracked": untracked,
+        "clean": not (staged or modified or untracked),
+    }
+
+
+@register_tool
+class GitStatusTool(BaseTool):
+    """Baca status pohon kerja Git secara terstruktur tanpa shell."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="git_status",
+            description="Membaca branch, ahead/behind, serta daftar berkas staged/modified/untracked di repo Git",
+            parameters=[
+                ToolParameter("cwd", "string", "Direktori repositori di bawah workspace", required=False, default=None),
+                ToolParameter("include_untracked", "boolean", "Sertakan berkas untracked bila True", required=False, default=True),
+            ],
+            returns="Dict dengan branch, ahead, behind, staged, modified, untracked, clean",
+            idempotent=True,
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        try:
+            inc_untracked = coerce_bool(payload.get("include_untracked"), default=True)
+        except ValueError:
+            return await _fail("git_status", "", 0, "ARGUMENT_NOT_ALLOWED", "include_untracked wajib boolean")
+
+        cwd, err = _resolve_cwd(payload.get("cwd"), AccessMode.READ)
+        if cwd is None:
+            return await _fail("git_status", str(payload.get("cwd") or ""), 0, err, "cwd tidak diizinkan")
+
+        git_bin = shutil.which("git")
+        if not git_bin:
+            return await _fail("git_status", str(cwd), 0, "TESTS_NOT_CONFIGURED", "git tidak tersedia")
+
+        u_flag = "-uall" if inc_untracked else "-uno"
+        argv = [git_bin, "--no-pager", "-c", "core.fsmonitor=", "-c", "core.hooksPath=/dev/null", "status", "--porcelain=v1", "-b", u_flag]
+        res = await run_exec_guarded(argv, cwd=cwd, timeout=30.0)
+        if res["timed_out"]:
+            return await _fail("git_status", str(cwd), 0, "SANDBOX_TIMEOUT", "git status timeout", res["elapsed_ms"])
+        if res["returncode"] != 0:
+            detail = scrub_sensitive_data((res["stderr"] or "").strip())[:240] or "bukan repositori git"
+            return await _fail("git_status", str(cwd), 0, "TESTS_NOT_CONFIGURED", detail, res["elapsed_ms"])
+
+        await _record_audit("git_status", str(cwd), 0, True, returncode=0, elapsed_ms=res["elapsed_ms"])
+        return ToolResult.success(_parse_porcelain_status(res["stdout"]))
+
+
+def _validate_commit_paths(raw_paths: Any, cwd: Path) -> Tuple[Optional[List[str]], str]:
+    if not isinstance(raw_paths, list) or not (1 <= len(raw_paths) <= MAX_COMMIT_PATHS):
+        return None, "ARGUMENT_NOT_ALLOWED"
+    rel_paths: List[str] = []
+    for item in raw_paths:
+        if not isinstance(item, str) or not item.strip():
+            return None, "ARGUMENT_NOT_ALLOWED"
+        tok = item.strip()
+        if tok in {".", "./", ".."} or tok.startswith("-") or "*" in tok or "?" in tok:
+            return None, "ARGUMENT_NOT_ALLOWED"
+        cand = tok if os.path.isabs(tok) else str(cwd / tok)
+        resolved, err = security_primitives.resolve_safe_path(cand, AccessMode.WRITE)
+        if resolved is None:
+            return None, _map_path_err(err)
+        if resolved == cwd or not resolved.is_relative_to(cwd):
+            return None, "PATH_NOT_ALLOWED"
+        rel = str(resolved.relative_to(cwd))
+        cur = cwd
+        for seg in Path(rel).parts:
+            cur = cur / seg
+            if cur.is_symlink():
+                return None, "PATH_NOT_ALLOWED"
+        if rel not in rel_paths:
+            rel_paths.append(rel)
+    return rel_paths, ""
+
+
+@register_tool
+class GitCommitTool(BaseTool):
+    """Buat commit atomik eksplisit tanpa push dan tanpa --no-verify."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="git_commit",
+            description="Men-stage daftar berkas eksplisit dan membuat commit berformat tipe(area): ringkasan (tanpa push, tanpa --no-verify)",
+            parameters=[
+                ToolParameter("paths", "array", "Daftar path eksplisit (1..50 berkas, tanpa wildcard)", required=True),
+                ToolParameter("message", "string", "Pesan commit berformat tipe(area): ringkasan", required=True),
+                ToolParameter("cwd", "string", "Direktori repositori di bawah workspace", required=False, default=None),
+            ],
+            returns="Dict dengan commit_sha, branch, message, files_committed",
+            idempotent=False,
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        cwd, err = _resolve_cwd(payload.get("cwd"), AccessMode.WRITE)
+        if cwd is None:
+            return await _fail("git_commit", str(payload.get("cwd") or ""), 0, err, "cwd tidak diizinkan")
+
+        raw_msg = payload.get("message")
+        if not isinstance(raw_msg, str):
+            return await _fail("git_commit", str(cwd), 0, "ARGUMENT_NOT_ALLOWED", "message wajib string")
+        msg = raw_msg.strip()
+        if any(c in msg for c in ("\x00", "\n", "\r")) or "--no-verify" in msg or "--amend" in msg or not _COMMIT_MSG_RE.fullmatch(msg):
+            return await _fail("git_commit", str(cwd), 0, "ARGUMENT_NOT_ALLOWED", "format pesan wajib tipe(area): ringkasan tanpa --no-verify")
+
+        rel_paths, err = _validate_commit_paths(payload.get("paths"), cwd)
+        if rel_paths is None:
+            return await _fail("git_commit", str(cwd), 0, err, "daftar paths ditolak")
+
+        git_bin = shutil.which("git")
+        if not git_bin:
+            return await _fail("git_commit", str(cwd), len(rel_paths), "TESTS_NOT_CONFIGURED", "git tidak tersedia")
+
+        add_res = await run_exec_guarded([git_bin, "--no-pager", "add", "--", *rel_paths], cwd=cwd, timeout=30.0)
+        if add_res["timed_out"]:
+            return await _fail("git_commit", str(cwd), len(rel_paths), "SANDBOX_TIMEOUT", "git add timeout", add_res["elapsed_ms"])
+        if add_res["returncode"] != 0:
+            detail = scrub_sensitive_data((add_res["stderr"] or "").strip())[:240] or "git add gagal"
+            code = "PATH_NOT_ALLOWED" if "did not match" in detail.lower() else "ARGUMENT_NOT_ALLOWED"
+            return await _fail("git_commit", str(cwd), len(rel_paths), code, detail, add_res["elapsed_ms"])
+
+        commit_res = await run_exec_guarded([git_bin, "--no-pager", "commit", "-m", msg, "--", *rel_paths], cwd=cwd, timeout=60.0)
+        elapsed = add_res["elapsed_ms"] + commit_res["elapsed_ms"]
+        if commit_res["timed_out"]:
+            return await _fail("git_commit", str(cwd), len(rel_paths), "SANDBOX_TIMEOUT", "git commit timeout", elapsed)
+        if commit_res["returncode"] != 0:
+            detail = scrub_sensitive_data((commit_res["stderr"] or commit_res["stdout"]).strip())[:300] or "git commit gagal"
+            return await _fail("git_commit", str(cwd), len(rel_paths), "ARGUMENT_NOT_ALLOWED", detail, elapsed)
+
+        sha_res = await run_exec_guarded([git_bin, "--no-pager", "rev-parse", "--short", "HEAD"], cwd=cwd, timeout=10.0)
+        br_res = await run_exec_guarded([git_bin, "--no-pager", "rev-parse", "--abbrev-ref", "HEAD"], cwd=cwd, timeout=10.0)
+        await _record_audit("git_commit", str(cwd), len(rel_paths), True, returncode=0, elapsed_ms=elapsed)
+        return ToolResult.success({
+            "commit_sha": (sha_res["stdout"] or "").strip(),
+            "branch": scrub_sensitive_data((br_res["stdout"] or "").strip()),
+            "message": scrub_sensitive_data(msg),
+            "files_committed": rel_paths,
+        })

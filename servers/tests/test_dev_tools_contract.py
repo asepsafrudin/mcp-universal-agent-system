@@ -128,10 +128,6 @@ class TestDevToolsPhase2Red:
         assert outside.error_code == "PATH_NOT_ALLOWED"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="TASK-345 Fase 1 (RED): apply_patch & git_status/git_commit diimplementasikan di Fase 3.",
-)
 class TestDevToolsPhase3Red:
     @pytest.mark.asyncio
     async def test_skema_patch_dan_git_beserta_default_dry_run(
