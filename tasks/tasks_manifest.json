@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-03T14:54:38+07:00",
+  "last_updated": "2026-12-03T17:50:15+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -464,6 +464,12 @@
       "id": "TASK-342",
       "title": "TASK-342: Registry Hunian & Mutasi Kependudukan GHS — Proposal & Uji Kasus",
       "file": "tasks/04_backlog/TASK-342-registry-hunian-mutasi-kependudukan-proposal.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-345",
+      "title": "TASK-345: Audit Kapabilitas Ekosistem Koding MCP & Rencana Fase Implementasi",
+      "file": "tasks/04_backlog/TASK-345-audit-kapabilitas-ekosistem-koding.md",
       "progress": ""
     }
   ],
