@@ -34,9 +34,14 @@ EXPECTED_ERROR_CODES = (
 
 
 @pytest.fixture
-def isolated_core_registry():
-    """Pulihkan tool_registry global seusai tes agar tidak mencemari suite lain."""
+def isolated_core_registry(tmp_path, monkeypatch):
+    """Pulihkan tool_registry global seusai tes & isolasi audit log ke tmp_path."""
     saved = dict(tool_registry._tools)
+    try:
+        dev_mod = importlib.import_module("servers.core.tools.dev_tasks")
+        monkeypatch.setattr(dev_mod, "AUDIT_LOG_PATH", tmp_path / "devtools-audit.log")
+    except ModuleNotFoundError:
+        pass
     try:
         yield tool_registry
     finally:
@@ -74,10 +79,6 @@ class TestDevToolsContractDoc:
             assert token in text, f"klausa kontrak wajib hilang: {token}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="TASK-345 Fase 1 (RED): run_tests & run_lint baru diimplementasikan di Fase 2.",
-)
 class TestDevToolsPhase2Red:
     @pytest.mark.asyncio
     async def test_modul_dev_tasks_terdaftar_tanpa_shell_true(

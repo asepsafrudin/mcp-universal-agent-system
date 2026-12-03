@@ -7,12 +7,13 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Dict, Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 import json
 import os
 from pydantic import BaseModel
 
 from servers.base import tool_registry, discover_tools
+from servers.capability_guard import enforce_capability
 from servers.security_primitives import install_http_hardening, scrub_sensitive_data
 
 # Configure logging
@@ -28,7 +29,14 @@ TOOL_MODULES = [
     "servers.core.tools.shell",
     "servers.core.tools.security",
     "servers.core.tools.web",
+    "servers.core.tools.dev_tasks",
 ]
+
+# TASK-345: tool siklus koding di jalur HTTP mewajibkan kapabilitas admin_system.
+TOOL_REQUIRED_CAPABILITY: dict[str, str] = {
+    name: "admin_system"
+    for name in ("run_tests", "run_lint", "apply_patch", "git_status", "git_commit")
+}
 
 
 @asynccontextmanager
@@ -101,8 +109,12 @@ async def get_tool_definition(tool_name: str):
 
 
 @app.post("/tools/call", response_model=ToolCallResponse)
-async def call_tool(request: ToolCallRequest):
+async def call_tool(
+    request: ToolCallRequest,
+    x_user_email: Optional[str] = Header(default=None, alias="X-User-Email"),
+):
     """Execute a tool by name with payload."""
+    enforce_capability(request.tool, x_user_email, TOOL_REQUIRED_CAPABILITY, server_label="mcp-core")
     result = await tool_registry.execute_tool(request.tool, request.payload)
     return ToolCallResponse(
         success=result.success,
@@ -129,8 +141,12 @@ async def get_registry_info():
 
 
 # MCP Protocol compatible endpoints
+@app.post("/messages")
 @app.post("/messages/")
-async def mcp_messages(request: Dict[str, Any]):
+async def mcp_messages(
+    request: Dict[str, Any],
+    x_user_email: Optional[str] = Header(default=None, alias="X-User-Email"),
+):
     """MCP JSON-RPC compatible endpoint for tool calls."""
     try:
         method = request.get("method")
@@ -140,6 +156,7 @@ async def mcp_messages(request: Dict[str, Any]):
         if method == "tools/call":
             tool_name = params.get("name")
             arguments = params.get("arguments", {})
+            enforce_capability(tool_name or "", x_user_email, TOOL_REQUIRED_CAPABILITY, server_label="mcp-core")
             
             result = await tool_registry.execute_tool(tool_name, arguments)
             
@@ -181,6 +198,8 @@ async def mcp_messages(request: Dict[str, Any]):
                     "message": f"Method '{method}' not found"
                 }
             }
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("MCP message error")
         return {
