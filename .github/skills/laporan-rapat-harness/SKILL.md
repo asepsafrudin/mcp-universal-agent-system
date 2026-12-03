@@ -142,6 +142,15 @@ Kontrak lengkap ada di §4. Isi `identitas`, `pembuka`, `blok`, `penutup`, dan
 Keluaran wajib: `✅ Valid`, `PDF: <engine>`, dan halaman terakhir tidak kosong.
 Bila validator gagal, perbaiki spesifikasi; jangan mengakali dokumen.
 
+Lalu pastikan paragraf penutup tidak terpisah dari blok tanda tangan:
+
+```bash
+.venv/bin/python scripts/ops/fit_autentikasi_nota.py \
+  storage/reports/laporan-rapat/<slug>/laporan-rapat.docx
+```
+
+Alat menggeser margin bawah dalam rentang 1,5–2,5 cm sampai penutup + tanda tangan berada pada halaman terakhir yang sama. `exit 1` = tidak ada margin memenuhi; padatkan kalimat, jangan memaksakan margin.
+
 ### Langkah 4 — Susun brief HTML
 
 1. Salin templat: `assets/brief-template.html` → `storage/reports/laporan-rapat/<slug>/brief.html`.
@@ -248,6 +257,7 @@ adalah otoritas format; jangan menyuntingnya dan jangan membuat template tanding
 | Placeholder | Tidak ada `TODO/TBD/XXX/Lorem/...` | Ganti dengan data atau `…` |
 | Blok tanda tangan | Jabatan, nama, pangkat, NIP lengkap | Isi dari master metadata |
 | Halaman terakhir | > 0 karakter | Padatkan kalimat berulang |
+| Penutup + tanda tangan | Satu halaman terakhir | `scripts/ops/fit_autentikasi_nota.py` (margin bawah 1,5–2,5 cm) |
 | HTML detektor | `exit 0` | Perbaiki temuan primer |
 | Render | 0 error konsol, 0 overflow | Perbaiki CSS/JS |
 | WhatsApp | ≤ 4.096 karakter (ideal ≤ 1.200), tanpa emoji/NIP | Ringkas dan lampirkan PDF (HTML interaktif: `--allow-html`) |
