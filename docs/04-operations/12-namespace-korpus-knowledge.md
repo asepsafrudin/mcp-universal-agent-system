@@ -148,4 +148,24 @@ Penerima laporan: `--recipient` (default env `MCP_ALERT_PHONE`). Nomor divalidas
 (`62` + `8xx`, total 11–13 digit); nomor di luar bentuk itu ditolak agar laporan tidak
 terkirim ke pihak lain.
 
+Catatan operasional gateway (temuan 3 Des 2026):
+
+- Gateway berjalan sebagai **proses manual** (tidak ada unit systemd/pm2), sehingga mati
+  permanen setelah sesi/teminal ditutup atau mesin restart.
+- `services/whatsapp-bot-ai/index.js` memuat `dotenv` dari `../../.env` yang **tidak ada**;
+  karena itu variabel harus diekspor dari `config/env/` sebelum start, jika tidak
+  `WEBHOOK_SECRET` kosong dan semua kiriman ditolak 403.
+- **Jangan** memakai `scripts/start-whatsapp-bot.sh`: skrip itu `kill -9` port **8001**
+  (sekarang dipakai `mcp-unified-gateway`). Start minimal:
+
+```bash
+cd /home/aseps/MCP/services/whatsapp-bot-ai
+set -a; . /home/aseps/MCP/config/env/.env.messaging; . /home/aseps/MCP/config/env/.env.whatsapp-bot; set +a
+nohup node index.js >> /home/aseps/MCP/logs/whatsapp-bot-ai.log 2>&1 &
+curl -s http://127.0.0.1:3001/health
+```
+
+- Laporan tertunda **tidak ditimpa**: bila beberapa malam gagal kirim, pesan digabung dan
+  `pending_count` dicatat di payload antrean.
+
 

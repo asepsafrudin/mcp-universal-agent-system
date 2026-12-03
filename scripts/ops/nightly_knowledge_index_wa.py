@@ -128,13 +128,43 @@ def within_send_window(now: datetime | None = None) -> bool:
 
 
 def save_pending(message: str, recipient: str) -> Path:
-    """Simpan laporan untuk dikirim saat jendela kirim berikutnya."""
+    """Simpan laporan untuk dikirim saat jendela kirim berikutnya.
+
+    Laporan yang belum terkirim **tidak ditimpa**: pesan baru digabung dan
+    jumlah tertunda dicatat, sehingga kegagalan kirim beruntun tidak
+    menghilangkan laporan lama.
+    """
     PENDING_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    existing: dict = {}
+    if PENDING_PATH.exists():
+        try:
+            existing = json.loads(PENDING_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            existing = {}
+
+    previous = [m for m in (existing.get("messages") or []) if isinstance(m, str) and m]
+    if not previous and existing.get("message"):
+        previous = [str(existing["message"])]
+    messages = [*previous[-4:], message]
+
+    body = messages[-1]
+    if len(messages) > 1:
+        body = (
+            f"⚠️ {len(messages) - 1} laporan sebelumnya belum terkirim; "
+            f"berikut laporan terbaru.\n\n{body}"
+        )
+    if len(body) > MAX_WA_CHARS:
+        body = body[: MAX_WA_CHARS - 20] + "\n…(dipotong)"
+
     payload = {
-        "created_at": _now_wib().isoformat(),
+        "created_at": existing.get("created_at") or _now_wib().isoformat(),
+        "updated_at": _now_wib().isoformat(),
+        "pending_count": len(messages),
         "recipient": recipient,
         "window": DEFAULT_WINDOW,
-        "message": message,
+        "message": body,
+        "messages": messages,
     }
     PENDING_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return PENDING_PATH

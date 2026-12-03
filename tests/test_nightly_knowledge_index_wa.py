@@ -127,3 +127,18 @@ def test_send_pending_di_luar_jendela_tidak_mengirim(job, tmp_path, monkeypatch)
     assert job.send_pending("6285717223889@s.whatsapp.net") == 1
     assert dipanggil["count"] == 0
     assert pending.exists(), "antrean harus dipertahankan"
+
+
+def test_save_pending_tidak_menimpa_laporan_sebelumnya(job, tmp_path, monkeypatch):
+    """Dua malam gagal kirim tidak boleh menghilangkan laporan pertama."""
+    pending = tmp_path / "pending.json"
+    monkeypatch.setattr(job, "PENDING_PATH", pending)
+
+    job.save_pending("LAPORAN MALAM 1", "6285717223889@s.whatsapp.net")
+    job.save_pending("LAPORAN MALAM 2", "6285717223889@s.whatsapp.net")
+
+    payload = json.loads(pending.read_text())
+    assert payload["pending_count"] == 2
+    assert payload["messages"] == ["LAPORAN MALAM 1", "LAPORAN MALAM 2"]
+    assert "LAPORAN MALAM 2" in payload["message"]
+    assert "1 laporan sebelumnya belum terkirim" in payload["message"]
