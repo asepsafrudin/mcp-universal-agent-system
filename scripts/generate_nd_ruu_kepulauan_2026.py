@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import sys
 from pathlib import Path
 
 import docx
@@ -617,10 +618,20 @@ def main(argv=None) -> int:
     p.add_argument("--out", type=Path, default=OUT_DOCX, help="jalur DOCX keluaran")
     p.add_argument("--emit-spec", nargs="?", const=str(SPEC_DEFAULT), default=None,
                    help="tulis spesifikasi JSON dari FACTS (satu sumber fakta)")
+    p.add_argument("--fit-autentikasi", action="store_true",
+                   help="setel margin bawah 1,5-2,5 cm agar penutup + tanda tangan satu halaman")
     args = p.parse_args(argv)
     if args.emit_spec:
         emit_spec(args.emit_spec)
     build_docx(args.out)
+    if args.fit_autentikasi:
+        sys.path.insert(0, str(ROOT / "scripts" / "ops"))
+        from fit_autentikasi_nota import fit  # noqa: PLC0415 - impor lokal agar skrip ringan
+
+        hasil = fit(args.out)
+        if not hasil["ok"]:
+            print("  PERINGATAN: penutup + autentikasi belum satu halaman dalam rentang "
+                  "1,5-2,5 cm; periksa ruang tanda tangan atau panjang naskah")
     return 0
 
 

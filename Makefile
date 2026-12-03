@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -25,6 +25,7 @@ help:
 	@echo "  make format         - Format code with black"
 	@echo "  make gate           - Lint + tests in one command (local quality gate)"
 	@echo "  make naskah-check   - Audit format DOCX naskah dinas (NASKAH=path)"
+	@echo "  make naskah-fit     - Setel margin bawah agar penutup + autentikasi satu halaman (NASKAH=path)"
 	@echo "  make hooks-check    - Verify Command Code hooks (config + offline behavior)"
 	@echo "  make tasks-check    - Verify tasks manifest matches task files on disk"
 	@echo "  make global-rules-check - Verify global Antigravity config (~/.gemini) matches repo source"
@@ -139,6 +140,12 @@ naskah-check:
 	@if [ -z "$(NASKAH)" ]; then echo "Pemakaian: make naskah-check NASKAH=storage/naskah_dinas_output/ND.docx"; exit 2; fi
 	$(PYTHON) scripts/ops/lint_naskah_docx.py --strict --profil nota "$(NASKAH)"
 	$(PYTHON) -m pytest tests/test_lint_naskah_docx.py -q
+
+# Jaga paragraf penutup tetap satu halaman dengan blok autentikasi (margin bawah 1,5-2,5 cm)
+naskah-fit:
+	@if [ -z "$(NASKAH)" ]; then echo "Pemakaian: make naskah-fit NASKAH=storage/naskah_dinas_output/ND.docx [BATAS=2.5]"; exit 2; fi
+	$(PYTHON) scripts/ops/fit_autentikasi_nota.py --max $${BATAS:-2.5} "$(NASKAH)"
+	$(PYTHON) -m pytest tests/test_fit_autentikasi.py -q
 
 # Verify Dual-Audit Runner (unit tests + self-audit on frontend tools)
 dual-audit-check:
