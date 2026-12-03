@@ -1,74 +1,35 @@
 #!/bin/bash
-# =============================================
-# Aktivasi WhatsApp AI Bot - Unified Services
-# =============================================
+# =============================================================================
+# DEPRECATED — JANGAN DIPAKAI (dinonaktifkan 3 Desember 2026)
+# =============================================================================
+# Alasan penonaktifan (temuan audit 3 Des 2026):
+#   1. Skrip ini melakukan `kill -9` pada port 8001 — port itu kini dipakai
+#      `mcp-unified-gateway`, sehingga menjalankannya akan mematikan gateway API.
+#   2. Skrip mengasumsikan webhook WhatsApp di port 3005, padahal gateway memakai
+#      port 3001; port 3005 kini ditempati `korespondensi-frontend`.
+#   3. Gateway dijalankan via `nohup` tanpa systemd, sehingga tidak ada
+#      Restart=always dan kegagalan bind port tidak terdeteksi.
+#
+# Jalur resmi (unit sudah tersedia di repo):
+#   sudo systemctl start whatsapp-bot-ai
+#   sudo systemctl status whatsapp-bot-ai --no-pager
+#   curl -s http://127.0.0.1:3001/health
+#
+# Doktrin & tahapan aktivasi:
+#   docs/04-operations/11-aktivasi-gateway-whatsapp-post-blokir.md (§4, §12)
+# =============================================================================
+set -euo pipefail
 
-echo "🔧 Memulai WhatsApp AI Bot Services..."
+cat >&2 <<'EOF'
+❌ start-whatsapp-bot.sh DINONAKTIFKAN (deprecated 2026-12-03).
 
-# 1. Cek & Kill proses lama di port 8001
-PID_8001=$(lsof -ti:8001 2>/dev/null)
-if [ -n "$PID_8001" ]; then
-    echo "   ⚠️  Port 8001 (FastAPI) masih dipakai PID $PID_8001, mematikan..."
-    kill -9 $PID_8001 2>/dev/null
-    sleep 1
-    echo "   ✅ Port 8001 dibebaskan"
-fi
+Skrip lama ini mematikan port 8001 (mcp-unified-gateway) dan mengira webhook
+berada di port 3005. Gunakan jalur resmi:
 
-# 2. Cek & Kill proses lama di port 3005
-PID_3005=$(lsof -ti:3005 2>/dev/null)
-if [ -n "$PID_3005" ]; then
-    echo "   ⚠️  Port 3005 (Webhook) masih dipakai PID $PID_3005, mematikan..."
-    kill -9 $PID_3005 2>/dev/null
-    sleep 1
-    echo "   ✅ Port 3005 dibebaskan"
-fi
+  sudo systemctl start whatsapp-bot-ai
+  sudo systemctl status whatsapp-bot-ai --no-pager
+  curl -s http://127.0.0.1:3001/health
 
-# 3. Jalankan FastAPI Backend (AI Orchestrator) di background
-echo ""
-echo "⏳ Menjalankan FastAPI Backend (port 8001)..."
-cd /home/aseps/MCP/services/ai-orchestrator
-nohup /home/aseps/MCP/.venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8001 > /tmp/fastapi-whatsapp.log 2>&1 &
-FASTAPI_PID=$!
-echo "   ✅ FastAPI berjalan dengan PID $FASTAPI_PID (log: /tmp/fastapi-whatsapp.log)"
-
-sleep 2
-
-# 4. Jalankan Node.js WhatsApp Bot di background
-echo ""
-echo "⏳ Menjalankan WhatsApp Bot Webhook (port 3005)..."
-cd /home/aseps/MCP/services/whatsapp-bot-ai
-nohup node index.js > /tmp/whatsapp-bot.log 2>&1 &
-BOT_PID=$!
-echo "   ✅ WhatsApp Bot berjalan dengan PID $BOT_PID (log: /tmp/whatsapp-bot.log)"
-
-sleep 2
-
-# 5. Verifikasi
-echo ""
-echo "🔍 Verifikasi Service:"
-echo "---------------------"
-sleep 1
-
-# Cek FastAPI
-if curl -sf http://localhost:8001/health > /dev/null 2>&1; then
-    echo "   ✅ FastAPI Backend   : http://localhost:8001/health — OK"
-else
-    echo "   ❌ FastAPI Backend   : http://localhost:8001 — TIDAK RESPON"
-fi
-
-# Cek Webhook (cek proses dulu)
-if ps -p $BOT_PID > /dev/null 2>&1; then
-    echo "   ✅ WhatsApp Bot     : http://localhost:3005 — PID $BOT_PID (proses berjalan)"
-else
-    echo "   ❌ WhatsApp Bot     : PID $BOT_PID — TIDAK BERJALAN"
-fi
-
-echo ""
-echo "=== Selesai! ==="
-echo ""
-echo "📋 Log files:"
-echo "   FastAPI  : tail -f /tmp/fastapi-whatsapp.log"
-echo "   Bot      : tail -f /tmp/whatsapp-bot.log"
-echo ""
-echo "⏹️  Untuk menghentikan semua service:"
-echo "   kill $FASTAPI_PID $BOT_PID"
+Rujukan: docs/04-operations/11-aktivasi-gateway-whatsapp-post-blokir.md (§4, §12)
+EOF
+exit 1
