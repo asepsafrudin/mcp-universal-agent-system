@@ -1,7 +1,7 @@
 # TASK-344: Fase 1 Knowledge Index — Kontrak Namespace Korpus
 
 **Dibuat:** 2026-12-03
-**Status:** BERJALAN — point 2 (kontrak namespace) SELESAI; point 1 (korpus prioritas) menunggu keputusan
+**Status:** BERJALAN — kontrak namespace SELESAI dan batch indeksasi 1–4 SELESAI (7.332 chunk, gate PASS semua); batch lanjutan menunggu keputusan
 **Priority:** HIGH (tata kelola RAG + isolasi domain)
 **Assignee:** Cline (implementasi) + aseps (keputusan korpus)
 **Terkait:** TASK-343, `docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md`
@@ -51,9 +51,12 @@ harus sinergi dengan Proposal 25 (konsolidasi repo & SSOT).
 - [x] Uji `servers/tests/test_knowledge_namespace.py` (13 uji) + penyesuaian uji hardening
 - [x] Doktrin `docs/04-operations/12-namespace-korpus-knowledge.md`
 - [x] Sinergi SSOT: row baru di Proposal 25 §4 + catatan cakupan turunan §9 + Tier 2 di `docs/README.md`
-- [ ] **Point 1:** keputusan korpus prioritas (usulan: `shared_docs_platform` lebih dulu)
-- [ ] Indeksasi bertahap per korpus dengan gate `files_errors == 0` dan `verification.complete == true`
-- [ ] Laporan hasil indeksasi (jumlah chunk, waktu, ukuran DB) ke `storage/reports/`
+- [x] **Point 1:** keputusan korpus prioritas (batch 1–4 disetujui pemilik data)
+- [x] Runner ops `scripts/ops/index_knowledge_corpora.py` (dry-run, gate per korpus, laporan JSON)
+- [x] Indeksasi batch 1–4 selesai dengan gate `files_errors == 0` dan `verification.complete == true`
+- [x] Laporan hasil indeksasi: `storage/reports/knowledge-index-fase1-20261203-142401.json`
+- [ ] Indeksasi batch lanjutan (`shared_tasks_registry`, `shared_tech_scripts`, `shared_deploy_platform`) — ditunda sesuai keputusan
+- [ ] Indeksasi domain `workspace/` on-demand per proyek
 
 ## 5. Bukti verifikasi (3 Des 2026)
 
@@ -61,8 +64,30 @@ harus sinergi dengan Proposal 25 (konsolidasi repo & SSOT).
 pytest servers/tests/test_knowledge_namespace.py test_knowledge_index_hardening.py
        test_knowledge_schema_migration.py test_namespace_isolation.py   → 63 passed
 ruff check servers/knowledge/                                           → clean
-make gate                                                               → (diisi saat penutupan fase)
+make gate                                                               → (lihat §5b)
+
+Indeksasi batch 1–4 (runner ops, model nomic-embed-text):
+  namespace                 gate  berkas  chunk  embed  err   detik
+  shared_docs_platform      PASS       5   3527   3527    0    90.1
+  shared_skills_agents      PASS      94   1088   1088    0   317.8
+  shared_tech_servers       PASS     173   2045   2045    0   566.2
+  shared_tech_shared        PASS      50    651    651    0   186.0
+  shared_infra_platform     PASS       3     21     21    0     4.6
+  TOTAL                     PASS     325   7332   7332    0  1164.7s (±19,4 menit)
+
+knowledge_stats → chunk_count=7332, file_count=554, embedded_chunks=7332
+knowledge_search(project=shared_docs_platform, mode=hybrid)
+  → mode_effective=hybrid, degraded=None, vector_score 0,70, has_embedding=1
 ```
+
+### 5b. Temuan saat eksekusi (sudah diperbaiki)
+
+Satu berkas dokumentasi besar memicu **timeout 30 s** pada permintaan embedding batch
+tunggal (`embedding_batch_rejected ... Read timed out`). Jalur fallback per-teks memang
+menyelamatkan hasil, tetapi menghabiskan waktu. Perbaikan: `shared/embedding_client.py`
+kini memecah permintaan menjadi **sub-batch** (`MAX_BATCH_SIZE`, default 16, env
+`OLLAMA_EMBED_BATCH_SIZE`), sehingga kegagalan/timeout terisolasi per kelompok. Setelah
+perbaikan, run resume menghasilkan **0 timeout** untuk 2.329 chunk berikutnya.
 
 ## 6. Catatan risiko
 
@@ -70,3 +95,5 @@ make gate                                                               → (dii
   Ini disengaja (isolasi domain), tetapi perlu diumumkan di laporan agar tidak dianggap regresi.
 - `scope: archive` tetap dapat diindeks; hasil pencariannya **tidak normatif** dan tidak boleh
   dijadikan dasar keputusan teknis.
+- `shared_config_contracts` sengaja belum diindeks: isinya manifest mesin yang lebih tepat
+  dibaca langsung sebagai berkas (bukan potongan teks RAG).

@@ -85,3 +85,33 @@ diperbarui pada perubahan berikutnya. Namespace non-kanonik tetap ditolak.
 | Kontrak namespace | `python3 -m pytest servers/tests/test_knowledge_namespace.py -q` |
 | Hardening index (secret, sandbox, embedding) | `python3 -m pytest servers/tests/test_knowledge_index_hardening.py -q` |
 | Gate penuh | `make gate` |
+
+## 8. Otomasi indeksasi
+
+Indeksasi dijalankan lewat runner ops, bukan panggilan tool satu per satu:
+
+```bash
+# Rencana tanpa menulis (hitung berkas/chunk per korpus)
+python3 scripts/ops/index_knowledge_corpora.py --dry-run shared_docs_platform
+
+# Indeksasi satu korpus atau beberapa korpus
+python3 scripts/ops/index_knowledge_corpora.py shared_docs_platform shared_skills_agents
+
+# Semua korpus scope=platform
+python3 scripts/ops/index_knowledge_corpora.py --all-platform
+```
+
+Perilaku runner:
+
+- Root diambil dari manifest (bukan argumen), sehingga tidak ada duplikasi path.
+- `force=False` secara default: berkas yang `file_hash`-nya tidak berubah dilewati, jadi
+  eksekusi ulang bersifat *resume* dan aman.
+- Gate per korpus: `files_errors == 0` **dan** `verification.complete`
+  (`chunk_count == embedded_chunks`). Exit code ≠ 0 bila ada korpus gagal.
+- Laporan JSON ditulis ke `storage/reports/knowledge-index-fase1-<timestamp>.json`
+  (storage isolation; bukan ke folder source).
+
+Catatan throughput: model `nomic-embed-text` ±3,4 chunk/detik (±0,3 s/chunk). Permintaan
+embedding dipecah otomatis menjadi sub-batch (`OLLAMA_EMBED_BATCH_SIZE`, default 16) agar
+satu berkas besar tidak memicu timeout 30 detik.
+
