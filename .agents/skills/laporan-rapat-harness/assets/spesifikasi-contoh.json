@@ -1,0 +1,35 @@
+{
+  "judul": "Laporan Mengikuti Rapat…",
+  "identitas": {
+    "kepada": "Yth. Bapak Sekretaris Ditjen Bina Pembangunan Daerah",
+    "dari": "Analis Hukum Ahli Madya",
+    "tembusan": "-",
+    "nomor": "100.4.3/……/PUU",
+    "tanggal": "3 Desember 2026",
+    "sifat": "Segera",
+    "lampiran": "-",
+    "hal": "Laporan Mengikuti Rapat…"
+  },
+  "pembuka": "Menindaklanjuti Undangan Rapat Nomor … tanggal …, dengan hormat kami laporkan hasil mengikuti rapat sebagai berikut:",
+  "blok": [
+    {"tipe": "butir", "teks": "Telah dilaksanakan Rapat … pada hari …, tanggal …, pukul … WIB s.d. selesai, yang diselenggarakan oleh … dan dihadiri oleh …"},
+    {"tipe": "butir", "teks": "Hasil pembahasan:"},
+    {"tipe": "huruf", "teks": "Bagian pertama menyampaikan …, dengan pokok materi:"},
+    {"tipe": "sub", "teks": "materi pertama;"},
+    {"tipe": "sub", "teks": "materi kedua; dan"},
+    {"tipe": "huruf", "teks": "Bagian kedua menyampaikan …, dengan pokok materi:"},
+    {"tipe": "sub", "teks": "materi ketiga."},
+    {"tipe": "butir", "teks": "Rekomendasi hasil evaluasi adalah:"},
+    {"tipe": "sub", "teks": "rekomendasi pertama;"},
+    {"tipe": "sub", "teks": "rekomendasi kedua; dan"},
+    {"tipe": "sub", "teks": "rekomendasi ketiga."},
+    {"tipe": "paragraf", "teks": "Paragraf naratif tambahan bila diperlukan, tanpa nomor."}
+  ],
+  "penutup": "Demikian kami laporkan dan mohon arahan Bapak Sekretaris Ditjen lebih lanjut.",
+  "penandatangan": {
+    "jabatan": "Analis Hukum Ahli Madya",
+    "nama": "…",
+    "pangkat": "…",
+    "nip": "NIP …"
+  }
+}
