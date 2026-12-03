@@ -241,7 +241,54 @@ Rollback data (bila perlu): `cp workspace/ghs-keuangan/storage/ghs_keuangan.db.b
 
 ---
 
-## 11. Rujukan
+## 11. Verifikasi visual read-only (WhatsApp Web)
+
+Alat: `scripts/ops/wa_web_verifier.py` (diuji lewat `make wa-web-check`). Alat ini
+**tidak mengirim pesan** dan tidak mengubah pengaturan. Ia membuka `web.whatsapp.com`
+dengan profil persisten di `storage/browser_profiles/wa-web/<browser>/`, menangkap layar,
+dan — bila diminta — membuka panel Perangkat Tertaut.
+
+```bash
+# Berjendela (WSLg) + tangkapan panel perangkat tertaut
+.venv/bin/python scripts/ops/wa_web_verifier.py --devices
+
+# Tanpa jendela, cocok untuk bukti otomatis
+.venv/bin/python scripts/ops/wa_web_verifier.py --headless --require-login --json
+
+# Label perangkat berbeda dari gateway (Chrome/Ubuntu): pakai Firefox
+.venv/bin/python scripts/ops/wa_web_verifier.py --browser firefox --devices
+```
+
+Keluaran: `storage/reports/wa-verifier/<stamp>-<browser>/` berisi `whatsapp-web.png`,
+`perangkat-tertaut.png` (bila `--devices`), dan `verifikasi.json`.
+
+> **Peringatan:** sesi verifier adalah **perangkat tertaut tersendiri**. Dengan Chromium,
+> labelnya dapat sama dengan gateway (“Google Chrome (Ubuntu)”) sehingga sulit dibedakan
+> di daftar perangkat — gunakan `--browser firefox` bila ingin label terpisah. Jangan
+> memakai verifier untuk pengiriman; kanal kirim tetap gateway (`:3001`).
+
+## 12. Unit systemd (pemulihan 3 Des 2026)
+
+`whatsapp-bot-ai.service` **tidak terpasang** di `/etc/systemd/system` saat audit
+3 Desember 2026, padahal §4 dan §9 mengandalkannya. Akibatnya gateway mati sejak
+2 Des 16:55 tanpa auto-restart. Berkas kanoniknya **sudah ada di repo** sejak commit
+`1457f98` (`infrastructure/systemd/whatsapp-bot-ai.service`, `User=aseps`,
+`Restart=always`, `EnvironmentFile` berakhir di `.env.whatsapp-bot`); yang hilang hanya
+salinan terpasangnya di sistem.
+
+Pemasangan hanya oleh pemilik karena memerlukan `sudo` (agent dilarang):
+
+```bash
+sudo cp /home/aseps/MCP/infrastructure/systemd/whatsapp-bot-ai.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now whatsapp-bot-ai
+systemctl is-active whatsapp-bot-ai && journalctl -u whatsapp-bot-ai -n 20 --no-pager
+```
+
+Setelah unit aktif, `wa_guard.py` dan `mcp_self_heal.py` (keduanya memakai `systemctl`
+lingkup sistem) kembali dapat menemukan `MainPID` untuk membekukan atau menyalakan ulang.
+
+## 13. Rujukan
 
 - Keputusan & pernyataan risiko: `storage/reports/KEPUTUSAN-BAILEYS-K1-K7-20261201.md`
 - Rekomendasi & gerbang: `storage/reports/REKOMENDASI-IMPROVE-BAILEYS-20261201.md`
