@@ -177,6 +177,35 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 - G9 (cakupan lint `scripts/`), G10 (runtime 10/11 server idle), G11 (working tree 127 entri), G12 (`fullstack_graph.py` stub) tidak ditangani di TASK ini.
 - `make gate` penuh (DB/daemon) dan `ci.yml` GitHub belum pernah dijalankan pada sesi ini.
 
+## 8c. Susulan pasca-verifikasi: isolasi `WORKSPACE_ROOT` (3 Des 2026)
+
+Temuan verifikasi independen: `servers/core/tools/shell.py` menyalin `WORKSPACE_ROOT`
+*by value* saat import, sehingga modul yang pertama kali diimpor **di dalam jendela patch**
+fixture `test_dev_tools.dev_env` mengunci root `/tmp/pytest-*` secara permanen. Akibatnya
+`servers/tests/test_agent_framework_registry.py` gagal bila berkas tes dieksekusi berurutan
+(`test_dev_tools` → `registry`); `make test` hanya hijau karena urutan alfabetis kebetulan aman.
+Ini kelas *test pollution* yang membuat gate rapuh terhadap reorder/paralelisasi.
+
+**Perbaikan (sumber, bukan test):**
+- `servers/core/tools/shell.py`: `WORKSPACE_ROOT` tidak lagi diimpor *by value*; kini dipakai
+  `_workspace_root()` yang membaca `security_primitives.WORKSPACE_ROOT` saat pemanggilan,
+  plus `__getattr__` PEP 562 agar atribut kompatibilitas `shell.WORKSPACE_ROOT` tetap hidup
+  dan selalu mutakhir.
+- `servers/tests/test_workspace_root_binding.py` (baru, 3 tes): anti-snapshot
+  (`"WORKSPACE_ROOT" not in vars(shell)`), binding dinamis, dan `pwd` mengikuti root lalu
+  pulih setelah patch dilepas.
+
+**Bukti:**
+```
+RED    pytest servers/tests/test_workspace_root_binding.py            → 3 failed
+GREEN  pytest servers/tests/test_workspace_root_binding.py            → 3 passed
+Urutan yang dulu gagal:                                               → 58 passed
+       pytest servers/tests/test_dev_tools.py servers/tests/test_agent_framework_registry.py
+Kompatibilitas security suite (memakai shell.WORKSPACE_ROOT)          → 113 passed
+Gate: make lint OK · make typecheck OK (6 file) · make contract-check 22 passed
+      pytest shared/tests servers                                     → 787 passed, 1 skipped
+```
+
 ## 9. Dependensi
 
 - Depends on: **TASK-314** (pensiun `core/mcp-unified` — sumber G2/G3/G4).
@@ -205,6 +234,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 | 2026-12-03 | FASE 4 | Antigravity | Reparasi G2/G3/G7 (`core` commit `ef1e9c0`, root commit `b60d8e2`): `DynamicMCPRegistry` diarahkan ke `servers.stdio_runner <domain>` + profil `coding` dilengkapi tool file/shell/`run_tests`/`run_lint`; `tool_bindings.py` bebas `shell=True` (`run_sandbox_command` didelegasikan ke `_run_shell_impl`, `run_tests` ke `RunTestsTool`, guard path ke `resolve_safe_path`); rujukan monolit dibersihkan di `servers/README.md` & test MAF. Bukti RED: `pytest servers/tests/test_agent_framework_registry.py` → `7 failed`; bukti GREEN: `make lint` OK, `make test` (`755 passed, 1 skipped, 2 xfailed` + `32 passed` + `71 passed`), `make contract-check` (`22 passed`), `test_maf_core.py` & `test_maf_advanced.py` lulus, `grep -rn 'execution\.tools\|core/mcp-unified' servers/ core/agent-framework/` → `0 hasil`. |
 | 2026-12-03 | FASE 3 | Antigravity | Fase 3a (`683c37b`): `apply_patch` (`dry_run=True` default, parser hunk anti quoted-escape/symlink/mode `120000`/binary, `git apply --git-dir=/dev/null` atomik) + `core` `14 → 15`. Fase 3b (`4adf98c9`): `git_status` & `git_commit` (`paths` eksplisit `1..50`, tolak wildcard/`--no-verify`/`SECRET_PATH`, pre-commit hook terbukti tetap dieksekusi) + `core` `15 → 17` + seluruh `xfail` kontrak dibuka. Bukti GREEN: `make lint` OK, `make test` (`781 passed, 1 skipped, 0 xfailed` + `32 passed` + `71 passed` = total `884 passed`), `make contract-check` (`22 passed`), `make dev-smoke` (`core OK 17/17`, `memory OK 12/12`), `make docs-drift-check` (`5 passed`), `make storage-audit` (`0 error`). |
 | 2026-12-03 | FASE 5 | Antigravity | 5a `090d2f7b` karantina 40 tes (JSON + conftest + penjaga); 5b `799ecce1` target `typecheck`/`coverage`/`test-legacy` (+ `typecheck` masuk `gate`); 5c `470f7b85` dokumen testing + koreksi klaim Serena. Bukti: `pytest shared/tests servers tests --collect-only` → `1152 collected, 0 error` (sebelumnya 40 error); `make typecheck` → `no issues found in 6 source files`; `make coverage` → `80,32%` (min 75%); `make test-legacy` → monolit `0/31`, bentrok namespace `8/8`, opsional `0/1` (informatif); `make lint`, `make test`, `make contract-check`, `make dev-smoke` (`core 17/17`), `make tasks-check`, `make docs-drift-check`, `make agents-rules-check`, `make copilot-skills-check` hijau. Penyimpangan & sisa utang: lihat bagian 8b. |
+| 2026-12-03 | SUSULAN | Cline | Verifikasi independen menemukan 1 defek laten: `shell.WORKSPACE_ROOT` snapshot membuat `test_agent_framework_registry.py` gagal bila `test_dev_tools.py` dieksekusi lebih dulu. Diperbaiki di sumber (`_workspace_root()` + `__getattr__` PEP 562) dan dijaga `servers/tests/test_workspace_root_binding.py` (3 tes). Bukti: RED 3 failed → GREEN 3 passed; urutan yang dulu gagal 58 passed; security suite 113 passed; `make lint`/`make typecheck` OK; `make contract-check` 22 passed; suite penuh **787 passed, 1 skipped**. Detail: §8c. |
 
 
 

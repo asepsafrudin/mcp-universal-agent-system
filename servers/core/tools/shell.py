@@ -9,11 +9,12 @@ import logging
 import re
 import shlex
 import shutil
+from pathlib import Path
 from typing import Any, Callable, Dict, FrozenSet, List, Optional, Tuple
 
+from servers import security_primitives
 from servers.core.tools.base import BaseTool, ToolDefinition, ToolParameter, register_tool, ToolResult
 from servers.security_primitives import (
-    WORKSPACE_ROOT,
     AccessMode,
     resolve_safe_path,
     run_exec_guarded,
@@ -21,6 +22,24 @@ from servers.security_primitives import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _workspace_root() -> Path:
+    """Root workspace dibaca saat pemanggilan, bukan disalin saat import.
+
+    Regresi TASK-345 (susulan): import-by-value membuat modul yang pertama kali diimpor
+    di dalam jendela patch (fixture uji / override ``MCP_WORKSPACE_ROOT`` saat runtime)
+    mengunci root sementara secara permanen. Sumber kebenaran tetap
+    ``servers.security_primitives.WORKSPACE_ROOT``.
+    """
+    return security_primitives.WORKSPACE_ROOT
+
+
+def __getattr__(name: str) -> Any:
+    """Kompatibilitas: ``shell.WORKSPACE_ROOT`` selalu mengikuti nilai terbaru (PEP 562)."""
+    if name == "WORKSPACE_ROOT":
+        return _workspace_root()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 MAX_COMMAND_LEN = 1024
 COMMAND_TIMEOUT = 10.0
@@ -60,7 +79,7 @@ def _paths(args: List[str], lo: int, hi: int) -> Tuple[bool, str, List[str]]:
         return _err("ARGUMENT_NOT_ALLOWED", f"butuh {lo}..{hi} path")
     out: List[str] = []
     for a in args:
-        cand = a if a.startswith("/") else str(WORKSPACE_ROOT / a)
+        cand = a if a.startswith("/") else str(_workspace_root() / a)
         resolved, code = resolve_safe_path(cand, AccessMode.READ)
         if resolved is None:
             return _err("PATH_NOT_ALLOWED", code)
@@ -259,7 +278,7 @@ async def _run_shell_impl(command: str, user_context: str = "unknown") -> Dict[s
         return {"success": False, "error": msg, "error_code": msg.split(":")[0]}
 
     try:
-        res = await run_exec_guarded(argv, cwd=WORKSPACE_ROOT, timeout=COMMAND_TIMEOUT,
+        res = await run_exec_guarded(argv, cwd=_workspace_root(), timeout=COMMAND_TIMEOUT,
                                      max_output_bytes=MAX_OUTPUT_BYTES)
     except Exception as e:  # noqa: BLE001
         logger.error("shell_command_exception: command=%s user_context=%s", command[:100], user_context)
