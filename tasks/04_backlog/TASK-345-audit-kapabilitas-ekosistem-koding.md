@@ -1,7 +1,7 @@
 # TASK-345: Audit Kapabilitas Ekosistem Koding MCP & Rencana Fase Implementasi
 
 **Dibuat:** 2026-12-03
-**Status:** IN_PROGRESS — Fase 0, Fase 1, Fase 2 & Fase 4 SELESAI (bukti terverifikasi); Fase 3 & Fase 5 menunggu go-ahead pemilik
+**Status:** IN_PROGRESS — Fase 0, Fase 1, Fase 2, Fase 3 & Fase 4 SELESAI (bukti terverifikasi; seluruh P0 tuntas); tinggal Fase 5 menunggu go-ahead pemilik
 **Priority:** HIGH (integritas klaim "MCP bisa koding" + keamanan eksekusi)
 **Assignee:** Cline (audit & usulan) + aseps (keputusan go-ahead per fase)
 **Terkait:** TASK-314 (pensiun `core/mcp-unified`), TASK-333 (capability guard), `docs/02-architecture/17-lineage-modular-mcp-vs-kimi.md`, `docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md`
@@ -122,7 +122,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 - **Exit criteria:** `pytest servers/tests/test_dev_tools.py` hijau; `make contract-check` hijau (tetap 22 test — jumlah tool divalidasi lewat `tools/list` = `expected_tools`); `test_modular_manifest.py` hijau; `make dev-smoke` melaporkan `core 14/14`.
 - **Est.:** 4 berkas, ±280 baris.
 
-### Fase 3 — `apply_patch` + `git_status`/`git_commit`
+### Fase 3 — `apply_patch` + `git_status`/`git_commit` ✅ SELESAI
 - **Berkas:** `servers/core/tools/dev_tasks.py` (lanjut), `servers/core/main.py`, `config/modular-servers.json` (→ 17), `servers/tests/test_dev_tools.py` (lanjut).
 - **Aturan `apply_patch`:** unified diff, **dry-run default**, fail-closed bila konteks tidak cocok/hunk ambigu, tolak path di luar scope WRITE, tolak berkas secret, laporkan `files_changed`.
 - **Aturan `git_commit`:** hanya `add` + `commit` (tanpa `push`), path whitelist di dalam workspace, tolak `config/env`, wajib format `tipe(area): ringkasan`, `--no-verify` **dilarang**.
@@ -159,7 +159,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 - [x] 345-B: Tulis kontrak tool dev + test RED (Fase 1)
 - [x] 345-C: Implementasi `run_tests` & `run_lint` ber-guard (Fase 2)
 - [x] 345-D: Implementasi `apply_patch` (dry-run default) (Fase 3a)
-- [ ] 345-E: Implementasi `git_status`/`git_commit` terkendali (Fase 3b)
+- [x] 345-E: Implementasi `git_status`/`git_commit` terkendali (Fase 3b)
 - [x] 345-F: Reparasi `mcp_registry` + workflow orchestrator + buang `run_sandbox_command` (Fase 4)
 - [ ] 345-G: Karantina 40 modul uji legacy + target `typecheck`/`coverage` + segarkan dokumen & port registry (Fase 5)
 
@@ -189,6 +189,7 @@ dijalankan (state-changing). Semua angka di atas adalah hasil eksekusi nyata, bu
 | 2026-12-03 | FASE 1 | Antigravity | Kontrak `docs/02-architecture/26-kontrak-tool-dev-mcp.md` + tautan `docs/README.md` & `docs/02-architecture/README.md` + `servers/tests/test_dev_tools_contract.py` selesai. Bukti RED: `pytest servers/tests/test_dev_tools_contract.py --runxfail` → `4 failed, 3 passed`; suite hijau: `make lint` (0 temuan baru, ruff OK), `make test` (`719 passed, 1 skipped, 4 xfailed` + `32 passed` + `71 passed`), `make contract-check` (`22 passed`), `make tasks-check` (`3 passed`), `make docs-drift-check` (`5 passed`). |
 | 2026-12-03 | FASE 2 | Antigravity | Implementasi `run_tests` & `run_lint` tanpa shell (`run_exec_guarded`) di `servers/core/tools/dev_tasks.py`, RBAC `TOOL_REQUIRED_CAPABILITY` (`admin_system`) di `servers/core/main.py`, `core.expected_tools` `12 → 14` di `config/modular-servers.json` & `docs/generated/mcp-stack.md` (commit `bf2366b`, 2a), serta 27 tes keamanan/audit/RBAC di `servers/tests/test_dev_tools.py` + sinkronisasi `test_stdio_runner.py` (2b). Bukti GREEN: `make lint` (0 temuan baru, ruff OK), `make test` (`748 passed, 1 skipped, 2 xfailed` + `32 passed` + `71 passed`), `make contract-check` (`22 passed`), `make dev-smoke` (`core OK 14/14`, `memory OK 12/12`), `make docs-drift-check` (`5 passed`), `make storage-audit` (`0 error`). |
 | 2026-12-03 | FASE 4 | Antigravity | Reparasi G2/G3/G7 (`core` commit `ef1e9c0`, root commit `b60d8e2`): `DynamicMCPRegistry` diarahkan ke `servers.stdio_runner <domain>` + profil `coding` dilengkapi tool file/shell/`run_tests`/`run_lint`; `tool_bindings.py` bebas `shell=True` (`run_sandbox_command` didelegasikan ke `_run_shell_impl`, `run_tests` ke `RunTestsTool`, guard path ke `resolve_safe_path`); rujukan monolit dibersihkan di `servers/README.md` & test MAF. Bukti RED: `pytest servers/tests/test_agent_framework_registry.py` → `7 failed`; bukti GREEN: `make lint` OK, `make test` (`755 passed, 1 skipped, 2 xfailed` + `32 passed` + `71 passed`), `make contract-check` (`22 passed`), `test_maf_core.py` & `test_maf_advanced.py` lulus, `grep -rn 'execution\.tools\|core/mcp-unified' servers/ core/agent-framework/` → `0 hasil`. |
+| 2026-12-03 | FASE 3 | Antigravity | Fase 3a (`683c37b`): `apply_patch` (`dry_run=True` default, parser hunk anti quoted-escape/symlink/mode `120000`/binary, `git apply --git-dir=/dev/null` atomik) + `core` `14 → 15`. Fase 3b (`4adf98c9`): `git_status` & `git_commit` (`paths` eksplisit `1..50`, tolak wildcard/`--no-verify`/`SECRET_PATH`, pre-commit hook terbukti tetap dieksekusi) + `core` `15 → 17` + seluruh `xfail` kontrak dibuka. Bukti GREEN: `make lint` OK, `make test` (`781 passed, 1 skipped, 0 xfailed` + `32 passed` + `71 passed` = total `884 passed`), `make contract-check` (`22 passed`), `make dev-smoke` (`core OK 17/17`, `memory OK 12/12`), `make docs-drift-check` (`5 passed`), `make storage-audit` (`0 error`). |
 
 
 
