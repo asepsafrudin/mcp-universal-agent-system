@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check contract-check docs-drift-check storage-audit dev-smoke
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check naskah-check contract-check docs-drift-check storage-audit dev-smoke
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py
+MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/kependudukan/ scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/ops/lint_naskah_docx.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py
 
 # Default target
 help:
@@ -24,10 +24,12 @@ help:
 	@echo "  make lint           - Run ruff on new code (shared/, servers/)"
 	@echo "  make format         - Format code with black"
 	@echo "  make gate           - Lint + tests in one command (local quality gate)"
+	@echo "  make naskah-check   - Audit format DOCX naskah dinas (NASKAH=path)"
 	@echo "  make hooks-check    - Verify Command Code hooks (config + offline behavior)"
 	@echo "  make tasks-check    - Verify tasks manifest matches task files on disk"
 	@echo "  make global-rules-check - Verify global Antigravity config (~/.gemini) matches repo source"
 	@echo "  make copilot-skills-check - Test and verify native Copilot skill mirror"
+	@echo "  make wa-web-check     - Uji verifier WhatsApp Web (read-only, tanpa browser)"
 	@echo "  make contract-check   - Tes kontrak 11 server pada stdio + HTTP"
 	@echo "  make docs-drift-check - Drift docs/generated/mcp-stack.md vs manifest"
 	@echo "  make storage-audit    - Audit kepemilikan/backup/namespace storage (strict)"
@@ -99,6 +101,7 @@ reference-check:
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
 gate: lint test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check storage-audit sikerja-check
+	@if [ -n "$(NASKAH)" ]; then $(PYTHON) scripts/ops/lint_naskah_docx.py --strict "$(NASKAH)"; fi
 	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja-check passed."
 
 # Verify AGENTS.md length, links, and skill frontmatter alignment
@@ -110,6 +113,26 @@ copilot-skills-check:
 	@echo "Checking native Copilot skill mirror and drift..."
 	$(PYTHON) -m pytest tests/test_sync_copilot_skills.py -q
 	$(PYTHON) scripts/ops/sync_copilot_skills.py --check
+
+# Gate skill notulensi-moderator: bangun DOCX + validasi format kanonik
+notulensi-check:
+	@echo "Checking notulensi-moderator skill (build + format validator)..."
+	$(PYTHON) -m pytest tests/test_notulensi_moderator.py -q
+
+laporan-rapat-check:
+	@echo "Checking laporan-rapat-harness skill (builder + validator + ekstraksi)..."
+	$(PYTHON) -m pytest tests/test_laporan_rapat_harness.py -q
+
+# Verifier WhatsApp Web (read-only): uji batas keamanan tanpa membuka browser
+wa-web-check:
+	@echo "Checking WhatsApp Web verifier (read-only)..."
+	$(PYTHON) -m pytest tests/test_wa_web_verifier.py -q
+
+# Audit format DOCX naskah dinas sebelum diserahkan (wajib pra-serah naskah)
+naskah-check:
+	@if [ -z "$(NASKAH)" ]; then echo "Pemakaian: make naskah-check NASKAH=storage/naskah_dinas_output/ND.docx"; exit 2; fi
+	$(PYTHON) scripts/ops/lint_naskah_docx.py --strict --profil nota "$(NASKAH)"
+	$(PYTHON) -m pytest tests/test_lint_naskah_docx.py -q
 
 # Verify Dual-Audit Runner (unit tests + self-audit on frontend tools)
 dual-audit-check:
