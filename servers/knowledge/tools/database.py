@@ -7,6 +7,7 @@ import sqlite3
 import logging
 import os
 import re
+import time
 import hashlib
 from pathlib import Path
 from typing import Dict, Any, List, Optional
@@ -61,11 +62,9 @@ def db_connection():
         conn.close()
 
 
-def init_database() -> None:
-    """Initialize database with knowledge tables and indexes."""
-    with db_connection() as conn:
-        # Knowledge chunks table
-        conn.execute("""
+# DDL kanonik knowledge index.
+# Kolom kanonik dipakai untuk mendeteksi drift skema pada berkas lama.
+KNOWLEDGE_CHUNKS_DDL = """
             CREATE TABLE IF NOT EXISTS knowledge_chunks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 project TEXT NOT NULL,
@@ -78,10 +77,9 @@ def init_database() -> None:
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
-        """)
+        """
 
-        # Indexed files table (for incremental sync tracking)
-        conn.execute("""
+INDEXED_FILES_DDL = """
             CREATE TABLE IF NOT EXISTS indexed_files (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 project TEXT NOT NULL,
@@ -92,7 +90,180 @@ def init_database() -> None:
                 indexed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
-        """)
+        """
+
+# Kolom wajib skema kanonik (dipakai untuk mendeteksi tabel legacy).
+CHUNK_REQUIRED_COLUMNS = (
+    "id", "project", "file_path", "chunk_index", "content",
+    "file_hash", "char_count", "embedding", "created_at", "updated_at",
+)
+INDEXED_FILE_REQUIRED_COLUMNS = (
+    "id", "project", "file_path", "file_hash", "file_size",
+    "chunk_count", "indexed_at", "updated_at",
+)
+
+# Ekspresi salin data legacy -> skema kanonik (dipakai bila kolom sumber ada).
+CHUNK_COPY_EXPRESSIONS = {
+    "project": '"project"',
+    "file_path": '"file_path"',
+    "file_hash": '"file_hash"',
+    "chunk_index": 'COALESCE("chunk_index", 0)',
+    "content": '"content"',
+    "char_count": 'COALESCE(NULLIF("char_count", 0), LENGTH("content"))',
+    "embedding": '"embedding"',
+    "created_at": 'COALESCE("created_at", CURRENT_TIMESTAMP)',
+    "updated_at": 'COALESCE("updated_at", CURRENT_TIMESTAMP)',
+}
+INDEXED_FILE_COPY_EXPRESSIONS = {
+    "project": '"project"',
+    "file_path": '"file_path"',
+    "file_hash": '"file_hash"',
+    "file_size": '"file_size"',
+    "chunk_count": '"chunk_count"',
+    "indexed_at": '"indexed_at"',
+    "updated_at": '"updated_at"',
+}
+
+# Ekspresi turunan: dipakai saat kolom sumber TIDAK ada pada tabel legacy,
+# sehingga nilai NOT NULL tetap terisi dan agregasi tetap bermakna.
+CHUNK_DERIVED_EXPRESSIONS = {
+    "char_count": 'LENGTH("content")',
+    "created_at": "CURRENT_TIMESTAMP",
+    "updated_at": "CURRENT_TIMESTAMP",
+}
+INDEXED_FILE_DERIVED_EXPRESSIONS = {
+    "file_hash": "''",
+    "file_size": "0",
+    "chunk_count": "0",
+    "indexed_at": "CURRENT_TIMESTAMP",
+    "updated_at": "CURRENT_TIMESTAMP",
+}
+
+
+def _table_columns(conn: sqlite3.Connection, table: str) -> Dict[str, Dict[str, Any]]:
+    """Return column metadata for a table (kosong bila tabel belum ada)."""
+    return {
+        row[1]: {"type": (row[2] or "").upper(), "notnull": row[3], "default": row[4]}
+        for row in conn.execute(f'PRAGMA table_info("{table}")').fetchall()
+    }
+
+
+def _is_schema_compatible(
+    conn: sqlite3.Connection,
+    table: str,
+    required_columns: tuple,
+) -> bool:
+    """True bila tabel belum ada atau strukturnya sudah sesuai skema kanonik."""
+    columns = _table_columns(conn, table)
+    if not columns:
+        return True
+    if not set(required_columns).issubset(columns):
+        return False
+    if columns["id"]["type"] != "INTEGER":
+        return False
+    # Kolom tambahan NOT NULL tanpa DEFAULT akan menggagalkan INSERT kanonik.
+    for name, meta in columns.items():
+        if name in required_columns:
+            continue
+        if meta["notnull"] and meta["default"] is None:
+            return False
+    return True
+
+
+def _quarantine_table(conn: sqlite3.Connection, table: str) -> str:
+    """Arsipkan tabel legacy dengan rename in-place (tanpa menghapus data)."""
+    archived = f"{table}_legacy_{time.strftime('%Y%m%d%H%M%S')}"
+    conn.execute(f'ALTER TABLE "{table}" RENAME TO "{archived}"')
+    logger.warning(
+        "knowledge_schema_quarantined: table=%s archived_as=%s", table, archived
+    )
+    return archived
+
+
+def _restore_quarantined_rows(
+    conn: sqlite3.Connection,
+    archived: str,
+    target: str,
+    copy_expressions: Dict[str, str],
+    essential_columns: tuple,
+    derived_expressions: Dict[str, str] | None = None,
+    ignore_conflicts: bool = False,
+) -> int:
+    """Salin baris karantina ke skema kanonik bila kolom esensial tersedia."""
+    columns = _table_columns(conn, archived)
+    if not set(essential_columns).issubset(columns):
+        logger.warning(
+            "knowledge_schema_restore_skipped: archived=%s missing=%s",
+            archived,
+            sorted(set(essential_columns) - set(columns)),
+        )
+        return 0
+
+    derived = derived_expressions or {}
+    targets: List[str] = []
+    selects: List[str] = []
+    for column, expression in copy_expressions.items():
+        if column in columns:
+            targets.append(column)
+            selects.append(expression)
+        elif column in derived:
+            targets.append(column)
+            selects.append(derived[column])
+    if not targets:
+        return 0
+
+    verb = "INSERT OR IGNORE" if ignore_conflicts else "INSERT"
+    sql = (
+        f'{verb} INTO "{target}" ({", ".join(targets)}) '
+        f'SELECT {", ".join(selects)} FROM "{archived}"'
+    )
+    restored = conn.execute(sql).rowcount
+    logger.warning(
+        "knowledge_schema_restored: target=%s archived=%s rows=%s",
+        target, archived, restored,
+    )
+    return restored
+
+
+def _reconcile_legacy_schema(conn: sqlite3.Connection) -> None:
+    """Selaraskan tabel legacy dengan skema kanonik tanpa menghapus data.
+
+    Tabel legacy diarsipkan (rename) lalu skema kanonik dibuat ulang dan baris
+    yang kompatibel disalin kembali. Idempoten: aman dipanggil berulang.
+    """
+    if not _is_schema_compatible(conn, "knowledge_chunks", CHUNK_REQUIRED_COLUMNS):
+        archived = _quarantine_table(conn, "knowledge_chunks")
+        conn.execute(KNOWLEDGE_CHUNKS_DDL)
+        _restore_quarantined_rows(
+            conn,
+            archived,
+            "knowledge_chunks",
+            CHUNK_COPY_EXPRESSIONS,
+            ("project", "file_path", "content"),
+            derived_expressions=CHUNK_DERIVED_EXPRESSIONS,
+        )
+
+    if not _is_schema_compatible(conn, "indexed_files", INDEXED_FILE_REQUIRED_COLUMNS):
+        archived = _quarantine_table(conn, "indexed_files")
+        conn.execute(INDEXED_FILES_DDL)
+        _restore_quarantined_rows(
+            conn,
+            archived,
+            "indexed_files",
+            INDEXED_FILE_COPY_EXPRESSIONS,
+            ("project", "file_path"),
+            derived_expressions=INDEXED_FILE_DERIVED_EXPRESSIONS,
+            ignore_conflicts=True,
+        )
+
+
+def init_database() -> None:
+    """Initialize database with knowledge tables and indexes (self-healing)."""
+    with db_connection() as conn:
+        _reconcile_legacy_schema(conn)
+
+        conn.execute(KNOWLEDGE_CHUNKS_DDL)
+        conn.execute(INDEXED_FILES_DDL)
 
         # Indexes for common queries
         conn.execute("CREATE INDEX IF NOT EXISTS idx_chunks_project ON knowledge_chunks(project)")

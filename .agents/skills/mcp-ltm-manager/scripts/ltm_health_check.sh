@@ -18,12 +18,57 @@
 
 set -uo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+
+# ── Muat kredensial resmi (tanpa hardcode secret) ─────────────────
+# Skrip ini dipanggil dari scripts/ops/mcp_health_check.sh yang tidak selalu
+# mengekspor POSTGRES_PASSWORD. Tanpa password, `psql` gagal autentikasi dan
+# laporan menjadi false-negative ("TIDAK BISA TERHUBUNG" padahal server sehat).
+ENV_LOADER="$REPO_ROOT/scripts/load_env.py"
+if [ -f "$ENV_LOADER" ]; then
+    ENV_PYTHON="$REPO_ROOT/.venv/bin/python"
+    [ -x "$ENV_PYTHON" ] || ENV_PYTHON="python3"
+    eval "$("$ENV_PYTHON" - "$REPO_ROOT" 2>/dev/null <<'PY'
+import os
+import shlex
+import sys
+
+root = sys.argv[1]
+sys.path.insert(0, root)
+try:
+    from scripts.load_env import load_env
+
+    load_env(verbose=False)
+except Exception:
+    pass
+
+for key in (
+    "POSTGRES_HOST",
+    "POSTGRES_SERVER",
+    "POSTGRES_PORT",
+    "POSTGRES_DB",
+    "POSTGRES_USER",
+    "POSTGRES_PASSWORD",
+    "OLLAMA_URL",
+):
+    value = os.environ.get(key)
+    if value:
+        print(f"export {key}={shlex.quote(value)}")
+PY
+)"
+fi
+
 # ── Konfigurasi (dari environment atau default) ───────────────────
-PG_HOST="${POSTGRES_SERVER:-localhost}"
+PG_HOST="${POSTGRES_HOST:-${POSTGRES_SERVER:-localhost}}"
 PG_PORT="${POSTGRES_PORT:-5433}"
 PG_DB="${POSTGRES_DB:-mcp_knowledge}"
 PG_USER="${POSTGRES_USER:-mcp_user}"
 OLLAMA_URL="${OLLAMA_URL:-http://localhost:11434}"
+
+# Psql non-interaktif: password berasal dari loader, beri timeout pendek.
+export PGPASSWORD="${POSTGRES_PASSWORD:-${PGPASSWORD:-}}"
+export PGCONNECT_TIMEOUT="${PGCONNECT_TIMEOUT:-5}"
 
 ERRORS=0
 
@@ -58,8 +103,15 @@ if [ -n "$RESULT" ]; then
         printf "   %-30s %s\n" "$ns" "$count"
     done <<< "$RESULT"
 else
-    echo "   ⚠️  Tidak bisa mengambil data namespace (tabel 'memories' mungkin belum ada)"
-    ERRORS=$((ERRORS + 1))
+    # Bedakan tabel kosong (bukan kegagalan) dari tabel yang tidak ada.
+    MEMORIES_EXISTS=$(psql -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_DB" \
+        -t -A -c "SELECT to_regclass('public.memories') IS NOT NULL;" 2>/dev/null)
+    if [ "$MEMORIES_EXISTS" = "t" ]; then
+        echo "   ⚠️  Tabel 'memories' tersedia namun belum berisi memori (0 baris)"
+    else
+        echo "   ❌ Tabel 'memories' tidak ditemukan di $PG_DB"
+        ERRORS=$((ERRORS + 1))
+    fi
 fi
 echo ""
 
@@ -110,7 +162,7 @@ echo ""
 
 # ── 6. Cek file LTM lokal ────────────────────────────────────────
 echo "── 6. Local LTM File ──"
-LTM_FILE="/home/aseps/MCP/.ltm_memory.json"
+LTM_FILE="$REPO_ROOT/.ltm_memory.json"
 if [ -f "$LTM_FILE" ]; then
     LTM_SIZE=$(stat --printf="%s" "$LTM_FILE" 2>/dev/null || echo "?")
     LTM_MODIFIED=$(stat --printf="%y" "$LTM_FILE" 2>/dev/null | cut -d'.' -f1 || echo "?")

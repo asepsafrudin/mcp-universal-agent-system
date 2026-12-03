@@ -216,6 +216,12 @@ Gunakan tool bawaan skill ini:
 /home/aseps/MCP/.agents/skills/mcp-ltm-manager/scripts/ltm_health_check.sh
 ```
 
+Skrip memuat kredensial resmi (`POSTGRES_*`, `OLLAMA_URL`) lewat
+`scripts/load_env.py` dan mengekspor `PGPASSWORD` hanya di dalam prosesnya —
+jangan menambahkan password literal ke skrip atau perintah. Tabel `memories`
+yang masih kosong dilaporkan sebagai peringatan, bukan kegagalan; kegagalan
+hanya dilaporkan bila koneksi gagal atau tabel benar-benar tidak ada.
+
 ---
 
 ## 5. Guardrails & Keamanan
