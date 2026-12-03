@@ -55,8 +55,9 @@ harus sinergi dengan Proposal 25 (konsolidasi repo & SSOT).
 - [x] Runner ops `scripts/ops/index_knowledge_corpora.py` (dry-run, gate per korpus, laporan JSON)
 - [x] Indeksasi batch 1–4 selesai dengan gate `files_errors == 0` dan `verification.complete == true`
 - [x] Laporan hasil indeksasi: `storage/reports/knowledge-index-fase1-20261203-142401.json`
-- [ ] Indeksasi batch lanjutan (`shared_tasks_registry`, `shared_tech_scripts`, `shared_deploy_platform`) — ditunda sesuai keputusan
-- [ ] Indeksasi domain `workspace/` on-demand per proyek
+- [x] Cron malam `0 20 * * *` + pengirim laporan tertunda `5 7 * * *` terdaftar di `config/cron-registry.json` dan crontab (laporan WA ke `6285717223889`)
+- [ ] Indeksasi batch lanjutan (`shared_tasks_registry`, `shared_tech_scripts`, `shared_deploy_platform`) — dijadwalkan otomatis 20:00
+- [ ] Indeksasi domain `workspace/` on-demand per proyek — dijadwalkan otomatis 20:00
 
 ## 5. Bukti verifikasi (3 Des 2026)
 

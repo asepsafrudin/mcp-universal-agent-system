@@ -3,7 +3,7 @@
   "title": "MCP Unified Cron Job Registry",
   "description": "Official registry of cron jobs scheduled in the system to prevent overlapping tasks and track background executions.",
   "version": "1.1",
-  "last_updated": "2026-12-02",
+  "last_updated": "2026-12-03",
   "cron_jobs": [
     {
       "schedule": "0 9 * * 5",
@@ -109,6 +109,20 @@
       "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
       "log_path": "/home/aseps/MCP/logs/wa_campaign_worker.log",
       "description": "K-4 v2 campaign worker: proses SATU penerima opt-in per run; kuota/jeda/jendela gateway; pause saat THROTTLED/FAILED/gateway down; tanpa retry."
+    },
+    {
+      "schedule": "0 20 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/ops/nightly_knowledge_index_wa.py --recipient 6285717223889",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/knowledge-index-nightly.log",
+      "description": "Indeksasi malam korpus knowledge yang belum terindeks (tasks, scripts, deployments, 6 domain workspace) + laporan WhatsApp via gateway Baileys. Incremental via file_hash, gate files_errors==0 & verification.complete, laporan JSON ke storage/reports/."
+    },
+    {
+      "schedule": "5 7 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/ops/nightly_knowledge_index_wa.py --send-pending --recipient 6285717223889",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/knowledge-index-wa-pending.log",
+      "description": "Kirim laporan indeksasi knowledge yang tertunda (job 20:00 sering selesai setelah jendela WA 07:00-21:00). Tidak melakukan indeksasi; mengosongkan antrean storage/state/knowledge-index-wa-pending.json setelah terkirim."
     }
   ]
 }

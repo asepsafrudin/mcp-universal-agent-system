@@ -1,0 +1,129 @@
+"""Uji job indeksasi knowledge malam + laporan WhatsApp (TASK-344)."""
+import importlib.util
+import json
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+BASE = Path(__file__).resolve().parents[1]
+SCRIPT = BASE / "scripts" / "ops" / "nightly_knowledge_index_wa.py"
+
+
+@pytest.fixture(scope="module")
+def job():
+    spec = importlib.util.spec_from_file_location("nightly_knowledge_index_wa", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# --- Normalisasi nomor ------------------------------------------------------
+
+def test_jid_menerima_nomor_lokal_dan_internasional(job):
+    assert job._jid("085717223889") == "6285717223889@s.whatsapp.net"
+    assert job._jid("+62 857-1722-3889") == "6285717223889@s.whatsapp.net"
+
+
+@pytest.mark.parametrize("nomor", ["0857172233889", "12345", "+62857172238890000"])
+def test_jid_menolak_nomor_tidak_valid(job, nomor):
+    with pytest.raises(ValueError):
+        job._jid(nomor)
+
+
+# --- Jendela kirim ----------------------------------------------------------
+
+def test_within_send_window(job, monkeypatch):
+    monkeypatch.setattr(job, "DEFAULT_WINDOW", "07:00-21:00")
+
+    assert job.within_send_window(datetime(2026, 12, 3, 7, 0)) is True
+    assert job.within_send_window(datetime(2026, 12, 3, 20, 59)) is True
+    assert job.within_send_window(datetime(2026, 12, 3, 21, 0)) is False
+    assert job.within_send_window(datetime(2026, 12, 3, 22, 30)) is False
+    assert job.within_send_window(datetime(2026, 12, 3, 6, 59)) is False
+
+
+# --- Penyusunan pesan -------------------------------------------------------
+
+def test_build_message_pass(job):
+    report = {
+        "totals": {
+            "files_indexed": 325, "chunks": 7332, "embedded_chunks": 7332,
+            "files_errors": 0, "seconds": 1164.7,
+        },
+        "failed": [],
+        "results": [
+            {"namespace": "shared_docs_platform", "gate": "PASS", "chunk_count": 3527, "files_errors": 0},
+        ],
+    }
+
+    pesan = job.build_message(report)
+
+    assert "PASS semua" in pesan
+    assert "shared_docs_platform — PASS · 3527 chunk" in pesan
+    assert "19 menit" in pesan
+
+
+def test_build_message_gagal(job):
+    report = {
+        "totals": {"files_indexed": 0, "chunks": 0, "embedded_chunks": 0, "files_errors": 2, "seconds": 60},
+        "failed": ["shared_tech_scripts"],
+        "results": [
+            {"namespace": "shared_tech_scripts", "gate": "FAIL", "chunk_count": 0, "files_errors": 2},
+        ],
+    }
+
+    pesan = job.build_message(report)
+
+    assert "GAGAL: shared_tech_scripts" in pesan
+    assert "Error berkas: 2" in pesan
+
+
+def test_build_message_dipotong_di_batas_aman(job):
+    report = {
+        "totals": {"seconds": 1},
+        "failed": [],
+        "results": [
+            {"namespace": f"test_korpus_{i}", "gate": "PASS", "chunk_count": i, "files_errors": 0}
+            for i in range(400)
+        ],
+    }
+
+    assert len(job.build_message(report)) <= job.MAX_WA_CHARS
+
+
+# --- Antrean laporan tertunda ----------------------------------------------
+
+def test_save_dan_send_pending(job, tmp_path, monkeypatch):
+    pending = tmp_path / "pending.json"
+    monkeypatch.setattr(job, "PENDING_PATH", pending)
+    monkeypatch.setattr(job, "within_send_window", lambda now=None: True)
+    terkirim = {}
+    monkeypatch.setattr(
+        job, "send_whatsapp",
+        lambda message, recipient, attempts=3: terkirim.update({"msg": message, "to": recipient}) or True,
+    )
+
+    path = job.save_pending("laporan uji", "6285717223889@s.whatsapp.net")
+    assert path.exists()
+    assert json.loads(path.read_text())["message"] == "laporan uji"
+
+    assert job.send_pending("6285717223889@s.whatsapp.net") == 0
+    assert terkirim["msg"] == "laporan uji"
+    assert not pending.exists(), "antrean harus dibersihkan setelah terkirim"
+
+
+def test_send_pending_di_luar_jendela_tidak_mengirim(job, tmp_path, monkeypatch):
+    pending = tmp_path / "pending.json"
+    monkeypatch.setattr(job, "PENDING_PATH", pending)
+    monkeypatch.setattr(job, "within_send_window", lambda now=None: False)
+    dipanggil = {"count": 0}
+    monkeypatch.setattr(
+        job, "send_whatsapp",
+        lambda *a, **k: dipanggil.update(count=dipanggil["count"] + 1) or True,
+    )
+    job.save_pending("laporan uji", "6285717223889@s.whatsapp.net")
+
+    assert job.send_pending("6285717223889@s.whatsapp.net") == 1
+    assert dipanggil["count"] == 0
+    assert pending.exists(), "antrean harus dipertahankan"

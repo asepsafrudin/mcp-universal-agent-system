@@ -115,3 +115,37 @@ Catatan throughput: model `nomic-embed-text` ±3,4 chunk/detik (±0,3 s/chunk). 
 embedding dipecah otomatis menjadi sub-batch (`OLLAMA_EMBED_BATCH_SIZE`, default 16) agar
 satu berkas besar tidak memicu timeout 30 detik.
 
+## 9. Penjadwalan malam & laporan WhatsApp
+
+Dua entri cron (terdaftar di [`config/cron-registry.json`](../../config/cron-registry.json)):
+
+| Jadwal | Peran | Log |
+|---|---|---|
+| `0 20 * * *` | Indeksasi korpus yang belum terindeks (tasks, scripts, deployments, 6 domain `workspace/`), lalu kirim laporan WhatsApp | `logs/knowledge-index-nightly.log` |
+| `5 7 * * *` | Kirim laporan yang tertunda (bila job malam selesai di luar jendela kirim) | `logs/knowledge-index-wa-pending.log` |
+
+Kebijakan yang ditegakkan job:
+
+- **Jendela kirim** mengikuti `WA_SEND_WINDOW` (default `07:00-21:00`). Job 9 korpus
+  berdurasi ±110 menit, sehingga bila mulai 20:00 ia selesai setelah 21:00: laporan
+  **diantrekan** ke `storage/state/knowledge-index-wa-pending.json` dan dikirim 07:05
+  (bukan dipaksa di luar jendela — akun pernah terkena blokir 30 Nov 2026).
+- **Incremental**: `file_hash` membuat eksekusi ulang hanya memproses berkas berubah.
+- **Gate**: job dianggap sukses hanya bila `files_errors == 0` dan `verification.complete`.
+- **Gagal kirim**: pesan disimpan ke `storage/reports/knowledge-index-wa-unsent-<ts>.md`
+  dan status log ditandai `WA_GAGAL` (tidak menutupi kegagalan).
+- **Lock**: `storage/state/knowledge-index-nightly.lock` mencegah dua eksekusi paralel.
+
+Uji tanpa efek samping:
+
+```bash
+python3 scripts/ops/nightly_knowledge_index_wa.py --dry-run        # rencana + status jendela
+python3 scripts/ops/nightly_knowledge_index_wa.py --test-wa        # 1 pesan uji (hanya di dalam jendela)
+python3 scripts/ops/nightly_knowledge_index_wa.py --skip-index     # kirim ulang laporan terakhir
+```
+
+Penerima laporan: `--recipient` (default env `MCP_ALERT_PHONE`). Nomor divalidasi
+(`62` + `8xx`, total 11–13 digit); nomor di luar bentuk itu ditolak agar laporan tidak
+terkirim ke pihak lain.
+
+
