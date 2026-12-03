@@ -100,10 +100,17 @@ async def test_stdio_runner_lists_only_tools_owned_by_each_server():
         ListToolsRequest(method="tools/list")
     )
 
+    import json
+    from pathlib import Path
+
+    manifest = json.loads(
+        (Path(__file__).resolve().parents[2] / "config" / "modular-servers.json").read_text(encoding="utf-8")
+    )
+    expected = {s["id"]: s["expected_tools"] for s in manifest["servers"]}
     core_names = {tool.name for tool in core_result.root.tools}
     memory_names = {tool.name for tool in memory_result.root.tools}
-    assert len(core_names) == 12
-    assert len(memory_names) == 12
+    assert len(core_names) == expected["core"]
+    assert len(memory_names) == expected["memory"]
     assert core_names.isdisjoint(memory_names)
 
 
