@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit typecheck coverage test-legacy
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -16,6 +16,12 @@ BLACK  ?= $(PYTHON) -m black
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
 MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/kependudukan/ scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/ops/lint_naskah_docx.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py
 
+# Modul inti modular yang wajib bersih tipe (mypy) dan tercakup uji (TASK-345 Fase 5b).
+# Tambahkan modul baru di sini hanya setelah mypy hijau untuk modul tersebut.
+TYPECHECK_FILES = servers/security_primitives.py servers/capability_guard.py servers/identity_rbac.py servers/stdio_runner.py servers/core/tools/dev_tasks.py core/agent_framework/mcp_registry.py
+COVERAGE_TESTS = servers/tests/test_dev_tools.py servers/tests/test_dev_tools_contract.py servers/tests/test_rbac_ltm_plan.py servers/tests/test_identity_rbac.py servers/tests/test_stdio_runner.py servers/tests/security/test_phase1_primitives.py servers/tests/security/test_phase1_core_boundary.py
+COVERAGE_MIN = 75
+
 # Default target
 help:
 	@echo "Available targets:"
@@ -24,6 +30,9 @@ help:
 	@echo "  make lint           - Run ruff on new code (shared/, servers/)"
 	@echo "  make format         - Format code with black"
 	@echo "  make gate           - Lint + tests in one command (local quality gate)"
+	@echo "  make typecheck      - mypy pada modul inti modular (TYPECHECK_FILES)"
+	@echo "  make coverage       - Cakupan uji modul keamanan inti, gagal di bawah COVERAGE_MIN"
+	@echo "  make test-legacy    - Jalankan tes terkarantina (non-blokir, lihat tests/legacy_quarantine.json)"
 	@echo "  make naskah-check   - Audit format DOCX naskah dinas (NASKAH=path)"
 	@echo "  make naskah-fit     - Setel margin bawah agar penutup + autentikasi satu halaman (NASKAH=path)"
 	@echo "  make hooks-check    - Verify Command Code hooks (config + offline behavior)"
@@ -70,6 +79,21 @@ test:
 	@echo "Running unit tests (satria-bot scripts)..."
 	$(PYTHON) -m pytest workspace/satria-bot/scripts/test_*.py -q
 
+# Type-check modul inti modular (follow-imports=silent: hanya berkas terdaftar yang dinilai)
+typecheck:
+	@echo "Type-checking modul inti modular (mypy)..."
+	$(PYTHON) -m mypy --follow-imports=silent --ignore-missing-imports --namespace-packages --explicit-package-bases $(TYPECHECK_FILES)
+
+# Cakupan uji modul keamanan inti dengan ambang minimum
+coverage:
+	@echo "Measuring coverage of core security modules (min $(COVERAGE_MIN)%)..."
+	$(PYTHON) -m pytest $(COVERAGE_TESTS) --cov=servers.security_primitives --cov=servers.capability_guard --cov=servers.identity_rbac --cov=servers.core.tools.dev_tasks --cov-report=term --cov-fail-under=$(COVERAGE_MIN) -q
+
+# Tes terkarantina: informatif, tidak memblokir (selalu exit 0 tanpa --strict)
+test-legacy:
+	@echo "Running quarantined legacy tests (non-blocking)..."
+	$(PYTHON) scripts/ops/run_legacy_tests.py
+
 # Gate Bagian I (TASK-262 fase 3): strict = FAIL memblokir + WARN baru di luar baseline memblokir.
 test-bagian-i:
 	$(PYTHON) workspace/evaluasi-uu23-2014/scripts/validate_bagian_i.py --mode strict \
@@ -102,7 +126,7 @@ reference-check:
 		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check storage-audit sikerja-check
+gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check storage-audit sikerja-check
 	@if [ -n "$(NASKAH)" ]; then $(PYTHON) scripts/ops/lint_naskah_docx.py --strict "$(NASKAH)"; fi
 	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja-check passed."
 
