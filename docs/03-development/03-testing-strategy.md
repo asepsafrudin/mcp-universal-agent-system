@@ -1,117 +1,66 @@
-# MCP Development Testing Plan
+# Strategi Pengujian — MCP Unified Hub (suite modular)
 
-**Status:** ON HOLD - Waiting for T-7 Checklist Completion  
-**Scope:** Development Environment Only (NOT Production)
-
----
-
-## Prerequisites
-
-⚠️ **BLOCKER: T-7 Checklist must be 100% complete before proceeding**
-
-- [ ] Step 1: Environment Variables Production ✅
-- [ ] Step 2: Database Initialization ✅
-- [ ] Step 3: Knowledge Layer Ingestion ✅
-- [ ] Step 4: Smoke Test ✅
-- [ ] Step 5: Canary Deployment ✅
-
-**Only after all 5 steps complete, proceed with this testing plan.**
+**Status:** Aktif — disegarkan 2026-12-03 (TASK-345 Fase 5). Menggantikan rencana lama berbasis monolit
+`mcp-unified` (port 8080/`mcp_server.py`) yang sudah dipensiunkan (TASK-314).
+**Sumber kebenaran perintah:** `Makefile`. Dokumen ini hanya menjelaskan *apa* dan *mengapa*.
 
 ---
 
-## Test Objectives
+## 1. Lapisan gate
 
-Connect Cline (Agentic AI) to MCP Server in development environment to test:
-1. Tool Discovery via MCP protocol
-2. Dynamic tool registration
-3. Multi-cluster routing
-4. Federation capabilities
-5. Self-monitoring integration
+| Target | Fungsi | Sifat |
+|---|---|---|
+| `make lint` | pemindai secret fail-closed + `ruff` (`shared/`, `servers/`, skrip modular) | blokir |
+| `make typecheck` | `mypy` pada modul inti di `TYPECHECK_FILES` (Makefile) | blokir |
+| `make test` | `pytest shared/tests servers` + `services/satria-mcp/tests` + `workspace/satria-bot/scripts` | blokir |
+| `make coverage` | cakupan modul keamanan inti, gagal di bawah `COVERAGE_MIN` (75%) | on-demand |
+| `make contract-check` | 11 server × transport stdio + HTTP (jumlah tool = `expected_tools` manifest) | blokir |
+| `make dev-smoke` | smoke satu jalur (`core`, `memory`) tanpa kredensial | on-demand |
+| `make gate` | lint + typecheck + test + gate konfigurasi/dokumen (sebagian butuh DB/daemon) | blokir |
+| `make test-legacy` | menjalankan tes terkarantina satu per satu | informatif, non-blokir |
 
----
+## 2. Menjalankan server untuk uji manual
 
-## Setup Steps
-
-### 1. Start MCP Server (Development Mode)
+Jangan memakai monolit lama. Gunakan runner modular:
 
 ```bash
-# In terminal 1 - Start MCP server
-cd /home/aseps/MCP/mcp-unified
-python mcp_server.py --env development --port 8080
+.venv/bin/python -m servers.stdio_runner core      # stdio (klien IDE)
+make start && make status                           # HTTP, semua server
+.venv/bin/python scripts/ops/dev_smoke.py --quick   # smoke core + memory
 ```
 
-### 2. Configure Cline MCP Connection
+Konfigurasi klien: `.mcp.json` memakai `python -m servers.stdio_runner <domain>`.
 
-Update `.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json`:
+## 3. Aturan menambah tool baru
 
-```json
-{
-  "mcpServers": {
-    "mcp-unified-dev": {
-      "command": "python",
-      "args": ["/home/aseps/MCP/mcp-unified/mcp_server.py", "--stdio"],
-      "env": {
-        "MCP_ENV": "development",
-        "MCP_CONFIG_PATH": "/home/aseps/MCP/mcp-unified/test_config.json"
-      },
-      "disabled": false,
-      "autoApprove": []
-    }
-  }
-}
-```
+1. Tulis tes **RED** dahulu (`servers/tests/`), lalu implementasi.
+2. Perbarui serentak: `expected_tools` di `config/modular-servers.json`, jumlah di
+   `docs/generated/mcp-stack.md`, dan tes yang membaca manifest.
+3. Tool yang mengeksekusi proses wajib via `run_exec_guarded` (tanpa `shell=True`) dan
+   path divalidasi `resolve_safe_path`. Kontrak tool dev: `docs/02-architecture/26-kontrak-tool-dev-mcp.md`.
+4. Tool yang menyentuh aset internal didaftarkan di `TOOL_REQUIRED_CAPABILITY` server terkait.
 
-### 3. Restart Cline / VS Code
+## 4. Karantina tes legacy (`tests/`)
 
-Reload VS Code window to apply MCP settings.
+`tests/` di root tidak dijalankan `make test`. Sebanyak 40 berkas gagal koleksi dan kini
+**dikarantina secara eksplisit** di `tests/legacy_quarantine.json` (dibaca `tests/conftest.py`):
 
----
+| Kelompok | Jumlah | Penyebab | Tindak lanjut |
+|---|:--:|---|---|
+| `monolith_retired` | 31 | mengimpor paket monolit yang sudah tidak ada (`execution`, `integrations`, `intelligence`, `agents`, `utils`) | migrasi ke suite modular atau hapus lewat task terpisah |
+| `namespace_collision` | 8 | lulus sendiri (`make sikerja-check`), bentrok paket `core` saat dikoleksi bersama | tetap dijalankan eksplisit oleh `sikerja-check` |
+| `optional_dependency` | 1 | membutuhkan `paddleocr` | pasang dependensi bila OCR Paddle dipakai |
 
-## Test Scenarios
+Berkas yang dikarantina tetap bisa dijalankan eksplisit: `pytest tests/<berkas>`.
+`servers/tests/test_legacy_quarantine.py` menjaga agar entri tidak basi, kelompok monolit masih
+benar-benar rusak impornya (bila pulih, harus dikeluarkan dari karantina), dan koleksi
+`shared/tests servers tests` bebas error.
 
-### Test 1: Tool Discovery
-```
-Expected: Cline "sees" tools via MCP而非 built-in
-Check: Are 31 tools available through MCP?
-```
+## 5. Batasan yang diketahui
 
-### Test 2: File Operations via MCP
-```
-Action: Read a file through MCP
-Expected: Success, logged in MCP metrics
-```
-
-### Test 3: Multi-Cluster (if configured)
-```
-Action: Route request to different clusters
-Expected: Load balancing works
-```
-
-### Test 4: Monitoring
-```
-Check: Are Cline's tool calls visible in MCP dashboard?
-Expected: Metrics recorded
-```
-
----
-
-## Rollback Plan
-
-If issues occur:
-1. Disable MCP in settings: `"disabled": true`
-2. Restart VS Code
-3. Cline reverts to native tools
-4. Debug MCP server logs
-
----
-
-## Success Criteria
-
-- [ ] All 31 tools accessible via MCP
-- [ ] No errors in MCP server logs
-- [ ] Metrics appear in MCP dashboard
-- [ ] Performance comparable to native tools (< 10% overhead)
-
----
-
-**Note:** This is for DEVELOPMENT testing only. Production connection requires full soft launch completion and security review.
+- `make gate` penuh membutuhkan PostgreSQL/daemon aktif (`test-uu23-parity`,
+  `test-pgvector-retrieval`, `sikerja-check`); jalankan di jendela pemeliharaan.
+- `mypy` baru mencakup modul di `TYPECHECK_FILES`; seluruh `servers/` + `core/shared/` masih
+  memiliki utang tipe (±230 temuan saat diukur 2026-12-03) dan diperluas bertahap.
+- `coverage` mengukur subset modul keamanan inti, bukan seluruh repo.
+- `ci.yml` GitHub belum pernah dijalankan (lihat TASK-153).

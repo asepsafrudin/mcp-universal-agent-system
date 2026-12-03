@@ -48,7 +48,10 @@ Skill ini menjadi **SOP resmi** bagi setiap AI Agent / Orchestrator yang berinte
 ### ⚠️ Aturan Emas 2: Multi-Repo Wajib Lewat Pool Terisolasi
 * Serena bersifat **stateful (1 project aktif per instance)**.
 * Jangan menimpa instance aktif dengan memanggil `activate_project` berulang kali.
-* Gunakan pool multi-instance terdaftar di [`config/port-registry.json`](file:///home/aseps/MCP/config/port-registry.json):
+* Gunakan pool multi-instance. **Catatan (audit TASK-345, 2026-12-03):** rentang `8200–8220` **belum
+  terdaftar** di [`config/port-registry.json`](file:///home/aseps/MCP/config/port-registry.json) dan tidak ada
+  listener/entri `.mcp.json` Serena aktif. Daftarkan alokasi di registry **sebelum** menjalankan pool (norma port-registry).
+  Rencana alokasi:
   - Repo `MCP` ➔ Port `8200`
   - Repo `korespondensi-server` ➔ Port `8201`
   - Dynamic repos ➔ Port `8202–8220`
