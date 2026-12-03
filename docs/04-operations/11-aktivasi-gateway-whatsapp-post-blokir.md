@@ -267,6 +267,19 @@ Keluaran: `storage/reports/wa-verifier/<stamp>-<browser>/` berisi `whatsapp-web.
 > di daftar perangkat — gunakan `--browser firefox` bila ingin label terpisah. Jangan
 > memakai verifier untuk pengiriman; kanal kirim tetap gateway (`:3001`).
 
+> **Batasan terukur (3 Des 2026):** pada varian UI WhatsApp Web yang aktif, entri
+> “Perangkat tertaut” **tidak terekspos di DOM** (pencarian teks `tertaut`/`setelan`
+> menghasilkan 0 kandidat, termasuk setelah panel “Anda” dibuka dan di-scroll). Karena itu
+> `--devices` menyimpan tangkapan layar panel yang berhasil dibuka dan **mencatat
+> `langkah_panel`** di `verifikasi.json`; daftar perangkat yang otoritatif tetap dibaca
+> dari ponsel (WhatsApp → Perangkat tertaut). Verifier tetap berguna untuk: mendeteksi
+> status sesi (`BUTUH_PINDAI`/`TERTAUT`/`BROWSER_TIDAK_DIDUKUNG`), memegang sesi audit
+> persisten, dan menyimpan tangkapan layar bukti.
+>
+> **Catatan headless:** mode `--headless` mengirim User-Agent Chrome biasa karena WhatsApp
+> menolak UA `HeadlessChrome`. Bila tetap ditolak, jalankan tanpa `--headless` (WSLg) atau
+> `--browser firefox`.
+
 ## 12. Unit systemd (pemulihan 3 Des 2026)
 
 `whatsapp-bot-ai.service` **tidak terpasang** di `/etc/systemd/system` saat audit

@@ -85,3 +85,37 @@ def test_cli_help() -> None:
     assert "--devices" in hasil.stdout
     assert "--require-login" in hasil.stdout
     assert "--browser" in hasil.stdout
+
+
+def test_klasifikasi_browser_tidak_didukung() -> None:
+    assert (
+        verifier.classify_state(has_qr=False, has_chat_list=False, unsupported_browser=True)
+        == "BROWSER_TIDAK_DIDUKUNG"
+    )
+    assert (
+        verifier.classify_state(has_qr=True, has_chat_list=True, unsupported_browser=True)
+        == "BROWSER_TIDAK_DIDUKUNG"
+    )
+
+
+def test_ua_headless_bukan_headlesschrome() -> None:
+    ua = verifier.HEADLESS_USER_AGENT
+    assert "HeadlessChrome" not in ua
+    assert "Chrome/" in ua
+
+
+def test_deteksi_penolakan_browser() -> None:
+    halaman = "WhatsApp works with Google Chrome 100+ To use WhatsApp, update Chrome"
+    assert verifier.looks_unsupported(halaman) is True
+    assert verifier.looks_unsupported("Daftar chat — Perangkat tertaut") is False
+
+
+def test_deteksi_sesi_tertaut() -> None:
+    assert verifier.looks_logged_in("Loading your chats\nEnd-to-end encrypted\nLog out") is True
+    assert verifier.looks_logged_in("Scan the QR code to log in") is False
+
+
+def test_artefak_menyertakan_berkas_qr() -> None:
+    paths = verifier.artifact_paths("firefox", when="20261203-170000")
+    assert paths["qr"].name == "qr-verifier.png"
+    assert paths["folder"] in paths["qr"].parents
