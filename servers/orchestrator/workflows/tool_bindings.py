@@ -9,12 +9,16 @@ yang terhubung langsung ke MCP Hub dan modular server:
 - Shell Executor (safe sandbox commands)
 """
 
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import os
 import logging
 from pathlib import Path
 
 from smolagents import tool
 from scripts.load_env import load_env
+from servers import security_primitives
+from servers.security_primitives import AccessMode, scrub_sensitive_data
 
 load_env()
 logger = logging.getLogger("smolagents_tools")
@@ -22,12 +26,19 @@ logger = logging.getLogger("smolagents_tools")
 _WORKSPACE_ROOT = Path("/home/aseps/MCP").resolve()
 
 
-def _is_safe_workspace_path(path_str: str) -> bool:
+def _is_safe_workspace_path(path_str: str, mode: AccessMode = AccessMode.READ) -> bool:
+    cand = path_str if os.path.isabs(path_str) else str(_WORKSPACE_ROOT / path_str)
+    resolved, _ = security_primitives.resolve_safe_path(cand, mode)
+    return resolved is not None
+
+
+def _run_coro_sync(coro):
     try:
-        resolved = (Path(_WORKSPACE_ROOT) / path_str).resolve() if not Path(path_str).is_absolute() else Path(path_str).resolve()
-        return resolved == _WORKSPACE_ROOT or resolved.is_relative_to(_WORKSPACE_ROOT)
-    except Exception:
-        return False
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
 
 
 # =============================================================================
@@ -186,8 +197,8 @@ def write_workspace_file(file_path: str, content: str) -> str:
         content: Isi teks lengkap yang akan ditulis.
     """
     target = Path(file_path) if Path(file_path).is_absolute() else _WORKSPACE_ROOT / file_path
-    if not _is_safe_workspace_path(str(target)):
-        return f"Error: Akses ditolak. Path berada di luar workspace: {file_path}"
+    if not _is_safe_workspace_path(str(target), AccessMode.WRITE):
+        return f"Error: Akses ditolak. Path berada di luar workspace atau terproteksi: {file_path}"
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "w", encoding="utf-8") as f:
@@ -198,58 +209,62 @@ def write_workspace_file(file_path: str, content: str) -> str:
 
 
 # =============================================================================
-# 4. SHELL EXECUTOR TOOL
+# 4. SHELL EXECUTOR TOOL (Guarded — tanpa shell=True, TASK-345 Fase 4 / G7)
 # =============================================================================
 @tool
 def run_sandbox_command(command: str) -> str:
-    """Menjalankan perintah terminal pengujian atau kompilasi (misal: pytest, npm run lint, python syntax check).
+    """Menjalankan perintah inspeksi workspace ber-guard ketat tanpa shell (delegasi ke core run_shell).
 
     Args:
-        command: Baris perintah shell yang ingin dijalankan di lingkungan workspace.
+        command: Perintah read-only dalam allowlist binary workspace (tanpa operator shell).
     """
-    import subprocess
-    # Blacklist dangerous operations
-    dangerous = ["rm -rf", "mkfs", "dd if=", ":(){ :|:& };:"]
-    if any(d in command for d in dangerous):
-        return "Perintah ditolak oleh sandbox policy: Pola perintah berbahaya terdeteksi."
+    from servers.core.tools.shell import _run_shell_impl
 
-    try:
-        res = subprocess.run(
-            command,
-            shell=True,
-            cwd=str(_WORKSPACE_ROOT),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=45,
-            text=True
-        )
-        out = (res.stdout or "") + (f"\nSTDERR:\n{res.stderr}" if res.stderr else "")
-        return out.strip()[:10000] or "Perintah selesai tanpa output (exit code 0)."
-    except subprocess.TimeoutExpired:
-        return "Perintah dihentikan karena melebihi batas waktu (timeout 45 detik)."
-    except Exception as e:
-        return f"Eksekusi shell gagal: {e}"
+    res = _run_coro_sync(_run_shell_impl(command, user_context="orchestrator_qa"))
+    if not res.get("success"):
+        code = res.get("error_code", "COMMAND_REJECTED")
+        detail = res.get("error") or res.get("stderr") or "perintah ditolak"
+        return f"Perintah ditolak oleh guard ({code}): {scrub_sensitive_data(detail)}"
+    stdout = res.get("stdout") or ""
+    stderr = res.get("stderr") or ""
+    out = stdout + (f"\nSTDERR:\n{stderr}" if stderr else "")
+    return out.strip()[:10000] or "Perintah selesai tanpa output (exit code 0)."
 
 
 # =============================================================================
-# 5. TEST RUNNER TOOL (Wave 1: run_tests)
+# 5. TEST RUNNER TOOL (Modular core.dev_tasks.RunTestsTool — TASK-345 Fase 4 / G2)
 # =============================================================================
 @tool
 def run_tests(path: str, framework: str = "auto", pattern: str = "") -> str:
-    """Menjalankan test suite proyek (pytest/npm) via tool MCP Wave 1 `run_tests`.
+    """Menjalankan test suite proyek (pytest/npm_test) via tool modular ``servers.core.tools.dev_tasks``.
 
     Args:
-        path: Direktori/berkas target test relatif workspace (mis. 'servers' atau 'tests').
+        path: Direktori/berkas target test relatif workspace (mis. 'servers' atau 'shared/tests').
         framework: 'auto' | 'pytest' | 'npm' (default 'auto').
-        pattern: Pola/berkas test opsional (mis. nama test).
+        pattern: Ekspresi filter test opsional (-k untuk pytest).
     """
-    try:
-        from execution.tools.test_runner_tools import run_tests as _run_tests
-    except Exception as e:
-        return f"Tool run_tests tidak tersedia: {e}"
-    kwargs = {"path": path}
-    if framework:
-        kwargs["framework"] = framework
-    if pattern:
-        kwargs["pattern"] = pattern
-    return _run_tests(**kwargs)
+    from servers.core.tools.dev_tasks import RunTestsTool
+
+    target_dir = Path(path) if Path(path).is_absolute() else (_WORKSPACE_ROOT / path)
+    fw = (framework or "auto").strip().lower()
+    if fw == "auto":
+        runner = "npm_test" if (target_dir.is_dir() and (target_dir / "package.json").is_file()) else "pytest"
+    elif fw == "npm":
+        runner = "npm_test"
+    elif fw == "pytest":
+        runner = "pytest"
+    else:
+        runner = fw
+
+    payload = (
+        {"runner": runner, "cwd": path}
+        if runner == "npm_test"
+        else {"runner": runner, "targets": [path], "keyword": pattern or "", "cwd": str(_WORKSPACE_ROOT)}
+    )
+    res = _run_coro_sync(RunTestsTool().execute(payload))
+    if not res.success:
+        return f"Eksekusi run_tests ditolak ({res.error_code}): {scrub_sensitive_data(res.error or '')}"
+    data = res.data or {}
+    out = (data.get("stdout") or "") + (f"\nSTDERR:\n{data['stderr']}" if data.get("stderr") else "")
+    status = "PASSED" if data.get("passed_run") else f"FAILED (rc={data.get('returncode')})"
+    return f"[{status}]\n{out.strip()[:10000]}".strip()

@@ -2,12 +2,11 @@
 
 > **STATUS: ✅ AKTIF — suite MCP kanonik.**
 > Suite modular `servers/` berisi 11 domain; IDE memakai stdio dan HTTP persisten digunakan selektif sesuai konsumen.
-> Stack legacy `services/modular-mcp/` berstatus **DEPRECATED** (tidak aktif di Cline).
-> Retirement monolit `core/mcp-unified` / `:8000` masih **pending** sampai konsumen tersisa dimigrasikan dan diverifikasi.
+> Stack legacy `services/modular-mcp/` berstatus **DEPRECATED**, dan layanan monolit lama pada `:8000` telah dipensiunkan (TASK-314).
 > Sumber server/port: [`config/modular-servers.json`](../config/modular-servers.json).
 
-This directory contains the modular, independently-runnable MCP servers that replace the monolithic
-`core/mcp-unified` service. Each server owns a focused tool set and its own storage, and can be
+This directory contains the modular, independently-runnable MCP servers that replace the retired monolithic
+`:8000` service. Each server owns a focused tool set and its own storage, and can be
 started on its own port.
 
 ## Layout
