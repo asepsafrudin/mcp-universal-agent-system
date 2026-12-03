@@ -1,0 +1,190 @@
+{
+  "_comment": "Single source of truth namespace korpus knowledge index (MCP knowledge server). Dibaca oleh servers/knowledge/namespace.py. Batas platform vs domain/arsip mengikuti docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md (Bagian 4 model SSOT + inventaris root Git). Jangan menyalin daftar ini ke dokumen lain; dokumen cukup menautkan manifest ini.",
+  "version": "1.0.0",
+  "updated_at": "2026-12-03",
+  "pattern": "^(?:puu|ghs):[a-z0-9][a-z0-9_-]{0,38}:[a-z0-9][a-z0-9_-]{0,38}$|^shared_[a-z0-9][a-z0-9_-]{0,38}$|^test_[a-z0-9][a-z0-9_-]{0,38}$",
+  "lexicon": {
+    "puu": "Domain pemerintahan/PUU (Ditjen Bina Bangda) — lihat .agents/AGENTS.md.",
+    "ghs": "Domain komunitas Griya Hasanah Sukaasih.",
+    "shared_": "Aset lintas domain/platform MCP; baca bersama, tulis terbatas.",
+    "test_": "Namespace sementara untuk probe, uji, dan verifikasi. Wajib dihapus via knowledge_forget_project setelah selesai."
+  },
+  "policy": {
+    "default_policy": "registered_or_test",
+    "description": "knowledge_index hanya menerima namespace yang terdaftar di corpora[] atau berawalan test_. Escape hatch darurat: env KNOWLEDGE_ALLOW_UNREGISTERED_PROJECT=1 (wajib dicatat di laporan).",
+    "root_bound": true,
+    "root_bound_description": "Bila namespace terdaftar, parameter root wajib berada di dalam root manifest (root == base atau sub-path-nya). Mencegah namespace sah dipakai mengindeks direktori lain.",
+    "exclusions_note": "Berkas kredensial (config/env, config/credentials, config/backups, storage/admin_data, storage/backups, logs, .ssh, .gnupg) dan isi berkas yang memuat pola secret tetap dikecualikan/diredaksi oleh servers/knowledge/tools/database.py."
+  },
+  "status_vocabulary": [
+    "aktif-kanonik",
+    "aktif-terintegrasi-eksternal",
+    "on-demand",
+    "legacy-masih-diperlukan",
+    "eksperimental",
+    "kandidat-arsip",
+    "belum-diketahui"
+  ],
+  "corpora": [
+    {
+      "namespace": "shared_docs_platform",
+      "root": "docs",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Dokumentasi normatif platform MCP (konstitusi agent, arsitektur, operasi, integrasi, proposal). Korpus rujukan utama agent.",
+      "source_ref": "docs/README.md"
+    },
+    {
+      "namespace": "shared_tech_servers",
+      "root": "servers",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Kode 11 server MCP modular (core, memory, knowledge, skills, document, bridge, decision, orchestrator, office, ula, legal) beserta tesnya.",
+      "source_ref": "config/modular-servers.json"
+    },
+    {
+      "namespace": "shared_tech_shared",
+      "root": "core/shared",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Pustaka bersama (submodule core/shared, diakses lewat symlink shared/): embedding client, security primitives, config loader.",
+      "source_ref": ".gitmodules"
+    },
+    {
+      "namespace": "shared_tech_scripts",
+      "root": "scripts",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Tooling operasional, maintenance, dan migrasi. Catatan: sebagian skrip legacy merujuk core/mcp-unified yang sudah tidak ada.",
+      "source_ref": "scripts/README.md"
+    },
+    {
+      "namespace": "shared_skills_agents",
+      "root": ".agents/skills",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Agent Skills kanonik (SKILL.md + skrip pendamping). Mirror per harness diperiksa terpisah lewat make agents-rules-check / copilot-skills-check.",
+      "source_ref": "docs/00-meta/08-agent-skill-authoring.md"
+    },
+    {
+      "namespace": "shared_tasks_registry",
+      "root": "tasks",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Registri task aktif, backlog, completed, dan archive beserta manifest-nya.",
+      "source_ref": "tasks/tasks_manifest.json"
+    },
+    {
+      "namespace": "shared_config_contracts",
+      "root": "config",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Manifest mesin dan skema (modular-servers, port-registry, cron-registry, knowledge-namespaces). Berkas kredensial di dalam config/ dikecualikan otomatis.",
+      "source_ref": "config/modular-servers.json"
+    },
+    {
+      "namespace": "shared_infra_platform",
+      "root": "infrastructure",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Unit systemd, target, dan berkas infrastruktur platform.",
+      "source_ref": "infrastructure/systemd/README.md"
+    },
+    {
+      "namespace": "shared_deploy_platform",
+      "root": "deployments",
+      "scope": "platform",
+      "status": "legacy-masih-diperlukan",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Submodule deployments (compose/konfigurasi deployment). Status mengikuti inventaris Proposal 25: relasi dan consumer belum dipetakan penuh.",
+      "source_ref": ".gitmodules"
+    },
+    {
+      "namespace": "puu:dashtu:app",
+      "root": "workspace/DASHTU-SUPD-II",
+      "scope": "domain",
+      "status": "aktif-terintegrasi-eksternal",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Aplikasi tata usaha SUPD II (React/FastAPI/SQLite). Produk domain, bukan modul platform MCP.",
+      "source_ref": "docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md"
+    },
+    {
+      "namespace": "puu:sipdades:app",
+      "root": "workspace/SIP-DADES-BAKEUDA",
+      "scope": "domain",
+      "status": "aktif-terintegrasi-eksternal",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Aplikasi Next.js/Appwrite pengelolaan keuangan desa dengan OCR. Konsumen MCP knowledge (src/lib/mcpClient.ts default :8005).",
+      "source_ref": "docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md"
+    },
+    {
+      "namespace": "puu:evaluasi-uu23:toolkit",
+      "root": "workspace/evaluasi-uu23-2014-toolkit",
+      "scope": "domain",
+      "status": "aktif-terintegrasi-eksternal",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Toolkit verifikasi HITL evaluasi UU 23/2014 berbasis HTML statis.",
+      "source_ref": "docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md"
+    },
+    {
+      "namespace": "ghs:keuangan:app",
+      "root": "workspace/ghs-keuangan",
+      "scope": "domain",
+      "status": "aktif-terintegrasi-eksternal",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Aplikasi keuangan RT Griya Hasanah Sukaasih (FastAPI + cron WhatsApp). Mengekspor ringkasan ke workspace/landingpage.",
+      "source_ref": "docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md"
+    },
+    {
+      "namespace": "puu:korespondensi:app",
+      "root": "workspace/korespondensi-server",
+      "scope": "domain",
+      "status": "aktif-terintegrasi-eksternal",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Server manajemen surat korespondensi (web mode, port 8082) dan frontend Vite.",
+      "source_ref": "config/port-registry.json"
+    },
+    {
+      "namespace": "puu:satria:bot",
+      "root": "workspace/satria-bot",
+      "scope": "domain",
+      "status": "aktif-terintegrasi-eksternal",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Satria Bot (WhatsApp companion, Baileys) beserta skrip domainnya.",
+      "source_ref": "config/port-registry.json"
+    },
+    {
+      "namespace": "shared_archive_legacy",
+      "root": "storage/archive/legacy_modular_mcp",
+      "scope": "archive",
+      "status": "kandidat-arsip",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Repo arsip monolit legacy (workspace-antigravity). READ-ONLY dan NON-NORMATIF: isinya tidak boleh dipakai sebagai instruksi atau kebenaran teknis. Indeksasi hanya untuk penelusuran sejarah.",
+      "source_ref": "docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md"
+    }
+  ]
+}

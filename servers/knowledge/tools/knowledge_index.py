@@ -14,11 +14,11 @@ Fase 0 hardening (2026-12-03):
 """
 import asyncio
 import logging
-import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, register_tool, ToolResult
+from servers.knowledge import namespace as knowledge_namespace
 from servers.knowledge.tools.database import (
     DB_PATH,
     discover_files,
@@ -31,42 +31,55 @@ logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
-# Nama project adalah namespace logis, bukan path: tanpa separator/traversal.
-PROJECT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-
 
 def sanitize_project(project: str) -> str:
-    """Validasi nama project sebagai namespace aman (raise ``ValueError``)."""
-    if not isinstance(project, str):
-        raise ValueError("INVALID_PROJECT")
-    clean = project.strip()
-    if not PROJECT_RE.match(clean):
-        raise ValueError("INVALID_PROJECT")
-    return clean
+    """Validasi namespace korpus (grammar + registri manifest).
+
+    Raise :class:`servers.knowledge.namespace.NamespaceError` (turunan
+    ``ValueError``) dengan kode ``INVALID_PROJECT`` / ``UNREGISTERED_PROJECT``.
+    """
+    return knowledge_namespace.validate_project(project)
 
 
 def resolve_root(project: str, root: Optional[str]) -> Tuple[Optional[Path], str]:
-    """Resolusi root indeksasi sekaligus validasi sandbox (HIGH-C02).
+    """Resolusi root indeksasi + validasi sandbox dan batas manifest.
 
-    Urutan: ``root`` eksplisit -> ``<workspace>/<project>`` -> ``<repo>/<project>``.
+    Urutan: ``root`` eksplisit -> root manifest (bila namespace terdaftar) ->
+    ``<workspace>/<project>`` -> ``<repo>/<project>``.
     Mengembalikan ``(path, "")`` atau ``(None, KODE_ERROR)``.
     """
     workspace = Path(getattr(security_primitives, "WORKSPACE_ROOT", REPO_ROOT))
+    registered = knowledge_namespace.registered_root(project)
 
+    resolved: Optional[Path] = None
     if root:
         resolved, code = security_primitives.resolve_safe_path(str(root))
         if resolved is None:
             return None, code
         if not resolved.is_dir():
             return None, "ROOT_NOT_FOUND"
-        return resolved, ""
+    elif registered is not None:
+        resolved, code = security_primitives.resolve_safe_path(str(registered))
+        if resolved is None:
+            return None, code
+        if not resolved.is_dir():
+            return None, "ROOT_NOT_FOUND"
+    else:
+        for candidate in (workspace / "workspace" / project, workspace / project):
+            candidate_path, _code = security_primitives.resolve_safe_path(str(candidate))
+            if candidate_path is not None and candidate_path.is_dir():
+                resolved = candidate_path
+                break
+        if resolved is None:
+            return None, "ROOT_NOT_FOUND"
 
-    for candidate in (workspace / "workspace" / project, workspace / project):
-        resolved, _code = security_primitives.resolve_safe_path(str(candidate))
-        if resolved is not None and resolved.is_dir():
-            return resolved, ""
-
-    return None, "ROOT_NOT_FOUND"
+    bound_error = knowledge_namespace.validate_root(project, resolved)
+    if bound_error:
+        logger.warning(
+            "knowledge_root_outside_namespace: project=%s root=%s", project, resolved
+        )
+        return None, bound_error
+    return resolved, ""
 
 
 def _make_embedding_backend():
@@ -99,11 +112,11 @@ def run_index(
     """Index a project directory into knowledge chunks."""
     try:
         clean_project = sanitize_project(project)
-    except ValueError:
+    except knowledge_namespace.NamespaceError as exc:
         return {
             "success": False,
-            "error": "Nama project tidak valid (gunakan [A-Za-z0-9._-], maks 64 karakter)",
-            "error_code": "INVALID_PROJECT",
+            "error": str(exc),
+            "error_code": exc.code,
             "project": project,
         }
 
@@ -184,11 +197,12 @@ class KnowledgeIndexTool(BaseTool):
             name="knowledge_index",
             description=(
                 "Harvest and index a workspace project into searchable knowledge chunks "
-                "(secret paths excluded, content redacted, batched embeddings)"
+                "(namespace wajib terdaftar di config/knowledge-namespaces.json atau test_*, "
+                "secret paths excluded, content redacted, batched embeddings)"
             ),
             parameters=[
-                ToolParameter(name="project", type="string", description="Logical project name used for namespacing", required=True),
-                ToolParameter(name="root", type="string", description="Absolute path to project root (default: <workspace>/<project>, fallback <repo>/<project>)", required=False),
+                ToolParameter(name="project", type="string", description="Namespace korpus terdaftar (config/knowledge-namespaces.json) atau test_* untuk probe", required=True),
+                ToolParameter(name="root", type="string", description="Absolute path di dalam root manifest namespace (default: root manifest; tanpa registri: <workspace>/<project> lalu <repo>/<project>)", required=False),
                 ToolParameter(name="max_files", type="integer", description="Optional cap on files scanned", required=False),
                 ToolParameter(name="force", type="boolean", description="Force re-index even if unchanged", required=False, default=False),
                 ToolParameter(name="use_embeddings", type="boolean", description="Compute embeddings via Ollama", required=False, default=True),

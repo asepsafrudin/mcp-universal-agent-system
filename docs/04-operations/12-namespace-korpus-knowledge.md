@@ -1,0 +1,87 @@
+# 12 — Namespace Korpus Knowledge Index
+
+> **Status:** AKTIF (normatif) · **Dibuat:** 3 Desember 2026 · **Tier:** 3 (operasional) merujuk Tier 1 manifest
+> **Manifest (SSOT):** [`config/knowledge-namespaces.json`](../../config/knowledge-namespaces.json)
+> **Kode penegak:** [`servers/knowledge/namespace.py`](../../servers/knowledge/namespace.py)
+> **Batas platform/domain/arsip:** [Proposal 25](../09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md)
+
+---
+
+## 1. Prinsip
+
+1. **Manifest adalah kebenaran mesin.** Daftar korpus, root, status, dan owner hidup di
+   `config/knowledge-namespaces.json`. Dokumen ini **tidak** menyalin daftar tersebut —
+   hanya menjelaskan cara memakainya.
+2. **Satu namespace = satu korpus.** Namespace dipakai sebagai isolasi pencarian
+   (`knowledge_search(project=...)`) sehingga hasil antar-domain tidak tercampur.
+3. **Batas kepemilikan ditegakkan kode.** Namespace terdaftar hanya boleh mengindeks
+   root miliknya; parameter `root` di luar batas ditolak `ROOT_OUTSIDE_NAMESPACE`.
+4. **Tidak ada namespace gelap.** Namespace wajib kanonik dan terdaftar; hanya `test_*`
+   yang bebas untuk probe, dan wajib dibersihkan setelah selesai.
+
+## 2. Grammar namespace
+
+| Bentuk | Contoh | Pemakaian |
+|---|---|---|
+| `puu:{domain}:{agent}` | `puu:dashtu:app`, `puu:korespondensi:app` | Domain pemerintahan/PUU dan aplikasi turunannya |
+| `ghs:{domain}:{agent}` | `ghs:keuangan:app` | Domain komunitas Griya Hasanah Sukaasih |
+| `shared_{scope}` | `shared_docs_platform`, `shared_tech_servers` | Aset lintas domain/platform MCP |
+| `test_{scope}` | `test_probe_fase1` | **Hanya** probe/uji; hapus dengan `knowledge_forget_project` |
+
+Segmen: `[a-z0-9][a-z0-9_-]{0,38}`. Huruf besar, spasi, `/`, dan `..` ditolak
+(`INVALID_PROJECT`). `default`, `public`, dan `knowledge` dilarang (selaras Invariant #7).
+
+> Grammar ini identik dengan namespace MemForge di
+> [`servers/memory/namespace.py`](../../servers/memory/namespace.py) agar agent hanya
+> menghafal **satu** konvensi penamaan untuk memori dan korpus.
+
+## 3. Klasifikasi korpus vs Proposal 25
+
+Setiap entri manifest wajib memuat `scope` (`platform` | `domain` | `archive`) dan
+`status` dari kosakata Proposal 25 §Fase 2 (`aktif-kanonik`,
+`aktif-terintegrasi-eksternal`, `on-demand`, `legacy-masih-diperlukan`,
+`eksperimental`, `kandidat-arsip`, `belum-diketahui`).
+
+Konsekuensi operasional:
+
+- `scope: platform` → kandidat indeksasi rutin; perubahan kode/config harus diikuti reindex.
+- `scope: domain` → produk `workspace/`; diindeks **on-demand** per proyek, tidak otomatis.
+- `scope: archive` → **READ-ONLY dan NON-NORMATIF**. Hasil pencarian historis tidak
+  boleh dipakai sebagai instruksi atau kebenaran teknis (Tier 5).
+
+## 4. Alur menambah korpus baru
+
+1. Pastikan direktori target berada di dalam workspace (`/home/aseps/MCP`) dan bukan
+   direktori terlarang (lihat pengecualian HIGH-C02 di
+   [`docs/03-development/06-mcp-hardening-guidance.md`](../03-development/06-mcp-hardening-guidance.md)).
+2. Tambahkan satu entri pada `corpora[]` di manifest: `namespace`, `root` (relatif repo),
+   `scope`, `status`, `owner`, `refresh`, `description`, `source_ref`.
+3. Jalankan `python3 -m pytest servers/tests/test_knowledge_namespace.py -q`
+   (memvalidasi grammar, field wajib, status sah, dan keberadaan root di disk).
+4. Indeksasi: `knowledge_index(project="<namespace>")` **tanpa** `root` — root diambil
+   dari manifest sehingga tidak ada duplikasi pengetahuan path di sisi agent.
+5. Verifikasi gate: `files_errors == 0` **dan** `verification.complete == true`
+   (`embedded_chunks == chunk_count`). Bila tidak, jangan lanjut ke korpus berikutnya.
+
+## 5. Menghapus / memindahkan korpus
+
+- Perubahan `root` di manifest **tidak** memindahkan data lama: jalankan
+  `knowledge_reindex` setelah manifest diubah.
+- Untuk menghentikan korpus: hapus entri manifest, lalu
+  `knowledge_forget_project(project="<namespace>")` agar chunk lama tidak tertinggal.
+- Jangan pernah menurunkan `status` menjadi "boleh dihapus" hanya karena korpus tidak
+  diindeks; ikuti prinsip "arsipkan, jangan hapus" Proposal 25.
+
+## 6. Escape hatch (darurat saja)
+
+`KNOWLEDGE_ALLOW_UNREGISTERED_PROJECT=1` mengizinkan namespace kanonik yang **belum**
+terdaftar. Pemakaian wajib dicatat pada laporan/task dengan alasan, dan manifest harus
+diperbarui pada perubahan berikutnya. Namespace non-kanonik tetap ditolak.
+
+## 7. Verifikasi
+
+| Pemeriksaan | Perintah |
+|---|---|
+| Kontrak namespace | `python3 -m pytest servers/tests/test_knowledge_namespace.py -q` |
+| Hardening index (secret, sandbox, embedding) | `python3 -m pytest servers/tests/test_knowledge_index_hardening.py -q` |
+| Gate penuh | `make gate` |

@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-03T13:48:45+07:00",
+  "last_updated": "2026-12-03T13:59:44+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -228,6 +228,12 @@
       "id": "TASK-341",
       "title": "TASK-341: Laporan SIKERJA Harian 1 Desember 2026 (Jalur A — Dataset Lokal)",
       "file": "tasks/01_active/TASK-341-laporan-sikerja-harian-desember-2026.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-344",
+      "title": "TASK-344: Fase 1 Knowledge Index — Kontrak Namespace Korpus",
+      "file": "tasks/01_active/TASK-344-namespace-korpus-knowledge-fase-1.md",
       "progress": ""
     }
   ],

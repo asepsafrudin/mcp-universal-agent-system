@@ -7,6 +7,7 @@ Cakupan:
 - Retrieval jujur: `mode_effective` + `degraded_reason` saat embedding kosong.
 """
 import sqlite3
+from pathlib import Path
 
 import pytest
 
@@ -90,8 +91,22 @@ def test_sanitize_project_menolak_nama_tidak_aman(project):
 
 
 def test_sanitize_project_menerima_nama_canonical():
-    assert knowledge_index.sanitize_project(" puu.uu23.agent ") == "puu.uu23.agent"
-    assert knowledge_index.sanitize_project("shared_tech") == "shared_tech"
+    # Terdaftar di config/knowledge-namespaces.json
+    assert knowledge_index.sanitize_project(" shared_docs_platform ") == "shared_docs_platform"
+    # Namespace uji selalu diizinkan
+    assert knowledge_index.sanitize_project("test_probe") == "test_probe"
+
+
+def test_sanitize_project_menolak_namespace_tak_terdaftar():
+    from servers.knowledge.namespace import NamespaceError
+
+    with pytest.raises(NamespaceError) as exc:
+        knowledge_index.sanitize_project("shared_tidak_ada")
+    assert exc.value.code == "UNREGISTERED_PROJECT"
+
+    with pytest.raises(NamespaceError) as exc:
+        knowledge_index.sanitize_project("proyek-biasa")
+    assert exc.value.code == "INVALID_PROJECT"
 
 
 def test_resolve_root_menolak_path_di_luar_workspace():
@@ -106,17 +121,31 @@ def test_resolve_root_menolak_path_di_luar_workspace():
 
 def test_resolve_root_default_memakai_workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(security_primitives, "WORKSPACE_ROOT", tmp_path)
-    target = tmp_path / "workspace" / "proyek-demo"
+    target = tmp_path / "workspace" / "test_proyek_demo"
     target.mkdir(parents=True)
 
-    resolved, code = knowledge_index.resolve_root("proyek-demo", None)
+    resolved, code = knowledge_index.resolve_root("test_proyek_demo", None)
 
     assert code == ""
     assert resolved == target.resolve()
 
 
+def test_resolve_root_default_memakai_root_manifest():
+    resolved, code = knowledge_index.resolve_root("shared_docs_platform", None)
+
+    assert code == ""
+    assert resolved == Path("/home/aseps/MCP/docs").resolve()
+
+
+def test_resolve_root_menolak_di_luar_batas_namespace():
+    resolved, code = knowledge_index.resolve_root("shared_docs_platform", "/home/aseps/MCP/servers")
+
+    assert resolved is None
+    assert code == "ROOT_OUTSIDE_NAMESPACE"
+
+
 def test_run_index_menolak_root_sistem(knowledge_db):
-    result = knowledge_index.run_index("proyek", root="/etc")
+    result = knowledge_index.run_index("test_proyek", root="/etc")
 
     assert result["success"] is False
     assert result["error_code"] == "SYSTEM_PATH"
@@ -185,7 +214,7 @@ def test_run_index_melaporkan_verifikasi_lengkap(knowledge_db, tmp_path, monkeyp
         lambda: (lambda texts: [[0.2, 0.4] for _ in texts]),
     )
 
-    result = knowledge_index.run_index("verifikasi", root=str(tmp_path))
+    result = knowledge_index.run_index("test_verifikasi", root=str(tmp_path))
 
     assert result["success"] is True
     assert result["files_indexed"] == 1

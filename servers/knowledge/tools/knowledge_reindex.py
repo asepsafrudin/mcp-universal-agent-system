@@ -7,6 +7,7 @@ import logging
 from typing import Dict, Any
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, register_tool, ToolResult
+from servers.knowledge import namespace as knowledge_namespace
 from servers.knowledge.tools.database import forget_project
 from servers.knowledge.tools.knowledge_index import (
     resolve_root,
@@ -42,11 +43,8 @@ class KnowledgeReindexTool(BaseTool):
 
         try:
             clean_project = sanitize_project(project)
-        except ValueError:
-            return ToolResult.failure(
-                "Nama project tidak valid (gunakan [A-Za-z0-9._-], maks 64 karakter)",
-                "INVALID_PROJECT",
-            )
+        except knowledge_namespace.NamespaceError as exc:
+            return ToolResult.failure(str(exc), exc.code)
 
         # Validasi root SEBELUM menghapus index lama (fail-closed).
         resolved_root, root_error = resolve_root(clean_project, payload.get("root"))

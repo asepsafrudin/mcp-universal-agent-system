@@ -27,6 +27,7 @@ flowchart TD
 2. **Tier 2 (Manifest Otoritatif Mesin)**:
    - [docs/generated/mcp-stack.md](file:///home/aseps/MCP/docs/generated/mcp-stack.md): Inventaris resmi daftar server, transport (stdio/SSE), port, dan perkakas MCP aktif.
    - `config/modular-servers.json` & `config/port-registry.json`: Konfigurasi deterministik sistem.
+   - `config/knowledge-namespaces.json`: Namespace korpus knowledge index (SSOT; doktrin di [docs/04-operations/12-namespace-korpus-knowledge.md](file:///home/aseps/MCP/docs/04-operations/12-namespace-korpus-knowledge.md)).
 3. **Tier 3 (Arsitektur & SOP Operasional Aktif)**:
    - [docs/02-architecture/](file:///home/aseps/MCP/docs/02-architecture/): Desain sistem modular v4.4, memory isolation, dan data flow.
    - [docs/04-operations/](file:///home/aseps/MCP/docs/04-operations/) & [scripts/README.md](file:///home/aseps/MCP/scripts/README.md): SOP pemeliharaan, health check, dan tata kelola skrip.
