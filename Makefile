@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit typecheck coverage test-legacy requirements-check
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -78,6 +78,20 @@ setup:
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements-ci.txt
 	$(PIP) install fastapi uvicorn httpx scikit-learn numpy joblib sqlite-vec pypdf
+
+# Lingkup uji untuk CI (R1 TASK-347): hanya suite yang tidak bergantung data lokal
+# (`storage/` gitignored), biner OCR, submodule privat, atau state working-tree.
+# Uji data/host-spesifik tetap dijalankan lokal lewat `make test`.
+CI_TEST_PATHS = shared/tests servers/tests/test_dev_tools.py servers/tests/test_dev_tools_contract.py \
+	servers/tests/test_capability_guard.py servers/tests/test_legacy_quarantine.py \
+	servers/tests/test_agent_framework_registry.py servers/tests/test_workspace_root_binding.py \
+	tests/test_requirements_ci_coverage.py tests/test_docs_manifest_drift.py tests/test_scan_secrets.py \
+	tests/test_switch_skill_profile.py tests/test_rule_frontmatter.py
+
+# Uji yang aman dijalankan runner tanpa data lokal / biner sistem / submodule privat.
+test-ci:
+	@echo "Running CI-scoped tests (data-independent)..."
+	$(PYTHON) -m pytest $(CI_TEST_PATHS) -q
 
 # Run unit tests (shared infra + all modular server suites + tests/ root)
 test:

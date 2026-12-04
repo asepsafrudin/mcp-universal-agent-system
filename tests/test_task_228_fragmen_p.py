@@ -8,6 +8,11 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft7Validator, ValidationError
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[1] / "storage").is_dir(),
+    reason="butuh artefak storage/ (gitignored; tidak tersedia di runner CI)",
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 RECLASS = ROOT / "scripts/reclassify_fragmen_p_sulsel.py"
 LINTER = ROOT / "scripts/lint_sarmak_atomik.py"

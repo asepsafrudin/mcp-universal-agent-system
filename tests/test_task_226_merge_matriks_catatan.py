@@ -8,6 +8,11 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft7Validator, ValidationError
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[1] / "storage").is_dir(),
+    reason="butuh artefak storage/ (gitignored; tidak tersedia di runner CI)",
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 MERGE = ROOT / "scripts/merge_matriks_catatan.py"
 ATOMIZER = ROOT / "scripts/atomize_saran_daerah_squad1.py"

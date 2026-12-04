@@ -4,6 +4,13 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[1] / "storage").is_dir(),
+    reason="butuh artefak storage/ (gitignored; tidak tersedia di runner CI)",
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 REPAIR = ROOT / "scripts/repair_pengelolaan_hutan_stitching.py"
 MASTER = ROOT / "storage/processed/saran_masukan_atomik/json/sarmak_master_atomik.json"

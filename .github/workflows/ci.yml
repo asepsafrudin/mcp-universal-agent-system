@@ -66,5 +66,5 @@ jobs:
         run: make lint PYTHON=python
 
       - name: Unit tests
-        run: make test PYTHON=python
+        run: make test-ci PYTHON=python
 

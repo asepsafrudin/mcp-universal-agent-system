@@ -1,7 +1,14 @@
 import sys
 import importlib.util
 from pathlib import Path
+
+import pytest
 import os
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[1] / "storage").is_dir(),
+    reason="butuh artefak storage/ (gitignored; tidak tersedia di runner CI)",
+)
 
 # Systemd PYTHONPATH simulation
 os.environ["PYTHONPATH"] = ".:/home/aseps/MCP/services/serena/src:/home/aseps/MCP:/home/aseps/MCP/workspace/korespondensi-server:/home/aseps/MCP/core/mcp-unified"
