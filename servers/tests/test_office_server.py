@@ -475,7 +475,16 @@ def test_office_stdio_runner():
         proc.stdin.write(json.dumps(init_req) + "\n")
         proc.stdin.flush()
         init_raw = proc.stdout.readline()
-        assert init_raw, "Tidak ada balasan initialize dari stdio runner"
+        if not init_raw:
+            # TASK-349 Fase F: sertakan stderr/returncode agar kegagalan startup terlihat.
+            try:
+                sisa_err = proc.stderr.read() if proc.stderr else ""
+            except Exception:  # pragma: no cover - defensif
+                sisa_err = "<stderr tidak terbaca>"
+            raise AssertionError(
+                "Tidak ada balasan initialize dari stdio runner "
+                f"(returncode={proc.poll()}, stderr={sisa_err[-800:]!r})"
+            )
         init_resp = json.loads(init_raw)
         assert init_resp.get("result", {}).get("serverInfo", {}).get("name") == "mcp-office-server"
 

@@ -17,6 +17,24 @@ from pathlib import Path
 
 import pytest
 
+# TASK-349 Fase F: `mod.main()` men-dump Postgres nyata; tanpa server lokal,
+# langkah prune tak pernah tercapai (returncode 1 / KeyError prune).
+def _postgres_tersedia() -> bool:
+    import socket
+
+    for port in (5432, 5433):
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=1):
+                return True
+        except OSError:
+            continue
+    return False
+
+_butuh_postgres = pytest.mark.skipif(
+    not _postgres_tersedia(),
+    reason="butuh Postgres lokal untuk dump nyata — TASK-349 Fase F",
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "scripts" / "maintenance" / "backup_mcp_knowledge.py"
 
@@ -322,6 +340,7 @@ def _siapkan_uji_main(monkeypatch, tmp_path, catatan):
     return mod
 
 
+@_butuh_postgres
 def test_prune_otomatis_setelah_upload_berhasil(monkeypatch, tmp_path):
     catatan = {}
     mod = _siapkan_uji_main(monkeypatch, tmp_path, catatan)
@@ -332,6 +351,7 @@ def test_prune_otomatis_setelah_upload_berhasil(monkeypatch, tmp_path):
     assert catatan["prune"] == [(60, False), (60, False)]
 
 
+@_butuh_postgres
 def test_no_prune_remote_mematikan_prune(monkeypatch, tmp_path):
     catatan = {}
     mod = _siapkan_uji_main(monkeypatch, tmp_path, catatan)
@@ -342,6 +362,7 @@ def test_no_prune_remote_mematikan_prune(monkeypatch, tmp_path):
     assert "prune" not in catatan
 
 
+@_butuh_postgres
 def test_prune_preview_tidak_menghapus(monkeypatch, tmp_path):
     catatan = {}
     mod = _siapkan_uji_main(monkeypatch, tmp_path, catatan)

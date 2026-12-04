@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 import pytest
+
 from fastapi.testclient import TestClient
 import fitz
 
@@ -16,6 +17,14 @@ from servers.ula import main as ula_main
 from servers.ula.main import app
 from servers.ula.tools.path_guard import is_safe_path
 from servers.ula.tools.pdf_extractor import parse_letter_metadata_from_text
+
+
+# TASK-349 Fase F: DB ULA adalah artefak data (tidak di-commit).
+_ULA_DB = Path(__file__).resolve().parents[2] / "storage" / "ula_discovery" / "ula_discovery.db"
+_butuh_ula_db = pytest.mark.skipif(
+    not _ULA_DB.is_file(),
+    reason="butuh storage/ula_discovery/ula_discovery.db (tidak di-commit) — TASK-349 Fase F",
+)
 
 # Root repo diturunkan dari lokasi berkas agar tes portabel
 # (CI memakai /home/runner/work/...). TASK-347 Fase E.
@@ -262,6 +271,7 @@ def test_ula_generate_daily_rekap_real_db():
         assert data["ringkasan_angka"]["total_masuk_hari_ini"] >= 1
 
 
+@_butuh_ula_db
 def test_ula_discovery_get_status():
     """Pemeriksaan status discovery dari database ula_discovery.db."""
     with TestClient(app) as client:
@@ -359,6 +369,7 @@ def test_api_monitoring_and_discovery_endpoints():
         assert "sessions" in disc_data
 
 
+@_butuh_ula_db
 def test_user_whitelist_access_control():
     """Memastikan hanya akun Haidir dan Admin yang diizinkan mengakses SSE/Tools ULA."""
     import asyncio
@@ -410,6 +421,7 @@ def test_user_whitelist_access_control():
             _SSE_SESSIONS.pop(test_session_id, None)
 
 
+@_butuh_ula_db
 def test_mcp_sse_ping_instructions_and_bearer_token(monkeypatch):
     """Memastikan metode ping, instructions saat initialize, dan Bearer token bekerja."""
     import asyncio
