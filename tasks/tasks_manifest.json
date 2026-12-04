@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T13:52:16+07:00",
+  "last_updated": "2026-12-04T13:56:37+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -476,7 +476,7 @@
       "id": "TASK-347",
       "title": "TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)",
       "file": "tasks/04_backlog/TASK-347-kesiapan-dependensi-ci-dan-run-pertama.md",
-      "progress": "Fase A+B SELESAI: requirements-ci 43 paket + 4 pin reproducibility (mcp<2, PyMuPDF<2, MAF exact, ruff<0.16); tes drift masuk gate. Venv bersih: 890 passed. Sisa: Fase D-E"
+      "progress": "Fase A, B, D SELESAI: manifest 43 paket + drift gate + ci.yml 5 langkah + ruff.toml. Venv bersih 890 passed. Fase E BLOCKED (gh belum login; runbook di §3c)"
     }
   ],
   "completed_tasks": [

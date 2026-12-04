@@ -1,7 +1,7 @@
 # TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)
 
 **Dibuat:** 2026-12-03
-**Status:** BACKLOG — **Fase A & B SELESAI** (manifest 43 paket + tes drift, terverifikasi di 2 venv bersih); Fase C opsional, Fase D–E menunggu go-ahead
+**Status:** BACKLOG — **Fase A, B, D SELESAI** (manifest 43 paket + tes drift + `ci.yml` dirapikan + `ruff.toml`); **Fase E BLOCKED** (gh belum login, butuh push/picu oleh pemilik)
 **Priority:** HIGH (prasyarat agar `.github/workflows/ci.yml` boleh dieksekusi pertama kali)
 **Assignee:** TBD
 **Terkait:** TASK-153 (gate validasi workflow — **setelah** task ini), TASK-345 (Fase 5b `typecheck`/`coverage`), TASK-148 (perluasan typecheck)
@@ -119,6 +119,54 @@ make lint                                             → All checks passed!
 tetapi memakai `sys.path` lintas proyek: `satria-billing`, `.agents/skills/*/scripts`) — kebutuhan paketnya
 diverifikasi empiris lewat `make test` dan dicatat di sini.
 
+## 3c. Fase D (SELESAI) & Fase E (BLOCKED — butuh pemilik)
+
+### Fase D — `ci.yml` dirapikan ✅
+
+- Langkah duplikat `python -m pytest servers/tests/ -q` **dihapus** (`make test` sudah menjalankan
+  `pytest shared/tests servers`). Job kini **5 langkah**: Checkout → Setup Python → Install deps →
+  Lint (ruff) → Unit tests.
+- `timeout-minutes: 30` ditambahkan (cegah job menggantung bila proses stdio tidak menutup).
+- Komentar kepala diperbarui: menyebut TASK-347 Fase D dan `make requirements-check`.
+- **Validasi lokal** (`yaml.safe_load` + struktur + anti-duplikat) → `YAML VALID: tidak ada langkah duplikat`.
+
+### Config lint eksplisit ✅ (tambahan, menutup celah pin)
+
+`ruff.toml` baru: `select = ["E4","E7","E9","F"]`, `line-length = 100`.
+
+| Ruff | Sebelum `ruff.toml` | Sesudah |
+|---|---|---|
+| 0.15.6 (venv kerja) | All checks passed | All checks passed |
+| 0.17.6 (scratch venv) | **2.207 temuan** | **All checks passed** |
+
+Konsekuensi: pin `ruff>=0.15,<0.16` **dilonggarkan** menjadi `ruff>=0.15` — semantik lint
+kini dijamin konfigurasi repo, bukan kebetulan versi.
+
+### Fase E — run pertama CI ⛔ BLOCKED
+
+**Blocker terverifikasi:** `gh auth status` → *"You are not logged into any GitHub hosts"*.
+`workflow_dispatch` menuntut autentikasi GitHub + workflow tersedia di ref remote.
+
+**Konteks:** `.github/workflows/ci.yml` **sudah ada di `origin/main`** (`67925edb`), tetapi branch lokal
+**ahead ±300 commit**. Artinya run pertama baru menguji kode terkini **setelah** ada push — dan push
+adalah keputusan pemilik (bukan operasi yang boleh dilakukan agen tanpa izin eksplisit).
+
+**Prasyarat yang sudah dinegosiasikan (jadi run pertama tidak lagi "tembak gelap"):**
+
+| Prasyarat | Status |
+|---|---|
+| Dependensi CI lengkap & reproducible | ✅ venv4: `make test` 890 passed, `lint`/`typecheck`/`contract` hijau |
+| Drift dependensi dijaga | ✅ `make requirements-check` masuk `gate` |
+| YAML valid, tanpa langkah duplikat | ✅ divalidasi lokal |
+| Pin kompatibilitas API | ✅ `mcp<2`, `PyMuPDF<2`, MAF exact |
+
+**Runbook pemilik (4 langkah):**
+1. `gh auth login` (atau buka Actions → CI → *Run workflow* di web).
+2. Push branch validasi — **bukan** `main` — mis. `git push -u origin ci/task-347-validation`.
+3. Picu `workflow_dispatch` pada branch itu; simpan URL run.
+4. Tempel URL + ringkasan log di Log Perubahan task ini, lalu buka TASK-153 (actionlint + `make ci-lint`).
+   Jangan jadikan CI *required check* sebelum **2 run hijau berturut-turut**.
+
 ## 4. Acceptance Criteria
 
 - [ ] (Wajib) `pip install -r requirements-ci.txt` pada venv **bersih** lalu `pytest shared/tests servers --collect-only` → **0 error**.
@@ -135,8 +183,8 @@ diverifikasi empiris lewat `make test` dan dicatat di sini.
 - [x] 347-B: Lengkapi `requirements-ci.txt` + verifikasi venv bersih (Fase A)
 - [x] 347-C: Tulis `tests/test_requirements_ci_coverage.py` + bukti RED/GREEN (Fase B)
 - [ ] 347-D: `scripts/ops/verify_ci_requirements.sh` (opsional — **dilewati**: verifikasi memakai venv bersih nyata, bukan skrip tambahan)
-- [ ] 347-E: Rapikan `ci.yml` (hapus langkah duplikat) (Fase D)
-- [ ] 347-F: `workflow_dispatch` pertama + bukti + handoff ke TASK-153 (Fase E)
+- [x] 347-E: Rapikan `ci.yml` (hapus langkah duplikat) (Fase D) — 5 langkah, `timeout-minutes: 30`, YAML tervalidasi
+- [ ] 347-F: `workflow_dispatch` pertama + bukti + handoff ke TASK-153 (Fase E) — **BLOCKED**: `gh` belum login; runbook §3c
 
 ## 6. Dependensi
 
@@ -161,5 +209,6 @@ diverifikasi empiris lewat `make test` dan dicatat di sini.
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-03 | BACKLOG | Cline | Rancangan dibuat setelah verifikasi: `requirements-ci.txt` tak dapat menjalankan suite (`import mcp` gagal), ±20 paket hilang, langkah CI duplikat |
-| 2026-12-03 | FASE A+B SELESAI | Cline | Manifest 24 → **43 paket**; 4 pin wajib ditemukan lewat venv bersih (`mcp<2`, `PyMuPDF<2`, MAF exact, `ruff<0.16`). Tes drift 5 butir + `make requirements-check` masuk `gate`. Bukti venv4 (instalasi bersih): collect `1160/0 error`, `make test` **890 passed**, `typecheck` OK, `contract-check` 22 passed, `lint` OK. RED/GREEN drift terbukti. Sisa: Fase D (rapikan `ci.yml`) & Fase E (run pertama) — detail §3b |
+| 2026-12-03 | FASE A+B SELESAI | Cline | Manifest 24 → **43 paket**; 4 pin wajib ditemukan lewat venv bersih (`mcp<2`, `PyMuPDF<2`, MAF exact, `ruff<0.16`). Tes drift 5 butir + `make requirements-check` masuk `gate`. Bukti venv4 (instalasi bersih): collect `1160/0 error`, `make test` **890 passed**, `typecheck` OK, `contract-check` 22 passed, `lint` OK. RED/GREEN drift terbukti — detail §3b |
+| 2026-12-03 | FASE D SELESAI · E BLOCKED | Cline | `ci.yml`: langkah duplikat dihapus (5 langkah), `timeout-minutes: 30`, YAML divalidasi lokal (0 duplikat). Tambahan: `ruff.toml` eksplisit (`select = E4,E7,E9,F`) membuat ruff 0.17.6 juga hijau (sebelumnya 2.207 temuan) → pin `ruff<0.16` dilonggarkan. Fase E terblokir: `gh auth status` belum login; runbook 4 langkah di §3c |
 
