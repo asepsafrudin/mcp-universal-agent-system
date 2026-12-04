@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T17:46:05+07:00",
+  "last_updated": "2026-12-04T17:49:56+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -477,6 +477,12 @@
       "title": "TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)",
       "file": "tasks/04_backlog/TASK-347-kesiapan-dependensi-ci-dan-run-pertama.md",
       "progress": "Fase A,B,D,E SELESAI: CI hijau run 47317850818 (85 dtk, branch ci/task-347-validation); Fase C dilewati; sisa utang working-tree & biner OCR dicatat"
+    },
+    {
+      "id": "TASK-348",
+      "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
+      "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
+      "progress": ""
     }
   ],
   "completed_tasks": [
