@@ -16,6 +16,11 @@ pyyaml>=6.0
 requests>=2.31
 ruff>=0.6
 black>=24.0
+# Dipakai `make typecheck` (bagian dari `make gate`); versi disamakan dengan yang
+# terbukti hijau di mesin pengembangan (mypy 1.19.1) dan dibatasi <2.
+mypy>=1.19,<2
+# Dipakai `make coverage` (target gate TASK-345 Fase 5b).
+pytest-cov>=7
 
 # decision server (ML routing model)
 scikit-learn>=1.5
