@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **Fase D, A, C SELESAI**; Fase B (rekonsiliasi) & E (full-suite) menunggu
+**Status:** BERJALAN — **Fase D, A, C, B1 SELESAI**; B2–B5 (rekonsiliasi sisa) & E (full-suite) menunggu
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -160,6 +160,29 @@ PATH=/nonexistent pytest …::test_scanned_pdf_auto_ocr_preview… -rs → 1 ski
 ruff check servers/tests/test_ula_server.py                        → All checks passed!
 ```
 
+## 3e. Bukti Fase B1 — manifest & unit systemd (2026-12-04)
+
+**Yang di-commit:**
+| Commit | Isi |
+|---|---|
+| `5cfa6071` | `config/modular-servers.json` diselaraskan dengan kode: `memory 6→12`, `office 23→26`, plus `ops_mode` untuk 11 server (WIP sesi lain yang koheren dengan kebijakan runner, di-disclose) |
+| `2695d7c8` | **10 unit** `infrastructure/systemd/*.service` dihapus + `mcp-modular.target` & `README.md` disegarkan |
+| `92e84750` | `servers/office/tools/docx_tools.py` (+3 tool) & `docx_audit.py` + 2 tes **dilacak** |
+
+**Temuan penting:** `servers/office/tools/docx_tools.py` **tidak terlacak** padahal sudah dirujuk
+`TOOL_MODULES` di `servers/office/main.py:34` — artinya checkout bersih **gagal mengimpor** office server.
+Ini breakage laten yang hanya terlihat di checkout bersih, bukan di mesin kerja.
+
+**Dampak terukur (checkout bersih `92e84750`):**
+```
+pytest servers/tests/test_modular_manifest.py tests/test_tasks_manifest.py
+  SEBELUM B1 : 5 failed, 20 passed, 1 skipped
+  SESUDAH B1 : 3 failed, 25 passed, 1 skipped
+```
+Sisa 3 kegagalan semuanya `TestComposeFile` → `deployments/modular-mcp/docker-compose.yml`
+berada di **submodule privat** yang tidak di-checkout CI → keputusan Fase E
+(a: token/`SUBMODULE_TOKEN`, b: `skipif` transparan, c: pindahkan compose ke repo utama).
+
 ## 4. Acceptance Criteria
 
 - [ ] (Wajib) Tabel triase 25 berkas path absolut terisi; hanya kategori dokumentasi/contoh yang dibiarkan.
@@ -175,8 +198,9 @@ ruff check servers/tests/test_ula_server.py                        → All check
 
 - [x] 348-A: **SELESAI** — triase (15 runtime/10 dokumentasi) + implementasi: `servers/paths.py` & `shared/paths.py`, 13 berkas server (19 literal), 4 berkas shared (10 literal); `vane_connector.py` ditunda (WIP sesi lain)
 - [ ] 348-B: Commit `.github/skills/**` + verifikasi `make copilot-skills-check`
-- [ ] 348-C: Commit tes & skrip kependudukan/naskah/docx yang dirujuk gate
-- [ ] 348-D: Commit penghapusan 10 unit systemd + regenerasi `--prune` (bila perlu)
+- [~] 348-C: Commit tes & skrip kependudukan/naskah/docx yang dirujuk gate — **sebagian**: `docx_tools.py`, `docx_audit.py`, `test_office_docx_tools.py`, `test_skills_registry.py` sudah (`92e84750`); sisa tes/skrip untracked di B4
+- [x] 348-D: Commit penghapusan 10 unit systemd + `mcp-modular.target`/`README` — `2695d7c8`
+- [x] 348-B1: Selaraskan `config/modular-servers.json` (`memory 12`, `office 26`, `ops_mode`) — `5cfa6071`
 - [ ] 348-E: Triase 45 berkas modified → commit bertema (config, servers, scripts, docs)
 - [ ] 348-F: `.gitignore` untuk `.coverage` & artefak; buang sisa `__pycache__`
 - [x] 348-G: Reproduksi + perbaiki `test_tasks_manifest` di clone bersih (Fase D) — akar: manifest ter-commit merujuk TASK-342 untracked; diperbaiki dengan melacak berkas (`0bcaef57`); **3 passed** di worktree bersih + 5 kegagalan `test_modular_manifest` teridentifikasi
@@ -237,3 +261,4 @@ daftar allow/deny agar semantiknya tetap sama di mesin mana pun.
 | 2026-12-04 | FASE D SELESAI | Cline | Direproduksi di `git worktree` bersih: `test_tasks_manifest` gagal karena manifest ter-commit merujuk **TASK-342 yang untracked** → dilacak (`0bcaef57`), kini **3 passed**. `test_modular_manifest` di checkout bersih: **5 failed** — 2 sebab sudah pasti (manifest stale `memory 6→12`/`office 23→26`, 10 unit systemd terhapus belum di-commit) → Fase B; 3 sebab = compose di submodule privat `deployments` → keputusan Fase E. Detail §3b |
 | 2026-12-04 | FASE A SELESAI (IMPLEMENTASI) | Cline | `servers/paths.py` + `shared/paths.py` (marker); 13 berkas server (19 literal) & 4 berkas shared (10 literal) dimigrasikan. Submodule `core` dua commit (`95a3235`, `af21a89`) + bump pointer di parent. Bukti: `make lint` hijau (termasuk `shared/`), `make test-ci` 155, `servers/tests` 708, CI `4e5c4ab6` success. Temuan: `shared` symlink→`core/shared` butuh marker; E402 tertangkap di CI karena lokal hanya `servers/` yang di-ruff. `vane_connector.py` ditunda (WIP sesi lain) |
 | 2026-12-04 | FASE C SELESAI | Cline | Koreksi berbasis bukti: hanya `test_ula_server` yang perlu `skipif` (2 berkas lain tidak memakai biner OCR / sudah punya). Helper `_tesseract_ind_eng_ready()` cek biner + lang ind&eng. Bukti dua arah: 1 passed (host) dan 1 skipped beralasan (`PATH=/nonexistent`). Detail §3d |
+| 2026-12-04 | FASE B1 SELESAI | Cline | Commit manifest (`5cfa6071`), 10 unit systemd (`2695d7c8`), dan `docx_tools/docx_audit`+2 tes (`92e84750`) yang ternyata **untracked padahal dirujuk TOOL_MODULES**. Checkout bersih: kegagalan manifest **5 → 3** (sisa 3 = compose/submodule). Detail §3e |
