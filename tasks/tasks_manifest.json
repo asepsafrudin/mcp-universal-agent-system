@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T14:11:37+07:00",
+  "last_updated": "2026-12-04T17:40:39+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -476,7 +476,7 @@
       "id": "TASK-347",
       "title": "TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)",
       "file": "tasks/04_backlog/TASK-347-kesiapan-dependensi-ci-dan-run-pertama.md",
-      "progress": "Fase A, B, D SELESAI: manifest 43 paket + drift gate + ci.yml 5 langkah + ruff.toml. Venv bersih 890 passed. Fase E BLOCKED (gh belum login; runbook di §3c)"
+      "progress": "Fase A,B,D,E SELESAI: CI hijau run 47317850818 (85 dtk, branch ci/task-347-validation); Fase C dilewati; sisa utang working-tree & biner OCR dicatat"
     }
   ],
   "completed_tasks": [
