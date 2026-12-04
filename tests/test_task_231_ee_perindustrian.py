@@ -23,7 +23,9 @@ def test_master_reconstruction_state():
     repair = _load(REPAIR, "repair_ee_task231")
     records = json.loads(MASTER.read_text(encoding="utf-8"))
     by = {r["id_usulan"]: r for r in records}
-    assert len(records) == 788
+    # Baseline 788 (TASK-231). Data master bertumbuh sah seiring ingest daerah baru,
+    # jadi yang dijaga adalah "tidak menyusut di bawah baseline", bukan angka beku.
+    assert len(records) >= 788, f"records menyusut: {len(records)} < 788"
     assert "SARM-DAERAH-08-179" in by
     assert by["SARM-DAERAH-08-179"]["sub_bidang_urusan"] == "Infrastruktur Industri"
     assert "Infrastruktur Industri" in by["SARM-DAERAH-08-179"]["kewenangan_pusat"]

@@ -31,6 +31,9 @@ def _grant_full_office_capabilities(monkeypatch):
 
 EXPECTED_OFFICE_TOOLS = {
     "read_docx",
+    "docx_inspect",
+    "docx_diff",
+    "pdf_geometry",
     "write_docx",
     "render_docx_template",
     "convert_to_pdf",
@@ -69,6 +72,27 @@ def test_health_and_tools_discovery():
         tools_resp = client.get("/tools")
         assert tools_resp.status_code == 200
         assert tools_resp.json()["count"] == len(EXPECTED_OFFICE_TOOLS)
+
+
+def test_sitasi_statutori_bukan_kurung_terlarang() -> None:
+    """Kurung pada sitasi resmi (ayat/huruf/angka) tidak boleh dilaporkan."""
+    violations = check_redaksional(
+        points=[
+            "Penyiapan data dukung berpedoman pada Pasal 8 ayat (3) peraturan menteri tersebut.",
+            "Ketentuan huruf (a) dan angka (2) telah disesuaikan pada lampiran.",
+        ]
+    )
+    assert not any("kurung" in v for v in violations), violations
+
+
+def test_kurung_penjelas_tetap_ditolak() -> None:
+    violations = check_redaksional(points=["Kegiatan (internal) dilaksanakan pada Desember."])
+    assert any("kurung" in v for v in violations)
+
+
+def test_angka_berganda_dalam_kurung_tetap_ditolak() -> None:
+    violations = check_redaksional(points=["Rapat dilaksanakan dalam 2 (dua) tahap."])
+    assert any("kurung" in v for v in violations)
 
 
 def test_redaksional_validator_catches_violations():

@@ -71,6 +71,13 @@ class TestManifestStructure:
             for field in ("id", "service", "port", "module", "path", "log", "expected_tools"):
                 assert field in s, f"{s.get('id')} missing '{field}'"
 
+    def test_ops_mode_valid(self, servers):
+        """ops_mode menentukan kanal operasi; nilai tak dikenal harus ditolak."""
+        allowed = {"runner", "unit", "container"}
+        for s in servers:
+            mode = s.get("ops_mode", "runner")
+            assert mode in allowed, f"{s['id']} ops_mode tidak dikenal: {mode}"
+
     def test_log_paths_live_under_logs(self, servers):
         for s in servers:
             assert s["log"].startswith("logs/"), f"{s['id']} log outside logs/: {s['log']}"
@@ -199,45 +206,65 @@ class TestDependencies:
 # Systemd units (generated from the manifest)
 # --------------------------------------------------------------------------- #
 class TestSystemdUnits:
-    def test_unit_exists_for_every_server(self, servers):
+    @staticmethod
+    def _unit_servers(servers):
+        """Hanya server dengan ops_mode='unit' yang wajib punya berkas unit."""
+        return [s for s in servers if s.get("ops_mode", "runner") == "unit"]
+
+    def test_unit_exists_for_every_unit_server(self, servers):
         missing = [
-            s["id"] for s in servers
+            s["id"] for s in self._unit_servers(servers)
             if not (UNITS_DIR / f"mcp-{s['id']}-server.service").is_file()
         ]
         assert not missing, (
             f"missing systemd units for {missing} — "
-            "run: python3 scripts/generate_systemd_units.py"
+            "run: python3 scripts/ops/generate_systemd_units.py"
+        )
+
+    def test_non_unit_servers_have_no_stale_unit(self, servers):
+        """Server runner/container tidak boleh menyisakan unit hasil generate."""
+        salah = [
+            s["id"] for s in servers
+            if s.get("ops_mode", "runner") != "unit"
+            and (UNITS_DIR / f"mcp-{s['id']}-server.service").is_file()
+        ]
+        assert not salah, (
+            f"unit basi untuk server non-unit: {salah} — "
+            "jalankan: python3 scripts/ops/generate_systemd_units.py --prune"
         )
 
     def test_units_run_as_the_workspace_owner(self, servers):
         """Root-owned services caused the 2026-08-04 ownership incident."""
-        for s in servers:
+        for s in self._unit_servers(servers):
             text = (UNITS_DIR / f"mcp-{s['id']}-server.service").read_text(encoding="utf-8")
             assert "User=aseps" in text, f"{s['id']} unit does not run as aseps"
             assert "User=root" not in text
 
     def test_unit_port_and_module_match_manifest(self, servers):
-        for s in servers:
+        for s in self._unit_servers(servers):
             text = (UNITS_DIR / f"mcp-{s['id']}-server.service").read_text(encoding="utf-8")
             assert f"--port {s['port']}" in text, f"{s['id']} unit port mismatch"
             assert s["module"] in text, f"{s['id']} unit module mismatch"
 
     def test_unit_has_health_gate(self, servers):
         """Without a gate systemd reports 'running' for a server that never bound."""
-        for s in servers:
+        for s in self._unit_servers(servers):
             text = (UNITS_DIR / f"mcp-{s['id']}-server.service").read_text(encoding="utf-8")
             assert "ExecStartPost=" in text
             assert "mcp_health_gate.py" in text
 
     def test_orchestrator_unit_declares_decision_dependency(self, servers):
+        orch = next(s for s in servers if s["id"] == "orchestrator")
+        if orch.get("ops_mode", "runner") != "unit":
+            pytest.skip("orchestrator memakai kanal runner, bukan unit")
         text = (UNITS_DIR / "mcp-orchestrator-server.service").read_text(encoding="utf-8")
         assert "mcp-decision-server.service" in text
 
-    def test_target_includes_every_server(self, servers):
+    def test_target_includes_every_unit_server(self, servers):
         target = UNITS_DIR / "mcp-modular.target"
         assert target.is_file(), "mcp-modular.target missing"
         text = target.read_text(encoding="utf-8")
-        for s in servers:
+        for s in self._unit_servers(servers):
             assert f"mcp-{s['id']}-server.service" in text, f"{s['id']} absent from target"
 
 

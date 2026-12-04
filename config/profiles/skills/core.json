@@ -2,7 +2,7 @@
   "profile": "core",
   "description": "Profil ultra-ringan: hanya memori, diagnostik, diagram, dan standar tools",
   "active_count": 5,
-  "excluded_count": 37,
+  "excluded_count": 43,
   "active_skills": [
     "diagram-artifacts",
     "mcp-handshake-diagnostics",
@@ -14,6 +14,7 @@
     "cloudflare-tunnel-manager",
     "code-and-ui-audit",
     "daerah-revision-extractor",
+    "deckcraft-paparan",
     "dual-track-legal-governance",
     "ecc-article-writing",
     "ecc-backend-patterns",
@@ -32,6 +33,7 @@
     "frontend-dev",
     "gdrive-index",
     "kl-revision-extractor",
+    "laporan-rapat-harness",
     "legal-6-dimensions-evaluator",
     "legal-7-pillars",
     "legal-research-vane",
@@ -40,13 +42,17 @@
     "mcp-ltm-manager",
     "nd-kaskade-pelaporan",
     "nd-laporan-generator",
+    "notulensi-moderator",
+    "pdf-optimization",
     "port-registry-manager",
     "runpod-manager",
     "serena-orchestrator-manager",
     "sikerja-automation",
     "srikandi-automation",
     "ssh-connection-manager",
+    "ula-operations",
     "universal-document-extractor",
-    "vision-ocr-tiers"
+    "vision-ocr-tiers",
+    "wa-gateway-operations"
   ]
 }

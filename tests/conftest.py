@@ -8,9 +8,16 @@ sehingga setiap pengecualian punya alasan tertulis dan dijaga oleh
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 _MANIFEST = Path(__file__).with_name("legacy_quarantine.json")
+
+# Bootstrap sys.path: `pytest tests/` dijalankan sendirian tidak menambahkan repo root,
+# sehingga `import core.agent_framework` / `core.shared` gagal (TASK-346 Fase E).
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 
 def _quarantined() -> list[str]:

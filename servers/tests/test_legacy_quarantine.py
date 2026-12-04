@@ -43,6 +43,12 @@ def test_semua_entri_karantina_ada_dan_beralasan() -> None:
 
 
 def test_kelompok_monolit_masih_rusak_impornya() -> None:
+    monolit = MANIFEST["groups"].get("monolith_retired", {}).get("files", [])
+    if not monolit:
+        # TASK-346 Fase B: seluruh 31 berkas monolit sudah dihapus — mengimpor paket
+        # pensiun (TASK-314) sehingga tidak mungkin lulus. Penjaga ini aktif kembali
+        # otomatis bila grup diisi ulang.
+        return
     sembuh = []
     for rel in MANIFEST["groups"]["monolith_retired"]["files"]:
         mods = _imports(TESTS / rel)

@@ -2,7 +2,7 @@
   "profile": "legal",
   "description": "Spesialis PUU Bangda: regulasi, DIM, naskah dinas, riset hukum, dan ekstraksi dokumen",
   "active_count": 14,
-  "excluded_count": 28,
+  "excluded_count": 34,
   "active_skills": [
     "daerah-revision-extractor",
     "diagram-artifacts",
@@ -22,6 +22,7 @@
   "exclude": [
     "cloudflare-tunnel-manager",
     "code-and-ui-audit",
+    "deckcraft-paparan",
     "ecc-article-writing",
     "ecc-backend-patterns",
     "ecc-coding-standards",
@@ -37,16 +38,21 @@
     "ecc-tdd-workflow",
     "frontend-design",
     "frontend-dev",
+    "laporan-rapat-harness",
     "mcp-etl-operator",
     "mcp-handshake-diagnostics",
     "mcp-ltm-manager",
     "mcp-unified-operations",
+    "notulensi-moderator",
+    "pdf-optimization",
     "port-registry-manager",
     "runpod-manager",
     "serena-orchestrator-manager",
     "sikerja-automation",
     "srikandi-automation",
     "ssh-connection-manager",
-    "tool-implementer-standards"
+    "tool-implementer-standards",
+    "ula-operations",
+    "wa-gateway-operations"
   ]
 }

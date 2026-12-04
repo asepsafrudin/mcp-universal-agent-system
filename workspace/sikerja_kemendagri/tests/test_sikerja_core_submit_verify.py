@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "workspace" / "sikerja_kemendagri"))
 
 from core.loader import Record, compute_slot_key  # noqa: E402

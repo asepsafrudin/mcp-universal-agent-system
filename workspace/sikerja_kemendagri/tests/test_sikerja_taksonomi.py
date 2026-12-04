@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = REPO_ROOT / "config" / "sikerja" / "taksonomi-skp.json"
 PROCESSOR = REPO_ROOT / "workspace" / "sikerja_kemendagri" / "groq_logbook_processor.py"
 

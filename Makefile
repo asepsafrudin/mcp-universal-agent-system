@@ -19,7 +19,7 @@ MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts
 # Modul inti modular yang wajib bersih tipe (mypy) dan tercakup uji (TASK-345 Fase 5b).
 # Tambahkan modul baru di sini hanya setelah mypy hijau untuk modul tersebut.
 TYPECHECK_FILES = servers/security_primitives.py servers/capability_guard.py servers/identity_rbac.py servers/stdio_runner.py servers/core/tools/dev_tasks.py core/agent_framework/mcp_registry.py
-COVERAGE_TESTS = servers/tests/test_dev_tools.py servers/tests/test_dev_tools_contract.py servers/tests/test_rbac_ltm_plan.py servers/tests/test_identity_rbac.py servers/tests/test_stdio_runner.py servers/tests/security/test_phase1_primitives.py servers/tests/security/test_phase1_core_boundary.py
+COVERAGE_TESTS = servers/tests/test_dev_tools.py servers/tests/test_dev_tools_contract.py servers/tests/test_capability_guard.py servers/tests/test_rbac_ltm_plan.py servers/tests/test_identity_rbac.py servers/tests/test_stdio_runner.py servers/tests/security/test_phase1_primitives.py servers/tests/security/test_phase1_core_boundary.py
 COVERAGE_MIN = 75
 
 # Default target
@@ -70,10 +70,10 @@ setup:
 	$(PIP) install -r requirements-ci.txt
 	$(PIP) install fastapi uvicorn httpx scikit-learn numpy joblib sqlite-vec pypdf
 
-# Run unit tests (shared infra + all modular server suites)
+# Run unit tests (shared infra + all modular server suites + tests/ root)
 test:
 	@echo "Running unit tests (hub)..."
-	$(PYTHON) -m pytest shared/tests/ servers/ -q
+	$(PYTHON) -m pytest shared/tests/ servers/ tests/ -q
 	@echo "Running unit tests (satria-mcp)..."
 	$(PYTHON) -m pytest services/satria-mcp/tests -q
 	@echo "Running unit tests (satria-bot scripts)..."
@@ -246,16 +246,21 @@ lint: secret-scan
 secret-scan:
 	@echo "Scanning for hardcoded credentials (fail-closed)..."
 	$(PYTHON) scripts/ops/scan_secrets.py
-	$(PYTHON) -m pytest tests/test_sikerja_credentials.py tests/test_scan_secrets.py -q
+	$(PYTHON) -m pytest workspace/sikerja_kemendagri/tests/test_sikerja_credentials.py tests/test_scan_secrets.py -q
 
 # Modul laporan SIKERJA (Fase 2-3): tes logika inti + smoke offline entrypoint.
 sikerja-check:
 	@echo "Checking SIKERJA core logic (loader/matcher/skp/state/verify/runner)..."
-	$(PYTHON) -m pytest tests/test_sikerja_core_loader.py tests/test_sikerja_core_match_state_skp.py \
-		tests/test_sikerja_core_tabs_state.py tests/test_sikerja_core_verify.py \
-		tests/test_sikerja_core_submit_verify.py tests/test_sikerja_core_runner.py \
-		tests/test_sikerja_cleanup_groq.py tests/test_sikerja_taksonomi.py -q
-	$(PYTHON) -m pytest tests/test_sikerja_substansi.py -q
+	$(PYTHON) -m pytest workspace/sikerja_kemendagri/tests/test_sikerja_core_loader.py \
+		workspace/sikerja_kemendagri/tests/test_sikerja_core_match_state_skp.py \
+		workspace/sikerja_kemendagri/tests/test_sikerja_core_tabs_state.py \
+		workspace/sikerja_kemendagri/tests/test_sikerja_core_verify.py \
+		workspace/sikerja_kemendagri/tests/test_sikerja_core_submit_verify.py \
+		workspace/sikerja_kemendagri/tests/test_sikerja_core_runner.py \
+		workspace/sikerja_kemendagri/tests/test_sikerja_cleanup_groq.py \
+		workspace/sikerja_kemendagri/tests/test_sikerja_taksonomi.py -q
+	$(PYTHON) -m pytest workspace/sikerja_kemendagri/tests/test_sikerja_substansi.py -q
+	$(PYTHON) -m pytest workspace/sikerja_kemendagri/tests/test_sikerja_credentials.py -q
 	$(PYTHON) workspace/sikerja_kemendagri/run_laporan.py \
 		--json workspace/sikerja_kemendagri/data/single_record.json \
 		--offline --report-dir storage/sikerja/checks
