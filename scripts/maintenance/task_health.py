@@ -4,13 +4,16 @@ Task Health Module - Core utilities for agentic task management
 Handles task parsing, health checks, and action determination
 """
 
+import os
 import re
 import json
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Any
 
-BASE_DIR = Path("/home/aseps/MCP")
+# TASK-349 Fase F: root repo diturunkan dari lokasi berkas (portabel di runner CI).
+# `scripts/maintenance/task_health.py` -> parents[2] = root repo. Env MCP_ROOT menang.
+BASE_DIR = Path(os.environ.get("MCP_ROOT") or Path(__file__).resolve().parents[2])
 TASKS_DIR = BASE_DIR / "tasks"
 STATUS_DIR = TASKS_DIR / "05_status_reports"
 DOCS_DIR = BASE_DIR / "docs"
