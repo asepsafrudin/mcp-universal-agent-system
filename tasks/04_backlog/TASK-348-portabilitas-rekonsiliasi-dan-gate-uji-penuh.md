@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **Fase D, A, C, B1–B5 SELESAI** (working tree bersih selain WIP submodule `core`); tinggal E (full-suite + compose + PR ready)
+**Status:** BERJALAN — **D, A, C, B1–B5 SELESAI**; **E sebagian**: E-b (skipif compose) selesai & job `full-suite` sudah dijalankan, **tetapi belum hijau** (34 failed/1091 passed/19 skipped/25 errors) → PR #2 tetap DRAFT
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -183,6 +183,42 @@ Sisa 3 kegagalan semuanya `TestComposeFile` → `deployments/modular-mcp/docker-
 berada di **submodule privat** yang tidak di-checkout CI → keputusan Fase E
 (a: token/`SUBMODULE_TOKEN`, b: `skipif` transparan, c: pindahkan compose ke repo utama).
 
+
+## 3f. Bukti Fase E (2026-12-04) — E-b selesai, full-suite BELUM hijau
+
+### E-b — `skipif` compose (dipilih pemilik) ✅
+`servers/tests/test_modular_manifest.py`: `TestComposeFile` diberi
+`@pytest.mark.skipif(not COMPOSE_PATH.is_file(), reason="butuh submodule privat `deployments` …")`.
+
+| Konteks | Hasil |
+|---|---|
+| Lokal (submodule ada) | 25 passed, 1 skipped |
+| Checkout bersih (submodule absen) | **22 passed, 4 skipped** — 3 alasan compose tercetak, **0 gagal** |
+
+### Job `full-suite` (manual) ✅ ditambahkan, ❌ belum hijau
+`.github/workflows/ci.yml`: job `full-suite` dengan `if: github.event_name == 'workflow_dispatch'`,
+checkout + submodule `core` + `make test` (timeout 45 mnt). Run: **47326911464**.
+
+**Hasil:** `34 failed, 1091 passed, 19 skipped, 25 errors` (47,7 dtk).
+Job lain pada run yang sama: `lint+tests` ✅, `validator workflow` ✅, `actionlint` ✅.
+
+**Kelas kegagalan (untuk kerja lanjutan):**
+| Berkas | Jumlah | Dugaan akar |
+|---|---:|---|
+| `servers/tests/test_rbac_ltm_contract.py` | 7 | artefak `services/whatsapp-bot-ai/**` tidak ter-checkout |
+| `servers/tests/test_office_server.py` | 7 | butuh storage/template + LibreOffice; `reference_lookup` butuh data |
+| `servers/tests/test_ula_server.py` | 3 | data/berkas ULA |
+| `servers/tests/test_backup_postgres_targets.py` | 3 | butuh `pg_dump`/env |
+| `servers/tests/security/test_ocr_pdf_hardening.py` | 2 | sisa path absolut `/home/aseps` (mkdir) |
+| `tests/test_task_230/231/232` | 6 | `skipif` storage terlalu lemah: `storage/` **ada** di CI (dibuat tes lain) tetapi isinya kosong |
+| `servers/tests/test_office_path_scope.py` | 1 | daftar deny masih memuat `/home/aseps/MCP/...` (dari config) |
+| `servers/tests/test_knowledge_namespace.py` | 1 | korpora `workspace/DASHTU-SUPD-II` tidak ter-checkout |
+| `contract_{stdio,http}_matrix[memory]` | 2 | memory server butuh `storage/` DB |
+| `tests/unit/test_vane_connector_async.py` | 1 | Lightpanda tidak tersedia |
+
+**Keputusan:** AC "≥1 full-suite hijau" **belum terpenuhi** → **PR #2 tetap DRAFT**;
+work lanjutan disarankan sebagai task terpisah (data/artefak & biner sistem, bukan portabilitas path lagi).
+
 ## 4. Acceptance Criteria
 
 - [ ] (Wajib) Tabel triase 25 berkas path absolut terisi; hanya kategori dokumentasi/contoh yang dibiarkan.
@@ -205,7 +241,7 @@ berada di **submodule privat** yang tidak di-checkout CI → keputusan Fase E
 - [x] 348-F: `.gitignore` untuk `.coverage`/`coverage.xml`/`htmlcov` (`2a86894a`); `__pycache__`, `.pytest_cache`, `*.pyc` sudah diabaikan sejak awal (baris 86–88)
 - [x] 348-G: Reproduksi + perbaiki `test_tasks_manifest` di clone bersih (Fase D) — akar: manifest ter-commit merujuk TASK-342 untracked; diperbaiki dengan melacak berkas (`0bcaef57`); **3 passed** di worktree bersih + 5 kegagalan `test_modular_manifest` teridentifikasi
 - [x] 348-H: `skipif` biner OCR (Fase C) — hanya `test_ula_server` yang perlu; 2 berkas lain tidak memakai biner OCR (lihat §3d)
-- [ ] 348-I: Job `full-suite` (manual) + bukti hijau + PR ready (Fase E)
+- [~] 348-I: Job `full-suite` (manual) **sudah ada & dijalankan** (run 47326911464); hasil 34 failed/1091 passed/19 skipped/25 errors → **belum hijau**, PR tetap DRAFT
 
 ## 6. Tabel keputusan (diisi saat eksekusi)
 
@@ -267,3 +303,4 @@ daftar allow/deny agar semantiknya tetap sama di mesin mana pun.
 | 2026-12-04 | FASE B3 SELESAI | Cline | Mirror Copilot (146 berkas, 1,6 MB, semua teks) + generator & tesnya dilacak (`40dd5e8a`). `.github` bersih; `make copilot-skills-check` 6 passed, `missing=0 changed=0 stale=0`. Working tree: **63→17 untracked**, 41 modified. Sisa: `tests` 12 + `scripts` 5 (B4) |
 | 2026-12-04 | FASE B4 SELESAI | Cline | 17 entri untracked terakhir di-commit dalam 5 kelompok atomik (`24d0a76c` kependudukan toolkit+10 tes, `71f9a586` linter DOCX+tes, `9343074a` tes systemd, `a3c14c10` 2 skrip, `c351fdfa` 2 proposal). Tes terkait: **54 passed**; ruff bersih; working tree kini **0 untracked / 41 modified / 0 deleted**. Insiden kecil: `index.lock` tertinggal dari rantai perintah yang berhenti — sudah hilang sendiri sebelum retry (tidak ada proses git aktif) |
 | 2026-12-04 | FASE B5 SELESAI | Cline | 41 berkas modified di-commit dalam 5 tema (`4c0fcce1`, `c167d147`, `891fd676`, `cc3f878c`, `aa9a5eb4`). Gate lokal: lint OK, `test-ci` 155, `docs-drift` 5, `tasks-check` 3; CI **47326095096** (`aa9a5eb4`) success. Working tree bersih kecuali `core` (submodule WIP sesi lain). Rekonsiliasi selesai: **69 ?? / 45 M / 10 D → 0 / 0 / 0** |
+| 2026-12-04 | FASE E (SEBAGIAN) | Cline | E-b `skipif` compose selesai (checkout bersih: 22 passed/4 skipped). Job `full-suite` manual ditambahkan & dijalankan (47326911464): `lint+tests`/`validator`/`actionlint` hijau, tetapi `make test` penuh **34 failed/1091 passed/19 skipped/25 errors** (kelas kegagalan di §3f). AC full-suite hijau **belum** terpenuhi → PR #2 tetap DRAFT |

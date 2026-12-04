@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T18:34:20+07:00",
+  "last_updated": "2026-12-04T18:40:09+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -482,7 +482,7 @@
       "id": "TASK-348",
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
-      "progress": "Fase D, A, C, B1-B5 SELESAI: working tree 0 ??/0 M/0 D (kecuali WIP submodule core); tinggal E (job full-suite + keputusan compose + PR ready)"
+      "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
     }
   ],
   "completed_tasks": [
