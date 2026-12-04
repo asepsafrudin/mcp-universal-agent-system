@@ -28,6 +28,11 @@ _DEFAULT_OUT_DIR = _ROOT / "storage" / "naskah_dinas_output"
 
 _FORBIDDEN_HONORIFICS_RE = re.compile(r"\b(bapak|ibu|saudara)\b", re.IGNORECASE)
 _PARENTHETICAL_RE = re.compile(r"\([^)]+\)")
+# Sitasi statutori memakai tanda kurung secara baku: "Pasal 8 ayat (3)", "huruf (a)",
+# "angka (2)". Kurung seperti ini bukan keterangan penjelas, sehingga dikecualikan.
+_STATUTORY_CITATION_RE = re.compile(
+    r"\b(Pasal|ayat|huruf|angka)\s+\((?:\d+[a-zA-Z]?|[a-zA-Z])\)", re.IGNORECASE
+)
 _COLON_HEADING_RE = re.compile(r"^[A-Za-z0-9\s/&,-]{2,45}:\s+")
 _FORBIDDEN_FOREIGN_TERMS_RE = re.compile(
     r"\b(core business|single source of truth|enforceability|strategic foresight|timeline|baseline|milestone|dashboard|action plan|key performance indicator|roadmap|flowchart)\b",
@@ -189,7 +194,7 @@ def check_redaksional(
             continue
         if m := _FORBIDDEN_HONORIFICS_RE.search(text):
             violations.append(f"{name}: mengandung kata sapaan terlarang '{m.group(0)}'")
-        if m := _PARENTHETICAL_RE.search(text):
+        if m := _PARENTHETICAL_RE.search(_STATUTORY_CITATION_RE.sub("", text)):
             violations.append(f"{name}: mengandung keterangan di dalam kurung '{m.group(0)}'")
         if name.startswith("point_") and _COLON_HEADING_RE.match(text.strip()):
             violations.append(f"{name}: menggunakan pola 'Judul: Penjelasan' (sebaiknya kalimat naratif utuh)")

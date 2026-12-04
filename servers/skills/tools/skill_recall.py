@@ -1,7 +1,7 @@
 """
 Skill Recall Tool - Skills Server
 
-Recall skills matching a query using hybrid semantic + keyword search.
+Recall skills matching a query using weighted keyword relevance.
 """
 import logging
 from typing import Dict, Any
@@ -22,13 +22,13 @@ class SkillRecallTool(BaseTool):
     def tool_definition(self) -> ToolDefinition:
         return ToolDefinition(
             name="skill_recall",
-            description="Recall skills matching the query using semantic + keyword search",
+            description="Recall skills matching the query using weighted keyword relevance",
             parameters=[
                 ToolParameter(name="query", type="string", description="Search query", required=True),
                 ToolParameter(name="namespace", type="string", description="Optional namespace filter", required=False),
                 ToolParameter(name="limit", type="integer", description="Max results (capped at 20)", required=False, default=5),
             ],
-            returns="Dict with ranked skills (name, description, prompt_template, score)"
+            returns="Dict with ranked skill metadata (name, namespace, description, score)"
         )
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:

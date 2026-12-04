@@ -75,6 +75,7 @@ class VaneSearchTool(BaseTool):
                 num_results=num_results,
                 system_prompt=system_prompt,
                 mode=mode,
+                model="qwen/qwen3.6-27b",
             )
             result["query"] = query
             result["mode"] = mode
@@ -111,8 +112,12 @@ class VaneLegalSearchTool(BaseTool):
 
         legal_system_prompt = (
             f"Anda adalah ahli hukum tata negara dan perundang-undangan Indonesia yang spesialis dalam {regulation}. "
-            f"Analisis pertanyaan berikut dengan mengacu pada ketentuan hukum dari sumber resmi yang diberikan. "
-            f"Sertakan: (1) Dasar hukum/pasal yang relevan, (2) Penjelasan substantif, "
+            f"Analisis pertanyaan berikut dengan mengacu secara ketat pada ketentuan hukum dari sumber resmi yang diberikan. "
+            f"ATURAN ANTI-HALUSINASI WAJIB:\n"
+            f"1. DILARANG mengarang nomor pasal, ayat, atau judul UU yang tidak tertulis di dalam teks sumber. Jika rincian pasal spesifik tidak tercantum di sumber, sebutkan secara jujur dan rujuk pada substansi abstrak/status perubahan resmi yang tersedia.\n"
+            f"2. Verifikasi kesesuaian Nomor, Tahun, dan Judul UU: jangan pernah mencampuradukkan UU No. 3 Tahun 2020 tentang Perubahan atas UU No. 4 Tahun 2009 tentang Pertambangan Mineral dan Batubara (UU Minerba) dengan UU No. 3 Tahun 2022 tentang Ibu Kota Negara (IKN). Demikian pula, UU Cipta Kerja adalah UU No. 11 Tahun 2020 yang telah dicabut dan ditetapkan kembali melalui UU No. 6 Tahun 2023 (Penetapan Perppu No. 2 Tahun 2022).\n"
+            f"3. Apabila sumber memuat '[DOSSIER-RESMI-BPK]' atau 'STATUS PERATURAN' dari peraturan.bpk.go.id, gunakan seluruh daftar UU pengubah dan Putusan MK di dalamnya secara lengkap (UU 2/2015, UU 9/2015, Putusan MK 137/PUU-XIII/2015 & 56/PUU-XIV/2016 tentang Pasal 251, UU 17/2019 Sumber Daya Air, UU 3/2020 Minerba, UU 11/2020 jo. UU 6/2023 Cipta Kerja Pasal 408 & Lampiran, serta UU 1/2022 HKPD Pasal 189).\n"
+            f"Sertakan: (1) Dasar hukum/pasal yang relevan dan terverifikasi, (2) Penjelasan substantif perubahan kewenangan & urusan yang dihapus/ditarik, "
             f"(3) Implikasi praktis bagi pemerintah daerah, (4) Sitasi sumber terpercaya. "
             f"Gunakan terminologi hukum Bahasa Indonesia baku."
         )
@@ -120,7 +125,13 @@ class VaneLegalSearchTool(BaseTool):
         try:
             conn = _get_connector()
             local_hits = await asyncio.to_thread(search_local_legal_database, f"{query} {regulation}".strip(), 5)
-            web_results = await conn.search_web_async(f"{query} {regulation}".strip(), num_results=num_results)
+            has_official_hits = any(
+                str(h.get("engine", "")).startswith(("live_portal:", "postgres:nspk"))
+                for h in local_hits
+            )
+            web_results: List[Dict[str, str]] = []
+            if not has_official_hits or len(local_hits) < 2:
+                web_results = await conn.search_web_async(f"{query} {regulation}".strip(), num_results=num_results)
             combined_sources = local_hits + [w for w in web_results if w.get("url") not in {h.get("url") for h in local_hits}]
 
             if combined_sources:
@@ -128,6 +139,7 @@ class VaneLegalSearchTool(BaseTool):
                     query=f"{query} ({regulation})",
                     search_results=combined_sources[: max(num_results, len(local_hits))],
                     system_prompt=legal_system_prompt,
+                    model="qwen/qwen3.6-27b",
                     enrich_with_lightpanda=len(local_hits) == 0,
                 )
             else:
@@ -135,6 +147,7 @@ class VaneLegalSearchTool(BaseTool):
                     query=f"{query} {regulation}",
                     num_results=num_results,
                     system_prompt=legal_system_prompt,
+                    model="qwen/qwen3.6-27b",
                     mode="quality",
                 )
             result["query"] = query

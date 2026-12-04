@@ -14,21 +14,26 @@ logger = logging.getLogger(__name__)
 
 @register_tool
 class SkillLoadRegistryTool(BaseTool):
-    """Tool to bulk-load skills from a directory."""
+    """Tool to index YAML/JSON skills and Agent Skills from a directory."""
 
     @property
     def tool_definition(self) -> ToolDefinition:
         return ToolDefinition(
             name="skill_load_registry",
-            description="Bulk-load skill definitions from a directory of YAML/JSON files",
+            description="Preview or load YAML/JSON skill definitions and Agent Skill SKILL.md files",
             parameters=[
                 ToolParameter(name="registry_dir", type="string", description="Directory containing skill definitions (default: <repo>/skills/registry)", required=False),
+                ToolParameter(name="dry_run", type="boolean", description="Preview changes without writing (default: true); set false to apply upserts", required=False, default=True),
             ],
-            returns="Dict with status, registry path, registered/updated/errors counts"
+            returns="Dict with preview/load status, change counts, errors, and stale Agent Skills"
         )
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
-        result = load_registry(payload.get("registry_dir"))
+        dry_run = payload.get("dry_run", True)
+        if not isinstance(dry_run, bool):
+            return ToolResult.failure("dry_run must be a boolean", "INVALID_PARAMETERS")
+
+        result = load_registry(payload.get("registry_dir"), dry_run=dry_run)
 
         if result.get("success"):
             return ToolResult.success(result)

@@ -31,6 +31,7 @@ _SSE_SESSIONS: Dict[str, asyncio.Queue] = {}
 
 TOOL_MODULES = [
     "servers.office.tools.office_primitives",
+    "servers.office.tools.docx_tools",
     "servers.office.tools.naskah_dinas_tools",
     "servers.office.tools.reference_lookup_tools",
     "servers.office.tools.puu_register_tools",
@@ -48,6 +49,9 @@ TOOL_REQUIRED_CAPABILITY: dict[str, str] = {
     # Primitif baca berkas: path_guard mengizinkan seluruh workspace & OneDrive
     # PUU, sehingga ini adalah jalur baca data internal, bukan utilitas publik.
     "read_docx": "office_arsip_internal",
+    "docx_inspect": "office_arsip_internal",
+    "docx_diff": "office_arsip_internal",
+    "pdf_geometry": "office_arsip_internal",
     "read_xlsx": "office_arsip_internal",
     "extract_text_pdf": "office_arsip_internal",
     "compress_pdf": "office_arsip_internal",
