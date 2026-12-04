@@ -203,3 +203,9 @@ scratch/
 playwright_state.json
 services/ai-orchestrator/rbac_contacts.json*
 blackbox_mcp_settings.json
+
+# Artefak coverage (pytest-cov) — TASK-348 Fase B2
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
