@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **Fase D SELESAI** (perbaikan + bukti checkout bersih) · **Fase A: triase selesai, implementasi menyusul** · Fase C, B, E menunggu
+**Status:** BERJALAN — **Fase D & A SELESAI** (bukti: CI hijau `4e5c4ab6`, `make test-ci` 155, `servers/tests` 708); Fase C, B, E menunggu
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -108,6 +108,38 @@ ikut di-commit. Bukan masalah cwd/parent path seperti dugaan awal.
 (a) checkout dengan PAT/`SUBMODULE_TOKEN`, (b) `skipif` bila compose tidak ada (transparan),
 atau (c) pindahkan `compose` ke repo utama (struktural, Proposal 25).
 
+## 3c. Bukti Fase A — implementasi portabilitas (2026-12-04)
+
+**Sumber kebenaran tunggal:**
+- `servers/paths.py` (baru): `REPO_ROOT` dari `MCP_ROOT`/`MCP_WORKSPACE_ROOT`, fallback lokasi berkas.
+- `shared/paths.py` (baru, di submodule `core`): deteksi berbasis **marker** `config/modular-servers.json`
+  karena `shared` adalah symlink ke `core/shared` (sehingga `parents[N]` menghasilkan `<repo>/core`, bukan root).
+
+**Migrasi:**
+| Area | Berkas | Literal diganti |
+|---|---|---|
+| `servers/` | 13 berkas (path guard, DB memory/skills, ULA 5, office path_scope, decision trainer, legal bphn, orchestrator tool_bindings) | **19** |
+| `shared/` (submodule) | `config.py`, `__init__.py`, `browser/adapters/lightpanda_adapter.py`, `generate_context_brief.py` | **10** |
+| `shared/legal/research/vane_connector.py` | **ditunda** — berkas membawa WIP sesi lain (155 baris); perubahan saya dikembalikan agar tidak mencampur commit | 0 |
+
+**Bukti:**
+```
+make lint                    → All checks passed!  (termasuk shared/)
+ruff check shared servers    → All checks passed!
+make test-ci                 → 155 passed
+pytest servers/tests         → 708 passed, 1 skipped
+python -c "shared.config.Settings().mcp_root"      → /home/aseps/MCP
+python -c "lightpanda_adapter.REPO_ROOT"           → /home/aseps/MCP
+CI run 47321928691 (4e5c4ab6, 3 job)               → success
+```
+
+**Temuan selama implementasi (dipelajari, bukan disembunyikan):**
+1. `shared` = symlink ke `core/shared` → semua `Path(__file__).resolve().parents[N]` di `shared/`
+   menunjuk `core/`, bukan root repo. Karena itu dipakai deteksi marker.
+2. Impor yang diletakkan di tengah berkas memicu **E402** di lint CI (`lightpanda_adapter.py`,
+   `generate_context_brief.py`). Lokal lolos karena saya sempat hanya menjalankan ruff pada `servers/`;
+   `make lint` penuh (yang mencakup `shared/`) menemukannya.
+
 ## 4. Acceptance Criteria
 
 - [ ] (Wajib) Tabel triase 25 berkas path absolut terisi; hanya kategori dokumentasi/contoh yang dibiarkan.
@@ -121,7 +153,7 @@ atau (c) pindahkan `compose` ke repo utama (struktural, Proposal 25).
 
 ## 5. Subtasks
 
-- [~] 348-A: **Triase selesai** (15 runtime / 10 dokumentasi, tabel §6); implementasi portabilitas (buat `servers/paths.py`, ganti 15 berkas) **belum dikerjakan**
+- [x] 348-A: **SELESAI** — triase (15 runtime/10 dokumentasi) + implementasi: `servers/paths.py` & `shared/paths.py`, 13 berkas server (19 literal), 4 berkas shared (10 literal); `vane_connector.py` ditunda (WIP sesi lain)
 - [ ] 348-B: Commit `.github/skills/**` + verifikasi `make copilot-skills-check`
 - [ ] 348-C: Commit tes & skrip kependudukan/naskah/docx yang dirujuk gate
 - [ ] 348-D: Commit penghapusan 10 unit systemd + regenerasi `--prune` (bila perlu)
@@ -150,7 +182,7 @@ atau (c) pindahkan `compose` ke repo utama (struktural, Proposal 25).
 | `servers/legal/tools/bphn_tools.py:25` | default runtime | **Perbaiki** | `_REPO_ROOT` |
 | `servers/orchestrator/workflows/tool_bindings.py:26` | default runtime | **Perbaiki** | `_WORKSPACE_ROOT` |
 | `shared/config.py:29,31,49,93` | default runtime (dataclass) | **Perbaiki** | `mcp_root`, `allowed_directories`, binary & DB default |
-| `shared/__init__.py:17`, `shared/browser/adapters/lightpanda_adapter.py:26`, `shared/legal/research/vane_connector.py:1386,1642,2053`, `shared/generate_context_brief.py:19` | default runtime | **Perbaiki** | jalur orchestrator/shared, repo root, cache PDF, sys.path |
+| `shared/__init__.py:17`, `shared/browser/adapters/lightpanda_adapter.py:26`, `shared/legal/research/vane_connector.py:1386,1642,2053`, `shared/generate_context_brief.py:19` | default runtime | **Selesai** untuk `config.py`, `__init__.py`, `lightpanda_adapter.py`, `generate_context_brief.py`; `vane_connector.py` **ditunda** | `shared` symlink → butuh `shared/paths.py` (marker); `vane_connector.py` membawa WIP sesi lain (155 baris) sehingga tidak dicampur |
 | `servers/office/main.py:328`, `stdlib_server.py:60` (stdio_server) | teks instruksi tool | **Biarkan** | contoh path pada prompt yang dibaca LLM |
 | `servers/bridge/tools/gmail.py:43`, `servers/knowledge/tools/database.py:45-46`, `shared/prompt_tiers.py:130`, `shared/generate_context_brief.py:9-11,39` | dokumentasi/docstring | **Biarkan** | bukan jalur eksekusi |
 | `shared/examples/quickstart.py` | contoh | **Biarkan** | bukan jalur produksi |
@@ -183,5 +215,5 @@ daftar allow/deny agar semantiknya tetap sama di mesin mana pun.
 |---------|--------|------|---------|
 | 2026-12-04 | BACKLOG | Cline | Task dibuat dari sisa utang TASK-347 §3c + PR #2 draft; 25 berkas path absolut, 69 untracked/45 modified/10 deleted, `.coverage` belum di-ignore, penyebab `test_tasks_manifest` belum diketahui |
 | 2026-12-04 | FASE D SELESAI | Cline | Direproduksi di `git worktree` bersih: `test_tasks_manifest` gagal karena manifest ter-commit merujuk **TASK-342 yang untracked** → dilacak (`0bcaef57`), kini **3 passed**. `test_modular_manifest` di checkout bersih: **5 failed** — 2 sebab sudah pasti (manifest stale `memory 6→12`/`office 23→26`, 10 unit systemd terhapus belum di-commit) → Fase B; 3 sebab = compose di submodule privat `deployments` → keputusan Fase E. Detail §3b |
-| 2026-12-04 | FASE A (TRIASE) SELESAI | Cline | 25 berkas dengan `/home/aseps` diklasifikasikan: **15 runtime** (path guard/DB/artefak) wajib diportabelkan, **10 dokumentasi/prompt/contoh** dibiarkan. Rekomendasi: satu sumber kebenaran `servers/paths.py` (`REPO_ROOT` dari `MCP_ROOT` atau lokasi berkas) dipakai 15 berkas. Tabel keputusan di §6 |
+| 2026-12-04 | FASE A SELESAI (IMPLEMENTASI) | Cline | `servers/paths.py` + `shared/paths.py` (marker); 13 berkas server (19 literal) & 4 berkas shared (10 literal) dimigrasikan. Submodule `core` dua commit (`95a3235`, `af21a89`) + bump pointer di parent. Bukti: `make lint` hijau (termasuk `shared/`), `make test-ci` 155, `servers/tests` 708, CI `4e5c4ab6` success. Temuan: `shared` symlink→`core/shared` butuh marker; E402 tertangkap di CI karena lokal hanya `servers/` yang di-ruff. `vane_connector.py` ditunda (WIP sesi lain) |
 
