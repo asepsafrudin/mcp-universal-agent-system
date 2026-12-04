@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-24",
+  "sumber": [
+    "Tabel amandemen UU 23/2014 pada bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2 hlm 8",
+    "Sisipan Pasal 292A dan 402A pada UU 6/2023 hlm 729 dan 731-732 (storage/raw_documents/legal/uu-6-2023.pdf)",
+    "UU 15/2019 (BPK 121716) dan UU 13/2022 (BPK 212810) — perubahan UU 12/2011"
+  ],
+  "edges": [
+    {
+      "from": "UU-15-2019",
+      "to": "UU-12-2011",
+      "type": "amends",
+      "pasal": [],
+      "cakupan": "Perubahan atas UU 12/2011 (Pasal I)",
+      "sumber": "UU 15/2019 Pasal I (BPK 121716)"
+    },
+    {
+      "from": "UU-13-2022",
+      "to": "UU-12-2011",
+      "type": "amends",
+      "pasal": [],
+      "cakupan": "Perubahan kedua atas UU 12/2011 (Pasal I)",
+      "sumber": "UU 13/2022 Pasal I (BPK 212810)"
+    },
+    {
+      "from": "UU-2-2015",
+      "to": "UU-23-2014",
+      "type": "amends",
+      "pasal": ["101", "154"],
+      "cakupan": "Pasal 101 ayat (1) huruf d dan Pasal 154 ayat (1) huruf d dihapus",
+      "sumber": "bahan-dir hlm 8 baris 1"
+    },
+    {
+      "from": "UU-9-2015",
+      "to": "UU-23-2014",
+      "type": "amends",
+      "pasal": ["63", "65", "66", "88", "101", "154"],
+      "cakupan": "Tugas dan wewenang DPRD provinsi serta DPRD kabupaten/kota",
+      "sumber": "bahan-dir hlm 8 baris 2"
+    },
+    {
+      "from": "UU-6-2023",
+      "to": "UU-23-2014",
+      "type": "amends",
+      "pasal": ["16", "250", "251", "252", "260", "292A", "300", "349", "350", "402A"],
+      "cakupan": "Perubahan Pasal 16, 250-252, 260, 349, 350; penyisipan 292A dan 402A; Pasal 300 dihapus",
+      "sumber": "bahan-dir hlm 8 baris 3; UU 6/2023 hlm 729 & 731-732"
+    },
+    {
+      "from": "UU-1-2026",
+      "to": "UU-23-2014",
+      "type": "amends",
+      "pasal": ["238"],
+      "cakupan": "Penyesuaian kategori tindak pidana dalam KUHP",
+      "sumber": "bahan-dir hlm 8 baris 4"
+    },
+    {
+      "from": "PERPPU-2-2014",
+      "to": "UU-2-2015",
+      "type": "alias_of",
+      "sumber": "Perppu 2/2014 ditetapkan menjadi UU 2/2015 (BPK 53262)"
+    },
+    {
+      "from": "PERPPU-2-2022",
+      "to": "UU-6-2023",
+      "type": "alias_of",
+      "sumber": "Perppu 2/2022 ditetapkan menjadi UU 6/2023 (BPK)"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "entries": [
+    {
+      "law_id": "PERPPU-2-2022",
+      "jenis": "Perppu",
+      "nomor": "2",
+      "tahun": "2022",
+      "judul": "Peraturan Pemerintah Pengganti Undang-Undang Nomor 2 Tahun 2022 tentang Cipta Kerja",
+      "bpk_id": "manual",
+      "pdf": null,
+      "catatan": "Ditetapkan menjadi Undang-Undang Nomor 6 Tahun 2023; dicatat agar rujukan Perppu tidak dianggap tidak terdaftar."
+    },
+    {
+      "law_id": "UU-32-2004",
+      "jenis": "UU",
+      "nomor": "32",
+      "tahun": "2004",
+      "judul": "Pemerintahan Daerah",
+      "bpk_id": "40768",
+      "pdf": null,
+      "catatan": "Status BPK: Tidak Berlaku. https://peraturan.bpk.go.id/Details/40768/uu-no-32-tahun-2004"
+    },
+    {
+      "law_id": "UU-22-1999",
+      "jenis": "UU",
+      "nomor": "22",
+      "tahun": "1999",
+      "judul": "Pemerintahan Daerah",
+      "bpk_id": "45329",
+      "pdf": null,
+      "catatan": "Status BPK: Tidak Berlaku. https://peraturan.bpk.go.id/Details/45329/uu-no-22-tahun-1999"
+    },
+    {
+      "law_id": "UU-17-2019",
+      "jenis": "UU",
+      "nomor": "17",
+      "tahun": "2019",
+      "judul": "Sumber Daya Air",
+      "bpk_id": "122742",
+      "pdf": null,
+      "catatan": "Status BPK: Berlaku. https://peraturan.bpk.go.id/Details/122742/uu-no-17-tahun-2019"
+    },
+    {
+      "law_id": "UU-3-2020",
+      "jenis": "UU",
+      "nomor": "3",
+      "tahun": "2020",
+      "judul": "Perubahan atas Undang-Undang Nomor 4 Tahun 2009 tentang Pertambangan Mineral dan Batubara",
+      "bpk_id": "138909",
+      "pdf": null,
+      "catatan": "Status BPK: Berlaku. https://peraturan.bpk.go.id/Details/138909/uu-no-3-tahun-2020"
+    },
+    {
+      "law_id": "UU-22-2014",
+      "jenis": "UU",
+      "nomor": "22",
+      "tahun": "2014",
+      "judul": "Pemilihan Gubernur, Bupati, dan Walikota",
+      "bpk_id": "37675",
+      "pdf": null,
+      "catatan": "Status BPK: Berlaku. https://peraturan.bpk.go.id/Details/37675/uu-no-22-tahun-2014"
+    },
+    {
+      "law_id": "PERPPU-2-2014",
+      "jenis": "Perppu",
+      "nomor": "2",
+      "tahun": "2014",
+      "judul": "Perubahan Atas Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah",
+      "bpk_id": "53262",
+      "pdf": null,
+      "catatan": "https://peraturan.bpk.go.id/Details/53262/perpu-no-2-tahun-2014; ditetapkan menjadi UU 2/2015."
+    },
+    {
+      "law_id": "UU-25-1999",
+      "jenis": "UU",
+      "nomor": "25",
+      "tahun": "1999",
+      "judul": "Perimbangan Keuangan antara Pemerintah Pusat dan Daerah",
+      "bpk_id": "45337",
+      "pdf": null,
+      "catatan": "Status BPK: Tidak Berlaku. https://peraturan.bpk.go.id/Details/45337/uu-no-25-tahun-1999"
+    },
+    {
+      "law_id": "UU-20-2023",
+      "jenis": "UU",
+      "nomor": "20",
+      "tahun": "2023",
+      "judul": "Aparatur Sipil Negara",
+      "bpk_id": "269470",
+      "pdf": null,
+      "catatan": "Status BPK: Berlaku. https://peraturan.bpk.go.id/Details/269470/uu-no-20-tahun-2023"
+    },
+    {
+      "law_id": "UU-3-2024",
+      "jenis": "UU",
+      "nomor": "3",
+      "tahun": "2024",
+      "judul": "Perubahan Kedua atas Undang-Undang Nomor 6 Tahun 2014 tentang Desa",
+      "bpk_id": "283617",
+      "pdf": null,
+      "catatan": "Status BPK: Berlaku. https://peraturan.bpk.go.id/Details/283617/uu-no-3-tahun-2024"
+    },
+    {
+      "law_id": "UU-6-2014",
+      "jenis": "UU",
+      "nomor": "6",
+      "tahun": "2014",
+      "judul": "Desa",
+      "bpk_id": "38582",
+      "pdf": null,
+      "catatan": "Status BPK: Berlaku. https://peraturan.bpk.go.id/Details/38582/uu-no-6-tahun-2014"
+    }
+  ]
+}
