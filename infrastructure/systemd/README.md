@@ -20,6 +20,11 @@ sudah terpasang berada di `/etc/systemd/system/` atau
    di-generate dari `config/modular-servers.json` melalui
    `python3 scripts/ops/generate_systemd_units.py`; jangan mengedit salinannya
    secara manual tanpa memperbarui manifest.
+   Generator **hanya** membuat unit untuk server dengan `ops_mode="unit"`.
+   Sejak 1 Desember 2026 hanya `core` yang memakai kanal unit; modul lain
+   memakai `runner` (non-sudo) dan berkas unitnya sudah dipangkas.
+   Bersihkan sisa dengan
+   `python3 scripts/ops/generate_systemd_units.py --prune`.
 
 ## Unit yang sudah dipensiunkan (jangan dipasang ulang)
 
