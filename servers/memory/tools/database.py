@@ -22,6 +22,11 @@ DB_PATH = os.environ.get(
     f"{REPO_ROOT_STR}/storage/admin_data/memory_v2.db",
 )
 
+# Direktori induk wajib ada sebelum SQLite membuka berkas (pola sama dengan
+# servers/knowledge & servers/skills). Tanpa ini server gagal start di runner
+# CI yang bersih (TASK-349 Fase B).
+Path(DB_PATH).expanduser().parent.mkdir(parents=True, exist_ok=True)
+
 _REQUIRED_COLUMNS = {
     "id",
     "namespace",
