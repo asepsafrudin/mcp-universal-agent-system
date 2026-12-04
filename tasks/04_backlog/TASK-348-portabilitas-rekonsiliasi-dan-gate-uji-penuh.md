@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **Fase D, A, C, B1–B4 SELESAI** (working tree: 0 untracked); B5 (41 modified) & E menunggu
+**Status:** BERJALAN — **Fase D, A, C, B1–B5 SELESAI** (working tree bersih selain WIP submodule `core`); tinggal E (full-suite + compose + PR ready)
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -266,3 +266,4 @@ daftar allow/deny agar semantiknya tetap sama di mesin mana pun.
 | 2026-12-04 | FASE B2 SELESAI | Cline | `.coverage`, `.coverage.*`, `coverage.xml`, `htmlcov/` ditambahkan ke `.gitignore` (`2a86894a`); `git check-ignore` membuktikan `.coverage` terabaikan dan tidak lagi muncul di `git status`. Working tree turun: **69→63 untracked**, **45→41 modified**, **10→0 deleted**. Sisa: `.github/skills` 44, `tests` 12, `scripts` 5, `docs` 2 |
 | 2026-12-04 | FASE B3 SELESAI | Cline | Mirror Copilot (146 berkas, 1,6 MB, semua teks) + generator & tesnya dilacak (`40dd5e8a`). `.github` bersih; `make copilot-skills-check` 6 passed, `missing=0 changed=0 stale=0`. Working tree: **63→17 untracked**, 41 modified. Sisa: `tests` 12 + `scripts` 5 (B4) |
 | 2026-12-04 | FASE B4 SELESAI | Cline | 17 entri untracked terakhir di-commit dalam 5 kelompok atomik (`24d0a76c` kependudukan toolkit+10 tes, `71f9a586` linter DOCX+tes, `9343074a` tes systemd, `a3c14c10` 2 skrip, `c351fdfa` 2 proposal). Tes terkait: **54 passed**; ruff bersih; working tree kini **0 untracked / 41 modified / 0 deleted**. Insiden kecil: `index.lock` tertinggal dari rantai perintah yang berhenti — sudah hilang sendiri sebelum retry (tidak ada proses git aktif) |
+| 2026-12-04 | FASE B5 SELESAI | Cline | 41 berkas modified di-commit dalam 5 tema (`4c0fcce1`, `c167d147`, `891fd676`, `cc3f878c`, `aa9a5eb4`). Gate lokal: lint OK, `test-ci` 155, `docs-drift` 5, `tasks-check` 3; CI **47326095096** (`aa9a5eb4`) success. Working tree bersih kecuali `core` (submodule WIP sesi lain). Rekonsiliasi selesai: **69 ?? / 45 M / 10 D → 0 / 0 / 0** |
