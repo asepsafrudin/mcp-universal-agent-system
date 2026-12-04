@@ -20,7 +20,7 @@ from typing import Any
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("build_verified_master_data")
 
-MCP_ROOT = Path("/home/aseps/MCP")
+MCP_ROOT = Path(__file__).resolve().parents[3]
 RAW_JSON = MCP_ROOT / "storage" / "admin_data" / "satria_seed" / "regulasi_operasional_raw.json"
 OUT_JSON = MCP_ROOT / "storage" / "admin_data" / "satria_seed" / "master_data_regulasi_operasional_verified.json"
 OUT_MD = MCP_ROOT / "storage" / "admin_data" / "satria_seed" / "master_data_regulasi_operasional_verified.md"

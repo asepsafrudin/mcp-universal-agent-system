@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 # Setup path agar dapat mengimpor core/mcp-unified
-MCP_ROOT = Path("/home/aseps/MCP")
+MCP_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(MCP_ROOT / "workspace" / "satria-bot" / "src"))
 from _bootstrap_path import ensure_paths  # noqa: E402
 

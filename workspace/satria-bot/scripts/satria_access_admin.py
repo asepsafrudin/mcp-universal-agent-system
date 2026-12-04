@@ -20,7 +20,7 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-MCP_ROOT = Path("/home/aseps/MCP")
+MCP_ROOT = Path(__file__).resolve().parents[3]
 SRC = MCP_ROOT / "workspace" / "satria-bot" / "src"
 sys.path.insert(0, str(SRC))
 
