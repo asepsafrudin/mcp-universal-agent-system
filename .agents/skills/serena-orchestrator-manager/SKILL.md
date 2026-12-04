@@ -51,7 +51,9 @@ Skill ini menjadi **SOP resmi** bagi setiap AI Agent / Orchestrator yang berinte
 * Gunakan pool multi-instance. **Catatan (audit TASK-345, 2026-12-03):** rentang `8200–8220` **belum
   terdaftar** di [`config/port-registry.json`](file:///home/aseps/MCP/config/port-registry.json) dan tidak ada
   listener/entri `.mcp.json` Serena aktif. Daftarkan alokasi di registry **sebelum** menjalankan pool (norma port-registry).
-  Rencana alokasi:
+  **Status keputusan (3 Des 2026): DITANGGUHKAN** — Serena tidak diaktifkan dan 21 port **tidak** direservasi;
+  syarat aktivasi (A1–A5) ada di [`docs/09-proposals/26-decision-record-serena-pool.md`](file:///home/aseps/MCP/docs/09-proposals/26-decision-record-serena-pool.md).
+  Rencana alokasi (usulan, **bukan** alokasi aktif):
   - Repo `MCP` ➔ Port `8200`
   - Repo `korespondensi-server` ➔ Port `8201`
   - Dynamic repos ➔ Port `8202–8220`
