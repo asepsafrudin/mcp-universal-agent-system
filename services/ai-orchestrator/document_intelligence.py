@@ -11,7 +11,9 @@ import re
 from pathlib import Path
 from typing import Optional, Tuple
 
-_MCP_ROOT = Path(os.getenv("MCP_WORKSPACE_ROOT", "/home/aseps/MCP")).resolve()
+_MCP_ROOT = Path(
+    os.getenv("MCP_WORKSPACE_ROOT") or Path(__file__).resolve().parents[2]
+).resolve()
 ALLOWED_MEDIA_ROOTS = (
     (_MCP_ROOT / "storage" / "admin_data" / "incoming_docs").resolve(),
     (_MCP_ROOT / "storage" / "satria_data" / "inbox").resolve(),
@@ -32,7 +34,7 @@ MAX_TABLE_ROWS = int(os.getenv("DOC_MAX_TABLE_ROWS", "30"))
 UNIVERSAL_EXTRACTOR_AVAILABLE = False
 try:
     import sys
-    _skill_scripts_dir = "/home/aseps/MCP/.agents/skills/universal-document-extractor/scripts"
+    _skill_scripts_dir = str(_MCP_ROOT / ".agents" / "skills" / "universal-document-extractor" / "scripts")
     if _skill_scripts_dir not in sys.path:
         sys.path.insert(0, _skill_scripts_dir)
     from universal_extractor_engine import UniversalDocumentExtractor

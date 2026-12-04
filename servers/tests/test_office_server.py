@@ -8,12 +8,22 @@ from pathlib import Path
 import pathlib
 
 import pytest
+
 from fastapi.testclient import TestClient
 
 from servers import capability_guard, identity_rbac
 from servers.office.main import app
 from servers.office.tools.naskah_dinas_tools import check_redaksional
 from servers.office.tools.path_guard import is_safe_path
+
+# TASK-349 Fase F: `config/local` (0 berkas tracked) memuat data referensi
+# naskah/taksonomi/preseden/slide; tanpa itu hasil tool kosong.
+_CONFIG_LOCAL = Path(__file__).resolve().parents[2] / "config" / "local"
+_butuh_config_local = pytest.mark.skipif(
+    not _CONFIG_LOCAL.is_dir() or not any(_CONFIG_LOCAL.iterdir()),
+    reason="butuh data config/local (tidak di-commit) — TASK-349 Fase F",
+)
+
 
 # Root repo diturunkan dari lokasi berkas agar tes portabel
 # (CI memakai /home/runner/work/...). TASK-347 Fase E.
@@ -154,6 +164,7 @@ def test_path_guard_rejects_system_and_relative_paths():
     assert not is_safe_path("/root/secret.docx")
 
 
+@_butuh_config_local
 def test_generate_nota_dinas_tier1_and_tier2(tmp_path):
     """Menguji pembuatan Nota Dinas Tier 1 dan Tier 2 melalui endpoint /tools/call."""
     out1 = str(tmp_path / "tier1_test.docx")
@@ -209,6 +220,7 @@ def test_generate_nota_dinas_tier1_and_tier2(tmp_path):
         assert pathlib.Path(out2).is_file()
 
 
+@_butuh_config_local
 def test_generate_surat_dinas_tier3_and_strict_guard(tmp_path):
     """Menguji pembuatan Surat Dinas Tier 3 dan penolakan strict guardrail."""
     out3 = str(tmp_path / "tier3_test.docx")
@@ -310,6 +322,7 @@ def test_compose_skeleton_and_anti_duplication():
         assert any("terlalu mirip" in v for v in r_dup.json()["data"]["violations"])
 
 
+@_butuh_config_local
 def test_reference_lookup_tools():
     """Menguji lookup struktur organisasi resmi dan kode klasifikasi surat."""
     with TestClient(app) as client:
@@ -514,6 +527,7 @@ def test_preview_nota_dinas_markdown():
         assert "options" in result
 
 
+@_butuh_config_local
 def test_lookup_taksonomi_nota_dinas():
     """Menguji lookup taksonomi resmi, kode klasifikasi, formula pembuka, dan pantangan redaksional."""
     with TestClient(app) as client:
@@ -553,6 +567,7 @@ def test_lookup_taksonomi_nota_dinas():
         assert data_all["data"]["jumlah_klaster_ditemukan"] >= 5
 
 
+@_butuh_config_local
 def test_query_preseden_naskah_dinas():
     """Menguji pencarian preseden naskah dinas, arsip SRIKANDI, dan aturan terpelajari."""
     with TestClient(app) as client:
@@ -626,6 +641,7 @@ def test_write_docx_returns_download_url(monkeypatch):
         target.unlink(missing_ok=True)
 
 
+@_butuh_config_local
 def test_slide_guardrail_mcp_tools():
     """Menguji ke-5 tool MCP Slide Guardrail v2.1 melalui endpoint /tools/call di mcp-office-server."""
     with TestClient(app) as client:
