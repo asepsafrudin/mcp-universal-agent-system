@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-03T17:50:15+07:00",
+  "last_updated": "2026-12-04T12:49:22+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -467,9 +467,9 @@
       "progress": ""
     },
     {
-      "id": "TASK-345",
-      "title": "TASK-345: Audit Kapabilitas Ekosistem Koding MCP & Rencana Fase Implementasi",
-      "file": "tasks/04_backlog/TASK-345-audit-kapabilitas-ekosistem-koding.md",
+      "id": "TASK-346",
+      "title": "TASK-346: Pensiun Uji Terkarantina & Penutupan Cakupan Modul Keamanan",
+      "file": "tasks/04_backlog/TASK-346-pensiun-uji-terkarantina-dan-cakupan.md",
       "progress": ""
     }
   ],
@@ -1733,6 +1733,12 @@
       "title": "TASK-343: Hardening Knowledge Index — Fase 0 (Redaksi Secret, Sandbox Root, Embedding Batch)",
       "file": "tasks/02_completed/TASK-343-hardening-knowledge-index-fase-0.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-345",
+      "title": "TASK-345: Audit Kapabilitas Ekosistem Koding MCP & Rencana Fase Implementasi",
+      "file": "tasks/02_completed/TASK-345-audit-kapabilitas-ekosistem-koding.md",
+      "progress": "Fase 0-5 + susulan isolasi WORKSPACE_ROOT SELESAI (suite 787 passed, 1 skipped); sisa utang dialihkan ke TASK-346 & TASK-148"
     }
   ],
   "archived_tasks": [

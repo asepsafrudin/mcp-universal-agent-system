@@ -1,7 +1,7 @@
 # TASK-148: Improve Type-Hint Coverage + Enable Ruff Strict Mode
 
 **Dibuat:** 2026-09-29  
-**Status:** BACKLOG  
+**Status:** BACKLOG — sebagian prasyarat sudah terpasang (mypy + target `make typecheck`); sisa utang terukur dicatat di §Status pengukuran ulang  
 **Priority:** MEDIUM  
 **Assignee:** TBD  
 **Parent Epic:** [TASK-142](./TASK-142-audit-kimi-action-plan.md)
@@ -24,6 +24,28 @@ Hasil pengukuran audit (2026-09-29):
 - ⚠️ Refactoring berisiko tinggi (type changes tidak terdeteksi)
 - ⚠️ Runtime errors dari type mismatch
 - ⚠️ Onboarding developer baru lebih lambat
+
+## Status pengukuran ulang (2026-12-03, dari TASK-345)
+
+Klaim awal task ini ("mypy belum di-setup sama sekali") **sudah tidak akurat**. Kondisi nyata:
+
+- `mypy 1.19.1` terpasang di `.venv` dan dipakai target baru **`make typecheck`**
+  (`Makefile:83`) yang juga sudah masuk `gate` (`Makefile:129`).
+- Namun `TYPECHECK_FILES` baru mencakup **6 berkas**: `security_primitives.py`,
+  `capability_guard.py`, `identity_rbac.py`, `stdio_runner.py`, `core/tools/dev_tasks.py`,
+  `core/agent_framework/mcp_registry.py` → `no issues found in 6 source files`.
+- Saat diukur menyeluruh pada `servers/` + `core/shared/`: **±231 temuan mypy di 53 berkas**
+  (utang lama, bukan regresi baru — rincian di TASK-345 §8b).
+- **Celah reproduksibilitas:** `mypy` **tidak ada** di `requirements-ci.txt` (hanya `pytest`,
+  `pytest-asyncio`, `ruff`). Karena `typecheck` sekarang bagian dari `gate`, `make gate`
+  di lingkungan bersih/CI akan gagal sampai `mypy>=1.11` ditambahkan ke requirements CI.
+
+**Rencana bertahap yang disarankan (menggantikan target "sekali jalan"):**
+1. Tambahkan `mypy>=1.11` ke `requirements-ci.txt` (prasyarat, diff 1 baris).
+2. Perluas `TYPECHECK_FILES` **per batch domain** (mis. `servers/core/`, lalu `servers/memory/`,
+   dst.), target **0 temuan per batch** sebelum menambah batch berikutnya.
+3. Larang penambahan `# type: ignore` massal; setiap ignore harus disertai alasan.
+4. Setelah semua batch bersih, baru naikkan ke `--check-untyped-defs` / `--strict` bertahap.
 
 ## Acceptance Criteria
 
