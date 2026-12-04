@@ -12,10 +12,11 @@ from pathlib import Path
 from typing import Any, Dict
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
-_DB_PATH = Path("/home/aseps/MCP/storage/ula_discovery/ula_discovery.db")
+_DB_PATH = Path(f"{REPO_ROOT_STR}/storage/ula_discovery/ula_discovery.db")
 
 
 @register_tool

@@ -19,10 +19,11 @@ from typing import Any, Dict, Optional
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
 from shared.legal.research.vane_connector import VaneConnector
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger("servers.legal.bphn")
 
-_REPO_ROOT = Path("/home/aseps/MCP").resolve()
+_REPO_ROOT = Path(f"{REPO_ROOT_STR}").resolve()
 _ALLOWED_TEXT_EXTS = {".txt", ".md", ".json", ".docx", ".pdf"}
 
 

@@ -8,12 +8,13 @@ this server's registry (namespace leak).
 import pathlib
 import logging
 from typing import FrozenSet, Tuple
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
 # Allowed directory prefixes for document processing
 ALLOWED_PATH_PREFIXES: FrozenSet[str] = frozenset((
-    "/home/aseps/MCP",
+    f"{REPO_ROOT_STR}",
     "/tmp",
 ))
 

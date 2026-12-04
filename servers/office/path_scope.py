@@ -25,6 +25,7 @@ import pathlib
 import threading
 from dataclasses import dataclass
 from typing import Any, Iterator, Mapping
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ ENFORCE_ENV_VAR = "OFFICE_PATH_SCOPE_ENFORCE"
 
 # Batas luar yang sudah berlaku sebelum TASK-336 (perilaku legacy).
 GLOBAL_BASE_PREFIXES: tuple[str, ...] = (
-    "/home/aseps/MCP",
+    f"{REPO_ROOT_STR}",
     "/mnt/c/Users/aseps/OneDrive/PUU BANGDA",
     "/mnt/c/Users/aseps/Downloads",
     "/mnt/c/Users/aseps/Documents",
@@ -48,9 +49,9 @@ ALWAYS_REJECT_PREFIXES: tuple[str, ...] = (
 
 # Tidak dapat dilonggarkan oleh berkas konfigurasi mana pun.
 MANDATORY_DENIED: tuple[str, ...] = (
-    "/home/aseps/MCP/config/env",
-    "/home/aseps/MCP/storage/backups",
-    "/home/aseps/MCP/.git",
+    f"{REPO_ROOT_STR}/config/env",
+    f"{REPO_ROOT_STR}/storage/backups",
+    f"{REPO_ROOT_STR}/.git",
     "/root",
     "/etc",
 )

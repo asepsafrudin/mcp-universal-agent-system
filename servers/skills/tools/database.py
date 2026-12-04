@@ -12,6 +12,7 @@ import sqlite3
 from pathlib import Path
 from typing import Dict, Any, Iterator, List, Optional
 from contextlib import contextmanager
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
 
 # Default skill registry directory (on-disk YAML/JSON definitions)
 DEFAULT_REGISTRY_DIR = os.environ.get(
-    "SKILLS_REGISTRY_DIR", "/home/aseps/MCP/skills/registry"
+    "SKILLS_REGISTRY_DIR", f"{REPO_ROOT_STR}/skills/registry"
 )
 REPO_ROOT = Path(__file__).resolve().parents[3]
 TRUSTED_SKILL_SYMLINK_ROOT = REPO_ROOT / ".commandcode" / "skills"

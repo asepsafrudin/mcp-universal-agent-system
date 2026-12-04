@@ -6,12 +6,13 @@ Single source of truth for path validation - no duplication allowed.
 import pathlib
 import logging
 from typing import Tuple, FrozenSet
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
 # [REVIEWER] Allowed directory prefixes - any addition requires security review
 ALLOWED_PATH_PREFIXES: FrozenSet[str] = frozenset((
-    "/home/aseps/MCP",
+    f"{REPO_ROOT_STR}",
     "/tmp",
 ))
 

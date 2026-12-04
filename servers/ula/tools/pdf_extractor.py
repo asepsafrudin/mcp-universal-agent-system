@@ -27,10 +27,11 @@ import shutil
 import subprocess
 import tempfile
 from typing import Any, Dict, List, Optional, Tuple
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
-_ULA_ARCHIVE_ROOT = Path("/home/aseps/MCP/storage/ula_discovery/attachments")
+_ULA_ARCHIVE_ROOT = Path(f"{REPO_ROOT_STR}/storage/ula_discovery/attachments")
 _OSD_MIN_CONFIDENCE = 12.0
 
 

@@ -11,10 +11,11 @@ import logging
 from pathlib import Path
 import sqlite3
 from typing import Any, Dict, Iterator, List, Optional
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
-DB_PATH = Path("/home/aseps/MCP/storage/ula_discovery/ula_discovery.db")
+DB_PATH = Path(f"{REPO_ROOT_STR}/storage/ula_discovery/ula_discovery.db")
 
 
 @contextmanager

@@ -13,12 +13,13 @@ from typing import Any, Dict, Iterator, List, Optional
 import uuid
 
 from servers.memory import namespace as memory_namespace
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
 DB_PATH = os.environ.get(
     "MEMORY_DB_PATH",
-    "/home/aseps/MCP/storage/admin_data/memory_v2.db",
+    f"{REPO_ROOT_STR}/storage/admin_data/memory_v2.db",
 )
 
 _REQUIRED_COLUMNS = {

@@ -19,11 +19,12 @@ from smolagents import tool
 from scripts.load_env import load_env
 from servers import security_primitives
 from servers.security_primitives import AccessMode, scrub_sensitive_data
+from servers.paths import REPO_ROOT_STR
 
 load_env()
 logger = logging.getLogger("smolagents_tools")
 
-_WORKSPACE_ROOT = Path("/home/aseps/MCP").resolve()
+_WORKSPACE_ROOT = Path(f"{REPO_ROOT_STR}").resolve()
 
 
 def _is_safe_workspace_path(path_str: str, mode: AccessMode = AccessMode.READ) -> bool:

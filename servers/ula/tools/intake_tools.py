@@ -36,11 +36,12 @@ from servers.ula.tools.register_engine import (
     preview_next_register_number,
 )
 from servers.ula.tools.supabase_client import push_intake_to_supabase, update_supabase_intake_status
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
-_LIBRECHAT_UPLOADS_DIR = Path("/home/aseps/MCP/storage/librechat/uploads")
-_ULA_ATTACHMENTS_DIR = Path("/home/aseps/MCP/storage/ula_discovery/attachments")
+_LIBRECHAT_UPLOADS_DIR = Path(f"{REPO_ROOT_STR}/storage/librechat/uploads")
+_ULA_ATTACHMENTS_DIR = Path(f"{REPO_ROOT_STR}/storage/ula_discovery/attachments")
 
 
 def _resolve_upload_path(lampiran_path: str) -> str:

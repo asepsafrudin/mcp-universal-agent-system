@@ -24,11 +24,12 @@ from typing import Any, Dict
 
 from servers.decision.ml.dataset import texts_and_labels, dataset_stats
 from servers.decision.ml.labels import CLASSES
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
 MODEL_VERSION = "1.0.0"
-ARTIFACT_DIR = Path("/home/aseps/MCP/data/decision")
+ARTIFACT_DIR = Path(f"{REPO_ROOT_STR}/data/decision")
 ARTIFACT_PATH = ARTIFACT_DIR / "decision_router.joblib"
 METADATA_PATH = ARTIFACT_DIR / "decision_router.meta.json"
 

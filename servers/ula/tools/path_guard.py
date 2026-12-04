@@ -9,11 +9,12 @@ from __future__ import annotations
 import logging
 import pathlib
 from typing import FrozenSet
+from servers.paths import REPO_ROOT_STR
 
 logger = logging.getLogger(__name__)
 
 ALLOWED_PATH_PREFIXES: FrozenSet[str] = frozenset((
-    "/home/aseps/MCP",
+    f"{REPO_ROOT_STR}",
     "/mnt/c/Users/aseps/OneDrive/PUU BANGDA",
     "/mnt/c/Users/aseps/Downloads",
     "/mnt/c/Users/aseps/Documents",
@@ -26,8 +27,8 @@ ALWAYS_REJECT_PREFIXES: FrozenSet[str] = frozenset((
 ))
 
 SENSITIVE_REJECT_PATHS: FrozenSet[str] = frozenset((
-    "/home/aseps/MCP/config/env",
-    "/home/aseps/MCP/.git",
+    f"{REPO_ROOT_STR}/config/env",
+    f"{REPO_ROOT_STR}/.git",
 ))
 
 
