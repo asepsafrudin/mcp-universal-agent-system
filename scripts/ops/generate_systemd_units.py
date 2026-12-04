@@ -15,6 +15,7 @@ Run after editing the manifest, then install with:
 """
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import sys
 from pathlib import Path
@@ -23,6 +24,11 @@ from typing import Any, Dict, List
 ROOT = next((p for p in Path(__file__).resolve().parents if (p / "config" / "modular-servers.json").exists()), Path(__file__).resolve().parents[2])
 MANAGER = ROOT / "scripts" / "ops" / "mcp_servers.py" if (ROOT / "scripts" / "ops" / "mcp_servers.py").exists() else ROOT / "scripts" / "mcp_servers.py"
 OUT_DIR = ROOT / "infrastructure" / "systemd"
+
+OPS_MODES = ("runner", "unit", "container")
+DEFAULT_OPS_MODE = "runner"
+UNIT_GLOB = "mcp-*-server.service"
+TARGET_NAME = "mcp-modular.target"
 
 UNIT_TEMPLATE = """[Unit]
 Description={description}
@@ -110,37 +116,103 @@ def render_unit(spec: Dict[str, Any], manifest: Dict[str, Any], root: str) -> st
     )
 
 
-def main() -> int:
+def ops_mode_of(spec: Dict[str, Any]) -> str:
+    """Kanal operasi server; default ``runner`` (non-sudo)."""
+    return str(spec.get("ops_mode", DEFAULT_OPS_MODE)).strip().lower()
+
+
+def validate_ops_modes(servers: List[Dict[str, Any]]) -> List[str]:
+    """Kembalikan daftar mode tidak dikenal (fail-closed sebelum menulis apa pun)."""
+    salah = []
+    for spec in servers:
+        mode = ops_mode_of(spec)
+        if mode not in OPS_MODES:
+            salah.append(f"{spec.get('id')}: ops_mode='{mode}' (harus {list(OPS_MODES)})")
+    return salah
+
+
+def unit_specs(servers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Server yang memang diminta dijalankan sebagai unit systemd."""
+    return [s for s in servers if ops_mode_of(s) == "unit"]
+
+
+def stale_units(out_dir: Path, dipilih: List[str]) -> List[Path]:
+    """Berkas unit/target hasil generate yang tidak lagi masuk pilihan."""
+    if not out_dir.is_dir():
+        return []
+    tersisa = [p for p in sorted(out_dir.glob(UNIT_GLOB)) if p.name not in dipilih]
+    target = out_dir / TARGET_NAME
+    if target.exists() and not dipilih:
+        tersisa.append(target)
+    return tersisa
+
+
+def main(argv: List[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate systemd units for servers with ops_mode='unit'.")
+    parser.add_argument(
+        "--prune",
+        action="store_true",
+        help="hapus unit/target hasil generate yang tidak lagi dipilih",
+    )
+    args = parser.parse_args(argv)
+
     mgr = _load_manager()
     manifest = mgr.load_manifest()
     root = str(ROOT)
 
+    salah = validate_ops_modes(manifest["servers"])
+    if salah:
+        print("ABORT: ops_mode tidak dikenal:", file=sys.stderr)
+        for baris in salah:
+            print(f"  - {baris}", file=sys.stderr)
+        return 1
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    written: List[str] = []
+    ditulis: List[str] = []
     unit_names: List[str] = []
+    spec_terpilih = unit_specs(mgr.specs_by_start_order(manifest))
 
-    for spec in mgr.specs_by_start_order(manifest):
+    for spec in spec_terpilih:
         unit = f"mcp-{spec['id']}-server.service"
         path = OUT_DIR / unit
         path.write_text(render_unit(spec, manifest, root), encoding="utf-8")
-        written.append(str(path.relative_to(ROOT)))
+        ditulis.append(str(path.relative_to(ROOT)))
         unit_names.append(unit)
 
-    target = OUT_DIR / "mcp-modular.target"
-    target.write_text(
-        TARGET_TEMPLATE.format(root=root, wants=" ".join(unit_names)),
-        encoding="utf-8",
-    )
-    written.append(str(target.relative_to(ROOT)))
+    if unit_names:
+        target = OUT_DIR / TARGET_NAME
+        target.write_text(
+            TARGET_TEMPLATE.format(root=root, wants=" ".join(unit_names)),
+            encoding="utf-8",
+        )
+        ditulis.append(str(target.relative_to(ROOT)))
 
-    print(f"Generated {len(written)} systemd files from config/modular-servers.json:")
-    for name in written:
+    jumlah = {mode: sum(1 for s in manifest["servers"] if ops_mode_of(s) == mode) for mode in OPS_MODES}
+    print(f"Generated {len(ditulis)} systemd files from config/modular-servers.json.")
+    print(f"ops_mode: {jumlah}")
+    for name in ditulis:
         print(f"  {name}")
 
-    duplicates = sorted({s['port'] for s in manifest['servers']})
-    print(f"\nPorts covered: {', '.join(str(p) for p in duplicates)}")
-    print("Install with: bash scripts/install-modular-servers-service.sh")
+    if not unit_names:
+        print("Tidak ada server dengan ops_mode='unit'; unit systemd bersifat opt-in.")
+
+    tersisa = stale_units(OUT_DIR, unit_names)
+    if tersisa:
+        print(f"\nBerkas hasil generate yang tidak lagi dipilih ({len(tersisa)}):")
+        for path in tersisa:
+            print(f"  {path.relative_to(ROOT)}")
+        if args.prune:
+            for path in tersisa:
+                path.unlink()
+            print("Dihapus karena --prune.")
+        else:
+            print("Jalankan ulang dengan --prune untuk menghapus.")
+
+    if unit_names:
+        semua_port = sorted({s["port"] for s in spec_terpilih})
+        print(f"\nPorts covered: {', '.join(str(p) for p in semua_port)}")
+        print("Install with: bash scripts/install-modular-servers-service.sh")
     return 0
 
 

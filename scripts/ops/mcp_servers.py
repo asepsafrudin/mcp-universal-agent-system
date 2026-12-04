@@ -200,10 +200,16 @@ def probe_readiness(port: int, timeout: float = 3.0) -> Optional[bool]:
         return None
 
 
-def probe_health(spec: Dict[str, Any]) -> Dict[str, Any]:
-    """Probe a server's /health, its readiness, and compare against the manifest."""
+def probe_health(spec: Dict[str, Any], timeout: float | None = None) -> Dict[str, Any]:
+    """Probe a server's /health, its readiness, and compare against the manifest.
+
+    ``timeout`` default diambil dari ``health_probe_timeout_seconds`` milik server
+    (fallback 3 dtk) karena sebagian server memeriksa dependensi di dalam /health.
+    """
     port = spec["port"]
-    data = http_json(f"http://127.0.0.1:{port}/health")
+    if timeout is None:
+        timeout = float(spec.get("health_probe_timeout_seconds", 3.0))
+    data = http_json(f"http://127.0.0.1:{port}/health", timeout=timeout)
     if data is None:
         return {"reachable": False, "port": port}
 
@@ -289,7 +295,8 @@ def start_server(spec: Dict[str, Any], manifest: Dict[str, Any]) -> bool:
     write_pid(spec, proc.pid)
 
     # 4) wait for /health and verify the tool count
-    timeout = float(manifest.get("health_timeout_seconds", 25))
+    timeout = float(spec.get("health_timeout_seconds",
+                             manifest.get("health_timeout_seconds", 25)))
     interval = float(manifest.get("health_poll_interval_seconds", 0.5))
     deadline = time.time() + timeout
     health: Dict[str, Any] = {"reachable": False}
