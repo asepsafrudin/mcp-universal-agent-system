@@ -23,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-MCP_ROOT = Path("/home/aseps/MCP")
+MCP_ROOT = Path(__file__).resolve().parents[3]
 MCP_UNIFIED_PATH = MCP_ROOT / "core" / "mcp-unified"
 
 
