@@ -21,9 +21,20 @@ Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` =
 | **`mcp-bridge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner bridge` | Integrasi Telegram, Gmail, Gemini, Vision OCR, dan Mikrotik (17 tools) |
 | **`mcp-decision-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner decision` | Routing tugas dan penilaian risiko/prioritas (6 tools) |
 | **`mcp-orchestrator-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner orchestrator` | Eksekusi tugas lintas-server dengan retry/fallback (5 tools) |
-| **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office`; SSE `:8017` | Administrasi dokumen dan generator naskah dinas (23 tools) |
+| **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office`; SSE `:8017` | Administrasi dokumen, generator naskah dinas, dan inspeksi format DOCX/PDF (26 tools) |
 | **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula`; SSE `:8018` | Intake, SLA, validasi, dan rekap ULA (9 tools) |
 | **`mcp-legal-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner legal`; SSE `:8019` | Analisis hukum, verifikasi regulasi, audit DIM, dan riset (12 tools) |
+
+### Kanal Operasi (`ops_mode`)
+
+Setiap server memiliki `ops_mode` pada `config/modular-servers.json`: `runner` (default, non-sudo via `make start`), `unit` (unit systemd), atau `container` (docker compose). Generator `scripts/ops/generate_systemd_units.py` **hanya** membuat unit untuk `ops_mode="unit"`; unit bersifat opt-in.
+
+| Server | `ops_mode` | Pengelola saat ini |
+| :--- | :---: | :--- |
+| core | `unit` | unit sistem `mcp-core-server.service` (root, dipasang manusia) |
+| memory, knowledge, skills, document, bridge, decision, office, ula, legal, orchestrator | `runner` | `scripts/ops/mcp_servers.py` (non-sudo) |
+
+> Kebijakan 1 Desember 2026: unit systemd **user** dibatalkan. Office, legal, dan ula yang sebelumnya berjalan sebagai unit user kini dikelola runner. Generator hanya memelihara unit untuk `core`; unit modul lain tidak lagi dihasilkan dan sudah dipangkas dengan `--prune`.
 
 ## 2. Pemisahan Domain & "Code is Code, Data is Storage"
 - **Office Engine**: Logika manipulasi murni berada di `shared/office/` (`shared.office`), terpisah dari transport server.
