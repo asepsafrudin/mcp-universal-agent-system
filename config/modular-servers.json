@@ -15,7 +15,8 @@
       "expected_tools": 17,
       "depends_on": [],
       "start_order": 10,
-      "description": "Filesystem, shell, system and web tools with path/command guards"
+      "description": "Filesystem, shell, system and web tools with path/command guards",
+      "ops_mode": "unit"
     },
     {
       "id": "memory",
@@ -24,10 +25,11 @@
       "module": "servers.memory.main",
       "path": "servers/memory",
       "log": "logs/mcp-memory-server.log",
-      "expected_tools": 6,
+      "expected_tools": 12,
       "depends_on": [],
       "start_order": 20,
-      "description": "Long-term memory on SQLite + sqlite-vec (WAL)"
+      "description": "SQLite workspace memory, PostgreSQL pgvector LTM, and read-only public table access",
+      "ops_mode": "runner"
     },
     {
       "id": "knowledge",
@@ -39,7 +41,8 @@
       "expected_tools": 5,
       "depends_on": [],
       "start_order": 20,
-      "description": "Workspace RAG: indexing, chunking and hybrid retrieval"
+      "description": "Workspace RAG: indexing, chunking and hybrid retrieval",
+      "ops_mode": "runner"
     },
     {
       "id": "skills",
@@ -51,7 +54,8 @@
       "expected_tools": 7,
       "depends_on": [],
       "start_order": 20,
-      "description": "Procedural memory: reusable skill registry with semantic recall"
+      "description": "Procedural memory: reusable skill registry with semantic recall",
+      "ops_mode": "runner"
     },
     {
       "id": "document",
@@ -63,7 +67,8 @@
       "expected_tools": 2,
       "depends_on": [],
       "start_order": 30,
-      "description": "OCR and PDF processing; delegates to the docTR service on 8090"
+      "description": "OCR and PDF processing; delegates to the docTR service on 8090",
+      "ops_mode": "runner"
     },
     {
       "id": "bridge",
@@ -75,7 +80,8 @@
       "expected_tools": 17,
       "depends_on": [],
       "start_order": 30,
-      "description": "External integrations with a redaction-first credential layer"
+      "description": "External integrations with a redaction-first credential layer",
+      "ops_mode": "runner"
     },
     {
       "id": "decision",
@@ -87,7 +93,8 @@
       "expected_tools": 6,
       "depends_on": [],
       "start_order": 40,
-      "description": "ML task routing (TF-IDF + LogisticRegression) with deterministic risk/priority"
+      "description": "ML task routing (TF-IDF + LogisticRegression) with deterministic risk/priority",
+      "ops_mode": "runner"
     },
     {
       "id": "orchestrator",
@@ -97,11 +104,14 @@
       "path": "servers/orchestrator",
       "log": "logs/mcp-orchestrator-server.log",
       "expected_tools": 5,
+      "health_timeout_seconds": 120,
+      "health_probe_timeout_seconds": 90,
       "depends_on": [
         "decision"
       ],
       "start_order": 50,
-      "description": "Multi-server task execution with retry and fallback (fail-fast)"
+      "description": "Multi-server task execution with retry and fallback (fail-fast)",
+      "ops_mode": "runner"
     },
     {
       "id": "office",
@@ -111,10 +121,11 @@
       "module": "servers.office.main",
       "path": "servers/office",
       "log": "logs/mcp-office-server.log",
-      "expected_tools": 23,
+      "expected_tools": 26,
       "depends_on": [],
       "start_order": 30,
-      "description": "Office administration primitives (DOCX/XLSX/PDF), Bangda Naskah Dinas cascade generator, and Slide Guardrail Engine v2.1"
+      "description": "Office administration primitives (DOCX/XLSX/PDF), DOCX/PDF format inspection (docx_inspect, docx_diff, pdf_geometry), Bangda Naskah Dinas cascade generator, and Slide Guardrail Engine v2.1",
+      "ops_mode": "runner"
     },
     {
       "id": "ula",
@@ -127,7 +138,8 @@
       "expected_tools": 9,
       "depends_on": [],
       "start_order": 35,
-      "description": "ULA SOP & non-SRIKANDI intake, SLA tracker, pre-check, and daily recap server"
+      "description": "ULA SOP & non-SRIKANDI intake, SLA tracker, pre-check, and daily recap server",
+      "ops_mode": "runner"
     },
     {
       "id": "legal",
@@ -140,7 +152,8 @@
       "expected_tools": 12,
       "depends_on": [],
       "start_order": 32,
-      "description": "Legal analysis, regulation verification, 6D BPHN evaluation, 7-Pillar DIM analysis, harmonization matrix, DIM audit, Lightpanda URL scraper, and Vane AI research"
+      "description": "Legal analysis, regulation verification, 6D BPHN evaluation, 7-Pillar DIM analysis, harmonization matrix, DIM audit, Lightpanda URL scraper, and Vane AI research",
+      "ops_mode": "runner"
     }
   ]
 }
