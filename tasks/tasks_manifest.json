@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T12:49:22+07:00",
+  "last_updated": "2026-12-04T13:22:27+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -470,6 +470,12 @@
       "id": "TASK-346",
       "title": "TASK-346: Pensiun Uji Terkarantina & Penutupan Cakupan Modul Keamanan",
       "file": "tasks/04_backlog/TASK-346-pensiun-uji-terkarantina-dan-cakupan.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-347",
+      "title": "TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)",
+      "file": "tasks/04_backlog/TASK-347-kesiapan-dependensi-ci-dan-run-pertama.md",
       "progress": ""
     }
   ],

@@ -1,0 +1,121 @@
+# TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)
+
+**Dibuat:** 2026-12-03
+**Status:** BACKLOG — rancangan disetujui; eksekusi menunggu go-ahead per fase
+**Priority:** HIGH (prasyarat agar `.github/workflows/ci.yml` boleh dieksekusi pertama kali)
+**Assignee:** TBD
+**Terkait:** TASK-153 (gate validasi workflow — **setelah** task ini), TASK-345 (Fase 5b `typecheck`/`coverage`), TASK-148 (perluasan typecheck)
+
+---
+
+## 1. Latar & bukti
+
+`ci.yml` menjalankan `pip install -r requirements-ci.txt` lalu `make lint` + `make test`.
+Masalahnya: **`requirements-ci.txt` tidak dapat menjalankan suite**.
+
+| Bukti | Detail |
+|---|---|
+| Tidak ada `requirements.txt` root | `ls requirements*.txt` → hanya `requirements-ci.txt` (729 byte) |
+| `mcp` (SDK) tidak dideklarasikan | `servers/stdio_runner.py` mengimpor `mcp.server` → `servers/tests/test_stdio_runner.py` gagal di koleksi |
+| ±20 paket pihak-ketiga hilang | `python-docx`, `docxtpl`, `openpyxl`, `pypdf`, `PyPDF2`, `PyMuPDF(fitz)`, `pdfplumber`, `pdf2image`, `pytesseract`, `Pillow`, `beautifulsoup4`, `psycopg2`, `redis`, `smolagents`, `asyncssh`, `google-api-python-client`, `fastmcp`, `mypy`, `pytest-cov` |
+| `make setup` menambah paket ad-hoc | `pip install fastapi uvicorn httpx scikit-learn numpy joblib sqlite-vec pypdf` (di luar manifest) |
+| Langkah CI duplikat | `make test` sudah menjalankan `pytest shared/tests/ servers/`; `ci.yml` menambah `pytest servers/tests/ -q` lagi |
+| Venv lokal ≠ CI | Venv kerja terisi manual berbulan-bulan; itu sebabnya "CI" selama ini hijau di mesin, bukan di runner |
+
+**Terverifikasi (3 Des 2026, venv bersih `/tmp/ci_venv` yang di-install hanya dari `requirements-ci.txt`):**
+- `pytest servers/tests/test_stdio_runner.py --collect-only` → `ModuleNotFoundError: No module named 'mcp'`
+  (bukan hipotesis: suite benar-benar tidak bisa dikoleksi di lingkungan CI).
+- `make typecheck PYTHON=/tmp/ci_venv/bin/python` → **hijau** pada `mypy 1.20.2`, membuktikan rentang
+  `>=1.19,<2` di `requirements-ci.txt` aman (bukan hanya 1.19.1 yang ada di venv kerja).
+
+**Kabar baik (sudah diverifikasi):** suite tidak memerlukan layanan hidup.
+`servers/tests/test_memory_postgres_tools.py` memakai `FakeCursor`; `shared/tests/test_embedding_client.py`
+mem-assert konstanta + mock `httpx`. `pytesseract`/`pdf2image` diimpor **lazily di dalam fungsi**
+(`servers/document/tools/ocr_client.py:99`, `servers/ula/tools/pdf_extractor.py:189`) dengan fallback,
+jadi biner `tesseract`/`poppler` **bukan** prasyarat koleksi test.
+
+## 2. Keputusan desain (dipilih: hybrid)
+
+| Opsi | Penilaian |
+|---|---|
+| 1. `requirements-lock.txt` (`pip freeze`) | Paling deterministik, tetapi `pip freeze` dari venv ini memuat entri `-e /home/aseps/MCP/...` yang tidak valid di runner, dan cepat basi tanpa `pip-tools` |
+| 2. Manifest eksplisit + tes drift | Sederhana, terbaca, tahan lama; risiko: lupa menambah paket baru |
+| **3. Hybrid (DIPILIH)** | **Manifest eksplisit** sebagai sumber utama + **tes drift statis** yang gagal bila ada import pihak-ketiga tak dideklarasikan + **lock opsional** hanya bila butuh reproducibility penuh |
+
+Alasan memilih #3: menyelesaikan akar masalah (manifes diam-diam menyimpang dari kode — filosofi yang
+sama dengan `test_modular_manifest.py` dan `test_tasks_manifest.py`), tanpa memelihara lock yang rapuh.
+
+## 3. Rencana fase (diff < 300 baris per fase)
+
+### Fase A — Lengkapi manifest (`requirements-ci.txt`)
+- Tambah paket hilang **dikelompokkan dengan komentar** (runtime server / document / office / bridge / integrasi / tes).
+- Pertahankan komitmen "no torch/transformers/paddle/docTR" — tidak ada paket berat baru.
+- **Exit criteria:** `pip install -r requirements-ci.txt` di venv bersih berhasil; `python -c "import mcp, fastmcp, docx, openpyxl, pypdf, fitz, psycopg2"` lolos.
+
+### Fase B — Tes drift dependensi
+- `tests/test_requirements_ci_coverage.py`: parse `requirements-ci.txt` (nama paket → modul import,
+  termasuk pemetaan seperti `python-docx`→`docx`, `PyMuPDF`→`fitz`, `PyPDF2`→`PyPDF2`), lalu bandingkan
+  dengan import pihak-ketiga di `servers/` + `shared/`.
+- **Exit criteria:** tes **MERAH** saat satu paket dihapus dari manifest (bukti negatif), **HIJAU** setelah dikembalikan.
+
+### Fase C — Reproducibility tambahan (opsional)
+- `scripts/ops/verify_ci_requirements.sh`: buat venv sementara, install manifest, jalankan
+  `pytest shared/tests servers -q --co` (koleksi saja) → mendeteksi gap import tanpa menjalankan seluruh suite.
+- Pertimbangkan `requirements-lock.txt` **hanya** bila `verify_ci_requirements.sh` terbukti sering gagal.
+
+### Fase D — Rapikan `ci.yml`
+- Hapus langkah duplikat `python -m pytest servers/tests/ -q` (sudah dicakup `make test`).
+- Pertahankan `make lint` + `make test` (perintah identik dengan lokal — komitmen anti-drift di kepala berkas).
+- Opsional: naikkan `timeout-minutes` job (suite ±45s lokal; runner lebih lambat).
+- **Exit criteria:** workflow tetap `yaml.safe_load` valid (divalidasi lokal), jumlah langkah turun 1.
+
+### Fase E — Run pertama & bukti
+- Picu **`workflow_dispatch`** (bukan push ke `main`) satu kali; simpan URL run + ringkasan log.
+- Perbaiki **satu penyebab per commit**; jangan menonaktifkan tes untuk membuat hijau.
+- Setelah hijau: komentar kepala `ci.yml` diperbarui ("never executed" → tanggal + URL run), lalu
+  **serahkan ke TASK-153** untuk actionlint + `make ci-lint` + pre-commit.
+- **Exit criteria:** ≥1 run hijau terdokumentasi; CI **belum** dijadikan required check sampai ada 2 run hijau berturut-turut.
+
+## 4. Acceptance Criteria
+
+- [ ] (Wajib) `pip install -r requirements-ci.txt` pada venv **bersih** lalu `pytest shared/tests servers --collect-only` → **0 error**.
+- [ ] (Wajib) Tes drift dependensi ada dan terbukti menangkap paket yang dihapus (bukti RED/GREEN).
+- [ ] (Wajib) `make lint`, `make test`, `make typecheck`, `make contract-check` hijau di venv bersih.
+- [ ] (Wajib) Tidak ada deklarasi paket berat baru (torch/transformers/paddle/docTR) — jaga "fast lane".
+- [ ] (Wajib) `ci.yml` tidak mengandung langkah duplikat; perintah = perintah lokal.
+- [ ] (Wajib) Bukti run pertama (URL + status) ditempel di Log Perubahan sebelum menyatakan selesai.
+- [ ] (Wajib) Tidak ada `sudo`; tidak ada operasi Git destruktif.
+
+## 5. Subtasks
+
+- [ ] 347-A: Inventaris paket hilang dari `servers/` + `shared/` (daftar final, tanpa duplikasi transitif)
+- [ ] 347-B: Lengkapi `requirements-ci.txt` + verifikasi venv bersih (Fase A)
+- [ ] 347-C: Tulis `tests/test_requirements_ci_coverage.py` + bukti RED/GREEN (Fase B)
+- [ ] 347-D: `scripts/ops/verify_ci_requirements.sh` (opsional, Fase C)
+- [ ] 347-E: Rapikan `ci.yml` (hapus duplikat) (Fase D)
+- [ ] 347-F: `workflow_dispatch` pertama + bukti + handoff ke TASK-153 (Fase E)
+
+## 6. Dependensi
+
+- Depends on: **TASK-345** (target `typecheck`/`coverage` baru; isolasi `WORKSPACE_ROOT`).
+- Blocks: **TASK-153** (actionlint baru bermakna setelah ada run nyata), dan setiap klaim "repo ini punya CI".
+- Terkait: **TASK-148** (±231 temuan mypy; `TYPECHECK_FILES` 6 berkas).
+
+## 7. Risiko & mitigasi
+
+| Risiko | Mitigasi |
+|---|---|
+| Runner GitHub tidak punya biner `tesseract`/`poppler` | Diverifikasi: import lazily + fallback; tidak ada tes `servers/tests` yang mengeksekusi OCR nyata. Bila ternyata ada, tandai `skipif(shutil.which(...) is None)` |
+| Manifest membengkak & "fast lane" melambat | Kelompokkan per domain; ukur waktu install; tolak paket berat |
+| Drift test menjadi beban perawatan (pemetaan nama paket→modul) | Batasi ke paket yang benar-benar diimpor `servers/`+`shared/`; pemetaan eksplisit di satu dict |
+| CI merah berulang lalu dimatikan | Satu penyebab per commit; jangan `continue-on-error`; jangan jadikan required sebelum 2 run hijau |
+| Cuplikan `pip freeze` memuat path lokal | Lock opsional harus memfilter baris `-e` dan `file:` |
+
+---
+
+## Log Perubahan
+
+| Tanggal | Status | Oleh | Catatan |
+|---------|--------|------|---------|
+| 2026-12-03 | BACKLOG | Cline | Rancangan dibuat setelah verifikasi: `requirements-ci.txt` tak dapat menjalankan suite (`import mcp` gagal), ±20 paket hilang, langkah CI duplikat |
+
