@@ -126,3 +126,18 @@ Hasil pengujian benchmark resmi pada naskah dinas nyata (tercatat di `storage/re
 3. **Mekanisme Graceful Fallback**:
    * Jika dokumen mengandung formula spreadsheet atau format selain DOCX/ODT/RTF yang belum didukung penuh oleh WordCraft, sistem secara otomatis mengalihkan tugas ke LibreOffice tanpa intervensi manual.
 
+---
+
+## 6. Konsumen Aktif di Ekosistem
+
+| Konsumen | Pemakaian WordCraft | Fallback |
+|---|---|---|
+| `.agents/skills/notulensi-moderator/scripts/build_notulensi.py` | `convert` (DOCX→PDF), `render` (pratinjau PNG per halaman), `info` (jumlah halaman/paragraf/`layoutMs`) | LibreOffice `soffice --headless` (otomatis; `--pdf-engine libreoffice` untuk memaksa) |
+| `.agents/skills/vision-ocr-tiers` | Konversi DOCX→PDF & inspeksi halaman Tier 0 | — |
+
+Catatan integrasi notulensi (2026-11-30): dokumen 4 tabel borderless 2 halaman
+dikonversi dalam **0,16 s** (layout 3,9 ms) dengan PDF **23,5 KB**, dibanding
+LibreOffice **45,6 KB**; hasil render visual identik. Biner dideteksi dari env
+`WORDCRAFT_CLI` → `storage/bin/wordcraft-cli` → `PATH`, sehingga skill tetap jalan
+di mesin tanpa WordCraft.
+

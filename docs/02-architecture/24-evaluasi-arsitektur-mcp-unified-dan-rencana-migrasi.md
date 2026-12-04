@@ -1,7 +1,15 @@
 # 24 — Evaluasi Arsitektur `core/mcp-unified` & Rencana Migrasi Modular
 
-> **Status:** SELESAI & TERLAKSANA PENUH (Tier 3) — Tanggal Selesai: 18 November 2026  
-> **Konteks:** Evaluasi kelayakan monolit `core/mcp-unified` terhadap perkembangan standar teknologi Model Context Protocol (MCP) dan rencana transisi penuh ke suite modular `servers/`. Seluruh fase migrasi (Fase 1 s.d. 5) telah berhasil diselesaikan dengan hasil 100% hijau.
+> **Status:** Migrasi IDE ke suite modular selesai; retirement monolit `:8000` masih pending.
+> **Konteks:** Dokumen ini menyimpan evaluasi dan rencana migrasi historis `core/mcp-unified` ke suite modular `servers/`. Klaim penyelesaian pada bagian historis di bawah tidak berarti seluruh konsumen runtime dan unit legacy sudah dihentikan.
+
+### Pembaruan baseline — 25 November 2026
+
+Konfigurasi `.mcp.json` saat ini menggunakan stdio untuk 11 server modular. Pengguna menetapkan profil campuran: stdio untuk IDE/on-demand, HTTP persisten hanya bagi konsumen service-to-service yang terdaftar, serta retirement `:8000` setelah inventaris dan migrasi konsumen terselesaikan.
+
+Pemeriksaan read-only menemukan `mcp-unified.service` berada pada `auto-restart`, tetapi endpoint `127.0.0.1:8000/health` tidak merespons. Unit Korespondensi yang aktif masih menyatakan `Wants=mcp-unified.service`; unit Telegram yang diperiksa tidak aktif; beberapa skrip dan template masih merujuk ke `:8000`. Satria MCP memiliki default Legal `:8019`. Karena itu, penghentian unit belum dilakukan dan klaim retirement permanen ditangguhkan sampai konsumen serta rujukan tersebut diverifikasi.
+
+Rencana tindak lanjut terkini berada di [Roadmap Penguatan Arsitektur Suite MCP](../09-proposals/21-roadmap-penguatan-arsitektur-suite-mcp.md). Bagian setelah pembaruan ini dipertahankan sebagai catatan audit historis.
 
 ---
 

@@ -126,6 +126,17 @@ Atau gunakan tool `memory_search`:
 memory_search(query="filesystem index setup", namespace="mcp_unified", limit=5)
 ```
 
+### Akses Copilot melalui MCP modular
+
+Konfigurasi Copilot di `.mcp.json` menjalankan `mcp-memory-server`. Server ini menyediakan dua backend berbeda:
+
+- SQLite `memory_v2.db` untuk tool `memory_*`.
+- PostgreSQL `mcp_knowledge` / pgvector untuk `ltm_search`, `ltm_stats`, dan `ltm_save`.
+
+Tool LTM Copilot dibatasi ke namespace `shared_tech`. `ltm_save` hanya menambahkan memori baru; tool tidak menyediakan update atau delete PostgreSQL. Untuk tabel publik, gunakan urutan `db_list_tables` → `db_describe_table` → `db_select`. Pembacaan tabel menggunakan transaksi PostgreSQL read-only, filter kesetaraan, kolom eksplisit, batas 50 baris, serta batas respons 100 KB. Kolom/tabel yang tampak membawa kredensial dan kolom embedding tidak diekspos oleh `db_select`.
+
+Kredensial PostgreSQL dimuat oleh `scripts.load_env` dari `config/env/`, bukan disimpan di `.mcp.json`. Embedding LTM menggunakan Ollama `all-minilm` 384-dimensi. Setelah tool ditambahkan atau konfigurasi MCP berubah, restart `mcp-memory-server` dan buka sesi Copilot Agent baru agar daftar tool diperbarui.
+
 ## 7. Troubleshooting
 
 ### `memory_save` gagal dengan `No module named 'aiohttp'`

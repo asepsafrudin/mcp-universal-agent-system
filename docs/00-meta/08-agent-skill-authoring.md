@@ -19,11 +19,24 @@ Dokumen ini adalah prosedur generik — berlaku untuk semua agent yang mengimple
 | Lokasi | Cakupan | Keterangan |
 |---|---|---|
 | `.commandcode/skills/<nama>/` | proyek ini | Prioritas tertinggi di Command Code |
-| `.agents/skills/<nama>/` | proyek ini | Auto-terdeteksi; sering dipakai lintas tool |
+| `.github/skills/<nama>/` | proyek ini | Mirror native Copilot yang dihasilkan dari sumber workspace; jangan edit manual |
+| `.agents/skills/<nama>/` | proyek ini | Lokasi lintas-agent; didukung oleh harness tertentu, tetapi jangan mengasumsikan otomatis terdeteksi Copilot harness |
 | `~/.commandcode/skills/<nama>/` | semua proyek (user) | Untuk kebiasaan pribadi |
 | `~/.agents/skills/<nama>/` | semua proyek (user) | Kompatibilitas lintas tool |
 
-Aturan prioritas (nama bentrok): `.commandcode/` > `.agents/` (level proyek) > user > extra. Salinan yang kalah dilaporkan sebagai *Duplicate names* (tidak dihapus diam-diam).
+Lokasi yang didukung dan prioritas nama bergantung pada harness. Untuk Copilot VS Code, verifikasi skill dari `.github/skills/` atau gunakan lokasi yang ditampilkan Agent Customizations; jangan mengasumsikan aturan prioritas universal lintas klien. Salinan dengan nama sama harus dilaporkan sebagai duplikat, tidak dihapus diam-diam.
+
+Pada repo ini, sumber discovery workspace berada di `.agents/skills/`; empat skill kompatibilitas merupakan symlink ke `.commandcode/skills/`. Mirror native `.github/skills/` dikelola oleh skrip, bukan diedit langsung:
+
+```bash
+python3 scripts/ops/sync_copilot_skills.py --check
+python3 scripts/ops/sync_copilot_skills.py --sync
+make copilot-skills-check
+```
+
+`--check` hanya membaca. `--sync` menyalin berkas yang hilang, tidak menimpa isi mirror yang berbeda, dan tidak menghapus skill usang. Setelah meninjau konflik secara eksplisit, `--sync --overwrite` dapat memperbarui berkas yang berbeda. Pemeriksaan tidak menyalin cache Python.
+
+Registry prosedural MCP (`skills/registry/` dan database server skills) adalah indeks terpisah dari katalog native Agent Skills. `skill_load_registry` dapat membaca `SKILL.md` untuk pencarian MCP; lakukan preview terlebih dahulu dan muat dengan `dry_run: false` hanya setelah hasilnya ditinjau. Keberadaan di registry MCP tidak dengan sendirinya membuktikan skill tampil pada UI Copilot.
 
 ---
 
@@ -107,9 +120,10 @@ Skill repo ini dibangun dengan prosedur di atas:
 ## ⚠️ Catatan Operasional
 
 - **Antigravity IDE** memuat skill otomatis dari `.agents/skills/<nama>/SKILL.md` (proyek) dan `~/.gemini/config/skills/` (global) dengan *progressive disclosure*; penyaringan nama diatur `skills.json`. Detail mekanisme & anti-drift config global: [`09-antigravity-native-config.md`](./09-antigravity-native-config.md).
+- **Copilot VS Code** mendokumentasikan `.github/skills/<nama>/` untuk project skills. Skills dari MCP server merupakan fitur eksperimental dan memerlukan konfigurasi serta persetujuan trust pada klien.
 - **Skill vs Taste**: Skill = playbook eksplisit yang ditulis/dibagikan; Taste = preferensi implisit yang dipelajari otomatis. Untuk "selalu lakukan X", pakai Taste; untuk "cara melakukan X", pakai Skill.
 - Skill = instruksi **+ kode**, jadi peninjauan sebelum dipercaya (bagi konsumen eksternal).
-- Simpan di Git (`.commandcode/skills/`, `.agents/skills/`) agar versionable & shareable.
+- Simpan sumber skill di Git (`.commandcode/skills/`, `.agents/skills/`) agar versionable & shareable; `.github/skills/` adalah mirror hasil generate.
 - Bila memakai dua salinan (`.commandcode/` + `.agents/`), waspadai drift — sinkronkan dengan `diff -r` atau jadikan symlink.
 
 ---
