@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T18:42:50+07:00",
+  "last_updated": "2026-12-04T18:47:27+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -488,7 +488,7 @@
       "id": "TASK-349",
       "title": "TASK-349: Penyediaan Data, Artefak, dan Biner Sistem untuk `full-suite` di Runner",
       "file": "tasks/04_backlog/TASK-349-penyediaan-data-dan-biner-untuk-full-suite.md",
-      "progress": ""
+      "progress": "Fase B, A, C SELESAI (memory mkdir + storage prep, skipif berbasis berkas, config path relatif). Sisa D, E, F"
     }
   ],
   "completed_tasks": [

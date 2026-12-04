@@ -1,7 +1,7 @@
 # TASK-349: Penyediaan Data, Artefak, dan Biner Sistem untuk `full-suite` di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BACKLOG — menunggu go-ahead pemilik
+**Status:** BERJALAN — Fase B, A, C SELESAI; D (biner), E (artefak besar), F (run hijau) menunggu
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-348 (portabilitas & rekonsiliasi — selesai), TASK-347 (lingkup CI), PR #2 (`ci/task-347-validation` → `main`)
@@ -86,10 +86,10 @@ Dua pilihan per biner (dokumentasikan keputusan di §6):
 
 ## 5. Subtasks
 
-- [ ] 349-A: Ganti skipif direktori → berkas spesifik (8 berkas tes) (Fase A)
-- [ ] 349-B: `mkdir` direktori DB di `servers/memory/tools/database.py` (Fase B)
-- [ ] 349-C: Langkah penyiapan `storage/` di job `full-suite` (Fase B)
-- [ ] 349-D: Relatifkan `config/office-path-scope.json` + resolve di `path_scope.py` (Fase C)
+- [x] 349-A: skipif berbasis **berkas** pada 7 tes data + `test_plugin_load.py` dihapus (tes monolit mati)
+- [x] 349-B: `mkdir` direktori DB di `servers/memory/tools/database.py`
+- [x] 349-C: langkah `mkdir -p storage/...` di job `full-suite`
+- [x] 349-D: `config/office-path-scope.json` relatif + `_norm_prefix` me-resolve ke root repo; tes membandingkan nilai resolved
 - [ ] 349-E: Putuskan & terapkan biner `pg_dump`/`libreoffice` (install atau skipif) (Fase D)
 - [ ] 349-F: `skipif` artefak besar (`services/whatsapp-bot-ai`, korpus `workspace/*`, data referensi) (Fase E)
 - [ ] 349-G: Run `full-suite` hijau + PR #2 ready (Fase F)
@@ -126,4 +126,4 @@ Dua pilihan per biner (dokumentasikan keputusan di §6):
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-04 | BACKLOG | Cline | Dibuat dari hasil `full-suite` run 47326911464 (34 failed/1091 passed/19 skipped/25 errors); 9 kelas akar masalah terverifikasi |
-
+| 2026-12-04 | FASE B, A, C SELESAI | Cline | memory DB `mkdir` + penyiapan `storage/` di full-suite; 7 tes data beralih ke `skipif` berbasis berkas (`sarmak_master_atomik.json`) dan `test_plugin_load.py` dihapus (monolit); `office-path-scope.json` relatif + resolver. Bukti lokal: 41 passed (data), 47 passed (office), ruff bersih |
