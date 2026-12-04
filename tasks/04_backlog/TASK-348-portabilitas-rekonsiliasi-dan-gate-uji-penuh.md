@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **Fase D, A, C, B1, B2, B3 SELESAI**; B4, B5 & E menunggu
+**Status:** BERJALAN — **Fase D, A, C, B1–B4 SELESAI** (working tree: 0 untracked); B5 (41 modified) & E menunggu
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -198,7 +198,7 @@ berada di **submodule privat** yang tidak di-checkout CI → keputusan Fase E
 
 - [x] 348-A: **SELESAI** — triase (15 runtime/10 dokumentasi) + implementasi: `servers/paths.py` & `shared/paths.py`, 13 berkas server (19 literal), 4 berkas shared (10 literal); `vane_connector.py` ditunda (WIP sesi lain)
 - [x] 348-B: `.github/copilot-instructions.md` + `.github/skills/**` (116 berkas) **dilacak**, beserta `scripts/ops/sync_copilot_skills.py` & `tests/test_sync_copilot_skills.py` sebagai generator/penjaga (`40dd5e8a`). `make copilot-skills-check` → 6 passed, `missing=0 changed=0 stale=0`
-- [~] 348-C: Commit tes & skrip kependudukan/naskah/docx yang dirujuk gate — **sebagian**: `docx_tools.py`, `docx_audit.py`, `test_office_docx_tools.py`, `test_skills_registry.py` sudah (`92e84750`); sisa tes/skrip untracked di B4
+- [x] 348-C: Commit tes & skrip yang dirujuk gate — `docx_tools/docx_audit` (`92e84750`), kependudukan toolkit + 10 tes (`24d0a76c`), linter DOCX + tes (`71f9a586`), tes systemd (`9343074a`), 2 skrip (`a3c14c10`), 2 proposal (`c351fdfa`)
 - [x] 348-D: Commit penghapusan 10 unit systemd + `mcp-modular.target`/`README` — `2695d7c8`
 - [x] 348-B1: Selaraskan `config/modular-servers.json` (`memory 12`, `office 26`, `ops_mode`) — `5cfa6071`
 - [ ] 348-E: Triase 45 berkas modified → commit bertema (config, servers, scripts, docs)
@@ -265,3 +265,4 @@ daftar allow/deny agar semantiknya tetap sama di mesin mana pun.
 | 2026-12-04 | B1 lanjutan: drift dokumen | Cline | CI menangkap `test_docs_manifest_drift` (office 26 vs doc 23). `docs/generated/mcp-stack.md` di disk sudah benar tetapi **belum di-commit** -> commit `3b9320e6`. Pelajaran: setelah mengubah manifest, jalankan `make docs-drift-check` (gate lokal) sebelum push |
 | 2026-12-04 | FASE B2 SELESAI | Cline | `.coverage`, `.coverage.*`, `coverage.xml`, `htmlcov/` ditambahkan ke `.gitignore` (`2a86894a`); `git check-ignore` membuktikan `.coverage` terabaikan dan tidak lagi muncul di `git status`. Working tree turun: **69→63 untracked**, **45→41 modified**, **10→0 deleted**. Sisa: `.github/skills` 44, `tests` 12, `scripts` 5, `docs` 2 |
 | 2026-12-04 | FASE B3 SELESAI | Cline | Mirror Copilot (146 berkas, 1,6 MB, semua teks) + generator & tesnya dilacak (`40dd5e8a`). `.github` bersih; `make copilot-skills-check` 6 passed, `missing=0 changed=0 stale=0`. Working tree: **63→17 untracked**, 41 modified. Sisa: `tests` 12 + `scripts` 5 (B4) |
+| 2026-12-04 | FASE B4 SELESAI | Cline | 17 entri untracked terakhir di-commit dalam 5 kelompok atomik (`24d0a76c` kependudukan toolkit+10 tes, `71f9a586` linter DOCX+tes, `9343074a` tes systemd, `a3c14c10` 2 skrip, `c351fdfa` 2 proposal). Tes terkait: **54 passed**; ruff bersih; working tree kini **0 untracked / 41 modified / 0 deleted**. Insiden kecil: `index.lock` tertinggal dari rantai perintah yang berhenti — sudah hilang sendiri sebelum retry (tidak ada proses git aktif) |

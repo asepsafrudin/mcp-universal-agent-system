@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T18:25:16+07:00",
+  "last_updated": "2026-12-04T18:28:32+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -482,7 +482,7 @@
       "id": "TASK-348",
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
-      "progress": "Fase D, A, C, B1, B2, B3 SELESAI. Working tree 17 ??/41 M (dari 69/45/10). Sisa: B4 (tests 12 + scripts 5), B5 (41 M), E (full-suite + compose)"
+      "progress": "Fase D, A, C, B1-B4 SELESAI: 0 untracked (dari 69), 0 deleted; sisa B5 (41 modified) & E (full-suite + compose)"
     }
   ],
   "completed_tasks": [
