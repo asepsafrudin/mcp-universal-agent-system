@@ -92,6 +92,13 @@ def _probe(server_id: str, module: str) -> dict:
     return json.loads(baris[-1])
 
 
+# TASK-349 Fase F: DB MemForge adalah artefak data (biner, tidak di-commit).
+# Tanpa DB, parameter `memory` dilewati agar job manual tidak gagal karena absen data.
+_MEMORY_DB = Path(__file__).resolve().parents[2] / "storage" / "admin_data" / "memory_v2.db"
+if not _MEMORY_DB.is_file():
+    SERVERS = tuple(s for s in SERVERS if s[0] != "memory")
+
+
 @pytest.mark.parametrize(
     "server_id,module,expected_tools", SERVERS, ids=[s for s, _, _ in SERVERS]
 )

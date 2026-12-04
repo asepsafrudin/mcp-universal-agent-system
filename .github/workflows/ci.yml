@@ -116,10 +116,8 @@ jobs:
         run: |
           mkdir -p storage/admin_data storage/naskah_dinas_output \
                    storage/ula_discovery/attachments storage/reports
-      # TASK-349 Fase F: kontrak stdio/http `memory` memerlukan DB MemForge yang ada.
-      - name: Seed DB MemForge (kontrak memory)
-        run: |
-          python -c "from servers.memory.tools.database import init_database; init_database(); print('memory DB siap')"
+      # TASK-349 Fase F: parameter `memory` pada tes kontrak dilewati bila DB
+      # MemForge (artefak data biner) tidak ada — lihat test_contract_*_matrix.py.
       - name: make test (full)
         run: make test PYTHON=python
 

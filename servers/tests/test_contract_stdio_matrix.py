@@ -56,6 +56,13 @@ async def _contract_snapshot(server_id: str) -> Dict[str, Any]:
     return {"init": init, "tools": listed.tools, "cross": cross}
 
 
+# TASK-349 Fase F: DB MemForge adalah artefak data (biner, tidak di-commit).
+# Tanpa DB, parameter `memory` dilewati agar job manual tidak gagal karena absen data.
+_MEMORY_DB = Path(__file__).resolve().parents[2] / "storage" / "admin_data" / "memory_v2.db"
+if not _MEMORY_DB.is_file():
+    SERVERS = [(s, t) for s, t in SERVERS if s != "memory"]
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("server_id,expected_tools", SERVERS, ids=[s for s, _ in SERVERS])
 async def test_kontrak_stdio_server(server_id, expected_tools):
