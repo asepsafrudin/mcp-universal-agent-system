@@ -2,12 +2,27 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
 from config import SatriaMcpSettings
 from rbac import RoleTier
 from server import create_app
+
+# TASK-349 Fase F: DB srikandi adalah artefak data (tidak di-commit).
+_SRIKANDI_DB = (
+    Path(__file__).resolve().parents[3]
+    / "storage" / "admin_data" / "srikandi_korespondensi.db"
+)
+_butuh_srikandi = pytest.mark.skipif(
+    not _SRIKANDI_DB.is_file(),
+    reason=(
+        "butuh storage/admin_data/srikandi_korespondensi.db (tidak di-commit) "
+        "— TASK-349 Fase F"
+    ),
+)
 
 
 def _test_settings() -> SatriaMcpSettings:
@@ -231,6 +246,7 @@ def test_lacak_korespondensi_strict_per_user_isolation(client: TestClient) -> No
     assert upd_b.status_code == 404
 
 
+@_butuh_srikandi
 def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient, admin_identity) -> None:
     # 1. Non-admin (free user) dilarang mengakses scope 'internal_kedinasan' atau 'all_users'
     res_non_admin_kedinasan = client.post(
@@ -330,5 +346,4 @@ def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient, admi
     assert srikandi_res["is_admin"] is True
     assert srikandi_res["count"] >= 1
     assert any(r["source"].startswith("srikandi_") for r in srikandi_res["records"])
-
 
