@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T18:40:09+07:00",
+  "last_updated": "2026-12-04T18:42:50+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -483,6 +483,12 @@
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
       "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
+    },
+    {
+      "id": "TASK-349",
+      "title": "TASK-349: Penyediaan Data, Artefak, dan Biner Sistem untuk `full-suite` di Runner",
+      "file": "tasks/04_backlog/TASK-349-penyediaan-data-dan-biner-untuk-full-suite.md",
+      "progress": ""
     }
   ],
   "completed_tasks": [
