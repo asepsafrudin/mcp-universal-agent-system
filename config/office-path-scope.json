@@ -5,9 +5,9 @@
   "enforce": false,
   "shared_prefixes": [],
   "always_denied": [
-    "/home/aseps/MCP/config/env",
-    "/home/aseps/MCP/storage/backups",
-    "/home/aseps/MCP/.git",
+    "config/env",
+    "storage/backups",
+    ".git",
     "/root",
     "/etc"
   ],

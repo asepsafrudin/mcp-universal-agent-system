@@ -126,9 +126,13 @@ def _norm_prefix(value: Any) -> str | None:
     if not isinstance(value, str):
         return None
     clean = value.strip()
-    if not clean.startswith("/"):
+    if not clean:
         return None
-    return os.path.normpath(clean)
+    path = pathlib.Path(clean)
+    if not path.is_absolute():
+        # TASK-349 Fase C: entri relatif pada config berarti relatif terhadap root repo.
+        path = _REPO_ROOT / path
+    return os.path.normpath(str(path))
 
 
 def _prefix_list(value: Any) -> list[str]:

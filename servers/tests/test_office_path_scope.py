@@ -273,8 +273,14 @@ def test_berkas_konfigurasi_repo_masih_log_only() -> None:
     raw = json.loads(REPO_CONFIG.read_text(encoding="utf-8"))
     assert raw["enforce"] is False
     assert raw["shared_prefixes"] == []
+    # TASK-349 Fase C: entri relatif pada config di-resolve terhadap root repo,
+    # sehingga berkas ini portabel (tidak menyimpan /home/aseps/MCP).
+    resolved = {
+        str(prefix) if pathlib.Path(prefix).is_absolute() else str(ROOT / prefix)
+        for prefix in raw["always_denied"]
+    }
     for prefix in MINIMUM_DENIED:
-        assert prefix in raw["always_denied"]
+        assert prefix in resolved, f"{prefix} tidak ada di always_denied (resolved)"
 
 
 def test_konfigurasi_rusak_jatuh_ke_fallback_aman(tmp_path, monkeypatch) -> None:
