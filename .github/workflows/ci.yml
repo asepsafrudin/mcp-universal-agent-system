@@ -40,6 +40,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # `shared` adalah symlink ke `core/shared` (submodule `core`, repo PUBLIK).
+      # Tanpa langkah ini, `import shared.*` di servers/* gagal dan ruff melaporkan
+      # E902 untuk path `shared`. Submodule `deployments` (privat) tidak dibutuhkan
+      # oleh gate, jadi sengaja tidak diambil agar tidak butuh token tambahan.
+      - name: Ambil submodule core (public, tanpa token)
+        run: git submodule update --init --recursive core
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

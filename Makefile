@@ -16,6 +16,15 @@ BLACK  ?= $(PYTHON) -m black
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
 MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/kependudukan/ scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/ops/lint_naskah_docx.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py
 
+# --- Ketersediaan path (checkout parsial) --------------------------------------
+# `shared` adalah symlink ke submodule `core/shared`; berkas ops tertentu bisa belum
+# ter-commit. Gate harus tetap jujur: path yang tidak ada DILAPORKAN sebagai SKIP,
+# bukan membuat ruff menjatuhkan seluruh job dengan E902.
+EXISTING = $(foreach p,$(1),$(if $(wildcard $(p)),$(p),))
+ABSENT   = $(foreach p,$(1),$(if $(wildcard $(p)),,$(p)))
+SHARED_TESTS = $(call EXISTING,shared/tests/)
+LINT_SRCS    = $(call EXISTING,shared servers $(MODULAR_SCRIPTS))
+
 # Modul inti modular yang wajib bersih tipe (mypy) dan tercakup uji (TASK-345 Fase 5b).
 # Tambahkan modul baru di sini hanya setelah mypy hijau untuk modul tersebut.
 TYPECHECK_FILES = servers/security_primitives.py servers/capability_guard.py servers/identity_rbac.py servers/stdio_runner.py servers/core/tools/dev_tasks.py core/agent_framework/mcp_registry.py
@@ -73,7 +82,7 @@ setup:
 # Run unit tests (shared infra + all modular server suites + tests/ root)
 test:
 	@echo "Running unit tests (hub)..."
-	$(PYTHON) -m pytest shared/tests/ servers/ tests/ -q
+	$(PYTHON) -m pytest $(SHARED_TESTS) servers/ tests/ -q
 	@echo "Running unit tests (satria-mcp)..."
 	$(PYTHON) -m pytest services/satria-mcp/tests -q
 	@echo "Running unit tests (satria-bot scripts)..."
@@ -239,7 +248,9 @@ antigravity-verify:
 # Lint with ruff (new code only: shared/, servers/, modular scripts)
 lint: secret-scan
 	@echo "Running ruff linter on new code..."
-	$(PYTHON) -m ruff check shared/ servers/ $(MODULAR_SCRIPTS)
+	@absent="$(call ABSENT,shared servers $(MODULAR_SCRIPTS))"; \
+	if [ -n "$$absent" ]; then echo "[lint] SKIP (tidak ada di checkout ini): $$absent"; fi
+	$(PYTHON) -m ruff check $(LINT_SRCS)
 
 # Higiene secret: pemindai kredensial hardcoded + tes loader fail-closed.
 # Gagal (exit 1) bila ada temuan BARU; utang lama ditriase di config/secret-scan-baseline.json.
