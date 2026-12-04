@@ -1,7 +1,7 @@
 # TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)
 
 **Dibuat:** 2026-12-03
-**Status:** BACKLOG — rancangan disetujui; eksekusi menunggu go-ahead per fase
+**Status:** BACKLOG — **Fase A & B SELESAI** (manifest 43 paket + tes drift, terverifikasi di 2 venv bersih); Fase C opsional, Fase D–E menunggu go-ahead
 **Priority:** HIGH (prasyarat agar `.github/workflows/ci.yml` boleh dieksekusi pertama kali)
 **Assignee:** TBD
 **Terkait:** TASK-153 (gate validasi workflow — **setelah** task ini), TASK-345 (Fase 5b `typecheck`/`coverage`), TASK-148 (perluasan typecheck)
@@ -76,6 +76,49 @@ sama dengan `test_modular_manifest.py` dan `test_tasks_manifest.py`), tanpa meme
   **serahkan ke TASK-153** untuk actionlint + `make ci-lint` + pre-commit.
 - **Exit criteria:** ≥1 run hijau terdokumentasi; CI **belum** dijadikan required check sampai ada 2 run hijau berturut-turut.
 
+## 3b. Bukti pelaksanaan Fase A & B (3 Des 2026)
+
+**Empat pin wajib ditemukan hanya karena diuji di venv bersih** (semuanya lolos di venv kerja):
+
+| Paket | Constraint | Gejala bila tidak dipin |
+|---|---|---|
+| `mcp` | `>=1.29,<2` | mcp 2.3.0 menghapus API `Server.list_tools` → **18 tes** (11 kontrak stdio + 7 stdio_runner) gagal |
+| `PyMuPDF` | `>=1.27,<2` | pymupdf 2.2 menghapus shim `import fitz` → koleksi `test_ocr_pdf_hardening` gagal |
+| `agent-framework-*` | pin tepat `1.19.0` + adapter `b2609xx/b2608xx/1.14.4` | core 1.26.0 menolak adapter lama (`GeminiChatClient` gagal) |
+| `ruff` | `>=0.15,<0.16` | ruff 0.17.6 (tanpa `pyproject.toml`/`ruff.toml`) memakai default berbeda → **2.207 temuan** palsu |
+
+Manifest kini mendeklarasikan **43 paket** (dari 24), termasuk `pymongo` (bson) yang dibutuhkan
+`services/satria-mcp/tests/test_rls_guc_contract.py`.
+
+**Fase B — tes drift** `tests/test_requirements_ci_coverage.py` (5 tes) + target `make requirements-check`
+yang **masuk `gate`**:
+
+| Tes | Fungsi |
+|---|---|
+| `test_tidak_ada_paket_ganda` | cegah deklarasi dobel |
+| `test_import_pihak_ketiga_dideklarasikan` | setiap import pihak-ketiga di `servers/` + `shared/` + `core/agent_framework` wajib tertutup |
+| `test_pemetaan_hanya_untuk_paket_terdeklarasi` | cegah pemetaan basi (paket sudah dihapus) |
+| `test_modul_lokal_sys_path_benar_benar_ada` | allowlist lokal harus menunjuk berkas nyata di repo |
+| `test_legacy_dead_imports_tetap_terbatas` | `mcp_unified`/`memory`/`tools` hanya boleh di `vane_connector.py` |
+
+**Bukti RED/GREEN:** hapus baris `mcp>=1.29,<2` → `1 failed` (tes menangkap `mcp` di `servers/stdio_runner.py`);
+pulihkan → `5 passed` (berkas dipulihkan identik, `cmp` bersih).
+
+**Verifikasi venv bersih (venv4, dibangun hanya dari `requirements-ci.txt` final):**
+
+```
+pip install -r requirements-ci.txt                    → INSTALL4_OK
+pytest shared/tests servers tests --collect-only -q   → 1160 collected, 0 error
+make test                                             → 787 + 1 skip · 32 · 71 = 890 passed
+make typecheck                                        → no issues found in 6 source files
+make contract-check                                   → 22 passed
+make lint                                             → All checks passed!
+```
+
+**Cakupan yang sengaja tidak dipindai:** `services/satria-mcp` dan `workspace/satria-bot` (ikut `make test`,
+tetapi memakai `sys.path` lintas proyek: `satria-billing`, `.agents/skills/*/scripts`) — kebutuhan paketnya
+diverifikasi empiris lewat `make test` dan dicatat di sini.
+
 ## 4. Acceptance Criteria
 
 - [ ] (Wajib) `pip install -r requirements-ci.txt` pada venv **bersih** lalu `pytest shared/tests servers --collect-only` → **0 error**.
@@ -88,11 +131,11 @@ sama dengan `test_modular_manifest.py` dan `test_tasks_manifest.py`), tanpa meme
 
 ## 5. Subtasks
 
-- [ ] 347-A: Inventaris paket hilang dari `servers/` + `shared/` (daftar final, tanpa duplikasi transitif)
-- [ ] 347-B: Lengkapi `requirements-ci.txt` + verifikasi venv bersih (Fase A)
-- [ ] 347-C: Tulis `tests/test_requirements_ci_coverage.py` + bukti RED/GREEN (Fase B)
-- [ ] 347-D: `scripts/ops/verify_ci_requirements.sh` (opsional, Fase C)
-- [ ] 347-E: Rapikan `ci.yml` (hapus duplikat) (Fase D)
+- [x] 347-A: Inventaris paket hilang dari `servers/` + `shared/` (daftar final, tanpa duplikasi transitif)
+- [x] 347-B: Lengkapi `requirements-ci.txt` + verifikasi venv bersih (Fase A)
+- [x] 347-C: Tulis `tests/test_requirements_ci_coverage.py` + bukti RED/GREEN (Fase B)
+- [ ] 347-D: `scripts/ops/verify_ci_requirements.sh` (opsional — **dilewati**: verifikasi memakai venv bersih nyata, bukan skrip tambahan)
+- [ ] 347-E: Rapikan `ci.yml` (hapus langkah duplikat) (Fase D)
 - [ ] 347-F: `workflow_dispatch` pertama + bukti + handoff ke TASK-153 (Fase E)
 
 ## 6. Dependensi
@@ -118,4 +161,5 @@ sama dengan `test_modular_manifest.py` dan `test_tasks_manifest.py`), tanpa meme
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-03 | BACKLOG | Cline | Rancangan dibuat setelah verifikasi: `requirements-ci.txt` tak dapat menjalankan suite (`import mcp` gagal), ±20 paket hilang, langkah CI duplikat |
+| 2026-12-03 | FASE A+B SELESAI | Cline | Manifest 24 → **43 paket**; 4 pin wajib ditemukan lewat venv bersih (`mcp<2`, `PyMuPDF<2`, MAF exact, `ruff<0.16`). Tes drift 5 butir + `make requirements-check` masuk `gate`. Bukti venv4 (instalasi bersih): collect `1160/0 error`, `make test` **890 passed**, `typecheck` OK, `contract-check` 22 passed, `lint` OK. RED/GREEN drift terbukti. Sisa: Fase D (rapikan `ci.yml`) & Fase E (run pertama) — detail §3b |
 
