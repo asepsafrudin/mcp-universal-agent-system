@@ -3,3 +3,11 @@ repos:
     rev: v8.18.2
     hooks:
       - id: gitleaks
+  # TASK-153: gate lokal agar workflow invalid tidak pernah sampai ke GitHub.
+  - repo: local
+    hooks:
+      - id: validate-workflows
+        name: validasi workflow GitHub Actions
+        entry: python3 scripts/validate_workflows.py
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$

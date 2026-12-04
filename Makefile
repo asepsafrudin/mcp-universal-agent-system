@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/kependudukan/ scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/ops/lint_naskah_docx.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py
+MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/kependudukan/ scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/ops/lint_naskah_docx.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py scripts/validate_workflows.py
 
 # --- Ketersediaan path (checkout parsial) --------------------------------------
 # `shared` adalah symlink ke submodule `core/shared`; berkas ops tertentu bisa belum
@@ -149,7 +149,7 @@ reference-check:
 		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check requirements-check storage-audit sikerja-check
+gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check requirements-check ci-lint storage-audit sikerja-check
 	@if [ -n "$(NASKAH)" ]; then $(PYTHON) scripts/ops/lint_naskah_docx.py --strict "$(NASKAH)"; fi
 	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja-check passed."
 
@@ -214,6 +214,14 @@ tasks-check:
 contract-check:
 	@echo "Checking MCP contract matrix (stdio + HTTP, 11 servers)..."
 	$(PYTHON) -m pytest servers/tests/test_contract_stdio_matrix.py servers/tests/test_contract_http_matrix.py -q
+
+# TASK-153: gate yang memvalidasi CI itu sendiri. Validator deterministik selalu jalan;
+# actionlint dipakai bila tersedia (di CI dijalankan sebagai job terpisah dari image resmi).
+ci-lint:
+	@echo "Validating GitHub Actions workflows..."
+	$(PYTHON) scripts/validate_workflows.py
+	@if command -v actionlint >/dev/null 2>&1; then actionlint -color -shellcheck=; \
+	else echo "[ci-lint] actionlint tidak terpasang di host (opsional); validasi struktural sudah dijalankan"; fi
 
 # Drift dokumen tumpukan vs manifest + klaim port retired
 docs-drift-check:

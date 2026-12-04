@@ -68,3 +68,30 @@ jobs:
       - name: Unit tests
         run: make test-ci PYTHON=python
 
+  # TASK-153: gate yang memvalidasi CI itu sendiri.
+  workflow-validate:
+    name: validasi workflow (validator lokal)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pyyaml
+        run: python -m pip install --quiet pyyaml
+      - name: Validate workflows
+        run: python scripts/validate_workflows.py
+
+  # actionlint = implementasi acuan komunitas; shellcheck dimatikan agar fokus pada
+  # semantik workflow (bukan gaya shell) dan hasilnya deterministik.
+  actionlint:
+    name: actionlint (image resmi)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color -shellcheck=
+
