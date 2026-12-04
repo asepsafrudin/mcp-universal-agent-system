@@ -1,12 +1,17 @@
 name: CI
 
 # Scope note (kept deliberately narrow and honest):
-#   This workflow runs exactly the two commands verified locally — `make lint`
-#   and `make test`. It does not claim to run secret scanning, type checking or
+#   This workflow runs exactly the commands verified locally — `make lint` and
+#   `make test`. It does not claim to run secret scanning, type checking or
 #   deployment; those are separate decisions (see TASK-145 / TASK-137).
+#
+#   TASK-347 Fase D (2026-12-03): the redundant `pytest servers/tests/` step was
+#   removed — `make test` already runs `pytest shared/tests servers`, so the old
+#   step executed the same suite twice.
 #
 #   Status: never executed on GitHub yet. The first run may surface environment
 #   differences; the results of that run are the source of truth, not this file.
+#   Dependency parity is tracked by `make requirements-check` (TASK-347 Fase A/B).
 
 on:
   push:
@@ -24,6 +29,7 @@ jobs:
   lint-and-test:
     name: lint + tests (py${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
@@ -55,5 +61,3 @@ jobs:
       - name: Unit tests
         run: make test PYTHON=python
 
-      - name: Manifest / port-registry consistency
-        run: python -m pytest servers/tests/ -q

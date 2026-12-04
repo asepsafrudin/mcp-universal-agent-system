@@ -1,0 +1,14 @@
+# ruff.toml — konfigurasi lint EKSPLISIT (TASK-347).
+#
+# Tanpa berkas ini, ruff memakai default internalnya yang berubah antar rilis:
+# pada 2026-12-03, ruff 0.15.6 lulus pada `make lint` sementara ruff 0.17.6
+# melaporkan 2.207 temuan pada berkas yang sama. Dengan `select` eksplisit,
+# hasil lint tidak lagi ditentukan oleh versi ruff.
+#
+# `line-length` diselaraskan dengan `.qualityrc` (max_line_length = 100).
+line-length = 100
+
+[lint]
+# Default historis repo (E4/E7/E9/F). Jangan diperluas tanpa menjalankan
+# `make lint` pada seluruh target — 2.469 temuan hanya dari perluasan otomatis.
+select = ["E4", "E7", "E9", "F"]

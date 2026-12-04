@@ -19,7 +19,7 @@ httpx>=0.27
 aiohttp>=3.9
 pyyaml>=6.0
 requests>=2.31
-ruff>=0.15,<0.16   # pin: tanpa pyproject/ruff.toml, default rule berubah antar versi
+ruff>=0.15        # semantik dijamin ruff.toml (select eksplisit), bukan versi
 black>=24.0
 # Dipakai `make typecheck` (bagian dari `make gate`); versi disamakan dengan yang
 # terbukti hijau di mesin pengembangan (mypy 1.19.1) dan dibatasi <2.
