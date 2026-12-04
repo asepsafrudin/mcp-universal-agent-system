@@ -188,7 +188,7 @@
       "service": "mcp-bridge-gmail",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gmail_server.py",
-      "description": "MCP Gmail Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Gmail Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -197,7 +197,7 @@
       "service": "mcp-bridge-telegram",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/telegram_server.py",
-      "description": "MCP Telegram Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Telegram Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -206,7 +206,7 @@
       "service": "mcp-bridge-gemini",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/gemini_server.py",
-      "description": "MCP Gemini Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Gemini Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
@@ -215,7 +215,7 @@
       "service": "mcp-bridge-vision",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/vision_server.py",
-      "description": "MCP Vision Bridge (legacy/deprecated — disatukan ke mcp-bridge-server :8008)",
+      "description": "MCP Vision Bridge (legacy/deprecated \u2014 disatukan ke mcp-bridge-server :8008)",
       "deprecated": true
     },
     {
