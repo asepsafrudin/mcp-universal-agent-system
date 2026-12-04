@@ -26,7 +26,9 @@ from pathlib import Path
 import re
 from collections import Counter, defaultdict
 
-BASE = "/home/aseps/MCP"
+BASE = os.environ.get("MCP_ROOT") or os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "..")
+)
 ATOMIK_JSON = f"{BASE}/storage/processed/saran_masukan_atomik/json/sarmak_master_atomik.json"
 NASKAH_ASLI_JSON = f"{BASE}/storage/reports/uu23_2014_naskah_asli.json"
 LAMPIRAN_BASELINE_JSON = f"{BASE}/storage/reports/matriks_komparasi_lampiran_uu23.json"

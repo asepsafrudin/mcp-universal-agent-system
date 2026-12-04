@@ -1,11 +1,16 @@
 """Tes Fase 1B.2 — CRIT-A01 (shell.py). Recorder wajib: tes negatif tidak boleh mengeksekusi apa pun."""
 import asyncio
 import importlib
+from pathlib import Path
 
 import pytest
 
 from servers import security_primitives as sp
 from servers.core.tools import file_list, file_ops, file_read, file_write, path_security, shell
+
+# Root repo diturunkan dari lokasi berkas agar tes portabel
+# (CI memakai /home/runner/work/...). TASK-347 Fase E.
+_REPO = str(Path(__file__).resolve().parents[3])
 
 
 @pytest.fixture
@@ -21,12 +26,12 @@ def recorder(monkeypatch):
 
 
 POSITIVE = [
-    "ls -la /home/aseps/MCP/servers",
+    "ls -la " + _REPO + "/servers",
     "ls docs",
     "git status",
     "git log --oneline -n 5",
     "pip show httpx",
-    "grep -rn TODO /home/aseps/MCP/servers",
+    "grep -rn TODO " + _REPO + "/servers",
     "pwd",
     "python3 --version",
     "uname -a",
@@ -34,13 +39,13 @@ POSITIVE = [
 
 NEGATIVE = [
     "ls & id", "ls\nid", "ls\rid", "cat ~/.ssh/id_rsa", "cat /etc/passwd",
-    "cat /home/aseps/MCP/config/env/.env.core", "env", "git config --list",
+    "cat " + _REPO + "/config/env/.env.core", "env", "git config --list",
     'python3 -c "print(1)"', "find . -exec rm {} +", "find /tmp -delete", "git reset --hard",
     "git clean -fdx", "git push --force", "git -c core.pager=id log",
     "git --upload-pack=x ls-remote ext::x", "git branch -D main", "git diff --output=/tmp/x",
-    "pip install evilpkg", "grep -R x /home/aseps/MCP", "echo $HOME", "x" * 1100,
+    "pip install evilpkg", "grep -R x " + _REPO + "", "echo $HOME", "x" * 1100,
     "git show HEAD:config/env/.env.core", "git diff --no-index /etc/passwd /etc/hosts",
-    "ls /etc", "cat /home/aseps/MCP/.git/config", "echo 'unterminated", "rm -rf /tmp/x", "",
+    "ls /etc", "cat " + _REPO + "/.git/config", "echo 'unterminated", "rm -rf /tmp/x", "",
 ]
 
 
@@ -58,7 +63,7 @@ def test_git_argv_hardened():
 
 
 def test_grep_recursive_excludes():
-    ok, _, argv = shell._build_argv("grep -rn TODO /home/aseps/MCP/servers")
+    ok, _, argv = shell._build_argv("grep -rn TODO " + _REPO + "/servers")
     assert ok and "--exclude=.env*" in argv and "--exclude-dir=.git" in argv and "--" in argv
 
 

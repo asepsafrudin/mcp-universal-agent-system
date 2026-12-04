@@ -21,6 +21,10 @@ import pytest
 from core.agent_framework import mcp_registry as reg_mod
 from servers.orchestrator.workflows import tool_bindings
 
+# Root repo diturunkan dari lokasi berkas agar tes portabel
+# (CI memakai /home/runner/work/...). TASK-347 Fase E.
+_REPO = str(Path(__file__).resolve().parents[2])
+
 ROOT = Path(__file__).resolve().parents[2]
 LEGACY_PATH_TOKEN = "/".join(("core", "mcp-unified"))
 LEGACY_EXEC_TOKEN = ".".join(("execution", "tools"))
@@ -94,7 +98,7 @@ class TestOrchestratorToolBindingsHardened:
         assert "ditolak" in out_secret.lower() or "path_not_allowed" in out_secret.lower()
 
         out_ok = tool_bindings.run_sandbox_command("pwd")
-        assert "/home/aseps/MCP" in out_ok
+        assert _REPO + "" in out_ok
 
     def test_run_tests_binding_memakai_dev_tasks_bukan_modul_mati(self, tmp_path, monkeypatch) -> None:
         from servers import security_primitives

@@ -15,8 +15,11 @@ from contextlib import contextmanager
 
 logger = logging.getLogger(__name__)
 
-# Database path
-DB_PATH = os.environ.get("SKILLS_DB_PATH", "/home/aseps/MCP/storage/admin_data/skills.sqlite")
+# Database path. Default diturunkan dari lokasi repo (portabel di CI), env tetap menimpa.
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+DB_PATH = os.environ.get(
+    "SKILLS_DB_PATH", str(_REPO_ROOT / "storage/admin_data/skills.sqlite")
+)
 
 # Ensure data directory exists
 Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)

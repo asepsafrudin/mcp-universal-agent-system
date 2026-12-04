@@ -21,7 +21,9 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
-WORKSPACE_ROOT = Path(os.environ.get("MCP_WORKSPACE_ROOT", "/home/aseps/MCP")).resolve()
+WORKSPACE_ROOT = Path(
+    os.environ.get("MCP_WORKSPACE_ROOT") or Path(__file__).resolve().parents[1]
+).resolve()
 
 _SYSTEM_PREFIXES = tuple(
     Path(p) for p in ("/etc", "/root", "/proc", "/sys", "/dev", "/boot", "/bin", "/sbin", "/usr/bin", "/usr/sbin")

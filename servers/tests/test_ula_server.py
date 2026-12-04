@@ -15,6 +15,10 @@ from servers.ula.main import app
 from servers.ula.tools.path_guard import is_safe_path
 from servers.ula.tools.pdf_extractor import parse_letter_metadata_from_text
 
+# Root repo diturunkan dari lokasi berkas agar tes portabel
+# (CI memakai /home/runner/work/...). TASK-347 Fase E.
+_REPO = str(Path(__file__).resolve().parents[2])
+
 
 @pytest.fixture(autouse=True)
 def _grant_full_ula_capabilities(monkeypatch, request):
@@ -272,10 +276,10 @@ def test_ula_discovery_get_status():
 
 def test_path_guard_security():
     """Path guard harus menolak akses ke direktori sistem dan folder secret."""
-    assert is_safe_path("/home/aseps/MCP/storage/surat.pdf") is True
+    assert is_safe_path(_REPO + "/storage/surat.pdf") is True
     assert is_safe_path("/etc/passwd") is False
-    assert is_safe_path("/home/aseps/MCP/config/env/.env.workspace") is False
-    assert is_safe_path("/home/aseps/MCP/.git/config") is False
+    assert is_safe_path(_REPO + "/config/env/.env.workspace") is False
+    assert is_safe_path(_REPO + "/.git/config") is False
     assert is_safe_path("relative/path/test.pdf") is False
 
 

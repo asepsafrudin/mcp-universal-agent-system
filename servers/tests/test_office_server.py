@@ -3,6 +3,8 @@ Unit dan integration tests untuk MCP Office Server (port 8017).
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import pathlib
 
 import pytest
@@ -12,6 +14,10 @@ from servers import capability_guard, identity_rbac
 from servers.office.main import app
 from servers.office.tools.naskah_dinas_tools import check_redaksional
 from servers.office.tools.path_guard import is_safe_path
+
+# Root repo diturunkan dari lokasi berkas agar tes portabel
+# (CI memakai /home/runner/work/...). TASK-347 Fase E.
+_REPO = str(Path(__file__).resolve().parents[2])
 
 
 @pytest.fixture(autouse=True)
@@ -141,7 +147,7 @@ def test_redaksional_validator_catches_spacing_and_typos():
 
 
 def test_path_guard_rejects_system_and_relative_paths():
-    assert is_safe_path("/home/aseps/MCP/storage/naskah_dinas_output/test.docx")
+    assert is_safe_path(_REPO + "/storage/naskah_dinas_output/test.docx")
     assert is_safe_path("/tmp/test_office.docx")
     assert not is_safe_path("relative/path.docx")
     assert not is_safe_path("/etc/passwd")

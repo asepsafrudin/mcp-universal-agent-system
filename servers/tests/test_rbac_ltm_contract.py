@@ -7,6 +7,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+# Root repo diturunkan dari lokasi berkas agar tes portabel
+# (CI memakai /home/runner/work/...). TASK-347 Fase E.
+_REPO = str(Path(__file__).resolve().parents[2])
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -157,13 +161,13 @@ class TestWhatsappBotOwnershipContract:
         unit = _read("infrastructure/systemd/whatsapp-bot-ai.service")
         env_lines = [ln.strip() for ln in unit.splitlines() if ln.startswith("EnvironmentFile")]
         assert env_lines, "unit tidak memuat EnvironmentFile"
-        assert env_lines[-1] == "EnvironmentFile=-/home/aseps/MCP/config/env/.env.whatsapp-bot"
+        assert env_lines[-1] == "EnvironmentFile=-" + _REPO + "/config/env/.env.whatsapp-bot"
 
     def test_unit_orchestrator_memuat_env_bot(self) -> None:
         # Tool SUPERADMIN `list_durable_memory` membaca whatsapp_bot.memories dari
         # orchestrator; tanpa DSN bot tool itu kehilangan akses setelah TASK-334.
         unit = _read("infrastructure/systemd/mcp-ai-orchestrator.service")
-        assert "EnvironmentFile=-/home/aseps/MCP/config/env/.env.memory-bot" in unit
+        assert "EnvironmentFile=-" + _REPO + "/config/env/.env.memory-bot" in unit
         # .env.whatsapp-bot memuat DATABASE_URL; memakainya di sini akan menimpa
         # identitas DB utama orchestrator (terbukti 26 Nov 2026: public.memories
         # jadi "permission denied").

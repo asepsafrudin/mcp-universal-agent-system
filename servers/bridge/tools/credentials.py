@@ -20,12 +20,13 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
-CONFIG_ENV_DIR = Path(os.environ.get("BRIDGE_ENV_DIR", "/home/aseps/MCP/config/env"))
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+CONFIG_ENV_DIR = Path(os.environ.get("BRIDGE_ENV_DIR", str(_REPO_ROOT / "config" / "env")))
 LEGACY_ENV_FILE = Path(
-    os.environ.get("BRIDGE_LEGACY_ENV", "/home/aseps/MCP/services/modular-mcp/.env")
+    os.environ.get("BRIDGE_LEGACY_ENV", str(_REPO_ROOT / "services" / "modular-mcp" / ".env"))
 )
 
-REPO_ROOT = Path("/home/aseps/MCP")
+REPO_ROOT = _REPO_ROOT
 
 # --- Keys the Bridge Server consumes (explicit whitelist) --------------------
 BRIDGE_KEYS: Dict[str, List[str]] = {

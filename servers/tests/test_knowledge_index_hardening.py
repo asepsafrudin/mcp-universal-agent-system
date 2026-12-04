@@ -14,6 +14,10 @@ import pytest
 import servers.security_primitives as security_primitives
 from servers.knowledge.tools import database, knowledge_index
 
+# Root repo diturunkan dari lokasi berkas agar tes portabel
+# (CI memakai /home/runner/work/...). TASK-347 Fase E.
+_REPO = str(Path(__file__).resolve().parents[2])
+
 
 @pytest.fixture
 def knowledge_db(tmp_path, monkeypatch):
@@ -134,11 +138,11 @@ def test_resolve_root_default_memakai_root_manifest():
     resolved, code = knowledge_index.resolve_root("shared_docs_platform", None)
 
     assert code == ""
-    assert resolved == Path("/home/aseps/MCP/docs").resolve()
+    assert resolved == Path(_REPO + "/docs").resolve()
 
 
 def test_resolve_root_menolak_di_luar_batas_namespace():
-    resolved, code = knowledge_index.resolve_root("shared_docs_platform", "/home/aseps/MCP/servers")
+    resolved, code = knowledge_index.resolve_root("shared_docs_platform", _REPO + "/servers")
 
     assert resolved is None
     assert code == "ROOT_OUTSIDE_NAMESPACE"
@@ -272,16 +276,16 @@ def test_cosine_similarity_aman_untuk_vektor_kosong():
 # --- Eksklusi tetap berlaku saat root bukan root workspace ------------------
 
 def test_is_secret_path_berlaku_untuk_path_absolut():
-    assert database.is_secret_path("/home/aseps/MCP/config/credentials/google/token_user.json")
-    assert database.is_secret_path("/home/aseps/MCP/config/env/.env.core")
-    assert database.is_secret_path("/home/aseps/MCP/storage/admin_data/memory_v2.db")
+    assert database.is_secret_path(_REPO + "/config/credentials/google/token_user.json")
+    assert database.is_secret_path(_REPO + "/config/env/.env.core")
+    assert database.is_secret_path(_REPO + "/storage/admin_data/memory_v2.db")
     assert not database.is_secret_path(
-        "/home/aseps/MCP/docs/04-operations/02-security-hardening.md"
+        _REPO + "/docs/04-operations/02-security-hardening.md"
     )
 
 
 def test_discover_files_root_config_tidak_memuat_kredensial():
-    files = database.discover_files("/home/aseps/MCP/config")
+    files = database.discover_files(_REPO + "/config")
 
     assert files, "root config seharusnya masih menghasilkan berkas non-rahasia"
     assert not [f for f in files if "config/credentials" in f]

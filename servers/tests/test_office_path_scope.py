@@ -10,6 +10,8 @@ Menguji kontrak baru tanpa menyentuh layanan atau data nyata:
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import json
 import logging
 import pathlib
@@ -19,13 +21,17 @@ import pytest
 from servers.office import path_scope
 from servers.office.tools import path_guard
 
+# Root repo diturunkan dari lokasi berkas agar tes portabel
+# (CI memakai /home/runner/work/...). TASK-347 Fase E.
+_REPO = str(Path(__file__).resolve().parents[2])
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REPO_CONFIG = ROOT / "config" / "office-path-scope.json"
 
 MINIMUM_DENIED = (
-    "/home/aseps/MCP/config/env",
-    "/home/aseps/MCP/storage/backups",
-    "/home/aseps/MCP/.git",
+    _REPO + "/config/env",
+    _REPO + "/storage/backups",
+    _REPO + "/.git",
     "/root",
     "/etc",
 )
@@ -137,10 +143,10 @@ def test_pimpinan_unit_boleh_lintas_unit(peta) -> None:
 
 def test_superadmin_global_tetap_tunduk_always_denied(peta) -> None:
     assert path_scope.check(
-        "/home/aseps/MCP/workspace/setditjen/x.docx", _ctx(role="SUPERADMIN")
+        _REPO + "/workspace/setditjen/x.docx", _ctx(role="SUPERADMIN")
     )[0] is True
     allowed, reason = path_scope.check(
-        "/home/aseps/MCP/config/env/.env.core", _ctx(role="SUPERADMIN")
+        _REPO + "/config/env/.env.core", _ctx(role="SUPERADMIN")
     )
     assert (allowed, reason) == (False, "always_denied")
 
@@ -149,9 +155,9 @@ def test_superadmin_global_tetap_tunduk_always_denied(peta) -> None:
 @pytest.mark.parametrize(
     "rahasia",
     [
-        "/home/aseps/MCP/config/env/.env.core",
-        "/home/aseps/MCP/storage/backups/db.dump",
-        "/home/aseps/MCP/.git/config",
+        _REPO + "/config/env/.env.core",
+        _REPO + "/storage/backups/db.dump",
+        _REPO + "/.git/config",
         "/root/.bashrc",
         "/etc/passwd",
     ],
@@ -198,7 +204,7 @@ def test_prefix_mirip_unit_tidak_lolos(peta) -> None:
 
 
 def test_prefix_repo_mirip_ditolak() -> None:
-    allowed, reason = path_scope.check("/home/aseps/MCP-evil/dokumen.docx", _ctx())
+    allowed, reason = path_scope.check(_REPO + "-evil/dokumen.docx", _ctx())
     assert (allowed, reason) == (False, "outside_allowed_prefixes")
 
 
@@ -246,7 +252,7 @@ def test_path_guard_memakai_konteks_dan_mereset(peta) -> None:
 
 
 def test_path_guard_menolak_rahasia_tanpa_konteks() -> None:
-    assert path_guard.is_safe_path("/home/aseps/MCP/config/env/.env.core") is False
+    assert path_guard.is_safe_path(_REPO + "/config/env/.env.core") is False
     assert path_guard.is_safe_path("relative.docx") is False
 
 
@@ -278,7 +284,7 @@ def test_konfigurasi_rusak_jatuh_ke_fallback_aman(tmp_path, monkeypatch) -> None
     path_scope.clear_cache()
     config = path_scope.load_config()
     assert config["enforce"] is False
-    assert "/home/aseps/MCP/config/env" in config["always_denied"]
+    assert _REPO + "/config/env" in config["always_denied"]
 
 
 def test_konfigurasi_hilang_jatuh_ke_fallback(tmp_path, monkeypatch) -> None:
@@ -287,5 +293,5 @@ def test_konfigurasi_hilang_jatuh_ke_fallback(tmp_path, monkeypatch) -> None:
     config = path_scope.load_config()
     assert config["source"] == "fallback"
     assert config["enforce"] is False
-    assert path_scope.check("/home/aseps/MCP/config/env/.env.core")[0] is False
+    assert path_scope.check(_REPO + "/config/env/.env.core")[0] is False
 

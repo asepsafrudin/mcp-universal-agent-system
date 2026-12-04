@@ -7,7 +7,7 @@ sementara secara permanen, sehingga tes berikutnya melihat ``/tmp/pytest-*`` dan
 menjadi bergantung urutan berkas:
 
     pytest servers/tests/test_dev_tools.py servers/tests/test_agent_framework_registry.py
-    → 1 failed (assert '/home/aseps/MCP' in '/tmp/pytest-of-aseps/.../ws')
+    → 1 failed (assert _REPO + '' in '/tmp/pytest-of-aseps/.../ws')
 
 Kontrak yang ditegakkan di sini:
 1. Tidak ada salinan statis ``WORKSPACE_ROOT`` di namespace modul (anti-snapshot).
@@ -18,10 +18,16 @@ Kontrak yang ditegakkan di sini:
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import asyncio
 
 from servers import security_primitives as sp
 from servers.core.tools import shell
+
+# Root repo diturunkan dari lokasi berkas agar tes portabel
+# (CI memakai /home/runner/work/...). TASK-347 Fase E.
+_REPO = str(Path(__file__).resolve().parents[2])
 
 
 def test_tidak_menyimpan_snapshot_workspace_root() -> None:
