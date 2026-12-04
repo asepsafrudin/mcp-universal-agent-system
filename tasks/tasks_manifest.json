@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T18:06:58+07:00",
+  "last_updated": "2026-12-04T18:09:44+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -482,7 +482,7 @@
       "id": "TASK-348",
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
-      "progress": "Fase D & A SELESAI: servers/paths.py + shared/paths.py (marker); 13 berkas server + 4 shared dimigrasikan; CI 4e5c4ab6 hijau. Sisa: C (skipif OCR), B (rekonsiliasi), E (full-suite)"
+      "progress": "Fase D, A, C SELESAI: paths portabel (servers+shared), skipif OCR terverifikasi 2 arah. Sisa: B (rekonsiliasi working-tree) & E (full-suite)"
     }
   ],
   "completed_tasks": [

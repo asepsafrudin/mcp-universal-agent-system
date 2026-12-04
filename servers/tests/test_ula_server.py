@@ -4,6 +4,8 @@ Unit dan integration tests untuk Modular MCP ULA Server (port 8018) - Fase 2.
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 
 import pytest
@@ -630,6 +632,28 @@ def test_ula_register_intake_formats_external_and_internal():
         assert "/L/2026" in st_data["preview_berikutnya"]["format_berikutnya"]
 
 
+def _tesseract_ind_eng_ready() -> bool:
+    """Biner tesseract + data bahasa ind & eng tersedia (syarat auto-OCR ULA).
+
+    Runner CI tidak memasang tesseract/tessdata `ind`, sehingga tes auto-OCR harus
+    dilaporkan SKIP beralasan alih-alih gagal (TASK-348 Fase C).
+    """
+    if not shutil.which("tesseract"):
+        return False
+    try:
+        out = subprocess.run(
+            ["tesseract", "--list-langs"], capture_output=True, text=True, timeout=20
+        ).stdout
+    except Exception:  # noqa: BLE001
+        return False
+    langs = {line.strip() for line in out.splitlines() if line.strip()}
+    return {"ind", "eng"}.issubset(langs)
+
+
+@pytest.mark.skipif(
+    not _tesseract_ind_eng_ready(),
+    reason="butuh tesseract + data bahasa ind & eng untuk auto-OCR (tidak tersedia di runner CI)",
+)
 def test_scanned_pdf_auto_ocr_preview_and_archive():
     """
     Simulasi berkas fisik hasil mesin scanner (PDF raster murni tanpa font/teks):

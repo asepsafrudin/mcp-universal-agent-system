@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **Fase D & A SELESAI** (bukti: CI hijau `4e5c4ab6`, `make test-ci` 155, `servers/tests` 708); Fase C, B, E menunggu
+**Status:** BERJALAN — **Fase D, A, C SELESAI**; Fase B (rekonsiliasi) & E (full-suite) menunggu
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -140,6 +140,26 @@ CI run 47321928691 (4e5c4ab6, 3 job)               → success
    `generate_context_brief.py`). Lokal lolos karena saya sempat hanya menjalankan ruff pada `servers/`;
    `make lint` penuh (yang mencakup `shared/`) menemukannya.
 
+## 3d. Bukti Fase C — `skipif` biner OCR (2026-12-04)
+
+**Koreksi rencana berbasis bukti** (2 dari 3 berkas ternyata tidak perlu diubah):
+
+| Berkas | Temuan | Tindakan |
+|---|---|---|
+| `tests/test_kependudukan_db.py` | hanya menyebut string `ocr_tesseract` pada data uji; **tidak** memanggil biner OCR | **tidak diubah** |
+| `tests/test_universal_extractor.py` | **sudah** punya `_tesseract_has_osd()` + `skipif` (baris 195–205) | **tidak diubah** |
+| `servers/tests/test_ula_server.py::test_scanned_pdf_auto_ocr_preview_and_archive` | memakai `pytesseract` dengan `lang="ind+eng"` (`servers/ula/tools/pdf_extractor.py:190-194`); rendering pakai PyMuPDF (bukan poppler) | **ditambah `skipif`** |
+
+**Implementasi:** helper `_tesseract_ind_eng_ready()` — cek `shutil.which("tesseract")` **dan** `tesseract --list-langs`
+memuat `ind` + `eng`, lalu `@pytest.mark.skipif(..., reason="butuh tesseract + data bahasa ind & eng …")`.
+
+**Bukti dua arah:**
+```
+pytest …::test_scanned_pdf_auto_ocr_preview_and_archive            → 1 passed   (host: tesseract 5.3.4 + eng/ind/osd)
+PATH=/nonexistent pytest …::test_scanned_pdf_auto_ocr_preview… -rs → 1 skipped  (alasan tercetak)
+ruff check servers/tests/test_ula_server.py                        → All checks passed!
+```
+
 ## 4. Acceptance Criteria
 
 - [ ] (Wajib) Tabel triase 25 berkas path absolut terisi; hanya kategori dokumentasi/contoh yang dibiarkan.
@@ -160,7 +180,7 @@ CI run 47321928691 (4e5c4ab6, 3 job)               → success
 - [ ] 348-E: Triase 45 berkas modified → commit bertema (config, servers, scripts, docs)
 - [ ] 348-F: `.gitignore` untuk `.coverage` & artefak; buang sisa `__pycache__`
 - [x] 348-G: Reproduksi + perbaiki `test_tasks_manifest` di clone bersih (Fase D) — akar: manifest ter-commit merujuk TASK-342 untracked; diperbaiki dengan melacak berkas (`0bcaef57`); **3 passed** di worktree bersih + 5 kegagalan `test_modular_manifest` teridentifikasi
-- [ ] 348-H: `skipif` biner OCR (Fase C)
+- [x] 348-H: `skipif` biner OCR (Fase C) — hanya `test_ula_server` yang perlu; 2 berkas lain tidak memakai biner OCR (lihat §3d)
 - [ ] 348-I: Job `full-suite` (manual) + bukti hijau + PR ready (Fase E)
 
 ## 6. Tabel keputusan (diisi saat eksekusi)
@@ -216,4 +236,4 @@ daftar allow/deny agar semantiknya tetap sama di mesin mana pun.
 | 2026-12-04 | BACKLOG | Cline | Task dibuat dari sisa utang TASK-347 §3c + PR #2 draft; 25 berkas path absolut, 69 untracked/45 modified/10 deleted, `.coverage` belum di-ignore, penyebab `test_tasks_manifest` belum diketahui |
 | 2026-12-04 | FASE D SELESAI | Cline | Direproduksi di `git worktree` bersih: `test_tasks_manifest` gagal karena manifest ter-commit merujuk **TASK-342 yang untracked** → dilacak (`0bcaef57`), kini **3 passed**. `test_modular_manifest` di checkout bersih: **5 failed** — 2 sebab sudah pasti (manifest stale `memory 6→12`/`office 23→26`, 10 unit systemd terhapus belum di-commit) → Fase B; 3 sebab = compose di submodule privat `deployments` → keputusan Fase E. Detail §3b |
 | 2026-12-04 | FASE A SELESAI (IMPLEMENTASI) | Cline | `servers/paths.py` + `shared/paths.py` (marker); 13 berkas server (19 literal) & 4 berkas shared (10 literal) dimigrasikan. Submodule `core` dua commit (`95a3235`, `af21a89`) + bump pointer di parent. Bukti: `make lint` hijau (termasuk `shared/`), `make test-ci` 155, `servers/tests` 708, CI `4e5c4ab6` success. Temuan: `shared` symlink→`core/shared` butuh marker; E402 tertangkap di CI karena lokal hanya `servers/` yang di-ruff. `vane_connector.py` ditunda (WIP sesi lain) |
-
+| 2026-12-04 | FASE C SELESAI | Cline | Koreksi berbasis bukti: hanya `test_ula_server` yang perlu `skipif` (2 berkas lain tidak memakai biner OCR / sudah punya). Helper `_tesseract_ind_eng_ready()` cek biner + lang ind&eng. Bukti dua arah: 1 passed (host) dan 1 skipped beralasan (`PATH=/nonexistent`). Detail §3d |
