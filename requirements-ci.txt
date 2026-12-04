@@ -7,6 +7,11 @@
 #
 # Local setup:  make setup   (installs this file plus the extras)
 # CI:           pip install -r requirements-ci.txt
+#
+# Sejak TASK-347, berkas ini juga menutup SELURUH import pihak-ketiga di
+# `servers/` + `shared/` agar suite dapat dikoleksi di runner bersih.
+# Drift dijaga oleh `tests/test_requirements_ci_coverage.py`.
+# Batasan terverifikasi: `mcp` 2.x menghapus API `Server.list_tools` → 18 tes gagal.
 
 pytest>=8.0
 pytest-asyncio>=0.23
@@ -14,7 +19,7 @@ httpx>=0.27
 aiohttp>=3.9
 pyyaml>=6.0
 requests>=2.31
-ruff>=0.6
+ruff>=0.15,<0.16   # pin: tanpa pyproject/ruff.toml, default rule berubah antar versi
 black>=24.0
 # Dipakai `make typecheck` (bagian dari `make gate`); versi disamakan dengan yang
 # terbukti hijau di mesin pengembangan (mypy 1.19.1) dan dibatasi <2.
@@ -31,3 +36,45 @@ joblib>=1.4
 fastapi>=0.110
 uvicorn>=0.29
 aiosqlite>=0.20
+
+# MCP protocol & agent runtimes exercised by the tests
+# mcp<2 WAJIB: mcp 2.x menghapus API Server.list_tools (18 tes gagal di runner).
+mcp>=1.29,<2
+fastmcp>=3.4
+# Pin tepat: adapter MAF adalah paket pre-release dengan matriks kompatibilitas ketat
+# terhadap core. Versi di bawah = kombinasi yang terbukti hijau di venv kerja
+# (core 1.19.0 + adapter b2609xx/b2608xx/openai 1.14.4). Tanpa pin, pip memilih
+# core 1.26.0 yang menolak adapter lama (`GeminiChatClient` gagal).
+agent-framework-core==1.19.0
+agent-framework-ollama==1.0.0b260813
+agent-framework-gemini==1.0.0b260910
+agent-framework-openai==1.14.4
+agent-framework-anthropic==1.0.0b260918
+smolagents>=1.26
+
+# Dokumen & office (import level-modul: servers/office, servers/document, shared/office)
+python-docx>=1.2
+docxtpl>=0.20
+openpyxl>=3.1
+python-pptx>=1.0
+pypdf>=6.0
+PyPDF2>=3.0
+# <2 WAJIB: pymupdf 2.x menghapus shim `import fitz` yang dipakai servers/document,
+# servers/legal, servers/office, dan shared/office.
+PyMuPDF>=1.27,<2
+pdfplumber>=0.10
+pdf2image>=1.17
+pytesseract>=0.3
+Pillow>=12.0
+beautifulsoup4>=4.14
+
+# Basis data & cache (server memory, identity_rbac, services/satria-mcp)
+psycopg2-binary>=2.9
+psycopg[binary]>=3.3
+redis>=6.0
+
+# Integrasi eksternal yang diimpor pada tingkat modul
+asyncssh>=2.24
+google-api-python-client>=2.192
+pydantic-settings>=2.15
+pymongo>=4.8          # `bson` dipakai services/satria-mcp/tests/test_rls_guc_contract.py

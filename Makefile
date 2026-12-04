@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit typecheck coverage test-legacy
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit typecheck coverage test-legacy requirements-check
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -126,7 +126,7 @@ reference-check:
 		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check storage-audit sikerja-check
+gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check requirements-check storage-audit sikerja-check
 	@if [ -n "$(NASKAH)" ]; then $(PYTHON) scripts/ops/lint_naskah_docx.py --strict "$(NASKAH)"; fi
 	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja-check passed."
 
@@ -196,6 +196,12 @@ contract-check:
 docs-drift-check:
 	@echo "Checking docs/generated/mcp-stack.md drift vs manifest..."
 	$(PYTHON) -m pytest tests/test_docs_manifest_drift.py -q
+
+# Drift dependensi CI: requirements-ci.txt harus menutup semua import pihak-ketiga
+# di servers/ + shared/ + core/agent_framework (TASK-347 Fase B).
+requirements-check:
+	@echo "Checking requirements-ci.txt coverage of third-party imports..."
+	$(PYTHON) -m pytest tests/test_requirements_ci_coverage.py -q
 
 # Audit kepemilikan/backup/namespace storage (read-only, strict)
 storage-audit:
