@@ -1,10 +1,10 @@
-<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 ---
 name: ecc-frontend-patterns
 description: Frontend development patterns for React, Next.js, state management, performance optimization, and UI best practices.
 metadata:
   origin: ECC
 ---
+<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 
 # Frontend Development Patterns
 

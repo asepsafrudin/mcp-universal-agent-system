@@ -1,6 +1,8 @@
 ---
 name: vision-ocr-tiers
-description: Hierarki OCR hemat biaya: PyMuPDF lossless -> Google Vision/Gemini Flash -> docTR lokal -> RunPod GPU.
+description: >-
+  Hierarki OCR hemat biaya: PyMuPDF lossless -> Google Vision/Gemini Flash ->
+  docTR lokal -> RunPod GPU.
 ---
 # Vision & OCR Multi-Tier Resiliency Guide (Cost-Optimized)
 

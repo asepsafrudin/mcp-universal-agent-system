@@ -1,6 +1,6 @@
 ---
 name: code-and-ui-audit
-description: Audit ganda proyek: verifikasi kode (build/lint/higiene) dan tampilan visual anti-AI slop (frontend_detect).
+description: "Audit ganda proyek: verifikasi kode (build/lint/higiene) dan tampilan visual anti-AI slop (frontend_detect)."
 argument-hint: "<target_path> [--url URL] [--semantic]"
 ---
 # Code & UI Anti-Slop Audit

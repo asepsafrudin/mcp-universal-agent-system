@@ -152,7 +152,11 @@
       "mcp__mcp-unified__runpod_vllm_vision_process",
       "mcp__mcp-unified__script_pipeline_run",
       "mcp__mcp-unified__self_review",
-      "mcp__mcp-unified__workspace_hygiene_check"
+      "mcp__mcp-unified__workspace_hygiene_check",
+      "Shell(for:*)",
+      "Shell(do:*)",
+      "Shell(pdftotext:*)",
+      "Shell(done:*)"
     ],
     "ask": [
       "Read(config/env/**)",

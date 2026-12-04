@@ -1,6 +1,9 @@
 ---
 name: ula-operations
-description: Standar Operasional Prosedur (SOP) operasional Unit Layanan Administrasi (ULA) Ditjen Bina Bangda: registrasi intake non-SRIKANDI, ekstraksi metadata PDF, monitoring SLA 3 hari, reminder terkontrol HITL, dan rekapitulasi harian.
+description: >-
+  Standar Operasional Prosedur (SOP) operasional Unit Layanan Administrasi
+  (ULA) Ditjen Bina Bangda: registrasi intake non-SRIKANDI, ekstraksi metadata
+  PDF, monitoring SLA 3 hari, reminder terkontrol HITL, dan rekapitulasi harian.
 ---
 
 # SOP Operasional Petugas ULA Ditjen Bina Bangda

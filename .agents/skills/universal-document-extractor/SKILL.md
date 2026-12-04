@@ -1,6 +1,8 @@
 ---
 name: universal-document-extractor
-description: Ekstraksi lossless multi-format: naskah dinas, tabel matriks/DIM, regulasi, paparan, dan lembar kerja.
+description: >-
+  Ekstraksi lossless multi-format: naskah dinas, tabel matriks/DIM, regulasi,
+  paparan, dan lembar kerja.
 ---
 # 🌐 SKILL: Universal Document Extractor & High-Fidelity Synthesizer
 

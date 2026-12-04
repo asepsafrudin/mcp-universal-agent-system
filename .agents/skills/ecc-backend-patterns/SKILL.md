@@ -1,10 +1,10 @@
-<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 ---
 name: ecc-backend-patterns
 description: Backend architecture patterns, API design, database optimization, and server-side best practices for Node.js, Express, and Next.js API routes.
 metadata:
   origin: ECC
 ---
+<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 
 # Backend Development Patterns
 

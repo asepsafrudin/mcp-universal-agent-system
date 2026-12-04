@@ -1,10 +1,10 @@
-<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 ---
 name: ecc-mcp-server-patterns
 description: Build MCP servers with Node/TypeScript SDK — tools, resources, prompts, Zod validation, stdio vs Streamable HTTP. Use Context7 or official MCP docs for latest API.
 metadata:
   origin: ECC
 ---
+<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 
 # MCP Server Patterns
 

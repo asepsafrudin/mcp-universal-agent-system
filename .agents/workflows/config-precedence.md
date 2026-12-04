@@ -1,62 +1,47 @@
 ---
-description: CONFIG_PRECEDENCE_MAP — Multi-Agent Config Baseline & Hierarki Otoritas
+description: Baseline konfigurasi MCP dan instruksi multi-agent.
 ---
 
-# CONFIG_PRECEDENCE_MAP — Multi-Agent Config Baseline
+# Baseline Konfigurasi Multi-Agent
 
-Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace, agar perilaku agent konsisten lintas tool (Codex, Cursor, Gemini, Serena, Antigravity).
+Dokumen ini membedakan instruksi agent dari konfigurasi yang benar-benar menghubungkan server MCP ke klien.
 
-## Tujuan
+## Sumber kebenaran
 
-1. Mencegah konflik konfigurasi antar-agent.
-2. Menjamin path, env, dan endpoint MCP yang dipakai konsisten.
-3. Memudahkan debugging saat ada perbedaan perilaku antar IDE/agent.
+1. Instruksi perilaku agent:
+   - `AGENTS.md` dan `.agents/AGENTS.md`
+   - `.github/copilot-instructions.md`
+   - `.agents/workflows/` dan `.agents/skills/`
+2. Manifest runtime server:
+   - `config/modular-servers.json` untuk domain, port, dan jumlah tools suite modular.
+3. Konfigurasi Copilot workspace:
+   - `.mcp.json` di root workspace, format portable dengan key `mcpServers`.
+   - `.vscode/settings.json` mengaktifkan `chat.mcp.workspaceRootConfig.enabled`.
+4. Konfigurasi klien lain:
+   - `.vscode/mcp.json` hanya untuk Local/legacy harness yang membacanya.
+   - `.cursor/mcp.json` dan konfigurasi Gemini berlaku bagi klien masing-masing.
 
-## Urutan Prioritas (Highest -> Lowest)
+Instruksi di `.agents/` memandu agent, tetapi tidak mendaftarkan atau menyalakan server MCP. Untuk Copilot workspace, koneksi berasal dari `.mcp.json`.
 
-1. Instruksi runtime sesi aktif (system/developer/user instruction).
-2. Dokumen operasional & manifest mesin wajib di repo (Tier 1 & Tier 2):
-   - `AGENTS.md` / `.agents/AGENTS.md` (Aturan Kanonik Agent v4.4)
-   - `config/modular-servers.json` (Manifest Otoritatif Modular MCP)
-   - `tasks/tasks_manifest.json` (Manifest Otoritatif Task & Siklus Rekayasa)
-   - `docs/README.md` (Peta Hierarki Otoritas Tri-Tier)
-3. Workspace config utama:
-   - `.vscode/settings.json`
-   - `.vscode/mcp.json`
-4. Config agent lain sebagai enrichment/fallback:
-   - `.cursor/mcp.json`
-   - `.gemini/settings.json`
-5. Runtime Python environment:
-   - `.venv/pyvenv.cfg`
-   - executable pada `.venv/bin/*`
-6. Konfigurasi internal Serena (referensi implementasi):
-   - `serena/` (symlink ke `services/serena/src/serena`)
+## Baseline MCP
 
-## Baseline yang Harus Dipatuhi
+- Root workspace: `/home/aseps/MCP`
+- Python: `/home/aseps/MCP/.venv/bin/python`
+- Transport stdio: `python -m servers.stdio_runner <domain>`
+- Daftar domain dan port: `config/modular-servers.json`
+- SSE hanya tersedia pada server modular yang mendukungnya. Gunakan port server terkait, bukan port `8000`.
+- Monolit `core/mcp-unified` telah dipensiunkan; jangan mengonfigurasikannya sebagai runtime aktif.
 
-1. Root workspace: `/home/aseps/MCP`
-2. Python environment default: `.venv`
-3. MCP server baseline:
-   - Modular MCP Servers via `servers.stdio_runner` berdasarkan `config/modular-servers.json`
-   - `serena` MCP aktif
-   - Backend `core/mcp-unified` melayani background SSE daemon (port 8000)
-4. Untuk scope `korespondensi-server`, referensi tambahan boleh memakai entry di `.cursor/mcp.json`.
+## Aturan sinkronisasi
 
-## Aturan Sinkronisasi
+1. Gunakan `config/modular-servers.json` sebagai sumber daftar domain dan port.
+2. Daftarkan di `.mcp.json` hanya server yang disetujui untuk tersedia bagi Copilot.
+3. Jika `.vscode/mcp.json` dipertahankan untuk klien legacy, selaraskan domain stdio-nya dan jangan menambahkan entri `mcp-unified` atau endpoint monolit `:8000`.
+4. Jangan menaruh credential literal di konfigurasi bersama; gunakan loader dan sumber env yang sudah tersedia.
+5. Jangan menganggap konfigurasi satu klien otomatis dipakai klien lain.
 
-1. Jika `.vscode/mcp.json` dan `.cursor/mcp.json` berbeda:
-   - Jadikan `.vscode/mcp.json` sebagai source of truth utama.
-   - Ambil entry tambahan dari `.cursor/mcp.json` hanya jika belum ada di `.vscode`.
-2. Jika `.gemini/settings.json` berbeda:
-   - Perlakukan sebagai compatibility profile, bukan sumber utama.
-3. Jika ada perubahan endpoint/credential penting:
-   - Update minimal di `.vscode/*` dan satu config fallback (`.cursor` atau `.gemini`) agar tidak drift jauh.
+## Checklist troubleshooting
 
-## Checklist Opsional (Hanya untuk Task Kompleks / Troubleshooting)
-
-1. Jalankan health check:
-   - `bash scripts/ops/mcp_health_check.sh`
-2. Pastikan env Python:
-   - `.venv/bin/python3 --version`
-3. Validasi config MCP utama:
-   - `.vscode/mcp.json`
+1. Validasi JSON dan cocokkan nama server dengan manifest.
+2. Pastikan `chat.mcp.workspaceRootConfig.enabled` aktif, lalu uji handshake stdio: `.venv/bin/python .agents/skills/mcp-handshake-diagnostics/scripts/stdio_handshake.py <domain>`.
+3. Periksa output MCP di VS Code dan pastikan `initialize` serta `tools/list` berhasil. Respons `/health` HTTP saja bukan bukti handshake Copilot.

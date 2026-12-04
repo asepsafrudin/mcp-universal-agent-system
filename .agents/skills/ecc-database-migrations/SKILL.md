@@ -1,10 +1,10 @@
-<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 ---
 name: ecc-database-migrations
 description: Database migration best practices for schema changes, data migrations, rollbacks, and zero-downtime deployments across PostgreSQL, MySQL, and common ORMs (Prisma, Drizzle, Kysely, Django, TypeORM, golang-migrate).
 metadata:
   origin: ECC
 ---
+<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 
 # Database Migration Patterns
 

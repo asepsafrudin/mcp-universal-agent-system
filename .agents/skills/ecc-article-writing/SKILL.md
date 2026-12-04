@@ -1,10 +1,10 @@
-<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 ---
 name: ecc-article-writing
 description: Write articles, guides, blog posts, tutorials, newsletter issues, and other long-form content in a distinctive voice derived from supplied examples or brand guidance. Use when the user wants polished written content longer than a paragraph, especially when voice consistency, structure, and credibility matter.
 metadata:
   origin: ECC
 ---
+<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 
 # Article Writing
 

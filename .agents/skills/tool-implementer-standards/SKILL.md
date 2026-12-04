@@ -1,6 +1,8 @@
 ---
 name: tool-implementer-standards
-description: Standar teknis pengembangan dan hardening tool MCP: async httpx, ProcessGuard subprocess, pencegahan FD leak, path canonicalization, dan isolasi namespace.
+description: >-
+  Standar teknis pengembangan dan hardening tool MCP: async httpx, ProcessGuard
+  subprocess, pencegahan FD leak, path canonicalization, dan isolasi namespace.
 ---
 # MCP Tool Implementer & Hardening Standards
 

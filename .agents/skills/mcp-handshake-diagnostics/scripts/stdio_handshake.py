@@ -1,34 +1,53 @@
 #!/usr/bin/env python3
-"""Handshake probe untuk server MCP Unified via stdio (Command Code CLI / IDE).
+"""Probe handshake stdio untuk satu domain MCP modular.
 
-Menjalankan `scripts/run_mcp_unified_stdio.py`, lalu menguji urutan protokol MCP:
-initialize -> notifications/initialized -> tools/list -> resources/list -> prompts/list.
+Menjalankan `servers.stdio_runner <domain>` dan menguji initialize/tools/list.
 
 Hanya memakai standard library. Exit code 0 bila initialize + tools/list sukses.
 
-Override lokasi repo dengan env MCP_REPO (default /home/aseps/MCP).
+Gunakan MCP_REPO untuk override lokasi repo; default /home/aseps/MCP.
 """
+import argparse
 import json
 import os
 import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
 REPO = os.environ.get("MCP_REPO", "/home/aseps/MCP")
 PY = os.path.join(REPO, ".venv", "bin", "python")
-RUNNER = os.path.join(REPO, "scripts", "run_mcp_unified_stdio.py")
+DOMAINS = (
+    "core", "memory", "knowledge", "skills", "document", "bridge",
+    "decision", "orchestrator", "office", "ula", "legal",
+)
 
 
 def main() -> int:
-    if not os.path.exists(PY) or not os.path.exists(RUNNER):
-        print(f"FAIL: interpreter/runner tidak ditemukan ({PY} / {RUNNER})")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("domain", choices=DOMAINS)
+    args = parser.parse_args()
+
+    config_path = Path(REPO) / ".mcp.json"
+    runner = Path(REPO) / "servers" / "stdio_runner.py"
+    if not os.path.exists(PY) or not runner.is_file() or not config_path.is_file():
+        print(f"FAIL: interpreter, runner, atau konfigurasi tidak ditemukan ({PY} / {runner} / {config_path})")
         return 2
 
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    server_id = f"mcp-{args.domain}-server"
+    entry = config.get("mcpServers", {}).get(server_id)
+    if not entry or entry.get("type") != "stdio":
+        print(f"FAIL: server stdio '{server_id}' tidak terdaftar di {config_path}")
+        return 2
+
+    command = [entry["command"], *entry.get("args", [])]
+    env = {**os.environ, **entry.get("env", {})}
     proc = subprocess.Popen(
-        [PY, RUNNER],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        cwd=REPO, text=True, bufsize=1,
+        command,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        cwd=entry.get("cwd", REPO), text=True, bufsize=1, env=env,
     )
 
     def send(obj):
@@ -78,18 +97,14 @@ def main() -> int:
         else:
             print("tools/list : FAIL"); ok = False
 
-        for mid, method, key in ((3, "resources/list", "resources"), (4, "prompts/list", "prompts")):
-            send({"jsonrpc": "2.0", "id": mid, "method": method, "params": {}})
-            r = read_until(mid, 20)
-            if r and "result" in r:
-                print(f"{method:10}:", len(r["result"].get(key, [])), key)
-            else:
-                print(f"{method:10}: FAIL")
     finally:
-        try:
+        if proc.poll() is None:
             proc.terminate()
-        except Exception:
-            pass
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=5)
 
     print("elapsed    : %.1fs" % (time.time() - t0))
     print("RESULT     :", "OK" if ok else "FAIL")

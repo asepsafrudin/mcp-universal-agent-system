@@ -1,27 +1,57 @@
 #!/usr/bin/env python3
-"""Handshake probe untuk server MCP Unified via SSE (daemon port 8000).
+"""Probe handshake SSE untuk endpoint server MCP modular yang dipilih eksplisit.
 
 Alur: GET /sse -> baca event 'endpoint' + session_id -> POST /messages/?session_id=...
 dengan JSON-RPC initialize -> baca balasan dari stream SSE. Lalu POST tools/list.
 
 Hanya memakai standard library. Exit 0 bila initialize + tools/list sukses.
-Override base URL dengan env MCP_SSE_URL (default http://127.0.0.1:8000).
+Atur MCP_SSE_URL ke server modular, misalnya http://127.0.0.1:8019.
 """
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 import threading
 import time
 import urllib.request
+from urllib.parse import urlparse
 
-BASE = os.environ.get("MCP_SSE_URL", "http://127.0.0.1:8000")
+BASE = os.environ.get("MCP_SSE_URL")
+REPO = os.environ.get("MCP_REPO", "/home/aseps/MCP")
+TOKEN_ENV_BY_PORT = {
+    8017: "OFFICE_MCP_TOKEN",
+    8018: "ULA_MCP_TOKEN",
+    8019: "LEGAL_MCP_TOKEN",
+}
 
 
 def main() -> int:
+    global BASE
+    if not BASE:
+        print("FAIL: tetapkan MCP_SSE_URL ke endpoint server modular terlebih dahulu")
+        return 2
+    BASE = BASE.rstrip("/")
+
+    sys.path.insert(0, REPO)
+    from scripts.load_env import load_env
+
+    load_env(
+        extra_files=[Path(REPO) / "config" / "env" / ".env.office"],
+        load_root_dotenv=False,
+        verbose=False,
+    )
+    token_env = TOKEN_ENV_BY_PORT.get(urlparse(BASE).port)
+    token = os.environ.get(token_env, "") if token_env else ""
+
     # 1) buka stream SSE pakai curl (agar tetap streaming)
-    sse = subprocess.Popen(["curl", "-sN", "--max-time", "30", f"{BASE}/sse"],
-                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+    sse = subprocess.Popen(
+        ["curl", "-sN", "--max-time", "30", "--config", "-", f"{BASE}/sse"],
+                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, text=True, bufsize=1)
+    if token:
+        sse.stdin.write(f"header = {json.dumps(f'Authorization: Bearer {token}')}\n")
+    sse.stdin.close()
     endpoint = None
     t0 = time.time()
     while time.time() - t0 < 8:
@@ -43,8 +73,11 @@ def main() -> int:
 
     def post(obj):
         url = f"{BASE}{endpoint}"
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         req = urllib.request.Request(url, data=json.dumps(obj).encode(),
-                                     headers={"Content-Type": "application/json"})
+                                     headers=headers)
         return urllib.request.urlopen(req, timeout=10).status
 
     def read_reply(msg_id, timeout):
@@ -88,6 +121,11 @@ def main() -> int:
             print("tools/list : FAIL"); ok = False
     finally:
         sse.terminate()
+        try:
+            sse.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            sse.kill()
+            sse.wait(timeout=5)
 
     print("RESULT     :", "OK" if ok else "FAIL")
     return 0 if ok else 1

@@ -1,6 +1,10 @@
 ---
 name: legal-7-pillars
-description: Analisis, penyusunan, dan harmonisasi produk hukum berbasis Taksonomi 7 Pilar DIM v2.0 Ditjen Bina Bangda Kemendagri.version: "2.0.0"
+description: >-
+  Analisis, penyusunan, dan harmonisasi produk hukum berbasis Taksonomi 7 Pilar
+  DIM v2.0 Ditjen Bina Bangda Kemendagri.
+metadata:
+  version: "2.0.0"
 tags: [legal, hukum, PUU, DIM, perda, peraturan, PUEBI, hierarki, SPM]
 dependencies:
   - mcp-ltm-manager

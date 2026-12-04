@@ -1,10 +1,10 @@
-<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 ---
 name: ecc-security-review
 description: Playbook audit keamanan dan code hardening MCP Unified Hub (Opus Auditor & Sonnet Patcher) serta checklist keamanan Web/API/Supabase.
 metadata:
   origin: ECC + MCP-Unified-Hardening-v4.4
 ---
+<!-- Adapted from affaan-m/ECC (MIT) — https://github.com/affaan-m/ECC -->
 
 # MCP Security Audit & Hardening Skill (Opus $\rightarrow$ Sonnet Workflow)
 

@@ -1,6 +1,8 @@
 ---
 name: daerah-revision-extractor
-description: Ekstraksi masukan Pemda revisi UU 23/2014: parsing matriks multi-OPD, fusi baris lintas halaman, dan audit visual.
+description: >-
+  Ekstraksi masukan Pemda revisi UU 23/2014: parsing matriks multi-OPD,
+  fusi baris lintas halaman, dan audit visual.
 ---
 # 🏛️ SKILL: Daerah Revision Document Extractor & Multi-Schema Synthesizer
 
