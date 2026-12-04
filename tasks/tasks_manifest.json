@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T13:56:37+07:00",
+  "last_updated": "2026-12-04T14:11:37+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -470,7 +470,7 @@
       "id": "TASK-346",
       "title": "TASK-346: Pensiun Uji Terkarantina & Penutupan Cakupan Modul Keamanan",
       "file": "tasks/04_backlog/TASK-346-pensiun-uji-terkarantina-dan-cakupan.md",
-      "progress": ""
+      "progress": "Fase A-E SELESAI: karantina kosong (31 monolit dihapus, 9 tes sikerja dipindah), capability_guard 100%, tests/ masuk make test (1258 passed, 3 skipped)"
     },
     {
       "id": "TASK-347",
