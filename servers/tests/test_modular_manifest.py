@@ -271,6 +271,13 @@ class TestSystemdUnits:
 # --------------------------------------------------------------------------- #
 # Compose file
 # --------------------------------------------------------------------------- #
+@pytest.mark.skipif(
+    not COMPOSE_PATH.is_file(),
+    reason=(
+        "butuh submodule privat `deployments` (modular-mcp/docker-compose.yml); "
+        "tidak di-checkout di runner CI — lihat TASK-348 Fase E"
+    ),
+)
 class TestComposeFile:
     def test_compose_file_is_valid_yaml(self):
         assert COMPOSE_PATH.is_file(), f"compose file missing: {COMPOSE_PATH}"
