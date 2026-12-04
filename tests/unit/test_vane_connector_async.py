@@ -13,6 +13,7 @@ Tests:
 - Backward compatibility sync wrapper
 """
 
+import shutil
 import sys
 import json
 import pytest
@@ -300,6 +301,10 @@ class TestBackwardCompatibilitySync:
 
 
 @pytest.mark.asyncio
+@pytest.mark.skipif(
+    shutil.which("lightpanda") is None,
+    reason="biner lightpanda tidak tersedia di runner — TASK-349 Fase E",
+)
 class TestLightpandaHybridIntegration:
     """Tests for Lightpanda V8 reader-mode (`--strip-mode clutter`) + VaneConnector enrichment."""
 

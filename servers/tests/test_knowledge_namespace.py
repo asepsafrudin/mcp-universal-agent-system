@@ -49,6 +49,10 @@ def test_tidak_ada_namespace_ganda():
     assert len(names) == len(set(names))
 
 
+@pytest.mark.skipif(
+    not (namespace.REPO_ROOT / "workspace" / "DASHTU-SUPD-II").is_dir(),
+    reason="butuh korpus workspace/DASHTU-SUPD-II (tidak di-checkout di runner) — TASK-349 Fase E",
+)
 def test_root_korpora_harus_ada_di_disk():
     for name, item in namespace.registry(force=True).items():
         target = namespace.REPO_ROOT / item["root"]

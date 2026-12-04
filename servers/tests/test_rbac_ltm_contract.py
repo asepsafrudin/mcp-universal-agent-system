@@ -7,11 +7,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 # Root repo diturunkan dari lokasi berkas agar tes portabel
 # (CI memakai /home/runner/work/...). TASK-347 Fase E.
 _REPO = str(Path(__file__).resolve().parents[2])
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# TASK-349 Fase E: artefak layanan ini 177 MB / 21.459 berkas -> sengaja tidak di-commit.
+pytestmark = pytest.mark.skipif(
+    not (ROOT / "services" / "whatsapp-bot-ai" / "memory" / "db.js").is_file(),
+    reason="butuh artefak services/whatsapp-bot-ai (tidak di-commit karena 177 MB) — TASK-349 Fase E",
+)
 
 
 def _read(relative: str) -> str:
