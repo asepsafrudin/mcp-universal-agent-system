@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **Fase D SELESAI** (reproduksi + perbaikan `test_tasks_manifest`, bukti checkout bersih); Fase A, C, B, E menunggu (urutan disetujui pemilik)
+**Status:** BERJALAN — **Fase D SELESAI** (perbaikan + bukti checkout bersih) · **Fase A: triase selesai, implementasi menyusul** · Fase C, B, E menunggu
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -121,7 +121,7 @@ atau (c) pindahkan `compose` ke repo utama (struktural, Proposal 25).
 
 ## 5. Subtasks
 
-- [ ] 348-A: Triase & portabilitas Fase A (+ tabel keputusan §6)
+- [~] 348-A: **Triase selesai** (15 runtime / 10 dokumentasi, tabel §6); implementasi portabilitas (buat `servers/paths.py`, ganti 15 berkas) **belum dikerjakan**
 - [ ] 348-B: Commit `.github/skills/**` + verifikasi `make copilot-skills-check`
 - [ ] 348-C: Commit tes & skrip kependudukan/naskah/docx yang dirujuk gate
 - [ ] 348-D: Commit penghapusan 10 unit systemd + regenerasi `--prune` (bila perlu)
@@ -139,9 +139,26 @@ atau (c) pindahkan `compose` ke repo utama (struktural, Proposal 25).
 | `config/modular-servers.json` (M) | state belum di-commit | **Commit di Fase B** | manifest stale (`memory 6→12`, `office 23→26`) memicu 1 tes gagal di checkout bersih |
 | `infrastructure/systemd/*.service` (10 D) | state belum di-commit | **Commit penghapusan di Fase B** | 1 tes "unit basi" gagal di checkout bersih |
 | `deployments/modular-mcp/docker-compose.yml` | isi submodule privat | **Keputusan di Fase E** | ada lokal, absen di checkout bersih → 3 tes compose gagal |
-| `servers/decision/ml/trainer.py` | default runtime | _TBD_ | `ARTIFACT_DIR` absolut memblokir uji di runner |
-| `servers/office/main.py`, `stdio_server.py` | teks prompt/dokumentasi | _TBD_ | kemungkinan hanya contoh path pada instruksi tool |
-| `shared/examples/quickstart.py` | contoh | _TBD_ | bukan jalur produksi |
+| `servers/decision/ml/trainer.py` | default runtime | **Perbaiki** | `ARTIFACT_DIR = Path("/home/aseps/MCP/data/decision")` |
+| `servers/decision/ml/dataset.py:17` | contoh data latih | **Biarkan** | string sample training (`"baca isi file /home/aseps/MCP/README.md"`) |
+| `servers/memory/tools/database.py:21` | default runtime | **Perbaiki** | default `MEMORY_DB_PATH` |
+| `servers/ula/tools/db.py:17`, `discovery_tools.py:18`, `pdf_extractor.py:33`, `intake_tools.py:42-43` | default runtime | **Perbaiki** | DB + direktori arsip/upload ULA |
+| `servers/ula/tools/path_guard.py:16,29,30` | kebijakan path | **Perbaiki** | allowed roots + always-denied (`config/env`, `.git`) |
+| `servers/office/path_scope.py:37,51,52,53` | kebijakan path | **Perbaiki** | allowed roots + always-denied |
+| `servers/document/tools/path_guard.py:16`, `servers/core/tools/path_security.py:14` | kebijakan path | **Perbaiki** | allowed roots |
+| `servers/skills/tools/database.py:29` | default runtime | **Perbaiki** | `SKILLS_REGISTRY_DIR` default |
+| `servers/legal/tools/bphn_tools.py:25` | default runtime | **Perbaiki** | `_REPO_ROOT` |
+| `servers/orchestrator/workflows/tool_bindings.py:26` | default runtime | **Perbaiki** | `_WORKSPACE_ROOT` |
+| `shared/config.py:29,31,49,93` | default runtime (dataclass) | **Perbaiki** | `mcp_root`, `allowed_directories`, binary & DB default |
+| `shared/__init__.py:17`, `shared/browser/adapters/lightpanda_adapter.py:26`, `shared/legal/research/vane_connector.py:1386,1642,2053`, `shared/generate_context_brief.py:19` | default runtime | **Perbaiki** | jalur orchestrator/shared, repo root, cache PDF, sys.path |
+| `servers/office/main.py:328`, `stdlib_server.py:60` (stdio_server) | teks instruksi tool | **Biarkan** | contoh path pada prompt yang dibaca LLM |
+| `servers/bridge/tools/gmail.py:43`, `servers/knowledge/tools/database.py:45-46`, `shared/prompt_tiers.py:130`, `shared/generate_context_brief.py:9-11,39` | dokumentasi/docstring | **Biarkan** | bukan jalur eksekusi |
+| `shared/examples/quickstart.py` | contoh | **Biarkan** | bukan jalur produksi |
+
+**Rekomendasi implementasi (belum dikerjakan):** buat satu sumber kebenaran `servers/paths.py`
+(`REPO_ROOT` dari `MCP_ROOT` env atau lokasi berkas) lalu ganti 15 berkas runtime agar mengimpornya;
+berkas kebijakan path (`*_guard.py`, `path_scope.py`, `path_security.py`) memakai `str(REPO_ROOT)` pada
+daftar allow/deny agar semantiknya tetap sama di mesin mana pun.
 
 ## 7. Dependensi
 
@@ -165,5 +182,6 @@ atau (c) pindahkan `compose` ke repo utama (struktural, Proposal 25).
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-04 | BACKLOG | Cline | Task dibuat dari sisa utang TASK-347 §3c + PR #2 draft; 25 berkas path absolut, 69 untracked/45 modified/10 deleted, `.coverage` belum di-ignore, penyebab `test_tasks_manifest` belum diketahui |
-| 2026-12-04 | FASE D SELESAI | Cline | Direproduksi di `git worktree` bersih: `test_tasks_manifest` gagal karena manifest ter-commit merujuk **TASK-342 yang untracked** → dilacak (`0bcaef57`), kini **3 passed**. `test_modular_manifest` di checkout bersih: **5 failed** — 2 sebab sudah pasti & murah (manifest stale `memory 6→12`/`office 23→26`, 10 unit systemd terhapus belum di-commit) → Fase B; 3 sebab = compose di submodule privat `deployments` → keputusan Fase E. Detail §3b |
+| 2026-12-04 | FASE D SELESAI | Cline | Direproduksi di `git worktree` bersih: `test_tasks_manifest` gagal karena manifest ter-commit merujuk **TASK-342 yang untracked** → dilacak (`0bcaef57`), kini **3 passed**. `test_modular_manifest` di checkout bersih: **5 failed** — 2 sebab sudah pasti (manifest stale `memory 6→12`/`office 23→26`, 10 unit systemd terhapus belum di-commit) → Fase B; 3 sebab = compose di submodule privat `deployments` → keputusan Fase E. Detail §3b |
+| 2026-12-04 | FASE A (TRIASE) SELESAI | Cline | 25 berkas dengan `/home/aseps` diklasifikasikan: **15 runtime** (path guard/DB/artefak) wajib diportabelkan, **10 dokumentasi/prompt/contoh** dibiarkan. Rekomendasi: satu sumber kebenaran `servers/paths.py` (`REPO_ROOT` dari `MCP_ROOT` atau lokasi berkas) dipakai 15 berkas. Tabel keputusan di §6 |
 
