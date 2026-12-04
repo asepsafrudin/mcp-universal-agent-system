@@ -27,6 +27,8 @@ if "PYTHONPATH" in os.environ and os.environ["PYTHONPATH"]:
 os.environ["PYTHONPATH"] = ":".join(pythonpath_parts)
 
 server = str(Path(REPO_ROOT) / "servers" / "office" / "stdio_server.py")
-python = str(Path(REPO_ROOT) / ".venv" / "bin" / "python")
+# TASK-349 Fase F: di runner CI tidak ada `.venv`; pakai interpreter aktif.
+_venv_python = Path(REPO_ROOT) / ".venv" / "bin" / "python"
+python = str(_venv_python) if _venv_python.is_file() else sys.executable
 
 os.execv(python, [python, server])
