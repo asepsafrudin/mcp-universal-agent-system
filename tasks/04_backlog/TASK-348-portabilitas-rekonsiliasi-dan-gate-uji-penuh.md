@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **Fase D, A, C, B1 SELESAI**; B2–B5 (rekonsiliasi sisa) & E (full-suite) menunggu
+**Status:** BERJALAN — **Fase D, A, C, B1, B2 SELESAI**; B3–B5 (rekonsiliasi sisa) & E (full-suite) menunggu
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -202,7 +202,7 @@ berada di **submodule privat** yang tidak di-checkout CI → keputusan Fase E
 - [x] 348-D: Commit penghapusan 10 unit systemd + `mcp-modular.target`/`README` — `2695d7c8`
 - [x] 348-B1: Selaraskan `config/modular-servers.json` (`memory 12`, `office 26`, `ops_mode`) — `5cfa6071`
 - [ ] 348-E: Triase 45 berkas modified → commit bertema (config, servers, scripts, docs)
-- [ ] 348-F: `.gitignore` untuk `.coverage` & artefak; buang sisa `__pycache__`
+- [x] 348-F: `.gitignore` untuk `.coverage`/`coverage.xml`/`htmlcov` (`2a86894a`); `__pycache__`, `.pytest_cache`, `*.pyc` sudah diabaikan sejak awal (baris 86–88)
 - [x] 348-G: Reproduksi + perbaiki `test_tasks_manifest` di clone bersih (Fase D) — akar: manifest ter-commit merujuk TASK-342 untracked; diperbaiki dengan melacak berkas (`0bcaef57`); **3 passed** di worktree bersih + 5 kegagalan `test_modular_manifest` teridentifikasi
 - [x] 348-H: `skipif` biner OCR (Fase C) — hanya `test_ula_server` yang perlu; 2 berkas lain tidak memakai biner OCR (lihat §3d)
 - [ ] 348-I: Job `full-suite` (manual) + bukti hijau + PR ready (Fase E)
@@ -263,3 +263,4 @@ daftar allow/deny agar semantiknya tetap sama di mesin mana pun.
 | 2026-12-04 | FASE C SELESAI | Cline | Koreksi berbasis bukti: hanya `test_ula_server` yang perlu `skipif` (2 berkas lain tidak memakai biner OCR / sudah punya). Helper `_tesseract_ind_eng_ready()` cek biner + lang ind&eng. Bukti dua arah: 1 passed (host) dan 1 skipped beralasan (`PATH=/nonexistent`). Detail §3d |
 | 2026-12-04 | FASE B1 SELESAI | Cline | Commit manifest (`5cfa6071`), 10 unit systemd (`2695d7c8`), dan `docx_tools/docx_audit`+2 tes (`92e84750`) yang ternyata **untracked padahal dirujuk TOOL_MODULES**. Checkout bersih: kegagalan manifest **5 → 3** (sisa 3 = compose/submodule). Detail §3e |
 | 2026-12-04 | B1 lanjutan: drift dokumen | Cline | CI menangkap `test_docs_manifest_drift` (office 26 vs doc 23). `docs/generated/mcp-stack.md` di disk sudah benar tetapi **belum di-commit** -> commit `3b9320e6`. Pelajaran: setelah mengubah manifest, jalankan `make docs-drift-check` (gate lokal) sebelum push |
+| 2026-12-04 | FASE B2 SELESAI | Cline | `.coverage`, `.coverage.*`, `coverage.xml`, `htmlcov/` ditambahkan ke `.gitignore` (`2a86894a`); `git check-ignore` membuktikan `.coverage` terabaikan dan tidak lagi muncul di `git status`. Working tree turun: **69→63 untracked**, **45→41 modified**, **10→0 deleted**. Sisa: `.github/skills` 44, `tests` 12, `scripts` 5, `docs` 2 |

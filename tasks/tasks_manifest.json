@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T18:12:56+07:00",
+  "last_updated": "2026-12-04T18:22:26+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -482,7 +482,7 @@
       "id": "TASK-348",
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
-      "progress": "Fase D, A, C, B1 SELESAI: paths portabel, skipif OCR, manifest+unit systemd+docx tools di-commit; kegagalan manifest bersih 5->3 (sisa compose/submodule). Berikutnya B2-B5 & E"
+      "progress": "Fase D, A, C, B1, B2 SELESAI. Working tree 63 ??/41 M/0 D (dari 69/45/10). Sisa: B3 (.github/skills 44), B4 (tests 12 + scripts 5), B5 (41 M), E (full-suite + compose)"
     }
   ],
   "completed_tasks": [
