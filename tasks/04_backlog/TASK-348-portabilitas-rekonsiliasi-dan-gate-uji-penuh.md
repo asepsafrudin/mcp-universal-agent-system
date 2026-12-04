@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BACKLOG — menunggu go-ahead pemilik
+**Status:** BERJALAN — **Fase D SELESAI** (reproduksi + perbaikan `test_tasks_manifest`, bukti checkout bersih); Fase A, C, B, E menunggu (urutan disetujui pemilik)
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)
@@ -77,6 +77,37 @@ Keputusan per kelompok (bukan `git add -A`):
 - Setelah hijau: PR #2 ditandai `ready for review`, lalu required check diaktifkan (aksi pemilik).
 - **Exit criteria:** ≥1 run `full-suite` hijau dengan URL tercatat di §6.
 
+## 3b. Bukti Fase D (2026-12-04) — `test_tasks_manifest` & `test_modular_manifest` di checkout bersih
+
+Metode: `git worktree add --detach /tmp/wt_manifest HEAD` (checkout **dari commit**, bukan working tree),
+lalu menjalankan tes dengan venv kerja.
+
+**1) `tests/test_tasks_manifest.py` — SEBELUM perbaikan: 1 failed**
+```
+AssertionError: berkas task di manifest tidak ada:
+  ['tasks/04_backlog/TASK-342-registry-hunian-mutasi-kependudukan-proposal.md']
+```
+**Penyebab pasti:** `tasks/tasks_manifest.json` (ter-commit) merujuk TASK-342 yang **tidak terlacak** —
+manifest dibuat oleh `sync_tasks_manifest.py` di mesin yang melihat berkas untracked, lalu manifest-nya
+ikut di-commit. Bukan masalah cwd/parent path seperti dugaan awal.
+**Perbaikan:** lacak berkasnya (bukan menghapus entri) → commit `0bcaef57`.
+**SESUDAH:** `3 passed` di checkout bersih pada commit baru. ✅
+
+**2) `servers/tests/test_modular_manifest.py` — 5 failed / 20 passed / 1 skipped** (di checkout bersih)
+
+| Tes gagal | Akar masalah (terukur) | Fase penyelesai |
+|---|---|---|
+| `test_expected_tools_matches_decorator_count` | manifest **ter-commit** `memory: 6`, `office: 23`; kode `12`/`26`. Selisih ada di `config/modular-servers.json` yang **modified tapi belum di-commit** | **B** |
+| `test_non_unit_servers_have_no_stale_unit` | 10 unit `infrastructure/systemd/*.service` sudah dihapus di working tree, **penghapusan belum di-commit** | **B** (348-D) |
+| `test_compose_file_is_valid_yaml` | `deployments/modular-mcp/docker-compose.yml` **ada lokal** karena submodule `deployments` ter-init; **tidak ada** di checkout bersih (submodule privat, tidak diambil CI) | **E** (keputusan) |
+| `test_compose_declares_every_server_port` | idem | **E** |
+| `test_compose_services_have_healthchecks` | idem | **E** |
+
+**Implikasi:** 2 dari 5 kegagalan hilang hanya dengan **commit state yang sudah ada** (Fase B);
+3 sisanya butuh keputusan atas submodule privat `deployments`:
+(a) checkout dengan PAT/`SUBMODULE_TOKEN`, (b) `skipif` bila compose tidak ada (transparan),
+atau (c) pindahkan `compose` ke repo utama (struktural, Proposal 25).
+
 ## 4. Acceptance Criteria
 
 - [ ] (Wajib) Tabel triase 25 berkas path absolut terisi; hanya kategori dokumentasi/contoh yang dibiarkan.
@@ -96,7 +127,7 @@ Keputusan per kelompok (bukan `git add -A`):
 - [ ] 348-D: Commit penghapusan 10 unit systemd + regenerasi `--prune` (bila perlu)
 - [ ] 348-E: Triase 45 berkas modified → commit bertema (config, servers, scripts, docs)
 - [ ] 348-F: `.gitignore` untuk `.coverage` & artefak; buang sisa `__pycache__`
-- [ ] 348-G: Reproduksi + perbaiki `test_tasks_manifest` di clone bersih (Fase D)
+- [x] 348-G: Reproduksi + perbaiki `test_tasks_manifest` di clone bersih (Fase D) — akar: manifest ter-commit merujuk TASK-342 untracked; diperbaiki dengan melacak berkas (`0bcaef57`); **3 passed** di worktree bersih + 5 kegagalan `test_modular_manifest` teridentifikasi
 - [ ] 348-H: `skipif` biner OCR (Fase C)
 - [ ] 348-I: Job `full-suite` (manual) + bukti hijau + PR ready (Fase E)
 
@@ -104,10 +135,13 @@ Keputusan per kelompok (bukan `git add -A`):
 
 | Berkas / kelompok | Kategori | Keputusan | Alasan |
 |---|---|---|---|
+| `tasks/04_backlog/TASK-342-…md` | berkas dirujuk manifest tetapi untracked | **Dilacak** (commit `0bcaef57`) | manifest ter-commit menunjuk berkas ini → checkout bersih gagal |
+| `config/modular-servers.json` (M) | state belum di-commit | **Commit di Fase B** | manifest stale (`memory 6→12`, `office 23→26`) memicu 1 tes gagal di checkout bersih |
+| `infrastructure/systemd/*.service` (10 D) | state belum di-commit | **Commit penghapusan di Fase B** | 1 tes "unit basi" gagal di checkout bersih |
+| `deployments/modular-mcp/docker-compose.yml` | isi submodule privat | **Keputusan di Fase E** | ada lokal, absen di checkout bersih → 3 tes compose gagal |
 | `servers/decision/ml/trainer.py` | default runtime | _TBD_ | `ARTIFACT_DIR` absolut memblokir uji di runner |
 | `servers/office/main.py`, `stdio_server.py` | teks prompt/dokumentasi | _TBD_ | kemungkinan hanya contoh path pada instruksi tool |
 | `shared/examples/quickstart.py` | contoh | _TBD_ | bukan jalur produksi |
-| `test_tasks_manifest` di runner | bug/regresi tak diketahui | _TBD_ | wajib direproduksi di clone bersih dulu |
 
 ## 7. Dependensi
 
@@ -131,4 +165,5 @@ Keputusan per kelompok (bukan `git add -A`):
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-04 | BACKLOG | Cline | Task dibuat dari sisa utang TASK-347 §3c + PR #2 draft; 25 berkas path absolut, 69 untracked/45 modified/10 deleted, `.coverage` belum di-ignore, penyebab `test_tasks_manifest` belum diketahui |
+| 2026-12-04 | FASE D SELESAI | Cline | Direproduksi di `git worktree` bersih: `test_tasks_manifest` gagal karena manifest ter-commit merujuk **TASK-342 yang untracked** → dilacak (`0bcaef57`), kini **3 passed**. `test_modular_manifest` di checkout bersih: **5 failed** — 2 sebab sudah pasti & murah (manifest stale `memory 6→12`/`office 23→26`, 10 unit systemd terhapus belum di-commit) → Fase B; 3 sebab = compose di submodule privat `deployments` → keputusan Fase E. Detail §3b |
 

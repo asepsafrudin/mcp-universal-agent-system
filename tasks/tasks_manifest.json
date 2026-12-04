@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T17:49:56+07:00",
+  "last_updated": "2026-12-04T17:54:11+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -482,7 +482,7 @@
       "id": "TASK-348",
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
-      "progress": ""
+      "progress": "Fase D SELESAI: test_tasks_manifest 3 passed di checkout bersih (TASK-342 dilacak); test_modular_manifest 5 failed teridentifikasi -> Fase B (manifest stale + 10 unit) & E (compose submodule)"
     }
   ],
   "completed_tasks": [
