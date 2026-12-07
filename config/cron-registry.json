@@ -123,6 +123,27 @@
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/knowledge-index-wa-pending.log",
       "description": "Kirim laporan indeksasi knowledge yang tertunda (job 20:00 sering selesai setelah jendela WA 07:00-21:00). Tidak melakukan indeksasi; mengosongkan antrean storage/state/knowledge-index-wa-pending.json setelah terkirim."
+    },
+    {
+      "schedule": "*/15 * * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/ops/wa_ack_reconcile.py --apply",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/wa_ack_reconcile.log",
+      "description": "Rekonsiliasi bukti ack WhatsApp (gerbang #6) setiap 15 menit: mencocokkan whatsapp_logs berstatus QUEUED/SENT dengan GET /api/ack/{request_id} di gateway :3001 untuk memperbarui DELIVERED atau FAILED_UNDELIVERED."
+    },
+    {
+      "schedule": "0 17 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/cron_pengingat_kerja_bakti.py",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/cron_pengingat_kerja_bakti.log",
+      "description": "HasanahBot Pengingat H-1 Kerja Bakti Warga: mengirim pengingat hanya bila ada agenda kerja_bakti_kegiatan berstatus terjadwal pada H+1 (patuh mode_senyap dan PDP-TERBATAS)."
+    },
+    {
+      "schedule": "0 21 * * *",
+      "command": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/ghs-keuangan/scripts/cron_sync_landingpage.py --push",
+      "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
+      "log_path": "/home/aseps/MCP/logs/cron_sync_landingpage.log",
+      "description": "Sinkronisasi harian idempoten Landing Page GHS (keuangan, kependudukan agregat, komunitas non-PII): hanya commit & push bila konten di luar timestamp berubah."
     }
   ]
 }
