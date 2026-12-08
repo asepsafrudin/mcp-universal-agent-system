@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-08T15:14:16+07:00",
+  "last_updated": "2026-12-08T15:31:17+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -320,12 +320,6 @@
       "id": "TASK-103",
       "title": "TASK-103: Chunking & Ingestion Improvements",
       "file": "tasks/04_backlog/TASK-103-chunking-ingestion-improvements.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-107",
-      "title": "TASK-107: Integrasi Redis MCP Server sebagai Short Term Memory",
-      "file": "tasks/04_backlog/TASK-107-integrasi-redis-mcp.md",
       "progress": ""
     },
     {
@@ -1782,6 +1776,12 @@
       "id": "TASK-106",
       "title": "TASK-106: Refaktor MCP Unified Registry & Discovery",
       "file": "tasks/03_archive/TASK-106-refactor-mcp-unified-registry.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-107",
+      "title": "TASK-107: Integrasi Redis MCP Server sebagai Short Term Memory",
+      "file": "tasks/03_archive/TASK-107-integrasi-redis-mcp.md",
       "progress": ""
     },
     {

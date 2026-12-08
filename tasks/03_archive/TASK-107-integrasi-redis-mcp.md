@@ -1,9 +1,9 @@
 # TASK-107: Integrasi Redis MCP Server sebagai Short Term Memory
 
 **Dibuat:** 2026-07-20
-**Status:** BACKLOG
+**Status:** ARCHIVED — DIBATALKAN 2026-12-08 (superseded oleh `servers/memory`; Redis datastore tetap dipakai `satria-mcp`)
 **Priority:** MEDIUM
-**Assignee:** TBD
+**Assignee:** —
 
 ---
 
@@ -46,8 +46,32 @@ Pastikan mengikuti prinsip isolasi arsitektur, dan terapkan usulan mitigasi pada
 
 ---
 
+## Keputusan Penutupan (2026-12-08) — DIBATALKAN
+
+**Alasan:** *dropped — superseded by `servers/memory` (LTM SQLite/vec + pgvector); Redis
+datastore tetap dipakai `satria-mcp` untuk kuota & job queue.*
+
+Dua hal berbeda yang dulu tercampur di task ini:
+
+1. **Redis sebagai datastore** (`127.0.0.1:6379/2`) **tetap hidup dan dipakai**:
+   `services/satria-mcp/src/server.py:92-113` memakai `RedisQuotaManager` + `RedisJobQueue`;
+   `config.py:38` menetapkan default `redis://127.0.0.1:6379/2` sehingga backend eksternal
+   aktif secara default (fallback in-memory hanya bila Redis mati → kuota & antrean job
+   hilang saat restart dan tak berbagi antar-worker).
+2. **`services/redis-mcp` (MCP `redis-stm-server`) tidak diperlukan**: tidak terdaftar di
+   `config/modular-servers.json`, tak dirujuk `deployments/`, `.github/`, `scripts/`, tak
+   dipakai klien MCP mana pun, dan fungsinya (set/get/expire/publish) tercakup
+   `servers/memory`. Kode **dihapus** pada TASK-351 batch **B2**
+   (arsip: `storage/archive/legacy_mcp_unused_20261208/`).
+
+Tindak lanjut keamanan (bukan bagian task ini): Redis bind `0.0.0.0:6379` — AUTH aktif,
+namun sebaiknya dibatasi ke loopback/firewall.
+
+---
+
 ## Log Perubahan
 
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-07-20 | BACKLOG | Antigravity | Task dibuat berdasarkan inisiatif usulan *Short Term Memory*. |
+| 2026-12-08 | ARCHIVED — DIBATALKAN | Cline | Digantikan `servers/memory`; `services/redis-mcp` dihapus via TASK-351 B2 (arsip `storage/archive/legacy_mcp_unused_20261208/`). Redis datastore tetap dipakai `satria-mcp`. |

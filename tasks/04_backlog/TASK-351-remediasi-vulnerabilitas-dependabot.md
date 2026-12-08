@@ -1,7 +1,7 @@
 # TASK-351: Remediasi Kerentanan Dependabot (Repo Privat, Tanpa Biaya)
 
 **Dibuat:** 2026-12-08
-**Status:** B1 SELESAI (frontend produksi **0 kerentanan**) — menunggu keputusan B2 (redis-mcp/sql-server)
+**Status:** B1 SELESAI (frontend produksi **0 kerentanan**) · **B2 SELESAI** (karantina `redis-mcp` + `sql-server`, −54 alert) — sisa: B3 (Python moderate/low)
 **Priority:** HIGH (3 kritis, 35 tinggi) — namun tidak memblokir merge
 **Terkait:** TASK-350 (pengaman mode privat), TASK-347 (lingkup CI), `requirements-ci.txt`
 
@@ -33,8 +33,8 @@ Laporan penuh: `storage/reports/triage-dependabot-20261208.md`.
 | Manifest | Kelas | DD (crit/high) | `npm audit` | Prioritas |
 |---|---|---|---|---|
 | `workspace/korespondensi-server/frontend/package-lock.json` | **PRODUKSI** (`port-registry`: `korespondensi-frontend`) | 19 (1/18) | 12 (1 crit, 8 high) | **P1 — wajib** |
-| `services/redis-mcp/package-lock.json` | tidak terdaftar di `modular-servers.json`; tak dirujuk deployment | 17 (2/15) | 10 (2 crit, 5 high) | P3 — kandidat karantina |
-| `sql-server/package-lock.json` | legacy; SDK `0.6.0` | 2 (0/2) | 2 high | P3 — kandidat karantina |
+| ~~`services/redis-mcp/package-lock.json`~~ | **DIHAPUS 2026-12-08 (B2)** — tidak terdaftar di `modular-servers.json`; tak dirujuk deployment | 17 (2/15) — total 51 semua severity | 10 (2 crit, 5 high) | ✅ selesai |
+| ~~`sql-server/package-lock.json`~~ | **DIHAPUS 2026-12-08 (B2)** — legacy; SDK `0.6.0` | 2 (0/2) — total 3 semua severity | 2 high | ✅ selesai |
 
 Fakta kunci:
 
@@ -76,7 +76,7 @@ Fakta kunci:
 | Batch | Cakupan | Isi | Gerbang |
 |---|---|---|---|
 | **B1** | frontend **produksi** (P1) | **[SELESAI 2026-12-08]** `npm audit fix` (non-breaking) lalu **B1b**: hapus dua dependensi mati (`pdfjs-dist`, `express` + `@types/express`) → **`npm audit` = 0 kerentanan** (dari 12) | `npm run build` **exit 0** · `tsc --noEmit` **exit 0** · `make gate` **Gate OK** |
-| **B2** | `redis-mcp` + `sql-server` (P3) | **keputusan pemilik**: (a) hapus dari repo (tak terdaftar/tak dirujuk) atau (b) naikkan `@modelcontextprotocol/sdk` → `^1.32` + `npm audit fix` | bila (b): `make gate`; bila (a): manifest task + commit terpisah |
+| **B2** | `redis-mcp` + `sql-server` (P3) | **[SELESAI 2026-12-08 — opsi (a) hapus+arsip]** Arsip `git archive` → verifikasi entri non-kosong (4 & 9) + `sha256sum -c` → `git rm -r` + `rm -rf` sisa (`node_modules/`, `build/`) → bersihkan rujukan (`pyrightconfig.json`, `docs/00-meta/agents-behavior-tests.md`, `docs/03-development/backlogs/todo-sql-mcp.md`, `config/local/blackbox_mcp_settings.json`, `scratch/`) → TASK-107 diarsipkan (DIBATALKAN). Arsip: `storage/archive/legacy_mcp_unused_20261208/` → **−54 alert (90 → 36)** | `make gate` **exit 0** |
 | **B3** | Python | tidak ada crit/high; lanjutkan pada moderate/low (47/5) | — |
 
 ## 4. Acceptance Criteria
@@ -103,4 +103,5 @@ Fakta kunci:
 |---------|--------|------|---------|
 | 2026-12-08 | BACKLOG | Cline | Dibuat setelah alert Dependabot aktif (TASK-350): 90 kerentanan (3 critical, 35 high, 47 moderate, 5 low) pada `main`; belum ditriase |
 | 2026-12-08 | TRIASE SELESAI | Cline | 38 alert critical+high, **seluruhnya Node.js**, **0 di Python**. Produksi: `korespondensi-frontend` (1 critical `proxy-addr` CVSS 9.1 + 18 high; 11 dari 12 non-breaking, `pdfjs-dist` semver-major). Tak terpakai: `redis-mcp` (2 critical/15 high) & `sql-server` (2 high) — 0 kemunculan di `config/modular-servers.json` dan tak dirujuk `deployments/`. Laporan: `storage/reports/triage-dependabot-20261208.md`. Batch B1/B2/B3 diusulkan, **belum dieksekusi** |
+| 2026-12-08 | B2 SELESAI — karantina 2 manifest mati | Cline | **Opsi (a) hapus+arsip** disetujui pemilik. Urutan fail-closed: `git archive` → verifikasi entri **non-kosong** (redis-mcp **4**, sql-server **9**) → `sha256sum -c` OK → `git rm -r` → `rm -rf` sisa untracked. Arsip di `storage/archive/legacy_mcp_unused_20261208/` + `manifest.json` (sha256, restore command). Rujukan dibersihkan: `pyrightconfig.json`, `docs/00-meta/agents-behavior-tests.md` (seed tabel uji → `psql`), `docs/03-development/backlogs/todo-sql-mcp.md`, `config/local/blackbox_mcp_settings.json` & `scratch/mcp_config_new.json` (entri `sql-mcp-server` + `PG_PASS` hardcode dihapus; kredensial ada di kanonik `config/env/.env.core`, **rotasi disarankan**). TASK-107 → `03_archive` (ARCHIVED — DIBATALKAN). **Alert: 90 → 36** (sisa: 35 frontend menunggu merge PR + 1 `python-dotenv`). Catatan: kapabilitas DML generik hilang — stack terdaftar hanya read-only (`db_select`); DDL/DML via `psql` |
 | 2026-12-08 | B1 SELESAI — 0 kerentanan | Cline | **B1b**: `pdfjs-dist` (high) ternyata **bukan** masalah API — paket itu **tidak dipakai** (0 rujukan di `src/`, `index.html`, `public/`, `vite.config.ts`, `tsconfig.types`), jadi **dihapus** alih-alih naik ke 6.x. `express` + `@types/express` juga dependensi mati (SPA Vite, tanpa `server.ts/js`), sehingga rantai `qs` (2 moderate) hilang **tanpa `overrides`**. `npm audit`: 12 → 3 → **0**. Bukti: `npm run build` exit 0 (2,76s) dengan **hash bundle identik** (`index-CBjqqVvT.js`), `tsc --noEmit` exit 0, `make gate` Gate OK. Diff: 3 baris `package.json` + lockfile (−75 paket) |

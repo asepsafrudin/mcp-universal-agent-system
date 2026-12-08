@@ -21,7 +21,6 @@
     "**/workspace/**",
     "**/scratch/**",
     "**/logs/**",
-    "**/sql-server/**",
     "**/config/**",
     "**/tasks/**",
     "**/core/mcp_unified/**",
