@@ -100,7 +100,11 @@ test:
 	@echo "Running unit tests (satria-mcp)..."
 	$(PYTHON) -m pytest services/satria-mcp/tests -q
 	@echo "Running unit tests (satria-bot scripts)..."
-	$(PYTHON) -m pytest workspace/satria-bot/scripts/test_*.py -q
+	# TASK-349 Fase G: argumen berupa DIREKTORI (bukan glob test_*.py) karena
+	# `collect_ignore`/`pytest_ignore_collect` pada conftest tidak berlaku untuk
+	# berkas yang disebut eksplisit di CLI — berkas yang sumber kodenya tidak ada
+	# di checkout (mis. ula_discovery) akan menggagalkan collection seluruh sesi.
+	$(PYTHON) -m pytest workspace/satria-bot/scripts -q
 
 # Type-check modul inti modular (follow-imports=silent: hanya berkas terdaftar yang dinilai)
 typecheck:

@@ -10,6 +10,9 @@ ignore = ["E402"]   # penerapan sengaja: sys.path bootstrap di _bootstrap_path.p
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["scripts"]
+# Hanya berkas suite yang dieksekusi. `probe_test.py` adalah skrip probe manual
+# (bukan tes) yang kebetulan cocok pola default `*_test.py` (TASK-349 Fase G).
+python_files = ["test_*.py"]
 markers = [
     "integration: tes integrasi yang membutuhkan live service atau upstream",
     "unit: tes unit mandiri tanpa dependensi eksternal",
