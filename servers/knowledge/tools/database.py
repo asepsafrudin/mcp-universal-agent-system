@@ -10,6 +10,7 @@ import os
 import re
 import time
 import hashlib
+import json
 from pathlib import Path
 from typing import Callable, Dict, Any, List, Optional, Sequence, Tuple
 from contextlib import contextmanager
@@ -33,6 +34,11 @@ Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
 # Chunking defaults
 DEFAULT_CHUNK_SIZE = 1000
 DEFAULT_CHUNK_OVERLAP = 200
+
+# TASK-352 Fase A: versi konfigurasi chunking. Wajib dinaikkan bila cara
+# pemotongan chunk berubah, agar berkas lama otomatis di-re-index (skip hanya
+# sah bila isi berkas DAN konfigurasi chunk identik).
+CHUNK_CONFIG_VERSION = 1
 
 # File extensions supported
 TEXT_EXTENSIONS = frozenset([
@@ -167,10 +173,20 @@ INDEXED_FILES_DDL = """
                 file_hash TEXT NOT NULL,
                 file_size INTEGER DEFAULT 0,
                 chunk_count INTEGER DEFAULT 0,
+                mtime REAL,
+                chunk_config_hash TEXT,
                 indexed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """
+
+# Kolom manifest incremental yang ditambahkan pasca-skema kanonik v1
+# (TASK-352 Fase B). Nullable sehingga ALTER TABLE aman untuk DB produksi
+# 250 MB tanpa rebuild tabel.
+MANIFEST_EXTRA_COLUMNS = (
+    ("mtime", "REAL"),
+    ("chunk_config_hash", "TEXT"),
+)
 
 # Kolom wajib skema kanonik (dipakai untuk mendeteksi tabel legacy).
 CHUNK_REQUIRED_COLUMNS = (
@@ -345,6 +361,10 @@ def init_database() -> None:
         conn.execute(KNOWLEDGE_CHUNKS_DDL)
         conn.execute(INDEXED_FILES_DDL)
 
+        # TASK-352 Fase B: kolom manifest incremental (aditif, tanpa rebuild).
+        for column, ddl_type in MANIFEST_EXTRA_COLUMNS:
+            _ensure_column(conn, "indexed_files", column, ddl_type)
+
         # Indexes for common queries
         conn.execute("CREATE INDEX IF NOT EXISTS idx_chunks_project ON knowledge_chunks(project)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_chunks_file ON knowledge_chunks(file_path)")
@@ -379,6 +399,39 @@ def compute_file_hash(path: str) -> str:
     except (OSError, PermissionError) as e:
         logger.warning("hash_failed: path=%s error=%s", path, str(e))
         return ""
+
+
+def chunk_config_hash(
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
+    overlap: int = DEFAULT_CHUNK_OVERLAP,
+) -> str:
+    """Sidik konfigurasi chunking (TASK-352 Fase A).
+
+    Deterministik dan stabil antar mesin: hanya bergantung pada ukuran chunk,
+    overlap, versi algoritme, dan daftar ekstensi teks. Perubahan model
+    embedding **tidak** masuk sidik ini (dilaporkan terpisah sebagai
+    ``embedding_model`` pada report).
+    """
+    payload = "|".join(
+        [
+            f"v{CHUNK_CONFIG_VERSION}",
+            f"size={int(chunk_size)}",
+            f"overlap={int(overlap)}",
+            "ext=" + ",".join(sorted(TEXT_EXTENSIONS)),
+        ]
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, ddl_type: str) -> bool:
+    """Tambah kolom nullable bila belum ada (migrasi aditif, idempoten)."""
+    if not _table_columns(conn, table):
+        return False
+    if column in _table_columns(conn, table):
+        return False
+    conn.execute(f'ALTER TABLE "{table}" ADD COLUMN "{column}" {ddl_type}')
+    logger.warning("knowledge_schema_column_added: table=%s column=%s", table, column)
+    return True
 
 
 def chunk_text(
@@ -537,19 +590,47 @@ def index_file(
             logger.warning("index_skipped_secret_path: path=%s", file_path)
             return {"file": file_path, "status": "skipped", "reason": "secret_path"}
 
+        started_at = time.perf_counter()
+        config_hash = chunk_config_hash(chunk_size, overlap)
         file_hash = compute_file_hash(file_path)
+        hashed_at = time.perf_counter()
 
         if not file_hash:
             return {"file": file_path, "status": "error", "error": "cannot hash file"}
 
         with db_connection() as conn:
-            if not force:
-                row = conn.execute(
-                    "SELECT file_hash FROM indexed_files WHERE file_path = ?",
-                    (file_path,)
-                ).fetchone()
-                if row and row["file_hash"] == file_hash:
-                    return {"file": file_path, "status": "skipped", "reason": "unchanged"}
+            row = conn.execute(
+                "SELECT project, file_hash, chunk_config_hash FROM indexed_files WHERE file_path = ?",
+                (file_path,)
+            ).fetchone()
+
+            # Guard kolisi path (TASK-352 Fase B): `file_path` UNIQUE global pada
+            # skema kanonik, sehingga berkas milik korpus lain tidak boleh
+            # dibajak diam-diam oleh korpus yang sedang dipindai (fail-closed).
+            if row and row["project"] != project:
+                logger.warning(
+                    "index_skipped_path_collision: path=%s owner=%s requester=%s",
+                    file_path, row["project"], project,
+                )
+                return {
+                    "file": file_path,
+                    "status": "skipped",
+                    "reason": "path_collision",
+                    "owner": row["project"],
+                }
+
+            # Skip hanya sah bila isi DAN konfigurasi chunk identik.
+            if (
+                not force
+                and row
+                and row["file_hash"] == file_hash
+                and row["chunk_config_hash"] == config_hash
+            ):
+                return {"file": file_path, "status": "skipped", "reason": "unchanged"}
+
+            change = "new" if row is None else (
+                "changed" if row["file_hash"] != file_hash else "forced"
+            )
 
             # Read content
             try:
@@ -559,8 +640,10 @@ def index_file(
 
             # Redaksi kredensial sebelum masuk database RAG (HIGH-C02).
             content = scrub_sensitive_data(content)
+            read_at = time.perf_counter()
 
             chunks = chunk_text(content, chunk_size, overlap)
+            chunked_at = time.perf_counter()
 
             # Remove previous chunks for this file (re-index)
             conn.execute(
@@ -571,6 +654,7 @@ def index_file(
             # Hitung seluruh vektor sekali jalan agar chunk panjang tetap
             # ter-embed (batch /api/embed) dan kegagalan terlaporkan.
             vectors = _embed_chunks(chunks, embedding_fn, embedding_backend)
+            embedded_at = time.perf_counter()
 
             for idx, chunk in enumerate(chunks):
                 embedding_blob = None
@@ -586,26 +670,43 @@ def index_file(
                     project, file_path, idx, chunk, file_hash, len(chunk), embedding_blob
                 ))
 
-            # Upsert indexed_files record
+            # Upsert indexed_files record (manifest incremental).
             file_size = os.path.getsize(file_path)
+            file_mtime = os.path.getmtime(file_path)
             conn.execute("""
-                INSERT INTO indexed_files (project, file_path, file_hash, file_size, chunk_count)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO indexed_files
+                    (project, file_path, file_hash, file_size, chunk_count, mtime, chunk_config_hash)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(file_path) DO UPDATE SET
                     project = excluded.project,
                     file_hash = excluded.file_hash,
                     file_size = excluded.file_size,
                     chunk_count = excluded.chunk_count,
+                    mtime = excluded.mtime,
+                    chunk_config_hash = excluded.chunk_config_hash,
                     updated_at = CURRENT_TIMESTAMP
-            """, (project, file_path, file_hash, file_size, len(chunks)))
+            """, (
+                project, file_path, file_hash, file_size, len(chunks), file_mtime, config_hash
+            ))
+            written_at = time.perf_counter()
 
             logger.info("indexed: project=%s file=%s chunks=%d", project, file_path, len(chunks))
             return {
                 "file": file_path,
                 "status": "indexed",
+                "change": change,
                 "chunks": len(chunks),
                 "embeddings_missing": sum(1 for vector in vectors if not vector),
                 "hash": file_hash,
+                "chunk_config_hash": config_hash,
+                "mtime": file_mtime,
+                "timings": {
+                    "hash": round(hashed_at - started_at, 4),
+                    "read": round(read_at - hashed_at, 4),
+                    "chunk": round(chunked_at - read_at, 4),
+                    "embed": round(embedded_at - chunked_at, 4),
+                    "write": round(written_at - embedded_at, 4),
+                },
             }
 
     except Exception as e:
@@ -889,3 +990,243 @@ def needs_reindex(file_path: str, project: str) -> bool:
     if not row:
         return True
     return row["file_hash"] != file_hash
+
+
+# --- Manifest incremental per project (TASK-352 Fase B) ---------------------
+
+# Direktori manifest prune (storage isolation: laporan ke storage/, bukan source).
+MANIFEST_DIR = _REPO_ROOT / "storage" / "reports"
+
+
+def _normalize_paths(paths: Optional[Sequence[str]]) -> List[str]:
+    """Daftar path unik-terurut (representasi absolut, deterministik)."""
+    cleaned = {
+        str(Path(str(path)).expanduser().resolve())
+        for path in (paths or [])
+        if str(path).strip()
+    }
+    return sorted(cleaned)
+
+
+def find_deleted_files(
+    project: str,
+    root: str,
+    present_paths: Sequence[str],
+) -> List[str]:
+    """Berkas di manifest korpus yang sudah tidak ada di disk.
+
+    ``present_paths`` adalah hasil pemindaian disk run ini. Berkas dianggap
+    terhapus hanya bila **tidak** ada di daftar itu **dan** benar-benar tidak
+    eksis di disk (mencegah salah hapus saat pemindaian dibatasi ``max_files``).
+    Hanya path di dalam ``root`` korpus yang dipertimbangkan.
+    """
+    root_path = Path(root).expanduser().resolve()
+    present = {str(Path(path).expanduser().resolve()) for path in present_paths}
+
+    with db_connection() as conn:
+        rows = conn.execute(
+            "SELECT file_path FROM indexed_files WHERE project = ?", (project,)
+        ).fetchall()
+
+    deleted: List[str] = []
+    for row in rows:
+        resolved = Path(str(row["file_path"])).expanduser().resolve()
+        if str(resolved) in present:
+            continue
+        try:
+            inside = resolved.is_relative_to(root_path)
+        except (OSError, ValueError):
+            inside = False
+        if not inside:
+            continue
+        if not resolved.exists():
+            deleted.append(str(resolved))
+    return sorted(deleted)
+
+
+def scan_manifest(
+    project: str,
+    root: str,
+    max_files: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Bandingkan disk vs manifest untuk satu korpus (read-only).
+
+    Klasifikasi: ``new`` (belum pernah terindeks), ``changed`` (hash berbeda),
+    ``unchanged`` (hash sama), ``deleted`` (tercatat tapi hilang dari disk).
+    """
+    files = discover_files(root, max_files=max_files)
+    with db_connection() as conn:
+        rows = conn.execute(
+            "SELECT file_path, file_hash, mtime, chunk_count FROM indexed_files "
+            "WHERE project = ?",
+            (project,),
+        ).fetchall()
+    known = {str(Path(row["file_path"]).resolve()): dict(row) for row in rows}
+
+    new_files: List[str] = []
+    changed_files: List[str] = []
+    unchanged_files: List[str] = []
+    for file_path in files:
+        resolved = str(Path(file_path).resolve())
+        entry = known.get(resolved)
+        if entry is None:
+            new_files.append(resolved)
+            continue
+        current_hash = compute_file_hash(resolved)
+        if not current_hash:
+            continue
+        if current_hash == entry["file_hash"]:
+            unchanged_files.append(resolved)
+        else:
+            changed_files.append(resolved)
+
+    deleted_files = find_deleted_files(project, root, files)
+    return {
+        "project": project,
+        "root": str(Path(root).resolve()),
+        "files_scanned": len(files),
+        "new_files": sorted(new_files),
+        "changed_files": sorted(changed_files),
+        "unchanged_files": sorted(unchanged_files),
+        "deleted_files": deleted_files,
+        "counts": {
+            "new": len(new_files),
+            "changed": len(changed_files),
+            "unchanged": len(unchanged_files),
+            "deleted": len(deleted_files),
+        },
+    }
+
+
+def prune_deleted_files(
+    project: str,
+    paths: Optional[Sequence[str]],
+    apply: bool = False,
+    manifest_dir: Optional[Path] = None,
+    run_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Bersihkan chunk berkas yang sudah hilang dari disk.
+
+    Kontrak keselamatan (.clinerules §2.8):
+    - **dry-run default** (``apply=False``) — tidak ada mutasi;
+    - manifest ditulis **sebelum** aksi ke ``storage/reports/``;
+    - **abort** bila daftar target kosong (``EMPTY_MANIFEST``);
+    - **abort** bila target masih ada di disk (``TARGET_STILL_EXISTS``);
+    - verifikasi pasca-aksi memakai pembanding non-kosong
+      (``deleted_chunks`` == jumlah chunk di manifest).
+    """
+    targets = _normalize_paths(paths)
+    base = {
+        "project": project,
+        "apply": bool(apply),
+        "run_id": run_id or time.strftime("%Y%m%d-%H%M%S"),
+    }
+
+    if not targets:
+        logger.warning("prune_aborted_empty_manifest: project=%s", project)
+        return {
+            **base,
+            "success": False,
+            "error": "Daftar target kosong; operasi dibatalkan (fail-closed).",
+            "error_code": "EMPTY_MANIFEST",
+            "targets": [],
+        }
+
+    still_existing = [path for path in targets if Path(path).exists()]
+    if still_existing:
+        logger.warning(
+            "prune_aborted_target_exists: project=%s count=%d", project, len(still_existing)
+        )
+        return {
+            **base,
+            "success": False,
+            "error": f"{len(still_existing)} target masih ada di disk; operasi dibatalkan.",
+            "error_code": "TARGET_STILL_EXISTS",
+            "targets": still_existing[:50],
+        }
+
+    with db_connection() as conn:
+        entries = []
+        for path in targets:
+            chunks = conn.execute(
+                "SELECT COUNT(*) FROM knowledge_chunks WHERE project = ? AND file_path = ?",
+                (project, path),
+            ).fetchone()[0]
+            file_rows = conn.execute(
+                "SELECT COUNT(*) FROM indexed_files WHERE project = ? AND file_path = ?",
+                (project, path),
+            ).fetchone()[0]
+            entries.append(
+                {"file_path": path, "chunks": chunks, "manifest_rows": file_rows}
+            )
+
+    expected_chunks = sum(entry["chunks"] for entry in entries)
+    manifest = {
+        **base,
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "database": DB_PATH,
+        "targets": entries,
+        "expected_chunks": expected_chunks,
+        "expected_manifest_rows": sum(entry["manifest_rows"] for entry in entries),
+    }
+
+    directory = Path(manifest_dir) if manifest_dir else MANIFEST_DIR
+    directory.mkdir(parents=True, exist_ok=True)
+    safe_project = re.sub(r"[^A-Za-z0-9._-]+", "_", project)
+    manifest_path = directory / f"knowledge-prune-{manifest['run_id']}-{safe_project}.json"
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    manifest["manifest_path"] = str(manifest_path)
+
+    if not apply:
+        logger.warning(
+            "prune_dry_run: project=%s targets=%d chunks=%d manifest=%s",
+            project, len(entries), expected_chunks, manifest_path,
+        )
+        return {
+            **manifest,
+            "success": True,
+            "dry_run": True,
+            "deleted_chunks": 0,
+            "deleted_manifest_rows": 0,
+        }
+
+    with db_connection() as conn:
+        deleted_chunks = 0
+        deleted_rows = 0
+        for path in targets:
+            deleted_chunks += conn.execute(
+                "DELETE FROM knowledge_chunks WHERE project = ? AND file_path = ?",
+                (project, path),
+            ).rowcount
+            deleted_rows += conn.execute(
+                "DELETE FROM indexed_files WHERE project = ? AND file_path = ?",
+                (project, path),
+            ).rowcount
+
+        remaining = 0
+        for path in targets:
+            remaining += conn.execute(
+                "SELECT COUNT(*) FROM knowledge_chunks WHERE project = ? AND file_path = ?",
+                (project, path),
+            ).fetchone()[0]
+
+    verified = remaining == 0 and deleted_chunks == expected_chunks
+    logger.warning(
+        "prune_applied: project=%s chunks=%d rows=%d verified=%s manifest=%s",
+        project, deleted_chunks, deleted_rows, verified, manifest_path,
+    )
+    return {
+        **manifest,
+        "success": verified,
+        "dry_run": False,
+        "deleted_chunks": deleted_chunks,
+        "deleted_manifest_rows": deleted_rows,
+        "remaining_chunks": remaining,
+        "verified": verified,
+        "error_code": None if verified else "VERIFY_MISMATCH",
+    }
+
+
+
