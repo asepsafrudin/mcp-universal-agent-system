@@ -13,8 +13,24 @@
       "GET /repos/asepsafrudin/mcp-universal-agent-system/rulesets -> HTTP 403"
     ],
     "unblock_options": [
-      "Naikkan paket ke GitHub Pro/Team lalu jalankan: gh api -X PUT repos/{owner}/{repo}/branches/main/protection (lihat docs/00-meta/15-gate-wajib-ci-dan-proteksi-branch.md)",
-      "Publikasikan repositori (Branch protection tersedia gratis untuk repo publik) - hanya bila isi repo memang boleh terbuka"
+      {
+        "option": "A",
+        "action": "Naikkan paket ke GitHub Pro/Team (billing oleh pemilik akun)",
+        "status": "recommended",
+        "how": "make protection-apply CONFIRM=1 setelah `make protection-status` tidak lagi 403"
+      },
+      {
+        "option": "B",
+        "action": "Publikasikan repositori (branch protection gratis untuk repo publik)",
+        "status": "rejected",
+        "reason": "Audit 2026-12-08 menemukan PII masif: 407 nomor HP di 93 berkas, 482 NIP, 283 email, 59 berkas JID WhatsApp, plus dokumen kedinasan. Publikasi irreversible (riwayat 242 MiB/724 commit ikut terbuka). Lihat storage/reports/pra-publikasi-20261208.md",
+        "minimum_prerequisites": [
+          "Anonimisasi PII pada working tree",
+          "Rewrite history (git filter-repo) hingga hitungan PII = 0",
+          "Pisahkan dokumen kedinasan ke storage/repo privat",
+          "Audit ulang + review empat mata"
+        ]
+      }
     ]
   },
   "required_checks": [

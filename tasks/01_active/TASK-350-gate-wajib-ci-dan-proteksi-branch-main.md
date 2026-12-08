@@ -36,6 +36,12 @@ sisi-server.
   check hilang / salah satu kemunculan gagal / pending.
 - `docs/00-meta/15-gate-wajib-ci-dan-proteksi-branch.md` — mekanisme, batasan, dan
   perintah `gh api -X PUT .../protection` yang siap dipakai setelah paket dinaikkan.
+- `scripts/ops/branch_protection.py` + `make protection-status` / `protection-apply` —
+  aktivasi sisi-server: `status` read-only, `apply` **dry-run default**, menolak berjalan
+  bila masih 403, dan **memverifikasi ulang** contexts setelah PUT.
+- `tests/test_branch_protection.py` — 6 tes murni (payload, klasifikasi HTTP, parsing 403).
+- **Audit pra-publikasi (opsi B)**: `storage/reports/pra-publikasi-20261208.md` →
+  **DITOLAK** (PII masif), gitleaks riwayat penuh bersih.
 
 ## 4. Acceptance Criteria
 
@@ -52,22 +58,29 @@ sisi-server.
 - [x] 350-B: `scripts/ops/pr_gate.py` + `make pr-gate`
 - [x] 350-C: `tests/test_pr_gate.py`
 - [x] 350-D: Dokumentasi `docs/00-meta/15-...` + indeks `docs/00-meta/README.md`
-- [ ] 350-E: Aktivasi sisi-server (butuh keputusan pemilik: naik paket **atau** publikasi repo)
+- [x] 350-F: `scripts/ops/branch_protection.py` + `make protection-status|protection-apply`
+      (dry-run default, menolak saat 403, verifikasi pasca-PUT) + 6 tes
+- [x] 350-G: Audit pra-publikasi fail-closed → opsi B **ditolak** dengan bukti kuantitatif
+- [ ] 350-E: Aktivasi sisi-server (butuh tindakan billing pemilik → opsi A)
 
 ## 6. Bukti
 
-- `python3 -m pytest tests/test_pr_gate.py -q` → **8 passed**
+- `python3 -m pytest tests/test_pr_gate.py tests/test_branch_protection.py -q` → **14 passed**
 - `make pr-gate PR=2` → `LULUS` semua 3 check wajib, **exit 0**
 - `make pr-gate PR=9999` → `ERROR ... gh pr view` (**non-zero**, fail-closed)
+- `make protection-status` → `BLOCKED (HTTP 403)` exit **3**
+- `make protection-apply` → **MENOLAK**, "Tidak ada yang diubah" (exit 3) — fail-closed
+- Audit pra-publikasi: gitleaks 809 commit **no leaks**; PII: **407** nomor HP/93 berkas,
+  **482** NIP, **283** email, **59** berkas JID → opsi B ditolak
 - Run CI PR #2 (`dded5e9d`): `lint + tests`, `actionlint`, `validasi workflow` = **pass**
 
 ## 7. Keputusan yang menunggu pemilik
 
-| Opsi | Konsekuensi |
-|---|---|
-| Naik ke GitHub Pro/Team | `required_status_checks` dapat dipasang; biaya langganan |
-| Publikasikan repo | Fitur gratis, tetapi seluruh isi repo (termasuk dokumen kedinasan) menjadi publik |
-| Tetap seperti sekarang | Gerbang `make pr-gate` dipakai disiplin; tidak ada paksaan teknis |
+| Opsi | Status | Konsekuensi |
+|---|---|---|
+| **A. Naik ke GitHub Pro/Team** | **Direkomendasikan**, menunggu billing pemilik | `make protection-apply CONFIRM=1` langsung dapat dijalankan; data tetap privat |
+| **B. Publikasikan repo** | **DITOLAK** (audit 2026-12-08) | PII masif + dokumen kedinasan; irreversible. Lihat `storage/reports/pra-publikasi-20261208.md` |
+| C. Tetap seperti sekarang | Berlaku (sementara) | Hanya gerbang `make pr-gate`; tidak ada paksaan teknis |
 
 ## 8. Risiko & mitigasi
 
@@ -85,3 +98,4 @@ sisi-server.
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-08 | SELESAI (sisi-klien) / TERBLOKIR (sisi-server) | Cline | 403 terverifikasi pada `/protection` & `/rulesets` (repo privat + paket Free, token admin). Dibangun `make pr-gate` fail-closed + manifest + 8 tes + dokumen meta 15. Bukti: `make pr-gate PR=2` exit 0; `PR=9999` non-zero |
+| 2026-12-08 | OPSI B DITOLAK + jalur A disiapkan | Cline | Audit pra-publikasi fail-closed: gitleaks 809 commit bersih, tetapi **PII masif** (407 nomor HP/93 berkas, 482 NIP, 283 email, 59 berkas JID) + dokumen kedinasan → publikasi `private=false` **tidak dijalankan**; laporan di `storage/reports/pra-publikasi-20261208.md`. Ditambahkan `scripts/ops/branch_protection.py` + `make protection-status`/`protection-apply` (dry-run default, menolak saat 403, verifikasi pasca-PUT) + 6 tes. Bukti: `protection-status` = BLOCKED exit 3; `protection-apply` menolak tanpa perubahan |

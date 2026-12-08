@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -30,6 +30,8 @@ LINT_SRCS    = $(call EXISTING,shared servers $(MODULAR_SCRIPTS))
 TYPECHECK_FILES = servers/security_primitives.py servers/capability_guard.py servers/identity_rbac.py servers/stdio_runner.py servers/core/tools/dev_tasks.py core/agent_framework/mcp_registry.py
 COVERAGE_TESTS = servers/tests/test_dev_tools.py servers/tests/test_dev_tools_contract.py servers/tests/test_capability_guard.py servers/tests/test_rbac_ltm_plan.py servers/tests/test_identity_rbac.py servers/tests/test_stdio_runner.py servers/tests/security/test_phase1_primitives.py servers/tests/security/test_phase1_core_boundary.py
 COVERAGE_MIN = 75
+BRANCH ?= main
+
 
 # Default target
 help:
@@ -40,6 +42,9 @@ help:
 	@echo "  make format         - Format code with black"
 	@echo "  make gate           - Lint + tests in one command (local quality gate)"
 	@echo "  make pr-gate        - Verifikasi check wajib CI pada PR sebelum merge (PR=n, fail-closed)"
+	@echo "  make protection-status - Status proteksi branch (read-only; 403 = paket belum mendukung)"
+	@echo "  make protection-apply  - Terapkan required_status_checks (dry-run; CONFIRM=1 untuk kirim)"
+
 
 	@echo "  make typecheck      - mypy pada modul inti modular (TYPECHECK_FILES)"
 	@echo "  make coverage       - Cakupan uji modul keamanan inti, gagal di bawah COVERAGE_MIN"
@@ -165,6 +170,18 @@ gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rule
 pr-gate:
 	@echo "Memeriksa check wajib CI pada PR $(PR)..."
 	$(PYTHON) scripts/ops/pr_gate.py --pr $(PR)
+
+# TASK-350: proteksi branch sisi-server. `status` read-only; `apply` DRY-RUN
+# kecuali CONFIRM=1, dan menolak berjalan bila proteksi belum tersedia (fail-closed).
+protection-status:
+	@echo "Memeriksa proteksi branch $(BRANCH) (read-only)..."
+	$(PYTHON) scripts/ops/branch_protection.py status --branch $(BRANCH)
+
+protection-apply:
+	@echo "Menerapkan required_status_checks pada $(BRANCH)..."
+	$(PYTHON) scripts/ops/branch_protection.py apply --branch $(BRANCH) \
+		$(if $(filter 1,$(CONFIRM)),--confirm,)
+
 
 
 # Verify AGENTS.md length, links, and skill frontmatter alignment

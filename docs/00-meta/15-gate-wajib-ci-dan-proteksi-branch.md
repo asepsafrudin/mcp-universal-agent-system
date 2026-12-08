@@ -46,9 +46,24 @@ python3 scripts/ops/pr_gate.py --pr 2 --json   # kode rinci + mesin-baca
 - Skrip **read-only**: hanya `gh pr view --json` (tidak menulis apa pun ke GitHub).
   Sumber datanya `statusCheckRollup` karena `gh pr checks` tidak mendukung `--json`.
 
-## 4. Bila paket dinaikkan / repo dipublikasikan (mengaktifkan sisi-server)
+## 4. Aktivasi sisi-server (setelah paket naik)
 
-Setelah `GET /branches/main/protection` **tidak** lagi 403, aktifkan:
+Jalur utama memakai skrip — **dry-run default**, menolak berjalan bila proteksi
+belum tersedia, dan memverifikasi ulang setelah PUT:
+
+```bash
+make protection-status            # read-only; BLOCKED (exit 3) atau OK (exit 0)
+make protection-apply             # DRY-RUN: hanya mencetak payload
+make protection-apply CONFIRM=1   # kirim PUT, lalu verifikasi contexts via GET
+```
+
+Setelah `protection-status` melaporkan `OK` beserta 3 contexts, ubah
+`config/ci-required-checks.json` → `server_side_enforcement.status` menjadi
+`active` + `verified_at` baru, lalu jalankan `make pr-gate PR=n` sebagai bukti silang.
+**Jangan** menandai `active` sebelum status benar-benar `OK`.
+
+<details>
+<summary>Alternatif manual (setara, tanpa verifikasi otomatis)</summary>
 
 ```bash
 gh api -X PUT repos/asepsafrudin/mcp-universal-agent-system/branches/main/protection \
@@ -71,14 +86,16 @@ gh api -X PUT repos/asepsafrudin/mcp-universal-agent-system/branches/main/protec
 JSON
 ```
 
-Lalu ubah `server_side_enforcement.status` pada `config/ci-required-checks.json`
-menjadi `active` + `verified_at` baru, dan jalankan `make pr-gate PR=n` sekali lagi
-sebagai bukti silang. **Jangan** tandai `active` sebelum 403 benar-benar hilang
-(aturan yang sama: klaim harus punya bukti).
+</details>
 
 ## 5. Batasan yang diakui
 
 - Gerbang ini **tidak** memaksa secara teknis: pemilik repo masih dapat menekan
   *Merge* lewat UI. Kepatuhan bersandar pada disiplin + tinjauan (single-maintainer).
-- Publikasi repo adalah keputusan **pemilik data** (isi repo mencakup dokumen
-  kedinasan); jangan dipilih hanya demi mendapatkan fitur gratis.
+- **Publikasi repo sebagai jalan pintas: DITOLAK** (audit 2026-12-08). Repositori memuat
+  PII masif — 407 nomor HP di 93 berkas, 482 NIP, 283 email, 59 berkas JID WhatsApp, dan
+  dokumen kedinasan; riwayat 242 MiB / 724 commit ikut terbuka secara permanen.
+  Bukti & prasyarat remediasi: `storage/reports/pra-publikasi-20261208.md`.
+  Kredensial sendiri **bersih** (gitleaks 809 commit: no leaks) — masalahnya PII, bukan secret.
+- Opsi yang direkomendasikan: **naikkan paket GitHub** (billing oleh pemilik akun), lalu
+  `make protection-apply CONFIRM=1`. Gerbang `make pr-gate` tetap dipakai sampai itu terjadi.
