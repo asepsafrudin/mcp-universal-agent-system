@@ -75,7 +75,7 @@ Fakta kunci:
 
 | Batch | Cakupan | Isi | Gerbang |
 |---|---|---|---|
-| **B1** | frontend **produksi** (P1) | `npm audit fix` (non-breaking: axios, follow-redirects, react-router, vite, ws, body-parser, source-map-js, proxy-addr) → lalu tinjau terpisah `pdfjs-dist` 5→6 (major) | `npm run build` + smoke `/health` & preview PDF + `make gate` |
+| **B1** | frontend **produksi** (P1) | **[SELESAI sebagian 2026-12-08]** `npm audit fix` (non-breaking) → critical 1→**0**, high 8→**1**, total 12→**3**; sisa `pdfjs-dist` (semver-major) + `qs` via express 4.x | `npm run build` **exit 0** · `tsc --noEmit` **exit 0** · `make gate` **Gate OK** |
 | **B2** | `redis-mcp` + `sql-server` (P3) | **keputusan pemilik**: (a) hapus dari repo (tak terdaftar/tak dirujuk) atau (b) naikkan `@modelcontextprotocol/sdk` → `^1.32` + `npm audit fix` | bila (b): `make gate`; bila (a): manifest task + commit terpisah |
 | **B3** | Python | tidak ada crit/high; lanjutkan pada moderate/low (47/5) | — |
 
@@ -103,3 +103,4 @@ Fakta kunci:
 |---------|--------|------|---------|
 | 2026-12-08 | BACKLOG | Cline | Dibuat setelah alert Dependabot aktif (TASK-350): 90 kerentanan (3 critical, 35 high, 47 moderate, 5 low) pada `main`; belum ditriase |
 | 2026-12-08 | TRIASE SELESAI | Cline | 38 alert critical+high, **seluruhnya Node.js**, **0 di Python**. Produksi: `korespondensi-frontend` (1 critical `proxy-addr` CVSS 9.1 + 18 high; 11 dari 12 non-breaking, `pdfjs-dist` semver-major). Tak terpakai: `redis-mcp` (2 critical/15 high) & `sql-server` (2 high) — 0 kemunculan di `config/modular-servers.json` dan tak dirujuk `deployments/`. Laporan: `storage/reports/triage-dependabot-20261208.md`. Batch B1/B2/B3 diusulkan, **belum dieksekusi** |
+| 2026-12-08 | B1 SELESAI SEBAGIAN (non-breaking) | Cline | `npm audit fix` (tanpa `--force`) di `workspace/korespondensi-server/frontend`: **critical 1→0**, high 8→1, total 12→3. Tertutup: `proxy-addr` (critical CVSS 9.1) via `express@4.22.2`, `axios@1.22.0`, `react-router-dom@7.18.7`, `vite@6.4.6`, `follow-redirects ^1.16.2`, `qs ~6.16.0`. Hanya `package-lock.json` berubah (65+/51−). Bukti: `npm audit` 12→3, `npm run build` exit 0, `tsc --noEmit` exit 0, `make gate` Gate OK, `dist/` tetap gitignored. Sisa B1b: `pdfjs-dist` (high, perlu major 6.2.108 atau downgrade 5.5.207 + uji render PDF) dan `qs` 6.16.0 (moderate ×2, menunggu express 5 / rilis qs berikutnya) |
