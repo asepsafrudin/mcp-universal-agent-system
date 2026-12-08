@@ -74,8 +74,8 @@
       "protocol": "tcp",
       "service": "redis",
       "owner": "root / redis",
-      "path": "system (Docker: redis)",
-      "description": "In-memory caching and message broker"
+      "path": "system (Docker: mcp-redis)",
+      "description": "Redis 7 (container Docker `mcp-redis`, volume `redis_data`, `restart: unless-stopped`). **Publish host loopback-only** `127.0.0.1:6379->6379/tcp` (terverifikasi `ss -ltnp`); bind `0.0.0.0` hanya di dalam container dan wajib agar port-mapping berfungsi — bukan berarti terekspos ke LAN. AUTH aktif (`requirepass` dari `config/env/`), AOF `appendonly yes`, maxmemory 256MB dengan policy `allkeys-lru` (lihat TASK-351 P3: policy ini dapat mengusir key antrean job tanpa TTL — kandidat `noeviction`). Konsumen: `satria-mcp` (kuota + `RedisJobQueue`), `task-scheduler`, `ai-orchestrator`."
     },
     {
       "port": 8000,

@@ -28,7 +28,7 @@ Layanan inti dan port yang dialokasikan saat ini adalah sebagai berikut:
 | **3005** | TCP | `korespondensi-frontend` | `aseps` | [`workspace/korespondensi-server/frontend/`](../../workspace/korespondensi-server/frontend/) | Frontend Web UI Korespondensi (Vite) |
 | **5432** | TCP | `postgresql-main` | `root` | System (Docker: `mcp-pg`) | Database Utama |
 | **5433** | TCP | `postgresql-secondary` | `postgres` | System | Database Lokal Sekunder |
-| **6379** | TCP | `redis` | `root` | System (Docker: `redis`) | Cache & Message Broker |
+| **6379** | TCP | `redis` | `root` | System (Docker: `mcp-redis`) | Cache & Message Broker — publish **loopback-only** `127.0.0.1:6379` (bind `0.0.0.0` hanya di dalam container), AUTH aktif, AOF `yes` |
 | **8000** | TCP | `mcp-unified-sse` | `aseps` | [`core/mcp-unified/mcp_server_sse.py`](../../core/mcp-unified/mcp_server_sse.py) | Server daemon SSE utama |
 | **8001** | TCP | `mcp-unified-gateway` | `aseps` | [`core/mcp-unified/`](../../core/mcp-unified/) | Uvicorn Gateway API |
 | **8022** | TCP | `antigravity-ssh` | `aseps` | [`/home/aseps/MCP`](../../) | Akses remote SSH Antigravity |

@@ -64,8 +64,13 @@ Dua hal berbeda yang dulu tercampur di task ini:
    `servers/memory`. Kode **dihapus** pada TASK-351 batch **B2**
    (arsip: `storage/archive/legacy_mcp_unused_20261208/`).
 
-Tindak lanjut keamanan (bukan bagian task ini): Redis bind `0.0.0.0:6379` — AUTH aktif,
-namun sebaiknya dibatasi ke loopback/firewall.
+Tindak lanjut keamanan (dikoreksi 2026-12-08, TASK-351 P3): Redis **bukan** proses host
+terbuka — ia container Docker `mcp-redis` dengan **publish loopback-only**
+`127.0.0.1:6379->6379/tcp` (terverifikasi `ss -ltnp`), AUTH aktif, AOF `yes`. Angka
+`0.0.0.0:6379` pada `ps` adalah bind **di dalam container** yang wajib untuk port-mapping,
+bukan eksposur LAN. Sisa rekomendasi nyata: policy `maxmemory-policy allkeys-lru` dapat
+mengusir key antrean job tanpa TTL (kandidat `noeviction`), dan password terlihat di
+`docker inspect` karena dikirim sebagai argumen `--requirepass`.
 
 ---
 
