@@ -25,6 +25,16 @@ ALLOWED_ROOT_FILES = {
 FORBIDDEN_EXTENSIONS = {".log", ".tmp", ".bak", ".swp", ".service"} # .service should be in submodules
 FORBIDDEN_FILES = {"gemini_output.log", "debug.log"}
 
+# Penanda penutupan klaim (lihat TASK-315: berkas disimpan sebagai jejak,
+# statusnya diubah ke RELEASED — bukan dihapus dan bukan diaktifkan ulang).
+RELEASED_CLAIM_MARKERS = ("RELEASED", "DITUTUP")
+
+
+def claim_is_released(content: str) -> bool:
+    """True bila berkas klaim menyatakan dirinya sudah dilepas/ditutup."""
+    upper = (content or "").upper()
+    return any(marker in upper for marker in RELEASED_CLAIM_MARKERS)
+
 def audit_root_residue():
     issues = []
     for item in ROOT.iterdir():
@@ -72,6 +82,16 @@ def audit_task_claim():
     if not claim_file.exists():
         issues.append("Task: CLAIMED_BY_AGENT.md TIDAK DITEMUKAN di root.")
     else:
+        # Klaim yang sudah dinyatakan RELEASED/DITUTUP tidak lagi punya pekerjaan
+        # aktif, sehingga mtime bukan indikator staleness (aturan TASK-315:
+        # berkas tetap disimpan sebagai jejak, bukan dihapus/diaktifkan ulang).
+        try:
+            content = claim_file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            content = ""
+        if claim_is_released(content):
+            return issues
+
         # Check freshness (modified in last 24h)
         mtime = claim_file.stat().st_mtime
         if (time.time() - mtime) > 86400 * 3: # 3 days grace period
@@ -117,7 +137,7 @@ def main():
     print("\n[3/4] Memeriksa status klaim tugas...")
     claims = audit_task_claim()
     all_issues.extend(claims)
-    if not claims: print("  ✅ Active")
+    if not claims: print("  ✅ OK (tidak ada klaim aktif yang stale / klaim sudah RELEASED)")
     else:
         for i in claims: print(f"  ❌ {i}")
         

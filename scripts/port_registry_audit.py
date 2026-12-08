@@ -32,6 +32,25 @@ TCP_STATES = {
     "0B": "CLOSING"
 }
 
+# Port milik editor/IDE (VS Code Server remote, Cursor, dsb.) bersifat ephemeral:
+# nomornya ditentukan OS/sesi dan berganti tiap koneksi, sehingga tidak bisa
+# "dialokasikan" di port registry. Diabaikan dari temuan, tetap dilaporkan.
+EPHEMERAL_EDITOR_COMM_PREFIXES = ("vscode-server", "code-server", "cursor-server")
+EPHEMERAL_EDITOR_CMD_MARKERS = (
+    ".vscode-server/", ".vscode-server\\",
+    ".cursor-server/", ".cursor-server\\",
+)
+
+
+def is_ephemeral_editor_port(active):
+    """True bila port aktif milik sesi editor/IDE, bukan layanan yang bisa didaftarkan."""
+    comm = str(active.get("comm") or "").strip()
+    cmd = str(active.get("cmd") or "").strip()
+    if comm.startswith(EPHEMERAL_EDITOR_COMM_PREFIXES):
+        return True
+    return any(marker in cmd for marker in EPHEMERAL_EDITOR_CMD_MARKERS)
+
+
 def parse_ip(hex_addr):
     if len(hex_addr) == 8:
         b = bytes.fromhex(hex_addr)
@@ -190,10 +209,16 @@ def main():
         else:
             stale_registrations.append((port, reg))
             
+    ignored_ephemeral = []
     for port, act in active_ports.items():
         # Exclude dynamic/ephemeral range (44000-47000) from being flagged as
         # unregistered — port OS-assigned (VS Code server dkk) berganti tiap sesi
         if port >= 44000 and port <= 47000:
+            continue
+        # Exclude port sesi editor/IDE: kadang keluar dari rentang 44000-47000
+        # (mis. vscode-server 50238) dan tetap tidak layak didaftarkan.
+        if is_ephemeral_editor_port(act):
+            ignored_ephemeral.append((port, act))
             continue
         # Exclude loopback temporary connections if not registered
         if port not in registry:
@@ -229,6 +254,13 @@ def main():
             ))
     else:
         print("\n[✓] Tidak ada port aktif yang tidak terdaftar (100% patuh).")
+
+    if ignored_ephemeral:
+        print(f"\n[i] PORT EPHEMERAL EDITOR DIABAIKAN ({len(ignored_ephemeral)}) — "
+              "port sesi editor/IDE, berganti tiap sesi dan tidak dialokasikan:")
+        for port, act in sorted(ignored_ephemeral):
+            cmd = str(act.get("cmd", ""))[:58]
+            print(f"  {port:<6d} {str(act.get('comm', '-')):<15} {cmd}")
         
     if stale_registrations:
         print(f"\n[-] PORT TERDAFTAR TAPI TIDAK AKTIF ({len(stale_registrations)}):")
