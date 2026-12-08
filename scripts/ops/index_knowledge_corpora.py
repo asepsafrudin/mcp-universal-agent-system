@@ -53,6 +53,7 @@ from servers.knowledge.tools.database import (  # noqa: E402
     find_deleted_files,
     get_stats,
     index_file,
+    init_database,
     prune_deleted_files,
 )
 
@@ -188,6 +189,9 @@ def index_corpus(
     plan = plan_corpus(name, root)
     if "error" in plan:
         return {**plan, "gate": "FAIL", "reason": plan["error"]}
+
+    # Idempoten: pastikan skema siap (DB baru/berpindah lewat KNOWLEDGE_DB_PATH).
+    init_database()
 
     files = plan.pop("_files")
     if max_files is not None:
