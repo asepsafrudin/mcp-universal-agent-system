@@ -1,7 +1,7 @@
 # TASK-351: Remediasi Kerentanan Dependabot (Repo Privat, Tanpa Biaya)
 
 **Dibuat:** 2026-12-08
-**Status:** BACKLOG — hasil sampingan pengaktifan Dependabot (TASK-350, Opsi C)
+**Status:** TRIASE SELESAI (2026-12-08) — menunggu eksekusi batch B1 (produksi) & keputusan B2 (karantina)
 **Priority:** HIGH (3 kritis, 35 tinggi) — namun tidak memblokir merge
 **Terkait:** TASK-350 (pengaman mode privat), TASK-347 (lingkup CI), `requirements-ci.txt`
 
@@ -24,6 +24,28 @@ Angka ini **belum ditriase**: bisa jadi sebagian berasal dari manifest yang tida
 dipakai produksi (mis. dependensi `workspace/*` eksperimental) dan sebagian nyata
 pada jalur yang berjalan (server MCP, runner CI).
 
+### Hasil triase (2026-12-08) — SELESAI
+
+Metode: `gh api .../dependabot/alerts?state=open&severity={critical,high}` +
+verifikasi silang `npm audit --json` + klasifikasi terhadap manifest Tier-1.
+Laporan penuh: `storage/reports/triage-dependabot-20261208.md`.
+
+| Manifest | Kelas | DD (crit/high) | `npm audit` | Prioritas |
+|---|---|---|---|---|
+| `workspace/korespondensi-server/frontend/package-lock.json` | **PRODUKSI** (`port-registry`: `korespondensi-frontend`) | 19 (1/18) | 12 (1 crit, 8 high) | **P1 — wajib** |
+| `services/redis-mcp/package-lock.json` | tidak terdaftar di `modular-servers.json`; tak dirujuk deployment | 17 (2/15) | 10 (2 crit, 5 high) | P3 — kandidat karantina |
+| `sql-server/package-lock.json` | legacy; SDK `0.6.0` | 2 (0/2) | 2 high | P3 — kandidat karantina |
+
+Fakta kunci:
+
+- **Nol** alert critical/high pada manifest **Python** (`requirements*.txt`, `pyproject.toml`).
+- Critical produksi: **`proxy-addr` < 2.0.8** (CVSS **9.1**, IP spoofing via IPv4-mapped
+  IPv6 trust subnet) — transitif `express`; relevan karena frontend dilayani via proxy.
+- Critical lainnya: `cross-spawn` < 7.1.0 (command injection, **Windows-only**) di `redis-mcp`.
+- High produksi yang **non-breaking**: `axios`→1.20.0, `follow-redirects`→1.16.2,
+  `react-router`→7.18.5, `vite`→6.4.4, `ws`→8.23.0, `body-parser`→1.20.9,
+  `source-map-js`→1.2.2. Satu **semver-major**: `pdfjs-dist` 5.6.x → 6.2.108.
+
 ## 2. Yang TIDAK boleh dilakukan
 
 - Jangan menaikkan versi massal tanpa menjalankan `make gate` (risiko regresi besar).
@@ -32,21 +54,30 @@ pada jalur yang berjalan (server MCP, runner CI).
 
 ## 3. Langkah kerja (usulan)
 
-1. **Triase** (read-only):
+1. **[SELESAI 2026-12-08] Triase** (read-only):
    ```bash
-   gh api repos/asepsafrudin/mcp-universal-agent-system/dependabot/alerts \
-     -f state=open -f severity=critical --paginate \
-     --jq '.[] | "\(.dependency.package.name) \(.security_advisory.severity) \(.dependency.manifest_path)"'
+   gh api --paginate "repos/<owner>/<repo>/dependabot/alerts?state=open&severity=critical&per_page=100"
+   gh api --paginate "repos/<owner>/<repo>/dependabot/alerts?state=open&severity=high&per_page=100"
    ```
-   Ulangi untuk `high`. Kelompokkan per `manifest_path`.
-2. **Pisahkan** manifest produksi (server/runner) vs eksperimental (`workspace/*`,
-   `archive/*`). Prioritas: produksi + severity critical/high.
+   Verifikasi silang: `npm audit --json` pada tiap direktori manifest.
+2. **[SELESAI 2026-12-08] Pisahkan** manifest produksi vs eksperimental memakai
+   manifest Tier-1 (`config/modular-servers.json`, `config/port-registry.json`) +
+   penelusuran rujukan deployment. Hasil: 1 produksi (frontend), 2 tak terpakai
+   (`redis-mcp`, `sql-server`), 0 pada Python.
 3. **Perbaiki bertahap** per manifest, satu commit per kelompok; setiap langkah
    diakhiri `make gate` (dan `make test-ci` bila menyentuh dependensi CI).
 4. Perbarui `requirements-ci.txt` hanya bila parity dibutuhkan
    (`make requirements-check` menjadi gerbangnya).
 5. Catat pengecualian yang disengaja (mis. dependensi dev yang tidak dapat naik)
    beserta alasan + tanggal tinjau ulang.
+
+### Batch yang diusulkan (belum dieksekusi)
+
+| Batch | Cakupan | Isi | Gerbang |
+|---|---|---|---|
+| **B1** | frontend **produksi** (P1) | `npm audit fix` (non-breaking: axios, follow-redirects, react-router, vite, ws, body-parser, source-map-js, proxy-addr) → lalu tinjau terpisah `pdfjs-dist` 5→6 (major) | `npm run build` + smoke `/health` & preview PDF + `make gate` |
+| **B2** | `redis-mcp` + `sql-server` (P3) | **keputusan pemilik**: (a) hapus dari repo (tak terdaftar/tak dirujuk) atau (b) naikkan `@modelcontextprotocol/sdk` → `^1.32` + `npm audit fix` | bila (b): `make gate`; bila (a): manifest task + commit terpisah |
+| **B3** | Python | tidak ada crit/high; lanjutkan pada moderate/low (47/5) | — |
 
 ## 4. Acceptance Criteria
 
@@ -71,3 +102,4 @@ pada jalur yang berjalan (server MCP, runner CI).
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-08 | BACKLOG | Cline | Dibuat setelah alert Dependabot aktif (TASK-350): 90 kerentanan (3 critical, 35 high, 47 moderate, 5 low) pada `main`; belum ditriase |
+| 2026-12-08 | TRIASE SELESAI | Cline | 38 alert critical+high, **seluruhnya Node.js**, **0 di Python**. Produksi: `korespondensi-frontend` (1 critical `proxy-addr` CVSS 9.1 + 18 high; 11 dari 12 non-breaking, `pdfjs-dist` semver-major). Tak terpakai: `redis-mcp` (2 critical/15 high) & `sql-server` (2 high) — 0 kemunculan di `config/modular-servers.json` dan tak dirujuk `deployments/`. Laporan: `storage/reports/triage-dependabot-20261208.md`. Batch B1/B2/B3 diusulkan, **belum dieksekusi** |
