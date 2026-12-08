@@ -11,7 +11,6 @@ Memverifikasi secara deterministik dan terisolasi:
 
 from __future__ import annotations
 
-import os
 import sys
 import time
 from pathlib import Path
@@ -27,21 +26,26 @@ from _bootstrap_path import MCP_ROOT, ensure_paths
 
 ensure_paths()
 
-# Kredensial admin deterministik untuk tes. `config/env/` bersifat gitignored,
-# sehingga runner CI tidak memiliki SATRIA_ADMIN_SECRET dan seluruh jalur admin
-# akan 401. `setdefault` menghormati nilai nyata bila memang sudah dikonfigurasi,
-# dan nilai ini hanya hidup di dalam proses pytest.
-os.environ.setdefault("SATRIA_ADMIN_SECRET", "uji-admin-satria-deterministik")
-
 from main import app
 from memory_manager import satria_memory
-from routers.common import PENDING_HITL_TICKETS, admin_secrets, issue_hitl_ticket
+from routers.common import PENDING_HITL_TICKETS, issue_hitl_ticket
 
-# S0-5: jalur admin memakai kredensial khusus (SATRIA_ADMIN_SECRET), bukan
-# secret webhook gateway. Fallback lama hanya berlaku bila kredensial khusus
-# belum dikonfigurasi.
-SECRET = (admin_secrets() or [""])[0]
-AUTH_HEADERS = {"X-Admin-Token": SECRET}
+# S0-5: jalur admin memakai kredensial khusus (SATRIA_ADMIN_SECRET), bukan secret
+# webhook gateway. Runner CI tidak memiliki `config/env/` (gitignored), jadi tes
+# menyediakan kredensial deterministik lewat fixture — BUKAN `os.environ.setdefault`
+# tingkat modul, karena variabel proses akan bocor ke tes lain dalam satu sesi
+# pytest (mis. `test_staging_endpoints` menjadi 401 terhadap layanan sungguhan).
+# Nilai sengaja memuat penanda dummy baku ("placeholder") agar `scan_secrets.py`
+# mengenalinya sebagai BUKAN kredensial nyata — bukan kredensial yang dinetralkan
+# lewat pragma.
+TEST_ADMIN_SECRET = "uji-admin-placeholder-token"
+
+
+@pytest.fixture
+def admin_headers(monkeypatch) -> dict[str, str]:
+    """Header admin deterministik, dipulihkan otomatis setelah tiap tes."""
+    monkeypatch.setenv("SATRIA_ADMIN_SECRET", TEST_ADMIN_SECRET)
+    return {"X-Admin-Token": TEST_ADMIN_SECRET}
 
 
 @pytest.fixture
@@ -70,7 +74,7 @@ def test_regression_p01_health_reflects_ltm_status(client: TestClient):
 
 
 @pytest.mark.unit
-def test_regression_p03_reject_literal_admin_tokens(client: TestClient):
+def test_regression_p03_reject_literal_admin_tokens(client: TestClient, admin_headers: dict[str, str]):
     """P0-3: Token literal admin_asep dan superadmin harus ditolak dengan 401."""
     # 1. Token literal admin_asep
     r1 = client.post(
@@ -99,14 +103,14 @@ def test_regression_p03_reject_literal_admin_tokens(client: TestClient):
     r4 = client.post(
         "/api/v1/sandbox/exec",
         json={"command": "python3 --version", "user_id": "191022999048285@lid"},
-        headers=AUTH_HEADERS,
+        headers=admin_headers,
     )
     assert r4.status_code == 200, f"Token environment sah harus 200, didapat {r4.status_code}"
     assert r4.json().get("success") is True
 
 
 @pytest.mark.unit
-def test_regression_p11_timeout_exit_code_124(client: TestClient):
+def test_regression_p11_timeout_exit_code_124(client: TestClient, admin_headers: dict[str, str]):
     """P1-1: Eksekusi yang mengalami timeout harus menghasilkan exit_code 124 dan success=False."""
     payload = {
         "command": "sleep 5",
@@ -114,7 +118,7 @@ def test_regression_p11_timeout_exit_code_124(client: TestClient):
         "timeout_seconds": 1,
         "user_id": "191022999048285@lid",
     }
-    resp = client.post("/api/v1/sandbox/exec", json=payload, headers=AUTH_HEADERS)
+    resp = client.post("/api/v1/sandbox/exec", json=payload, headers=admin_headers)
     assert resp.status_code == 200
     data = resp.json()
     assert data.get("exit_code") == 124, f"Exit code timeout harus 124, didapat {data.get('exit_code')}"
@@ -122,7 +126,7 @@ def test_regression_p11_timeout_exit_code_124(client: TestClient):
 
 
 @pytest.mark.unit
-def test_regression_p18_cwd_sandbox_guard(client: TestClient):
+def test_regression_p18_cwd_sandbox_guard(client: TestClient, admin_headers: dict[str, str]):
     """P1-8: Sandbox executor harus menolak direktori kerja di luar WORKSPACE_ROOT."""
     # 1. Direktori di luar workspace (/etc)
     payload_invalid = {
@@ -130,7 +134,7 @@ def test_regression_p18_cwd_sandbox_guard(client: TestClient):
         "cwd": "/etc",
         "user_id": "191022999048285@lid",
     }
-    resp_invalid = client.post("/api/v1/sandbox/exec", json=payload_invalid, headers=AUTH_HEADERS)
+    resp_invalid = client.post("/api/v1/sandbox/exec", json=payload_invalid, headers=admin_headers)
     assert resp_invalid.status_code == 200
     data_inv = resp_invalid.json()
     assert data_inv.get("exit_code") == -1, "cwd di luar workspace harus menghasilkan exit_code -1"
@@ -143,7 +147,7 @@ def test_regression_p18_cwd_sandbox_guard(client: TestClient):
         "cwd": str(MCP_ROOT),
         "user_id": "191022999048285@lid",
     }
-    resp_valid = client.post("/api/v1/sandbox/exec", json=payload_valid, headers=AUTH_HEADERS)
+    resp_valid = client.post("/api/v1/sandbox/exec", json=payload_valid, headers=admin_headers)
     assert resp_valid.status_code == 200
     data_val = resp_valid.json()
     assert data_val.get("exit_code") == 0
@@ -151,7 +155,7 @@ def test_regression_p18_cwd_sandbox_guard(client: TestClient):
 
 
 @pytest.mark.unit
-def test_regression_p16_hitl_ticket_ttl_and_identity(client: TestClient):
+def test_regression_p16_hitl_ticket_ttl_and_identity(client: TestClient, admin_headers: dict[str, str]):
     """P1-6: Validasi TTL tiket HITL dan isolasi hak konfirmasi antar-identitas."""
     # 1. Uji Tiket Kedaluwarsa (> 600s)
     ticket_expired = issue_hitl_ticket("systemctl restart satria", user_id="admin_a")
@@ -166,7 +170,7 @@ def test_regression_p16_hitl_ticket_ttl_and_identity(client: TestClient):
             "decision": "approve",
             "user_id": "admin_a",
         },
-        headers=AUTH_HEADERS,
+        headers=admin_headers,
     )
     assert resp_exp.status_code == 410, f"Tiket expired harus 410, didapat {resp_exp.status_code}"
     assert ticket_expired not in PENDING_HITL_TICKETS, "Tiket expired harus dibuang dari memory"
@@ -181,7 +185,7 @@ def test_regression_p16_hitl_ticket_ttl_and_identity(client: TestClient):
             "decision": "approve",
             "user_id": "admin_b",
         },
-        headers=AUTH_HEADERS,
+        headers=admin_headers,
     )
     assert resp_wrong_user.status_code == 403, f"User beda harus 403, didapat {resp_wrong_user.status_code}"
     # Tiket TIDAK boleh hangus akibat upaya konfirmasi user lain
@@ -196,7 +200,7 @@ def test_regression_p16_hitl_ticket_ttl_and_identity(client: TestClient):
             "decision": "reject",
             "user_id": "admin_a",
         },
-        headers=AUTH_HEADERS,
+        headers=admin_headers,
     )
     assert resp_reject.status_code == 200
     assert resp_reject.json().get("status") == "cancelled"
