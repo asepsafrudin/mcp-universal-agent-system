@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-08T14:38:04+07:00",
+  "last_updated": "2026-12-08T14:45:18+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -489,6 +489,12 @@
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
       "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
+    },
+    {
+      "id": "TASK-351",
+      "title": "TASK-351: Remediasi Kerentanan Dependabot (Repo Privat, Tanpa Biaya)",
+      "file": "tasks/04_backlog/TASK-351-remediasi-vulnerabilitas-dependabot.md",
+      "progress": ""
     }
   ],
   "completed_tasks": [
