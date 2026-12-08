@@ -17,9 +17,9 @@ Audit TASK-352 Fase E membuktikan lonjakan `puu:sipdades:app` 1.388 → 9.942 ch
 |---|---:|---:|
 | `.next/server` | 6.817 | 371 |
 | `.next/static` | 1.128 | 22 |
-| `.next` (root) | 113 | 12 |
-| `.next/types` | 35 | 3 |
-| **Total `.next/`** | **7.945** | **408** |
+| `.next` (root), `.next/types`, dan sisanya | 158 | 18 |
+| **Total `.next/`** | **8.103** | **411** |
+| **Sisa korpus nyata (non-`.next`)** | **1.839** | **122** |
 
 `servers/knowledge/tools/database.py::discover_files()` mengecualikan
 `.git, __pycache__, .venv, node_modules, .pytest_cache, .ruff_cache, .mypy_cache,
@@ -35,19 +35,30 @@ delta chunk tidak lagi mencerminkan perubahan pengetahuan.
 - **AC:** tes membuktikan berkas di dalam `.next/` tidak terpilih; korpus lain yang sah
   (mis. `src/app`) tetap terpilih; `servers/tests/test_knowledge_index_hardening.py` tetap hijau.
 
-### Fase B — Pemurnian chunk stale (data, sangat hati-hati)
+### Fase B — Pemurnian chunk artefak (data, sangat hati-hati)
+
+> **Catatan penting:** `prune_deleted_files()` **tidak** dapat dipakai di sini karena
+> berkas `.next/` **masih ada di disk** (ia hanya memurnikan berkas yang sudah hilang, dan
+> menolak target yang masih eksis dengan `TARGET_STILL_EXISTS`). Dua opsi:
+
+**Opsi 1 (direkomendasikan) — forget + reindex penuh korpus.**
 1. **Backup DB** ke `storage/backups/` + catat ukuran & sha256.
-2. Jalankan `python3 scripts/ops/index_knowledge_corpora.py puu:sipdades:app --prune-deleted`
-   (dry-run) → verifikasi manifest `storage/reports/knowledge-prune-*.json`
-   memuat ±7.945 chunk / 408 berkas.
-3. Setelah review manusia: ulangi dengan `--apply-prune`.
-4. Verifikasi pasca-aksi: `chunk_count` sipdades turun ±7.945, `files_errors == 0`,
-   `verification.complete == true`, dan total DB ≈ 42.868.
+2. `knowledge_forget_project("puu:sipdades:app")` (hapus 9.942 chunk korpus ini saja).
+3. `python3 scripts/ops/index_knowledge_corpora.py puu:sipdades:app` — dengan Fase A
+   selesai, hanya ±122 berkas/±1.839 chunk yang diproses (±10 menit pada 3,4 chunk/detik).
+4. Verifikasi: `chunk_count` ≈ 1.839, `files_errors == 0`, `verification.complete == true`.
+
+**Opsi 2 (bila butuh jejak per-berkas) — mode `--prune-excluded`.**
+Tambahkan fungsi baru yang memurnikan chunk untuk path yang **masih ada** tetapi sudah
+**tidak lagi lolos** filter `discover_files` (khusus artefak build yang terdaftar di
+allowlist pola), dengan kontrak sama: manifest + dry-run default + verifikasi non-kosong.
 
 ### Fase C — Re-baseline & dokumentasi
-- Tetapkan baseline baru setelah pemurnian (PASS 9/9, 0 error, jumlah chunk baru).
+- Tetapkan baseline baru setelah pemurnian (PASS 9/9, 0 error, jumlah chunk baru;
+  perkiraan total DB 50.813 − 8.103 ≈ **42.710**).
 - Perbarui `docs/04-operations/12-namespace-korpus-knowledge.md` §8.4 dengan angka final
   dan catat tanggal re-baseline.
+
 
 ## 3. Guardrail (non-negotiable)
 

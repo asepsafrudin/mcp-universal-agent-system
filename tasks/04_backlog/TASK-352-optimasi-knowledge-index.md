@@ -23,7 +23,7 @@ tetapi menandai tiga hal yang belum terbukti:
 
 | Temuan | Bukti |
 |---|---|
-| **Penyebab +8.554 = artefak build `.next`** | `.next/server` 6.817 + `.next/static` 1.128 = **7.945 chunk (79,9%)**; `.next` = 32 MB; `discover_files` hanya mengecualikan `dist`/`build`, **bukan** `.next` |
+| **Penyebab +8.554 = artefak build `.next`** | `.next/server` 6.817 + `.next/static` 1.128 + sisanya = **8.103 chunk (81,5%)** dari 411 berkas; `.next` = 32 MB; `discover_files` hanya mengecualikan `dist`/`build`, **bukan** `.next`. Sisa korpus nyata hanya **1.839 chunk** |
 | Lonjakan = cakupan scan, bukan dokumen baru | 06 Dec: `files_scanned=105` → 1.388 chunk; 07 Dec: `533` file → 9.942 |
 | Bukan duplikasi | fingerprint `(project, file_path, chunk_index)` duplikat = **0**; isi identik 11,4% (sipdades), 3,3% (ghs) |
 | `ghs:keuangan:app` +536/+839 wajar | `backend/app` 1.249 · `tests` 732 · `scripts/migrations` 352 chunk / 245 berkas |
