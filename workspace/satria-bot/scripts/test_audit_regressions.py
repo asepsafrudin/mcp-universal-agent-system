@@ -11,6 +11,7 @@ Memverifikasi secara deterministik dan terisolasi:
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,12 @@ sys.path.insert(0, str(WORKSPACE_DIR / "src"))
 from _bootstrap_path import MCP_ROOT, ensure_paths
 
 ensure_paths()
+
+# Kredensial admin deterministik untuk tes. `config/env/` bersifat gitignored,
+# sehingga runner CI tidak memiliki SATRIA_ADMIN_SECRET dan seluruh jalur admin
+# akan 401. `setdefault` menghormati nilai nyata bila memang sudah dikonfigurasi,
+# dan nilai ini hanya hidup di dalam proses pytest.
+os.environ.setdefault("SATRIA_ADMIN_SECRET", "uji-admin-satria-deterministik")
 
 from main import app
 from memory_manager import satria_memory
