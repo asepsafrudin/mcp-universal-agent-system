@@ -187,10 +187,12 @@ python3 scripts/ops/audit_knowledge_index.py \
 
 Skrip membuka DB dengan `mode=ro` + `PRAGMA query_only=1` (tidak dapat menulis), lalu
 melaporkan distribusi chunk per direktori/ekstensi, berkas dengan chunk terbanyak, serta
-duplikasi fingerprint `(project, file_path, chunk_index)` dan chunk identik. Contoh hasil:
-audit 8 Des 2026 menemukan `puu:sipdades:app` memuat **7.945 chunk (79,9%)** dari artefak
-build `.next/` — artefak build **tidak** ada di daftar pengecualian `discover_files`
-(lihat TASK-353).
+duplikasi fingerprint `(project, file_path, chunk_index)` dan chunk identik. Laporan hanya
+memuat **sidik SHA-256** isi chunk (tanpa cuplikan teks) agar PII tidak berpindah ke berkas
+laporan. Contoh hasil:
+audit 8 Des 2026 menemukan `puu:sipdades:app` memuat **8.103 chunk (81,5%)** dari artefak
+build `.next/` (411 berkas), sehingga sisa korpus nyata hanya **1.839 chunk** — artefak
+build **tidak** ada di daftar pengecualian `discover_files` (lihat TASK-353).
 
 
 Catatan throughput: model `nomic-embed-text` ±3,4 chunk/detik (±0,3 s/chunk). Permintaan

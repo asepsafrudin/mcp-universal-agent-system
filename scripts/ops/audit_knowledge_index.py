@@ -21,6 +21,7 @@ Keluaran default: ``storage/reports/knowledge-index-audit-<YYYYMMDD>.md``
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sqlite3
 import sys
@@ -91,6 +92,7 @@ def audit_project(
     per_ext: Counter = Counter()
     per_file: Counter = Counter()
     contents: Counter = Counter()
+    content_length: dict[str, int] = {}
     fingerprint: Counter = Counter()
 
     for row in rows:
@@ -100,7 +102,12 @@ def audit_project(
         per_dir_files[relative].add(file_path)
         per_ext[Path(file_path).suffix.lower() or "(tanpa ekstensi)"] += 1
         per_file[file_path] += 1
-        contents[str(row["content"])] += 1
+        # Sidik isi saja: cuplikan mentah tidak boleh masuk laporan (PII).
+        digest = hashlib.sha256(
+            str(row["content"]).encode("utf-8", "ignore")
+        ).hexdigest()
+        contents[digest] += 1
+        content_length.setdefault(digest, int(row["char_count"] or 0))
         fingerprint[(file_path, int(row["chunk_index"]))] += 1
 
     duplicate_fingerprints = sum(count - 1 for count in fingerprint.values() if count > 1)
@@ -126,8 +133,12 @@ def audit_project(
         "identical_chunks": identical_chunks,
         "identical_ratio_pct": round(identical_ratio, 2),
         "identical_examples": [
-            {"preview": content[:120], "occurrences": count}
-            for content, count in contents.most_common(top_dups)
+            {
+                "sha256": digest[:16],
+                "chars": content_length.get(digest, 0),
+                "occurrences": count,
+            }
+            for digest, count in contents.most_common(top_dups)
             if count > 1
         ],
     }
@@ -141,7 +152,7 @@ def render_markdown(audits: list[dict[str, Any]], meta: dict[str, Any]) -> str:
         f"**Dibuat:** {meta['created_at']}  ",
         f"**Database (read-only):** `{meta['database']}`  ",
         f"**Korpus diaudit:** {', '.join(a['project'] for a in audits)}  ",
-        f"**Mode:** `mode=ro` + `PRAGMA query_only=1` (tanpa mutasi data produksi)",
+        "**Mode:** `mode=ro` + `PRAGMA query_only=1` (tanpa mutasi data produksi)",
         "",
         "---",
         "",
@@ -189,14 +200,15 @@ def render_markdown(audits: list[dict[str, Any]], meta: dict[str, Any]) -> str:
         if audit["identical_examples"]:
             lines += [
                 "",
-                "### Contoh chunk identik",
+                "### Contoh chunk identik (sidik isi, tanpa cuplikan mentah)",
                 "",
-                "| Kemunculan | Cuplikan |",
-                "|---:|---|",
+                "| Kemunculan | SHA-256 (16) | Panjang (char) |",
+                "|---:|---|---:|",
             ]
             for item in audit["identical_examples"]:
-                preview = item["preview"].replace("|", "\\|").replace("\n", " ")
-                lines.append(f"| {item['occurrences']} | `{preview}` |")
+                lines.append(
+                    f"| {item['occurrences']} | `{item['sha256']}` | {item['chars']} |"
+                )
 
         lines += ["", "---", ""]
 
