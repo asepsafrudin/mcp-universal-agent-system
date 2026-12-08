@@ -92,6 +92,48 @@ def test_build_message_dipotong_di_batas_aman(job):
     assert len(job.build_message(report)) <= job.MAX_WA_CHARS
 
 
+# --- Report v2: delta & anomali (TASK-352 Fase A/D) -------------------------
+
+def test_build_message_report_v2_menampilkan_delta_dan_anomali(job):
+    report = {
+        "report_version": 2,
+        "totals": {
+            "files_indexed": 3, "chunks": 900, "embedded_chunks": 900,
+            "files_errors": 0, "seconds": 120, "chunk_delta": 120,
+            "corpora_with_changes": 2,
+        },
+        "failed": [],
+        "anomalies": [
+            {"namespace": "puu:sipdades:app", "chunk_delta": 8554, "reason": "uji"},
+        ],
+        "results": [
+            {"namespace": "puu:sipdades:app", "gate": "PASS", "chunk_count": 9942, "files_errors": 0},
+        ],
+    }
+
+    pesan = job.build_message(report)
+
+    assert "Δ chunk: +120 (2 korpus berubah)" in pesan
+    assert "Anomali chunk: puu:sipdades:app (+8554)" in pesan
+    assert "PASS semua" in pesan
+
+
+def test_build_message_report_v1_tetap_kompatibel(job):
+    report = {
+        "totals": {"files_indexed": 1, "chunks": 10, "embedded_chunks": 10, "files_errors": 0, "seconds": 60},
+        "failed": [],
+        "results": [
+            {"namespace": "shared_docs_platform", "gate": "PASS", "chunk_count": 10, "files_errors": 0},
+        ],
+    }
+
+    pesan = job.build_message(report)
+
+    assert "Δ chunk" not in pesan
+    assert "Anomali" not in pesan
+    assert "shared_docs_platform — PASS · 10 chunk" in pesan
+
+
 # --- Antrean laporan tertunda ----------------------------------------------
 
 def test_save_dan_send_pending(job, tmp_path, monkeypatch):

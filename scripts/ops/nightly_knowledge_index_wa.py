@@ -215,6 +215,28 @@ def latest_report(since: float) -> Path | None:
     return max(candidates, key=lambda p: p.stat().st_mtime) if candidates else None
 
 
+def _anomaly_labels(report: dict) -> list[str]:
+    """Label anomali untuk pesan WA (menerima report v1 maupun v2)."""
+    labels: list[str] = []
+    items = report.get("anomalies")
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict) and item.get("namespace"):
+                label = str(item["namespace"])
+                delta = item.get("chunk_delta")
+                if isinstance(delta, int):
+                    label += f" ({delta:+d})"
+                labels.append(label)
+            elif isinstance(item, str):
+                labels.append(item)
+    if labels:
+        return labels
+    for item in report.get("results") or []:
+        if isinstance(item, dict) and item.get("anomaly"):
+            labels.append(str(item.get("namespace")))
+    return labels
+
+
 def build_message(report: dict) -> str:
     totals = report.get("totals", {})
     failed = report.get("failed") or []
@@ -231,9 +253,22 @@ def build_message(report: dict) -> str:
         f"• Chunk: {totals.get('chunks', 0)} · embedding {totals.get('embedded_chunks', 0)}",
         f"• Error berkas: {totals.get('files_errors', 0)}",
         f"• Durasi: {minutes:.0f} menit",
-        "",
-        "Rincian:",
     ]
+
+    # TASK-352 Fase A/D: metrik delta & penanda anomali (maks 2 baris tambahan).
+    delta = totals.get("chunk_delta")
+    if isinstance(delta, int):
+        changed = totals.get("corpora_with_changes")
+        suffix = f" ({changed} korpus berubah)" if isinstance(changed, int) else ""
+        lines.append(f"• Δ chunk: {delta:+d}{suffix}")
+
+    anomalies = _anomaly_labels(report)
+    if anomalies:
+        shown = ", ".join(anomalies[:3])
+        extra = f" +{len(anomalies) - 3} lain" if len(anomalies) > 3 else ""
+        lines.append(f"⚠️ Anomali chunk: {shown}{extra}")
+
+    lines += ["", "Rincian:"]
     for item in results:
         gate = item.get("gate", "?")
         lines.append(

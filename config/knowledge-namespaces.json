@@ -1,7 +1,7 @@
 {
   "_comment": "Single source of truth namespace korpus knowledge index (MCP knowledge server). Dibaca oleh servers/knowledge/namespace.py. Batas platform vs domain/arsip mengikuti docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md (Bagian 4 model SSOT + inventaris root Git). Jangan menyalin daftar ini ke dokumen lain; dokumen cukup menautkan manifest ini.",
-  "version": "1.0.0",
-  "updated_at": "2026-12-03",
+  "version": "1.1.0",
+  "updated_at": "2026-12-08",
   "pattern": "^(?:puu|ghs):[a-z0-9][a-z0-9_-]{0,38}:[a-z0-9][a-z0-9_-]{0,38}$|^shared_[a-z0-9][a-z0-9_-]{0,38}$|^test_[a-z0-9][a-z0-9_-]{0,38}$",
   "lexicon": {
     "puu": "Domain pemerintahan/PUU (Ditjen Bina Bangda) — lihat .agents/AGENTS.md.",
@@ -15,6 +15,17 @@
     "root_bound": true,
     "root_bound_description": "Bila namespace terdaftar, parameter root wajib berada di dalam root manifest (root == base atau sub-path-nya). Mencegah namespace sah dipakai mengindeks direktori lain.",
     "exclusions_note": "Berkas kredensial (config/env, config/credentials, config/backups, storage/admin_data, storage/backups, logs, .ssh, .gnupg) dan isi berkas yang memuat pola secret tetap dikecualikan/diredaksi oleh servers/knowledge/tools/database.py."
+  },
+  "anomaly_thresholds": {
+    "_comment": "Ambang anomali chunk delta (TASK-352 Fase D). Anomali dilaporkan bila kenaikan chunk melampaui ambang absolut per namespace, atau melampaui relative_multiplier x baseline (hanya bila baseline >= min_baseline). Nilai dibaca servers/knowledge/namespace.py; jangan hardcode di skrip.",
+    "default_absolute": 5000,
+    "relative_multiplier": 2.0,
+    "min_baseline": 100,
+    "per_namespace": {
+      "puu:sipdades:app": 3000,
+      "ghs:keuangan:app": 1500,
+      "shared_tasks_registry": 500
+    }
   },
   "status_vocabulary": [
     "aktif-kanonik",
