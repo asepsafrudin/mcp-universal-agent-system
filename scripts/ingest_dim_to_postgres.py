@@ -14,7 +14,12 @@ pg_host = os.getenv('POSTGRES_HOST', 'localhost')
 pg_port = os.getenv('POSTGRES_PORT', '5433')
 pg_db = os.getenv('POSTGRES_DB', 'mcp_knowledge')
 pg_user = os.getenv('POSTGRES_USER', 'postgres')
-pg_pass = os.getenv('POSTGRES_PASSWORD', 'postgres')
+pg_pass = os.getenv('POSTGRES_PASSWORD')
+if not pg_pass:
+    raise SystemExit(
+        "POSTGRES_PASSWORD kosong. Muat dari config/env/.env.core (lihat docs/00-meta) "
+        "sebelum menjalankan skrip ini — tidak ada fallback literal demi higiene secret (TASK-340)."
+    )
 
 master_path = '/home/aseps/MCP/storage/reports/master_dim_24_kl_uu23.json'
 with open(master_path, 'r', encoding='utf-8') as f:
