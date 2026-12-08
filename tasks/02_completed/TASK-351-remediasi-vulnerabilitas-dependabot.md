@@ -1,7 +1,7 @@
 # TASK-351: Remediasi Kerentanan Dependabot (Repo Privat, Tanpa Biaya)
 
 **Dibuat:** 2026-12-08
-**Status:** B1 SELESAI (frontend produksi **0 kerentanan**) · **B2 SELESAI** (karantina `redis-mcp` + `sql-server`, −54 alert) · **B3 SEBAGIAN** (`python-dotenv` 1.0.1 → 1.2.2, −1 alert) — **proyeksi pasca-merge PR #2: 90 → 0 alert**; sisa kerja = verifikasi pasca-merge
+**Status:** SELESAI 2026-12-08 — **alert Dependabot 90 → 0** (`fixed: 90`, `open: 0`, `auto_dismissed: 0`, `dismissed: 0`) setelah PR #2 di-merge (fast-forward `main` = `d0684f68`)
 **Priority:** HIGH (3 kritis, 35 tinggi) — namun tidak memblokir merge
 **Terkait:** TASK-350 (pengaman mode privat), TASK-347 (lingkup CI), `requirements-ci.txt`
 
@@ -81,11 +81,11 @@ Fakta kunci:
 
 ## 4. Acceptance Criteria
 
-- [ ] (Wajib) Daftar alert critical/high pada **manifest produksi** = 0.
-- [ ] (Wajib) Setiap perubahan dependensi melewati `make gate` (exit 0).
-- [ ] (Wajib) `make requirements-check` hijau (parity CI ↔ lokal).
-- [ ] (Boleh) Alert pada manifest eksperimental/arsip didokumentasikan sebagai
-      utang dengan alasan, bukan dibiarkan tanpa catatan.
+- [x] (Wajib) Daftar alert critical/high pada **manifest produksi** = 0. → `open: 0` (90 `fixed`), terverifikasi 2026-12-08 pasca-merge
+- [x] (Wajib) Setiap perubahan dependensi melewati `make gate` (exit 0). → B1, B1b, B2, B3a semuanya `Gate OK`
+- [x] (Wajib) `make requirements-check` hijau (parity CI ↔ lokal). → 5 passed
+- [x] (Boleh) Alert pada manifest eksperimental/arsip didokumentasikan sebagai
+      utang dengan alasan, bukan dibiarkan tanpa catatan. → dua manifest mati **dihapus+diarsipkan** (B2), bukan diutang
 
 ## 5. Risiko & mitigasi
 
@@ -103,6 +103,7 @@ Fakta kunci:
 |---------|--------|------|---------|
 | 2026-12-08 | BACKLOG | Cline | Dibuat setelah alert Dependabot aktif (TASK-350): 90 kerentanan (3 critical, 35 high, 47 moderate, 5 low) pada `main`; belum ditriase |
 | 2026-12-08 | TRIASE SELESAI | Cline | 38 alert critical+high, **seluruhnya Node.js**, **0 di Python**. Produksi: `korespondensi-frontend` (1 critical `proxy-addr` CVSS 9.1 + 18 high; 11 dari 12 non-breaking, `pdfjs-dist` semver-major). Tak terpakai: `redis-mcp` (2 critical/15 high) & `sql-server` (2 high) — 0 kemunculan di `config/modular-servers.json` dan tak dirujuk `deployments/`. Laporan: `storage/reports/triage-dependabot-20261208.md`. Batch B1/B2/B3 diusulkan, **belum dieksekusi** |
+| 2026-12-08 | SELESAI — merge + verifikasi 0 alert | Cline | PR #2 di-merge **fast-forward** (`main` = `d0684f68`, `mergedAt 2026-12-08T08:47:28Z`). `gh pr merge --rebase` ditolak GitHub (405, branch memuat merge commit internal), sehingga jalur fast-forward sejati dipakai: `git push origin ci/task-347-validation:main` setelah `git merge-base --is-ancestor` terbukti. Gerbang: `make pr-gate PR=2` **LULUS** (lint+tests, actionlint, validasi workflow). **Verifikasi Dependabot pasca-rescan: `open: 0`, `fixed: 90`, `auto_dismissed: 0`, `dismissed: 0`** — tidak ada alert yang dibisukan. Health check pasca-merge: 3 temuan **pra-merge** yang tak terkait dependensi (`CLAIMED_BY_AGENT.md` stale sejak 2026-11-25, 2 cron `workspace/ghs-keuangan` tak terdaftar, port host Vite/WA-bot/runpod/lightpanda/vscode) → di luar cakupan task ini |
 | 2026-12-08 | B3 SEBAGIAN — `python-dotenv` dipatch | Cline | `1.0.1` → `1.2.2` di `services/ai-orchestrator/requirements.txt` (GHSA-mf9w-mj56-hr94, patched `< 1.2.2`). Analisis dampak: advisory menyasar `dotenv.set_key()`; repo hanya `load_dotenv` (8 rujukan, 0 `set_key`) → risiko riil nol. Bukti risiko nol: venv hub sudah 1.2.2 (`pip index`: INSTALLED 1.2.2) sehingga pin hanya diselaraskan. `python-dotenv` tidak ada di `requirements-ci.txt` → parity CI tak terpengaruh (`make requirements-check` 5 passed). Gerbang: `make gate` **Gate OK**. **Setelah PR #2 merge: seluruh 90 alert tertutup → 0** (critical 3 = frontend 1 + redis-mcp 2; high 35 = frontend 18 + redis-mcp 15 + sql-server 2; medium 47 = frontend 15 + redis-mcp 30 + sql-server 1 + ai-orchestrator 1; low 5 = frontend 1 + redis-mcp 4 — semuanya berasal dari 4 manifest yang kini tuntas) |
 | 2026-12-08 | B2 SELESAI — karantina 2 manifest mati | Cline | **Opsi (a) hapus+arsip** disetujui pemilik. Urutan fail-closed: `git archive` → verifikasi entri **non-kosong** (redis-mcp **4**, sql-server **9**) → `sha256sum -c` OK → `git rm -r` → `rm -rf` sisa untracked. Arsip di `storage/archive/legacy_mcp_unused_20261208/` + `manifest.json` (sha256, restore command). Rujukan dibersihkan: `pyrightconfig.json`, `docs/00-meta/agents-behavior-tests.md` (seed tabel uji → `psql`), `docs/03-development/backlogs/todo-sql-mcp.md`, `config/local/blackbox_mcp_settings.json` & `scratch/mcp_config_new.json` (entri `sql-mcp-server` + `PG_PASS` hardcode dihapus; kredensial ada di kanonik `config/env/.env.core`, **rotasi disarankan**). TASK-107 → `03_archive` (ARCHIVED — DIBATALKAN). **Alert: 90 → 36** (sisa: 35 frontend menunggu merge PR + 1 `python-dotenv`). Catatan: kapabilitas DML generik hilang — stack terdaftar hanya read-only (`db_select`); DDL/DML via `psql` |
 | 2026-12-08 | B1 SELESAI — 0 kerentanan | Cline | **B1b**: `pdfjs-dist` (high) ternyata **bukan** masalah API — paket itu **tidak dipakai** (0 rujukan di `src/`, `index.html`, `public/`, `vite.config.ts`, `tsconfig.types`), jadi **dihapus** alih-alih naik ke 6.x. `express` + `@types/express` juga dependensi mati (SPA Vite, tanpa `server.ts/js`), sehingga rantai `qs` (2 moderate) hilang **tanpa `overrides`**. `npm audit`: 12 → 3 → **0**. Bukti: `npm run build` exit 0 (2,76s) dengan **hash bundle identik** (`index-CBjqqVvT.js`), `tsc --noEmit` exit 0, `make gate` Gate OK. Diff: 3 baris `package.json` + lockfile (−75 paket) |
