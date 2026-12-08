@@ -33,6 +33,17 @@
       }
     ]
   },
+  "decision": {
+    "chosen": "C",
+    "decided_at": "2026-12-08",
+    "rationale": "Opsi B (publikasi) DITOLAK karena PII masif (audit storage/reports/pra-publikasi-20261208.md). Opsi A (upgrade paket) tidak diambil. Solusi berlaku: repositori tetap PRIVAT + gerbang sisi-klien dan penjagaan PII/privasi otomatis, tanpa biaya.",
+    "guards": [
+      "make pr-gate PR=n — check wajib CI (fail-closed)",
+      "make pii-check — pertumbuhan PII baseline-aware, ikut `make gate`",
+      "make privacy-check — memastikan repo tetap privat (read-only)",
+      "make premerge PR=n — PII + check wajib CI + privasi sebelum merge"
+    ]
+  },
   "required_checks": [
     {
       "name": "lint + tests (py3.12)",

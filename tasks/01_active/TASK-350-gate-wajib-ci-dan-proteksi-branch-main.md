@@ -1,7 +1,7 @@
 # TASK-350: Gate Wajib CI & Proteksi Branch `main`
 
 **Dibuat:** 2026-12-08
-**Status:** BERJALAN — sisi-klien SELESAI; sisi-server **TERBLOKIR** (batas paket GitHub), menunggu keputusan pemilik
+**Status:** SELESAI — **Opsi C dipilih** (repo tetap privat + pengaman tanpa biaya); sisi-server tidak diaktifkan
 **Priority:** MEDIUM-HIGH (mencegah merge tanpa check hijau)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI), TASK-349 (full-suite hijau), PR #2
@@ -50,7 +50,10 @@ sisi-server.
 - [x] (Wajib) Fail-closed: check hilang / `fail` / `pending` tidak pernah dianggap lulus.
 - [x] (Wajib) `make pr-gate PR=2` lulus pada PR yang semua check-nya hijau (bukti di §6).
 - [x] (Wajib) Tes unit untuk logika gerbang tanpa jaringan (`tests/test_pr_gate.py`).
-- [ ] (Terblokir) `required_status_checks` aktif di sisi-server pada `main`.
+- [x] (Wajib, opsi C) Gerbang pertumbuhan PII (`make pii-check`, baseline-aware) ikut `make gate`.
+- [x] (Wajib, opsi C) Gerbang privasi repo (`make privacy-check`) + pengerasan gratis
+      (`delete_branch_on_merge`, Dependabot vulnerability alerts).
+- [ ] (Tidak diambil) `required_status_checks` sisi-server — pemilik memilih Opsi C.
 
 ## 5. Subtasks
 
@@ -61,7 +64,10 @@ sisi-server.
 - [x] 350-F: `scripts/ops/branch_protection.py` + `make protection-status|protection-apply`
       (dry-run default, menolak saat 403, verifikasi pasca-PUT) + 6 tes
 - [x] 350-G: Audit pra-publikasi fail-closed → opsi B **ditolak** dengan bukti kuantitatif
-- [ ] 350-E: Aktivasi sisi-server (butuh tindakan billing pemilik → opsi A)
+- [x] 350-H: Pengaman mode privat (opsi C) — `scan_pii.py` + `config/pii-baseline.json`
+      (ikut `make gate`), `verify_repo_privacy.py`, `make premerge`, 13 tes, pengerasan
+      `delete_branch_on_merge` + vulnerability alerts
+- [ ] 350-E: Aktivasi sisi-server — **tidak diambil** (pemilik memilih opsi C)
 
 ## 6. Bukti
 
@@ -78,9 +84,9 @@ sisi-server.
 
 | Opsi | Status | Konsekuensi |
 |---|---|---|
-| **A. Naik ke GitHub Pro/Team** | **Direkomendasikan**, menunggu billing pemilik | `make protection-apply CONFIRM=1` langsung dapat dijalankan; data tetap privat |
+| **A. Naik ke GitHub Pro/Team** | Tidak diambil | `make protection-apply CONFIRM=1` siap bila keputusan berubah; data tetap privat |
 | **B. Publikasikan repo** | **DITOLAK** (audit 2026-12-08) | PII masif + dokumen kedinasan; irreversible. Lihat `storage/reports/pra-publikasi-20261208.md` |
-| C. Tetap seperti sekarang | Berlaku (sementara) | Hanya gerbang `make pr-gate`; tidak ada paksaan teknis |
+| **C. Tetap privat + pengaman** | **DIPILIH (2026-12-08)** | `pr-gate` + `pii-check` (ikut `gate`) + `privacy-check` + `premerge`; tanpa biaya |
 
 ## 8. Risiko & mitigasi
 
@@ -99,3 +105,4 @@ sisi-server.
 |---------|--------|------|---------|
 | 2026-12-08 | SELESAI (sisi-klien) / TERBLOKIR (sisi-server) | Cline | 403 terverifikasi pada `/protection` & `/rulesets` (repo privat + paket Free, token admin). Dibangun `make pr-gate` fail-closed + manifest + 8 tes + dokumen meta 15. Bukti: `make pr-gate PR=2` exit 0; `PR=9999` non-zero |
 | 2026-12-08 | OPSI B DITOLAK + jalur A disiapkan | Cline | Audit pra-publikasi fail-closed: gitleaks 809 commit bersih, tetapi **PII masif** (407 nomor HP/93 berkas, 482 NIP, 283 email, 59 berkas JID) + dokumen kedinasan → publikasi `private=false` **tidak dijalankan**; laporan di `storage/reports/pra-publikasi-20261208.md`. Ditambahkan `scripts/ops/branch_protection.py` + `make protection-status`/`protection-apply` (dry-run default, menolak saat 403, verifikasi pasca-PUT) + 6 tes. Bukti: `protection-status` = BLOCKED exit 3; `protection-apply` menolak tanpa perubahan |
+| 2026-12-08 | OPSI C DIPILIH — pengaman privasi | Cline | Pemilik memilih repo tetap **privat** tanpa upgrade paket. Ditambahkan `scan_pii.py` + `config/pii-baseline.json` (160 berkas; phone 393/nip 482/email 276/jid 125; **ikut `make gate`**), `verify_repo_privacy.py`, `make premerge`; 13 tes baru. Pengerasan gratis: `delete_branch_on_merge=true`, Dependabot vulnerability alerts aktif; `allow_forking` tidak dapat diubah pada repo privat milik user (HTTP 422) → dicatat sebagai informasi, bukan pelanggaran. Bukti: `make pii-check` BERSIH, `make privacy-check` AMAN |

@@ -33,6 +33,7 @@
 
 - Gate lokal: `make lint` · `make test` · `make gate` (lint + test).
 - Gate merge PR: `make pr-gate PR=n` (check wajib CI, fail-closed — `docs/00-meta/15-gate-wajib-ci-dan-proteksi-branch.md`).
+- Pengaman mode privat: `make pii-check` (ikut `make gate`) · `make privacy-check` · `make premerge PR=n`.
 - Health check: `bash scripts/ops/mcp_health_check.sh`.
 - Manifest otoritatif: `config/modular-servers.json` (jangan disalin manual).
 - Obat sertifikat skema/manifest: `python3 scripts/ops/generate_systemd_units.py`.

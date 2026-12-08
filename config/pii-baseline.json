@@ -1,0 +1,580 @@
+{
+  "schema_version": 1,
+  "catatan": "Baseline utang PII historis. Gerbang scan_pii.py GAGAL bila ada berkas baru mengandung PII atau jumlah temuan melebihi angka di sini. Jangan memperbarui baseline untuk meloloskan PII baru — anonimkan dulu.",
+  "generated_at": "2026-12-08T07:36:59+00:00",
+  "pola": {
+    "phone": "([+]?62|0)8[0-9]{7,12}",
+    "nip": "(^|[^0-9])(19|20)[0-9]{16}([^0-9]|$)",
+    "email": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+    "jid": "[0-9]{8,}@(s[.]whatsapp[.]net|lid|c[.]us)"
+  },
+  "totals": {
+    "phone": 393,
+    "nip": 482,
+    "email": 276,
+    "jid": 125
+  },
+  "files": {
+    ".agents/skills/notulensi-moderator/SKILL.md": {
+      "email": 2
+    },
+    ".agents/skills/universal-document-extractor/SKILL.md": {
+      "nip": 1
+    },
+    ".github/skills/notulensi-moderator/SKILL.md": {
+      "email": 2
+    },
+    ".github/skills/universal-document-extractor/SKILL.md": {
+      "nip": 1
+    },
+    "config/cron-registry.json": {
+      "phone": 2
+    },
+    "config/legal_bot_whitelist.json": {
+      "phone": 54,
+      "nip": 17,
+      "email": 13,
+      "jid": 24
+    },
+    "docs/02-architecture/10-satria-mcp-adapter-and-resilience.md": {
+      "phone": 1
+    },
+    "docs/02-architecture/22-platform-ai-satria-librechat-mcp.md": {
+      "email": 5
+    },
+    "docs/02-architecture/25-kepemilikan-dan-siklus-hidup-data.md": {
+      "email": 2
+    },
+    "docs/02-architecture/27-rbac-dan-ltm-runbook.md": {
+      "email": 2
+    },
+    "docs/04-operations/deployment/migration-guide.md": {
+      "email": 1
+    },
+    "docs/04-operations/deployment/production-readiness.md": {
+      "email": 1
+    },
+    "docs/05-integrations/specialized/tailscale-access-setup.md": {
+      "email": 1
+    },
+    "docs/09-proposals/14-memory-graph-hybrid-architecture.md": {
+      "nip": 1
+    },
+    "docs/09-proposals/16-pemisahan-submodul-satria-dan-hasanah-bot.md": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "docs/09-proposals/21-roadmap-penguatan-arsitektur-suite-mcp.tdd.md": {
+      "email": 1
+    },
+    "docs/09-proposals/22-rencana-implementasi-rbac-dan-ltm-satria.md": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "docs/archive/legacy_2026/legacy/GOOGLE_DRIVE_MOUNT.md": {
+      "email": 1
+    },
+    "docs/archive/legacy_ops/runbook-waha-reactivation.md": {
+      "phone": 1,
+      "email": 1
+    },
+    "docs/archive/sessions_2026/ltm-dashtu-supd-ii-cloudflare-tunnel.md": {
+      "email": 1
+    },
+    "docs/archive/tasks_archive/verifikasi-hotfix-ronde-4.md": {
+      "phone": 6,
+      "email": 6,
+      "jid": 6
+    },
+    "scripts/archive/save_whatsapp_briefing_ltm.py": {
+      "phone": 2,
+      "email": 1
+    },
+    "scripts/archive/tasks/reconstruct_kulon_progo_surat.py": {
+      "email": 1
+    },
+    "scripts/archive/tasks/reconstruct_madiun_full.py": {
+      "email": 1
+    },
+    "scripts/archive/tasks/reconstruct_minahasa_selatan_full.py": {
+      "email": 1
+    },
+    "scripts/archive/tasks/reconstruct_samarinda_full.py": {
+      "email": 1
+    },
+    "scripts/auth_asepsafrudin_drive.py": {
+      "email": 5
+    },
+    "scripts/build_doc_html.py": {
+      "phone": 1
+    },
+    "scripts/exchange_auth_code.py": {
+      "email": 3
+    },
+    "scripts/export_and_send_satria.py": {
+      "phone": 1
+    },
+    "scripts/generate_skb_rbi_drafts.py": {
+      "nip": 1
+    },
+    "scripts/ops/enforce_rls_and_audit.sh": {
+      "email": 1
+    },
+    "scripts/ops/mcp_alert.py": {
+      "phone": 1
+    },
+    "scripts/ops/mcp_self_heal.py": {
+      "email": 3
+    },
+    "scripts/ops/nightly_knowledge_index_wa.py": {
+      "phone": 2
+    },
+    "scripts/remediate_daerah_readability.py": {
+      "email": 2
+    },
+    "scripts/run_correspondence_alert_pipeline.py": {
+      "phone": 1
+    },
+    "scripts/run_pilot_test_case_1.py": {
+      "phone": 1
+    },
+    "scripts/satria_notifier.py": {
+      "phone": 1
+    },
+    "scripts/wsl-status.sh": {
+      "phone": 1
+    },
+    "servers/tests/test_capability_guard.py": {
+      "email": 8
+    },
+    "servers/tests/test_dev_tools.py": {
+      "email": 4
+    },
+    "servers/tests/test_identity_rbac.py": {
+      "phone": 3,
+      "email": 11,
+      "jid": 5
+    },
+    "servers/tests/test_office_path_scope.py": {
+      "email": 2
+    },
+    "servers/tests/test_rbac_ltm_plan.py": {
+      "email": 11
+    },
+    "servers/tests/test_ula_server.py": {
+      "email": 13
+    },
+    "servers/ula/main.py": {
+      "email": 2
+    },
+    "services/ai-orchestrator/README.md": {
+      "phone": 3,
+      "email": 5,
+      "jid": 4
+    },
+    "services/ai-orchestrator/contacts_sync_v2.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "services/ai-orchestrator/ghs_data.py": {
+      "phone": 1
+    },
+    "services/ai-orchestrator/loop_guard.py": {
+      "phone": 2,
+      "email": 1
+    },
+    "services/ai-orchestrator/rbac.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 2
+    },
+    "services/ai-orchestrator/submodules/hasanah/prompts.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "services/ai-orchestrator/submodules/hasanah/router.py": {
+      "phone": 1
+    },
+    "services/ai-orchestrator/submodules/satria/specialist_runner.py": {
+      "jid": 2
+    },
+    "services/ai-orchestrator/sync_contacts.py": {
+      "phone": 3,
+      "email": 1,
+      "jid": 1
+    },
+    "services/ai-orchestrator/test_debug.py": {
+      "jid": 1
+    },
+    "services/ai-orchestrator/test_ecc_redis.py": {
+      "phone": 2
+    },
+    "services/ai-orchestrator/test_orchestrator.py": {
+      "jid": 1
+    },
+    "services/ai-orchestrator/tests/test_fase3_orchestrator.py": {
+      "email": 1
+    },
+    "services/ai-orchestrator/tests/test_ghs_data.py": {
+      "phone": 1,
+      "email": 4
+    },
+    "services/ai-orchestrator/tests/test_hasanah_memory_performance.py": {
+      "phone": 3,
+      "email": 1,
+      "jid": 1
+    },
+    "services/ai-orchestrator/tests/test_hasanah_menu_only.py": {
+      "phone": 2,
+      "email": 3,
+      "jid": 3
+    },
+    "services/ai-orchestrator/tests/test_hasanah_phase2.py": {
+      "phone": 2,
+      "email": 1,
+      "jid": 1
+    },
+    "services/ai-orchestrator/tests/test_loop_guard.py": {
+      "phone": 10,
+      "email": 29,
+      "jid": 8
+    },
+    "services/ai-orchestrator/tests/test_maf_migration.py": {
+      "email": 3,
+      "jid": 3
+    },
+    "services/ai-orchestrator/tests/test_specialist_runner.py": {
+      "jid": 1
+    },
+    "services/ai-orchestrator/tests/test_submodule_isolation.py": {
+      "phone": 4,
+      "email": 5,
+      "jid": 13
+    },
+    "services/librechat/.env.example": {
+      "email": 1
+    },
+    "services/satria-mcp/tests/test_audit_extract_latest.py": {
+      "email": 1
+    },
+    "services/satria-mcp/tests/test_fase0_foundation.py": {
+      "email": 7
+    },
+    "services/satria-mcp/tests/test_fase1_mcp_sse.py": {
+      "email": 1
+    },
+    "services/satria-mcp/tests/test_identity_s1.py": {
+      "phone": 1,
+      "email": 10,
+      "jid": 1
+    },
+    "services/satria-mcp/tests/test_rls_guc_contract.py": {
+      "email": 7
+    },
+    "services/satria-mcp/tests/test_subfase2b_entitlements.py": {
+      "email": 5
+    },
+    "storage/reports/matriks_komparasi_lampiran_uu23.json": {
+      "phone": 1,
+      "email": 4
+    },
+    "tasks/01_active/TASK-156-satria-session-persistence-preferensi.md": {
+      "phone": 1
+    },
+    "tasks/01_active/TASK-157-mcp-tool-read-activity-log.md": {
+      "phone": 1
+    },
+    "tasks/01_active/TASK-163-satria-tata-kelola-pdp-rbac.md": {
+      "phone": 1
+    },
+    "tasks/01_active/TASK-318-perbaikan-backup-postgresql.md": {
+      "email": 1
+    },
+    "tasks/01_active/TASK-344-namespace-korpus-knowledge-fase-1.md": {
+      "phone": 1
+    },
+    "tasks/02_completed/TASK-048-wa-bot-memory-fase1b/README.md": {
+      "phone": 1,
+      "email": 2,
+      "jid": 1
+    },
+    "tasks/02_completed/TASK-051-service-fix-webhook-secret/README.md": {
+      "phone": 4,
+      "email": 4,
+      "jid": 4
+    },
+    "tasks/02_completed/TASK-055-wa-bot-fase2-consolidation/README.md": {
+      "email": 2
+    },
+    "tasks/02_completed/TASK-056-admin-cli-memory-fase6/README.md": {
+      "email": 4
+    },
+    "tasks/02_completed/TASK-062-commit-task-manifest-final/README.md": {
+      "email": 1
+    },
+    "tasks/02_completed/TASK-108-waha-to-baileys-migration.md": {
+      "phone": 2,
+      "email": 2
+    },
+    "tasks/02_completed/TASK-170-tool-git-write-guardrails.md": {
+      "email": 1
+    },
+    "tasks/02_completed/TASK-266-operasional-transport-uu23.md": {
+      "email": 1
+    },
+    "tasks/02_completed/TASK-273-akses-web-satria-otp-uu23.md": {
+      "email": 1
+    },
+    "tasks/02_completed/TASK-301-satria-whatsapp-pdf-request-whitelist.md": {
+      "phone": 10
+    },
+    "tasks/02_completed/ocr_dokumentasi_scanner_20260301.md": {
+      "phone": 2
+    },
+    "tasks/04_backlog/TASK-096-authz-admin-ghs-segment.md": {
+      "phone": 2
+    },
+    "tasks/04_backlog/TASK-158-satria-rag-namespace-citation.md": {
+      "phone": 1
+    },
+    "tasks/04_backlog/TASK-159-satria-format-whatsapp-optimasi.md": {
+      "phone": 1
+    },
+    "tasks/04_backlog/TASK-160-satria-latensi-parallel-cache.md": {
+      "phone": 1
+    },
+    "tasks/04_backlog/TASK-161-satria-generate-draft-naskah-tool.md": {
+      "phone": 1
+    },
+    "tasks/04_backlog/TASK-162-satria-dashboard-observabilitas-feedback.md": {
+      "phone": 1
+    },
+    "tasks/tasks_manifest.json": {
+      "phone": 1
+    },
+    "tests/load_test_satria_adapter.py": {
+      "phone": 1
+    },
+    "tests/test_kependudukan_ekstraksi.py": {
+      "phone": 3
+    },
+    "tests/test_kependudukan_konsolidasi.py": {
+      "phone": 3
+    },
+    "tests/test_kependudukan_ktp.py": {
+      "phone": 2
+    },
+    "tests/test_kependudukan_vlm.py": {
+      "phone": 1
+    },
+    "tests/test_laporan_rapat_harness.py": {
+      "phone": 5,
+      "email": 4,
+      "jid": 4
+    },
+    "tests/test_nightly_knowledge_index_wa.py": {
+      "phone": 9,
+      "email": 8,
+      "jid": 8
+    },
+    "tests/test_wa_web_verifier.py": {
+      "phone": 3,
+      "email": 1
+    },
+    "tests/test_whitelist_registry.py": {
+      "phone": 5,
+      "nip": 1,
+      "jid": 1
+    },
+    "workspace/evaluasi-uu23-2014/deploy/README.md": {
+      "email": 1
+    },
+    "workspace/evaluasi-uu23-2014/docs/admin-akses-satria.md": {
+      "email": 1
+    },
+    "workspace/evaluasi-uu23-2014/docs/runbook-take-down.md": {
+      "email": 2
+    },
+    "workspace/evaluasi-uu23-2014/docs/sesi-lanjutan-insight.md": {
+      "phone": 1
+    },
+    "workspace/evaluasi-uu23-2014/docs/sesi-publikasi-online.md": {
+      "email": 2
+    },
+    "workspace/evaluasi-uu23-2014/manifests/dokumen_sumber.json": {
+      "phone": 1
+    },
+    "workspace/evaluasi-uu23-2014/scripts/build_metadata_sarm_07.py": {
+      "nip": 1,
+      "email": 1
+    },
+    "workspace/evaluasi-uu23-2014/serve/canvas_preview.py": {
+      "phone": 2,
+      "nip": 1
+    },
+    "workspace/evaluasi-uu23-2014/serve/pdf_archive_concierge.py": {
+      "phone": 6,
+      "nip": 3,
+      "email": 2
+    },
+    "workspace/evaluasi-uu23-2014/serve/whitelist_guard.py": {
+      "phone": 11,
+      "nip": 1
+    },
+    "workspace/evaluasi-uu23-2014/tests/test_strict_presentation.py": {
+      "nip": 1
+    },
+    "workspace/korespondensi-server/configs/data/master_struktur_bangda2026.json": {
+      "phone": 19,
+      "nip": 141
+    },
+    "workspace/korespondensi-server/configs/data/master_struktur_bangda2026_enriched.json": {
+      "phone": 19,
+      "nip": 141
+    },
+    "workspace/korespondensi-server/configs/data/master_struktur_bangda2026_final.json": {
+      "phone": 19,
+      "nip": 141
+    },
+    "workspace/korespondensi-server/configs/data/master_struktur_substansi_puu_2026.json": {
+      "phone": 2,
+      "nip": 11
+    },
+    "workspace/korespondensi-server/docs/api/anomaly-report-service.md": {
+      "phone": 1
+    },
+    "workspace/korespondensi-server/frontend/src/components/TopNav.tsx": {
+      "email": 1
+    },
+    "workspace/korespondensi-server/frontend/src/pages/Login.tsx": {
+      "email": 2
+    },
+    "workspace/korespondensi-server/frontend/src/pages/pengaturan/UserModal.tsx": {
+      "email": 2
+    },
+    "workspace/korespondensi-server/scripts/create_master_puu_structure.py": {
+      "phone": 2,
+      "nip": 11
+    },
+    "workspace/korespondensi-server/src/services/anomaly_report_service.py": {
+      "phone": 1
+    },
+    "workspace/korespondensi-server/templates/dashboard.html": {
+      "phone": 1
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/20260714sdp-iipg-sinkronisasi-kemendagri-2026.json": {
+      "phone": 5
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2.json": {
+      "phone": 2
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026.json": {
+      "phone": 8
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/bahan-sekretaris-29-april-2026.json": {
+      "phone": 8
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/fgd-revisi-uu-23-2014-copy.json": {
+      "phone": 5
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/materi-fitra-fgd-dagri-uu-23-tahun-2014.json": {
+      "phone": 4
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/paparan-rakor-uu-pemda-2026.json": {
+      "phone": 11
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/rekomendasi-penataan-desentralisasi-dan-kewenangan.json": {
+      "phone": 1
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/share-bahan-paparan-pkdtkd-rekomendasi-revisi-uu-23-tahun-2014.json": {
+      "phone": 4
+    },
+    "workspace/paparan-uu23-2026/storage/semantic/share-bappenas-paparan-rekomendasi-urusan-dan-kebijakan-fiskal-revisi.json": {
+      "phone": 3
+    },
+    "workspace/satria-billing/.env.example": {
+      "email": 1
+    },
+    "workspace/satria-billing/src/config.py": {
+      "email": 2
+    },
+    "workspace/satria-billing/src/server.py": {
+      "email": 1
+    },
+    "workspace/satria-billing/tests/test_subfase2a_billing.py": {
+      "email": 8
+    },
+    "workspace/satria-bot/scripts/test_access_service.py": {
+      "phone": 51,
+      "nip": 5
+    },
+    "workspace/satria-bot/scripts/test_audit_regressions.py": {
+      "jid": 4
+    },
+    "workspace/satria-bot/scripts/test_memory_isolation.py": {
+      "phone": 3
+    },
+    "workspace/satria-bot/scripts/test_memory_manager.py": {
+      "phone": 2,
+      "email": 2,
+      "jid": 2
+    },
+    "workspace/satria-bot/scripts/test_ocr_handler.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "workspace/satria-bot/scripts/test_sandbox_executor.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 2
+    },
+    "workspace/satria-bot/scripts/test_staging_endpoints.py": {
+      "jid": 5
+    },
+    "workspace/satria-bot/scripts/test_tor_handler.py": {
+      "phone": 3,
+      "nip": 2,
+      "email": 1,
+      "jid": 1
+    },
+    "workspace/satria-bot/scripts/test_tor_router.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "workspace/satria-bot/scripts/test_ula_discovery_hook.py": {
+      "phone": 10,
+      "email": 4,
+      "jid": 6
+    },
+    "workspace/satria-bot/scripts/test_webhook_guard.py": {
+      "email": 1
+    },
+    "workspace/satria-bot/scripts/test_whatsapp_client.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "workspace/satria-bot/src/access/service.py": {
+      "nip": 1
+    },
+    "workspace/satria-bot/src/memory_manager.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "workspace/satria-bot/src/sandbox_executor.py": {
+      "jid": 1
+    },
+    "workspace/satria-bot/src/whatsapp_client.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    }
+  }
+}

@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply pii-check privacy-check premerge
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -44,6 +44,10 @@ help:
 	@echo "  make pr-gate        - Verifikasi check wajib CI pada PR sebelum merge (PR=n, fail-closed)"
 	@echo "  make protection-status - Status proteksi branch (read-only; 403 = paket belum mendukung)"
 	@echo "  make protection-apply  - Terapkan required_status_checks (dry-run; CONFIRM=1 untuk kirim)"
+	@echo "  make pii-check      - Gerbang pertumbuhan PII (baseline config/pii-baseline.json)"
+	@echo "  make privacy-check  - Verifikasi repo tetap privat (read-only, fail-closed)"
+	@echo "  make premerge PR=n  - Pemeriksaan sebelum merge: PII + check wajib CI + privasi"
+
 
 
 	@echo "  make typecheck      - mypy pada modul inti modular (TYPECHECK_FILES)"
@@ -160,9 +164,9 @@ reference-check:
 		--json-out workspace/paparan-uu23-2026/storage/reports/reference-validation.json
 
 # Local quality gate: lint + tests + config drift checks. Run before claiming done.
-gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check requirements-check ci-lint storage-audit sikerja-check
+gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check requirements-check ci-lint storage-audit sikerja-check pii-check
 	@if [ -n "$(NASKAH)" ]; then $(PYTHON) scripts/ops/lint_naskah_docx.py --strict "$(NASKAH)"; fi
-	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja-check passed."
+	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja + pii passed."
 
 # TASK-350: gerbang check wajib SEBELUM merge. Pengganti `required_status_checks`
 # sisi-server selama repo privat pada paket GitHub Free (lihat
@@ -176,6 +180,23 @@ pr-gate:
 protection-status:
 	@echo "Memeriksa proteksi branch $(BRANCH) (read-only)..."
 	$(PYTHON) scripts/ops/branch_protection.py status --branch $(BRANCH)
+
+
+# TASK-350 (opsi C): penjagaan mode privat tanpa paket berbayar.
+# `pii-check` offline & ikut `make gate`; `privacy-check` & `pr-gate` butuh jaringan.
+pii-check:
+	@echo "Memeriksa pertumbuhan PII (baseline-aware)..."
+	$(PYTHON) scripts/ops/scan_pii.py
+
+privacy-check:
+	@echo "Memverifikasi repositori tetap privat (read-only)..."
+	$(PYTHON) scripts/ops/verify_repo_privacy.py
+
+premerge:
+	@echo "Pemeriksaan sebelum merge PR $(PR)..."
+	$(PYTHON) scripts/ops/scan_pii.py
+	$(PYTHON) scripts/ops/pr_gate.py --pr $(PR)
+	$(PYTHON) scripts/ops/verify_repo_privacy.py
 
 protection-apply:
 	@echo "Menerapkan required_status_checks pada $(BRANCH)..."

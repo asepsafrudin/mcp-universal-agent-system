@@ -99,3 +99,39 @@ JSON
   Kredensial sendiri **bersih** (gitleaks 809 commit: no leaks) — masalahnya PII, bukan secret.
 - Opsi yang direkomendasikan: **naikkan paket GitHub** (billing oleh pemilik akun), lalu
   `make protection-apply CONFIRM=1`. Gerbang `make pr-gate` tetap dipakai sampai itu terjadi.
+
+## 6. Keputusan akhir (2026-12-08): **mode privat — Opsi C**
+
+Pemilik memilih **tidak** menaikkan paket dan **tidak** mempublikasikan repo. Solusi
+berjalan: repositori tetap **privat**, dengan pengaman yang tidak memerlukan biaya.
+
+| Pengaman | Perintah | Sifat | Cakupan |
+|---|---|---|---|
+| Check wajib CI | `make pr-gate PR=n` | fail-closed (exit ≠ 0 = jangan merge) | jalur jaringan (`gh`) |
+| Pertumbuhan PII | `make pii-check` | fail-closed, **ikut `make gate`** | offline (`git grep`) |
+| Repo tetap privat | `make privacy-check` | fail-closed (exit 3) | jalur jaringan (`gh`) |
+| Gabungan pra-merge | `make premerge PR=n` | menjalankan ketiganya | — |
+
+### Detail gerbang PII
+
+- Baseline: `config/pii-baseline.json` (160 berkas; phone 393 · nip 482 · email 276 · jid 125).
+  Angka itu **utang historis yang diakui**, bukan izin menambah.
+- GAGAL bila ada berkas **baru** mengandung PII atau jumlah temuan sebuah berkas **naik**.
+- Memperbarui baseline bukan jalan pintas: anonimkan dulu, baru
+  `python3 scripts/ops/scan_pii.py --write-baseline --confirm` (default dry-run).
+- Pola memakai ERE POSIX (`git grep -E`): `\b`/`\+` tidak dipakai — ada tes regresinya.
+
+### Pengerasan yang diterapkan pada repo (gratis)
+
+- `visibility` = `private`, `private` = `true` (dipertahankan; diverifikasi otomatis).
+- `delete_branch_on_merge` = `true` (higiene branch).
+- Dependabot **vulnerability alerts** diaktifkan (`PUT /vulnerability-alerts` → 204).
+- `allow_forking` **tidak dapat** diubah pada repo privat milik akun pengguna
+  (HTTP 422, hanya untuk repo privat organisasi) — dicatat sebagai informasi, bukan
+  pelanggaran; fork repo privat tetap privat.
+
+### Yang tidak tersedia tanpa biaya (diakui)
+
+- `required_status_checks` / repository ruleset (butuh Pro/Team untuk repo privat).
+- Secret scanning & push protection untuk repo privat berbayar; yang berjalan adalah
+  **gitleaks** lokal (pre-commit) + `make secret-scan` + CI `lint + tests`.
