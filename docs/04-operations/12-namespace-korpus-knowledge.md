@@ -111,6 +111,88 @@ Perilaku runner:
 - Laporan JSON ditulis ke `storage/reports/knowledge-index-fase1-<timestamp>.json`
   (storage isolation; bukan ke folder source).
 
+### 8.1 Report JSON v2 (TASK-352 Fase A)
+
+`report_version: 2` bersifat **aditif** — semua field lama (`phase`, `task`,
+`totals`, `failed`, `results`) tetap ada sehingga pembaca lama (mis.
+`nightly_knowledge_index_wa.build_message()`) tidak berubah kontrak.
+
+| Field | Arti |
+|---|---|
+| `run_id` | Identitas run `YYYYMMDDThhmmss-<uuid8>` |
+| `scan_mode` | `incremental` (default) atau `full` bila `--force` |
+| `chunk_config` / `chunk_config_hash` | Sidik konfigurasi chunking (`CHUNK_CONFIG_VERSION`, ukuran, overlap, daftar ekstensi) |
+| `source_commit` / `dirty` (per korpus) | `git rev-parse --short HEAD` + status kotor repo korpus, dibaca **read-only** dengan timeout 2 dtk; `null` bila bukan repo |
+| `files_new` / `files_changed` / `files_unchanged` | Klasifikasi berkas pada run ini |
+| `deleted_files_count` / `deleted_files` | Berkas di manifest yang hilang dari disk (top-50 ditampilkan) |
+| `chunk_delta` / `embedding_delta` | Selisih `get_stats()` **sebelum vs sesudah** run (deterministik, tanpa bergantung laporan lama) |
+| `duration_breakdown` | `scan`, `hash`, `read`, `chunk`, `embed`, `write`, `total` (detik) |
+| `idempotency_check` | `pass` (delta 0 tanpa berkas berubah), `fail` (delta ≠ 0 tanpa perubahan), `not_applicable` |
+| `anomaly` / `anomaly_reason` | Penanda ambang (lihat §8.3) |
+| `totals.db_total_chunks` | Total chunk **seluruh** namespace di DB — pelengkap `totals.chunks` yang hanya menjumlah korpus terpilih |
+
+> **Penting:** `totals.chunks` adalah Σ `chunk_count` korpus yang dipilih pada run itu,
+> **bukan** total index. Untuk total nyata gunakan `totals.db_total_chunks`.
+
+### 8.2 Manifest incremental & prune (TASK-352 Fase B)
+
+- `indexed_files` menyimpan `file_hash`, `mtime`, dan `chunk_config_hash`. Berkas dilewati
+  **hanya bila isi dan konfigurasi chunk sama**; perubahan `chunk_size`/`overlap`/versi
+  algoritme otomatis memicu re-index.
+- `file_path` pada skema kanonik bersifat `UNIQUE` global. Bila berkas sudah tercatat milik
+  namespace lain, indeksasi **ditolak** dengan `reason: path_collision` (fail-closed; tidak
+  membajak `project` pemilik).
+- Berkas yang hilang dari disk terdeteksi (`deleted_files`), tetapi **tidak** dihapus
+  otomatis. Pembersihan hanya lewat dua langkah:
+
+```bash
+# 1) dry-run: tulis manifest ke storage/reports/knowledge-prune-<run_id>-<ns>.json
+python3 scripts/ops/index_knowledge_corpora.py <namespace> --prune-deleted
+
+# 2) eksekusi (setelah manifest diverifikasi manusia)
+python3 scripts/ops/index_knowledge_corpora.py <namespace> --prune-deleted --apply-prune
+```
+
+Kontrak keselamatan `prune_deleted_files()`: dry-run default, manifest ditulis **sebelum**
+aksi, abort bila daftar target kosong (`EMPTY_MANIFEST`) atau target masih ada di disk
+(`TARGET_STILL_EXISTS`), dan verifikasi pasca-aksi membandingkan `deleted_chunks` dengan
+jumlah chunk di manifest (non-kosong). `--apply-prune` tanpa `--prune-deleted` ditolak.
+
+### 8.3 Ambang anomali chunk delta (TASK-352 Fase D)
+
+Ambang **tidak** di-hardcode: dibaca dari `anomaly_thresholds` di
+`config/knowledge-namespaces.json` melalui `servers/knowledge/namespace.py`.
+
+```json
+"anomaly_thresholds": {
+  "default_absolute": 5000,
+  "relative_multiplier": 2.0,
+  "min_baseline": 100,
+  "per_namespace": {"puu:sipdades:app": 3000}
+}
+```
+
+Aturan: `anomaly = true` bila `chunk_delta > ambang absolut` namespace, **atau**
+`chunk_delta > relative_multiplier × baseline` saat `baseline ≥ min_baseline`. Penurunan
+chunk tidak pernah dianggap anomali. Nilai config yang tidak valid diabaikan (fallback ke
+default), sehingga config rusak tidak menggagalkan indeksasi. Penanda diteruskan ke pesan
+WhatsApp sebagai satu baris tambahan; format laporan lama tetap utuh.
+
+### 8.4 Audit distribusi chunk
+
+```bash
+python3 scripts/ops/audit_knowledge_index.py \
+  --json-out storage/reports/knowledge-index-audit-$(date +%Y%m%d).json
+```
+
+Skrip membuka DB dengan `mode=ro` + `PRAGMA query_only=1` (tidak dapat menulis), lalu
+melaporkan distribusi chunk per direktori/ekstensi, berkas dengan chunk terbanyak, serta
+duplikasi fingerprint `(project, file_path, chunk_index)` dan chunk identik. Contoh hasil:
+audit 8 Des 2026 menemukan `puu:sipdades:app` memuat **7.945 chunk (79,9%)** dari artefak
+build `.next/` — artefak build **tidak** ada di daftar pengecualian `discover_files`
+(lihat TASK-353).
+
+
 Catatan throughput: model `nomic-embed-text` ±3,4 chunk/detik (±0,3 s/chunk). Permintaan
 embedding dipecah otomatis menjadi sub-batch (`OLLAMA_EMBED_BATCH_SIZE`, default 16) agar
 satu berkas besar tidak memicu timeout 30 detik.
