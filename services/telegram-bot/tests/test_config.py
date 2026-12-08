@@ -9,19 +9,23 @@ from pathlib import Path
 
 from ..config import TelegramConfig, AIConfig, TelegramMode, AIProvider
 
+# Token dummy untuk tes — bukan kredensial. Bentuk `id:secret` dipertahankan karena
+# TelegramConfig mewajibkan karakter ':' (TASK-340: hapus literal mirip kredensial).
+DUMMY_BOT_TOKEN = "dummy:test-token"  # pragma: allowlist secret
+
 
 class TestTelegramConfig:
     """Test cases untuk TelegramConfig."""
     
     def test_config_from_env_success(self, monkeypatch):
         """Test loading config dari environment variables."""
-        monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11")
+        monkeypatch.setenv("TELEGRAM_BOT_TOKEN", DUMMY_BOT_TOKEN)
         monkeypatch.setenv("TELEGRAM_MODE", "polling")
         monkeypatch.setenv("GROQ_API_KEY", "test-groq-key")
         
         config = TelegramConfig.from_env()
         
-        assert config.bot_token == "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+        assert config.bot_token == DUMMY_BOT_TOKEN
         assert config.mode == TelegramMode.POLLING
         assert config.ai.groq_api_key == "test-groq-key"
     
@@ -50,7 +54,7 @@ class TestTelegramConfig:
         from ..config.settings import SecurityConfig
         
         config = TelegramConfig(
-            bot_token=os.getenv("BOT_TOKEN", "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11" if not os.getenv("CI") else "DUMMY"),
+            bot_token=os.getenv("BOT_TOKEN", DUMMY_BOT_TOKEN if not os.getenv("CI") else "DUMMY"),
             security=SecurityConfig(allowed_users=[])
         )
         
@@ -61,7 +65,7 @@ class TestTelegramConfig:
         from ..config.settings import SecurityConfig
         
         config = TelegramConfig(
-            bot_token=os.getenv("BOT_TOKEN", "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11" if not os.getenv("CI") else "DUMMY"),
+            bot_token=os.getenv("BOT_TOKEN", DUMMY_BOT_TOKEN if not os.getenv("CI") else "DUMMY"),
             security=SecurityConfig(allowed_users=[123456, 789012])
         )
         

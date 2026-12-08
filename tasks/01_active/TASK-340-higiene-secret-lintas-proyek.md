@@ -1,7 +1,7 @@
 # TASK-340: Higiene Secret Lintas-Proyek (Baseline Pemindai Kredensial)
 
 **Dibuat:** 2026-11-29
-**Status:** OPEN — baseline ditetapkan; remediasi per temuan belum dikerjakan
+**Status:** IN PROGRESS — **baseline 9 → 4** (2026-12-08: 3 skrip MEDIUM + 2 tes LOW dibersihkan); sisa 1 CRITICAL + 3 HIGH **menunggu rotasi kredensial oleh pemilik**
 **Priority:** HIGH
 **Assignee:** manusia (rotasi kredensial) + agent (pembersihan source)
 **Terkait:** TASK-302, `.clinerules` §2.6, `config/secret-scan-baseline.json`,
@@ -78,3 +78,5 @@ rencanakan terpisah bersama pemilik repo.
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-11-29 | OPEN | Cline | Task dibuat dari hasil pemindaian Fase 1 modul SIKERJA; baseline 9 entri ditetapkan |
+| 2026-12-08 | IN PROGRESS — baseline 9 → 4 | Cline | **Irisan tanpa rotasi selesai** (5 entri placeholder/dummy, bukan kredensial nyata): (1–3) `scripts/enrich_dim_citations.py`, `scripts/ingest_dim_to_postgres.py`, `scripts/sync_exact_gdrive_links_from_master_index.py` — fallback default literal (`postgres`) dihapus, kini **fail-closed** (`SystemExit` dengan pesan memuat `config/env/.env.core`); (4–5) `services/telegram-bot/tests/conftest.py` + `test_config.py` — token uji mirip-kredensial diganti konstanta `DUMMY_BOT_TOKEN = "dummy:test-token"` (bentuk `id:secret` dipertahankan karena `TelegramConfig` mewajibkan `':'`). Bukti: `scan_secrets` → **4 utang lama (baseline), 0 temuan baru**, `3109` berkas; `py_compile` OK; ruff 0 pelanggaran baru (baseline 9 = sekarang 9). Catatan kebijakan: entri placeholder/dummy boleh dihapus **tanpa rotasi** — pengecualian ini ditulis di `config/secret-scan-baseline.json`. |
+| 2026-12-08 | RENCANA BESOK (butuh rotasi) | Cline | Sisa 4 entri, **semua butuh rotasi lebih dulu** agar tidak sekadar memindahkan rahasia yang sudah bocor: **T1 CRITICAL** `TUNNEL_TOKEN` (`workspace/korespondensi-server/start_puu_tunnel.sh:14`) → rotasi JWT di dashboard Cloudflare, simpan di `config/env/.env.cloud`, skrip membaca env (fail-closed); **T2 HIGH** `PG_PASSWORD` (`workspace/korespondensi-server/src/database.py:15`) → rotasi password Postgres lalu wajib env tanpa default; **T3 HIGH** `WEBHOOK_SECRET` (`src/routers/webhook.py:17`) → rotasi secret verifikasi webhook + wajib env; **T4 HIGH** `WEBHOOK_SECRET` literal (`scripts/export_and_send_satria.py`) → pakai env yang sama. **Urutan aman**: rotasi → tulis ke `config/env/` → ubah kode fail-closed → restart layanan korespondensi (`:8082`) + smoke `/api/health` → hapus entri baseline → `make gate`. Belum dijalankan karena layanan sedang berjalan dan rotasi ditunda pemilik. |
