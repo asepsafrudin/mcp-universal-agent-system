@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04T18:47:27+07:00",
+  "last_updated": "2026-12-08T11:50:03+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -483,12 +483,6 @@
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
       "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
-    },
-    {
-      "id": "TASK-349",
-      "title": "TASK-349: Penyediaan Data, Artefak, dan Biner Sistem untuk `full-suite` di Runner",
-      "file": "tasks/04_backlog/TASK-349-penyediaan-data-dan-biner-untuk-full-suite.md",
-      "progress": "Fase B, A, C SELESAI (memory mkdir + storage prep, skipif berbasis berkas, config path relatif). Sisa D, E, F"
     }
   ],
   "completed_tasks": [
@@ -1757,6 +1751,12 @@
       "title": "TASK-345: Audit Kapabilitas Ekosistem Koding MCP & Rencana Fase Implementasi",
       "file": "tasks/02_completed/TASK-345-audit-kapabilitas-ekosistem-koding.md",
       "progress": "Fase 0-5 + susulan isolasi WORKSPACE_ROOT SELESAI (suite 787 passed, 1 skipped); sisa utang dialihkan ke TASK-346 & TASK-148"
+    },
+    {
+      "id": "TASK-349",
+      "title": "TASK-349: Penyediaan Data, Artefak, dan Biner Sistem untuk `full-suite` di Runner",
+      "file": "tasks/02_completed/TASK-349-penyediaan-data-dan-biner-untuk-full-suite.md",
+      "progress": "Fase B, A, C SELESAI (memory mkdir + storage prep, skipif berbasis berkas, config path relatif). Sisa D, E, F"
     }
   ],
   "archived_tasks": [
