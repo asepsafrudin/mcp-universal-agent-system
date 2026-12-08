@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-08T11:50:03+07:00",
+  "last_updated": "2026-12-08T12:00:23+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -234,6 +234,12 @@
       "id": "TASK-344",
       "title": "TASK-344: Fase 1 Knowledge Index — Kontrak Namespace Korpus",
       "file": "tasks/01_active/TASK-344-namespace-korpus-knowledge-fase-1.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-350",
+      "title": "TASK-350: Gate Wajib CI & Proteksi Branch `main`",
+      "file": "tasks/01_active/TASK-350-gate-wajib-ci-dan-proteksi-branch-main.md",
       "progress": ""
     }
   ],

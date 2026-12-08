@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint
+.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -39,6 +39,8 @@ help:
 	@echo "  make lint           - Run ruff on new code (shared/, servers/)"
 	@echo "  make format         - Format code with black"
 	@echo "  make gate           - Lint + tests in one command (local quality gate)"
+	@echo "  make pr-gate        - Verifikasi check wajib CI pada PR sebelum merge (PR=n, fail-closed)"
+
 	@echo "  make typecheck      - mypy pada modul inti modular (TYPECHECK_FILES)"
 	@echo "  make coverage       - Cakupan uji modul keamanan inti, gagal di bawah COVERAGE_MIN"
 	@echo "  make test-legacy    - Jalankan tes terkarantina (non-blokir, lihat tests/legacy_quarantine.json)"
@@ -156,6 +158,14 @@ reference-check:
 gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rules-check copilot-skills-check dual-audit-check test-uu23-parity test-pgvector-retrieval test-bagian-i docs-drift-check requirements-check ci-lint storage-audit sikerja-check
 	@if [ -n "$(NASKAH)" ]; then $(PYTHON) scripts/ops/lint_naskah_docx.py --strict "$(NASKAH)"; fi
 	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja-check passed."
+
+# TASK-350: gerbang check wajib SEBELUM merge. Pengganti `required_status_checks`
+# sisi-server selama repo privat pada paket GitHub Free (lihat
+# config/ci-required-checks.json). Fail-closed: exit 1 = gagal, exit 2 = belum siap.
+pr-gate:
+	@echo "Memeriksa check wajib CI pada PR $(PR)..."
+	$(PYTHON) scripts/ops/pr_gate.py --pr $(PR)
+
 
 # Verify AGENTS.md length, links, and skill frontmatter alignment
 agents-rules-check:

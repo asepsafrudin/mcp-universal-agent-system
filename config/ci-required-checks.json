@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "repository": "asepsafrudin/mcp-universal-agent-system",
+  "default_branch": "main",
+  "purpose": "Daftar check yang WAJIB hijau sebelum merge ke main. Dipakai scripts/ops/pr_gate.py (make pr-gate PR=n) selama required_status_checks sisi-server belum dapat diaktifkan.",
+  "server_side_enforcement": {
+    "mechanism": "branch_protection.required_status_checks",
+    "status": "blocked",
+    "verified_at": "2026-12-08",
+    "blocked_reason": "Repositori privat pada paket GitHub Free: branch protection dan repository ruleset tidak tersedia (HTTP 403 'Upgrade to GitHub Pro or make this repository public to enable this feature'). Token yang dipakai sudah admin=true, jadi ini batas paket, bukan izin.",
+    "evidence": [
+      "GET /repos/asepsafrudin/mcp-universal-agent-system/branches/main/protection -> HTTP 403",
+      "GET /repos/asepsafrudin/mcp-universal-agent-system/rulesets -> HTTP 403"
+    ],
+    "unblock_options": [
+      "Naikkan paket ke GitHub Pro/Team lalu jalankan: gh api -X PUT repos/{owner}/{repo}/branches/main/protection (lihat docs/00-meta/15-gate-wajib-ci-dan-proteksi-branch.md)",
+      "Publikasikan repositori (Branch protection tersedia gratis untuk repo publik) - hanya bila isi repo memang boleh terbuka"
+    ]
+  },
+  "required_checks": [
+    {
+      "name": "lint + tests (py3.12)",
+      "workflow": "ci.yml",
+      "job": "lint-and-test",
+      "reason": "Gate harian: `make lint` + `make test-ci` (sanitasi secrets, ruff, suite CI)."
+    },
+    {
+      "name": "actionlint (image resmi)",
+      "workflow": "ci.yml",
+      "job": "actionlint",
+      "reason": "Semantik workflow GitHub Actions divalidasi implementasi acuan komunitas."
+    },
+    {
+      "name": "validasi workflow (validator lokal)",
+      "workflow": "ci.yml",
+      "job": "workflow-validate",
+      "reason": "Validator lokal `scripts/validate_workflows.py` menjaga drift workflow."
+    }
+  ],
+  "advisory_checks": [
+    {
+      "name": "full suite (manual)",
+      "workflow": "ci.yml",
+      "job": "full-suite",
+      "reason": "Hanya berjalan pada workflow_dispatch (status 'skipping' di PR); dibuktikan manual lewat TASK-349."
+    }
+  ]
+}
