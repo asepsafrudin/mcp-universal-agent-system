@@ -27,9 +27,10 @@ from access.store import AccessStore  # noqa: E402
 try:
     from integrations.whatsapp.whitelist_guard import normalize_phone_number  # noqa: E402
 except ImportError:
-    import sys
-    from pathlib import Path
-    p = str(Path("/home/aseps/MCP/workspace/evaluasi-uu23-2014"))
+    # `integrations` tidak ada di checkout repo; `serve` pada workspace
+    # evaluasi-uu23-2014 adalah sumber kanonik. Path diturunkan dari MCP_ROOT
+    # agar sah di runner CI, bukan literal host (TASK-349).
+    p = str(MCP_ROOT / "workspace" / "evaluasi-uu23-2014")
     if p not in sys.path:
         sys.path.insert(0, p)
     from serve.whitelist_guard import normalize_phone_number  # noqa: E402

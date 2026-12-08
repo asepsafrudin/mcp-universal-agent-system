@@ -22,7 +22,7 @@ from fastapi.testclient import TestClient
 # Bootstrap paths & environment
 WORKSPACE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WORKSPACE_DIR / "src"))
-from _bootstrap_path import ensure_paths
+from _bootstrap_path import MCP_ROOT, ensure_paths
 
 ensure_paths()
 
@@ -103,7 +103,7 @@ def test_regression_p11_timeout_exit_code_124(client: TestClient):
     """P1-1: Eksekusi yang mengalami timeout harus menghasilkan exit_code 124 dan success=False."""
     payload = {
         "command": "sleep 5",
-        "cwd": "/home/aseps/MCP",
+        "cwd": str(MCP_ROOT),
         "timeout_seconds": 1,
         "user_id": "191022999048285@lid",
     }
@@ -133,7 +133,7 @@ def test_regression_p18_cwd_sandbox_guard(client: TestClient):
     # 2. Direktori sah dalam workspace
     payload_valid = {
         "command": "pwd",
-        "cwd": "/home/aseps/MCP",
+        "cwd": str(MCP_ROOT),
         "user_id": "191022999048285@lid",
     }
     resp_valid = client.post("/api/v1/sandbox/exec", json=payload_valid, headers=AUTH_HEADERS)

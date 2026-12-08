@@ -70,7 +70,8 @@ def test_safety_validation():
 def test_python_script_execution():
     print("🧪 [Test 3] Pengujian Eksekusi Skrip Python Tier 1 (SandboxRunner & Path Allowlist)...")
     # 1. Uji skrip yang berada dalam allowlist (scratch/) dibuat secara dinamis (Audit Fase 3)
-    scratch_dir = Path("/home/aseps/MCP/scratch")
+    # Direktori scratch diturunkan dari root repo (portabel), bukan literal host.
+    scratch_dir = WORKSPACE_DIR.parents[1] / "scratch"
     scratch_dir.mkdir(parents=True, exist_ok=True)
     temp_script = scratch_dir / "_test_tier1_dummy.py"
     temp_script.write_text("print('TIER1_SANDBOX_OK')\n", encoding="utf-8")

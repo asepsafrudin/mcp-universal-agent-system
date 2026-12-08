@@ -18,7 +18,7 @@ import pytest
 # Bootstrap paths & environment
 WORKSPACE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WORKSPACE_DIR / "src"))
-from _bootstrap_path import ensure_paths
+from _bootstrap_path import MCP_ROOT, ensure_paths
 
 ensure_paths()
 
@@ -52,7 +52,7 @@ def test_sandbox_exec():
         # Perintah aman
         payload_safe = {
             "command": "python3 --version",
-            "cwd": "/home/aseps/MCP",
+            "cwd": str(MCP_ROOT),
             "timeout_seconds": 10,
             "user_id": "191022999048285@lid",
         }

@@ -13,6 +13,7 @@ from datetime import datetime, UTC
 from pathlib import Path
 from typing import Any
 
+from _bootstrap_path import MCP_ROOT
 from handlers.ocr_handler import satria_ocr
 from handlers.rag_handler import SatriaRAGHandler
 from intent_router import IntentRouter
@@ -23,7 +24,7 @@ logger = logging.getLogger("satria_shadow")
 SHADOW_LOG_PATH = Path(
     os.getenv(
         "SATRIA_SHADOW_LOG",
-        "/home/aseps/MCP/storage/admin_data/satria_shadow/shadow_events.jsonl",
+        str(MCP_ROOT / "storage" / "admin_data" / "satria_shadow" / "shadow_events.jsonl"),
     )
 )
 PREVIEW_CHARS = 120  # batasi isi pesan yang tercatat (minimasi data pribadi)

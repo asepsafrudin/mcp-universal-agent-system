@@ -112,10 +112,13 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       # TASK-349 Fase B: direktori data yang dipakai server (kosong) agar
       # memory/knowledge bisa start dan tes kontrak tidak gagal karena absen.
+      # Fase G: `satria_data` ditambahkan — tes OCR Satria meng-assert
+      # keberadaan `storage/satria_data/inbox` sebelum menyimpan media.
       - name: Siapkan direktori storage
         run: |
           mkdir -p storage/admin_data storage/naskah_dinas_output \
-                   storage/ula_discovery/attachments storage/reports
+                   storage/ula_discovery/attachments storage/reports \
+                   storage/satria_data/inbox storage/satria_data/outbox
       # TASK-349 Fase F: parameter `memory` pada tes kontrak dilewati bila DB
       # MemForge (artefak data biner) tidak ada — lihat test_contract_*_matrix.py.
       - name: make test (full)

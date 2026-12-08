@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
-from _bootstrap_path import ensure_paths
+from _bootstrap_path import MCP_ROOT, ensure_paths
 
 ensure_paths()
 
@@ -23,9 +23,12 @@ class RealWhitelist:
             import integrations.whatsapp.whitelist_guard as wg
             return wg
         except ImportError:
+            # `integrations` tidak ada di checkout repo; `serve` pada workspace
+            # evaluasi-uu23-2014 adalah sumber kanonik. Path diturunkan dari
+            # MCP_ROOT agar sah di runner CI, bukan literal host (TASK-349).
             import sys
-            from pathlib import Path
-            p = str(Path("/home/aseps/MCP/workspace/evaluasi-uu23-2014"))
+
+            p = str(MCP_ROOT / "workspace" / "evaluasi-uu23-2014")
             if p not in sys.path:
                 sys.path.insert(0, p)
             import serve.whitelist_guard as wg

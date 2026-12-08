@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from _bootstrap_path import MCP_ROOT
 from sandbox_executor import SatriaSandboxExecutor
 from routers.common import (
     HITL_TICKET_TTL_SEC,
@@ -28,7 +29,7 @@ router = APIRouter(prefix="/api/v1/sandbox", tags=["sandbox"])
 
 class SandboxExecPayload(BaseModel):
     command: str = Field(..., min_length=1, max_length=2000)
-    cwd: str | None = "/home/aseps/MCP"
+    cwd: str | None = str(MCP_ROOT)
     timeout_seconds: int | None = 30
     # S1-7: identitas wajib eksplisit (tanpa default superadmin).
     user_id: str | None = None

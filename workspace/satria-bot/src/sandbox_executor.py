@@ -29,7 +29,12 @@ from _bootstrap_path import ensure_paths
 
 ensure_paths()
 
-WORKSPACE_ROOT = Path("/home/aseps/MCP").resolve()
+# Root repo diturunkan dari lokasi modul, bukan literal host: gerbang jail
+# sandbox harus sah di runner CI maupun pada klon di path lain (TASK-349).
+# Sifat fail-closed dipertahankan — setiap path di luar root repo tetap ditolak
+# oleh pemeriksaan `is_relative_to(WORKSPACE_ROOT)` di bawah.
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
+
 
 class EnforcementError(Exception):
     """Kesalahan penegakan kebijakan keamanan sandbox."""
@@ -171,7 +176,10 @@ class SatriaSandboxExecutor:
                     "success": False,
                     "exit_code": -1,
                     "stdout": "",
-                    "stderr": f"Pelanggaran Kebijakan: Skrip '{script_path}' di luar direktori kerja yang diizinkan (allowlist).",
+                    "stderr": (
+                        f"Pelanggaran Kebijakan: Skrip '{script_path}' di luar "
+                        "direktori kerja yang diizinkan (allowlist)."
+                    ),
                     "duration_ms": 0.0,
                     "error_summary": "EnforcementError",
                 }

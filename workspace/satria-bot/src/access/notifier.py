@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from _bootstrap_path import ensure_paths
+from _bootstrap_path import MCP_ROOT, ensure_paths
 
 ensure_paths()
 
@@ -18,9 +18,10 @@ class WhatsAppNotifier:
         try:
             from integrations.whatsapp.whitelist_guard import normalize_phone_number
         except ImportError:
+            # Idem whitelist: path diturunkan dari modul, bukan literal host.
             import sys
-            from pathlib import Path
-            p = str(Path("/home/aseps/MCP/workspace/evaluasi-uu23-2014"))
+
+            p = str(MCP_ROOT / "workspace" / "evaluasi-uu23-2014")
             if p not in sys.path:
                 sys.path.insert(0, p)
             from serve.whitelist_guard import normalize_phone_number

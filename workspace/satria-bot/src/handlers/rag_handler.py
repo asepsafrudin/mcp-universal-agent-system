@@ -11,7 +11,7 @@ import time
 from typing import Any
 
 # Bootstrap path terpusat (audit P0-2) — lihat src/_bootstrap_path.py.
-from _bootstrap_path import ensure_env, ensure_paths
+from _bootstrap_path import MCP_ROOT, ensure_env, ensure_paths
 
 ensure_paths()
 
@@ -100,8 +100,8 @@ class SatriaRAGHandler:
             # Fallback Native: Database Regulasi Vane & Knowledge Base PostgreSQL (:5432)
             import asyncio
             import sys
-            from pathlib import Path
-            core_path = str(Path("/home/aseps/MCP/core"))
+
+            core_path = str(MCP_ROOT / "core")
             if core_path not in sys.path:
                 sys.path.insert(0, core_path)
             from shared.legal.research.vane_connector import search_local_legal_database
