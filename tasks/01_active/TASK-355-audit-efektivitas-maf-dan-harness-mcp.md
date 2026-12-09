@@ -1,0 +1,190 @@
+# TASK-355: Audit Efektivitas Microsoft Agent Framework (MAF) & Agent Harness pada Arsitektur MCP
+
+**Dibuat:** 2026-12-09
+**Status:** ACTIVE
+**Priority:** HIGH
+**Assignee:** Cline IDE Agent
+**Terkait:** TASK-132 (MAF migration OpenHands replacement), TASK-133 (dual-track legal MAF), TASK-134 (autonomous coder MAF), TASK-314 (pensiun mcp-unified), `docs/09-proposals/17-migrasi-langgraph-ke-maf-dan-agent-harness.md`, `config/modular-servers.json`, `config/port-registry.json`
+
+---
+
+## 1. Latar & Pertanyaan Audit
+
+Pertanyaan pemilik workspace: **"Apakah arsitektur harness dan Microsoft Agentic Framework sudah berjalan efektif di arsitektur MCP?"**
+
+Audit ini **read-only** pada fase investigasi (9 Des 2026) dan menghasilkan dua kesimpulan
+yang harus ditindaklanjuti secara bertahap:
+
+1. **Lapisan engine + harness: EFEKTIF.** MAF v1.19.0 benar-benar menjadi runtime orkestrasi
+   produksi (`services/ai-orchestrator`, port 8001) dengan 5 pilar harness terpasang dan
+   jejak eksekusi nyata.
+2. **Lapisan fabric MCP (HTTP/SSE): BELUM EFEKTIF MENYELURUH.** Hanya `mcp-core-server`
+   (8002) sehat; inisialisasi MCP saat startup mati karena menunjuk monolit yang sudah
+   dipensiunkan; transport MCP native MAF tidak dipakai jalur percakapan; tes MAF tidak
+   masuk gate.
+
+Estimasi efektivitas agregat saat audit: **~70%**.
+
+## 2. Metodologi (bukti, bukan klaim dokumen)
+
+Semua temuan di bawah diverifikasi dengan perintah read-only pada 2026-12-09
+(`git status -sb`, `ss -ltnp`, `curl /health`, `scripts/ops/mcp_servers.py status`,
+impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa proposal.
+
+## 3. Bukti bahwa MAF + Harness Sudah Berjalan
+
+| # | Temuan | Bukti faktual |
+|:-:|---|---|
+| B1 | MAF resmi terpasang & dipin | `agent_framework.__version__ == 1.19.0`; `requirements-ci.txt:48-52` (`agent-framework-core==1.19.0`, ollama/gemini/openai/anthropic) |
+| B2 | Runtime orkestrasi = MAF, hidup | `GET :8001/health` → `{"status":"ok","runtime":"maf","checks":{"maf_runtime":true,...}}`; proses `uvicorn main:app --port 8001` aktif |
+| B3 | LangGraph/LangChain dicabut dari jalur produksi | `services/ai-orchestrator/graph.py` = facade → `submodules/{satria,hasanah}/maf_workflow.py`; `grep '^\s*(from|import) (langgraph\|langchain)'` di `services/ core/ shared/ servers/` hanya menyentuh `test_*.py` ad-hoc |
+| B4 | Commit cutover tercatat | `9b49d47e refactor(ai-orchestrator): migrasi penuh langgraph ke maf v1.19 dan 5 pilar agent harness` |
+| B5 | 5 pilar harness terpasang di setiap agent | `shared/maf_harness.py` (486 LOC): adapter+compaction token-budget, `PromptInjectionScrubberMiddleware`, `MAFTokenTrackerMiddleware`, `ToolExecutionTrackerMiddleware`, `MemForgeContextAdapter`; di-wire di `shared/tool_adapter.py:263-270` (`af.Agent(..., middleware=[scrubber_mw, token_mw, tracker_mw, *safety_mws])`) |
+| B6 | Guardrail destruktif aktif | `core/agent-framework/telemetry.py:51-69` → `ToolApprovalMiddleware` (blokir SQL destruktif & tulis ke `core/`, `scripts/`) dipakai `create_orchestrator_safety_middleware()` |
+| B7 | Tool modular benar-benar dimuat | `get_dynamic_mcp_tools('superadmin')` → `[MCP Bridge] Loaded 18 modular tools` (`vane_*`, `legal_verify_*`, `ula_*`, dst.) |
+| B8 | Loop tool dibatasi | `max_iterations=6` (`submodules/satria/maf_workflow.py:384`, `hasanah/maf_workflow.py:339`) |
+| B9 | Ada lalu lintas produksi nyata | `storage/token_usage.sqlite3` → 16 baris, terakhir `2026-12-07T11:05:56Z`, model `openai/gpt-oss-120b`, `deepseek-chat` |
+| B10 | Harness domain berjalan & gate PASS | `storage/reports/harness-20261202-212629.json` → 4 tahap `selesai`, `"gagal": false` (konsolidasi 144 KK → 44 KK kanonik, 148 anggota) |
+
+## 4. Temuan Kesenjangan (Gap) — Terverifikasi
+
+### P0 — Wajib sebelum klaim "MCP efektif"
+
+| ID | Temuan | Bukti | Dampak |
+|:--:|---|---|---|
+| P0-1 | Startup bridge MCP menunjuk monolit yang sudah dihapus | `services/ai-orchestrator/main.py:70-75` menyisipkan `/home/aseps/MCP/core/mcp-unified` lalu `from core.bootstrap import initialize_all_components`; direktori **tidak ada**; `config/port-registry.json:86` menyatakan monolit *"RETIRED 2026-11-25"* | `MCP_INIT_OK` permanen `False`; `/health` selalu memuat `legacy_mcp_init_error`; tidak ada prewarm tool saat boot |
+| P0-2 | Fleet MCP HTTP hampir seluruhnya mati | `python3 scripts/ops/mcp_servers.py status` → **1/11 healthy** (hanya `core:8002`). `memory:8004`, `knowledge:8005`, `skills:8006`, `bridge:8008`, `document:8007`, `office:8017`, `legal:8019`, `ula:8018`, `decision:8009`, `orchestrator:8010` = `down` | Konsumen HTTP (mis. `services/satria-mcp` → `MAF_ORCHESTRATOR_URL=http://127.0.0.1:8010`) tidak punya tujuan hidup |
+
+### P1 — Efektivitas & keamanan operasional
+
+| ID | Temuan | Bukti | Dampak |
+|:--:|---|---|---|
+| P1-1 | Orkestrator melewati transport MCP | `services/ai-orchestrator/mcp_bridge.py:24-36` mengimpor modul tool `servers/legal/tools/*`, `servers/ula/tools/*` ke `tool_registry` dalam proses yang sama; `MCPStdioTool`/`MCPStreamableHTTPTool` hanya dipakai `core/agent-framework/mcp_registry.py` untuk profil `gdrive-index`/`MAFCodeAgent` | Isolasi proses & guard path per-server hilang; agen + tool berbagi interpreter |
+| P1-2 | Guard biaya belum lengkap | `shared/llm_provider.py:108-115` hanya `{"enabled": True, "max_iterations": 6}`; `max_function_calls` & `max_duration_seconds` tidak diset — menurut `agent_framework/_tools.py:1750-1770` keduanya knob utama pencegah runaway tool | Satu batch paralel besar tetap dieksekusi sebelum loop berhenti |
+| P1-3 | Harness resmi MAF tidak dipakai | `agent_framework._harness.create_harness_agent` (`_harness/_agent.py:310`, `loop_max_iterations`), `_todo.py`, `_file_memory.py`, `_background_agents.py` tidak direferensikan repo | Harness bersifat bespoke; kapabilitas loop/todo/memory resmi tidak dimanfaatkan |
+| P1-4 | Tes MAF di luar gate | `Makefile:108-118` (`make test`) hanya `shared/tests servers/ tests/ services/satria-mcp/tests`; `services/ai-orchestrator/tests` (17 berkas, termasuk `test_maf_harness.py` 193 LOC, `test_maf_migration.py` 225 LOC) tidak pernah jalan; `.github/workflows/ci.yml` sama | Regresi harness/migrasi tidak tertangkap otomatis |
+| P1-5 | Lint/typecheck tidak mencakup orkestrator | `Makefile` `LINT_SRCS`/`TYPECHECK_FILES` = `shared servers scripts core/agent_framework/mcp_registry.py` | Kode orkestrator (jalur produksi) tanpa lint statis |
+
+### P2 — Higiene & observabilitas
+
+| ID | Temuan | Bukti | Dampak |
+|:--:|---|---|---|
+| P2-1 | Sisa referensi path mati `core/mcp-unified` | `shared/maf_harness.py:95`, `shared/text_utils.py:10`, `token_callback.py:12`, `main.py:70` | Kebisingan `sys.path`, risiko salah-resolusi modul |
+| P2-2 | Observabilitas tipis | 16 baris `token_usage` total (terakhir 2026-12-07); logger `maf.harness` tidak diarahkan ke `logs/`; `grep -i maf logs/*.log` = kosong | Klaim observabilitas belum punya jejak harian |
+| P2-3 | Sisa LangChain di skrip ad-hoc | `test_all_models.py`, `test_models.py`, `test_qwen.py`, `test_tool_model.py`, `test_failed_models.py` | Mematahkan klaim "bebas LangChain" bila dijalankan |
+
+## 5. Indikator Efektivitas (baseline → target)
+
+| Indikator | Baseline (9 Des 2026) | Target DoD |
+|---|---|---|
+| Runtime engine = MAF | ✅ 1/1 orkestrator | tetap |
+| Middleware harness per agent | ✅ 4 middleware + compaction + MemForge | tetap |
+| Jejak eksekusi 7 hari | ⚠️ 16 baris, idle 2 hari | ≥ 1 baris/hari/agent |
+| MCP server HTTP sehat | ❌ 1/11 | ≥ 8/11 (semua `ops_mode=runner` yang relevan) |
+| Startup MCP init | ❌ gagal permanen | ✅ `mcp_bridge_tools: N>0` di `/health`, tanpa error legacy |
+| Tes MAF di gate | ❌ 0 target | ✅ masuk `make test` + CI |
+| Guard biaya | ⚠️ hanya `max_iterations` | + `max_function_calls`, `max_duration_seconds` |
+
+## 6. Rencana Eksekusi Bertahap (Fase A–F)
+
+> Aturan: satu fase = satu commit atomik `tipe(area): ringkasan`, gate hijau sebelum lanjut
+> (`AGENTS.md` norma kerja bertahap). Tidak ada fase yang boleh mengubah kontrak HTTP
+> `services/ai-orchestrator/main.py` (payload `ChatRequest`, endpoint `/api/v1/*`).
+
+### Fase A — Bersihkan startup & kejujuran `/health` (P0-1) — *prioritas #1*
+- Buang penyisipan `core/mcp-unified` & `from core.bootstrap` di `main.py:68-81`.
+- Ganti dengan inisialisasi eksplisit `mcp_bridge._ensure_modular_tools_discovered()` (fail-soft).
+- `/health` melaporkan `mcp_bridge_tools: <n>`; semantik `legacy_mcp_init` diubah agar tidak
+  menyembunyikan kegagalan nyata.
+- **DoD:** restart uvicorn → `/health` tanpa error legacy; `mcp_bridge_tools > 0`;
+  `python3 -m pytest services/ai-orchestrator/tests/test_api_endpoints.py -q` hijau.
+
+### Fase B — Hidupkan fleet MCP yang relevan (P0-2)
+- `python3 scripts/ops/mcp_servers.py start` untuk `memory, knowledge, skills, document, bridge, office, legal, ula, decision, orchestrator`
+  sesuai `config/modular-servers.json` (tanpa port baru).
+- Selaraskan `config/port-registry.json` bila ada entri usang (`mcp-unified-sse` sudah RETIRED).
+- **DoD:** `mcp_servers.py status` ≥ 8/11 healthy; `bash scripts/ops/mcp_health_check.sh` exit 0;
+  `make check-ports` lulus.
+
+### Fase C — Migrasi transport ke MCP native (P1-1)
+- Tambah flag `ORCHESTRATOR_MCP_TRANSPORT=inprocess|mcp` (default `inprocess`).
+- Migrasi bertahap per domain: `knowledge` → `legal`/`ula` → sisanya, memakai
+  `DynamicMCPRegistry` + `MCPStdioTool` (atau `MCPStreamableHTTPTool` bila server HTTP aktif),
+  dengan fallback in-process.
+- **DoD:** minimal 2 domain berjalan via transport MCP; `test_memory_isolation.py`,
+  `test_submodule_isolation.py`, `servers/tests/test_agent_framework_registry.py` hijau;
+  RBAC prefix tetap menolak tool di luar segmen.
+
+### Fase D — Lengkapi guard biaya harness (P1-2)
+- `shared/llm_provider.py`: tambah `"max_function_calls": 12`, `"max_duration_seconds": 25`
+  (selaras `ORCHESTRATOR_TIMEOUT_SEC=38`); nilai dapat dioverride env.
+- **DoD:** tes unit memastikan ketiga knob terkirim; smoke chat tidak melebihi batas.
+
+### Fase E — Masukkan tes MAF ke gate (P1-4, P1-5) — *prioritas #2*
+- `Makefile`: tambah `services/ai-orchestrator/tests` ke `test` & `test-ci`, dengan marker
+  `-m "not live"` untuk tes yang butuh LLM/DB.
+- Tambah `core/agent-framework` tes mock (tanpa `run_all_tests.py` live) ke `CI_TEST_PATHS`.
+- Tambah `services/ai-orchestrator/shared` ke `LINT_SRCS` (bertahap, agar tidak membanjiri
+  temuan lama).
+- **DoD:** `make gate` exit 0; `make pr-gate PR=n` lulus; lint mencakup `services/ai-orchestrator/shared`.
+
+### Fase F — Observabilitas & higiene (P2-1, P2-2, P2-3)
+- Route logger `maf.harness` + `maf.*` ke berkas log (`logs/mcp-orchestrator-server.log`).
+- Laporan harian token per model dari `storage/token_usage.sqlite3` (keluaran ke `storage/reports/`).
+- Hapus sisa `core/mcp-unified` di `maf_harness.py:95`, `text_utils.py:10`, `token_callback.py:12`.
+- Pindahkan skrip `test_*` ber-LangChain ke `scratch/` atau tandai legacy.
+- **DoD:** `grep -i maf logs/*.log` menghasilkan entri; laporan harian tergenerate;
+  `grep -rn 'core/mcp-unified' services/ai-orchestrator` = kosong.
+
+## Acceptance Criteria
+
+- [ ] Fase A selesai: `/health` tidak lagi memuat `legacy_mcp_init_error`; `mcp_bridge_tools > 0`.
+- [ ] Fase B selesai: `mcp_servers.py status` ≥ 8/11 healthy (bukti output ditempel di log task).
+- [ ] Fase C selesai: minimal 2 domain tool berjalan via transport MCP native dengan fallback in-process.
+- [ ] Fase D selesai: `max_iterations`, `max_function_calls`, `max_duration_seconds` terkirim ke chat client.
+- [ ] Fase E selesai: `services/ai-orchestrator/tests` + tes MAF mock masuk `make test` dan CI.
+- [ ] Fase F selesai: log `maf.*` terisi, laporan token harian ada, referensi `core/mcp-unified` bersih.
+- [ ] Setiap fase: `make gate` exit 0 dan commit atomik berbahasa Indonesia.
+- [ ] Tidak ada perubahan kontrak endpoint/payload `/api/v1/*` dan tidak ada `sudo`.
+
+## Subtasks
+
+- [ ] 355-A: Bersihkan startup legacy (`main.py`) + `/health` jujur (`mcp_bridge_tools`).
+- [ ] 355-B: Hidupkan fleet MCP runner & selaraskan port-registry; buktikan status ≥ 8/11.
+- [ ] 355-C: Feature flag `ORCHESTRATOR_MCP_TRANSPORT` + migrasi 2 domain ke MCPStdioTool/HTTP.
+- [ ] 355-D: Lengkapi guard biaya MAF (`max_function_calls`, `max_duration_seconds`).
+- [ ] 355-E: Masukkan tes MAF orkestrator & core/agent-framework ke gate + CI + lint scope.
+- [ ] 355-F: Observabilitas (`maf.*` logger, laporan token) + higiene path/skrip legacy.
+
+## Dependensi
+
+- Depends on: TASK-314 (pensiun `mcp-unified` — selesai), TASK-350 (gate CI — selesai)
+- Blocks: klaim resmi "arsitektur MAF + harness efektif penuh di atas MCP"; aktivasi
+  `satria-mcp` → `MAF_ORCHESTRATOR_URL=:8010`
+
+## Risiko & Mitigasi
+
+| Risiko | Mitigasi |
+|---|---|
+| Fase C memutus jalur chat produksi WhatsApp/Telegram (:8001/:3001) | Feature flag default `inprocess`; rollback = ubah env, bukan revert kode; uji isolasi RBAC wajib hijau |
+| Fase B membuka port yang bertabrakan dengan layanan lain | Konsultasi `config/port-registry.json`; `make check-ports`; tanpa port baru |
+| Fase E membuat gate merah karena tes lama memang gagal | Karantina bertahap (`tests/legacy_quarantine.json`), mulai dari tes mock-only; jangan menonaktifkan tes produksi |
+| Perubahan `/health` mematahkan konsumen pemantau | Pertahankan `status`, `service`, `runtime`, `submodules`; hanya menambah field baru, hapus field mati setelah 1 siklus |
+| Guard biaya terlalu ketat memotong tugas sah | Nilai awal konservatif (12 panggilan/25 dtk) + override env + pemantauan `token_usage` |
+
+## Catatan
+
+- Audit awal bersifat read-only; **tidak ada perubahan kode** sebelum task ini dibuat.
+- Saat audit, working tree memuat perubahan belum di-commit: `m core` dan
+  `M tasks/05_status_reports/DAILY_EXECUTIVE_SUMMARY.md` — bukan bagian dari task ini.
+- Rujukan rancangan: `docs/09-proposals/17-migrasi-langgraph-ke-maf-dan-agent-harness.md`
+  (klaim "Fase 1–5 Aktif" benar untuk lapisan engine, **belum** untuk lapisan fleet MCP & gate).
+- Definisi "efektif" yang dipakai ada di §5; jangan menutup task sebelum indikator terukur.
+
+---
+
+## Log Perubahan
+
+| Tanggal | Status | Oleh | Catatan |
+|---------|--------|------|---------|
+| 2026-12-09 | ACTIVE | Cline IDE Agent | Task dibuat dari hasil audit read-only MAF + harness vs arsitektur MCP (baseline 1/11 server sehat, `legacy_mcp_init` gagal) |
