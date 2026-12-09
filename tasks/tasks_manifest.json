@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-09T10:36:40+07:00",
+  "last_updated": "2026-12-09T11:10:09+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1774,6 +1774,12 @@
       "id": "TASK-353",
       "title": "TASK-353: Remediasi Artefak Build (`.next`) pada Knowledge Index",
       "file": "tasks/02_completed/TASK-353-remidiasi-artefak-build-knowledge-index.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-354",
+      "title": "TASK-354: Cakupan Ekstensi Frontend (`.tsx`/`.jsx`) pada Knowledge Index",
+      "file": "tasks/02_completed/TASK-354-cakupan-ekstensi-frontend-knowledge.md",
       "progress": ""
     }
   ],
