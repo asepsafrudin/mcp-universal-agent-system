@@ -25,6 +25,25 @@ if OpenAIChatClient is None:
 
 FRONTEND_PERSONAS = {"frontend-designer", "frontend-critic"}
 
+# TASK-355 Fase D: guard biaya loop tool MAF. Default selaras ORCHESTRATOR_TIMEOUT_SEC=38
+# (`max_function_calls` & `max_duration_seconds` adalah knob utama pencegah runaway tool).
+DEFAULT_MAX_FUNCTION_CALLS = 12
+DEFAULT_MAX_DURATION_SECONDS = 25
+
+
+def _function_invocation_config(max_iterations: int) -> Dict[str, Any]:
+    """Konfigurasi loop tool MAF: iterasi, jumlah panggilan fungsi, dan durasi maksimum."""
+    return {
+        "enabled": True,
+        "max_iterations": max_iterations,
+        "max_function_calls": int(
+            os.getenv("ORCHESTRATOR_MAX_FUNCTION_CALLS", str(DEFAULT_MAX_FUNCTION_CALLS))
+        ),
+        "max_duration_seconds": int(
+            os.getenv("ORCHESTRATOR_MAX_DURATION_SECONDS", str(DEFAULT_MAX_DURATION_SECONDS))
+        ),
+    }
+
 # Cache klien HTTP/AsyncOpenAI per event loop agar koneksi TCP/TLS dipakai ulang.
 _SHARED_CLIENT_CACHE: Dict[Tuple[Any, ...], Tuple[Any, Any]] = {}
 _SHARED_CLIENT_LOCK = threading.Lock()
@@ -108,10 +127,7 @@ class MAFChatClientWrapper:
         client = OpenAIChatClient(
             model=cfg["model"],
             async_client=async_oai,
-            function_invocation_configuration={
-                "enabled": True,
-                "max_iterations": eff_max_iter,
-            },
+            function_invocation_configuration=_function_invocation_config(eff_max_iter),
         )
         return client, http_client
 
