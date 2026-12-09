@@ -38,8 +38,8 @@ def test_session_store_resolve_and_cross_channel_map():
     sid = store.resolve_session_id("telegram", "user_9988")
     assert sid == "session_telegram_user_9988"
 
-    store.map_channel_identity("whatsapp", "62812345678", sid)
-    assert store.resolve_session_id("whatsapp", "62812345678") == sid
+    store.map_channel_identity("whatsapp", "wa-user-0001", sid)
+    assert store.resolve_session_id("whatsapp", "wa-user-0001") == sid
 
 
 def test_telemetry_sql_safety_guardrails():
@@ -59,7 +59,7 @@ def test_prompt_builder_super_admin_anchor():
     admin_user = UserRbacProfile(
         user_id="asep_safrudin",
         full_name="Asep Safrudin, S.Kom",
-        nip="198501012010011001",
+        nip="",
         jabatan="Penata Layanan Operasional / Administrator",
         unit_kerja="Sekretariat Ditjen Bina Bangda",
         tim_kerja="Tata Usaha & Sistem Informasi",
