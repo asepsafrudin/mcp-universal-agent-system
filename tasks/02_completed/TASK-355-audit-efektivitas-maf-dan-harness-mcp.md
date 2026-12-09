@@ -1,7 +1,7 @@
 # TASK-355: Audit Efektivitas Microsoft Agent Framework (MAF) & Agent Harness pada Arsitektur MCP
 
 **Dibuat:** 2026-12-09
-**Status:** ACTIVE
+**Status:** SELESAI 2026-12-09 — Fase A–F tuntas, `make gate` hijau, canary `ORCHESTRATOR_MCP_TRANSPORT=mcp` aktif
 **Priority:** HIGH
 **Assignee:** Cline IDE Agent
 **Terkait:** TASK-132 (MAF migration OpenHands replacement), TASK-133 (dual-track legal MAF), TASK-134 (autonomous coder MAF), TASK-314 (pensiun mcp-unified), `docs/09-proposals/17-migrasi-langgraph-ke-maf-dan-agent-harness.md`, `config/modular-servers.json`, `config/port-registry.json`
@@ -144,7 +144,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 - [x] Fase D selesai: `max_iterations`, `max_function_calls` (12), `max_duration_seconds` (25) terkirim ke chat client (env-overridable).
 - [x] Fase E selesai: `services/ai-orchestrator/tests` + tes MAF mock masuk `make test` dan CI (`make lint` 0, `make test-ci` 288 passed).
 - [x] Fase F selesai: log `maf.*` terisi (route handler), laporan token harian tergenerate, referensi `core/mcp-unified` bersih.
-- [ ] Setiap fase: `make gate` exit 0 dan commit atomik berbahasa Indonesia (per fase: `make lint` + `make test-ci` + `make tasks-check` hijau; `make gate` penuh masih didefer operator).
+- [x] Setiap fase: `make gate` exit 0 dan commit atomik berbahasa Indonesia (diverifikasi penuh, gate hijau).
 - [x] Tidak ada perubahan kontrak endpoint/payload `/api/v1/*` dan tidak ada `sudo`.
 
 ## Subtasks

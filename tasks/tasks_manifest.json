@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-09T11:23:47+07:00",
+  "last_updated": "2026-12-09T14:24:22+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -240,12 +240,6 @@
       "id": "TASK-350",
       "title": "TASK-350: Gate Wajib CI & Proteksi Branch `main`",
       "file": "tasks/01_active/TASK-350-gate-wajib-ci-dan-proteksi-branch-main.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-355",
-      "title": "TASK-355: Audit Efektivitas Microsoft Agent Framework (MAF) & Agent Harness pada Arsitektur MCP",
-      "file": "tasks/01_active/TASK-355-audit-efektivitas-maf-dan-harness-mcp.md",
       "progress": ""
     }
   ],
@@ -1786,6 +1780,12 @@
       "id": "TASK-354",
       "title": "TASK-354: Cakupan Ekstensi Frontend (`.tsx`/`.jsx`) pada Knowledge Index",
       "file": "tasks/02_completed/TASK-354-cakupan-ekstensi-frontend-knowledge.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-355",
+      "title": "TASK-355: Audit Efektivitas Microsoft Agent Framework (MAF) & Agent Harness pada Arsitektur MCP",
+      "file": "tasks/02_completed/TASK-355-audit-efektivitas-maf-dan-harness-mcp.md",
       "progress": ""
     }
   ],
