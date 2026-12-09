@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-09T10:21:42+07:00",
+  "last_updated": "2026-12-09T10:36:40+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -483,12 +483,6 @@
       "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
       "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
       "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
-    },
-    {
-      "id": "TASK-353",
-      "title": "TASK-353: Remediasi Artefak Build (`.next`) pada Knowledge Index",
-      "file": "tasks/04_backlog/TASK-353-remidiasi-artefak-build-knowledge-index.md",
-      "progress": ""
     }
   ],
   "completed_tasks": [
@@ -1774,6 +1768,12 @@
       "id": "TASK-352",
       "title": "TASK-352: Optimasi Knowledge Index — Report v2, Manifest Incremental, Idempotensi, Ambang Anomali, Audit",
       "file": "tasks/02_completed/TASK-352-optimasi-knowledge-index.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-353",
+      "title": "TASK-353: Remediasi Artefak Build (`.next`) pada Knowledge Index",
+      "file": "tasks/02_completed/TASK-353-remidiasi-artefak-build-knowledge-index.md",
       "progress": ""
     }
   ],
