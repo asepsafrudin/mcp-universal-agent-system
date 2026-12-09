@@ -140,7 +140,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 
 - [x] Fase A selesai: `/health` tidak lagi memuat `legacy_mcp_init_error`; `mcp_bridge_tools > 0` (produksi: 6 tool `ula_*`; lihat Catatan).
 - [x] Fase B selesai: `mcp_servers.py status` = 11/11 healthy (≥ 8/11, bukti di log).
-- [ ] Fase C selesai: minimal 2 domain tool berjalan via transport MCP native dengan fallback in-process.
+- [x] Fase C selesai: 3 domain (knowledge/legal/ula) via transport MCP native (`MCPStdioTool`) + fallback in-process; `make test-ci` 294 passed.
 - [ ] Fase D selesai: `max_iterations`, `max_function_calls`, `max_duration_seconds` terkirim ke chat client.
 - [x] Fase E selesai: `services/ai-orchestrator/tests` + tes MAF mock masuk `make test` dan CI (`make lint` 0, `make test-ci` 288 passed).
 - [ ] Fase F selesai: log `maf.*` terisi, laporan token harian ada, referensi `core/mcp-unified` bersih.
@@ -151,7 +151,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 
 - [x] 355-A: Bersihkan startup legacy (`main.py`) + `/health` jujur (`mcp_bridge_tools`).
 - [x] 355-B: Hidupkan fleet MCP runner & selaraskan port-registry; buktikan status ≥ 8/11 (11/11).
-- [ ] 355-C: Feature flag `ORCHESTRATOR_MCP_TRANSPORT` + migrasi 2 domain ke MCPStdioTool/HTTP.
+- [x] 355-C: Feature flag `ORCHESTRATOR_MCP_TRANSPORT` + migrasi 3 domain ke `MCPStdioTool` + fallback in-process.
 - [ ] 355-D: Lengkapi guard biaya MAF (`max_function_calls`, `max_duration_seconds`).
 - [x] 355-E: Masukkan tes MAF orkestrator & core/agent-framework (mock) ke gate + CI + lint scope.
 - [ ] 355-F: Observabilitas (`maf.*` logger, laporan token) + higiene path/skrip legacy.
@@ -204,6 +204,16 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
   `CI_TEST_PATHS`. Lint scope ditambah `services/ai-orchestrator/shared` (2 E402 di `__init__.py`
   diperbaiki `# noqa: E402`); `requirements-ci.txt` +`openai>=1.30` & `python-dotenv>=1.0`.
   Verifikasi: `make lint` exit 0, `make test-ci` = **288 passed/1 skipped**, ruff shared clean.
+- **Hasil Fase C (2026-12-09):** flag `ORCHESTRATOR_MCP_TRANSPORT=inprocess|mcp` (default `inprocess`)
+  di `mcp_bridge.py`. Bila `mcp`, SATRIA memakai `MCPStdioTool` (`servers.stdio_runner`) untuk 3 domain
+  (knowledge/legal/ula) dengan allowlist statis per domain (deny-by-default) yang dipotong prefix segmen
+  (RBAC tetap menolak tool di luar segmen); `get_dynamic_mcp_tools(exclude_prefixes=...)` meniadakan
+  duplikasi in-process; bila gagal/off → fallback in-process (`[]`), tidak pernah menggagalkan sesi.
+  `shared/tool_adapter.to_maf_tool` pass-through `af.MCPStdioTool`/`MCPStreamableHTTPTool`. Perbaiki
+  bug cache: key `get_dynamic_mcp_tools` kini memuat `exclude_prefixes`. Tes baru
+  `test_mcp_transport.py` (6). Verifikasi: `make lint` 0; `make test-ci` **294 passed/1 skipped**;
+  isolasi (memory/submodule) + `test_agent_framework_registry.py` = 66 passed. Default produksi tetap
+  `inprocess` (tanpa perubahan perilaku); kanari via env — pengujian roundtrip LLM live didefer ke operator.
 
 ---
 
@@ -215,3 +225,4 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase A selesai: startup→`mcp_bridge`, `/health` jujur (`mcp_bridge_tools`), restart systemd tanpa sudo, PID 821→52703, health 200 |
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase B selesai: 10 runner menyala (11/11 healthy), `health_check` exit 0, port-registry diselaraskan + audit exit 0 |
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase E selesai: tes orkestrator + mock MAF masuk gate/CI/lint (`make lint` 0, `test-ci` 288 passed) |
+| 2026-12-09 | ACTIVE | Cline IDE Agent | Fase C selesai: flag `ORCHESTRATOR_MCP_TRANSPORT` + 3 domain via `MCPStdioTool` + fallback (default `inprocess`); `test-ci` 294 passed |

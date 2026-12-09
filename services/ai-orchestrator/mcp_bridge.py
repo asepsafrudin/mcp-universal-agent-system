@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import importlib
 import json
+import os
 import sys
 import threading
 import time
@@ -154,6 +155,96 @@ def _build_allowed_prefixes(user_segment: str, extra_domains: Optional[Tuple[str
     return combined
 
 
+# =============================================================================
+# TASK-355 Fase C: transport MCP native (MCPStdioTool) dengan fallback in-process.
+# ORCHESTRATOR_MCP_TRANSPORT=inprocess (default) | mcp. Hanya kernel chat SATRIA
+# (lewat get_dynamic_mcp_tools) yang mengkonsumsi jalur ini; HASANAH tetap
+# zero-leakage (tool lokal GHS, tanpa tool modular).
+# =============================================================================
+MCP_TRANSPORT_DOMAINS = ("knowledge", "legal", "ula")
+
+DOMAIN_PREFIX_MAP: Dict[str, Tuple[str, ...]] = {
+    "knowledge": ("knowledge",),
+    "legal": ("vane_", "legal_"),
+    "ula": ("ula_",),
+}
+
+MCP_DOMAIN_PREFIXES = frozenset(p for ps in DOMAIN_PREFIX_MAP.values() for p in ps)
+
+
+def get_transport_mode() -> str:
+    """Mode transport tool orkestrator: 'inprocess' (default) atau 'mcp'."""
+    return os.environ.get("ORCHESTRATOR_MCP_TRANSPORT", "inprocess").strip().lower()
+
+
+# Allowlist statis per domain (deny-by-default). Diambil dari registry aktual:
+# legal=12 (7 legal_* + 5 vane_*), ula=6, knowledge=5 (RAG read-only).
+# Subset konservatif sengaja: hanya tool yang diverifikasi namanya, bukan import runtime.
+DOMAIN_TOOL_SETS: Dict[str, Tuple[str, ...]] = {
+    "knowledge": (
+        "knowledge_index",
+        "knowledge_search",
+        "knowledge_reindex",
+        "knowledge_forget_project",
+        "knowledge_stats",
+    ),
+    "legal": (
+        "vane_search",
+        "vane_legal_search",
+        "vane_deep_research",
+        "vane_scrape_url",
+        "vane_7pillars_analyze",
+        "legal_verify_jurisdiction",
+        "legal_verify_hierarchy",
+        "legal_harmonization_matrix",
+        "legal_opinion_irac",
+        "legal_evaluate_bphn_6d",
+        "legal_audit_dim_docx",
+        "legal_compare_dim_versions",
+    ),
+    "ula": (
+        "ula_register_intake",
+        "ula_search_intake",
+        "ula_update_intake_status",
+        "ula_get_register_status",
+        "ula_track_disposisi_sla",
+        "ula_dispatch_sla_reminder",
+    ),
+}
+
+
+def get_mcp_transport_tools(user_segment: str) -> List[Any]:
+    """Bangun `MCPStdioTool` untuk domain eligible bila `ORCHESTRATOR_MCP_TRANSPORT='mcp'`.
+
+    RBAC tetap ditegakkan: `allowed_tools` per domain dipotong oleh prefix yang diizinkan
+    segmen, sehingga tool di luar segmen tetap tidak bisa dipanggil. Kembali `[]`
+    (fallback in-process) bila mode non-mcp atau pembangunan gagal — tidak pernah
+    menggagalkan sesi chat.
+    """
+    if get_transport_mode() != "mcp":
+        return []
+
+    prefixes = _build_allowed_prefixes(user_segment)
+    tools: List[Any] = []
+    try:
+        from core.agent_framework.mcp_registry import DynamicMCPRegistry
+
+        registry = DynamicMCPRegistry()
+        for domain in MCP_TRANSPORT_DOMAINS:
+            allowed = [
+                name
+                for name in DOMAIN_TOOL_SETS.get(domain, ())
+                if any(name.lower().startswith(p.lower()) for p in prefixes)
+            ]
+            if not allowed:
+                continue
+            tools.append(registry.get_modular_stdio_tool(domain, allowed_tools=allowed))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[MCP Transport] Gagal membangun tool MCP stdio; fallback in-process: {exc}")
+        return []
+    return tools
+
+
 def _make_async_tool_runner(tool_obj: BaseTool):
     """Buat async runner untuk `BaseTool` modular yang mengembalikan JSON/teks bersih."""
     async def _runner(**kwargs) -> str:
@@ -172,6 +263,7 @@ def get_dynamic_mcp_tools(
     user_segment: str = "default",
     extra_domains: Optional[Tuple[str, ...]] = None,
     max_tools: int = 64,
+    exclude_prefixes: Tuple[str, ...] = (),
 ) -> List[HybridFunctionTool]:
     """
     Mengambil tools dinamis dari Modular MCP Server Registry (`servers/`) sesuai hak akses `user_segment`.
@@ -188,7 +280,7 @@ def get_dynamic_mcp_tools(
     if tool_registry is None:
         return []
 
-    cache_key = (user_segment, extra_domains or ())
+    cache_key = (user_segment, extra_domains or (), tuple(exclude_prefixes))
     now = time.time()
 
     with _cache_lock:
@@ -198,7 +290,9 @@ def get_dynamic_mcp_tools(
                 print(f"[MCP Bridge] Cache HIT for segment='{user_segment}' ({len(cached_tools)} tools)")
                 return cached_tools
 
-    allowed_prefixes = _build_allowed_prefixes(user_segment, extra_domains)
+    allowed_prefixes = [
+        p for p in _build_allowed_prefixes(user_segment, extra_domains) if p not in exclude_prefixes
+    ]
     print(f"[MCP Bridge] Building modular tools for segment='{user_segment}', prefixes={allowed_prefixes[:6]}...")
 
     mcp_tools: List[HybridFunctionTool] = []

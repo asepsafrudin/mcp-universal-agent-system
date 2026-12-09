@@ -7,7 +7,7 @@ import asyncio
 import datetime
 import sys
 from shared.tool_adapter import hybrid_tool as tool, to_maf_tools
-from mcp_bridge import get_dynamic_mcp_tools
+from mcp_bridge import MCP_DOMAIN_PREFIXES, get_dynamic_mcp_tools, get_mcp_transport_tools
 from mcp_tools import (
     search_mcp_knowledge,
     list_synced_contacts,
@@ -150,9 +150,17 @@ def get_satria_tools(
         tools.append(get_backend_status)
 
     try:
-        dynamic_tools = get_dynamic_mcp_tools(user_segment=user_segment)
+        mcp_transport_tools = get_mcp_transport_tools(user_segment=user_segment)
+        dynamic_tools = get_dynamic_mcp_tools(
+            user_segment=user_segment,
+            exclude_prefixes=MCP_DOMAIN_PREFIXES if mcp_transport_tools else (),
+        )
+        tools.extend(mcp_transport_tools)
         tools.extend(dynamic_tools)
-        print(f"[Satria/Agent] Loaded {len(dynamic_tools)} dynamic MCP tools for segment='{user_segment}'.")
+        print(
+            f"[Satria/Agent] Loaded {len(dynamic_tools)} dynamic MCP tools (in-process) "
+            f"+ {len(mcp_transport_tools)} via MCP stdio for segment='{user_segment}'."
+        )
     except Exception as e:
         print(f"[Satria/Agent] Error loading dynamic tools: {e}")
 

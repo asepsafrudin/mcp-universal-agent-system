@@ -101,9 +101,14 @@ def hybrid_tool(
     return _wrap
 
 
-def to_maf_tool(tool_obj: Any) -> HybridFunctionTool:
+def to_maf_tool(tool_obj: Any) -> Any:
     """Mengonversi objek tool (HybridFunctionTool, FunctionTool, atau StructuredTool/callable) ke HybridFunctionTool."""
     if isinstance(tool_obj, HybridFunctionTool):
+        return tool_obj
+
+    # TASK-355 Fase C: tool transport MCP (MCPStdioTool / MCPStreamableHTTPTool) sudah
+    # MAF-native dan TIDAK punya `.func`, sehingga tidak boleh dibungkus HybridFunctionTool.
+    if isinstance(tool_obj, (af.MCPStdioTool, af.MCPStreamableHTTPTool)):
         return tool_obj
 
     if isinstance(tool_obj, af.FunctionTool):
