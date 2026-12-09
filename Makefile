@@ -23,7 +23,7 @@ MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts
 EXISTING = $(foreach p,$(1),$(if $(wildcard $(p)),$(p),))
 ABSENT   = $(foreach p,$(1),$(if $(wildcard $(p)),,$(p)))
 SHARED_TESTS = $(call EXISTING,shared/tests/)
-LINT_SRCS    = $(call EXISTING,shared servers $(MODULAR_SCRIPTS))
+LINT_SRCS    = $(call EXISTING,shared servers services/ai-orchestrator/shared $(MODULAR_SCRIPTS))
 
 # Modul inti modular yang wajib bersih tipe (mypy) dan tercakup uji (TASK-345 Fase 5b).
 # Tambahkan modul baru di sini hanya setelah mypy hijau untuk modul tersebut.
@@ -97,12 +97,13 @@ CI_TEST_PATHS = shared/tests servers/tests/test_dev_tools.py servers/tests/test_
 	servers/tests/test_capability_guard.py servers/tests/test_legacy_quarantine.py \
 	servers/tests/test_agent_framework_registry.py servers/tests/test_workspace_root_binding.py \
 	tests/test_requirements_ci_coverage.py tests/test_docs_manifest_drift.py tests/test_scan_secrets.py \
-	tests/test_switch_skill_profile.py tests/test_rule_frontmatter.py
+	tests/test_switch_skill_profile.py tests/test_rule_frontmatter.py \
+	services/ai-orchestrator/tests tests/test_agent_framework_maf_mock.py
 
 # Uji yang aman dijalankan runner tanpa data lokal / biner sistem / submodule privat.
 test-ci:
 	@echo "Running CI-scoped tests (data-independent)..."
-	$(PYTHON) -m pytest $(CI_TEST_PATHS) -q
+	$(PYTHON) -m pytest $(CI_TEST_PATHS) -m "not live" -q
 
 # Run unit tests (shared infra + all modular server suites + tests/ root)
 test:
@@ -116,6 +117,8 @@ test:
 	# berkas yang disebut eksplisit di CLI — berkas yang sumber kodenya tidak ada
 	# di checkout (mis. ula_discovery) akan menggagalkan collection seluruh sesi.
 	$(PYTHON) -m pytest workspace/satria-bot/scripts -q
+	@echo "Running unit tests (ai-orchestrator, mock-only)..."
+	$(PYTHON) -m pytest services/ai-orchestrator/tests -m "not live" -q
 
 # Type-check modul inti modular (follow-imports=silent: hanya berkas terdaftar yang dinilai)
 typecheck:

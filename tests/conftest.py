@@ -11,6 +11,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 _MANIFEST = Path(__file__).with_name("legacy_quarantine.json")
 
 # Bootstrap sys.path: `pytest tests/` dijalankan sendirian tidak menambahkan repo root,
@@ -26,3 +28,12 @@ def _quarantined() -> list[str]:
 
 
 collect_ignore = _quarantined()
+
+
+def pytest_configure(config):
+    """Daftarkan marker `live` (dikecualikan dari gate default via '-m not live')."""
+    config.addinivalue_line(
+        "markers",
+        "live: tes yang membutuhkan LLM/DB/servis live"
+        " (dikecualikan dari gate default via '-m not live')",
+    )

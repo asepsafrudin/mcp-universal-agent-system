@@ -142,7 +142,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 - [x] Fase B selesai: `mcp_servers.py status` = 11/11 healthy (≥ 8/11, bukti di log).
 - [ ] Fase C selesai: minimal 2 domain tool berjalan via transport MCP native dengan fallback in-process.
 - [ ] Fase D selesai: `max_iterations`, `max_function_calls`, `max_duration_seconds` terkirim ke chat client.
-- [ ] Fase E selesai: `services/ai-orchestrator/tests` + tes MAF mock masuk `make test` dan CI.
+- [x] Fase E selesai: `services/ai-orchestrator/tests` + tes MAF mock masuk `make test` dan CI (`make lint` 0, `make test-ci` 288 passed).
 - [ ] Fase F selesai: log `maf.*` terisi, laporan token harian ada, referensi `core/mcp-unified` bersih.
 - [ ] Setiap fase: `make gate` exit 0 dan commit atomik berbahasa Indonesia.
 - [ ] Tidak ada perubahan kontrak endpoint/payload `/api/v1/*` dan tidak ada `sudo`.
@@ -153,7 +153,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 - [x] 355-B: Hidupkan fleet MCP runner & selaraskan port-registry; buktikan status ≥ 8/11 (11/11).
 - [ ] 355-C: Feature flag `ORCHESTRATOR_MCP_TRANSPORT` + migrasi 2 domain ke MCPStdioTool/HTTP.
 - [ ] 355-D: Lengkapi guard biaya MAF (`max_function_calls`, `max_duration_seconds`).
-- [ ] 355-E: Masukkan tes MAF orkestrator & core/agent-framework ke gate + CI + lint scope.
+- [x] 355-E: Masukkan tes MAF orkestrator & core/agent-framework (mock) ke gate + CI + lint scope.
 - [ ] 355-F: Observabilitas (`maf.*` logger, laporan token) + higiene path/skrip legacy.
 
 ## Dependensi
@@ -196,6 +196,14 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
   (bind 0.0.0.0) tetap butuh `LEGAL_MCP_TOKEN` (tindak lanjut Fase C/konfigurasi secret).
   `orchestrator` (8010) `/health` lambat (>20 dtk, preflight sinkron semua server) — manifest
   sudah menetapkan `health_timeout_seconds:120`; readiness tampil `n/a` karena probe 3 dtk.
+- **Hasil Fase E (2026-12-09):** `services/ai-orchestrator/tests` (17 berkas, 128 tes → 127 pass/1 skip
+  saat offline) masuk `make test` (`-m "not live"`) & `test-ci`; marker `live` didaftarkan di
+  `services/ai-orchestrator/tests/conftest.py` + `tests/conftest.py`. `core/agent-framework/test_*.py`
+  adalah skrip (bukan pytest) → dibuat mirror mock `tests/test_agent_framework_maf_mock.py` (6 tes:
+  client factory, registry, session store, guardrail SQL/storage, prompt builder) dan masuk
+  `CI_TEST_PATHS`. Lint scope ditambah `services/ai-orchestrator/shared` (2 E402 di `__init__.py`
+  diperbaiki `# noqa: E402`); `requirements-ci.txt` +`openai>=1.30` & `python-dotenv>=1.0`.
+  Verifikasi: `make lint` exit 0, `make test-ci` = **288 passed/1 skipped**, ruff shared clean.
 
 ---
 
@@ -206,3 +214,4 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Task dibuat dari hasil audit read-only MAF + harness vs arsitektur MCP (baseline 1/11 server sehat, `legacy_mcp_init` gagal) |
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase A selesai: startup→`mcp_bridge`, `/health` jujur (`mcp_bridge_tools`), restart systemd tanpa sudo, PID 821→52703, health 200 |
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase B selesai: 10 runner menyala (11/11 healthy), `health_check` exit 0, port-registry diselaraskan + audit exit 0 |
+| 2026-12-09 | ACTIVE | Cline IDE Agent | Fase E selesai: tes orkestrator + mock MAF masuk gate/CI/lint (`make lint` 0, `test-ci` 288 passed) |

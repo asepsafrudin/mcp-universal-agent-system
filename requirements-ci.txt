@@ -19,6 +19,10 @@ httpx>=0.27
 aiohttp>=3.9
 pyyaml>=6.0
 requests>=2.31
+# Impor tingkat-modul services/ai-orchestrator (main → shared/llm_provider → openai,
+# main → dotenv.load_dotenv). Eksplisit agar tes orkestrator bisa dikoleksi di runner bersih.
+openai>=1.30
+python-dotenv>=1.0
 ruff>=0.15        # semantik dijamin ruff.toml (select eksplisit), bukan versi
 black>=24.0
 # Dipakai `make typecheck` (bagian dari `make gate`); versi disamakan dengan yang

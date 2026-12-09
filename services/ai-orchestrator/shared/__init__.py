@@ -8,8 +8,8 @@ _core_shared = _Path("/home/aseps/MCP/core/shared")
 if _core_shared.is_dir() and str(_core_shared) not in __path__:
     __path__.append(str(_core_shared))
 
-from .llm_provider import get_llm, FRONTEND_PERSONAS
-from .text_utils import (
+from .llm_provider import get_llm, FRONTEND_PERSONAS  # noqa: E402
+from .text_utils import (  # noqa: E402
     _sanitize_message,
     _truncate_prompt,
     is_simple_greeting,
