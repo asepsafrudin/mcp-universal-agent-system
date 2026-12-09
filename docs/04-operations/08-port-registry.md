@@ -29,8 +29,8 @@ Layanan inti dan port yang dialokasikan saat ini adalah sebagai berikut:
 | **5432** | TCP | `postgresql-main` | `root` | System (Docker: `mcp-pg`) | Database Utama |
 | **5433** | TCP | `postgresql-secondary` | `postgres` | System | Database Lokal Sekunder |
 | **6379** | TCP | `redis` | `root` | System (Docker: `mcp-redis`) | Cache & Message Broker — publish **loopback-only** `127.0.0.1:6379` (bind `0.0.0.0` hanya di dalam container), AUTH aktif, AOF `yes` |
-| **8000** | TCP | `mcp-unified-sse` | `aseps` | [`core/mcp-unified/mcp_server_sse.py`](../../core/mcp-unified/mcp_server_sse.py) | Server daemon SSE utama |
-| **8001** | TCP | `mcp-unified-gateway` | `aseps` | [`core/mcp-unified/`](../../core/mcp-unified/) | Uvicorn Gateway API |
+| **8000** | TCP | `mcp-unified-sse` | `aseps` | *(retired)* [`core/mcp-unified/mcp_server_sse.py`](../../core/mcp-unified/mcp_server_sse.py) | Server daemon SSE utama — **RETIRED** (monolit dihapus, TASK-314) |
+| **8001** | TCP | `mcp-ai-orchestrator` | `aseps` | [`services/ai-orchestrator/`](../../services/ai-orchestrator/) | Unified AI Orchestrator (FastAPI, MAF) untuk bot WhatsApp/Telegram |
 | **8022** | TCP | `antigravity-ssh` | `aseps` | [`/home/aseps/MCP`](../../) | Akses remote SSH Antigravity |
 | **8082** | TCP | `korespondensi-server` | `aseps` | [`workspace/korespondensi-server/`](../../workspace/korespondensi-server/) | Server Manajemen Surat |
 | **8085** | TCP | `evaluasi-uu23-serve` | `aseps` | [`workspace/evaluasi-uu23-2014/serve/`](../../workspace/evaluasi-uu23-2014/serve/) | Kanal baca statis read-only Evaluasi UU 23 2014 |

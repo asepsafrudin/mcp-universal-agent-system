@@ -3,7 +3,7 @@
   "title": "MCP Unified Port Registry",
   "description": "Official registry of port allocations across the MCP Unified ecosystem to prevent port conflicts.",
   "version": "1.5",
-  "last_updated": "2026-11-25",
+  "last_updated": "2026-12-09",
   "allocations": [
     {
       "port": 22,
@@ -89,10 +89,10 @@
     {
       "port": 8001,
       "protocol": "tcp",
-      "service": "mcp-unified-gateway",
+      "service": "mcp-ai-orchestrator",
       "owner": "aseps",
-      "path": "/home/aseps/MCP/core/mcp-unified",
-      "description": "Uvicorn gateway API server for MCP UI/Dashboard"
+      "path": "/home/aseps/MCP/services/ai-orchestrator",
+      "description": "Unified AI Orchestrator (FastAPI, Microsoft Agent Framework) untuk bot WhatsApp/Telegram (systemd: mcp-ai-orchestrator.service)"
     },
     {
       "port": 8002,
@@ -172,7 +172,8 @@
       "service": "mcp-bridge-mikrotik",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
-      "description": "MCP Mikrotik Bridge"
+      "description": "MCP Mikrotik Bridge (legacy/deprecated, disatukan ke mcp-bridge-server :8008)",
+      "deprecated": true
     },
     {
       "port": 8012,
@@ -180,7 +181,8 @@
       "service": "mcp-bridge-mikrotik",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/mikrotik_server.py",
-      "description": "MCP Mikrotik Bridge Duplicate"
+      "description": "MCP Mikrotik Bridge (duplikat legacy/deprecated, disatukan ke mcp-bridge-server :8008)",
+      "deprecated": true
     },
     {
       "port": 8013,
@@ -304,7 +306,8 @@
       "service": "mcp-bridge-runpod",
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/modular-mcp/servers/bridge/runpod_server.py",
-      "description": "RunPod Serverless GPU bridge (health, jobs, status, OCR) for the modular MCP suite"
+      "description": "RunPod Serverless GPU bridge (legacy/deprecated, disatukan ke mcp-bridge-server :8008)",
+      "deprecated": true
     },
     {
       "port": 8105,

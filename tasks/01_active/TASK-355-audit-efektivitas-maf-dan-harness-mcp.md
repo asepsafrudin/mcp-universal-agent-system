@@ -139,7 +139,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 ## Acceptance Criteria
 
 - [x] Fase A selesai: `/health` tidak lagi memuat `legacy_mcp_init_error`; `mcp_bridge_tools > 0` (produksi: 6 tool `ula_*`; lihat Catatan).
-- [ ] Fase B selesai: `mcp_servers.py status` ≥ 8/11 healthy (bukti output ditempel di log task).
+- [x] Fase B selesai: `mcp_servers.py status` = 11/11 healthy (≥ 8/11, bukti di log).
 - [ ] Fase C selesai: minimal 2 domain tool berjalan via transport MCP native dengan fallback in-process.
 - [ ] Fase D selesai: `max_iterations`, `max_function_calls`, `max_duration_seconds` terkirim ke chat client.
 - [ ] Fase E selesai: `services/ai-orchestrator/tests` + tes MAF mock masuk `make test` dan CI.
@@ -150,7 +150,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 ## Subtasks
 
 - [x] 355-A: Bersihkan startup legacy (`main.py`) + `/health` jujur (`mcp_bridge_tools`).
-- [ ] 355-B: Hidupkan fleet MCP runner & selaraskan port-registry; buktikan status ≥ 8/11.
+- [x] 355-B: Hidupkan fleet MCP runner & selaraskan port-registry; buktikan status ≥ 8/11 (11/11).
 - [ ] 355-C: Feature flag `ORCHESTRATOR_MCP_TRANSPORT` + migrasi 2 domain ke MCPStdioTool/HTTP.
 - [ ] 355-D: Lengkapi guard biaya MAF (`max_function_calls`, `max_duration_seconds`).
 - [ ] 355-E: Masukkan tes MAF orkestrator & core/agent-framework ke gate + CI + lint scope.
@@ -186,6 +186,16 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
   karena bind `0.0.0.0` tanpa `LEGAL_MCP_TOKEN` → modul `servers.legal.tools.*` (vane + legal)
   di-skip secara fail-closed (TASK-334). Ini perilaku pra-eksisting; menjadi masukan Fase B
   (penyelarasan env + hidupkan fleet legal/ula dengan token).
+- **Hasil Fase B (2026-12-09):** 10 server runner dinyalakan via `mcp_servers.py start`
+  (env dimuat `scripts/load_env`), semua `ok` dengan jumlah tool sesuai manifest →
+  **11/11 healthy, 10/11 ready** (`make check-ports` exit 0). `mcp_health_check.sh` exit 0
+  (3 warning). `config/port-registry.json`: 8001 dikoreksi `mcp-unified-gateway`→`mcp-ai-orchestrator`;
+  `deprecated:true` untuk 8011/8012 (mikrotik) & 8111 (runpod); `port_registry_audit.py` exit 0;
+  `docs/04-operations/08-port-registry.md` diselaraskan. Catatan: `mcp-legal-server` (8019) kini
+  hidup di loopback → 12 tool legal aktif; adapun tool legal **in-process** milik ai-orchestrator
+  (bind 0.0.0.0) tetap butuh `LEGAL_MCP_TOKEN` (tindak lanjut Fase C/konfigurasi secret).
+  `orchestrator` (8010) `/health` lambat (>20 dtk, preflight sinkron semua server) — manifest
+  sudah menetapkan `health_timeout_seconds:120`; readiness tampil `n/a` karena probe 3 dtk.
 
 ---
 
@@ -195,3 +205,4 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 |---------|--------|------|---------|
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Task dibuat dari hasil audit read-only MAF + harness vs arsitektur MCP (baseline 1/11 server sehat, `legacy_mcp_init` gagal) |
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase A selesai: startup→`mcp_bridge`, `/health` jujur (`mcp_bridge_tools`), restart systemd tanpa sudo, PID 821→52703, health 200 |
+| 2026-12-09 | ACTIVE | Cline IDE Agent | Fase B selesai: 10 runner menyala (11/11 healthy), `health_check` exit 0, port-registry diselaraskan + audit exit 0 |
