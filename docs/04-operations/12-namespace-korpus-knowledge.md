@@ -158,6 +158,32 @@ aksi, abort bila daftar target kosong (`EMPTY_MANIFEST`) atau target masih ada d
 (`TARGET_STILL_EXISTS`), dan verifikasi pasca-aksi membandingkan `deleted_chunks` dengan
 jumlah chunk di manifest (non-kosong). `--apply-prune` tanpa `--prune-deleted` ditolak.
 
+#### 8.2.1 Reset korpus (untuk artefak yang **masih ada** di disk)
+
+`prune_deleted_files()` **tidak** dapat memurnikan berkas yang masih ada di disk (mis.
+`.next/` setelah dikecualikan). Untuk kasus itu gunakan reset korpus — menghapus seluruh
+chunk korpus lalu reindex, dengan pengaman berlapis:
+
+```bash
+# 1) snapshot konsisten (wajib; manifest sha256 + integrity)
+python3 scripts/maintenance/sqlite_snapshot.py --storage knowledge_v2
+
+# 2) dry-run: tulis manifest ke storage/reports/knowledge-reset-*.json
+python3 scripts/ops/reset_knowledge_corpus.py --project <namespace>
+
+# 3) eksekusi setelah manifest ditinjau
+python3 scripts/ops/reset_knowledge_corpus.py --project <namespace> --apply
+
+# 4) reindex dengan embedding
+python3 scripts/ops/index_knowledge_corpora.py <namespace>
+```
+
+`reset_knowledge_corpus.py` menolak berjalan bila: namespace tak terdaftar, korpus kosong
+(`EMPTY_TARGET`), snapshot tidak ada/basi/rusak/sha256 tidak cocok/berasal dari DB lain
+(`SNAPSHOT_*`), dan memverifikasi pasca-aksi bahwa sisa chunk & file = 0 serta jumlah
+terhapus sama dengan manifest (`VERIFY_MISMATCH` bila beda).
+
+
 ### 8.3 Ambang anomali chunk delta (TASK-352 Fase D)
 
 Ambang **tidak** di-hardcode: dibaca dari `anomaly_thresholds` di
@@ -191,8 +217,14 @@ duplikasi fingerprint `(project, file_path, chunk_index)` dan chunk identik. Lap
 memuat **sidik SHA-256** isi chunk (tanpa cuplikan teks) agar PII tidak berpindah ke berkas
 laporan. Contoh hasil:
 audit 8 Des 2026 menemukan `puu:sipdades:app` memuat **8.103 chunk (81,5%)** dari artefak
-build `.next/` (411 berkas), sehingga sisa korpus nyata hanya **1.839 chunk** — artefak
-build **tidak** ada di daftar pengecualian `discover_files` (lihat TASK-353).
+build `.next/` (411 berkas), sehingga sisa korpus nyata hanya **1.839 chunk**.
+
+**Tindak lanjut (TASK-353, 9 Des 2026):** artefak build kini dikecualikan lewat
+`BUILD_ARTIFACT_DIRS` (`.next`, `.nuxt`, `.turbo`, `.svelte-kit`, `.output`, `out`,
+`coverage`, `dist`, `build`). Korpus `puu:sipdades:app` di-reset lalu di-reindex
+(9.942 → **1.762** chunk dari 113 berkas) dan `puu:evaluasi-uu23:toolkit` (128 → **100**).
+Chunk artefak tersisa di seluruh DB = **0**. **Baseline baru: 14 namespace · 42.776 chunk**
+(9 Des 2026 10:39 WIB), seluruhnya ber-embedding.
 
 
 Catatan throughput: model `nomic-embed-text` ±3,4 chunk/detik (±0,3 s/chunk). Permintaan
