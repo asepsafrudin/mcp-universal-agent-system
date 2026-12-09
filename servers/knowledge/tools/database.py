@@ -41,7 +41,17 @@ DEFAULT_CHUNK_OVERLAP = 200
 CHUNK_CONFIG_VERSION = 1
 
 # File extensions supported
+# TASK-354: `.tsx`/`.jsx` ditambahkan (komponen frontend sebelumnya tak terindeks).
 TEXT_EXTENSIONS = frozenset([
+    ".md", ".txt", ".py", ".js", ".ts", ".tsx", ".jsx", ".json", ".yaml", ".yml",
+    ".toml", ".ini", ".cfg", ".sh", ".bash", ".sql", ".html", ".css",
+    ".xml", ".rst", ".csv",
+])
+
+# Ekstensi pada saat sidik konfigurasi v1 masih menyertakan ``ext=``.
+# Dipakai HANYA untuk mengenali baris ``indexed_files`` lama, agar penambahan
+# ekstensi baru tidak memicu re-index massal. JANGAN diperbarui.
+_LEGACY_CONFIG_EXTENSIONS = frozenset([
     ".md", ".txt", ".py", ".js", ".ts", ".json", ".yaml", ".yml",
     ".toml", ".ini", ".cfg", ".sh", ".bash", ".sql", ".html", ".css",
     ".xml", ".rst", ".csv",
@@ -435,22 +445,65 @@ def chunk_config_hash(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     overlap: int = DEFAULT_CHUNK_OVERLAP,
 ) -> str:
-    """Sidik konfigurasi chunking (TASK-352 Fase A).
+    """Sidik konfigurasi **chunking** (TASK-352 Fase A; dipersempit di TASK-354).
 
-    Deterministik dan stabil antar mesin: hanya bergantung pada ukuran chunk,
-    overlap, versi algoritme, dan daftar ekstensi teks. Perubahan model
-    embedding **tidak** masuk sidik ini (dilaporkan terpisah sebagai
-    ``embedding_model`` pada report).
+    Hanya bergantung pada versi algoritme, ukuran chunk, dan overlap. Daftar
+    ekstensi **tidak** ikut: ekstensi hanya menentukan berkas mana yang dipindai,
+    bukan cara memotong chunk, sehingga menambah ekstensi tidak boleh memicu
+    re-index seluruh korpus. Model embedding dilaporkan terpisah
+    (``embedding_model``).
     """
+    payload = f"v{CHUNK_CONFIG_VERSION}|size={int(chunk_size)}|overlap={int(overlap)}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def _legacy_config_hash(chunk_size: int, overlap: int) -> str:
+    """Sidik format lama (menyertakan ``ext=``) untuk mengenali baris historis."""
     payload = "|".join(
         [
             f"v{CHUNK_CONFIG_VERSION}",
             f"size={int(chunk_size)}",
             f"overlap={int(overlap)}",
-            "ext=" + ",".join(sorted(TEXT_EXTENSIONS)),
+            "ext=" + ",".join(sorted(_LEGACY_CONFIG_EXTENSIONS)),
         ]
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def compatible_config_hashes(
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
+    overlap: int = DEFAULT_CHUNK_OVERLAP,
+) -> frozenset:
+    """Sidik yang dianggap setara dengan konfigurasi chunking saat ini.
+
+    Berisi sidik terkini **dan** sidik legacy (format ``ext=``). Dengan begitu
+    berkas yang sudah terindeks memakai parameter chunking identik tetap
+    dilewati, sementara berkas baru (ekstensi baru) tetap diproses.
+    """
+    return frozenset(
+        {chunk_config_hash(chunk_size, overlap), _legacy_config_hash(chunk_size, overlap)}
+    )
+
+
+def is_config_compatible(
+    stored_hash: Optional[str],
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
+    overlap: int = DEFAULT_CHUNK_OVERLAP,
+) -> bool:
+    """True bila sidik tersimpan setara dengan konfigurasi chunking sekarang.
+
+    ``None`` (baris ``indexed_files`` pra-TASK-352) dianggap setara **hanya**
+    untuk parameter default 1000/200: nilai itu tidak pernah berubah sejak
+    diperkenalkan (``git log -S 'DEFAULT_CHUNK_SIZE = 1000'`` hanya satu commit).
+    Untuk ukuran/overlap non-default, baris tanpa sidik wajib di-re-index agar
+    hasil pemotongan tidak diasumsikan.
+    """
+    if stored_hash is None:
+        return (int(chunk_size), int(overlap)) == (
+            DEFAULT_CHUNK_SIZE,
+            DEFAULT_CHUNK_OVERLAP,
+        )
+    return stored_hash in compatible_config_hashes(chunk_size, overlap)
 
 
 def _ensure_column(conn: sqlite3.Connection, table: str, column: str, ddl_type: str) -> bool:
@@ -646,12 +699,12 @@ def index_file(
                     "owner": row["project"],
                 }
 
-            # Skip hanya sah bila isi DAN konfigurasi chunk identik.
+            # Skip hanya sah bila isi DAN konfigurasi chunk setara.
             if (
                 not force
                 and row
                 and row["file_hash"] == file_hash
-                and row["chunk_config_hash"] == config_hash
+                and is_config_compatible(row["chunk_config_hash"], chunk_size, overlap)
             ):
                 return {"file": file_path, "status": "skipped", "reason": "unchanged"}
 

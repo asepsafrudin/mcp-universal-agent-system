@@ -186,3 +186,80 @@ def test_prune_abort_bila_target_masih_ada(knowledge_db, tmp_path):
     assert hasil["success"] is False
     assert hasil["error_code"] == "TARGET_STILL_EXISTS"
 
+
+# --- Sidik konfigurasi & kompatibilitas (TASK-354) --------------------------
+
+def test_sidik_tidak_berubah_saat_daftar_ekstensi_berubah(monkeypatch):
+    awal = database.chunk_config_hash()
+    monkeypatch.setattr(
+        database, "TEXT_EXTENSIONS", frozenset({".md", ".tsx", ".jsx", ".vue"})
+    )
+
+    assert database.chunk_config_hash() == awal
+
+
+def test_sidik_lama_format_ext_dianggap_kompatibel():
+    lama = database._legacy_config_hash(
+        database.DEFAULT_CHUNK_SIZE, database.DEFAULT_CHUNK_OVERLAP
+    )
+
+    assert lama != database.chunk_config_hash()
+    assert database.is_config_compatible(lama) is True
+
+
+def test_baris_legacy_tidak_di_reindex(knowledge_db, tmp_path):
+    """Baris dengan sidik format lama (ext=) tetap dilewati setelah ekstensi ditambah."""
+    path = _berkas(tmp_path)
+    database.index_file(project="test_manifest", file_path=str(path))
+
+    lama = database._legacy_config_hash(
+        database.DEFAULT_CHUNK_SIZE, database.DEFAULT_CHUNK_OVERLAP
+    )
+    with sqlite3.connect(knowledge_db) as conn:
+        conn.execute(
+            "UPDATE indexed_files SET chunk_config_hash = ? WHERE file_path = ?",
+            (lama, str(path)),
+        )
+
+    hasil = database.index_file(project="test_manifest", file_path=str(path))
+
+    assert hasil["status"] == "skipped"
+    assert hasil["reason"] == "unchanged"
+
+
+def test_baris_tanpa_sidik_dianggap_default(knowledge_db, tmp_path):
+    """Baris pra-TASK-352 (hash NULL) dilewati bila parameter = default 1000/200."""
+    path = _berkas(tmp_path)
+    database.index_file(project="test_manifest", file_path=str(path))
+
+    with sqlite3.connect(knowledge_db) as conn:
+        conn.execute(
+            "UPDATE indexed_files SET chunk_config_hash = NULL WHERE file_path = ?",
+            (str(path),),
+        )
+
+    default = database.index_file(project="test_manifest", file_path=str(path))
+    assert default["status"] == "skipped"
+    assert default["reason"] == "unchanged"
+
+    # Parameter non-default tidak boleh diasumsikan -> wajib re-index.
+    lain = database.index_file(
+        project="test_manifest", file_path=str(path), chunk_size=400
+    )
+    assert lain["status"] == "indexed"
+    assert lain["change"] == "forced"
+
+
+def test_berkas_tsx_dan_jsx_terindeks(knowledge_db, tmp_path):
+    hasil = {}
+    for nama, isi in {
+        "page.tsx": "export default function Page() {\n  return <div>halo</div>;\n}\n",
+        "Card.jsx": "export const Card = () => <span>kartu</span>;\n",
+    }.items():
+        path = _berkas(tmp_path, nama, isi)
+        hasil[nama] = database.index_file(project="test_manifest", file_path=str(path))
+
+    assert hasil["page.tsx"]["status"] == "indexed"
+    assert hasil["Card.jsx"]["status"] == "indexed"
+
+
