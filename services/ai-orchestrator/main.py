@@ -17,9 +17,6 @@ from shared.observability import orchestrator_metrics
 _mcp_root = Path('/home/aseps/MCP')
 if str(_mcp_root) not in sys.path:
     sys.path.insert(0, str(_mcp_root))
-_mcp_unified = _mcp_root / 'core' / 'mcp-unified'
-if str(_mcp_unified) not in sys.path:
-    sys.path.insert(0, str(_mcp_unified))
 from scripts.load_env import load_env
 
 # --------------------------------------------------------------------------------
@@ -52,33 +49,29 @@ def _webhook_secret():
 # PATCH STABILITAS P1 (2026-07-19):
 # - ORCHESTRATOR_TIMEOUT_SEC: batas waktu maksimal pipeline MAF per pesan.
 # - WEBHOOK_MAX_RETRY: jumlah percobaan kirim balasan ke webhook bot.
-# - MCP_INIT_OK / MCP_INIT_ERROR: status init MCP untuk deep /health.
+# - MCP_BRIDGE_TOOLS / MCP_BRIDGE_ERROR: status discovery tool modular MCP
+#   (mcp_bridge) untuk deep /health.
 # =============================================================================
 ORCHESTRATOR_TIMEOUT_SEC = float(os.getenv("ORCHESTRATOR_TIMEOUT_SEC", "38"))
 WEBHOOK_MAX_EXTRACTED_CHARS = int(os.getenv("DOC_MAX_CHARS", "2000"))
 WEBHOOK_MAX_RETRY = int(os.getenv("WEBHOOK_MAX_RETRY", "3"))
-MCP_INIT_OK = False
-MCP_INIT_ERROR = None
+MCP_BRIDGE_TOOLS = 0
+MCP_BRIDGE_ERROR = None
 
 app = FastAPI(title="Unified AI Backend (MCP)")
 
 @app.on_event("startup")
 async def startup_event():
-    global MCP_INIT_OK, MCP_INIT_ERROR
-    import sys
-    import logging
-    mcp_unified_path = "/home/aseps/MCP/core/mcp-unified"
-    if mcp_unified_path not in sys.path:
-        sys.path.insert(0, mcp_unified_path)
-    print("[MCP Unified] Initializing ALL MCP tools inside AI Orchestrator...")
+    """TASK-355 Fase A: discovery tool modular via mcp_bridge (tanpa monolit mcp-unified)."""
+    global MCP_BRIDGE_TOOLS, MCP_BRIDGE_ERROR
+    print("[MCP Bridge] Initializing modular MCP tools inside AI Orchestrator...")
     try:
-        from core.bootstrap import initialize_all_components
-        await initialize_all_components()
-        MCP_INIT_OK = True
-        print("[MCP Unified] MCP tools initialized!")
+        from mcp_bridge import get_registered_tool_count
+        MCP_BRIDGE_TOOLS = get_registered_tool_count()
+        print(f"[MCP Bridge] Modular MCP tools discovered: {MCP_BRIDGE_TOOLS}")
     except Exception as e:
-        MCP_INIT_ERROR = str(e)
-        print(f"[MCP Unified] Error initializing tools: {e}")
+        MCP_BRIDGE_ERROR = str(e)
+        print(f"[MCP Bridge] Error discovering modular tools: {e}")
 
 from typing import Optional
 
@@ -607,8 +600,8 @@ async def health_check():
     """PATCH STABILITAS P1: deep health check.
 
     Sebelumnya selalu return ok — service terlihat hidup padahal tidak mampu
-    merespons (API key kosong / init MCP gagal). Kini return 503 saat degraded
-    agar monitoring (dan start-whatsapp-bot.sh) bisa mendeteksi.
+    merespons (API key kosong / discovery tool MCP gagal). Kini return 503 saat
+    degraded agar monitoring (dan start-whatsapp-bot.sh) bisa mendeteksi.
     """
     groq_ok = bool(
         os.getenv("GROQ_API_KEY")
@@ -619,8 +612,8 @@ async def health_check():
         "groq_api_key": groq_ok,
         "webhook_secret_set": bool(_webhook_secret()),
         "maf_runtime": True,
-        # Lapisan tool MCP legacy; kegagalannya TIDAK mematikan jalur MAF.
-        "legacy_mcp_init": MCP_INIT_OK,
+        # Discovery tool modular via mcp_bridge; kegagalannya TIDAK mematikan jalur MAF.
+        "mcp_bridge_tools": MCP_BRIDGE_TOOLS,
     }
     healthy = groq_ok and checks["webhook_secret_set"]
     payload = {
@@ -630,8 +623,8 @@ async def health_check():
         "submodules": ["satria", "hasanah"],
         "checks": checks,
     }
-    if MCP_INIT_ERROR:
-        payload["legacy_mcp_init_error"] = MCP_INIT_ERROR
+    if MCP_BRIDGE_ERROR:
+        payload["mcp_bridge_error"] = MCP_BRIDGE_ERROR
     return JSONResponse(status_code=200 if healthy else 503, content=payload)
 
 

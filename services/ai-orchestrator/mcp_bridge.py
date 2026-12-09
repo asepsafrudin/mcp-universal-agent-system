@@ -67,6 +67,17 @@ def _ensure_modular_tools_discovered() -> None:
         _discovered_once = True
 
 
+def get_registered_tool_count() -> int:
+    """Jumlah tool modular yang sudah ter-discovery di `tool_registry` (untuk /health)."""
+    _ensure_modular_tools_discovered()
+    if tool_registry is None:
+        return 0
+    try:
+        return len(tool_registry.list_tools())
+    except Exception:
+        return len(getattr(tool_registry, "_tools", {}) or {})
+
+
 # =============================================================================
 # DOMAIN → ALLOWED_CATEGORIES PREFIX MAP
 # Maps user_segment to which MCP tool prefixes are accessible.

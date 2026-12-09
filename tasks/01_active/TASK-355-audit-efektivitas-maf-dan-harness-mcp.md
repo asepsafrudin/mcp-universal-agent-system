@@ -138,7 +138,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 
 ## Acceptance Criteria
 
-- [ ] Fase A selesai: `/health` tidak lagi memuat `legacy_mcp_init_error`; `mcp_bridge_tools > 0`.
+- [x] Fase A selesai: `/health` tidak lagi memuat `legacy_mcp_init_error`; `mcp_bridge_tools > 0` (produksi: 6 tool `ula_*`; lihat Catatan).
 - [ ] Fase B selesai: `mcp_servers.py status` ≥ 8/11 healthy (bukti output ditempel di log task).
 - [ ] Fase C selesai: minimal 2 domain tool berjalan via transport MCP native dengan fallback in-process.
 - [ ] Fase D selesai: `max_iterations`, `max_function_calls`, `max_duration_seconds` terkirim ke chat client.
@@ -149,7 +149,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 
 ## Subtasks
 
-- [ ] 355-A: Bersihkan startup legacy (`main.py`) + `/health` jujur (`mcp_bridge_tools`).
+- [x] 355-A: Bersihkan startup legacy (`main.py`) + `/health` jujur (`mcp_bridge_tools`).
 - [ ] 355-B: Hidupkan fleet MCP runner & selaraskan port-registry; buktikan status ≥ 8/11.
 - [ ] 355-C: Feature flag `ORCHESTRATOR_MCP_TRANSPORT` + migrasi 2 domain ke MCPStdioTool/HTTP.
 - [ ] 355-D: Lengkapi guard biaya MAF (`max_function_calls`, `max_duration_seconds`).
@@ -180,6 +180,12 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 - Rujukan rancangan: `docs/09-proposals/17-migrasi-langgraph-ke-maf-dan-agent-harness.md`
   (klaim "Fase 1–5 Aktif" benar untuk lapisan engine, **belum** untuk lapisan fleet MCP & gate).
 - Definisi "efektif" yang dipakai ada di §5; jangan menutup task sebelum indikator terukur.
+- **Hasil Fase A (2026-12-09):** `main.py` startup → `mcp_bridge.get_registered_tool_count()`
+  (helper baru di `mcp_bridge.py`); sisa path `core/mcp-unified` di `main.py` dihapus; `/health`
+  kini `"mcp_bridge_tools": N` tanpa field legacy. Uji lokal (TestClient) = 18 tool; **produksi = 6**
+  karena bind `0.0.0.0` tanpa `LEGAL_MCP_TOKEN` → modul `servers.legal.tools.*` (vane + legal)
+  di-skip secara fail-closed (TASK-334). Ini perilaku pra-eksisting; menjadi masukan Fase B
+  (penyelarasan env + hidupkan fleet legal/ula dengan token).
 
 ---
 
@@ -188,3 +194,4 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Task dibuat dari hasil audit read-only MAF + harness vs arsitektur MCP (baseline 1/11 server sehat, `legacy_mcp_init` gagal) |
+| 2026-12-09 | ACTIVE | Cline IDE Agent | Fase A selesai: startup→`mcp_bridge`, `/health` jujur (`mcp_bridge_tools`), restart systemd tanpa sudo, PID 821→52703, health 200 |
