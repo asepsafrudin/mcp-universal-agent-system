@@ -121,7 +121,7 @@ Perilaku runner:
 |---|---|
 | `run_id` | Identitas run `YYYYMMDDThhmmss-<uuid8>` |
 | `scan_mode` | `incremental` (default) atau `full` bila `--force` |
-| `chunk_config` / `chunk_config_hash` | Sidik konfigurasi chunking (`CHUNK_CONFIG_VERSION`, ukuran, overlap, daftar ekstensi) |
+| `chunk_config` / `chunk_config_hash` | Sidik konfigurasi chunking (`CHUNK_CONFIG_VERSION`, ukuran, overlap). Sejak TASK-354 **tidak** menyertakan daftar ekstensi (ekstensi hanya menentukan berkas mana yang dipindai) |
 | `source_commit` / `dirty` (per korpus) | `git rev-parse --short HEAD` + status kotor repo korpus, dibaca **read-only** dengan timeout 2 dtk; `null` bila bukan repo |
 | `files_new` / `files_changed` / `files_unchanged` | Klasifikasi berkas pada run ini |
 | `deleted_files_count` / `deleted_files` | Berkas di manifest yang hilang dari disk (top-50 ditampilkan) |
@@ -225,6 +225,20 @@ build `.next/` (411 berkas), sehingga sisa korpus nyata hanya **1.839 chunk**.
 (9.942 → **1.762** chunk dari 113 berkas) dan `puu:evaluasi-uu23:toolkit` (128 → **100**).
 Chunk artefak tersisa di seluruh DB = **0**. **Baseline baru: 14 namespace · 42.776 chunk**
 (9 Des 2026 10:39 WIB), seluruhnya ber-embedding.
+
+### 8.5 Cakupan ekstensi & kompatibilitas sidik konfigurasi
+
+- `TEXT_EXTENSIONS` mencakup `.md .txt .py .js .ts .tsx .jsx .json .yaml .yml .toml .ini
+  .cfg .sh .bash .sql .html .css .xml .rst .csv`. `.tsx`/`.jsx` ditambahkan TASK-354
+  (komponen frontend); `.vue`, `.svelte`, `.astro` **belum** dan dijaga oleh tes agar tidak
+  berubah diam-diam.
+- `chunk_config_hash` **hanya** bergantung pada parameter chunking (versi, ukuran, overlap).
+  `is_config_compatible()` juga menerima sidik legacy (format `ext=`) dan baris `NULL`
+  (pra-TASK-352, parameter default 1000/200 yang tak pernah berubah). Konsekuensinya:
+  menambah ekstensi baru **tidak** memicu re-index massal — hanya berkas baru yang di-embed.
+- Baseline 9 Des 2026 (setelah TASK-354): **44.254 chunk / 14 namespace**, termasuk
+  **1.478 chunk dari 60 berkas `.tsx`/`.jsx`**; `chunk tanpa embedding = 0` dan pass kedua
+  kedua korpus menghasilkan `chunk_delta = 0` (`idempotency_check = pass`).
 
 
 Catatan throughput: model `nomic-embed-text` ±3,4 chunk/detik (±0,3 s/chunk). Permintaan
