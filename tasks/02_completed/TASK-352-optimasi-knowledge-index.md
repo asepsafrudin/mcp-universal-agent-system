@@ -1,7 +1,7 @@
 # TASK-352: Optimasi Knowledge Index — Report v2, Manifest Incremental, Idempotensi, Ambang Anomali, Audit
 
 **Dibuat:** 2026-12-08
-**Status:** BERJALAN — Fase A–E diimplementasikan (siap review/merge); Fase F dipisah ke TASK-353
+**Status:** SELESAI — Fase A–E merged via PR #7 (`6c57296d`); Fase F dipisah ke TASK-353
 **Priority:** HIGH
 **Assignee:** Cline IDE Agent
 **Terkait:** TASK-344 (namespace korpus), TASK-353 (remediasi artefak build), `docs/04-operations/12-namespace-korpus-knowledge.md`
@@ -83,7 +83,8 @@ menghapus ±7.945 chunk stale dari index produksi.
 - [x] Tes baru: report v2, manifest incremental, idempotensi 2-run, ambang anomali.
 - [x] `docs/04-operations/12-namespace-korpus-knowledge.md` §8.1–§8.4 diperbarui.
 - [x] Jejak artefak: TASK-352 + TASK-353 + `sync_tasks_manifest.py`.
-- [ ] `make gate` exit 0 (bukti di laporan sesi) & `make pr-gate` bila PR dibuka.
+- [x] `make gate` exit 0 (1236 passed, 4 skipped) & `make pr-gate PR=7` **LULUS**;
+      PR #7 di-merge fast-forward (rebase) → `6c57296d`.
 
 ## 5. Catatan utang teknis (dicatat, belum diubah)
 
