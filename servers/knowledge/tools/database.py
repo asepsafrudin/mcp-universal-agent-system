@@ -47,6 +47,36 @@ TEXT_EXTENSIONS = frozenset([
     ".xml", ".rst", ".csv",
 ])
 
+# TASK-353 Fase A: artefak build/vendor tidak pernah memuat pengetahuan.
+# Bukti (audit 8 Des 2026): `.next/` menyumbang 8.103 chunk (81,5%) pada
+# `puu:sipdades:app`, sehingga delta chunk tidak lagi mencerminkan perubahan
+# pengetahuan. Daftar ini dipakai `discover_files()` secara default.
+BUILD_ARTIFACT_DIRS = (
+    "dist",
+    "build",
+    "out",
+    "coverage",
+    ".next",
+    ".nuxt",
+    ".turbo",
+    ".svelte-kit",
+    ".output",
+)
+
+# Pengecualian default pemindaian (nama komponen path, bukan glob).
+DEFAULT_EXCLUDE_DIRS = (
+    ".git",
+    "__pycache__",
+    ".venv",
+    "node_modules",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".idea",
+    ".vscode",
+) + BUILD_ARTIFACT_DIRS
+
+
 # HIGH-C02 (Fase 0 hardening): direktori wajib dikecualikan dari indeksasi.
 # Path relatif terhadap root yang dipindai, mis. root=/home/aseps/MCP maka
 # "config/credentials" akan mengecualikan /home/aseps/MCP/config/credentials.
@@ -500,10 +530,7 @@ def discover_files(
     Returns:
         List of file paths
     """
-    excludes = exclude_patterns if exclude_patterns is not None else [
-        ".git", "__pycache__", ".venv", "node_modules", ".pytest_cache",
-        ".ruff_cache", ".mypy_cache", "dist", "build", ".idea", ".vscode",
-    ]
+    excludes = exclude_patterns if exclude_patterns is not None else list(DEFAULT_EXCLUDE_DIRS)
 
     files: List[str] = []
     root_path = Path(root).resolve()
