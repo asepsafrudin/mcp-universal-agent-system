@@ -26,7 +26,9 @@ ARTEFAK = (
 )
 
 SUMBER_SAH = (
-    "src/app/page.ts",
+    "src/app/page.tsx",
+    "src/components/Card.jsx",
+    "src/app/layout.ts",
     "src/lib/mcpClient.ts",
     "docs/workflows/alur.md",
     "scripts/build_report.py",
@@ -76,11 +78,13 @@ def test_exclude_eksplisit_tetap_menang(tmp_path):
 
 
 def test_ekstensi_belum_tercakup_terdokumentasi():
-    """Catatan cakupan: `.tsx`/`.jsx`/`.vue`/`.svelte` belum masuk TEXT_EXTENSIONS.
+    """Catatan cakupan: `.vue`/`.svelte` belum masuk TEXT_EXTENSIONS.
 
-    Bukan bagian TASK-353 (perubahan cakupan = keputusan tersendiri); tes ini
-    menjaga agar asumsi tersebut tidak berubah diam-diam.
+    TASK-354 menambahkan `.tsx`/`.jsx`; sisa kerangka lain masih keputusan
+    tersendiri. Tes ini menjaga agar asumsi tersebut tidak berubah diam-diam.
     """
-    for ekstensi in (".tsx", ".jsx", ".vue", ".svelte"):
+    assert {".tsx", ".jsx"} <= set(database.TEXT_EXTENSIONS)
+    for ekstensi in (".vue", ".svelte", ".astro"):
         assert ekstensi not in database.TEXT_EXTENSIONS
+
 
