@@ -45,25 +45,5 @@ __all__ = [
     "remember_result_background",
 ]
 
-# Compatibility bridge ke core/mcp-unified/memory (token_tracker, token_manager, dll)
-import os as _os
-import sys as _sys
-import importlib.util as _importlib_util
-
-_mcp_mem_path = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), "../../../core/mcp-unified/memory"))
-if _os.path.exists(_mcp_mem_path):
-    if _mcp_mem_path not in __path__:
-        __path__.append(_mcp_mem_path)
-    for _sub in ["token_tracker", "token_manager", "longterm", "working", "vision_repository"]:
-        _mod_name = f"memory.{_sub}"
-        if _mod_name not in _sys.modules:
-            _target = _os.path.join(_mcp_mem_path, f"{_sub}.py")
-            if _os.path.exists(_target):
-                try:
-                    _spec = _importlib_util.spec_from_file_location(_mod_name, _target)
-                    if _spec and _spec.loader:
-                        _mod = _importlib_util.module_from_spec(_spec)
-                        _sys.modules[_mod_name] = _mod
-                        _spec.loader.exec_module(_mod)
-                except Exception:
-                    pass
+# (TASK-355 Fase F) Jembatan kompatibilitas ke monolit mcp-unified telah dihapus;
+# `memory.token_tracker`/`memory.token_manager` kini merujuk modul lokal ai-orchestrator.

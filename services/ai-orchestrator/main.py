@@ -60,10 +60,33 @@ MCP_BRIDGE_ERROR = None
 
 app = FastAPI(title="Unified AI Backend (MCP)")
 
+
+def _configure_maf_logging() -> None:
+    """TASK-355 Fase F: route logger `maf.*` ke berkas log observabilitas."""
+    import logging
+    from logging.handlers import RotatingFileHandler
+
+    log_path = Path("/home/aseps/MCP/logs/mcp-orchestrator-server.log")
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+
+    maf_logger = logging.getLogger("maf")
+    for handler in maf_logger.handlers:
+        if getattr(handler, "baseFilename", "") == str(log_path):
+            return
+
+    handler = RotatingFileHandler(str(log_path), maxBytes=5_000_000, backupCount=3)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    maf_logger.setLevel(logging.INFO)
+    maf_logger.propagate = False
+    maf_logger.addHandler(handler)
+    maf_logger.info("MAF harness logging routed")
+
+
 @app.on_event("startup")
 async def startup_event():
     """TASK-355 Fase A: discovery tool modular via mcp_bridge (tanpa monolit mcp-unified)."""
     global MCP_BRIDGE_TOOLS, MCP_BRIDGE_ERROR
+    _configure_maf_logging()
     print("[MCP Bridge] Initializing modular MCP tools inside AI Orchestrator...")
     try:
         from mcp_bridge import get_registered_tool_count

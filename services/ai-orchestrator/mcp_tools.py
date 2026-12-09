@@ -1973,9 +1973,7 @@ def re_embed_null_memories(namespace: str = "") -> str:
     """
     try:
         import asyncio
-        import sys
-        import os
-        sys.path.append(os.path.join(os.path.dirname(__file__), '../../core/mcp-unified'))
+        # TASK-355 Fase F: `memory.longterm` milik monolit (dipensiunkan) — tetap fail-soft.
         from memory.longterm import re_embed_null_entries
         result = asyncio.run(re_embed_null_entries(namespace or None))
         return f"Re-embed complete: {result} memories updated."
@@ -2156,13 +2154,8 @@ def generate_docx_from_response(
         filename: Nama file output .docx (default: output.docx).
         output_dir: Direktori output (default: storage/reports/).
     """
-    import sys
-    import os
     try:
-        mcp_path = "/home/aseps/MCP/core/mcp-unified"
-        if mcp_path not in sys.path:
-            sys.path.insert(0, mcp_path)
-
+        # TASK-355 Fase F: `tools.office.docx_tools` milik monolit (dipensiunkan) — fail-soft.
         from tools.office.docx_tools import write_docx
 
         if not filename.endswith(".docx"):
@@ -2250,12 +2243,8 @@ def send_email_via_mcp(
         body_text: Isi email (teks atau HTML).
         attachment_path: Path file lampiran (opsional, kosong jika tidak ada).
     """
-    import sys
     try:
-        mcp_path = "/home/aseps/MCP/core/mcp-unified"
-        if mcp_path not in sys.path:
-            sys.path.insert(0, mcp_path)
-
+        # TASK-355 Fase F: `tools.communication_tools` milik monolit (dipensiunkan) — fail-soft.
         from tools.communication_tools import gmail_send_message
         import asyncio
 

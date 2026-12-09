@@ -3,7 +3,7 @@ services/ai-orchestrator/memory/native_memory_client.py
 TASK-116 Epic 2 (116-H): Wrapper AsyncClient untuk MemForge Native Tools.
 
 Berkomunikasi langsung ke tools agent_remember / agent_recall / agent_forget
-yang sudah terdaftar di MCP Unified Hub (core/mcp-unified).
+yang sudah terdaftar di MCP Unified Hub (monolit mcp-unified, dipensiunkan).
 Tidak memerlukan HTTP request — dipanggil via import langsung dari sys.path.
 
 Graceful degradation: jika MCP Unified tidak tersedia, log warning
@@ -40,16 +40,9 @@ try:
 except Exception:
     pass
 
-# Path ke core/mcp-unified (legacy fallback jika masih dimock di unit test)
-_MCP_UNIFIED_PATH = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../core/mcp-unified")
-)
-
-
-def _ensure_mcp_path():
-    """Pastikan core/mcp-unified ada di sys.path bila direktori ada."""
-    if os.path.isdir(_MCP_UNIFIED_PATH) and _MCP_UNIFIED_PATH not in sys.path:
-        sys.path.insert(0, _MCP_UNIFIED_PATH)
+def _ensure_mcp_path() -> None:
+    """No-op: monolit mcp-unified sudah dipensiunkan (TASK-355 Fase F)."""
+    return None
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -143,9 +143,9 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 - [x] Fase C selesai: 3 domain (knowledge/legal/ula) via transport MCP native (`MCPStdioTool`) + fallback in-process; `make test-ci` 294 passed.
 - [x] Fase D selesai: `max_iterations`, `max_function_calls` (12), `max_duration_seconds` (25) terkirim ke chat client (env-overridable).
 - [x] Fase E selesai: `services/ai-orchestrator/tests` + tes MAF mock masuk `make test` dan CI (`make lint` 0, `make test-ci` 288 passed).
-- [ ] Fase F selesai: log `maf.*` terisi, laporan token harian ada, referensi `core/mcp-unified` bersih.
-- [ ] Setiap fase: `make gate` exit 0 dan commit atomik berbahasa Indonesia.
-- [ ] Tidak ada perubahan kontrak endpoint/payload `/api/v1/*` dan tidak ada `sudo`.
+- [x] Fase F selesai: log `maf.*` terisi (route handler), laporan token harian tergenerate, referensi `core/mcp-unified` bersih.
+- [ ] Setiap fase: `make gate` exit 0 dan commit atomik berbahasa Indonesia (per fase: `make lint` + `make test-ci` + `make tasks-check` hijau; `make gate` penuh masih didefer operator).
+- [x] Tidak ada perubahan kontrak endpoint/payload `/api/v1/*` dan tidak ada `sudo`.
 
 ## Subtasks
 
@@ -154,7 +154,7 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 - [x] 355-C: Feature flag `ORCHESTRATOR_MCP_TRANSPORT` + migrasi 3 domain ke `MCPStdioTool` + fallback in-process.
 - [x] 355-D: Lengkapi guard biaya MAF (`max_function_calls`=12, `max_duration_seconds`=25, env-overridable).
 - [x] 355-E: Masukkan tes MAF orkestrator & core/agent-framework (mock) ke gate + CI + lint scope.
-- [ ] 355-F: Observabilitas (`maf.*` logger, laporan token) + higiene path/skrip legacy.
+- [x] 355-F: Observabilitas (`maf.*` logger, laporan token) + higiene path/skrip legacy.
 
 ## Dependensi
 
@@ -220,6 +220,15 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
   dioverride env `ORCHESTRATOR_MAX_FUNCTION_CALLS` / `ORCHESTRATOR_MAX_DURATION_SECONDS` (dibaca dinamis).
   Tes `test_llm_provider_guardrails.py` (3: default, override env, kwargs terkirim). Verifikasi:
   `make lint` 0; `make test-ci` **297 passed/1 skipped**. Smoke live "tidak melebihi batas" didefer operator.
+- **Hasil Fase F (2026-12-09):** (1) Logger `maf.*` dirutekan ke `logs/mcp-orchestrator-server.log`
+  via `_configure_maf_logging()` di `main.py` (RotatingFileHandler 5MB×3, idempoten). (2)
+  `scripts/ops/report_token_usage_daily.py` membaca `storage/token_usage.sqlite3` dan menulis
+  `storage/reports/token-usage-YYYY-MM-DD.md` (per model+agen) — diverifikasi pada 2026-12-07
+  (3 model/agen). (3) Sisa `core/mcp-unified` dihapus/dinetralkan: `maf_harness.py`, `text_utils.py`
+  (kini `_FallbackTM` deterministik), `token_callback.py`, `memory/__init__.py`, `memory/native_memory_client.py`
+  (`_ensure_mcp_path` jadi no-op), `mcp_tools.py` (3 tool legacy), `test_maf_harness.py`.
+  `grep -rn 'core/mcp-unified' services/ai-orchestrator` → kosong. (4) 5 skrip `test_*` ber-LangChain
+  dipindah ke `scratch/`. Verifikasi: `make lint` 0; `make test-ci` 297 passed; `make tasks-check` 3.
 
 ---
 
@@ -233,3 +242,4 @@ impor modul langsung di `.venv`, pembacaan berkas + `grep`), bukan dari prosa pr
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase E selesai: tes orkestrator + mock MAF masuk gate/CI/lint (`make lint` 0, `test-ci` 288 passed) |
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase C selesai: flag `ORCHESTRATOR_MCP_TRANSPORT` + 3 domain via `MCPStdioTool` + fallback (default `inprocess`); `test-ci` 294 passed |
 | 2026-12-09 | ACTIVE | Cline IDE Agent | Fase D selesai: guard biaya harness (`max_function_calls`/`max_duration_seconds`); `test-ci` 297 passed |
+| 2026-12-09 | SELESAI | Cline IDE Agent | Fase F selesai: observabilitas (`maf.*` log + laporan token) & higiene `core/mcp-unified`; A–F tuntas |

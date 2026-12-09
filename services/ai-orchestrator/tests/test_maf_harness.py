@@ -171,7 +171,7 @@ class TestFase1MultiVendorAndHarness(unittest.TestCase):
 
         safety_mw = OrchestratorFunctionSafetyMiddleware()
         self.assertIsNotNone(safety_mw.check_arguments_safety("sql_exec", {"query": "DROP TABLE users"}))
-        self.assertIsNotNone(safety_mw.check_arguments_safety("write_file", {"target_file": "core/mcp-unified/x.json"}))
+        self.assertIsNotNone(safety_mw.check_arguments_safety("write_file", {"target_file": "core/shared/x.json"}))
         self.assertIsNotNone(safety_mw.check_arguments_safety("run_shell", {"command": "sudo rm -rf /tmp/x"}))
         self.assertIsNone(safety_mw.check_arguments_safety("sql_exec", {"query": "SELECT * FROM regulations WHERE id = 1"}))
 

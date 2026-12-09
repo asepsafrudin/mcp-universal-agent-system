@@ -31,7 +31,7 @@ _CORE_MAF_DIR = os.path.join(_CORE_ROOT, "agent-framework")
 def ensure_core_agent_framework_importable() -> None:
     """
     Memastikan `core.agent_framework.*` dapat diimpor walaupun `sys.modules["core"]`
-    lebih dulu ditempati oleh `core/mcp-unified/core`.
+    lebih dulu ditempati oleh paket `core` milik proyek lain.
     """
     if _REPO_ROOT not in sys.path:
         sys.path.append(_REPO_ROOT)
@@ -91,11 +91,8 @@ ChatContext = af.ChatContext
 FunctionMiddleware = af.FunctionMiddleware
 FunctionInvocationContext = af.FunctionInvocationContext
 
-# Pastikan path core/mcp-unified tersedia untuk token_tracker bila dipanggil terpisah
-_MCP_UNIFIED_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../core/mcp-unified"))
-if _MCP_UNIFIED_DIR not in sys.path:
-    sys.path.append(_MCP_UNIFIED_DIR)
-
+# `memory.token_tracker` adalah paket milik ai-orchestrator sendiri
+# (services/ai-orchestrator/memory/token_tracker.py), bukan monolit yang dipensiunkan.
 try:
     from memory.token_tracker import track_tokens
 except ImportError:

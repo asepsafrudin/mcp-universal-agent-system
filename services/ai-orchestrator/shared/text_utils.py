@@ -2,21 +2,16 @@
 Utilitas Teks, Sanitasi PII, Heuristik Sapaan, dan Token Manager Bersama.
 """
 
-import os
 import re
-import sys
 
-try:
-    _mcp_unified = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../core/mcp-unified"))
-    if _mcp_unified not in sys.path:
-        sys.path.append(_mcp_unified)
-    from memory.token_manager import token_manager
-except Exception:
-    class _FallbackTM:
-        def count_tokens(self, text):
-            return max(1, len(text or "") // 4)
+# TASK-355 Fase F: `memory.token_manager` (monolit mcp-unified) sudah dipensiunkan;
+# gunakan estimator deterministic sebagai pengganti.
+class _FallbackTM:
+    def count_tokens(self, text):
+        return max(1, len(text or "") // 4)
 
-    token_manager = _FallbackTM()
+
+token_manager = _FallbackTM()
 
 
 def _truncate_prompt(text: str, max_chars: int = 15000) -> str:

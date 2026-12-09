@@ -4,15 +4,9 @@ Token Tracker Callback mandiri (bebas dependensi langchain_core) untuk MAF & leg
 
 from __future__ import annotations
 
-import os
-import sys
 from typing import Any, Optional
 
-# Ensure we can import from core/mcp-unified
-_mcp_unified_dir = os.path.join(os.path.dirname(__file__), "../../core/mcp-unified")
-if _mcp_unified_dir not in sys.path:
-    sys.path.append(_mcp_unified_dir)
-
+# `memory.token_tracker` adalah paket milik ai-orchestrator sendiri.
 try:
     from memory.token_tracker import track_tokens
 except ImportError:
