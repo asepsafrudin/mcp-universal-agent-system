@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-09T14:24:22+07:00",
+  "last_updated": "2026-12-09T15:35:11+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -240,6 +240,12 @@
       "id": "TASK-350",
       "title": "TASK-350: Gate Wajib CI & Proteksi Branch `main`",
       "file": "tasks/01_active/TASK-350-gate-wajib-ci-dan-proteksi-branch-main.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-356",
+      "title": "TASK-356: Lokal AI Router (Ollama) — Naikkan Porsi Lokal Tanpa Membebani PC",
+      "file": "tasks/01_active/TASK-356-lokal-ai-router-ollama.md",
       "progress": ""
     }
   ],
