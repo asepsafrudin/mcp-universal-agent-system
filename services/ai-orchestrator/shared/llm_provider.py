@@ -294,6 +294,29 @@ def _llm_timeout_for_role(role: str) -> int:
     return int(os.getenv(f"LLM_TIMEOUT_{role.upper()}_SEC", str(defaults.get(role, 20))))
 
 
+def _ollama_candidate(role_timeout: int) -> Optional[Dict[str, Any]]:
+    """Buat kandidat Ollama lokal (OpenAI-compat ``/v1``) untuk tugas ringan.
+
+    Dipakai hanya bila ``LOCAL_ROUTER_ENABLED == "1"``. ``api_key`` diisi dummy
+    (``"ollama"``) karena SDK ``openai`` mewajibkan field ini meskipun server
+    Ollama lokal tidak memeriksa otentikasi. Kembalikan ``None`` bila model
+    belum dikonfigurasi (``OLLAMA_CHAT_MODEL`` kosong).
+    """
+    model = os.getenv("OLLAMA_CHAT_MODEL", "").strip()
+    base_url = os.getenv("OLLAMA_CHAT_BASE_URL", "http://localhost:11434/v1").strip()
+    if not model:
+        return None
+    return {
+        "provider": "ollama",
+        "api_key": "ollama",
+        "base_url": base_url,
+        "model": model,
+        "temperature": 0.0,
+        "timeout": role_timeout,
+        "max_retries": 1,
+    }
+
+
 def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, Any]]:
     candidates: List[Dict[str, Any]] = []
     role_timeout = _llm_timeout_for_role(role)
@@ -301,6 +324,12 @@ def _build_standard_candidates(role: str, temperature: float) -> List[Dict[str, 
     groq_key = os.getenv("GROQ_API_KEY_BOT_WHATSAPP") or os.getenv("GROQ_API_KEY")
     or_key = os.getenv("OPENROUTER_API_KEY")
     openai_key = os.getenv("OPENAI_API_KEY")
+
+    # 0. Router ringan via Ollama lokal (opsional, gated LOCAL_ROUTER_ENABLED=1).
+    if role == "router" and os.getenv("LOCAL_ROUTER_ENABLED", "0") == "1":
+        ollama = _ollama_candidate(role_timeout)
+        if ollama:
+            candidates.append(ollama)
 
     # 1. Untuk tugas complex reasoning, utamakan DeepSeek V3 jika tersedia
     if role == "complex" and deepseek_key:
