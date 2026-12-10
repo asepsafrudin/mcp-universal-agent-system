@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-MCP Unified Self-Healing System - Tier 1
-Otomatis memperbaiki service MCP kritis yang down berdasarkan hasil health check.
-
-Author: Cline IDE Agent
-Versi: 1.0
-Terakhir Diperbarui: 2026-10-05
+MCP Unified Self-Healing System - Tier 1 (Non-Sudo Modular Runner Healer)
+Memulihkan server MCP modular (`ops_mode == "runner"`) yang berhenti bersih
+tanpa menggunakan `sudo` dan tetap menghormati kebijakan `wa_gateway_hold.json`.
 """
+
+from __future__ import annotations
 
 import json
 import os
@@ -15,212 +14,207 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Tuple
 
-# Configuration
-MCP_ROOT = Path("/home/aseps/MCP")
+MCP_ROOT = next(
+    (p for p in Path(__file__).resolve().parents if (p / "config" / "modular-servers.json").exists()),
+    Path(__file__).resolve().parents[2],
+)
+CONFIG_DIR = MCP_ROOT / "config"
+MODULAR_MANIFEST = CONFIG_DIR / "modular-servers.json"
 LOG_DIR = MCP_ROOT / "logs"
+STATE_DIR = MCP_ROOT / "storage" / "state"
 HEALTH_STATUS_FILE = LOG_DIR / "health_status.json"
 HEAL_LOG = LOG_DIR / "heal_log.log"
+HEAL_STATE_FILE = STATE_DIR / "health_self_heal_state.json"
+WA_HOLD_FILE = STATE_DIR / "wa_gateway_hold.json"
 
-# Services that can be auto-restarted
-AUTO_HEAL_SERVICES = {
-    "mcp-unified-sse": {
-        "check_cmd": ["systemctl", "is-active", "mcp-unified"],
-        "restart_cmd": ["systemctl", "restart", "mcp-unified"],
-        "service_name": "mcp-unified",
-        "max_attempts": 3,
-        "cooldown": 30  # seconds between attempts
-    },
-    "postgresql-main": {
-        "check_cmd": ["docker", "inspect", "-f", "{{.State.Running}}", "mcp-postgres"],
-        "restart_cmd": ["docker", "start", "mcp-postgres"],
-        "container_name": "mcp-postgres",
-        "max_attempts": 3,
-        "cooldown": 30
-    },
-    "postgresql-secondary": {
-        "check_cmd": ["systemctl", "is-active", "postgresql@5433.service"], 
-        "restart_cmd": ["systemctl", "restart", "postgresql@5433.service"],
-        "service_name": "postgresql@5433.service",
-        "max_attempts": 3,
-        "cooldown": 30
-    },
-    "redis": {
-        "check_cmd": ["docker", "inspect", "-f", "{{.State.Running}}", "mcp-redis"],
-        "restart_cmd": ["docker", "start", "mcp-redis"],
-        "container_name": "mcp-redis",
-        "max_attempts": 3,
-        "cooldown": 30
-    },
-    "korespondensi-vite": {
-        "check_cmd": ["systemctl", "is-active", "korespondensi-vite.service"],
-        "restart_cmd": ["systemctl", "restart", "korespondensi-vite.service"],
-        "service_name": "korespondensi-vite.service",
-        "max_attempts": 3,
-        "cooldown": 30
-    },
-    "whatsapp-bot-ai": {
-        "check_cmd": ["systemctl", "is-active", "whatsapp-bot-ai.service"],
-        "restart_cmd": ["systemctl", "restart", "whatsapp-bot-ai.service"],
-        "service_name": "whatsapp-bot-ai.service",
-        "max_attempts": 3,
-        "cooldown": 30
-    }
-}
+DEFAULT_COOLDOWN_SEC = int(os.getenv("HEALTH_SELF_HEAL_COOLDOWN_SEC", "300"))
+MAX_CONSECUTIVE_FAILURES = int(os.getenv("HEALTH_SELF_HEAL_MAX_FAILURES", "3"))
+FAILURE_WINDOW_SEC = 1800  # 30 menit
 
 
-def log_heal(message, level="INFO"):
-    """Write to heal log."""
+def log_heal(message: str, level: str = "INFO") -> None:
+    """Tulis catatan ke logs/heal_log.log dan stdout."""
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     log_entry = f"[{timestamp}] [{level}] {message}"
     print(log_entry)
-    
-    with open(HEAL_LOG, "a") as f:
-        f.write(log_entry + "\n")
+    with open(HEAL_LOG, "a", encoding="utf-8") as handle:
+        handle.write(log_entry + "\n")
 
 
-def run_command(cmd, timeout=10):
-    """Run a shell command and return result."""
+def load_json_file(path: Path) -> Dict[str, Any]:
+    """Baca berkas JSON secara fail-soft."""
+    if not path.is_file():
+        return {}
     try:
-        result = subprocess.run(
-            cmd, 
-            capture_output=True, 
-            text=True, 
-            timeout=timeout
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_heal_state(state: Dict[str, Any]) -> None:
+    """Simpan state cooldown & riwayat percobaan self-heal ke storage/state/."""
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    HEAL_STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+
+def is_wa_on_hold() -> bool:
+    """Periksa apakah gateway WhatsApp sedang dalam status HOLD oleh pemilik/operator."""
+    data = load_json_file(WA_HOLD_FILE)
+    return bool(data.get("hold", False))
+
+
+def load_runner_specs() -> Tuple[str, Dict[str, Dict[str, Any]]]:
+    """Muat spesifikasi server modular ops_mode=='runner' dari config/modular-servers.json."""
+    manifest = load_json_file(MODULAR_MANIFEST)
+    venv_python = manifest.get("venv_python") or sys.executable
+    runners: Dict[str, Dict[str, Any]] = {}
+    for srv in manifest.get("servers", []):
+        if isinstance(srv, dict) and srv.get("ops_mode") == "runner" and srv.get("service"):
+            runners[srv["service"]] = srv
+    return str(venv_python), runners
+
+
+def select_healable_runners(
+    health_data: Dict[str, Any],
+    runners: Dict[str, Dict[str, Any]],
+    heal_state: Dict[str, Any],
+    now_ts: float,
+) -> Tuple[List[str], List[str]]:
+    """
+    Pilih ID runner modular yang mati dan lolos pemeriksaan cooldown & batas gagal.
+    Mengembalikan tuple (eligible_server_ids, skipped_notes).
+    """
+    eligible: List[str] = []
+    skipped: List[str] = []
+    per_service_state = heal_state.get("services", {})
+
+    unhealthy: List[Tuple[str, Dict[str, Any]]] = []
+    for section in ("critical", "optional"):
+        for svc_name, svc_data in health_data.get(section, {}).items():
+            if isinstance(svc_data, dict) and svc_data.get("status") != "healthy":
+                unhealthy.append((svc_name, svc_data))
+
+    for svc_name, _svc_data in unhealthy:
+        if svc_name == "whatsapp-bot-ai" and is_wa_on_hold():
+            skipped.append(f"{svc_name}: dilewati (wa_gateway_hold aktif)")
+            continue
+        spec = runners.get(svc_name)
+        if not spec:
+            skipped.append(
+                f"{svc_name}: dilewati (bukan modular runner non-sudo; memerlukan tindakan operator/systemd)"
+            )
+            continue
+
+        srv_id = str(spec["id"])
+        st = per_service_state.get(svc_name, {})
+        last_attempt = float(st.get("last_attempt_ts", 0.0))
+        fail_count = int(st.get("consecutive_failures", 0))
+        first_fail_ts = float(st.get("first_failure_ts", 0.0))
+
+        if fail_count >= MAX_CONSECUTIVE_FAILURES and (now_ts - first_fail_ts) < FAILURE_WINDOW_SEC:
+            skipped.append(
+                f"{svc_name} ({srv_id}): ditahan circuit-breaker ({fail_count}x gagal beruntun <30m)"
+            )
+            continue
+
+        if (now_ts - last_attempt) < DEFAULT_COOLDOWN_SEC:
+            rem = int(DEFAULT_COOLDOWN_SEC - (now_ts - last_attempt))
+            skipped.append(f"{svc_name} ({srv_id}): dalam masa cooldown ({rem}s tersisa)")
+            continue
+
+        eligible.append(srv_id)
+
+    return eligible, skipped
+
+
+def run_batch_runner_start(venv_python: str, server_ids: List[str], timeout: int = 160) -> Tuple[bool, str]:
+    """Jalankan `mcp_servers.py start <ids>` tanpa sudo."""
+    if not server_ids:
+        return True, "no-op"
+    manager_script = MCP_ROOT / "scripts" / "ops" / "mcp_servers.py"
+    cmd = [venv_python, str(manager_script), "start", *server_ids]
+    try:
+        res = subprocess.run(
+            cmd,
+            cwd=str(MCP_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
         )
-        return result.returncode == 0, result.stdout.strip(), result.stderr.strip()
+        output = (res.stdout + "\n" + res.stderr).strip()
+        return res.returncode == 0, output
     except subprocess.TimeoutExpired:
-        return False, "", "Command timeout"
-    except Exception as e:
-        return False, "", str(e)
+        return False, f"Timeout setelah {timeout}s menjalankan {' '.join(server_ids)}"
+    except Exception as exc:
+        return False, str(exc)
 
 
-def is_service_healthy(service_name, config):
-    """Check if a service is healthy based on its check command."""
-    if "check_cmd" not in config:
-        return False
-    
-    success, stdout, stderr = run_command(config["check_cmd"], timeout=5)
-    if success:
-        # For systemctl, check if output contains "active"
-        if "systemctl" in config["check_cmd"][0]:
-            return "active" in stdout.lower()
-        # For docker inspect, check if output is "true"
-        elif "docker" in config["check_cmd"][0]:
-            return stdout.strip() == "true"
-        # Default: any success means healthy
-        return True
-    return False
-
-
-def attempt_heal(service_name, config):
-    """Attempt to heal a service."""
-    log_heal(f"Attempting to heal {service_name}...", "WARN")
-    
-    success, stdout, stderr = run_command(config["restart_cmd"], timeout=15)
-    
-    if success:
-        log_heal(f"✅ Successfully restarted {service_name}", "INFO")
-        return True
-    else:
-        log_heal(f"❌ Failed to restart {service_name}: {stderr}", "ERROR")
-        return False
-
-
-def heal_service(service_name, config):
-    """Heal a service with retry logic."""
-    max_attempts = config.get("max_attempts", 3)
-    cooldown = config.get("cooldown", 30)
-    
-    log_heal(f"Starting heal process for {service_name} (max {max_attempts} attempts)", "INFO")
-    
-    for attempt in range(1, max_attempts + 1):
-        log_heal(f"Heal attempt {attempt}/{max_attempts} for {service_name}", "INFO")
-        
-        if is_service_healthy(service_name, config):
-            log_heal(f"✅ {service_name} is already healthy!", "INFO")
-            return True
-        
-        if attempt_heal(service_name, config):
-            # Wait a bit then check if it stayed healthy
-            time.sleep(5)
-            if is_service_healthy(service_name, config):
-                log_heal(f"✅ {service_name} healed and stable after attempt {attempt}", "INFO")
-                return True
-            else:
-                log_heal(f"⚠️ {service_name} restarted but not healthy yet", "WARN")
-        
-        if attempt < max_attempts:
-            log_heal(f"Waiting {cooldown}s before next attempt...", "INFO")
-            time.sleep(cooldown)
-    
-    log_heal(f"❌ Failed to heal {service_name} after {max_attempts} attempts", "ERROR")
-    return False
-
-
-def load_health_status():
-    """Load the latest health status."""
-    if not HEALTH_STATUS_FILE.exists():
-        log_heal("Health status file not found", "ERROR")
-        return None
-    
-    try:
-        with open(HEALTH_STATUS_FILE, "r") as f:
-            return json.load(f)
-    except Exception as e:
-        log_heal(f"Failed to load health status: {e}", "ERROR")
-        return None
-
-
-def main():
-    """Main self-healing process."""
+def main() -> None:
+    """Titik masuk utama self-healing Tier 1 non-sudo."""
     log_heal("=" * 60)
-    log_heal("MCP Self-Healing System - Tier 1 Starting")
+    log_heal("MCP Self-Healing System - Tier 1 (Non-Sudo Runner Mode)")
     log_heal("=" * 60)
-    
-    # Load health status
-    health_data = load_health_status()
-    if not health_data:
-        log_heal("Cannot proceed without health status", "ERROR")
+
+    if not HEALTH_STATUS_FILE.is_file():
+        log_heal("Berkas logs/health_status.json tidak ditemukan", "ERROR")
         sys.exit(1)
-    
-    # Track healing results
-    heal_results = {"attempted": 0, "success": 0, "failed": 0}
-    healed_services = []
-    
-    # Check critical services that need healing
-    for service_name, service_data in health_data.get("critical", {}).items():
-        if service_name in AUTO_HEAL_SERVICES and service_data.get("status") == "critical":
-            heal_results["attempted"] += 1
-            config = AUTO_HEAL_SERVICES[service_name]
-            
-            log_heal(f"🔧 Initiating self-heal for {service_name}", "WARN")
-            
-            if heal_service(service_name, config):
-                heal_results["success"] += 1
-                healed_services.append(service_name)
+
+    health_data = load_json_file(HEALTH_STATUS_FILE)
+    if not health_data:
+        log_heal("Gagal membaca logs/health_status.json", "ERROR")
+        sys.exit(1)
+
+    venv_python, runners = load_runner_specs()
+    heal_state = load_json_file(HEAL_STATE_FILE)
+    heal_state.setdefault("services", {})
+    now_ts = time.time()
+
+    eligible_ids, skipped_notes = select_healable_runners(health_data, runners, heal_state, now_ts)
+    for note in skipped_notes:
+        log_heal(f"⏭️  {note}", "INFO")
+
+    if not eligible_ids:
+        log_heal("Tidak ada runner modular yang memenuhi syarat self-heal pada siklus ini.", "INFO")
+        sys.exit(0)
+
+    log_heal(f"🔧 Menjalankan pemulihan runner modular: {', '.join(eligible_ids)}", "WARN")
+    ok, output = run_batch_runner_start(venv_python, eligible_ids)
+
+    id_to_service = {str(spec["id"]): svc for svc, spec in runners.items()}
+    for srv_id in eligible_ids:
+        svc_name = id_to_service.get(srv_id, srv_id)
+        entry = heal_state["services"].setdefault(svc_name, {})
+        entry["last_attempt_ts"] = now_ts
+        entry["last_attempt_iso"] = datetime.now().isoformat()
+        if ok:
+            entry["consecutive_failures"] = 0
+            entry["last_result"] = "healed"
+        else:
+            prev_fails = int(entry.get("consecutive_failures", 0))
+            if prev_fails == 0 or (now_ts - float(entry.get("first_failure_ts", 0.0))) >= FAILURE_WINDOW_SEC:
+                entry["first_failure_ts"] = now_ts
+                entry["consecutive_failures"] = 1
             else:
-                heal_results["failed"] += 1
-    
-    # Summary
-    log_heal("=" * 60)
-    log_heal("SELF-HEALING SUMMARY")
-    log_heal(f"Attempted: {heal_results['attempted']}")
-    log_heal(f"Success: {heal_results['success']}")
-    log_heal(f"Failed: {heal_results['failed']}")
-    
-    if healed_services:
-        log_heal(f"Healed services: {', '.join(healed_services)}", "INFO")
-    
-    log_heal("=" * 60)
-    
-    # Exit with appropriate code
-    if heal_results["failed"] > 0:
-        sys.exit(1)  # Some failures
-    elif heal_results["success"] > 0:
-        sys.exit(0)  # Success
-    else:
-        sys.exit(0)  # Nothing to heal
+                entry["consecutive_failures"] = prev_fails + 1
+            entry["last_result"] = "failed"
+            entry["last_error"] = output[-400:]
+
+    heal_state["updated_at"] = datetime.now().isoformat()
+    save_heal_state(heal_state)
+
+    if ok:
+        log_heal(f"✅ Pemulihan runner berhasil: {', '.join(eligible_ids)}", "INFO")
+        if output:
+            for line in output.splitlines()[-12:]:
+                log_heal(f"   {line}", "INFO")
+        sys.exit(0)
+
+    log_heal(f"❌ Pemulihan runner gagal untuk {', '.join(eligible_ids)}: {output}", "ERROR")
+    sys.exit(1)
 
 
 if __name__ == "__main__":

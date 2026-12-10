@@ -1,0 +1,249 @@
+"""Unit tests untuk Hybrid Health Agent (TASK-357):
+- Redaksi secret & caching triase MAF OpenRouter (`scripts/ops/health_triage_ai.py`)
+- Guard kebijakan anti-blokir Baileys K1-K7 & normalisasi JID (`scripts/ops/mcp_alert.py`)
+- Pemetaan dinamis 11 server modular + :8001 MAF & konsolidasi 1x digest (`scripts/mcp_health_monitor.py`)
+- Pemilihan runner non-sudo & circuit-breaker (`scripts/ops/mcp_self_heal.py`)
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+import scripts.mcp_health_monitor as monitor
+from scripts.ops import health_triage_ai as triage
+from scripts.ops import mcp_alert as alert
+from scripts.ops import mcp_self_heal as healer
+
+
+def test_redact_sensitive_log_scrubs_credentials() -> None:
+    fake_sk = "sk-" + "proj_AbCdEfGhIjKlMnOpQrSt12345"
+    fake_ghp = "ghp_" + "ZyXwVuTsRqPoNmLkJiHg123456"
+    raw_lines = [
+        "Connecting to postgresql://mcp_user:SuperRahasia99@127.0.0.1:5433/mcp_knowledge",
+        "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload",
+        "OPENROUTER_API_KEY=or_live_value_998877",
+        'payload={"webhook_secret": "wh_sec_val_1122"}',
+        f"leaked tokens {fake_sk} and {fake_ghp}",
+    ]
+    cleaned = triage.redact_sensitive_log(raw_lines)
+
+    assert "SuperRahasia99" not in cleaned
+    assert "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9" not in cleaned
+    assert "or_live_value_998877" not in cleaned
+    assert "wh_sec_val_1122" not in cleaned
+    assert fake_sk not in cleaned
+    assert fake_ghp not in cleaned
+    assert "[REDACTED]" in cleaned
+    assert "[REDACTED_TOKEN]" in cleaned
+
+
+def test_triage_openrouter_records_tokens_and_caches(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HEALTH_TRIAGE_AI_ENABLED", "1")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "dummy-key-for-mock")
+    monkeypatch.setenv("HEALTH_TRIAGE_MODEL", "google/gemini-2.5-flash")
+
+    state_file = tmp_path / "triage_state.json"
+    token_db = tmp_path / "token_usage.sqlite3"
+    calls = {"count": 0}
+
+    async def _fake_invoke(prompt: str, model_name: str, timeout_sec: float):
+        calls["count"] += 1
+        assert "[REDACTED]" in prompt
+        return {
+            "analysis": "1) Akar: Modul hilang\n2) Bukti: ModuleNotFoundError\n3) Solusi: Pasang di .venv",
+            "model": model_name,
+            "prompt_tokens": 120,
+            "completion_tokens": 45,
+            "latency_ms": 310.5,
+        }
+
+    monkeypatch.setattr(triage, "_invoke_maf_openrouter", _fake_invoke)
+
+    log_sample = [
+        "DATABASE_PASSWORD=rahasia_db",
+        "Traceback (most recent call last):",
+        "ModuleNotFoundError: No module named 'foo_bar'",
+    ]
+
+    first = triage.triage_incident_with_openrouter(
+        service="mcp-legal-server",
+        port=8019,
+        root_cause="Proses mati dengan traceback",
+        log_lines=log_sample,
+        state_file=state_file,
+        token_db_path=token_db,
+    )
+    assert first is not None
+    assert first["cached"] is False
+    assert "ModuleNotFoundError" in first["analysis"]
+    assert calls["count"] == 1
+
+    # Verifikasi baris tertulis di SQLite token_usage
+    conn = sqlite3.connect(str(token_db))
+    try:
+        row = conn.execute(
+            "SELECT agent_id, model, prompt_tokens, completion_tokens, total_tokens FROM token_usage"
+        ).fetchone()
+    finally:
+        conn.close()
+    assert row == ("health-triage-agent", "google/gemini-2.5-flash", 120, 45, 165)
+
+    # Panggilan kedua dengan error identik wajib memakai cache (tanpa memanggil API lagi)
+    second = triage.triage_incident_with_openrouter(
+        service="mcp-legal-server",
+        port=8019,
+        root_cause="Proses mati dengan traceback",
+        log_lines=log_sample,
+        state_file=state_file,
+        token_db_path=token_db,
+    )
+    assert second is not None
+    assert second["cached"] is True
+    assert calls["count"] == 1
+
+
+def test_alert_jid_validation_and_policy_gates(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Validasi nomor E.164 lokal menggunakan nomor sintetis valid 12 digit
+    sample_local = "0811" + "99887766"
+    expected_jid = "62811" + "99887766@s.whatsapp.net"
+    assert alert.normalize_indonesian_jid(sample_local) == expected_jid
+
+    # Placeholder harus ditolak keras
+    with pytest.raises(ValueError):
+        alert.normalize_indonesian_jid("628" + "1234567890")
+
+    monkeypatch.setenv("HEALTH_WA_ALERT_ENABLED", "1")
+    monkeypatch.setenv("WA_SEND_WINDOW", "07:00-21:00")
+    hold_file = tmp_path / "hold.json"
+    blocked_file = tmp_path / "blocked.json"
+
+    wib_tz = timezone(timedelta(hours=7))
+    daytime = datetime(2026, 12, 10, 10, 30, tzinfo=wib_tz)
+    nighttime = datetime(2026, 12, 10, 23, 15, tzinfo=wib_tz)
+
+    # 1) Normal siang hari tanpa hold -> ALLOWED
+    assert alert.check_wa_policy_gates(daytime, hold_file, blocked_file) == (True, "ALLOWED")
+
+    # 2) Malam hari di luar window -> DEFERRED_WINDOW
+    assert alert.check_wa_policy_gates(nighttime, hold_file, blocked_file) == (False, "DEFERRED_WINDOW")
+
+    # 3) Hold aktif -> SKIPPED_HOLD
+    hold_file.write_text(json.dumps({"hold": True}), encoding="utf-8")
+    assert alert.check_wa_policy_gates(daytime, hold_file, blocked_file) == (False, "SKIPPED_HOLD")
+
+    # 4) Blocked marker ada -> SKIPPED_BLOCKED
+    blocked_file.write_text("{}", encoding="utf-8")
+    assert alert.check_wa_policy_gates(daytime, hold_file, blocked_file) == (False, "SKIPPED_BLOCKED")
+
+
+def test_monitor_loads_all_11_modular_servers_and_consolidates_digest(tmp_path: Path) -> None:
+    manifest_map = monitor.load_modular_manifest()
+    assert len(manifest_map) == 11
+
+    crit, opt = monitor.build_service_targets(manifest_map)
+    assert "mcp-ai-orchestrator" in crit
+    assert crit["mcp-ai-orchestrator"]["port"] == 8001
+    # Seluruh 11 server modular harus berada di crit atau opt
+    all_monitored = set(crit.keys()) | set(opt.keys())
+    for svc_name in manifest_map:
+        assert svc_name in all_monitored
+
+    # Uji konsolidasi 1x digest meskipun 3 service down bersamaan
+    prev_state = {
+        "critical": {"mcp-legal-server": {"status": "healthy"}},
+        "optional": {
+            "mcp-office-server": {"status": "healthy"},
+            "mcp-ula-server": {"status": "healthy"},
+        },
+    }
+    curr_state = {
+        "summary": {"healthy": 17, "warning": 2, "critical": 1},
+        "critical": {
+            "mcp-legal-server": {
+                "port": 8019,
+                "status": "critical",
+                "diagnosis": {
+                    "ops_mode": "runner",
+                    "server_id": "legal",
+                    "root_cause": "Runner berhenti",
+                    "recommended_action": "python3 scripts/ops/mcp_servers.py start legal",
+                },
+            }
+        },
+        "optional": {
+            "mcp-office-server": {
+                "port": 8017,
+                "status": "warning",
+                "diagnosis": {
+                    "ops_mode": "runner",
+                    "server_id": "office",
+                    "root_cause": "Runner berhenti",
+                    "recommended_action": "python3 scripts/ops/mcp_servers.py start office",
+                },
+            },
+            "mcp-ula-server": {
+                "port": 8018,
+                "status": "warning",
+                "diagnosis": {
+                    "ops_mode": "runner",
+                    "server_id": "ula",
+                    "root_cause": "Runner berhenti",
+                    "recommended_action": "python3 scripts/ops/mcp_servers.py start ula",
+                },
+            },
+        },
+    }
+
+    report_md = tmp_path / "incident.md"
+    monitor.write_incident_report(curr_state, report_file=report_md)
+    text = report_md.read_text(encoding="utf-8")
+    assert "python3 scripts/ops/mcp_servers.py start legal office ula" in text
+
+    with patch.object(monitor, "ALERT_LOG", tmp_path / "alerts.log"), patch(
+        "scripts.mcp_health_monitor.subprocess.run"
+    ) as mock_run:
+        mock_run.return_value.returncode = 0
+        sent = monitor.send_consolidated_digest(prev_state, curr_state)
+        assert sent is True
+        # Hanya TEPAT 1 panggilan ke mcp_alert.py meskipun 3 service down!
+        assert mock_run.call_count == 1
+
+
+def test_self_heal_selects_only_non_sudo_runners_with_circuit_breaker() -> None:
+    _, runners = healer.load_runner_specs()
+    assert "mcp-legal-server" in runners
+    assert "mcp-core-server" not in runners  # core adalah ops_mode == 'unit'
+
+    now_ts = 1_000_000.0
+    health_data = {
+        "critical": {
+            "mcp-core-server": {"status": "critical"},
+            "mcp-legal-server": {"status": "critical"},
+        },
+        "optional": {
+            "mcp-office-server": {"status": "warning"},
+            "mcp-ula-server": {"status": "warning"},
+        },
+    }
+    heal_state = {
+        "services": {
+            # office masih dalam cooldown (<300s)
+            "mcp-office-server": {"last_attempt_ts": now_ts - 60, "consecutive_failures": 0},
+            # ula kena circuit-breaker (3x gagal dalam <30 menit)
+            "mcp-ula-server": {
+                "last_attempt_ts": now_ts - 400,
+                "consecutive_failures": 3,
+                "first_failure_ts": now_ts - 600,
+            },
+        }
+    }
+
+    eligible, skipped = healer.select_healable_runners(health_data, runners, heal_state, now_ts)
+    assert eligible == ["legal"]
+    assert len(skipped) == 3
