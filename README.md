@@ -9,23 +9,17 @@
 
 ```
 mcp-universal-agent-system (hub)
-├── core/                    → submodule: mcp-core-unified
-│   ├── mcp-unified/         → MCP server, knowledge/RAG, agents, tools
-│   └── shared/
-├── deployments/             → submodule: mcp-service-connectors
-│   └── services/            → Vane, WAHA (arsip), Serena, DB infra
-├── services/                → in-hub application services
-│   ├── ai-orchestrator/     → LangGraph orchestrator (KB PUU, LTM, contacts)
-│   ├── whatsapp-bot-ai/     → Baileys WhatsApp bot + memory
-│   ├── telegram-bot/
-│   ├── doctr-worker/
-│   ├── xlsx-gdrive-workflow/
-│   └── modular-mcp/         → modular suite (git-ignored submodule / workspace branch)
-├── scripts/                 → ops scripts
-├── docs/                    → Source of Truth dokumentasi
+├── servers/                 → 11 server MCP modular; stack MCP kanonik
+├── shared/                  → pustaka bersama yang dipakai server dan layanan
+├── core/                    → submodule mcp-core-unified; bukan daemon MCP :8000
+├── deployments/             → submodule mcp-service-connectors
+├── services/                → aplikasi dan integrasi (orchestrator, bot, OCR, dll.)
+├── config/                  → manifest dan konfigurasi; modular-servers.json otoritatif
+├── scripts/                 → runner, setup, dan operasi
+├── docs/                    → dokumentasi proyek
 ├── public/                  → kanal publik (materi "keluar" / deployable)
 ├── tasks/                   → task control center
-└── .gitmodules
+└── .mcp.json                → konfigurasi MCP stdio untuk IDE
 ```
 
 ### Submodules
@@ -43,16 +37,16 @@ Stack MCP kanonik dan komponen legacy yang sedang ditransisikan:
 
 | Stack | Path | Status | Peran |
 |-------|------|--------|-------|
-| **Modular Server Suite** | `servers/` | ✅ **AKTIF — Stack Kanonik Tunggal** | Suite modular lokal-first `:8002–:8019` & stdio runner (`servers.stdio_runner`); server utama untuk seluruh IDE & Agent (`.mcp.json`) |
-| **Monolithic MCP Unified** | `core/mcp-unified/` (kode **dihapus**) | ⛔ **RETIRED — 25 Nov 2026** | Tidak kanonik. Port `:8000` ditandai `deprecated` di `config/port-registry.json`; konsumen (`:8000` SSE, launcher stdio legacy, unit turunan) sudah dimigrasikan ke suite modular. Unit `mcp-unified.service` kini `inactive`/`disabled` dan dependency legacy pada unit terpasang sudah dibersihkan (TASK-314 selesai). |
-| **Legacy Modular MCP** | `services/modular-mcp/` | ⛔ **DEPRECATED** | Digantikan `servers/`; **tidak aktif** di Cline (`.agents/AGENTS.md` §6) |
+| **Modular Server Suite** | `servers/` | ✅ **AKTIF — Stack MCP Kanonik** | 11 domain server; IDE menggunakan stdio melalui `servers.stdio_runner` dan `.mcp.json`. HTTP persisten dipakai selektif sesuai konsumen terdaftar; Office, ULA, dan Legal juga menyediakan SSE. |
+| **Monolithic MCP Unified** | `core/mcp-unified/` (kode dihapus) | ⛔ **RETIRED — 25 Nov 2026** | Bukan runtime aktif. Port `:8000` berstatus deprecated; unit `mcp-unified.service` inactive/disabled. Rincian penutupan ada di catatan migrasi historis dan manifest operasional. |
+| **Legacy Modular MCP** | checkout opsional `services/modular-mcp/` | ⛔ **DEPRECATED** | Bukan stack aktif dan tidak menjadi sumber konfigurasi. Gunakan `servers/`. |
 
 Aturan:
-- **Jangan** menambah fitur baru di stack **LEGACY/DEPRECATED** — pindahkan/tambahkan di `servers/`.
-- `config/modular-servers.json` tetap **otoritatif** untuk port & proses `servers/`.
-- Profil operasi yang disepakati: **stdio untuk IDE/on-demand; HTTP persisten hanya untuk konsumen service-to-service yang terdaftar**. Jangan menganggap seluruh 11 server harus selalu hidup sebagai daemon HTTP.
-- Port `:8000` sudah **dipensiunkan** (TASK-314, 25 November 2026): monolit `core/mcp-unified` dihapus, registry menandainya `deprecated`, health check melaporkannya sebagai `RETIRED`, dan unit `mcp-unified.service` sudah `inactive`/`disabled`.
-- Bila menyentuh README stack di submodule (`core/`) atau subrepo git-ignored (`services/modular-mcp/`), sertakan banner status yang sama.
+- **Jangan** menambah fitur MCP pada stack **LEGACY/DEPRECATED** — fitur server baru masuk ke `servers/`.
+- `config/modular-servers.json` adalah sumber otoritatif identitas server, port, dependensi, dan mode operasi; jangan menyimpulkan bahwa semua server harus selalu aktif.
+- Profil operasi: **stdio untuk IDE/on-demand; HTTP persisten hanya untuk konsumen service-to-service yang terdaftar**. Office, ULA, dan Legal juga menyediakan SSE.
+- Port `:8000` dan monolit `core/mcp-unified` telah dipensiunkan (TASK-314, 25 November 2026). Jangan menghidupkan kembali layanan tersebut atau mengalokasikan ulang portnya.
+- `core/` tetap merupakan submodule terpisah; penghapusan monolit MCP bukan berarti seluruh submodule `core/` dihapus.
 
 ---
 
@@ -85,7 +79,7 @@ Setiap AI Agent yang bekerja di repositori ini **WAJIB** mengikuti:
 2. **Workspace Hygiene**: Tidak meninggalkan residu di root. Simpan file di folder yang sesuai.
 3. **Namespace Isolation**: Selalu gunakan parameter `namespace` dalam setiap operasi memori.
 
-📖 **Detail Lengkap**: [docs/00-meta/02-agent-operational-rules.md](docs/00-meta/02-agent-operational-rules.md)
+📖 **Aturan Kanonik**: [.agents/AGENTS.md](.agents/AGENTS.md)
 🔧 **Penegakan (hooks/gates/stack kanonik)**: [docs/02-architecture/20-agentic-enforcement-hardening.md](docs/02-architecture/20-agentic-enforcement-hardening.md)
 
 ---
@@ -132,13 +126,13 @@ python3 scripts/publish_public.py
 
 Seluruh panduan teknis, arsitektur, dan SOP tersedia di folder **[`docs/`](./docs/README.md)**.
 
-### Services Utama
-- **AI Orchestrator** (`services/ai-orchestrator/`) — LangGraph + Groq + KB PUU RAG + ECC Personas
-- **WhatsApp Bot** (`services/whatsapp-bot-ai/`) — Baileys + durable/recent memory
-- **MCP Unified legacy** (`core/mcp-unified/`) — **RETIRED 25 Nov 2026** (TASK-314): kode dihapus, unit `inactive`/`disabled`, konsumen dimigrasikan ke suite modular.
-- **Modular MCP Suite (kanonik)** (`servers/`) — 11 server domain; IDE memakai stdio melalui `.mcp.json`, sedangkan HTTP persisten digunakan selektif sesuai konsumen dan manifest. `services/modular-mcp/` bersifat **legacy/deprecated**.
-- **Agent Skills (ECC)** (`.agents/skills/`) — Integrated 12 ECC patterns (web apps, testing, sec)
+### Layanan dan Batas Runtime
+- **Modular MCP Suite** (`servers/`) — 11 server domain yang menjadi stack MCP kanonik. Detail port, dependensi, dan mode operasi mengikuti [`config/modular-servers.json`](config/modular-servers.json).
+- **Aplikasi/integrasi** (`services/`) — antara lain AI orchestrator, bot WhatsApp/Telegram, worker OCR, scheduler, dan workflow GDrive. Layanan ini bukan pengganti suite MCP kanonik.
+- **Konfigurasi IDE** (`.mcp.json`) — menghubungkan server modular via stdio; konektor tambahan yang terdaftar tetap mengikuti konfigurasi masing-masing.
+- **Submodule** (`core/`, `deployments/`) — dikelola sebagai repositori terpisah; retirement `core/mcp-unified` tidak menghapus submodule `core/`.
+- **Legacy** — checkout `services/modular-mcp/`, jika ada secara lokal, berstatus deprecated dan tidak digunakan sebagai konfigurasi aktif.
 
 ---
 
-*Versi: 3.0 | Terakhir Diperbarui: 2026-08-10 (TASK-119 Integrasi Modular MCP Suite)*
+*Terakhir diperbarui: 2026-12-10*

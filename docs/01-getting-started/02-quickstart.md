@@ -1,140 +1,58 @@
-# 🚀 Quick Start - MCP Unified
+# 02-quickstart — Menjalankan Suite MCP Modular
 
-## Masalah yang Sering Terjadi
+Panduan ini menggunakan stack MCP kanonik di `servers/`. Monolit lama
+`core/mcp-unified` dan port `:8000` telah dipensiunkan; jangan mengikuti
+perintah legacy yang menjalankan `mcp-unified/` atau `run.sh`.
 
-### ❌ "Module 'mcp' not found"
-**Penyebab:** MCP SDK belum terinstall  
-**Solusi:**
-```bash
-cd /home/aseps/MCP/mcp-unified
-./setup.sh
-```
-
-### ❌ "Connection refused" PostgreSQL/Redis
-**Penyebab:** Database belum running (TAPI server tetap bisa jalan!)  
-**Solusi:** Server akan auto-start tanpa fitur memory. Untuk full feature, jalankan:
-```bash
-# Terminal 1: Start PostgreSQL
-sudo service postgresql start
-
-# Terminal 2: Start Redis
-redis-server
-
-# Terminal 3: Jalankan MCP
-./run.sh
-```
-
----
-
-## ✅ Cara Menjalankan (Minimal)
-
-### Step 1: Install Dependencies
-```bash
-cd /home/aseps/MCP/mcp-unified
-pip install mcp fastapi uvicorn pydantic httpx
-```
-
-### Step 2: Jalankan Server
-Ada 2 mode:
-
-#### Mode A: HTTP Server (untuk testing)
-```bash
-./run.sh
-# Server jalan di http://localhost:8000
-```
-
-#### Mode B: MCP Protocol (untuk production)
-```bash
-python3 mcp_server.py
-# Server berkomunikasi via stdio (MCP protocol)
-```
-
----
-
-## 🔧 Mode Tanpa Database (Lightweight)
-
-Jika hanya ingin tools dasar tanpa memory:
+## 1. Siapkan lingkungan
 
 ```bash
-# Set environment variable
-export MEMORY_MODE=disabled
-
-# Jalankan server
-python3 mcp_server.py
+cd /home/aseps/MCP
+test -x .venv/bin/python || python3 -m venv .venv
+.venv/bin/pip install -r requirements-ci.txt
 ```
 
-Server akan jalan dengan tools:
-- ✅ File operations (read_file, write_file, list_dir)
-- ✅ Shell execution (run_shell)
-- ✅ Workspace management
-- ❌ Memory save/search (butuh PostgreSQL)
+Jalankan semua perintah sebagai pengguna workspace, tanpa `sudo`. Rincian
+persiapan dan smoke check ada di [alur developer satu jalur](../02-architecture/26-alur-developer-satu-jalur.md).
 
----
+## 2. Periksa server yang terdaftar
 
-## 📋 Checklist Sebelum Menjalankan
-
-- [ ] MCP SDK terinstall: `python3 -c "import mcp"`
-- [ ] Python 3.10+: `python3 --version`
-- [ ] Port 8000 tersedia (untuk HTTP mode)
-
-Optional:
-- [ ] PostgreSQL running (untuk memory)
-- [ ] Redis running (untuk working memory)
-- [ ] RabbitMQ running (untuk distributed tasks)
-
----
-
-## 🐛 Troubleshooting
-
-### Error: "Address already in use"
 ```bash
-# Cari process yang pakai port 8000
-lsof -i :8000
-
-# Kill process
-kill -9 <PID>
+python3 scripts/ops/dev_smoke.py --plan
+python3 scripts/ops/dev_smoke.py --server core
 ```
 
-### Error: "Permission denied"
+Daftar domain, port, dependensi, dan mode operasi bersumber dari
+[`config/modular-servers.json`](../../config/modular-servers.json).
+Jangan menganggap semua server harus berjalan terus-menerus.
+
+## 3. Jalankan server melalui stdio
+
+Untuk menguji runner atau menghubungkan klien MCP secara langsung:
+
 ```bash
-chmod +x run.sh setup.sh
+.venv/bin/python -m servers.stdio_runner memory
 ```
 
-### Error: "Module not found"
+Runner stdio umumnya dijalankan oleh klien IDE sesuai konfigurasi
+[`.mcp.json`](../../.mcp.json); jangan menjalankan server manual bersamaan
+dengan klien yang sama tanpa kebutuhan khusus.
+
+## 4. Pemeriksaan operasional
+
 ```bash
-# Reinstall dependencies
-pip install -r requirements.txt
+bash scripts/ops/mcp_health_check.sh
+python3 scripts/ops/mcp_servers.py status
 ```
 
----
+Server berstatus on-demand dapat tidak aktif saat tidak digunakan. Untuk
+menjalankan atau menguji HTTP, ikuti alur developer dan gunakan bind/port
+yang tercatat di manifest dan registry. HTTP persisten hanya untuk konsumen
+service-to-service terdaftar; Office, ULA, dan Legal juga menyediakan SSE.
 
-## 📚 Arsitektur
+## Referensi
 
-```
-┌─────────────────────────────────────────┐
-│           mcp-unified                   │
-├─────────────────────────────────────────┤
-│  mcp_server.py  │  core/server.py       │
-│  (MCP Protocol) │  (HTTP API)           │
-├─────────────────────────────────────────┤
-│  execution/  │  memory/  │ intelligence/ │
-│  Tools       │  Storage  │  Planner      │
-├─────────────────────────────────────────┤
-│  PostgreSQL (opsional)                  │
-│  Redis (opsional)                       │
-└─────────────────────────────────────────┘
-```
-
----
-
-## 🎯 Mode Rekomendasi
-
-| Use Case | Command | Database |
-|----------|---------|----------|
-| Development/Test | `./run.sh` | Tidak wajib |
-| Production MCP | `python3 mcp_server.py` | Tidak wajib |
-| Full Features | `./run.sh` + PostgreSQL + Redis | Wajib |
-
----
-
-**Catatan:** Server akan tetap berfungsi meskipun PostgreSQL/Redis tidak tersedia. Hanya fitur memory yang akan disabled.
+- [Ikhtisar arsitektur aktif](../02-architecture/01-system-overview.md)
+- [Alur developer satu jalur](../02-architecture/26-alur-developer-satu-jalur.md)
+- [Inventaris MCP aktif](../generated/mcp-stack.md)
+- [Aturan kanonik workspace](../../.agents/AGENTS.md)

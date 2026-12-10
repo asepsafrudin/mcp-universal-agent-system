@@ -29,7 +29,7 @@ flowchart TD
    - `config/modular-servers.json` & `config/port-registry.json`: Konfigurasi deterministik sistem.
    - `config/knowledge-namespaces.json`: Namespace korpus knowledge index (SSOT; doktrin di [docs/04-operations/12-namespace-korpus-knowledge.md](file:///home/aseps/MCP/docs/04-operations/12-namespace-korpus-knowledge.md)).
 3. **Tier 3 (Arsitektur & SOP Operasional Aktif)**:
-   - [docs/02-architecture/](file:///home/aseps/MCP/docs/02-architecture/): Desain sistem modular v4.4, memory isolation, data flow, dan [kontrak tool dev MCP](file:///home/aseps/MCP/docs/02-architecture/26-kontrak-tool-dev-mcp.md).
+   - [docs/02-architecture/](file:///home/aseps/MCP/docs/02-architecture/): Desain sistem modular, [tata kelola perubahan arsitektur dan repository](./02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md), memory isolation, data flow, dan kontrak tool dev MCP.
    - [docs/04-operations/](file:///home/aseps/MCP/docs/04-operations/) & [scripts/README.md](file:///home/aseps/MCP/scripts/README.md): SOP pemeliharaan, health check, dan tata kelola skrip.
 4. **Tier 4 (Integrasi & Basis Data)**:
    - [docs/05-integrations/](file:///home/aseps/MCP/docs/05-integrations/): Integrasi Telegram, Srikandi, Google Drive, RunPod, dan OCR docTR.
@@ -46,7 +46,7 @@ flowchart TD
 |---|:---:|---|
 | [`00-meta/`](./00-meta/) | **Kanonik** | Aturan agen, standar skill, konfigurasi global IDE, dan changelog. |
 | [`01-getting-started/`](./01-getting-started/) | Panduan | Onboarding cepat dan pengenalan lingkungan pengembangan. |
-| [`02-architecture/`](./02-architecture/) | **Kanonik** | Desain arsitektur Dual-Transport (Modular stdio `servers/` + SSE daemon `core/mcp-unified`). |
+| [`02-architecture/`](./02-architecture/) | **Kanonik** | Arsitektur suite MCP modular di `servers/`, tata kelola perubahan dan repository, serta standar docs/tasks; stdio untuk IDE/on-demand dan HTTP/SSE persisten hanya untuk konsumen terdaftar. Monolit `core/mcp-unified` pada `:8000` telah retired. |
 | [`03-development/`](./03-development/) | Panduan | Standar koding, testing harness, dan alur git. |
 | [`03-workflows/`](./03-workflows/) | Panduan | SOP workflow otomasi (evaluasi dokumen, korespondensi). |
 | [`04-operations/`](./04-operations/) | **Kanonik** | Runbook health check, systemd services, log rotation, dan monitoring. |
@@ -80,4 +80,4 @@ make gate
 
 ---
 
-*Terakhir diperbarui: 2026-11-16 pasca unifikasi arsitektur modular v4.4 dan tata kelola skrip scripts/.*
+*Terakhir diperbarui: 2026-12-10.*

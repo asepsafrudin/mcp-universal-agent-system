@@ -1,9 +1,9 @@
 # 24 — Evaluasi Arsitektur `core/mcp-unified` & Rencana Migrasi Modular
 
-> **Status:** Migrasi IDE ke suite modular selesai; retirement monolit `:8000` masih pending.
-> **Konteks:** Dokumen ini menyimpan evaluasi dan rencana migrasi historis `core/mcp-unified` ke suite modular `servers/`. Klaim penyelesaian pada bagian historis di bawah tidak berarti seluruh konsumen runtime dan unit legacy sudah dihentikan.
+> **Status saat ini (10 Desember 2026):** Migrasi ke suite `servers/` dan retirement monolit `:8000` telah selesai (TASK-314, 25 November 2026). Kode `core/mcp-unified` telah dihapus dari submodule `core/`; unit `mcp-unified.service` inactive/disabled dan port `:8000` berstatus deprecated.
+> **Konteks:** Dokumen ini mempertahankan evaluasi, bukti, dan rencana pada saat migrasi sebagai catatan historis. Bagian di bawah pembaruan status ini tidak menggambarkan status runtime terkini; gunakan [ikhtisar arsitektur aktif](./01-system-overview.md) dan [manifest server](../../config/modular-servers.json) untuk kondisi sekarang.
 
-### Pembaruan baseline — 25 November 2026
+### Catatan baseline historis — sebelum penutupan TASK-314
 
 Konfigurasi `.mcp.json` saat ini menggunakan stdio untuk 11 server modular. Pengguna menetapkan profil campuran: stdio untuk IDE/on-demand, HTTP persisten hanya bagi konsumen service-to-service yang terdaftar, serta retirement `:8000` setelah inventaris dan migrasi konsumen terselesaikan.
 

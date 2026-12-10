@@ -1,6 +1,6 @@
-# 01-project-overview — Gambaran Besar MCP Unified
+# 01-project-overview — Gambaran Besar MCP Unified Hub
 
-> Menyatukan kecerdasan agent melalui satu hub universal dan memori jangka panjang.
+> Hub ini menyatukan server MCP modular, layanan aplikasi, dan storage bersama tanpa menjadikan semuanya satu daemon.
 
 ---
 
@@ -15,11 +15,20 @@ Menjadikan **MCP Unified** sebagai infrastruktur tunggal yang memungkinkan AI Ag
 
 ## 🏗️ Komponen Utama
 
-MCP Unified beroperasi dalam **4-Layer Architecture** (Agents, Skills, Tools, Core) yang menjamin isolasi dan keamanan eksekusi.
+Stack MCP aktif berada di [`servers/`](../../servers/), terdiri dari 11 server domain
+yang didaftarkan pada [`config/modular-servers.json`](../../config/modular-servers.json).
+IDE menjalankannya melalui stdio dengan `servers.stdio_runner` sesuai [`.mcp.json`](../../.mcp.json).
+HTTP persisten hanya dipakai untuk konsumen service-to-service terdaftar; Office,
+ULA, dan Legal juga menyediakan SSE. Tidak semua server harus aktif sebagai daemon.
+
+Aplikasi dan integrasi berada terpisah di `services/`; `core/` dan `deployments/`
+adalah submodule yang dikelola sebagai repositori terpisah. Monolit MCP lama
+`core/mcp-unified` pada port `:8000` telah dipensiunkan (TASK-314, 25 November 2026).
 
 📖 **Informasi Teknis Mendalam**:
 - [**Arsitektur Sistem**](../02-architecture/01-system-overview.md)
-- [**Alur Data & RAG**](../02-architecture/02-data-flow.md)
+- [**Ikhtisar stack MCP aktif**](../generated/mcp-stack.md)
+- [**Alur developer dan menjalankan server**](../02-architecture/26-alur-developer-satu-jalur.md)
 - [**Manajemen Database**](../06-database/01-schema-architecture.md)
 
 ---
@@ -32,14 +41,6 @@ MCP Unified beroperasi dalam **4-Layer Architecture** (Agents, Skills, Tools, Co
 
 ---
 
-## 🛣️ Peta Jalan (Roadmap)
-
-1.  **Fase 1: Foundation** (Tool Registry & Basic I/O) ✅
-2.  **Fase 2: Memory** (LTM & Vector Search Integration) ✅
-3.  **Fase 3: Unified** (Konsolidasi ke mcp-unified) ✅
-4.  **Fase 4: Observability & Hardening** (Status saat ini) 🚀
-5.  **Fase 5: Scale & Auto-Discovery** (Future)
-
 ---
 
-*Terakhir Diperbarui: 2026-04-21*
+*Terakhir Diperbarui: 2026-12-10*
