@@ -76,19 +76,23 @@ sequenceDiagram
 
 Meskipun logika pemindaian default saat ini difokuskan pada `TARGET_FOLDER_ID`, struktur `.env` telah disiapkan untuk mengakomodir folder-folder lainnya (termasuk folder ini). Apabila dibutuhkan eksekusi khusus untuk folder `DOKUMENTASI_PRODUK_HUKUM_KEBIJAKAN`, cukup tambahkan fungsi pemrosesan `config` pada script `scanner_pipeline.py` dan arahkan `folder_id` menggunakan `os.getenv('DOKUMENTASI_PRODUK_HUKUM_KEBIJAKAN_FOLDER_ID')`.
 
-Untuk pembaruan indeks README, jalankan:
+Untuk pembaruan indeks dari terminal lokal:
 
 ```bash
+python3 build_index_readme.py --year 2026 --dry-run
 python3 build_index_readme.py --year 2026
-python3 build_index_readme.py --year 2026 --dry-run   # pratinjau tanpa menulis
 ```
 
-Generator memakai service account `config/credentials/google/asepsafrudin/sa-new-mcp-unified.json` (dapat dioverride dengan `--credentials`), membaca indeks Google Docs, mengekstrak dua halaman pertama PDF, memakai override terverifikasi untuk dokumen scan, lalu menulis blok indeks (`BEGIN:INDEX` … `END:INDEX`) dan laporan validasi. Cache PDF dan metadata disimpan di `storage/admin_data/gdrive_index/`.
+Mode `--dry-run` tidak mengubah README, tetapi dapat memperbarui cache dan laporan validasi. Generator memakai service account `config/credentials/google/asepsafrudin/sa-new-mcp-unified.json` (dapat dioverride dengan `--credentials`), membaca indeks Google Docs, mengekstrak dua halaman pertama PDF, memakai override terverifikasi untuk dokumen scan, lalu menulis blok indeks (`BEGIN:INDEX` … `END:INDEX`) saat apply. Cache PDF dan metadata disimpan di `storage/admin_data/gdrive_index/`.
 
 **Eksekusi via MCP/MAF:**
 
-- Wrapper wajib: `scripts/run_gdrive_index.py` (berada di allowlist `scripts/`).
-- MCP: `script_pipeline_run(script_path="/home/aseps/MCP/scripts/run_gdrive_index.py", args='["--year","2026"]')`.
+- Pohon folder: `gdrive_tree_refresh(dry_run=true)` untuk pratinjau, lalu
+  `dry_run=false` setelah hasil sesuai dan apply diizinkan.
+- Indeks dokumen: `gdrive_index_refresh(year=2026, dry_run=true)` untuk pratinjau,
+  lalu `dry_run=false` setelah hasil sesuai dan apply diizinkan.
+- Kedua tool hanya menjalankan skrip tetap; path skrip dan argumen shell tidak
+  dapat ditentukan pemanggil.
 - MAF: `MAFCodeAgent(profile="gdrive-index")` atau `core/agent-framework/bidirectional_server.py --agent gdrive`.
 - Playbook lengkap: `.commandcode/skills/gdrive-index/SKILL.md`.
 
@@ -105,45 +109,60 @@ File ini dapat digunakan untuk referensi atau pemrosesan data tahun 2026 secara 
 ## Indeks Peraturan dan Kebijakan
 
 > Dibuat otomatis oleh `build_index_readme.py`. Jangan edit manual; jalankan ulang generator setelah ada dokumen baru.
-> Tahun 2026: 16 dokumen (8 duplikat konten digabung).
+> Tahun 2026: 22 dokumen (8 duplikat konten digabung).
 
 ### Ringkasan
 
-| Jenis                      | Jumlah |
-| -------------------------- | ------ |
-| Peraturan Menteri          | 2      |
-| Keputusan Menteri          | 7      |
-| Keputusan Menteri Keuangan | 1      |
-| Surat Edaran               | 4      |
-| Surat Edaran Bersama       | 2      |
+| Jenis | Jumlah |
+|-------|--------|
+| Peraturan Menteri | 2 |
+| Keputusan Menteri | 7 |
+| Keputusan Menteri Keuangan | 1 |
+| Surat Edaran | 4 |
+| Surat Edaran Bersama | 4 |
+| Lainnya | 4 |
 
 ### Tahun 2026
 
-| No | Jenis                      | Nomor                                   | Judul Lengkap                                                                                                                                                                                                                                                                                        | Berkas                                                                                    |
-| -- | -------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| 1  | Peraturan Menteri          | 14 Tahun 2026                           | PEDOMAN PENYUSUNAN RENCANA KERJA PEMERINTAH DAERAH TAHUN 2027                                                                                                                                                                                                                                        | [PDF](https://drive.google.com/file/d/1Z7WNJ49H9-j8_bv6iBS2ol4YT6qVe3ks/view?usp=drivesdk) |
-| 2  | Peraturan Menteri          | 15 Tahun 2026                           | Penyerahan Prasarana, Sarana, dan Utilitas Umum Perumahan Kepada Pemerintah Daerah Kabupaten/Kota                                                                                                                                                                                                    | [PDF](https://drive.google.com/file/d/1PEU139WTkyKAIX3N3f92PIamyO7VDwxS/view?usp=drivesdk) |
-| 3  | Keputusan Menteri Keuangan | 57 Tahun 2026                           | RINCIAN INDEKS STANDAR BIAYA KELUARAN DALAM PENGANGGARAN KEMENTERIAN NEGARA/LEMBAGA                                                                                                                                                                                                                  | [PDF](https://drive.google.com/file/d/1P9mjAIHSa6FbYxXtZMsCrog4PDcpVVwU/view?usp=drivesdk) |
-| 4  | Keputusan Menteri          | 300.1.2/1096 Tahun 2026                 | Tim Sekretariat Bersama Penerapan Standar Pelayanan Minimal Tingkat Pusat                                                                                                                                                                                                                            | [PDF](https://drive.google.com/file/d/1IdwuctK6frpPu-GEcdql0S9PJ0U0u5VO/view?usp=drivesdk) |
-| 5  | Keputusan Menteri          | 300.2.8-2252 Tahun 2026                 | PEDOMAN PELAKSANAAN PERCEPATAN REHABILITASI DAN REKONSTRUKSI PASCABENCANA ALAM DI PROVINSI ACEH, PROVINSI SUMATERA UTARA, DAN PROVINSI SUMATERA BARAT                                                                                                                                                | [PDF](https://drive.google.com/file/d/1G8lAxyAovO63XibnXJ6QMyTfiK8FY1eD/view?usp=drivesdk) |
-| 6  | Keputusan Menteri          | 400.2-1068 Tahun 2026                   | Pembentukan Satuan Tugas Tingkat Pusat dalam Rangka Optimalisasi Pemanfaatan Sarana dan Prasarana Olahraga                                                                                                                                                                                           | [PDF](https://drive.google.com/file/d/16GyZjShHXPTMOG7rFu3Jtdujqd0PqoUo/view?usp=drivesdk) |
-| 7  | Keputusan Menteri          | 400.2-34 Tahun 2026                     | Pembentukan Satuan Tugas Tingkat Pusat Dalam Rangka Optimalisasi Pemanfaatan Stadion Dan Kawasan Stadion Olahraga                                                                                                                                                                                    | [PDF](https://drive.google.com/file/d/1LWKTRiGmw6DqbBHtDIxSZClh2wcLDh8p/view?usp=drivesdk) |
-| 8  | Keputusan Menteri          | 600.5-886 Tahun 2026                    | Evaluasi Rancangan Peraturan Daerah Provinsi Sulawesi Utara tentang Rencana Tata Ruang Wilayah Provinsi Sulawesi Utara Tahun 2025-2044                                                                                                                                                               | [PDF](https://drive.google.com/file/d/1izHChQNgyV9m2DXsNHVC55gjfYSKKGjE/view?usp=drivesdk) |
-| 9  | Keputusan Menteri          | 600.5-917 Tahun 2026                    | Evaluasi Rancangan Peraturan Daerah Provinsi Papua tentang Rencana Pembangunan Jangka Menengah Daerah Provinsi Papua Tahun 2025-2029                                                                                                                                                                 | [PDF](https://drive.google.com/file/d/1Xsh0LOWxTUGOd54_hS-PwQRWZ_-VIAXz/view?usp=drivesdk) |
-| 10 | Keputusan Menteri          | 900.1.5-415/KEP/BANGDA/2026             | Perubahan Kedua atas Keputusan Kuasa Pengguna Anggaran Nomor 900.1.5-016/KEP/Bangda/2024 tentang Penetapan Pejabat Pengadaan Barang/Jasa Pemerintah Pengelolaan Dana Hibah Pemerintah Persatuan Emirat Arab kepada Pemerintah Republik Indonesia untuk Pembiayaan Pembangunan Daerah Tahun 2025-2026 | [PDF](https://drive.google.com/file/d/1Nel4xbN4T1-nixWwQWG94hw-abZ2pQfW/view?usp=drivesdk) |
-| 11 | Surat Edaran               | 400.5.7/1218/SJ                         | Peran Pemerintah Daerah Dalam Tata Kelola Penyelenggaraan Program Makan Bergizi Gratis                                                                                                                                                                                                               | [PDF](https://drive.google.com/file/d/1H4nXobR3VOwIj7sVZhZPjs1C4UEGriYp/view?usp=drivesdk) |
-| 12 | Surat Edaran               | 400.6/1071/SJ                           | Kesiapsiagaan Pemerintah Daerah pada Perayaan Hari Raya Idul Fitri 1447H/Tahun 2026                                                                                                                                                                                                                  | [PDF](https://drive.google.com/file/d/1HBmoG8NrDFq3dwllcHUTKsYkGiXbBTR6/view?usp=drivesdk) |
-| 13 | Surat Edaran               | 500.2/3811/SJ                           | DUKUNGAN PELAKSANAAN SENSUS EKONOMI 2026                                                                                                                                                                                                                                                             | [PDF](https://drive.google.com/file/d/184MCsirf6e5IKL5UKevCfXinN7-LHPyj/view?usp=drivesdk) |
-| 14 | Surat Edaran               | 600.11.1/5019/SJ                        | Penyusunan dan Penetapan Peraturan Daerah Tentang Rencana Perlindungan dan Pengelolaan Lingkungan Hidup                                                                                                                                                                                              | [PDF](https://drive.google.com/file/d/18Xg11Umx_hHE1-BUhV6dDQPX3E5vb-s-/view?usp=drivesdk) |
-| 15 | Surat Edaran Bersama       | 3 Tahun 2026                            | PENGUATAN IMPLEMENTASI KAWASAN TANPA ROKOK DI SATUAN PENDIDIKAN JENJANG PENDIDIKAN DASAR DAN PENDIDIKAN MENENGAH                                                                                                                                                                                     | [PDF](https://drive.google.com/file/d/1F2-FzA-5fqGPVIiXcSbCaeMsjwakpIx0/view?usp=drivesdk) |
-| 16 | Surat Edaran Bersama       | 400.5/1154/SJ, HK.02.01/MENKES/175/2026 | PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA                                                                                                                                                                                                                                                   | [PDF](https://drive.google.com/file/d/1THQO5_pFJkHjngvDdjsGGexj_MiPTj_f/view?usp=drivesdk) |
+| No | Jenis | Nomor | Judul Lengkap | Berkas |
+|----|-------|-------|---------------|--------|
+| 1 | Peraturan Menteri | 14 Tahun 2026 | PEDOMAN PENYUSUNAN RENCANA KERJA PEMERINTAH DAERAH TAHUN 2027 | [PDF](https://drive.google.com/file/d/1Z7WNJ49H9-j8_bv6iBS2ol4YT6qVe3ks/view?usp=drivesdk) |
+| 2 | Peraturan Menteri | 15 Tahun 2026 | Penyerahan Prasarana, Sarana, dan Utilitas Umum Perumahan Kepada Pemerintah Daerah Kabupaten/Kota | [PDF](https://drive.google.com/file/d/1PEU139WTkyKAIX3N3f92PIamyO7VDwxS/view?usp=drivesdk) |
+| 3 | Keputusan Menteri Keuangan | 57 Tahun 2026 | RINCIAN INDEKS STANDAR BIAYA KELUARAN DALAM PENGANGGARAN KEMENTERIAN NEGARA/LEMBAGA | [PDF](https://drive.google.com/file/d/1P9mjAIHSa6FbYxXtZMsCrog4PDcpVVwU/view?usp=drivesdk) |
+| 4 | Keputusan Menteri | 300.1.2/1096 Tahun 2026 | Tim Sekretariat Bersama Penerapan Standar Pelayanan Minimal Tingkat Pusat | [PDF](https://drive.google.com/file/d/1IdwuctK6frpPu-GEcdql0S9PJ0U0u5VO/view?usp=drivesdk) |
+| 5 | Keputusan Menteri | 300.2.8-2252 Tahun 2026 | PEDOMAN PELAKSANAAN PERCEPATAN REHABILITASI DAN REKONSTRUKSI PASCABENCANA ALAM DI PROVINSI ACEH, PROVINSI SUMATERA UTARA, DAN PROVINSI SUMATERA BARAT | [PDF](https://drive.google.com/file/d/1G8lAxyAovO63XibnXJ6QMyTfiK8FY1eD/view?usp=drivesdk) |
+| 6 | Keputusan Menteri | 400.2-1068 Tahun 2026 | Pembentukan Satuan Tugas Tingkat Pusat dalam Rangka Optimalisasi Pemanfaatan Sarana dan Prasarana Olahraga | [PDF](https://drive.google.com/file/d/16GyZjShHXPTMOG7rFu3Jtdujqd0PqoUo/view?usp=drivesdk) |
+| 7 | Keputusan Menteri | 400.2-34 Tahun 2026 | Pembentukan Satuan Tugas Tingkat Pusat Dalam Rangka Optimalisasi Pemanfaatan Stadion Dan Kawasan Stadion Olahraga | [PDF](https://drive.google.com/file/d/1LWKTRiGmw6DqbBHtDIxSZClh2wcLDh8p/view?usp=drivesdk) |
+| 8 | Keputusan Menteri | 600.5-886 Tahun 2026 | Evaluasi Rancangan Peraturan Daerah Provinsi Sulawesi Utara tentang Rencana Tata Ruang Wilayah Provinsi Sulawesi Utara Tahun 2025-2044 | [PDF](https://drive.google.com/file/d/1izHChQNgyV9m2DXsNHVC55gjfYSKKGjE/view?usp=drivesdk) |
+| 9 | Keputusan Menteri | 600.5-917 Tahun 2026 | Evaluasi Rancangan Peraturan Daerah Provinsi Papua tentang Rencana Pembangunan Jangka Menengah Daerah Provinsi Papua Tahun 2025-2029 | [PDF](https://drive.google.com/file/d/1Xsh0LOWxTUGOd54_hS-PwQRWZ_-VIAXz/view?usp=drivesdk) |
+| 10 | Keputusan Menteri | 900.1.5-415/KEP/BANGDA/2026 | Perubahan Kedua atas Keputusan Kuasa Pengguna Anggaran Nomor 900.1.5-016/KEP/Bangda/2024 tentang Penetapan Pejabat Pengadaan Barang/Jasa Pemerintah Pengelolaan Dana Hibah Pemerintah Persatuan Emirat Arab kepada Pemerintah Republik Indonesia untuk Pembiayaan Pembangunan Daerah Tahun 2025-2026 | [PDF](https://drive.google.com/file/d/1Nel4xbN4T1-nixWwQWG94hw-abZ2pQfW/view?usp=drivesdk) |
+| 11 | Surat Edaran | 400.5.7/1218/SJ | Peran Pemerintah Daerah Dalam Tata Kelola Penyelenggaraan Program Makan Bergizi Gratis | [PDF](https://drive.google.com/file/d/1OHpe91cpygKwrj-DO4u1iuBgR21aTKSV/view?usp=drivesdk) |
+| 12 | Surat Edaran | 400.6/1071/SJ | Kesiapsiagaan Pemerintah Daerah pada Perayaan Hari Raya Idul Fitri 1447H/Tahun 2026 | [PDF](https://drive.google.com/file/d/1HBmoG8NrDFq3dwllcHUTKsYkGiXbBTR6/view?usp=drivesdk) |
+| 13 | Surat Edaran | 500.2/3811/SJ | DUKUNGAN PELAKSANAAN SENSUS EKONOMI 2026 | [PDF](https://drive.google.com/file/d/184MCsirf6e5IKL5UKevCfXinN7-LHPyj/view?usp=drivesdk) |
+| 14 | Surat Edaran | 600.11.1/5019/SJ | Penyusunan dan Penetapan Peraturan Daerah Tentang Rencana Perlindungan dan Pengelolaan Lingkungan Hidup | [PDF](https://drive.google.com/file/d/18Xg11Umx_hHE1-BUhV6dDQPX3E5vb-s-/view?usp=drivesdk) |
+| 15 | Surat Edaran Bersama | 3 Tahun 2026, 400.1l4r4lSJ Tahun 2026, 1 Tahun 2026, HK.O2.01/Menkesl 47 12026, 17 Tahun 2023 | PENGUATAN IMPLEMENTASI KAWASAN TANPA ROKOK DI SATUAN PENDIDIKAN JENJANG PENDIDIKAN DASAR DAN PENDIDIKAN MENENGAH A. Latar Belakang Berdasarkan Undang-Undang Nomor 17 Tahun 2023 tentang Kesehatan dinyatakan bahwa tempat proses belajar mengajar merupakan salah satu tatanan kawasan tanpa rokok. Ketentuan tersebut diperkuat dengan Peraturan Menteri Pendidikan dan Kebudayaan Nomor 64 Tahun 2OI5 tentang Kawasan Tanpa Rokok di Lingkungan Sekolah. B 2 Namun demikian, implementasi peraturan tersebut belum optimal. Berdasarkan hasil Survei Kesehatan Indonesia tahun 2023 (SKI-2023) menunjukkan prevalensi perokok pada usia lO - 2I tahun di Indonesia masih cukup tinggi yaitu l2,4Vo, adarrya peningkatan tren inisiasi merokok pada usia <15 tahun dari 11,5% (Riskesdas, 2O18) menjadi 19,9% (SKI, 2023\ dan inisiasi merokok pada usia <20 tahun dari 59,7o/o (Riskesdas, 2018) menjadi 76,4yo (SKI, 2023\. Data tersebut menunjukkan bahwa perilaku merokok banyak dimulai pada usia remaja dan usia perokok pemula cenderung semakin muda. Kondisi ini menunjukkan perlunya langkah penguatan pengawasan dan penegakan pelaksanaan Kawasan Tanpa Rokok di satuan pendidikan jenjang pendidikan dasar dan menengah secara lebih terkoordinasi, berkesinambungan, dan berbasis peran aktif seluruh pemangku kepentingan. Maksud dan Tujuan 1. Maksud Surat Edaran Bersama ini disusun dengan maksud untuk memperkuat pelaksanaan kebijakan Kawasan Tanpa Rokok di lingkungan satuan pendidikan jenjang pendidikan dasar dan menengah melalui peningkatan kepatuhan, pengawasan, serta partisipasi seluruh warga sekolah dan pihak terkait dalam mewujudkan lingkungan pendidikan yang sehat, aman, dan bebas dari pengaruh rokok. Tujuan Surat Edaran Bersama ini disusun dengan tujuan: a. memperkuat koordinasi an:tara pemerintah pusat, pemerintah daerah, dan satuan pendidikan dalam pembinaan dan pengawasan penerapan Kawasan Tanpa Rokok; dan b. mengupayakarl penurunan angka perokok pemula melalui intervensi lingkungan sekolah yarrg konsisten dan berkelanjutan. 2 | [PDF](https://drive.google.com/file/d/1eRVRKMeXQkkz1DQ1CueI0zpgXVAbFVdo/view?usp=drivesdk) |
+| 16 | Surat Edaran Bersama | 400.5/1154/SJ, HK.02.01/MENKES/175/2026 | PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA | [PDF](https://drive.google.com/file/d/1THQO5_pFJkHjngvDdjsGGexj_MiPTj_f/view?usp=drivesdk) |
+| 17 | Surat Edaran Bersama | - | - | [PDF](https://drive.google.com/file/d/1p9vIj8yDPL922oNeE_-4xUJdxQVfr7-N/view?usp=drivesdk) |
+| 18 | Surat Edaran Bersama | - | - | [PDF](https://drive.google.com/file/d/1Ww8s0GjG-d5a1lZSk5Hdx8hJeHwXusXc/view?usp=drivesdk) |
+| 19 | Lainnya | - | - | [PDF](https://drive.google.com/file/d/15NnRyDb-Y_9LHFhbOG0DcOVAEkCaAZqR/view?usp=drivesdk) |
+| 20 | Lainnya | - | - | [PDF](https://drive.google.com/file/d/1xy0FwQ9tA7edNdK-vrXfHRyffIv81Or9/view?usp=drivesdk) |
+| 21 | Lainnya | - | - | [PDF](https://drive.google.com/file/d/1eVSxkWpWiQLhv2zqdcFyvP2ogYwvCCok/view?usp=drivesdk) |
+| 22 | Lainnya | - | - | [PDF](https://drive.google.com/file/d/19183GTkx5QisiWWyEUFeakW1htwJAiCT/view?usp=drivesdk) |
+
+**Perlu verifikasi manual:**
+
+- `SEB TTG PELAKSANAAN PENGUATAN PELINDUNGAN PEKERJA RUMAH TANGGA DI DAERAH_261210_141224.pdf` — nomor tidak terdeteksi; judul tidak valid
+- `Salinan (Autentifikasi) SEB Kementan dan Kemendagri.pdf` — nomor tidak terdeteksi; judul tidak valid
+- `Dokumen dari Asep Safrudin.pdf` — nomor tidak terdeteksi; judul tidak valid
+- `Salinan Kepmendagri satgas pusat kawasan stadion olahraga.pdf` — nomor tidak terdeteksi; judul tidak valid
+- `SE inspeksi SPPG daerah.pdf` — nomor tidak terdeteksi; judul tidak valid
+- `Salinan SE perlindungan anak di era digital.pdf` — nomor tidak terdeteksi; judul tidak valid
 
 **Dikecualikan (non-regulasi):**
 
 - `TOR TGM-BDYA_2027 -Ttd.pdf` — TOR TGM-BDYA_2027 -Ttd.pdf
 
 <!-- END:INDEX -->
-
 ## Indeks Surat Menteri
 
 Folder Google Drive: [Surat Menteri](https://drive.google.com/drive/folders/1f6L6jxw3MZGhhlCLc5VouX6Rj-AWraDH) (ID: `1f6L6jxw3MZGhhlCLc5VouX6Rj-AWraDH`)  
@@ -619,8 +638,13 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   │   └── SALINAN RPJMD PAPUA.pdf
 │   │   ├── RTRW
 │   │   │   └── SALINAN RTRW SULUT.pdf
+│   │   ├── Dokumen dari Asep Safrudin.pdf
+│   │   ├── Kemenkeu.pdf
 │   │   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
 │   │   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
+│   │   ├── Salinan Kepmendagri satgas pusat kawasan stadion olahraga.pdf
+│   │   ├── TOR TGM-BDYA_2027 -Ttd.pdf
+│   │   ├── kepmen pasca bencana.pdf
 │   │   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
 │   │   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
 │   │   ├── salinan SK Pejabat PBJ 2026 UEA perubahan.pdf
@@ -822,6 +846,7 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   ├── 2022
 │   │   ├── Permendagri Nomor 81 Tahun 2022 Tentang Pedoman Penyusunan RKPD 2023.pdf
 │   │   └── Permendagri Nomor 87 Tahun 2022.pdf
+│   ├── 2023
 │   ├── 2024
 │   │   └── Permendagri No. 12 Tahun 2024.pdf
 │   ├── 2025
@@ -909,20 +934,23 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   ├── salinan SE SINKRONISASI PENYELARASAN DOKUMEN KEBENCANAAN DENGAN PERENCANAAN PEMBANGUNAN DAERAH.pdf
 │   │   └── salinan SE perlintasan sebidang_searchable.pdf
 │   ├── 2026
-│   │   ├── Se-2026
-│   │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
-│   │   │   ├── Salinan SE Pemda MBG.pdf
-│   │   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
-│   │   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
-│   │   │   └── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
+│   │   ├── Dokumen dari Asep Safrudin.pdf
 │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
 │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
+│   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
+│   │   ├── SE inspeksi SPPG daerah.pdf
+│   │   ├── Salinan SE Pemda MBG.pdf
+│   │   ├── Salinan SE Pemda MBG.pdf
 │   │   ├── Salinan SE Pemda MBG.pdf
 │   │   ├── Salinan SE Pemda MBG.pdf
 │   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
 │   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
+│   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
 │   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
 │   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
+│   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
+│   │   ├── Salinan SE perlindungan anak di era digital.pdf
+│   │   ├── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
 │   │   ├── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
 │   │   └── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
 │   ├── SE 2018
@@ -1090,7 +1118,6 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   └── bangga buatan indonesia.pdf
 │   ├── subdit pora
 │   │   └── Surat Torch Relay terbaru kumpulan.rar
-│   ├── SURAT EDARAN 2018
 │   ├── salinan SE PENYELENGGARAAN UPAYA KESEHATAN REPRODUKSI UNTUK MENDUKUNG PENURUNAN ANGKA KEMATIAN IBU_250821_111158.pdf
 │   └── salinan SE perlintasan sebidang_searchable.pdf
 ├── SEB
@@ -1123,13 +1150,16 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   └── Salinan SEB STIT 20250624_searchable.pdf
 │   ├── 2026
 │   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
-│   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
-│   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
-│   │   ├── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
-│   │   └── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
+│   │   ├── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan (1).pdf
+│   │   ├── SEB TTG PELAKSANAAN PENGUATAN PELINDUNGAN PEKERJA RUMAH TANGGA DI DAERAH_261210_141224.pdf
+│   │   └── Salinan (Autentifikasi) SEB Kementan dan Kemendagri.pdf
 │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
 │   ├── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
 │   └── Salinan SEB STIT 20250624_searchable.pdf
+├── SK DIRJEN
+│   └── 2026
+│       ├── SK BP BPP TA 2026 PERUBAHAN.pdf
+│       └── SK TIM PIPK 2026.pdf
 ├── Surat Menteri
 │   ├── 2020
 │   │   ├── Grand Design Pembangunan Kependudukan  Bupati Walikota.pdf
@@ -1161,6 +1191,7 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   ├── Esign Final Surat Dirjen ke Bupati - 11 TTIS.pdf
 │   │   ├── Esign Surat DJ - Tanggapan Bupati Sikka Rumah Terkasih_preview.pdf
 │   │   ├── Esign Surat konfirmasi penanggung jawaban PSN.pdf
+│   │   ├── SK Pendampingan PPSP 2026.pdf
 │   │   ├── SRIKANDI_Surat BPJS TK - HASIL MONEV UCJ_NOVEMBER-DESEMBER 2025.pdf
 │   │   ├── SURAT KE DAERAH PENILAIAN STBM 26_preview.pdf
 │   │   ├── SURAT KEMENDAGRI HAL DUKUNGAN PELAKSANAAN IMUNISASI.pdf
@@ -1191,7 +1222,6 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   ├── Surat Tinjut Hasil Rakortekrenbang Urusan Transmigrasi - Gubernur.pdf
 │   │   ├── Surat Tinjut Hasil Rakortekrenbang Urusan Transmigrasi - KL.pdf
 │   │   └── SuratDirjenkeDeputiIIIKSPRev2 (1).pdf
-│   ├── index-drive-folder-Surat-Menteri
 │   └── index-drive-folder-Surat-Menteri (update)
 └── UU
     ├── UU23-Tahun-2014-Tentang-Pemerintahan-Daerah.pdf

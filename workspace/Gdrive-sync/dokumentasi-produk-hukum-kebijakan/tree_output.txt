@@ -367,8 +367,13 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   │   └── SALINAN RPJMD PAPUA.pdf
 │   │   ├── RTRW
 │   │   │   └── SALINAN RTRW SULUT.pdf
+│   │   ├── Dokumen dari Asep Safrudin.pdf
+│   │   ├── Kemenkeu.pdf
 │   │   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
 │   │   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
+│   │   ├── Salinan Kepmendagri satgas pusat kawasan stadion olahraga.pdf
+│   │   ├── TOR TGM-BDYA_2027 -Ttd.pdf
+│   │   ├── kepmen pasca bencana.pdf
 │   │   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
 │   │   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
 │   │   ├── salinan SK Pejabat PBJ 2026 UEA perubahan.pdf
@@ -570,6 +575,7 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   ├── 2022
 │   │   ├── Permendagri Nomor 81 Tahun 2022 Tentang Pedoman Penyusunan RKPD 2023.pdf
 │   │   └── Permendagri Nomor 87 Tahun 2022.pdf
+│   ├── 2023
 │   ├── 2024
 │   │   └── Permendagri No. 12 Tahun 2024.pdf
 │   ├── 2025
@@ -657,20 +663,23 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   ├── salinan SE SINKRONISASI PENYELARASAN DOKUMEN KEBENCANAAN DENGAN PERENCANAAN PEMBANGUNAN DAERAH.pdf
 │   │   └── salinan SE perlintasan sebidang_searchable.pdf
 │   ├── 2026
-│   │   ├── Se-2026
-│   │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
-│   │   │   ├── Salinan SE Pemda MBG.pdf
-│   │   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
-│   │   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
-│   │   │   └── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
+│   │   ├── Dokumen dari Asep Safrudin.pdf
 │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
 │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
+│   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
+│   │   ├── SE inspeksi SPPG daerah.pdf
+│   │   ├── Salinan SE Pemda MBG.pdf
+│   │   ├── Salinan SE Pemda MBG.pdf
 │   │   ├── Salinan SE Pemda MBG.pdf
 │   │   ├── Salinan SE Pemda MBG.pdf
 │   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
 │   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
+│   │   ├── Salinan SE Penyusunan dan Penetapan Perda ttg rencana perlindungan dan pengelolaan LH.pdf
 │   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
 │   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
+│   │   ├── Salinan SE Sensus Ekonomi 2026_260428_151501.pdf
+│   │   ├── Salinan SE perlindungan anak di era digital.pdf
+│   │   ├── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
 │   │   ├── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
 │   │   └── salinan SE PENYUSUNAN DAN PENETAPAN PERATURAN DAERAH TENTANG RENCANA PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP.pdf
 │   ├── SE 2018
@@ -838,7 +847,6 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   └── bangga buatan indonesia.pdf
 │   ├── subdit pora
 │   │   └── Surat Torch Relay terbaru kumpulan.rar
-│   ├── SURAT EDARAN 2018
 │   ├── salinan SE PENYELENGGARAAN UPAYA KESEHATAN REPRODUKSI UNTUK MENDUKUNG PENURUNAN ANGKA KEMATIAN IBU_250821_111158.pdf
 │   └── salinan SE perlintasan sebidang_searchable.pdf
 ├── SEB
@@ -871,13 +879,16 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   └── Salinan SEB STIT 20250624_searchable.pdf
 │   ├── 2026
 │   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
-│   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
-│   │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
-│   │   ├── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
-│   │   └── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
+│   │   ├── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan (1).pdf
+│   │   ├── SEB TTG PELAKSANAAN PENGUATAN PELINDUNGAN PEKERJA RUMAH TANGGA DI DAERAH_261210_141224.pdf
+│   │   └── Salinan (Autentifikasi) SEB Kementan dan Kemendagri.pdf
 │   ├── SALINAN SEB KEMENDAGRI DAN KEMENKES TENTANG PERCEPATAN ELIMINASI MALARIA SELURUH WILAYAH PAPUA.pdf
 │   ├── SEB 4 Menteri tentang Kawasan Tanpa Rokok di Satuan Pendidikan.pdf
 │   └── Salinan SEB STIT 20250624_searchable.pdf
+├── SK DIRJEN
+│   └── 2026
+│       ├── SK BP BPP TA 2026 PERUBAHAN.pdf
+│       └── SK TIM PIPK 2026.pdf
 ├── Surat Menteri
 │   ├── 2020
 │   │   ├── Grand Design Pembangunan Kependudukan  Bupati Walikota.pdf
@@ -909,6 +920,7 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   ├── Esign Final Surat Dirjen ke Bupati - 11 TTIS.pdf
 │   │   ├── Esign Surat DJ - Tanggapan Bupati Sikka Rumah Terkasih_preview.pdf
 │   │   ├── Esign Surat konfirmasi penanggung jawaban PSN.pdf
+│   │   ├── SK Pendampingan PPSP 2026.pdf
 │   │   ├── SRIKANDI_Surat BPJS TK - HASIL MONEV UCJ_NOVEMBER-DESEMBER 2025.pdf
 │   │   ├── SURAT KE DAERAH PENILAIAN STBM 26_preview.pdf
 │   │   ├── SURAT KEMENDAGRI HAL DUKUNGAN PELAKSANAAN IMUNISASI.pdf
@@ -939,7 +951,6 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   ├── Surat Tinjut Hasil Rakortekrenbang Urusan Transmigrasi - Gubernur.pdf
 │   │   ├── Surat Tinjut Hasil Rakortekrenbang Urusan Transmigrasi - KL.pdf
 │   │   └── SuratDirjenkeDeputiIIIKSPRev2 (1).pdf
-│   ├── index-drive-folder-Surat-Menteri
 │   └── index-drive-folder-Surat-Menteri (update)
 └── UU
     ├── UU23-Tahun-2014-Tentang-Pemerintahan-Daerah.pdf
