@@ -24,7 +24,7 @@ Tugas terjadwal terdaftar resmi saat ini dapat dilihat pada file [`config/cron-r
 
 | Waktu (WIB) | Jadwal (Cron) | Script | Log |
 | :--- | :--- | :--- | :--- |
-| Setiap 5 menit | `*/5 * * * *` | `scripts/ops/mcp_tier1_monitor.sh` (health + watchdog) | `logs/mcp_tier1_monitor.log` |
+| Setiap 5 menit | `*/5 * * * *` | `scripts/ops/mcp_tier1_monitor.sh` (health + watchdog + web Korespondensi/GHS) | `logs/mcp_tier1_monitor.log` |
 | Harian 01:30 | `30 1 * * *` | `scripts/maintenance/sqlite_snapshot.py --all --keep 14` | `logs/sqlite_snapshot.log` |
 | Harian 06:00 & 12:00 | `0 6,12 * * *` | `scripts/cron/scrape_srikandi.py --profile default --module surat_masuk --pages 2 --download --sync-db` | `logs/cron_srikandi_sync.log` |
 | Harian 07:30 | `30 7 * * *` | `workspace/ghs-keuangan/scripts/cron_ucapan_ulang_tahun.py` (HasanahBot, dedup tahunan) | `logs/cron_ucapan_ulang_tahun.log` |

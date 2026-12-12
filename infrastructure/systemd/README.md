@@ -26,6 +26,23 @@ sudah terpasang berada di `/etc/systemd/system/` atau
    Bersihkan sisa dengan
    `python3 scripts/ops/generate_systemd_units.py --prune`.
 
+## Unit systemd user
+
+[`ghs-keuangan-frontend.service`](./ghs-keuangan-frontend.service) adalah sumber
+unit user untuk frontend GHS pada port `3008`. Unit memakai `default.target`
+agar aktif pada startup manager user dan `Restart=always` untuk pemulihan proses.
+Agent hanya memantau dan dapat me-restart unit yang sudah dipasang; agent tidak
+memasang atau meng-enable unit.
+
+Penerapan oleh pemilik akun:
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp /home/aseps/MCP/infrastructure/systemd/ghs-keuangan-frontend.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now ghs-keuangan-frontend.service
+```
+
 ## Unit yang sudah dipensiunkan (jangan dipasang ulang)
 
 Dicatat 25 November 2026 saat penutupan TASK-314. Kedua unit di bawah **tidak

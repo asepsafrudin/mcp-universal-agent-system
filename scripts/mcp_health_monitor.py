@@ -60,8 +60,18 @@ CRITICAL_MODULAR_SERVICES = {"mcp-core-server", "mcp-legal-server"}
 # Layanan aplikasi pendukung non-modular
 BASE_OPTIONAL_SERVICES: Dict[str, Dict[str, Any]] = {
     "korespondensi-server": {"port": 8082, "type": "http", "health_path": "/api/health"},
-    "ghs-keuangan-api": {"port": 8088, "type": "http", "health_path": "/health"},
-    "ghs-keuangan-frontend": {"port": 3008, "type": "http", "health_path": "/"},
+    "ghs-keuangan-api": {
+        "port": 8088,
+        "type": "http",
+        "health_path": "/health",
+        "auto_restart": True,
+    },
+    "ghs-keuangan-frontend": {
+        "port": 3008,
+        "type": "http",
+        "health_path": "/",
+        "auto_restart": True,
+    },
     "dashtu-supd-ii-api": {"port": 8003, "type": "tcp"},
 }
 
@@ -116,6 +126,11 @@ SERVICE_REMEDIATION_HINTS: Dict[str, Dict[str, str]] = {
         "ops_mode": "user_unit",
         "unit": "ghs-keuangan-frontend.service",
         "action": "systemctl --user restart ghs-keuangan-frontend.service",
+        "install_action": (
+            "Pasang infrastructure/systemd/ghs-keuangan-frontend.service ke "
+            "~/.config/systemd/user/, lalu jalankan systemctl --user daemon-reload "
+            "dan systemctl --user enable --now ghs-keuangan-frontend.service."
+        ),
     },
     "ghs-keuangan-tunnel": {
         "ops_mode": "user_unit",
@@ -188,24 +203,56 @@ def check_systemd_service(service_name: str) -> bool:
         return False
 
 
-def check_user_systemd_service(service_name: str) -> bool:
-    """Periksa unit systemd user, termasuk saat dipanggil dari cron."""
+def _user_systemd_environment() -> Dict[str, str]:
+    """Siapkan bus systemd user untuk pemanggilan dari cron tanpa sesi login."""
     env = os.environ.copy()
     runtime_dir = env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
     if Path(runtime_dir).is_dir():
         env["XDG_RUNTIME_DIR"] = runtime_dir
         env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={runtime_dir}/bus")
+    return env
+
+
+def check_user_systemd_service(service_name: str) -> bool:
+    """Periksa apakah unit systemd user sedang active."""
     try:
         result = subprocess.run(
             ["systemctl", "--user", "is-active", service_name],
             capture_output=True,
             text=True,
             timeout=5,
-            env=env,
+            env=_user_systemd_environment(),
         )
-        return result.stdout.strip() == "active"
-    except Exception:
+        return result.returncode == 0 and result.stdout.strip() == "active"
+    except (OSError, subprocess.SubprocessError):
         return False
+
+
+def check_user_systemd_unit_installed(service_name: str) -> Optional[bool]:
+    """Bedakan unit hilang, terpasang, dan kegagalan membaca systemd user."""
+    try:
+        result = subprocess.run(
+            [
+                "systemctl",
+                "--user",
+                "show",
+                service_name,
+                "--property=LoadState",
+                "--value",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            env=_user_systemd_environment(),
+        )
+        load_state = result.stdout.strip()
+        if load_state == "not-found":
+            return False
+        if result.returncode == 0 and load_state == "loaded":
+            return True
+        return None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def check_antigravity_watchdog() -> Dict[str, Any]:
@@ -307,12 +354,17 @@ def diagnose_service(
     manifest_map: Dict[str, Dict[str, Any]],
     enable_ai_triage: bool = True,
     force_ai_triage: bool = False,
+    user_unit_installed: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """Susun diagnosis deterministik + triase AI Tier 2 (on-demand) untuk service bermasalah."""
     spec = manifest_map.get(service)
     hint = SERVICE_REMEDIATION_HINTS.get(service, {})
     ops_mode = (spec.get("ops_mode") if spec else None) or hint.get("ops_mode", "unknown")
     rel_log = (spec.get("log") if spec else None) or hint.get("log")
+    if ops_mode == "user_unit" and user_unit_installed is None:
+        user_unit_installed = check_user_systemd_unit_installed(
+            hint.get("unit") or f"{service}.service"
+        )
     short_tail, context_tail, has_error = _read_log_tail(rel_log)
 
     if service == "mcp-ai-orchestrator" and port_ok and http_ok and isinstance(health_data, dict):
@@ -320,6 +372,12 @@ def diagnose_service(
             f"Endpoint :8001 hidup namun runtime={health_data.get('runtime')} / "
             f"status={health_data.get('status')} tidak memenuhi kontrak MAF."
         )
+    elif ops_mode == "user_unit" and user_unit_installed is False:
+        unit_name = hint.get("unit") or f"{service}.service"
+        issue = f"Unit systemd user `{unit_name}` belum terpasang; port {port} tidak listening."
+    elif ops_mode == "user_unit" and user_unit_installed is None:
+        unit_name = hint.get("unit") or f"{service}.service"
+        issue = f"Status unit systemd user `{unit_name}` tidak dapat diverifikasi."
     elif port_ok and http_ok is False:
         issue = f"Port {port} aktif, tetapi endpoint health gagal merespons HTTP 200."
     elif has_error:
@@ -349,7 +407,15 @@ def diagnose_service(
     elif spec and ops_mode == "unit":
         action = f"sudo systemctl restart {service}.service"
     elif ops_mode == "user_unit":
-        action = hint.get("action", f"systemctl --user restart {service}.service")
+        if user_unit_installed is True:
+            action = hint.get("action", f"systemctl --user restart {service}.service")
+        elif user_unit_installed is False:
+            action = hint.get(
+                "install_action",
+                f"Pasang unit systemd user `{hint.get('unit', service + '.service')}` terlebih dahulu.",
+            )
+        else:
+            action = "Periksa koneksi ke systemd --user sebelum mencoba pemulihan."
     else:
         action = hint.get("action", f"ss -tulpn | grep {port}")
 
@@ -431,6 +497,13 @@ def _evaluate_target(
         entry["auto_restart"] = bool(config["auto_restart"])
 
     if not is_healthy:
+        hint = SERVICE_REMEDIATION_HINTS.get(service, {})
+        user_unit_installed = None
+        if hint.get("ops_mode") == "user_unit":
+            unit_name = hint.get("unit") or f"{service}.service"
+            user_unit_installed = check_user_systemd_unit_installed(unit_name)
+            entry["unit"] = unit_name
+            entry["unit_installed"] = user_unit_installed
         entry["diagnosis"] = diagnose_service(
             service=service,
             port=port,
@@ -440,6 +513,7 @@ def _evaluate_target(
             manifest_map=manifest_map,
             enable_ai_triage=enable_ai_triage,
             force_ai_triage=force_ai_triage,
+            user_unit_installed=user_unit_installed,
         )
     return entry
 
@@ -447,18 +521,29 @@ def _evaluate_target(
 def _evaluate_user_unit_target(service: str, config: Dict[str, Any]) -> Dict[str, Any]:
     """Evaluasi status unit systemd user tanpa mengasumsikan port lokal."""
     unit = str(config["unit"])
-    unit_active = check_user_systemd_service(unit)
+    unit_installed = check_user_systemd_unit_installed(unit)
+    unit_active = unit_installed is True and check_user_systemd_service(unit)
     entry: Dict[str, Any] = {
         "unit": unit,
+        "unit_installed": unit_installed,
         "unit_active": unit_active,
         "status": "healthy" if unit_active else "warning",
         "auto_restart": bool(config.get("auto_restart", False)),
     }
     if not unit_active:
+        if unit_installed is False:
+            root_cause = f"Unit systemd user `{unit}` belum terpasang."
+            action = f"Pasang unit systemd user `{unit}` terlebih dahulu."
+        elif unit_installed is None:
+            root_cause = f"Status unit systemd user `{unit}` tidak dapat diverifikasi."
+            action = "Periksa koneksi ke systemd --user sebelum mencoba pemulihan."
+        else:
+            root_cause = f"Unit systemd user `{unit}` tidak berstatus active."
+            action = f"systemctl --user restart {unit}"
         entry["diagnosis"] = {
             "ops_mode": "user_unit",
-            "root_cause": f"Unit systemd user `{unit}` tidak berstatus active.",
-            "recommended_action": f"systemctl --user restart {unit}",
+            "root_cause": root_cause,
+            "recommended_action": action,
         }
     return entry
 

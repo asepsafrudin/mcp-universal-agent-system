@@ -108,6 +108,8 @@ def select_healable_runners(
         if svc_name == "whatsapp-bot-ai" and is_wa_on_hold():
             skipped.append(f"{svc_name}: dilewati (wa_gateway_hold aktif)")
             continue
+        if svc_name in USER_UNIT_ALLOWLIST:
+            continue
         spec = runners.get(svc_name)
         if not spec:
             skipped.append(
@@ -154,6 +156,13 @@ def select_healable_user_units(
                 continue
             if service_data.get("status") == "healthy":
                 continue
+            unit_installed = service_data.get("unit_installed")
+            if unit_installed is not True:
+                reason = "belum terpasang" if unit_installed is False else "belum diverifikasi"
+                skipped.append(
+                    f"{service_name}: unit {unit_name} {reason}; pemulihan dilewati"
+                )
+                continue
 
             state = per_service_state.get(service_name, {})
             last_attempt = float(state.get("last_attempt_ts", 0.0))
@@ -196,7 +205,9 @@ def run_user_unit_restart(
 ) -> Tuple[bool, str]:
     """Restart satu unit user yang telah dimasukkan ke allowlist."""
     if USER_UNIT_ALLOWLIST.get(service_name) != unit_name:
-        raise ValueError(f"User unit {unit_name!r} for {service_name!r} is not allowlisted")
+        raise ValueError(
+            f"Unit user {unit_name!r} untuk {service_name!r} tidak diizinkan"
+        )
 
     try:
         result = subprocess.run(
