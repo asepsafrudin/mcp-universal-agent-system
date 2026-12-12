@@ -392,7 +392,6 @@ def test_self_heal_user_unit_restart_uses_only_user_systemd(
         ok, output = healer.run_user_unit_restart(
             "ghs-keuangan-backend.service",
             service_name="ghs-keuangan-api",
-            health_target={"port": 8088, "health_path": "/health"},
         )
 
     assert ok is True
@@ -417,7 +416,6 @@ def test_self_heal_counts_restart_as_failed_when_http_never_recovers(
         ok, output = healer.run_user_unit_restart(
             "ghs-keuangan-frontend.service",
             service_name="ghs-keuangan-frontend",
-            health_target={"port": 3008, "health_path": "/"},
         )
 
     assert ok is False
@@ -439,7 +437,73 @@ def test_self_heal_requires_user_unit_active_after_tunnel_restart(
         )
 
     assert ok is False
-    assert "unit is not active" in output
+    assert "not active" in output
+
+
+def test_repeated_unhealthy_restarts_trip_the_circuit_breaker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    health_data = {
+        "critical": {},
+        "optional": {
+            "ghs-keuangan-frontend": {"status": "warning", "unit_installed": True},
+        },
+    }
+    heal_state = {"services": {}}
+    monkeypatch.setattr(healer, "wait_for_http_health", lambda *_args, **_kwargs: False)
+
+    with patch.object(healer.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 0
+        mock_run.return_value.stdout = ""
+        mock_run.return_value.stderr = ""
+        for attempt in range(3):
+            now_ts = 1_000_000.0 + attempt * healer.DEFAULT_COOLDOWN_SEC
+            ok, output = healer.run_user_unit_restart(
+                "ghs-keuangan-frontend.service",
+                service_name="ghs-keuangan-frontend",
+            )
+            assert ok is False
+            healer.record_heal_attempt(
+                heal_state,
+                "ghs-keuangan-frontend",
+                now_ts,
+                ok,
+                output,
+            )
+
+    eligible, skipped = healer.select_healable_user_units(
+        health_data, heal_state, now_ts=1_000_600.0
+    )
+
+    assert eligible == []
+    assert any("circuit-breaker" in note for note in skipped)
+
+
+def test_healthy_user_unit_clears_previous_consecutive_failures() -> None:
+    health_data = {
+        "critical": {},
+        "optional": {
+            "ghs-keuangan-frontend": {"status": "healthy", "unit_installed": True},
+        },
+    }
+    heal_state = {
+        "services": {
+            "ghs-keuangan-frontend": {
+                "consecutive_failures": 2,
+                "first_failure_ts": 999_800.0,
+                "last_error": "old failed recovery",
+            },
+        }
+    }
+
+    changed = healer.reset_recovered_user_units(health_data, heal_state)
+
+    assert changed is True
+    entry = heal_state["services"]["ghs-keuangan-frontend"]
+    assert entry["consecutive_failures"] == 0
+    assert entry["last_result"] == "healthy"
+    assert "first_failure_ts" not in entry
+    assert "last_error" not in entry
 
 
 def test_self_heal_rejects_non_allowlisted_user_unit() -> None:
