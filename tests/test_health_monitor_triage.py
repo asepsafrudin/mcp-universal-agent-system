@@ -229,6 +229,7 @@ def test_self_heal_selects_only_non_sudo_runners_with_circuit_breaker() -> None:
         "optional": {
             "mcp-office-server": {"status": "warning"},
             "mcp-ula-server": {"status": "warning"},
+            "ghs-keuangan-api": {"status": "warning"},
         },
     }
     heal_state = {
@@ -247,6 +248,7 @@ def test_self_heal_selects_only_non_sudo_runners_with_circuit_breaker() -> None:
     eligible, skipped = healer.select_healable_runners(health_data, runners, heal_state, now_ts)
     assert eligible == ["legal"]
     assert len(skipped) == 3
+    assert all("ghs-keuangan-api" not in note for note in skipped)
 
 
 def test_monitor_includes_korespondensi_and_ghs_web_targets() -> None:
