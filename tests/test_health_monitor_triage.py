@@ -284,6 +284,7 @@ def test_monitor_reports_ghs_tunnel_unit_status(
     monkeypatch.setattr(monitor, "check_port", lambda *_args, **_kwargs: True)
     monkeypatch.setattr(monitor, "check_http_json", lambda *_args, **_kwargs: (True, {}))
     monkeypatch.setattr(monitor, "check_user_systemd_service", lambda _unit: False)
+    monkeypatch.setattr(monitor, "check_user_systemd_unit_installed", lambda _unit: True)
     monkeypatch.setattr(
         monitor,
         "check_antigravity_watchdog",
@@ -332,13 +333,26 @@ def test_monitor_reports_uninstalled_ghs_frontend_unit(
     assert "restart" not in frontend["diagnosis"]["recommended_action"]
 
 
+def test_user_unit_probe_failure_is_not_reported_as_missing() -> None:
+    with patch.object(monitor.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 1
+        mock_run.return_value.stdout = ""
+        mock_run.return_value.stderr = "Failed to connect to bus"
+
+        installed = monitor.check_user_systemd_unit_installed(
+            "ghs-keuangan-frontend.service"
+        )
+
+    assert installed is None
+
+
 def test_self_heal_selects_only_allowlisted_ghs_user_units_with_guards() -> None:
     health_data = {
         "critical": {},
         "optional": {
-            "ghs-keuangan-api": {"status": "warning"},
-            "ghs-keuangan-frontend": {"status": "warning"},
-            "ghs-keuangan-tunnel": {"status": "warning"},
+            "ghs-keuangan-api": {"status": "warning", "unit_installed": True},
+            "ghs-keuangan-frontend": {"status": "warning", "unit_installed": True},
+            "ghs-keuangan-tunnel": {"status": "warning", "unit_installed": True},
             "korespondensi-server": {"status": "warning"},
         },
     }
