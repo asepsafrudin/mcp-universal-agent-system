@@ -388,9 +388,11 @@ def test_self_heal_user_unit_restart_uses_only_user_systemd(
         mock_run.return_value.returncode = 0
         mock_run.return_value.stdout = ""
         mock_run.return_value.stderr = ""
+        monkeypatch.setattr(healer, "wait_for_http_health", lambda *_args, **_kwargs: True)
         ok, output = healer.run_user_unit_restart(
             "ghs-keuangan-backend.service",
             service_name="ghs-keuangan-api",
+            health_target={"port": 8088, "health_path": "/health"},
         )
 
     assert ok is True
@@ -401,6 +403,43 @@ def test_self_heal_user_unit_restart_uses_only_user_systemd(
         "restart",
         "ghs-keuangan-backend.service",
     ]
+
+
+def test_self_heal_counts_restart_as_failed_when_http_never_recovers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with patch.object(healer.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 0
+        mock_run.return_value.stdout = ""
+        mock_run.return_value.stderr = ""
+        monkeypatch.setattr(healer, "wait_for_http_health", lambda *_args, **_kwargs: False)
+
+        ok, output = healer.run_user_unit_restart(
+            "ghs-keuangan-frontend.service",
+            service_name="ghs-keuangan-frontend",
+            health_target={"port": 3008, "health_path": "/"},
+        )
+
+    assert ok is False
+    assert "HTTP health probe" in output
+
+
+def test_self_heal_requires_user_unit_active_after_tunnel_restart(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with patch.object(healer.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 0
+        mock_run.return_value.stdout = ""
+        mock_run.return_value.stderr = ""
+        monkeypatch.setattr(healer, "check_user_systemd_service", lambda _unit: False)
+
+        ok, output = healer.run_user_unit_restart(
+            "ghs-keuangan-tunnel.service",
+            service_name="ghs-keuangan-tunnel",
+        )
+
+    assert ok is False
+    assert "unit is not active" in output
 
 
 def test_self_heal_rejects_non_allowlisted_user_unit() -> None:
