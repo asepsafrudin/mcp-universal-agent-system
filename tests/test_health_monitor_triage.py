@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -572,3 +574,361 @@ def test_ghs_frontend_user_unit_starts_at_boot_and_restarts() -> None:
     assert "--port=3008" in unit
     assert "Restart=always" in unit
     assert "WantedBy=default.target" in unit
+
+
+def test_monitor_loaders_handle_missing_invalid_and_valid_inputs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    missing = tmp_path / "missing.json"
+    invalid = tmp_path / "invalid.json"
+    invalid.write_text("{", encoding="utf-8")
+    valid_manifest = tmp_path / "manifest.json"
+    valid_manifest.write_text(
+        json.dumps(
+            {
+                "servers": [
+                    {"service": "mcp-core-server", "id": "core", "port": 8002},
+                    {"service": "ignored", "id": "ignored"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(monitor, "STATUS_FILE", missing)
+    assert monitor.load_previous_status() == {}
+    assert monitor.load_modular_manifest(missing) == {}
+    assert monitor.load_modular_manifest(invalid) == {}
+    assert monitor.load_modular_manifest(valid_manifest) == {
+        "mcp-core-server": {"service": "mcp-core-server", "id": "core", "port": 8002}
+    }
+
+
+def test_monitor_http_probe_parses_json_and_handles_failures() -> None:
+    class _Response:
+        def __init__(self, status: int, body: bytes) -> None:
+            self.status = status
+            self.body = body
+
+        def __enter__(self) -> _Response:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return self.body
+
+    with patch.object(
+        monitor.urllib.request,
+        "urlopen",
+        return_value=_Response(200, b'{"ok": true}'),
+    ):
+        assert monitor.check_http_json("127.0.0.1", 8088) == (True, {"ok": True})
+
+    with patch.object(
+        monitor.urllib.request,
+        "urlopen",
+        return_value=_Response(200, b"not-json"),
+    ):
+        assert monitor.check_http_json("127.0.0.1", 8088) == (True, None)
+
+    with patch.object(
+        monitor.urllib.request,
+        "urlopen",
+        return_value=_Response(503, b"{}"),
+    ):
+        assert monitor.check_http_json("127.0.0.1", 8088) == (False, None)
+
+    with patch.object(monitor.urllib.request, "urlopen", side_effect=OSError("offline")):
+        assert monitor.check_http_json("127.0.0.1", 8088) == (False, None)
+
+
+def test_monitor_unit_probes_distinguish_load_states() -> None:
+    with patch.object(monitor.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 0
+        mock_run.return_value.stdout = "active\n"
+        assert monitor.check_systemd_service("korespondensi-server.service") is True
+        assert monitor.check_user_systemd_service("ghs-keuangan-frontend.service") is True
+
+        mock_run.return_value.stdout = "inactive\n"
+        assert monitor.check_systemd_service("korespondensi-server.service") is False
+        assert monitor.check_user_systemd_service("ghs-keuangan-frontend.service") is False
+
+        mock_run.return_value.stdout = "loaded\n"
+        assert monitor.check_user_systemd_unit_installed("ghs-keuangan-frontend.service") is True
+
+        mock_run.return_value.stdout = "not-found\n"
+        assert monitor.check_user_systemd_unit_installed("ghs-keuangan-frontend.service") is False
+
+        mock_run.return_value.returncode = 1
+        mock_run.return_value.stdout = "failed\n"
+        assert monitor.check_user_systemd_unit_installed("ghs-keuangan-frontend.service") is None
+
+        mock_run.side_effect = subprocess.TimeoutExpired("systemctl", 5)
+        assert monitor.check_user_systemd_service("ghs-keuangan-frontend.service") is False
+        assert monitor.check_user_systemd_unit_installed("ghs-keuangan-frontend.service") is None
+
+
+def test_monitor_watchdog_handles_missing_script_and_failed_command(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(monitor, "MCP_ROOT", tmp_path)
+    assert monitor.check_antigravity_watchdog() == {
+        "status": "healthy",
+        "note": "watchdog script not found",
+    }
+
+    watchdog = tmp_path / "scripts" / "ops" / "antigravity_watchdog.py"
+    watchdog.parent.mkdir(parents=True)
+    watchdog.touch()
+    with patch.object(monitor.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 1
+        mock_run.return_value.stdout = ""
+        mock_run.return_value.stderr = "watchdog failed"
+        assert monitor.check_antigravity_watchdog() == {
+            "status": "warning",
+            "error": "watchdog failed",
+        }
+
+
+def test_monitor_writes_healthy_web_status_report(tmp_path: Path) -> None:
+    results = {
+        "timestamp": "2026-12-12T11:00:00",
+        "summary": {"healthy": 5, "warning": 0, "critical": 0},
+        "critical": {
+            "korespondensi-vite": {"status": "healthy", "port": 3005},
+        },
+        "optional": {
+            "korespondensi-server": {"status": "healthy", "port": 8082},
+            "ghs-keuangan-api": {"status": "healthy", "port": 8088},
+            "ghs-keuangan-frontend": {"status": "healthy", "port": 3008},
+            "ghs-keuangan-tunnel": {
+                "status": "healthy",
+                "unit": "ghs-keuangan-tunnel.service",
+            },
+        },
+    }
+    report_file = tmp_path / "healthy.md"
+
+    monitor.write_incident_report(results, report_file=report_file)
+
+    report = report_file.read_text(encoding="utf-8")
+    assert "ALL HEALTHY" in report
+    assert "`ghs-keuangan-frontend` | `healthy` | `:3008`" in report
+    assert "`ghs-keuangan-tunnel` | `healthy` | `ghs-keuangan-tunnel.service`" in report
+
+
+def test_monitor_main_exits_zero_without_sending_alerts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    healthy_results = {
+        "summary": {"healthy": 2, "warning": 0, "critical": 0},
+        "critical": {"critical-service": {"status": "healthy"}},
+        "optional": {"ghs-keuangan-frontend": {"status": "healthy"}},
+    }
+    monkeypatch.setattr(monitor.sys, "argv", ["mcp_health_monitor.py", "--no-alert", "--no-triage"])
+    monkeypatch.setattr(monitor, "log_message", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(monitor, "load_previous_status", lambda: {})
+    monkeypatch.setattr(monitor, "run_health_check", lambda **_kwargs: healthy_results)
+    monkeypatch.setattr(monitor, "save_status", lambda _results: None)
+    monkeypatch.setattr(monitor, "write_incident_report", lambda _results: None)
+
+    with patch.object(monitor, "send_consolidated_digest") as send_digest:
+        with pytest.raises(SystemExit) as exc_info:
+            monitor.main()
+
+    assert exc_info.value.code == 0
+    send_digest.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("summary", "expected_exit"),
+    [
+        ({"healthy": 1, "warning": 0, "critical": 1}, 1),
+        ({"healthy": 1, "warning": 1, "critical": 0}, 2),
+    ],
+)
+def test_monitor_main_flushes_and_reports_alerts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    summary: dict[str, int],
+    expected_exit: int,
+) -> None:
+    alert_script = tmp_path / "scripts" / "ops" / "mcp_alert.py"
+    alert_script.parent.mkdir(parents=True)
+    alert_script.touch()
+    results = {
+        "summary": summary,
+        "critical": {
+            "mcp-core-server": {
+                "status": "critical" if summary["critical"] else "healthy",
+            }
+        },
+        "optional": {
+            "ghs-keuangan-frontend": {
+                "status": "warning" if summary["warning"] else "healthy",
+            }
+        },
+    }
+    monkeypatch.setattr(monitor, "MCP_ROOT", tmp_path)
+    monkeypatch.setattr(monitor, "ALERT_LOG", tmp_path / "health-alerts.log")
+    monkeypatch.setattr(monitor.sys, "argv", ["mcp_health_monitor.py"])
+    monkeypatch.setattr(monitor, "log_message", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(monitor, "load_previous_status", lambda: {})
+    monkeypatch.setattr(monitor, "run_health_check", lambda **_kwargs: results)
+    monkeypatch.setattr(monitor, "save_status", lambda _results: None)
+    monkeypatch.setattr(monitor, "write_incident_report", lambda _results: None)
+
+    with patch.object(monitor.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 0
+        mock_run.return_value.stdout = ""
+        mock_run.return_value.stderr = ""
+        with patch.object(monitor, "send_consolidated_digest", return_value=True) as send_digest:
+            with pytest.raises(SystemExit) as exc_info:
+                monitor.main()
+
+    assert exc_info.value.code == expected_exit
+    mock_run.assert_called_once()
+    send_digest.assert_called_once_with({}, results)
+
+
+def test_self_heal_main_resets_recovered_state_without_restarting_units(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    health_file = tmp_path / "health.json"
+    health_file.write_text(
+        json.dumps(
+            {
+                "critical": {},
+                "optional": {
+                    "ghs-keuangan-frontend": {
+                        "status": "healthy",
+                        "unit_installed": True,
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    state_file = tmp_path / "heal-state.json"
+    state_file.write_text(
+        json.dumps(
+            {
+                "services": {
+                    "ghs-keuangan-frontend": {
+                        "consecutive_failures": 1,
+                        "first_failure_ts": 100.0,
+                        "last_error": "old failure",
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(healer, "HEALTH_STATUS_FILE", health_file)
+    monkeypatch.setattr(healer, "HEAL_STATE_FILE", state_file)
+    monkeypatch.setattr(healer, "STATE_DIR", tmp_path)
+    monkeypatch.setattr(healer, "LOG_DIR", tmp_path)
+    monkeypatch.setattr(healer, "load_runner_specs", lambda: (sys.executable, {}))
+    monkeypatch.setattr(healer, "log_heal", lambda *_args, **_kwargs: None)
+
+    with patch.object(healer, "run_user_unit_restart") as mock_restart:
+        with pytest.raises(SystemExit) as exc_info:
+            healer.main()
+
+    assert exc_info.value.code == 0
+    mock_restart.assert_not_called()
+    state = json.loads(state_file.read_text(encoding="utf-8"))
+    assert state["services"]["ghs-keuangan-frontend"]["consecutive_failures"] == 0
+    assert state["services"]["ghs-keuangan-frontend"]["last_result"] == "healthy"
+
+
+@pytest.mark.parametrize(
+    ("restart_ok", "expected_exit", "expected_failures"),
+    [(False, 1, 1), (True, 0, 0)],
+)
+def test_self_heal_main_records_post_restart_result(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    restart_ok: bool,
+    expected_exit: int,
+    expected_failures: int,
+) -> None:
+    health_file = tmp_path / "health.json"
+    health_file.write_text(
+        json.dumps(
+            {
+                "critical": {},
+                "optional": {
+                    "ghs-keuangan-frontend": {
+                        "status": "warning",
+                        "unit_installed": True,
+                        "port": 3008,
+                        "health_path": "/",
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    state_file = tmp_path / "heal-state.json"
+    state_file.write_text(json.dumps({"services": {}}), encoding="utf-8")
+    monkeypatch.setattr(healer, "HEALTH_STATUS_FILE", health_file)
+    monkeypatch.setattr(healer, "HEAL_STATE_FILE", state_file)
+    monkeypatch.setattr(healer, "STATE_DIR", tmp_path)
+    monkeypatch.setattr(healer, "LOG_DIR", tmp_path)
+    monkeypatch.setattr(healer, "load_runner_specs", lambda: (sys.executable, {}))
+    monkeypatch.setattr(healer, "log_heal", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(healer.time, "time", lambda: 1_000_000.0)
+
+    with patch.object(
+        healer,
+        "run_user_unit_restart",
+        return_value=(restart_ok, "" if restart_ok else "health probe failed"),
+    ) as restart:
+        with pytest.raises(SystemExit) as exc_info:
+            healer.main()
+
+    assert exc_info.value.code == expected_exit
+    restart.assert_called_once_with(
+        "ghs-keuangan-frontend.service",
+        service_name="ghs-keuangan-frontend",
+    )
+    state = json.loads(state_file.read_text(encoding="utf-8"))
+    assert state["services"]["ghs-keuangan-frontend"]["consecutive_failures"] == expected_failures
+
+
+@pytest.mark.parametrize("valid_json", [False, True])
+def test_self_heal_main_fails_closed_for_missing_or_invalid_health_status(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    valid_json: bool,
+) -> None:
+    health_file = tmp_path / "health.json"
+    if valid_json:
+        health_file.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(healer, "HEALTH_STATUS_FILE", health_file)
+    monkeypatch.setattr(healer, "log_heal", lambda *_args, **_kwargs: None)
+
+    with pytest.raises(SystemExit) as exc_info:
+        healer.main()
+
+    assert exc_info.value.code == 1
+
+
+def test_self_heal_runner_start_handles_success_and_timeout() -> None:
+    with patch.object(healer.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 0
+        mock_run.return_value.stdout = "started"
+        mock_run.return_value.stderr = ""
+        assert healer.run_batch_runner_start(sys.executable, ["legal"]) == (True, "started")
+
+        mock_run.side_effect = subprocess.TimeoutExpired("mcp_servers.py", 160)
+        ok, output = healer.run_batch_runner_start(sys.executable, ["legal"])
+
+    assert ok is False
+    assert "Timeout" in output
