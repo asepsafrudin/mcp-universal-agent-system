@@ -256,15 +256,23 @@ def test_monitor_includes_korespondensi_and_ghs_web_targets() -> None:
 
     assert critical["korespondensi-vite"]["port"] == 3005
     assert optional["korespondensi-server"]["port"] == 8082
-    assert optional["ghs-keuangan-api"] == {
+    assert {
+        key: optional["ghs-keuangan-api"][key]
+        for key in ("port", "type", "health_path", "auto_restart")
+    } == {
         "port": 8088,
         "type": "http",
         "health_path": "/health",
+        "auto_restart": True,
     }
-    assert optional["ghs-keuangan-frontend"] == {
+    assert {
+        key: optional["ghs-keuangan-frontend"][key]
+        for key in ("port", "type", "health_path", "auto_restart")
+    } == {
         "port": 3008,
         "type": "http",
         "health_path": "/",
+        "auto_restart": True,
     }
 
 
@@ -360,11 +368,30 @@ def test_self_heal_user_unit_restart_uses_only_user_systemd(
 
 
 def test_self_heal_rejects_non_allowlisted_user_unit() -> None:
-    with pytest.raises(ValueError, match="not allowlisted"):
+    with pytest.raises(ValueError, match="tidak diizinkan"):
         healer.run_user_unit_restart(
             "korespondensi-server.service",
             service_name="korespondensi-server",
         )
+
+
+def test_self_heal_skips_ghs_unit_that_has_not_been_installed() -> None:
+    health_data = {
+        "critical": {},
+        "optional": {
+            "ghs-keuangan-frontend": {
+                "status": "warning",
+                "unit_installed": False,
+            },
+        },
+    }
+
+    eligible, skipped = healer.select_healable_user_units(
+        health_data, {"services": {}}, now_ts=1_000_000.0
+    )
+
+    assert eligible == []
+    assert any("ghs-keuangan-frontend" in note and "belum terpasang" in note for note in skipped)
 
 
 def test_ghs_frontend_user_unit_starts_at_boot_and_restarts() -> None:
