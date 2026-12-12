@@ -310,6 +310,28 @@ def test_monitor_reports_ghs_tunnel_unit_status(
         assert f"`{service}`" in report
 
 
+def test_monitor_reports_uninstalled_ghs_frontend_unit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(monitor, "load_modular_manifest", lambda: {})
+    monkeypatch.setattr(monitor, "check_port", lambda _host, port: port != 3008)
+    monkeypatch.setattr(monitor, "check_http_json", lambda *_args, **_kwargs: (True, {}))
+    monkeypatch.setattr(monitor, "check_user_systemd_service", lambda _unit: False)
+    monkeypatch.setattr(monitor, "check_user_systemd_unit_installed", lambda _unit: False)
+    monkeypatch.setattr(
+        monitor,
+        "check_antigravity_watchdog",
+        lambda: {"status": "healthy", "processes": {}, "self_healing": {}, "warnings": []},
+    )
+
+    results = monitor.run_health_check(enable_ai_triage=False)
+    frontend = results["optional"]["ghs-keuangan-frontend"]
+
+    assert frontend["unit_installed"] is False
+    assert "belum terpasang" in frontend["diagnosis"]["root_cause"]
+    assert "restart" not in frontend["diagnosis"]["recommended_action"]
+
+
 def test_self_heal_selects_only_allowlisted_ghs_user_units_with_guards() -> None:
     health_data = {
         "critical": {},
