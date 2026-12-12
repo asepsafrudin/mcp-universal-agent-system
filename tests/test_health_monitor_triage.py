@@ -363,3 +363,18 @@ def test_self_heal_rejects_non_allowlisted_user_unit() -> None:
             "korespondensi-server.service",
             service_name="korespondensi-server",
         )
+
+
+def test_ghs_frontend_user_unit_starts_at_boot_and_restarts() -> None:
+    unit_file = (
+        Path(__file__).resolve().parents[1]
+        / "infrastructure"
+        / "systemd"
+        / "ghs-keuangan-frontend.service"
+    )
+    unit = unit_file.read_text(encoding="utf-8")
+
+    assert "ExecStart=/usr/bin/node " in unit
+    assert "--port=3008" in unit
+    assert "Restart=always" in unit
+    assert "WantedBy=default.target" in unit
