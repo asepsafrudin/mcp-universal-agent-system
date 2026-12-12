@@ -437,7 +437,7 @@ def test_self_heal_requires_user_unit_active_after_tunnel_restart(
         )
 
     assert ok is False
-    assert "not active" in output
+    assert "tidak aktif" in output
 
 
 def test_wait_for_http_health_accepts_http_200(monkeypatch: pytest.MonkeyPatch) -> None:

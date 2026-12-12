@@ -305,7 +305,7 @@ def run_user_unit_restart(
                     f"{HEALTH_RESTART_VERIFY_TIMEOUT_SEC} detik.",
                 )
         elif not check_user_systemd_service(unit_name):
-            return False, f"Restart perintah berhasil, tetapi unit {unit_name} is not active."
+            return False, f"Restart perintah berhasil, tetapi unit {unit_name} tidak aktif."
         return True, output
     except subprocess.TimeoutExpired:
         return False, f"Timeout setelah {timeout}s menjalankan restart {unit_name}"
