@@ -247,3 +247,96 @@ def test_self_heal_selects_only_non_sudo_runners_with_circuit_breaker() -> None:
     eligible, skipped = healer.select_healable_runners(health_data, runners, heal_state, now_ts)
     assert eligible == ["legal"]
     assert len(skipped) == 3
+
+
+def test_monitor_includes_korespondensi_and_ghs_web_targets() -> None:
+    critical, optional = monitor.build_service_targets({})
+
+    assert critical["korespondensi-vite"]["port"] == 3005
+    assert optional["korespondensi-server"]["port"] == 8082
+    assert optional["ghs-keuangan-api"] == {
+        "port": 8088,
+        "type": "http",
+        "health_path": "/health",
+    }
+    assert optional["ghs-keuangan-frontend"] == {
+        "port": 3008,
+        "type": "http",
+        "health_path": "/",
+    }
+
+
+def test_monitor_reports_ghs_tunnel_unit_status(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(monitor, "load_modular_manifest", lambda: {})
+    monkeypatch.setattr(monitor, "check_port", lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(monitor, "check_http_json", lambda *_args, **_kwargs: (True, {}))
+    monkeypatch.setattr(monitor, "check_user_systemd_service", lambda _unit: False)
+    monkeypatch.setattr(
+        monitor,
+        "check_antigravity_watchdog",
+        lambda: {"status": "healthy", "processes": {}, "self_healing": {}, "warnings": []},
+    )
+
+    results = monitor.run_health_check(enable_ai_triage=False)
+
+    tunnel = results["optional"]["ghs-keuangan-tunnel"]
+    assert tunnel["unit"] == "ghs-keuangan-tunnel.service"
+    assert tunnel["status"] == "warning"
+    assert "ghs-keuangan-tunnel.service" in tunnel["diagnosis"]["root_cause"]
+
+
+def test_self_heal_selects_only_allowlisted_ghs_user_units_with_guards() -> None:
+    health_data = {
+        "critical": {},
+        "optional": {
+            "ghs-keuangan-api": {"status": "warning"},
+            "ghs-keuangan-frontend": {"status": "warning"},
+            "ghs-keuangan-tunnel": {"status": "warning"},
+            "korespondensi-server": {"status": "warning"},
+        },
+    }
+    now_ts = 1_000_000.0
+    heal_state = {
+        "services": {
+            "ghs-keuangan-frontend": {
+                "last_attempt_ts": now_ts - 60,
+                "consecutive_failures": 0,
+            },
+            "ghs-keuangan-tunnel": {
+                "last_attempt_ts": now_ts - 400,
+                "consecutive_failures": 3,
+                "first_failure_ts": now_ts - 600,
+            },
+        }
+    }
+
+    eligible, skipped = healer.select_healable_user_units(health_data, heal_state, now_ts)
+
+    assert eligible == [
+        ("ghs-keuangan-api", "ghs-keuangan-backend.service"),
+    ]
+    assert any("cooldown" in note for note in skipped)
+    assert any("circuit-breaker" in note for note in skipped)
+    assert any("korespondensi-server" in note for note in skipped)
+
+
+def test_self_heal_user_unit_restart_uses_only_user_systemd(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with patch.object(healer.subprocess, "run") as mock_run:
+        mock_run.return_value.returncode = 0
+        ok, output = healer.run_user_unit_restart(
+            "ghs-keuangan-backend.service",
+            service_name="ghs-keuangan-api",
+        )
+
+    assert ok is True
+    assert output == ""
+    assert mock_run.call_args.args[0] == [
+        "systemctl",
+        "--user",
+        "restart",
+        "ghs-keuangan-backend.service",
+    ]
