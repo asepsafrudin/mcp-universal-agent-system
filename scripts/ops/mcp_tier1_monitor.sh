@@ -3,7 +3,7 @@
 # Dijalankan setiap 5 menit oleh cron
 # Urutan:
 #   1) Tier 1 health check deterministik (--defer-alerts bila perlu self-heal dulu)
-#   2) Non-sudo self-heal untuk runner modular yang mati (exit 1 atau 2)
+#   2) Non-sudo self-heal/reconcile state unit user yang telah sehat
 #   3) Re-probe + Tier 2 triase AI (bila masih ada error log) + 1x Digest Alert WA
 
 set -e
@@ -42,7 +42,14 @@ if [ "${HEALTH_EXIT}" -eq 1 ] || [ "${HEALTH_EXIT}" -eq 2 ]; then
     set -e
     echo "Final health check exit code: ${FINAL_EXIT}"
 else
-    echo "[2/3] All services healthy; flushing recovery/pending digest if any..."
+    echo "[2/3] All services healthy; reconciling recovery state..."
+    set +e
+    "${PYTHON_BIN}" "${MCP_ROOT}/scripts/ops/mcp_self_heal.py"
+    HEAL_EXIT=$?
+    set -e
+    echo "Recovery state reconciliation exit code: ${HEAL_EXIT}"
+
+    echo "[3/3] Flushing recovery/pending digest if any..."
     set +e
     "${PYTHON_BIN}" "${MCP_ROOT}/scripts/mcp_health_monitor.py"
     FINAL_EXIT=$?
