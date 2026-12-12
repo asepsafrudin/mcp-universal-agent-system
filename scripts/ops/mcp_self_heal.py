@@ -200,7 +200,7 @@ def reset_recovered_user_units(
     health_data: Dict[str, Any],
     heal_state: Dict[str, Any],
 ) -> bool:
-    """Reset circuit-breaker state when a monitored user unit is healthy again."""
+    """Hapus hitungan gagal ketika unit user terpantau sehat kembali."""
     changed = False
     per_service_state = heal_state.get("services", {})
     for section in ("critical", "optional"):
@@ -232,7 +232,7 @@ def _user_systemd_environment() -> Dict[str, str]:
 
 
 def check_user_systemd_service(unit_name: str) -> bool:
-    """Periksa status aktif satu unit user setelah perintah restart."""
+    """Periksa apakah unit systemd user aktif setelah perintah restart."""
     try:
         result = subprocess.run(
             ["systemctl", "--user", "is-active", unit_name],
@@ -247,7 +247,7 @@ def check_user_systemd_service(unit_name: str) -> bool:
 
 
 def wait_for_http_health(port: int, path: str, timeout: int) -> bool:
-    """Tunggu endpoint lokal merespons HTTP 200 hingga batas waktu."""
+    """Tunggu endpoint lokal merespons HTTP 200 sampai batas waktu."""
     url = f"http://127.0.0.1:{port}{path}"
     deadline = time.monotonic() + timeout
     while True:
