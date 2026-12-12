@@ -440,6 +440,32 @@ def test_self_heal_requires_user_unit_active_after_tunnel_restart(
     assert "not active" in output
 
 
+def test_wait_for_http_health_accepts_http_200(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _Response:
+        status = 200
+
+        def __enter__(self) -> _Response:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+    monkeypatch.setattr(healer, "urlopen", lambda *_args, **_kwargs: _Response())
+
+    assert healer.wait_for_http_health(3008, "/", timeout=1) is True
+
+
+def test_wait_for_http_health_returns_false_when_timeout_expires(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _raise_connection_error(*_args: object, **_kwargs: object) -> None:
+        raise OSError("connection refused")
+
+    monkeypatch.setattr(healer, "urlopen", _raise_connection_error)
+
+    assert healer.wait_for_http_health(3008, "/", timeout=0) is False
+
+
 def test_repeated_unhealthy_restarts_trip_the_circuit_breaker(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 MCP Unified Self-Healing System - Tier 1 (Non-Sudo Modular Runner Healer)
-Memulihkan server MCP modular (`ops_mode == "runner"`) yang berhenti bersih
-tanpa menggunakan `sudo` dan tetap menghormati kebijakan `wa_gateway_hold.json`.
+Memulihkan server MCP modular (`ops_mode == "runner"`) dan unit user GHS yang
+diizinkan, tanpa `sudo`; memverifikasi kesehatan pascarestart sebelum menganggap
+pemulihan berhasil.
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 MCP_ROOT = next(
     (p for p in Path(__file__).resolve().parents if (p / "config" / "modular-servers.json").exists()),
@@ -32,11 +35,17 @@ WA_HOLD_FILE = STATE_DIR / "wa_gateway_hold.json"
 DEFAULT_COOLDOWN_SEC = int(os.getenv("HEALTH_SELF_HEAL_COOLDOWN_SEC", "300"))
 MAX_CONSECUTIVE_FAILURES = int(os.getenv("HEALTH_SELF_HEAL_MAX_FAILURES", "3"))
 FAILURE_WINDOW_SEC = 1800  # 30 menit
+HEALTH_RESTART_VERIFY_TIMEOUT_SEC = 30
+HEALTH_RESTART_PROBE_INTERVAL_SEC = 2
 
 USER_UNIT_ALLOWLIST = {
     "ghs-keuangan-api": "ghs-keuangan-backend.service",
     "ghs-keuangan-frontend": "ghs-keuangan-frontend.service",
     "ghs-keuangan-tunnel": "ghs-keuangan-tunnel.service",
+}
+USER_UNIT_HEALTH_TARGETS = {
+    "ghs-keuangan-api": (8088, "/health"),
+    "ghs-keuangan-frontend": (3008, "/"),
 }
 
 
@@ -187,6 +196,31 @@ def select_healable_user_units(
     return eligible, skipped
 
 
+def reset_recovered_user_units(
+    health_data: Dict[str, Any],
+    heal_state: Dict[str, Any],
+) -> bool:
+    """Reset circuit-breaker state when a monitored user unit is healthy again."""
+    changed = False
+    per_service_state = heal_state.get("services", {})
+    for section in ("critical", "optional"):
+        for service_name, service_data in health_data.get(section, {}).items():
+            if service_name not in USER_UNIT_ALLOWLIST or not isinstance(service_data, dict):
+                continue
+            if service_data.get("status") != "healthy":
+                continue
+
+            state = per_service_state.get(service_name)
+            if not isinstance(state, dict) or int(state.get("consecutive_failures", 0)) == 0:
+                continue
+            state["consecutive_failures"] = 0
+            state["last_result"] = "healthy"
+            state.pop("first_failure_ts", None)
+            state.pop("last_error", None)
+            changed = True
+    return changed
+
+
 def _user_systemd_environment() -> Dict[str, str]:
     """Siapkan bus systemd user untuk pemanggilan dari cron tanpa sesi login."""
     env = os.environ.copy()
@@ -195,6 +229,40 @@ def _user_systemd_environment() -> Dict[str, str]:
         env["XDG_RUNTIME_DIR"] = runtime_dir
         env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={runtime_dir}/bus")
     return env
+
+
+def check_user_systemd_service(unit_name: str) -> bool:
+    """Periksa status aktif satu unit user setelah perintah restart."""
+    try:
+        result = subprocess.run(
+            ["systemctl", "--user", "is-active", unit_name],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            env=_user_systemd_environment(),
+        )
+        return result.returncode == 0 and result.stdout.strip() == "active"
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def wait_for_http_health(port: int, path: str, timeout: int) -> bool:
+    """Tunggu endpoint lokal merespons HTTP 200 hingga batas waktu."""
+    url = f"http://127.0.0.1:{port}{path}"
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            request = Request(url, method="GET")
+            with urlopen(request, timeout=min(5, timeout)) as response:
+                if response.status == 200:
+                    return True
+        except (HTTPError, URLError, TimeoutError, OSError):
+            pass
+
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        time.sleep(min(HEALTH_RESTART_PROBE_INTERVAL_SEC, remaining))
 
 
 def run_user_unit_restart(
@@ -219,7 +287,26 @@ def run_user_unit_restart(
             env=_user_systemd_environment(),
         )
         output = (result.stdout + "\n" + result.stderr).strip()
-        return result.returncode == 0, output
+        if result.returncode != 0:
+            return False, output
+
+        health_target = USER_UNIT_HEALTH_TARGETS.get(service_name)
+        if health_target:
+            port, path = health_target
+            if not wait_for_http_health(
+                port,
+                path,
+                timeout=HEALTH_RESTART_VERIFY_TIMEOUT_SEC,
+            ):
+                return (
+                    False,
+                    f"Restart perintah berhasil, tetapi HTTP health probe "
+                    f":{port}{path} belum sehat setelah "
+                    f"{HEALTH_RESTART_VERIFY_TIMEOUT_SEC} detik.",
+                )
+        elif not check_user_systemd_service(unit_name):
+            return False, f"Restart perintah berhasil, tetapi unit {unit_name} is not active."
+        return True, output
     except subprocess.TimeoutExpired:
         return False, f"Timeout setelah {timeout}s menjalankan restart {unit_name}"
     except OSError as exc:
@@ -295,6 +382,7 @@ def main() -> None:
     heal_state = load_json_file(HEAL_STATE_FILE)
     heal_state.setdefault("services", {})
     now_ts = time.time()
+    recovered_state_changed = reset_recovered_user_units(health_data, heal_state)
 
     eligible_ids, skipped_notes = select_healable_runners(health_data, runners, heal_state, now_ts)
     eligible_user_units, user_skipped_notes = select_healable_user_units(
@@ -306,6 +394,10 @@ def main() -> None:
         log_heal(f"⏭️  {note}", "INFO")
 
     if not eligible_ids and not eligible_user_units:
+        if recovered_state_changed:
+            heal_state["updated_at"] = datetime.now().isoformat()
+            save_heal_state(heal_state)
+            log_heal("State circuit-breaker direset untuk unit user yang telah sehat.", "INFO")
         log_heal("Tidak ada runner modular yang memenuhi syarat self-heal pada siklus ini.", "INFO")
         sys.exit(0)
 

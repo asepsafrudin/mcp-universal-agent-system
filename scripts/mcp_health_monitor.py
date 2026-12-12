@@ -488,6 +488,8 @@ def _evaluate_target(
         "http_ok": http_ok,
         "status": status,
     }
+    if is_http:
+        entry["health_path"] = str(health_path)
     if service == "mcp-ai-orchestrator" and isinstance(health_payload, dict):
         entry["health_data"] = {
             "runtime": health_payload.get("runtime"),
