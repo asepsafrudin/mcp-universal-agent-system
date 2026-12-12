@@ -268,6 +268,7 @@ def test_monitor_includes_korespondensi_and_ghs_web_targets() -> None:
 
 def test_monitor_reports_ghs_tunnel_unit_status(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     monkeypatch.setattr(monitor, "load_modular_manifest", lambda: {})
     monkeypatch.setattr(monitor, "check_port", lambda *_args, **_kwargs: True)
@@ -285,6 +286,18 @@ def test_monitor_reports_ghs_tunnel_unit_status(
     assert tunnel["unit"] == "ghs-keuangan-tunnel.service"
     assert tunnel["status"] == "warning"
     assert "ghs-keuangan-tunnel.service" in tunnel["diagnosis"]["root_cause"]
+
+    report_file = tmp_path / "health.md"
+    monitor.write_incident_report(results, report_file=report_file)
+    report = report_file.read_text(encoding="utf-8")
+    for service in (
+        "korespondensi-server",
+        "korespondensi-vite",
+        "ghs-keuangan-api",
+        "ghs-keuangan-frontend",
+        "ghs-keuangan-tunnel",
+    ):
+        assert f"`{service}`" in report
 
 
 def test_self_heal_selects_only_allowlisted_ghs_user_units_with_guards() -> None:
@@ -319,7 +332,7 @@ def test_self_heal_selects_only_allowlisted_ghs_user_units_with_guards() -> None
     ]
     assert any("cooldown" in note for note in skipped)
     assert any("circuit-breaker" in note for note in skipped)
-    assert any("korespondensi-server" in note for note in skipped)
+    assert all(service != "korespondensi-server" for service, _unit in eligible)
 
 
 def test_self_heal_user_unit_restart_uses_only_user_systemd(
@@ -327,6 +340,8 @@ def test_self_heal_user_unit_restart_uses_only_user_systemd(
 ) -> None:
     with patch.object(healer.subprocess, "run") as mock_run:
         mock_run.return_value.returncode = 0
+        mock_run.return_value.stdout = ""
+        mock_run.return_value.stderr = ""
         ok, output = healer.run_user_unit_restart(
             "ghs-keuangan-backend.service",
             service_name="ghs-keuangan-api",
@@ -340,3 +355,11 @@ def test_self_heal_user_unit_restart_uses_only_user_systemd(
         "restart",
         "ghs-keuangan-backend.service",
     ]
+
+
+def test_self_heal_rejects_non_allowlisted_user_unit() -> None:
+    with pytest.raises(ValueError, match="not allowlisted"):
+        healer.run_user_unit_restart(
+            "korespondensi-server.service",
+            service_name="korespondensi-server",
+        )

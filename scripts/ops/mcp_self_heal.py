@@ -33,6 +33,12 @@ DEFAULT_COOLDOWN_SEC = int(os.getenv("HEALTH_SELF_HEAL_COOLDOWN_SEC", "300"))
 MAX_CONSECUTIVE_FAILURES = int(os.getenv("HEALTH_SELF_HEAL_MAX_FAILURES", "3"))
 FAILURE_WINDOW_SEC = 1800  # 30 menit
 
+USER_UNIT_ALLOWLIST = {
+    "ghs-keuangan-api": "ghs-keuangan-backend.service",
+    "ghs-keuangan-frontend": "ghs-keuangan-frontend.service",
+    "ghs-keuangan-tunnel": "ghs-keuangan-tunnel.service",
+}
+
 
 def log_heal(message: str, level: str = "INFO") -> None:
     """Tulis catatan ke logs/heal_log.log dan stdout."""
@@ -131,6 +137,112 @@ def select_healable_runners(
     return eligible, skipped
 
 
+def select_healable_user_units(
+    health_data: Dict[str, Any],
+    heal_state: Dict[str, Any],
+    now_ts: float,
+) -> Tuple[List[Tuple[str, str]], List[str]]:
+    """Pilih unit GHS yang gagal dan lolos cooldown serta circuit-breaker."""
+    eligible: List[Tuple[str, str]] = []
+    skipped: List[str] = []
+    per_service_state = heal_state.get("services", {})
+
+    for section in ("critical", "optional"):
+        for service_name, service_data in health_data.get(section, {}).items():
+            unit_name = USER_UNIT_ALLOWLIST.get(service_name)
+            if not unit_name or not isinstance(service_data, dict):
+                continue
+            if service_data.get("status") == "healthy":
+                continue
+
+            state = per_service_state.get(service_name, {})
+            last_attempt = float(state.get("last_attempt_ts", 0.0))
+            failure_count = int(state.get("consecutive_failures", 0))
+            first_failure = float(state.get("first_failure_ts", 0.0))
+
+            if failure_count >= MAX_CONSECUTIVE_FAILURES and (
+                now_ts - first_failure
+            ) < FAILURE_WINDOW_SEC:
+                skipped.append(
+                    f"{service_name}: ditahan circuit-breaker "
+                    f"({failure_count}x gagal beruntun <30m)"
+                )
+                continue
+            if (now_ts - last_attempt) < DEFAULT_COOLDOWN_SEC:
+                remaining = int(DEFAULT_COOLDOWN_SEC - (now_ts - last_attempt))
+                skipped.append(f"{service_name}: dalam masa cooldown ({remaining}s tersisa)")
+                continue
+
+            eligible.append((service_name, unit_name))
+
+    return eligible, skipped
+
+
+def _user_systemd_environment() -> Dict[str, str]:
+    """Siapkan bus systemd user untuk pemanggilan dari cron tanpa sesi login."""
+    env = os.environ.copy()
+    runtime_dir = env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    if Path(runtime_dir).is_dir():
+        env["XDG_RUNTIME_DIR"] = runtime_dir
+        env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={runtime_dir}/bus")
+    return env
+
+
+def run_user_unit_restart(
+    unit_name: str,
+    *,
+    service_name: str,
+    timeout: int = 30,
+) -> Tuple[bool, str]:
+    """Restart satu unit user yang telah dimasukkan ke allowlist."""
+    if USER_UNIT_ALLOWLIST.get(service_name) != unit_name:
+        raise ValueError(f"User unit {unit_name!r} for {service_name!r} is not allowlisted")
+
+    try:
+        result = subprocess.run(
+            ["systemctl", "--user", "restart", unit_name],
+            cwd=str(MCP_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=_user_systemd_environment(),
+        )
+        output = (result.stdout + "\n" + result.stderr).strip()
+        return result.returncode == 0, output
+    except subprocess.TimeoutExpired:
+        return False, f"Timeout setelah {timeout}s menjalankan restart {unit_name}"
+    except OSError as exc:
+        return False, str(exc)
+
+
+def record_heal_attempt(
+    heal_state: Dict[str, Any],
+    service_name: str,
+    now_ts: float,
+    ok: bool,
+    output: str,
+) -> None:
+    """Simpan hasil satu percobaan pemulihan untuk cooldown/circuit-breaker."""
+    entry = heal_state["services"].setdefault(service_name, {})
+    entry["last_attempt_ts"] = now_ts
+    entry["last_attempt_iso"] = datetime.now().isoformat()
+    if ok:
+        entry["consecutive_failures"] = 0
+        entry["last_result"] = "healed"
+        entry.pop("last_error", None)
+        return
+
+    previous_failures = int(entry.get("consecutive_failures", 0))
+    first_failure = float(entry.get("first_failure_ts", 0.0))
+    if previous_failures == 0 or (now_ts - first_failure) >= FAILURE_WINDOW_SEC:
+        entry["first_failure_ts"] = now_ts
+        entry["consecutive_failures"] = 1
+    else:
+        entry["consecutive_failures"] = previous_failures + 1
+    entry["last_result"] = "failed"
+    entry["last_error"] = output[-400:]
+
+
 def run_batch_runner_start(venv_python: str, server_ids: List[str], timeout: int = 160) -> Tuple[bool, str]:
     """Jalankan `mcp_servers.py start <ids>` tanpa sudo."""
     if not server_ids:
@@ -174,46 +286,62 @@ def main() -> None:
     now_ts = time.time()
 
     eligible_ids, skipped_notes = select_healable_runners(health_data, runners, heal_state, now_ts)
+    eligible_user_units, user_skipped_notes = select_healable_user_units(
+        health_data, heal_state, now_ts
+    )
     for note in skipped_notes:
         log_heal(f"⏭️  {note}", "INFO")
+    for note in user_skipped_notes:
+        log_heal(f"⏭️  {note}", "INFO")
 
-    if not eligible_ids:
+    if not eligible_ids and not eligible_user_units:
         log_heal("Tidak ada runner modular yang memenuhi syarat self-heal pada siklus ini.", "INFO")
         sys.exit(0)
 
-    log_heal(f"🔧 Menjalankan pemulihan runner modular: {', '.join(eligible_ids)}", "WARN")
-    ok, output = run_batch_runner_start(venv_python, eligible_ids)
+    runner_ok = True
+    runner_output = ""
+    if eligible_ids:
+        log_heal(f"🔧 Memulihkan runner modular: {', '.join(eligible_ids)}", "WARN")
+        runner_ok, runner_output = run_batch_runner_start(venv_python, eligible_ids)
+        id_to_service = {str(spec["id"]): svc for svc, spec in runners.items()}
+        for srv_id in eligible_ids:
+            service_name = id_to_service.get(srv_id, srv_id)
+            record_heal_attempt(
+                heal_state, service_name, now_ts, runner_ok, runner_output
+            )
 
-    id_to_service = {str(spec["id"]): svc for svc, spec in runners.items()}
-    for srv_id in eligible_ids:
-        svc_name = id_to_service.get(srv_id, srv_id)
-        entry = heal_state["services"].setdefault(svc_name, {})
-        entry["last_attempt_ts"] = now_ts
-        entry["last_attempt_iso"] = datetime.now().isoformat()
-        if ok:
-            entry["consecutive_failures"] = 0
-            entry["last_result"] = "healed"
-        else:
-            prev_fails = int(entry.get("consecutive_failures", 0))
-            if prev_fails == 0 or (now_ts - float(entry.get("first_failure_ts", 0.0))) >= FAILURE_WINDOW_SEC:
-                entry["first_failure_ts"] = now_ts
-                entry["consecutive_failures"] = 1
-            else:
-                entry["consecutive_failures"] = prev_fails + 1
-            entry["last_result"] = "failed"
-            entry["last_error"] = output[-400:]
+    user_unit_results: List[Tuple[str, str, bool, str]] = []
+    for service_name, unit_name in eligible_user_units:
+        log_heal(f"🔧 Memulihkan unit user GHS: {unit_name}", "WARN")
+        ok, output = run_user_unit_restart(unit_name, service_name=service_name)
+        record_heal_attempt(heal_state, service_name, now_ts, ok, output)
+        user_unit_results.append((service_name, unit_name, ok, output))
 
     heal_state["updated_at"] = datetime.now().isoformat()
     save_heal_state(heal_state)
 
-    if ok:
-        log_heal(f"✅ Pemulihan runner berhasil: {', '.join(eligible_ids)}", "INFO")
-        if output:
-            for line in output.splitlines()[-12:]:
+    all_healed = runner_ok and all(result[2] for result in user_unit_results)
+    if all_healed:
+        if eligible_ids:
+            log_heal(f"✅ Pemulihan runner berhasil: {', '.join(eligible_ids)}", "INFO")
+        if runner_output:
+            for line in runner_output.splitlines()[-12:]:
                 log_heal(f"   {line}", "INFO")
+        for _service_name, unit_name, _ok, output in user_unit_results:
+            log_heal(f"✅ Unit user aktif kembali: {unit_name}", "INFO")
+            if output:
+                for line in output.splitlines()[-12:]:
+                    log_heal(f"   {line}", "INFO")
         sys.exit(0)
 
-    log_heal(f"❌ Pemulihan runner gagal untuk {', '.join(eligible_ids)}: {output}", "ERROR")
+    if not runner_ok:
+        log_heal(
+            f"❌ Pemulihan runner gagal untuk {', '.join(eligible_ids)}: {runner_output}",
+            "ERROR",
+        )
+    for _service_name, unit_name, ok, output in user_unit_results:
+        if not ok:
+            log_heal(f"❌ Pemulihan unit user gagal untuk {unit_name}: {output}", "ERROR")
     sys.exit(1)
 
 

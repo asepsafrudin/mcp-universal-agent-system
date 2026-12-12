@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -59,7 +60,16 @@ CRITICAL_MODULAR_SERVICES = {"mcp-core-server", "mcp-legal-server"}
 # Layanan aplikasi pendukung non-modular
 BASE_OPTIONAL_SERVICES: Dict[str, Dict[str, Any]] = {
     "korespondensi-server": {"port": 8082, "type": "http", "health_path": "/api/health"},
+    "ghs-keuangan-api": {"port": 8088, "type": "http", "health_path": "/health"},
+    "ghs-keuangan-frontend": {"port": 3008, "type": "http", "health_path": "/"},
     "dashtu-supd-ii-api": {"port": 8003, "type": "tcp"},
+}
+
+BASE_USER_UNIT_TARGETS: Dict[str, Dict[str, Any]] = {
+    "ghs-keuangan-tunnel": {
+        "unit": "ghs-keuangan-tunnel.service",
+        "auto_restart": True,
+    }
 }
 
 SERVICE_REMEDIATION_HINTS: Dict[str, Dict[str, str]] = {
@@ -96,6 +106,21 @@ SERVICE_REMEDIATION_HINTS: Dict[str, Dict[str, str]] = {
     "korespondensi-vite": {
         "ops_mode": "runner",
         "action": "cd workspace/korespondensi-server/frontend && nohup npm run dev > /tmp/korespondensi-vite.log 2>&1 &",
+    },
+    "ghs-keuangan-api": {
+        "ops_mode": "user_unit",
+        "unit": "ghs-keuangan-backend.service",
+        "action": "systemctl --user restart ghs-keuangan-backend.service",
+    },
+    "ghs-keuangan-frontend": {
+        "ops_mode": "user_unit",
+        "unit": "ghs-keuangan-frontend.service",
+        "action": "systemctl --user restart ghs-keuangan-frontend.service",
+    },
+    "ghs-keuangan-tunnel": {
+        "ops_mode": "user_unit",
+        "unit": "ghs-keuangan-tunnel.service",
+        "action": "systemctl --user restart ghs-keuangan-tunnel.service",
     },
     "whatsapp-bot-ai": {
         "ops_mode": "unit",
@@ -157,6 +182,26 @@ def check_systemd_service(service_name: str) -> bool:
             capture_output=True,
             text=True,
             timeout=5,
+        )
+        return result.stdout.strip() == "active"
+    except Exception:
+        return False
+
+
+def check_user_systemd_service(service_name: str) -> bool:
+    """Periksa unit systemd user, termasuk saat dipanggil dari cron."""
+    env = os.environ.copy()
+    runtime_dir = env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    if Path(runtime_dir).is_dir():
+        env["XDG_RUNTIME_DIR"] = runtime_dir
+        env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={runtime_dir}/bus")
+    try:
+        result = subprocess.run(
+            ["systemctl", "--user", "is-active", service_name],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            env=env,
         )
         return result.stdout.strip() == "active"
     except Exception:
@@ -279,6 +324,13 @@ def diagnose_service(
         issue = f"Port {port} aktif, tetapi endpoint health gagal merespons HTTP 200."
     elif has_error:
         issue = "Proses mati dan ditemukan jejak error/traceback pada log terakhir."
+    elif ops_mode == "user_unit":
+        unit_name = hint.get("unit") or f"{service}.service"
+        unit_active = check_user_systemd_service(unit_name)
+        issue = (
+            f"Port {port} tidak listening; unit systemd user `{unit_name}` "
+            f"status={'active' if unit_active else 'inactive/failed'}."
+        )
     elif ops_mode == "runner":
         issue = (
             "Proses runner tidak aktif (berhenti bersih / setelah restart sistem; "
@@ -296,6 +348,8 @@ def diagnose_service(
         action = f"python3 scripts/ops/mcp_servers.py start {server_id}"
     elif spec and ops_mode == "unit":
         action = f"sudo systemctl restart {service}.service"
+    elif ops_mode == "user_unit":
+        action = hint.get("action", f"systemctl --user restart {service}.service")
     else:
         action = hint.get("action", f"ss -tulpn | grep {port}")
 
@@ -390,6 +444,25 @@ def _evaluate_target(
     return entry
 
 
+def _evaluate_user_unit_target(service: str, config: Dict[str, Any]) -> Dict[str, Any]:
+    """Evaluasi status unit systemd user tanpa mengasumsikan port lokal."""
+    unit = str(config["unit"])
+    unit_active = check_user_systemd_service(unit)
+    entry: Dict[str, Any] = {
+        "unit": unit,
+        "unit_active": unit_active,
+        "status": "healthy" if unit_active else "warning",
+        "auto_restart": bool(config.get("auto_restart", False)),
+    }
+    if not unit_active:
+        entry["diagnosis"] = {
+            "ops_mode": "user_unit",
+            "root_cause": f"Unit systemd user `{unit}` tidak berstatus active.",
+            "recommended_action": f"systemctl --user restart {unit}",
+        }
+    return entry
+
+
 def run_health_check(
     enable_ai_triage: bool = True,
     force_ai_triage: bool = False,
@@ -422,6 +495,14 @@ def run_health_check(
         entry = _evaluate_target(
             service, config, "warning", manifest_map, enable_ai_triage, force_ai_triage
         )
+        results["optional"][service] = entry
+        if entry["status"] == "healthy":
+            results["summary"]["healthy"] += 1
+        else:
+            results["summary"]["warning"] += 1
+
+    for service, config in BASE_USER_UNIT_TARGETS.items():
+        entry = _evaluate_user_unit_target(service, config)
         results["optional"][service] = entry
         if entry["status"] == "healthy":
             results["summary"]["healthy"] += 1
@@ -476,11 +557,30 @@ def write_incident_report(results: Dict[str, Any], report_file: Path = INCIDENT_
         ),
         f"- **Status:** {'✅ ALL HEALTHY' if not findings else '⚠️ ACTION REQUIRED'}",
         "",
+        "## Status Aplikasi Web",
+        "",
+        "| Service | Status | Endpoint / Unit |",
+        "| :--- | :--- | :--- |",
     ]
+
+    web_service_names = (
+        "korespondensi-server",
+        "korespondensi-vite",
+        "ghs-keuangan-api",
+        "ghs-keuangan-frontend",
+        "ghs-keuangan-tunnel",
+    )
+    for service in web_service_names:
+        data = results.get("critical", {}).get(service) or results.get("optional", {}).get(service)
+        if not isinstance(data, dict):
+            continue
+        endpoint = f":{data['port']}" if data.get("port") else data.get("unit", "-")
+        lines.append(f"| `{service}` | `{data.get('status', 'unknown')}` | `{endpoint}` |")
+    lines.append("")
 
     if not findings:
         lines.extend([
-            "Semua layanan infrastruktur, orkestrator MAF (`:8001`), dan seluruh fleet modular MCP terpantau sehat.",
+            "Semua layanan infrastruktur, aplikasi web, orkestrator MAF (`:8001`), dan fleet modular MCP terpantau sehat.",
             "",
         ])
         report_file.write_text("\n".join(lines), encoding="utf-8")
