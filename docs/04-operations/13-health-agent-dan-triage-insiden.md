@@ -12,14 +12,18 @@
 Pemantauan kesehatan ekosistem MCP berjalan setiap 5 menit melalui cron [`scripts/ops/mcp_tier1_monitor.sh`](../../scripts/ops/mcp_tier1_monitor.sh) dengan pola **Hybrid Dua Lapis**:
 
 1. **Tier 1 — Deterministik & Tahan Offline ([`scripts/mcp_health_monitor.py`](../../scripts/mcp_health_monitor.py)):**
-   - Memeriksa layanan infrastruktur (`postgresql-main:5432`, `postgresql-secondary:5433`, `redis:6379`, `ollama:11434`, `whatsapp-bot-ai:3001`, `korespondensi-vite:3005`, `korespondensi-server:8082`, `dashtu-supd-ii-api:8003`).
+   - Memeriksa layanan infrastruktur (`postgresql-main:5432`, `postgresql-secondary:5433`, `redis:6379`, `ollama:11434`, `whatsapp-bot-ai:3001`, `korespondensi-vite:3005`, `korespondensi-server:8082`, `ghs-keuangan-frontend:3008`, `ghs-keuangan-api:8088`, `dashtu-supd-ii-api:8003`).
+   - Memeriksa status unit systemd user `ghs-keuangan-tunnel.service`; laporan Markdown merangkum status API, frontend, dan tunnel GHS. Tunnel Korespondensi `puu-tunnel.service` yang belum terpasang tidak dianggap sebagai kegagalan.
    - Memeriksa otak produksi MAF **`mcp-ai-orchestrator` (`:8001/health`)** dan memvalidasi kontrak JSON (`status == "ok"`, `runtime == "maf"`).
    - Memuat seluruh **11 server modular MCP** secara dinamis dari Single Source of Truth [`config/modular-servers.json`](../../config/modular-servers.json) (`core`, `memory`, `knowledge`, `skills`, `document`, `bridge`, `decision`, `orchestrator`, `office`, `ula`, `legal`).
    - Menulis status mesin ke `logs/health_status.json` dan laporan siap tindak lanjut ke `storage/reports/health_incident_latest.md`.
 
 2. **Self-Healing Non-Sudo ([`scripts/ops/mcp_self_heal.py`](../../scripts/ops/mcp_self_heal.py)):**
-   - Hanya memulihkan server modular bermode `"ops_mode": "runner"` menggunakan `python3 scripts/ops/mcp_servers.py start <ids>` (tanpa `sudo`).
-   - Dilengkapi *cooldown* (default 300 dtk) dan *circuit-breaker* (maks. 3 kegagalan beruntun dalam 30 menit) di `storage/state/health_self_heal_state.json`, serta menghormati `storage/state/wa_gateway_hold.json`.
+   - Memulihkan server modular bermode `"ops_mode": "runner"` dan unit systemd user GHS yang diizinkan (`ghs-keuangan-backend`, frontend, dan tunnel) tanpa `sudo`; Korespondensi tetap dipantau tetapi unit system-level-nya tidak direstart oleh agent.
+   - Untuk API/frontend GHS, restart baru dianggap berhasil setelah endpoint HTTP kembali merespons 200 (batas verifikasi 30 detik); tunnel diverifikasi dengan status unit `active`.
+   - Dilengkapi *cooldown* (default 300 dtk) dan *circuit-breaker* (maks. 3 kegagalan pemulihan beruntun dalam 30 menit) di `storage/state/health_self_heal_state.json`, serta menghormati `storage/state/wa_gateway_hold.json`.
+   - Temuan health yang kembali sehat menghapus hitungan kegagalan sebelumnya, agar kegagalan lama tidak terbawa ke insiden baru.
+   - Cron memanggil self-heal juga pada siklus sehat untuk merekonsiliasi state kegagalan; layanan yang sehat tidak direstart.
 
 3. **Tier 2 — Triase AI Mandiri via MAF OpenRouter ([`scripts/ops/health_triage_ai.py`](../../scripts/ops/health_triage_ai.py)):**
    - Dipanggil **hanya saat ada insiden dengan jejak error/traceback di log** (`has_error_in_log == True`) atau dengan flag `--force-triage`.
@@ -61,7 +65,7 @@ cd /home/aseps/MCP
 # 2. Baca laporan insiden & rekomendasi tindak lanjut terbaru
 cat storage/reports/health_incident_latest.md
 
-# 3. Jalankan pemulihan otomatis non-sudo untuk runner modular yang mati
+# 3. Jalankan pemulihan otomatis non-sudo untuk runner modular dan unit user GHS
 .venv/bin/python scripts/ops/mcp_self_heal.py
 
 # 4. Uji format digest WhatsApp secara dry-run (tanpa mengirim ke jaringan)
