@@ -23,6 +23,7 @@
 - **Lint dan sintaks:** Ruff lulus untuk berkas Python yang berubah; `bash -n scripts/ops/mcp_tier1_monitor.sh` lulus.
 - **Validasi unit:** `systemd-analyze verify infrastructure/systemd/ghs-keuangan-frontend.service` berexit 0. Output hanya berisi peringatan lama pada `contacts-sync.timer`, bukan unit GHS.
 - **Pemeriksaan langsung:** frontend dan backend GHS membalas HTTP 200; unit frontend enabled/active, `NRestarts=0`; tunnel GHS active.
+- **Bukti cron:** siklus `11:35:02` melaporkan API, frontend, dan tunnel GHS healthy. State frontend berubah menjadi `consecutive_failures=0`, `last_result=healthy`.
 
 ## Jaminan tes
 
