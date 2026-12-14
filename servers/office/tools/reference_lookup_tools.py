@@ -117,7 +117,7 @@ _KLASIFIKASI_BANGDA_PRIORITAS: List[Dict[str, str]] = [
 ]
 
 
-def _search_struktur_sync(query: str) -> Dict[str, Any]:
+def _search_struktur_sync(query: str, include_detail: bool = False) -> Dict[str, Any]:
     if not _STRUKTUR_PATH.is_file():
         return {"found": False, "error": f"Berkas master struktur tidak ditemukan: {_STRUKTUR_PATH}"}
 
@@ -125,6 +125,7 @@ def _search_struktur_sync(query: str) -> Dict[str, Any]:
     root_org = data.get("struktur_organisasi_lengkap", {})
     units = root_org.get("unit_kerja", [])
     q = query.strip().lower()
+    with_detail = include_detail or bool(q)
 
     matches: List[Dict[str, Any]] = []
     for u in units:
@@ -133,14 +134,17 @@ def _search_struktur_sync(query: str) -> Dict[str, Any]:
             sub_names = []
             for s in u.get("sub_unit", []):
                 sub_names.append(s.get("nama_bagian") or s.get("nama_subdit") or s.get("nama", ""))
-            matches.append(
-                {
-                    "id": u.get("id"),
-                    "nama_unit": u.get("nama_unit"),
-                    "pimpinan": u.get("pimpinan", {}),
-                    "sub_unit": [x for x in sub_names if x],
-                }
-            )
+            entry: Dict[str, Any] = {
+                "id": u.get("id"),
+                "nama_unit": u.get("nama_unit"),
+                "pimpinan": u.get("pimpinan", {}),
+                "sub_unit": [x for x in sub_names if x],
+            }
+            if with_detail:
+                entry["sub_unit_detail"] = u.get("sub_unit", [])
+                if u.get("kelompok_jabatan_fungsional"):
+                    entry["kelompok_jabatan_fungsional"] = u.get("kelompok_jabatan_fungsional")
+            matches.append(entry)
     return {
         "instansi": root_org.get("instansi", "DITJEN BINA PEMBANGUNAN DAERAH"),
         "sumber": str(_STRUKTUR_PATH.name),
@@ -242,12 +246,20 @@ class LookupStrukturBangdaTool(BaseTool):
                     required=False,
                     default="",
                 ),
+                ToolParameter(
+                    name="include_detail",
+                    type="boolean",
+                    description="Sertakan detail kepala bagian/subdit, tim kerja, dan kelompok jabatan fungsional (otomatis aktif bila query diisi).",
+                    required=False,
+                    default=False,
+                ),
             ],
         )
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
         query = str(payload.get("query", ""))
-        data = await asyncio.to_thread(_search_struktur_sync, query)
+        include_detail = bool(payload.get("include_detail", False))
+        data = await asyncio.to_thread(_search_struktur_sync, query, include_detail)
         return ToolResult.success(data)
 
 
