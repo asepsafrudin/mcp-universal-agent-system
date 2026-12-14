@@ -192,8 +192,8 @@ class ToolDispatcher:
         limit: int = 30,
     ) -> list[dict[str, Any]]:
         """Akses database hasil scraping SRIKANDI (srikandi_surat & srikandi_vector_index, khusus Administrator)."""
-        from pathlib import Path
         import sqlite3
+        from pathlib import Path
 
         repo_root = getattr(self._upstream, "_repo_root", None) or Path(__file__).resolve().parents[3]
         db_path = (repo_root / "storage/admin_data/srikandi_korespondensi.db").resolve()

@@ -13,7 +13,10 @@ if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
 from config import SatriaMcpSettings  # noqa: E402
-from document_formatter import classify_document_archetype, format_structured_document_markdown  # noqa: E402
+from document_formatter import (  # noqa: E402
+    classify_document_archetype,
+    format_structured_document_markdown,
+)
 from rbac import RoleTier, UserContext  # noqa: E402
 from server import create_app  # noqa: E402
 from upstream_bridge import UpstreamBridge, resolve_safe_upload_path  # noqa: E402
@@ -188,6 +191,7 @@ async def test_ekstrak_dokumen_image_and_weak_ocr_vlm_reconstruction(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from PIL import Image
+
     import upstream_bridge as ub
 
     user_dir = tmp_path / "storage" / "librechat" / "uploads" / "u-vis"
