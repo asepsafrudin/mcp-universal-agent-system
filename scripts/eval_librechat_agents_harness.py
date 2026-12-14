@@ -30,7 +30,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 ENV_AI_PATH = REPO_ROOT / "config" / "env" / ".env.ai"
 ENV_LIBRECHAT_PATH = REPO_ROOT / "config" / "env" / ".env.librechat"
 REPORTS_DIR = REPO_ROOT / "storage" / "reports"
-DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash"
+DEFAULT_OPENROUTER_MODEL = "google/gemini-4-neon"
+FALLBACK_OPENROUTER_MODELS = (
+    "deepseek/deepseek-v4.1-flash-1017",
+    "openrouter/free",
+)
 
 ARTIFACT_BLOCK_RE = re.compile(
     r":::artifact\{([^}]*)\}\s*\n(.*?)\n:::",
@@ -368,37 +372,45 @@ def generate_openrouter_recommendations(
         "3. Rekomendasi Perbaikan Konkret (maks 5 langkah berurutan, praktis untuk diterapkan)."
     )
 
-    try:
-        with httpx.Client(timeout=45.0) as client:
-            resp = client.post(
-                f"{base_url}/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "model": model,
-                    "temperature": 0.2,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {
-                            "role": "user",
-                            "content": json.dumps(compact_payload, ensure_ascii=False),
-                        },
-                    ],
-                },
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            content = data["choices"][0]["message"]["content"]
-            return {
-                "skipped": False,
-                "model_used": data.get("model", model),
-                "usage": data.get("usage", {}),
-                "recommendations_md": content.strip(),
-            }
-    except Exception as exc:  # noqa: BLE001
-        return {"skipped": False, "error": str(exc), "model_requested": model}
+    candidates: list[str] = [model]
+    for fb in FALLBACK_OPENROUTER_MODELS:
+        if fb not in candidates:
+            candidates.append(fb)
+
+    last_error = ""
+    with httpx.Client(timeout=45.0) as client:
+        for candidate in candidates:
+            try:
+                resp = client.post(
+                    f"{base_url}/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": candidate,
+                        "temperature": 0.2,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {
+                                "role": "user",
+                                "content": json.dumps(compact_payload, ensure_ascii=False),
+                            },
+                        ],
+                    },
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                content = data["choices"][0]["message"]["content"]
+                return {
+                    "skipped": False,
+                    "model_used": data.get("model", candidate),
+                    "usage": data.get("usage", {}),
+                    "recommendations_md": content.strip(),
+                }
+            except Exception as exc:  # noqa: BLE001
+                last_error = f"{candidate}: {exc}"
+    return {"skipped": False, "error": last_error, "model_requested": model}
 
 
 def write_reports(report: dict[str, Any]) -> tuple[Path, Path]:
