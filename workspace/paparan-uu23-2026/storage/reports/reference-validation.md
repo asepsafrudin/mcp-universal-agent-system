@@ -1,6 +1,6 @@
 # Validasi Rujukan Hukum
 
-Dibuat: 2026-10-24T17:45:05
+Dibuat: 2026-12-10T08:19:28
 
 Mesin: `legal_citations` (parser sitasi → atribusi → resolver).
 ERROR = pasal tidak ada pada hukum yang pasti; WARNING = hukum belum terdaftar,
@@ -9,7 +9,7 @@ pasal belum dapat divalidasi, konteks ambigu, atau pasal dicabut; INFO = errata 
 ## Ringkasan
 
 - Sumber dipindai: **17**
-- Sitasi ditemukan: **565**
+- Sitasi ditemukan: **555**
 - Temuan: **50** (0 ERROR, 43 WARNING, 7 INFO)
 
 | Kode | Jumlah |
@@ -26,7 +26,7 @@ pasal belum dapat divalidasi, konteks ambigu, atau pasal dicabut; INFO = errata 
 | Sumber | Halaman/Kartu | Sitasi | ERROR | WARNING | INFO |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | bahan-sekretaris-29-april-2026 | 37 | 63 | 0 | 24 | 0 |
-| pengantar-diskusi-uu-23 | 11 | 79 | 0 | 12 | 0 |
+| pengantar-diskusi-uu-23 | 11 | 69 | 0 | 12 | 0 |
 | evaluasi-uu-23-tahun-2014 | 18 | 62 | 0 | 3 | 1 |
 | fgd-revisi-uu-23-2014-copy | 94 | 58 | 0 | 2 | 0 |
 | revisi-peningkatan-kapasitas-pemda-dalam-revisi-uu-23-tahin-2014 | 76 | 9 | 0 | 1 | 0 |
@@ -35,7 +35,7 @@ pasal belum dapat divalidasi, konteks ambigu, atau pasal dicabut; INFO = errata 
 | 20260714sdp-iipg-sinkronisasi-kemendagri-2026 | 16 | 10 | 0 | 0 | 0 |
 | bahan-dir-perencanaan-rakor-revisi-uu-no-23-tahun-2014-tentang-pemda-2 | 25 | 89 | 0 | 0 | 2 |
 | bahan-polkam-paparan-rakor-masukan-uu-pemda-29-april-2026 | 41 | 43 | 0 | 0 | 2 |
-| diskusi-kemendagri-9-maret-2026 | 15 | 0 | 0 | 0 | 0 |
+| diskusi-kemendagri-9-maret-2026 | 16 | 0 | 0 | 0 | 0 |
 | materi-fitra-fgd-dagri-uu-23-tahun-2014 | 21 | 18 | 0 | 0 | 0 |
 | menyoal-otonomindaerah-setelah-13-tahun-uu-pemda | 16 | 9 | 0 | 0 | 0 |
 | paparan-rakor-uu-pemda-2026 | 41 | 46 | 0 | 0 | 2 |

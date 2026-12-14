@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-10-24T17:45:05",
+ "generated_at": "2026-12-10T08:19:28",
  "summary": {
   "sources": 17,
-  "citations": 565,
+  "citations": 555,
   "findings": 50,
   "by_severity": {
    "INFO": 7,
@@ -64,7 +64,7 @@
    "errors": 0,
    "warnings": 0,
    "infos": 0,
-   "cards": 4
+   "cards": 5
   },
   "evaluasi-uu-23-tahun-2014": {
    "pages": 10,
@@ -108,7 +108,7 @@
   },
   "pengantar-diskusi-uu-23": {
    "pages": 6,
-   "citations": 79,
+   "citations": 69,
    "errors": 0,
    "warnings": 12,
    "infos": 0,

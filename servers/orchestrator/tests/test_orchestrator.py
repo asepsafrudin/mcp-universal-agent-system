@@ -11,6 +11,7 @@ deterministic stubs. What they guard is the *behaviour contract*:
 """
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 from unittest.mock import patch
@@ -402,6 +403,76 @@ class TestPreflight:
             report = executor.preflight()
         assert report["ok"] is False
         assert report["hard_dependency_reachable"] is False
+
+
+def test_all_status_does_not_probe_orchestrator(monkeypatch):
+    from servers.orchestrator import client as orchestrator_client
+
+    servers = ["decision", "core", "orchestrator"]
+    probed = []
+
+    def fake_health(server, timeout=None):
+        probed.append(server)
+        return {"server": server, "reachable": True}
+
+    monkeypatch.setattr(config, "known_servers", lambda: servers)
+    monkeypatch.setattr(orchestrator_client, "health", fake_health)
+
+    statuses = orchestrator_client.all_status()
+
+    assert [status["server"] for status in statuses] == ["decision", "core"]
+    assert probed == ["decision", "core"]
+
+
+def test_health_checks_only_the_hard_dependency(monkeypatch):
+    from servers.orchestrator import main as orchestrator_main
+
+    probed = []
+
+    def fake_health(server):
+        probed.append(server)
+        return {"reachable": True}
+
+    monkeypatch.setattr(orchestrator_main.client, "health", fake_health)
+    monkeypatch.setattr(
+        orchestrator_main.executor,
+        "preflight",
+        lambda: pytest.fail("/health must not run the full preflight"),
+    )
+
+    report = asyncio.run(orchestrator_main.health())
+
+    assert probed == [config.PLANNING_DEPENDENCY]
+    assert report["status"] == "ok"
+    assert report["hard_dependency_reachable"] is True
+    assert report["reachable_servers"] == [config.PLANNING_DEPENDENCY]
+    assert report["unreachable_servers"] == []
+
+
+def test_health_reports_degraded_when_hard_dependency_is_down(monkeypatch):
+    from servers.orchestrator import main as orchestrator_main
+
+    monkeypatch.setattr(
+        orchestrator_main.client,
+        "health",
+        lambda server: {"reachable": False},
+    )
+
+    report = asyncio.run(orchestrator_main.health())
+
+    assert report["status"] == "degraded"
+    assert report["hard_dependency_reachable"] is False
+    assert report["reachable_servers"] == []
+    assert report["unreachable_servers"] == [config.PLANNING_DEPENDENCY]
+
+
+def test_dependencies_endpoint_retains_full_preflight(monkeypatch):
+    from servers.orchestrator import main as orchestrator_main
+
+    expected = {"ok": True, "reachable_servers": ["decision"]}
+    monkeypatch.setattr(orchestrator_main.executor, "preflight", lambda: expected)
+
+    assert asyncio.run(orchestrator_main.dependencies()) == expected
 
 
 # --------------------------------------------------------------------------- #

@@ -11,6 +11,7 @@ import os
 from typing import Dict
 
 # name -> default base URL
+SERVER_ID = "orchestrator"
 _DEFAULTS: Dict[str, str] = {
     "core": "http://127.0.0.1:8002",
     "memory": "http://127.0.0.1:8004",

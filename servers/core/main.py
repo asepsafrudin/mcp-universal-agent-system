@@ -30,12 +30,22 @@ TOOL_MODULES = [
     "servers.core.tools.security",
     "servers.core.tools.web",
     "servers.core.tools.dev_tasks",
+    "servers.core.tools.gdrive_index",
+    "servers.core.tools.gdrive_tree",
 ]
 
-# TASK-345: tool siklus koding di jalur HTTP mewajibkan kapabilitas admin_system.
+# Tool eksekusi berisiko pada jalur HTTP mewajibkan kapabilitas admin_system.
 TOOL_REQUIRED_CAPABILITY: dict[str, str] = {
     name: "admin_system"
-    for name in ("run_tests", "run_lint", "apply_patch", "git_status", "git_commit")
+    for name in (
+        "run_tests",
+        "run_lint",
+        "apply_patch",
+        "git_status",
+        "git_commit",
+        "gdrive_index_refresh",
+        "gdrive_tree_refresh",
+    )
 }
 
 

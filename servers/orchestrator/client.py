@@ -91,8 +91,12 @@ def health(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:
 
 
 def all_status(timeout: Optional[float] = None) -> List[Dict[str, Any]]:
-    """Probe every configured server (sequentially, small timeout)."""
-    return [health(name, timeout) for name in config.known_servers()]
+    """Probe downstream servers sequentially, excluding this server itself."""
+    return [
+        health(name, timeout)
+        for name in config.known_servers()
+        if name != config.SERVER_ID
+    ]
 
 
 def list_tools(server: str, timeout: Optional[float] = None) -> Dict[str, Any]:

@@ -86,6 +86,48 @@ def test_readiness_probe_returns_none_when_process_unreachable(monkeypatch):
     assert manager.probe_readiness(8002) is None
 
 
+def test_status_read_pid_does_not_clean_stale_pidfile(monkeypatch, tmp_path):
+    manager = _load_manager()
+    monkeypatch.setattr(manager, "RUN_DIR", tmp_path)
+    monkeypatch.setattr(manager, "pid_alive", lambda pid: False)
+    spec = {"id": "orchestrator"}
+    pidfile = tmp_path / "orchestrator.pid"
+    stale_file = tmp_path / "orchestrator.pid.stale"
+    pidfile.write_text("2209", encoding="utf-8")
+
+    assert manager.read_pid(spec, cleanup_stale=False) is None
+
+    assert pidfile.read_text(encoding="utf-8") == "2209"
+    assert not stale_file.exists()
+
+
+def test_status_read_pid_does_not_remove_malformed_pidfile(monkeypatch, tmp_path):
+    manager = _load_manager()
+    monkeypatch.setattr(manager, "RUN_DIR", tmp_path)
+    spec = {"id": "orchestrator"}
+    pidfile = tmp_path / "orchestrator.pid"
+    pidfile.write_text("invalid", encoding="utf-8")
+
+    assert manager.read_pid(spec, cleanup_stale=False) is None
+
+    assert pidfile.read_text(encoding="utf-8") == "invalid"
+
+
+def test_collect_status_uses_read_only_pid_lookup(monkeypatch):
+    manager = _load_manager()
+    cleanup_values = []
+    monkeypatch.setattr(
+        manager,
+        "read_pid",
+        lambda spec, cleanup_stale=True: cleanup_values.append(cleanup_stale),
+    )
+    monkeypatch.setattr(manager, "port_is_open", lambda port: False)
+
+    manager.collect_status({"servers": [{"id": "core", "port": 8002}]})
+
+    assert cleanup_values == [False]
+
+
 def test_probe_health_includes_readiness_without_hiding_liveness(monkeypatch):
     manager = _load_manager()
     monkeypatch.setattr(
@@ -119,7 +161,7 @@ def test_status_header_and_rows_use_same_widths(monkeypatch):
 
     manager = _load_manager()
     monkeypatch.setattr(manager, "_TTY", True)
-    monkeypatch.setattr(manager, "read_pid", lambda spec: None)
+    monkeypatch.setattr(manager, "read_pid", lambda spec, **kwargs: None)
     monkeypatch.setattr(manager, "port_is_open", lambda port: True)
     monkeypatch.setattr(
         manager,
@@ -143,7 +185,7 @@ def test_status_header_and_rows_use_same_widths(monkeypatch):
 
 def test_collect_status_publishes_readiness(monkeypatch):
     manager = _load_manager()
-    monkeypatch.setattr(manager, "read_pid", lambda spec: None)
+    monkeypatch.setattr(manager, "read_pid", lambda spec, **kwargs: None)
     monkeypatch.setattr(manager, "port_is_open", lambda port: True)
     monkeypatch.setattr(
         manager,
@@ -156,3 +198,12 @@ def test_collect_status_publishes_readiness(monkeypatch):
 
     assert rows[0]["healthy"] is True
     assert rows[0]["readiness"] is False
+
+
+def test_orchestrator_health_probe_timeout_is_bounded():
+    manifest = json.loads((ROOT / "config" / "modular-servers.json").read_text(encoding="utf-8"))
+    orchestrator = next(
+        server for server in manifest["servers"] if server["id"] == "orchestrator"
+    )
+
+    assert orchestrator["health_probe_timeout_seconds"] <= 10

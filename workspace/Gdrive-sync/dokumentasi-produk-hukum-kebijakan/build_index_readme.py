@@ -34,8 +34,7 @@ REPORT_DIR = STORAGE / "reports"
 README_FILE = PROJECT_DIR / "README.md"
 
 DEFAULT_CREDENTIALS = (
-    MCP_ROOT
-    / "config/credentials/google/asepsafrudin/sa-new-mcp-unified.json"
+    MCP_ROOT / "config/credentials/google/asepsafrudin/sa-new-mcp-unified.json"
 )
 
 ROOT_FOLDER_ID = "1eKdrcVBpTy53S6wGd20C2QZtAti0yuZy"
@@ -50,7 +49,9 @@ TREE_HEADING = "## Struktur Folder dan Dokumen (Indeks GDrive)"
 TYPE_RANK = {
     "Peraturan Menteri": 0,
     "Keputusan Menteri": 1,
+    "Keputusan Menteri Dalam Negeri": 1,
     "Keputusan Menteri Keuangan": 1,
+    "Instruksi Menteri Dalam Negeri": 2,
     "Surat Edaran": 2,
     "Surat Edaran Bersama": 3,
 }
@@ -94,6 +95,10 @@ def normalize_type(raw: str, text: str, filename: str) -> str:
         or " SEB " in f" {upper_name} "
     ):
         return "Surat Edaran Bersama"
+    if "INSTRUKSI MENTERI DALAM NEGERI" in upper_text or upper_name.startswith(
+        "INMENDAGRI"
+    ):
+        return "Instruksi Menteri Dalam Negeri"
     if "PERATURAN" in upper_raw:
         return "Peraturan Menteri"
     if "KEPUTUSAN" in upper_raw:
@@ -259,10 +264,26 @@ def load_index_document(docs_service) -> dict[str, dict]:
             continue
         index[normalize_name(name)] = {
             "name": name,
-            "doc_type": cells[columns["type"]] if columns["type"] is not None and len(cells) > columns["type"] else "",
-            "number": cells[columns["number"]] if columns["number"] is not None and len(cells) > columns["number"] else "",
-            "title": cells[columns["title"]] if columns["title"] is not None and len(cells) > columns["title"] else "",
-            "summary": cells[columns["summary"]] if columns["summary"] is not None and len(cells) > columns["summary"] else "",
+            "doc_type": (
+                cells[columns["type"]]
+                if columns["type"] is not None and len(cells) > columns["type"]
+                else ""
+            ),
+            "number": (
+                cells[columns["number"]]
+                if columns["number"] is not None and len(cells) > columns["number"]
+                else ""
+            ),
+            "title": (
+                cells[columns["title"]]
+                if columns["title"] is not None and len(cells) > columns["title"]
+                else ""
+            ),
+            "summary": (
+                cells[columns["summary"]]
+                if columns["summary"] is not None and len(cells) > columns["summary"]
+                else ""
+            ),
         }
     return index
 
@@ -288,8 +309,8 @@ def save_cache(cache: dict) -> None:
     )
 
 
-def ensure_pdf(service, target_id: str, path: Path) -> None:
-    if path.exists() and path.stat().st_size > 0:
+def ensure_pdf(service, target_id: str, path: Path, refresh: bool = False) -> None:
+    if path.exists() and path.stat().st_size > 0 and not refresh:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     data = service.files().get_media(fileId=target_id).execute()
@@ -302,7 +323,8 @@ def extract_first_pages(path: Path, pages: int = 2) -> str:
     document = fitz.open(path)
     try:
         return "\n".join(
-            document[index].get_text() for index in range(min(pages, document.page_count))
+            document[index].get_text()
+            for index in range(min(pages, document.page_count))
         )
     finally:
         document.close()
@@ -318,9 +340,7 @@ def parse_pdf_text(text: str) -> tuple[str, str]:
 
     numbers = []
     for line in head[:40]:
-        if re.match(
-            r"^(MENIMBANG|MENGINGAT|DENGAN RAHMAT)", line, flags=re.IGNORECASE
-        ):
+        if re.match(r"^(MENIMBANG|MENGINGAT|DENGAN RAHMAT)", line, flags=re.IGNORECASE):
             break
         if "NOMOR" not in line.upper():
             continue
@@ -416,7 +436,7 @@ def build_documents(service, year: int, cache: dict, index: dict):
             else:
                 pdf_path = PDF_DIR / f"{entry['target_id']}.pdf"
                 try:
-                    ensure_pdf(service, entry["target_id"], pdf_path)
+                    ensure_pdf(service, entry["target_id"], pdf_path, refresh=True)
                     text = extract_first_pages(pdf_path)
                 except Exception as error:  # noqa: BLE001
                     log(f"[warn] gagal membaca {entry['name']}: {error}")
@@ -436,6 +456,7 @@ def merge_metadata(document: dict, index: dict, overrides: dict, year: int) -> d
 
     index_row = index.get(name_key) or index.get(target_key) or {}
     override = overrides.get(name_key) or overrides.get(target_key) or {}
+    exclusion_reason = ""
 
     if is_non_regulatory(document["name"], document.get("text", "")):
         source = "exclusion"
@@ -445,14 +466,16 @@ def merge_metadata(document: dict, index: dict, overrides: dict, year: int) -> d
             "title": "KERANGKA ACUAN KERJA (TOR)",
             "summary": "Dokumen non-regulasi (TOR), tidak dimasukkan ke indeks.",
         }
+        exclusion_reason = final["summary"]
     elif override:
-        source = "override"
+        source = "exclusion" if override.get("exclude") is True else "override"
         final = {
             "doc_type": override.get("doc_type", parsed_type),
             "number": normalize_number(override.get("number", parsed_number)),
             "title": normalize_title(override.get("title", parsed_title)),
             "summary": override.get("summary", ""),
         }
+        exclusion_reason = override.get("exclusion_reason", "")
     elif index_row.get("number") and index_row.get("title"):
         source = "index"
         final = {
@@ -475,16 +498,14 @@ def merge_metadata(document: dict, index: dict, overrides: dict, year: int) -> d
         }
 
     reasons = []
-    if final["doc_type"] == "Non-regulasi":
+    if source == "exclusion" or final["doc_type"] == "Non-regulasi":
         status = "excluded"
     else:
         if not final["number"]:
             reasons.append("nomor tidak terdeteksi")
         if not final["title"] or len(final["title"]) < 10:
             reasons.append("judul tidak valid")
-        years = set(
-            re.findall(r"\b(20\d{2})\b", f"{final['number']} {final['title']}")
-        )
+        years = set(re.findall(r"\b(20\d{2})\b", f"{final['number']} {final['title']}"))
         if years and str(year) not in years:
             reasons.append("tahun tidak konsisten")
         if normalize_name(final["title"]) == normalize_name(document["name"]):
@@ -497,12 +518,15 @@ def merge_metadata(document: dict, index: dict, overrides: dict, year: int) -> d
         "source": source,
         "status": status,
         "reasons": reasons,
+        "exclusion_reason": exclusion_reason,
     }
 
 
 def sort_key(document: dict):
     match = re.match(r"^(\d+(?:\.\d+)*)", document["number"])
-    natural = tuple(int(part) for part in match.group(1).split(".")) if match else (9999,)
+    natural = (
+        tuple(int(part) for part in match.group(1).split(".")) if match else (9999,)
+    )
     return (
         TYPE_RANK.get(document["doc_type"], 5),
         natural,
@@ -544,12 +568,58 @@ def markdown_escape(value: str) -> str:
     return (value or "").replace("|", r"\|").replace("\n", " ").strip()
 
 
+def index_group(document: dict) -> str | None:
+    if document.get("status") != "verified":
+        return None
+
+    doc_type = document.get("doc_type", "").strip()
+    if doc_type.casefold().startswith("peraturan "):
+        return "Hirarki Peraturan Perundang-undangan"
+    if doc_type.casefold() in {
+        "keputusan menteri",
+        "keputusan menteri dalam negeri",
+        "keputusan menteri keuangan",
+        "instruksi menteri dalam negeri",
+        "surat edaran",
+        "surat edaran bersama",
+    }:
+        return "Produk Kebijakan"
+    return None
+
+
+def render_document_table(documents: list[dict]) -> list[str]:
+    lines = [
+        "| No. | Nama Berkas | Judul Peraturan | Intisari/Pokok Substansi | Tautan Google Drive |",
+        "|-----|-------------|----------------|--------------------------|---------------------|",
+    ]
+    for position, document in enumerate(documents, start=1):
+        lines.append(
+            "| {no} | {name} | {title} | {summary} | [Buka berkas]({url}) |".format(
+                no=position,
+                name=markdown_escape(document["name"] or "-"),
+                title=markdown_escape(document["title"] or "-"),
+                summary=markdown_escape(document.get("summary") or "Belum tersedia"),
+                url=document["url"],
+            )
+        )
+    return lines
+
+
 def render_block(documents, year: int, excluded, duplicates: int) -> str:
     included = [document for document in documents if document["status"] != "excluded"]
     included.sort(key=sort_key)
-    counts = {}
+    group_names = (
+        "Hirarki Peraturan Perundang-undangan",
+        "Produk Kebijakan",
+    )
+    groups = {name: [] for name in group_names}
+    unclassified = []
     for document in included:
-        counts[document["doc_type"]] = counts.get(document["doc_type"], 0) + 1
+        group = index_group(document)
+        if group is None:
+            unclassified.append(document)
+        else:
+            groups[group].append(document)
 
     lines = [
         BEGIN_MARKER,
@@ -560,46 +630,41 @@ def render_block(documents, year: int, excluded, duplicates: int) -> str:
         "jalankan ulang generator setelah ada dokumen baru.",
         f"> Tahun {year}: {len(included)} dokumen "
         f"({duplicates} duplikat konten digabung).",
-        "",
-        "### Ringkasan",
-        "",
-        "| Jenis | Jumlah |",
-        "|-------|--------|",
     ]
-    for doc_type in sorted(counts, key=lambda item: (TYPE_RANK.get(item, 5), item)):
-        lines.append(f"| {doc_type} | {counts[doc_type]} |")
-    lines.extend(
-        [
-            "",
-            f"### Tahun {year}",
-            "",
-            "| No | Jenis | Nomor | Judul Lengkap | Berkas |",
-            "|----|-------|-------|---------------|--------|",
-        ]
-    )
-    for position, document in enumerate(included, start=1):
-        lines.append(
-            "| {no} | {type} | {number} | {title} | [PDF]({url}) |".format(
-                no=position,
-                type=markdown_escape(document["doc_type"]),
-                number=markdown_escape(document["number"] or "-"),
-                title=markdown_escape(document["title"] or "-"),
-                url=document["url"],
-            )
-        )
 
-    review = [document for document in included if document["status"] == "needs_review"]
-    if review:
-        lines.extend(["", "**Perlu verifikasi manual:**", ""])
-        for document in review:
-            lines.append(
-                f"- `{document['name']}` — {'; '.join(document['reasons'])}"
-            )
+    for group_name in group_names:
+        group_documents = groups[group_name]
+        lines.extend(["", f"### {group_name}", ""])
+        if group_documents:
+            lines.extend(render_document_table(group_documents))
+        else:
+            lines.append("Belum ada dokumen terverifikasi.")
+
+    if unclassified:
+        lines.extend(
+            [
+                "",
+                "### Belum Terklasifikasi (Perlu Verifikasi)",
+                "",
+                *render_document_table(unclassified),
+                "",
+                "**Alasan verifikasi:**",
+                "",
+            ]
+        )
+        for document in unclassified:
+            reasons = list(document.get("reasons", []))
+            if document.get("status") != "verified" and not reasons:
+                reasons.append("metadata belum terverifikasi")
+            if index_group({**document, "status": "verified"}) is None:
+                reasons.append("jenis dokumen belum dikenali")
+            lines.append(f"- `{document['name']}` — {'; '.join(reasons)}")
 
     if excluded:
-        lines.extend(["", "**Dikecualikan (non-regulasi):**", ""])
+        lines.extend(["", "**Dikecualikan dari indeks:**", ""])
         for document in excluded:
-            lines.append(f"- `{document['name']}` — {document['folder_path']}")
+            reason = document.get("exclusion_reason") or document["folder_path"]
+            lines.append(f"- `{document['name']}` — {markdown_escape(reason)}")
 
     lines.extend(["", END_MARKER])
     return "\n".join(lines)
@@ -608,9 +673,7 @@ def render_block(documents, year: int, excluded, duplicates: int) -> str:
 def update_readme(block: str) -> None:
     readme = README_FILE.read_text(encoding="utf-8")
     begin_count = len(
-        re.findall(
-            r"^" + re.escape(BEGIN_MARKER) + r"\s*$", readme, re.MULTILINE
-        )
+        re.findall(r"^" + re.escape(BEGIN_MARKER) + r"\s*$", readme, re.MULTILINE)
     )
     end_count = len(
         re.findall(r"^" + re.escape(END_MARKER) + r"\s*$", readme, re.MULTILINE)
@@ -622,11 +685,7 @@ def update_readme(block: str) -> None:
             "Pastikan marker hanya muncul satu pasang di awal baris."
         )
     pattern = re.compile(
-        r"^"
-        + re.escape(BEGIN_MARKER)
-        + r"\s*$.*?^"
-        + re.escape(END_MARKER)
-        + r"\s*$",
+        r"^" + re.escape(BEGIN_MARKER) + r"\s*$.*?^" + re.escape(END_MARKER) + r"\s*$",
         re.DOTALL | re.MULTILINE,
     )
     if pattern.search(readme):
@@ -678,14 +737,13 @@ def write_report(documents, year: int, duplicates: int, dry_run: bool) -> Path:
     if excluded:
         lines.extend(["", "## Dikecualikan", ""])
         for document in excluded:
-            lines.append(f"- `{document['name']}` — {document['folder_path']}")
+            reason = document.get("exclusion_reason") or document["folder_path"]
+            lines.append(f"- `{document['name']}` — {markdown_escape(reason)}")
 
     if review:
         lines.extend(["", "## Perlu Verifikasi Manual", ""])
         for document in review:
-            lines.append(
-                f"- `{document['name']}` — {'; '.join(document['reasons'])}"
-            )
+            lines.append(f"- `{document['name']}` — {'; '.join(document['reasons'])}")
 
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
@@ -719,13 +777,10 @@ def main() -> int:
     index = load_index_document(docs)
     log(f"[index] {len(index)} baris indeks terbaca")
 
-    documents, target_duplicates = build_documents(
-        drive, args.year, cache, index
-    )
+    documents, target_duplicates = build_documents(drive, args.year, cache, index)
     save_cache(cache)
     merged_all = [
-        merge_metadata(document, index, overrides, args.year)
-        for document in documents
+        merge_metadata(document, index, overrides, args.year) for document in documents
     ]
     merged = dedupe_documents(merged_all)
     duplicates = len(merged_all) - len(merged)
@@ -741,7 +796,9 @@ def main() -> int:
     block = render_block(merged, args.year, excluded, duplicates)
     report = write_report(merged, args.year, duplicates, args.dry_run)
     log(f"[report] {report}")
-    log(f"[summary] {len(included)} dokumen, {len(review)} perlu verifikasi, {len(excluded)} dikecualikan")
+    log(
+        f"[summary] {len(included)} dokumen, {len(review)} perlu verifikasi, {len(excluded)} dikecualikan"
+    )
 
     if args.dry_run:
         log("[dry-run] README tidak diubah")

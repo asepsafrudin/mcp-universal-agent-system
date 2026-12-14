@@ -105,3 +105,35 @@ cat storage/reports/health_incident_latest.md
   Tambahkan `HEALTH_WA_ALERT_ENABLED=0` atau aktifkan rem tangan `"hold": true` pada `storage/state/wa_gateway_hold.json` sesuai runbook [`11-aktivasi-gateway-whatsapp-post-blokir.md`](./11-aktivasi-gateway-whatsapp-post-blokir.md).
 - **Runner ditahan oleh circuit-breaker (`3x gagal beruntun`):**
   Periksa log spesifik server di `logs/mcp-<id>-server.log` dan bagian RCA di `storage/reports/health_incident_latest.md`, perbaiki akar masalahnya, lalu jalankan `python3 scripts/ops/mcp_servers.py start <id>`.
+
+## 6. Health-check Orchestrator (`:8010`)
+
+### Kontrak endpoint
+
+- `GET /health/live` hanya menyatakan proses HTTP hidup; endpoint ini tidak memeriksa dependency.
+- `GET /health/ready` memeriksa dependency keras Orchestrator, yaitu Decision (`:8009`).
+- `GET /health` juga hanya memeriksa Decision. Respons `200` dengan body `status: "degraded"` berarti proses menjawab, tetapi dependency untuk perencanaan tidak siap.
+- `GET /dependencies` dan tool `orchestrator_preflight` menjalankan pemeriksaan penuh seluruh server downstream. Orchestrator tidak memprobe dirinya sendiri. Pemeriksaan penuh dapat memerlukan waktu hingga batas probe tiap dependency; gunakan endpoint ini untuk diagnosis, bukan polling cepat.
+
+Health handler memakai thread terpisah untuk I/O jaringan agar probe sinkron tidak menahan event loop HTTP. Timeout per probe Orchestrator tetap dibatasi `ORCH_PROBE_TIMEOUT` (default 3 detik).
+
+### Temuan dan tindak lanjut 11 Desember 2026
+
+Peringatan `:8010` berasal dari rancangan health yang menjalankan preflight penuh pada setiap `GET /health`. Daftar probe sebelumnya memasukkan URL Orchestrator sendiri; probe sinkron ke worker yang sedang sibuk dapat menunggu timeout, dan permintaan pemeriksaan berulang dapat membentuk antrean. Log menunjukkan respons `/health` 200 sekitar 6,3 detik, sementara satu pemeriksaan status kemudian tidak memperoleh respons health dalam batas waktunya. Dengan demikian, jangan menyamakan `no-health` pada pemeriksaan status dengan bukti proses mati.
+
+Perbaikan yang diterapkan:
+
+1. `/health` dan `/health/ready` hanya memeriksa dependency keras Decision; `/health/live` tetap bebas dependency.
+2. Preflight lengkap mengecualikan Orchestrator dari daftar downstream dan dijalankan di thread terpisah pada startup serta `/dependencies`.
+3. `mcp_servers.py status` membaca PID file tanpa menghapus atau memindahkan PID file stale/malformed. Operasi `start`/`stop` tetap mempertahankan perilaku pengelolaan PID-nya.
+4. Timeout `/health` Orchestrator di manifest diturunkan dari 90 menjadi 8 detik. Jumlah tool Core yang tidak sesuai manifest tetap dilaporkan sebagai warning tersendiri, bukan kegagalan dependency Orchestrator.
+
+### Bukti penerapan 11 Desember 2026
+
+- Restart terkontrol yang disetujui dijalankan melalui `python3 scripts/ops/mcp_servers.py restart orchestrator`. PID lama `2209` berhenti; PID baru `85492` aktif pada port `8010`.
+- Log startup mencatat `Preflight OK — hard dependency 'decision' reachable; 10/10 servers up` dan 5 tool ditemukan.
+- Satu kali pemeriksaan status melaporkan `11/11 healthy, 11/11 ready`. Core tetap menampilkan `17/19` dan satu warning tool-mismatch yang terpisah.
+- Probe lokal satu kali, masing-masing dengan timeout 5 detik: `/health/live` → HTTP 200 (3 ms), `/health/ready` → HTTP 200 (17 ms), `/health` → HTTP 200 (17 ms). Body `/health` menunjukkan pemeriksaan Decision saja.
+- Tes fokus: `48 passed`; kontrak HTTP Orchestrator: `1 passed, 10 deselected`; Ruff pada berkas Python yang disentuh: lulus. Gate penuh `make gate` tidak dijalankan.
+
+Jangan mengulang probe ketika listener menunjukkan antrean tinggi. Jika startup gagal, hentikan tindakan otomatis; baca ekor `logs/mcp-orchestrator-server.log` dan diagnosis dependency Decision sebelum mempertimbangkan pemulihan berikutnya.

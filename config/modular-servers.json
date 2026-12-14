@@ -12,10 +12,10 @@
       "module": "servers.core.main",
       "path": "servers/core",
       "log": "logs/mcp-core-server.log",
-      "expected_tools": 17,
+      "expected_tools": 19,
       "depends_on": [],
       "start_order": 10,
-      "description": "Filesystem, shell, system and web tools with path/command guards",
+      "description": "Filesystem, guarded shell, GDrive index/tree harness, system and web tools",
       "ops_mode": "unit"
     },
     {
@@ -105,7 +105,7 @@
       "log": "logs/mcp-orchestrator-server.log",
       "expected_tools": 5,
       "health_timeout_seconds": 120,
-      "health_probe_timeout_seconds": 90,
+      "health_probe_timeout_seconds": 8,
       "depends_on": [
         "decision"
       ],

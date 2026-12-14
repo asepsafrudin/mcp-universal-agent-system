@@ -79,6 +79,17 @@ class TestDynamicMcpRegistryModular:
         for t in tools:
             assert t.args[:2] == ["-m", "servers.stdio_runner"]
 
+    def test_profil_gdrive_index_mengekspos_harness_tanpa_shell(self, monkeypatch) -> None:
+        monkeypatch.setattr(reg_mod, "MCPStdioTool", _DummyStdioTool)
+        registry = reg_mod.DynamicMCPRegistry(ROOT)
+
+        tools: List[_DummyStdioTool] = registry.get_tools_for_profile("gdrive-index")
+        allowed = {name for tool in tools for name in tool.allowed_tools}
+
+        assert "gdrive_index_refresh" in allowed
+        assert "gdrive_tree_refresh" in allowed
+        assert "run_shell" not in allowed
+
 
 class TestOrchestratorToolBindingsHardened:
     def test_tidak_ada_shell_true_di_tool_bindings(self) -> None:

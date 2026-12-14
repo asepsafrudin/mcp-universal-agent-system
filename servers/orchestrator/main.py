@@ -11,6 +11,7 @@ planning call — never replaced by an empty result that could pass for success.
 Auto-discovery tool registry with FastAPI + MCP protocol.
 """
 import logging
+import asyncio
 from contextlib import asynccontextmanager
 from typing import Any, Dict, Optional
 
@@ -39,7 +40,7 @@ async def lifespan(app: FastAPI):
     logger.info("Starting Orchestrator Server...")
 
     try:
-        report = executor.preflight()
+        report = await asyncio.to_thread(executor.preflight)
         if report.get("ok"):
             logger.info(
                 "Preflight OK — hard dependency '%s' reachable; %d/%d servers up",
@@ -108,24 +109,26 @@ class ToolCallResponse(BaseModel):
 
 @app.get("/health")
 async def health():
-    """Health check — verifies downstream dependencies are actually reachable."""
-    report = executor.preflight()
+    """Lightweight health check for the hard dependency required by planning."""
+    dependency = config.PLANNING_DEPENDENCY
+    report = await asyncio.to_thread(client.health, dependency)
+    reachable = bool(report.get("reachable"))
     return {
-        "status": "ok" if report.get("ok") else "degraded",
+        "status": "ok" if reachable else "degraded",
         "server": "orchestrator",
         "tools_available": len(tool_registry._tools),
         "tools": tool_registry.list_tools(),
-        "hard_dependency": report.get("hard_dependency"),
-        "hard_dependency_reachable": report.get("hard_dependency_reachable"),
-        "reachable_servers": report.get("reachable_servers"),
-        "unreachable_servers": report.get("unreachable_servers"),
+        "hard_dependency": dependency,
+        "hard_dependency_reachable": reachable,
+        "reachable_servers": [dependency] if reachable else [],
+        "unreachable_servers": [] if reachable else [dependency],
     }
 
 
 @app.get("/dependencies")
 async def dependencies():
     """Full dependency preflight report."""
-    return executor.preflight()
+    return await asyncio.to_thread(executor.preflight)
 
 
 @app.get("/tools")

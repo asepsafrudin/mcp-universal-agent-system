@@ -138,18 +138,21 @@ def pidfile(spec: Dict[str, Any]) -> Path:
     return RUN_DIR / f"{spec['id']}.pid"
 
 
-def read_pid(spec: Dict[str, Any]) -> Optional[int]:
-    """Read a live pid from the pidfile, cleaning up stale files."""
+def read_pid(spec: Dict[str, Any], *, cleanup_stale: bool = True) -> Optional[int]:
+    """Read a live pid; optionally clean stale or malformed pidfiles."""
     path = pidfile(spec)
     if not path.is_file():
         return None
     try:
         pid = int(path.read_text(encoding="utf-8").strip())
     except (ValueError, OSError):
-        path.unlink(missing_ok=True)
+        if cleanup_stale:
+            path.unlink(missing_ok=True)
         return None
     if pid_alive(pid):
         return pid
+    if not cleanup_stale:
+        return None
     # stale
     path.unlink(missing_ok=True)
     stale = path.with_suffix(".pid.stale")
@@ -375,7 +378,7 @@ def collect_status(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Status of every server: process, port and health."""
     rows = []
     for spec in specs_by_start_order(manifest):
-        pid = read_pid(spec)
+        pid = read_pid(spec, cleanup_stale=False)
         listening = port_is_open(spec["port"])
         health = probe_health(spec) if listening else {"reachable": False}
         rows.append({
