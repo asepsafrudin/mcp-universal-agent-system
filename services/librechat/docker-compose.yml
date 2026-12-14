@@ -33,7 +33,7 @@ services:
       - ../../config/env/.env.librechat
 
   librechat:
-    image: ghcr.io/danny-avila/librechat-dev:latest
+    image: ghcr.io/librechat-ai/librechat-dev:latest
     container_name: satria-librechat-web
     restart: unless-stopped
     network_mode: host
@@ -45,7 +45,6 @@ services:
     environment:
       HOST: 127.0.0.1
       PORT: 3080
-      MONGO_URI: mongodb://127.0.0.1:27017/librechat_app
       CONFIG_PATH: /app/librechat.yaml
       APP_TITLE: "Satria AI"
       CUSTOM_FOOTER: "Satria AI — Belum punya API Key atau butuh tambahan saldo kredit? Kunjungi [Pusat Transaksi & Billing](https://satria.supd2.net/billing)"

@@ -84,6 +84,6 @@ docker run -d \
   -v "$REPO_ROOT/storage/librechat/images:/app/client/public/images" \
   -v "$REPO_ROOT/storage/librechat/uploads:/app/uploads" \
   -v "$REPO_ROOT/logs/librechat:/app/api/logs" \
-  ghcr.io/danny-avila/librechat-dev:latest >/dev/null
+  ghcr.io/librechat-ai/librechat-dev:latest >/dev/null
 
 echo "MongoDB (:27017), pgvector (:5434), RAG API (:8109), dan LibreChat (:3080) telah dijalankan."

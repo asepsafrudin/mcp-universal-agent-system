@@ -46,6 +46,10 @@ mcpSettings:
     - "127.0.0.1:8107"
     - "127.0.0.1:8017"
     - "127.0.0.1:8018"
+  allowedAddresses:
+    - "127.0.0.1:8107"
+    - "127.0.0.1:8017"
+    - "127.0.0.1:8018"
 
 # Pengaturan saldo kredit B2C Ritel (1.000 kredit = $0.001 USD -> 1.000.000 kredit = $1.00 USD)
 balance:
