@@ -158,7 +158,8 @@ mcpServers:
     url: http://127.0.0.1:8018/sse
     timeout: 60000
     chatMenu: false
-    serverInstructions: true
+    # Matikan serverInstructions agar LLM tidak mencoba memanggil tool ULA saat tools/list kosong (non-whitelist / startup cache)
+    serverInstructions: false
     headers:
       Authorization: 'Bearer ${ULA_MCP_TOKEN}'
     requestHeaders:
