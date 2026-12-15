@@ -13,9 +13,9 @@ from servers.core.tools import gdrive_index
 
 @pytest.fixture
 def gdrive_tool_env(tmp_path, monkeypatch):
-    wrapper = tmp_path / "scripts" / "run_gdrive_index.py"
-    wrapper.parent.mkdir()
-    wrapper.write_text("# test wrapper\n", encoding="utf-8")
+    wrapper = tmp_path / "apps" / "gdrive-index" / "run_gdrive_index.py"
+    wrapper.parent.mkdir(parents=True)
+    wrapper.write_text("# test canonical app runner\n", encoding="utf-8")
     monkeypatch.setattr(security_primitives, "WORKSPACE_ROOT", tmp_path)
 
     calls = []
@@ -161,6 +161,19 @@ async def test_failure_and_timeout_are_reported_without_success_fallback(
     timed_out = await tool_registry.execute_tool("gdrive_index_refresh", {})
     assert timed_out.success is False
     assert timed_out.error_code == "SANDBOX_TIMEOUT"
+
+
+@pytest.mark.asyncio
+async def test_fallback_ke_wrapper_transisi_scripts_bila_apps_belum_ada(gdrive_tool_env):
+    gdrive_tool_env["wrapper"].unlink()
+    legacy = gdrive_tool_env["root"] / "scripts" / "run_gdrive_index.py"
+    legacy.parent.mkdir(parents=True, exist_ok=True)
+    legacy.write_text("# legacy transition wrapper\n", encoding="utf-8")
+
+    result = await tool_registry.execute_tool("gdrive_index_refresh", {})
+
+    assert result.success is True
+    assert gdrive_tool_env["calls"][0]["argv"][1] == str(legacy)
 
 
 @pytest.mark.asyncio

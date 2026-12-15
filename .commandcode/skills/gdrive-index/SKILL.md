@@ -11,8 +11,8 @@ Google Drive melalui tool MCP khusus `gdrive_index_refresh`.
 ## Ruang lingkup
 
 - Proyek: `/home/aseps/MCP/workspace/Gdrive-sync/dokumentasi-produk-hukum-kebijakan`
-- Generator: `build_index_readme.py` (di direktori proyek)
-- Wrapper tetap: `/home/aseps/MCP/scripts/run_gdrive_index.py` (dipanggil oleh tool MCP)
+- Generator kanonik: `/home/aseps/MCP/apps/gdrive-index/build_index_readme.py`
+- Runner tetap: `/home/aseps/MCP/apps/gdrive-index/run_gdrive_index.py` (dipanggil oleh tool MCP `gdrive_index_refresh`; wrapper kompatibilitas transisi tetap tersedia di `/home/aseps/MCP/scripts/run_gdrive_index.py`)
 - Cache & override: `/home/aseps/MCP/storage/admin_data/gdrive_index/`
 - README: `README.md` (blok `BEGIN:INDEX` … `END:INDEX`)
 - Laporan validasi: `/home/aseps/MCP/storage/reports/gdrive-index-validation-{tahun}.md`

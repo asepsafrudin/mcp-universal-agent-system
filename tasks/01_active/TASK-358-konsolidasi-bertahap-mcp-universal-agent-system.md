@@ -1,7 +1,7 @@
 # TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)
 
 **Dibuat:** 2026-12-15
-**Status:** ACTIVE (Fase 0, 1, & 2 [No-Go] Selesai — Sedang Mengeksekusi Fase 4.1 `apps/gdrive-index/`)
+**Status:** ACTIVE (Fase 0, 1, 2 [No-Go], & Fase 4.1 `apps/gdrive-index/` Selesai — Fase 3 Menunggu Log ≥2 Minggu; Fase 4.2 Menunggu Go-Ahead)
 **Priority:** HIGH
 **Assignee:** Antigravity Agent / aseps
 **Klasifikasi Perubahan:** Perubahan Arsitektur & Lifecycle Bertahap ([`docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md`](../../docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md) §5)
@@ -158,7 +158,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [x] `358-1A`: Relokasi `scratch/` → `workspace/scratch/` & `src/` → `archive/src/` via `scripts/ops/archive_paths.py` (manifest *fail-closed*, dry-run default); `vendor/impeccable/` & `skills/registry/` dikecualikan (Fase 1).
 - [x] `358-2A`: Spike FastMCP `mcp-document-server` (`servers/document/fastmcp_spike.py` + `test_fastmcp_document_spike.py`) di `.venv.staging` (`:8027`) + evaluasi Go/No-Go di `FINDING-10` (menunggu keputusan pemilik) (Fase 2).
 - [ ] `358-3A`: Konsolidasi server berbasis log ≥2 minggu via `modular-servers.json` & `generate_systemd_units.py` (Fase 3).
-- [ ] `358-4A`: Pemisahan `apps/gdrive-index/` + verifikasi paritas output `README.md` nyata (Fase 4.1).
+- [x] `358-4A`: Pemisahan `apps/gdrive-index/` (`build_index_readme.py` + `run_gdrive_index.py`, wrapper transisi `scripts/run_gdrive_index.py`, allowlist `gdrive_index_refresh`, mirror skill) + verifikasi paritas SHA-256 output `README.md` nyata (Fase 4.1).
 - [ ] `358-4B`: Pemisahan `apps/bot/` dan `apps/scheduler/` (Fase 4.2).
 - [ ] `358-4C`: Pemisahan `apps/satria-bot/` pada jendela pemeliharaan + audit PII/PDP + uji fungsional sintetis (Fase 4.3).
 

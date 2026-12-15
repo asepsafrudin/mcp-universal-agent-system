@@ -11,6 +11,8 @@ from servers.security_primitives import AccessMode, run_exec_guarded, scrub_sens
 MAX_GDRIVE_TIMEOUT = 600
 MAX_OUTPUT_BYTES = 1_048_576
 ALLOWED_PARAMETERS = frozenset({"year", "dry_run", "timeout_sec"})
+APP_RUNNER_REL = ("apps", "gdrive-index", "run_gdrive_index.py")
+LEGACY_WRAPPER_REL = ("scripts", "run_gdrive_index.py")
 
 
 @register_tool
@@ -80,7 +82,9 @@ class GDriveIndexRefreshTool(BaseTool):
             )
 
         root = security_primitives.WORKSPACE_ROOT.resolve()
-        script_path = root / "scripts" / "run_gdrive_index.py"
+        app_runner = root.joinpath(*APP_RUNNER_REL)
+        legacy_wrapper = root.joinpath(*LEGACY_WRAPPER_REL)
+        script_path = app_runner if app_runner.is_file() else legacy_wrapper
         safe_script, path_error = security_primitives.resolve_safe_path(
             str(script_path), AccessMode.READ
         )

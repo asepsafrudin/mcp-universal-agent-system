@@ -2,11 +2,11 @@
 """Generator indeks peraturan dan kebijakan untuk README.
 
 Menggabungkan metadata Google Drive, dokumen indeks, dan ekstraksi halaman
-pertama PDF. Fase 0 dibatasi pada tahun 2026.
+pertama PDF. Dipisahkan ke `apps/gdrive-index/` pada PRD v3.1 Fase 4.1 (TASK-358).
 
 Jalankan:
-    python3 build_index_readme.py --year 2026
-    python3 build_index_readme.py --year 2026 --dry-run
+    python3 apps/gdrive-index/build_index_readme.py --year 2026
+    python3 apps/gdrive-index/build_index_readme.py --year 2026 --dry-run
 """
 
 from __future__ import annotations
@@ -24,8 +24,17 @@ import fitz
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 
-PROJECT_DIR = Path(__file__).resolve().parent
-MCP_ROOT = PROJECT_DIR.parents[2]
+APP_DIR = Path(__file__).resolve().parent
+MCP_ROOT = next(
+    (p for p in Path(__file__).resolve().parents if (p / "config" / "modular-servers.json").exists()),
+    APP_DIR.parents[1],
+)
+PROJECT_DIR = Path(
+    os.getenv(
+        "GDRIVE_INDEX_PROJECT_DIR",
+        MCP_ROOT / "workspace" / "Gdrive-sync" / "dokumentasi-produk-hukum-kebijakan",
+    )
+)
 STORAGE = Path(os.getenv("MCP_STORAGE_DIR", MCP_ROOT / "storage"))
 CACHE_DIR = STORAGE / "admin_data" / "gdrive_index"
 CACHE_FILE = CACHE_DIR / "cache.json"

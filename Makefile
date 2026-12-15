@@ -14,7 +14,7 @@ PIP    ?= $(PYTHON) -m pip
 BLACK  ?= $(PYTHON) -m black
 
 # Modular scripts covered by lint (the legacy scripts/ tree is not yet clean)
-MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/kependudukan/ scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/ops/lint_naskah_docx.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py scripts/ops/archive_paths.py scripts/validate_workflows.py
+MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts/ops/kependudukan/ scripts/ops/mcp_health_gate.py scripts/ops/generate_systemd_units.py scripts/ops/sync_global_agent_config.py scripts/ops/sync_copilot_skills.py scripts/ops/check_antigravity_rules_injection.py scripts/ops/audit_antigravity_skills.py scripts/ops/run_project_dual_audit.py scripts/ops/switch_skill_profile.py scripts/ops/audit_data_ownership.py scripts/ops/dev_smoke.py scripts/ops/lint_naskah_docx.py scripts/maintenance/sqlite_snapshot.py scripts/maintenance/migrate_memory_namespace.py scripts/maintenance/backup_mcp_knowledge.py scripts/maintenance/verify_pg_restore.py scripts/ops/archive_paths.py scripts/run_gdrive_index.py scripts/validate_workflows.py
 
 # --- Ketersediaan path (checkout parsial) --------------------------------------
 # `shared` adalah symlink ke submodule `core/shared`; berkas ops tertentu bisa belum
@@ -23,7 +23,7 @@ MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts
 EXISTING = $(foreach p,$(1),$(if $(wildcard $(p)),$(p),))
 ABSENT   = $(foreach p,$(1),$(if $(wildcard $(p)),,$(p)))
 SHARED_TESTS = $(call EXISTING,shared/tests/)
-LINT_SRCS    = $(call EXISTING,shared servers services/ai-orchestrator/shared $(MODULAR_SCRIPTS))
+LINT_SRCS    = $(call EXISTING,shared servers apps services/ai-orchestrator/shared $(MODULAR_SCRIPTS))
 
 # Modul inti modular yang wajib bersih tipe (mypy) dan tercakup uji (TASK-345 Fase 5b).
 # Tambahkan modul baru di sini hanya setelah mypy hijau untuk modul tersebut.

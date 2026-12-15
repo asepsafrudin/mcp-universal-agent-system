@@ -252,7 +252,7 @@
       "id": "TASK-358",
       "title": "TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)",
       "file": "tasks/01_active/TASK-358-konsolidasi-bertahap-mcp-universal-agent-system.md",
-      "progress": "Fase 0, 1, & 2 (No-Go, spike diarsipkan) selesai; lanjut Fase 4.1 apps/gdrive-index/"
+      "progress": "Fase 0, 1, 2 (No-Go), & 4.1 (apps/gdrive-index/ parity SHA-256 terbukti) selesai (2026-12-15)"
     }
   ],
   "backlog_tasks": [

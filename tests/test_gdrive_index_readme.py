@@ -4,7 +4,7 @@ from pathlib import Path
 
 GENERATOR_PATH = (
     Path(__file__).resolve().parents[1]
-    / "workspace/Gdrive-sync/dokumentasi-produk-hukum-kebijakan/build_index_readme.py"
+    / "apps/gdrive-index/build_index_readme.py"
 )
 SPEC = importlib.util.spec_from_file_location("build_index_readme", GENERATOR_PATH)
 assert SPEC is not None and SPEC.loader is not None
@@ -258,3 +258,20 @@ def test_build_documents_refreshes_cached_pdf_when_drive_fingerprint_changes(
     assert pdf_path.read_bytes() == b"updated pdf"
     assert documents[0]["text"] == "updated pdf"
     assert duplicates == 0
+
+
+def test_legacy_scripts_wrapper_points_to_apps_runner():
+    root = Path(__file__).resolve().parents[1]
+    wrapper_path = root / "scripts" / "run_gdrive_index.py"
+    spec = importlib.util.spec_from_file_location("legacy_run_gdrive_index", wrapper_path)
+    assert spec is not None and spec.loader is not None
+    wrapper_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wrapper_mod)
+
+    assert wrapper_mod.APP_RUNNER == root / "apps" / "gdrive-index" / "run_gdrive_index.py"
+    assert wrapper_mod.APP_RUNNER.is_file()
+    app_runner_mod = wrapper_mod._load_app_runner()
+    assert app_runner_mod.GENERATOR == root / "apps" / "gdrive-index" / "build_index_readme.py"
+    assert app_runner_mod.PROJECT_DIR == (
+        root / "workspace" / "Gdrive-sync" / "dokumentasi-produk-hukum-kebijakan"
+    )

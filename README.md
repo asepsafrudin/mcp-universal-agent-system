@@ -89,14 +89,14 @@ Setiap AI Agent yang bekerja di repositori ini **WAJIB** mengikuti:
 Pipeline sinkronisasi indeks peraturan/kebijakan dari Google Drive ke
 `workspace/Gdrive-sync/dokumentasi-produk-hukum-kebijakan/README.md`.
 
-- **Generator**: `build_index_readme.py` — ekstraksi PyMuPDF, fallback RunPod OCR untuk scan, validasi nomor/judul, render blok indeks idempoten.
-- **Wrapper MCP/MAF**: `scripts/run_gdrive_index.py` (wajib; berada di allowlist `scripts/`).
-- **Profil MAF**: `gdrive-index` (`core/agent-framework/mcp_registry.py`) via `MAFCodeAgent(profile="gdrive-index")` atau `bidirectional_server.py --agent gdrive`.
-- **Skill**: `.commandcode/skills/gdrive-index/SKILL.md` (mirror `.agents/skills/gdrive-index`).
+- **Generator**: `apps/gdrive-index/build_index_readme.py` — ekstraksi PyMuPDF, fallback RunPod OCR untuk scan, validasi nomor/judul, render blok indeks idempoten.
+- **Runner MCP/MAF**: `apps/gdrive-index/run_gdrive_index.py` (wrapper kompatibilitas transisi dipertahankan di `scripts/run_gdrive_index.py`).
+- **Profil MAF**: `gdrive-index` (`core/agent_framework/mcp_registry.py`) via `MAFCodeAgent(profile="gdrive-index")` atau `bidirectional_server.py --agent gdrive`.
+- **Skill**: `.commandcode/skills/gdrive-index/SKILL.md` (mirror `.agents/skills/gdrive-index` & `.github/skills/gdrive-index`).
 
 ```bash
-python3 scripts/run_gdrive_index.py --year 2026 --dry-run
-python3 scripts/run_gdrive_index.py --year 2026
+python3 apps/gdrive-index/run_gdrive_index.py --year 2026 --dry-run
+python3 apps/gdrive-index/run_gdrive_index.py --year 2026
 ```
 
 Via MCP: `script_pipeline_run(script_path="/home/aseps/MCP/scripts/run_gdrive_index.py", args='["--year","2026"]')`.

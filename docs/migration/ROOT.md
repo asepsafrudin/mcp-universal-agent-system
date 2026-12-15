@@ -14,7 +14,7 @@ Tidak ada target jumlah direktori root yang kaku; setiap perpindahan ke `archive
 | `shared/` | Symlink ke `core/shared` | **Tetap** | Pustaka bersama lintas server modular (`text_extractor`, `legal`, dll.). |
 | `core/` | Git submodule (`mcp-core-unified`) | **Tetap (Submodule)** | Monolit `core/mcp-unified` sudah dihapus (`TASK-314`); memuat `agent_framework` & `shared`. |
 | `deployments/` | Git submodule (`mcp-service-connectors`) | **Tetap (Submodule)** | Konektor deployment eksternal. |
-| `apps/` | Belum ada | **Baru (Fase 4, tracked)** | Target pemisahan bertahap: `apps/gdrive-index/`, `apps/bot/`, `apps/scheduler/`, `apps/satria-bot/`. |
+| `apps/` | Aktif (`apps/gdrive-index/`, Fase 4.1 selesai 2026-12-15) | **Baru (Fase 4, tracked)** | `apps/gdrive-index/` telah aktif; sisa target bertahap: `apps/bot/`, `apps/scheduler/`, `apps/satria-bot/`. |
 | `services/` | Aktif (tracked; `whatsapp-bot-ai/` sub-repo gitignored) | **Tetap** | Memuat `ai-orchestrator` (`:8001`, tidak dipindah), `satria-mcp` (`:8107`), `librechat`, `doctr-worker`, `colab-bridge`, `xlsx-gdrive-workflow`, serta layanan sebelum pindah ke `apps/`. |
 | `archive/` | Saat ini tercantum di `.gitignore:64` | **Tracked (Fase 1)** | Wajib pencabutan aturan ignore `archive/` di `.gitignore` pada Fase 1 (`FINDING-3`), hanya untuk kode non-biner yang terbukti 0 referensi. |
 | `scripts/` | Aktif (tracked) | **Tetap** | Skrip operasi, maintenance, cron, dan *wrapper* transisi GDrive index. |
