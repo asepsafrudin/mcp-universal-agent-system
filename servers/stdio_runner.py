@@ -54,7 +54,12 @@ from mcp.server import Server  # noqa: E402
 from mcp.server.stdio import stdio_server  # noqa: E402
 from mcp.types import CallToolResult, TextContent, Tool  # noqa: E402
 from servers.base import BaseTool, ToolResult, discover_tools, tool_registry  # noqa: E402
-from servers.security_primitives import scrub_sensitive_data  # noqa: E402
+from servers.security_primitives import (  # noqa: E402
+    append_tool_call_log,
+    reset_invocation_context,
+    scrub_sensitive_data,
+    set_invocation_context,
+)
 
 
 def tool_to_mcp_schema(defn: Dict[str, Any]) -> Dict[str, Any]:
@@ -155,6 +160,8 @@ def create_stdio_server(server_name: str) -> Server:
         name: str, arguments: Dict[str, Any]
     ) -> CallToolResult:
         """Mengeksekusi tool yang dipanggil melalui protokol MCP stdio."""
+        caller_id = os.environ.get("MCP_CALLER_ID", "").strip() or "stdio_client"
+        inv_tokens = set_invocation_context(transport="stdio", caller=caller_id)
         try:
             tool = _get_server_tools(clean_name).get(name)
             payload = dict(arguments or {})
@@ -163,11 +170,22 @@ def create_stdio_server(server_name: str) -> Server:
                 # S2-5: teruskan principal proses agar otorisasi namespace berlaku
                 # juga pada transport stdio (bukan hanya HTTP).
                 payload["principal"] = principal
-            result = (
-                await tool(payload)
-                if tool
-                else ToolResult.failure(f"Tool '{name}' not found", "TOOL_NOT_FOUND")
-            )
+            result: Any
+            if tool is not None:
+                result = await tool(payload)
+            else:
+                result = ToolResult.failure(f"Tool '{name}' not found", "TOOL_NOT_FOUND")
+                append_tool_call_log(
+                    server=clean_name,
+                    tool=name,
+                    transport="stdio",
+                    caller=caller_id,
+                    request_id=None,
+                    idempotent=False,
+                    success=False,
+                    error_code="TOOL_NOT_FOUND",
+                    duration_ms=0.0,
+                )
             if not result.success:
                 err_msg = scrub_sensitive_data(f"Error executing tool '{name}': {result.error}")
                 logger.error(err_msg)
@@ -192,6 +210,8 @@ def create_stdio_server(server_name: str) -> Server:
                 content=[TextContent(type="text", text=err_msg)],
                 isError=True,
             )
+        finally:
+            reset_invocation_context(inv_tokens)
 
     return server
 

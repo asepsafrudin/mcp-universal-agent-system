@@ -157,18 +157,42 @@ class BaseTool(ABC):
             )
 
         from servers.security_primitives import (
+            append_tool_call_log,
+            current_caller,
             current_request_id,
+            current_transport,
             emit_observability_event,
         )
 
+        mod_parts = self.__class__.__module__.split(".")
+        server_id = mod_parts[1] if len(mod_parts) >= 2 and mod_parts[0] == "servers" else "unknown"
+        transport = current_transport() or "direct"
+        caller = current_caller() or "internal"
+        duration_ms = round((time.perf_counter() - started) * 1000, 2)
+        req_id = current_request_id()
+
         emit_observability_event(
             "tool_execution",
-            request_id=current_request_id(),
+            request_id=req_id,
+            server=server_id,
+            transport=transport,
+            caller=caller,
             tool=self.name,
             idempotent=self.tool_definition.idempotent,
             success=result.success,
             error_code=result.error_code,
-            duration_ms=round((time.perf_counter() - started) * 1000, 2),
+            duration_ms=duration_ms,
+        )
+        append_tool_call_log(
+            server=server_id,
+            tool=self.name,
+            transport=transport,
+            caller=caller,
+            request_id=req_id,
+            idempotent=self.tool_definition.idempotent,
+            success=result.success,
+            error_code=result.error_code,
+            duration_ms=duration_ms,
         )
         return result
 

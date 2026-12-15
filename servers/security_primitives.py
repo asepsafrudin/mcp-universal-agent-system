@@ -16,7 +16,7 @@ import signal
 import sys
 import time
 import uuid
-from contextvars import ContextVar
+from contextvars import ContextVar, Token
 from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
@@ -34,6 +34,8 @@ _ENV_NAME_RE = re.compile(r"^\.env($|\.)")
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _CACHE_DIR_NAMES = {"__pycache__", ".pytest_cache", ".cache", "tmp", ".ruff_cache", ".mypy_cache"}
 _REQUEST_ID_CONTEXT: ContextVar[str | None] = ContextVar("mcp_request_id", default=None)
+_TRANSPORT_CONTEXT: ContextVar[str | None] = ContextVar("mcp_transport", default=None)
+_CALLER_CONTEXT: ContextVar[str | None] = ContextVar("mcp_caller", default=None)
 
 
 class AccessMode(str, Enum):
@@ -133,6 +135,67 @@ REDACTED = "<REDACTED>"
 def current_request_id() -> str | None:
     """Return the request ID active in this async context, if any."""
     return _REQUEST_ID_CONTEXT.get()
+
+
+def current_transport() -> str | None:
+    """Return the active MCP transport ('stdio', 'http', 'sse') in this context, if any."""
+    return _TRANSPORT_CONTEXT.get()
+
+
+def current_caller() -> str | None:
+    """Return the active caller identifier in this context, if any."""
+    return _CALLER_CONTEXT.get()
+
+
+def set_invocation_context(
+    *,
+    transport: str | None = None,
+    caller: str | None = None,
+) -> tuple[Token[str | None], Token[str | None]]:
+    """Set transport and caller context variables for tool call telemetry."""
+    safe_caller = scrub_sensitive_data(caller.strip()[:80]) if isinstance(caller, str) and caller.strip() else None
+    t_tok = _TRANSPORT_CONTEXT.set(transport)
+    c_tok = _CALLER_CONTEXT.set(safe_caller)
+    return t_tok, c_tok
+
+
+def reset_invocation_context(tokens: tuple[Token[str | None], Token[str | None]]) -> None:
+    """Restore previous transport and caller context variables."""
+    t_tok, c_tok = tokens
+    _TRANSPORT_CONTEXT.reset(t_tok)
+    _CALLER_CONTEXT.reset(c_tok)
+
+
+def append_tool_call_log(**fields: Any) -> Path | None:
+    """Append a scrubbed JSONL tool-call telemetry record (PRD v3.1 Fase 0).
+
+    Never logs request arguments or response payloads. Separates pytest runs from
+    production runtime logs unless MCP_TOOL_CALL_LOG_PATH is explicitly set.
+    """
+    override = os.environ.get("MCP_TOOL_CALL_LOG_PATH", "").strip()
+    if override.lower() in {"0", "off", "false", "disabled"}:
+        return None
+    if override:
+        log_path = Path(override)
+    elif os.environ.get("PYTEST_CURRENT_TEST"):
+        log_path = WORKSPACE_ROOT / "logs" / "mcp-tool-calls-pytest.jsonl"
+    else:
+        log_path = WORKSPACE_ROOT / "logs" / "mcp-tool-calls.jsonl"
+
+    raw_record: dict[str, Any] = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "event": "tool_call",
+        **fields,
+    }
+    clean_record = scrub_sensitive_data(raw_record)
+    line = json.dumps(clean_record, ensure_ascii=False, separators=(",", ":"), default=str)
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(log_path, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+        return log_path
+    except OSError:
+        return None
 
 
 def emit_observability_event(event: str, **fields: Any) -> None:
@@ -502,6 +565,17 @@ def install_http_hardening(
         if not _REQUEST_ID_RE.fullmatch(request_id):
             request_id = str(uuid.uuid4())
         context_token = _REQUEST_ID_CONTEXT.set(request_id)
+        req_transport = (
+            "sse"
+            if request.url.path.startswith("/sse") or "session_id" in request.query_params
+            else "http"
+        )
+        req_caller = (
+            request.headers.get("x-mcp-caller")
+            or request.headers.get("user-agent")
+            or "http_client"
+        )
+        inv_tokens = set_invocation_context(transport=req_transport, caller=req_caller)
         started = time.perf_counter()
         status_code = 500
         try:
@@ -540,6 +614,7 @@ def install_http_hardening(
                 duration_ms=round((time.perf_counter() - started) * 1000, 2),
             )
             _REQUEST_ID_CONTEXT.reset(context_token)
+            reset_invocation_context(inv_tokens)
 
     app.add_middleware(
         CORSMiddleware,
