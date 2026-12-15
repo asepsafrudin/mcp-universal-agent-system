@@ -183,7 +183,7 @@ def test_spike_capability_guard_parity(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         fastmcp_spike,
         "FALLBACK_ALLOWLIST_EMAILS",
-        ("operator.sah@kemendagri.go.id",),
+        ("operator.sah@localhost",),
     )
 
     with TestClient(fastmcp_spike.create_http_app()) as client:
@@ -202,7 +202,7 @@ def test_spike_capability_guard_parity(monkeypatch: pytest.MonkeyPatch) -> None:
         # 3. Email tidak berwenang pada /messages/ -> 403 fail-closed
         r_unauth = client.post(
             "/messages/",
-            headers={"X-User-Email": "tamu@luar.id"},
+            headers={"X-User-Email": "tamu@localhost"},
             json={
                 "jsonrpc": "2.0",
                 "id": 1,
@@ -215,7 +215,7 @@ def test_spike_capability_guard_parity(monkeypatch: pytest.MonkeyPatch) -> None:
         # 4. Email allowlist sah -> lolos guard capability (200 OK dari lapisan HTTP)
         r_ok = client.post(
             "/tools/call",
-            headers={"X-User-Email": "operator.sah@kemendagri.go.id"},
+            headers={"X-User-Email": "operator.sah@localhost"},
             json={"tool": "ocr_extract_text", "payload": {"mode": "bad"}},
         )
         assert r_ok.status_code == 200
