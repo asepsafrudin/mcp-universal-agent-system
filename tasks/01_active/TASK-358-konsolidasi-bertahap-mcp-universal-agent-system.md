@@ -1,7 +1,7 @@
 # TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)
 
 **Dibuat:** 2026-12-15
-**Status:** ACTIVE (Fase 0 Selesai — Menunggu Review Penutupan Fase 0 & Persetujuan Fase 1)
+**Status:** ACTIVE (Fase 0 & Fase 1 Selesai — Menunggu Persetujuan Fase 2; FINDING-7 open)
 **Priority:** HIGH
 **Assignee:** Antigravity Agent / aseps
 **Klasifikasi Perubahan:** Perubahan Arsitektur & Lifecycle Bertahap ([`docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md`](../../docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md) §5)
@@ -155,7 +155,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [x] `358-0D`: Hardening `guard_shell.py` & penambahan target `make migrate-gate` (Fase 0.4).
 - [x] `358-0E`: Aktivasi telemetri pemanggilan tool ter-scrub (`logs/mcp-tool-calls.jsonl`) pada 11 server modular (Fase 0.5).
 - [x] `358-0F`: Penyusunan `docs/migration/DEPENDENCIES.md` & audit kopling/PII Satria Bot + konsumen SSE (Fase 0.6–0.7).
-- [ ] `358-1A`: Relokasi `scratch/` → `workspace/scratch/` & pemindahan berbasis manifest *fail-closed* ke `archive/` (Fase 1).
+- [x] `358-1A`: Relokasi `scratch/` → `workspace/scratch/` & `src/` → `archive/src/` via `scripts/ops/archive_paths.py` (manifest *fail-closed*, dry-run default); `vendor/impeccable/` & `skills/registry/` dikecualikan (Fase 1).
 - [ ] `358-2A`: Spike FastMCP `mcp-document-server` di `.venv.staging` + evaluasi Go/No-Go manusia (Fase 2).
 - [ ] `358-3A`: Konsolidasi server berbasis log ≥2 minggu via `modular-servers.json` & `generate_systemd_units.py` (Fase 3).
 - [ ] `358-4A`: Pemisahan `apps/gdrive-index/` + verifikasi paritas output `README.md` nyata (Fase 4.1).

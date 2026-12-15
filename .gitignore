@@ -61,7 +61,9 @@ ENV/
 .cursor/
 
 # Archive & Reports
-archive/
+# `/archive/` (root) dilacak git sejak PRD v3.1 Fase 1 (FINDING-3); isi hanya via scripts/ops/archive_paths.py.
+# Arsip lokal lain tetap diabaikan (sebelumnya tercakup aturan `archive/` tak-berjangkar).
+scripts/archive/
 reports/
 storage/admin_data/korespondensi/
 docs/04-operations/scaling-results/

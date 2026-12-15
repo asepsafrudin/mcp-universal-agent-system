@@ -6,7 +6,7 @@ Colab Notebook Generator for Batch OCR using docTR.
 import json
 from pathlib import Path
 
-OUT_FILE = Path("/home/aseps/MCP/scratch/Colab_Batch_OCR.ipynb")
+OUT_FILE = Path("/home/aseps/MCP/workspace/scratch/Colab_Batch_OCR.ipynb")
 
 def create_notebook():
     notebook = {
@@ -20,7 +20,7 @@ def create_notebook():
                     "Notebook ini dikhususkan untuk mengekstrak teks tata letak dari dokumen berukuran besar agar terhindar dari *crash* RAM di lokal/WSL.\n",
                     "\n",
                     "### ⚠️ Persiapan Awal:\n",
-                    "1. Pastikan Anda telah mengunggah file `scratch/batch_ocr_input.zip` ke Google Drive Anda, di dalam folder yang sama dengan notebook ini (misal: `1UJ4yIGiY7I-V4fwHxCePzGFkX4O5Mv29`).\n",
+                    "1. Pastikan Anda telah mengunggah file `workspace/scratch/batch_ocr_input.zip` ke Google Drive Anda, di dalam folder yang sama dengan notebook ini (misal: `1UJ4yIGiY7I-V4fwHxCePzGFkX4O5Mv29`).\n",
                     "2. Aktifkan GPU: **Runtime** -> **Change runtime type** -> **T4 GPU**."
                 ]
             },

@@ -89,3 +89,17 @@
 - **Rekomendasi:** Perbarui `README.md` melalui commit terpisah di dalam repositori `services/whatsapp-bot-ai` atas persetujuan pemilik.
 - **Status:** `accepted`
 - **Keputusan:** Disetujui 2026-12-15; perubahan README dilakukan lewat commit terpisah di dalam repo `services/whatsapp-bot-ai` (belum dieksekusi, di luar commit hub).
+
+---
+
+### FINDING-7: Rujukan basi ke `/home/aseps/MCP/src/...` dan teks historis `scratch/` yang sudah rusak sebelum Fase 1
+
+- **Fase:** Fase 1
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Referensi mati / Skrip legacy
+- **Deskripsi:** (a) `scripts/ops/fast_track.py:8` menjalankan `/home/aseps/MCP/src/scripts/finalize_to_unified_db.py` — path itu tidak pernah ada di `src/` root (berkas aslinya ada di `workspace/korespondensi-server/src/scripts/`), sehingga profil `db-sync` sudah rusak sebelum `src/` diarsipkan. (b) `scripts/archive/save_supabase_verification_ltm.py:20` hanya berisi teks historis yang menyebut `scratch/test_supabase_conn.py` (bukan rujukan eksekusi). Satu rujukan nyata yang terdampak pemindahan (`scripts/generate_ocr_notebook.py`) sudah diperbarui ke `workspace/scratch/` dalam PR Fase 1 ini.
+- **Dampak jika diabaikan:** `fast_track.py db-sync` tetap gagal; gerbang `git grep` path lama tidak bisa mencapai nol literal.
+- **Rekomendasi:** Arahkan `fast_track.py` ke `workspace/korespondensi-server/src/scripts/finalize_to_unified_db.py` setelah verifikasi pemilik; biarkan teks historis di `scripts/archive/` apa adanya.
+- **Status:** `open`
+- **Keputusan:** Menunggu persetujuan pemilik (di luar cakupan Fase 1).
