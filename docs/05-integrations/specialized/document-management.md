@@ -1,8 +1,8 @@
 # Document Management — Sistem Arsip Cerdas
 ## Panduan Kelanjutan Pengembangan
 
-> **Terakhir diperbarui**: 2026-04-19
-> **Status Modul**: 🟡 Fase 1 Selesai — Siap Dilanjutkan Fase 2
+> **Terakhir diperbarui**: 2026-12-15 (Catatan asli: 2026-04-19)
+> **Status Modul**: **HISTORIS / SUPERSEDED** — referensi `src/document_management/...` adalah potret desain April 2026 sebelum konsolidasi `servers/document/` dan `services/telegram-bot/` (`FINDING-7`).
 
 ---
 

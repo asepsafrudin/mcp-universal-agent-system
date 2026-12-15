@@ -42,14 +42,14 @@ def _manifest(**over) -> dict:
 
 
 def test_protected_kosong_abort(tmp_path):
-    plan, errors = ap.validate(_manifest(protected=[]), _repo(tmp_path))
+    plan, errors, _warnings = ap.validate(_manifest(protected=[]), _repo(tmp_path))
     assert plan == [] and "fail-closed" in errors[0]
 
 
 def test_sumber_terproteksi_ditolak(tmp_path):
     repo = _repo(tmp_path)
     m = _manifest(moves=[{"source": "keep", "dest": "archive/keep", "mode": "archive_tracked"}])
-    plan, errors = ap.validate(m, repo)
+    plan, errors, _warnings = ap.validate(m, repo)
     assert plan == [] and "terproteksi" in errors[0]
 
 
@@ -57,24 +57,33 @@ def test_rujukan_aktif_ditolak_dan_allowed_refs(tmp_path):
     repo = _repo(tmp_path)
     (repo / "keep" / "uses.py").write_text("# lihat src/__init__.py\n", encoding="utf-8")
     _git(repo, "add", "-A")
-    plan, errors = ap.validate(_manifest(), repo)
+    plan, errors, _warnings = ap.validate(_manifest(), repo)
     assert plan == [] and "rujukan aktif" in errors[0]
     m = _manifest()
     m["moves"][0]["allowed_refs"] = ["keep/uses.py"]
-    plan, errors = ap.validate(m, repo)
+    plan, errors, warnings = ap.validate(m, repo)
+    assert errors == [] and len(plan) == 1 and warnings == []
+
+
+def test_peringatan_subpath_non_eksis(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / "keep" / "doc.md").write_text("lihat src/sub_hilang/x.py\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    plan, errors, warnings = ap.validate(_manifest(), repo)
     assert errors == [] and len(plan) == 1
+    assert len(warnings) == 1 and "src/sub_hilang/x.py" in warnings[0]
 
 
 def test_batas_ukuran_ditolak(tmp_path):
     repo = _repo(tmp_path)
     (repo / "src" / "big.bin").write_bytes(b"0" * (2 * 1024 * 1024))
-    _, errors = ap.validate(_manifest(), repo)
+    _, errors, _ = ap.validate(_manifest(), repo)
     assert any("max_total_mb" in e for e in errors)
 
 
 def test_archive_tracked_memakai_git_mv(tmp_path):
     repo = _repo(tmp_path)
-    plan, errors = ap.validate(_manifest(), repo)
+    plan, errors, _ = ap.validate(_manifest(), repo)
     assert errors == []
     ap.apply_move(plan[0], repo)
     assert (repo / "archive" / "src" / "__init__.py").is_file() and not (repo / "src").exists()
@@ -85,7 +94,7 @@ def test_relocate_ignored_melepas_indeks(tmp_path):
     repo = _repo(tmp_path)
     (repo / ".gitignore").write_text("workspace/\n", encoding="utf-8")
     m = _manifest(moves=[{"source": "src", "dest": "workspace/src", "mode": "relocate_ignored"}])
-    plan, errors = ap.validate(m, repo)
+    plan, errors, _ = ap.validate(m, repo)
     assert errors == []
     ap.apply_move(plan[0], repo)
     assert (repo / "workspace" / "src" / "__init__.py").is_file()

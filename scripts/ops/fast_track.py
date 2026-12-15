@@ -5,7 +5,7 @@ import argparse
 
 # Mapping of keywords to frequent commands from audit 2026-05-05
 SHORTCUTS = {
-    "db-sync": "python3 /home/aseps/MCP/src/scripts/finalize_to_unified_db.py",
+    "db-sync": "python3 /home/aseps/MCP/workspace/korespondensi-server/src/scripts/finalize_to_unified_db.py",
     "server-restart": "sudo systemctl restart korespondensi-server.service",
     "port-check": "lsof -i :8082",
     "ocr-process": "/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/etl/process_gdrive_to_vision.py --folder_id '1nOSdCYDqn2YD3D3tuMbgAtrE6f0_E064'",

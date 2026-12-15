@@ -71,12 +71,28 @@ def find_references(root: Path, source: Path, allowed: tuple[str, ...] = ()) -> 
     ]
 
 
-def validate(manifest: dict, root: Path) -> tuple[list[dict], list[str]]:
-    """Kembalikan (rencana_valid, galat). Galat tidak kosong => ABORT."""
+def find_prefix_warnings(
+    root: Path, source: Path, allowed: tuple[str, ...] = ()
+) -> list[str]:
+    """Cari mention teks `<source>/...` yang tidak termasuk anggota aktual (warning non-blokir)."""
+    rel = source.relative_to(root).as_posix().replace(".", r"\.")
+    out = _git(
+        ["grep", "--recurse-submodules", "-nE", rf"(^|[^A-Za-z0-9_./-]){rel}/", "--", ".", *REF_EXCLUDES],
+        root,
+    )
+    return [
+        ln for ln in out.stdout.splitlines()
+        if ln.strip() and not ln.startswith(allowed)
+    ]
+
+
+def validate(manifest: dict, root: Path) -> tuple[list[dict], list[str], list[str]]:
+    """Kembalikan (rencana_valid, galat, peringatan). Galat tidak kosong => ABORT."""
     errors: list[str] = []
+    warnings: list[str] = []
     protected = [root / p for p in manifest.get("protected", [])]
     if not protected:
-        return [], ["ABORT: daftar `protected` kosong (fail-closed)."]
+        return [], ["ABORT: daftar `protected` kosong (fail-closed)."], []
     plan: list[dict] = []
     total_mb = 0.0
     for entry in manifest.get("moves", []):
@@ -98,12 +114,14 @@ def validate(manifest: dict, root: Path) -> tuple[list[dict], list[str]]:
         if refs:
             errors.append(f"{label}: {len(refs)} rujukan aktif, contoh: {refs[0]}")
             continue
+        for w in find_prefix_warnings(root, src, tuple(entry.get("allowed_refs", ()))):
+            warnings.append(f"{label}: mention path di luar berkas aktif -> {w}")
         size = dir_size_mb(src)
         total_mb += size
         plan.append({**entry, "size_mb": round(size, 3)})
     if total_mb > float(manifest.get("max_total_mb", 0)):
         errors.append(f"ukuran total {total_mb:.2f} MB melebihi max_total_mb")
-    return plan, errors
+    return plan, errors, warnings
 
 
 def apply_move(entry: dict, root: Path) -> None:
@@ -133,11 +151,18 @@ def main() -> int:
 
     root = Path(args.root).resolve()
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-    plan, errors = validate(manifest, root)
+    plan, errors, warnings = validate(manifest, root)
 
-    print(f"Mode: {'APPLY' if args.apply else 'DRY-RUN'} | entri valid: {len(plan)} | galat: {len(errors)}")
+    print(
+        f"Mode: {'APPLY' if args.apply else 'DRY-RUN'} | "
+        f"entri valid: {len(plan)} | galat: {len(errors)} | peringatan: {len(warnings)}"
+    )
     for item in plan:
         print(f"  [{item['mode']}] {item['source']} -> {item['dest']} ({item['size_mb']} MB)")
+    for warn in warnings[:20]:
+        print(f"  WARN: {warn}")
+    if len(warnings) > 20:
+        print(f"  WARN: ... ({len(warnings) - 20} peringatan lainnya tercatat di laporan)")
     for err in errors:
         print(f"  GALAT: {err}", file=sys.stderr)
 
@@ -145,8 +170,20 @@ def main() -> int:
     report_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
     report = report_dir / f"archive-{stamp}.json"
-    report.write_text(json.dumps({"mode": "apply" if args.apply else "dry-run", "plan": plan, "errors": errors},
-                                 indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report.write_text(
+        json.dumps(
+            {
+                "mode": "apply" if args.apply else "dry-run",
+                "plan": plan,
+                "errors": errors,
+                "warnings": warnings,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     print(f"Laporan: {report}")
 
     if errors:

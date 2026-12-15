@@ -1,5 +1,9 @@
 # UPDATE BOT TELEGRAM AI - Progress Tracker
-Status: **CRITICAL FIXES APPROVED** | Updated: 2026-04-18 | User: Jalankan critical fixes first
+Status: **HISTORIS / ARSIP (April 2026)** | Updated: 2026-12-15
+
+> **Catatan (Rekonsiliasi PRD v3.1 / `FINDING-7`):** Dokumen ini merupakan catatan kerja historis April 2026. Jalur `src/document_management/...` dan `mcp-unified/...` telah digantikan oleh `services/telegram-bot/` serta suite modular `servers/`.
+
+Original Header: Status: **CRITICAL FIXES APPROVED** | Updated: 2026-04-18 | User: Jalankan critical fixes first
 
 ## Information Gathered
 - ✅ MCP repo punya full Telegram infrastructure (document bot, MCP tool, service controller)
