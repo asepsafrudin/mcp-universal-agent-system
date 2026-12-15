@@ -190,5 +190,5 @@
 - **Rekomendasi:** Eksekusi pemindahan `apps/scheduler/` dalam dua langkah terkoordinasi:
   1. Agen memindahkan kode ke `apps/scheduler/`, memperbarui `infrastructure/systemd/mcp-scheduler.service` serta skrip/dokumen terkait, memastikan tes lulus, dan mempertahankan symlink transisi sementara `services/task-scheduler -> ../apps/scheduler` (bila disetujui) atau menyiapkan instruksi rollback.
   2. Pemilik menyalin unit baru ke `/etc/systemd/system/mcp-scheduler.service` dan menjalankan `sudo systemctl daemon-reload && sudo systemctl restart mcp-scheduler`, baru setelah daemon aktif dari `apps/scheduler/` symlink transisi dapat dihapus.
-- **Status:** `open`
-- **Keputusan:** Menunggu persetujuan pemilik atas rencana cutover dua langkah `apps/scheduler/`.
+- **Status:** `accepted`
+- **Keputusan:** Disetujui pemilik 2026-12-15: langsung dipindah ke `apps/scheduler/` tanpa symlink transisi (`infrastructure/systemd/mcp-scheduler.service` & `apps/scheduler/` diperbarui; pemilik akan menjalankan cutover `sudo cp /home/aseps/MCP/infrastructure/systemd/mcp-scheduler.service /etc/systemd/system/mcp-scheduler.service && sudo systemctl daemon-reload && sudo systemctl restart mcp-scheduler`).

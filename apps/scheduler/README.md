@@ -1,6 +1,18 @@
-# MCP Autonomous Task Scheduler
+# MCP Autonomous Task Scheduler (`apps/scheduler/`)
 
-Scheduled job execution system untuk MCP Unified Server.
+Scheduled job execution system untuk MCP Unified Server (dipisahkan ke `apps/scheduler/` pada PRD v3.1 Fase 4.2 / `TASK-358`).
+
+## Cutover & Rollback Systemd
+
+Unit systemd resmi berada di [`infrastructure/systemd/mcp-scheduler.service`](../../infrastructure/systemd/mcp-scheduler.service):
+
+```bash
+# Cutover unit sistem (oleh pemilik dengan sudo):
+sudo cp /home/aseps/MCP/infrastructure/systemd/mcp-scheduler.service /etc/systemd/system/mcp-scheduler.service
+sudo systemctl daemon-reload && sudo systemctl restart mcp-scheduler
+
+# Rollback (bila diperlukan): kembalikan commit Fase 4.2a & salin ulang unit sebelumnya lalu restart mcp-scheduler.
+```
 
 ## Overview
 

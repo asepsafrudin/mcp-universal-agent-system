@@ -8,11 +8,11 @@ Wants=postgresql.service redis.service
 Type=simple
 User=aseps
 Group=aseps
-WorkingDirectory=/home/aseps/MCP/services/task-scheduler
+WorkingDirectory=/home/aseps/MCP/apps/scheduler
 
 # Environment
 Environment="PATH=/home/aseps/MCP/.venv/bin:/usr/local/bin:/usr/bin:/bin"
-Environment="PYTHONPATH=/home/aseps/MCP/services/task-scheduler"
+Environment="PYTHONPATH=/home/aseps/MCP/apps/scheduler"
 Environment="TZ=Asia/Jakarta"
 Environment="PYTHONUNBUFFERED=1"
 
@@ -21,10 +21,10 @@ EnvironmentFile=-/home/aseps/MCP/config/env/.env.core
 EnvironmentFile=-/home/aseps/MCP/config/env/.env.workspace
 
 # Main daemon execution
-ExecStart=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/services/task-scheduler/daemon.py
+ExecStart=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/apps/scheduler/daemon.py
 
 # Graceful shutdown
-ExecStop=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/services/task-scheduler/daemon.py --stop
+ExecStop=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/apps/scheduler/daemon.py --stop
 TimeoutStopSec=30
 KillSignal=SIGTERM
 

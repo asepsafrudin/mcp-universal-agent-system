@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 
-# Add services/task-scheduler to sys.path
+# Add apps/scheduler to sys.path
 SCHEDULER_DIR = Path(__file__).resolve().parents[1]
 if str(SCHEDULER_DIR) not in sys.path:
     sys.path.insert(0, str(SCHEDULER_DIR))

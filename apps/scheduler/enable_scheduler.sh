@@ -33,8 +33,10 @@ chmod 755 /home/aseps/MCP/logs/scheduler
 
 # Copy systemd files
 echo "📋 Installing systemd service files..."
-cp "$SCRIPT_DIR/../systemd/${SERVICE_NAME}.service" "$SYSTEMD_DIR/"
-cp "$SCRIPT_DIR/../systemd/${SERVICE_NAME}.timer" "$SYSTEMD_DIR/"
+cp "$SCRIPT_DIR/../../infrastructure/systemd/${SERVICE_NAME}.service" "$SYSTEMD_DIR/"
+if [ -f "$SCRIPT_DIR/../../infrastructure/systemd/${SERVICE_NAME}.timer" ]; then
+    cp "$SCRIPT_DIR/../../infrastructure/systemd/${SERVICE_NAME}.timer" "$SYSTEMD_DIR/"
+fi
 
 # Set permissions
 chmod 644 "$SYSTEMD_DIR/${SERVICE_NAME}.service"
@@ -47,7 +49,9 @@ systemctl daemon-reload
 # Enable services
 echo "✅ Enabling scheduler service..."
 systemctl enable "${SERVICE_NAME}.service"
-systemctl enable "${SERVICE_NAME}.timer"
+if [ -f "$SYSTEMD_DIR/${SERVICE_NAME}.timer" ]; then
+    systemctl enable "${SERVICE_NAME}.timer"
+fi
 
 echo ""
 echo "🎉 Setup Complete!"
