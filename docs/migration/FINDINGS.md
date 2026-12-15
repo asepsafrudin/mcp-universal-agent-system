@@ -98,8 +98,39 @@
 - **Tanggal:** 2026-12-15
 - **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
 - **Kategori:** Referensi mati / Skrip legacy
-- **Deskripsi:** (a) `scripts/ops/fast_track.py:8` menjalankan `/home/aseps/MCP/src/scripts/finalize_to_unified_db.py` — path itu tidak pernah ada di `src/` root (berkas aslinya ada di `workspace/korespondensi-server/src/scripts/`), sehingga profil `db-sync` sudah rusak sebelum `src/` diarsipkan. (b) `scripts/archive/save_supabase_verification_ltm.py:20` hanya berisi teks historis yang menyebut `scratch/test_supabase_conn.py` (bukan rujukan eksekusi). Satu rujukan nyata yang terdampak pemindahan (`scripts/generate_ocr_notebook.py`) sudah diperbarui ke `workspace/scratch/` dalam PR Fase 1 ini.
-- **Dampak jika diabaikan:** `fast_track.py db-sync` tetap gagal; gerbang `git grep` path lama tidak bisa mencapai nol literal.
-- **Rekomendasi:** Arahkan `fast_track.py` ke `workspace/korespondensi-server/src/scripts/finalize_to_unified_db.py` setelah verifikasi pemilik; biarkan teks historis di `scripts/archive/` apa adanya.
+- **Deskripsi:**
+  1. `scripts/ops/fast_track.py:8` menjalankan `/home/aseps/MCP/src/scripts/finalize_to_unified_db.py` — path itu tidak pernah ada di `src/` root (berkas aslinya ada di `workspace/korespondensi-server/src/scripts/`), sehingga profil `db-sync` sudah rusak sebelum `src/` diarsipkan.
+  2. Dua dokumen lama menyebut path `src/document_management/...` yang sudah tidak ada sebelumnya: `docs/03-development/backlogs/backlog-telegram-bot.md:46` (`/home/aseps/MCP/src/document_management/telegram/bot.py`) dan `docs/05-integrations/specialized/document-management.md:273` (`/home/aseps/MCP/src/document_management/core/schema.sql`).
+  3. `scripts/archive/save_supabase_verification_ltm.py:20` hanya berisi teks historis yang menyebut `scratch/test_supabase_conn.py` (bukan rujukan eksekusi). Satu rujukan nyata yang terdampak pemindahan (`scripts/generate_ocr_notebook.py`) sudah diperbarui ke `workspace/scratch/` dalam PR Fase 1 ini.
+- **Dampak jika diabaikan:** `fast_track.py db-sync` tetap gagal; gerbang `git grep` path lama tidak bisa mencapai nol literal (masih tersisa 4 hasil).
+- **Rekomendasi:** Arahkan `fast_track.py` ke `workspace/korespondensi-server/src/scripts/finalize_to_unified_db.py` setelah verifikasi pemilik; beri penanda historis atau perbaiki 2 dokumen `document-management` bila masih relevan; biarkan teks historis di `scripts/archive/` apa adanya.
 - **Status:** `open`
 - **Keputusan:** Menunggu persetujuan pemilik (di luar cakupan Fase 1).
+
+---
+
+### FINDING-8: Cakupan `find_references()` di `scripts/ops/archive_paths.py` tidak menangkap sub-path non-eksis / mention dokumen
+
+- **Fase:** Fase 1
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Pengaman / Tooling Migrasi
+- **Deskripsi:** Fungsi `find_references()` pada `scripts/ops/archive_paths.py` membentuk pola `git grep` berdasarkan daftar berkas/direktori aktual di dalam `source` (mengabaikan `__pycache__`). Akibatnya, rujukan ke sub-path yang sudah tidak ada atau mention di dokumen seperti `/home/aseps/MCP/src/document_management/...` dan `src/scripts/finalize_to_unified_db.py` tidak tertangkap saat dry-run `archive_paths.py`.
+- **Dampak jika diabaikan:** Pemindahan direktori lain di masa depan bisa lolos validasi `archive_paths.py` padahal masih ada rujukan ke sub-path yang hilang atau disebut di dokumentasi/skrip lama.
+- **Rekomendasi:** Pertahankan perilaku konservatif untuk mencegah false-positive pada `src` kosong, atau tambahkan mode peringatan (*warning*) untuk pola `<source>/` di luar daftar pengecualian agar selalu terlihat saat dry-run.
+- **Status:** `open`
+- **Keputusan:** Menunggu arahan pemilik apakah perlu ditambahkan mode peringatan pada `archive_paths.py`.
+
+---
+
+### FINDING-9: Daemon HTTP systemd `core` (`:8002`) dan `office` (`:8017`) belum me-reload log pemanggilan tool HTTP
+
+- **Fase:** Fase 0 / Fase 1
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Runtime / Observabilitas (Batas `sudo`)
+- **Deskripsi:** Pada Fase 0.5, 9 server MCP non-sudo (`knowledge`, `memory`, `skills`, `bridge`, `document`, `legal`, `ula`, `decision`, `orchestrator`) telah di-restart melalui `scripts/ops/mcp_servers.py` sehingga pencatatan `logs/mcp-tool-calls.jsonl` aktif di transport HTTP maupun stdio. Namun, `core` (`:8002`) dan `office` (`:8017`) berjalan sebagai unit systemd sistem yang memerlukan `sudo` untuk restart (dilarang bagi agen oleh Invariant #4), sehingga proses HTTP/SSE yang sedang berjalan sejak sebelum Fase 0 belum memuat kode telemetri terbaru (jalur `stdio` keduanya sudah aktif mencatat log).
+- **Dampak jika diabaikan:** Data observasi 2 minggu menuju Fase 3 tidak mencatat panggilan HTTP/SSE ke `office` (`:8017/sse` dari LibreChat) dan `core` (`:8002`) sampai daemon tersebut di-restart oleh manusia.
+- **Rekomendasi:** Pemilik menjalankan `sudo systemctl restart mcp-core-server mcp-office-server` di terminal lokal agar telemetri HTTP/SSE `office` dan `core` ikut terekam selama masa observasi 2 minggu.
+- **Status:** `open`
+- **Keputusan:** Menunggu eksekusi restart manual oleh pemilik (`sudo systemctl restart mcp-core-server mcp-office-server`).

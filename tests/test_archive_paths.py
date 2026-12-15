@@ -20,7 +20,7 @@ def _repo(tmp_path: Path) -> Path:
     repo = tmp_path / "repo"
     repo.mkdir()
     _git(repo, "init", "-q")
-    _git(repo, "config", "user.email", "t@example.invalid")
+    _git(repo, "config", "user.email", "t@localhost")
     _git(repo, "config", "user.name", "t")
     (repo / "src").mkdir()
     (repo / "src" / "__init__.py").write_text("", encoding="utf-8")
