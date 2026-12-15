@@ -62,8 +62,8 @@ def audit_broken_symlinks():
     exclude_dirs = {'.git', '.venv', 'node_modules', '.pytest_cache', '__pycache__', '.gemini'}
     
     for root, dirs, files in os.walk(ROOT, followlinks=False):
-        # In-place directory pruning for os.walk
-        dirs[:] = [d for d in dirs if d not in exclude_dirs]
+        # In-place directory pruning for os.walk (termasuk .venv.staging dll.)
+        dirs[:] = [d for d in dirs if d not in exclude_dirs and not d.startswith('.venv')]
         
         for name in dirs + files:
             item = Path(root) / name
