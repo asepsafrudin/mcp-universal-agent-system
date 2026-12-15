@@ -192,3 +192,35 @@
   2. Pemilik menyalin unit baru ke `/etc/systemd/system/mcp-scheduler.service` dan menjalankan `sudo systemctl daemon-reload && sudo systemctl restart mcp-scheduler`, baru setelah daemon aktif dari `apps/scheduler/` symlink transisi dapat dihapus.
 - **Status:** `accepted`
 - **Keputusan:** Disetujui pemilik 2026-12-15: langsung dipindah ke `apps/scheduler/` tanpa symlink transisi (`infrastructure/systemd/mcp-scheduler.service` & `apps/scheduler/` diperbarui; pemilik akan menjalankan cutover `sudo cp /home/aseps/MCP/infrastructure/systemd/mcp-scheduler.service /etc/systemd/system/mcp-scheduler.service && sudo systemctl daemon-reload && sudo systemctl restart mcp-scheduler`).
+
+---
+
+### FINDING-13: 16 berkas `workspace/satria-bot/` tercatat di `config/pii-baseline.json` sehingga `git mv` ke `apps/satria-bot/` akan memicu gagal `make pii-check`
+
+- **Fase:** Fase 4.3 (Audit Pra-Pemindahan)
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Gerbang PII / Baseline
+- **Deskripsi:** `config/pii-baseline.json:511-574` mencatat 16 berkas di `workspace/satria-bot/` (`12` berkas tes `scripts/test_*.py` + `4` berkas `src/{access/service,memory_manager,sandbox_executor,whatsapp_client}.py`). Skrip `scripts/ops/scan_pii.py` melakukan pencocokan *exact path key* di baseline sehingga pemindahan berkas ke `apps/satria-bot/` akan dianggap sebagai 16 berkas baru mengandung PII dan mematahkan `make pii-check` / `make gate`.
+- **Dampak jika diabaikan:** PR Fase 4.3 pasti gagal di `make pii-check` dan `make migrate-gate`.
+- **Rekomendasi:** Pada PR Fase 4.3, relokasikan tepat 16 key path `workspace/satria-bot/...` → `apps/satria-bot/...` di `config/pii-baseline.json` dengan menjaga jumlah hitungan PII (`phone`, `nip`, `email`, `jid`) **identik (0 penambahan PII baru)** sesuai persetujuan pemilik, serta pastikan `make pii-check` dan `make secret-scan` keluar dengan `exit 0`.
+- **Status:** `open`
+- **Keputusan:** Menunggu persetujuan pemilik sebelum eksekusi Fase 4.3.
+
+---
+
+### FINDING-14: `workspace/satria-bot/` melayani dua daemon aktif (`:8105` unit root systemd & `:8106` `evaluasi-uu23-access` user unit) serta diimpor oleh skill aktif
+
+- **Fase:** Fase 4.3 (Audit Pra-Pemindahan)
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Runtime / Cutover Systemd & Konsumen Lintas-Skill
+- **Deskripsi:** Audit Fase 4.3 menemukan bahwa selain `satria-cognitive-webhook` (`:8105`, unit root `/etc/systemd/system/satria-cognitive-webhook.service` + drop-in `20-ula-discovery.conf`), direktori `workspace/satria-bot/src/` juga menjalankan layanan aktif `:8106` (`evaluasi-uu23-access`, `access_app.py`) melalui unit systemd **user** `~/.config/systemd/user/evaluasi-uu23-access.service`, dan diimpor oleh `.agents/skills/laporan-rapat-harness/scripts/send_whatsapp.py:22`, `.agents/skills/notulensi-moderator/SKILL.md:449,471` (+ mirror `.github/skills/`), serta `servers/tests/security/test_ocr_pdf_hardening.py:37,58`.
+- **Dampak jika diabaikan:** Pemindahan ke `apps/satria-bot/` tanpa memperbarui unit user `:8106`, script `send_whatsapp.py`, dan unit root `:8105` akan mematahkan pengiriman dokumen WhatsApp pada skill rapat serta menggagalkan restart `:8105` dan `:8106`.
+- **Rekomendasi:** Laksanakan Fase 4.3 pada jendela pemeliharaan dalam urutan terkontrol:
+  1. Buat git tag pra-Fase 4.3 (`pre-migration-phase4-3-20261215`) untuk rollback instan.
+  2. Pindahkan `workspace/satria-bot/` → `apps/satria-bot/` (`git mv`), perbarui seluruh referensi repo (`Makefile`, `config/port-registry.json`, `config/knowledge-namespaces.json`, `config/pii-baseline.json`, `tests/test_requirements_ci_coverage.py`, `servers/tests/security/test_ocr_pdf_hardening.py`, `.gitignore`, skill `laporan-rapat-harness` & `notulensi-moderator` + sync Copilot mirror, serta `infrastructure/systemd/satria-cognitive-webhook.service` & `workspace/evaluasi-uu23-2014/deploy/systemd/evaluasi-uu23-access*.service`).
+  3. Agen memperbarui & me-restart unit user `:8106` (`~/.config/systemd/user/evaluasi-uu23-access*.service`) tanpa `sudo`, lalu pemilik mengeksekusi cutover unit root `:8105` dengan `sudo cp ... && sudo systemctl daemon-reload && sudo systemctl restart satria-cognitive-webhook`.
+  4. Jalankan uji gerbang penuh + verifikasi health `:3001`, `:8105`, `:8106`, `:8107`, `:8001` serta uji fungsional sintetis jalur Satria, Hasanah, dan Telegram.
+- **Status:** `open`
+- **Keputusan:** Menunggu persetujuan jendela pemeliharaan dan cutover Fase 4.3 dari pemilik.

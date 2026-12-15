@@ -124,11 +124,12 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
   - **4.2b (`apps/bot/` dari `services/telegram-bot/`, 1 PR):**
     1. Tindak lanjuti keputusan pemilik pada `FINDING-11` (**Opsi A** pindahkan & perbaiki paket/tes penuh vs **Opsi B** pindahkan klien aktif `main.py` ke `apps/bot/` dan arsipkan artefak legacy `integrations.telegram` + `*.pid.stale-*` ke `archive/telegram-bot-legacy/` via `archive_paths.py`).
     2. Perbarui dokumentasi `README.md`, periksa `pii-check` & `secret-scan`, dan tambahkan uji unit/fungsional sintetis jalur `platform="telegram"` (`apps/bot/main.py` ↔ `ai-orchestrator` `/api/v1/chat` mock & `editMessageText`).
-- **Fase 4.3 — `apps/satria-bot/` (Urutan Paling Akhir, Jendela Pemeliharaan & Persetujuan Manusia Wajib)**
-  - Pindahkan `workspace/satria-bot/` (`:8105` `satria-cognitive-webhook`) ke `apps/satria-bot/` sesuai cakupan yang disepakati di `docs/migration/ROOT.md`. **`services/ai-orchestrator/submodules/satria/` tidak dipindah**; **`skills/registry/` tidak dipindah** (Temuan T4); **`storage/whatsapp/` tetap di lokasi asal**.
-  - Sebelum `git add` pertama ke `apps/satria-bot/` (transisi dari folder gitignored ke tracked): audit ketat `.gitignore` untuk sesi/kredensial/log, jalankan `make pii-check` dan `make secret-scan`, serta uji invarian masking PDP (nomor telepon & identitas di log).
-  - Perbarui `Makefile:119`, unit systemd `satria-cognitive-webhook.service`, skrip start, dan `config/port-registry.json` tanpa mengubah port `3001`, `8105`, `8107`, maupun `8001`.
-  - **Gerbang:** `make gate`, health check `:3001`, `:8105`, `:8107`, `:8001`, serta uji fungsional pesan sintetis pada jalur Satria, Hasanah, dan Telegram dibanding baseline Fase 0.
+- **Fase 4.3 — `apps/satria-bot/` (Urutan Paling Akhir, Jendela Pemeliharaan & Persetujuan Manusia Wajib)** *(Audit selesai 2026-12-15; siap dieksekusi setelah persetujuan `FINDING-13` & `FINDING-14`)*
+  1. **Pra-cutover:** Buat git tag `pre-migration-phase4-3-20261215` dan verifikasi baseline sehat `:3001`, `:8105`, `:8106`, `:8107`, `:8001` serta `pytest workspace/satria-bot/scripts -q` (`71 passed`).
+  2. **Pemindahan & Referensi Repo:** Pindahkan `workspace/satria-bot/` (`:8105` `satria-cognitive-webhook` + `:8106` `access_app.py`) → `apps/satria-bot/` (`git mv`). **`services/ai-orchestrator/submodules/satria/` tidak dipindah**; **`skills/registry/` tidak dipindah** (`FINDING-4`); **`services/whatsapp-bot-ai/` (`auth_info*`) tidak disentuh**.
+  3. **Audit PII/Secret & Pembaruan Lintas-Berkas:** Perbarui 16 key path di `config/pii-baseline.json` tanpa menambah PII (`FINDING-13`), pastikan `.gitignore` tetap melindungi cache/log/env lokal, perbarui `Makefile:120`, `config/port-registry.json`, `config/knowledge-namespaces.json`, `servers/tests/security/test_ocr_pdf_hardening.py`, `tests/test_requirements_ci_coverage.py`, skill `laporan-rapat-harness` (`send_whatsapp.py`) & `notulensi-moderator` (+ sync Copilot), serta `infrastructure/systemd/satria-cognitive-webhook.service` & template `evaluasi-uu23-access*.service` (tanpa mengubah port `3001`, `8105`, `8106`, `8107`, `8001`).
+  4. **Cutover Systemd (`:8106` user + `:8105` root):** Agen me-reload `~/.config/systemd/user/evaluasi-uu23-access*.service` (`:8106`, tanpa `sudo`); pemilik mengeksekusi cutover `/etc/systemd/system/satria-cognitive-webhook.service` (`:8105`) dengan `sudo` (menjaga drop-in `20-ula-discovery.conf`).
+  5. **Gerbang:** `make gate`; health check `:3001`, `:8105`, `:8106`, `:8107`, `:8001`; `pytest apps/satria-bot/scripts -q` (invarian masking PDP); serta **uji fungsional sintetis** jalur Satria, Hasanah, dan Telegram dibanding baseline Fase 0.
 
 ---
 
@@ -166,7 +167,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [ ] `358-3A`: Konsolidasi server berbasis log ≥2 minggu via `modular-servers.json` & `generate_systemd_units.py` (Fase 3).
 - [x] `358-4A`: Pemisahan `apps/gdrive-index/` (`build_index_readme.py` + `run_gdrive_index.py`, wrapper transisi `scripts/run_gdrive_index.py`, allowlist `gdrive_index_refresh`, mirror skill) + verifikasi paritas SHA-256 output `README.md` nyata (Fase 4.1).
 - [x] `358-4B`: Pemisahan `apps/scheduler/` (`git mv` langsung tanpa symlink transisi; unit `infrastructure/systemd/mcp-scheduler.service` diperbarui, menunggu cutover `sudo` pemilik sesuai `FINDING-12`) dan `apps/bot/` (`FINDING-11` Opsi B: klien aktif `apps/bot/main.py` + 3 unit test offline, sisa legacy diarsipkan ke `archive/telegram-bot-legacy/`) (Fase 4.2).
-- [ ] `358-4C`: Pemisahan `apps/satria-bot/` pada jendela pemeliharaan + audit PII/PDP + uji fungsional sintetis (Fase 4.3).
+- [ ] `358-4C`: Pemisahan `apps/satria-bot/` pada jendela pemeliharaan + audit PII/PDP + cutover `:8106`/`:8105` + uji fungsional sintetis (Fase 4.3) — *audit pra-pemindahan & rencana cutover selesai 2026-12-15 (`FINDING-13`, `FINDING-14`)*.
 
 ---
 
