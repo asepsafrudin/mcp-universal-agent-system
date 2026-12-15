@@ -116,8 +116,14 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
   - Pindahkan `scripts/run_gdrive_index.py` dan `build_index_readme.py` ke `apps/gdrive-index/` dengan mempertahankan *wrapper* kompatibilitas di `scripts/` selama masa transisi.
   - Perbarui allowlist `scripts/`, profil `gdrive-index` di `core/agent_framework/mcp_registry.py` (mengikuti tata kelola submodule `core/` pada `28-tata-kelola-perubahan-arsitektur-mcp.md` §4.3), dan skill `.commandcode`/`.agents/skills/gdrive-index`.
   - **Verifikasi:** Run nyata GDrive index menghasilkan `README.md` yang identik dengan baseline Fase 0.
-- **Fase 4.2 — `apps/bot/` dan `apps/scheduler/`**
-  - Pindahkan bot Telegram non-Satria (`services/telegram-bot`) dan penjadwal (`services/task-scheduler`) ke `apps/bot/` dan `apps/scheduler/` dalam PR terpisah lengkap dengan pembaruan path unit/runner dan prosedur rollback.
+- **Fase 4.2 — `apps/bot/` dan `apps/scheduler/`** *(Audit selesai 2026-12-15; siap dieksekusi setelah `FINDING-11` & `FINDING-12` disetujui)*
+  - **4.2a (`apps/scheduler/` dari `services/task-scheduler/`, 1 PR):**
+    1. Audit & verifikasi baseline tes (`pytest services/task-scheduler/tests -q`: `4 passed`).
+    2. Pindahkan kode ke `apps/scheduler/` (`git mv`), pertahankan `scheduler -> .`, perbarui `infrastructure/systemd/mcp-scheduler.service`, `enable_scheduler.sh`, `Makefile` (`LINT_SRCS` / test path bila relevan), serta `apps/scheduler/README.md` (termasuk prosedur rollback).
+    3. Selama masa cutover unit sistem `/etc/systemd/system/mcp-scheduler.service` (`root:root`), sediakan jalur transisi aman atau instruksi persis untuk pemilik (`sudo cp infrastructure/systemd/mcp-scheduler.service /etc/systemd/system/mcp-scheduler.service && sudo systemctl daemon-reload && sudo systemctl restart mcp-scheduler`), lalu verifikasi PID aktif berjalan dari `apps/scheduler/daemon.py` dan `pytest apps/scheduler/tests -q` lulus.
+  - **4.2b (`apps/bot/` dari `services/telegram-bot/`, 1 PR):**
+    1. Tindak lanjuti keputusan pemilik pada `FINDING-11` (**Opsi A** pindahkan & perbaiki paket/tes penuh vs **Opsi B** pindahkan klien aktif `main.py` ke `apps/bot/` dan arsipkan artefak legacy `integrations.telegram` + `*.pid.stale-*` ke `archive/telegram-bot-legacy/` via `archive_paths.py`).
+    2. Perbarui dokumentasi `README.md`, periksa `pii-check` & `secret-scan`, dan tambahkan uji unit/fungsional sintetis jalur `platform="telegram"` (`apps/bot/main.py` ↔ `ai-orchestrator` `/api/v1/chat` mock & `editMessageText`).
 - **Fase 4.3 — `apps/satria-bot/` (Urutan Paling Akhir, Jendela Pemeliharaan & Persetujuan Manusia Wajib)**
   - Pindahkan `workspace/satria-bot/` (`:8105` `satria-cognitive-webhook`) ke `apps/satria-bot/` sesuai cakupan yang disepakati di `docs/migration/ROOT.md`. **`services/ai-orchestrator/submodules/satria/` tidak dipindah**; **`skills/registry/` tidak dipindah** (Temuan T4); **`storage/whatsapp/` tetap di lokasi asal**.
   - Sebelum `git add` pertama ke `apps/satria-bot/` (transisi dari folder gitignored ke tracked): audit ketat `.gitignore` untuk sesi/kredensial/log, jalankan `make pii-check` dan `make secret-scan`, serta uji invarian masking PDP (nomor telepon & identitas di log).
@@ -159,7 +165,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [x] `358-2A`: Spike FastMCP `mcp-document-server` (`servers/document/fastmcp_spike.py` + `test_fastmcp_document_spike.py`) di `.venv.staging` (`:8027`) + evaluasi Go/No-Go di `FINDING-10` (menunggu keputusan pemilik) (Fase 2).
 - [ ] `358-3A`: Konsolidasi server berbasis log ≥2 minggu via `modular-servers.json` & `generate_systemd_units.py` (Fase 3).
 - [x] `358-4A`: Pemisahan `apps/gdrive-index/` (`build_index_readme.py` + `run_gdrive_index.py`, wrapper transisi `scripts/run_gdrive_index.py`, allowlist `gdrive_index_refresh`, mirror skill) + verifikasi paritas SHA-256 output `README.md` nyata (Fase 4.1).
-- [ ] `358-4B`: Pemisahan `apps/bot/` dan `apps/scheduler/` (Fase 4.2).
+- [ ] `358-4B`: Pemisahan `apps/scheduler/` (4.2a, cutover unit `mcp-scheduler.service` via `FINDING-12`) dan `apps/bot/` (4.2b, pasca-keputusan `FINDING-11` Opsi A/B) — *audit pra-pemindahan selesai 2026-12-15*.
 - [ ] `358-4C`: Pemisahan `apps/satria-bot/` pada jendela pemeliharaan + audit PII/PDP + uji fungsional sintetis (Fase 4.3).
 
 ---

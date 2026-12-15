@@ -152,3 +152,43 @@
 - **Rekomendasi:** Tetapkan keputusan **`No-Go`** untuk migrasi FastMCP lintas-server (tetap gunakan registry kanonik `servers.base` + `servers.stdio_runner`), sesuai ketentuan PRD v3.1 §5 Fase 2 (*"No-go: tetap pada registry custom; spike dicatat sebagai keputusan, bukan kegagalan"*).
 - **Status:** `accepted`
 - **Keputusan:** Disetujui pemilik 2026-12-15: Keputusan resmi **`No-Go`** untuk migrasi FastMCP lintas-server (tetap pada registry kanonik `servers.base` + `servers.stdio_runner`); `fastmcp_spike.py` dan `test_fastmcp_document_spike.py` dipindahkan ke `archive/fastmcp_spike/` via `archive_paths.py`, port `8027` ditandai `deprecated`, dan `.venv.staging` dibersihkan.
+
+---
+
+### FINDING-11: `services/telegram-bot/` tidak aktif di runtime dan suite tesnya gagal collection karena impor legacy `integrations.telegram`
+
+- **Fase:** Fase 4.2 (Audit Pra-Pemindahan)
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Konsistensi Kode / Pengujian Legacy
+- **Deskripsi:** Audit pra-pemindahan Fase 4.2 terhadap `services/telegram-bot/` (`1,9 MB`) menemukan:
+  1. Tidak ada proses maupun unit systemd aktif (`0` proses, `0` unit aktif; `infrastructure/systemd/README.md:53` mencatat `mcp-telegram-bot.service` berstatus `inactive / disabled`).
+  2. Direktori mencampur dua generasi kode: `main.py` (`65` baris, *dumb client* `python-telegram-bot` → `POST http://localhost:8001/api/v1/chat`) dan artefak lama pindahan `core/mcp-unified/integrations/telegram/` (`__init__.py:28`, `run.py:18`, `run_sql_bot.sh`, `bot_server_old.py`, serta 3 berkas `*.pid.stale-*`).
+  3. Koleksi `pytest services/telegram-bot/tests` gagal dengan **3–5 collection errors** (`ImportError: attempted relative import beyond top-level package` & `ModuleNotFoundError: No module named 'integrations'`).
+- **Dampak jika diabaikan:** Memindahkan `services/telegram-bot/` secara mentah ke `apps/bot/` akan memindahkan berkas mati/rusak ke struktur `apps/` baru tanpa tes hijau yang memverifikasi kontrak Telegram.
+- **Rekomendasi:** Pilih salah satu sebelum eksekusi `apps/bot/`:
+  - **Opsi A:** Pindahkan `services/telegram-bot/` ke `apps/bot/` apa adanya, hapus 3 berkas `*.pid.stale-*`, perbaiki impor relatif/paket agar `pytest apps/bot/tests` hijau, dan lengkapi uji fungsional sintetis jalur `platform="telegram"`.
+  - **Opsi B (Disarankan):** Pindahkan hanya klien aktif `main.py` (+ utilitas/konfigurasi/uji fungsional Telegram yang bersih) ke `apps/bot/`, sedangkan artefak monolitik lama yang bergantung pada `integrations.telegram` & `core/mcp-unified` diarsipkan ke `archive/telegram-bot-legacy/` melalui `archive_paths.py`.
+- **Status:** `open`
+- **Keputusan:** Menunggu pilihan pemilik (**Opsi A** atau **Opsi B**).
+
+---
+
+### FINDING-12: `services/task-scheduler/` berjalan aktif sebagai unit systemd sistem (`root`) `/etc/systemd/system/mcp-scheduler.service`
+
+- **Fase:** Fase 4.2 (Audit Pra-Pemindahan)
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Runtime / Batas `sudo` Systemd
+- **Deskripsi:** `services/task-scheduler/` (`548 KB`, `4/4` tes lulus di `services/task-scheduler/tests/test_scheduler.py`) sedang berjalan **aktif** di produksi (`PID 1601`) lewat `/etc/systemd/system/mcp-scheduler.service` (dimiliki `root:root`). Unit tersebut mengikat:
+  - `WorkingDirectory=/home/aseps/MCP/services/task-scheduler`
+  - `Environment="PYTHONPATH=/home/aseps/MCP/services/task-scheduler"`
+  - `ExecStart=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/services/task-scheduler/daemon.py`
+  - `ExecStop=/home/aseps/MCP/.venv/bin/python3 /home/aseps/MCP/services/task-scheduler/daemon.py --stop`
+  Selain itu, `enable_legal_agent_scheduler.sh`, `legal_agent_implementation.sh`, dan sebagian template di `templates.py` masih menyebut path pensiun `mcp-unified/...`.
+- **Dampak jika diabaikan:** Memindahkan direktori `services/task-scheduler/` langsung tanpa pembaruan `/etc/systemd/system/mcp-scheduler.service` akan membuat `ExecStop` dan restart unit `mcp-scheduler.service` gagal (`exit status` file tidak ditemukan). Karena modifikasi `/etc/systemd/system/` dan `systemctl restart` membutuhkan `sudo` (dilarang bagi agen oleh Invariant #4), cutover tidak dapat dilakukan sepihak oleh agen.
+- **Rekomendasi:** Eksekusi pemindahan `apps/scheduler/` dalam dua langkah terkoordinasi:
+  1. Agen memindahkan kode ke `apps/scheduler/`, memperbarui `infrastructure/systemd/mcp-scheduler.service` serta skrip/dokumen terkait, memastikan tes lulus, dan mempertahankan symlink transisi sementara `services/task-scheduler -> ../apps/scheduler` (bila disetujui) atau menyiapkan instruksi rollback.
+  2. Pemilik menyalin unit baru ke `/etc/systemd/system/mcp-scheduler.service` dan menjalankan `sudo systemctl daemon-reload && sudo systemctl restart mcp-scheduler`, baru setelah daemon aktif dari `apps/scheduler/` symlink transisi dapat dihapus.
+- **Status:** `open`
+- **Keputusan:** Menunggu persetujuan pemilik atas rencana cutover dua langkah `apps/scheduler/`.
