@@ -1,0 +1,39 @@
+{
+  "_comment": "Manifest pemindahan/pengarsipan Fase 1 PRD v3.1 (TASK-358). Dieksekusi HANYA oleh scripts/ops/archive_paths.py (dry-run default, fail-closed). vendor/impeccable dan skills/registry sengaja diproteksi (FINDING-2, FINDING-4).",
+  "protected": [
+    "vendor/impeccable",
+    "skills/registry",
+    "servers",
+    "shared",
+    "config",
+    "core",
+    "deployments",
+    "services",
+    "scripts",
+    "docs",
+    "tasks",
+    "tests",
+    "storage",
+    "infrastructure",
+    "public"
+  ],
+  "max_total_mb": 5,
+  "moves": [
+    {
+      "source": "scratch",
+      "dest": "workspace/scratch",
+      "reason": "Relokasi skrip/log eksperimen lama dari root ke ruang kerja gitignored (PRD v3.1 Fase 1). 0 konsumen produksi (DEPENDENCIES.md).",
+      "mode": "relocate_ignored"
+    },
+    {
+      "source": "src",
+      "dest": "archive/src",
+      "reason": "Cangkang kosong (src/__init__.py 0 byte). Impor 'from src.*' pada skrip ETL lawas dipetakan ke workspace/korespondensi-server via sys.path.insert(0, ...), bukan ke src/ root (DEPENDENCIES.md).",
+      "mode": "archive_tracked",
+      "allowed_refs": [
+        "workspace/satria-bot/docs/06-rencana-pelaksanaan-rekomendasi-audit.md"
+      ],
+      "allowed_refs_reason": "Dokumen tersebut membahas workspace/satria-bot/src/__init__.py (paket milik satria-bot), bukan src/ root."
+    }
+  ]
+}
