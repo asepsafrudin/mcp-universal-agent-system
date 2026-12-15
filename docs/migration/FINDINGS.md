@@ -134,3 +134,21 @@
 - **Rekomendasi:** Pemilik menjalankan `sudo systemctl restart mcp-core-server mcp-office-server` di terminal lokal agar telemetri HTTP/SSE `office` dan `core` ikut terekam selama masa observasi 2 minggu.
 - **Status:** `accepted`
 - **Keputusan:** Ditutup 2026-12-15: `mcp-core-server` (`:8002`) telah di-restart oleh pemilik pada `15:46 WIB` dan terverifikasi menulis log HTTP ke `logs/mcp-tool-calls.jsonl`; `mcp-office-server` (`:8017`, unit `--user`) telah di-restart tanpa `sudo` pada `15:48 WIB` (`26` tools `ok`). Seluruh 11/11 server kini aktif mencatat telemetri.
+
+---
+
+### FINDING-10: Evaluasi Spike FastMCP (`mcp-document-server`) — Usulan Keputusan `No-Go`
+
+- **Fase:** Fase 2
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Keputusan Arsitektur (Go / No-Go FastMCP)
+- **Deskripsi:** Spike `servers/document/fastmcp_spike.py` (2 tool) telah diimplementasikan dan lulus seluruh uji paritas (`servers/tests/test_fastmcp_document_spike.py`, `6/6 passed`) baik di `.venv.staging` (`mcp==1.30.0`, `fastmcp==3.4.15`) maupun `.venv` (`mcp==1.29.0`, `fastmcp==3.4.7`), serta uji *live* Streamable HTTP `127.0.0.1:8027/mcp`. Namun bukti empiris menunjukkan 4 biaya struktural:
+  1. **Drift skema bawaan:** `@mcp.tool()` FastMCP menyuntikkan `additionalProperties: false` dan `anyOf/null` yang mematahkan `servers/tests/baselines/*.json`, kecuali atribut internal `mcp.local_provider._components[...].parameters` ditimpa manual.
+  2. **Penambahan boilerplate, bukan pengurangan:** Guard `install_http_hardening`, `enforce_capability`, `scrub_sensitive_data`, proteksi Bearer pada `/mcp`, serta endpoint REST `/health`, `/tools`, `/tools/call` tidak tersedia native di FastMCP sehingga ukuran modul server naik dari `201` baris (`main.py`) menjadi `400` baris (`fastmcp_spike.py`).
+  3. **Tidak ada konsumen Streamable HTTP `/mcp`:** Seluruh konsumen aktif memakai `stdio` (`.mcp.json`) atau legacy SSE `/sse` (`LibreChat`, `satria-mcp`).
+  4. **Beban dependensi:** `fastmcp` menarik 21+ paket transitif tambahan dan memaksa `starlette>=1.0.1` (`StarletteDeprecationWarning: httpx2`). Laporan lengkap: `storage/reports/migration_phase2/fastmcp_spike_evaluation_20261215.md`.
+- **Dampak jika diabaikan:** Memigrasikan 10 server tersisa (128 tool) ke FastMCP diperkirakan memakan 15–25 hari-orang, menggandakan boilerplate wrapper HTTP/keamanan, dan mengikat suite kanonik pada atribut privat `_components` tanpa manfaat fungsional baru.
+- **Rekomendasi:** Tetapkan keputusan **`No-Go`** untuk migrasi FastMCP lintas-server (tetap gunakan registry kanonik `servers.base` + `servers.stdio_runner`), sesuai ketentuan PRD v3.1 §5 Fase 2 (*"No-go: tetap pada registry custom; spike dicatat sebagai keputusan, bukan kegagalan"*).
+- **Status:** `open`
+- **Keputusan:** Menunggu keputusan eksplisit pemilik (**Go** atau **No-Go**).
