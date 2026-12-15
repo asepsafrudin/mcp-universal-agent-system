@@ -1,7 +1,7 @@
 # 17. Lineage Arsitektur: `services/modular-mcp` ↔ Repo Publik `multiple-mcp-server-by-kimi`
 
 > **Status:** ✅ Diunifikasi & Diarsipkan (TASK-310, 2026-11-16)  
-> **Catatan Pembaruan:** Dualitas `services/modular-mcp/` telah resmi dihentikan. Seluruh server modular kini dipusatkan ke `servers/` dengan dukungan transport ganda (FastAPI/SSE & Stdio via `servers/stdio_runner.py`). Direktori `services/modular-mcp/` telah dipindahkan ke `storage/archive/legacy_modular_mcp/`.
+> **Catatan Pembaruan:** Dualitas `services/modular-mcp/` telah resmi dihentikan. Seluruh server modular kini dipusatkan ke `servers/` dengan dukungan transport ganda (FastAPI/SSE & Stdio via `servers/stdio_runner.py`). Direktori `services/modular-mcp/` telah dipindahkan ke `storage/archive/legacy_modular_mcp/`. Penyebutan `core/mcp-unified` dan `LangGraph` pada tabel perbandingan di bawah merupakan potret historis September 2026 (sebelum pensiun monolit TASK-314 dan migrasi `services/ai-orchestrator` ke MAF v1.19.0).
 
 **Status Awal:** ✅ Terverifikasi (dengan PoC)
 **Versi:** 1.0

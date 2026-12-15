@@ -84,3 +84,4 @@ Alasan ditulis ringkas di tiap aturan supaya Anda dapat menalar kasus tepi (*edg
 | `notulensi-moderator` | Notulen Sidang/Rapat format moderator (A4 Arial 11, tabel borderless, penomoran otomatis, blok MODERATOR) |
 
 *Daftar tumpukan server dan domain tools aktif dimuat otomatis dari:* [`docs/generated/mcp-stack.md`](docs/generated/mcp-stack.md).
+*Prosedur migrasi & konsolidasi bertahap mengacu pada:* [`docs/migration/README.md`](docs/migration/README.md).

@@ -1,0 +1,91 @@
+# Register Temuan Migrasi (`FINDINGS`) — PRD v3.1 (`TASK-358`)
+
+> Semua temuan di luar cakupan langsung atau ketidaksesuaian asumsi PRD dicatat di sini dalam 24 jam.
+> Temuan berstatus `open` **tidak dieksekusi** tanpa persetujuan manusia dan wajib direview sebelum penutupan fase.
+
+---
+
+### FINDING-1: `servers/tests/test_gdrive_direct_update.py` menjalankan mutasi Google Drive API live pada `make test`
+
+- **Fase:** Fase 0
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Pengujian / Determinisme Gate
+- **Deskripsi:** Berkas `servers/tests/test_gdrive_direct_update.py` (ditambahkan pada commit `042107df`, 11 Des 2026) memanggil `generate_tree.py`, `update_readme_tree.py`, dan `run_gdrive_index.py --year 2026` secara langsung ke jaringan Google Drive tanpa marker `@pytest.mark.live`. Saat `make gate` dijalankan, tes ini mengalami *timeout* 120 detik (`returncode == -15` / `SIGTERM`) dan memblokir seluruh sisa target `make gate`.
+- **Dampak jika diabaikan:** `make gate` gagal secara non-deterministik bergantung jaringan/kredensial GDrive serta berisiko memutasi `README.md` dan `tree_output.txt` setiap kali suite unit test dijalankan.
+- **Rekomendasi:** Karantina secara eksplisit menggunakan `pytest.mark.live` dan gate variabel lingkungan `MCP_RUN_GDRIVE_LIVE_UPDATE=1` (selaras dengan mandat Fase 0 PRD v3.1: *"Yang merah diperbaiki atau dikarantina secara eksplisit sebelum migrasi"*), sementara pengujian unit offline tetap dijaga oleh `test_gdrive_tree_harness.py` dan `test_gdrive_index_tool.py`.
+- **Status:** `accepted`
+- **Keputusan:** Dikarantina eksplisit pada Fase 0 (2026-12-15) berdasarkan mandat langsung PRD v3.1 §5 Fase 0; eksekusi manual tetap dapat dipicu via `MCP_RUN_GDRIVE_LIVE_UPDATE=1`.
+
+---
+
+### FINDING-2: `vendor/impeccable/` (`20 MB`) masih memiliki konsumen aktif dan berisi biner ELF
+
+- **Fase:** Fase 0
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Dependensi Aktif / Ukuran Repositori
+- **Deskripsi:** PRD v3.1 §5 Fase 1 mencantumkan `vendor/impeccable/` sebagai kandidat pemindahan ke `archive/` (tracked). Audit `git grep` menunjukkan biner `vendor/impeccable/bin/impeccable` (v4.0.0, `20 MB`) masih dipanggil secara aktif oleh `.agents/skills/laporan-rapat-harness/SKILL.md:164`, `.commandcode/skills/frontend-design/SKILL.md:65`, beserta mirror `.github/skills/`.
+- **Dampak jika diabaikan:** Memindahkan `vendor/impeccable/` ke `archive/` akan mematahkan alur audit visual pada skill `laporan-rapat-harness` dan `frontend-design`, sekaligus memasukkan biner `20 MB` ke riwayat `archive/` (bertentangan dengan mitigasi risiko pembengkakan repo pada PRD §8).
+- **Rekomendasi:** Kecualikan `vendor/impeccable/` dari pemindahan `archive/` pada Fase 1 dan pertahankan di lokasi asal selama skill konsumen masih aktif.
+- **Status:** `accepted`
+- **Keputusan:** Disetujui pemilik 2026-12-15: `vendor/impeccable/` dikecualikan dari `archive/` Fase 1.
+
+---
+
+### FINDING-3: Direktori `archive/` saat ini masih diabaikan di `.gitignore`
+
+- **Fase:** Fase 0
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Konfigurasi Git
+- **Deskripsi:** Keputusan #2 PRD v3.1 menetapkan `archive/` di-track di git, tetapi `.gitignore` baris 64 saat ini memuat aturan `archive/`.
+- **Dampak jika diabaikan:** Berkas yang dipindahkan ke `archive/` pada Fase 1 tidak akan terlacak oleh git kecuali dipaksa (`git add -f`), menyebabkan ketidakkonsistenan status repositori.
+- **Rekomendasi:** Hapus entri `archive/` dari `.gitignore` sebagai bagian dari PR Fase 1 setelah daftar kandidat arsip non-biner disetujui.
+- **Status:** `accepted`
+- **Keputusan:** Disetujui pemilik 2026-12-15; entri `archive/` dicabut dari `.gitignore` pada Fase 1.
+
+---
+
+### FINDING-4: Topologi aktual komponen Satria (`3001`, `8105`, `8107`) dan pemakaian `skills/registry/` oleh `servers/skills`
+
+- **Fase:** Fase 0
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Batas Layanan / Topologi Direktori
+- **Deskripsi:**
+  1. `skills/registry/` (`16 KB`) direferensikan langsung oleh stack MCP kanonik `servers/skills/tools/database.py:30` dan `servers/skills/tools/skill_load_registry.py:25`, bukan hanya oleh Satria Bot.
+  2. Port `:3001` (`whatsapp-bot-ai`, Node.js Baileys, beserta folder kredensial `auth_info*`) berada di sub-repositori mandiri `services/whatsapp-bot-ai/` (gitignored di hub via `.gitignore:166`; tidak ada direktori `storage/whatsapp/`), dan port `:8107` (`satria-mcp`) berada di `services/satria-mcp/`.
+  3. `workspace/satria-bot/` (`2,1 MB`, sudah di-track git melalui `!workspace/satria-bot/` di `.gitignore:24`) adalah layanan Python FastAPI `satria-cognitive-webhook` (`:8105`), murni berkomunikasi via HTTP ke `ai-orchestrator` (`:8001`), namun mengimpor `servers.memory.namespace.BOT_SATRIA` dan `core.secrets.load_runtime_secrets`.
+- **Dampak jika diabaikan:** Memindahkan `skills/registry/` pada Fase 4.3 akan merusak `mcp-skills-server`; mengasumsikan `:3001` dan `:8107` berada di `workspace/satria-bot/` akan mengacaukan cakupan PR Fase 4.3.
+- **Rekomendasi:** Pertahankan `skills/registry/` di root repo; batasi Fase 4.3 pada relokasi `workspace/satria-bot/` (`:8105`) → `apps/satria-bot/` dengan menjaga `PYTHONPATH` root repo, sementara `services/whatsapp-bot-ai/` (`:3001`) dan `services/satria-mcp/` (`:8107`) tetap di `services/` kecuali diputuskan lain secara eksplisit.
+- **Status:** `accepted`
+- **Keputusan:** Disetujui pemilik 2026-12-15: `skills/registry/` tetap di root; Fase 4.3 dibatasi pada `workspace/satria-bot/` (`:8105`).
+
+---
+
+### FINDING-5: Modifikasi paralel Srikandi & ULA (`ula.expected_tools`: `9` → `15`) di pohon kerja utama
+
+- **Fase:** Fase 0
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Isolasi Pohon Kerja / Baseline Kontrak
+- **Deskripsi:** Saat Fase 0 dimulai, pohon kerja `/home/aseps/MCP` (`HEAD: 57b1a529`) memiliki perubahan belum di-commit dari sesi Srikandi/ULA yang menambah 6 tool baru pada `servers/ula` (`expected_tools` di `config/modular-servers.json` dan `docs/generated/mcp-stack.md` menjadi `15`, dibanding `9` pada `HEAD` dan teks PRD v3.1 §1).
+- **Dampak jika diabaikan:** Jika perubahan Srikandi/ULA dibatalkan atau diubah sebelum di-commit, berkas baseline `servers/tests/baselines/ula.json` (`15` tool) akan mendeteksi drift kontrak.
+- **Rekomendasi:** Biarkan perubahan Srikandi/ULA di-commit terlebih dahulu dalam PR terpisahnya sendiri tanpa ditimpa (Invariant #8); apabila cakupan tool `ula` berubah saat finalisasi PR tersebut, regenerasi `baselines/ula.json` secara eksplisit dalam PR ULA.
+- **Status:** `accepted`
+- **Keputusan:** Disetujui 2026-12-15. `servers/tests/baselines/ula.json` (15 tool) ikut di-commit Fase 0 dan baru koheren setelah perubahan ULA di-commit pemilik; sampai saat itu `make contract-check` pada commit Fase 0 saja gagal untuk `ula`.
+
+---
+
+### FINDING-6: Drift penyebutan `LangGraph` pada sub-repositori mandiri `services/whatsapp-bot-ai/README.md`
+
+- **Fase:** Fase 0
+- **Tanggal:** 2026-12-15
+- **Ditemukan oleh:** Antigravity Agent (`TASK-358`)
+- **Kategori:** Dokumentasi Lintas-Repositori
+- **Deskripsi:** `services/whatsapp-bot-ai/README.md:6` masih menyebut *"ai-orchestrator (FastAPI + LangGraph)"*, sedangkan `services/ai-orchestrator/` telah bermigrasi ke MAF v1.19.0. Karena `services/whatsapp-bot-ai/` adalah sub-repositori git mandiri (`main...origin/main [ahead 22]`, di-gitignore oleh hub pada `.gitignore:166`), perubahan tidak dilakukan langsung dari commit hub sesuai tata kelola lintas-repo (`28-tata-kelola-perubahan-arsitektur-mcp.md` §4.3).
+- **Dampak jika diabaikan:** Pembaca README sub-repo `whatsapp-bot-ai` memperoleh informasi framework orkestrasi yang usang, meskipun kontrak HTTP `/api/v1/chat` tidak terdampak.
+- **Rekomendasi:** Perbarui `README.md` melalui commit terpisah di dalam repositori `services/whatsapp-bot-ai` atas persetujuan pemilik.
+- **Status:** `accepted`
+- **Keputusan:** Disetujui 2026-12-15; perubahan README dilakukan lewat commit terpisah di dalam repo `services/whatsapp-bot-ai` (belum dieksekusi, di luar commit hub).

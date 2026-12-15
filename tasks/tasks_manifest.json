@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-10T08:38:34+07:00",
+  "last_updated": "2026-12-15T14:39:59+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -247,6 +247,12 @@
       "title": "TASK-356: Lokal AI Router (Ollama) — Naikkan Porsi Lokal Tanpa Membebani PC",
       "file": "tasks/01_active/TASK-356-lokal-ai-router-ollama.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-358",
+      "title": "TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)",
+      "file": "tasks/01_active/TASK-358-konsolidasi-bertahap-mcp-universal-agent-system.md",
+      "progress": "Fase 0 (358-0A..0F) selesai; log tool aktif 2026-12-15; menunggu review FINDINGS & go-ahead Fase 1"
     }
   ],
   "backlog_tasks": [

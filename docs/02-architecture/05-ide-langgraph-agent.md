@@ -1,8 +1,10 @@
 # 05 — IDE LangGraph Agent (Hybrid Router)
 
 **Task:** TASK-120  
-**Status:** ACTIVE / Implemented  
-**Last Updated:** 2026-08-21
+**Status:** HISTORIS / SUPERSEDED (Monolit `core/mcp-unified` `:8000` dipensiunkan pada TASK-314, 2026-11-25; orkestrasi aktif di `services/ai-orchestrator` menggunakan Microsoft Agent Framework / MAF v1.19.0)  
+**Last Updated:** 2026-12-15
+
+> **Catatan Arsitektur (Rekonsiliasi PRD v3.1 / TASK-358):** Dokumen ini dipertahankan sebagai rekam sejarah desain `IDERouter` pada masa monolit `core/mcp-unified`. Klien IDE saat ini terhubung langsung ke 11 server modular di `servers/` melalui transport stdio (`servers.stdio_runner`), dan runtime orkestrasi produksi berada di `services/ai-orchestrator` berbasis MAF v1.19.0.
 
 ---
 
