@@ -107,7 +107,8 @@ def test_generate_tree_dry_run_does_not_write_output(tmp_path, monkeypatch, caps
 
     assert generate_tree.main(["--dry-run"]) == 0
 
-    assert capsys.readouterr().out.strip() == "Dokumentasi Produk Hukum dan Kebijakan"
+    captured = capsys.readouterr()
+    assert (captured.out or captured.err).strip() == "Dokumentasi Produk Hukum dan Kebijakan"
     assert not output.exists()
 
 
@@ -163,7 +164,8 @@ def test_tree_readme_check_and_dry_run_never_write(tmp_path, capsys):
     assert update_readme_tree.update_readme(readme, tree, check_only=True) is False
     assert update_readme_tree.update_readme(readme, tree, dry_run=True) is False
     assert readme.read_text(encoding="utf-8") == original
-    assert "Target blok struktur README valid." in capsys.readouterr().out
+    captured = capsys.readouterr()
+    assert "Target blok struktur README valid." in (captured.out + captured.err)
 
 
 def test_tree_readme_verification_detects_drift():

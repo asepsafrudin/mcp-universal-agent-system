@@ -257,8 +257,9 @@
       "protocol": "tcp",
       "service": "mcp-document-fastmcp-staging",
       "owner": "aseps",
-      "path": "/home/aseps/MCP/servers/document/fastmcp_spike.py",
-      "description": "Port staging spike FastMCP untuk mcp-document-server (PRD v3.1 Fase 2 / TASK-358, bind 127.0.0.1)"
+      "path": "/home/aseps/MCP/archive/fastmcp_spike/fastmcp_spike.py",
+      "description": "DEPRECATED 2026-12-15 (No-Go FINDING-10): port staging spike FastMCP mcp-document-server (PRD v3.1 Fase 2 / TASK-358)",
+      "deprecated": true
     },
     {
       "port": 8082,

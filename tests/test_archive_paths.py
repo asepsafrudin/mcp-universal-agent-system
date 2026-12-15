@@ -101,6 +101,33 @@ def test_relocate_ignored_melepas_indeks(tmp_path):
     assert "src/__init__.py" not in _git(repo, "ls-files")
 
 
+def test_berkas_tunggal_allow_from_protected(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / "keep" / "spike.py").write_text("X = 1\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "add spike")
+    # Tanpa allow_from_protected ditolak
+    m_block = _manifest(moves=[{"source": "keep/spike.py", "dest": "archive/spike.py", "mode": "archive_tracked"}])
+    plan_b, err_b, _ = ap.validate(m_block, repo)
+    assert plan_b == [] and "terproteksi" in err_b[0]
+    # Dengan allow_from_protected + reason sah diterima dan dipindah
+    m_ok = _manifest(
+        moves=[
+            {
+                "source": "keep/spike.py",
+                "dest": "archive/spike.py",
+                "mode": "archive_tracked",
+                "allow_from_protected": True,
+                "reason": "Keputusan No-Go disetujui pemilik",
+            }
+        ]
+    )
+    plan_ok, err_ok, _ = ap.validate(m_ok, repo)
+    assert err_ok == [] and len(plan_ok) == 1
+    ap.apply_move(plan_ok[0], repo)
+    assert (repo / "archive" / "spike.py").is_file() and not (repo / "keep" / "spike.py").exists()
+
+
 def test_manifest_repo_valid_json_dan_protected_berisi_pengecualian():
     data = json.loads((ROOT / "config" / "archive-manifest.json").read_text(encoding="utf-8"))
     assert "vendor/impeccable" in data["protected"] and "skills/registry" in data["protected"]

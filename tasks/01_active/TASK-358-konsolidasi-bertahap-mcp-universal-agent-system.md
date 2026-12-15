@@ -1,7 +1,7 @@
 # TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)
 
 **Dibuat:** 2026-12-15
-**Status:** ACTIVE (Fase 0, 1, & Spike Fase 2 Selesai — Menunggu Keputusan Manusia Go/No-Go pada `FINDING-10`)
+**Status:** ACTIVE (Fase 0, 1, & 2 [No-Go] Selesai — Sedang Mengeksekusi Fase 4.1 `apps/gdrive-index/`)
 **Priority:** HIGH
 **Assignee:** Antigravity Agent / aseps
 **Klasifikasi Perubahan:** Perubahan Arsitektur & Lifecycle Bertahap ([`docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md`](../../docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md) §5)
@@ -140,7 +140,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 
 - [x] **AC-0 (Fase 0):** `make gate` & `make migrate-gate` hijau; baseline JSON skema tool ke-11 server tersimpan di `servers/tests/baselines/` + *golden call* read-only lulus; log pemanggilan tool aktif (`logs/mcp-tool-calls.jsonl`); backup `mcp_knowledge` + `verify_pg_restore.py` terbukti lulus (`120` tabel dipulihkan); `docs/migration/{README,DEPENDENCIES,ROOT,FINDINGS}.md` selesai disusun (menunggu review keputusan pemilik atas `FINDING-2`..`FINDING-6`).
 - [x] **AC-1 (Fase 1):** Path non-referensi berpindah via manifest *fail-closed* tanpa biner besar/PII/secret; `scratch/` pindah ke `workspace/scratch/`; `make gate` & `mcp_health_check.sh` hijau; rujukan mati lama ditertibkan (`FINDING-7`..`FINDING-9` ditutup).
-- [x] **AC-2 (Fase 2 — Teknis Spike):** Spike FastMCP `mcp-document-server` (`servers/document/fastmcp_spike.py`) di `.venv.staging` (`:8027`) teruji `6/6 passed` terhadap kontrak `baselines/document.json`, `capability_guard`, `scrub_sensitive_data`, dan HTTP hardening; evaluasi & rekomendasi `No-Go` tercatat di `FINDING-10` (menunggu ketok palu manusia).
+- [x] **AC-2 (Fase 2):** Spike FastMCP `mcp-document-server` teruji `6/6 passed` terhadap kontrak `baselines/document.json`, `capability_guard`, `scrub_sensitive_data`, dan HTTP hardening; keputusan **`No-Go`** disetujui pemilik di `FINDING-10` dan kode spike diarsipkan ke `archive/fastmcp_spike/`.
 - [ ] **AC-3 (Fase 3):** Keputusan konsolidasi didasarkan pada log ≥2 minggu; perubahan manifest & unit systemd lulus `test_modular_manifest.py`, `make contract-check`, `make docs-drift-check`, dan `mcp_health_check.sh`.
 - [ ] **AC-4 (Fase 4):** `apps/` terbentuk tanpa perubahan port (`3001`, `8001`, `8105`, `8107`, `8002`–`8019`), bebas kebocoran PII/secret, run nyata GDrive index identik baseline, uji fungsional sintetis Satria/Hasanah/Telegram lulus, dan tidak ada entri `Status: open` tersisa di `FINDINGS.md`.
 

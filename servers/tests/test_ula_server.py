@@ -46,6 +46,22 @@ def _grant_full_ula_capabilities(monkeypatch, request):
         return
     monkeypatch.setattr(ula_main, "_enforce_tool_access", lambda _tool, _email: None)
 
+
+@pytest.fixture(autouse=True)
+def _isolate_ula_storage(monkeypatch, tmp_path):
+    """Isolasi DB intake/SLA dan direktori lampiran ke tmp_path agar tes tidak mengotori DB operasional."""
+    from servers.ula.tools import db as ula_db
+    from servers.ula.tools import intake_tools as ula_intake
+    from servers.ula.tools import pdf_extractor as ula_pdf
+
+    test_db = tmp_path / "ula_test.db"
+    test_att = tmp_path / "ula_discovery" / "attachments"
+    test_att.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setenv("ULA_DISABLE_REALTIME", "1")
+    monkeypatch.setattr(ula_db, "DB_PATH", test_db)
+    monkeypatch.setattr(ula_intake, "_ULA_ATTACHMENTS_DIR", test_att)
+    monkeypatch.setattr(ula_pdf, "_ULA_ARCHIVE_ROOT", test_att)
+
 EXPECTED_ULA_TOOLS = {
     "ula_register_intake",
     "ula_search_intake",
@@ -56,6 +72,12 @@ EXPECTED_ULA_TOOLS = {
     "ula_check_klasifikasi_dan_pra_kirim",
     "ula_generate_daily_rekap",
     "ula_discovery_get_status",
+    "ula_search_archive",
+    "ula_search_srikandi_archive",
+    "srikandi_register_profile",
+    "srikandi_list_profiles",
+    "srikandi_check_session",
+    "srikandi_purge_expired_sessions",
 }
 
 
@@ -175,9 +197,28 @@ def test_ula_register_intake_validation():
         assert "INVALID_PARAMETER" in res["error_code"]
 
 
+def _seed_sample_intake(client: TestClient) -> None:
+    """Isi satu entri intake contoh pada DB uji terisolasi."""
+    res = client.post(
+        "/tools/call",
+        json={
+            "tool": "ula_register_intake",
+            "payload": {
+                "kanal_asal": "FISIK_LOKET",
+                "pengirim": "Pemda Uji Isolasi",
+                "perihal": "Permohonan Uji Disposisi SLA",
+                "unit_tujuan": "DIT_SUPD_II",
+            },
+        },
+    )
+    assert res.status_code == 200
+    assert res.json()["success"] is True
+
+
 def test_ula_track_disposisi_sla_real_db():
     """Pemantauan SLA harus membaca dari database intake SQLite WAL."""
     with TestClient(app) as client:
+        _seed_sample_intake(client)
         payload = {
             "tool": "ula_track_disposisi_sla",
             "payload": {
@@ -256,6 +297,7 @@ def test_ula_check_klasifikasi_dan_pra_kirim():
 def test_ula_generate_daily_rekap_real_db():
     """Penyusunan rekap harian menghitung data riil dari database intake."""
     with TestClient(app) as client:
+        _seed_sample_intake(client)
         payload = {
             "tool": "ula_generate_daily_rekap",
             "payload": {
@@ -912,6 +954,114 @@ def test_verbatim_geometric_sorting_and_lembar_disposisi():
     assert disp_meta["nomor_surat"] == "B.754/DJPDSPKP.2/PDS.120/IX/2026"
     assert disp_meta["tanggal_surat"] == "14 Sep 2026"
     assert disp_meta["perihal"] == "Permohonan masukan atas rancangan perpres SLIN"
+
+
+def test_ula_search_archive_mocked(monkeypatch):
+    """Pencarian arsip ULA di Supabase mengembalikan gdrive_url dan metadata terstruktur."""
+    from servers.ula.tools import archive_tools
+
+    async def _fake_search(**kwargs):
+        return {
+            "success": True,
+            "source": "supabase_cloud",
+            "table": "ula_archive_correspondence",
+            "total": 1,
+            "limit": kwargs.get("limit", 10),
+            "offset": kwargs.get("offset", 0),
+            "items": [
+                {
+                    "doc_id": "2024:0339-L - Agenda ULABangda.pdf",
+                    "tahun": 2024,
+                    "no_surat": "S-484/DPUPR-3.2/II/2024",
+                    "hal": "Evaluasi rancangan Perda RTRW",
+                    "gdrive_url": "https://drive.google.com/file/d/1tTmUZ_f_TdDKBiXiOKfQia7g9Kqc0S3T/view",
+                }
+            ],
+        }
+
+    with TestClient(app) as client:
+        monkeypatch.setattr(archive_tools, "search_cloud_archive", _fake_search)
+        resp = client.post(
+            "/tools/call",
+            json={"tool": "ula_search_archive", "payload": {"query": "RTRW", "limit": 5}},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["success"] is True
+        assert body["data"]["total"] == 1
+        assert "drive.google.com" in body["data"]["items"][0]["gdrive_url"]
+
+
+def test_supabase_realtime_payload_sync():
+    """Event postgres_changes dari Supabase Realtime harus sinkron ke SQLite lokal."""
+    from servers.ula.tools.db import get_single_intake
+    from servers.ula.tools.supabase_realtime import handle_postgres_change_payload
+
+    ins = handle_postgres_change_payload(
+        {
+            "data": {
+                "table": "ula_intake_records",
+                "type": "INSERT",
+                "record": {
+                    "intake_id": "ULA-RT-TEST-001",
+                    "nomor_resi_sementara": "9999/L/2026",
+                    "kanal_asal": "WHATSAPP",
+                    "pengirim": "Pemprov Uji Realtime",
+                    "perihal": "Sinkronisasi Realtime",
+                    "unit_tujuan": "SETDITJEN",
+                    "status_sync_srikandi": "PENDING_SRIKANDI_UPLOAD",
+                },
+            }
+        }
+    )
+    assert ins["applied"] is True
+    row = get_single_intake("ULA-RT-TEST-001")
+    assert row is not None
+    assert row["pengirim"] == "Pemprov Uji Realtime"
+
+    upd = handle_postgres_change_payload(
+        {
+            "data": {
+                "table": "ula_intake_records",
+                "type": "UPDATE",
+                "record": {
+                    "intake_id": "ULA-RT-TEST-001",
+                    "status_sync_srikandi": "SYNCED_TO_SRIKANDI",
+                    "nomor_agenda_srikandi": "AGD-2026-99",
+                },
+            }
+        }
+    )
+    assert upd["applied"] is True
+    row_upd = get_single_intake("ULA-RT-TEST-001")
+    assert row_upd is not None
+    assert row_upd["status_sync_srikandi"] == "SYNCED_TO_SRIKANDI"
+    assert row_upd["nomor_agenda_srikandi"] == "AGD-2026-99"
+
+    arc = handle_postgres_change_payload(
+        {
+            "data": {
+                "table": "ula_archive_correspondence",
+                "type": "INSERT",
+                "record": {"doc_id": "2026:0001-L.pdf"},
+            }
+        }
+    )
+    assert arc["applied"] is True
+    assert arc["id"] == "2026:0001-L.pdf"
+
+    dlt = handle_postgres_change_payload(
+        {
+            "data": {
+                "table": "ula_intake_records",
+                "type": "DELETE",
+                "old_record": {"intake_id": "ULA-RT-TEST-001"},
+            }
+        }
+    )
+    assert dlt["applied"] is True
+    assert get_single_intake("ULA-RT-TEST-001") is None
+
 
 
 

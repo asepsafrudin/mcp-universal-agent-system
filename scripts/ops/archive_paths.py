@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -52,18 +53,32 @@ def _under(path: Path, other: Path) -> bool:
 
 
 def dir_size_mb(path: Path) -> float:
+    if path.is_file():
+        return path.stat().st_size / (1024 * 1024)
     return sum(p.stat().st_size for p in path.rglob("*") if p.is_file()) / (1024 * 1024)
 
 
 def find_references(root: Path, source: Path, allowed: tuple[str, ...] = ()) -> list[str]:
-    """Rujukan aktif ke anggota `source` (git grep, termasuk submodule)."""
+    """Rujukan aktif ke `source` (berkas tunggal maupun anggota direktori, git grep)."""
     rel = source.relative_to(root).as_posix()
-    members = sorted(p.name for p in source.iterdir() if p.name != "__pycache__")
-    if not members:
-        return []
-    pattern = "|".join(f"{rel}/{m}" for m in members)
-    pattern = pattern.replace(".", r"\.")
-    out = _git(["grep", "--recurse-submodules", "-nE", pattern, "--", ".", *REF_EXCLUDES], root)
+    if source.is_file():
+        patterns = [rel.replace(".", r"\.")]
+        if source.suffix == ".py":
+            mod_dotted = rel[:-3].replace("/", r"\.")
+            patterns.append(mod_dotted)
+            patterns.append(rf"\b{re.escape(source.stem)}\b")
+        pattern = "|".join(patterns)
+        self_exclude = f":(exclude){rel}"
+        out = _git(
+            ["grep", "--recurse-submodules", "-nE", pattern, "--", ".", self_exclude, *REF_EXCLUDES],
+            root,
+        )
+    else:
+        members = sorted(p.name for p in source.iterdir() if p.name != "__pycache__")
+        if not members:
+            return []
+        pattern = "|".join(f"{rel}/{m}" for m in members).replace(".", r"\.")
+        out = _git(["grep", "--recurse-submodules", "-nE", pattern, "--", ".", *REF_EXCLUDES], root)
     # `allowed`: berkas yang terbukti hanya menyebut path serupa milik proyek lain (false positive).
     return [
         ln for ln in out.stdout.splitlines()
@@ -101,12 +116,14 @@ def validate(manifest: dict, root: Path) -> tuple[list[dict], list[str], list[st
         if entry.get("mode") not in MODES:
             errors.append(f"{label}: mode tidak dikenal {entry.get('mode')!r}")
             continue
-        if not src.is_dir():
-            errors.append(f"{label}: sumber bukan direktori / tidak ada")
+        if not (src.is_dir() or src.is_file()):
+            errors.append(f"{label}: sumber tidak ditemukan")
             continue
+        allow_protected = bool(entry.get("allow_from_protected")) and bool(str(entry.get("reason", "")).strip())
         if any(_under(src, p) or _under(p, src) for p in protected):
-            errors.append(f"{label}: sumber bertabrakan dengan path terproteksi")
-            continue
+            if not (allow_protected and src not in protected):
+                errors.append(f"{label}: sumber bertabrakan dengan path terproteksi")
+                continue
         if dest.exists():
             errors.append(f"{label}: tujuan sudah ada ({entry['dest']})")
             continue
@@ -114,8 +131,9 @@ def validate(manifest: dict, root: Path) -> tuple[list[dict], list[str], list[st
         if refs:
             errors.append(f"{label}: {len(refs)} rujukan aktif, contoh: {refs[0]}")
             continue
-        for w in find_prefix_warnings(root, src, tuple(entry.get("allowed_refs", ()))):
-            warnings.append(f"{label}: mention path di luar berkas aktif -> {w}")
+        if src.is_dir():
+            for w in find_prefix_warnings(root, src, tuple(entry.get("allowed_refs", ()))):
+                warnings.append(f"{label}: mention path di luar berkas aktif -> {w}")
         size = dir_size_mb(src)
         total_mb += size
         plan.append({**entry, "size_mb": round(size, 3)})
@@ -126,8 +144,9 @@ def validate(manifest: dict, root: Path) -> tuple[list[dict], list[str], list[st
 
 def apply_move(entry: dict, root: Path) -> None:
     src, dest = root / entry["source"], root / entry["dest"]
-    for cache in src.rglob("__pycache__"):
-        shutil.rmtree(cache, ignore_errors=True)
+    if src.is_dir():
+        for cache in src.rglob("__pycache__"):
+            shutil.rmtree(cache, ignore_errors=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
     if entry["mode"] == "archive_tracked":
         res = _git(["mv", entry["source"], entry["dest"]], root)

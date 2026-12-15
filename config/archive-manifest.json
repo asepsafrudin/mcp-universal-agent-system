@@ -1,5 +1,5 @@
 {
-  "_comment": "Manifest pemindahan/pengarsipan Fase 1 PRD v3.1 (TASK-358). Dieksekusi HANYA oleh scripts/ops/archive_paths.py (dry-run default, fail-closed). vendor/impeccable dan skills/registry sengaja diproteksi (FINDING-2, FINDING-4).",
+  "_comment": "Manifest pemindahan/pengarsipan PRD v3.1 (TASK-358). Dieksekusi HANYA oleh scripts/ops/archive_paths.py (dry-run default, fail-closed). vendor/impeccable dan skills/registry sengaja diproteksi (FINDING-2, FINDING-4).",
   "protected": [
     "vendor/impeccable",
     "skills/registry",
@@ -18,22 +18,31 @@
     "public"
   ],
   "max_total_mb": 5,
-  "moves": [
+  "completed_moves": [
     {
+      "phase": "Fase 1 (2026-12-15)",
       "source": "scratch",
       "dest": "workspace/scratch",
-      "reason": "Relokasi skrip/log eksperimen lama dari root ke ruang kerja gitignored (PRD v3.1 Fase 1). 0 konsumen produksi (DEPENDENCIES.md).",
       "mode": "relocate_ignored"
     },
     {
+      "phase": "Fase 1 (2026-12-15)",
       "source": "src",
       "dest": "archive/src",
-      "reason": "Cangkang kosong (src/__init__.py 0 byte). Impor 'from src.*' pada skrip ETL lawas dipetakan ke workspace/korespondensi-server via sys.path.insert(0, ...), bukan ke src/ root (DEPENDENCIES.md).",
-      "mode": "archive_tracked",
-      "allowed_refs": [
-        "workspace/satria-bot/docs/06-rencana-pelaksanaan-rekomendasi-audit.md"
-      ],
-      "allowed_refs_reason": "Dokumen tersebut membahas workspace/satria-bot/src/__init__.py (paket milik satria-bot), bukan src/ root."
+      "mode": "archive_tracked"
+    },
+    {
+      "phase": "Fase 2 No-Go (2026-12-15)",
+      "source": "servers/document/fastmcp_spike.py",
+      "dest": "archive/fastmcp_spike/fastmcp_spike.py",
+      "mode": "archive_tracked"
+    },
+    {
+      "phase": "Fase 2 No-Go (2026-12-15)",
+      "source": "servers/tests/test_fastmcp_document_spike.py",
+      "dest": "archive/fastmcp_spike/test_fastmcp_document_spike.py",
+      "mode": "archive_tracked"
     }
-  ]
+  ],
+  "moves": []
 }

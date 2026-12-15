@@ -150,5 +150,5 @@
   4. **Beban dependensi:** `fastmcp` menarik 21+ paket transitif tambahan dan memaksa `starlette>=1.0.1` (`StarletteDeprecationWarning: httpx2`). Laporan lengkap: `storage/reports/migration_phase2/fastmcp_spike_evaluation_20261215.md`.
 - **Dampak jika diabaikan:** Memigrasikan 10 server tersisa (128 tool) ke FastMCP diperkirakan memakan 15–25 hari-orang, menggandakan boilerplate wrapper HTTP/keamanan, dan mengikat suite kanonik pada atribut privat `_components` tanpa manfaat fungsional baru.
 - **Rekomendasi:** Tetapkan keputusan **`No-Go`** untuk migrasi FastMCP lintas-server (tetap gunakan registry kanonik `servers.base` + `servers.stdio_runner`), sesuai ketentuan PRD v3.1 §5 Fase 2 (*"No-go: tetap pada registry custom; spike dicatat sebagai keputusan, bukan kegagalan"*).
-- **Status:** `open`
-- **Keputusan:** Menunggu keputusan eksplisit pemilik (**Go** atau **No-Go**).
+- **Status:** `accepted`
+- **Keputusan:** Disetujui pemilik 2026-12-15: Keputusan resmi **`No-Go`** untuk migrasi FastMCP lintas-server (tetap pada registry kanonik `servers.base` + `servers.stdio_runner`); `fastmcp_spike.py` dan `test_fastmcp_document_spike.py` dipindahkan ke `archive/fastmcp_spike/` via `archive_paths.py`, port `8027` ditandai `deprecated`, dan `.venv.staging` dibersihkan.
