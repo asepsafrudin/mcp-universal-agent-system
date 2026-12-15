@@ -1,0 +1,331 @@
+{
+  "server_id": "bridge",
+  "server_name": "mcp-bridge-server",
+  "tool_count": 17,
+  "tools": [
+    {
+      "description": "Report credential/configuration health for all bridge providers (masked values only, optionally with live probes)",
+      "inputSchema": {
+        "properties": {
+          "probe": {
+            "default": false,
+            "description": "Also run lightweight live probes",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "bridge_status"
+    },
+    {
+      "description": "Generate text with Google Gemini (API key sent via header, never in the URL)",
+      "inputSchema": {
+        "properties": {
+          "max_tokens": {
+            "default": 1024,
+            "description": "Max output tokens",
+            "type": "integer"
+          },
+          "model": {
+            "description": "Model name (defaults to GEMINI_MODEL)",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "Prompt text",
+            "type": "string"
+          },
+          "temperature": {
+            "default": 0.7,
+            "description": "Sampling temperature",
+            "type": "number"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "type": "object"
+      },
+      "name": "gemini_generate"
+    },
+    {
+      "description": "Fetch and parse a Gmail message by ID (headers + plain-text body)",
+      "inputSchema": {
+        "properties": {
+          "message_id": {
+            "description": "Gmail message ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id"
+        ],
+        "type": "object"
+      },
+      "name": "gmail_get_message"
+    },
+    {
+      "description": "List recent Gmail messages matching an optional query (parsed headers included)",
+      "inputSchema": {
+        "properties": {
+          "max_results": {
+            "default": 10,
+            "description": "Max messages (1-100)",
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Gmail search query (e.g. 'from:x@y is:unread')",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "gmail_list_messages"
+    },
+    {
+      "description": "Send a plain-text email via Gmail",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Email body (plain text)",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Email subject",
+            "type": "string"
+          },
+          "to": {
+            "description": "Recipient email address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ],
+        "type": "object"
+      },
+      "name": "gmail_send_message"
+    },
+    {
+      "description": "Export the full RouterOS configuration via SSH (/export)",
+      "inputSchema": {
+        "properties": {
+          "router": {
+            "default": "default",
+            "description": "Router profile: default or router2",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "mikrotik_export_config"
+    },
+    {
+      "description": "Read the RouterOS system identity (router name)",
+      "inputSchema": {
+        "properties": {
+          "router": {
+            "default": "default",
+            "description": "Router profile: default or router2",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "mikrotik_get_identity"
+    },
+    {
+      "description": "List network interfaces and their running/disabled status",
+      "inputSchema": {
+        "properties": {
+          "router": {
+            "default": "default",
+            "description": "Router profile: default or router2",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "mikrotik_get_interfaces"
+    },
+    {
+      "description": "List configured IP addresses on the router",
+      "inputSchema": {
+        "properties": {
+          "router": {
+            "default": "default",
+            "description": "Router profile: default or router2",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "mikrotik_get_ip_addresses"
+    },
+    {
+      "description": "Get RouterOS version, uptime, CPU/board/memory info",
+      "inputSchema": {
+        "properties": {
+          "router": {
+            "default": "default",
+            "description": "Router profile: default or router2",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "mikrotik_get_system_resource"
+    },
+    {
+      "description": "Ping a host from the router (via /tool/ping)",
+      "inputSchema": {
+        "properties": {
+          "count": {
+            "default": 4,
+            "description": "Number of ICMP packets (1-20)",
+            "type": "integer"
+          },
+          "host": {
+            "description": "Target IP or hostname",
+            "type": "string"
+          },
+          "router": {
+            "default": "default",
+            "description": "Router profile: default or router2",
+            "type": "string"
+          }
+        },
+        "required": [
+          "host"
+        ],
+        "type": "object"
+      },
+      "name": "mikrotik_ping"
+    },
+    {
+      "description": "Call an arbitrary RouterOS REST endpoint (e.g. 'ip/address', 'system/reboot')",
+      "inputSchema": {
+        "properties": {
+          "json_body": {
+            "description": "Optional JSON payload for PUT/POST/PATCH",
+            "type": "object"
+          },
+          "method": {
+            "default": "GET",
+            "description": "HTTP method (GET, PUT, POST, PATCH, DELETE)",
+            "type": "string"
+          },
+          "params": {
+            "description": "Optional query-string parameters",
+            "type": "object"
+          },
+          "path": {
+            "description": "Resource path without leading slash",
+            "type": "string"
+          },
+          "router": {
+            "default": "default",
+            "description": "Router profile: default or router2",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "mikrotik_run_rest"
+    },
+    {
+      "description": "Run a free-form RouterOS CLI command over SSH (e.g. '/export', '/log print')",
+      "inputSchema": {
+        "properties": {
+          "command": {
+            "description": "RouterOS CLI command",
+            "type": "string"
+          },
+          "router": {
+            "default": "default",
+            "description": "Router profile: default or router2",
+            "type": "string"
+          },
+          "timeout": {
+            "default": 20,
+            "description": "Max seconds to wait",
+            "type": "number"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "mikrotik_ssh_command"
+    },
+    {
+      "description": "Return the Telegram bot identity (id, username) to verify credentials",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "telegram_get_me"
+    },
+    {
+      "description": "Get recent updates (incoming messages) for the configured Telegram bot",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 10,
+            "description": "Max updates (1-100)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "telegram_get_updates"
+    },
+    {
+      "description": "Send a text message to a Telegram chat",
+      "inputSchema": {
+        "properties": {
+          "chat_id": {
+            "description": "Target chat ID (defaults to TELEGRAM_CHAT_ID)",
+            "type": "string"
+          },
+          "text": {
+            "description": "Message text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "telegram_send_message"
+    },
+    {
+      "description": "Run OCR on an image file using Google Cloud Vision (API key sent via header)",
+      "inputSchema": {
+        "properties": {
+          "feature": {
+            "default": "TEXT_DETECTION",
+            "description": "Vision feature (TEXT_DETECTION | DOCUMENT_TEXT_DETECTION)",
+            "type": "string"
+          },
+          "image_path": {
+            "description": "Absolute path to the image file",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image_path"
+        ],
+        "type": "object"
+      },
+      "name": "vision_ocr"
+    }
+  ]
+}

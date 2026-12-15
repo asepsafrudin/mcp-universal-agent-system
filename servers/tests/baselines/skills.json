@@ -1,0 +1,209 @@
+{
+  "server_id": "skills",
+  "server_name": "mcp-skills-server",
+  "tool_count": 7,
+  "tools": [
+    {
+      "description": "Delete a skill by name and namespace",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Skill name",
+            "type": "string"
+          },
+          "namespace": {
+            "default": "global",
+            "description": "Namespace (default: global)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "skill_delete"
+    },
+    {
+      "description": "List registered skills (metadata only)",
+      "inputSchema": {
+        "properties": {
+          "category": {
+            "description": "Optional category filter",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Max results (capped at 200)",
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "Optional namespace filter",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "skill_list"
+    },
+    {
+      "description": "Load a single skill's full prompt template",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Skill name",
+            "type": "string"
+          },
+          "namespace": {
+            "default": "global",
+            "description": "Namespace (default: global)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "skill_load"
+    },
+    {
+      "description": "Preview or load YAML/JSON skill definitions and Agent Skill SKILL.md files",
+      "inputSchema": {
+        "properties": {
+          "dry_run": {
+            "default": true,
+            "description": "Preview changes without writing (default: true); set false to apply upserts",
+            "type": "boolean"
+          },
+          "registry_dir": {
+            "description": "Directory containing skill definitions (default: <repo>/skills/registry)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "skill_load_registry"
+    },
+    {
+      "description": "Recall skills matching the query using weighted keyword relevance",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 5,
+            "description": "Max results (capped at 20)",
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "Optional namespace filter",
+            "type": "string"
+          },
+          "query": {
+            "description": "Search query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "skill_recall"
+    },
+    {
+      "description": "Register a reusable skill / procedural memory pattern",
+      "inputSchema": {
+        "properties": {
+          "category": {
+            "default": "general",
+            "description": "Category (default: general)",
+            "type": "string"
+          },
+          "description": {
+            "description": "Skill description",
+            "type": "string"
+          },
+          "embedding": {
+            "description": "Embedding vector (list of floats)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "examples": {
+            "description": "Usage examples",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "Skill name",
+            "type": "string"
+          },
+          "namespace": {
+            "default": "global",
+            "description": "Namespace (default: global)",
+            "type": "string"
+          },
+          "prompt_template": {
+            "description": "Prompt template for the skill",
+            "type": "string"
+          },
+          "tools_required": {
+            "description": "Tools required by this skill",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "triggers": {
+            "description": "Trigger phrases",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "version": {
+            "default": 1,
+            "description": "Skill version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "prompt_template"
+        ],
+        "type": "object"
+      },
+      "name": "skill_register"
+    },
+    {
+      "description": "Update specific fields of an existing skill",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Skill name",
+            "type": "string"
+          },
+          "namespace": {
+            "default": "global",
+            "description": "Namespace (default: global)",
+            "type": "string"
+          },
+          "updates": {
+            "description": "Fields to update (category, description, prompt_template, version, triggers, tools_required, examples)",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "updates"
+        ],
+        "type": "object"
+      },
+      "name": "skill_update"
+    }
+  ]
+}

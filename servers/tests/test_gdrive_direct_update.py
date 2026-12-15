@@ -5,11 +5,27 @@ berjalan dalam lingkungan Python penuh tanpa keterbatasan shell whitelist.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
 
 from servers.security_primitives import run_exec_guarded
+
+# Karantina eksplisit Fase 0 (FINDING-1, TASK-358): berkas ini mengeksekusi jaringan
+# Google Drive API live dan memutasi README.md/tree_output.txt secara langsung.
+# Unit test offline untuk tool terkait sudah tercakup di test_gdrive_tree_harness.py
+# dan test_gdrive_index_tool.py. Set MCP_RUN_GDRIVE_LIVE_UPDATE=1 untuk eksekusi manual.
+pytestmark = [
+    pytest.mark.live,
+    pytest.mark.skipif(
+        os.environ.get("MCP_RUN_GDRIVE_LIVE_UPDATE") != "1",
+        reason=(
+            "Karantina Fase 0 (FINDING-1): mutasi live Google Drive API + README; "
+            "set MCP_RUN_GDRIVE_LIVE_UPDATE=1 untuk menjalankan secara eksplisit"
+        ),
+    ),
+]
 
 PROJECT = (
     Path(__file__).resolve().parents[2]

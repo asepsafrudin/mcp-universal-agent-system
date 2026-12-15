@@ -1,0 +1,466 @@
+{
+  "server_id": "core",
+  "server_name": "mcp-core-server",
+  "tool_count": 19,
+  "tools": [
+    {
+      "description": "Memvalidasi atau menerapkan unified diff di dalam workspace (dry_run=True secara bawaan)",
+      "inputSchema": {
+        "properties": {
+          "cwd": {
+            "description": "Direktori kerja target di bawah workspace",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": true,
+            "description": "Hanya periksa tanpa menulis berkas bila True",
+            "type": "boolean"
+          },
+          "patch": {
+            "description": "Isi unified diff (maks 256 KiB, maks 20 berkas)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patch"
+        ],
+        "type": "object"
+      },
+      "name": "apply_patch"
+    },
+    {
+      "description": "Check rate limit for a given key",
+      "inputSchema": {
+        "properties": {
+          "key": {
+            "description": "Rate limit key (e.g., user_id, ip)",
+            "type": "string"
+          },
+          "max_requests": {
+            "default": 100,
+            "description": "Max requests per window",
+            "type": "integer"
+          },
+          "window_seconds": {
+            "default": 60,
+            "description": "Time window in seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      },
+      "name": "check_rate_limit"
+    },
+    {
+      "description": "Copy a file or directory from source to destination",
+      "inputSchema": {
+        "properties": {
+          "destination": {
+            "description": "Destination path",
+            "type": "string"
+          },
+          "overwrite": {
+            "default": false,
+            "description": "Whether to overwrite existing",
+            "type": "boolean"
+          },
+          "source": {
+            "description": "Source path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "destination"
+        ],
+        "type": "object"
+      },
+      "name": "copy_file"
+    },
+    {
+      "description": "Delete a file or directory",
+      "inputSchema": {
+        "properties": {
+          "force": {
+            "default": false,
+            "description": "Force recursive deletion for directories",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "Path to file or directory",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "delete_file"
+    },
+    {
+      "description": "Menjalankan scripts/run_gdrive_index.py dengan tahun yang divalidasi. Mode dry-run default tidak mengubah README, tetapi dapat memperbarui cache dan laporan validasi.",
+      "inputSchema": {
+        "properties": {
+          "dry_run": {
+            "default": true,
+            "description": "Default true; false meminta generator menulis blok indeks README",
+            "type": "boolean"
+          },
+          "timeout_sec": {
+            "default": 600,
+            "description": "Batas waktu generator dalam detik (1..600)",
+            "type": "integer"
+          },
+          "year": {
+            "default": 2026,
+            "description": "Tahun indeks (1..9999)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "gdrive_index_refresh"
+    },
+    {
+      "description": "Pratinjau atau perbarui pohon GDrive. Dry-run hanya mengambil dan menampilkan pohon; apply memvalidasi README, menulis tree_output.txt, lalu memperbarui blok pohon README.",
+      "inputSchema": {
+        "properties": {
+          "dry_run": {
+            "default": true,
+            "description": "Default true; false meminta pembaruan tree_output.txt dan README",
+            "type": "boolean"
+          },
+          "timeout_sec": {
+            "default": 600,
+            "description": "Batas total proses dalam detik (1..900)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "gdrive_tree_refresh"
+    },
+    {
+      "description": "Men-stage daftar berkas eksplisit dan membuat commit berformat tipe(area): ringkasan (tanpa push, tanpa --no-verify)",
+      "inputSchema": {
+        "properties": {
+          "cwd": {
+            "description": "Direktori repositori di bawah workspace",
+            "type": "string"
+          },
+          "message": {
+            "description": "Pesan commit berformat tipe(area): ringkasan",
+            "type": "string"
+          },
+          "paths": {
+            "description": "Daftar path eksplisit (1..50 berkas, tanpa wildcard)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "paths",
+          "message"
+        ],
+        "type": "object"
+      },
+      "name": "git_commit"
+    },
+    {
+      "description": "Membaca branch, ahead/behind, serta daftar berkas staged/modified/untracked di repo Git",
+      "inputSchema": {
+        "properties": {
+          "cwd": {
+            "description": "Direktori repositori di bawah workspace",
+            "type": "string"
+          },
+          "include_untracked": {
+            "default": true,
+            "description": "Sertakan berkas untracked bila True",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "git_status"
+    },
+    {
+      "description": "Search for regex or text pattern inside files in a directory",
+      "inputSchema": {
+        "properties": {
+          "case_sensitive": {
+            "default": false,
+            "description": "Case sensitive search",
+            "type": "boolean"
+          },
+          "directory": {
+            "description": "Directory to search in",
+            "type": "string"
+          },
+          "max_results": {
+            "default": 50,
+            "description": "Maximum results",
+            "type": "integer"
+          },
+          "pattern": {
+            "description": "Regex or text pattern",
+            "type": "string"
+          }
+        },
+        "required": [
+          "directory",
+          "pattern"
+        ],
+        "type": "object"
+      },
+      "name": "grep_files"
+    },
+    {
+      "description": "Make HTTP request with security validation (SSRF protection)",
+      "inputSchema": {
+        "properties": {
+          "data": {
+            "description": "Request body (string)",
+            "type": "string"
+          },
+          "headers": {
+            "description": "Request headers",
+            "type": "object"
+          },
+          "json_data": {
+            "description": "Request body (JSON)",
+            "type": "object"
+          },
+          "method": {
+            "default": "GET",
+            "description": "HTTP method",
+            "type": "string"
+          },
+          "timeout": {
+            "default": 30,
+            "description": "Timeout in seconds",
+            "type": "integer"
+          },
+          "url": {
+            "description": "URL to request",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "name": "http_request"
+    },
+    {
+      "description": "List directory contents (files and subdirectories)",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "default": "",
+            "description": "Absolute path to directory (default: current directory)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_dir"
+    },
+    {
+      "description": "Move or rename a file or directory",
+      "inputSchema": {
+        "properties": {
+          "destination": {
+            "description": "Destination path",
+            "type": "string"
+          },
+          "overwrite": {
+            "default": false,
+            "description": "Whether to overwrite existing",
+            "type": "boolean"
+          },
+          "source": {
+            "description": "Source path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "destination"
+        ],
+        "type": "object"
+      },
+      "name": "move_file"
+    },
+    {
+      "description": "Read file contents from the filesystem",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "Absolute path to the file to read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "read_file"
+    },
+    {
+      "description": "Menjalankan linter statis read-only (ruff check tanpa --fix) secara aman",
+      "inputSchema": {
+        "properties": {
+          "cwd": {
+            "description": "Direktori kerja di bawah workspace",
+            "type": "string"
+          },
+          "linter": {
+            "default": "ruff",
+            "description": "Linter statis: ruff",
+            "type": "string"
+          },
+          "targets": {
+            "default": [
+              "shared",
+              "servers"
+            ],
+            "description": "Daftar berkas/direktori kode di dalam workspace",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timeout_sec": {
+            "default": 60,
+            "description": "Batas waktu detik (1..300)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "run_lint"
+    },
+    {
+      "description": "Execute a safe shell command with strict whitelist validation",
+      "inputSchema": {
+        "properties": {
+          "command": {
+            "description": "The shell command to execute (must be in whitelist)",
+            "type": "string"
+          },
+          "user_context": {
+            "default": "unknown",
+            "description": "Identifier for who/what is calling this",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "run_shell"
+    },
+    {
+      "description": "Menjalankan suite pengujian (pytest atau npm_test) secara aman tanpa shell",
+      "inputSchema": {
+        "properties": {
+          "cwd": {
+            "description": "Direktori kerja di bawah workspace",
+            "type": "string"
+          },
+          "keyword": {
+            "default": "",
+            "description": "Ekspresi filter -k untuk pytest",
+            "type": "string"
+          },
+          "runner": {
+            "default": "pytest",
+            "description": "Runner uji: pytest atau npm_test",
+            "type": "string"
+          },
+          "targets": {
+            "default": [
+              "shared/tests",
+              "servers"
+            ],
+            "description": "Daftar berkas/direktori uji di dalam workspace",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timeout_sec": {
+            "default": 120,
+            "description": "Batas waktu detik (1..300)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "run_tests"
+    },
+    {
+      "description": "Validate a shell command against the allowed whitelist",
+      "inputSchema": {
+        "properties": {
+          "command": {
+            "description": "Command to validate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "validate_command"
+    },
+    {
+      "description": "Validate if a path is safe for tool access",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "Path to validate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "validate_path"
+    },
+    {
+      "description": "Write content to a file in the filesystem",
+      "inputSchema": {
+        "properties": {
+          "content": {
+            "description": "Content to write to the file",
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the file to write",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "write_file"
+    }
+  ]
+}

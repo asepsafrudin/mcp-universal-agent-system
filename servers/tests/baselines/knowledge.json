@@ -1,0 +1,129 @@
+{
+  "server_id": "knowledge",
+  "server_name": "mcp-knowledge-server",
+  "tool_count": 5,
+  "tools": [
+    {
+      "description": "Delete all knowledge chunks and file records for a project",
+      "inputSchema": {
+        "properties": {
+          "project": {
+            "description": "Project to forget",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "type": "object"
+      },
+      "name": "knowledge_forget_project"
+    },
+    {
+      "description": "Harvest and index a workspace project into searchable knowledge chunks (namespace wajib terdaftar di config/knowledge-namespaces.json atau test_*, secret paths excluded, content redacted, batched embeddings)",
+      "inputSchema": {
+        "properties": {
+          "force": {
+            "default": false,
+            "description": "Force re-index even if unchanged",
+            "type": "boolean"
+          },
+          "max_files": {
+            "description": "Optional cap on files scanned",
+            "type": "integer"
+          },
+          "project": {
+            "description": "Namespace korpus terdaftar (config/knowledge-namespaces.json) atau test_* untuk probe",
+            "type": "string"
+          },
+          "root": {
+            "description": "Absolute path di dalam root manifest namespace (default: root manifest; tanpa registri: <workspace>/<project> lalu <repo>/<project>)",
+            "type": "string"
+          },
+          "use_embeddings": {
+            "default": true,
+            "description": "Compute embeddings via Ollama",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "type": "object"
+      },
+      "name": "knowledge_index"
+    },
+    {
+      "description": "Clear a project's knowledge index and re-harvest it from scratch",
+      "inputSchema": {
+        "properties": {
+          "max_files": {
+            "description": "Optional cap on files scanned",
+            "type": "integer"
+          },
+          "project": {
+            "description": "Project to reindex",
+            "type": "string"
+          },
+          "root": {
+            "description": "Absolute path to project root",
+            "type": "string"
+          },
+          "use_embeddings": {
+            "default": true,
+            "description": "Compute embeddings via Ollama",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "type": "object"
+      },
+      "name": "knowledge_reindex"
+    },
+    {
+      "description": "Search knowledge chunks. mode=keyword (LIKE + term count), semantic (cosine on stored embeddings), or hybrid (both). Response reports mode_effective + degraded_reason when embeddings are unavailable",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 5,
+            "description": "Max results",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "hybrid",
+            "description": "Search mode: keyword | semantic | hybrid",
+            "type": "string"
+          },
+          "project": {
+            "description": "Optional project filter",
+            "type": "string"
+          },
+          "query": {
+            "description": "Search query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "knowledge_search"
+    },
+    {
+      "description": "Return knowledge index statistics (optionally for one project)",
+      "inputSchema": {
+        "properties": {
+          "project": {
+            "description": "Optional project filter",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "knowledge_stats"
+    }
+  ]
+}

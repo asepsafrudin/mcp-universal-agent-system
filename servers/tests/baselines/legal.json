@@ -1,0 +1,423 @@
+{
+  "server_id": "legal",
+  "server_name": "mcp-legal-server",
+  "tool_count": 12,
+  "tools": [
+    {
+      "description": "Menganalisis berkas .docx Daftar Inventarisasi Masalah (DIM) RUU secara komprehensif: mem-parsing usulan & keterangan multi-subdit (KP, PERKIM, PERHUBUNGAN, PU, PUU), rekapitulasi Kolom 6 (KONFIRMASI), distribusi per-BAB, serta mendeteksi 5 kategori anomali/benturan.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "description": "Jalur absolut berkas .docx DIM RUU yang akan diaudit",
+            "type": "string"
+          },
+          "include_rows": {
+            "default": false,
+            "description": "Sertakan daftar ringkas seluruh baris aktif dalam output",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "file_path",
+          "include_rows"
+        ],
+        "type": "object"
+      },
+      "name": "legal_audit_dim_docx"
+    },
+    {
+      "description": "Membandingkan dua versi berkas .docx DIM RUU secara forensik (SHA-256, metadata revisi Word, penambahan/penghapusan baris, serta perbedaan teks sel per kolom).",
+      "inputSchema": {
+        "properties": {
+          "file_path_a": {
+            "description": "Jalur absolut berkas .docx DIM versi awal / baseline",
+            "type": "string"
+          },
+          "file_path_b": {
+            "description": "Jalur absolut berkas .docx DIM versi pembanding / terbaru",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path_a",
+          "file_path_b"
+        ],
+        "type": "object"
+      },
+      "name": "legal_compare_dim_versions"
+    },
+    {
+      "description": "Evaluasi naskah hukum/peraturan komprehensif berdasarkan Pedoman BPHN No. PHN-HN.01.03-07 melalui Standar Baku 6 Dimensi (Pancasila, Ketepatan Jenis PUU, Potensi Disharmoni Regulasi, Kejelasan Rumusan, Efektivitas Pelaksanaan, Dampak Sosio-Ekonomi) dengan rekomendasi BPHN PERTAHANKAN, UBAH, atau CABUT.",
+      "inputSchema": {
+        "properties": {
+          "context_notes": {
+            "description": "Catatan konteks historis, politis, atau isu krusial khusus",
+            "type": "string"
+          },
+          "cross_references": {
+            "description": "Daftar referensi silang dokumen/pasal [{'title': '...', 'content': '...'}]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "description": "Metadata peraturan (contoh: jenis_peraturan, nomor, tahun, pemrakarsa)",
+            "type": "object"
+          },
+          "naskah_text": {
+            "description": "Alias untuk teks peraturan",
+            "type": "string"
+          },
+          "related_laws": {
+            "description": "Daftar peraturan terkait untuk persandingan normatif",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "text": {
+            "description": "Teks naskah peraturan, draf pasal, atau path berkas (.md, .txt, .docx, .pdf)",
+            "type": "string"
+          },
+          "title": {
+            "default": "Evaluasi Peraturan Perundang-undangan (Pedoman BPHN)",
+            "description": "Judul naskah atau peraturan yang dievaluasi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "name": "legal_evaluate_bphn_6d"
+    },
+    {
+      "description": "Audit pasal rancangan perundang-undangan dan menghasilkan matriks e-harmonisasi berstandar Kemenkumham.",
+      "inputSchema": {
+        "properties": {
+          "jenis_peraturan": {
+            "default": "PERDA",
+            "description": "Jenis instrumen (contoh: PERDA, PERKADA)",
+            "type": "string"
+          },
+          "rancangan_text": {
+            "description": "Teks naskah pasal-pasal raperda/perkada",
+            "type": "string"
+          },
+          "text": {
+            "description": "Alias rancangan_text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jenis_peraturan"
+        ],
+        "type": "object"
+      },
+      "name": "legal_harmonization_matrix"
+    },
+    {
+      "description": "Penyusunan Pendapat Hukum (Legal Opinion) berstandar IRAC (Issue, Rule, Analysis, Conclusion).",
+      "inputSchema": {
+        "properties": {
+          "case_summary": {
+            "description": "Ringkasan kasus / fakta peristiwa",
+            "type": "string"
+          },
+          "fakta": {
+            "description": "Alias untuk case_summary",
+            "type": "string"
+          },
+          "issues": {
+            "description": "Daftar rumusan isu hukum",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jenjang": {
+            "default": "Ahli Madya",
+            "description": "Jenjang perancang perundang-undangan",
+            "type": "string"
+          },
+          "judul_kasus": {
+            "description": "Judul kasus atau persoalan hukum",
+            "type": "string"
+          },
+          "nomor_memo": {
+            "default": "MEMO/LO/PUU-BANGDA",
+            "description": "Nomor nota dinas/memo",
+            "type": "string"
+          },
+          "pemohon": {
+            "default": "Pemerintah Daerah",
+            "description": "Pihak pemohon telaah",
+            "type": "string"
+          },
+          "rules": {
+            "description": "Daftar rujukan peraturan terkait",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "pemohon",
+          "nomor_memo",
+          "jenjang"
+        ],
+        "type": "object"
+      },
+      "name": "legal_opinion_irac"
+    },
+    {
+      "description": "Validasi kesesuaian jenis instrumen dengan tata urutan peraturan perundang-undangan (UU 12/2011).",
+      "inputSchema": {
+        "properties": {
+          "instrument_type": {
+            "default": "PERDA_KABKOTA",
+            "description": "Tipe instrumen hukum hierarkis",
+            "type": "string"
+          },
+          "jenis_peraturan": {
+            "description": "Jenis peraturan (PERDA, PERKADA, UU, PP)",
+            "type": "string"
+          },
+          "level_hierarki": {
+            "default": 7,
+            "description": "Tingkat hierarki UU 12/2011 (1-7)",
+            "type": "integer"
+          },
+          "regulation_text": {
+            "description": "Alias teks regulasi",
+            "type": "string"
+          },
+          "text": {
+            "description": "Teks regulasi/raperda yang diperiksa",
+            "type": "string"
+          },
+          "title": {
+            "default": "Rancangan Peraturan",
+            "description": "Judul naskah regulasi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instrument_type",
+          "level_hierarki",
+          "title"
+        ],
+        "type": "object"
+      },
+      "name": "legal_verify_hierarchy"
+    },
+    {
+      "description": "Mendeteksi irisan kewenangan antar-K/L atau Pemda (UU 23/2014) dan menghasilkan framework SKB bila relevan.",
+      "inputSchema": {
+        "properties": {
+          "generate_skb": {
+            "default": false,
+            "description": "Apakah membuat kerangka Surat Keputusan Bersama bila terjadi irisan",
+            "type": "boolean"
+          },
+          "instrument_type": {
+            "default": "PERDA_KABKOTA",
+            "description": "Jenis instrumen hukum (PERDA_PROVINSI, PERDA_KABKOTA, PERKADA)",
+            "type": "string"
+          },
+          "primary_kl": {
+            "default": "KEMENDAGRI",
+            "description": "Kementerian/Lembaga utama yang dituju (contoh: KEMENDAGRI)",
+            "type": "string"
+          },
+          "regulation_text": {
+            "description": "Alias untuk teks regulasi",
+            "type": "string"
+          },
+          "skb_participating_kl": {
+            "description": "Daftar K/L yang ikut serta dalam rancangan SKB",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "text": {
+            "description": "Teks naskah/regulasi yang akan diverifikasi kewenangannya",
+            "type": "string"
+          },
+          "tingkat_pemerintahan": {
+            "description": "Tingkat pemerintahan (provinsi / kabkota / pusat)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "primary_kl",
+          "instrument_type",
+          "generate_skb"
+        ],
+        "type": "object"
+      },
+      "name": "legal_verify_jurisdiction"
+    },
+    {
+      "description": "Evaluasi draf regulasi daerah/nasional menggunakan kerangka 7 Pilar DIM v2.0 (Kewenangan UU 23/2014, Kelembagaan OPD, Hierarki UU 12/2011, SDM/PPNS, Finansial UU HKPD 1/2022, Sarpras SPBE, Prosedur/SPM) beserta Matriks Disposisi 6 Kode Resmi (APPROVED, PARKING_LOT, ENCLAVE, ALTERNATIVE_VEHICLE, OUT_OF_SCOPE, FUTURE_AGENDA).",
+      "inputSchema": {
+        "properties": {
+          "context": {
+            "description": "Catatan konteks tambahan atau isu krusial",
+            "type": "string"
+          },
+          "draft_content": {
+            "description": "Teks draf pasal atau materi muatan regulasi",
+            "type": "string"
+          },
+          "metadata": {
+            "description": "Metadata tambahan (daerah, tahun, pemrakarsa)",
+            "type": "object"
+          },
+          "namespace": {
+            "default": "puu:regulasi:pencari",
+            "description": "Namespace MemForge (default: puu:regulasi:pencari)",
+            "type": "string"
+          },
+          "save_to_kb": {
+            "default": false,
+            "description": "Simpan ringkasan ke MemForge LTM",
+            "type": "boolean"
+          },
+          "title": {
+            "description": "Judul rancangan peraturan (Raperda/Raperkada/RUU)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "save_to_kb",
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "name": "vane_7pillars_analyze"
+    },
+    {
+      "description": "Riset hukum komprehensif multi-tahap menggabungkan beberapa sub-kueri regulasi.",
+      "inputSchema": {
+        "properties": {
+          "namespace": {
+            "default": "puu:regulasi:pencari",
+            "description": "Namespace identitas riset",
+            "type": "string"
+          },
+          "query": {
+            "description": "Topik utama riset hukum",
+            "type": "string"
+          },
+          "save_to_kb": {
+            "default": false,
+            "description": "Apakah hasil disimpan ke persistent knowledge",
+            "type": "boolean"
+          },
+          "sub_queries": {
+            "description": "Daftar kueri turunan opsional",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "namespace",
+          "save_to_kb"
+        ],
+        "type": "object"
+      },
+      "name": "vane_deep_research"
+    },
+    {
+      "description": "Riset hukum spesifik Indonesia dengan sintesis doktrin dan referensi perundang-undangan.",
+      "inputSchema": {
+        "properties": {
+          "num_results": {
+            "default": 10,
+            "description": "Jumlah sumber pencarian",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Pertanyaan hukum atau topik regulasi",
+            "type": "string"
+          },
+          "regulation": {
+            "default": "UU 23/2014",
+            "description": "Regulasi referensi (contoh: UU 23/2014, PP 2/2018)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "regulation",
+          "num_results"
+        ],
+        "type": "object"
+      },
+      "name": "vane_legal_search"
+    },
+    {
+      "description": "Ekstrak isi halaman web atau portal regulasi menjadi Markdown bersih menggunakan Lightpanda Headless Browser (Zig V8 + reader-mode `--strip-mode clutter`).",
+      "inputSchema": {
+        "properties": {
+          "timeout": {
+            "default": 15,
+            "description": "Batas waktu ekstraksi dalam detik (default: 15)",
+            "type": "integer"
+          },
+          "url": {
+            "description": "URL halaman web yang akan diekstrak",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "timeout"
+        ],
+        "type": "object"
+      },
+      "name": "vane_scrape_url"
+    },
+    {
+      "description": "Pencarian web real-time dengan sintesis AI dan sitasi sumber resmi Indonesia.",
+      "inputSchema": {
+        "properties": {
+          "mode": {
+            "default": "balanced",
+            "description": "Mode pencarian: speed | balanced | quality",
+            "type": "string"
+          },
+          "num_results": {
+            "default": 8,
+            "description": "Jumlah sumber web yang diambil (default: 8)",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Pertanyaan atau topik yang ingin diriset",
+            "type": "string"
+          },
+          "system_prompt": {
+            "description": "System prompt kustom untuk memengaruhi gaya sintesis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "num_results",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "name": "vane_search"
+    }
+  ]
+}

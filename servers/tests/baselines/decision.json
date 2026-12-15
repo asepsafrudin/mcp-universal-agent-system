@@ -1,0 +1,103 @@
+{
+  "server_id": "decision",
+  "server_name": "mcp-decision-server",
+  "tool_count": 6,
+  "tools": [
+    {
+      "description": "Classify a task via the trained ML router and return the target server, confidence, faithful explanation terms, risk level, priority and fallback chain",
+      "inputSchema": {
+        "properties": {
+          "task": {
+            "description": "Task description to classify",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "name": "decision_classify"
+    },
+    {
+      "description": "Return the ordered fallback chain for a target server, optionally filtered by which servers are currently reachable",
+      "inputSchema": {
+        "properties": {
+          "available": {
+            "description": "Optional list of reachable server names",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "target": {
+            "description": "Target server name (e.g. document, bridge)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "decision_fallback"
+    },
+    {
+      "description": "Report the routing model actually being served: name, version, training time, cross-validated accuracy, measured inference latency and per-class recall. No claimed metrics — all measured.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "decision_model_info"
+    },
+    {
+      "description": "Score a task's priority (0-100 with a P0-P4 band) and risk level. Scoring is deterministic and inspectable — reasons are returned.",
+      "inputSchema": {
+        "properties": {
+          "target": {
+            "description": "Optional target server override",
+            "type": "string"
+          },
+          "task": {
+            "description": "Task description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "name": "decision_priority"
+    },
+    {
+      "description": "Retrain the ML routing model from the labeled dataset and hot-swap it in. Runs stratified k-fold cross-validation and reports the measured accuracy.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "decision_retrain"
+    },
+    {
+      "description": "Fast ML routing: predict which modular server should handle a task. Returns confidence, top candidates and explanation terms. Reports `degraded: true` if the model is unavailable and rules were used.",
+      "inputSchema": {
+        "properties": {
+          "include_explanation": {
+            "default": true,
+            "description": "Include weighted evidence terms",
+            "type": "boolean"
+          },
+          "task": {
+            "description": "Task description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "name": "decision_route"
+    }
+  ]
+}

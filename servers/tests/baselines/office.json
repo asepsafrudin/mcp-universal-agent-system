@@ -1,0 +1,885 @@
+{
+  "server_id": "office",
+  "server_name": "mcp-office-server",
+  "tool_count": 26,
+  "tools": [
+    {
+      "description": "Mengalokasikan nomor urut korespondensi resmi PUU Bangda (Blok Khusus 501+) dengan klasifikasi otomatis Permendagri 83/2022 dan pencegahan nomor ganda.",
+      "inputSchema": {
+        "properties": {
+          "drafter": {
+            "default": "Substansi PUU / AI",
+            "description": "Identitas pembuat draf atau operator penomoran.",
+            "type": "string"
+          },
+          "file_path": {
+            "default": "",
+            "description": "Jalur berkas .docx atau .pdf naskah terkait jika ada.",
+            "type": "string"
+          },
+          "hal": {
+            "description": "Perihal atau hal naskah dinas (misal: 'Penyampaian Hasil Pengkajian dan Rancangan Akhir Keputusan Kuasa Pengguna Anggaran tentang Pembentukan Tim Penilai PIPK').",
+            "type": "string"
+          },
+          "jenis_naskah": {
+            "default": "Nota Dinas",
+            "description": "Jenis naskah dinas (Nota Dinas, Telaahan Hukum, Surat Tugas, Undangan).",
+            "type": "string"
+          },
+          "kode_klasifikasi": {
+            "default": "",
+            "description": "Override manual kode arsip jika sudah ditentukan (misal '100.4.3'). Jika kosong, sistem menganalisis teks hal secara otomatis.",
+            "type": "string"
+          },
+          "tahun": {
+            "default": 0,
+            "description": "Tahun takwim penomoran (default tahun berjalan).",
+            "type": "integer"
+          },
+          "tujuan": {
+            "default": "Sekretaris Ditjen Bina Pembangunan Daerah",
+            "description": "Pejabat atau instansi tujuan surat/naskah dinas.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hal"
+        ],
+        "type": "object"
+      },
+      "name": "allocate_nomor_puu"
+    },
+    {
+      "description": "Merakit struktur dek presentasi final v2.1. Menegakkan 9 aturan deterministik (E_TEMPLATE_REPEAT, E_SINGLE_COLUMN_QUOTA, E_SLOT_TYPE, E_CITATION_MISSING, E_PROVENANCE, E_DENSITY, E_UNVERIFIED_NUMBER, E_ALT_TEXT_MISSING, W_NEEDS_DATA), menyuntikkan grid_type, coordinates_pct, dan rect_pt (960x540 pt) dari katalog otoritatif, serta opsional menghasilkan baris perintah DeckCraft CLI dan Markdown Naskah Bicara.",
+      "inputSchema": {
+        "properties": {
+          "allow_placeholders": {
+            "default": false,
+            "description": "Izinkan kompilasi perintah DeckCraft meskipun terdapat slot berstatus needs_data",
+            "type": "boolean"
+          },
+          "export_deckcraft_commands": {
+            "default": false,
+            "description": "Sertakan daftar baris perintah deckcraft-cli pada hasil kompilasi",
+            "type": "boolean"
+          },
+          "export_speaker_script": {
+            "default": false,
+            "description": "Sertakan naskah bicara dan audit sitasi dalam format Markdown",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "id",
+            "description": "Kode bahasa ('id' atau 'en')",
+            "type": "string"
+          },
+          "mode": {
+            "description": "Mode kompilasi: 'final' (menolak aset illustrative) atau 'demo'",
+            "type": "string"
+          },
+          "patch_slide": {
+            "description": "Mode HITL Partial Patching: {slide_number, slots_patch?, template_id?, speaker_notes?, swap_with_slide?, query_context?, existing_outline?}",
+            "type": "object"
+          },
+          "slides": {
+            "description": "Daftar slide [{slide_number, template_id, slots_data, speaker_notes?}]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "target_audience": {
+            "description": "Target audiens: pimpinan, teknis, atau publik",
+            "type": "string"
+          },
+          "topic": {
+            "description": "Judul atau topik utama dek presentasi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "target_audience",
+          "mode",
+          "slides"
+        ],
+        "type": "object"
+      },
+      "name": "compile_deck_outline"
+    },
+    {
+      "description": "Menghasilkan kerangka pembuka, butir koordinasi/QA, permohonan, dan penutup baku untuk Tier 1, 2, atau 3.",
+      "inputSchema": {
+        "properties": {
+          "objek_naskah": {
+            "description": "Nama rancangan produk hukum/kebijakan",
+            "type": "string"
+          },
+          "subdit_pengusul": {
+            "description": "Nama subdirektorat pengusul (untuk Tier 1)",
+            "type": "string"
+          },
+          "tier": {
+            "description": "1 (PUU->Sesditjen), 2 (Sesditjen->Dirjen), atau 3 (Sesditjen->Karo Hukum/KL)",
+            "type": "integer"
+          },
+          "trigger_ref": {
+            "description": "Rujukan surat/disposisi/tujuan strategis",
+            "type": "string"
+          },
+          "trigger_type": {
+            "description": "disposisi | surat_masuk | inisiatif",
+            "type": "string"
+          },
+          "via_srikandi": {
+            "default": true,
+            "description": "Apakah pengajuan melalui aplikasi Srikandi",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tier",
+          "trigger_type",
+          "trigger_ref",
+          "objek_naskah"
+        ],
+        "type": "object"
+      },
+      "name": "compose_naskah_dinas_skeleton"
+    },
+    {
+      "description": "Mengompresi dan mereduksi ukuran berkas PDF (lossless deflating, downsampling gambar raster lampiran, atau target max MB adaptif).",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "description": "Jalur absolut berkas PDF sumber",
+            "type": "string"
+          },
+          "grayscale": {
+            "description": "Ubah gambar raster/scan menjadi grayscale untuk efisiensi (default: True)",
+            "type": "boolean"
+          },
+          "max_size_mb": {
+            "description": "Target batas maksimal ukuran berkas dalam MB (misal 5.0 atau 2.0)",
+            "type": "number"
+          },
+          "mode": {
+            "description": "Mode kompresi: 'auto' (adaptif), 'lossless' (tanpa ubah gambar), 'balanced', 'aggressive'",
+            "type": "string"
+          },
+          "output_path": {
+            "description": "Jalur absolut berkas keluaran .pdf opsional (default: <nama>_compressed.pdf)",
+            "type": "string"
+          },
+          "quality": {
+            "description": "Kualitas JPEG raster (10-100, default: 40 untuk mode manual)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "name": "compress_pdf"
+    },
+    {
+      "description": "Mengonversi dokumen DOCX, XLSX, atau PPTX ke PDF menggunakan LibreOffice.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "description": "Jalur absolut berkas sumber",
+            "type": "string"
+          },
+          "output_path": {
+            "description": "Jalur absolut PDF tujuan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "name": "convert_to_pdf"
+    },
+    {
+      "description": "Membandingkan dua berkas DOCX: teks, indentasi, numbering, perataan, tebal/garis bawah, dan font per paragraf. Berguna untuk membaca suntingan manual di Word tanpa menebak dari ukuran berkas.",
+      "inputSchema": {
+        "properties": {
+          "max_items": {
+            "default": 50,
+            "description": "Batas jumlah selisih yang dikembalikan (default 50)",
+            "type": "integer"
+          },
+          "path_a": {
+            "description": "Jalur absolut DOCX acuan",
+            "type": "string"
+          },
+          "path_b": {
+            "description": "Jalur absolut DOCX pembanding",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path_a",
+          "path_b"
+        ],
+        "type": "object"
+      },
+      "name": "docx_diff"
+    },
+    {
+      "description": "Mengaudit format berkas DOCX naskah dinas: placeholder, kata sapaan, teks tebal/bergaris bawah, font non-Arial, page break yatim, media tak terpakai, nomor manual, dan penanda nomor kosong.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "description": "Jalur absolut berkas .docx",
+            "type": "string"
+          },
+          "include_paragraphs": {
+            "default": false,
+            "description": "Sertakan detail indentasi, numbering, dan font tiap paragraf",
+            "type": "boolean"
+          },
+          "profile": {
+            "default": "umum",
+            "description": "'umum' (default) atau 'nota' (mewajibkan kop Garuda)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "name": "docx_inspect"
+    },
+    {
+      "description": "Mengekstrak teks native dari berkas PDF (Tier 0 digital native).",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "description": "Jalur absolut berkas .pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "name": "extract_text_pdf"
+    },
+    {
+      "description": "Membuat Nota Dinas Tier 1 (PUU ke Sesditjen) atau Tier 2 (Sesditjen ke Dirjen) dengan Kop Garuda dan guardrail redaksional.",
+      "inputSchema": {
+        "properties": {
+          "closing": {
+            "description": "Paragraf penutup",
+            "type": "string"
+          },
+          "closing_request": {
+            "description": "Paragraf permohonan perkenan",
+            "type": "string"
+          },
+          "export_pdf": {
+            "default": false,
+            "description": "Konversi ke PDF via LibreOffice",
+            "type": "boolean"
+          },
+          "hal": {
+            "description": "Perihal Nota Dinas",
+            "type": "string"
+          },
+          "lampiran": {
+            "default": "Satu berkas",
+            "description": "Keterangan lampiran",
+            "type": "string"
+          },
+          "max_pages": {
+            "default": 1,
+            "description": "Batas maksimum halaman PDF jika export_pdf=True (0 untuk nonaktif)",
+            "type": "integer"
+          },
+          "nomor": {
+            "default": "AUTO",
+            "description": "Nomor naskah dinas (Isi 'AUTO' untuk alokasi otomatis dari Register PUU Blok 501+)",
+            "type": "string"
+          },
+          "opening": {
+            "description": "Paragraf pembuka",
+            "type": "string"
+          },
+          "output_path": {
+            "description": "Jalur absolut file .docx keluaran",
+            "type": "string"
+          },
+          "points": {
+            "description": "Daftar butir naratif (maks 5 untuk Tier 1, maks 4 untuk Tier 2)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prior_tier_points": {
+            "description": "Butir Tier 1 untuk cek anti-duplikasi saat tier=2",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sifat": {
+            "default": "Segera",
+            "description": "Sifat surat (Segera/Sangat Segera/Biasa)",
+            "type": "string"
+          },
+          "strict": {
+            "default": true,
+            "description": "Tolak otomatis jika melanggar guardrail redaksional",
+            "type": "boolean"
+          },
+          "tanggal": {
+            "description": "Tanggal naskah, misal '12 November 2026'",
+            "type": "string"
+          },
+          "tier": {
+            "description": "1 untuk PUU->Sesditjen, 2 untuk Sesditjen->Dirjen",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tier",
+          "tanggal",
+          "hal",
+          "opening",
+          "points",
+          "closing_request",
+          "closing",
+          "output_path"
+        ],
+        "type": "object"
+      },
+      "name": "generate_nota_dinas"
+    },
+    {
+      "description": "Membuat Surat Dinas resmi Sekretaris Ditjen ke Karo Hukum / komponen lain dengan Kop Garuda dan guardrail redaksional.",
+      "inputSchema": {
+        "properties": {
+          "export_pdf": {
+            "default": false,
+            "description": "Konversi ke PDF via LibreOffice",
+            "type": "boolean"
+          },
+          "hal": {
+            "description": "Perihal surat",
+            "type": "string"
+          },
+          "lampiran": {
+            "default": "Satu Berkas",
+            "description": "Lampiran surat",
+            "type": "string"
+          },
+          "nomor": {
+            "description": "Nomor surat",
+            "type": "string"
+          },
+          "output_path": {
+            "description": "Jalur absolut file .docx keluaran",
+            "type": "string"
+          },
+          "paragraphs": {
+            "description": "Tepat 3 paragraf: pembuka, isi, penutup",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sifat": {
+            "default": "Segera",
+            "description": "Sifat surat",
+            "type": "string"
+          },
+          "strict": {
+            "default": true,
+            "description": "Tolak otomatis jika melanggar guardrail redaksional",
+            "type": "boolean"
+          },
+          "tanggal": {
+            "description": "Tanggal surat",
+            "type": "string"
+          },
+          "tujuan": {
+            "description": "Jabatan tujuan setelah 'Yth.'",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tanggal",
+          "nomor",
+          "hal",
+          "tujuan",
+          "paragraphs",
+          "output_path"
+        ],
+        "type": "object"
+      },
+      "name": "generate_surat_dinas"
+    },
+    {
+      "description": "Mengambil kode klasifikasi nomor surat resmi Permendagri 83/2022 beserta format penomoran ND PUU, ND Sesditjen, dan Surat Dinas Bangda.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "default": "",
+            "description": "Kata kunci kode atau topik (misal '100.4', 'kesehatan', 'PAK', 'sanitasi'). Kosongkan untuk daftar lengkap.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "lookup_kode_klasifikasi_surat"
+    },
+    {
+      "description": "Mengambil data struktur organisasi resmi Ditjen Bina Bangda (unit, pimpinan, NIP, sub-unit) dari master_struktur_bangda_2025.json.",
+      "inputSchema": {
+        "properties": {
+          "include_detail": {
+            "default": false,
+            "description": "Sertakan detail kepala bagian/subdit, tim kerja, dan kelompok jabatan fungsional (otomatis aktif bila query diisi).",
+            "type": "boolean"
+          },
+          "query": {
+            "default": "",
+            "description": "Kata kunci pencarian (misal 'SUPD III', 'Sekretaris', 'Kesehatan', 'PEIPD'). Kosongkan untuk semua unit.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "lookup_struktur_bangda"
+    },
+    {
+      "description": "Mengambil rumus taksonomi resmi penyusunan Nota Dinas Ditjen Bina Bangda berbasis Permendagri 1/2023 & 83/2022. Menghasilkan kode klasifikasi otomatis, formula paragraf pembuka (F_buka), urutan sekuens butir analisis (a-d), formula permohonan aksi penutup (F_tutup), pantangan bahasa dapur internal/kata asing, serta checklist 7-gerbang kualitas.",
+      "inputSchema": {
+        "properties": {
+          "kategori": {
+            "default": "",
+            "description": "Kategori naskah dinas atau kata kunci substansi: 'sk_kpa', 'ranperda', 'ruu_rpp_perpres', 'laporan_rapat', 'surat_edaran', 'pedoman_juknis'. Kosongkan atau isi 'all' untuk semua klaster.",
+            "type": "string"
+          },
+          "tier": {
+            "default": "",
+            "description": "Tingkatan hirarki naskah: 'tier1' (PUU -> Sesditjen), 'tier2' (Sesditjen -> Dirjen), atau 'tier3' (Dirjen -> Sekjen/Menteri). Kosongkan untuk semua tier.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "lookup_taksonomi_nota_dinas"
+    },
+    {
+      "description": "Mengukur koordinat baris teks pada berkas PDF (x/y per baris) memakai pdftotext -bbox. Dipakai untuk membuktikan kesesuaian posisi judul, butir, dan blok tanda tangan terhadap kanon naskah dinas.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "description": "Jalur absolut berkas .pdf",
+            "type": "string"
+          },
+          "halaman": {
+            "description": "Nomor halaman yang diukur (int atau daftar int); kosong = semua",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kata_kunci": {
+            "description": "Daftar kata kunci; baris yang memuatnya dikembalikan pada 'cocok'",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "name": "pdf_geometry"
+    },
+    {
+      "description": "Menyajikan pratinjau Nota Dinas berformat Markdown lengkap sebelum dicetak ke DOCX/PDF, memeriksa pelanggaran redaksional, dan memberikan opsi variasi paragraf.",
+      "inputSchema": {
+        "properties": {
+          "closing": {
+            "description": "Paragraf penutup",
+            "type": "string"
+          },
+          "closing_request": {
+            "description": "Paragraf permohonan perkenan",
+            "type": "string"
+          },
+          "hal": {
+            "description": "Perihal Nota Dinas",
+            "type": "string"
+          },
+          "lampiran": {
+            "default": "Satu berkas",
+            "description": "Keterangan lampiran",
+            "type": "string"
+          },
+          "nomor": {
+            "default": "AUTO",
+            "description": "Nomor naskah dinas (atau 'AUTO')",
+            "type": "string"
+          },
+          "opening": {
+            "description": "Paragraf pembuka",
+            "type": "string"
+          },
+          "output_md_path": {
+            "default": "",
+            "description": "Jalur berkas .md keluaran untuk disunting di editor",
+            "type": "string"
+          },
+          "points": {
+            "description": "Daftar butir isi naratif",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prior_tier_points": {
+            "description": "Butir Tier 1 untuk cek anti-duplikasi saat tier=2",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sifat": {
+            "default": "Segera",
+            "description": "Sifat surat",
+            "type": "string"
+          },
+          "tanggal": {
+            "default": "",
+            "description": "Tanggal naskah dinas",
+            "type": "string"
+          },
+          "tier": {
+            "description": "1 untuk PUU->Sesditjen, 2 untuk Sesditjen->Dirjen",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tier",
+          "hal",
+          "opening",
+          "points",
+          "closing_request",
+          "closing"
+        ],
+        "type": "object"
+      },
+      "name": "preview_nota_dinas_markdown"
+    },
+    {
+      "description": "Mencari contoh preseden naskah dinas masa lalu, draf nota dinas resmi yang pernah diterbitkan, database naskah & lampiran hasil scraping SRIKANDI (srikandi_korespondensi.db), serta aturan emas (golden rules) preferensi pengguna hasil ekstraksi 230+ sesi percakapan Gemini.",
+      "inputSchema": {
+        "properties": {
+          "kategori": {
+            "default": "all",
+            "description": "Filter kategori: 'tata_istilah', 'koordinasi_unit', 'tata_letak', 'penomoran_register', 'naskah_riil', 'srikandi', atau 'all'.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Batas jumlah hasil yang dikembalikan (default 10, maksimal 50).",
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Kata kunci pencarian (misal 'tim penilai', 'keuangan', 'pipk', 'ranperda', 'sk kpa', 'undangan'). Kosongkan untuk semua preseden.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "query_preseden_naskah_dinas"
+    },
+    {
+      "description": "Mencari dan menampilkan buku register digital nomor korespondensi PUU Bangda yang dialokasikan oleh sistem.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "description": "Batas jumlah rekaman yang ditampilkan (default 20).",
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Kata kunci pencarian perihal, nomor, tujuan, atau audit_id.",
+            "type": "string"
+          },
+          "tahun": {
+            "default": 0,
+            "description": "Tahun takwim register (default tahun berjalan).",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "query_register_puu"
+    },
+    {
+      "description": "Membaca teks paragraf, tabel, dan metadata dari berkas DOCX.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "description": "Jalur absolut berkas .docx",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "name": "read_docx"
+    },
+    {
+      "description": "Membaca resource katalog MCP Slide v2.1: 'slide://templates/index', 'slide://templates/{grid_type}' (cover, section_divider, closing, single_column, two_column, grid_matrix, hybrid), 'slide://components/schema', 'slide://rules/policy', atau 'slide://prompts/build_deck'.",
+      "inputSchema": {
+        "properties": {
+          "slide_count": {
+            "default": 10,
+            "description": "Jumlah slide (opsional, khusus untuk uri='slide://prompts/build_deck')",
+            "type": "integer"
+          },
+          "target_audience": {
+            "default": "pimpinan",
+            "description": "Target audiens: pimpinan, teknis, atau publik (opsional)",
+            "type": "string"
+          },
+          "topic": {
+            "description": "Topik paparan (opsional, khusus untuk uri='slide://prompts/build_deck')",
+            "type": "string"
+          },
+          "uri": {
+            "description": "URI resource slide (mis. 'slide://templates/index' atau 'slide://rules/policy')",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri"
+        ],
+        "type": "object"
+      },
+      "name": "read_slide_catalog_resource"
+    },
+    {
+      "description": "Membaca isi sheet dari berkas spreadsheet XLSX.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "description": "Jalur absolut berkas .xlsx",
+            "type": "string"
+          },
+          "sheet_name": {
+            "description": "Nama sheet opsional",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "name": "read_xlsx"
+    },
+    {
+      "description": "Merender templat DOCX Jinja2 menggunakan data konteks JSON.",
+      "inputSchema": {
+        "properties": {
+          "context_data": {
+            "description": "Data variabel Jinja2",
+            "type": "object"
+          },
+          "output_path": {
+            "description": "Jalur absolut keluaran .docx",
+            "type": "string"
+          },
+          "template_path": {
+            "description": "Jalur absolut templat .docx",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template_path",
+          "context_data",
+          "output_path"
+        ],
+        "type": "object"
+      },
+      "name": "render_docx_template"
+    },
+    {
+      "description": "Mencari kandidat aset komponen slide berdasarkan kueri, tipe komponen, audiens, ambang confidence_score, dan filter provenance (factual, user_document, illustrative) dengan fallback pelonggaran kueri otomatis (relaxed).",
+      "inputSchema": {
+        "properties": {
+          "audience": {
+            "description": "Filter target audiens (pimpinan, teknis, publik)",
+            "type": "string"
+          },
+          "component_type": {
+            "description": "Filter tipe komponen (metric_card_group, chart_dataset, comparison_table, narrative_block, dll.)",
+            "type": "string"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Batas jumlah hasil maksimal",
+            "type": "integer"
+          },
+          "min_confidence": {
+            "default": 0.6,
+            "description": "Ambang batas minimum confidence_score (0.0 - 1.0)",
+            "type": "number"
+          },
+          "provenance": {
+            "description": "Filter provenance (factual, user_document, illustrative)",
+            "type": "string"
+          },
+          "query": {
+            "description": "Kata kunci pencarian materi/data slide",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "search_slide_assets"
+    },
+    {
+      "description": "Memeriksa pelanggaran redaksional dan duplikasi substansi antar-tier.",
+      "inputSchema": {
+        "properties": {
+          "closing": {
+            "description": "Paragraf penutup",
+            "type": "string"
+          },
+          "closing_request": {
+            "description": "Paragraf permohonan",
+            "type": "string"
+          },
+          "hal": {
+            "description": "Perihal naskah",
+            "type": "string"
+          },
+          "opening": {
+            "description": "Paragraf pembuka",
+            "type": "string"
+          },
+          "points": {
+            "description": "Daftar butir isi",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prior_tier_points": {
+            "description": "Butir Tier 1 untuk cek anti-duplikasi Tier 2",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "name": "validate_naskah_dinas_text"
+    },
+    {
+      "description": "Menghitung kepadatan slide berdasarkan estimasi jumlah baris (lebar slot, metrik font, dan faktor ekspansi Bahasa Indonesia 1,25x) serta kecocokan tipe komponen terhadap daftar accepts slot. Mengembalikan daftar pelanggaran dan suggested_action.",
+      "inputSchema": {
+        "properties": {
+          "language": {
+            "default": "id",
+            "description": "Kode bahasa untuk faktor ekspansi (default 'id' = 1.25x, 'en' = 1.0x)",
+            "type": "string"
+          },
+          "slot_mappings": {
+            "description": "Daftar pemetaan slot [{slot_id, component_type, payload, status?}]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "template_id": {
+            "description": "ID template dari katalog slide://templates/index",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template_id",
+          "slot_mappings"
+        ],
+        "type": "object"
+      },
+      "name": "validate_slide_density"
+    },
+    {
+      "description": "Menghitung dan memverifikasi klaim angka turunan secara deterministik (delta_points, delta_pct, yoy, sum, share, cagr), menolak diksi tren hiperbolis (akselerasi, melonjak, rekor) bila tidak didukung data, dan menerbitkan verification_id berbasis hash di session audit store server.",
+      "inputSchema": {
+        "properties": {
+          "claims": {
+            "description": "Daftar klaim [{claim_id, type, series, stated}]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "claims"
+        ],
+        "type": "object"
+      },
+      "name": "verify_slide_numbers"
+    },
+    {
+      "description": "Menulis berkas DOCX baru dari daftar paragraf/heading.",
+      "inputSchema": {
+        "properties": {
+          "author": {
+            "description": "Penulis dokumen",
+            "type": "string"
+          },
+          "content": {
+            "description": "Daftar blok teks/paragraf",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "file_path": {
+            "description": "Jalur absolut keluaran .docx",
+            "type": "string"
+          },
+          "title": {
+            "description": "Judul dokumen",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "write_docx"
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "server_id": "ula",
+  "server_name": "mcp-ula-server",
+  "tool_count": 15,
+  "tools": [
+    {
+      "description": "Memverifikasi apakah sesi browser tersimpan untuk profile_id masih aktif.",
+      "inputSchema": {
+        "properties": {
+          "profile_id": {
+            "default": "default",
+            "description": "ID profil akun SRIKANDI (default: 'default').",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "srikandi_check_session"
+    },
+    {
+      "description": "Menampilkan daftar profil akun SRIKANDI terdaftar beserta status sesi.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "srikandi_list_profiles"
+    },
+    {
+      "description": "Membersihkan profil ephemeral dan file sesi SRIKANDI yang melewati TTL.",
+      "inputSchema": {
+        "properties": {
+          "default_orphan_ttl_hours": {
+            "default": 24,
+            "description": "Batas usia jam untuk berkas sesi orphan client_* (default: 24).",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "srikandi_purge_expired_sessions"
+    },
+    {
+      "description": "Mendaftarkan atau memperbarui profil akun SRIKANDI (kredensial dienkripsi Fernet) dengan dukungan TTL sesi ephemeral.",
+      "inputSchema": {
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "Label deskriptif profil.",
+            "type": "string"
+          },
+          "password": {
+            "default": "",
+            "description": "Password akun SRIKANDI (disimpan terenkripsi Fernet).",
+            "type": "string"
+          },
+          "profile_id": {
+            "description": "ID profil unik (contoh: client_12345 atau tu_supd2).",
+            "type": "string"
+          },
+          "ttl_hours": {
+            "description": "Masa berlaku profil/sesi ephemeral dalam jam (opsional).",
+            "type": "integer"
+          },
+          "unit_kerja": {
+            "default": "",
+            "description": "Nama unit kerja pemilik profil.",
+            "type": "string"
+          },
+          "username": {
+            "description": "Username/NIP akun SRIKANDI.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile_id",
+          "username"
+        ],
+        "type": "object"
+      },
+      "name": "srikandi_register_profile"
+    },
+    {
+      "description": "Memeriksa kelengkapan kode klasifikasi kearsipan (Permendagri 83/2022), kesesuaian format jenis naskah, dan kelengkapan lampiran sebelum surat diajukan ke pimpinan atau diunggah ke SRIKANDI guna mencegah penolakan (retur verifikasi).",
+      "inputSchema": {
+        "properties": {
+          "daftar_lampiran": {
+            "default": [],
+            "description": "Daftar nama berkas lampiran yang disertakan",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jenis_naskah": {
+            "description": "Jenis naskah: SURAT_DINAS, NOTA_DINAS, SURAT_EDARAN, KEPUTUSAN, atau UNDANGAN",
+            "type": "string"
+          },
+          "kode_klasifikasi": {
+            "description": "Kode klasifikasi arsip (contoh: 100.4.3, 050.13, 100.4.2)",
+            "type": "string"
+          },
+          "perihal": {
+            "description": "Teks perihal naskah untuk validasi kesesuaian dengan kode klasifikasi",
+            "type": "string"
+          },
+          "unit_pengolah": {
+            "description": "Unit pengolah / asal naskah (contoh: DIT_SUPD_II, SUBDIT_PUU, SETDITJEN)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jenis_naskah",
+          "kode_klasifikasi",
+          "unit_pengolah"
+        ],
+        "type": "object"
+      },
+      "name": "ula_check_klasifikasi_dan_pra_kirim"
+    },
+    {
+      "description": "Membaca status pengumpulan fakta SOP operasional ULA dari database discovery wawancara SATRIA Bot, mencakup daftar responden, progres topik, dan status blueprint kompilasi.",
+      "inputSchema": {
+        "properties": {
+          "include_details": {
+            "default": true,
+            "description": "Apakah menyertakan rincian topik yang telah diselesaikan responden",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ula_discovery_get_status"
+    },
+    {
+      "description": "Menyusun atau mengirimkan draf notifikasi pengingat SLA tindak lanjut disposisi ke PIC / Tata Usaha unit pengolah. PERHATIAN: Tool ini bersifat HITL. Pengiriman aktual hanya akan dieksekusi bila parameter approved_by_operator bernilai True; jika False, tool hanya mengembalikan draf teks notifikasi untuk dikonfirmasi pengguna.",
+      "inputSchema": {
+        "properties": {
+          "alasan_eskalasi": {
+            "description": "Alasan pengingat (contoh: Mendekati batas waktu SLA 3 hari kerja)",
+            "type": "string"
+          },
+          "approved_by_operator": {
+            "default": false,
+            "description": "Konfirmasi persetujuan operator manusia untuk mengirim (True: kirim, False: draf saja)",
+            "type": "boolean"
+          },
+          "intake_or_surat_id": {
+            "description": "Nomor ID intake ULA atau nomor surat / agenda yang perlu diingatkan",
+            "type": "string"
+          },
+          "penerima_pic": {
+            "description": "Nama atau kode unit penerima pengingat (contoh: TU Direktorat SUPD II)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intake_or_surat_id",
+          "penerima_pic",
+          "alasan_eskalasi"
+        ],
+        "type": "object"
+      },
+      "name": "ula_dispatch_sla_reminder"
+    },
+    {
+      "description": "Menyusun laporan rekapitulasi harian operasional ULA mencakup surat masuk (loket/SRIKANDI), status penyelesaian disposisi per unit, serta berkas naskah yang siap diarsipkan secara otomatis dari database intake.",
+      "inputSchema": {
+        "properties": {
+          "format_keluaran": {
+            "default": "MARKDOWN",
+            "description": "Format keluaran: MARKDOWN atau JSON (default: MARKDOWN)",
+            "type": "string"
+          },
+          "tanggal": {
+            "description": "Tanggal pelaporan format YYYY-MM-DD (kosongkan untuk hari ini)",
+            "type": "string"
+          },
+          "unit_filter": {
+            "description": "Filter untuk unit kerja tertentu (kosongkan untuk seluruh Ditjen)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ula_generate_daily_rekap"
+    },
+    {
+      "description": "Melihat nomor register terakhir atau ringkasan buku register loket ULA Ditjen Bina Bangda untuk berkas EKSTERNAL (.../L/YYYY) maupun berkas INTERNAL (.../{Direktorat}/Bangda/YYYY). Dapat digunakan untuk melihat urutan nomor aktif dan estimasi nomor berikutnya.",
+      "inputSchema": {
+        "properties": {
+          "kategori": {
+            "description": "Kategori berkas: EKSTERNAL atau INTERNAL (opsional)",
+            "type": "string"
+          },
+          "tahun": {
+            "description": "Tahun kalender buku register (default: tahun berjalan)",
+            "type": "integer"
+          },
+          "unit": {
+            "description": "Nama unit/direktorat untuk berkas internal (misal: SUPD II, PEIPD, Sekretariat)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ula_get_register_status"
+    },
+    {
+      "description": "Mencatat penerimaan awal berkas naskah masuk dari kanal non-SRIKANDI (loket fisik, kurir, WhatsApp), mengekstrak metadata berkas scan PDF secara otomatis (Digital Native + Auto-OCR), mengarsipkan & mengunggah berkas fisik ke Supabase Storage, serta menerbitkan nomor resi tanda terima. Gunakan preview_only=true bila ingin menampilkan hasil pembacaan OCR ke operator sebelum menyimpan permanen ke buku register.",
+      "inputSchema": {
+        "properties": {
+          "catatan_loket": {
+            "description": "Catatan tambahan dari petugas penerima loket ULA",
+            "type": "string"
+          },
+          "kanal_asal": {
+            "description": "Kanal kedatangan berkas: FISIK_LOKET, KURIR, WHATSAPP, atau LAINNYA",
+            "type": "string"
+          },
+          "kategori_berkas": {
+            "default": "EKSTERNAL",
+            "description": "Kategori berkas: 'EKSTERNAL' (surat masuk Pemda/K/L/luar, format nomor: 0001/L/YYYY) atau 'INTERNAL' (Nota Dinas/telaahan antar-unit Bangda, format nomor: 0001/{unit}/Bangda/YYYY). Default: EKSTERNAL",
+            "type": "string"
+          },
+          "lampiran_path": {
+            "description": "Jalur berkas PDF scan/digital (isi 'latest' untuk berkas PDF yang baru diunggah di LibreChat)",
+            "type": "string"
+          },
+          "pengirim": {
+            "description": "Nama instansi/pejabat pengirim naskah (isi '-' agar diisi otomatis dari OCR PDF)",
+            "type": "string"
+          },
+          "perihal": {
+            "description": "Hal / perihal surat (isi '-' agar diisi otomatis dari OCR PDF)",
+            "type": "string"
+          },
+          "preview_only": {
+            "default": false,
+            "description": "Set true untuk hanya mengekstrak & menampilkan preview hasil OCR dan estimasi nomor resi tanpa menyimpan ke database (untuk verifikasi operator). Default: false",
+            "type": "boolean"
+          },
+          "sifat_surat": {
+            "default": "BIASA",
+            "description": "Sifat surat: BIASA, PENTING, KILAT, atau RAHASIA",
+            "type": "string"
+          },
+          "unit_tujuan": {
+            "default": "DITJEN_BINA_BANGDA",
+            "description": "Unit kerja tujuan di Ditjen Bina Bangda (misal: DIT_SUPD_I, DIT_SUPD_II, DIT_PEIPD, SETDITJEN)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kanal_asal",
+          "pengirim",
+          "perihal"
+        ],
+        "type": "object"
+      },
+      "name": "ula_register_intake"
+    },
+    {
+      "description": "Mencari arsip surat masuk/korespondensi ULA secara realtime langsung dari tabel ula_archive_correspondence di Supabase Cloud (berisi riwayat arsip beserta tautan Google Drive berkas asli `gdrive_url`, nomor surat, pengirim, perihal, disposisi unit tujuan, arahan lanjut, dan teks OCR).",
+      "inputSchema": {
+        "properties": {
+          "doc_id": {
+            "description": "ID dokumen spesifik pada tabel arsip (mis. doc_id eksak)",
+            "type": "string"
+          },
+          "include_ocr_text": {
+            "default": false,
+            "description": "Sertakan teks OCR lengkap (`teks_ocr_lokal`). Gunakan false (default) untuk daftar ringkas, atau true saat membaca isi dokumen spesifik.",
+            "type": "boolean"
+          },
+          "kode_klasifikasi": {
+            "description": "Filter awalan kode klasifikasi arsip (mis. 050, 100.4)",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Batas jumlah hasil (1-50, default: 10)",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Offset paginasi hasil (default: 0)",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Kata kunci pencarian bebas pada perihal, pengirim, nomor surat, nomor agenda, doc_id, atau teks OCR",
+            "type": "string"
+          },
+          "stream": {
+            "description": "Filter stream/kategori arsip bila diperlukan",
+            "type": "string"
+          },
+          "tahun": {
+            "description": "Filter tahun surat/arsip (mis. 2025 atau 2026)",
+            "type": "integer"
+          },
+          "unit_tujuan": {
+            "description": "Filter unit tujuan disposisi pada kolom diteruskan_kepada",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ula_search_archive"
+    },
+    {
+      "description": "Mencari daftar surat masuk / tiket intake di database loket ULA berdasarkan intake_id, nomor resi, kata kunci pengirim/perihal, status sinkronisasi SRIKANDI, kanal asal, atau unit tujuan.",
+      "inputSchema": {
+        "properties": {
+          "intake_id": {
+            "description": "ID tiket intake atau nomor resi sementara untuk pencarian spesifik",
+            "type": "string"
+          },
+          "kanal_asal": {
+            "description": "Filter kanal kedatangan: FISIK_LOKET, KURIR, EMAIL, atau WHATSAPP",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Batas jumlah hasil maksimal (default: 20)",
+            "type": "integer"
+          },
+          "search": {
+            "description": "Kata kunci pencarian pada pengirim, perihal, nomor resi, atau intake_id",
+            "type": "string"
+          },
+          "status_sync_srikandi": {
+            "description": "Filter status sinkronisasi: PENDING_SRIKANDI_UPLOAD atau SYNCED_TO_SRIKANDI",
+            "type": "string"
+          },
+          "unit_tujuan": {
+            "description": "Filter kode unit kerja tujuan di Ditjen Bina Bangda",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ula_search_intake"
+    },
+    {
+      "description": "Mencari arsip naskah dinas dan lampiran dari aplikasi SRIKANDI (tabel srikandi_surat, srikandi_lampiran, dan indeks teks lampiran srikandi_vector_index). Mendukung pencarian nomor naskah, perihal, pengirim, penerima, isi lampiran, serta detail verifikator, penandatangan, dan linimasa disposisi.",
+      "inputSchema": {
+        "properties": {
+          "include_details": {
+            "default": false,
+            "description": "Sertakan detail verifikator, penandatangan, linimasa, dan cuplikan teks mentah (default: false; otomatis true bila surat_id diisi).",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Batas jumlah hasil (1-50, default: 10).",
+            "type": "integer"
+          },
+          "module_source": {
+            "description": "Filter modul sumber: 'surat_masuk' atau 'verifikasi_naskah'.",
+            "type": "string"
+          },
+          "nomor_naskah": {
+            "description": "Filter nomor naskah SRIKANDI (eksak atau parsial).",
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Offset paginasi hasil (default: 0).",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Kata kunci pencarian bebas pada nomor naskah, perihal, pengirim, penerima, ringkasan, atau isi teks lampiran PDF/DOCX.",
+            "type": "string"
+          },
+          "status_disposisi": {
+            "description": "Filter status disposisi/verifikasi (mis. SETUJU, SELESAI).",
+            "type": "string"
+          },
+          "surat_id": {
+            "description": "ID spesifik baris srikandi_surat untuk membaca detail lengkap.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ula_search_srikandi_archive"
+    },
+    {
+      "description": "Memantau daftar disposisi naskah dinas yang mendekati atau melewati batas SLA tindak lanjut (standar operasional 3 hari kerja). Dapat difilter per unit pengolah atau status SLA (SEMUA, MENDEKATI_SLA, LEWAT_SLA).",
+      "inputSchema": {
+        "properties": {
+          "batas_jam": {
+            "default": 24,
+            "description": "Ambang batas jam tersisa untuk kategori 'MENDEKATI_SLA' (default: 24 jam)",
+            "type": "number"
+          },
+          "status_sla": {
+            "default": "SEMUA",
+            "description": "Filter status SLA: SEMUA, AMAN, MENDEKATI_SLA, atau LEWAT_SLA",
+            "type": "string"
+          },
+          "unit_pengolah": {
+            "description": "Filter kode/nama unit (contoh: SUPD_I, SUPD_II, PUU, SEKRETARIAT). Kosongkan untuk semua unit.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ula_track_disposisi_sla"
+    },
+    {
+      "description": "Memperbarui status sinkronisasi SRIKANDI, nomor agenda resmi, catatan loket, atau mengoreksi metadata pasca-registrasi (unit_tujuan utama, unit_tujuan_list multi-unit, tembusan, pengirim, perihal, sifat_surat) secara non-destruktif tanpa mengubah transkripsi verbatim.",
+      "inputSchema": {
+        "properties": {
+          "alasan_koreksi": {
+            "description": "Alasan/catatan audit koreksi metadata oleh operator",
+            "type": "string"
+          },
+          "catatan_loket": {
+            "description": "Catatan tambahan atau hasil verifikasi operator loket ULA",
+            "type": "string"
+          },
+          "intake_id": {
+            "description": "ID tiket intake (ULA-INTAKE-...) atau nomor resi sementara (misal 0121/L/2026)",
+            "type": "string"
+          },
+          "nomor_agenda_srikandi": {
+            "description": "Nomor agenda resmi setelah naskah diinput ke SRIKANDI",
+            "type": "string"
+          },
+          "pengirim": {
+            "description": "Koreksi nama instansi/pejabat pengirim",
+            "type": "string"
+          },
+          "perihal": {
+            "description": "Koreksi perihal surat",
+            "type": "string"
+          },
+          "sifat_surat": {
+            "description": "Koreksi sifat surat (BIASA, PENTING, SEGERA, RAHASIA)",
+            "type": "string"
+          },
+          "status_sync_srikandi": {
+            "description": "Status baru sinkronisasi SRIKANDI (misal SYNCED_TO_SRIKANDI)",
+            "type": "string"
+          },
+          "tembusan": {
+            "description": "Daftar pihak tembusan surat (array string)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "unit_tujuan": {
+            "description": "Koreksi unit tujuan utama/koordinator di Ditjen Bina Bangda (misal SETDITJEN, DIT_PEIPD, DIT_SUPD_IV)",
+            "type": "string"
+          },
+          "unit_tujuan_list": {
+            "description": "Daftar seluruh unit tujuan Bangda bila surat ditujukan ke >1 unit (misal ['SETDITJEN','DIT_PEIPD','DIT_SUPD_I'])",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "intake_id"
+        ],
+        "type": "object"
+      },
+      "name": "ula_update_intake_status"
+    }
+  ]
+}

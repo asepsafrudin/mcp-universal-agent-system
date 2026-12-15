@@ -1,0 +1,61 @@
+{
+  "server_id": "document",
+  "server_name": "mcp-document-server",
+  "tool_count": 2,
+  "tools": [
+    {
+      "description": "Extract text from a document image or PDF (modes: fast | standard | deep | structured | vision | handwriting)",
+      "inputSchema": {
+        "properties": {
+          "fallback": {
+            "default": true,
+            "description": "Fall back to local text extraction when the OCR service is unavailable",
+            "type": "boolean"
+          },
+          "image_base64": {
+            "description": "Base64-encoded image (not for PDF)",
+            "type": "string"
+          },
+          "image_path": {
+            "description": "Absolute path to a local image or PDF",
+            "type": "string"
+          },
+          "mode": {
+            "default": "standard",
+            "description": "Processing mode (default: standard)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ocr_extract_text"
+    },
+    {
+      "description": "Parse a document into Markdown with reading order and block structure preserved (PP-StructureV3-style). Supports images AND PDFs.",
+      "inputSchema": {
+        "properties": {
+          "fallback": {
+            "default": true,
+            "description": "Fall back to local text extraction when the OCR service is unavailable",
+            "type": "boolean"
+          },
+          "file_path": {
+            "description": "Absolute path to a local image or PDF",
+            "type": "string"
+          },
+          "image_base64": {
+            "description": "Base64-encoded image (not for PDF)",
+            "type": "string"
+          },
+          "include_geometry": {
+            "default": false,
+            "description": "Also return line-level bounding boxes",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ocr_parse_document"
+    }
+  ]
+}

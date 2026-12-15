@@ -1,0 +1,376 @@
+{
+  "server_id": "memory",
+  "server_name": "mcp-memory-server",
+  "tool_count": 12,
+  "tools": [
+    {
+      "description": "Describe columns of one public PostgreSQL table; inspect before reading rows.",
+      "inputSchema": {
+        "properties": {
+          "table": {
+            "description": "Public table name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table"
+        ],
+        "type": "object"
+      },
+      "name": "db_describe_table"
+    },
+    {
+      "description": "List accessible base tables in PostgreSQL public schema.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "db_list_tables"
+    },
+    {
+      "description": "Read selected columns from a public PostgreSQL table using equality filters only; read-only, max 50 rows.",
+      "inputSchema": {
+        "properties": {
+          "columns": {
+            "description": "Explicit column names; wildcard is not allowed",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "filters": {
+            "default": {},
+            "description": "Optional equality filters as a JSON object",
+            "type": "object"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum rows (1-50)",
+            "type": "integer"
+          },
+          "table": {
+            "description": "Public table name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "columns"
+        ],
+        "type": "object"
+      },
+      "name": "db_select"
+    },
+    {
+      "description": "Insert a new memory into PostgreSQL pgvector LTM namespace shared_tech. Does not update or delete existing memories.",
+      "inputSchema": {
+        "properties": {
+          "content": {
+            "description": "Concise memory content (1-2000 characters)",
+            "type": "string"
+          },
+          "importance": {
+            "default": 0.5,
+            "description": "Importance from 0.0 to 1.0",
+            "type": "number"
+          },
+          "memory_type": {
+            "default": "semantic",
+            "description": "episodic, semantic or procedural",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "ltm_save"
+    },
+    {
+      "description": "Search PostgreSQL pgvector LTM in the coding-agent namespace shared_tech.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 5,
+            "description": "Maximum results (1-10)",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Natural-language search query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "ltm_search"
+    },
+    {
+      "description": "Read PostgreSQL MemForge LTM statistics for shared_tech only.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "ltm_stats"
+    },
+    {
+      "description": "Delete a memory by key and namespace",
+      "inputSchema": {
+        "properties": {
+          "key": {
+            "description": "Memory key to delete",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Namespace of the memory",
+            "type": "string"
+          },
+          "principal": {
+            "description": "Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "name": "memory_delete"
+    },
+    {
+      "description": "Evaluate/validate a memory (pending, verified, rejected)",
+      "inputSchema": {
+        "properties": {
+          "memory_id": {
+            "description": "Text ID of the memory to evaluate",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Namespace containing the memory",
+            "type": "string"
+          },
+          "principal": {
+            "description": "Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)",
+            "type": "string"
+          },
+          "status": {
+            "description": "Validation status (pending, verified, rejected)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_id",
+          "namespace",
+          "status"
+        ],
+        "type": "object"
+      },
+      "name": "memory_evaluate"
+    },
+    {
+      "description": "List memories in a namespace with pagination",
+      "inputSchema": {
+        "properties": {
+          "category": {
+            "description": "Filter by category",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Maximum results",
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "Namespace to list",
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Offset for pagination",
+            "type": "integer"
+          },
+          "principal": {
+            "description": "Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "name": "memory_list"
+    },
+    {
+      "description": "Set a memory's quantization marker (summary or compressed)",
+      "inputSchema": {
+        "properties": {
+          "level": {
+            "default": "summary",
+            "description": "Quantization level (summary, compressed)",
+            "type": "string"
+          },
+          "memory_id": {
+            "description": "Text ID of the memory to quantize",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Namespace containing the memory",
+            "type": "string"
+          },
+          "principal": {
+            "description": "Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_id",
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "name": "memory_quantize"
+    },
+    {
+      "description": "Save a memory entry with key, content, and metadata",
+      "inputSchema": {
+        "properties": {
+          "category": {
+            "default": "general",
+            "description": "Category (general, decision, learning, context, error, pattern)",
+            "type": "string"
+          },
+          "content": {
+            "description": "Memory content",
+            "type": "string"
+          },
+          "embedding": {
+            "description": "Legacy field; manual embedding input is unsupported by the v2 adapter",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "expires_at": {
+            "description": "Expiration timestamp (ISO 8601)",
+            "type": "string"
+          },
+          "importance": {
+            "default": 5,
+            "description": "Importance 1-10",
+            "type": "integer"
+          },
+          "key": {
+            "description": "Unique key for the memory",
+            "type": "string"
+          },
+          "memory_type": {
+            "default": "semantic",
+            "description": "Type (semantic, episodic, procedural)",
+            "type": "string"
+          },
+          "metadata": {
+            "description": "Additional metadata (JSON)",
+            "type": "object"
+          },
+          "namespace": {
+            "description": "Namespace for isolation",
+            "type": "string"
+          },
+          "principal": {
+            "description": "Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project name",
+            "type": "string"
+          },
+          "source": {
+            "description": "Source identifier",
+            "type": "string"
+          },
+          "source_task_id": {
+            "description": "Source task ID",
+            "type": "string"
+          },
+          "summary": {
+            "description": "Brief summary",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Tags for categorization",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "validation_status": {
+            "default": "pending",
+            "description": "Status (pending, verified, rejected)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "content",
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "name": "memory_save"
+    },
+    {
+      "description": "Search active memories by text within a namespace (keyword search)",
+      "inputSchema": {
+        "properties": {
+          "category": {
+            "description": "Filter by category",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Maximum results",
+            "type": "integer"
+          },
+          "min_importance": {
+            "default": 1,
+            "description": "Minimum importance (1-10)",
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "Namespace to search in",
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Offset for pagination",
+            "type": "integer"
+          },
+          "principal": {
+            "description": "Namespace principal pemanggil untuk otorisasi lintas-namespace (opsional)",
+            "type": "string"
+          },
+          "query": {
+            "description": "Search query text",
+            "type": "string"
+          },
+          "strategy": {
+            "default": "keyword",
+            "description": "Search strategy; this server currently supports keyword only",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "name": "memory_search"
+    }
+  ]
+}

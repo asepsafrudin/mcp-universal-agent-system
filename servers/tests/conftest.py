@@ -16,3 +16,11 @@ os.environ.setdefault(
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+
+def pytest_configure(config):
+    """Daftarkan marker `live` agar koleksi `pytest servers/` bebas UnknownMarkWarning."""
+    config.addinivalue_line(
+        "markers",
+        "live: tes yang membutuhkan jaringan/API/servis eksternal live",
+    )

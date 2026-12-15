@@ -1,0 +1,96 @@
+{
+  "server_id": "orchestrator",
+  "server_name": "mcp-orchestrator-server",
+  "tool_count": 5,
+  "tools": [
+    {
+      "description": "One-shot: classify a task with the Decision Server, then invoke the recommended tool on the target server. Returns the plan, the decision and the execution result",
+      "inputSchema": {
+        "properties": {
+          "payload": {
+            "description": "Arguments for the tool",
+            "type": "object"
+          },
+          "task": {
+            "description": "Task description",
+            "type": "string"
+          },
+          "tool": {
+            "description": "Override the recommended tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "name": "orchestrator_delegate"
+    },
+    {
+      "description": "Execute plan steps across the modular servers with retries and fallback. Provide either `steps` (explicit) or `task` (planned via the Decision Server).",
+      "inputSchema": {
+        "properties": {
+          "steps": {
+            "description": "Explicit steps: [{server, tool, payload}]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "stop_on_failure": {
+            "default": true,
+            "description": "Abort remaining steps on first failure",
+            "type": "boolean"
+          },
+          "task": {
+            "description": "Task to plan and execute",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "orchestrator_execute"
+    },
+    {
+      "description": "Build an execution plan for a task: the Decision Server's ML router picks the target server and a suggested tool, and the orchestrator turns that into an executable step with a fallback chain",
+      "inputSchema": {
+        "properties": {
+          "payload": {
+            "description": "Arguments for the chosen tool",
+            "type": "object"
+          },
+          "task": {
+            "description": "Task description",
+            "type": "string"
+          },
+          "tool": {
+            "description": "Override the suggested tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "name": "orchestrator_plan"
+    },
+    {
+      "description": "Check orchestrator dependencies. Planning requires the Decision Server; `ok: false` means planning will fail loudly rather than invent a route.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "orchestrator_preflight"
+    },
+    {
+      "description": "Probe every downstream modular server's /health endpoint and report which are reachable, their tool counts and their reported status",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "orchestrator_status"
+    }
+  ]
+}
