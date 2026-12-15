@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply pii-check privacy-check premerge
+.PHONY: help setup test lint secret-scan sikerja-check format gate migrate-gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply pii-check privacy-check premerge
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -41,6 +41,7 @@ help:
 	@echo "  make lint           - Run ruff on new code (shared/, servers/)"
 	@echo "  make format         - Format code with black"
 	@echo "  make gate           - Lint + tests in one command (local quality gate)"
+	@echo "  make migrate-gate   - Gerbang cepat per PR migrasi (PRD v3.1 Fase 0)"
 	@echo "  make pr-gate        - Verifikasi check wajib CI pada PR sebelum merge (PR=n, fail-closed)"
 	@echo "  make protection-status - Status proteksi branch (read-only; 403 = paket belum mendukung)"
 	@echo "  make protection-apply  - Terapkan required_status_checks (dry-run; CONFIRM=1 untuk kirim)"
@@ -171,6 +172,12 @@ gate: lint typecheck test hooks-check tasks-check global-rules-check agents-rule
 	@if [ -n "$(NASKAH)" ]; then $(PYTHON) scripts/ops/lint_naskah_docx.py --strict "$(NASKAH)"; fi
 	@echo "Gate OK: lint + tests (kontrak MCP termasuk) + hooks + tasks + global-rules + agents-rules + dual-audit + uu23-parity + pgvector-retrieval + bagian-i + docs-drift + storage-audit + sikerja + pii passed."
 
+# PRD v3.1 Fase 0 (TASK-358): gerbang cepat per sub-fase / per PR migrasi.
+migrate-gate: lint typecheck contract-check docs-drift-check pii-check hooks-check
+	@echo "Checking modular servers manifest..."
+	$(PYTHON) -m pytest servers/tests/test_modular_manifest.py -q
+	@echo "Migrate-Gate OK: lint + typecheck + contract-check + manifest + docs-drift + pii + hooks passed."
+
 # TASK-350: gerbang check wajib SEBELUM merge. Pengganti `required_status_checks`
 # sisi-server selama repo privat pada paket GitHub Free (lihat
 # config/ci-required-checks.json). Fail-closed: exit 1 = gagal, exit 2 = belum siap.
@@ -265,10 +272,10 @@ tasks-check:
 	@echo "Checking tasks manifest drift..."
 	$(PYTHON) -m pytest tests/test_tasks_manifest.py -q
 
-# Kontrak MCP: 11 server x (stdio, HTTP) — cepat, tanpa kredensial
+# Kontrak MCP: 11 server x (stdio, HTTP, baseline skema) + golden call read-only — cepat, tanpa kredensial
 contract-check:
-	@echo "Checking MCP contract matrix (stdio + HTTP, 11 servers)..."
-	$(PYTHON) -m pytest servers/tests/test_contract_stdio_matrix.py servers/tests/test_contract_http_matrix.py -q
+	@echo "Checking MCP contract matrix (stdio + HTTP + schema baselines + golden calls, 11 servers)..."
+	$(PYTHON) -m pytest servers/tests/test_contract_stdio_matrix.py servers/tests/test_contract_http_matrix.py servers/tests/test_golden_calls_readonly.py -q
 
 # TASK-153: gate yang memvalidasi CI itu sendiri. Validator deterministik selalu jalan;
 # actionlint dipakai bila tersedia (di CI dijalankan sebagai job terpisah dari image resmi).

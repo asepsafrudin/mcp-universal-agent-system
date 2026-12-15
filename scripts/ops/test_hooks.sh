@@ -51,6 +51,18 @@ run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"python3 -c \"print(1 << 2
 { [ "$RC" = 0 ] && [ -z "$OUT" ]; } && ok "tidak salah tuduh bit-shift di dalam kutip" || bad "tidak salah tuduh bit-shift di dalam kutip"
 run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"git commit -F - <<EOF\nmsg\nEOF"}}'
 { [ "$RC" = 0 ] && [ -z "$OUT" ]; } && ok "tidak menyentuh heredoc git commit" || bad "tidak menyentuh heredoc git commit"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"git reset --hard HEAD~1"}}'
+has "$OUT" '"deny"' && ok "menolak git reset --hard" || bad "menolak git reset --hard"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"git push --force origin main"}}'
+has "$OUT" '"deny"' && ok "menolak git push --force" || bad "menolak git push --force"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"rm -rf storage/admin_data/"}}'
+has "$OUT" '"deny"' && ok "menolak rm -rf path terproteksi" || bad "menolak rm -rf path terproteksi"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"rm -rf src/"}}'
+has "$OUT" '"deny"' && ok "menolak rm -rf direktori kode di luar manifest" || bad "menolak rm -rf direktori kode di luar manifest"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"mv src archive/src"}}'
+has "$OUT" '"deny"' && ok "menolak mv manual ke archive/ di luar manifest" || bad "menolak mv manual ke archive/ di luar manifest"
+run "$HOOKS/guard_shell.py" '{"tool_input":{"command":"rm -rf /tmp/mcp_test_cache"}}'
+{ [ "$RC" = 0 ] && [ -z "$OUT" ]; } && ok "mengizinkan rm -rf /tmp/..." || bad "mengizinkan rm -rf /tmp/..."
 
 echo "[guard_write.py]"
 run "$HOOKS/guard_write.py" '{"tool_input":{"file_path":"'"$ROOT"'/config/env/.env.core"}}'

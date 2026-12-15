@@ -67,13 +67,31 @@ DENY = [
      "sudo, itu tanda konfigurasi salah — laporkan, jangan paksakan."),
     (re.compile(r"\brm\s+-\w*[rR]\w*\s+(/|~|\$HOME)(\s|/|$)"),
      "Penghapusan root/home ditolak (guard_shell)."),
+    (re.compile(
+        r"\brm\s+-[^\n;|]*[rR][^\n;|]*(?:[^\n;|]*[\s/\"']|\s+)"
+        r"(\.git|\.venv|storage/admin_data|ltm_snapshots)(?:[\s/\"']|$)"
+     ),
+     "Penghapusan path terproteksi (.git/.venv/storage/admin_data/ltm_snapshots) "
+     "ditolak (guard_shell — AGENTS.md §1)."),
+    (re.compile(
+        r"\brm\s+-[^\n;|]*[rR][^\n;|]*\s+(?:\./|/home/aseps/MCP/)?"
+        r"(servers|services|core|deployments|config|archive|apps|docs|tasks|scripts|vendor|skills|src|storage/backups)"
+        r"(?:[\s/\"']|$)"
+     ),
+     "Penghapusan rekursif direktori kode/arsip/backup di luar manifest ditolak "
+     "(guard_shell — PRD v3.1 Fase 0); wajib lewat prosedur manifest + dry-run."),
+    (re.compile(
+        r"\b(?:git\s+)?mv\b[^\n;|]+\s+(?:\./|/home/aseps/MCP/)?archive(?:/|\s|$)"
+     ),
+     "Pemindahan manual ke archive/ di luar manifest ditolak (guard_shell — PRD v3.1); "
+     "gunakan skrip arsip berbasis manifest + dry-run."),
     (re.compile(r":\(\)\s*\{"),
      "Pola fork bomb ditolak (guard_shell)."),
     (re.compile(r"\b(curl|wget)\b[^|]*\|\s*(sh|bash)\b"),
      "Pipa curl/wget ke shell ditolak (guard_shell)."),
-    (re.compile(r"\bgit\s+push\b[^|;]*(\s--force|\s-f)(\s|$)"),
+    (re.compile(r"\bgit(?:\s+-C\s+\S+)?\s+push\b[^|;]*(\s--force(?:-with-lease)?|\s-f)(\s|$)"),
      "Force-push ditolak (guard_shell)."),
-    (re.compile(r"\bgit\s+reset\s+--hard\b"),
+    (re.compile(r"\bgit(?:\s+-C\s+\S+)?\s+reset\s+--hard\b"),
      "git reset --hard ditolak (guard_shell)."),
 ]
 
