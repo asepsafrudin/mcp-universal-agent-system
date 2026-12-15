@@ -169,8 +169,8 @@
 - **Rekomendasi:** Pilih salah satu sebelum eksekusi `apps/bot/`:
   - **Opsi A:** Pindahkan `services/telegram-bot/` ke `apps/bot/` apa adanya, hapus 3 berkas `*.pid.stale-*`, perbaiki impor relatif/paket agar `pytest apps/bot/tests` hijau, dan lengkapi uji fungsional sintetis jalur `platform="telegram"`.
   - **Opsi B (Disarankan):** Pindahkan hanya klien aktif `main.py` (+ utilitas/konfigurasi/uji fungsional Telegram yang bersih) ke `apps/bot/`, sedangkan artefak monolitik lama yang bergantung pada `integrations.telegram` & `core/mcp-unified` diarsipkan ke `archive/telegram-bot-legacy/` melalui `archive_paths.py`.
-- **Status:** `open`
-- **Keputusan:** Menunggu pilihan pemilik (**Opsi A** atau **Opsi B**).
+- **Status:** `accepted`
+- **Keputusan:** Disetujui pemilik 2026-12-15 (**Opsi B**): klien aktif `main.py` dipisah ke `apps/bot/` lengkap dengan unit test offline (`apps/bot/tests/test_telegram_bot_client.py`), sedangkan sisa artefak monolitik lama `services/telegram-bot/` diarsipkan ke `archive/telegram-bot-legacy/` melalui `archive_paths.py`.
 
 ---
 

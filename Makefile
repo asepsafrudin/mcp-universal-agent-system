@@ -23,7 +23,7 @@ MODULAR_SCRIPTS = scripts/ops/mcp_servers.py scripts/ops/scan_secrets.py scripts
 EXISTING = $(foreach p,$(1),$(if $(wildcard $(p)),$(p),))
 ABSENT   = $(foreach p,$(1),$(if $(wildcard $(p)),,$(p)))
 SHARED_TESTS = $(call EXISTING,shared/tests/)
-LINT_SRCS    = $(call EXISTING,shared servers apps/gdrive-index services/ai-orchestrator/shared $(MODULAR_SCRIPTS))
+LINT_SRCS    = $(call EXISTING,shared servers apps/gdrive-index apps/bot services/ai-orchestrator/shared $(MODULAR_SCRIPTS))
 
 # Modul inti modular yang wajib bersih tipe (mypy) dan tercakup uji (TASK-345 Fase 5b).
 # Tambahkan modul baru di sini hanya setelah mypy hijau untuk modul tersebut.

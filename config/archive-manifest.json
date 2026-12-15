@@ -42,6 +42,12 @@
       "source": "servers/tests/test_fastmcp_document_spike.py",
       "dest": "archive/fastmcp_spike/test_fastmcp_document_spike.py",
       "mode": "archive_tracked"
+    },
+    {
+      "phase": "Fase 4.2b Opsi B (2026-12-15)",
+      "source": "services/telegram-bot",
+      "dest": "archive/telegram-bot-legacy",
+      "mode": "archive_tracked"
     }
   ],
   "moves": []

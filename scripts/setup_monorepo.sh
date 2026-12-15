@@ -44,7 +44,7 @@ ok "Submodules di-init"
 
 info "4. Verifikasi path fisik submodule & services..."
 ALL_OK=1
-for path in core deployments services/ai-orchestrator services/whatsapp-bot-ai services/telegram-bot scripts docs; do
+for path in core deployments services/ai-orchestrator services/whatsapp-bot-ai apps/bot apps/scheduler scripts docs; do
   if [ -e "$ROOT/$path" ]; then
     ok "  $path"
   else

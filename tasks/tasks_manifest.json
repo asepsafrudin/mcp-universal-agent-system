@@ -252,7 +252,7 @@
       "id": "TASK-358",
       "title": "TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)",
       "file": "tasks/01_active/TASK-358-konsolidasi-bertahap-mcp-universal-agent-system.md",
-      "progress": "Fase 0, 1, 2 (No-Go), & 4.1 selesai; audit Fase 4.2 selesai (tunggu keputusan FINDING-11 & 12)"
+      "progress": "Fase 0, 1, 2 (No-Go), 4.1, & 4.2 (apps/scheduler & apps/bot) selesai; menunggu cutover sudo mcp-scheduler & Fase 4.3"
     }
   ],
   "backlog_tasks": [
