@@ -92,16 +92,18 @@ def admin_identity(monkeypatch):
     monkeypatch.setattr(server_module, "resolve_identity_by_email", _fake)
 
 
-def test_health_and_public_catalog_has_9_tools(client: TestClient) -> None:
+def test_health_and_public_catalog_has_11_tools(client: TestClient) -> None:
     health_res = client.get("/health")
     assert health_res.status_code == 200
-    assert health_res.json()["tools_registered"] == 9
+    assert health_res.json()["tools_registered"] == 11
 
     cat_res = client.get("/catalog")
     assert cat_res.status_code == 200
     names = {item["name"] for item in cat_res.json()["features"]}
     assert "lacak_korespondensi" in names
-    assert len(names) == 9
+    assert "baca_halaman_web" in names
+    assert "buat_visualisasi" in names
+    assert len(names) == 11
 
 
 def test_rbac_free_vs_pro_tools_filtering(client: TestClient) -> None:
@@ -346,4 +348,75 @@ def test_lacak_korespondensi_admin_exceptions_and_guard(client: TestClient, admi
     assert srikandi_res["is_admin"] is True
     assert srikandi_res["count"] >= 1
     assert any(r["source"].startswith("srikandi_") for r in srikandi_res["records"])
+
+
+def test_baca_halaman_web_explicit_tool_and_validation(
+    client: TestClient, monkeypatch
+) -> None:
+    import dispatcher as dispatcher_module
+
+    async def _fake_scrape_url(
+        self,
+        url: str,
+        request_id: str | None = None,
+        timeout_secs: int = 15,
+        max_chars: int = 16_000,
+    ) -> dict[str, object]:
+        return {
+            "success": True,
+            "source": "rust-crawler",
+            "trust": "untrusted_external",
+            "side_effects_allowed": False,
+            "url": url,
+            "markdown": f"# Konten {url} (limit={max_chars}, t={timeout_secs})",
+        }
+
+    monkeypatch.setattr(
+        dispatcher_module.SatriaRustCrawlerClient, "scrape_url", _fake_scrape_url
+    )
+
+    bad_res = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-free-test", "X-User-Id": "u-scrape"},
+        json={
+            "tool_name": "baca_halaman_web",
+            "arguments": {"url": "ftp://example.com/file"},
+        },
+    )
+    assert bad_res.status_code == 422
+
+    ok_res = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-free-test", "X-User-Id": "u-scrape"},
+        json={
+            "tool_name": "baca_halaman_web",
+            "arguments": {
+                "url": "https://jdih.kemendagri.go.id/",
+                "timeout_secs": 10,
+                "max_chars": 4000,
+            },
+        },
+    )
+    assert ok_res.status_code == 200
+    body = ok_res.json()["result"]
+    assert body["trust"] == "untrusted_external"
+    assert body["side_effects_allowed"] is False
+    assert "limit=4000, t=10" in body["markdown"]
+    assert "site:gov-id" in body.get("catalog_tags", [])
+
+    tos_res = client.post(
+        "/mcp/call",
+        headers={"Authorization": "Bearer tok-free-test", "X-User-Id": "u-scrape"},
+        json={
+            "tool_name": "baca_halaman_web",
+            "arguments": {"url": "https://bmkg.go.id/"},
+        },
+    )
+    assert tos_res.status_code == 403
+    assert "ethics:tos-restricted" in tos_res.json()["detail"]
+
+    from source_catalog import suggest_sources
+
+    hints = suggest_sources("purwakarta")
+    assert any("purwakartakab.go.id" in h["domain"] for h in hints)
 

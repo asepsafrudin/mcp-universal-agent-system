@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "JDIH Deterministic Bridge",
+  "version": "1.2.0",
+  "description": "In-origin PDF and metadata bridge for .go.id legal portals via verified browser session.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage",
+    "alarms",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://*.go.id/*",
+    "http://127.0.0.1:8110/*"
+  ],
+  "background": {
+    "service_worker": "sw.js",
+    "type": "module"
+  }
+}

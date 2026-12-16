@@ -22,7 +22,9 @@ from profile_store import (
 from rbac import UserContext, can_access_tool
 from redis_backend import JobQueueProtocol, QuotaManagerProtocol
 from rust_crawler_client import SatriaRustCrawlerClient
+from source_catalog import is_tos_restricted, lookup_site_by_url, suggest_sources
 from upstream_bridge import UpstreamBridge, determine_legal_track
+from visualizer import VisualizationInputError, generate_visualization
 
 logger = logging.getLogger("satria_mcp.dispatcher")
 
@@ -543,6 +545,67 @@ class ToolDispatcher:
 
         raise ToolExecutionError(404, "Tidak ditemukan naskah terverifikasi atau berkas unggahan terbaru.")
 
+    async def _scrape_public_url(
+        self,
+        ctx: UserContext,
+        url: str,
+        timeout_secs: int = 15,
+        max_chars: int = 16_000,
+    ) -> dict[str, Any]:
+        """Ekstrak URL publik via `rust-crawler` (:8110) dengan fallback `vane_scrape_url`."""
+        clean_url = url.strip()
+        if not clean_url.startswith(("http://", "https://")):
+            raise ToolExecutionError(422, "url wajib diawali http:// atau https://.")
+
+        restricted, tos_note = is_tos_restricted(clean_url)
+        if restricted:
+            raise ToolExecutionError(
+                403,
+                f"Akses otomatis ditolak (ethics:tos-restricted): {tos_note}",
+            )
+
+        safe_timeout = max(1, min(30, int(timeout_secs)))
+        safe_max_chars = max(100, min(200_000, int(max_chars)))
+
+        crawler = SatriaRustCrawlerClient()
+        crawl_res = await crawler.scrape_url(
+            clean_url,
+            request_id=f"mcp-{ctx.user_id[:16]}",
+            timeout_secs=safe_timeout,
+            max_chars=safe_max_chars,
+        )
+        if crawl_res.get("success"):
+            entry = lookup_site_by_url(clean_url)
+            if entry:
+                crawl_res["catalog_tags"] = entry.get("tags", [])
+            return crawl_res
+        if crawl_res.get("code") == "CRAWLER_UNAVAILABLE":
+            return await self._upstream.call_mcp_unified(
+                "vane_scrape_url",
+                {"url": clean_url, "timeout": safe_timeout},
+                timeout_seconds=max(25.0, float(safe_timeout) + 10.0),
+            )
+        err_msg = str(crawl_res.get("error", "Gagal membaca URL."))
+        diag = crawl_res.get("access_diagnostics")
+        if isinstance(diag, dict):
+            alts = ", ".join(
+                f"{a.get('tag')} ({a.get('domain')})"
+                for a in (diag.get("alt_sources") or [])
+                if isinstance(a, dict)
+            )
+            diag_summary = (
+                f" [env={diag.get('env_tag')}, resp={diag.get('resp_tag')}, "
+                f"block={diag.get('block_tag')}, data={diag.get('data_tag')}"
+            )
+            if alts:
+                diag_summary += f", alt={alts}"
+            diag_summary += "]"
+            err_msg = f"{err_msg}{diag_summary}"
+        raise ToolExecutionError(
+            int(crawl_res.get("status_code", 400)),
+            err_msg,
+        )
+
     async def execute_tool(
         self,
         ctx: UserContext,
@@ -631,24 +694,7 @@ class ToolDispatcher:
                 query if query.startswith(("http://", "https://")) and " " not in query else ""
             )
             if direct_url:
-                crawler = SatriaRustCrawlerClient()
-                crawl_res = await crawler.scrape_url(
-                    direct_url,
-                    request_id=f"mcp-{ctx.user_id[:16]}",
-                )
-                if crawl_res.get("success"):
-                    result = crawl_res
-                elif crawl_res.get("code") == "CRAWLER_UNAVAILABLE":
-                    result = await self._upstream.call_mcp_unified(
-                        "vane_scrape_url",
-                        {"url": direct_url, "timeout": 15},
-                        timeout_seconds=25.0,
-                    )
-                else:
-                    raise ToolExecutionError(
-                        int(crawl_res.get("status_code", 400)),
-                        str(crawl_res.get("error", "Gagal membaca URL.")),
-                    )
+                result = await self._scrape_public_url(ctx, direct_url)
             else:
                 mode = str(arguments.get("mode", "speed")).strip().lower()
                 if mode not in {"speed", "balanced", "quality"}:
@@ -659,6 +705,28 @@ class ToolDispatcher:
                     {"query": query, "mode": mode},
                     timeout_seconds=timeout_s,
                 )
+                if isinstance(result, dict):
+                    hints = suggest_sources(query)
+                    if hints:
+                        result["catalog_hints"] = hints
+        elif tool_name == "baca_halaman_web":
+            target_url = str(arguments.get("url", "")).strip()
+            if not target_url:
+                raise ToolExecutionError(422, "url wajib diisi.")
+            try:
+                timeout_secs = int(arguments.get("timeout_secs", 15))
+            except (TypeError, ValueError) as exc:
+                raise ToolExecutionError(422, "timeout_secs harus berupa angka.") from exc
+            try:
+                max_chars = int(arguments.get("max_chars", 16_000))
+            except (TypeError, ValueError) as exc:
+                raise ToolExecutionError(422, "max_chars harus berupa angka.") from exc
+            result = await self._scrape_public_url(
+                ctx,
+                target_url,
+                timeout_secs=timeout_secs,
+                max_chars=max_chars,
+            )
         elif tool_name == "cek_kewenangan_daerah":
             text = str(arguments.get("text", "")).strip()
             if not text:
@@ -812,6 +880,11 @@ class ToolDispatcher:
                         logger.info("Auto-cache naskah tersimpan di %s", v_file)
                 except Exception as auto_cache_exc:
                     logger.warning("Auto-cache verified_latest.md gagal: %s", auto_cache_exc)
+        elif tool_name == "buat_visualisasi":
+            try:
+                result = generate_visualization(arguments)
+            except VisualizationInputError as exc:
+                raise ToolExecutionError(422, str(exc)) from exc
         else:
             raise ToolExecutionError(404, f"Handler untuk '{tool_name}' belum tersedia.")
 

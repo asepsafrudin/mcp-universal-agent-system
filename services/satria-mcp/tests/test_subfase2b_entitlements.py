@@ -38,14 +38,14 @@ def test_unpaid_user_with_email_header_downgraded_to_free_even_on_pro_token(tmp_
     bridge = FakeUpstreamBridge(cfg, repo_root=tmp_path)
     client = TestClient(create_app(cfg, upstream_bridge=bridge, entitlement_store=ent_store))
 
-    # S1-10: tanpa email terverifikasi, tier diturunkan ke FREE (6 tool).
+    # S1-10: tanpa email terverifikasi, tier diturunkan ke FREE (7 tool).
     # Sesi inspeksi startup tidak lagi otomatis mendapat seluruh schema PRO.
     startup_res = client.get("/mcp/tools", headers={"Authorization": "Bearer tok-pro-test"})
     assert startup_res.status_code == 200
     assert startup_res.json()["tier"] == "free"
-    assert len(startup_res.json()["tools"]) == 6
+    assert len(startup_res.json()["tools"]) == 7
 
-    # User nyata yang belum top-up -> tier turun ke 'free' (6 tool) & ditolak 403 di tool Pro
+    # User nyata yang belum top-up -> tier turun ke 'free' (7 tool) & ditolak 403 di tool Pro
     free_user_tools = client.get(
         "/mcp/tools",
         headers={
@@ -56,7 +56,7 @@ def test_unpaid_user_with_email_header_downgraded_to_free_even_on_pro_token(tmp_
     )
     assert free_user_tools.status_code == 200
     assert free_user_tools.json()["tier"] == "free"
-    assert len(free_user_tools.json()["tools"]) == 6
+    assert len(free_user_tools.json()["tools"]) == 7
 
     blocked = client.post(
         "/mcp/call",
@@ -96,7 +96,7 @@ def test_paid_user_entitlement_allows_pro_tools_and_consumes_quota(tmp_path: Pat
 
     tools_res = client.get("/mcp/tools", headers=headers)
     assert tools_res.json()["tier"] == "pro"
-    assert len(tools_res.json()["tools"]) == 9
+    assert len(tools_res.json()["tools"]) == 11
 
     # Panggilan ke-1 analisis_naskah_hukum berhasil (heavy_ops_remaining: 1 -> 0)
     ok_heavy = client.post(

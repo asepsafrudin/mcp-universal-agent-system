@@ -3,7 +3,8 @@
 //! sanitasi teks tersembunyi (`E3`), deteksi JS/blokir (`E5`, `E8`), dan kontrak `I1`.
 
 use crate::ssrf::{SsrfError, is_disallowed_ip, validate_public_url};
-use reqwest::header::{CONTENT_TYPE, LOCATION, USER_AGENT};
+use crate::taxonomy::{AccessDiagnostics, classify_access};
+use reqwest::header::{ACCEPT, ACCEPT_LANGUAGE, CONTENT_TYPE, LOCATION, USER_AGENT};
 use scraper::{Html, Selector};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -70,6 +71,8 @@ pub struct ScrapeResponse {
     pub likely_js_rendered: bool,
     pub truncated: bool,
     pub original_length: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub access_diagnostics: Option<AccessDiagnostics>,
 }
 
 /// Respons sukses untuk endpoint `POST /v1/map` (pemetaan URL satu domain).
@@ -100,8 +103,8 @@ pub enum ScrapeError {
     Timeout(u64),
     #[error("Layanan sedang sibuk (batas konkurensi tercapai)")]
     RateLimited,
-    #[error("Situs memblokir akses otomatis (CAPTCHA / proteksi anti-bot terdeteksi)")]
-    BlockedBySite,
+    #[error("Situs memblokir akses otomatis (proteksi anti-bot / WAF terdeteksi)")]
+    BlockedBySite(Box<AccessDiagnostics>),
     #[error("Gagal menghubungi host target")]
     Http(#[from] reqwest::Error),
     #[error(
@@ -127,7 +130,7 @@ impl ScrapeError {
             Self::InvalidRedirect => "UPSTREAM_ERROR",
             Self::Timeout(_) => "TIMEOUT",
             Self::RateLimited => "RATE_LIMITED",
-            Self::BlockedBySite => "BLOCKED_BY_SITE",
+            Self::BlockedBySite(_) => "BLOCKED_BY_SITE",
             Self::Http(_) => "UPSTREAM_ERROR",
             Self::UnsupportedContentType(_) => "UNSUPPORTED_MEDIA_TYPE",
             Self::PayloadTooLarge => "PAYLOAD_TOO_LARGE",
@@ -263,7 +266,13 @@ fn strip_hidden_elements(fragment_html: &str) -> String {
 }
 
 /// Mendeteksi halaman challenge Cloudflare / CAPTCHA (`E5`).
-fn is_anti_bot_challenge(status_code: u16, body: &str) -> bool {
+fn is_anti_bot_challenge(status_code: u16, cf_mitigated: Option<&str>, body: &str) -> bool {
+    if cf_mitigated
+        .map(|v| v.eq_ignore_ascii_case("challenge"))
+        .unwrap_or(false)
+    {
+        return true;
+    }
     if status_code != 403 && status_code != 503 && status_code != 429 {
         return false;
     }
@@ -273,6 +282,7 @@ fn is_anti_bot_challenge(status_code: u16, body: &str) -> bool {
         || lower.contains("just a moment...")
         || lower.contains("enable javascript and cookies to continue")
         || lower.contains("cf_chl_opt")
+        || lower.contains("::im_under_attack_box::")
 }
 
 /// Mendeteksi indikasi halaman SPA yang membutuhkan rendering JavaScript (`E8`).
@@ -459,7 +469,7 @@ async fn fetch_raw_with_policy(
     raw_url: &str,
     policy: FetchPolicy,
     allow_xml: bool,
-) -> Result<(Url, u16, String, Vec<u8>), ScrapeError> {
+) -> Result<(Url, u16, String, Option<String>, Option<String>, Vec<u8>), ScrapeError> {
     let mut current_url = if policy.enforce_ssrf {
         validate_public_url(raw_url)?
     } else {
@@ -482,6 +492,11 @@ async fn fetch_raw_with_policy(
             let mut resp = client
                 .get(current_url.clone())
                 .header(USER_AGENT, CRAWLER_USER_AGENT)
+                .header(ACCEPT_LANGUAGE, "id-ID,id;q=0.9,en;q=0.8")
+                .header(
+                    ACCEPT,
+                    "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                )
                 .send()
                 .await?;
 
@@ -505,6 +520,16 @@ async fn fetch_raw_with_policy(
             }
 
             let status_code = resp.status().as_u16();
+            let cf_mitigated = resp
+                .headers()
+                .get("cf-mitigated")
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string);
+            let server_header = resp
+                .headers()
+                .get("server")
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string);
             let content_type = resp
                 .headers()
                 .get(CONTENT_TYPE)
@@ -524,7 +549,14 @@ async fn fetch_raw_with_policy(
                 collected.extend_from_slice(&chunk);
             }
 
-            return Ok((current_url, status_code, content_type, collected));
+            return Ok((
+                current_url,
+                status_code,
+                content_type,
+                cf_mitigated,
+                server_header,
+                collected,
+            ));
         }
 
         Err(ScrapeError::TooManyRedirects)
@@ -551,17 +583,35 @@ async fn scrape_with_policy(
     request_id: &str,
     policy: FetchPolicy,
 ) -> Result<ScrapeResponse, ScrapeError> {
-    let (final_parsed, status_code, content_type, body_bytes) =
+    let (final_parsed, status_code, content_type, cf_mitigated, server_header, body_bytes) =
         fetch_raw_with_policy(&req.url, policy, false).await?;
 
     let raw_html = String::from_utf8_lossy(&body_bytes);
-    if is_anti_bot_challenge(status_code, &raw_html) {
-        return Err(ScrapeError::BlockedBySite);
+    if is_anti_bot_challenge(status_code, cf_mitigated.as_deref(), &raw_html) {
+        let diag = classify_access(
+            final_parsed.as_str(),
+            status_code,
+            cf_mitigated.as_deref(),
+            server_header.as_deref(),
+            &raw_html,
+            "",
+            true,
+        );
+        return Err(ScrapeError::BlockedBySite(Box::new(diag)));
     }
 
     let (title, markdown, visible_html, truncated, original_length) =
         extract_title_and_markdown(&raw_html, &content_type, policy.max_chars);
     let likely_js_rendered = detect_likely_js_rendered(&raw_html, &markdown);
+    let access_diagnostics = Some(classify_access(
+        final_parsed.as_str(),
+        status_code,
+        cf_mitigated.as_deref(),
+        server_header.as_deref(),
+        &raw_html,
+        &markdown,
+        likely_js_rendered,
+    ));
 
     let req_formats = req.formats.as_deref().unwrap_or(&[]);
     let want_html = req_formats.iter().any(|f| f.eq_ignore_ascii_case("html"));
@@ -591,6 +641,7 @@ async fn scrape_with_policy(
         likely_js_rendered,
         truncated,
         original_length,
+        access_diagnostics,
     })
 }
 
@@ -626,11 +677,20 @@ async fn map_with_policy(
         .clamp(1, MAX_MAP_LIMIT);
     let include_sitemap = req.include_sitemap.unwrap_or(true);
 
-    let (final_parsed, status_code, _ct, body_bytes) =
+    let (final_parsed, status_code, _ct, cf_mitigated, server_header, body_bytes) =
         fetch_raw_with_policy(&req.url, policy, false).await?;
     let raw_html = String::from_utf8_lossy(&body_bytes);
-    if is_anti_bot_challenge(status_code, &raw_html) {
-        return Err(ScrapeError::BlockedBySite);
+    if is_anti_bot_challenge(status_code, cf_mitigated.as_deref(), &raw_html) {
+        let diag = classify_access(
+            final_parsed.as_str(),
+            status_code,
+            cf_mitigated.as_deref(),
+            server_header.as_deref(),
+            &raw_html,
+            "",
+            true,
+        );
+        return Err(ScrapeError::BlockedBySite(Box::new(diag)));
     }
 
     let base_host = final_parsed.host_str().unwrap_or("").to_ascii_lowercase();
@@ -650,7 +710,7 @@ async fn map_with_policy(
     if include_sitemap
         && collected.len() < limit
         && let Ok(sitemap_url) = final_parsed.join("/sitemap.xml")
-        && let Ok((_su, s_status, _sct, s_bytes)) =
+        && let Ok((_su, s_status, _sct, _scf, _ssrv, s_bytes)) =
             fetch_raw_with_policy(sitemap_url.as_str(), policy, true).await
         && s_status == 200
     {
@@ -728,9 +788,15 @@ mod tests {
 
         assert!(is_anti_bot_challenge(
             403,
+            None,
             "<html><title>Just a moment...</title></html>"
         ));
-        assert!(!is_anti_bot_challenge(200, "Just a moment..."));
+        assert!(is_anti_bot_challenge(
+            200,
+            Some("challenge"),
+            "<html></html>"
+        ));
+        assert!(!is_anti_bot_challenge(200, None, "Just a moment..."));
     }
 
     #[test]

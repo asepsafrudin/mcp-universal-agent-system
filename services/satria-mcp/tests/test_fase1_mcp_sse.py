@@ -100,7 +100,9 @@ async def test_mcp_server_list_tools_respects_rbac_session(tmp_path: Path) -> No
     try:
         res_free = await handler(ListToolsRequest())
         free_names = {t.name for t in res_free.root.tools}
-        assert len(free_names) == 6
+        assert len(free_names) == 8
+        assert "baca_halaman_web" in free_names
+        assert "buat_visualisasi" in free_names
         assert "lacak_korespondensi" in free_names
         assert "analisis_naskah_hukum" not in free_names
         for tool in res_free.root.tools:
@@ -114,7 +116,9 @@ async def test_mcp_server_list_tools_respects_rbac_session(tmp_path: Path) -> No
     try:
         res_pro = await handler(ListToolsRequest())
         pro_names = {t.name for t in res_pro.root.tools}
-        assert len(pro_names) == 9
+        assert len(pro_names) == 11
+        assert "baca_halaman_web" in pro_names
+        assert "buat_visualisasi" in pro_names
         assert "analisis_naskah_hukum" in pro_names
     finally:
         active_sse_user.reset(token_pro)

@@ -12,6 +12,7 @@ Direktori ini menyimpan konfigurasi stack **LibreChat** (`127.0.0.1:3080`) bersa
   - `127.0.0.1:8017` — `mcp-office-server` (`mcp-office`, dilindungi `OFFICE_MCP_TOKEN`)
   - `127.0.0.1:8018` — `mcp-ula-server` (`mcp-ula`, dilindungi `ULA_MCP_TOKEN` + whitelist `X-User-Email`)
 - Tersedia **5 `modelSpecs` utama** di halaman awal: `satria-riset`, `satria-naskah`, `satria-audit`, `satria-build`, dan `ula-loket`.
+- Kemampuan **web scraping** dieksplisitkan melalui tool `baca_halaman_web` pada `satria-free`/`satria-pro` (`:8107/sse`, didukung `rust-crawler :8110` + fallback `vane_scrape_url`) agar dapat dipasang langsung pada Agent di `/workspace/marketplace`.
 - Sedangkan profil kerja, korespondensi privat, entitlement, dan ledger billing tetap terisolasi di **PostgreSQL (`:5432`, `satria_retail`)** + **Redis (`:6379`)**.
 
 ## Menjalankan Layanan (Lokal / Host)

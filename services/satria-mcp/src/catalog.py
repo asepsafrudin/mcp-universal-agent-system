@@ -1,4 +1,4 @@
-"""Katalog resmi 9 tool awal Ritel & metadata promosi fitur `satria-mcp`."""
+"""Katalog resmi 11 tool Ritel & metadata promosi fitur `satria-mcp`."""
 
 from __future__ import annotations
 
@@ -47,6 +47,23 @@ RETAIL_TOOL_CATALOG: tuple[ToolMetadata, ...] = (
         quota_cost=1,
         promo_summary="Rangkuman riset web cepat lengkap dengan sitasi sumber.",
         backend_target="vane_search",
+    ),
+    ToolMetadata(
+        name="baca_halaman_web",
+        slug="baca-halaman-web",
+        title="Pembaca & Ekstraksi Halaman Web (Web Scraping)",
+        description=(
+            "Ambil dan ekstrak konten halaman web publik (HTTP/HTTPS) menjadi Markdown "
+            "bersih dengan perlindungan SSRF dan sanitasi data eksternal pasif."
+        ),
+        zone=ToolZone.GREEN,
+        min_tier=RoleTier.FREE,
+        quota_unit="search_daily",
+        quota_cost=1,
+        promo_summary=(
+            "Baca dan ringkas isi tautan web publik langsung ke Markdown aman anti-SSRF."
+        ),
+        backend_target="rust-crawler (:8110) / vane_scrape_url",
     ),
     ToolMetadata(
         name="cek_kewenangan_daerah",
@@ -137,6 +154,19 @@ RETAIL_TOOL_CATALOG: tuple[ToolMetadata, ...] = (
         quota_cost=1,
         promo_summary="Ubah dokumen scan/tabel rumit menjadi markdown rapi siap olah.",
         backend_target="universal_document_extract + doctr (:8090)",
+    ),
+    ToolMetadata(
+        name="buat_visualisasi",
+        slug="buat-visualisasi",
+        title="Generator Grafik, Tabel Interaktif & Diagram",
+        description=(
+            "Hasilkan grafik data (bar, line, pie, doughnut), tabel interaktif "
+            "(sort/filter), atau diagram Mermaid tervalidasi siap render di Artifacts."
+        ),
+        zone=ToolZone.GREEN,
+        min_tier=RoleTier.FREE,
+        promo_summary="Buat grafik SVG/HTML interaktif, tabel sortable, dan diagram alur siap tampil.",
+        backend_target="local_visualizer (deterministik, zero-external-cdn)",
     ),
 )
 

@@ -49,6 +49,32 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         },
         "required": ["query"],
     },
+    "baca_halaman_web": {
+        "type": "object",
+        "properties": {
+            "url": {
+                "type": "string",
+                "description": (
+                    "URL publik (http:// atau https://) yang akan dibaca/di-scrape."
+                ),
+            },
+            "timeout_secs": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30,
+                "default": 15,
+                "description": "Batas waktu permintaan dalam detik (1-30).",
+            },
+            "max_chars": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 200000,
+                "default": 16000,
+                "description": "Panjang maksimum keluaran Markdown dalam karakter.",
+            },
+        },
+        "required": ["url"],
+    },
     "cek_kewenangan_daerah": {
         "type": "object",
         "properties": {
@@ -216,6 +242,92 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
             },
         },
         "required": ["file_path"],
+    },
+    "buat_visualisasi": {
+        "type": "object",
+        "properties": {
+            "kind": {
+                "type": "string",
+                "enum": ["chart", "table", "diagram"],
+                "description": "Jenis visualisasi: 'chart' (grafik), 'table' (tabel interaktif), atau 'diagram' (Mermaid).",
+            },
+            "title": {
+                "type": "string",
+                "default": "Visualisasi Satria AI",
+                "description": "Judul grafik, tabel, atau diagram.",
+            },
+            "chart_type": {
+                "type": "string",
+                "enum": ["bar", "line", "pie", "doughnut"],
+                "default": "bar",
+                "description": "Tipe grafik saat kind='chart'.",
+            },
+            "diagram_type": {
+                "type": "string",
+                "enum": ["flowchart", "sequence", "hierarchy"],
+                "default": "flowchart",
+                "description": "Tipe diagram saat kind='diagram'.",
+            },
+            "direction": {
+                "type": "string",
+                "enum": ["TD", "LR"],
+                "default": "TD",
+                "description": "Arah tata letak flowchart/hierarchy ('TD' atau 'LR').",
+            },
+            "labels": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Label kategori sumbu X (untuk chart) atau header kolom (untuk table).",
+            },
+            "series": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "values": {"type": "array", "items": {"type": "number"}},
+                    },
+                    "required": ["values"],
+                },
+                "description": "Daftar seri data [{name, values}] untuk kind='chart'.",
+            },
+            "rows": {
+                "type": "array",
+                "items": {"type": "array"},
+                "description": "Baris data untuk kind='table'.",
+            },
+            "nodes": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "string"},
+                        "label": {"type": "string"},
+                    },
+                    "required": ["id", "label"],
+                },
+                "description": "Daftar simpul [{id, label}] untuk kind='diagram'.",
+            },
+            "edges": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "from": {"type": "string"},
+                        "to": {"type": "string"},
+                        "label": {"type": "string"},
+                    },
+                    "required": ["from", "to"],
+                },
+                "description": "Daftar relasi [{from, to, label?}] untuk kind='diagram'.",
+            },
+            "artifact_id": {
+                "type": "string",
+                "default": "satria-visual-output",
+                "description": "Identifier tetap untuk pembaruan in-place di panel Artifacts.",
+            },
+        },
+        "required": ["kind"],
     },
 }
 

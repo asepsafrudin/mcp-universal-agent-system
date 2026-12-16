@@ -1,11 +1,14 @@
 //! Pustaka inti layanan HTTP sidecar `rust-crawler` untuk ekosistem MCP Unified Hub.
 
+pub mod browser_bridge;
 pub mod scraper_engine;
 pub mod ssrf;
+pub mod state_machine;
+pub mod taxonomy;
 
 use axum::{
     Json, Router,
-    extract::State,
+    extract::{DefaultBodyLimit, State},
     http::{HeaderMap, StatusCode},
     routing::{get, post},
 };
@@ -71,6 +74,8 @@ struct ErrorResponse {
     error: String,
     retryable: bool,
     request_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    access_diagnostics: Option<Box<taxonomy::AccessDiagnostics>>,
 }
 
 /// Pembandingan token *constant-time* untuk mencegah *timing attack* (`N7`).
@@ -184,6 +189,11 @@ fn map_scrape_error(err: &ScrapeError, request_id: String) -> (StatusCode, Json<
         _ => StatusCode::BAD_GATEWAY,
     };
 
+    let access_diagnostics = match err {
+        ScrapeError::BlockedBySite(diag) => Some(diag.clone()),
+        _ => None,
+    };
+
     (
         status,
         Json(ErrorResponse {
@@ -191,6 +201,7 @@ fn map_scrape_error(err: &ScrapeError, request_id: String) -> (StatusCode, Json<
             error: err.to_string(),
             retryable: err.retryable(),
             request_id,
+            access_diagnostics,
         }),
     )
 }
@@ -218,6 +229,7 @@ async fn scrape_handler(
                 error: "Token internal tidak valid atau tidak disertakan".to_string(),
                 retryable: false,
                 request_id,
+                access_diagnostics: None,
             }),
         ));
     }
@@ -294,6 +306,7 @@ async fn map_handler(
                 error: "Token internal tidak valid atau tidak disertakan".to_string(),
                 retryable: false,
                 request_id,
+                access_diagnostics: None,
             }),
         ));
     }
@@ -349,11 +362,35 @@ pub fn build_app() -> Router {
 
 /// Membangun router Axum dengan konfigurasi token internal eksplisit (`N7`).
 pub fn build_app_with_token(internal_token: Option<String>) -> Router {
+    let bridge_state = Arc::new(browser_bridge::BridgeState::disabled(
+        internal_token.clone(),
+    ));
+    build_app_with_bridge(internal_token, bridge_state)
+}
+
+/// Membangun router Axum lengkap dengan state Browser Bridge & batas upload 50 MB.
+pub fn build_app_with_bridge(
+    internal_token: Option<String>,
+    bridge_state: Arc<browser_bridge::BridgeState>,
+) -> Router {
     let state = AppState {
         semaphore: build_concurrency_semaphore(),
         internal_token,
         metrics: Arc::new(MetricsCounters::default()),
     };
+
+    let bridge_router = Router::new()
+        .route(
+            "/v1/browser-bridge/lease",
+            post(browser_bridge::handle_lease),
+        )
+        .route(
+            "/v1/browser-bridge/ingest",
+            post(browser_bridge::handle_ingest),
+        )
+        .route("/v1/browser-bridge/fail", post(browser_bridge::handle_fail))
+        .layer(DefaultBodyLimit::max(50 * 1024 * 1024))
+        .with_state(bridge_state);
 
     Router::new()
         .route("/health", get(health_handler))
@@ -362,6 +399,7 @@ pub fn build_app_with_token(internal_token: Option<String>) -> Router {
         .route("/v1/scrape", post(scrape_handler))
         .route("/v1/map", post(map_handler))
         .with_state(state)
+        .merge(bridge_router)
 }
 
 #[cfg(test)]

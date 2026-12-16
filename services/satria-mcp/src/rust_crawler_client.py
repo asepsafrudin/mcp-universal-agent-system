@@ -50,6 +50,7 @@ def build_untrusted_payload(scrape_data: dict[str, Any]) -> dict[str, Any]:
         "markdown": sanitized_md,
         "truncated": bool(scrape_data.get("truncated", False)),
         "original_length": int(scrape_data.get("original_length", len(raw_md))),
+        "access_diagnostics": scrape_data.get("access_diagnostics"),
     }
 
 
@@ -146,6 +147,7 @@ class SatriaRustCrawlerClient:
                 "retryable": bool(data.get("retryable", False)),
                 "request_id": data.get("request_id", req_id),
                 "error": data.get("error", f"HTTP {resp.status_code}"),
+                "access_diagnostics": data.get("access_diagnostics"),
             }
 
         wrapped = build_untrusted_payload(data)

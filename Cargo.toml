@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "services/rust-crawler",
+    "services/ui-verifier",
 ]
 
 [workspace.package]
