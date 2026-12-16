@@ -48,3 +48,4 @@
 - [`ROOT.md`](./ROOT.md) — Pemetaan struktur direktori root saat ini vs struktur target konsolidasi.
 - [`DEPENDENCIES.md`](./DEPENDENCIES.md) — Inventaris dependensi impor, konsumen HTTP/SSE, dan batas kopling layanan.
 - [`FINDINGS.md`](./FINDINGS.md) — Register temuan luar-scope dan keputusan arsitektur per fase (wajib dicatat `<24` jam, tanpa `Status: open` pada penutupan fase).
+- [`materi-uji-fase3.md`](./materi-uji-fase3.md) — Checklist uji operasional 2 minggu dan panduan audit telemetri untuk Fase 3 (konsolidasi server).
