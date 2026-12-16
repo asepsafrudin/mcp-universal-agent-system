@@ -105,7 +105,7 @@ journal (log-only).
 Dokumentasi lengkap: `docs/admin-akses-satria.md`.
 
 ```bash
-cd /home/aseps/MCP/workspace/satria-bot
+cd /home/aseps/MCP/apps/satria-bot
 PY=/home/aseps/MCP/.venv/bin/python
 $PY scripts/satria_access_admin.py status
 $PY scripts/satria_access_admin.py sessions

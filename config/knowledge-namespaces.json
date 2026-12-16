@@ -179,7 +179,7 @@
     },
     {
       "namespace": "puu:satria:bot",
-      "root": "workspace/satria-bot",
+      "root": "apps/satria-bot",
       "scope": "domain",
       "status": "aktif-terintegrasi-eksternal",
       "owner": "aseps",

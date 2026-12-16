@@ -446,7 +446,7 @@ Dipakai **hanya bila pengguna meminta secara eksplisit** ("kirim ke …", "share
 | Endpoint pesan + lampiran | `POST /webhook/whatsapp` |
 | Endpoint teks singkat | `POST /api/send` (khusus localhost, pesan 1..4096 karakter) |
 | Autentikasi | header `X-Webhook-Secret` dari env `WHATSAPP_WEBHOOK_SECRET` / `WEBHOOK_SECRET` / `MCP_WEBHOOK_SECRET` |
-| Klien Python | `workspace/satria-bot/src/whatsapp_client.py` → `SatriaWhatsAppClient.send_document()` |
+| Klien Python | `apps/satria-bot/src/whatsapp_client.py` → `SatriaWhatsAppClient.send_document()` |
 | Format lampiran yang didukung | `.docx`, `.pdf`, `.xlsx` (pratinjau teks otomatis 3.800 karakter) |
 | Batas media masuk ke bot | `WA_MAX_MEDIA_BYTES` (default 15 MB) |
 | Idempotensi | `request_id` unik; pengiriman ulang dengan id sama diabaikan (dedup) |
@@ -468,7 +468,7 @@ curl -s localhost:3001/health
 ```bash
 .venv/bin/python - <<'PY'
 import asyncio, sys
-sys.path.insert(0, "workspace/satria-bot/src")
+sys.path.insert(0, "apps/satria-bot/src")
 from whatsapp_client import SatriaWhatsAppClient
 
 async def main():

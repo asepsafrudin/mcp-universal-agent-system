@@ -31,10 +31,10 @@ def _make_pdf(path: Path, pages: int = 1, text_prefix: str = "Halaman") -> None:
 
 
 def test_satria_ocr_handler_rejects_outside_sandbox_and_symlink(tmp_path: Path) -> None:
-    src_dir = str(MCP_ROOT / "workspace" / "satria-bot" / "src")
+    src_dir = str(MCP_ROOT / "apps" / "satria-bot" / "src")
     if src_dir not in sys.path:
         sys.path.insert(0, src_dir)
-    mod = _load_module("satria_ocr_handler_test", "workspace/satria-bot/src/handlers/ocr_handler.py")
+    mod = _load_module("satria_ocr_handler_test", "apps/satria-bot/src/handlers/ocr_handler.py")
     handler = mod.SatriaOCRHandler(inbox_dir=tmp_path / "inbox")
 
     with pytest.raises(ValueError, match="sandbox"):
@@ -52,10 +52,10 @@ def test_satria_ocr_handler_rejects_outside_sandbox_and_symlink(tmp_path: Path) 
 
 
 def test_satria_ocr_handler_rejects_spoofed_pdf_and_bad_ext(tmp_path: Path) -> None:
-    src_dir = str(MCP_ROOT / "workspace" / "satria-bot" / "src")
+    src_dir = str(MCP_ROOT / "apps" / "satria-bot" / "src")
     if src_dir not in sys.path:
         sys.path.insert(0, src_dir)
-    mod = _load_module("satria_ocr_handler_test2", "workspace/satria-bot/src/handlers/ocr_handler.py")
+    mod = _load_module("satria_ocr_handler_test2", "apps/satria-bot/src/handlers/ocr_handler.py")
     handler = mod.SatriaOCRHandler(inbox_dir=tmp_path / "inbox")
 
     with pytest.raises(ValueError, match="Magic bytes"):

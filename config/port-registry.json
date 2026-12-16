@@ -323,7 +323,7 @@
       "protocol": "tcp",
       "service": "satria-cognitive-webhook",
       "owner": "aseps",
-      "path": "/home/aseps/MCP/workspace/satria-bot/src/main.py",
+      "path": "/home/aseps/MCP/apps/satria-bot/src/main.py",
       "description": "Satria Cognitive Webhook (FastAPI, Layer 5). Bind 127.0.0.1. Mode shadow: menerima payload Baileys lalu proxy ke ai-orchestrator :8001"
     },
     {
@@ -347,7 +347,7 @@
       "protocol": "tcp",
       "service": "evaluasi-uu23-access",
       "owner": "aseps",
-      "path": "/home/aseps/MCP/workspace/satria-bot/src/access_app.py",
+      "path": "/home/aseps/MCP/apps/satria-bot/src/access_app.py",
       "description": "Access API TASK-273: OTP/handoff/sesi untuk kanal publik UU23; bind 127.0.0.1, hanya dipanggil app evaluasi."
     },
     {

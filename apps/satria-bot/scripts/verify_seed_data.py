@@ -9,7 +9,7 @@ Pemeriksaan:
      yang sudah ada (namespace regulasi resmi).
 
 Output: storage/admin_data/satria_seed/verification_report.json
-Pakai : .venv/bin/python workspace/satria-bot/scripts/verify_seed_data.py
+Pakai : .venv/bin/python apps/satria-bot/scripts/verify_seed_data.py
 """
 import json
 import os

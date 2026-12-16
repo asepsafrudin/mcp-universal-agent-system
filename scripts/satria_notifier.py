@@ -19,7 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 for _p in (
     REPO_ROOT,
     REPO_ROOT / "core",
-    REPO_ROOT / "workspace" / "satria-bot" / "src",
+    REPO_ROOT / "apps" / "satria-bot" / "src",
 ):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))

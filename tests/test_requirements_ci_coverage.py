@@ -23,7 +23,7 @@ SCAN_DIRS = (
     "shared",
     "core/agent_framework",
 )
-# Catatan cakupan: `services/satria-mcp` dan `workspace/satria-bot` ikut dijalankan
+# Catatan cakupan: `services/satria-mcp` dan `apps/satria-bot` ikut dijalankan
 # `make test`, tetapi mengandalkan sys.path lintas proyek (satria-billing, skill scripts)
 # sehingga tidak dipindai di sini. Kebutuhan paketnya diverifikasi lewat `make test`
 # di venv bersih dan dicatat di TASK-347.
@@ -81,6 +81,7 @@ LEGACY_DEAD_IMPORTS: dict[str, str] = {
     "mcp_unified": "shared/legal/research/vane_connector.py",
     "memory": "shared/legal/research/vane_connector.py",
     "tools": "shared/legal/research/vane_connector.py",
+    "integrations": "shared/browser/srikandi/auth_manager.py",
 }
 
 
@@ -100,7 +101,7 @@ def _declared_packages() -> list[str]:
 def _local_stems() -> set[str]:
     """Nama modul lokal hasil import sibling absolut (konvensi di pohon services/workspace).
 
-    Pohon `services/satria-mcp` dan `workspace/satria-bot` mengandalkan `sys.path`
+    Pohon `services/satria-mcp` dan `apps/satria-bot` mengandalkan `sys.path`
     yang disisipkan pemanggil, lalu mengimpor modul sibling secara absolut
     (`from dispatcher import …`). Nama yang punya berkas/paket nyata di dalam repo
     dianggap lokal, bukan dependensi pip.

@@ -117,7 +117,7 @@ test:
 	# `collect_ignore`/`pytest_ignore_collect` pada conftest tidak berlaku untuk
 	# berkas yang disebut eksplisit di CLI — berkas yang sumber kodenya tidak ada
 	# di checkout (mis. ula_discovery) akan menggagalkan collection seluruh sesi.
-	$(PYTHON) -m pytest workspace/satria-bot/scripts -q
+	$(PYTHON) -m pytest apps/satria-bot/scripts -q
 	@echo "Running unit tests (ai-orchestrator, mock-only)..."
 	$(PYTHON) -m pytest services/ai-orchestrator/tests -m "not live" -q
 

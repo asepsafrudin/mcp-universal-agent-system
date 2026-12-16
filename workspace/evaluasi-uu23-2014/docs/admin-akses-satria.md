@@ -35,7 +35,7 @@ https://uu23.supd2.net/
 ## 3. Perintah admin
 
 ```bash
-cd /home/aseps/MCP/workspace/satria-bot
+cd /home/aseps/MCP/apps/satria-bot
 PY=/home/aseps/MCP/.venv/bin/python
 
 $PY scripts/satria_access_admin.py status

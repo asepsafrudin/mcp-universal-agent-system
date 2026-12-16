@@ -35,7 +35,7 @@ Baileys :3001 ──POST /webhook/wa──▶ Satria :8105 ──proxy──▶ 
 ## Menjalankan (systemd — produksi)
 Unit: [`infrastructure/systemd/satria-cognitive-webhook.service`](../../infrastructure/systemd/satria-cognitive-webhook.service) (`User=aseps`, `Restart=always`, `After=mcp-ai-orchestrator.service`).
 ```bash
-sudo bash /home/aseps/MCP/workspace/satria-bot/scripts/install_service.sh   # pasang sekali
+sudo bash /home/aseps/MCP/apps/satria-bot/scripts/install_service.sh   # pasang sekali
 systemctl status satria-cognitive-webhook
 journalctl -u satria-cognitive-webhook -f
 curl -s localhost:8105/health

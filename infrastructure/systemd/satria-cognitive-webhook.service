@@ -1,6 +1,6 @@
 [Unit]
 Description=Satria Cognitive Webhook (FastAPI Layer 5, mode shadow, port 8105)
-Documentation=file:///home/aseps/MCP/workspace/satria-bot/README.md
+Documentation=file:///home/aseps/MCP/apps/satria-bot/README.md
 After=network.target mcp-ai-orchestrator.service
 Wants=mcp-ai-orchestrator.service
 # Batasi restart-loop: maks 10 percobaan per 2 menit
@@ -11,7 +11,7 @@ StartLimitBurst=10
 Type=simple
 User=aseps
 Group=aseps
-WorkingDirectory=/home/aseps/MCP/workspace/satria-bot
+WorkingDirectory=/home/aseps/MCP/apps/satria-bot
 # Secret dimuat dari config/env/ (tanpa hardcode)
 EnvironmentFile=/home/aseps/MCP/config/env/.env.core
 EnvironmentFile=/home/aseps/MCP/config/env/.env.messaging
@@ -21,7 +21,7 @@ Environment=SATRIA_PORT=8105
 Environment=SATRIA_UPSTREAM_URL=http://127.0.0.1:8001/api/v1/chat
 Environment=SATRIA_SHADOW_LOG=/home/aseps/MCP/storage/admin_data/satria_shadow/shadow_events.jsonl
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/workspace/satria-bot/src/main.py
+ExecStart=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/apps/satria-bot/src/main.py
 Restart=always
 RestartSec=3
 # Hardening ringan

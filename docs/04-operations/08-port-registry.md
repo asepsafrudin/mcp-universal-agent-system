@@ -35,7 +35,7 @@ Layanan inti dan port yang dialokasikan saat ini adalah sebagai berikut:
 | **8082** | TCP | `korespondensi-server` | `aseps` | [`workspace/korespondensi-server/`](../../workspace/korespondensi-server/) | Server Manajemen Surat |
 | **8085** | TCP | `evaluasi-uu23-serve` | `aseps` | [`workspace/evaluasi-uu23-2014/serve/`](../../workspace/evaluasi-uu23-2014/serve/) | Kanal baca statis read-only Evaluasi UU 23 2014 |
 | **8086** | TCP | `evaluasi-uu23-public` | `aseps` | [`workspace/evaluasi-uu23-2014/serve/`](../../workspace/evaluasi-uu23-2014/serve/) | Kanal baca publik sementara (`UU23_SERVE_MODE=public`); `/internal` & `/review/` tidak tersedia |
-| **8106** | TCP | `evaluasi-uu23-access` | `aseps` | [`workspace/satria-bot/src/access_app.py`](../../workspace/satria-bot/src/access_app.py) | Access API TASK-273 (OTP/handoff/sesi); bind loopback, hanya untuk app evaluasi |
+| **8106** | TCP | `evaluasi-uu23-access` | `aseps` | [`apps/satria-bot/src/access_app.py`](../../apps/satria-bot/src/access_app.py) | Access API TASK-273 (OTP/handoff/sesi); bind loopback, hanya untuk app evaluasi |
 | **8090** | TCP | `doctr-ocr-server` | `aseps` | [`/home/aseps/doctr-env/`](/home/aseps/doctr-env/) | Server docTR OCR Engine |
 | **8091** | TCP | `reserved-system` | `root` | System | Port utility OCR root |
 | **11434** | TCP | `ollama` | `ollama` | System | Engine Model LLM Lokal |

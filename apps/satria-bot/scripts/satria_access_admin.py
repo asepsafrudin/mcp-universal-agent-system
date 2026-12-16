@@ -21,7 +21,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 MCP_ROOT = Path(__file__).resolve().parents[3]
-SRC = MCP_ROOT / "workspace" / "satria-bot" / "src"
+SRC = MCP_ROOT / "apps" / "satria-bot" / "src"
 sys.path.insert(0, str(SRC))
 
 from _bootstrap_path import ensure_paths  # noqa: E402

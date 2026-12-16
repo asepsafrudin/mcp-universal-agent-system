@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path(__file__).resolve().parents[4]
-for _path in (str(HERE), str(ROOT), str(ROOT / "workspace/satria-bot/src")):
+for _path in (str(HERE), str(ROOT), str(ROOT / "apps/satria-bot/src")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 

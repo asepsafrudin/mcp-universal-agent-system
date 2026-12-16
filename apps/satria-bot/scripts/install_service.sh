@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pasang service systemd Satria + perbarui drop-in whatsapp-bot-ai.
-# Jalankan: sudo bash /home/aseps/MCP/workspace/satria-bot/scripts/install_service.sh
+# Jalankan: sudo bash /home/aseps/MCP/apps/satria-bot/scripts/install_service.sh
 # (sudo hanya menyentuh /etc/systemd; tidak ada perubahan file di workspace.)
 set -euo pipefail
 

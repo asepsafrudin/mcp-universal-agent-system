@@ -8,7 +8,7 @@ Model Vektor: nomic-embed-text (768 dimensi via Ollama)
 Target Database: PostgreSQL 16 (tabel knowledge_documents)
 
 Penggunaan:
-    /home/aseps/MCP/.venv/bin/python workspace/satria-bot/scripts/ingest_seed_data.py [--dry-run]
+    /home/aseps/MCP/.venv/bin/python apps/satria-bot/scripts/ingest_seed_data.py [--dry-run]
 """
 
 import argparse
@@ -21,7 +21,7 @@ from typing import Any
 
 # Setup path agar dapat mengimpor core/mcp-unified
 MCP_ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(MCP_ROOT / "workspace" / "satria-bot" / "src"))
+sys.path.insert(0, str(MCP_ROOT / "apps" / "satria-bot" / "src"))
 from _bootstrap_path import ensure_paths  # noqa: E402
 
 ensure_paths()

@@ -204,8 +204,8 @@
 - **Deskripsi:** `config/pii-baseline.json:511-574` mencatat 16 berkas di `workspace/satria-bot/` (`12` berkas tes `scripts/test_*.py` + `4` berkas `src/{access/service,memory_manager,sandbox_executor,whatsapp_client}.py`). Skrip `scripts/ops/scan_pii.py` melakukan pencocokan *exact path key* di baseline sehingga pemindahan berkas ke `apps/satria-bot/` akan dianggap sebagai 16 berkas baru mengandung PII dan mematahkan `make pii-check` / `make gate`.
 - **Dampak jika diabaikan:** PR Fase 4.3 pasti gagal di `make pii-check` dan `make migrate-gate`.
 - **Rekomendasi:** Pada PR Fase 4.3, relokasikan tepat 16 key path `workspace/satria-bot/...` → `apps/satria-bot/...` di `config/pii-baseline.json` dengan menjaga jumlah hitungan PII (`phone`, `nip`, `email`, `jid`) **identik (0 penambahan PII baru)** sesuai persetujuan pemilik, serta pastikan `make pii-check` dan `make secret-scan` keluar dengan `exit 0`.
-- **Status:** `open`
-- **Keputusan:** Menunggu persetujuan pemilik sebelum eksekusi Fase 4.3.
+- **Status:** `accepted`
+- **Keputusan:** Disetujui pemilik 2026-12-16 dan dieksekusi pada Fase 4.3: tepat 16 key path direlokasi ke `apps/satria-bot/...` di `config/pii-baseline.json` dengan hitungan PII identik (`make pii-check` exit 0: 158 berkas, 0 pelanggaran baru; `make secret-scan` exit 0).
 
 ---
 
@@ -222,5 +222,5 @@
   2. Pindahkan `workspace/satria-bot/` → `apps/satria-bot/` (`git mv`), perbarui seluruh referensi repo (`Makefile`, `config/port-registry.json`, `config/knowledge-namespaces.json`, `config/pii-baseline.json`, `tests/test_requirements_ci_coverage.py`, `servers/tests/security/test_ocr_pdf_hardening.py`, `.gitignore`, skill `laporan-rapat-harness` & `notulensi-moderator` + sync Copilot mirror, serta `infrastructure/systemd/satria-cognitive-webhook.service` & `workspace/evaluasi-uu23-2014/deploy/systemd/evaluasi-uu23-access*.service`).
   3. Agen memperbarui & me-restart unit user `:8106` (`~/.config/systemd/user/evaluasi-uu23-access*.service`) tanpa `sudo`, lalu pemilik mengeksekusi cutover unit root `:8105` dengan `sudo cp ... && sudo systemctl daemon-reload && sudo systemctl restart satria-cognitive-webhook`.
   4. Jalankan uji gerbang penuh + verifikasi health `:3001`, `:8105`, `:8106`, `:8107`, `:8001` serta uji fungsional sintetis jalur Satria, Hasanah, dan Telegram.
-- **Status:** `open`
-- **Keputusan:** Menunggu persetujuan jendela pemeliharaan dan cutover Fase 4.3 dari pemilik.
+- **Status:** `accepted`
+- **Keputusan:** Disetujui pemilik 2026-12-16 dan dieksekusi pada Fase 4.3: `workspace/satria-bot/` dipindah ke `apps/satria-bot/`, skill `laporan-rapat-harness` & `notulensi-moderator` + mirror Copilot & seluruh referensi/skrip/test diperbarui, unit user `:8106` (`evaluasi-uu23-access`) sudah di-restart dari `apps/satria-bot/src`, dan unit root `:8105` (`infrastructure/systemd/satria-cognitive-webhook.service`) siap dieksekusi pemilik via `sudo cp /home/aseps/MCP/infrastructure/systemd/satria-cognitive-webhook.service /etc/systemd/system/satria-cognitive-webhook.service && sudo systemctl daemon-reload && sudo systemctl restart satria-cognitive-webhook`.

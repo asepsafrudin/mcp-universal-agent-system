@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 MCP_ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(MCP_ROOT / "workspace" / "satria-bot" / "src"))
+sys.path.insert(0, str(MCP_ROOT / "apps" / "satria-bot" / "src"))
 from _bootstrap_path import ensure_paths  # noqa: E402
 
 ensure_paths()

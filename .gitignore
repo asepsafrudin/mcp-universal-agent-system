@@ -21,7 +21,6 @@ workspace/evaluasi-uu23-2014/storage/*
 workspace/evaluasi-uu23-2014/storage/reports/*
 !workspace/evaluasi-uu23-2014/storage/reports/strict-presentasi.jsonl
 workspace/evaluasi-uu23-2014/review/out/
-!workspace/satria-bot/
 !workspace/satria-billing/
 workspace/satria-billing/.pytest_cache/
 workspace/satria-billing/**/__pycache__/

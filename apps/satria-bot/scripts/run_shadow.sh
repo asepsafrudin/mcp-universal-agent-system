@@ -4,7 +4,7 @@
 set -euo pipefail
 
 MCP_ROOT="/home/aseps/MCP"
-SATRIA_ROOT="${MCP_ROOT}/workspace/satria-bot"
+SATRIA_ROOT="${MCP_ROOT}/apps/satria-bot"
 
 set -a
 source "${MCP_ROOT}/config/env/.env.core"

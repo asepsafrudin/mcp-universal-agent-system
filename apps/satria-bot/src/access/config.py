@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-# Diturunkan dari lokasi modul: <root>/workspace/satria-bot/src/access/config.py
+# Diturunkan dari lokasi modul: <root>/apps/satria-bot/src/access/config.py
 MCP_ROOT = Path(__file__).resolve().parents[4]
 
 

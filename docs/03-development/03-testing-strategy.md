@@ -12,7 +12,7 @@
 |---|---|---|
 | `make lint` | pemindai secret fail-closed + `ruff` (`shared/`, `servers/`, skrip modular) | blokir |
 | `make typecheck` | `mypy` pada modul inti di `TYPECHECK_FILES` (Makefile) | blokir |
-| `make test` | `pytest shared/tests servers` + `services/satria-mcp/tests` + `workspace/satria-bot/scripts` | blokir |
+| `make test` | `pytest shared/tests servers` + `services/satria-mcp/tests` + `apps/satria-bot/scripts` | blokir |
 | `make coverage` | cakupan modul keamanan inti, gagal di bawah `COVERAGE_MIN` (75%) | on-demand |
 | `make contract-check` | 11 server × transport stdio + HTTP (jumlah tool = `expected_tools` manifest) | blokir |
 | `make dev-smoke` | smoke satu jalur (`core`, `memory`) tanpa kredensial | on-demand |

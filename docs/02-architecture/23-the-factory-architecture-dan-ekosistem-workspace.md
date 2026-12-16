@@ -116,7 +116,7 @@ Gerbang otomatis penjamin mutu sebelum kode di-commit atau dirilis ke pengguna:
 ### Layer 5: The Product Layer (Produk Nyata di `workspace/`)
 Aplikasi dan sistem operasional yang dihasilkan oleh The Factory:
 1. **`workspace/evaluasi-uu23-2014` & `landingpage`**: Portal interaktif analisis evaluasi UU 23/2014, visualisasi matriks konkuren K1–K4 (778 record pemda), dan tab Teks Gambar.
-2. **`workspace/satria-bot` & `satria-billing`**: Asisten virtual pimpinan dan ASN Ditjen Bangda via WhatsApp Baileys dengan integrasi RAG regulasi dan whitelist pengiriman PDF.
+2. **`apps/satria-bot` (sebelumnya `workspace/satria-bot`) & `satria-billing`**: Asisten virtual pimpinan dan ASN Ditjen Bangda via WhatsApp Baileys dengan integrasi RAG regulasi dan whitelist pengiriman PDF.
 3. **`workspace/DASHTU-SUPD-II`**: Dashboard kalender agenda pimpinan SUPD II dan monitoring disposisi surat masuk.
 4. **`workspace/sikerja_kemendagri`**: Bot injeksi laporan kinerja harian ke portal resmi Kemendagri berbasis Playwright.
 5. **`workspace/SIP-DADES`**: Sistem informasi data dan pelaporan keuangan pemerintahan desa.

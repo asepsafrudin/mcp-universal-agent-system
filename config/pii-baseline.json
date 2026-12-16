@@ -27,6 +27,74 @@
     ".github/skills/universal-document-extractor/SKILL.md": {
       "nip": 1
     },
+    "apps/satria-bot/scripts/test_access_service.py": {
+      "phone": 51,
+      "nip": 5
+    },
+    "apps/satria-bot/scripts/test_audit_regressions.py": {
+      "jid": 4
+    },
+    "apps/satria-bot/scripts/test_memory_isolation.py": {
+      "phone": 3
+    },
+    "apps/satria-bot/scripts/test_memory_manager.py": {
+      "phone": 2,
+      "email": 2,
+      "jid": 2
+    },
+    "apps/satria-bot/scripts/test_ocr_handler.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "apps/satria-bot/scripts/test_sandbox_executor.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 2
+    },
+    "apps/satria-bot/scripts/test_staging_endpoints.py": {
+      "jid": 5
+    },
+    "apps/satria-bot/scripts/test_tor_handler.py": {
+      "phone": 3,
+      "nip": 2,
+      "email": 1,
+      "jid": 1
+    },
+    "apps/satria-bot/scripts/test_tor_router.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "apps/satria-bot/scripts/test_ula_discovery_hook.py": {
+      "phone": 10,
+      "email": 4,
+      "jid": 6
+    },
+    "apps/satria-bot/scripts/test_webhook_guard.py": {
+      "email": 1
+    },
+    "apps/satria-bot/scripts/test_whatsapp_client.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "apps/satria-bot/src/access/service.py": {
+      "nip": 1
+    },
+    "apps/satria-bot/src/memory_manager.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "apps/satria-bot/src/sandbox_executor.py": {
+      "jid": 1
+    },
+    "apps/satria-bot/src/whatsapp_client.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
     "config/cron-registry.json": {
       "phone": 2
     },
@@ -507,74 +575,6 @@
     },
     "workspace/satria-billing/tests/test_subfase2a_billing.py": {
       "email": 8
-    },
-    "workspace/satria-bot/scripts/test_access_service.py": {
-      "phone": 51,
-      "nip": 5
-    },
-    "workspace/satria-bot/scripts/test_audit_regressions.py": {
-      "jid": 4
-    },
-    "workspace/satria-bot/scripts/test_memory_isolation.py": {
-      "phone": 3
-    },
-    "workspace/satria-bot/scripts/test_memory_manager.py": {
-      "phone": 2,
-      "email": 2,
-      "jid": 2
-    },
-    "workspace/satria-bot/scripts/test_ocr_handler.py": {
-      "phone": 1,
-      "email": 1,
-      "jid": 1
-    },
-    "workspace/satria-bot/scripts/test_sandbox_executor.py": {
-      "phone": 1,
-      "email": 1,
-      "jid": 2
-    },
-    "workspace/satria-bot/scripts/test_staging_endpoints.py": {
-      "jid": 5
-    },
-    "workspace/satria-bot/scripts/test_tor_handler.py": {
-      "phone": 3,
-      "nip": 2,
-      "email": 1,
-      "jid": 1
-    },
-    "workspace/satria-bot/scripts/test_tor_router.py": {
-      "phone": 1,
-      "email": 1,
-      "jid": 1
-    },
-    "workspace/satria-bot/scripts/test_ula_discovery_hook.py": {
-      "phone": 10,
-      "email": 4,
-      "jid": 6
-    },
-    "workspace/satria-bot/scripts/test_webhook_guard.py": {
-      "email": 1
-    },
-    "workspace/satria-bot/scripts/test_whatsapp_client.py": {
-      "phone": 1,
-      "email": 1,
-      "jid": 1
-    },
-    "workspace/satria-bot/src/access/service.py": {
-      "nip": 1
-    },
-    "workspace/satria-bot/src/memory_manager.py": {
-      "phone": 1,
-      "email": 1,
-      "jid": 1
-    },
-    "workspace/satria-bot/src/sandbox_executor.py": {
-      "jid": 1
-    },
-    "workspace/satria-bot/src/whatsapp_client.py": {
-      "phone": 1,
-      "email": 1,
-      "jid": 1
     }
   }
 }

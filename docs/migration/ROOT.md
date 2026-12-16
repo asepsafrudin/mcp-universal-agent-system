@@ -1,7 +1,7 @@
 # Peta Struktur Root Repositori — PRD v3.1 (`TASK-358`)
 
 **Status:** Draf Fase 0 (untuk review pemilik pada penutupan Fase 0)
-**Terakhir Diperbarui:** 2026-12-15
+**Terakhir Diperbarui:** 2026-12-16
 
 Tidak ada target jumlah direktori root yang kaku; setiap perpindahan ke `archive/` atau `apps/` ditentukan oleh bukti referensi di [`DEPENDENCIES.md`](./DEPENDENCIES.md).
 
@@ -14,7 +14,7 @@ Tidak ada target jumlah direktori root yang kaku; setiap perpindahan ke `archive
 | `shared/` | Symlink ke `core/shared` | **Tetap** | Pustaka bersama lintas server modular (`text_extractor`, `legal`, dll.). |
 | `core/` | Git submodule (`mcp-core-unified`) | **Tetap (Submodule)** | Monolit `core/mcp-unified` sudah dihapus (`TASK-314`); memuat `agent_framework` & `shared`. |
 | `deployments/` | Git submodule (`mcp-service-connectors`) | **Tetap (Submodule)** | Konektor deployment eksternal. |
-| `apps/` | Aktif (`apps/gdrive-index/`, `apps/scheduler/`, `apps/bot/`, selesai 2026-12-15) | **Baru (Fase 4, tracked)** | Fase 4.1 (`apps/gdrive-index/`) & Fase 4.2 (`apps/scheduler/`, `apps/bot/`) selesai; sisa target Fase 4.3: `apps/satria-bot/`. |
+| `apps/` | Aktif (`apps/gdrive-index/`, `apps/scheduler/`, `apps/bot/`, `apps/satria-bot/`, selesai 2026-12-16) | **Baru (Fase 4, tracked)** | Fase 4.1 (`apps/gdrive-index/`), Fase 4.2 (`apps/scheduler/`, `apps/bot/`), dan Fase 4.3 (`apps/satria-bot/`) selesai; hanya cutover systemd `:8105` (`sudo`) yang menunggu eksekusi pemilik. |
 | `services/` | Aktif (tracked; `whatsapp-bot-ai/` sub-repo gitignored) | **Tetap** | Memuat `ai-orchestrator` (`:8001`, tidak dipindah), `satria-mcp` (`:8107`), `librechat`, `doctr-worker`, `colab-bridge`, `xlsx-gdrive-workflow`, serta layanan sebelum pindah ke `apps/`. |
 | `archive/` | Saat ini tercantum di `.gitignore:64` | **Tracked (Fase 1)** | Wajib pencabutan aturan ignore `archive/` di `.gitignore` pada Fase 1 (`FINDING-3`), hanya untuk kode non-biner yang terbukti 0 referensi. |
 | `scripts/` | Aktif (tracked) | **Tetap** | Skrip operasi, maintenance, cron, dan *wrapper* transisi GDrive index. |
@@ -23,7 +23,7 @@ Tidak ada target jumlah direktori root yang kaku; setiap perpindahan ke `archive
 | `public/` | Aktif (tracked) | **Tetap** | Kanal artefak publik bebas PII (`public/manifest.json`). |
 | `infrastructure/` | Aktif (tracked) | **Tetap** | Unit systemd hasil generator dan konfigurasi infrastruktur. |
 | `tests/` | Aktif (tracked) | **Tetap** | Suite pengujian tingkat repositori & drift-gate. |
-| `workspace/` | Sebagian gitignored, sebagian tracked (`!workspace/*`) | **Data & Proyek Kerja** | `workspace/satria-bot/` (`:8105`, tracked via `!workspace/satria-bot/`) dijadwalkan pindah ke `apps/satria-bot/` pada Fase 4.3. |
+| `workspace/` | Sebagian gitignored (`!workspace/*`) | **Data & Proyek Kerja** | `workspace/satria-bot/` sudah dipindah ke `apps/satria-bot/` (Fase 4.3, 2026-12-16); `!workspace/satria-bot/` dicabut dari `.gitignore`. |
 | `storage/` | Gitignored | **Tetap (Data & Artefak)** | Isolasi data runtime, SQLite DB, laporan, dan backup (*Code is Code, Data is Storage*). |
 | `logs/` | Gitignored (`!logs/.gitkeep`) | **Tetap (Log Runtime)** | Log server modular dan telemetri pemanggilan tool. |
 | `skills/` | Aktif (`skills/registry/`, `16 KB`) | **Tetap (Tidak Dipindah)** | Direferensikan langsung oleh `servers/skills` (`FINDING-4`); bukan milik eksklusif Satria Bot. |

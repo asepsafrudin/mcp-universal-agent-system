@@ -1,7 +1,7 @@
 # TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)
 
 **Dibuat:** 2026-12-15
-**Status:** ACTIVE (Fase 0, 1, 2 [No-Go], 4.1, & 4.2 Selesai — Menunggu Cutover Sudo `mcp-scheduler`, Observasi Log Fase 3, & Persetujuan Fase 4.3)
+**Status:** ACTIVE (Fase 0, 1, 2 [No-Go], 4.1, 4.2, & 4.3 Selesai — Menunggu Cutover Sudo `:8105` & Observasi Log Fase 3)
 **Priority:** HIGH
 **Assignee:** Antigravity Agent / aseps
 **Klasifikasi Perubahan:** Perubahan Arsitektur & Lifecycle Bertahap ([`docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md`](../../docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md) §5)
@@ -149,7 +149,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [x] **AC-1 (Fase 1):** Path non-referensi berpindah via manifest *fail-closed* tanpa biner besar/PII/secret; `scratch/` pindah ke `workspace/scratch/`; `make gate` & `mcp_health_check.sh` hijau; rujukan mati lama ditertibkan (`FINDING-7`..`FINDING-9` ditutup).
 - [x] **AC-2 (Fase 2):** Spike FastMCP `mcp-document-server` teruji `6/6 passed` terhadap kontrak `baselines/document.json`, `capability_guard`, `scrub_sensitive_data`, dan HTTP hardening; keputusan **`No-Go`** disetujui pemilik di `FINDING-10` dan kode spike diarsipkan ke `archive/fastmcp_spike/`.
 - [ ] **AC-3 (Fase 3):** Keputusan konsolidasi didasarkan pada log ≥2 minggu; perubahan manifest & unit systemd lulus `test_modular_manifest.py`, `make contract-check`, `make docs-drift-check`, dan `mcp_health_check.sh`.
-- [ ] **AC-4 (Fase 4):** `apps/` terbentuk tanpa perubahan port (`3001`, `8001`, `8105`, `8107`, `8002`–`8019`), bebas kebocoran PII/secret, run nyata GDrive index identik baseline, uji fungsional sintetis Satria/Hasanah/Telegram lulus, dan tidak ada entri `Status: open` tersisa di `FINDINGS.md`.
+- [ ] **AC-4 (Fase 4):** `apps/` terbentuk tanpa perubahan port (`3001`, `8001`, `8105`, `8107`, `8002`–`8019`), bebas kebocoran PII/secret, run nyata GDrive index identik baseline, uji fungsional sintetis Satria/Hasanah/Telegram lulus, dan tidak ada entri `Status: open` tersisa di `FINDINGS.md`. *(Kode `4.1`–`4.3`, unit user `:8106`, uji sintetis, & `FINDINGS.md` selesai; tinggal cutover `sudo` `:8105` oleh pemilik).*
 
 ---
 
@@ -167,7 +167,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [ ] `358-3A`: Konsolidasi server berbasis log ≥2 minggu via `modular-servers.json` & `generate_systemd_units.py` (Fase 3).
 - [x] `358-4A`: Pemisahan `apps/gdrive-index/` (`build_index_readme.py` + `run_gdrive_index.py`, wrapper transisi `scripts/run_gdrive_index.py`, allowlist `gdrive_index_refresh`, mirror skill) + verifikasi paritas SHA-256 output `README.md` nyata (Fase 4.1).
 - [x] `358-4B`: Pemisahan `apps/scheduler/` (`git mv` langsung tanpa symlink transisi; unit `infrastructure/systemd/mcp-scheduler.service` diperbarui, menunggu cutover `sudo` pemilik sesuai `FINDING-12`) dan `apps/bot/` (`FINDING-11` Opsi B: klien aktif `apps/bot/main.py` + 3 unit test offline, sisa legacy diarsipkan ke `archive/telegram-bot-legacy/`) (Fase 4.2).
-- [ ] `358-4C`: Pemisahan `apps/satria-bot/` pada jendela pemeliharaan + audit PII/PDP + cutover `:8106`/`:8105` + uji fungsional sintetis (Fase 4.3) — *audit pra-pemindahan & rencana cutover selesai 2026-12-15 (`FINDING-13`, `FINDING-14`)*.
+- [x] `358-4C`: Pemisahan `apps/satria-bot/` via `git mv`, relokasi 16 key `config/pii-baseline.json` (`FINDING-13`), pembaruan skill `laporan-rapat-harness`/`notulensi-moderator` + mirror Copilot, pembaruan referensi/tes/unit systemd, restart unit user `:8106` (`evaluasi-uu23-access`), & uji fungsional sintetis Satria/Hasanah/Telegram (Fase 4.3) — *unit root `:8105` siap cutover `sudo` oleh pemilik sesuai `FINDING-14`*.
 
 ---
 
