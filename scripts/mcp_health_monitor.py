@@ -50,7 +50,6 @@ BASE_CRITICAL_SERVICES: Dict[str, Dict[str, Any]] = {
     "postgresql-secondary": {"port": 5433, "type": "tcp", "auto_restart": False},
     "redis": {"port": 6379, "type": "tcp", "auto_restart": False},
     "ollama": {"port": 11434, "type": "tcp", "auto_restart": False},
-    "korespondensi-vite": {"port": 3005, "type": "http", "health_path": "/", "auto_restart": False},
     "whatsapp-bot-ai": {"port": 3001, "type": "http", "health_path": "/health", "auto_restart": False},
 }
 
@@ -60,6 +59,7 @@ CRITICAL_MODULAR_SERVICES = {"mcp-core-server", "mcp-legal-server"}
 # Layanan aplikasi pendukung non-modular
 BASE_OPTIONAL_SERVICES: Dict[str, Dict[str, Any]] = {
     "korespondensi-server": {"port": 8082, "type": "http", "health_path": "/api/health"},
+    "korespondensi-vite": {"port": 3005, "type": "http", "health_path": "/", "auto_restart": False},
     "ghs-keuangan-api": {
         "port": 8088,
         "type": "http",
@@ -73,6 +73,14 @@ BASE_OPTIONAL_SERVICES: Dict[str, Dict[str, Any]] = {
         "auto_restart": True,
     },
     "dashtu-supd-ii-api": {"port": 8003, "type": "tcp"},
+    "rust-crawler": {"port": 8110, "type": "http", "health_path": "/health"},
+    "mcp-task-manager": {"port": 8112, "type": "http", "health_path": "/health"},
+    "satria-mcp": {"port": 8107, "type": "http", "health_path": "/health"},
+    "doctr-ocr-server": {"port": 8090, "type": "tcp"},
+    "librechat-web": {"port": 3080, "type": "http", "health_path": "/"},
+    "satria-librechat-rag": {"port": 8109, "type": "http", "health_path": "/health"},
+    "satria-librechat-pgvector": {"port": 5434, "type": "tcp"},
+    "librechat-mongodb": {"port": 27017, "type": "tcp"},
 }
 
 BASE_USER_UNIT_TARGETS: Dict[str, Dict[str, Any]] = {
@@ -145,6 +153,40 @@ SERVICE_REMEDIATION_HINTS: Dict[str, Dict[str, str]] = {
     "dashtu-supd-ii-api": {
         "ops_mode": "runner",
         "action": "ss -tulpn | grep 8003",
+    },
+    "rust-crawler": {
+        "ops_mode": "user_unit",
+        "unit": "rust-crawler.service",
+        "action": "systemctl --user restart rust-crawler.service",
+    },
+    "mcp-task-manager": {
+        "ops_mode": "runner",
+        "action": "ss -tulpn | grep 8112",
+    },
+    "satria-mcp": {
+        "ops_mode": "runner",
+        "action": "ss -tulpn | grep 8107",
+    },
+    "doctr-ocr-server": {
+        "ops_mode": "user_unit",
+        "unit": "doctr-ocr.service",
+        "action": "systemctl --user restart doctr-ocr.service",
+    },
+    "librechat-web": {
+        "ops_mode": "runner",
+        "action": "ss -tulpn | grep 3080",
+    },
+    "satria-librechat-rag": {
+        "ops_mode": "runner",
+        "action": "ss -tulpn | grep 8109",
+    },
+    "satria-librechat-pgvector": {
+        "ops_mode": "docker",
+        "action": "ss -tulpn | grep 5434",
+    },
+    "librechat-mongodb": {
+        "ops_mode": "docker",
+        "action": "ss -tulpn | grep 27017",
     },
 }
 
@@ -372,6 +414,13 @@ def diagnose_service(
             f"Endpoint :8001 hidup namun runtime={health_data.get('runtime')} / "
             f"status={health_data.get('status')} tidak memenuhi kontrak MAF."
         )
+    elif service in manifest_map and port_ok and http_ok and isinstance(health_data, dict):
+        expected_tools = manifest_map[service].get("expected_tools")
+        tools_avail = health_data.get("tools_available")
+        issue = (
+            f"Kontrak modular `{service}` tidak sesuai: status={health_data.get('status')}, "
+            f"tools_available={tools_avail} (expected={expected_tools})."
+        )
     elif ops_mode == "user_unit" and user_unit_installed is False:
         unit_name = hint.get("unit") or f"{service}.service"
         issue = f"Unit systemd user `{unit_name}` belum terpasang; port {port} tidak listening."
@@ -478,6 +527,16 @@ def _evaluate_target(
         contract_ok = (
             health_payload.get("status") == "ok" and health_payload.get("runtime") == "maf"
         )
+    elif service in manifest_map and http_ok and isinstance(health_payload, dict):
+        expected_tools = manifest_map[service].get("expected_tools")
+        tools_avail = health_payload.get("tools_available")
+        status_ok = health_payload.get("status") == "ok"
+        tools_ok = (
+            expected_tools is None
+            or tools_avail is None
+            or tools_avail == expected_tools
+        )
+        contract_ok = status_ok and tools_ok
 
     is_healthy = port_ok and (http_ok is not False) and contract_ok
     status = "healthy" if is_healthy else fail_status
@@ -494,6 +553,11 @@ def _evaluate_target(
         entry["health_data"] = {
             "runtime": health_payload.get("runtime"),
             "mcp_bridge_tools": (health_payload.get("checks") or {}).get("mcp_bridge_tools"),
+        }
+    elif service in manifest_map and isinstance(health_payload, dict):
+        entry["health_data"] = {
+            "tools_available": health_payload.get("tools_available"),
+            "expected_tools": manifest_map[service].get("expected_tools"),
         }
     if "auto_restart" in config:
         entry["auto_restart"] = bool(config["auto_restart"])

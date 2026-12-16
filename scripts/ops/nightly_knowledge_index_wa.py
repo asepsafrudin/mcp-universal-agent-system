@@ -37,12 +37,15 @@ REPORT_DIR = BASE / "storage" / "reports"
 LOG_DIR = BASE / "logs"
 LOCK_PATH = BASE / "storage" / "state" / "knowledge-index-nightly.lock"
 
-# Korpus yang belum terindeks (batch lanjutan). `shared_config_contracts`
-# sengaja tidak disertakan: manifest mesin lebih tepat dibaca langsung.
+# Fallback bila manifest `config/knowledge-namespaces.json` tidak dapat dibaca.
 DEFAULT_CORPORA = (
-    "shared_tasks_registry",
+    "shared_docs_platform",
+    "shared_tech_servers",
+    "shared_tech_shared",
     "shared_tech_scripts",
-    "shared_deploy_platform",
+    "shared_skills_agents",
+    "shared_tasks_registry",
+    "shared_infra_platform",
     "puu:dashtu:app",
     "puu:sipdades:app",
     "puu:evaluasi-uu23:toolkit",
@@ -50,6 +53,29 @@ DEFAULT_CORPORA = (
     "puu:korespondensi:app",
     "puu:satria:bot",
 )
+
+EXCLUDED_NIGHTLY_CORPORA = frozenset({"shared_config_contracts", "shared_archive_legacy"})
+ACTIVE_NIGHTLY_STATUSES = frozenset({"aktif-kanonik", "aktif-terintegrasi-eksternal"})
+
+
+def select_nightly_corpora() -> list[str]:
+    """Ambil daftar korpus aktif dari SSOT config/knowledge-namespaces.json."""
+    try:
+        from servers.knowledge import namespace as kb_namespace
+
+        registered = kb_namespace.registry(force=True)
+        selected = [
+            name
+            for name, item in registered.items()
+            if name not in EXCLUDED_NIGHTLY_CORPORA
+            and item.get("scope") != "archive"
+            and item.get("status") in ACTIVE_NIGHTLY_STATUSES
+        ]
+        if selected:
+            return selected
+    except Exception as exc:  # noqa: BLE001 - fallback aman ke DEFAULT_CORPORA
+        _log(f"gagal memuat manifest korpus ({exc}); memakai DEFAULT_CORPORA")
+    return list(DEFAULT_CORPORA)
 
 DEFAULT_RECIPIENT = os.getenv("MCP_ALERT_PHONE", "+6285717223889")
 MAX_WA_CHARS = 4000
@@ -262,6 +288,10 @@ def build_message(report: dict) -> str:
         suffix = f" ({changed} korpus berubah)" if isinstance(changed, int) else ""
         lines.append(f"• Δ chunk: {delta:+d}{suffix}")
 
+    files_deleted = totals.get("files_deleted")
+    if isinstance(files_deleted, int) and files_deleted > 0:
+        lines.append(f"• Berkas terhapus terdeteksi: {files_deleted}")
+
     anomalies = _anomaly_labels(report)
     if anomalies:
         shown = ", ".join(anomalies[:3])
@@ -320,7 +350,7 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=9000, help="batas waktu indeksasi (detik)")
     args = parser.parse_args()
 
-    corpora = list(args.corpora) if args.corpora else list(DEFAULT_CORPORA)
+    corpora = list(args.corpora) if args.corpora else select_nightly_corpora()
     _log(f"korpus: {len(corpora)} -> {', '.join(corpora)}")
     try:
         recipient_jid = _jid(args.recipient)

@@ -1,7 +1,7 @@
 {
   "_comment": "Single source of truth namespace korpus knowledge index (MCP knowledge server). Dibaca oleh servers/knowledge/namespace.py. Batas platform vs domain/arsip mengikuti docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md (Bagian 4 model SSOT + inventaris root Git). Jangan menyalin daftar ini ke dokumen lain; dokumen cukup menautkan manifest ini.",
-  "version": "1.1.0",
-  "updated_at": "2026-12-08",
+  "version": "1.2.0",
+  "updated_at": "2026-12-16",
   "pattern": "^(?:puu|ghs):[a-z0-9][a-z0-9_-]{0,38}:[a-z0-9][a-z0-9_-]{0,38}$|^shared_[a-z0-9][a-z0-9_-]{0,38}$|^test_[a-z0-9][a-z0-9_-]{0,38}$",
   "lexicon": {
     "puu": "Domain pemerintahan/PUU (Ditjen Bina Bangda) — lihat .agents/AGENTS.md.",
@@ -116,6 +116,56 @@
       "refresh": "on-change",
       "description": "Unit systemd, target, dan berkas infrastruktur platform.",
       "source_ref": "infrastructure/systemd/README.md"
+    },
+    {
+      "namespace": "shared_tech_ai_orchestrator",
+      "root": "services/ai-orchestrator",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Layanan AI Orchestrator & router LLM multi-provider.",
+      "source_ref": "config/port-registry.json"
+    },
+    {
+      "namespace": "shared_tech_satria_mcp",
+      "root": "services/satria-mcp",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Layanan SATRIA MCP adapter, entitlements, dan integrasi klien.",
+      "source_ref": "config/port-registry.json"
+    },
+    {
+      "namespace": "shared_tech_rust_crawler",
+      "root": "services/rust-crawler",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Layanan hybrid browser-assisted crawler berbasis Rust (:8110).",
+      "source_ref": "config/port-registry.json"
+    },
+    {
+      "namespace": "shared_tech_ui_verifier",
+      "root": "services/ui-verifier",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Layanan UI verifier untuk audit tampilan dan integrasi browser.",
+      "source_ref": "config/port-registry.json"
+    },
+    {
+      "namespace": "shared_tech_task_manager",
+      "root": "apps/task_manager",
+      "scope": "platform",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "on-change",
+      "description": "Agentic Task Manager & Control Plane (:8112).",
+      "source_ref": "config/port-registry.json"
     },
     {
       "namespace": "shared_deploy_platform",

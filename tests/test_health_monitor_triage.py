@@ -256,8 +256,13 @@ def test_self_heal_selects_only_non_sudo_runners_with_circuit_breaker() -> None:
 def test_monitor_includes_korespondensi_and_ghs_web_targets() -> None:
     critical, optional = monitor.build_service_targets({})
 
-    assert critical["korespondensi-vite"]["port"] == 3005
+    assert optional["korespondensi-vite"]["port"] == 3005
     assert optional["korespondensi-server"]["port"] == 8082
+    assert optional["rust-crawler"]["port"] == 8110
+    assert optional["mcp-task-manager"]["port"] == 8112
+    assert optional["satria-mcp"]["port"] == 8107
+    assert optional["doctr-ocr-server"]["port"] == 8090
+    assert optional["librechat-web"]["port"] == 3080
     assert {
         key: optional["ghs-keuangan-api"][key]
         for key in ("port", "type", "health_path", "auto_restart")
@@ -932,3 +937,28 @@ def test_self_heal_runner_start_handles_success_and_timeout() -> None:
 
     assert ok is False
     assert "Timeout" in output
+
+
+def test_evaluate_target_detects_modular_tool_mismatch() -> None:
+    manifest_map = {"mcp-core-server": {"id": "core", "port": 8002, "expected_tools": 20, "ops_mode": "unit"}}
+    cfg = {"port": 8002, "type": "http", "health_path": "/health", "probe_timeout": 2.0}
+    with (
+        patch.object(monitor, "check_port", return_value=True),
+        patch.object(
+            monitor,
+            "check_http_json",
+            return_value=(True, {"status": "ok", "tools_available": 19}),
+        ),
+    ):
+        entry = monitor._evaluate_target(
+            "mcp-core-server",
+            cfg,
+            "critical",
+            manifest_map,
+            enable_ai_triage=False,
+            force_ai_triage=False,
+        )
+
+    assert entry["status"] == "critical"
+    assert entry["health_data"] == {"tools_available": 19, "expected_tools": 20}
+    assert "tools_available=19 (expected=20)" in entry["diagnosis"]["root_cause"]

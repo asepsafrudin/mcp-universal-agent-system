@@ -184,3 +184,35 @@ def test_save_pending_tidak_menimpa_laporan_sebelumnya(job, tmp_path, monkeypatc
     assert payload["messages"] == ["LAPORAN MALAM 1", "LAPORAN MALAM 2"]
     assert "LAPORAN MALAM 2" in payload["message"]
     assert "1 laporan sebelumnya belum terkirim" in payload["message"]
+
+
+def test_select_nightly_corpora_mengikuti_manifest_ssot(job):
+    corpora = job.select_nightly_corpora()
+
+    assert "shared_docs_platform" in corpora
+    assert "shared_tech_servers" in corpora
+    assert "shared_tech_rust_crawler" in corpora
+    assert "shared_tech_task_manager" in corpora
+    assert "shared_config_contracts" not in corpora
+    assert "shared_archive_legacy" not in corpora
+    assert "shared_deploy_platform" not in corpora
+
+
+def test_build_message_menampilkan_files_deleted(job):
+    msg = job.build_message(
+        {
+            "totals": {
+                "files_indexed": 2,
+                "chunks": 100,
+                "embedded_chunks": 100,
+                "files_errors": 0,
+                "seconds": 60,
+                "files_deleted": 5,
+            },
+            "failed": [],
+            "results": [
+                {"namespace": "shared_tasks_registry", "gate": "PASS", "chunk_count": 100, "files_errors": 0}
+            ],
+        }
+    )
+    assert "Berkas terhapus terdeteksi: 5" in msg

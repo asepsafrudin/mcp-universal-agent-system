@@ -65,6 +65,45 @@ WA_START_NOTIFY  = _env_flag("CRON_WA_START_NOTIFY", "0")
 
 # Batas entri `history` di state file (anti-bloat state) dan penulisan atomik.
 HISTORY_LIMIT = int(os.getenv("CRON_STATE_HISTORY_LIMIT", "2000"))
+SYNTH_DELAY_SEC = float(os.getenv("CRON_BPK_SYNTH_DELAY", "1.0"))
+
+
+def _is_valid_pdf_file(path: Path) -> bool:
+    """Validasi bahwa berkas ada, tidak kosong, dan diawali magic bytes %PDF-."""
+    try:
+        if not path.exists() or path.stat().st_size <= 1000:
+            return False
+        with open(path, "rb") as f:
+            return f.read(5) == b"%PDF-"
+    except OSError:
+        return False
+
+
+def _extract_pdf_download_url(soup: Any) -> Optional[str]:
+    """Ekstrak URL unduhan PDF biner (/Download/), bukan halaman HTML viewer (/Read/)."""
+    if soup is None:
+        return None
+
+    def _normalize(href: str) -> str:
+        return f"https://peraturan.bpk.go.id{href}" if href.startswith("/") else href
+
+    # Prioritas 1: tautan eksplisit /Download/...pdf
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if "/download/" in href.lower() and href.lower().endswith(".pdf"):
+            return _normalize(href)
+
+    # Prioritas 2: tautan .pdf apa pun, konversi /Read/ -> /Download/
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if href.lower().endswith(".pdf"):
+            if "/Read/" in href:
+                href = href.replace("/Read/", "/Download/", 1)
+            elif "/read/" in href:
+                href = href.replace("/read/", "/Download/", 1)
+            return _normalize(href)
+
+    return None
 
 
 def _atomic_write_json(path: Path, payload: Dict[str, Any]) -> None:
@@ -228,18 +267,33 @@ class PeraturanBPKMonitor:
             logger.error(f"Error fetching URL {url}: {e}")
             return ""
 
-    def search_regulations(self, year: int) -> List[Dict[str, str]]:
-        """Mencari daftar regulasi yang terbit pada tahun target (Mendukung Deep Pagination)."""
+    @staticmethod
+    def _is_primary_search_link(a_tag: Any, href: str, title: str, year: int) -> bool:
+        """Bedakan tautan utama hasil pencarian dari badge 'Mengubah/Mencabut' tahun lama."""
+        parent = getattr(a_tag, "parent", None)
+        parent_cls = parent.get("class") if parent and hasattr(parent, "get") else None
+        if parent_cls and any(c in parent_cls for c in ("col-lg-8", "fw-semibold")):
+            return True
+        if parent_cls and "col-lg-10" in parent_cls:
+            return True
+        # Fallback bila struktur class berubah: hanya terima jika eksplisit menyebut tahun target
+        href_l = href.lower()
+        title_l = title.lower()
+        return f"tahun-{year}" in href_l or f"tahun {year}" in title_l
+
+    def search_regulations(self, year: int, processed_ids: Optional[set] = None) -> List[Dict[str, str]]:
+        """Mencari daftar regulasi pada tahun target dengan early-stop idempoten."""
         base_urls = [
             f"https://peraturan.bpk.go.id/Search?tahun={year}",
             f"https://peraturan.bpk.go.id/Search?q=Peraturan+Menteri&tahun={year}"
         ]
-        
+
         all_items = []
         seen_hrefs = set()
 
         for base_url in base_urls:
             page = 1
+            consecutive_known_pages = 0
             while True:
                 url = f"{base_url}&p={page}"
                 logger.info(f"Scanning portal BPK tahun {year} (Hal {page}): {url}")
@@ -250,32 +304,56 @@ class PeraturanBPKMonitor:
                 soup = BeautifulSoup(html, "html.parser")
                 detail_links_count = 0
                 new_items_count = 0
-                
+                primary_on_page = 0
+                new_unindexed_on_page = 0
+
                 for a in soup.find_all("a", href=True):
                     href = a["href"]
-                    if "/Details/" in href:
-                        detail_links_count += 1
-                        if href not in seen_hrefs:
-                            seen_hrefs.add(href)
-                            new_items_count += 1
-                            title = a.get_text(strip=True)
-                            if len(title) > 3:
-                                reg_id = href.strip("/").split("/")[1] if len(href.strip("/").split("/")) > 1 else href
-                                full_url = f"https://peraturan.bpk.go.id{href if href.startswith('/') else '/' + href}"
-                                all_items.append({
-                                    "id": reg_id,
-                                    "title": title,
-                                    "url": full_url,
-                                    "year": year
-                                })
+                    if "/Details/" not in href:
+                        continue
+                    title = a.get_text(strip=True)
+                    if not self._is_primary_search_link(a, href, title, year):
+                        continue
+
+                    detail_links_count += 1
+                    primary_on_page += 1
+                    reg_id = href.strip("/").split("/")[1] if len(href.strip("/").split("/")) > 1 else href
+
+                    if processed_ids is None or reg_id not in processed_ids:
+                        new_unindexed_on_page += 1
+
+                    if href not in seen_hrefs:
+                        seen_hrefs.add(href)
+                        new_items_count += 1
+                        if len(title) > 3:
+                            full_url = f"https://peraturan.bpk.go.id{href if href.startswith('/') else '/' + href}"
+                            all_items.append({
+                                "id": reg_id,
+                                "title": title,
+                                "url": full_url,
+                                "year": year
+                            })
+
+                # Early-stop idempoten: bila 2 halaman berurutan seluruh item utamanya
+                # sudah ada di processed_ids, tidak perlu melanjutkan full scan.
+                if processed_ids and primary_on_page > 0 and new_unindexed_on_page == 0:
+                    consecutive_known_pages += 1
+                    if consecutive_known_pages >= 2:
+                        logger.info(
+                            f"Early-stop scan tahun {year} di Hal {page}: "
+                            f"{consecutive_known_pages} halaman berurutan sudah terindeks."
+                        )
+                        break
+                elif new_unindexed_on_page > 0:
+                    consecutive_known_pages = 0
 
                 # Berhenti jika: halaman kosong, seluruh item duplikat, atau batas wajar
                 # (mencegah infinite loop & base_url kedua yang hasilnya duplikat penuh)
                 if detail_links_count == 0 or new_items_count == 0 or page >= 100:
                     break
-                    
+
                 page += 1
-                time.sleep(1) # Jeda ringan anti-rate-limit
+                time.sleep(1)  # Jeda ringan anti-rate-limit
 
         logger.info(f"Total Ditemukan: {len(all_items)} regulasi unik pada tahun {year}")
         return all_items
@@ -323,12 +401,9 @@ class PeraturanBPKMonitor:
 
         detail["metadata"] = metadata_dict
 
-        # PDF Download Link
-        pdf_link = soup.find("a", href=lambda h: h and h.lower().endswith(".pdf"))
-        if pdf_link and pdf_link.get("href"):
-            pdf_url = pdf_link["href"]
-            if pdf_url.startswith("/"):
-                pdf_url = f"https://peraturan.bpk.go.id{pdf_url}"
+        # PDF Download Link (prioritaskan /Download/ biner, hindari HTML viewer /Read/)
+        pdf_url = _extract_pdf_download_url(soup)
+        if pdf_url:
             detail["pdf_url"] = pdf_url
 
         return detail
@@ -353,26 +428,34 @@ class PeraturanBPKMonitor:
         pdf_path = PDF_DIR / f"{reg_id}.pdf"
         t0 = time.time()
 
-        # Idempoten: berkas utuh yang sudah ada dipakai ulang (tanpa unduh ulang),
-        # sehingga re-run tidak menambah churn I/O dan hasil ekstraksi konsisten.
-        if pdf_path.exists() and pdf_path.stat().st_size > 1000:
+        # Idempoten: berkas PDF valid (%PDF-) yang sudah ada dipakai ulang (tanpa unduh ulang).
+        # Jika berkas lama ternyata HTML viewer/korup, hapus dan unduh ulang PDF asli.
+        if _is_valid_pdf_file(pdf_path):
             res["downloaded"] = True
             res["reused"] = True
             res["pdf_path"] = str(pdf_path)
             file_kb = round(pdf_path.stat().st_size / 1024, 1)
             logger.info(f"Reused existing PDF {reg_id}.pdf ({file_kb} KB, unduh dilewati)")
         else:
+            if pdf_path.exists():
+                logger.warning(f"Existing {reg_id}.pdf bukan PDF valid (kemungkinan HTML viewer), mengunduh ulang...")
+                pdf_path.unlink(missing_ok=True)
             try:
                 cmd = ["curl", "-s", "-L", "-m", "25", "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MCP-Monitor/1.0", "-o", str(pdf_path), pdf_url]
                 subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                if pdf_path.exists() and pdf_path.stat().st_size > 1000:
+                if _is_valid_pdf_file(pdf_path):
                     res["downloaded"] = True
                     res["pdf_path"] = str(pdf_path)
                     res["download_time"] = round(time.time() - t0, 2)
                     file_kb = round(pdf_path.stat().st_size / 1024, 1)
                     logger.info(f"Downloaded PDF {reg_id}.pdf ({file_kb} KB in {res['download_time']}s)")
+                else:
+                    logger.warning(f"Downloaded file {reg_id}.pdf bukan PDF valid (%PDF- tidak ditemukan), dibuang.")
+                    pdf_path.unlink(missing_ok=True)
+                    return res
             except Exception as e:
                 logger.warning(f"Failed downloading PDF {pdf_url}: {e}")
+                pdf_path.unlink(missing_ok=True)
                 return res
 
         # Extract text via PyMuPDF
@@ -449,6 +532,8 @@ class PeraturanBPKMonitor:
                 context_notes=context_notes_str,
                 related_laws=related_laws_list if related_laws_list else None,
             )
+            if SYNTH_DELAY_SEC > 0:
+                time.sleep(SYNTH_DELAY_SEC)
             dur = round(time.time() - t0, 2)
             if res_6d.get("success") and res_6d.get("analysis_6d"):
                 return res_6d["analysis_6d"], res_6d.get("model_used", "vane_fallback"), dur
@@ -651,7 +736,7 @@ class PeraturanBPKMonitor:
 
         scan_t0 = time.time()
         for year in self.target_years:
-            items = self.search_regulations(year)
+            items = self.search_regulations(year, processed_ids=processed_ids)
             for item in items:
                 if item["id"] not in processed_ids:
                     all_new_items.append(item)
@@ -796,14 +881,56 @@ class PeraturanBPKMonitor:
                 logger.debug(f"SATRIA Notifier Finish error: {e}")
 
 
+    def _find_url_for_id(self, reg_id: str) -> Optional[str]:
+        """Cari URL detail BPK untuk reg_id dari state processed_urls."""
+        needle = f"/Details/{reg_id}"
+        for u in self.state.get("processed_urls", []):
+            if needle in u:
+                return u
+        return None
+
+    def repair_html_pdfs(self, limit: int = 50, dry_run: bool = False) -> Dict[str, int]:
+        """Deteksi dan unduh ulang berkas .pdf yang sebenarnya HTML viewer (/Read/)."""
+        invalid_files = [p for p in sorted(PDF_DIR.glob("*.pdf")) if not _is_valid_pdf_file(p)]
+        stats = {"total_invalid": len(invalid_files), "attempted": 0, "repaired": 0, "skipped_no_url": 0}
+        logger.info(f"[Repair] Ditemukan {len(invalid_files)} berkas non-PDF/HTML di {PDF_DIR}")
+        if dry_run or not invalid_files:
+            return stats
+
+        for pdf_path in invalid_files[:limit]:
+            reg_id = pdf_path.stem
+            url = self._find_url_for_id(reg_id)
+            if not url:
+                stats["skipped_no_url"] += 1
+                continue
+            stats["attempted"] += 1
+            detail = self.extract_regulation_detail({"id": reg_id, "title": reg_id, "url": url, "year": 2026})
+            pdf_info = self.download_and_extract_pdf(detail)
+            if pdf_info.get("downloaded") and not pdf_info.get("reused"):
+                stats["repaired"] += 1
+            time.sleep(0.5)
+
+        logger.info(
+            f"[Repair] Selesai: total_invalid={stats['total_invalid']}, "
+            f"attempted={stats['attempted']}, repaired={stats['repaired']}, "
+            f"skipped_no_url={stats['skipped_no_url']}"
+        )
+        return stats
+
+
 def main():
     parser = argparse.ArgumentParser(description="Full Indexing Monitor Update Peraturan BPK 2025-2026")
     parser.add_argument("--years", nargs="+", type=int, default=[2026, 2025], help="Target years to scan")
     parser.add_argument("--limit", type=int, default=100, help="Max batch count per run")
     parser.add_argument("--no-pdf", action="store_true", help="Skip PDF download")
+    parser.add_argument("--repair-html-pdfs", action="store_true", help="Unduh ulang berkas .pdf yang berisi HTML viewer")
+    parser.add_argument("--dry-run", action="store_true", help="Mode simulasi tanpa mengubah berkas (untuk --repair-html-pdfs)")
     args = parser.parse_args()
 
     monitor = PeraturanBPKMonitor(target_years=args.years, max_batch=args.limit, download_pdf=not args.no_pdf)
+    if args.repair_html_pdfs:
+        monitor.repair_html_pdfs(limit=args.limit, dry_run=args.dry_run)
+        return
     monitor.run()
 
 
