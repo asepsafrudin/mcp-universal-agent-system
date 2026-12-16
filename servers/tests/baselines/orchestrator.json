@@ -1,8 +1,75 @@
 {
   "server_id": "orchestrator",
   "server_name": "mcp-orchestrator-server",
-  "tool_count": 5,
+  "tool_count": 11,
   "tools": [
+    {
+      "description": "Tangkap gagasan atau tujuan baru ke backlog Agentic Task Manager (status awal 'idea', belum mengeksekusi tool berefek samping).",
+      "inputSchema": {
+        "properties": {
+          "namespace": {
+            "description": "Namespace LTM terisolasi (bukan 'default')",
+            "type": "string"
+          },
+          "owner_id": {
+            "description": "Identitas pemilik gagasan",
+            "type": "string"
+          },
+          "raw_idea": {
+            "description": "Deskripsi lengkap gagasan mentah",
+            "type": "string"
+          },
+          "source_channel": {
+            "description": "Kanal asal (ide, whatsapp, telegram, librechat)",
+            "type": "string"
+          },
+          "title": {
+            "description": "Judul singkat gagasan/goal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "raw_idea",
+          "owner_id"
+        ],
+        "type": "object"
+      },
+      "name": "goal_capture"
+    },
+    {
+      "description": "Jalankan satu siklus Closed-Loop Controller: bangunkan timer jatuh tempo, buka dependensi, dan eksekusi task READY sesuai prioritas & batas konkurensi.",
+      "inputSchema": {
+        "properties": {
+          "max_dispatches": {
+            "description": "Batas maksimum task yang dikirim pada siklus ini",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "goal_dispatch"
+    },
+    {
+      "description": "Perkaya konteks gagasan dari knowledge/memory/skills/decision, pecah menjadi sub-tugas berdependensi, dan ajukan ke gerbang persetujuan HITL.",
+      "inputSchema": {
+        "properties": {
+          "actor": {
+            "description": "Identitas pemicu perencanaan",
+            "type": "string"
+          },
+          "goal_id": {
+            "description": "ID Goal yang akan direncanakan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal_id"
+        ],
+        "type": "object"
+      },
+      "name": "goal_plan"
+    },
     {
       "description": "One-shot: classify a task with the Decision Server, then invoke the recommended tool on the target server. Returns the plan, the decision and the execution result",
       "inputSchema": {
@@ -91,6 +158,97 @@
         "type": "object"
       },
       "name": "orchestrator_status"
+    },
+    {
+      "description": "Berikan keputusan HITL (approve, revise, park, reject) untuk sebuah Goal yang menunggu persetujuan.",
+      "inputSchema": {
+        "properties": {
+          "decided_by": {
+            "description": "Identitas pemberi keputusan",
+            "type": "string"
+          },
+          "decision": {
+            "description": "approve | revise | park | reject",
+            "type": "string"
+          },
+          "goal_id": {
+            "description": "ID Goal yang diputuskan",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Catatan opsional keputusan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal_id",
+          "decision",
+          "decided_by"
+        ],
+        "type": "object"
+      },
+      "name": "task_approve"
+    },
+    {
+      "description": "Lihat daftar goals atau sub-tugas beserta statusnya di Agentic Task Manager.",
+      "inputSchema": {
+        "properties": {
+          "goal_id": {
+            "description": "Filter berdasarkan goal_id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "'tasks' (default jika goal_id diisi) atau 'goals'",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Batas jumlah hasil",
+            "type": "integer"
+          },
+          "owner_id": {
+            "description": "Filter berdasarkan owner_id (untuk goals)",
+            "type": "string"
+          },
+          "status": {
+            "description": "Filter berdasarkan status",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "task_list"
+    },
+    {
+      "description": "Bangunkan task berstatus suspended/waiting_human ketika event eksternal (mis. human_approval, whatsapp_reply, webhook) diterima.",
+      "inputSchema": {
+        "properties": {
+          "actor": {
+            "description": "Identitas pengirim event",
+            "type": "string"
+          },
+          "event_payload": {
+            "description": "Data tambahan dari event",
+            "type": "object"
+          },
+          "event_type": {
+            "description": "Jenis pemicu event (human_approval, whatsapp_reply, webhook)",
+            "type": "string"
+          },
+          "goal_id": {
+            "description": "Filter opsional goal_id",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "Filter opsional task_id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_type"
+        ],
+        "type": "object"
+      },
+      "name": "task_resume"
     }
   ]
 }

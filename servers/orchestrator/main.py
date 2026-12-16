@@ -31,6 +31,7 @@ TOOL_MODULES = [
     "servers.orchestrator.tools.orchestrator_status",
     "servers.orchestrator.tools.orchestrator_plan",
     "servers.orchestrator.tools.orchestrator_execute",
+    "servers.orchestrator.tools.task_manager_tools",
 ]
 
 

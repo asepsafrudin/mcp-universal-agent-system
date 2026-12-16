@@ -103,7 +103,7 @@
       "module": "servers.orchestrator.main",
       "path": "servers/orchestrator",
       "log": "logs/mcp-orchestrator-server.log",
-      "expected_tools": 5,
+      "expected_tools": 11,
       "health_timeout_seconds": 120,
       "health_probe_timeout_seconds": 8,
       "depends_on": [
