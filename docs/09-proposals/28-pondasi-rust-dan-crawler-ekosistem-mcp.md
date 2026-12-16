@@ -110,6 +110,13 @@ Seluruh konsumen memanggil `rust-crawler` (`127.0.0.1:8110`) sebagai layanan tun
 - [x] **Metrik & Audit (`L3`, `L4`):** Tambahkan endpoint `GET /metrics` dasar (latensi rata-rata, total request, jumlah `SSRF_BLOCKED` & `UNAUTHORIZED`, *truncation*) serta *contract test* JSON bersama (`K7`) di `servers/tests/test_rust_crawler_contract.py`.
 - **Gate Fase 5:** `make contract-check`, `make lint`, dan `make rust-lint && make rust-test` hijau. *(Lulus 2026-12-16)*
 
+### Fase 6 — Kapabilitas Firecrawl-Style, Local-First Sync & Optimasi `ai-orchestrator`
+- [x] **Multi-Format & Pemetaan Domain (`rust-crawler` `:8110`):** Tambahkan parameter `formats` (`markdown`, `html`, `links`, `pdf_links`), deteksi `likely_js_rendered` (`E8`) & `BLOCKED_BY_SITE` (`E5`), serta endpoint `POST /v1/map` (halaman + `/sitemap.xml`).
+- [x] **Local-First Cache-Aside (`servers/knowledge/web_sync_cache.py`):** Implementasikan `WebSyncCache` 4 langkah (cek TTL lokal → fetch `rust-crawler` / fallback Tier-2 → diff `SHA-256` di `storage/web_cache/` → gate persetujuan Invariant #6 sebelum `pgvector`).
+- [x] **Sinkronisasi API JDIH Kemendagri (`scripts/ops/sync_jdih_kemendagri.py`):** Tarik 1.865 regulasi dari `https://jdih.kemendagri.go.id/api/v1/produk-hukum` secara inkremental ke `storage/admin_data/jdih_kemendagri_state.json` dan `nspk_regulasi_master` (`:5433`), terhubung ke `apps/satria-bot/src/handlers/rag_handler.py`.
+- [x] **Peningkatan `services/ai-orchestrator` (`:8001`):** Tambahkan `query_rewriter.py`, `rust_crawler_adapter.py` (`read_web_url` dengan *context budget* 3.500 char), *progressive tool disclosure* (`submodules/satria/tools.py`), perluasan `REGULATION_KEYWORDS` (`prompts.py`), perbaikan `exclude_prefixes` (`mcp_bridge.py` mencegah duplikasi `vane_search`), serta *Golden Query Set* (`tests/test_golden_query_set.py`).
+- **Gate Fase 6:** `make rust-lint && make rust-test` (12 passed), `pytest` `satria-bot` (75 passed), `pytest tests/` `ai-orchestrator` (153 passed), `make lint`, `make agents-rules-check`, dan `make docs-drift-check` hijau. *(Lulus 2026-12-16)*
+
 ---
 
 ## 5. Taksonomi Kontrol & Gerbang Rilis
