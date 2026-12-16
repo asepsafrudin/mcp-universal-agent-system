@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Agentic Task Manager — Control Plane</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .stat .num { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .stat .lbl { font-size: 0.8rem; color: var(--muted); }
+    .capture {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 8px;
+    }
+    .capture-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    input, textarea, select, button {
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    input, textarea { width: 100%; }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: #0284c7; border-color: #0284c7; }
+    button.ok { background: #15803d; border-color: #15803d; }
+    button.warn { background: #b45309; border-color: #b45309; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .col {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .col h2 { font-size: 0.95rem; margin: 0 0 10px 0; color: var(--accent); }
+    .card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .card-title { font-weight: 600; margin-bottom: 4px; }
+    .meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .tasks { font-size: 0.8rem; margin: 6px 0 8px 0; padding-left: 16px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .actions button, .actions select { padding: 4px 8px; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Agentic Task Manager — Control Plane</h1>
+      <div class="sub">Gagasan &rarr; Grounding &rarr; HITL Approval &rarr; Closed-Loop Execution</div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="dispatchCycle()">Jalankan 1 Siklus Dispatch</button>
+      <button onclick="loadBoard()">Refresh</button>
+    </div>
+  </header>
+
+  <section class="summary" id="summary"></section>
+
+  <section class="capture">
+    <strong>Tangkap Gagasan Baru (Stage 0)</strong>
+    <div class="capture-row">
+      <input id="ideaTitle" placeholder="Judul gagasan singkat..." />
+    </div>
+    <textarea id="ideaBody" rows="2" placeholder="Deskripsi gagasan atau tujuan bisnis..."></textarea>
+    <div class="capture-row">
+      <input id="ideaOwner" value="asep" style="max-width:160px" placeholder="Owner ID" />
+      <input id="ideaNs" value="shared_tech" style="max-width:180px" placeholder="Namespace" />
+      <button class="primary" onclick="captureIdea(true)">Tangkap &amp; Ground+Plan</button>
+      <button onclick="captureIdea(false)">Simpan ke Inbox Saja</button>
+    </div>
+  </section>
+
+  <section class="board" id="board"></section>
+
+  <script>
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s == null ? '' : String(s);
+      return d.innerHTML;
+    }
+
+    async function api(path, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      if (!res.ok) {
+        const err = await res.text();
+        alert('Error ' + res.status + ': ' + err);
+        throw new Error(err);
+      }
+      return res.json();
+    }
+
+    async function captureIdea(autoPlan) {
+      const title = document.getElementById('ideaTitle').value.trim();
+      const raw_idea = document.getElementById('ideaBody').value.trim();
+      const owner_id = document.getElementById('ideaOwner').value.trim() || 'asep';
+      const namespace = document.getElementById('ideaNs').value.trim() || 'shared_tech';
+      if (!title || !raw_idea) return alert('Judul dan deskripsi gagasan wajib diisi.');
+      const res = await api('/api/v1/goals/idea', 'POST', { title, raw_idea, owner_id, namespace, source_channel: 'web_board' });
+      if (autoPlan && res.goal && res.goal.id) {
+        await api('/api/v1/goals/' + encodeURIComponent(res.goal.id) + '/plan', 'POST', { actor: owner_id });
+      }
+      document.getElementById('ideaTitle').value = '';
+      document.getElementById('ideaBody').value = '';
+      await loadBoard();
+    }
+
+    async function decideGoal(id, decision) {
+      await api('/api/v1/goals/' + encodeURIComponent(id) + '/decide', 'POST', { decision, decided_by: 'asep' });
+      await loadBoard();
+    }
+
+    async function planGoal(id) {
+      await api('/api/v1/goals/' + encodeURIComponent(id) + '/plan', 'POST', { actor: 'asep' });
+      await loadBoard();
+    }
+
+    async function changePriority(id, band) {
+      await api('/api/v1/goals/' + encodeURIComponent(id) + '/priority', 'POST', { priority_band: band, actor: 'asep' });
+      await loadBoard();
+    }
+
+    async function pauseGoal(id) {
+      await api('/api/v1/goals/' + encodeURIComponent(id) + '/pause', 'POST', { actor: 'asep' });
+      await loadBoard();
+    }
+
+    async function cancelGoal(id) {
+      await api('/api/v1/goals/' + encodeURIComponent(id) + '/cancel', 'POST', { actor: 'asep' });
+      await loadBoard();
+    }
+
+    async function dispatchCycle() {
+      await api('/api/v1/dispatch', 'POST', {});
+      await loadBoard();
+    }
+
+    function renderCard(g, colKey) {
+      const tasksHtml = (g.tasks || []).map(t =>
+        '<li>[' + esc(t.status) + '] ' + esc(t.title) + ' (' + esc(t.target_server) + ')</li>'
+      ).join('');
+      const prioOpts = ['critical', 'high', 'medium', 'low'].map(p =>
+        '<option value="' + p + '"' + (g.priority_band === p ? ' selected' : '') + '>' + p + '</option>'
+      ).join('');
+
+      let btns = '';
+      if (colKey === 'idea_inbox') {
+        btns += '<button class="primary" onclick="planGoal(\'' + esc(g.id) + '\')">Ground &amp; Plan</button>';
+      }
+      if (colKey === 'approval_queue') {
+        btns += '<button class="ok" onclick="decideGoal(\'' + esc(g.id) + '\', \'approve\')">Approve</button>';
+        btns += '<button class="warn" onclick="decideGoal(\'' + esc(g.id) + '\', \'park\')">Park</button>';
+        btns += '<button class="danger" onclick="decideGoal(\'' + esc(g.id) + '\', \'reject\')">Reject</button>';
+      }
+      if (colKey === 'active_goals') {
+        btns += '<button class="warn" onclick="pauseGoal(\'' + esc(g.id) + '\')">Pause</button>';
+      }
+      if (colKey !== 'completed_goals') {
+        btns += '<select onchange="changePriority(\'' + esc(g.id) + '\', this.value)">' + prioOpts + '</select>';
+        btns += '<button class="danger" onclick="cancelGoal(\'' + esc(g.id) + '\')">Cancel</button>';
+      }
+
+      return '<div class="card">'
+        + '<div class="card-title">' + esc(g.title) + '</div>'
+        + '<div class="meta">' + esc(g.id) + ' &bull; ' + esc(g.status) + ' &bull; prio: ' + esc(g.priority_band) + ' &bull; risk: ' + esc(g.risk_level) + '</div>'
+        + '<div class="meta">' + esc(g.raw_idea).slice(0, 140) + '</div>'
+        + (tasksHtml ? '<ul class="tasks">' + tasksHtml + '</ul>' : '')
+        + '<div class="actions">' + btns + '</div>'
+        + '</div>';
+    }
+
+    async function loadBoard() {
+      const data = await api('/api/v1/board');
+      const s = data.summary || {};
+      const stats = [
+        ['Idea Inbox', s.idea_inbox || 0],
+        ['Butuh Approval', s.approval_queue || 0],
+        ['Aktif', s.active_goals || 0],
+        ['Suspended/Park', s.suspended_goals || 0],
+        ['Selesai/Batal', s.completed_goals || 0],
+      ];
+      document.getElementById('summary').innerHTML = stats.map(([lbl, num]) =>
+        '<div class="stat"><div class="num">' + esc(num) + '</div><div class="lbl">' + esc(lbl) + '</div></div>'
+      ).join('');
+
+      const cols = [
+        ['idea_inbox', '1. Idea Inbox'],
+        ['approval_queue', '2. HITL Approval Queue'],
+        ['active_goals', '3. Active Goals'],
+        ['suspended_goals', '4. Suspended / Parked'],
+        ['completed_goals', '5. Completed / Cancelled'],
+      ];
+      document.getElementById('board').innerHTML = cols.map(([k, title]) => {
+        const items = data[k] || [];
+        return '<div class="col"><h2>' + esc(title) + ' (' + items.length + ')</h2>'
+          + items.map(g => renderCard(g, k)).join('')
+          + '</div>';
+      }).join('');
+    }
+
+    loadBoard();
+    setInterval(loadBoard, 10000);
+  </script>
+</body>
+</html>

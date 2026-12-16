@@ -447,6 +447,14 @@
       "description": "Rust Web Crawler & Single-URL Reader HTTP Sidecar (axum + reqwest + htmd, SSRF-guarded, bind 127.0.0.1)"
     },
     {
+      "port": 8112,
+      "protocol": "tcp",
+      "service": "mcp-task-manager",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/apps/task_manager",
+      "description": "Agentic Task Manager Control Plane API & Web Task Board (FastAPI, Proposal #29, bind 127.0.0.1)"
+    },
+    {
       "port": 5434,
       "protocol": "tcp",
       "service": "satria-librechat-pgvector",
