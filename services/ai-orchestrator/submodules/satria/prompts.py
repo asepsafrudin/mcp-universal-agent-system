@@ -22,8 +22,9 @@ def apply_ecc_persona(base_persona: str, ecc_persona_name: str) -> str:
 
 
 REGULATION_KEYWORDS = [
-    r"\buu\b", r"\bundang[-\s]?undang\b", r"\bperda\b",
-    r"peraturan\s+daerah", r"\bpermen\b", r"peraturan\s+menter[i]?",
+    r"\buu\b", r"\bundang[-\s]?undang\b", r"\bperda\b", r"\bpp\b", r"peraturan\s+pemerintah",
+    r"peraturan\s+daerah", r"\bpermen\b", r"\bpermendagri\b", r"\bkepmendagri\b", r"\binmendagri\b",
+    r"peraturan\s+menter[i]?", r"\bjdih\b", r"\baturan\b",
     r"\bpemprov\b", r"\bpermkab\b", r"\bpermkot\b",
     r"\bpasal\b", r"\b ayat\b", r"\bbumd\b", r"\bbumdes?\b",
     r"\bapbd\b", r"\bapbn\b", r"\bregulasi\b", r"\bperaturan\b",

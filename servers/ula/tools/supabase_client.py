@@ -301,6 +301,66 @@ async def fetch_cloud_intakes(limit: int = 50) -> List[Dict[str, Any]]:
         return []
 
 
+_CANONICAL_UNITS: tuple[str, ...] = (
+    "Dir. Sinkronisasi Urusan Pemda I",
+    "Dir. Sinkronisasi Urusan Pemda II",
+    "Dir. Sinkronisasi Urusan Pemda III",
+    "Dir. Sinkronisasi Urusan Pemda IV",
+    "Dir. Perenc, Evaluasi & Informasi Bangda",
+    "Sekretaris Dirjen",
+    "Kabag Umum",
+    "Kabag Perencanaan",
+    "Kabag Keuangan",
+    "Kabag Kepegawaian",
+    "Kasubbag TU Pimpinan",
+    "Bagian PUU",
+)
+
+_UNIT_ALIAS_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bsupd\s+iv\b|\bsupd\s*4\b", re.I), "Dir. Sinkronisasi Urusan Pemda IV"),
+    (re.compile(r"\bsupd\s+iii\b|\bsupd\s*3\b", re.I), "Dir. Sinkronisasi Urusan Pemda III"),
+    (re.compile(r"\bsupd\s+ii\b|\bsupd\s*2\b", re.I), "Dir. Sinkronisasi Urusan Pemda II"),
+    (re.compile(r"\bsupd\s+i\b|\bsupd\s*1\b", re.I), "Dir. Sinkronisasi Urusan Pemda I"),
+    (re.compile(r"\b(?:peipd|peib)\b", re.I), "Dir. Perenc, Evaluasi & Informasi Bangda"),
+    (re.compile(r"\bsesditjen\b|\bsekretaris\s+(?:dirjen|ditjen)\b", re.I), "Sekretaris Dirjen"),
+    (re.compile(r"\bkabag\s*umum\b|\bbagian\s+umum\b", re.I), "Kabag Umum"),
+    (re.compile(r"\bkabag\s*ren\b|\bkabag\s+perencanaa?n\b", re.I), "Kabag Perencanaan"),
+    (re.compile(r"\bkabag\s*keu\b|\bkabag\s+keuangan\b", re.I), "Kabag Keuangan"),
+    (re.compile(r"\bkabag\s+kepegawaian\b|\bkasub+ag\s+sdm\b", re.I), "Kabag Kepegawaian"),
+    (re.compile(r"\bkasub+ag\s+tu\s+pimp(?:inan)?\b|\btupim\b", re.I), "Kasubbag TU Pimpinan"),
+    (re.compile(r"\b(?:bagian|substansi)?\s*puu\b", re.I), "Bagian PUU"),
+)
+
+
+def _resolve_unit_tujuan_candidates(raw_unit: str) -> List[str]:
+    """Petakan input `unit_tujuan` bebas/singkatan ke nama unit kanonik untuk filter `text[]`."""
+    cleaned = re.sub(r"\s+", " ", raw_unit.strip())
+    if not cleaned:
+        return []
+
+    matched: List[str] = []
+    for pattern, canonical in _UNIT_ALIAS_PATTERNS:
+        if pattern.search(cleaned) and canonical not in matched:
+            matched.append(canonical)
+    if matched:
+        return matched
+
+    lowered = cleaned.lower()
+    if lowered == "supd":
+        return list(_CANONICAL_UNITS[:4])
+    substr_matches = [u for u in _CANONICAL_UNITS if lowered in u.lower()]
+    if substr_matches:
+        return substr_matches
+
+    return [cleaned]
+
+
+def _format_postgrest_cs_array(value: str) -> str:
+    """Format nilai tunggal menjadi literal array PostgREST `cs.{\"...\"}`."""
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'cs.{{"{escaped}"}}'
+
+
 def _sanitize_postgrest_term(raw: str) -> str:
     """Bersihkan karakter operator PostgREST agar filter `or=(...)` tetap aman.
 
@@ -383,20 +443,26 @@ async def search_cloud_archive(
         params["doc_id"] = f"eq.{str(doc_id).strip()}"
     if tahun is not None:
         params["tahun"] = f"eq.{int(tahun)}"
+    unit_or_expr: Optional[str] = None
     if unit_tujuan and str(unit_tujuan).strip():
-        term_u = _sanitize_postgrest_term(str(unit_tujuan))
-        if term_u:
-            params["diteruskan_kepada"] = f"ilike.*{term_u}*"
+        unit_candidates = _resolve_unit_tujuan_candidates(str(unit_tujuan))
+        if len(unit_candidates) == 1:
+            params["diteruskan_kepada"] = _format_postgrest_cs_array(unit_candidates[0])
+        elif len(unit_candidates) > 1:
+            unit_or_expr = "(" + ",".join(
+                f"diteruskan_kepada.{_format_postgrest_cs_array(c)}" for c in unit_candidates
+            ) + ")"
     if kode_klasifikasi and str(kode_klasifikasi).strip():
         term_k = _sanitize_postgrest_term(str(kode_klasifikasi))
         if term_k:
             params["kode_klasifikasi"] = f"ilike.{term_k}*"
     if stream and str(stream).strip():
         params["stream"] = f"eq.{str(stream).strip()}"
+    query_or_expr: Optional[str] = None
     if query and str(query).strip():
         q = _sanitize_postgrest_term(str(query))
         if q:
-            params["or"] = (
+            query_or_expr = (
                 f"(hal.ilike.*{q}*,"
                 f"surat_dari.ilike.*{q}*,"
                 f"no_surat.ilike.*{q}*,"
@@ -404,6 +470,13 @@ async def search_cloud_archive(
                 f"doc_id.ilike.*{q}*,"
                 f"teks_ocr_lokal.ilike.*{q}*)"
             )
+
+    if query_or_expr and unit_or_expr:
+        params["and"] = f"(or{query_or_expr},or{unit_or_expr})"
+    elif query_or_expr:
+        params["or"] = query_or_expr
+    elif unit_or_expr:
+        params["or"] = unit_or_expr
 
     headers = _get_headers(key)
     headers["Prefer"] = "count=exact"

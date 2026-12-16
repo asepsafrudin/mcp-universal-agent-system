@@ -12,7 +12,7 @@
       "module": "servers.core.main",
       "path": "servers/core",
       "log": "logs/mcp-core-server.log",
-      "expected_tools": 19,
+      "expected_tools": 20,
       "depends_on": [],
       "start_order": 10,
       "description": "Filesystem, guarded shell, GDrive index/tree harness, system and web tools",

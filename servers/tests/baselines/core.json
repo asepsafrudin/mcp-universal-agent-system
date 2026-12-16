@@ -1,7 +1,7 @@
 {
   "server_id": "core",
   "server_name": "mcp-core-server",
-  "tool_count": 19,
+  "tool_count": 20,
   "tools": [
     {
       "description": "Memvalidasi atau menerapkan unified diff di dalam workspace (dry_run=True secara bawaan)",
@@ -408,6 +408,32 @@
         "type": "object"
       },
       "name": "run_tests"
+    },
+    {
+      "description": "Fetch a public URL via the SSRF-guarded Rust crawler sidecar (:8110) and return sanitized Markdown tagged as untrusted external data.",
+      "inputSchema": {
+        "properties": {
+          "max_chars": {
+            "default": 16000,
+            "description": "Maximum Markdown output length in characters",
+            "type": "integer"
+          },
+          "timeout_secs": {
+            "default": 15,
+            "description": "Request timeout in seconds (1-30)",
+            "type": "integer"
+          },
+          "url": {
+            "description": "Public HTTP/HTTPS URL to scrape",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "name": "rust_scrape_url"
     },
     {
       "description": "Validate a shell command against the allowed whitelist",

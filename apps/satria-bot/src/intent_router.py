@@ -116,4 +116,8 @@ class IntentRouter:
         if any(keyword in text_lower for keyword in ["aturan", "pasal", "uu", "permendagri", "regulasi"]):
             return "legal_rag_search"
 
+        # Single-URL reader (dialihkan ke sidecar rust-crawler)
+        if re.search(r"https?://[^\s<>\"']+", message, re.IGNORECASE):
+            return "url_reader"
+
         return "general_conversation"

@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = [
+    "services/rust-crawler",
+]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+authors = ["MCP Unified Hub"]

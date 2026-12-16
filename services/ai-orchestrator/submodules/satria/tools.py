@@ -5,7 +5,7 @@ Mengelola akses perkakas regulasi, doktrin hukum, naskah dinas, perkantoran, dan
 
 import asyncio
 import datetime
-import sys
+import re
 from shared.tool_adapter import hybrid_tool as tool, to_maf_tools
 from mcp_bridge import MCP_DOMAIN_PREFIXES, get_dynamic_mcp_tools, get_mcp_transport_tools
 from mcp_tools import (
@@ -42,6 +42,7 @@ from mcp_tools import (
     sync_supabase_to_ghs,
     search_ghs_rules,
     search_regulation_sql,
+    read_web_url,
     generate_docx_from_response,
     send_email_via_mcp,
 )
@@ -144,6 +145,7 @@ def get_satria_tools(
 
     document_detected = detect_document_keywords(last_user_msg)
     email_detected = detect_email_keywords(last_user_msg)
+    url_detected = bool(re.search(r"https?://[^\s<>\"']+", last_user_msg or "", re.IGNORECASE))
 
     tools = [get_current_time, search_web, summarize_url, search_social_media]
     if user_segment == "superadmin":
@@ -190,6 +192,8 @@ def get_satria_tools(
             tools.append(generate_docx_from_response)
         if email_detected:
             tools.append(send_email_via_mcp)
+        if url_detected:
+            tools.append(read_web_url)
         tools.extend(get_specialist_tools(user_segment=user_segment, effective_user_id=effective_user_id))
     elif user_segment == "kantor":
         user_unit = ""
@@ -226,6 +230,8 @@ def get_satria_tools(
             tools.append(generate_docx_from_response)
         if email_detected:
             tools.append(send_email_via_mcp)
+        if url_detected:
+            tools.append(read_web_url)
     elif user_segment == "keluarga":
         tools.extend([
             search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,
@@ -245,6 +251,7 @@ def get_satria_tools(
         "contact_detected": contact_detected,
         "document_detected": document_detected,
         "email_detected": email_detected,
+        "url_detected": url_detected,
     }
     return to_maf_tools(tools), flags
 

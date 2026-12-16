@@ -21,6 +21,7 @@ from profile_store import (
 )
 from rbac import UserContext, can_access_tool
 from redis_backend import JobQueueProtocol, QuotaManagerProtocol
+from rust_crawler_client import SatriaRustCrawlerClient
 from upstream_bridge import UpstreamBridge, determine_legal_track
 
 logger = logging.getLogger("satria_mcp.dispatcher")
@@ -630,11 +631,24 @@ class ToolDispatcher:
                 query if query.startswith(("http://", "https://")) and " " not in query else ""
             )
             if direct_url:
-                result = await self._upstream.call_mcp_unified(
-                    "vane_scrape_url",
-                    {"url": direct_url, "timeout": 15},
-                    timeout_seconds=25.0,
+                crawler = SatriaRustCrawlerClient()
+                crawl_res = await crawler.scrape_url(
+                    direct_url,
+                    request_id=f"mcp-{ctx.user_id[:16]}",
                 )
+                if crawl_res.get("success"):
+                    result = crawl_res
+                elif crawl_res.get("code") == "CRAWLER_UNAVAILABLE":
+                    result = await self._upstream.call_mcp_unified(
+                        "vane_scrape_url",
+                        {"url": direct_url, "timeout": 15},
+                        timeout_seconds=25.0,
+                    )
+                else:
+                    raise ToolExecutionError(
+                        int(crawl_res.get("status_code", 400)),
+                        str(crawl_res.get("error", "Gagal membaca URL.")),
+                    )
             else:
                 mode = str(arguments.get("mode", "speed")).strip().lower()
                 if mode not in {"speed", "balanced", "quality"}:

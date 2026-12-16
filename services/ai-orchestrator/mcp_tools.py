@@ -2096,8 +2096,11 @@ def search_regulation_sql(query: str, regulation_type: str = "uu23", limit: int 
                 if _repo_p not in _sys.path:
                     _sys.path.append(_repo_p)
                 from core.shared.legal.research.vane_connector import search_local_legal_database
+                from query_rewriter import rewrite_regulation_query
 
-                vane_hits = search_local_legal_database(query, limit=limit - len(results))
+                rewritten = rewrite_regulation_query(query)
+                effective_query = rewritten.rewritten_text or query
+                vane_hits = search_local_legal_database(effective_query, limit=limit - len(results))
                 for vh in vane_hits:
                     results.append({
                         "sumber": vh.get("engine", "Database Vane"),
@@ -2281,4 +2284,19 @@ def send_email_via_mcp(
             f"⚠️ Gagal mengirim email: {e}\n"
             f"💡 Pastikan Gmail Bridge aktif dan OAuth sudah terkonfigurasi di MCP Unified."
         )
+
+
+@tool
+def read_web_url(url: str) -> str:
+    """Membaca konten halaman web publik (single URL) menjadi Markdown ringkas melalui
+    sidecar `rust-crawler` (:8110) dengan proteksi SSRF dan batas context budget.
+    Gunakan hanya jika user mengirim tautan URL eksplisit atau data belum ada di DB lokal.
+
+    Args:
+        url: Tautan URL http/https publik yang ingin dibaca.
+    """
+    from rust_crawler_adapter import fetch_url_for_orchestrator, format_crawler_result_for_llm
+
+    res = fetch_url_for_orchestrator(url)
+    return format_crawler_result_for_llm(res)
 

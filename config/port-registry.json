@@ -439,6 +439,14 @@
       "description": "LibreChat RAG API Service (ekstraksi teks & embedding lampiran PDF/DOCX, bind 127.0.0.1)"
     },
     {
+      "port": 8110,
+      "protocol": "tcp",
+      "service": "rust-crawler",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/rust-crawler",
+      "description": "Rust Web Crawler & Single-URL Reader HTTP Sidecar (axum + reqwest + htmd, SSRF-guarded, bind 127.0.0.1)"
+    },
+    {
       "port": 5434,
       "protocol": "tcp",
       "service": "satria-librechat-pgvector",

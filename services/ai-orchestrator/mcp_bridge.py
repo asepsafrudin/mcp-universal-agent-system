@@ -291,7 +291,9 @@ def get_dynamic_mcp_tools(
                 return cached_tools
 
     allowed_prefixes = [
-        p for p in _build_allowed_prefixes(user_segment, extra_domains) if p not in exclude_prefixes
+        p
+        for p in _build_allowed_prefixes(user_segment, extra_domains)
+        if not any(p.lower().startswith(ex.lower()) for ex in exclude_prefixes)
     ]
     print(f"[MCP Bridge] Building modular tools for segment='{user_segment}', prefixes={allowed_prefixes[:6]}...")
 

@@ -210,3 +210,7 @@ blackbox_mcp_settings.json
 .coverage.*
 coverage.xml
 htmlcov/
+
+# Artefak build Rust (Cargo workspace)
+target/
+**/*.rs.bk

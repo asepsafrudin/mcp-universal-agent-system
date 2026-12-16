@@ -6,8 +6,11 @@ Menghubungkan query bahasa alami pengguna ke pencarian semantik pgvector
 pada namespace resmi regulasi operasional Kemendagri (`puu:regulasi:operasional`).
 """
 
+import json
 import logging
+import re
 import time
+from pathlib import Path
 from typing import Any
 
 # Bootstrap path terpusat (audit P0-2) — lihat src/_bootstrap_path.py.
@@ -26,6 +29,61 @@ except ImportError:
     load_runtime_secrets = ensure_env
 
 logger = logging.getLogger("satria_rag_handler")
+DEFAULT_JDIH_STATE_PATH = MCP_ROOT / "storage" / "admin_data" / "jdih_kemendagri_state.json"
+
+
+def search_jdih_local_catalog(
+    query: str,
+    top_k: int = 5,
+    state_path: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Mencari regulasi pada katalog lokal JDIH Kemendagri (`storage/admin_data/jdih_kemendagri_state.json`)."""
+    target = state_path or DEFAULT_JDIH_STATE_PATH
+    if not target.is_file():
+        return []
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+        items = list((raw.get("items") or {}).values())
+    except (OSError, ValueError):
+        return []
+
+    tokens = [t for t in re.findall(r"[a-z0-9]+", query.lower()) if len(t) >= 2]
+    if not tokens:
+        return []
+
+    scored: list[tuple[int, dict[str, Any]]] = []
+    for it in items:
+        hay = (
+            f"{it.get('title', '')} {it.get('tentang', '')} "
+            f"{it.get('subjek', '')} {it.get('nomor', '')} {it.get('tahun', '')}"
+        ).lower()
+        score = sum(1 for tok in tokens if tok in hay)
+        if score > 0:
+            scored.append((score, it))
+
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    results: list[dict[str, Any]] = []
+    for _score, it in scored[:top_k]:
+        url = str(it.get("url_sumber") or "")
+        pdf_url = str(it.get("url_pdf") or "")
+        content = (
+            f"{it.get('judul', '')}\n"
+            f"Status: {it.get('status_keberlakuan', 'BERLAKU')} | "
+            f"Subjek: {it.get('subjek') or '-'}\n"
+            f"URL: {url}"
+        )
+        if pdf_url:
+            content += f"\nPDF: {pdf_url}"
+        results.append(
+            {
+                "id": url or f"jdih_{it.get('id', 0)}",
+                "title": f"[JDIH-KEMENDAGRI] {it.get('title', '')}",
+                "content": content,
+                "engine": "local_catalog:jdih_kemendagri",
+                "similarity": 0.88,
+            }
+        )
+    return results
 
 DEFAULT_NAMESPACE = "puu:regulasi:operasional"
 
@@ -117,6 +175,12 @@ class SatriaRAGHandler:
                 }
                 for idx, h in enumerate(hits, 1)
             ]
+            seen_ids = {s["id"] for s in sources}
+            for jhit in search_jdih_local_catalog(query, top_k=k):
+                if jhit["id"] not in seen_ids:
+                    sources.append(jhit)
+                    seen_ids.add(jhit["id"])
+            sources = sources[:k]
             top_match = sources[0] if sources else None
             context_str = "\n\n".join(
                 f"[{s['title']}] ({s['id']})\n{s['content']}" for s in sources

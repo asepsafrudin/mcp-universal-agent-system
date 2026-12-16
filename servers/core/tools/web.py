@@ -285,3 +285,97 @@ class HttpRequestTool(BaseTool):
 
 # Backward compatibility
 http_request = http_request_impl
+
+
+@register_tool
+class RustScrapeUrlTool(BaseTool):
+    """Tool MCP kanonik untuk membaca URL publik menjadi Markdown lewat sidecar `rust-crawler` (:8110)."""
+
+    @property
+    def tool_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="rust_scrape_url",
+            description=(
+                "Fetch a public URL via the SSRF-guarded Rust crawler sidecar (:8110) "
+                "and return sanitized Markdown tagged as untrusted external data."
+            ),
+            parameters=[
+                ToolParameter(
+                    name="url",
+                    type="string",
+                    description="Public HTTP/HTTPS URL to scrape",
+                    required=True,
+                ),
+                ToolParameter(
+                    name="timeout_secs",
+                    type="integer",
+                    description="Request timeout in seconds (1-30)",
+                    required=False,
+                    default=15,
+                ),
+                ToolParameter(
+                    name="max_chars",
+                    type="integer",
+                    description="Maximum Markdown output length in characters",
+                    required=False,
+                    default=16000,
+                ),
+            ],
+            returns="Dict with title, untrusted_external markdown, status_code, and request_id",
+        )
+
+    async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        import os
+        import uuid
+
+        url = str(payload.get("url") or "").strip()
+        if not url:
+            return ToolResult.failure("Missing required parameter: url", "MISSING_PARAMETERS")
+
+        timeout_secs = coerce_int(payload.get("timeout_secs"), default=15, min_value=1, max_value=30)
+        max_chars = coerce_int(payload.get("max_chars"), default=16000, min_value=100, max_value=200000)
+        crawler_url = (os.getenv("RUST_CRAWLER_URL") or "http://127.0.0.1:8110").rstrip("/")
+        internal_token = (os.getenv("RUST_CRAWLER_INTERNAL_TOKEN") or "").strip()
+        req_id = f"ide-{uuid.uuid4().hex[:12]}"
+
+        headers: Dict[str, str] = {"X-Request-Id": req_id}
+        if internal_token:
+            headers["X-Internal-Token"] = internal_token
+
+        try:
+            client_timeout = aiohttp.ClientTimeout(total=float(timeout_secs + 5))
+            async with aiohttp.ClientSession(timeout=client_timeout) as session:
+                async with session.post(
+                    f"{crawler_url}/v1/scrape",
+                    json={"url": url, "timeout_secs": timeout_secs, "max_chars": max_chars},
+                    headers=headers,
+                ) as resp:
+                    data = await resp.json(content_type=None)
+                    if resp.status != 200:
+                        return ToolResult.failure(
+                            str(data.get("error", f"HTTP {resp.status}")),
+                            str(data.get("code", "SCRAPE_FAILED")),
+                        )
+        except Exception as exc:  # noqa: BLE001
+            return ToolResult.failure(
+                f"rust-crawler unavailable: {scrub_sensitive_data(str(exc))[:200]}",
+                "CRAWLER_UNAVAILABLE",
+            )
+
+        markdown = str(data.get("markdown", ""))
+        result_payload = tag_untrusted(
+            {
+                "schema_version": data.get("schema_version", "1.0"),
+                "trust": data.get("trust", "untrusted_external"),
+                "request_id": data.get("request_id", req_id),
+                "url": data.get("url", url),
+                "final_url": data.get("final_url", url),
+                "status_code": data.get("status_code", 200),
+                "title": data.get("title"),
+                "markdown": markdown,
+                "truncated": bool(data.get("truncated", False)),
+                "original_length": int(data.get("original_length", len(markdown))),
+            },
+            text_fields=("markdown",),
+        )
+        return ToolResult.success(result_payload)

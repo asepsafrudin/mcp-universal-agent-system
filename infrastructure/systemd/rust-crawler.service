@@ -1,0 +1,25 @@
+[Unit]
+Description=Rust Web Crawler & Single-URL Reader Sidecar (port 8110)
+Documentation=file:///home/aseps/MCP/docs/09-proposals/28-pondasi-rust-dan-crawler-ekosistem-mcp.md
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=aseps
+Group=aseps
+WorkingDirectory=/home/aseps/MCP/services/rust-crawler
+Environment=RUST_CRAWLER_HOST=127.0.0.1
+Environment=RUST_CRAWLER_PORT=8110
+Environment=RUST_LOG=info
+ExecStart=/home/aseps/MCP/target/release/rust-crawler
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
