@@ -1,7 +1,7 @@
 # TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)
 
 **Dibuat:** 2026-12-15
-**Status:** ACTIVE (Fase 0, 1, 2 [No-Go], 4.1, 4.2, & 4.3 Selesai — Menunggu Cutover Sudo `:8105` & Observasi Log Fase 3)
+**Status:** ACTIVE (Fase 0, 1, 2 [No-Go], & 4.1–4.3 Selesai — Menunggu Observasi Log Fase 3)
 **Priority:** HIGH
 **Assignee:** Antigravity Agent / aseps
 **Klasifikasi Perubahan:** Perubahan Arsitektur & Lifecycle Bertahap ([`docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md`](../../docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md) §5)
@@ -149,7 +149,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [x] **AC-1 (Fase 1):** Path non-referensi berpindah via manifest *fail-closed* tanpa biner besar/PII/secret; `scratch/` pindah ke `workspace/scratch/`; `make gate` & `mcp_health_check.sh` hijau; rujukan mati lama ditertibkan (`FINDING-7`..`FINDING-9` ditutup).
 - [x] **AC-2 (Fase 2):** Spike FastMCP `mcp-document-server` teruji `6/6 passed` terhadap kontrak `baselines/document.json`, `capability_guard`, `scrub_sensitive_data`, dan HTTP hardening; keputusan **`No-Go`** disetujui pemilik di `FINDING-10` dan kode spike diarsipkan ke `archive/fastmcp_spike/`.
 - [ ] **AC-3 (Fase 3):** Keputusan konsolidasi didasarkan pada log ≥2 minggu; perubahan manifest & unit systemd lulus `test_modular_manifest.py`, `make contract-check`, `make docs-drift-check`, dan `mcp_health_check.sh`.
-- [ ] **AC-4 (Fase 4):** `apps/` terbentuk tanpa perubahan port (`3001`, `8001`, `8105`, `8107`, `8002`–`8019`), bebas kebocoran PII/secret, run nyata GDrive index identik baseline, uji fungsional sintetis Satria/Hasanah/Telegram lulus, dan tidak ada entri `Status: open` tersisa di `FINDINGS.md`. *(Kode `4.1`–`4.3`, unit user `:8106`, uji sintetis, & `FINDINGS.md` selesai; tinggal cutover `sudo` `:8105` oleh pemilik).*
+- [x] **AC-4 (Fase 4):** `apps/` terbentuk tanpa perubahan port (`3001`, `8001`, `8105`, `8107`, `8002`–`8019`), bebas kebocoran PII/secret, run nyata GDrive index identik baseline, uji fungsional sintetis Satria/Hasanah/Telegram lulus, cutover `:8105` (PID `2132499`) & `:8106` (PID `2126753`) aktif dari `apps/satria-bot/`, dan tidak ada entri `Status: open` tersisa di `FINDINGS.md`.
 
 ---
 
