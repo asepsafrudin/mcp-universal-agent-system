@@ -299,3 +299,143 @@ async def fetch_cloud_intakes(limit: int = 50) -> List[Dict[str, Any]]:
     except Exception as exc:
         logger.warning("Gagal mengambil data cloud intake: %s", exc)
         return []
+
+
+def _sanitize_postgrest_term(raw: str) -> str:
+    """Bersihkan karakter operator PostgREST agar filter `or=(...)` tetap aman.
+
+    Tanda kutip/apostrof (mis. ``DARUSSA'ADAH``) diubah menjadi wildcard ``*``
+    agar pencocokan ``ilike`` tetap menemukan kata berapostrof.
+    """
+    cleaned = re.sub(r"[*,()\"'\\]+", "*", raw).strip("* ")
+    return re.sub(r"\*+", "*", cleaned)
+
+
+def _parse_content_range_total(content_range: str | None, fallback: int) -> int:
+    """Ekstrak total baris dari header Content-Range PostgREST (mis. `0-9/1501`)."""
+    if not content_range or "/" not in content_range:
+        return fallback
+    total_part = content_range.rsplit("/", 1)[-1].strip()
+    if total_part.isdigit():
+        return int(total_part)
+    return fallback
+
+
+async def search_cloud_archive(
+    query: Optional[str] = None,
+    tahun: Optional[int] = None,
+    unit_tujuan: Optional[str] = None,
+    kode_klasifikasi: Optional[str] = None,
+    stream: Optional[str] = None,
+    doc_id: Optional[str] = None,
+    include_ocr_text: bool = False,
+    limit: int = 10,
+    offset: int = 0,
+) -> Dict[str, Any]:
+    """Mencari arsip korespondensi ULA secara realtime di Supabase (`ula_archive_correspondence`)."""
+    url, key = get_supabase_config()
+    if not url or not key:
+        return {
+            "success": False,
+            "error": "Konfigurasi Supabase (SUPABASE_URL / SUPABASE_SECRET_KEY) belum tersedia.",
+            "total": 0,
+            "items": [],
+        }
+
+    safe_limit = max(1, min(int(limit or 10), 50))
+    safe_offset = max(0, int(offset or 0))
+
+    base_cols = [
+        "doc_id",
+        "tahun",
+        "file_name",
+        "gdrive_file_id",
+        "gdrive_url",
+        "total_pages",
+        "jenis_halaman_1",
+        "surat_dari",
+        "kategori_pengirim",
+        "tgl_surat",
+        "diterima_tgl",
+        "no_agenda",
+        "no_surat",
+        "kode_klasifikasi",
+        "hal",
+        "diteruskan_kepada",
+        "arahan_lanjut",
+        "catatan_tulisan_tangan",
+        "sifat_pekerjaan",
+        "sub_kategori_pekerjaan",
+        "urusan_terkait",
+        "stream",
+        "updated_at",
+    ]
+    if include_ocr_text:
+        base_cols.append("teks_ocr_lokal")
+
+    params: Dict[str, str] = {
+        "select": ",".join(base_cols),
+        "order": "tahun.desc.nullslast,updated_at.desc.nullslast",
+        "limit": str(safe_limit),
+        "offset": str(safe_offset),
+    }
+    if doc_id and str(doc_id).strip():
+        params["doc_id"] = f"eq.{str(doc_id).strip()}"
+    if tahun is not None:
+        params["tahun"] = f"eq.{int(tahun)}"
+    if unit_tujuan and str(unit_tujuan).strip():
+        term_u = _sanitize_postgrest_term(str(unit_tujuan))
+        if term_u:
+            params["diteruskan_kepada"] = f"ilike.*{term_u}*"
+    if kode_klasifikasi and str(kode_klasifikasi).strip():
+        term_k = _sanitize_postgrest_term(str(kode_klasifikasi))
+        if term_k:
+            params["kode_klasifikasi"] = f"ilike.{term_k}*"
+    if stream and str(stream).strip():
+        params["stream"] = f"eq.{str(stream).strip()}"
+    if query and str(query).strip():
+        q = _sanitize_postgrest_term(str(query))
+        if q:
+            params["or"] = (
+                f"(hal.ilike.*{q}*,"
+                f"surat_dari.ilike.*{q}*,"
+                f"no_surat.ilike.*{q}*,"
+                f"no_agenda.ilike.*{q}*,"
+                f"doc_id.ilike.*{q}*,"
+                f"teks_ocr_lokal.ilike.*{q}*)"
+            )
+
+    headers = _get_headers(key)
+    headers["Prefer"] = "count=exact"
+    endpoint = f"{url.rstrip('/')}/rest/v1/ula_archive_correspondence"
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.get(endpoint, headers=headers, params=params)
+            if resp.status_code in (200, 206):
+                items = resp.json()
+                total = _parse_content_range_total(resp.headers.get("content-range"), len(items))
+                return {
+                    "success": True,
+                    "source": "supabase_cloud",
+                    "table": "ula_archive_correspondence",
+                    "total": total,
+                    "limit": safe_limit,
+                    "offset": safe_offset,
+                    "items": items,
+                }
+            logger.warning("Gagal cari arsip Supabase [%d]: %s", resp.status_code, resp.text[:200])
+            return {
+                "success": False,
+                "error": f"Supabase HTTP {resp.status_code}: {resp.text[:200]}",
+                "total": 0,
+                "items": [],
+            }
+    except Exception as exc:
+        logger.warning("Koneksi pencarian arsip Supabase gagal: %s", exc)
+        return {
+            "success": False,
+            "error": str(exc),
+            "total": 0,
+            "items": [],
+        }

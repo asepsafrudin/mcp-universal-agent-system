@@ -135,7 +135,7 @@
       "module": "servers.ula.main",
       "path": "servers/ula",
       "log": "logs/mcp-ula-server.log",
-      "expected_tools": 9,
+      "expected_tools": 15,
       "depends_on": [],
       "start_order": 35,
       "description": "ULA SOP & non-SRIKANDI intake, SLA tracker, pre-check, and daily recap server",

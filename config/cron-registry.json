@@ -144,6 +144,13 @@
       "cwd": "/home/aseps/MCP/workspace/ghs-keuangan",
       "log_path": "/home/aseps/MCP/logs/cron_sync_landingpage.log",
       "description": "Sinkronisasi harian idempoten Landing Page GHS (keuangan, kependudukan agregat, komunitas non-PII): hanya commit & push bila konten di luar timestamp berubah."
+    },
+    {
+      "schedule": "*/15 * * * *",
+      "command": "cd /home/aseps/MCP && /home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/sync_ula_gsheet_archive.py",
+      "cwd": "/home/aseps/MCP",
+      "log_path": "/home/aseps/MCP/logs/cron_sync_ula_gsheet.log",
+      "description": "Sinkronisasi berkala setiap 15 menit Google Sheet ULA 2026 (gid=1295560838) ke tabel ula_archive_correspondence Supabase (upsert idempoten by doc_id)."
     }
   ]
 }

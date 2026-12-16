@@ -13,8 +13,8 @@ Skill ini mendokumentasikan keseluruhan _pipeline_ otomasi persuratan digital na
 ## 1. Arsitektur Pipeline
 
 Otomatisasi Srikandi bergantung pada tiga komponen utama:
-- **`scraper.py`**: Skrip eksekusi utama yang menggunakan Playwright untuk menavigasi portal Srikandi (`https://srikandi.arsip.go.id`) dan mengambil data secara headless. Terletak di `scripts/scrape_srikandi.py`.
-- **`auth_manager.py`**: Kelas manajer sesi (`core/browser/srikandi/auth_manager.py`) yang menyimpan `storage_state` di `storage/admin_data/srikandi_sessions/session_default.json`. 
+- **`scraper.py`**: Skrip eksekusi utama yang menggunakan Playwright untuk menavigasi portal Srikandi (`https://srikandi.arsip.go.id`) secara headless (default `headless=True`; gunakan `SRIKANDI_HEADED=1` untuk debug visual). Terletak di `scripts/cron/scrape_srikandi.py` dan `core/shared/browser/srikandi/scraper.py`.
+- **`auth_manager.py`**: Kelas manajer sesi (`core/shared/browser/srikandi/auth_manager.py`) yang menyimpan `storage_state` di `storage/admin_data/srikandi_sessions/session_default.json`, mengenkripsi kredensial profil dengan **Fernet** (`enc:fernet:...`), serta menyinkronkan profil `default` dari `.env.integrations`. 
 - **Cron Job**: Skrip dijalankan otomatis dua kali sehari melalui entri di `config/cron-registry.json` dan *crontab* OS.
 
 ---
@@ -32,12 +32,25 @@ Login Srikandi memiliki rintangan berupa CAPTCHA visual berbasis `<canvas>` dan 
    - Tool MCP `browser_solve_captcha` juga tersedia di registry runtime untuk dipanggil oleh agen lain.
 4. **Retry Loop (Attempt 1-3)**: Jika pembacaan OCR meleset atau login ditolak, skrip otomatis melakukan _refresh_ halaman (untuk mereset CAPTCHA) hingga 3 kali percobaan sebelum melempar _error_.
 
-### Fallback: Interactive Seed
-Jika terjadi perubahan drastis pada desain CAPTCHA (misal beralih ke reCAPTCHA Google) yang memblokir OCR, sistem bisa dialihkan sementaran ke mode manual:
-```bash
-/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/scrape_srikandi.py --profile default --interactive-seed
-```
-Agen wajib menginstruksikan pengguna untuk menyelesaikan CAPTCHA di _browser window_ yang terbuka.
+### Harness Operasional Teruji (Preflight → OTP → Sinkronisasi Incremental)
+1. **Preflight & Cek Sesi**:
+   ```bash
+   /home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/scrape_srikandi.py --profile default --check-session
+   ```
+2. **Re-login dengan OTP (bila sesi kedaluwarsa / redirect `/auth/login`)**:
+   - Pastikan `SRIKANDI_USER` dan `SRIKANDI_PASS` di `/home/aseps/MCP/config/env/.env.integrations` mutakhir.
+   - Jalankan mode `--wait-otp` terlebih dahulu agar halaman OTP siap sebelum meminta kode 6-digit (menghindari kedaluwarsa TOTP 30 detik):
+     ```bash
+     /home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/scrape_srikandi.py --profile default --login --wait-otp
+     ```
+   - Setelah muncul `WAITING_FOR_OTP:...`, tulis kode 6-digit ke `/home/aseps/MCP/storage/admin_data/srikandi_sessions/otp_default.txt`.
+3. **Ekstraksi Incremental (Headless Deterministik)**:
+   ```bash
+   /home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/scrape_srikandi.py --profile default --module surat_masuk --pages 3 --download --sync-db
+   /home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/scrape_srikandi.py --profile default --module verifikasi_naskah --pages 3 --download --sync-db
+   ```
+   - Fallback CAPTCHA: EasyOCR lokal → setelah 2x gagal beruntun otomatis beralih ke **OpenRouter VLM (`google/gemini-3-flash-preview`)**.
+   - SQLite lokal (`srikandi_korespondensi.db`) kini berjalan dalam mode **WAL** (`busy_timeout=5000`) dengan partisi `owner_profile_id`.
 
 ---
 

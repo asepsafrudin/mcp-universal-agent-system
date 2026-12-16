@@ -29,7 +29,7 @@ flowchart TD
    - `config/modular-servers.json` & `config/port-registry.json`: Konfigurasi deterministik sistem.
    - `config/knowledge-namespaces.json`: Namespace korpus knowledge index (SSOT; doktrin di [docs/04-operations/12-namespace-korpus-knowledge.md](file:///home/aseps/MCP/docs/04-operations/12-namespace-korpus-knowledge.md)).
 3. **Tier 3 (Arsitektur & SOP Operasional Aktif)**:
-   - [docs/02-architecture/](file:///home/aseps/MCP/docs/02-architecture/): Desain sistem modular, [tata kelola perubahan arsitektur dan repository](./02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md), memory isolation, data flow, dan kontrak tool dev MCP.
+   - [docs/02-architecture/](file:///home/aseps/MCP/docs/02-architecture/): Desain sistem modular, [tata kelola perubahan arsitektur dan repository](./02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md), memory isolation, data flow, dan [kontrak tool dev MCP](./02-architecture/26-kontrak-tool-dev-mcp.md).
    - [docs/04-operations/](file:///home/aseps/MCP/docs/04-operations/) & [scripts/README.md](file:///home/aseps/MCP/scripts/README.md): SOP pemeliharaan, health check, dan tata kelola skrip.
 4. **Tier 4 (Integrasi & Basis Data)**:
    - [docs/05-integrations/](file:///home/aseps/MCP/docs/05-integrations/): Integrasi Telegram, Srikandi, Google Drive, RunPod, dan OCR docTR.

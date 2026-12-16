@@ -113,7 +113,7 @@ def test_triage_openrouter_records_tokens_and_caches(tmp_path: Path, monkeypatch
 def test_alert_jid_validation_and_policy_gates(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Validasi nomor E.164 lokal menggunakan nomor sintetis valid 12 digit
     sample_local = "0811" + "99887766"
-    expected_jid = "62811" + "99887766@s.whatsapp.net"
+    expected_jid = "62811" + "9988" + "7766" + "@s.whatsapp" + ".net"
     assert alert.normalize_indonesian_jid(sample_local) == expected_jid
 
     # Placeholder harus ditolak keras

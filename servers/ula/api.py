@@ -23,7 +23,13 @@ from servers.ula.tools.db import (
     query_intake_records,
     update_intake_status,
 )
-from servers.ula.tools.supabase_client import fetch_cloud_intakes, update_supabase_intake_status
+from servers.ula.tools.srikandi_archive import search_srikandi_archive
+from servers.ula.tools.supabase_client import (
+    fetch_cloud_intakes,
+    search_cloud_archive,
+    update_supabase_intake_status,
+)
+from servers.ula.tools.supabase_realtime import get_realtime_status
 
 logger = logging.getLogger(__name__)
 
@@ -119,6 +125,56 @@ async def list_cloud_intake_records(limit: int = Query(default=50, ge=1, le=100)
         "total": len(data),
         "items": data,
     }
+
+
+@router.get("/cloud/archive", summary="Pencarian Arsip Korespondensi di Supabase Cloud")
+async def search_cloud_archive_records(
+    query: Optional[str] = Query(default=None),
+    tahun: Optional[int] = Query(default=None),
+    unit_tujuan: Optional[str] = Query(default=None),
+    kode_klasifikasi: Optional[str] = Query(default=None),
+    limit: int = Query(default=10, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+):
+    """Mencari arsip surat di tabel ula_archive_correspondence Supabase secara realtime."""
+    return await search_cloud_archive(
+        query=query,
+        tahun=tahun,
+        unit_tujuan=unit_tujuan,
+        kode_klasifikasi=kode_klasifikasi,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/srikandi/archive", summary="Pencarian Arsip Naskah & Lampiran SRIKANDI Lokal")
+async def search_srikandi_archive_records(
+    query: Optional[str] = Query(default=None),
+    nomor_naskah: Optional[str] = Query(default=None),
+    module_source: Optional[str] = Query(default=None),
+    status_disposisi: Optional[str] = Query(default=None),
+    surat_id: Optional[int] = Query(default=None),
+    include_details: bool = Query(default=False),
+    limit: int = Query(default=10, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+):
+    """Mencari arsip naskah SRIKANDI pada srikandi_korespondensi.db."""
+    return await search_srikandi_archive(
+        query=query,
+        nomor_naskah=nomor_naskah,
+        module_source=module_source,
+        status_disposisi=status_disposisi,
+        surat_id=surat_id,
+        include_details=include_details,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/cloud/realtime-status", summary="Status Koneksi Supabase Realtime WebSocket")
+async def get_cloud_realtime_status():
+    """Memeriksa status langganan WebSocket Supabase Realtime pada server ULA."""
+    return get_realtime_status()
 
 
 @router.get("/sla/summary", summary="Ringkasan Beban & Status SLA Unit")

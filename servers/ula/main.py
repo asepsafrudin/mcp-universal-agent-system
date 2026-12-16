@@ -21,6 +21,11 @@ from pydantic import BaseModel
 
 from servers.base import discover_tools, tool_registry
 from servers.ula.api import router as ula_api_router
+from servers.ula.tools.supabase_realtime import (
+    get_realtime_status,
+    start_realtime_worker,
+    stop_realtime_worker,
+)
 from servers.capability_guard import enforce_capability
 from servers.security_primitives import install_http_hardening
 
@@ -35,6 +40,8 @@ TOOL_MODULES = [
     "servers.ula.tools.validation_tools",
     "servers.ula.tools.rekap_tools",
     "servers.ula.tools.discovery_tools",
+    "servers.ula.tools.srikandi_tools",
+    "servers.ula.tools.archive_tools",
 ]
 
 
@@ -45,8 +52,10 @@ async def lifespan(app: FastAPI):
     tool_registry.clear()
     discovered = await discover_tools(TOOL_MODULES)
     logger.info("Discovered %s ULA tools: %s", discovered, tool_registry.list_tools())
+    start_realtime_worker()
     yield
     logger.info("Shutting down MCP ULA Server...")
+    await stop_realtime_worker()
     tool_registry.clear()
 
 
@@ -96,6 +105,7 @@ async def health():
         "server": "ula",
         "tools_available": len(tool_registry._tools),
         "tools": tool_registry.list_tools(),
+        "supabase_realtime": get_realtime_status(),
     }
 
 
@@ -165,6 +175,8 @@ _ULA_TOOL_CAPABILITY: dict[str, str] = {
     "ula_generate_daily_rekap": "ula_read_unit",
     "ula_get_register_status": "ula_read_unit",
     "ula_discovery_get_status": "ula_read_unit",
+    "ula_search_archive": "ula_read_unit",
+    "ula_search_srikandi_archive": "ula_read_unit",
 }
 
 

@@ -612,6 +612,8 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   │   └── Salinan RPJMD Prov Babel
 │   │   ├── RTRW
 │   │   │   ├── RTRW PROV. MALUKU.pdf
+│   │   │   ├── RTRW PROV. MALUKU.pdf
+│   │   │   ├── salinan rtrw papua selatan.pdf
 │   │   │   └── salinan rtrw papua selatan.pdf
 │   │   ├── Form SK Penetapan Pengguna MyIntress Perbaikan' dengan Anda
 │   │   ├── Salinan Kepmendagri RTRW Papua Selatan.pdf
@@ -909,6 +911,7 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   └── SE Gernas BBI 23 Feb 2022.pdf
 │   ├── 2025
 │   │   ├── SALINAN SE OPTIMALISASI PENCAPAIAN SASARAN KEPESERTAAN JKN.pdf
+│   │   ├── SE NATARU.pdf
 │   │   ├── Salinan SE Bahasa.pdf
 │   │   ├── Salinan SE Dukungan Pelaksanaan Pemeriksaan Kesehatan Gratis 2025.pdf
 │   │   ├── Salinan SE SPM 28 Mei 2025.pdf

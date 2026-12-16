@@ -5,11 +5,12 @@ agar mudah dibaca, dicari, dan ditelaah oleh pengguna manusia.
 """
 
 import os
+import re
 import json
 import sqlite3
 import logging
 from pathlib import Path
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Tuple
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 
@@ -28,6 +29,57 @@ def get_db_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, timeout=10.0)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+_MONTH_MAP: Dict[str, int] = {
+    "januari": 1, "jan": 1, "january": 1,
+    "februari": 2, "feb": 2, "february": 2,
+    "maret": 3, "mar": 3, "march": 3,
+    "april": 4, "apr": 4,
+    "mei": 5, "may": 5,
+    "juni": 6, "jun": 6, "june": 6,
+    "juli": 7, "jul": 7, "july": 7,
+    "agustus": 8, "agu": 8, "ags": 8, "aug": 8, "august": 8,
+    "september": 9, "sep": 9, "sept": 9,
+    "oktober": 10, "okt": 10, "oct": 10, "october": 10,
+    "november": 11, "nov": 11,
+    "desember": 12, "des": 12, "dec": 12, "december": 12,
+}
+
+
+def parse_tanggal_naskah_sort_key(
+    tanggal: Optional[str],
+    scraped_at: Optional[str],
+    row_id: int,
+) -> Tuple[int, str, int]:
+    """Mengubah tanggal naskah (Indonesia/ISO) menjadi kunci urut deterministik."""
+    raw = (tanggal or "").strip()
+    if raw:
+        m_iso = re.match(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?", raw)
+        if m_iso:
+            hhmm = m_iso.group(4) or "00:00"
+            return (1, f"{m_iso.group(1)}-{m_iso.group(2)}-{m_iso.group(3)} {hhmm}", row_id)
+
+        m_id = re.search(
+            r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})(?:.*?(\d{1,2})[:.](\d{2}))?",
+            raw,
+        )
+        if m_id:
+            day = int(m_id.group(1))
+            month_num = _MONTH_MAP.get(m_id.group(2).lower())
+            year = int(m_id.group(3))
+            if month_num and 1 <= day <= 31:
+                hh = int(m_id.group(4) or 0)
+                mm = int(m_id.group(5) or 0)
+                return (1, f"{year:04d}-{month_num:02d}-{day:02d} {hh:02d}:{mm:02d}", row_id)
+
+        m_dmy = re.match(r"^(\d{1,2})[/-](\d{1,2})[/-](\d{4})", raw)
+        if m_dmy:
+            day, month_num, year = int(m_dmy.group(1)), int(m_dmy.group(2)), int(m_dmy.group(3))
+            if 1 <= month_num <= 12 and 1 <= day <= 31:
+                return (1, f"{year:04d}-{month_num:02d}-{day:02d} 00:00", row_id)
+
+    return (0, (scraped_at or "")[:16], row_id)
 
 
 def is_naskah_sah(nomor: Optional[str], status: Optional[str]) -> bool:
@@ -127,10 +179,11 @@ async def get_srikandi_surat(
     q: Optional[str] = Query(None, description="Pencarian nomor naskah, perihal, atau pengirim"),
     status: Optional[str] = Query("all", description="Filter: all, sah, draft"),
     module: Optional[str] = Query("all", description="Filter modul persuratan"),
+    sort: Optional[str] = Query("tanggal_desc", description="Urutan: tanggal_desc, tanggal_asc, id_desc"),
     page: int = Query(1, ge=1),
     limit: int = Query(25, ge=1, le=100)
 ):
-    """Mengambil daftar naskah persuratan Srikandi dengan pagination, filter status sah/draft, dan pencarian."""
+    """Mengambil daftar naskah persuratan Srikandi dengan pagination, filter status sah/draft, dan pengurutan tanggal."""
     try:
         conn = get_db_connection()
         cur = conn.cursor()
@@ -151,20 +204,39 @@ async def get_srikandi_surat(
 
         where_clause = f"WHERE {' AND '.join(query_conditions)}" if query_conditions else ""
 
-        # Hitung Total dan Urutkan dari yang Terkini (ID DESC)
-        cur.execute(f"SELECT id, nomor_naskah, status_disposisi FROM srikandi_surat {where_clause} ORDER BY id DESC", params)
+        cur.execute(
+            f"SELECT id, nomor_naskah, status_disposisi, tanggal_naskah, scraped_at "
+            f"FROM srikandi_surat {where_clause} ORDER BY id DESC",
+            params,
+        )
         all_matches = cur.fetchall()
 
         # Filter status sah / draft in-memory
-        filtered_ids = []
+        filtered_rows = []
         for r in all_matches:
             sah = is_naskah_sah(r["nomor_naskah"], r["status_disposisi"])
             if status == "sah" and not sah:
                 continue
             if status == "draft" and sah:
                 continue
-            filtered_ids.append(r["id"])
+            filtered_rows.append(r)
 
+        if sort == "tanggal_desc":
+            filtered_rows.sort(
+                key=lambda r: parse_tanggal_naskah_sort_key(
+                    r["tanggal_naskah"], r["scraped_at"], r["id"]
+                ),
+                reverse=True,
+            )
+        elif sort == "tanggal_asc":
+            filtered_rows.sort(
+                key=lambda r: parse_tanggal_naskah_sort_key(
+                    r["tanggal_naskah"], r["scraped_at"], r["id"]
+                ),
+                reverse=False,
+            )
+
+        filtered_ids = [r["id"] for r in filtered_rows]
         total_records = len(filtered_ids)
         total_pages = (total_records + limit - 1) // limit if total_records > 0 else 1
 
@@ -185,7 +257,7 @@ async def get_srikandi_surat(
                 "data": []
             }
 
-        # Ambil data lengkap untuk page_ids
+        # Ambil data lengkap untuk page_ids dan pertahankan urutan page_ids
         placeholders = ",".join(["?"] * len(page_ids))
         cur.execute(f"""
             SELECT id, profile_id, module_source, nomor_naskah, tanggal_naskah,
@@ -194,9 +266,9 @@ async def get_srikandi_surat(
                    detail_metadata, detail_url
             FROM srikandi_surat
             WHERE id IN ({placeholders})
-            ORDER BY id DESC
         """, page_ids)
-        rows = cur.fetchall()
+        order_pos = {rid: idx for idx, rid in enumerate(page_ids)}
+        rows = sorted(cur.fetchall(), key=lambda r: order_pos.get(r["id"], 0))
 
         result_data = []
         for r in rows:

@@ -82,3 +82,7 @@ asyncssh>=2.24
 google-api-python-client>=2.192
 pydantic-settings>=2.15
 pymongo>=4.8          # `bson` dipakai services/satria-mcp/tests/test_rls_guc_contract.py
+websockets>=13.0      # dipakai servers/ula/tools/supabase_realtime.py
+cryptography>=43.0    # dipakai shared/browser/srikandi/auth_manager.py
+playwright>=1.48      # dipakai shared/browser/srikandi/
+easyocr>=1.7          # dipakai shared/browser/captcha_solver.py

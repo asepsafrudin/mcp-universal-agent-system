@@ -6,7 +6,6 @@ import sys
 from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
-sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
 
 import os
 import asyncio
@@ -20,7 +19,7 @@ from playwright.async_api import async_playwright
 
 from scripts.load_env import load_env
 load_env()
-from core.browser.srikandi.auth_manager import srikandi_auth_manager, SRIKANDI_LOGIN_URL
+from shared.browser.srikandi.auth_manager import srikandi_auth_manager, SRIKANDI_LOGIN_URL
 
 OTP_READY_FLAG = Path("/tmp/srikandi_otp_ready.flag")
 OTP_INPUT_FILE = Path("/tmp/srikandi_otp.txt")

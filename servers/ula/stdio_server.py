@@ -60,7 +60,9 @@ INSTRUCTIONS = (
     "4) PENGINGAT TERKONTROL: ula_dispatch_sla_reminder bersifat HITL (Human-in-the-Loop). Jangan set approved_by_operator=True "
     "tanpa persetujuan eksplisit dari operator/pengguna. "
     "5) Gunakan ula_generate_daily_rekap untuk rekapitulasi harian operasional persuratan dan disposisi ULA. "
-    "6) Gunakan ula_discovery_get_status untuk memeriksa progres dan data wawancara penemuan SOP operasional ULA."
+    "6) Gunakan ula_discovery_get_status untuk memeriksa progres dan data wawancara penemuan SOP operasional ULA. "
+    "7) Gunakan ula_search_archive untuk mencari arsip surat korespondensi secara realtime di Supabase (ula_archive_correspondence) beserta tautan Google Drive berkas asli. "
+    "8) Gunakan ula_search_srikandi_archive untuk mencari arsip naskah SRIKANDI (surat_masuk, verifikasi_naskah, lampiran PDF/DOCX, verifikator, penandatangan, dan linimasa disposisi)."
 )
 
 

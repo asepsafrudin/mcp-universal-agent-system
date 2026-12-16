@@ -82,6 +82,17 @@ endpoints:
       titleConvo: true
       modelDisplayLabel: 'Satria Cloud (Groq)'
 
+    - name: 'OpenRouter'
+      apiKey: '${OPENROUTER_API_KEY}'
+      baseURL: 'https://openrouter.ai/api/v1'
+      models:
+        default: ['google/gemini-3.8-flash', 'google/gemini-4-neon']
+        fetch: false
+      addParams:
+        max_tokens: 8192
+      titleConvo: true
+      modelDisplayLabel: 'Satria Cadangan (OpenRouter)'
+
     - name: 'OpenAI (BYOK)'
       apiKey: 'user_provided'
       baseURL: 'https://api.openai.com/v1'

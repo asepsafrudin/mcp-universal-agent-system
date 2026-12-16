@@ -7,10 +7,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
-sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
 
 from playwright.async_api import async_playwright
-from core.browser.srikandi.auth_manager import srikandi_auth_manager, SRIKANDI_BASE_URL
+from shared.browser.srikandi.auth_manager import srikandi_auth_manager, SRIKANDI_BASE_URL
 
 async def debug_network():
     profile_id = "default"

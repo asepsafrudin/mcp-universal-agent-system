@@ -20,7 +20,6 @@ if (sys.prefix == sys.base_prefix and not hasattr(sys, "real_prefix")) and VENV_
     os.execv(str(VENV_PYTHON), [str(VENV_PYTHON), "-u"] + sys.argv)
 
 sys.path.insert(0, str(REPO_ROOT))
-sys.path.insert(0, str(REPO_ROOT / "core" / "mcp-unified"))
 
 try:
     from scripts.load_env import load_env
@@ -29,9 +28,9 @@ except Exception:
     pass
 
 from playwright.async_api import async_playwright
-from core.browser.srikandi.auth_manager import srikandi_auth_manager, SRIKANDI_BASE_URL
-from core.browser.srikandi.downloader import srikandi_downloader
-from core.browser.srikandi.db_sync import srikandi_db_sync
+from shared.browser.srikandi.auth_manager import srikandi_auth_manager, SRIKANDI_BASE_URL
+from shared.browser.srikandi.downloader import srikandi_downloader
+from shared.browser.srikandi.db_sync import srikandi_db_sync
 
 
 async def main():
@@ -74,7 +73,7 @@ async def main():
 
             # 3. Ekstraksi Data Tabel Index
             print("[4/5] 🔍 Mengekstrak Baris Data Tabel...")
-            from core.browser.srikandi.scraper import srikandi_scraper
+            from shared.browser.srikandi.scraper import srikandi_scraper
 
             # Klik Hitung Total jika ada
             total_est = await srikandi_scraper._try_click_hitung_total(page)

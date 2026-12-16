@@ -19,7 +19,6 @@ def print(*args, **kwargs):
     _orig_print(*args, **kwargs)
 
 sys.path.insert(0, '/home/aseps/MCP')
-sys.path.insert(0, '/home/aseps/MCP/core/mcp-unified')
 
 try:
     from scripts.load_env import load_env
@@ -27,8 +26,8 @@ try:
 except Exception:
     pass
 
-from core.browser.srikandi.auth_manager import srikandi_auth_manager, SRIKANDI_BASE_URL
-from core.browser.srikandi.downloader import srikandi_downloader
+from shared.browser.srikandi.auth_manager import srikandi_auth_manager, SRIKANDI_BASE_URL
+from shared.browser.srikandi.downloader import srikandi_downloader
 
 LOG_FILE = Path("/home/aseps/MCP/storage/admin_data/batch_download.log")
 LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
