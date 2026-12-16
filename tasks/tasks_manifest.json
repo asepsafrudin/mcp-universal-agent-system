@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-15T14:39:59+07:00",
+  "last_updated": "2026-12-16T16:32:55+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1804,6 +1804,12 @@
       "id": "TASK-357",
       "title": "TASK-357: Penguatan Health Agent Hybrid (MAF OpenRouter) & Konsolidasi Alert WhatsApp",
       "file": "tasks/02_completed/TASK-357-penguatan-health-agent-hybrid-maf-dan-alert-wa.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-359",
+      "title": "TASK-359: Implementasi Lapisan Agentic Task Manager (Proposal #29 Fase 1-3)",
+      "file": "tasks/02_completed/TASK-359-agentic-task-manager-layer.md",
       "progress": ""
     }
   ],

@@ -104,7 +104,11 @@ Agar beberapa *goal* dapat berjalan bersamaan secara aman:
 1. **Tidak Mengganti Sistem Domain yang Sudah Berjalan:**
    - `mcp-ula-server` (`:8018`) tetap menjadi *source of truth* untuk administrasi persuratan/SRIKANDI. Task Manager cukup bertindak sebagai *meta-tracker* atau adaptor bila pengguna memiliki tujuan lintas-domain.
    - `apps/scheduler` tetap menjalankan cron dan job pemeliharaan sistem terjadwal.
-2. **Kepatuhan Invariant `.agents/AGENTS.md`:**
+2. **Batas Scope dengan Agentic IDE & `tasks/` *(Disetujui 2026-12-16)*:**
+   - **`apps/task_manager` melayani Agentic IDE sebagai konsumen MCP** untuk kontinuitas lintas-kanal (gagasan dari WA/LibreChat diambil di IDE via `task_list`) dan pekerjaan teknis lintas-hari (`suspended`/`waiting_human`).
+   - **Tugas mikro 1 sesi coding** tetap ditangani oleh *session harness* bawaan IDE (`update_steps`, subagent, `/swarm`), tidak dicatat ke `tm_goals`.
+   - **`tasks/` (`TASK-NNN` + `tasks_manifest.json`)** tetap menjadi *source of truth* dokumentasi & histori proyek di Git (`make tasks-check`), bukan digantikan oleh database runtime `tm_*`.
+3. **Kepatuhan Invariant `.agents/AGENTS.md`:**
    - **RBAC & Identitas:** Setiap *goal* dan *task* membawa `owner_id` dan `namespace` (dilarang memakai namespace `default`). Persetujuan aksi berisiko tinggi wajib diverifikasi terhadap identitas superadmin/pemilik.
    - **Prompt Injection Defense:** Data eksternal dari web/email/dokumen yang memicu *resume* tugas diperlakukan murni sebagai **data pasif**, tidak pernah boleh mengubah definisi *goal* atau mengeksekusi perintah secara langsung.
    - **Port & Registry:** Bila layanan/UI baru membutuhkan port, wajib didaftarkan terlebih dahulu di `config/port-registry.json`.
