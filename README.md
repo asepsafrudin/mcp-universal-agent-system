@@ -10,13 +10,15 @@
 ```
 mcp-universal-agent-system (hub)
 ├── servers/                 → 11 server MCP modular; stack MCP kanonik
+├── apps/                    → aplikasi produk terpisah (gdrive-index, scheduler, bot, satria-bot)
 ├── shared/                  → pustaka bersama yang dipakai server dan layanan
 ├── core/                    → submodule mcp-core-unified; bukan daemon MCP :8000
 ├── deployments/             → submodule mcp-service-connectors
-├── services/                → aplikasi dan integrasi (orchestrator, bot, OCR, dll.)
+├── services/                → layanan inti & konektor (ai-orchestrator, whatsapp-bot-ai, satria-mcp, librechat, OCR, dll.)
 ├── config/                  → manifest dan konfigurasi; modular-servers.json otoritatif
 ├── scripts/                 → runner, setup, dan operasi
-├── docs/                    → dokumentasi proyek
+├── archive/                 → arsip kode non-aktif terkelola (manifest fail-closed)
+├── docs/                    → dokumentasi proyek & catatan migrasi (docs/migration/)
 ├── public/                  → kanal publik (materi "keluar" / deployable)
 ├── tasks/                   → task control center
 └── .mcp.json                → konfigurasi MCP stdio untuk IDE
@@ -124,15 +126,16 @@ python3 scripts/publish_public.py
 
 ## 📚 Dokumentasi Terpusat
 
-Seluruh panduan teknis, arsitektur, dan SOP tersedia di folder **[`docs/`](./docs/README.md)**.
+Seluruh panduan teknis, arsitektur, dan SOP tersedia di folder **[`docs/`](./docs/README.md)** (dokumentasi konsolidasi & uji telemetri di [`docs/migration/`](./docs/migration/README.md)).
 
 ### Layanan dan Batas Runtime
 - **Modular MCP Suite** (`servers/`) — 11 server domain yang menjadi stack MCP kanonik. Detail port, dependensi, dan mode operasi mengikuti [`config/modular-servers.json`](config/modular-servers.json).
-- **Aplikasi/integrasi** (`services/`) — antara lain AI orchestrator, bot WhatsApp/Telegram, worker OCR, scheduler, dan workflow GDrive. Layanan ini bukan pengganti suite MCP kanonik.
+- **Aplikasi Mandiri** (`apps/`) — `gdrive-index` (indeks produk hukum GDrive), `scheduler` (`mcp-scheduler`), `bot` (klien Telegram), dan `satria-bot` (webhook kognitif `:8105` & access API `:8106`).
+- **Layanan & Konektor** (`services/`) — `ai-orchestrator` (`:8001`), `whatsapp-bot-ai` (`:3001`), `satria-mcp` (`:8107`), `librechat`, `doctr-worker`, `colab-bridge`, dan `xlsx-gdrive-workflow`. Layanan ini bukan pengganti suite MCP kanonik.
 - **Konfigurasi IDE** (`.mcp.json`) — menghubungkan server modular via stdio; konektor tambahan yang terdaftar tetap mengikuti konfigurasi masing-masing.
 - **Submodule** (`core/`, `deployments/`) — dikelola sebagai repositori terpisah; retirement `core/mcp-unified` tidak menghapus submodule `core/`.
-- **Legacy** — checkout `services/modular-mcp/`, jika ada secara lokal, berstatus deprecated dan tidak digunakan sebagai konfigurasi aktif.
+- **Arsip & Legacy** (`archive/`) — arsip kode non-aktif (`archive/src/`, `archive/fastmcp_spike/`, `archive/telegram-bot-legacy/`); checkout opsional `services/modular-mcp/`, jika ada secara lokal, berstatus deprecated dan tidak digunakan sebagai konfigurasi aktif.
 
 ---
 
-*Terakhir diperbarui: 2026-12-10*
+*Terakhir diperbarui: 2026-12-16*
