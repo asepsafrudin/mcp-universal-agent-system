@@ -164,6 +164,17 @@
       "args": [
         "/home/aseps/MCP/scripts/ops/run_supabase_bridge.sh"
       ]
+    },
+    "mcp-execution-engine": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/target/release/mcp-execution-engine",
+      "args": [
+        "--workspace",
+        "/home/aseps/MCP/storage/tmp/exec-sandbox"
+      ],
+      "env": {
+        "MCP_LOG": "info"
+      }
     }
   }
 }
