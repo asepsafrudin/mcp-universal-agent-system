@@ -33,6 +33,7 @@ TOOL_MODULES = [
     "servers.office.tools.office_primitives",
     "servers.office.tools.docx_tools",
     "servers.office.tools.naskah_dinas_tools",
+    "servers.office.tools.naskah_draft_canvas",
     "servers.office.tools.reference_lookup_tools",
     "servers.office.tools.puu_register_tools",
     "servers.office.tools.slide_tools",
@@ -64,6 +65,7 @@ TOOL_REQUIRED_CAPABILITY: dict[str, str] = {
     "generate_nota_dinas": "office_naskah",
     "generate_surat_dinas": "office_naskah",
     "preview_nota_dinas_markdown": "office_naskah",
+    "draft_naskah_canvas": "office_naskah",
 }
 
 
