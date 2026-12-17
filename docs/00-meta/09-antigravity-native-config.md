@@ -152,4 +152,8 @@ aturan & skill yang sedang termuat di konteksmu (bukan asumsi, bukan hasil memba
 - Riwayat: `storage/reports/2026-10-14-antigravity-audit-tindak-lanjut.md`, `storage/reports/task-113-antigravity-routing/`, `storage/reports/task-114-workspace-skill-path/`.
 - Task: [`tasks/04_backlog/TASK-194-kontrol-perilaku-agent-antigravity-native-config.md`](../../tasks/04_backlog/TASK-194-kontrol-perilaku-agent-antigravity-native-config.md).
 
-*Terakhir Diperbarui: 2026-10-14 (TASK-194)*
+## Registrasi Server MCP (temuan 17 Des 2026)
+
+Antigravity membaca server MCP dari **`~/.gemini/config/mcp_config.json`** (izin `0600`, di luar repo), bukan dari `.mcp.json` di root workspace. Menambah entri hanya di `.mcp.json` tidak membuat server muncul di IDE. Setelah menambah entri, reload IDE; IDE membuat `~/.gemini/antigravity/mcp/<server>/` berisi skema tool dan `instructions.md`. Sinkronisasi `sync_global_agent_config.py` belum mengelola `mcp_config.json`, jadi lakukan cadangan manual (`~/.gemini/config/backup-*`) sebelum mengedit. Matriks klien lengkap: [`../generated/mcp-stack.md`](../generated/mcp-stack.md) §4.
+
+*Terakhir Diperbarui: 2026-12-17 (TASK-194; registrasi MCP)*

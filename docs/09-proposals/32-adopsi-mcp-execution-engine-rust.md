@@ -102,7 +102,7 @@ flowchart LR
 - [x] Seluruh test crate lulus (`cargo test -p mcp-execution-engine`: 11 unit + 11 protokol + 15 sandbox) dan `make rust-lint` bersih.
 - [x] `smoke_test.sh` melakukan handshake `initialize` → `tools/list` → `execute_code` (Python & JS) → `validate_syntax` via `stdio`.
 - [x] `cwd` eksekusi di `storage/tmp/exec-sandbox/<uuid>` (ter-ignore Git) dan dibersihkan setelah run; env host tidak bocor (diuji dengan variabel probe).
-- [ ] Entri `.mcp.json` diuji oleh klien MCP sungguhan (baru JSON valid + handshake manual via biner).
+- [x] Diuji klien MCP sungguhan: setelah entri ditambahkan ke `~/.gemini/config/mcp_config.json` (IDE tidak membaca `.mcp.json`) dan IDE di-reload, `validate_syntax` dan `execute_code` terbukti berjalan dari Antigravity (17 Des 2026). Cline: entri ditambahkan, verifikasi panel MCP menunggu pengguna.
 - [ ] `make gate` penuh hijau. `tests/test_docs_manifest_drift.py` gagal pada jumlah tool `orchestrator` — sudah ada sebelum adopsi, di luar cakupan proposal ini.
 
 ## 7. Hasil Implementasi & Batasan Terverifikasi

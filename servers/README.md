@@ -57,19 +57,21 @@ Ports are registered in [`config/port-registry.json`](../config/port-registry.js
 
 | Port | Server | Tools |
 |------|--------|-------|
-| 8002 | `servers/core` | 12 |
+| 8002 | `servers/core` | 20 |
 | 8004 | `servers/memory` | 12 |
 | 8005 | `servers/knowledge` | 5 |
 | 8006 | `servers/skills` | 7 |
 | 8007 | `servers/document` | 2 |
 | 8008 | `servers/bridge` | 17 |
 | 8009 | `servers/decision` | 6 |
-| 8010 | `servers/orchestrator` | 5 |
-| 8017 | `servers/office` | 23 |
-| 8018 | `servers/ula` | 9 |
+| 8010 | `servers/orchestrator` | 11 |
+| 8017 | `servers/office` | 26 |
+| 8018 | `servers/ula` | 15 |
 | 8019 | `servers/legal` | 12 |
 
 > Port 8003 is allocated to `workspace/DASHTU-SUPD-II`; do not reuse it.
+>
+> Tool counts follow `config/modular-servers.json` (`expected_tools`). `mcp-execution-engine` (Rust, stdio only, no port) lives in `services/mcp-execution-engine`, not in this directory — see [`docs/02-architecture/30-mcp-execution-engine.md`](../docs/02-architecture/30-mcp-execution-engine.md).
 
 ## Common HTTP endpoints
 

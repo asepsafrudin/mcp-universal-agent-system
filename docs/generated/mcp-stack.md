@@ -20,7 +20,7 @@ Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` =
 | **`mcp-document-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner document` | OCR dan pemrosesan PDF (2 tools) |
 | **`mcp-bridge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner bridge` | Integrasi Telegram, Gmail, Gemini, Vision OCR, dan Mikrotik (17 tools) |
 | **`mcp-decision-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner decision` | Routing tugas dan penilaian risiko/prioritas (6 tools) |
-| **`mcp-orchestrator-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner orchestrator` | Eksekusi tugas lintas-server dengan retry/fallback (5 tools) |
+| **`mcp-orchestrator-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner orchestrator` | Eksekusi tugas lintas-server dengan retry/fallback dan Agentic Task Manager (11 tools) |
 | **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office`; SSE `:8017` | Administrasi dokumen, generator naskah dinas, dan inspeksi format DOCX/PDF (26 tools) |
 | **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula`; SSE `:8018` | Intake, SLA, validasi, arsip Supabase & SRIKANDI, dan rekap ULA (15 tools) |
 | **`mcp-legal-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner legal`; SSE `:8019` | Analisis hukum, verifikasi regulasi, audit DIM, dan riset (12 tools) |
@@ -44,3 +44,25 @@ Setiap server memiliki `ops_mode` pada `config/modular-servers.json`: `runner` (
   - PostgreSQL Relasional: Port 5433 / `mcp_knowledge` (user `mcp_user`)
 - **Manifest Otoritatif**: `config/modular-servers.json` (Single Source of Truth port & server ID).
 - **Konfigurasi workspace Copilot**: `.mcp.json` di root dengan `chat.mcp.workspaceRootConfig.enabled`; `.vscode/mcp.json` hanya untuk kompatibilitas klien Local/legacy.
+
+## 3. Server Stdio Non-Modular (di Luar Manifest)
+
+Server berikut **tidak** ada di `config/modular-servers.json` (tanpa port, tanpa `ops_mode`); klien menjalankannya langsung lewat stdio dan prosesnya hidup selama sesi klien.
+
+| Identitas Server | Transport | Perintah | Fungsi & Kapabilitas Utama |
+| :--- | :---: | :--- | :--- |
+| `mcp-execution-engine` | `stdio` | `target/release/mcp-execution-engine --workspace storage/tmp/exec-sandbox` | Eksekusi kode JS/TS/Python dalam sandbox sementara dan validasi sintaks tree-sitter (2 tools: `execute_code`, `validate_syntax`). Kode Rust di `services/mcp-execution-engine`; lihat [`30-mcp-execution-engine.md`](../02-architecture/30-mcp-execution-engine.md). |
+| `mcp-github-bridge`, `mcp-supabase-bridge` | `stdio` | `scripts/ops/run_github_bridge.sh`, `scripts/ops/run_supabase_bridge.sh` | Jembatan GitHub dan Supabase (wrapper memuat kredensial dari `config/env/`). |
+
+## 4. Lokasi Registrasi per Klien
+
+Satu server harus didaftarkan **di setiap klien**; klien tidak saling membaca file konfigurasi.
+
+| Klien | File konfigurasi | Catatan |
+| :--- | :--- | :--- |
+| Copilot / Claude Code / klien `.mcp.json` | `.mcp.json` (root repo) | Di-commit; 14 entri (11 modular + 2 bridge + `mcp-execution-engine`). |
+| Antigravity / Gemini | `~/.gemini/config/mcp_config.json` | Di luar repo, izin `0600`. Folder tool otomatis muncul di `~/.gemini/antigravity/mcp/<server>/` setelah reload IDE. |
+| Cline | `…/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` | Terpasang di `~/.cursor-server/data/User/`; `autoApprove` kosong untuk `mcp-execution-engine`. |
+| Kimi / VS Code lokal | `.kimi-code/mcp.json`, `.vscode/mcp.json` | Kompatibilitas; `mcp-execution-engine` belum didaftarkan di sini. |
+
+> Setelah mengubah konfigurasi klien, reload IDE lalu buktikan dengan memanggil tool dari klien itu (bukan hanya melihat daftar). Pada 17 Desember 2026 `validate_syntax` dan `execute_code` terbukti jalan dari Antigravity.

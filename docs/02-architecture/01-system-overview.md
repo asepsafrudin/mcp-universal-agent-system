@@ -5,7 +5,7 @@ Dokumen ini menggambarkan suite MCP kanonik di [`servers/`](../../servers/), buk
 ## Status dan profil operasi
 
 - [`config/modular-servers.json`](../../config/modular-servers.json) adalah sumber kebenaran identitas server, port, dependensi, dan jumlah tool.
-- Workspace IDE menghubungkan 11 domain modular lewat stdio di [`.mcp.json`](../../.mcp.json).
+- Workspace IDE menghubungkan 11 domain modular lewat stdio di [`.mcp.json`](../../.mcp.json). Sejak 17 Desember 2026 `.mcp.json` juga memuat `mcp-github-bridge`, `mcp-supabase-bridge`, dan `mcp-execution-engine` (Rust, non-modular, tanpa port) sehingga totalnya 14 entri; lokasi registrasi per klien: [`docs/generated/mcp-stack.md`](../generated/mcp-stack.md) §4.
 - Profil yang disepakati: stdio untuk IDE/on-demand; HTTP persisten hanya untuk konsumen service-to-service yang terdaftar. Office, ULA, dan Legal juga menyediakan SSE.
 - Status health HTTP tidak mewajibkan seluruh 11 server terus aktif. Pada pemeriksaan 25 November 2026 (pasca-Fase 3), **6/11 server sehat dan 6/11 `ready`**; lima server lainnya adalah profil on-demand yang memang tidak berjalan.
 - Orchestrator yang terdaftar di `.mcp.json` memiliki hard dependency ke Decision Server `:8009` dan memanggil server domain melalui HTTP. Pada pemeriksaan yang sama, Decision dan Orchestrator keduanya `ready`; saat Decision dihentikan, `/health/ready` Orchestrator terbukti memberi `503` (liveness tetap `200`).

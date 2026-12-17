@@ -27,6 +27,7 @@ Dokumentasi arsitektur untuk MCP Unified Server mencakup system design, data flo
 | [`26-kontrak-tool-dev-mcp.md`](./26-kontrak-tool-dev-mcp.md) | **Kontrak Tool Dev MCP (TASK-345 Fase 1)**: skema 5 tool (`run_tests`, `run_lint`, `apply_patch`, `git_status`, `git_commit`), taksonomi kode error fail-closed, batas output/timeout, audit JSONL, dan matriks RBAC `admin_system` |
 | [`27-rbac-dan-ltm-runbook.md`](./27-rbac-dan-ltm-runbook.md) | **Runbook RBAC & LTM**: matriks peran/capability, alur identitas lintas kanal, konvensi namespace, rotasi kredensial, status & langkah RLS (DBA), audit logging, prosedur insiden, dan verifikasi rutin |
 | [`28-tata-kelola-perubahan-arsitektur-mcp.md`](./28-tata-kelola-perubahan-arsitektur-mcp.md) | **Tata Kelola Perubahan Arsitektur MCP dan Repository**: owner/RACI, SSOT, siklus RFC/keputusan-task-PR-release, sinkronisasi upstream/submodule, docs/tasks, gate, dan Definition of Done |
+| [`30-mcp-execution-engine.md`](./30-mcp-execution-engine.md) | **MCP Execution Engine (Rust)**: sandbox eksekusi JS/TS/Python via stdio, kontrak tool, batas isolasi terverifikasi, build/registrasi klien, dan runbook troubleshooting |
 
 ## 🏗️ Arsitektur MCP Aktif
 
