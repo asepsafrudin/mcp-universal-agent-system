@@ -17,6 +17,7 @@ import logging
 import time
 from typing import Any, Dict, List, Optional
 
+from servers.office.tools.slop_guard import analyze_text_quality
 from servers.orchestrator import client, config
 from servers.security_primitives import (
     current_request_id,
@@ -24,6 +25,106 @@ from servers.security_primitives import (
 )
 
 logger = logging.getLogger(__name__)
+
+_INFRA_SERVERS_EXEMPT_FROM_SLOP = frozenset({"core", "document", "memory", "knowledge"})
+_TEXT_CANDIDATE_KEYS = ("text", "content", "draft", "summary", "markdown", "body", "narrative")
+
+
+def _extract_narrative_text(data: Any) -> str:
+    """Ekstrak teks naratif dari keluaran tool secara aman tanpa memproses struktur biner."""
+    if isinstance(data, str):
+        return data.strip()
+    if not isinstance(data, dict):
+        return ""
+    parts: List[str] = []
+    for key in _TEXT_CANDIDATE_KEYS:
+        val = data.get(key)
+        if isinstance(val, str) and val.strip():
+            parts.append(val.strip())
+    return "\n".join(parts)
+
+
+def evaluate_step_quality(
+    server: str,
+    tool: Optional[str],
+    data: Any,
+    *,
+    min_score: int = 70,
+    strict_grounding: bool = True,
+) -> Dict[str, Any]:
+    """
+    Evaluasi kualitas anti-AI slop pasca-eksekusi untuk langkah orkestrasi.
+
+    Server infrastruktur (core/document/memory/knowledge) dikecualikan agar
+    teks mentah hasil baca file, OCR, atau RAG tidak terkena false positive.
+    """
+    if server in _INFRA_SERVERS_EXEMPT_FROM_SLOP:
+        return {
+            "checked": False,
+            "passed": True,
+            "skipped_reason": f"server '{server}' dikecualikan dari slop gate",
+        }
+    text = _extract_narrative_text(data)
+    if not text:
+        return {
+            "checked": False,
+            "passed": True,
+            "skipped_reason": f"tidak ada teks naratif pada keluaran tool '{tool}'",
+        }
+    report = analyze_text_quality(
+        text,
+        min_score=min_score,
+        strict_grounding=strict_grounding,
+    )
+    payload = report.to_dict()
+    payload["checked"] = True
+    return payload
+
+
+def _apply_step_quality_gate(
+    step: Dict[str, Any],
+    server: str,
+    tool: Optional[str],
+    step_result: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Terapkan quality gate pasca-eksekusi bila step mengonfigurasi ``quality_gate``."""
+    gate_cfg = step.get("quality_gate")
+    if not gate_cfg:
+        return step_result
+
+    cfg = gate_cfg if isinstance(gate_cfg, dict) else {}
+    min_score = int(cfg.get("min_score", 70))
+    strict_grounding = bool(cfg.get("strict_grounding", True))
+    enforce = bool(cfg.get("enforce", False))
+
+    gate_report = evaluate_step_quality(
+        server,
+        tool,
+        step_result.get("data"),
+        min_score=min_score,
+        strict_grounding=strict_grounding,
+    )
+    step_result["quality_gate"] = gate_report
+
+    emit_observability_event(
+        "quality_gate_check",
+        request_id=current_request_id(),
+        server=server,
+        tool=tool,
+        checked=bool(gate_report.get("checked")),
+        passed=bool(gate_report.get("passed", True)),
+        quality_score=gate_report.get("quality_score"),
+        enforced=enforce,
+    )
+
+    if enforce and gate_report.get("checked") and not gate_report.get("passed", True):
+        step_result["ok"] = False
+        step_result["error_code"] = "QUALITY_GATE_FAILED"
+        step_result["error"] = (
+            f"output failed anti-slop quality gate "
+            f"(score={gate_report.get('quality_score')}, min_score={min_score})"
+        )
+    return step_result
 
 
 def build_plan(task: str, tool: Optional[str] = None, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -129,17 +230,25 @@ def execute_step(step: Dict[str, Any]) -> Dict[str, Any]:
                 duration_ms=round((time.perf_counter() - attempt_started) * 1000, 2),
             )
             if result.get("ok"):
-                final_success = True
-                return {
-                    "step_id": step.get("id"),
-                    "ok": True,
-                    "server": server,
-                    "tool": tool,
-                    "data": result.get("data"),
-                    "used_fallback": False,
-                    "attempts": attempts,
-                    "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
-                }
+                step_out = _apply_step_quality_gate(
+                    step,
+                    server,
+                    tool,
+                    {
+                        "step_id": step.get("id"),
+                        "ok": True,
+                        "server": server,
+                        "tool": tool,
+                        "data": result.get("data"),
+                        "used_fallback": False,
+                        "attempts": attempts,
+                        "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
+                    },
+                )
+                final_success = bool(step_out.get("ok"))
+                if not final_success:
+                    final_error_code = step_out.get("error_code")
+                return step_out
             if result.get("error_code") in (
                 "TOOL_NOT_FOUND",
                 "MISSING_PARAMETERS",
@@ -171,17 +280,25 @@ def execute_step(step: Dict[str, Any]) -> Dict[str, Any]:
                     duration_ms=round((time.perf_counter() - attempt_started) * 1000, 2),
                 )
                 if result.get("ok"):
-                    final_success = True
-                    return {
-                        "step_id": step.get("id"),
-                        "ok": True,
-                        "server": fallback,
-                        "tool": tool,
-                        "data": result.get("data"),
-                        "used_fallback": True,
-                        "attempts": attempts,
-                        "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
-                    }
+                    step_out = _apply_step_quality_gate(
+                        step,
+                        fallback,
+                        tool,
+                        {
+                            "step_id": step.get("id"),
+                            "ok": True,
+                            "server": fallback,
+                            "tool": tool,
+                            "data": result.get("data"),
+                            "used_fallback": True,
+                            "attempts": attempts,
+                            "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
+                        },
+                    )
+                    final_success = bool(step_out.get("ok"))
+                    if not final_success:
+                        final_error_code = step_out.get("error_code")
+                    return step_out
 
         final_error_code = "EXECUTION_FAILED"
         return {
