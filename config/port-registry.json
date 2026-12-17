@@ -455,6 +455,14 @@
       "description": "Agentic Task Manager Control Plane API & Web Task Board (FastAPI, Proposal #29, bind 127.0.0.1)"
     },
     {
+      "port": 8113,
+      "protocol": "tcp",
+      "service": "satria-canvas-sandbox",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/satria-canvas-sandbox",
+      "description": "Satria Live App / Sandbox Canvas UI (Vite + React + Tailwind v4 + iframe host-bridge, Proposal #30, bind 127.0.0.1)"
+    },
+    {
       "port": 5434,
       "protocol": "tcp",
       "service": "satria-librechat-pgvector",
