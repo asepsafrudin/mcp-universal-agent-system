@@ -31,6 +31,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[29-agentic-task-manager-layer.md](./29-agentic-task-manager-layer.md)**: Proposal lapisan *Agentic Task Manager* di atas *Orchestrator* untuk mengelola siklus penuh dari gagasan (*Stage 0*), *grounding*, *autonomous controlling process* (*closed-loop* & *suspended/resume*), *multi-tasking* terkontrol, hingga *HITL Control Plane*.
 - **[30-arsitektur-satria-canvas-dan-sandbox-workspace.md](./30-arsitektur-satria-canvas-dan-sandbox-workspace.md)**: Proposal & arsitektur perluasan definisi **Satria Canvas** (3 Lapisan: Document, Visual, dan Live App Sandbox berbasis referensi `workspace.tar`) beserta peta jalan bertahap Fase 1–3 untuk LibreChat (`:3080`).
 - **[31-anti-ai-slop-quality-gate-arsitektur-mcp.md](./31-anti-ai-slop-quality-gate-arsitektur-mcp.md)**: Evaluasi & rancangan adaptasi *Anti-AI Slop Quality Gate* ke arsitektur MCP Unified Hub (validator domain `office`/`legal`, *quality gate* di `servers/orchestrator/executor.py`, dan playbook agent; menolak *middleware blocker* global pada `call_tool()`).
+- **[32-adopsi-mcp-execution-engine-rust.md](./32-adopsi-mcp-execution-engine-rust.md)**: Evaluasi & proposal adopsi `mcp-execution-engine` (Rust, MCP `stdio`) sebagai *ephemeral sandboxed code runner* (JS/TS/Python) di `services/mcp-execution-engine/` untuk ekosistem coder agent.
 
 ## 📖 Related Documentation
 
