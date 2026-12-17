@@ -92,7 +92,7 @@ def _run_sync(path: str, mode: str, fallback: bool) -> Dict[str, Any]:
             "mode_requested": requested_mode,
             "mode_used": mode,
             "backend_mode": backend_mode,
-            "engine": f"doctr:{ocr_client.DOCTR_OCR_URL}",
+            "engine": ocr_client.get_last_engine_label(),
             "elapsed_seconds": round(time.monotonic() - started, 2),
         }
     except ocr_client.OcrServiceError as exc:

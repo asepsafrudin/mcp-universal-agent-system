@@ -4,6 +4,7 @@ members = [
     "services/rust-crawler",
     "services/ui-verifier",
     "services/mcp-execution-engine",
+    "services/ocr-worker",
 ]
 
 [workspace.package]

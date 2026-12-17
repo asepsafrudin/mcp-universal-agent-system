@@ -1,0 +1,11 @@
+[package]
+name = "ocr-worker"
+version = "0.1.0"
+edition = "2024"
+description = "On-demand CPU OCR worker powered by oar-ocr (PP-OCRv5 + ONNX Runtime)"
+
+[dependencies]
+oar-ocr = { version = "0.11.2", default-features = false, features = ["simd"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
