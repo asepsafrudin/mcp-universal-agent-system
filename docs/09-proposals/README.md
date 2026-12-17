@@ -29,6 +29,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[27-penguatan-health-agent-hybrid-maf-dan-alert-wa.md](./27-penguatan-health-agent-hybrid-maf-dan-alert-wa.md)**: Rencana penguatan Health Agent hybrid (Tier 1 deterministik penuh 11 server modular + `:8001` MAF & Tier 2 triase insiden mandiri via MAF OpenRouter), pemulihan runner non-sudo, serta konsolidasi digest alert WhatsApp patuh kebijakan anti-blokir Baileys `K1–K7` (TASK-357).
 - **[28-pondasi-rust-dan-crawler-ekosistem-mcp.md](./28-pondasi-rust-dan-crawler-ekosistem-mcp.md)**: Proposal pondasi ekosistem Rust (Cargo workspace, `rust-toolchain.toml`, gate `Makefile`, konfigurasi IDE/agent skill) dan implementasi layanan *web crawler* HTTP sidecar dengan proteksi SSRF untuk `apps/satria-bot` & ekosistem MCP.
 - **[29-agentic-task-manager-layer.md](./29-agentic-task-manager-layer.md)**: Proposal lapisan *Agentic Task Manager* di atas *Orchestrator* untuk mengelola siklus penuh dari gagasan (*Stage 0*), *grounding*, *autonomous controlling process* (*closed-loop* & *suspended/resume*), *multi-tasking* terkontrol, hingga *HITL Control Plane*.
+- **[30-arsitektur-satria-canvas-dan-sandbox-workspace.md](./30-arsitektur-satria-canvas-dan-sandbox-workspace.md)**: Proposal & arsitektur perluasan definisi **Satria Canvas** (3 Lapisan: Document, Visual, dan Live App Sandbox berbasis referensi `workspace.tar`) beserta peta jalan bertahap Fase 1–3 untuk LibreChat (`:3080`).
 
 ## 📖 Related Documentation
 
