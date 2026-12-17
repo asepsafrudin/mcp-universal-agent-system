@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "services/rust-crawler",
     "services/ui-verifier",
+    "services/mcp-execution-engine",
 ]
 
 [workspace.package]
