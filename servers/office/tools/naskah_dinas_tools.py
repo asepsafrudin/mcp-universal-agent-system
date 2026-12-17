@@ -19,6 +19,7 @@ from docx.shared import Pt
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
 from servers.office.tools.download_signer import build_signed_download_url
 from servers.office.tools.path_guard import is_safe_path, validate_extension
+from servers.office.tools.slop_guard import analyze_text_quality
 
 logger = logging.getLogger(__name__)
 
@@ -526,7 +527,34 @@ class ValidateNaskahDinasTextTool(BaseTool):
         prior_points = payload.get("prior_tier_points")
         if prior_points and points:
             violations.extend(check_tier_anti_duplication(prior_points, points))
-        return ToolResult.success({"valid": len(violations) == 0, "violations": violations})
+
+        text_parts: List[str] = []
+        for field_val in (
+            payload.get("hal", ""),
+            payload.get("opening", ""),
+        ):
+            if isinstance(field_val, str) and field_val.strip():
+                text_parts.append(field_val.strip())
+        if isinstance(points, list):
+            text_parts.extend(str(p).strip() for p in points if str(p).strip())
+        for field_val in (
+            payload.get("closing_request", ""),
+            payload.get("closing", ""),
+        ):
+            if isinstance(field_val, str) and field_val.strip():
+                text_parts.append(field_val.strip())
+
+        result_data: Dict[str, Any] = {
+            "valid": len(violations) == 0,
+            "violations": violations,
+        }
+        if text_parts:
+            slop_report = analyze_text_quality("\n".join(text_parts), strict_grounding=True)
+            result_data["quality_score"] = slop_report.quality_score
+            result_data["slop_warnings"] = [f.to_dict() for f in slop_report.findings]
+            result_data["slop_summary"] = slop_report.summary
+
+        return ToolResult.success(result_data)
 
 
 @register_tool
