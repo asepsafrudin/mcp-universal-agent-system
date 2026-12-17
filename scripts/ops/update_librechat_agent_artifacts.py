@@ -5,26 +5,59 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 
-ARTIFACT_PLAYBOOK_MARKER = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v1 -->"
+ARTIFACT_PLAYBOOK_MARKER_V1 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v1 -->"
+ARTIFACT_PLAYBOOK_MARKER_V2 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v2 -->"
+ARTIFACT_PLAYBOOK_MARKER = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v3 -->"
 
 ARTIFACT_PLAYBOOK_BLOCK = f"""
 {ARTIFACT_PLAYBOOK_MARKER}
-## Panduan Visualisasi & Artifacts Interaktif
-1. **Pilih format Artifact paling tepat:**
-   - **Diagram alur/SOP/sequence/hierarki (`application/vnd.mermaid`)**: gunakan untuk flowchart, sequence diagram, ER diagram, atau struktur organisasi. Untuk diagram tervalidasi dari data terstruktur, panggil tool `buat_visualisasi(kind="diagram", ...)`.
-   - **Grafik data & tabel interaktif (`text/html` atau `application/vnd.react`)**: untuk grafik batang/garis/pie/doughnut atau tabel yang bisa dicari/diurutkan, panggil `buat_visualisasi(kind="chart" | "table", ...)` lalu render isi `code` ke dalam blok `:::artifact{{identifier="satria-visual-output" type="text/html" title="..."}}`. Jika diminta dashboard React kustom multi-komponen, gunakan `application/vnd.react` (Recharts + Tailwind).
-   - **Grafik vektor kustom (`image/svg+xml`)**: gunakan untuk ilustrasi atau skema presisi.
-2. **Pembaruan *in-place* (WAJIB):** saat merevisi visualisasi pada percakapan yang sama, selalu pertahankan `identifier` Artifact yang sama (mis. `satria-build-output` atau `satria-visual-output`) agar panel samping diperbarui di tempat tanpa menumpuk tab baru.
-3. **Ringkasan Chat Bubble:** setelah merender Artifact, tulis ringkasan 3–5 poin utama di chat dan tawarkan 2–3 opsi tindak lanjut (mis. ubah tipe grafik, filter data, atau ekspor ke `.docx` bila relevan).
+## Panduan Satria Canvas & Artifacts Interaktif (v3)
+1. **Sintaks & Penutupan Blok (WAJIB):**
+   - Setiap blok `:::artifact{{identifier="..." type="..." title="..."}}` **WAJIB** ditutup dengan `:::` pada baris baru tersendiri.
+   - **DILARANG** membungkus blok `:::artifact` di dalam pagar kode Markdown (```` ``` ````) dan **DILARANG** memuat URL CDN eksternal di dalam `text/html`.
+2. **Pilih Mode Canvas Paling Tepat:**
+   - **Document Canvas (`text/markdown` atau pratinjau A4 `text/html`):** untuk naskah dinas, matriks perbandingan pasal, dan laporan audit. Khusus `Draft Naskah`, gunakan `draft_naskah_canvas(action="create"|"patch"|"finalize")` bila tersedia untuk menyimpan state draf per *section* dan merender `html_preview` bergaya kertas A4 ke `:::artifact{{identifier="satria-naskah-draft" type="text/html" title="Pratinjau Naskah Dinas (A4)"}}`.
+   - **Visual & Analytics Canvas (`application/vnd.mermaid`, `text/html`, `image/svg+xml`):** untuk diagram SOP/alur/struktur organisasi, grafik, dan tabel interaktif, panggil tool `buat_visualisasi` lalu render hasilnya ke dalam blok `:::artifact`.
+   - **Live App Canvas (`application/vnd.react`):** gunakan untuk dashboard atau simulasi interaktif multi-komponen (Recharts + Tailwind).
+3. **Pembaruan *In-Place* (WAJIB):** saat merevisi dokumen/visual pada percakapan yang sama, selalu pertahankan `identifier` Artifact yang sama (`satria-naskah-draft`, `satria-riset-canvas`, `satria-audit-result`, `satria-build-output`, `satria-visual-output`, atau `ula-digital-twin`) agar panel samping diperbarui di tempat tanpa menumpuk tab baru.
+4. **Disiplin Chat vs Canvas:** di kolom chat utama (di luar blok `:::artifact`), tampilkan **HANYA** ringkasan 3–5 poin utama, tautan unduhan/sumber verifikasi (bila ada), dan 2–3 opsi tindak lanjut cepat. **Jangan** mengulang isi naskah/tabel/kode panjang di kolom chat.
+5. **Pengecualian Domain Loket ULA:** khusus `Loket ULA Bangda`, blok `:::artifact{{identifier="ula-digital-twin" ...}}` hanya dibuka saat intake PDF; untuk pencarian arsip, cek SLA, dan rekap harian, tampilkan langsung ringkasan rapi di chat tanpa membuka panel Canvas.
 """.strip()
 
 TARGET_AGENT_NAMES: tuple[str, ...] = (
     "Build & Diagram",
     "Riset Regulasi",
     "Audit & Ekstraksi",
+    "Draft Naskah",
+    "Loket ULA Bangda",
 )
+
+
+def upsert_playbook(current: str, playbook_block: str = ARTIFACT_PLAYBOOK_BLOCK) -> tuple[str, str]:
+    """Sisipkan atau mutakhirkan blok playbook Artifacts secara idempoten.
+
+    Returns:
+        Tuple `(new_instructions, action)` di mana `action` bernilai
+        `'skip'`, `'upgrade'`, atau `'append'`.
+    """
+    cleaned = (current or "").rstrip()
+    if ARTIFACT_PLAYBOOK_MARKER in cleaned:
+        return cleaned, "skip"
+    for old_marker in (ARTIFACT_PLAYBOOK_MARKER_V2, ARTIFACT_PLAYBOOK_MARKER_V1):
+        if old_marker in cleaned:
+            updated = re.sub(
+                rf"\n*{re.escape(old_marker)}.*\Z",
+                "",
+                cleaned,
+                flags=re.DOTALL,
+            ).rstrip()
+            return f"{updated}\n\n{playbook_block}".strip(), "upgrade"
+    if not cleaned:
+        return playbook_block, "append"
+    return f"{cleaned}\n\n{playbook_block}".strip(), "append"
 
 
 def main() -> int:
@@ -74,13 +107,14 @@ def main() -> int:
     for doc in found:
         name = doc.get("name", "<tanpa-nama>")
         current = (doc.get("instructions") or "").rstrip()
-        if ARTIFACT_PLAYBOOK_MARKER in current:
-            print(f"- [SKIP] {name} (id={doc.get('id')}): playbook sudah terpasang.")
+        new_instructions, action = upsert_playbook(current)
+        if action == "skip":
+            print(f"- [SKIP] {name} (id={doc.get('id')}): playbook v2 sudah terpasang.")
             continue
 
-        new_instructions = f"{current}\n\n{ARTIFACT_PLAYBOOK_BLOCK}".strip()
+        label = action.upper() if args.apply else f"WOULD {action.upper()}"
         print(
-            f"- [{'UPDATE' if args.apply else 'WOULD UPDATE'}] {name} (id={doc.get('id')}): "
+            f"- [{label}] {name} (id={doc.get('id')}): "
             f"panjang instructions {len(current)} -> {len(new_instructions)} karakter."
         )
         if args.apply:
