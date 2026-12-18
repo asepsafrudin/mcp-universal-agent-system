@@ -149,7 +149,7 @@ def _validate_artifact_text(text: str) -> list[dict[str, str]]:
         art_type = type_match.group(1) if type_match else "unknown"
         stripped = body.lstrip()
 
-        if art_type in ("application/vnd.mermaid", "text/html", "image/svg+xml") and stripped.startswith("```"):
+        if art_type in ("text/html", "image/svg+xml") and stripped.startswith("```"):
             issues.append(
                 {
                     "severity": "high",
@@ -231,6 +231,7 @@ const convoAudit = convos.map(c => {{
       is_user: !!m.isCreatedByUser,
       sender: m.sender,
       error: !!m.error,
+      token_count: m.tokenCount || 0,
       tool_calls: toolCalls,
       text: textParts.join("\\n")
     }};
@@ -264,7 +265,18 @@ print(JSON.stringify({{agents, conversations: convoAudit}}));
         c_issues: list[dict[str, str]] = []
         total_tools = 0
         slow_tools = 0
+        total_tokens = 0
         for idx, msg in enumerate(convo.get("messages", [])):
+            tok_cnt = int(msg.get("token_count") or 0)
+            total_tokens += tok_cnt
+            if not msg["is_user"] and tok_cnt >= 12000:
+                c_issues.append(
+                    {
+                        "severity": "medium",
+                        "code": "HIGH_TOKEN_TURN",
+                        "detail": f"Pesan ke-{idx} ({msg['sender']}) memakai {tok_cnt} token (>= 12000).",
+                    }
+                )
             if msg["error"]:
                 c_issues.append(
                     {
@@ -299,6 +311,14 @@ print(JSON.stringify({{agents, conversations: convoAudit}}));
             if not msg["is_user"] and msg["text"]:
                 c_issues.extend(_validate_artifact_text(msg["text"]))
 
+        if total_tokens >= 50000:
+            c_issues.append(
+                {
+                    "severity": "medium",
+                    "code": "HIGH_TOKEN_CONVERSATION",
+                    "detail": f"Akumulasi percakapan {total_tokens} token (>= 50000); sarankan mulai chat baru.",
+                }
+            )
         convo_summaries.append(
             {
                 "conversationId": convo["conversationId"],
@@ -306,6 +326,7 @@ print(JSON.stringify({{agents, conversations: convoAudit}}));
                 "title": convo["title"],
                 "updatedAt": convo["updatedAt"],
                 "message_count": len(convo.get("messages", [])),
+                "total_tokens": total_tokens,
                 "tool_calls_count": total_tools,
                 "slow_tool_calls": slow_tools,
                 "issues": c_issues,

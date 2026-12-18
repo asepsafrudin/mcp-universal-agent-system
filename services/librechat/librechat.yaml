@@ -27,17 +27,19 @@ fileConfig:
   endpoints:
     default:
       textFallbackWithoutTools: true
-      fileLimit: 5
-      fileSizeLimit: 15
-      totalSizeLimit: 30
+      fileLimit: 15
+      fileSizeLimit: 25
+      totalSizeLimit: 100
       supportedMimeTypes:
         - '^application/pdf$'
         - '^application/vnd\.openxmlformats-officedocument\.wordprocessingml\.document$'
+        - '^application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet$'
+        - '^application/vnd\.ms-excel$'
         - '^text/plain$'
         - '^text/markdown$'
         - '^text/csv$'
         - '^image/(png|jpeg|webp)$'
-  serverFileSizeLimit: 20
+  serverFileSizeLimit: 30
   avatarSizeLimit: 2
 
 # Whitelist ketat agar LibreChat hanya boleh terhubung ke Satria MCP (:8107), MCP Office Server (:8017), dan MCP ULA Server (:8018)
@@ -79,8 +81,35 @@ endpoints:
       models:
         default: ['openai/gpt-oss-120b', 'qwen/qwen3.6-27b']
         fetch: false
+      addParams:
+        max_tokens: 16384
       titleConvo: true
       modelDisplayLabel: 'Satria Cloud (Groq)'
+
+    - name: 'DeepSeek'
+      apiKey: '${DEEPSEEK_API_KEY}'
+      baseURL: 'https://api.deepseek.com/v1'
+      models:
+        default: ['deepseek-chat', 'deepseek-reasoner']
+        fetch: false
+      addParams:
+        max_tokens: 8192
+      titleConvo: true
+      modelDisplayLabel: 'Satria DeepSeek'
+
+    - name: 'Deploy'
+      apiKey: '${DEEPSEEK_API_KEY_DEPLOY}'
+      baseURL: 'https://api.deploy.com/api/v1'
+      models:
+        default:
+          - 'deepseek-ai/deepseek-v4.1-flash-1214'
+          - 'deepseek-ai/deepseek-v4.1-flash-1017'
+          - 'zai-org/glm-5.3-flash'
+        fetch: false
+      addParams:
+        max_tokens: 16384
+      titleConvo: true
+      modelDisplayLabel: 'Satria Deploy'
 
     - name: 'OpenRouter'
       apiKey: '${OPENROUTER_API_KEY}'

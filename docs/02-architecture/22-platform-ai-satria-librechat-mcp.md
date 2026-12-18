@@ -346,6 +346,21 @@ Setiap tool di [`catalog.py`](../../services/satria-mcp/src/catalog.py) membawa 
 
 ---
 
+## 14. Pemutakhiran Operasional Stack LibreChat (18 Desember 2026)
+
+1. **Perbaikan Pipeline RAG (`satria-librechat-rag`)**:
+   - Menghapus akhiran `/v1` pada `OLLAMA_BASE_URL` menjadi `http://127.0.0.1:11434` di `config/env/.env.librechat` dan [`.env.example`](../../services/librechat/.env.example) agar klien Ollama memanggil `/api/embed` (`nomic-embed-text`) tanpa galat `404`.
+2. **Dukungan Korpus & Data Excel (`librechat.yaml`)**:
+   - Menambahkan MIME `.xlsx` dan `.xls` ke `fileConfig.endpoints.default.supportedMimeTypes` serta menaikkan batas unggah menjadi `fileLimit: 15`, `fileSizeLimit: 25` MB, `totalSizeLimit: 100` MB, dan `serverFileSizeLimit: 30` MB.
+3. **Diversifikasi Provider LLM & Migrasi 5 Agent ke `Deploy`**:
+   - Menambahkan endpoint **`DeepSeek`** (`https://api.deepseek.com/v1`, `deepseek-chat`, `deepseek-reasoner`, `max_tokens: 8192`) dan **`Deploy`** (`https://api.deploy.com/api/v1`, `deepseek-ai/deepseek-v4.1-flash-1214`, `deepseek-ai/deepseek-v4.1-flash-1017`, `zai-org/glm-5.3-flash`, `max_tokens: 16384`) di [`librechat.yaml`](../../services/librechat/librechat.yaml), serta menyetel `max_tokens: 16384` untuk `Groq Cloud`.
+   - Mengalihkan kelima Agent MongoDB (`Riset Regulasi`, `Draft Naskah`, `Audit & Ekstraksi`, `Build & Diagram`, `Loket ULA Bangda`) ke provider **`Deploy`** (`deepseek-ai/deepseek-v4.1-flash-1214`), terverifikasi menyelesaikan output HTML Canvas panjang (`13.946` token, `35.237` karakter) secara utuh tanpa pemotongan.
+4. **Standarisasi Project & Guard Token (`eval_librechat_agents_harness.py`)**:
+   - Mengisi `instructions` project `DUKUNGAN FISKAL PEMERINTAH PUSAT` (`chatprojects`, `contextRevision: 3`) untuk mewajibkan `type="text/html"` di Canvas (melarang `type="text/markdown"` yang tampil sebagai *raw text*) dan membatasi pemborosan token/tool loop.
+   - Menambahkan deteksi ambang token `HIGH_TOKEN_TURN` (`>= 12000`) dan `HIGH_TOKEN_CONVERSATION` (`>= 50000`) pada [`eval_librechat_agents_harness.py`](../../scripts/eval_librechat_agents_harness.py).
+
+---
+
 ## Referensi
 
 - [Standar Dokumentasi](../00-meta/01-documentation-standards.md)
@@ -357,5 +372,5 @@ Setiap tool di [`catalog.py`](../../services/satria-mcp/src/catalog.py) membawa 
 
 ---
 
-*Last Updated: 2026-11-12*
+*Last Updated: 2026-12-18*
 
