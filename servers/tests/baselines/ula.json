@@ -1,7 +1,7 @@
 {
   "server_id": "ula",
   "server_name": "mcp-ula-server",
-  "tool_count": 15,
+  "tool_count": 17,
   "tools": [
     {
       "description": "Memverifikasi apakah sesi browser tersimpan untuk profile_id masih aktif.",
@@ -263,6 +263,14 @@
       "description": "Mencari arsip surat masuk/korespondensi ULA secara realtime langsung dari tabel ula_archive_correspondence di Supabase Cloud (berisi riwayat arsip beserta tautan Google Drive berkas asli `gdrive_url`, nomor surat, pengirim, perihal, disposisi unit tujuan, arahan lanjut, dan teks OCR).",
       "inputSchema": {
         "properties": {
+          "date_from": {
+            "description": "Filter arsip mulai tanggal tertentu format YYYY-MM-DD (mis. 2026-12-13)",
+            "type": "string"
+          },
+          "days_back": {
+            "description": "Filter arsip dalam N hari terakhir (mis. 5 untuk 5 hari terakhir)",
+            "type": "integer"
+          },
           "doc_id": {
             "description": "ID dokumen spesifik pada tabel arsip (mis. doc_id eksak)",
             "type": "string"
@@ -342,9 +350,51 @@
       "name": "ula_search_intake"
     },
     {
+      "description": "Mencari surat masuk internal (Nota Dinas), surat masuk eksternal, dan surat keluar lintas seluruh unit kerja Ditjen Bina Pembangunan Daerah (tidak terkunci pada PUU saja) secara read-only dari database operasional korespondensi (:5433).",
+      "inputSchema": {
+        "properties": {
+          "jenis": {
+            "description": "Filter jenis surat opsional: 'internal' (Nota Dinas), 'eksternal' (Surat Masuk), atau 'keluar'.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maksimum baris hasil (1-50, default 20).",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Kata kunci bebas pada nomor surat/ND, perihal, pengirim, tujuan disposisi, posisi, atau nomor agenda.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Filter status/posisi opsional (mis. 'Selesai', 'Proses', 'Disposisi').",
+            "type": "string"
+          },
+          "tahun": {
+            "description": "Filter tahun surat opsional (mis. 2026).",
+            "type": "integer"
+          },
+          "unit": {
+            "description": "Filter unit/direktorat opsional (mis. 'SUPD', 'Set', 'KEUDA', 'PUU'). Kosongkan untuk semua unit.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "ula_search_korespondensi_bangda"
+    },
+    {
       "description": "Mencari arsip naskah dinas dan lampiran dari aplikasi SRIKANDI (tabel srikandi_surat, srikandi_lampiran, dan indeks teks lampiran srikandi_vector_index). Mendukung pencarian nomor naskah, perihal, pengirim, penerima, isi lampiran, serta detail verifikator, penandatangan, dan linimasa disposisi.",
       "inputSchema": {
         "properties": {
+          "date_from": {
+            "description": "Filter arsip mulai tanggal tertentu format YYYY-MM-DD (mis. 2026-12-13)",
+            "type": "string"
+          },
+          "days_back": {
+            "description": "Filter arsip dalam N hari terakhir (mis. 5 untuk 5 hari terakhir)",
+            "type": "integer"
+          },
           "include_details": {
             "default": false,
             "description": "Sertakan detail verifikator, penandatangan, linimasa, dan cuplikan teks mentah (default: false; otomatis true bila surat_id diisi).",
@@ -407,6 +457,22 @@
         "type": "object"
       },
       "name": "ula_track_disposisi_sla"
+    },
+    {
+      "description": "Melacak rincian posisi, linimasa penerimaan (ULA, Sesba, unit tujuan), catatan tindak lanjut, tautan berkas, serta data disposisi untuk satu surat atau Nota Dinas berdasarkan nomor_nd, unique_id, nomor agenda, atau raw_pool_id.",
+      "inputSchema": {
+        "properties": {
+          "identifier": {
+            "description": "Nomor surat/ND, unique_id, no_agenda, agenda_puu, atau raw_pool_id.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      },
+      "name": "ula_track_surat_detail"
     },
     {
       "description": "Memperbarui status sinkronisasi SRIKANDI, nomor agenda resmi, catatan loket, atau mengoreksi metadata pasca-registrasi (unit_tujuan utama, unit_tujuan_list multi-unit, tembusan, pengirim, perihal, sifat_surat) secara non-destruktif tanpa mengubah transkripsi verbatim.",

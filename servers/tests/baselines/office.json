@@ -1,7 +1,7 @@
 {
   "server_id": "office",
   "server_name": "mcp-office-server",
-  "tool_count": 26,
+  "tool_count": 30,
   "tools": [
     {
       "description": "Mengalokasikan nomor urut korespondensi resmi PUU Bangda (Blok Khusus 501+) dengan klasifikasi otomatis Permendagri 83/2022 dan pencegahan nomor ganda.",
@@ -106,6 +106,48 @@
         "type": "object"
       },
       "name": "compile_deck_outline"
+    },
+    {
+      "description": "Menggabungkan beberapa blok visual berbeda ke dalam satu kanvas grid 12-kolom (Measure -> Arrange) secara deterministik, mendukung mode chatbot_canvas, doc_attachment (PNG 300 DPI), dan presentation_16x9 (dengan overflow guardrail).",
+      "inputSchema": {
+        "properties": {
+          "blocks": {
+            "description": "Daftar objek blok visual [{block_id, col_span, type, data}, ...].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "canvas_id": {
+            "description": "Opsional ID kanvas khusus (huruf/angka/-/_).",
+            "type": "string"
+          },
+          "export_png": {
+            "default": false,
+            "description": "Jika true, ekspor juga PNG via resvg ke storage/diagrams/exports/.",
+            "type": "boolean"
+          },
+          "mode": {
+            "default": "chatbot_canvas",
+            "description": "Mode fisik: 'chatbot_canvas', 'doc_attachment', atau 'presentation_16x9'.",
+            "type": "string"
+          },
+          "subtitle": {
+            "description": "Subjudul opsional.",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "description": "Judul utama kanvas/slide.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocks"
+        ],
+        "type": "object"
+      },
+      "name": "compose_briefing_canvas"
     },
     {
       "description": "Menghasilkan kerangka pembuka, butir koordinasi/QA, permohonan, dan penutup baku untuk Tier 1, 2, atau 3.",
@@ -254,6 +296,59 @@
         "type": "object"
       },
       "name": "docx_inspect"
+    },
+    {
+      "description": "Membuat, menambal per bagian (patch), membaca, atau memfinalisasi draf Naskah Dinas berbasis state persisten dengan keluaran pratinjau HTML bergaya kertas A4.",
+      "inputSchema": {
+        "properties": {
+          "action": {
+            "description": "Aksi yang dijalankan: 'create', 'patch', 'get', atau 'finalize'.",
+            "type": "string"
+          },
+          "draft_id": {
+            "default": "",
+            "description": "ID draf persisten (wajib untuk patch/get/finalize; opsional saat create).",
+            "type": "string"
+          },
+          "export_pdf": {
+            "default": true,
+            "description": "Jika true pada finalize, konversi juga ke PDF.",
+            "type": "boolean"
+          },
+          "metadata": {
+            "description": "Metadata surat (hal, sifat, lampiran, tanggal, nomor, yth, dari, tembusan).",
+            "type": "object"
+          },
+          "output_path": {
+            "default": "",
+            "description": "Jalur keluaran .docx untuk action='finalize' (opsional, default ke storage/naskah_dinas_output/).",
+            "type": "string"
+          },
+          "patch": {
+            "description": "Perubahan parsial untuk action='patch' (mis. metadata, opening, points_set, points_append, points_remove).",
+            "type": "object"
+          },
+          "sections": {
+            "description": "Bagian teks naskah (opening, points, closing_request, closing).",
+            "type": "object"
+          },
+          "strict": {
+            "default": true,
+            "description": "Jika true pada finalize, tolak bila masih ada pelanggaran redaksional.",
+            "type": "boolean"
+          },
+          "tier": {
+            "default": 1,
+            "description": "1 (PUU->Sesditjen), 2 (Sesditjen->Dirjen), atau 3 (Surat Dinas).",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "draft_naskah_canvas"
     },
     {
       "description": "Mengekstrak teks native dari berkas PDF (Tier 0 digital native).",
@@ -477,6 +572,35 @@
         "type": "object"
       },
       "name": "lookup_taksonomi_nota_dinas"
+    },
+    {
+      "description": "Memperbarui data, menambah, atau menghapus blok tertentu pada kanvas yang sudah ada berdasarkan canvas_id (disimpan di storage/diagrams/state/) lalu merender ulang.",
+      "inputSchema": {
+        "properties": {
+          "canvas_id": {
+            "description": "ID kanvas dari hasil render_visual_block atau compose_briefing_canvas.",
+            "type": "string"
+          },
+          "export_png": {
+            "default": false,
+            "description": "Jika true, ekspor ulang PNG via resvg.",
+            "type": "boolean"
+          },
+          "operations": {
+            "description": "Daftar operasi: {op: 'replace_block'|'add_block'|'remove_block'|'update_meta', block_id?, block?, title?, subtitle?, mode?}.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "canvas_id",
+          "operations"
+        ],
+        "type": "object"
+      },
+      "name": "mutate_visual_canvas"
     },
     {
       "description": "Mengukur koordinat baris teks pada berkas PDF (x/y per baris) memakai pdftotext -bbox. Dipakai untuk membuktikan kesesuaian posisi judul, butir, dan blok tanda tangan terhadap kanon naskah dinas.",
@@ -725,6 +849,37 @@
       "name": "render_docx_template"
     },
     {
+      "description": "Merender satu blok visual mandiri berbasis Rust (isometric_stack, flow_network, chronological_timeline, structured_matrix, stat_chart, callout_summary, quadrant_matrix) menjadi Self-Contained SVG dan opsional ekspor PNG ke storage/diagrams/exports/.",
+      "inputSchema": {
+        "properties": {
+          "block": {
+            "description": "Objek blok visual: {block_id, col_span?, type, data}.",
+            "type": "object"
+          },
+          "export_png": {
+            "default": false,
+            "description": "Jika true, ekspor juga berkas PNG via resvg ke storage/diagrams/exports/.",
+            "type": "boolean"
+          },
+          "mode": {
+            "default": "chatbot_canvas",
+            "description": "Mode fisik: 'chatbot_canvas' (default), 'doc_attachment', atau 'presentation_16x9'.",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "description": "Judul utama kanvas.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "type": "object"
+      },
+      "name": "render_visual_block"
+    },
+    {
       "description": "Mencari kandidat aset komponen slide berdasarkan kueri, tipe komponen, audiens, ambang confidence_score, dan filter provenance (factual, user_document, illustrative) dengan fallback pelonggaran kueri otomatis (relaxed).",
       "inputSchema": {
         "properties": {
@@ -850,7 +1005,7 @@
       "name": "verify_slide_numbers"
     },
     {
-      "description": "Menulis berkas DOCX baru dari daftar paragraf/heading.",
+      "description": "Menulis berkas DOCX baru dari daftar blok konten terstruktur ({type: 'paragraph'|'heading'|'table', text, level, style, alignment, data}).",
       "inputSchema": {
         "properties": {
           "author": {
@@ -858,9 +1013,34 @@
             "type": "string"
           },
           "content": {
-            "description": "Daftar blok teks/paragraf",
+            "description": "Daftar blok konten ({type, text, level, style, alignment, data}) atau string paragraf",
             "items": {
-              "type": "string"
+              "properties": {
+                "alignment": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "array"
+                },
+                "level": {
+                  "type": "integer"
+                },
+                "style": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "type": {
+                  "enum": [
+                    "paragraph",
+                    "heading",
+                    "table"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
             },
             "type": "array"
           },

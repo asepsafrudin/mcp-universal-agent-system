@@ -8,18 +8,17 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 2. Menjamin path, env, dan endpoint MCP yang dipakai konsisten.
 3. Memudahkan debugging saat ada perbedaan perilaku antar IDE/agent.
 
-## Urutan Prioritas (Highest -> Lowest)
+## Urutan Prioritas
 
 1. Instruksi runtime sesi aktif (system/developer/user instruction).
-2. Dokumen operasional wajib di repo:
-   - `docs/MANDATORY_CHECKS.md`
-   - `docs/tinjauan_kritis.md`
-3. Workspace config utama:
-   - `.vscode/settings.json`
-   - `.vscode/mcp.json`
-4. Config agent lain sebagai enrichment/fallback:
-   - `.cursor/mcp.json`
-   - `.gemini/settings.json`
+2. Manifest arsitektur runtime:
+   - `config/modular-servers.json` menetapkan domain, port, dan jumlah tool.
+3. Sumber koneksi MCP Copilot workspace:
+   - `.mcp.json` di root repo untuk definisi server.
+   - `.vscode/settings.json` mengaktifkan `chat.mcp.workspaceRootConfig.enabled`.
+4. Konfigurasi klien lain, yang tidak otomatis dibaca Copilot:
+   - `.vscode/mcp.json` untuk Local/legacy harness yang membacanya.
+   - `.cursor/mcp.json` dan konfigurasi Gemini untuk klien masing-masing.
 5. Runtime Python environment:
    - `.venv/pyvenv.cfg`
    - executable pada `.venv/bin/*`
@@ -37,25 +36,20 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 
 ## Aturan Sinkronisasi
 
-1. Jika `.vscode/mcp.json` dan `.cursor/mcp.json` berbeda:
-   - Jadikan `.vscode/mcp.json` sebagai source of truth utama.
-   - Ambil entry tambahan dari `.cursor/mcp.json` hanya jika belum ada di `.vscode`.
-2. Jika `.gemini/settings.json` berbeda:
-   - Perlakukan sebagai compatibility profile, bukan sumber utama.
-3. Jika ada perubahan endpoint/credential penting:
-   - Update minimal di `.vscode/*` dan satu config fallback (`.cursor` atau `.gemini`) agar tidak drift jauh.
+1. Gunakan `config/modular-servers.json` sebagai sumber daftar domain dan port.
+2. Untuk Copilot workspace, daftarkan server yang disetujui di `.mcp.json`; pastikan pengaturan workspace root aktif dan uji `initialize` serta `tools/list`.
+3. Jika `.vscode/mcp.json` dipertahankan untuk klien Local/legacy, selaraskan entri domain stdio dengan `.mcp.json`. Entri tambahan khusus klien boleh tetap berbeda.
+4. Jangan menaruh credential literal di konfigurasi bersama; gunakan loader dan sumber env yang sudah tersedia.
+5. Jangan menganggap konfigurasi satu klien otomatis dipakai klien lain. Health HTTP bukan bukti handshake stdio Copilot.
 
 ## Checklist Awal Sesi
 
-1. Jalankan health check:
+1. Periksa health suite modular:
    - `/home/aseps/MCP/scripts/ops/mcp_health_check.sh`
 2. Pastikan env Python:
    - `/home/aseps/MCP/.venv/bin/python3 --version`
-3. Validasi config MCP utama:
-   - `.vscode/mcp.json`
-4. Bandingkan cepat fallback:
-   - `.cursor/mcp.json`
-   - `.gemini/settings.json`
+3. Validasi `.mcp.json` dan `chat.mcp.workspaceRootConfig.enabled` di `.vscode/settings.json`.
+4. Uji handshake tiap domain yang berubah melalui skrip `mcp-handshake-diagnostics`; periksa konfigurasi klien lain hanya bila klien tersebut menjadi target.
 
 ## Catatan Implementasi
 
@@ -66,4 +60,4 @@ Dokumen ini menetapkan urutan prioritas konfigurasi saat bekerja di workspace `/
 
 ---
 
-Last Updated: 2026-10-14
+Pembaruan terakhir: 2026-12-18
