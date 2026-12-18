@@ -76,25 +76,70 @@ class OfficeWriteDocxTool(BaseTool):
     def tool_definition(self) -> ToolDefinition:
         return ToolDefinition(
             name="write_docx",
-            description="Menulis berkas DOCX baru dari daftar paragraf/heading.",
+            description=(
+                "Menulis berkas DOCX baru dari daftar blok konten terstruktur "
+                "({type: 'paragraph'|'heading'|'table', text, level, style, alignment, data})."
+            ),
             returns="Objek JSON status penulisan DOCX",
             parameters=[
                 ToolParameter(name="file_path", type="string", description="Jalur absolut keluaran .docx"),
-                ToolParameter(name="content", type="array", description="Daftar blok teks/paragraf"),
+                ToolParameter(
+                    name="content",
+                    type="array",
+                    description="Daftar blok konten ({type, text, level, style, alignment, data}) atau string paragraf",
+                    items={
+                        "type": "object",
+                        "properties": {
+                            "type": {"type": "string", "enum": ["paragraph", "heading", "table"]},
+                            "text": {"type": "string"},
+                            "level": {"type": "integer"},
+                            "style": {"type": "string"},
+                            "alignment": {"type": "string"},
+                            "data": {"type": "array"},
+                        },
+                    },
+                ),
                 ToolParameter(name="title", type="string", description="Judul dokumen", required=False),
                 ToolParameter(name="author", type="string", description="Penulis dokumen", required=False),
             ],
         )
+
+    @staticmethod
+    def _normalize_content(raw_content: Any) -> list[dict[str, Any]]:
+        """Normalisasi item konten agar string maupun dict valid diproses write_docx."""
+        import json as _json
+
+        if not isinstance(raw_content, list):
+            raw_content = [raw_content] if raw_content is not None else []
+        normalized: list[dict[str, Any]] = []
+        for item in raw_content:
+            if isinstance(item, dict):
+                normalized.append(item)
+            elif isinstance(item, str):
+                stripped = item.strip()
+                if stripped.startswith("{") and stripped.endswith("}"):
+                    try:
+                        parsed = _json.loads(stripped)
+                        if isinstance(parsed, dict):
+                            normalized.append(parsed)
+                            continue
+                    except ValueError:
+                        pass
+                normalized.append({"type": "paragraph", "text": item})
+            else:
+                normalized.append({"type": "paragraph", "text": str(item)})
+        return normalized
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
         file_path = str(payload.get("file_path", ""))
         if err := _path_error(file_path, frozenset({".docx"})):
             return err
 
+        normalized_content = self._normalize_content(payload.get("content", []))
         data = await _invoke_office_fn(
             write_docx,
             file_path=file_path,
-            content=payload.get("content", []),
+            content=normalized_content,
             title=payload.get("title"),
             author=payload.get("author"),
         )

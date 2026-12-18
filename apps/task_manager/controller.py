@@ -96,7 +96,7 @@ class OrchestratorHTTPDispatcher(TaskDispatcher):
         owns_client = self._http_client is None
         client = self._http_client or httpx.AsyncClient(timeout=settings.http_timeout_seconds)
         try:
-            resp = await client.post(f"{self.orchestrator_url}/call", json=payload)
+            resp = await client.post(f"{self.orchestrator_url}/tools/call", json=payload)
             if resp.status_code >= 400:
                 return {
                     "outcome": "failed",

@@ -42,3 +42,18 @@ def test_upsert_playbook_upgrades_v1_to_v2() -> None:
     assert ARTIFACT_PLAYBOOK_MARKER in upgraded
     assert upgraded.startswith("Instruksi inti.")
     assert upgraded.endswith(ARTIFACT_PLAYBOOK_BLOCK)
+
+
+def test_select_playbook_isolates_ula_from_html_canvas() -> None:
+    from scripts.ops.update_librechat_agent_artifacts import (
+        ULA_ARTIFACT_PLAYBOOK_BLOCK,
+        select_playbook_for_agent,
+    )
+
+    ula_pb = select_playbook_for_agent("Loket ULA Bangda")
+    assert ula_pb == ULA_ARTIFACT_PLAYBOOK_BLOCK
+    assert "Build & Diagram" in ula_pb
+    assert "Riset Regulasi" in ula_pb
+    assert "Draft Naskah" in ula_pb
+    assert "Audit & Ekstraksi" in ula_pb
+    assert select_playbook_for_agent("Build & Diagram") == ARTIFACT_PLAYBOOK_BLOCK

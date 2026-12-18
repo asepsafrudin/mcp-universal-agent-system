@@ -33,10 +33,10 @@ async def _call_modular_tool(
     tool: str,
     payload: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Panggil endpoint POST /call pada modular MCP server secara aman."""
+    """Panggil endpoint POST /tools/call pada modular MCP server secara aman."""
     try:
         resp = await client.post(
-            f"{base_url.rstrip('/')}/call",
+            f"{base_url.rstrip('/')}/tools/call",
             json={"tool": tool, "payload": payload},
         )
         if resp.status_code >= 400:

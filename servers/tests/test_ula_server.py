@@ -74,6 +74,8 @@ EXPECTED_ULA_TOOLS = {
     "ula_discovery_get_status",
     "ula_search_archive",
     "ula_search_srikandi_archive",
+    "ula_search_korespondensi_bangda",
+    "ula_track_surat_detail",
     "srikandi_register_profile",
     "srikandi_list_profiles",
     "srikandi_check_session",
@@ -1065,3 +1067,94 @@ def test_supabase_realtime_payload_sync():
 
 
 
+
+
+def test_parse_archive_date_and_srikandi_date_filter(tmp_path):
+    """Pastikan parse_archive_date & filter date_from/days_back pada search_srikandi_archive akurat."""
+    import asyncio
+    from datetime import date
+    import sqlite3
+    from servers.ula.tools.srikandi_archive import (
+        parse_archive_date,
+        resolve_date_from,
+        search_srikandi_archive,
+    )
+
+    assert parse_archive_date("Senin, 14 Desember 2026 pukul 11:42") == date(2026, 12, 14)
+    assert parse_archive_date("2026-12-10T08:00:00") == date(2026, 12, 10)
+    assert parse_archive_date("14/12/2026") == date(2026, 12, 14)
+    assert resolve_date_from(None, 5, today=date(2026, 12, 18)) == date(2026, 12, 13)
+
+    db_file = tmp_path / "srikandi_test.db"
+    with sqlite3.connect(db_file) as conn:
+        conn.execute(
+            """
+            CREATE TABLE srikandi_surat (
+                id INTEGER PRIMARY KEY,
+                profile_id TEXT,
+                module_source TEXT,
+                nomor_naskah TEXT,
+                tanggal_naskah TEXT,
+                tanggal_diterima TEXT,
+                tanggal_surat TEXT,
+                pengirim TEXT,
+                penerima TEXT,
+                perihal TEXT,
+                sifat_naskah TEXT,
+                status_disposisi TEXT,
+                isi_ringkas TEXT,
+                local_file_path TEXT,
+                detail_url TEXT,
+                detail_metadata TEXT,
+                verifikator_json TEXT,
+                penandatangan_json TEXT,
+                linimasa_json TEXT,
+                lampiran_urls TEXT,
+                raw_text TEXT,
+                scraped_at TEXT
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE srikandi_lampiran (
+                id INTEGER PRIMARY KEY,
+                nomor_naskah TEXT,
+                filename TEXT,
+                file_type TEXT,
+                file_size INTEGER,
+                local_path TEXT,
+                download_url TEXT,
+                downloaded_at TEXT
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE srikandi_vector_index (
+                id INTEGER PRIMARY KEY,
+                nomor_naskah TEXT,
+                perihal TEXT,
+                tanggal_naskah TEXT,
+                pengirim TEXT,
+                filename TEXT,
+                local_path TEXT,
+                chunk_index INTEGER,
+                chunk_text TEXT
+            )
+            """
+        )
+        conn.execute(
+            "INSERT INTO srikandi_surat (id, module_source, nomor_naskah, tanggal_naskah, pengirim, perihal) VALUES (1, 'verifikasi_naskah', '600.9/100/SUPDII', 'Rabu, 25 November 2026', 'Direktur SUPD II', 'Surat Lama')"
+        )
+        conn.execute(
+            "INSERT INTO srikandi_surat (id, module_source, nomor_naskah, tanggal_naskah, pengirim, perihal) VALUES (2, 'verifikasi_naskah', '600.9/259/SUPDII', 'Senin, 14 Desember 2026', 'Direktur SUPD II', 'Surat Baru')"
+        )
+
+    res = asyncio.run(
+        search_srikandi_archive(query="SUPD II", date_from="2026-12-13", db_path=db_file)
+    )
+    assert res["success"] is True
+    assert res["date_from_applied"] == "2026-12-13"
+    assert res["total"] == 1
+    assert res["items"][0]["nomor_naskah"] == "600.9/259/SUPDII"

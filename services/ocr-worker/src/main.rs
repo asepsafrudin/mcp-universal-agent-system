@@ -14,6 +14,13 @@ struct CliArgs {
 }
 
 #[derive(Serialize)]
+struct GeometryRegion {
+    text: String,
+    bbox: [f32; 4],
+    confidence: Option<f32>,
+}
+
+#[derive(Serialize)]
 struct OcrOutput {
     success: bool,
     engine: String,
@@ -21,6 +28,8 @@ struct OcrOutput {
     mode_used: String,
     text: String,
     lines: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    regions: Option<Vec<GeometryRegion>>,
     init_seconds: f64,
     predict_seconds: f64,
     elapsed_seconds: f64,
@@ -29,7 +38,7 @@ struct OcrOutput {
 fn parse_args(args: &[String]) -> Result<CliArgs, String> {
     if args.len() < 2 {
         return Err(
-            "Usage: ocr-worker <image_path> [--model-dir DIR] [--mode text|layout] [--threads N] [--json]"
+            "Usage: ocr-worker <image_path> [--model-dir DIR] [--mode text|layout|geometry] [--threads N] [--json]"
                 .to_string(),
         );
     }
@@ -53,8 +62,10 @@ fn parse_args(args: &[String]) -> Result<CliArgs, String> {
             "--mode" => {
                 i += 1;
                 let val = args.get(i).ok_or("Missing value for --mode")?;
-                if val != "text" && val != "layout" {
-                    return Err(format!("Invalid --mode '{val}'; expected 'text' or 'layout'"));
+                if val != "text" && val != "layout" && val != "geometry" {
+                    return Err(format!(
+                        "Invalid --mode '{val}'; expected 'text', 'layout', or 'geometry'"
+                    ));
                 }
                 mode = val.clone();
             }
@@ -101,6 +112,115 @@ fn require_file(path: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Convert simple HTML `<table>` blocks (without rowspan/colspan) into compact
+/// GFM Markdown tables and strip redundant `<div ...>` wrappers so smaller
+/// language models consume fewer tokens.
+fn compact_markdown_for_llm(raw: &str) -> String {
+    let cleaned = raw
+        .replace("<div style=\"text-align: center;\">", "")
+        .replace("</div>", "");
+
+    let mut out = String::with_capacity(cleaned.len());
+    let mut rest = cleaned.as_str();
+
+    while let Some(start) = rest.find("<table") {
+        out.push_str(&rest[..start]);
+        let after_start = &rest[start..];
+        if let Some(end_rel) = after_start.find("</table>") {
+            let table_html = &after_start[..end_rel + "</table>".len()];
+            if let Some(gfm) = try_table_to_gfm(table_html) {
+                out.push_str(&gfm);
+            } else {
+                out.push_str(table_html);
+            }
+            rest = &after_start[end_rel + "</table>".len()..];
+        } else {
+            out.push_str(after_start);
+            rest = "";
+            break;
+        }
+    }
+    out.push_str(rest);
+    out.trim().to_string()
+}
+
+fn try_table_to_gfm(table_html: &str) -> Option<String> {
+    if table_html.contains("colspan") || table_html.contains("rowspan") {
+        return None;
+    }
+
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    let mut pos = table_html;
+    while let Some(tr_start) = pos.find("<tr") {
+        let after_tr = &pos[tr_start..];
+        let tr_tag_end = after_tr.find('>')?;
+        let tr_body_start = &after_tr[tr_tag_end + 1..];
+        let tr_end = tr_body_start.find("</tr>")?;
+        let tr_inner = &tr_body_start[..tr_end];
+
+        let mut cells: Vec<String> = Vec::new();
+        let mut cpos = tr_inner;
+        while let Some(td_start) = cpos.find("<td").or_else(|| cpos.find("<th")) {
+            let after_td = &cpos[td_start..];
+            let td_tag_end = after_td.find('>')?;
+            let td_body = &after_td[td_tag_end + 1..];
+            let (td_end, close_len) = match (td_body.find("</td>"), td_body.find("</th>")) {
+                (Some(a), Some(b)) => {
+                    if a <= b {
+                        (a, 5)
+                    } else {
+                        (b, 5)
+                    }
+                }
+                (Some(a), None) => (a, 5),
+                (None, Some(b)) => (b, 5),
+                (None, None) => return None,
+            };
+            let cell_raw = &td_body[..td_end];
+            let cell_clean = cell_raw
+                .replace("<br/>", "; ")
+                .replace("<br>", "; ")
+                .replace('|', "\\|")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            cells.push(cell_clean);
+            cpos = &td_body[td_end + close_len..];
+        }
+
+        if !cells.is_empty() {
+            rows.push(cells);
+        }
+        pos = &tr_body_start[tr_end + "</tr>".len()..];
+    }
+
+    if rows.is_empty() {
+        return None;
+    }
+
+    let max_cols = rows.iter().map(|r| r.len()).max().unwrap_or(0);
+    if max_cols == 0 {
+        return None;
+    }
+
+    let mut md = String::new();
+    for (idx, row) in rows.iter().enumerate() {
+        let mut padded = row.clone();
+        padded.resize(max_cols, String::new());
+        md.push_str("| ");
+        md.push_str(&padded.join(" | "));
+        md.push_str(" |\n");
+        if idx == 0 {
+            md.push('|');
+            for _ in 0..max_cols {
+                md.push_str(" --- |");
+            }
+            md.push('\n');
+        }
+    }
+    Some(md.trim_end().to_string())
+}
+
 fn run(cfg: &CliArgs) -> Result<OcrOutput, String> {
     require_file(&cfg.image_path)?;
 
@@ -142,7 +262,7 @@ fn run(cfg: &CliArgs) -> Result<OcrOutput, String> {
             .map_err(|e| format!("Structure prediction failed: {e}"))?;
         let predict_seconds = (t_pred.elapsed().as_secs_f64() * 1000.0).round() / 1000.0;
 
-        let md = result.to_markdown();
+        let md = compact_markdown_for_llm(&result.to_markdown());
         let lines = md.lines().count();
         let elapsed_seconds = (t_total.elapsed().as_secs_f64() * 1000.0).round() / 1000.0;
         return Ok(OcrOutput {
@@ -152,6 +272,7 @@ fn run(cfg: &CliArgs) -> Result<OcrOutput, String> {
             mode_used: "layout".to_string(),
             lines,
             text: md,
+            regions: None,
             init_seconds,
             predict_seconds,
             elapsed_seconds,
@@ -178,26 +299,39 @@ fn run(cfg: &CliArgs) -> Result<OcrOutput, String> {
     let predict_seconds = (t_pred.elapsed().as_secs_f64() * 1000.0).round() / 1000.0;
 
     let mut lines_vec: Vec<String> = Vec::new();
+    let mut geo_regions: Vec<GeometryRegion> = Vec::new();
+    let want_geo = cfg.mode == "geometry";
+
     for page in results {
         for region in page.text_regions {
             if let Some(text) = region.text {
                 let trimmed = text.trim();
                 if !trimmed.is_empty() {
                     lines_vec.push(trimmed.to_string());
+                    if want_geo {
+                        let bb = &region.bounding_box;
+                        geo_regions.push(GeometryRegion {
+                            text: trimmed.to_string(),
+                            bbox: [bb.x_min(), bb.y_min(), bb.x_max(), bb.y_max()],
+                            confidence: region.confidence,
+                        });
+                    }
                 }
             }
         }
     }
 
     let text = lines_vec.join("\n");
+    let mode_used = if want_geo { "geometry" } else { "text" };
     let elapsed_seconds = (t_total.elapsed().as_secs_f64() * 1000.0).round() / 1000.0;
     Ok(OcrOutput {
         success: true,
         engine: "oar-ocr:pp-ocrv5_mobile".to_string(),
         mode_requested: cfg.mode.clone(),
-        mode_used: "text".to_string(),
+        mode_used: mode_used.to_string(),
         lines: lines_vec.len(),
         text,
+        regions: if want_geo { Some(geo_regions) } else { None },
         init_seconds,
         predict_seconds,
         elapsed_seconds,
@@ -253,25 +387,43 @@ mod tests {
             "ocr-worker".into(),
             "sample.png".into(),
             "--mode".into(),
-            "layout".into(),
+            "geometry".into(),
             "--threads".into(),
             "2".into(),
             "--json".into(),
         ];
         let parsed = parse_args(&args).expect("should parse valid args");
         assert_eq!(parsed.image_path, PathBuf::from("sample.png"));
-        assert_eq!(parsed.mode, "layout");
+        assert_eq!(parsed.mode, "geometry");
         assert_eq!(parsed.threads, 2);
         assert!(parsed.json_output);
     }
 
     #[test]
     fn parse_args_rejects_invalid_mode_and_zero_threads() {
-        let bad_mode: Vec<String> = vec!["ocr-worker".into(), "a.png".into(), "--mode".into(), "bad".into()];
+        let bad_mode: Vec<String> =
+            vec!["ocr-worker".into(), "a.png".into(), "--mode".into(), "bad".into()];
         assert!(parse_args(&bad_mode).is_err());
 
         let zero_threads: Vec<String> =
             vec!["ocr-worker".into(), "a.png".into(), "--threads".into(), "0".into()];
         assert!(parse_args(&zero_threads).is_err());
+    }
+
+    #[test]
+    fn converts_simple_html_table_to_gfm() {
+        let html = "<div style=\"text-align: center;\"><table border=\"1\"><tbody><tr><td>NO</td><td>NAMA</td></tr><tr><td>1</td><td>Budi<br/>Analis</td></tr></tbody></table></div>";
+        let gfm = compact_markdown_for_llm(html);
+        assert!(gfm.contains("| NO | NAMA |"));
+        assert!(gfm.contains("| --- | --- |"));
+        assert!(gfm.contains("| 1 | Budi; Analis |"));
+        assert!(!gfm.contains("<table"));
+    }
+
+    #[test]
+    fn preserves_html_table_with_colspan() {
+        let html = "<table><tr><td colspan=\"2\">Header</td></tr><tr><td>A</td><td>B</td></tr></table>";
+        let out = compact_markdown_for_llm(html);
+        assert!(out.contains("<table"));
     }
 }

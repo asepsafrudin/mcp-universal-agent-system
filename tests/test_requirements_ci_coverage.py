@@ -27,7 +27,7 @@ SCAN_DIRS = (
 # `make test`, tetapi mengandalkan sys.path lintas proyek (satria-billing, skill scripts)
 # sehingga tidak dipindai di sini. Kebutuhan paketnya diverifikasi lewat `make test`
 # di venv bersih dan dicatat di TASK-347.
-LOCAL_TOP_LEVEL = {"servers", "shared", "core", "scripts", "tests", "utils"}
+LOCAL_TOP_LEVEL = {"apps", "servers", "shared", "core", "scripts", "tests", "utils"}
 
 # Nama paket != nama modul. Pemetaan ini hanya boleh menyebut paket yang benar-benar
 # dideklarasikan (dijaga test_pemetaan_hanya_untuk_paket_terdeklarasi).

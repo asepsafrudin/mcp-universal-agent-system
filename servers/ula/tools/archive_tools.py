@@ -85,6 +85,20 @@ class UlaSearchArchiveTool(BaseTool):
                     default=False,
                 ),
                 ToolParameter(
+                    name="days_back",
+                    type="integer",
+                    description="Filter arsip dalam N hari terakhir (mis. 5 untuk 5 hari terakhir)",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="date_from",
+                    type="string",
+                    description="Filter arsip mulai tanggal tertentu format YYYY-MM-DD (mis. 2026-12-13)",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
                     name="limit",
                     type="integer",
                     description="Batas jumlah hasil (1-50, default: 10)",
@@ -106,6 +120,8 @@ class UlaSearchArchiveTool(BaseTool):
         )
 
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
+        days_back_raw = payload.get("days_back")
+        days_back = int(days_back_raw) if days_back_raw is not None and str(days_back_raw).strip() != "" else None
         res = await search_cloud_archive(
             query=payload.get("query"),
             tahun=payload.get("tahun"),
@@ -114,6 +130,8 @@ class UlaSearchArchiveTool(BaseTool):
             stream=payload.get("stream"),
             doc_id=payload.get("doc_id"),
             include_ocr_text=bool(payload.get("include_ocr_text", False)),
+            days_back=days_back,
+            date_from=payload.get("date_from"),
             limit=int(payload.get("limit") or 10),
             offset=int(payload.get("offset") or 0),
         )
@@ -191,6 +209,20 @@ class UlaSearchSrikandiArchiveTool(BaseTool):
                     default=False,
                 ),
                 ToolParameter(
+                    name="days_back",
+                    type="integer",
+                    description="Filter arsip dalam N hari terakhir (mis. 5 untuk 5 hari terakhir)",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="date_from",
+                    type="string",
+                    description="Filter arsip mulai tanggal tertentu format YYYY-MM-DD (mis. 2026-12-13)",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
                     name="limit",
                     type="integer",
                     description="Batas jumlah hasil (1-50, default: 10).",
@@ -214,6 +246,8 @@ class UlaSearchSrikandiArchiveTool(BaseTool):
     async def execute(self, payload: Dict[str, Any]) -> ToolResult:
         surat_id_raw = payload.get("surat_id")
         surat_id = int(surat_id_raw) if surat_id_raw is not None and str(surat_id_raw).strip() != "" else None
+        days_back_raw = payload.get("days_back")
+        days_back = int(days_back_raw) if days_back_raw is not None and str(days_back_raw).strip() != "" else None
         res = await search_srikandi_archive(
             query=payload.get("query"),
             nomor_naskah=payload.get("nomor_naskah"),
@@ -221,6 +255,8 @@ class UlaSearchSrikandiArchiveTool(BaseTool):
             status_disposisi=payload.get("status_disposisi"),
             surat_id=surat_id,
             include_details=bool(payload.get("include_details", False)),
+            days_back=days_back,
+            date_from=payload.get("date_from"),
             limit=int(payload.get("limit") or 10),
             offset=int(payload.get("offset") or 0),
         )

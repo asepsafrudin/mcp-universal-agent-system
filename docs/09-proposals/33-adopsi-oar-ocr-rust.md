@@ -73,8 +73,14 @@ Hasil verifikasi resmi terhadap `crates.io` (`cargo info oar-ocr`) dan source cr
   - Latensi CPU ≤ **3 detik/halaman** untuk teks standar.
   - Akurasi teks Bahasa Indonesia & struktur tabel minimal setara dengan `docTR (:8090)`.
 
-### Fase 4 — Adopsi Produksi *(Diimplementasikan — Opsi A)*
+### Fase 4 — Adopsi Produksi *(Diimplementasikan — Opsi A + Konsolidasi Konsumen)*
 - Crate [`services/ocr-worker/`](../../services/ocr-worker/Cargo.toml) didaftarkan sebagai member [`Cargo.toml`](../../Cargo.toml) root.
-- Mendukung `OAROCRBuilder` (`--mode text`, PP-OCRv5 mobile) dan `OARStructureBuilder` (`--mode layout`, `pp-doclayout_plus-l.onnx` + `slanet_plus.onnx` + `table_structure_dict_ch.txt` via `to_markdown()`).
-- Adapter [`ocr_client.py`](../../servers/document/tools/ocr_client.py) & [`ocr_extract_text.py`](../../servers/document/tools/ocr_extract_text.py) mendukung gambar dan PDF multi-halaman (`OCR_LOCAL_BACKEND=oar`, fallback otomatis ke `docTR :8090`).
-- Dokumentasi [`vision-ocr-tiers`](../../.agents/skills/vision-ocr-tiers/SKILL.md) diperbarui.
+- Mendukung 3 mode:
+  - `text` (`OAROCRBuilder`, PP-OCRv5 mobile)
+  - `layout` (`OARStructureBuilder`, `pp-doclayout_plus-l.onnx` + `slanet_plus.onnx` + `table_structure_dict_ch.txt`, otomatis mengonversi `<table>` HTML sederhana menjadi **GFM Markdown table** yang ringkas untuk model LLM kecil)
+  - `geometry` (daftar `regions` dengan `text`, `bbox`, dan `confidence`)
+- Klien tunggal [`shared/ocr_worker.py`](../../shared/ocr_worker.py) dipakai bersama oleh:
+  - [`servers/document/tools/ocr_client.py`](../../servers/document/tools/ocr_client.py) & [`ocr_parse_document.py`](../../servers/document/tools/ocr_parse_document.py) (`OCR_LOCAL_BACKEND=oar`, fallback `docTR :8090`)
+  - [`apps/satria-bot/src/handlers/ocr_handler.py`](../../apps/satria-bot/src/handlers/ocr_handler.py) (Tier 2 PDF & gambar)
+  - [`services/ai-orchestrator/document_intelligence.py`](../../services/ai-orchestrator/document_intelligence.py) (Tier 2 PDF & gambar)
+- Dokumentasi [`vision-ocr-tiers`](../../.agents/skills/vision-ocr-tiers/SKILL.md) dan [`servers/README.md`](../../servers/README.md) diperbarui.

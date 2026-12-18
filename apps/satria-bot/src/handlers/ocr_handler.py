@@ -306,7 +306,21 @@ class SatriaOCRHandler:
                 except Exception as exc:
                     logger.warning("[OCR] Tier 0 PyMuPDF gagal: %s", exc)
 
-                # Tier 2: docTR lokal (:8090/extract)
+                # Tier 2: Rust oar-ocr on-demand (fallback ke docTR :8090)
+                if not raw_text:
+                    try:
+                        from shared.ocr_worker import extract_with_oar, is_oar_worker_available
+
+                        if is_oar_worker_available():
+                            oar_text, oar_engine = await asyncio.to_thread(
+                                extract_with_oar, str(target_path), "layout"
+                            )
+                            if isinstance(oar_text, str) and len(oar_text.strip()) > 30:
+                                raw_text = oar_text.strip()
+                                engine_used = f"tier2_{oar_engine}"
+                    except Exception as exc:
+                        logger.warning("[OCR] Tier 2 oar-ocr PDF gagal: %s", exc)
+
                 if not raw_text:
                     try:
                         import httpx
@@ -366,9 +380,23 @@ class SatriaOCRHandler:
                 raw_text = ""
                 engine_used = "none"
 
-                # Tier 2: docTR lokal (:8090/extract)
+                # Tier 2: Rust oar-ocr on-demand (fallback ke docTR :8090)
                 try:
-                    import httpx
+                    from shared.ocr_worker import extract_with_oar, is_oar_worker_available
+
+                    if is_oar_worker_available():
+                        oar_text, oar_engine = await asyncio.to_thread(
+                            extract_with_oar, str(target_path), "layout"
+                        )
+                        if isinstance(oar_text, str) and oar_text.strip():
+                            raw_text = oar_text.strip()
+                            engine_used = f"tier2_{oar_engine}"
+                except Exception as exc:
+                    logger.warning("[OCR] Tier 2 oar-ocr gambar gagal: %s", exc)
+
+                if not raw_text:
+                    try:
+                        import httpx
 
                     mime = mimetypes.guess_type(str(target_path))[0] or "image/png"
                     async with httpx.AsyncClient(timeout=45.0) as client:

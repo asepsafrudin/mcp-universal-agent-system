@@ -42,6 +42,7 @@ TOOL_MODULES = [
     "servers.ula.tools.discovery_tools",
     "servers.ula.tools.srikandi_tools",
     "servers.ula.tools.archive_tools",
+    "servers.ula.tools.korespondensi_tools",
 ]
 
 
@@ -177,6 +178,8 @@ _ULA_TOOL_CAPABILITY: dict[str, str] = {
     "ula_discovery_get_status": "ula_read_unit",
     "ula_search_archive": "ula_read_unit",
     "ula_search_srikandi_archive": "ula_read_unit",
+    "ula_search_korespondensi_bangda": "ula_read_unit",
+    "ula_track_surat_detail": "ula_read_unit",
 }
 
 

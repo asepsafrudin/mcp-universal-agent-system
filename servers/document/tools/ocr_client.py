@@ -14,15 +14,14 @@ The service contract (verified against the running service):
 
 Supported backend modes: text | layout | geometry | layout_with_bbox | layout_with_bbox_conf
 """
-import json
 import logging
 import os
-import subprocess
 import tempfile
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
+
+from shared import ocr_worker
 
 logger = logging.getLogger(__name__)
 
@@ -39,17 +38,6 @@ LARGE_PDF_PAGE_THRESHOLD = int(os.environ.get("OCR_LARGE_PDF_PAGES", "5"))
 
 # Local OCR backend: "oar" (on-demand Rust oar-ocr with docTR fallback) or "doctr"
 OCR_LOCAL_BACKEND = os.environ.get("OCR_LOCAL_BACKEND", "oar").strip().lower()
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-OAR_WORKER_BIN = os.environ.get(
-    "OAR_WORKER_BIN",
-    str(_REPO_ROOT / "target" / "release" / "ocr-worker"),
-)
-OAR_OCR_MODEL_DIR = os.environ.get(
-    "OAR_OCR_MODEL_DIR",
-    str(_REPO_ROOT / "storage" / "models" / "oar-ocr"),
-)
-OAR_OCR_THREADS = os.environ.get("OAR_OCR_THREADS", "4")
-OAR_WORKER_TIMEOUT = int(os.environ.get("OAR_WORKER_TIMEOUT", "120"))
 _LAST_ENGINE_USED = f"doctr:{DOCTR_OCR_URL}"
 
 # High-level mode -> backend doctr mode
@@ -172,105 +160,9 @@ def _post_extract(path: str, mode: str) -> Any:
     return payload.get("data")
 
 
-def _resolve_ort_dylib() -> Optional[str]:
-    """Locate libonnxruntime.so for load-dynamic if ORT_DYLIB_PATH is unset."""
-    configured = os.environ.get("ORT_DYLIB_PATH")
-    if configured and os.path.isfile(configured):
-        return configured
-    capi_dir = _REPO_ROOT / ".venv" / "lib" / "python3.12" / "site-packages" / "onnxruntime" / "capi"
-    if capi_dir.is_dir():
-        for cand in sorted(capi_dir.glob("libonnxruntime.so*")):
-            if cand.is_file():
-                return str(cand)
-    return None
-
-
 def is_oar_worker_available() -> bool:
     """Return True when the Rust ocr-worker binary, models, and ORT library exist."""
-    model_dir = Path(OAR_OCR_MODEL_DIR)
-    return (
-        os.path.isfile(OAR_WORKER_BIN)
-        and os.access(OAR_WORKER_BIN, os.X_OK)
-        and (model_dir / "pp-ocrv5_mobile_det.onnx").is_file()
-        and (model_dir / "pp-ocrv5_mobile_rec.onnx").is_file()
-        and (model_dir / "ppocrv5_dict.txt").is_file()
-        and _resolve_ort_dylib() is not None
-    )
-
-
-def _run_oar_worker(image_path: str, mode: str) -> Tuple[str, str]:
-    """Execute the on-demand Rust ocr-worker binary on a single image."""
-    ort_dylib = _resolve_ort_dylib()
-    if not ort_dylib:
-        raise OcrServiceError("libonnxruntime.so not found for ocr-worker")
-
-    env = os.environ.copy()
-    env["ORT_DYLIB_PATH"] = ort_dylib
-    worker_mode = "layout" if mode == "layout" else "text"
-
-    try:
-        proc = subprocess.run(
-            [
-                OAR_WORKER_BIN,
-                image_path,
-                "--model-dir",
-                OAR_OCR_MODEL_DIR,
-                "--mode",
-                worker_mode,
-                "--threads",
-                str(OAR_OCR_THREADS),
-                "--json",
-            ],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=OAR_WORKER_TIMEOUT,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise OcrServiceError(f"ocr-worker execution failed: {exc}") from exc
-
-    if proc.returncode != 0:
-        detail = proc.stdout.strip() or proc.stderr.strip() or f"exit {proc.returncode}"
-        raise OcrServiceError(f"ocr-worker error: {detail}")
-
-    try:
-        payload = json.loads(proc.stdout)
-    except json.JSONDecodeError as exc:
-        raise OcrServiceError(f"ocr-worker returned invalid JSON: {exc}") from exc
-
-    if not payload.get("success"):
-        raise OcrServiceError(str(payload.get("error", "ocr-worker failed")))
-
-    return str(payload.get("text", "")), str(payload.get("engine", "oar-ocr:pp-ocrv5_mobile"))
-
-
-def _render_pdf_pages_for_oar(path: str) -> List[str]:
-    """Render all PDF pages to temporary PNG files using PyMuPDF (fallback pdf2image)."""
-    tmp_paths: List[str] = []
-    try:
-        import fitz
-
-        doc = fitz.open(path)
-        try:
-            for page in doc:
-                pix = page.get_pixmap(matrix=fitz.Matrix(2.0, 2.0))
-                with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-                    tmp_path = tmp.name
-                pix.save(tmp_path)
-                tmp_paths.append(tmp_path)
-        finally:
-            doc.close()
-        return tmp_paths
-    except Exception as exc:  # noqa: BLE001
-        logger.debug("fitz_render_fallback: %s", str(exc))
-
-    num_pages = count_pdf_pages(path)
-    for page_num in range(1, num_pages + 1):
-        rendered = _render_pdf_page(path, page_num)
-        if rendered:
-            tmp_paths.append(rendered)
-    return tmp_paths
+    return ocr_worker.is_oar_worker_available()
 
 
 def get_last_engine_label() -> str:
@@ -287,32 +179,12 @@ def call_service(path: str, mode: str) -> Any:
     global _LAST_ENGINE_USED
     is_pdf = path.lower().endswith(".pdf")
 
-    if OCR_LOCAL_BACKEND == "oar" and mode in {"text", "layout"} and is_oar_worker_available():
+    if OCR_LOCAL_BACKEND == "oar" and mode in {"text", "layout", "geometry"} and ocr_worker.is_oar_worker_available():
         try:
-            if not is_pdf:
-                text, engine_used = _run_oar_worker(path, mode)
-                _LAST_ENGINE_USED = engine_used
-                return text
-
-            tmp_pages = _render_pdf_pages_for_oar(path)
-            if not tmp_pages:
-                raise OcrServiceError("Failed to render PDF pages for oar-ocr")
-            try:
-                chunks: List[str] = []
-                engine_used = "oar-ocr:pp-ocrv5_mobile"
-                for idx, page_img in enumerate(tmp_pages, start=1):
-                    page_text, engine_used = _run_oar_worker(page_img, mode)
-                    if idx == 1:
-                        chunks.append(page_text)
-                    else:
-                        chunks.append(f"--- Page Break ({idx}) ---\n\n{page_text}")
-                _LAST_ENGINE_USED = engine_used
-                return "\n\n".join(chunks)
-            finally:
-                for tmp in tmp_pages:
-                    if os.path.exists(tmp):
-                        os.remove(tmp)
-        except OcrServiceError as exc:
+            data, engine_used = ocr_worker.extract_with_oar(path, mode=mode)
+            _LAST_ENGINE_USED = engine_used
+            return data
+        except ocr_worker.OarWorkerError as exc:
             logger.warning("oar_worker_failed_falling_back_to_doctr: %s", str(exc))
 
     _LAST_ENGINE_USED = f"doctr:{DOCTR_OCR_URL}"

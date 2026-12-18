@@ -1,0 +1,12 @@
+[package]
+name = "diagram-worker"
+version = "0.1.0"
+edition = "2024"
+description = "Composable Rust Visual Synthesis Engine (gov-canvas-mcp Fase 1: 2-Phase Grid Layout + SVG Primitives)"
+
+[dependencies]
+mermaid-svg = "0.8.0"
+plotters = { version = "0.3.7", default-features = false, features = ["svg_backend", "line_series", "point_series", "area_series", "histogram"] }
+resvg = { version = "0.45.1", default-features = false, features = ["text", "system-fonts"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

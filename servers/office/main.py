@@ -37,6 +37,7 @@ TOOL_MODULES = [
     "servers.office.tools.reference_lookup_tools",
     "servers.office.tools.puu_register_tools",
     "servers.office.tools.slide_tools",
+    "servers.office.tools.gov_canvas_tools",
 ]
 
 # S1-3 (TASK-333): capability minimum per tool yang menyentuh aset internal.

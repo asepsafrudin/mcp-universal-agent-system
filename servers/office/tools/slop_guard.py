@@ -228,3 +228,67 @@ def analyze_text_quality(
         findings=findings,
         summary=summary,
     )
+
+
+_HTML_SLOP_PATTERNS: Tuple[Tuple[re.Pattern[str], str, str], ...] = (
+    (
+        re.compile(r"linear-gradient\s*\([^)]*(?:#1e3a8a|#1e293b|#0f172a|#3b82f6)[^)]*\)", re.I),
+        "Header gradien gelap generik LLM",
+        "Gunakan latar belakang datar bersih dan tipografi editorial berhierarki.",
+    ),
+    (
+        re.compile(r"\.(?:stats-grid|stat-card|badge-dept)\b", re.I),
+        "Komponen kartu statistik/pill kosmetik generik",
+        "Sajikan ringkasan angka langsung dalam tabel ringkas atau poin terstruktur.",
+    ),
+    (
+        re.compile(r":::artifact\{[^}]+\}\s*\n\s*`{3,4}", re.I),
+        "Pagar kode Markdown membungkus isi :::artifact",
+        "Tulis kode HTML/Mermaid mentah langsung di dalam blok :::artifact tanpa ```/````.",
+    ),
+)
+
+
+def analyze_html_artifact_quality(raw: str, *, min_score: int = 75) -> SlopReport:
+    """Evaluasi kualitas teks sekaligus deteksi pola visual AI slop pada artifact HTML/Canvas."""
+    cleaned_raw = (raw or "").strip()
+    if not cleaned_raw:
+        return analyze_text_quality("", min_score=min_score)
+
+    body = re.sub(r"<style\b[^>]*>.*?</style>", " ", cleaned_raw, flags=re.I | re.S)
+    body = re.sub(r"<script\b[^>]*>.*?</script>", " ", body, flags=re.I | re.S)
+    body = re.sub(r"<[^>]+>", " ", body)
+    body = re.sub(r"\s+", " ", body).strip()
+
+    text_report = analyze_text_quality(body, strict_grounding=False, min_score=min_score)
+    findings: List[SlopFinding] = list(text_report.findings)
+
+    for pattern, label, suggestion in _HTML_SLOP_PATTERNS:
+        match = pattern.search(cleaned_raw)
+        if match:
+            findings.append(
+                SlopFinding(
+                    category="html_visual_slop",
+                    severity="medium",
+                    message=f"{label}: '{match.group(0)[:60]}'.",
+                    snippet=_excerpt(cleaned_raw, match.start(), match.end()),
+                    suggestion=suggestion,
+                )
+            )
+
+    penalty = sum(_PENALTY_BY_SEVERITY.get(f.severity, 6) for f in findings)
+    score = max(0, 100 - penalty)
+    has_high = any(f.severity == "high" for f in findings)
+    passed = (score >= min_score) and (not has_high)
+
+    summary: Dict[str, int] = {}
+    for f in findings:
+        summary[f.category] = summary.get(f.category, 0) + 1
+
+    return SlopReport(
+        quality_score=score,
+        passed=passed,
+        word_count=text_report.word_count,
+        findings=findings,
+        summary=summary,
+    )

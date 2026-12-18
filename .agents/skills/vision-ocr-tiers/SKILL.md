@@ -31,9 +31,10 @@ Gunakan modul digital native saat file input adalah dokumen digital asli (bukan 
 
 ### Tier 2 — Local Specialized & Daemon Fallback (Rp 0 / Offline-Ready)
 - **Rust `oar-ocr` Worker (`services/ocr-worker` → `target/release/ocr-worker`)**:
-  - Engine lokal utama *on-demand* (ONNX Runtime `load-dynamic`), dipanggil oleh `servers/document/tools/ocr_client.py` (`OCR_LOCAL_BACKEND=oar`, default) untuk gambar maupun PDF multi-halaman.
+  - Engine lokal utama *on-demand* (ONNX Runtime `load-dynamic`), diakses melalui klien tunggal [`shared/ocr_worker.py`](../../../shared/ocr_worker.py) oleh `servers/document`, `apps/satria-bot`, dan `services/ai-orchestrator` (fallback otomatis ke `docTR :8090`).
   - Mode `text` (`fast`/`standard`): PP-OCRv5 mobile (`oar-ocr:pp-ocrv5_mobile`), ~417–444 MiB saat aktif, ~1.4–1.8 dtk/halaman.
-  - Mode `layout` (`deep`/`structured`): `OARStructureBuilder` (`pp-doclayout_plus-l.onnx` + `slanet_plus.onnx`), ~961 MiB saat aktif, ~5.4 dtk/halaman, menghasilkan struktur Markdown + tabel HTML.
+  - Mode `layout` (`deep`/`structured`): `OARStructureBuilder` (`pp-doclayout_plus-l.onnx` + `slanet_plus.onnx`), ~961 MiB saat aktif, ~3.9–5.4 dtk/halaman; otomatis mengonversi tabel sederhana ke **GFM Markdown table** agar hemat token bagi model AI kecil.
+  - Mode `geometry`: mengembalikan bounding box + skor confidence per baris teks.
   - Konsumsi RAM saat idle = **0 MiB**; seluruh model disimpan terisolasi di `storage/models/oar-ocr/`.
 - **Mindee `docTR` (`services/ocr/doctr_engine.py`)**:
   - Berjalan sebagai service background systemd user `doctr-ocr.service` di `http://127.0.0.1:8090/extract` (sekaligus fallback otomatis jika `ocr-worker` tidak tersedia atau untuk mode `geometry`).

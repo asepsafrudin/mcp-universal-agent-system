@@ -117,6 +117,31 @@ _KLASIFIKASI_BANGDA_PRIORITAS: List[Dict[str, str]] = [
 ]
 
 
+_STRUKTUR_ALIASES: Dict[str, tuple[str, ...]] = {
+    "supd i": ("supd_i", "supd 1", "supd_1"),
+    "supd 1": ("supd_i",),
+    "supd ii": ("supd_ii", "supd 2", "supd_2"),
+    "supd 2": ("supd_ii",),
+    "supd iii": ("supd_iii", "supd 3", "supd_3"),
+    "supd 3": ("supd_iii",),
+    "supd iv": ("supd_iv", "supd 4", "supd_4"),
+    "supd 4": ("supd_iv",),
+    "setditjen": ("sekretariat ditjen", "sekretariat"),
+}
+
+
+def _expand_struktur_queries(query: str) -> List[str]:
+    """Ekspansi alias singkatan unit Bangda (mis. 'SUPD II' -> 'supd_ii', 'supd 2')."""
+    q = " ".join(query.strip().lower().split())
+    if not q:
+        return []
+    candidates = [q, q.replace(" ", "_"), q.replace("_", " ")]
+    for alias, targets in _STRUKTUR_ALIASES.items():
+        if q == alias:
+            candidates.extend(targets)
+    return list(dict.fromkeys(candidates))
+
+
 def _search_struktur_sync(query: str, include_detail: bool = False) -> Dict[str, Any]:
     if not _STRUKTUR_PATH.is_file():
         return {"found": False, "error": f"Berkas master struktur tidak ditemukan: {_STRUKTUR_PATH}"}
@@ -124,13 +149,19 @@ def _search_struktur_sync(query: str, include_detail: bool = False) -> Dict[str,
     data = json.loads(_STRUKTUR_PATH.read_text(encoding="utf-8"))
     root_org = data.get("struktur_organisasi_lengkap", {})
     units = root_org.get("unit_kerja", [])
-    q = query.strip().lower()
-    with_detail = include_detail or bool(q)
+    queries = _expand_struktur_queries(query)
+    with_detail = include_detail or bool(queries)
 
+    import re as _re
+
+    patterns = [
+        _re.compile(rf"(?<![a-z0-9]){_re.escape(cand)}(?![a-z0-9])")
+        for cand in queries
+    ]
     matches: List[Dict[str, Any]] = []
     for u in units:
         unit_text = json.dumps(u, ensure_ascii=False).lower()
-        if not q or q in unit_text:
+        if not patterns or any(p.search(unit_text) for p in patterns):
             sub_names = []
             for s in u.get("sub_unit", []):
                 sub_names.append(s.get("nama_bagian") or s.get("nama_subdit") or s.get("nama", ""))

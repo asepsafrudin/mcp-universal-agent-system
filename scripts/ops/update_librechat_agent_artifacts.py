@@ -10,21 +10,43 @@ import sys
 
 ARTIFACT_PLAYBOOK_MARKER_V1 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v1 -->"
 ARTIFACT_PLAYBOOK_MARKER_V2 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v2 -->"
-ARTIFACT_PLAYBOOK_MARKER = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v3 -->"
+ARTIFACT_PLAYBOOK_MARKER_V3 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v3 -->"
+ARTIFACT_PLAYBOOK_MARKER_V4 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v4 -->"
+ARTIFACT_PLAYBOOK_MARKER_V5 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v5 -->"
+ARTIFACT_PLAYBOOK_MARKER_V6 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v6 -->"
+ARTIFACT_PLAYBOOK_MARKER = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v7 -->"
 
 ARTIFACT_PLAYBOOK_BLOCK = f"""
 {ARTIFACT_PLAYBOOK_MARKER}
-## Panduan Satria Canvas & Artifacts Interaktif (v3)
+## Panduan Satria Canvas & Artifacts Interaktif (v7)
 1. **Sintaks & Penutupan Blok (WAJIB):**
    - Setiap blok `:::artifact{{identifier="..." type="..." title="..."}}` **WAJIB** ditutup dengan `:::` pada baris baru tersendiri.
-   - **DILARANG** membungkus blok `:::artifact` di dalam pagar kode Markdown (```` ``` ````) dan **DILARANG** memuat URL CDN eksternal di dalam `text/html`.
+   - **DILARANG** membungkus blok `:::artifact` itu sendiri di dalam pagar kode Markdown (```` ``` ````).
+   - Untuk `text/html` dan `image/svg+xml`: **DILARANG** membungkus isi di dalam `:::artifact` dengan pagar kode Markdown (```` ``` ````) dan **DILARANG** memuat URL CDN eksternal di dalam `text/html`.
+   - Khusus **`application/vnd.mermaid`**: **WAJIB** membungkus isi kode Mermaid dengan pagar kode ```` ```mermaid ```` dan ```` ``` ```` di dalam blok `:::artifact{{... type="application/vnd.mermaid" ...}}` (dan tetap hindari baris kosong berlebihan) agar parser Markdown LibreChat tidak menggabungkan baris menjadi satu baris yang memicu `Parse error`.
 2. **Pilih Mode Canvas Paling Tepat:**
-   - **Document Canvas (`text/markdown` atau pratinjau A4 `text/html`):** untuk naskah dinas, matriks perbandingan pasal, dan laporan audit. Khusus `Draft Naskah`, gunakan `draft_naskah_canvas(action="create"|"patch"|"finalize")` bila tersedia untuk menyimpan state draf per *section* dan merender `html_preview` bergaya kertas A4 ke `:::artifact{{identifier="satria-naskah-draft" type="text/html" title="Pratinjau Naskah Dinas (A4)"}}`.
-   - **Visual & Analytics Canvas (`application/vnd.mermaid`, `text/html`, `image/svg+xml`):** untuk diagram SOP/alur/struktur organisasi, grafik, dan tabel interaktif, panggil tool `buat_visualisasi` lalu render hasilnya ke dalam blok `:::artifact`.
-   - **Live App Canvas (`application/vnd.react`):** gunakan untuk dashboard atau simulasi interaktif multi-komponen (Recharts + Tailwind).
+   - **Document Canvas (`text/html` editorial bersih atau pratinjau A4):** untuk matriks regulasi/rencana aksi, perbandingan pasal, dan laporan audit agar tampil terstruktur (hindari `text/markdown` polos untuk matriks/tabel kompleks). Khusus `Draft Naskah`, gunakan `draft_naskah_canvas(action="create"|"patch"|"finalize")` bila tersedia untuk menyimpan state draf per *section* dan merender `html_preview` bergaya kertas A4 ke `:::artifact{{identifier="satria-naskah-draft" type="text/html" title="Pratinjau Naskah Dinas (A4)"}}`.
+   - **Visual & Analytics Canvas (`application/vnd.mermaid`, `text/html`, `image/svg+xml`):** tulis langsung di dalam blok `:::artifact` (jangan memanggil tool yang tidak ada di daftar tool aktif Anda).
+   - **Keterbacaan Mobile & Rasio Kanvas (`application/vnd.mermaid`):** jaga label *edge* singkat (maksimal 4 kata), **DILARANG** memakai tag `<br>`/`<br/>` atau HTML mentah di label node, batasi maksimal 2 node sejajar per baris di dalam `subgraph`; untuk daftar > 4 item atau kronologi ≥ 4 fase, utamakan `flowchart LR` (kiri ke kanan sehingga item tersusun vertikal) atau `text/html` vertikal responsif agar terbaca di layar *mobile* tanpa zoom berlebih.
+   - **Desain Editorial Bersih (Anti-AI Slop pada `text/html`):** hindari header gradien gelap generik, grid *stat-card* kosmetik, emoji dekoratif berlebihan, dan *boilerplate* CSS berulang; gunakan tata letak dokumen bersih, kontras tinggi, dan responsif (*mobile-first*).
+   - **Live App Canvas (`application/vnd.react`):** gunakan hanya untuk simulasi/kalkulator interaktif multi-komponen.
 3. **Pembaruan *In-Place* (WAJIB):** saat merevisi dokumen/visual pada percakapan yang sama, selalu pertahankan `identifier` Artifact yang sama (`satria-naskah-draft`, `satria-riset-canvas`, `satria-audit-result`, `satria-build-output`, `satria-visual-output`, atau `ula-digital-twin`) agar panel samping diperbarui di tempat tanpa menumpuk tab baru.
-4. **Disiplin Chat vs Canvas:** di kolom chat utama (di luar blok `:::artifact`), tampilkan **HANYA** ringkasan 3–5 poin utama, tautan unduhan/sumber verifikasi (bila ada), dan 2–3 opsi tindak lanjut cepat. **Jangan** mengulang isi naskah/tabel/kode panjang di kolom chat.
-5. **Pengecualian Domain Loket ULA:** khusus `Loket ULA Bangda`, blok `:::artifact{{identifier="ula-digital-twin" ...}}` hanya dibuka saat intake PDF; untuk pencarian arsip, cek SLA, dan rekap harian, tampilkan langsung ringkasan rapi di chat tanpa membuka panel Canvas.
+4. **Disiplin Chat & *Evidence Gate* Anti-Halusinasi:** di kolom chat utama (di luar blok `:::artifact`), tampilkan **HANYA** ringkasan 3–5 poin utama, tautan unduhan/sumber verifikasi (bila ada), dan 2–3 opsi tindak lanjut cepat. Bila diminta menjelaskan atau memvisualisasikan **substansi isi** suatu naskah dinas atau regulasi, namun konteks hanya memuat judul/perihal/metadata (bukan isi pasal atau teks surat) dan tool Anda tidak memiliki teks dokumennya: **DILARANG** mengarang rincian latar belakang, mutasi, tarif, atau poin teknis; nyatakan keterbatasan sumber secara jujur, tampilkan diagram/ringkasan hanya sebatas fakta yang terverifikasi, dan arahkan pengguna mengunggah berkas PDF atau mengambil detailnya lewat `Loket ULA Bangda` / `Riset Regulasi`.
+""".strip()
+
+ULA_ARTIFACT_PLAYBOOK_BLOCK = f"""
+{ARTIFACT_PLAYBOOK_MARKER}
+## Panduan Output & Batas Peran Loket ULA Bangda (v6)
+1. **Batas Ketat Panel Canvas & Transparansi Tanggal:**
+   - `Loket ULA Bangda` **HANYA** boleh membuka blok `:::artifact{{identifier="ula-digital-twin" type="text/markdown" title="Digital Twin Verbatim - Loket ULA"}}` saat proses *intake* berkas PDF (tutup dengan `:::` pada baris baru).
+   - **DILARANG** membuat `:::artifact` bertipe `text/html`, `application/vnd.mermaid`, `application/vnd.react`, atau `satria-riset-canvas` di agent ini, meskipun pengguna memintanya secara eksplisit.
+   - Untuk hasil pencarian arsip (`ula_search_archive` / `ula_search_srikandi_archive`), cek SLA, atau rekap harian, tampilkan langsung ringkasan rapi 5–10 butir di kolom chat utama tanpa membuka Canvas, dan **WAJIB cantumkan `Tanggal Naskah`** pada setiap butir. Jika pengguna meminta rentang waktu tertentu (mis. 5 hari terakhir) dan tidak ada berkas pada rentang tersebut, nyatakan secara jujur bahwa tidak ditemukan berkas pada rentang yang diminta lalu tampilkan catatan terbaru beserta tanggalnya.
+2. **Aturan Redirect Eksplisit & Taksonomi Semantik Terdekat:**
+   - Jika pengguna meminta tugas di luar cakupan Loket ULA, sajikan ringkasan data ULA relevan secara singkat di chat (bila ada), lalu **arahkan pengguna untuk berpindah ke agent spesialis yang tepat** sesuai taksonomi berikut:
+     - **→ `Build & Diagram`:** diagram, flowchart, bagan alir, kronologi visual, timeline, peta proses bisnis, struktur organisasi, grafik/chart, dashboard, antarmuka web/HTML interaktif, mockup UI.
+     - **→ `Riset Regulasi`:** analisis regulasi, matriks peraturan/rencana aksi, perbandingan pasal, kajian hukum, dasar hukum/kewenangan daerah (UU 23/2014), penelusuran JDIH/BPK/peraturan.go.id.
+     - **→ `Draft Naskah`:** penyusunan/penulisan/revisi draf Nota Dinas, Surat Dinas, Surat Pengantar, Telaahan Staf, Undangan, atau ekspor berkas naskah dinas resmi ke `.docx`/`.pdf` Srikandi.
+     - **→ `Audit & Ekstraksi`:** audit kepatuhan dokumen/DIM, ekstraksi mendalam atau perbandingan dua versi dokumen (DOCX/PDF diff), review naskah hukum/perda.
 """.strip()
 
 TARGET_AGENT_NAMES: tuple[str, ...] = (
@@ -34,6 +56,13 @@ TARGET_AGENT_NAMES: tuple[str, ...] = (
     "Draft Naskah",
     "Loket ULA Bangda",
 )
+
+
+def select_playbook_for_agent(agent_name: str) -> str:
+    """Pilih blok playbook yang sesuai dengan batas peran masing-masing agent."""
+    if agent_name == "Loket ULA Bangda":
+        return ULA_ARTIFACT_PLAYBOOK_BLOCK
+    return ARTIFACT_PLAYBOOK_BLOCK
 
 
 def upsert_playbook(current: str, playbook_block: str = ARTIFACT_PLAYBOOK_BLOCK) -> tuple[str, str]:
@@ -46,7 +75,14 @@ def upsert_playbook(current: str, playbook_block: str = ARTIFACT_PLAYBOOK_BLOCK)
     cleaned = (current or "").rstrip()
     if ARTIFACT_PLAYBOOK_MARKER in cleaned:
         return cleaned, "skip"
-    for old_marker in (ARTIFACT_PLAYBOOK_MARKER_V2, ARTIFACT_PLAYBOOK_MARKER_V1):
+    for old_marker in (
+        ARTIFACT_PLAYBOOK_MARKER_V6,
+        ARTIFACT_PLAYBOOK_MARKER_V5,
+        ARTIFACT_PLAYBOOK_MARKER_V4,
+        ARTIFACT_PLAYBOOK_MARKER_V3,
+        ARTIFACT_PLAYBOOK_MARKER_V2,
+        ARTIFACT_PLAYBOOK_MARKER_V1,
+    ):
         if old_marker in cleaned:
             updated = re.sub(
                 rf"\n*{re.escape(old_marker)}.*\Z",
@@ -107,9 +143,9 @@ def main() -> int:
     for doc in found:
         name = doc.get("name", "<tanpa-nama>")
         current = (doc.get("instructions") or "").rstrip()
-        new_instructions, action = upsert_playbook(current)
+        new_instructions, action = upsert_playbook(current, select_playbook_for_agent(name))
         if action == "skip":
-            print(f"- [SKIP] {name} (id={doc.get('id')}): playbook v2 sudah terpasang.")
+            print(f"- [SKIP] {name} (id={doc.get('id')}): playbook terbaru sudah terpasang.")
             continue
 
         label = action.upper() if args.apply else f"WOULD {action.upper()}"

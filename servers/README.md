@@ -116,7 +116,7 @@ ML dependencies:
 
 | Server | Depends on | Endpoint | Fallback behaviour |
 |--------|-----------|----------|--------------------|
-| `servers/document` | docTR universal OCR service | `POST http://127.0.0.1:8090/extract` | Local text extraction for digital PDFs (structure detection unavailable) |
+| `servers/document` | Rust `ocr-worker` (`oar-ocr`) + `docTR` fallback | `shared/ocr_worker.py` → `target/release/ocr-worker` (fallback `:8090/extract`) | Local text extraction for digital PDFs |
 | `servers/document` (VLM modes) | Ollama vision model (`minicpm-v:8b`) | `POST http://localhost:11434/api/generate` | Returns an explicit `vlm_unavailable` error — never silently degrades |
 
 Backend availability is exposed at `GET /backends` on the Document Server.

@@ -5,6 +5,7 @@ members = [
     "services/ui-verifier",
     "services/mcp-execution-engine",
     "services/ocr-worker",
+    "services/diagram-worker",
 ]
 
 [workspace.package]

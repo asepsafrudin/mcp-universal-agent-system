@@ -62,7 +62,8 @@ INSTRUCTIONS = (
     "5) Gunakan ula_generate_daily_rekap untuk rekapitulasi harian operasional persuratan dan disposisi ULA. "
     "6) Gunakan ula_discovery_get_status untuk memeriksa progres dan data wawancara penemuan SOP operasional ULA. "
     "7) Gunakan ula_search_archive untuk mencari arsip surat korespondensi secara realtime di Supabase (ula_archive_correspondence) beserta tautan Google Drive berkas asli. "
-    "8) Gunakan ula_search_srikandi_archive untuk mencari arsip naskah SRIKANDI (surat_masuk, verifikasi_naskah, lampiran PDF/DOCX, verifikator, penandatangan, dan linimasa disposisi)."
+    "8) Gunakan ula_search_srikandi_archive untuk mencari arsip naskah SRIKANDI (surat_masuk, verifikasi_naskah, lampiran PDF/DOCX, verifikator, penandatangan, dan linimasa disposisi). "
+    "9) Gunakan ula_search_korespondensi_bangda dan ula_track_surat_detail untuk pencarian dan tracking real-time surat masuk internal (Nota Dinas), eksternal, dan surat keluar lintas seluruh unit Ditjen Bangda (tidak terbatas pada PUU)."
 )
 
 

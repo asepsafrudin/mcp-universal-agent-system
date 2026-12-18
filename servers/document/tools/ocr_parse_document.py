@@ -47,16 +47,17 @@ def _run_sync(path: str, include_geometry: bool, fallback: bool) -> Dict[str, An
             "success": True,
             "markdown": markdown,
             "char_count": len(markdown),
-            "engine": f"doctr:{ocr_client.DOCTR_OCR_URL}:{mode}",
+            "engine": ocr_client.get_last_engine_label(),
             "mode_used": mode,
             "elapsed_seconds": round(time.monotonic() - started, 2),
         }
 
         if include_geometry:
             try:
-                geo = ocr_client.call_service(path, "layout_with_bbox")
-                result["layout_with_bbox"] = ocr_client.layout_to_markdown(
-                    geo if isinstance(geo, str) else str(geo)
+                geo_mode = "geometry" if ocr_client.is_oar_worker_available() else "layout_with_bbox"
+                geo = ocr_client.call_service(path, geo_mode)
+                result["geometry" if isinstance(geo, list) else "layout_with_bbox"] = (
+                    geo if isinstance(geo, list) else ocr_client.layout_to_markdown(str(geo))
                 )
             except ocr_client.OcrServiceError as exc:
                 result["layout_with_bbox_error"] = str(exc)

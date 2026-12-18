@@ -100,8 +100,27 @@ def extract_pdf(file_path: str) -> dict:
         raw = "\n\n".join(parts)
         cleaned = _clean_text(raw)
         if _detect_is_scanned(cleaned, pages_to_read) or not cleaned:
-            # Tier 2: docTR lokal (:8090/extract) hanya untuk berkas dalam batas halaman OCR
+            # Tier 2: Rust oar-ocr on-demand (fallback ke docTR :8090)
             if page_count <= MAX_OCR_PDF_PAGES:
+                try:
+                    from shared.ocr_worker import extract_with_oar, is_oar_worker_available
+
+                    if is_oar_worker_available():
+                        oar_text, oar_engine = extract_with_oar(
+                            file_path, mode="layout", max_pages=MAX_OCR_PDF_PAGES
+                        )
+                        if isinstance(oar_text, str) and len(oar_text.strip()) > 30:
+                            return {
+                                "success": True,
+                                "text": _clean_text(oar_text),
+                                "page_count": page_count,
+                                "is_scanned": True,
+                                "method": f"oar_ocr_local ({oar_engine})",
+                                "error": None,
+                            }
+                except Exception as oar_e:
+                    print(f"[DocIntel] oar-ocr fallback notice: {oar_e}")
+
                 doctr_url = os.getenv("DOCTR_OCR_URL", "http://127.0.0.1:8090").rstrip("/") + "/extract"
                 try:
                     import httpx
@@ -211,7 +230,23 @@ def extract_image_ocr(file_path: str) -> dict:
     mime = mimetypes.guess_type(file_path)[0] or "image/jpeg"
     doctr_url = os.getenv("DOCTR_OCR_URL", "http://127.0.0.1:8090").rstrip("/") + "/extract"
 
-    # Tier 2: docTR lokal
+    # Tier 2: Rust oar-ocr on-demand (fallback ke docTR :8090)
+    try:
+        from shared.ocr_worker import extract_with_oar, is_oar_worker_available
+
+        if is_oar_worker_available():
+            oar_text, oar_engine = extract_with_oar(file_path, mode="layout")
+            if isinstance(oar_text, str) and len(oar_text.strip()) > 10:
+                return {
+                    "success": True,
+                    "text": _clean_text(oar_text),
+                    "method": f"oar_ocr_local ({oar_engine})",
+                    "error": None,
+                }
+    except Exception as oar_err:
+        print(f"[DocIntel] Tier 2 oar-ocr notice untuk gambar {file_name}: {oar_err}")
+
+    # Tier 2 fallback: docTR lokal
     try:
         import httpx
         with open(file_path, "rb") as fh:

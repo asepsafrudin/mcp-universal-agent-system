@@ -25,15 +25,19 @@ class ToolParameter:
     description: str
     required: bool = True
     default: Any = None
+    items: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        data: Dict[str, Any] = {
             "name": self.name,
             "type": self.type,
             "description": self.description,
             "required": self.required,
-            "default": self.default
+            "default": self.default,
         }
+        if self.items is not None:
+            data["items"] = self.items
+        return data
 
 
 @dataclass

@@ -59,6 +59,7 @@ EXPECTED_OFFICE_TOOLS = {
     "compose_naskah_dinas_skeleton",
     "generate_nota_dinas",
     "generate_surat_dinas",
+    "draft_naskah_canvas",
     "lookup_struktur_bangda",
     "lookup_kode_klasifikasi_surat",
     "allocate_nomor_puu",
@@ -72,6 +73,9 @@ EXPECTED_OFFICE_TOOLS = {
     "validate_slide_density",
     "verify_slide_numbers",
     "compile_deck_outline",
+    "render_visual_block",
+    "compose_briefing_canvas",
+    "mutate_visual_canvas",
 }
 
 
@@ -789,3 +793,40 @@ def test_slide_guardrail_mcp_tools():
 
 
 
+
+
+def test_write_docx_schema_and_content_normalization():
+    """Pastikan skema MCP write_docx mendeklarasikan items object dan menormalisasi string/JSON/dict."""
+    from servers.office.main import _tool_to_mcp_schema
+    from servers.office.tools.office_primitives import OfficeWriteDocxTool
+
+    tool = OfficeWriteDocxTool()
+    schema = _tool_to_mcp_schema(tool.tool_definition.to_dict())
+    content_prop = schema["inputSchema"]["properties"]["content"]
+    assert content_prop["type"] == "array"
+    assert content_prop["items"]["type"] == "object"
+
+    normalized = tool._normalize_content([
+        "Paragraf polos",
+        '{"type": "heading", "text": "Judul", "level": 1}',
+        {"type": "paragraph", "text": "Paragraf dict"},
+    ])
+    assert normalized == [
+        {"type": "paragraph", "text": "Paragraf polos"},
+        {"type": "heading", "text": "Judul", "level": 1},
+        {"type": "paragraph", "text": "Paragraf dict"},
+    ]
+
+
+def test_lookup_struktur_bangda_supd_roman_and_digit_aliases():
+    """Pastikan lookup_struktur_bangda mengenali 'SUPD II', 'SUPD 2', dan 'Setditjen'."""
+    from servers.office.tools.reference_lookup_tools import _search_struktur_sync
+
+    for q in ("SUPD II", "SUPD 2", "SUPD_II"):
+        res = _search_struktur_sync(q, include_detail=True)
+        assert res["count"] == 1, f"Query {q!r} seharusnya menemukan 1 unit, dapat {res['count']}"
+        assert res["matches"][0]["id"] == "SUPD_II"
+
+    res_set = _search_struktur_sync("Setditjen")
+    assert res_set["count"] == 1
+    assert res_set["matches"][0]["id"] == "SEKRETARIAT"

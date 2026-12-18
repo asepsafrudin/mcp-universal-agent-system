@@ -102,3 +102,32 @@ def test_integrasi_advisory_validate_naskah_dinas_text() -> None:
     assert len(res.data["slop_warnings"]) >= 2
     assert res.data["slop_summary"].get("cliche_filler", 0) >= 1
     assert res.data["slop_summary"].get("ungrounded_claim", 0) == 1
+
+
+def test_analyze_html_artifact_quality_menangkap_visual_ai_slop() -> None:
+    from servers.office.tools.slop_guard import analyze_html_artifact_quality
+
+    slop_html = (
+        ':::artifact{identifier="satria-riset-canvas" type="text/html" title="Laporan"}\n'
+        "````html\n"
+        "<style>header { background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%); } "
+        ".stats-grid { display: grid; } .stat-card { padding: 16px; }</style>"
+        "<body><h1>Laporan</h1><p>Ringkasan kronologis resmi.</p></body>\n"
+        "````\n:::"
+    )
+    rep = analyze_html_artifact_quality(slop_html)
+    assert rep.passed is False
+    assert rep.summary.get("html_visual_slop", 0) == 3
+    assert rep.quality_score < 75
+
+
+def test_analyze_html_artifact_quality_lolos_untuk_html_editorial_bersih() -> None:
+    from servers.office.tools.slop_guard import analyze_html_artifact_quality
+
+    clean_html = (
+        "<!DOCTYPE html><html><head><style>body{font-family:sans-serif;color:#111;background:#fff;}</style></head>"
+        "<body><h1>Matriks Rencana Aksi PJPK 2026</h1><p>Disusun berdasarkan Surat 400.8/1677/Ren/03.</p></body></html>"
+    )
+    rep = analyze_html_artifact_quality(clean_html)
+    assert rep.passed is True
+    assert rep.quality_score == 100

@@ -389,6 +389,8 @@ async def search_cloud_archive(
     stream: Optional[str] = None,
     doc_id: Optional[str] = None,
     include_ocr_text: bool = False,
+    days_back: Optional[int] = None,
+    date_from: Optional[str] = None,
     limit: int = 10,
     offset: int = 0,
 ) -> Dict[str, Any]:
@@ -402,8 +404,11 @@ async def search_cloud_archive(
             "items": [],
         }
 
+    from servers.ula.tools.srikandi_archive import parse_archive_date, resolve_date_from
+
     safe_limit = max(1, min(int(limit or 10), 50))
     safe_offset = max(0, int(offset or 0))
+    cutoff_date = resolve_date_from(date_from, days_back)
 
     base_cols = [
         "doc_id",
@@ -458,6 +463,8 @@ async def search_cloud_archive(
             params["kode_klasifikasi"] = f"ilike.{term_k}*"
     if stream and str(stream).strip():
         params["stream"] = f"eq.{str(stream).strip()}"
+    if cutoff_date is not None:
+        params["updated_at"] = f"gte.{cutoff_date.isoformat()}T00:00:00"
     query_or_expr: Optional[str] = None
     if query and str(query).strip():
         q = _sanitize_postgrest_term(str(query))
@@ -488,6 +495,18 @@ async def search_cloud_archive(
             if resp.status_code in (200, 206):
                 items = resp.json()
                 total = _parse_content_range_total(resp.headers.get("content-range"), len(items))
+                if cutoff_date is not None:
+                    filtered = []
+                    for it in items:
+                        it_date = (
+                            parse_archive_date(it.get("diterima_tgl"))
+                            or parse_archive_date(it.get("tgl_surat"))
+                            or parse_archive_date(it.get("updated_at"))
+                        )
+                        if it_date is None or it_date >= cutoff_date:
+                            filtered.append(it)
+                    items = filtered
+                    total = len(items)
                 return {
                     "success": True,
                     "source": "supabase_cloud",
@@ -495,6 +514,7 @@ async def search_cloud_archive(
                     "total": total,
                     "limit": safe_limit,
                     "offset": safe_offset,
+                    "date_from_applied": cutoff_date.isoformat() if cutoff_date else None,
                     "items": items,
                 }
             logger.warning("Gagal cari arsip Supabase [%d]: %s", resp.status_code, resp.text[:200])
