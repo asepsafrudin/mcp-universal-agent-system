@@ -149,25 +149,25 @@ def search_korespondensi_bangda(
             sql += """
                 AND (
                     si.id IS NOT NULL
-                    OR r.source_sheet_name ILIKE '%internal%'
-                    OR r.source_sheet_name ILIKE '%nota%'
-                    OR r.data_group ILIKE '%internal%'
+                    OR r.source_sheet_name ILIKE '%%internal%%'
+                    OR r.source_sheet_name ILIKE '%%nota%%'
+                    OR r.data_group ILIKE '%%internal%%'
                 )
             """
         elif jenis_norm in {"eksternal", "masuk"}:
             sql += """
                 AND (
-                    r.source_sheet_name ILIKE '%surat masuk%'
-                    OR r.data_group ILIKE '%eksternal%'
+                    r.source_sheet_name ILIKE '%%surat masuk%%'
+                    OR r.data_group ILIKE '%%eksternal%%'
                 )
             """
         elif jenis_norm in {"keluar", "surat_keluar"}:
             sql += """
                 AND (
                     sk.id IS NOT NULL
-                    OR r.source_sheet_name ILIKE '%sekretariat%'
-                    OR r.source_sheet_name ILIKE '%keluar%'
-                    OR r.data_group ILIKE '%keluar%'
+                    OR r.source_sheet_name ILIKE '%%sekretariat%%'
+                    OR r.source_sheet_name ILIKE '%%keluar%%'
+                    OR r.data_group ILIKE '%%keluar%%'
                 )
             """
 
