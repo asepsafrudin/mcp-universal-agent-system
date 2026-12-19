@@ -82,6 +82,7 @@ Alasan ditulis ringkas di tiap aturan supaya Anda dapat menalar kasus tepi (*edg
 | `wa-gateway-operations` | Operasional gateway WhatsApp Baileys (`:3001`): diagnosis "hidup tapi tuli", re-link QR, bedakan perangkat "(Ubuntu)" vs "(Linux)", arsip `auth_info`, verifier read-only |
 | `daerah-revision-extractor` | Ekstraksi dan rekonstruksi dokumen masukan pemda terhadap evaluasi UU 23/2014 |
 | `notulensi-moderator` | Notulen Sidang/Rapat format moderator (A4 Arial 11, tabel borderless, penomoran otomatis, blok MODERATOR) |
+| `rekap-korespondensi-puu` | Rekapitulasi data korespondensi PUU idempoten lintas PG + SRIKANDI + PDF inventarisasi, anonimisasi nama SRIKANDI, ekspor DOCX/PDF A4 lanskap |
 | `rust-engineering` | Standar Rust, Cargo workspace, SSRF guard & gate |
 
 *Daftar tumpukan server dan domain tools aktif dimuat otomatis dari:* [`docs/generated/mcp-stack.md`](docs/generated/mcp-stack.md).

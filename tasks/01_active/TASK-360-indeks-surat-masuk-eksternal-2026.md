@@ -59,3 +59,4 @@ terisolasi di `storage/reports/`.
 
 - 2026-12-19 — Commit `872ac178`: implementasi awal generator & perbaikan `korespondensi_pg.py`.
 - 2026-12-19 — Dukungan multi-sumber (`pg`, `supabase`, `all`), generasi & verifikasi 3 berkas Markdown di `storage/reports/`, pencatatan hasil `make gate`, serta pembuatan task ini.
+- 2026-12-19 — Commit `b1b5485b`: promosi alur verifikasi silang, penggabungan semantik idempoten, anonimisasi nama SRIKANDI, dan ekspor DOCX/PDF A4 lanskap ke CLI `scripts/ops/rekap_korespondensi_puu.py`, unit test `tests/test_rekap_korespondensi_puu.py` (`5 passed`), serta skill `.agents/skills/rekap-korespondensi-puu/SKILL.md`.
