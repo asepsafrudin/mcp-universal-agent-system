@@ -1,7 +1,7 @@
 # TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)
 
 **Dibuat:** 2026-12-03
-**Status:** SELESAI (Fase A, B, D, E) — CI **hijau** untuk pertama kali (run 47317850818, 85 dtk); Fase C opsional dilewati. Penutupan ke `tasks/02_completed/` menunggu keputusan pemilik
+**Status:** SELESAI (Fase A, B, D, E) — CI **hijau** untuk pertama kali (run 47317850818, 85 dtk); Fase C opsional dilewati. Ditutup ke `tasks/02_completed/` (2026-12-21)
 **Priority:** HIGH (prasyarat agar `.github/workflows/ci.yml` boleh dieksekusi pertama kali)
 **Assignee:** TBD
 **Terkait:** TASK-153 (gate validasi workflow — **setelah** task ini), TASK-345 (Fase 5b `typecheck`/`coverage`), TASK-148 (perluasan typecheck)

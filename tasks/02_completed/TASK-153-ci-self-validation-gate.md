@@ -1,7 +1,7 @@
 # TASK-153: CI Self-Validation Gate (actionlint + smoke run)
 
 **Dibuat:** 2026-09-29
-**Status:** SELESAI — gate validasi workflow aktif (validator + actionlint di CI + hook pre-commit); penutupan ke `tasks/02_completed/` menunggu keputusan pemilik
+**Status:** SELESAI — gate validasi workflow aktif (validator + actionlint di CI + hook pre-commit); ditutup ke `tasks/02_completed/` (2026-12-21)
 **Priority:** HIGH
 **Assignee:** TBD
 

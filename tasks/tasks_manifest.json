@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-19T19:05:13+07:00",
+  "last_updated": "2026-12-21T10:33:09+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -237,12 +237,6 @@
       "progress": ""
     },
     {
-      "id": "TASK-350",
-      "title": "TASK-350: Gate Wajib CI & Proteksi Branch `main`",
-      "file": "tasks/01_active/TASK-350-gate-wajib-ci-dan-proteksi-branch-main.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-356",
       "title": "TASK-356: Lokal AI Router (Ollama) — Naikkan Porsi Lokal Tanpa Membebani PC",
       "file": "tasks/01_active/TASK-356-lokal-ai-router-ollama.md",
@@ -253,12 +247,6 @@
       "title": "TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)",
       "file": "tasks/01_active/TASK-358-konsolidasi-bertahap-mcp-universal-agent-system.md",
       "progress": "Fase 0-2 & 4.1-4.3 selesai penuh (:8105 PID 2132499 & :8106 PID 2126753 aktif dari apps/satria-bot, AC-4 terpenuhi); Fase 3 menunggu log >=2 minggu (target 2026-12-29)"
-    },
-    {
-      "id": "TASK-360",
-      "title": "TASK-360: Generator Indeks Surat Masuk Eksternal Hierarki Peraturan 2026",
-      "file": "tasks/01_active/TASK-360-indeks-surat-masuk-eksternal-2026.md",
-      "progress": ""
     }
   ],
   "backlog_tasks": [
@@ -395,12 +383,6 @@
       "progress": ""
     },
     {
-      "id": "TASK-153",
-      "title": "TASK-153: CI Self-Validation Gate (actionlint + smoke run)",
-      "file": "tasks/04_backlog/TASK-153-ci-self-validation-gate.md",
-      "progress": "SELESAI: validator workflow (11 tes) + job CI workflow-validate & actionlint + make ci-lint di gate + hook pre-commit; sisa: required check via branch protection (pemilik)"
-    },
-    {
       "id": "TASK-158",
       "title": "TASK-158: Ekspansi Namespace RAG SATRIA + Citation Enforcement (Anti-Halusinasi)",
       "file": "tasks/04_backlog/TASK-158-satria-rag-namespace-citation.md",
@@ -483,18 +465,6 @@
       "title": "TASK-342: Registry Hunian & Mutasi Kependudukan GHS — Proposal & Uji Kasus",
       "file": "tasks/04_backlog/TASK-342-registry-hunian-mutasi-kependudukan-proposal.md",
       "progress": ""
-    },
-    {
-      "id": "TASK-346",
-      "title": "TASK-346: Pensiun Uji Terkarantina & Penutupan Cakupan Modul Keamanan",
-      "file": "tasks/04_backlog/TASK-346-pensiun-uji-terkarantina-dan-cakupan.md",
-      "progress": "Fase A-E SELESAI: karantina kosong (31 monolit dihapus, 9 tes sikerja dipindah), capability_guard 100%, tests/ masuk make test (1258 passed, 3 skipped)"
-    },
-    {
-      "id": "TASK-347",
-      "title": "TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)",
-      "file": "tasks/04_backlog/TASK-347-kesiapan-dependensi-ci-dan-run-pertama.md",
-      "progress": "Fase A,B,D,E SELESAI: CI hijau run 47317850818 (85 dtk, branch ci/task-347-validation); Fase C dilewati; sisa utang working-tree & biner OCR dicatat"
     },
     {
       "id": "TASK-348",
@@ -947,6 +917,12 @@
       "title": "TASK-147: Complete Orchestrator Workflow TODOs (Architect/Backend/Frontend/QA)",
       "file": "tasks/02_completed/TASK-147-complete-orchestrator-workflow-todos.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-153",
+      "title": "TASK-153: CI Self-Validation Gate (actionlint + smoke run)",
+      "file": "tasks/02_completed/TASK-153-ci-self-validation-gate.md",
+      "progress": "SELESAI: validator workflow (11 tes) + job CI workflow-validate & actionlint + make ci-lint di gate + hook pre-commit; sisa: required check via branch protection (pemilik)"
     },
     {
       "id": "TASK-155",
@@ -1771,10 +1747,28 @@
       "progress": "Fase 0-5 + susulan isolasi WORKSPACE_ROOT SELESAI (suite 787 passed, 1 skipped); sisa utang dialihkan ke TASK-346 & TASK-148"
     },
     {
+      "id": "TASK-346",
+      "title": "TASK-346: Pensiun Uji Terkarantina & Penutupan Cakupan Modul Keamanan",
+      "file": "tasks/02_completed/TASK-346-pensiun-uji-terkarantina-dan-cakupan.md",
+      "progress": "Fase A-E SELESAI: karantina kosong (31 monolit dihapus, 9 tes sikerja dipindah), capability_guard 100%, tests/ masuk make test (1258 passed, 3 skipped)"
+    },
+    {
+      "id": "TASK-347",
+      "title": "TASK-347: Kesiapan Dependensi CI & Run Pertama (Gerbang Reproducibility)",
+      "file": "tasks/02_completed/TASK-347-kesiapan-dependensi-ci-dan-run-pertama.md",
+      "progress": "Fase A,B,D,E SELESAI: CI hijau run 47317850818 (85 dtk, branch ci/task-347-validation); Fase C dilewati; sisa utang working-tree & biner OCR dicatat"
+    },
+    {
       "id": "TASK-349",
       "title": "TASK-349: Penyediaan Data, Artefak, dan Biner Sistem untuk `full-suite` di Runner",
       "file": "tasks/02_completed/TASK-349-penyediaan-data-dan-biner-untuk-full-suite.md",
       "progress": "Fase B, A, C SELESAI (memory mkdir + storage prep, skipif berbasis berkas, config path relatif). Sisa D, E, F"
+    },
+    {
+      "id": "TASK-350",
+      "title": "TASK-350: Gate Wajib CI & Proteksi Branch `main`",
+      "file": "tasks/02_completed/TASK-350-gate-wajib-ci-dan-proteksi-branch-main.md",
+      "progress": ""
     },
     {
       "id": "TASK-351",
@@ -1816,6 +1810,12 @@
       "id": "TASK-359",
       "title": "TASK-359: Implementasi Lapisan Agentic Task Manager (Proposal #29 Fase 1-3)",
       "file": "tasks/02_completed/TASK-359-agentic-task-manager-layer.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-360",
+      "title": "TASK-360: Generator Indeks Surat Masuk Eksternal Hierarki Peraturan 2026",
+      "file": "tasks/02_completed/TASK-360-indeks-surat-masuk-eksternal-2026.md",
       "progress": ""
     }
   ],

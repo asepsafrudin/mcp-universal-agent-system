@@ -1,12 +1,12 @@
 # TASK-153 Status
 
-**Task:** [CI Self-Validation Gate (actionlint + smoke run)](../04_backlog/TASK-153-ci-self-validation-gate.md)
-**Last Updated:** 2026-10-05 11:29
-**Updated By:** Cline IDE Agent
+**Task:** [CI Self-Validation Gate (actionlint + smoke run)](../02_completed/TASK-153-ci-self-validation-gate.md)
+**Last Updated:** 2026-12-21 10:33
+**Updated By:** Antigravity Agent
 
 ---
 
-## Current Status: BACKLOG
+## Current Status: COMPLETED
 
 ## Progress Checklist
 

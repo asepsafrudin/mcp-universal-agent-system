@@ -1,7 +1,7 @@
 # TASK-346: Pensiun Uji Terkarantina & Penutupan Cakupan Modul Keamanan
 
 **Dibuat:** 2026-12-03
-**Status:** SELESAI (Fase A–E) — karantina kosong, `tests/` masuk `make test`, coverage `capability_guard` 100%; penutupan ke `tasks/02_completed/` menunggu keputusan pemilik
+**Status:** SELESAI (Fase A–E) — karantina kosong, `tests/` masuk `make test`, coverage `capability_guard` 100%; ditutup ke `tasks/02_completed/` (2026-12-21)
 **Priority:** MEDIUM (kesehatan test estate + integritas gate)
 **Assignee:** TBD
 **Terkait:** TASK-345 (Fase 5a/5b — sumber karantina & target gate baru), TASK-148 (perluasan typecheck), TASK-153 (CI self-validation)
