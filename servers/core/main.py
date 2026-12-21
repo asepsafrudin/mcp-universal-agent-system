@@ -31,6 +31,7 @@ TOOL_MODULES = [
     "servers.core.tools.web",
     "servers.core.tools.dev_tasks",
     "servers.core.tools.gdrive_index",
+    "servers.core.tools.gdrive_ocr",
     "servers.core.tools.gdrive_tree",
 ]
 
@@ -44,6 +45,7 @@ TOOL_REQUIRED_CAPABILITY: dict[str, str] = {
         "git_status",
         "git_commit",
         "gdrive_index_refresh",
+        "gdrive_ocr_refresh",
         "gdrive_tree_refresh",
     )
 }
