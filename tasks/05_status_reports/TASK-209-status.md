@@ -1,12 +1,12 @@
 # TASK-209 Status
 
-**Task:** [TASK-209: Server Statis Proyek Evaluasi UU 23 2014 (Kanal Baca Terpadu)](../01_active/TASK-209-server-statis-evaluasi-uu23.md)  
-**Last Updated:** 2026-10-17 09:20  
+**Task:** [TASK-209: Server Statis Proyek Evaluasi UU 23 2014 (Kanal Baca Terpadu)](../04_backlog/TASK-209-server-statis-evaluasi-uu23.md)  
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE
+## Current Status: BACKLOG (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Fase 2' — Server MVP + registrasi port 8085 + revert `/public`

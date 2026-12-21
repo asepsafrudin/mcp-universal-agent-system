@@ -1,7 +1,7 @@
 # TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page
 
 **Dibuat:** 2026-10-28  
-**Status:** ACTIVE  
+**Status:** BACKLOG (diparkir 2026-12-21)
 **Priority:** HIGH  
 **Assignee:** Antigravity / AI Agent  
 

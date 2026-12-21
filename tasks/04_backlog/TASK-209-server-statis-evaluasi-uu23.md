@@ -1,7 +1,7 @@
 # TASK-209: Server Statis Proyek Evaluasi UU 23 2014 (Kanal Baca Terpadu)
 
 **Dibuat:** 2026-10-17
-**Status:** ACTIVE
+**Status:** BACKLOG (diparkir 2026-12-21)
 **Priority:** MEDIUM (P2 — alat baca; tidak memblokir gerbang data TASK-206/207)
 **Assignee:** Command Code Agent
 **Inisiatif:** Legal Regulatory Intelligence — Komparasi 3-Tingkat Kewenangan (Pusat/Provinsi/Kab-Kota)

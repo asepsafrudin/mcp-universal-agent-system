@@ -1,7 +1,7 @@
 # TASK-270: Runbook Take-Down & Bukti Pelaksanaan
 
 **Dibuat:** 2026-10-22
-**Status:** PARTIAL 2026-10-23 — runbook + timer + dry-run; drill nyata belum
+**Status:** BACKLOG — runbook + timer + dry-run; drill nyata belum (diparkir 2026-12-21)
 **Priority:** HIGH
 **Assignee:** TBD
 **Inisiatif:** Publikasi online sementara untuk presentasi rapat

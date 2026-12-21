@@ -1,7 +1,7 @@
 # TASK-267: Hardening Header, Rate Limit & Observabilitas
 
 **Dibuat:** 2026-10-22
-**Status:** PARTIAL 2026-10-23 — header/rate/robots/uptime-check selesai; alert menunggu D4/D5
+**Status:** BACKLOG — header/rate/robots/uptime-check selesai; alert menunggu D4/D5 (diparkir 2026-12-21)
 **Priority:** MEDIUM
 **Assignee:** TBD
 **Inisiatif:** Publikasi online sementara untuk presentasi rapat

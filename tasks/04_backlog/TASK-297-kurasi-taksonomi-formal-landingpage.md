@@ -1,7 +1,7 @@
 # TASK-297: Kurasi Taksonomi Formal Pemerintahan pada Landing Page Evaluasi UU 23/2014
 
 **Dibuat:** 2026-10-28  
-**Status:** ACTIVE  
+**Status:** BACKLOG (diparkir 2026-12-21)
 **Priority:** HIGH  
 **Assignee:** Antigravity / AI Agent  
 

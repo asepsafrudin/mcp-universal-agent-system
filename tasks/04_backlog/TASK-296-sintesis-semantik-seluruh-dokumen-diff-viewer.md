@@ -1,7 +1,7 @@
 # TASK-296: Penerapan Tab "✨ Sintesis Semantik" Human-First Sebagai Tab Utama di Seluruh Dokumen Korpus Diff Viewer (17 Dokumen / 314 Halaman)
 
 **Dibuat:** 2026-10-28  
-**Status:** ACTIVE  
+**Status:** BACKLOG (diparkir 2026-12-21)
 **Priority:** HIGH  
 **Assignee:** Antigravity Agent  
 **Inisiatif:** Pipeline Paparan UU 23/2014 — Audit Visual & Sintesis Semantik Human-First  

@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-21T10:40:53+07:00",
+  "last_updated": "2026-12-21T10:46:20+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -9,82 +9,10 @@
       "progress": ""
     },
     {
-      "id": "TASK-156",
-      "title": "TASK-156: Aktivasi & Hardening Session Persistence + Memori Preferensi Lintas Sesi SATRIA",
-      "file": "tasks/01_active/TASK-156-satria-session-persistence-preferensi.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-157",
-      "title": "TASK-157: MCP Tool `read_activity_log` + Registrasi Hub & Kebijakan Retensi",
-      "file": "tasks/01_active/TASK-157-mcp-tool-read-activity-log.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-163",
-      "title": "TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot",
-      "file": "tasks/01_active/TASK-163-satria-tata-kelola-pdp-rbac.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-208",
-      "title": "TASK-208: Versi HTML per Dokumen Saran/Masukan (Read-Only + Indeks)",
-      "file": "tasks/01_active/TASK-208-html-per-dokumen-saran-masukan.md",
-      "progress": "Fase 0 & 1 selesai; Fase 2 & 3 dialihkan ke TASK-209"
-    },
-    {
-      "id": "TASK-209",
-      "title": "TASK-209: Server Statis Proyek Evaluasi UU 23 2014 (Kanal Baca Terpadu)",
-      "file": "tasks/01_active/TASK-209-server-statis-evaluasi-uu23.md",
-      "progress": "Fase 2' & 3' selesai; menunggu konfirmasi pemilik (Windows)"
-    },
-    {
       "id": "TASK-220",
       "title": "TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru",
       "file": "tasks/01_active/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md",
       "progress": ""
-    },
-    {
-      "id": "TASK-267",
-      "title": "TASK-267: Hardening Header, Rate Limit & Observabilitas",
-      "file": "tasks/01_active/TASK-267-hardening-observabilitas-uu23.md",
-      "progress": "header/rate/robots selesai; alert menunggu D4/D5"
-    },
-    {
-      "id": "TASK-269",
-      "title": "TASK-269: Bahan Pendanaan: Narasi Nilai & Bukti (Vendor-Neutral)",
-      "file": "tasks/01_active/TASK-269-bahan-pendanaan-uu23.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-270",
-      "title": "TASK-270: Runbook Take-Down & Bukti Pelaksanaan",
-      "file": "tasks/01_active/TASK-270-runbook-take-down-uu23.md",
-      "progress": "runbook+timer; drill pending"
-    },
-    {
-      "id": "TASK-276",
-      "title": "TASK-276: Mekanisme Validasi Rujukan Hukum UU 23/2014",
-      "file": "tasks/01_active/TASK-276-mekanisme-validasi-rujukan-uu23.md",
-      "progress": "fase 1–4 + 2b selesai; impor pasal-level UU 6/2023/1/2026/9/2015 pending"
-    },
-    {
-      "id": "TASK-296",
-      "title": "TASK-296: Penerapan Tab \"✨ Sintesis Semantik\" Human-First Sebagai Tab Utama di Seluruh Dokumen Korpus Diff Viewer (17 Dokumen / 314 Halaman)",
-      "file": "tasks/01_active/TASK-296-sintesis-semantik-seluruh-dokumen-diff-viewer.md",
-      "progress": "Rencana kerja dibuat; siap eksekusi Fase 1"
-    },
-    {
-      "id": "TASK-297",
-      "title": "TASK-297: Kurasi Taksonomi Formal Pemerintahan pada Landing Page Evaluasi UU 23/2014",
-      "file": "tasks/01_active/TASK-297-kurasi-taksonomi-formal-landingpage.md",
-      "progress": "Selesai: landing-enduser.html, serve_reports.py, docs/pedoman, docs/keputusan #30; test passed"
-    },
-    {
-      "id": "TASK-298",
-      "title": "TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page",
-      "file": "tasks/01_active/TASK-298-integrasi-elegan-matriks-redline-landingpage.md",
-      "progress": "Selesai: Executive Showcase Card & Redline Snippet terintegrasi, contextual deep-linking & topnav aktif, test passed"
     },
     {
       "id": "TASK-302",
@@ -281,6 +209,18 @@
       "progress": ""
     },
     {
+      "id": "TASK-156",
+      "title": "TASK-156: Aktivasi & Hardening Session Persistence + Memori Preferensi Lintas Sesi SATRIA",
+      "file": "tasks/04_backlog/TASK-156-satria-session-persistence-preferensi.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-157",
+      "title": "TASK-157: MCP Tool `read_activity_log` + Registrasi Hub & Kebijakan Retensi",
+      "file": "tasks/04_backlog/TASK-157-mcp-tool-read-activity-log.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-158",
       "title": "TASK-158: Ekspansi Namespace RAG SATRIA + Citation Enforcement (Anti-Halusinasi)",
       "file": "tasks/04_backlog/TASK-158-satria-rag-namespace-citation.md",
@@ -311,6 +251,12 @@
       "progress": ""
     },
     {
+      "id": "TASK-163",
+      "title": "TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot",
+      "file": "tasks/04_backlog/TASK-163-satria-tata-kelola-pdp-rbac.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-189",
       "title": "TASK-189: Triage skill legacy `frontend-dev` & selaraskan penamaan skill (§14)",
       "file": "tasks/04_backlog/TASK-189-triage-skill-legacy-frontend-dev.md",
@@ -333,6 +279,18 @@
       "title": "TASK-206: Remediasi Konformansi Atomik Ekstraksi Kewenangan UU 23/2014 (Gerbang Ketat ≥ 0.90)",
       "file": "tasks/04_backlog/TASK-206-remediasi-konformansi-atomik-uu23.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-208",
+      "title": "TASK-208: Versi HTML per Dokumen Saran/Masukan (Read-Only + Indeks)",
+      "file": "tasks/04_backlog/TASK-208-html-per-dokumen-saran-masukan.md",
+      "progress": "Fase 0 & 1 selesai; Fase 2 & 3 dialihkan ke TASK-209"
+    },
+    {
+      "id": "TASK-209",
+      "title": "TASK-209: Server Statis Proyek Evaluasi UU 23 2014 (Kanal Baca Terpadu)",
+      "file": "tasks/04_backlog/TASK-209-server-statis-evaluasi-uu23.md",
+      "progress": "Fase 2' & 3' selesai; menunggu konfirmasi pemilik (Windows)"
     },
     {
       "id": "TASK-221",
@@ -459,6 +417,48 @@
       "title": "TASK-257: Impor Atestasi HITL Jatim 01 + KOSONGKAN 01-004",
       "file": "tasks/04_backlog/TASK-257-import-atestasi-jatim-01.md",
       "progress": "32 atestasi (31 SETUJU · 1 KOSONGKAN); 01-004 → K2; I 134 · K2 146 · 778; pytest 33"
+    },
+    {
+      "id": "TASK-267",
+      "title": "TASK-267: Hardening Header, Rate Limit & Observabilitas",
+      "file": "tasks/04_backlog/TASK-267-hardening-observabilitas-uu23.md",
+      "progress": "header/rate/robots selesai; alert menunggu D4/D5"
+    },
+    {
+      "id": "TASK-269",
+      "title": "TASK-269: Bahan Pendanaan: Narasi Nilai & Bukti (Vendor-Neutral)",
+      "file": "tasks/04_backlog/TASK-269-bahan-pendanaan-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-270",
+      "title": "TASK-270: Runbook Take-Down & Bukti Pelaksanaan",
+      "file": "tasks/04_backlog/TASK-270-runbook-take-down-uu23.md",
+      "progress": "runbook+timer; drill pending"
+    },
+    {
+      "id": "TASK-276",
+      "title": "TASK-276: Mekanisme Validasi Rujukan Hukum UU 23/2014",
+      "file": "tasks/04_backlog/TASK-276-mekanisme-validasi-rujukan-uu23.md",
+      "progress": "fase 1–4 + 2b selesai; impor pasal-level UU 6/2023/1/2026/9/2015 pending"
+    },
+    {
+      "id": "TASK-296",
+      "title": "TASK-296: Penerapan Tab \"✨ Sintesis Semantik\" Human-First Sebagai Tab Utama di Seluruh Dokumen Korpus Diff Viewer (17 Dokumen / 314 Halaman)",
+      "file": "tasks/04_backlog/TASK-296-sintesis-semantik-seluruh-dokumen-diff-viewer.md",
+      "progress": "Rencana kerja dibuat; siap eksekusi Fase 1"
+    },
+    {
+      "id": "TASK-297",
+      "title": "TASK-297: Kurasi Taksonomi Formal Pemerintahan pada Landing Page Evaluasi UU 23/2014",
+      "file": "tasks/04_backlog/TASK-297-kurasi-taksonomi-formal-landingpage.md",
+      "progress": "Selesai: landing-enduser.html, serve_reports.py, docs/pedoman, docs/keputusan #30; test passed"
+    },
+    {
+      "id": "TASK-298",
+      "title": "TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page",
+      "file": "tasks/04_backlog/TASK-298-integrasi-elegan-matriks-redline-landingpage.md",
+      "progress": "Selesai: Executive Showcase Card & Redline Snippet terintegrasi, contextual deep-linking & topnav aktif, test passed"
     },
     {
       "id": "TASK-303",

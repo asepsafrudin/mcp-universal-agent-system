@@ -5,7 +5,7 @@
 > Generator (`scripts/build_doc_html.py`) tetap milik TASK-208; penerbitan & keterjangkauan pindah ke TASK-209.
 
 **Dibuat:** 2026-10-16
-**Status:** ACTIVE
+**Status:** BACKLOG (diparkir 2026-12-21)
 **Priority:** MEDIUM (P2 — alat baca; **tidak** memblokir gerbang data TASK-206/207)
 **Assignee:** TBD
 **Inisiatif:** Legal Regulatory Intelligence — Komparasi 3-Tingkat Kewenangan (Pusat/Provinsi/Kab-Kota)

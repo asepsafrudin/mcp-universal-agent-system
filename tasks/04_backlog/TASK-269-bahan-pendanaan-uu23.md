@@ -1,7 +1,7 @@
 # TASK-269: Bahan Pendanaan: Narasi Nilai & Bukti (Vendor-Neutral)
 
 **Dibuat:** 2026-10-22
-**Status:** ACTIVE — rencana; menunggu TASK-268
+**Status:** BACKLOG — rencana; menunggu TASK-268 (diparkir 2026-12-21)
 **Priority:** MEDIUM
 **Assignee:** TBD
 **Inisiatif:** Publikasi online sementara untuk presentasi rapat

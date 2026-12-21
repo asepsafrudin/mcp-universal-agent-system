@@ -5,7 +5,7 @@
 **Priority:** MEDIUM
 **Assignee:** Command Code Agent
 **Inisiatif:** Evaluasi UU 23/2014 — Tindak Lanjut TASK-224
-**Terkait:** [TASK-224](./TASK-224-penerapan-pdo-dan-publikasi-matriks-uu23.md), [TASK-209](../01_active/TASK-209-server-statis-evaluasi-uu23.md)
+**Terkait:** [TASK-224](./TASK-224-penerapan-pdo-dan-publikasi-matriks-uu23.md), [TASK-209](../04_backlog/TASK-209-server-statis-evaluasi-uu23.md)
 
 **Target Komponen:**
 - HTML arsip: `storage/reports/arsip_html_publik/matriks-komparasi-perubahan-uu23-redline.html`
