@@ -1,3 +1,4 @@
+import asyncio
 import os
 import json
 from typing import Optional, List, Dict, Any
@@ -97,7 +98,8 @@ async def get_master_organisasi_puu():
             "pegawai": pegawai_rows or [],
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error("Error get_master_organisasi: %s", scrub_sensitive(e))
+        raise HTTPException(status_code=500, detail="Gagal mengambil master organisasi")
 
 @router.get("")
 async def get_all_disposisi(
@@ -278,21 +280,30 @@ async def update_disposisi(disposisi_id: int, payload: UpdateDisposisiRequest):
         "data": updated_rows[0] if updated_rows else None,
     }
 
+def _cleanup_temp_file(path: str) -> None:
+    try:
+        if path and os.path.exists(path):
+            os.unlink(path)
+    except OSError:
+        pass
+
+
 @router.get("/{disposisi_id}/download")
-async def download_disposisi_docx(disposisi_id: int):
+async def download_disposisi_docx(disposisi_id: int, background_tasks: BackgroundTasks):
     """
     Generate and stream rendered DOCX for direct printing / mailmerge.
     """
     try:
-        file_path = generate_disposisi_docx(disposisi_id)
+        file_path = await asyncio.to_thread(generate_disposisi_docx, disposisi_id)
+        background_tasks.add_task(_cleanup_temp_file, file_path)
         return FileResponse(
             path=file_path,
             filename=os.path.basename(file_path),
             media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         )
     except Exception as e:
-        logger.error("Failed to generate docx for disposisi %s: %s", disposisi_id, e)
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error("Failed to generate docx for disposisi %s: %s", disposisi_id, scrub_sensitive(e))
+        raise HTTPException(status_code=500, detail="Gagal membuat dokumen disposisi")
 
 @router.post("/sync")
 async def sync_lembar_disposisi():

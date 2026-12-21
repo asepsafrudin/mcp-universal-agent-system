@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Request, HTTPException, Depends
 from typing import Dict, Any, List
+import hmac
 import os
 import logging
 from datetime import datetime
+from ..security import require_admin_access
 
 logger = logging.getLogger("webhook")
 router = APIRouter(prefix="/api/webhook", tags=["Webhook"])
@@ -12,25 +14,32 @@ WEBHOOK_STATUS = {"enabled": True}
 WEBHOOK_LOGS: List[Dict[str, Any]] = []
 MAX_LOGS = 50
 
+
 async def verify_token(request: Request):
-    auth_header = request.headers.get("Authorization")
-    expected_token = os.getenv("WEBHOOK_SECRET", "Bearer korespondensi-x8f9j-2026-xyz")
-    
-    if not auth_header or auth_header != expected_token:
-        logger.warning(f"Unauthorized webhook attempt. Token provided: {auth_header}")
+    auth_header = request.headers.get("Authorization", "")
+    expected_token = os.getenv("WEBHOOK_SECRET", "").strip()
+    if not expected_token:
+        logger.error("WEBHOOK_SECRET belum dikonfigurasi; permintaan webhook ditolak (fail-closed)")
+        raise HTTPException(status_code=503, detail="Webhook belum dikonfigurasi")
+
+    if not auth_header or not hmac.compare_digest(auth_header, expected_token):
+        client_host = request.client.host if request.client else "unknown"
+        logger.warning("Unauthorized webhook attempt from %s", client_host)
         raise HTTPException(status_code=401, detail="Unauthorized")
     return True
 
+
 @router.get("/status")
-async def get_webhook_status():
+async def get_webhook_status(_authorized: bool = Depends(require_admin_access)):
     """Mengembalikan status webhook dan histori log."""
     return {
         "status": WEBHOOK_STATUS,
         "logs": WEBHOOK_LOGS
     }
 
+
 @router.post("/toggle")
-async def toggle_webhook_status():
+async def toggle_webhook_status(_authorized: bool = Depends(require_admin_access)):
     """Menghidupkan atau mematikan pemrosesan webhook."""
     WEBHOOK_STATUS["enabled"] = not WEBHOOK_STATUS["enabled"]
     state_str = "Aktif" if WEBHOOK_STATUS["enabled"] else "Nonaktif"

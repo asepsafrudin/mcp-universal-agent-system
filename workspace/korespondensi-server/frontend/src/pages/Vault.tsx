@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
 import { Search, FileText, RefreshCw, Eye, X, Copy, Check, Calendar, Tag, Milestone } from 'lucide-react';
-
-const API_BASE_URL = '';
+import api from '../lib/api';
 
 interface PosisiStep {
   unit: string;
@@ -70,8 +68,8 @@ export default function SuratKeluarPUU() {
     setLoading(true);
     const params: Record<string, string> = {};
     if (q) params.q = q;
-    axios
-      .get(`${API_BASE_URL}/api/arsip/surat-keluar-puu`, { params })
+    api
+      .get('/arsip/surat-keluar-puu', { params })
       .then((res) => {
         const raw: SuratKeluarPUU[] = res.data.data || [];
         const filtered = raw.filter((row) => isPUUSuffix(row.nomor_surat || row.nomor_nd || ''));

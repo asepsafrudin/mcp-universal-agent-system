@@ -23,12 +23,10 @@ from mcp.types import (
 # Internal imports
 from .database import execute_query, check_db_health
 from .logging_config import setup_logging
+from .security import load_workspace_env
 
-# Load env from the shared project locations first
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-for env_path in [PROJECT_ROOT / ".env", PROJECT_ROOT / "core" / "mcp-unified" / ".env"]:
-    if env_path.exists():
-        load_dotenv(env_path, override=False)
+# Load env from canonical config/env/ first
+load_workspace_env()
 
 # Preserve local overrides as the last fallback.
 load_dotenv(override=False)
@@ -158,16 +156,16 @@ class KorespondensiMCP:
             @self.server.http_route(method="POST", path="/api/admin/auto-registry-audit")
             async def handle_auto_registry_audit(request):
                 try:
-                    result = subprocess.run(
-                        [
-                            "/home/aseps/MCP/.venv/bin/python",
-                            "/home/aseps/MCP/scripts/auto_registry_audit.py",
-                        ],
-                        capture_output=True,
-                        text=True,
-                        check=False,
+                    proc = await asyncio.create_subprocess_exec(
+                        "/home/aseps/MCP/.venv/bin/python",
+                        "/home/aseps/MCP/scripts/auto_registry_audit.py",
+                        stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.PIPE,
+                        start_new_session=True,
                     )
-                    report = json.loads(result.stdout) if result.stdout else {"error": "No output"}
+                    stdout_b, _ = await asyncio.wait_for(proc.communicate(), timeout=120.0)
+                    stdout_str = stdout_b.decode("utf-8", errors="replace")
+                    report = json.loads(stdout_str) if stdout_str else {"error": "No output"}
                     return {"message": "Audit selesai", "report": report}
                 except Exception as exc:
                     return {"message": f"Error: {str(exc)}"}
@@ -255,7 +253,8 @@ class KorespondensiMCP:
         
         url = f"https://api.telegram.org/bot{token}/sendMessage"
         try:
-            res = httpx.post(url, json={"chat_id": admin_id, "text": msg, "parse_mode": "Markdown"}, timeout=10.0)
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await client.post(url, json={"chat_id": admin_id, "text": msg, "parse_mode": "Markdown"})
             if res.status_code == 200:
                 return [TextContent(type="text", text=f"✅ Reminder berhasil dikirim ke Admin/Operator PUU untuk surat: {row['nomor_nd']}")]
             else:

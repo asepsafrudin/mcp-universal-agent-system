@@ -10,7 +10,7 @@ WIN_HEALTH_SCRIPT="/home/aseps/MCP/workspace/korespondensi-server/scripts/window
 WEB_PORT="${WEB_PORT:-8082}"
 
 # Enforce Env
-export PYTHONPATH="/home/aseps/MCP:/home/aseps/MCP/workspace/korespondensi-server:/home/aseps/MCP/core/mcp-unified"
+export PYTHONPATH="/home/aseps/MCP:/home/aseps/MCP/workspace/korespondensi-server"
 
 echo "Checking environment..."
 if [ ! -d "$VENV_PATH" ]; then

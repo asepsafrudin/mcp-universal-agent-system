@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import api from '../lib/api';
 import {
   Sparkles,
   Layers,
@@ -127,8 +128,7 @@ export default function Dashboard() {
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
 
-      const res = await fetch('/api/clusters/overview');
-      const json = await res.json();
+      const { data: json } = await api.get('/clusters/overview');
 
       if (json.status === 'success' && json.data) {
         setMetrics(json.data.metrics || {});
@@ -153,8 +153,9 @@ export default function Dashboard() {
     setSelectedCluster(cluster);
     setLoadingClusterLetters(true);
     try {
-      const res = await fetch(`/api/clusters/${cluster.id}/letters?limit=50`);
-      const json = await res.json();
+      const { data: json } = await api.get(`/clusters/${cluster.id}/letters`, {
+        params: { limit: 50 },
+      });
       if (json.status === 'success') {
         setClusterLetters(json.data || []);
       }

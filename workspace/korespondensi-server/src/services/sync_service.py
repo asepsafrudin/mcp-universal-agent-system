@@ -211,7 +211,7 @@ def trigger_etl_korespondensi() -> bool:
     try:
         env = os.environ.copy()
         python_bin = sys.executable or "/home/aseps/MCP/.venv/bin/python3"
-        env["PYTHONPATH"] = f"{BASE_DIR}:/home/aseps/MCP/core/mcp-unified:{env.get('PYTHONPATH', '')}"
+        env["PYTHONPATH"] = f"/home/aseps/MCP:{BASE_DIR}:{env.get('PYTHONPATH', '')}"
         env["GOOGLE_WORKSPACE_CREDENTIALS_PATH"] = "/home/aseps/MCP/config/credentials/google"
         env["GOOGLE_WORKSPACE_TOKEN_FILE"] = "puubangda/token.json"
         
@@ -219,25 +219,27 @@ def trigger_etl_korespondensi() -> bool:
         log_dir = os.path.join(BASE_DIR, "logs")
         os.makedirs(log_dir, exist_ok=True)
         
-        # 1. Trigger general correspondence ETL
-        log_file = open(os.path.join(log_dir, 'etl_background.log'), 'w')
-        subprocess.Popen(
-            [python_bin, script_path], 
-            stdout=log_file, 
-            stderr=subprocess.STDOUT,
-            cwd=BASE_DIR,
-            env=env
-        )
+        # 1. Trigger general correspondence ETL (tutup FD di parent setelah Popen)
+        with open(os.path.join(log_dir, 'etl_background.log'), 'w') as log_file:
+            subprocess.Popen(
+                [python_bin, script_path],
+                stdout=log_file,
+                stderr=subprocess.STDOUT,
+                cwd=BASE_DIR,
+                env=env,
+                start_new_session=True,
+            )
         
-        # 2. Trigger dedicated ULA Surat Luar ETL
-        log_ula_file = open(os.path.join(log_dir, 'etl_surat_luar_background.log'), 'w')
-        subprocess.Popen(
-            [PYTHON_BIN, script_ula_path], 
-            stdout=log_ula_file, 
-            stderr=subprocess.STDOUT,
-            cwd=BASE_DIR,
-            env=env
-        )
+        # 2. Trigger dedicated ULA Surat Luar ETL (tutup FD di parent setelah Popen)
+        with open(os.path.join(log_dir, 'etl_surat_luar_background.log'), 'w') as log_ula_file:
+            subprocess.Popen(
+                [PYTHON_BIN, script_ula_path],
+                stdout=log_ula_file,
+                stderr=subprocess.STDOUT,
+                cwd=BASE_DIR,
+                env=env,
+                start_new_session=True,
+            )
         
         return True
     except Exception as e:

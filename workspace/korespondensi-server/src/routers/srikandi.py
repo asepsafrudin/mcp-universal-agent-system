@@ -20,6 +20,7 @@ router = APIRouter(prefix="/api/srikandi", tags=["srikandi"])
 # Path ke database SQLite Srikandi (Read-Only Mode)
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DB_PATH = REPO_ROOT / "storage" / "admin_data" / "srikandi_korespondensi.db"
+ALLOWED_STORAGE_ROOT = (REPO_ROOT / "storage").resolve()
 
 
 def get_db_connection() -> sqlite3.Connection:
@@ -112,6 +113,7 @@ def is_valid_pdf_file(fpath: str) -> bool:
 @router.get("/stats")
 async def get_srikandi_stats():
     """Mengambil metrik ringkasan eksekutif persuratan SRIKANDI untuk laporan manusia."""
+    conn = None
     try:
         conn = get_db_connection()
         cur = conn.cursor()
@@ -171,7 +173,10 @@ async def get_srikandi_stats():
         }
     except Exception as e:
         logger.error(f"Gagal mengambil statistik Srikandi: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Gagal mengambil statistik Srikandi")
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 @router.get("/surat")
@@ -184,6 +189,7 @@ async def get_srikandi_surat(
     limit: int = Query(25, ge=1, le=100)
 ):
     """Mengambil daftar naskah persuratan Srikandi dengan pagination, filter status sah/draft, dan pengurutan tanggal."""
+    conn = None
     try:
         conn = get_db_connection()
         cur = conn.cursor()
@@ -335,12 +341,16 @@ async def get_srikandi_surat(
         }
     except Exception as e:
         logger.error(f"Gagal mengambil daftar surat Srikandi: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Gagal mengambil daftar surat Srikandi")
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 @router.get("/surat/{surat_id}")
 async def get_srikandi_surat_detail(surat_id: int):
     """Mengambil rincian mendalam naskah (detail metadata, verifikator, linimasa, dan lampiran)."""
+    conn = None
     try:
         conn = get_db_connection()
         cur = conn.cursor()
@@ -488,12 +498,16 @@ async def get_srikandi_surat_detail(surat_id: int):
         raise
     except Exception as e:
         logger.error(f"Gagal mengambil detail naskah {surat_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Gagal mengambil detail naskah Srikandi")
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 @router.get("/lampiran/{lampiran_id}/download")
 async def download_srikandi_lampiran(lampiran_id: str):
     """Mengunduh atau menampilkan berkas lampiran naskah dari storage."""
+    conn = None
     try:
         fpath = None
         filename = "dokumen.pdf"
@@ -503,7 +517,10 @@ async def download_srikandi_lampiran(lampiran_id: str):
         cur = conn.cursor()
 
         if str(lampiran_id).startswith("surat_"):
-            surat_id = int(str(lampiran_id).replace("surat_", ""))
+            raw_id = str(lampiran_id).replace("surat_", "", 1)
+            if not raw_id.isdigit():
+                raise HTTPException(status_code=400, detail="Format ID surat tidak valid.")
+            surat_id = int(raw_id)
             cur.execute("SELECT local_file_path, nomor_naskah FROM srikandi_surat WHERE id = ?", (surat_id,))
             row = cur.fetchone()
             if row and row["local_file_path"]:
@@ -511,6 +528,8 @@ async def download_srikandi_lampiran(lampiran_id: str):
                 filename = Path(fpath).name
                 file_type = Path(fpath).suffix.lstrip(".")
         else:
+            if not str(lampiran_id).isdigit():
+                raise HTTPException(status_code=400, detail="Format ID lampiran tidak valid.")
             cur.execute("SELECT filename, local_path, file_type FROM srikandi_lampiran WHERE id = ?", (int(lampiran_id),))
             row = cur.fetchone()
             if row:
@@ -518,15 +537,21 @@ async def download_srikandi_lampiran(lampiran_id: str):
                 fpath = row["local_path"]
                 file_type = row["file_type"]
 
-        conn.close()
-
-        if not fpath or not Path(fpath).exists():
+        if not fpath:
             raise HTTPException(status_code=404, detail="Berkas fisik PDF lampiran belum tersimpan di disk lokal.")
 
-        is_pdf = is_valid_pdf_file(fpath)
+        resolved_path = Path(fpath).resolve()
+        if not resolved_path.is_relative_to(ALLOWED_STORAGE_ROOT):
+            logger.warning("Path traversal / di luar storage ditolak untuk lampiran %s: %s", lampiran_id, resolved_path)
+            raise HTTPException(status_code=403, detail="Akses berkas di luar direktori storage ditolak.")
+
+        if not resolved_path.is_file():
+            raise HTTPException(status_code=404, detail="Berkas fisik PDF lampiran belum tersimpan di disk lokal.")
+
+        is_pdf = is_valid_pdf_file(str(resolved_path))
         media_type = "application/pdf" if is_pdf else "application/octet-stream"
         return FileResponse(
-            path=fpath,
+            path=str(resolved_path),
             filename=filename,
             media_type=media_type,
             content_disposition_type="inline" if is_pdf else "attachment"
@@ -534,7 +559,11 @@ async def download_srikandi_lampiran(lampiran_id: str):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Gagal mengunduh lampiran Srikandi {lampiran_id}: {e}")
+        raise HTTPException(status_code=500, detail="Gagal mengunduh lampiran Srikandi")
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 @router.post("/sync")
@@ -557,4 +586,4 @@ async def sync_srikandi_database(dry_run: bool = Query(False, description="Simul
         return {"status": "success", "data": result}
     except Exception as e:
         logger.error(f"Gagal sinkronisasi SRIKANDI ke PostgreSQL: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Gagal sinkronisasi SRIKANDI")

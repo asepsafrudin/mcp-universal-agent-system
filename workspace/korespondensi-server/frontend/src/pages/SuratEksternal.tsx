@@ -427,7 +427,7 @@ export default function SuratEksternal() {
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <a
-                        href={`/api/disposisi/${selectedSurat.id}/download`}
+                        href={`/api/surat-eksternal/${selectedSurat.id}/disposisi/download`}
                         className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
                         title="Unduh / Cetak Lembar Disposisi (.docx)"
                       >

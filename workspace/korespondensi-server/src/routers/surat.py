@@ -5,8 +5,13 @@ from src.services.sync_service import get_letter_timeline, sync_internal_from_po
 from src.services.personnel import search_staff_pppk
 from src.services.mailmerge import generate_disposisi_docx
 from src.services.sync_service import upload_to_gdrive
+import asyncio
 import os
+import logging
 from fastapi.responses import FileResponse, RedirectResponse
+from src.security import scrub_sensitive
+
+logger = logging.getLogger("surat_router")
 
 router = APIRouter(prefix="/api", tags=["surat"])
 
@@ -60,10 +65,53 @@ async def get_surat_eksternal(q: str = ""):
 @router.post("/surat-eksternal/{letter_id}/process-pdf")
 async def trigger_process_pdf(letter_id: int):
     from src.services.gdrive_pdf_service import GDrivePDFService
-    res = GDrivePDFService.process_letter(letter_id)
+    res = await asyncio.to_thread(GDrivePDFService.process_letter, letter_id)
     if res.get("ok"):
         return {"status": "success", "result": res}
     return {"status": "error", "message": res.get("error")}
+
+
+def _cleanup_file_silent(path: str) -> None:
+    try:
+        if path and os.path.exists(path):
+            os.unlink(path)
+    except OSError:
+        pass
+
+
+@router.get("/surat-eksternal/{letter_id}/disposisi/download")
+async def download_disposisi_surat_eksternal(letter_id: int, background_tasks: BackgroundTasks):
+    """Unduh lembar disposisi DOCX yang terikat ke surat_masuk_puu_eksternal.id tertentu."""
+    try:
+        rows = execute_query(
+            """
+            SELECT ld.id AS disposisi_id, e.unique_id
+            FROM surat_masuk_puu_eksternal e
+            LEFT JOIN lembar_disposisi ld
+              ON (ld.surat_id = e.id OR (e.unique_id IS NOT NULL AND ld.unique_id = e.unique_id))
+            WHERE e.id = %s
+            ORDER BY ld.id DESC NULLS LAST
+            LIMIT 1
+            """,
+            [letter_id],
+        )
+        if not rows:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=404, detail="Surat eksternal tidak ditemukan")
+
+        target_id = rows[0].get("disposisi_id") or rows[0].get("unique_id") or letter_id
+        file_path = await asyncio.to_thread(generate_disposisi_docx, target_id)
+        background_tasks.add_task(_cleanup_file_silent, file_path)
+        return FileResponse(
+            path=file_path,
+            filename=os.path.basename(file_path),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Gagal mengunduh disposisi surat eksternal %s: %s", letter_id, scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal mengunduh lembar disposisi"}
 
 @router.patch("/surat-eksternal/{letter_id}/terima-puu")
 async def update_terima_puu(letter_id: int, payload: TerimaPUURequest):
@@ -118,9 +166,13 @@ async def get_surat_internal(q: str = ""):
                 (
                     SELECT string_agg(x, ', ')
                     FROM (
-                        SELECT elem AS x FROM jsonb_array_elements_text(ld.ketua_tim) elem
+                        SELECT elem AS x FROM jsonb_array_elements_text(
+                            CASE WHEN jsonb_typeof(ld.ketua_tim) = 'array' THEN ld.ketua_tim ELSE '[]'::jsonb END
+                        ) elem
                         UNION ALL
-                        SELECT elem AS x FROM jsonb_array_elements_text(ld.anggota_tim) elem
+                        SELECT elem AS x FROM jsonb_array_elements_text(
+                            CASE WHEN jsonb_typeof(ld.anggota_tim) = 'array' THEN ld.anggota_tim ELSE '[]'::jsonb END
+                        ) elem
                     ) combined
                 ),
                 s.pic_name
@@ -155,10 +207,14 @@ async def get_surat_internal(q: str = ""):
             COALESCE(ld.agenda_puu, s.agenda_puu) ILIKE %s OR
             s.catatan ILIKE %s OR
             EXISTS (
-                SELECT 1 FROM jsonb_array_elements_text(ld.anggota_tim) a WHERE a ILIKE %s
+                SELECT 1 FROM jsonb_array_elements_text(
+                    CASE WHEN jsonb_typeof(ld.anggota_tim) = 'array' THEN ld.anggota_tim ELSE '[]'::jsonb END
+                ) a WHERE a ILIKE %s
             ) OR
             EXISTS (
-                SELECT 1 FROM jsonb_array_elements_text(ld.ketua_tim) k WHERE k ILIKE %s
+                SELECT 1 FROM jsonb_array_elements_text(
+                    CASE WHEN jsonb_typeof(ld.ketua_tim) = 'array' THEN ld.ketua_tim ELSE '[]'::jsonb END
+                ) k WHERE k ILIKE %s
             )
         )"""
         p = f"%{robust_q}%"
@@ -265,8 +321,8 @@ async def api_get_timeline(unique_id: str):
 @router.post("/disposisi/generate/{unique_id}")
 async def api_generate_and_link(unique_id: str):
     try:
-        file_path = generate_disposisi_docx(unique_id)
-        drive_url = upload_to_gdrive(file_path, unique_id)
+        file_path = await asyncio.to_thread(generate_disposisi_docx, unique_id)
+        drive_url = await asyncio.to_thread(upload_to_gdrive, file_path, unique_id)
         if not drive_url:
             return {
                 "status": "partial", 
@@ -279,7 +335,19 @@ async def api_generate_and_link(unique_id: str):
             "filename": os.path.basename(file_path)
         }
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error("Gagal generate disposisi %s: %s", unique_id, scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal membuat atau mengunggah lembar disposisi"}
+
+def _upload_and_cleanup(file_path: str, unique_id: str) -> None:
+    try:
+        upload_to_gdrive(file_path, unique_id)
+    finally:
+        try:
+            if file_path and os.path.exists(file_path):
+                os.unlink(file_path)
+        except OSError:
+            pass
+
 
 @router.get("/disposisi/download/{unique_id}")
 async def download_disposisi(unique_id: str, background_tasks: BackgroundTasks):
@@ -288,8 +356,9 @@ async def download_disposisi(unique_id: str, background_tasks: BackgroundTasks):
         if res and res[0].get('drive_file_url'):
             return RedirectResponse(url=res[0]['drive_file_url'])
             
-        file_path = generate_disposisi_docx(unique_id)
-        background_tasks.add_task(upload_to_gdrive, file_path, unique_id)
+        file_path = await asyncio.to_thread(generate_disposisi_docx, unique_id)
+        background_tasks.add_task(_upload_and_cleanup, file_path, unique_id)
         return FileResponse(path=file_path, filename=os.path.basename(file_path))
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error("Gagal mengunduh disposisi %s: %s", unique_id, scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal mengunduh lembar disposisi"}

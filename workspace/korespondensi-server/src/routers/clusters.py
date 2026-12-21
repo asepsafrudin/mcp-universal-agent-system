@@ -2,10 +2,13 @@
 clusters.py — REST API Router for Dynamic Legal Policy Clusters & Intelligence Overview
 """
 from fastapi import APIRouter, HTTPException, Query
+import logging
 from typing import Dict, Any, Optional
 from ..services.cluster_service import ClusterService
 from ..database import execute_query
+from ..security import scrub_sensitive
 
+logger = logging.getLogger("clusters")
 router = APIRouter(prefix="/api/clusters", tags=["Legal Clusters Intelligence"])
 
 @router.get("/overview")
@@ -18,7 +21,8 @@ async def get_clusters_overview():
             "data": data
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error("Error get_clusters_overview: %s", scrub_sensitive(e))
+        raise HTTPException(status_code=500, detail="Gagal memuat ringkasan klaster")
 
 @router.get("/{cluster_id}/letters")
 async def get_cluster_letters(
@@ -51,7 +55,8 @@ async def get_cluster_letters(
             "data": rows
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error("Error get_cluster_letters(%s): %s", cluster_id, scrub_sensitive(e))
+        raise HTTPException(status_code=500, detail="Gagal mengambil daftar surat klaster")
 
 @router.post("/classify-all")
 async def classify_all_letters():
@@ -64,4 +69,5 @@ async def classify_all_letters():
             "data": res
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error("Error classify_all_letters: %s", scrub_sensitive(e))
+        raise HTTPException(status_code=500, detail="Gagal menjalankan klasifikasi klaster")

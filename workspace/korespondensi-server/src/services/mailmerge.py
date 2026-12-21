@@ -222,9 +222,12 @@ def generate_disposisi_docx(identifier: Union[int, str]) -> str:
     
     doc.render(context)
     
-    # Save to tmp
+    # Save to temp file (caller cleans up after streaming)
+    import tempfile
     safe_agenda = str(data.get("agenda_puu") or data.get("no_agenda_ses") or identifier).replace("/", "_").replace(" ", "_")
-    output_filename = f"/tmp/Disposisi_{safe_agenda}.docx"
+    safe_agenda = "".join(ch for ch in safe_agenda if ch.isalnum() or ch in ("_", "-")) or "doc"
+    with tempfile.NamedTemporaryFile(prefix=f"Disposisi_{safe_agenda}_", suffix=".docx", delete=False) as tmp:
+        output_filename = tmp.name
     doc.save(output_filename)
     logger.info("Generated dynamic disposisi DOCX: %s", output_filename)
     return output_filename

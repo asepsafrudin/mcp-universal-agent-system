@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from typing import Optional
+import logging
 from src.database import execute_query
+from src.security import require_admin_access, scrub_sensitive
 from src.services.sync_service import trigger_etl_korespondensi
 from src.services.anomaly_report_service import load_history, create_draft_report, send_report_by_id, create_and_send_report
 import os
@@ -8,15 +10,28 @@ import subprocess
 import sys
 import json
 
-router = APIRouter(prefix="/api/admin", tags=["admin"])
+logger = logging.getLogger("admin")
+router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_admin_access)])
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+_LOG_WHITELIST = {
+    "web_app": os.path.join(BASE_DIR, "logs", "web_app.log"),
+    "sync_service": os.path.join(BASE_DIR, "logs", "sync_service.log"),
+    "vault_sync": os.path.join(BASE_DIR, "logs", "vault_sync.log"),
+    "etl_background": os.path.join(BASE_DIR, "logs", "etl_background.log"),
+    "server": os.path.join(BASE_DIR, "server.log"),
+}
+
+
 @router.get("/logs")
-async def api_get_logs(lines: int = 50):
-    log_file = os.path.join(BASE_DIR, "logs", "web_hub.log")
-    if not os.path.exists(log_file):
-        log_file = "/tmp/korespondensi_web_app.log"
-    
+async def api_get_logs(lines: int = 50, source: str = "web_app"):
+    if source not in _LOG_WHITELIST:
+        return {"status": "error", "message": "Sumber log tidak dikenal"}
+    log_file = _LOG_WHITELIST[source]
+    # Fallback ke .log.1 jika file aktif baru terotasi (0 byte)
+    if (not os.path.exists(log_file) or os.path.getsize(log_file) == 0) and os.path.exists(f"{log_file}.1"):
+        log_file = f"{log_file}.1"
+
     if not os.path.exists(log_file):
         return {"status": "error", "message": "Log file not found"}
     
@@ -25,7 +40,8 @@ async def api_get_logs(lines: int = 50):
             content = f.readlines()
             return {"status": "success", "logs": content[-lines:]}
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error("Gagal membaca log: %s", scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal membaca file log"}
 
 @router.get("/scripts/registry")
 async def api_get_scripts_registry():
@@ -38,7 +54,8 @@ async def api_get_scripts_registry():
             content = f.read()
         return {"status": "success", "content": content}
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error("Gagal membaca registry skrip: %s", scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal membaca registry skrip"}
 
 @router.post("/full-sync")
 async def api_full_sync():
@@ -52,7 +69,8 @@ async def api_auto_registry_audit():
         subprocess.Popen([sys.executable, script_path])
         return {"status": "success", "message": "Audit konsistensi dimulai di background."}
     except Exception as e:
-        return {"status": "error", "message": f"Gagal memulai audit: {str(e)}"}
+        logger.error("Gagal memulai audit registry: %s", scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal memulai audit konsistensi"}
 
 # -------------------------------------------------------------
 # MASTER DATA STRUKTUR TIM PUU (SURAT TUGAS & PEGAWAI)
@@ -209,7 +227,8 @@ async def create_puu_pegawai(payload: PegawaiCreateRequest):
         rows = execute_query(sql, params)
         return {"status": "success", "message": "Pegawai berhasil ditambahkan", "data": rows[0] if rows else None}
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error("Gagal menambah pegawai PUU: %s", scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal menambahkan data pegawai"}
 
 @router.put("/puu/pegawai/{pegawai_id}")
 async def update_puu_pegawai(pegawai_id: int, payload: PegawaiUpdateRequest):
@@ -275,7 +294,8 @@ async def update_puu_pegawai(pegawai_id: int, payload: PegawaiUpdateRequest):
         updated = execute_query(sql, params)
         return {"status": "success", "message": "Data pegawai berhasil diperbarui", "data": updated[0] if updated else None}
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error("Gagal memperbarui pegawai PUU %s: %s", pegawai_id, scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal memperbarui data pegawai"}
 
 @router.delete("/puu/pegawai/{pegawai_id}")
 async def delete_puu_pegawai(pegawai_id: int):
@@ -284,7 +304,8 @@ async def delete_puu_pegawai(pegawai_id: int):
         execute_query("UPDATE master_puu_pegawai SET is_active = FALSE, updated_at = NOW() WHERE id = %s", [pegawai_id], fetch=False)
         return {"status": "success", "message": "Pegawai berhasil dinonaktifkan"}
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error("Gagal menonaktifkan pegawai PUU %s: %s", pegawai_id, scrub_sensitive(e))
+        return {"status": "error", "message": "Gagal menonaktifkan pegawai"}
 
 @router.get("/puu/tim")
 async def get_all_puu_tim():

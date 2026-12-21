@@ -1,10 +1,19 @@
+import logging
 import os
 import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from dotenv import load_dotenv
+from .security import load_workspace_env, scrub_sensitive
 
-load_dotenv()
+logger = logging.getLogger("database")
+
+load_workspace_env()
+load_dotenv(override=False)
+
+_pg_password = os.getenv("PG_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
+if not _pg_password:
+    raise RuntimeError("PG_PASSWORD or POSTGRES_PASSWORD environment variable is required")
 
 # Database connection parameters
 DB_CONFIG = {
@@ -12,10 +21,10 @@ DB_CONFIG = {
     "port": int(os.getenv("PG_PORT", "5433")),
     "dbname": os.getenv("PG_DATABASE", "mcp_knowledge"),
     "user": os.getenv("PG_USER", "mcp_user"),
-    "password": os.getenv("PG_PASSWORD", "mcp_password_2024"),
+    "password": _pg_password,
     "row_factory": dict_row
 }
-print(f"DEBUG: Connecting to DB: {DB_CONFIG['dbname']} at {DB_CONFIG['host']}:{DB_CONFIG['port']}")
+logger.debug("Connecting to DB: %s at %s:%s", DB_CONFIG["dbname"], DB_CONFIG["host"], DB_CONFIG["port"])
 
 # Initialize global connection pool
 # We use min_size=1, max_size=10 to handle concurrent requests from Web and MCP

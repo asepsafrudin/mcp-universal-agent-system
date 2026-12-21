@@ -1,19 +1,28 @@
+import asyncio
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from .database import check_db_health
 from .logging_config import setup_logging
 from .routers import dashboard, surat, arsip, admin, webhook, master_istilah, disposisi, clusters, srikandi
 
 logger = setup_logging("web_app")
 app = FastAPI(title="PUU Universal Web Hub API")
 
+_default_origins = "http://localhost:3005,http://127.0.0.1:3005,http://localhost:8082,http://127.0.0.1:8082"
+_cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", _default_origins).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Admin-Key"],
 )
 
 # Setup static files for backend assets or built frontend
@@ -39,4 +48,8 @@ app.include_router(srikandi.router)
 
 @app.get("/api/health")
 async def api_health():
-    return {"status": "online"}
+    db_status = await asyncio.to_thread(check_db_health)
+    return {
+        "status": "online" if db_status.get("ok") else "degraded",
+        "database": db_status,
+    }

@@ -1,8 +1,7 @@
 [Unit]
 Description=PUU Korespondensi Server — Web Dashboard & API
 Documentation=file:///home/aseps/MCP/workspace/korespondensi-server/README.md
-After=network.target mcp-unified.service
-Wants=mcp-unified.service
+After=network.target
 
 [Service]
 Type=simple

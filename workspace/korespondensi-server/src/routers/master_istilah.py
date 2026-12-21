@@ -1,8 +1,11 @@
 from fastapi import APIRouter, HTTPException, Depends
+import logging
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel
 from src.database import execute_query
+from src.security import scrub_sensitive
 
+logger = logging.getLogger("master_istilah")
 router = APIRouter(prefix="/api/master/istilah", tags=["master_istilah"])
 
 class IstilahCreate(BaseModel):
@@ -33,7 +36,8 @@ async def create_istilah(data: IstilahCreate):
         result = execute_query(query, (data.kategori.upper(), data.kode.upper(), data.label, data.aktif))
         return {"status": "success", "id": result[0]['id'], "message": "Istilah berhasil ditambahkan"}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Gagal menambah istilah: {str(e)}")
+        logger.warning("Gagal menambah istilah: %s", scrub_sensitive(e))
+        raise HTTPException(status_code=400, detail="Gagal menambah istilah")
 
 @router.put("/{id}")
 async def update_istilah(id: int, data: IstilahUpdate):
@@ -63,7 +67,8 @@ async def update_istilah(id: int, data: IstilahUpdate):
         execute_query(query, tuple(values), fetch=False)
         return {"status": "success", "message": "Istilah berhasil diperbarui"}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Gagal memperbarui istilah: {str(e)}")
+        logger.warning("Gagal memperbarui istilah %s: %s", id, scrub_sensitive(e))
+        raise HTTPException(status_code=400, detail="Gagal memperbarui istilah")
 
 @router.delete("/{id}")
 async def delete_istilah(id: int):
@@ -71,4 +76,5 @@ async def delete_istilah(id: int):
         execute_query("DELETE FROM master_istilah WHERE id = %s", (id,), fetch=False)
         return {"status": "success", "message": "Istilah berhasil dihapus"}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Gagal menghapus istilah: {str(e)}")
+        logger.warning("Gagal menghapus istilah %s: %s", id, scrub_sensitive(e))
+        raise HTTPException(status_code=400, detail="Gagal menghapus istilah")
