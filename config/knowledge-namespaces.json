@@ -238,6 +238,16 @@
       "source_ref": "config/port-registry.json"
     },
     {
+      "namespace": "puu:produk-hukum:ocr",
+      "root": "storage/datasets/produk_hukum_bangda",
+      "scope": "domain",
+      "status": "aktif-kanonik",
+      "owner": "aseps",
+      "refresh": "manual",
+      "description": "Korpus Markdown hasil ekstraksi digital + OCR (oar-ocr) 83 produk hukum & kebijakan Ditjen Bina Bangda beserta Matriks Tim/Jabatan.",
+      "source_ref": "apps/gdrive-index/export_knowledge_corpus.py"
+    },
+    {
       "namespace": "shared_archive_legacy",
       "root": "storage/archive/legacy_modular_mcp",
       "scope": "archive",

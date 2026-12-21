@@ -143,3 +143,44 @@ async def test_mcp_tools_registered_and_guarded(gdrive_ocr_tool_env):
     ok_search = await tool_registry.execute_tool("gdrive_index_search", {"query": "maderemeng"})
     assert ok_search.success is True and ok_search.data["total"] == 1
     assert ok_search.data["_security_context"]["untrusted_external_data"] is True
+
+
+def test_export_knowledge_corpus_generates_markdown_and_matrix(tmp_path):
+    export_mod = _load_app_module(
+        "export_knowledge_corpus_test", "apps/gdrive-index/export_knowledge_corpus.py"
+    )
+    ocr_dir = tmp_path / "ocr_text"
+    corpus_dir = tmp_path / "corpus"
+    matrix_path = tmp_path / "matriks.md"
+    ocr_dir.mkdir()
+
+    (ocr_dir / "1SampleDoc.json").write_text(
+        json.dumps(
+            {
+                "file_id": "1SampleDoc",
+                "ocr_page_count": 1,
+                "engine": "oar",
+                "pages": [
+                    {
+                        "page": 1,
+                        "source": "ocr",
+                        "text": "KEPUTUSAN MENTERI DALAM NEGERI NOMOR 300.1.2-1096 TAHUN 2026\nSekretaris Direktorat Jenderal Bina Pembangunan Daerah",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    res = export_mod.export_corpus(
+        ocr_dir=ocr_dir,
+        corpus_dir=corpus_dir,
+        matrix_path=matrix_path,
+        readme_path=tmp_path / "missing_readme.md",
+    )
+    assert res["success"] is True
+    assert res["exported_docs"] == 1
+    assert res["matrix_docs"] == 1
+    assert (corpus_dir / "1SampleDoc.md").is_file()
+    assert (corpus_dir / "00_MATRIKS_TIM_JABATAN_BANGDA.md").is_file()
+    assert "Sesditjen Bina Pembangunan Daerah" in matrix_path.read_text(encoding="utf-8")
