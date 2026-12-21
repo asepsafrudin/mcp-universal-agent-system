@@ -5,7 +5,7 @@
 **Priority:** HIGH
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Tindak Lanjut TASK-220
-**Terkait:** [TASK-220](../04_backlog/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md) (analisis gap), [TASK-219](../02_completed/TASK-219-remediasi-fragmen-record-master-sarm.md) (integritas record), [TASK-206](../04_backlog/TASK-206-remediasi-konformansi-atomik-uu23.md) (konformansi)
+**Terkait:** [TASK-220](../01_active/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md) (analisis gap), [TASK-219](../02_completed/TASK-219-remediasi-fragmen-record-master-sarm.md) (integritas record), [TASK-206](../04_backlog/TASK-206-remediasi-konformansi-atomik-uu23.md) (konformansi)
 
 **Target Komponen:**
 - Status sub: `storage/reports/status_sub_urusan_uu23.json` (41 sub `ADA_MASUKAN` dengan bukti hulu)

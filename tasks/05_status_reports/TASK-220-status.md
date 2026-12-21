@@ -1,6 +1,6 @@
 # TASK-220 Status
 
-**Task:** [TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru](../04_backlog/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md)
+**Task:** [TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru](../01_active/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md)
 **Last Updated:** 2026-10-18
 **Updated By:** Command Code Agent
 

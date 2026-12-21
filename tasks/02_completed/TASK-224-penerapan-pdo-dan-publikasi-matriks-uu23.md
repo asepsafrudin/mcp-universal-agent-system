@@ -5,7 +5,7 @@
 **Priority:** HIGH
 **Assignee:** Command Code Agent
 **Inisiatif:** Evaluasi UU 23/2014 — Tindak Lanjut TASK-223
-**Terkait:** [TASK-220](../04_backlog/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md), [TASK-221](../04_backlog/TASK-221-atomisasi-hulu-gap-lampiran-uu23.md), [TASK-222](../02_completed/TASK-222-remediasi-salah-segmentasi-lampiran-uu23.md), [TASK-223](../02_completed/TASK-223-katalog-usulan-baru-dan-resolver-uu23.md)
+**Terkait:** [TASK-220](../01_active/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md), [TASK-221](../04_backlog/TASK-221-atomisasi-hulu-gap-lampiran-uu23.md), [TASK-222](../02_completed/TASK-222-remediasi-salah-segmentasi-lampiran-uu23.md), [TASK-223](../02_completed/TASK-223-katalog-usulan-baru-dan-resolver-uu23.md)
 
 **Target Komponen:**
 - Master: `storage/processed/saran_masukan_atomik/json/sarmak_master_atomik.json`

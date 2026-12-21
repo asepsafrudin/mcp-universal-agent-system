@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-21T10:33:09+07:00",
+  "last_updated": "2026-12-21T10:36:14+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -37,6 +37,12 @@
       "title": "TASK-209: Server Statis Proyek Evaluasi UU 23 2014 (Kanal Baca Terpadu)",
       "file": "tasks/01_active/TASK-209-server-statis-evaluasi-uu23.md",
       "progress": "Fase 2' & 3' selesai; menunggu konfirmasi pemilik (Windows)"
+    },
+    {
+      "id": "TASK-220",
+      "title": "TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru",
+      "file": "tasks/01_active/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md",
+      "progress": ""
     },
     {
       "id": "TASK-237",
@@ -231,10 +237,22 @@
       "progress": ""
     },
     {
+      "id": "TASK-342",
+      "title": "TASK-342: Registry Hunian & Mutasi Kependudukan GHS — Proposal & Uji Kasus",
+      "file": "tasks/01_active/TASK-342-registry-hunian-mutasi-kependudukan-proposal.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-344",
       "title": "TASK-344: Fase 1 Knowledge Index — Kontrak Namespace Korpus",
       "file": "tasks/01_active/TASK-344-namespace-korpus-knowledge-fase-1.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-348",
+      "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
+      "file": "tasks/01_active/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
+      "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
     },
     {
       "id": "TASK-356",
@@ -437,12 +455,6 @@
       "progress": ""
     },
     {
-      "id": "TASK-220",
-      "title": "TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru",
-      "file": "tasks/04_backlog/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-221",
       "title": "TASK-221: Atomisasi Hulu Gap Lampiran UU 23/2014 (41 Sub Prioritas)",
       "file": "tasks/04_backlog/TASK-221-atomisasi-hulu-gap-lampiran-uu23.md",
@@ -459,18 +471,6 @@
       "title": "TASK-304: Transformasi Komprehensif SATRIA WhatsApp — Personal AI Companion Humanis, Multi-Skill & Precision Retrieval",
       "file": "tasks/04_backlog/TASK-304-transformasi-persona-satria-whatsapp-companion.md",
       "progress": "Selesai 100%: Persona Companion Humanis, Modular Prompts, Anti-Slop HTML (Exit 0), HyDE pgvector, Smart NL2SQL Trigram, & Multi-Hop ReAct Loop lulus uji 6 benchmark skenario."
-    },
-    {
-      "id": "TASK-342",
-      "title": "TASK-342: Registry Hunian & Mutasi Kependudukan GHS — Proposal & Uji Kasus",
-      "file": "tasks/04_backlog/TASK-342-registry-hunian-mutasi-kependudukan-proposal.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-348",
-      "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
-      "file": "tasks/04_backlog/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
-      "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
     }
   ],
   "completed_tasks": [

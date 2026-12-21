@@ -5,7 +5,7 @@
 **Priority:** HIGH
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Tindak Lanjut TASK-220
-**Terkait:** [TASK-220](../04_backlog/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md), [TASK-219](../02_completed/TASK-219-remediasi-fragmen-record-master-sarm.md)
+**Terkait:** [TASK-220](../01_active/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md), [TASK-219](../02_completed/TASK-219-remediasi-fragmen-record-master-sarm.md)
 
 **Target Komponen:**
 - Katalog: `storage/reports/katalog_usulan_lampiran_uu23.json`
