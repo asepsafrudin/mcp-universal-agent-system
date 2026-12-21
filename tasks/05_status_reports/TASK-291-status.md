@@ -1,12 +1,12 @@
 # TASK-291 Status
 
-**Task:** [Baseline Beku & Harness Regresi Audit Visual 199 Halaman](../01_active/TASK-291-baseline-beku-harness-regresi-audit.md)  
-**Last Updated:** 2026-10-27 13:48  
+**Task:** [Baseline Beku & Harness Regresi Audit Visual 199 Halaman](../02_completed/TASK-291-baseline-beku-harness-regresi-audit.md)  
+**Last Updated:** 2026-12-21  
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE (F0 selesai, gate akhir tertunda)
+## Current Status: COMPLETED
 
 ## Progress Checklist
 - [x] 291-A Korpus golden 199 halaman

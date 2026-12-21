@@ -1,12 +1,12 @@
 # TASK-292 Status
 
-**Task:** [Remediasi Data & Errata Kartu L3](../01_active/TASK-292-remediasi-data-errata-kartu-l3.md)  
-**Last Updated:** 2026-10-27 13:59  
+**Task:** [Remediasi Data & Errata Kartu L3](../02_completed/TASK-292-remediasi-data-errata-kartu-l3.md)  
+**Last Updated:** 2026-12-21  
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE (errata aman selesai, 4 entri menunggu keputusan)
+## Current Status: COMPLETED
 
 ## Progress Checklist
 - [x] 292-A Manifest deklaratif R1–R8 (termasuk R3b)

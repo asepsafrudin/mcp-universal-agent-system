@@ -1,12 +1,12 @@
 # TASK-108 Status
 
-**Task:** [TASK-108: Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)](../01_active/TASK-108-waha-to-baileys-migration.md)  
-**Last Updated:** 2026-10-12 18:28
+**Task:** [TASK-108: Migrasi Tugas Rutin WAHA → Baileys (Konsolidasi Gateway)](../02_completed/TASK-108-waha-to-baileys-migration.md)  
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: IN_PROGRESS
+## Current Status: COMPLETED
 
 ## Progress Checklist
 - [ ] Subtask A

@@ -13,7 +13,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-BASE_DIR = Path("/home/aseps/MCP")
+BASE_DIR = Path(os.environ.get("MCP_ROOT") or Path(__file__).resolve().parents[1])
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
@@ -50,8 +50,8 @@ def _run_native_audit() -> int:
     sections: list[str] = []
     sections.append("# 🛡️ Daily Executive Summary — Supervisor Agent\n")
     sections.append(f"**Generated:** {timestamp}  ")
-    sections.append(f"**Engine:** Microsoft Agent Framework (MAF Core Native Runner)  ")
-    sections.append(f"**Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)\n")
+    sections.append("**Engine:** Microsoft Agent Framework (MAF Core Native Runner)  ")
+    sections.append("**Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)\n")
 
     # 1. Audit tasks
     try:
@@ -81,7 +81,7 @@ def _run_native_audit() -> int:
     if issues:
         sections.append(f"**Total Issues Found:** {len(issues)}\n")
         mismatches = [i for i in issues if "mismatch" in i.lower()]
-        missing = [i for i in issues if "Missing status" in i.lower()]
+        missing = [i for i in issues if "missing status" in i.lower()]
         sections.append(f"- 🔴 Status mismatch: {len(mismatches)}")
         sections.append(f"- 🟠 Missing status file: {len(missing)}")
         sections.append(f"- ⚪ Lainnya: {len(issues) - len(mismatches) - len(missing)}\n")

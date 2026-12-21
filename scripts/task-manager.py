@@ -19,13 +19,15 @@ import json
 from pathlib import Path
 from datetime import datetime
 
-BASE_DIR = Path("/home/aseps/MCP")
+BASE_DIR = Path(os.environ.get("MCP_ROOT") or Path(__file__).resolve().parents[1])
 TASKS_DIR = BASE_DIR / "tasks"
 STATUS_DIR = TASKS_DIR / "05_status_reports"
 DOCS_DIR = BASE_DIR / "docs"
 
-# Parser status multi-format (selaras dengan scripts/task_health.py)
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Parser status multi-format (selaras dengan scripts/maintenance/task_health.py)
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(_SCRIPTS_DIR / "maintenance"))
+sys.path.insert(0, str(_SCRIPTS_DIR))
 try:
     from task_health import normalize_status  # type: ignore
 except ImportError:  # fallback bila scripts/ tak ada di path

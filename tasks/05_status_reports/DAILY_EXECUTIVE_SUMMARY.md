@@ -1,226 +1,103 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-12-19 06:00:01  
+**Generated:** 2026-12-21 10:47:48  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
 ## 1. Audit Summary
 
-**Total Issues Found:** 207
+**Total Issues Found:** 84
 
-- 🔴 Status mismatch: 124
-- 🟠 Missing status file: 0
-- ⚪ Lainnya: 83
+- 🔴 Status mismatch: 0
+- 🟠 Missing status file: 84
+- ⚪ Lainnya: 0
 
 ### Detail Issues
 ```
-TASK-348: Missing status file
-TASK-143: Status mismatch (task: BACKLOG (pola fail-fast sudah diimplementasi di **hub** `servers/orchestrator/` sebagai Phase 8 TASK-115; target asli = orkestrator repo publik kim — lihat catatan 2026-09-29), status: BACKLOG)
-TASK-206: Status mismatch (task: BACKLOG (Fase 1 selesai; **tahanan Fase 5 DILEPAS** oleh #29), status: BACKLOG — Fase 1 selesai; Fase 5 dapat dimulai)
-TASK-346: Missing status file
-TASK-303: Missing status file
-TASK-347: Missing status file
-TASK-304: Missing status file
-TASK-342: Missing status file
-TASK-220: Status mismatch (task: REVIEW OWNER (Fase 1–4 selesai; laporan terbit; menunggu persetujuan Gate 4), status: REVIEW OWNER)
-TASK-148: Status mismatch (task: BACKLOG — sebagian prasyarat sudah terpasang (mypy + target `make typecheck`); sisa utang terukur dicatat di §Status pengukuran ulang, status: BACKLOG)
-TASK-153: Status mismatch (task: SELESAI — gate validasi workflow aktif (validator + actionlint di CI + hook pre-commit); penutupan ke `tasks/02_completed/` menunggu keputusan pemilik, status: BACKLOG)
-TASK-255: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
-TASK-248: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
-TASK-163: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — status lama menyatakan ✅ namun checklist 0/13 dicentang; perlu bukti/verifikasi pemilik sebelum ditutup, status: ACTIVE)
 TASK-298: Missing status file
-TASK-242: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi visual owner., status: ACTIVE — terbit; menunggu verifikasi visual owner)
-TASK-358: Missing status file
-TASK-156: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — status lama menyatakan ✅ namun checklist 0/13 dicentang; perlu bukti/verifikasi pemilik sebelum ditutup, status: ACTIVE)
 TASK-267: Missing status file
-TASK-246: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
-TASK-254: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
 TASK-270: Missing status file
-TASK-245: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
-TASK-243: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — data dikoreksi & terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
+TASK-303: Missing status file
 TASK-237: Missing status file
-TASK-250: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
-TASK-336: Missing status file
-TASK-350: Missing status file
-TASK-249: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
-TASK-240: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi visual owner., status: ACTIVE — terbit; menunggu verifikasi visual owner)
+TASK-304: Missing status file
 TASK-296: Missing status file
-TASK-208: Status mismatch (task: ACTIVE, status: ACTIVE (Fase 0 & 1 selesai; Fase 2 & 3 dialihkan ke TASK-209))
-TASK-241: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi visual owner., status: ACTIVE — terbit; menunggu verifikasi visual owner)
-TASK-252: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
 TASK-269: Missing status file
 TASK-276: Missing status file
+TASK-238: Missing status file
+TASK-297: Missing status file
+TASK-348: Missing status file
+TASK-358: Missing status file
+TASK-336: Missing status file
+TASK-342: Missing status file
 TASK-344: Missing status file
-TASK-251: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
 TASK-340: Missing status file
 TASK-318: Missing status file
-TASK-239: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — F1–F4 selesai dan terbit 2026-10-21; menunggu verifikasi visual owner., status: ACTIVE — semua fase selesai, terbit; menunggu verifikasi visual owner)
-TASK-257: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — diterapkan & terbit; menunggu verifikasi owner., status: ACTIVE — diterapkan & terbit; menunggu verifikasi owner)
 TASK-302: Missing status file
-TASK-253: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
-TASK-238: Missing status file
 TASK-341: Missing status file
 TASK-356: Missing status file
-TASK-244: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — Langkah 1 terbit; Langkah 2 diterapkan (reklasifikasi), menunggu verifikasi owner., status: ACTIVE — diterapkan & terbit; menunggu verifikasi owner)
-TASK-157: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — status lama menyatakan ✅ namun checklist 0/13 dicentang; perlu bukti/verifikasi pemilik sebelum ditutup, status: ACTIVE)
-TASK-297: Missing status file
-TASK-247: Status mismatch (task: WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner., status: ACTIVE — terbit; menunggu verifikasi owner)
-TASK-117: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-330: Missing status file
-TASK-284: Status mismatch (task: COMPLETED (diagnosis + mitigasi + deny rule; verifikasi pasca-restart tertunda), status: DONE (diagnosis + mitigasi + deny rule; verifikasi pasca-restart tertunda))
-TASK-277: Status mismatch (task: COMPLETED — F0–F4 selesai 2026-10-25; residual B1 tetap terbuka sebagai pekerjaan terpisah, status: COMPLETED — F0–F4 selesai; residual B1 terbuka sebagai pekerjaan terpisah)
 TASK-311: Missing status file
-TASK-039: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-113: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-166: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-343: Missing status file
-TASK-024: Status mismatch (task: ✅ COMPLETED, status: 🟢 **COMPLETED**)
 TASK-306: Missing status file
-TASK-044: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-173: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-339: Missing status file
-TASK-046: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-345: Missing status file
-TASK-043: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-316: Missing status file
-TASK-125: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-352: Missing status file
 TASK-334: Missing status file
 TASK-351: Missing status file
-TASK-283: Status mismatch (task: COMPLETED (sesi L10), status: ✅ COMPLETED)
 TASK-333: Missing status file
-TASK-186: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-194: Status mismatch (task: COMPLETED, status: COMPLETED (verifikasi empiris pasca-restart ✅))
-TASK-140: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-176: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-218: Status mismatch (task: SELESAI (Gate 4) — terbit 2026-10-18, status: SELESAI (Gate 4 + koreksi audit) — matriks terbit 2026-10-18)
-TASK-025: Status mismatch (task: ✅ COMPLETED, status: 🟢 **COMPLETED**)
-TASK-286: Status mismatch (task: COMPLETED (sesi L12), status: COMPLETED — Resolver Semantik Berjenjang Berhasil 100%)
-TASK-171: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-346: Missing status file
 TASK-317: Missing status file
 TASK-278: Missing status file
-TASK-165: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-126: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-271: Missing status file
-TASK-282: Status mismatch (task: COMPLETED (sesi L9), status: COMPLETED — Kontrak Identitas v2 & Alat Ukur Fidelity Tuntas dan Terverifikasi Penuh)
-TASK-170: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-266: Missing status file
-TASK-041: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-280: Missing status file
 TASK-313: Missing status file
-TASK-137: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-118: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-032: Status mismatch (task: COMPLETED ✅ 🔄, status: COMPLETED)
 TASK-295: Missing status file
-TASK-191: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-360: Missing status file
 TASK-335: Missing status file
 TASK-337: Missing status file
-TASK-287: Status mismatch (task: COMPLETED (sesi L13), status: **COMPLETED** (Selesai Penuh))
-TASK-288: Status mismatch (task: COMPLETED (sesi L14), status: **COMPLETED** (Selesai Penuh))
 TASK-322: Missing status file
-TASK-004: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-147: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-323: Missing status file
-TASK-040: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-289: Status mismatch (task: ACTIVE, status: **COMPLETED** (Selesai Penuh))
-TASK-135: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
+TASK-350: Missing status file
 TASK-307: Missing status file
-TASK-136: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-042: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-305: Status mismatch (task: COMPLETED, status: **SELESAI (COMPLETED)**)
-TASK-182: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-260: Status mismatch (task: DONE — klasifikator diperbaiki, **diterapkan**: 3 baris → K2, 41 label dibersihkan., status: DONE — review batch 1–3 diterapkan; antrean review selesai)
-TASK-108: Status mismatch (task: COMPLETED (Konsolidasi Baileys selesai, WAHA sepenuhnya dinonaktifkan), status: IN_PROGRESS)
+TASK-347: Missing status file
 TASK-263: Missing status file
-TASK-261: Status mismatch (task: DONE — diterapkan & terbit., status: DONE — diterapkan & terbit)
-TASK-139: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-338: Missing status file
-TASK-258: Status mismatch (task: DONE — diterapkan & terbit; menunggu verifikasi visual owner., status: DONE — diterapkan & terbit; menunggu verifikasi visual owner)
-TASK-114: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-175: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-299: Missing status file
-TASK-183: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-314: Missing status file
-TASK-115: Status mismatch (task: COMPLETED (Fase 1-8 selesai; disempurnakan oleh TASK-310), status: IN_PROGRESS)
-TASK-181: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-290: Missing status file
 TASK-327: Missing status file
 TASK-329: Missing status file
 TASK-272: Missing status file
 TASK-301: Missing status file
-TASK-174: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-123: Status mismatch (task: ✅ COMPLETED, status: COMPLETED)
-TASK-169: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-349: Missing status file
 TASK-274: Missing status file
 TASK-328: Missing status file
-TASK-232: Status mismatch (task: COMPLETED — 2026-10-19, status: COMPLETED)
-TASK-048: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-300: Missing status file
 TASK-310: Missing status file
-TASK-141: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-332: Missing status file
-TASK-104: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-119: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-047: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-324: Missing status file
-TASK-033: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-005: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-146: Status mismatch (task: COMPLETED (Opsi A — diimplementasi sebagai Phase 8 TASK-115, 2026-09-29), status: COMPLETED)
-TASK-308: Status mismatch (task: COMPLETED (SELESAI PENUH), status: **SELESAI (COMPLETED)**)
 TASK-273: Missing status file
-TASK-177: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-207: Status mismatch (task: COMPLETED (Fase 1–3 selesai, 2026-10-17), status: COMPLETED — Fase 1–3 selesai)
 TASK-353: Missing status file
-TASK-222: Status mismatch (task: COMPLETED — Fase 3 apply terverifikasi (2026-10-18), status: COMPLETED)
-TASK-091: Status mismatch (task: COMPLETED ✅ (091-A, 091-B, 091-C, 091-D selesai; 091-E manual oleh user), status: COMPLETED)
-TASK-110: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-326: Missing status file
-TASK-026: Status mismatch (task: ✅ COMPLETED, status: 🟢 **COMPLETED**)
-TASK-167: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-001: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-279: Missing status file
-TASK-259: Status mismatch (task: DONE — seluruh blok BAGIAN IV bersih dari Bagian I; terbit., status: DONE — audit 32 HITL diterapkan; Bagian I 123 → 97; terbit)
-TASK-164: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-192: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-012: Status mismatch (task: ✅ COMPLETED, status: 🟢 **COMPLETED**)
-TASK-131: Status mismatch (task: COMPLETED (100%), status: COMPLETED)
-TASK-132: Status mismatch (task: COMPLETED (100%), status: COMPLETED)
-TASK-030: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-359: Missing status file
-TASK-185: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-184: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-285: Status mismatch (task: COMPLETED (sesi L11), status: COMPLETED — Pengayaan Visual Figur & Pengalihan Pembaca Berhasil 100%)
 TASK-312: Missing status file
 TASK-264: Missing status file
-TASK-262: Status mismatch (task: SELESAI — fase 1–3 aktif; `make test-bagian-i` berjalan mode `strict`., status: SELESAI — fase 1–3 aktif; `make test-bagian-i` mode `strict`)
 TASK-309: Missing status file
 TASK-268: Missing status file
 TASK-321: Missing status file
-TASK-285: Status mismatch (task: COMPLETED (sesi L11 / P0.2), status: COMPLETED — Pengayaan Visual Figur & Pengalihan Pembaca Berhasil 100%)
-TASK-210: Status mismatch (task: COMPLETED (2026-10-17), status: **COMPLETED** (diarsipkan ke `tasks/02_completed/`))
 TASK-315: Missing status file
 TASK-320: Missing status file
 TASK-355: Missing status file
 TASK-293: Missing status file
-TASK-031: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-168: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-319: Missing status file
-TASK-049: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-045: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
-TASK-138: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-354: Missing status file
-TASK-281: Status mismatch (task: COMPLETED (sesi L8), status: COMPLETED — perbaikan R1–R4 tuntas, deterministik, dan terverifikasi)
-TASK-234: Status mismatch (task: COMPLETED, status: COMPLETED (Selesai 100%))
 TASK-331: Missing status file
-TASK-294: Status mismatch (task: COMPLETED, status: SELESAI (100%))
-TASK-256: Status mismatch (task: DONE — 39 HITL diputuskan (33 K2 · 5 I · 1 K4); Bagian I 158 → 83., status: DONE — seluruh HITL diputuskan; Bagian I 158 → 83)
-TASK-291: Status mismatch (task: COMPLETED, status: ACTIVE (F0 selesai, gate akhir tertunda))
 TASK-275: Missing status file
 TASK-265: Missing status file
-TASK-172: Status mismatch (task: COMPLETED ✅, status: COMPLETED)
 TASK-325: Missing status file
-TASK-292: Status mismatch (task: COMPLETED, status: ACTIVE (errata aman selesai, 4 entri menunggu keputusan))
 ```
 
 ## 2. Task Inventory (Snapshot)
@@ -252,32 +129,21 @@ TASK LIST
   TASK-150: error rate limit circuit breaker
   TASK-151: docker compose observability
   TASK-152: production deployment hardening
-  TASK-153: ci self validation gate
+  TASK-156: satria session persistence preferensi
+  TASK-157: mcp tool read activity log
   TASK-158: satria rag namespace citation
   TASK-159: satria format whatsapp optimasi
   TASK-160: satria latensi parallel cache
   TASK-161: satria generate draft naskah tool
   TASK-162: satria dashboard observabilitas feedback
+  TASK-163: satria tata kelola pdp rbac
   TASK-189: triage skill legacy frontend dev
   TASK-190: inventarisasi allowlist shell commandcode
   TASK-193: rotasi kredensial antigravity terekspos
   TASK-206: remediasi konformansi atomik uu23
-  TASK-220: analisis gap bidang urusan lampiran uu23
-  TASK-221: atomisasi hulu gap lampiran uu23
-  TASK-303: adopsi arsitektur hybrid webchat baileys
-  TASK-304: transformasi persona satria whatsapp companion
-  TASK-342: registry hunian mutasi kependudukan proposal
-  TASK-346: pensiun uji terkarantina dan cakupan
-  TASK-347: kesiapan dependensi ci dan run pertama
-  TASK-348: portabilitas rekonsiliasi dan gate uji penuh
-
-🔨 ACTIVE:
-  TASK-109: audit dashtu supd ii
-  TASK-156: satria session persistence preferensi
-  TASK-157: mcp tool read activity log
-  TASK-163: satria tata kelola pdp rbac
   TASK-208: html per dokumen saran masukan
   TASK-209: server statis evaluasi uu23
+  TASK-221: atomisasi hulu gap lampiran uu23
   TASK-237: implementasi rekonsiliasi jatim 02
   TASK-238: renderer matriks strict uu23
   TASK-239: rencana renderer k1 matriks 6 kolom
@@ -305,13 +171,20 @@ TASK LIST
   TASK-296: sintesis semantik seluruh dokumen diff viewer
   TASK-297: kurasi taksonomi formal landingpage
   TASK-298: integrasi elegan matriks redline landingpage
+  TASK-303: adopsi arsitektur hybrid webchat baileys
+  TASK-304: transformasi persona satria whatsapp companion
+
+🔨 ACTIVE:
+  TASK-109: audit dashtu supd ii
+  TASK-220: analisis gap bidang urusan lampiran uu23
   TASK-302: otomatisasi integrasi sikerja kemendagri
   TASK-318: perbaikan backup postgresql
   TASK-336: penyempitan path guard office
   TASK-340: higiene secret lintas proyek
   TASK-341: laporan sikerja harian desember 2026
+  TASK-342: registry hunian mutasi kependudukan proposal
   TASK-344: namespace korpus knowledge fase 1
-  TASK-350: gate wajib ci dan proteksi branch main
+  TASK-348: portabilitas rekonsiliasi dan gate uji penuh
   TASK-356: lokal ai router ollama
   TASK-358: konsolidasi bertahap mcp universal agent system
 
@@ -390,6 +263,7 @@ TASK LIST
   TASK-141: keputusan arsitektur lineage
   TASK-146: decision server real or stub
   TASK-147: complete orchestrator workflow todos
+  TASK-153: ci self validation gate
   TASK-155: vane agentic search enhancement
   TASK-164: fullstack agentic coding readiness epic
   TASK-165: hapus silent success openhands fallback
@@ -477,7 +351,6 @@ TASK LIST
   TASK-282: kontrak identitas v2 dan alat ukur
   TASK-283: pagemodel v2 shadow
   TASK-284: failure mode alur izin eksekusi shell
-  TASK-285: pagemodel v2 enrichment and cutover
   TASK-285: pagemodel v2 pengayaan dan cutover
   TASK-286: resolver semantik dan rekonsiliasi residual
   TASK-287: integrasi pagemodel v2 ke diff viewer
@@ -527,7 +400,10 @@ TASK LIST
   TASK-339: antiblot notifikasi wa idempotensi cron perawatan storage
   TASK-343: hardening knowledge index fase 0
   TASK-345: audit kapabilitas ekosistem koding
+  TASK-346: pensiun uji terkarantina dan cakupan
+  TASK-347: kesiapan dependensi ci dan run pertama
   TASK-349: penyediaan data dan biner untuk full suite
+  TASK-350: gate wajib ci dan proteksi branch main
   TASK-351: remediasi vulnerabilitas dependabot
   TASK-352: optimasi knowledge index
   TASK-353: remidiasi artefak build knowledge index
@@ -535,6 +411,7 @@ TASK LIST
   TASK-355: audit efektivitas maf dan harness mcp
   TASK-357: penguatan health agent hybrid maf dan alert wa
   TASK-359: agentic task manager layer
+  TASK-360: indeks surat masuk eksternal 2026
 
 ```
 
