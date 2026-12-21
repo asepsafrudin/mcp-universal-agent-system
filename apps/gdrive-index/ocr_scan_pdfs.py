@@ -106,7 +106,7 @@ def extract_pdf_pages(
     dpi: int = DEFAULT_DPI,
     engine: str = "oar",
     lang: str = DEFAULT_LANG,
-    workers: int = 2,
+    workers: int = 1,
     doctr_predictor: Any = None,
 ) -> list[dict[str, Any]]:
     """Ekstrak teks seluruh halaman PDF (digital + OCR untuk halaman scan)."""
@@ -140,13 +140,12 @@ def extract_pdf_pages(
     if effective_engine == "oar" and not ocr_worker.is_oar_worker_available():
         effective_engine = "tesseract"
 
-    if effective_engine == "doctr" or workers <= 1:
+    if effective_engine in ("oar", "doctr") or workers <= 1:
         for idx in scan_indices:
             _, text = _run_one_with_engine(idx, effective_engine)
             pages[idx]["text"] = text
     else:
-        max_workers = min(workers, 2) if effective_engine == "oar" else workers
-        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
             for idx, text in pool.map(lambda i: _run_one_with_engine(i, effective_engine), scan_indices):
                 pages[idx]["text"] = text
 
@@ -181,7 +180,7 @@ def process_directory(
     dpi: int = DEFAULT_DPI,
     engine: str = "oar",
     lang: str = DEFAULT_LANG,
-    workers: int = 2,
+    workers: int = 1,
 ) -> dict[str, Any]:
     """Proses seluruh PDF di ``files_dir`` menjadi JSON teks per halaman."""
     if not files_dir.is_dir():
@@ -275,7 +274,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dpi", type=int, default=DEFAULT_DPI)
     parser.add_argument("--engine", choices=("oar", "tesseract", "doctr"), default="oar")
     parser.add_argument("--lang", default=DEFAULT_LANG)
-    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--min-digital-chars", type=int, default=DEFAULT_MIN_DIGITAL_CHARS)
     parser.add_argument("--json", action="store_true", help="Cetak ringkasan JSON.")
     args = parser.parse_args(argv)
