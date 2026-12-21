@@ -1,5 +1,8 @@
 # Anomaly Report Service
 
+> [!WARNING]
+> **Status: Legacy / Deprecated (per 2026-12-21).** Endpoint `/api/anomaly-reports/*` sudah tidak terdaftar di `src/web_app.py`. Lihat [Referensi API Aktif](README.md).
+
 Service ini dipakai untuk melaporkan satu temuan anomali per satu pesan WhatsApp, lalu menyimpannya ke log history agar dapat ditampilkan di dashboard.
 
 ## API

@@ -1,140 +1,157 @@
 # 🏛️ Korespondensi Hub - Smart Archive Intelligence (2026)
 
 > **Pilot Project Perundang-undangan (PUU)**  
-> *Sistem backend terpadu untuk validasi, sinkronisasi, dan audit korespondensi.*
+> *Sistem full-stack terpadu untuk validasi, sinkronisasi, disposisi, dan audit korespondensi.*
 
 ## 🌟 Gambaran Umum
 
-**Korespondensi Hub** adalah pusat pemrosesan data korespondensi yang mentransformasi data mentah dari berbagai sumber (Google Sheets, GDrive Vision) menjadi database terstruktur. Sistem ini dioptimalkan untuk performa tinggi dan integrasi agen AI melalui FastAPI.
+**Korespondensi Hub** adalah pusat pemrosesan data korespondensi yang mengintegrasikan data dari berbagai sumber (Google Sheets, Google Drive Vision/OCR, dan arsip persuratan SRIKANDI) ke dalam database terstruktur. Sistem ini terdiri dari backend API berbasis **FastAPI** (port `8082`) dan frontend SPA berbasis **React 19 + TypeScript + Vite** (port `3005`).
 
 ## 🚀 Fitur Utama
 
-*   **Unified API**: Endpoint terpusat untuk pencarian surat, data personel, dan timeline.
-*   **Deep Audit Engine**: Pemrosesan Vision/OCR otomatis untuk validasi dokumen fisik.
-*   **Automatic Mailmerge**: Pembuatan lembar disposisi DOCX secara on-demand.
-*   **WAHA Integration**: Pengiriman notifikasi anomali data via WhatsApp.
+*   **Modular REST API (9 Router)**: Endpoint terpusat untuk dashboard, surat internal/eksternal, lembar disposisi, arsip/vault PUU, klaster hukum, master istilah, webhook, admin kepegawaian PUU, dan laporan SRIKANDI.
+*   **Integrasi Arsip SRIKANDI**: Eksplorasi naskah, statistik, indeks vektor, dan unduhan lampiran dari database SQLite *read-only* (`storage/admin_data/srikandi_korespondensi.db`).
+*   **Lembar Disposisi & Mailmerge DOCX**: Sinkronisasi dua arah (`surat_masuk_puu_internal`/`eksternal` ↔ `lembar_disposisi`) dan pembuatan lembar disposisi DOCX secara *on-demand*.
+*   **Legal Clusters Intelligence**: Klasifikasi dan penelusuran surat masuk eksternal berdasarkan klaster isu hukum.
+*   **Deep Audit & Vision/OCR**: Pemrosesan PDF/OCR otomatis untuk validasi dokumen fisik serta kanal publik *read-only* (`/public`).
 
-## 🗺️ Arsitektur Endpoint & Pemetaan Database (ERD)
-
-Berikut adalah pemetaan interaksi rute API backend (`web_app.py`) terhadap tabel PostgreSQL maupun penyimpanan berkas flat/log:
+## 🗺️ Arsitektur Sistem & Pemetaan Router
 
 ```mermaid
 flowchart LR
-    %% Data Sources (Tables & Files)
-    subgraph Database Tables
-        T_INTERNAL[(surat_masuk_puu_internal)]
-        T_EKSTERNAL[(surat_dari_luar_bangda)]
-        T_DISPO[(disposisi_distributions)]
-        T_KELUAR[(surat_keluar_puu)]
-        T_UNIFIED[(mcp_korespondensi_unified)]
-        T_VISION[(vision_results)]
-        T_SYNC[(correspondence_sync_runs)]
-        T_STAFF[(staff_details)]
-        T_RAW[(korespondensi_raw_pool)]
+    subgraph Frontend ["Frontend SPA (Vite :3005)"]
+        UI["React 19 + TypeScript<br>TanStack Query · Tailwind v4"]
     end
 
-    subgraph File Storage
-        F_JSON([master_struktur_...json])
-        F_ANOMALY([anomaly_reports.jsonl])
-        F_LOGS([web_hub.log])
+    subgraph Backend ["Backend FastAPI (:8082 — src/web_app.py)"]
+        R_DASH["/api/dashboard/*"]
+        R_SURAT["/api/surat-internal<br>/api/surat-eksternal<br>/api/personnel/*"]
+        R_DISPO["/api/disposisi/*"]
+        R_ARSIP["/api/arsip/*<br>(/surat-keluar-puu, /puu-vault)"]
+        R_CLUSTER["/api/clusters/*"]
+        R_ISTILAH["/api/master/istilah"]
+        R_SRIKANDI["/api/srikandi/*"]
+        R_ADMIN["/api/admin/*"]
+        R_WEBHOOK["/api/webhook/*"]
+        M_PUBLIC["/public (Static Read-Only)"]
     end
 
-    %% Endpoints / Routes Group
-    E_DASH["/ (Dashboard)<br>/api/dashboard/summary"]
-    E_INTERNAL["/internal<br>/filtering<br>/api/internal/*<br>/api/disposisi/*"]
-    E_EKSTERNAL["/surat-eksternal<br>/api/surat-eksternal/*"]
-    E_PUU_VAULT["/puu-vault<br>/api/vault/*"]
-    E_ARSIP["/arsip/{category}<br>/penyusunan<br>/arsip-produk"]
-    E_SYNC["/sync<br>/api/sync/etl<br>/api/sync/logs"]
-    E_PEGAWAI["/pegawai<br>/api/personnel/search"]
-    E_POSISI["/api/knowledge/posisi/*"]
-    E_ANOMALY["/api/anomaly-reports/*"]
-    E_STRUKTUR["/struktur"]
-    E_ADMIN["/api/admin/logs"]
+    subgraph PG ["PostgreSQL (mcp_knowledge)"]
+        T_INT[("surat_masuk_puu_internal")]
+        T_EKS[("surat_masuk_puu_eksternal")]
+        T_DISPO[("lembar_disposisi<br>master_puu_*")]
+        T_KELUAR[("surat_keluar_puu<br>mcp_korespondensi_unified")]
+        T_ISTILAH[("master_istilah")]
+        T_SYNC[("correspondence_sync_runs<br>vision_results")]
+    end
 
-    %% Mappings
-    E_DASH --> T_INTERNAL
-    E_INTERNAL --> T_INTERNAL
-    
-    E_EKSTERNAL --> T_EKSTERNAL
-    E_EKSTERNAL --> T_DISPO
-    
-    E_PUU_VAULT --> T_KELUAR
-    E_PUU_VAULT --> T_UNIFIED
-    
-    E_ARSIP --> T_UNIFIED
-    E_ARSIP --> T_VISION
-    E_ARSIP -.-> T_KELUAR
-    
-    E_SYNC --> T_SYNC
-    E_PEGAWAI --> T_STAFF
-    E_POSISI --> T_RAW
-    
-    E_ANOMALY --> F_ANOMALY
-    E_STRUKTUR --> F_JSON
-    E_ADMIN --> F_LOGS
+    subgraph SQLite ["SQLite Read-Only"]
+        S_DB[("srikandi_korespondensi.db<br>(srikandi_surat, srikandi_lampiran,<br>srikandi_vector_index)")]
+    end
 
-    classDef table fill:#1e40af,stroke:#93c5fd,color:white,stroke-width:2px;
-    classDef file fill:#166534,stroke:#86efac,color:white,stroke-width:2px;
-    classDef endpoint fill:#374151,stroke:#d1d5db,color:white;
-    
-    class T_INTERNAL,T_EKSTERNAL,T_DISPO,T_KELUAR,T_UNIFIED,T_VISION,T_SYNC,T_STAFF,T_RAW table;
-    class F_JSON,F_ANOMALY,F_LOGS file;
-    class E_DASH,E_INTERNAL,E_EKSTERNAL,E_PUU_VAULT,E_ARSIP,E_SYNC,E_PEGAWAI,E_POSISI,E_ANOMALY,E_STRUKTUR,E_ADMIN endpoint;
+    subgraph Storage ["File & Logs"]
+        F_PUB(["/home/aseps/MCP/public"])
+        F_LOGS(["server.log · logs/"])
+    end
+
+    UI --> Backend
+    R_DASH --> T_INT
+    R_DASH --> T_EKS
+    R_SURAT --> T_INT
+    R_SURAT --> T_EKS
+    R_DISPO --> T_DISPO
+    R_DISPO --> T_INT
+    R_DISPO --> T_EKS
+    R_ARSIP --> T_KELUAR
+    R_ARSIP --> T_SYNC
+    R_CLUSTER --> T_EKS
+    R_ISTILAH --> T_ISTILAH
+    R_SRIKANDI --> S_DB
+    R_ADMIN --> T_DISPO
+    R_ADMIN --> F_LOGS
+    R_WEBHOOK --> T_SYNC
+    M_PUBLIC --> F_PUB
 ```
 
-> [!NOTE]
-> Semua panggilan API dari sisi frontend (file `.html` dalam folder `templates`) saat ini selaras dengan daftar endpoint di atas. Audit tanggal 30 Juli 2026 tidak menemukan adanya pemanggilan *orphan endpoints*.
+### Pemetaan Rute Halaman Frontend (`frontend/src/App.tsx`)
+
+| Path UI | Halaman | Fokus Fungsional |
+|---|---|---|
+| `/dashboard` | `Dashboard.tsx` | Ringkasan metrik dan status korespondensi |
+| `/surat-eksternal` | `SuratEksternal.tsx` | Daftar, pemrosesan PDF, dan klaster surat dari luar Bangda |
+| `/disposisi` | `LembarDisposisi.tsx` | Manajemen, sinkronisasi, dan unduh DOCX lembar disposisi |
+| `/internal` | `SuratInternal.tsx` | Pengelolaan surat masuk internal dan timeline PIC |
+| `/surat-keluar-puu` | `Vault.tsx` | Arsip produk hukum & surat keluar PUU (`/vault` redirect ke sini) |
+| `/arsip` | `Arsip.tsx` | Eksplorasi arsip terkategori |
+| `/srikandi` | `SrikandiReport.tsx` | Laporan, statistik, dan unduhan lampiran naskah SRIKANDI |
+| `/admin` | `Pengaturan.tsx` | Pengaturan sistem, master istilah, pegawai/tim PUU, dan log (`/settings` redirect ke sini) |
 
 ## 📁 Struktur Proyek
 
 ```text
-/home/aseps/MCP/korespondensi-server/
+/home/aseps/MCP/workspace/korespondensi-server/
 ├── src/
-│   ├── web_app.py                  # Core FastAPI application & API
-│   ├── parser_nomor_nd.py          # Logic Parser Permendagri 83/2022
-│   ├── database.py                 # Postgres Integration
-│   └── services/                   # Business logic (Sync, Personnel, Mailmerge)
-├── scripts/                        # Operasional internal & Maintenance
-├── docs/                           # Dokumentasi teknis & Script Registry
-├── static/                         # Assets UI (CSS, JS)
-├── templates/                      # Jinja2 Templates (HTML Hub)
-└── requirements.txt                # Python dependencies
+│   ├── main.py                     # Entrypoint layanan (--mode web | mcp)
+│   ├── web_app.py                  # Aplikasi FastAPI utama & registrasi 9 router
+│   ├── config.py                   # Konfigurasi aplikasi
+│   ├── database.py                 # Koneksi & helper PostgreSQL
+│   ├── parser_nomor_nd.py          # Parser nomor naskah dinas (Permendagri 83/2022)
+│   ├── routers/                    # 9 router modular (dashboard, surat, disposisi, arsip,
+│   │                               # admin, webhook, master_istilah, clusters, srikandi)
+│   ├── schemas/                    # Skema Pydantic request/response
+│   ├── services/                   # Logika bisnis (sync, mailmerge, cluster, ocr, personnel, dll.)
+│   └── scripts/                    # Skrip parser dokumen & finalisasi database
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx                 # Routing SPA React Router v7
+│   │   ├── pages/                  # Halaman utama aplikasi
+│   │   ├── components/             # Komponen UI bersama (Sidebar, TopNav, RoleBadge, dll.)
+│   │   ├── layouts/, providers/, stores/, lib/, types/
+│   └── package.json                # Vite 6 + React 19 + Tailwind CSS v4 + TanStack Query
+├── scripts/                        # Utilitas operasional & sinkronisasi
+├── docs/                           # Dokumentasi teknis, audit, dan laporan
+├── tests/                          # Unit & integration tests
+├── korespondensi-server.service    # Unit systemd layanan backend (:8082)
+├── run.sh                          # Skrip runner backend lokal
+└── requirements.txt                # Dependensi Python
 ```
 
-## ⚙️ Persyaratan Sistem & Instalasi
+## ⚙️ Persyaratan Sistem & Cara Menjalankan
 
-### Prerequisites
-*   **Python 3.12+**
-*   **PostgreSQL** (Database: `mcp_knowledge`)
-*   **PYTHONPATH Configuration**: Projek ini bergantung pada modul di folder induk. Pastikan `/home/aseps/MCP` terdaftar dalam `PYTHONPATH`.
+### Prasyarat
+*   **Python 3.12+** (menggunakan virtual environment `/home/aseps/MCP/.venv`)
+*   **Node.js & npm** (untuk frontend Vite di `frontend/`)
+*   **PostgreSQL** (database `mcp_knowledge`) dan SQLite `storage/admin_data/srikandi_korespondensi.db`
+*   **PYTHONPATH**: `/home/aseps/MCP:/home/aseps/MCP/workspace/korespondensi-server`
+
+### Menjalankan Layanan
+
+1.  **Backend API (`http://localhost:8082`)**:
     ```bash
-    export PYTHONPATH="/home/aseps/MCP:/home/aseps/MCP/korespondensi-server"
-    ```
-
-### Cara Menjalankan
-
-Layanan ini berjalan sebagai API Server berbasis FastAPI.
-
-1.  **Akses via run.sh**:
-    ```bash
-    cd /home/aseps/MCP/korespondensi-server
+    cd /home/aseps/MCP/workspace/korespondensi-server
     ./run.sh
     ```
-    Layanan akan tersedia di `http://localhost:8082`.
+    *Health check*: `GET http://127.0.0.1:8082/api/health` → `{"status":"online"}`
 
-2.  **Akses via Systemd**:
+2.  **Frontend SPA (`http://localhost:3005`)**:
     ```bash
-    sudo systemctl start korespondensi-server.service
+    cd /home/aseps/MCP/workspace/korespondensi-server/frontend
+    npm run dev
     ```
+
+3.  **Unit Systemd**: Definisi layanan tersedia pada [korespondensi-server.service](korespondensi-server.service).
 
 ## 📜 Dokumentasi Lanjutan
 
-*   [**Modul Sarmak Pemda & Matriks DIM Daerah (Handover)**](docs/evaluasi-uu23-sarmak-pemda.md) — pipeline data, kontrak API, frontend, change log
-*   [Laporan Audit Database & Tabel Aktif](docs/database-tables-report.md)
-*   [Katalog Skrip Lengkap](docs/SCRIPTS_REGISTRY.md)
-*   [Detail Sistem Parsing](docs/DOKUMENTASI_SISTEM_PARSING.md)
-*   [Audit Backend `evaluasi-uu23/lampiran`](docs/audit-matriks-komparasi-lampiran.md)
+*   [**Referensi API Aktif (`docs/api/`)**](docs/api/README.md) — daftar lengkap endpoint 9 router FastAPI & catatan legacy
+*   [**Laporan Audit Frontend & Desain**](docs/frontend-audit-report.md) — audit komponen, build Vite, dan design tokens Kemendagri
+*   [**Modul Sarmak Pemda & Matriks DIM Daerah**](docs/evaluasi-uu23-sarmak-pemda.md) — pipeline data dan kontrak modul evaluasi UU 23/2014
+*   [**Matriks Komparasi Perubahan UU 23 (Redline)**](docs/matriks-komparasi-perubahan-uu23-redline.md) — dokumentasi komparasi naskah redline
+*   [**Laporan Audit Database & Tabel Aktif**](docs/reports/database-tables-report.md) — pemetaan tabel database PostgreSQL
+*   [**Katalog Skrip Lengkap**](docs/SCRIPTS_REGISTRY.md) — daftar skrip operasional dan maintenance
+*   [**Detail Sistem Parsing**](docs/DOKUMENTASI_SISTEM_PARSING.md) — arsitektur ekstraksi dan parsing dokumen
+*   [**Urutan Mailmerge PUU**](docs/PUU_MAILMERGE_SEQUENCE.md) — alur pembuatan lembar disposisi DOCX
+*   [**Audit Backend `evaluasi-uu23/lampiran`**](docs/audit-matriks-komparasi-lampiran.md) — catatan audit backend lampiran
 
 ---
 <div align="center">

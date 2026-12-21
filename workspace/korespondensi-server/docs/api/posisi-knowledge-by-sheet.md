@@ -1,5 +1,8 @@
 # POSISI Knowledge Bridge per Sheet
 
+> [!WARNING]
+> **Status: Legacy / Deprecated (per 2026-12-21).** Endpoint `/api/knowledge/posisi/by-sheet` sudah tidak terdaftar di `src/web_app.py`. Lihat [Referensi API Aktif](README.md).
+
 Dokumentasi bridge read-only untuk mapping nilai unik `POSISI` yang
 dikelompokkan berdasarkan sumber sheet di database.
 

@@ -1,5 +1,8 @@
 # POSISI Knowledge Terms
 
+> [!WARNING]
+> **Status: Legacy / Deprecated (per 2026-12-21).** Endpoint `/api/knowledge/posisi/terms` sudah tidak terdaftar di `src/web_app.py`. Lihat [Referensi API Aktif](README.md).
+
 Dokumentasi bridge read-only untuk daftar token unik dari kolom `POSISI`.
 
 ## Endpoint
