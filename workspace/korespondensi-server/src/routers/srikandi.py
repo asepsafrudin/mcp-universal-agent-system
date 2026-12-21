@@ -535,3 +535,26 @@ async def download_srikandi_lampiran(lampiran_id: str):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/sync")
+async def sync_srikandi_database(dry_run: bool = Query(False, description="Simulasi tanpa menulis ke PostgreSQL")):
+    """Menyinkronkan database SRIKANDI lokal (SQLite) ke PostgreSQL korespondensi-server secara idempoten."""
+    import asyncio
+    import importlib.util
+
+    sync_script = REPO_ROOT / "scripts" / "ops" / "sync_srikandi_to_korespondensi.py"
+    if not sync_script.exists():
+        raise HTTPException(status_code=500, detail="Skrip sinkronisasi SRIKANDI tidak ditemukan.")
+
+    try:
+        spec = importlib.util.spec_from_file_location("sync_srikandi_to_korespondensi", str(sync_script))
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Gagal memuat modul sinkronisasi SRIKANDI.")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        result = await asyncio.to_thread(mod.sync_srikandi_to_korespondensi, DB_PATH, dry_run, True)
+        return {"status": "success", "data": result}
+    except Exception as e:
+        logger.error(f"Gagal sinkronisasi SRIKANDI ke PostgreSQL: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
