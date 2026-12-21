@@ -152,12 +152,12 @@
       "name": "gdrive_index_search"
     },
     {
-      "description": "Menjalankan batch OCR lokal secara idempoten terhadap PDF hasil scan di storage/admin_data/gdrive_index/files/ dan menyimpan teks per halaman.",
+      "description": "Menjalankan batch OCR lokal secara idempoten (default Rust oar-ocr via shared/ocr_worker.py dengan fallback tesseract) terhadap PDF hasil scan di storage/admin_data/gdrive_index/files/ dan menyimpan teks per halaman.",
       "inputSchema": {
         "properties": {
           "engine": {
-            "default": "tesseract",
-            "description": "Mesin OCR: tesseract atau doctr",
+            "default": "oar",
+            "description": "Mesin OCR: oar (default), tesseract, atau doctr",
             "type": "string"
           },
           "file_id": {

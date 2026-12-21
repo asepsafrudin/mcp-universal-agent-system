@@ -28,6 +28,10 @@ MCP_ROOT = next(
     (p for p in Path(__file__).resolve().parents if (p / "config" / "modular-servers.json").exists()),
     APP_DIR.parents[1],
 )
+if str(MCP_ROOT) not in sys.path:
+    sys.path.insert(0, str(MCP_ROOT))
+
+from shared import ocr_worker  # noqa: E402
 STORAGE_DIR = Path(os.getenv("MCP_STORAGE_DIR", MCP_ROOT / "storage"))
 GDRIVE_CACHE_DIR = STORAGE_DIR / "admin_data" / "gdrive_index"
 FILES_DIR = GDRIVE_CACHE_DIR / "files"
@@ -81,6 +85,9 @@ def _ocr_page_pixmap(
             tmp_path = Path(tmp.name)
         try:
             pix.save(str(tmp_path))
+            if engine == "oar":
+                payload = ocr_worker.run_oar_worker_image(str(tmp_path), mode="text")
+                return str(payload.get("text", "")).strip()
             if engine == "doctr":
                 from doctr.io import DocumentFile  # noqa: PLC0415
 
@@ -97,9 +104,9 @@ def extract_pdf_pages(
     *,
     min_digital_chars: int = DEFAULT_MIN_DIGITAL_CHARS,
     dpi: int = DEFAULT_DPI,
-    engine: str = "tesseract",
+    engine: str = "oar",
     lang: str = DEFAULT_LANG,
-    workers: int = 4,
+    workers: int = 2,
     doctr_predictor: Any = None,
 ) -> list[dict[str, Any]]:
     """Ekstrak teks seluruh halaman PDF (digital + OCR untuk halaman scan)."""
@@ -118,24 +125,29 @@ def extract_pdf_pages(
     if not scan_indices:
         return pages
 
-    def _run_one(idx: int) -> tuple[int, str]:
+    def _run_one_with_engine(idx: int, active_engine: str) -> tuple[int, str]:
         text = _ocr_page_pixmap(
             pdf_path,
             idx,
             dpi=dpi,
-            engine=engine,
+            engine=active_engine,
             lang=lang,
             doctr_predictor=doctr_predictor,
         )
         return idx, text
 
-    if engine == "doctr" or workers <= 1:
+    effective_engine = engine
+    if effective_engine == "oar" and not ocr_worker.is_oar_worker_available():
+        effective_engine = "tesseract"
+
+    if effective_engine == "doctr" or workers <= 1:
         for idx in scan_indices:
-            _, text = _run_one(idx)
+            _, text = _run_one_with_engine(idx, effective_engine)
             pages[idx]["text"] = text
     else:
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            for idx, text in pool.map(_run_one, scan_indices):
+        max_workers = min(workers, 2) if effective_engine == "oar" else workers
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            for idx, text in pool.map(lambda i: _run_one_with_engine(i, effective_engine), scan_indices):
                 pages[idx]["text"] = text
 
     return pages
@@ -167,9 +179,9 @@ def process_directory(
     limit: int | None = None,
     min_digital_chars: int = DEFAULT_MIN_DIGITAL_CHARS,
     dpi: int = DEFAULT_DPI,
-    engine: str = "tesseract",
+    engine: str = "oar",
     lang: str = DEFAULT_LANG,
-    workers: int = 4,
+    workers: int = 2,
 ) -> dict[str, Any]:
     """Proses seluruh PDF di ``files_dir`` menjadi JSON teks per halaman."""
     if not files_dir.is_dir():
@@ -261,9 +273,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="Paksa OCR ulang meski hash sama.")
     parser.add_argument("--limit", type=int, default=None, help="Batasi jumlah PDF.")
     parser.add_argument("--dpi", type=int, default=DEFAULT_DPI)
-    parser.add_argument("--engine", choices=("tesseract", "doctr"), default="tesseract")
+    parser.add_argument("--engine", choices=("oar", "tesseract", "doctr"), default="oar")
     parser.add_argument("--lang", default=DEFAULT_LANG)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--min-digital-chars", type=int, default=DEFAULT_MIN_DIGITAL_CHARS)
     parser.add_argument("--json", action="store_true", help="Cetak ringkasan JSON.")
     args = parser.parse_args(argv)

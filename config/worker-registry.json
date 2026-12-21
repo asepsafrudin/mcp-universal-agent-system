@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "description": "Manifest otoritatif worker on-demand dan layanan pemrosesan di services/ (Tiered Source of Truth).",
+  "workers": [
+    {
+      "id": "ocr-worker",
+      "kind": "rust-cli",
+      "service_path": "services/ocr-worker",
+      "binary": "target/release/ocr-worker",
+      "python_client": "shared/ocr_worker.py",
+      "domain": "ocr",
+      "default_for": "Tier 2 local OCR (text, layout, geometry)",
+      "skill": "vision-ocr-tiers",
+      "description": "On-demand CPU OCR worker berbasis oar-ocr (PP-OCRv5 + OARStructure + ONNX Runtime), 0 MiB idle RAM."
+    },
+    {
+      "id": "doctr-worker",
+      "kind": "python-service",
+      "service_path": "services/doctr-worker",
+      "binary": null,
+      "python_client": "servers/document/tools/ocr_client.py",
+      "domain": "ocr",
+      "default_for": "Fallback Tier 2 local OCR HTTP (:8090)",
+      "skill": "vision-ocr-tiers",
+      "description": "Layanan fallback OCR lokal berbasis DocTR pada port 8090."
+    },
+    {
+      "id": "diagram-worker",
+      "kind": "rust-cli",
+      "service_path": "services/diagram-worker",
+      "binary": "target/release/diagram-worker",
+      "python_client": null,
+      "domain": "diagram",
+      "default_for": "Rendering diagram dan artefak visual",
+      "skill": "diagram-artifacts",
+      "description": "Worker Rust untuk pemrosesan dan rendering diagram."
+    },
+    {
+      "id": "rust-crawler",
+      "kind": "rust-service",
+      "service_path": "services/rust-crawler",
+      "binary": "target/release/rust-crawler",
+      "python_client": null,
+      "domain": "web-crawl",
+      "default_for": "Web scraping & hybrid browser bridge (:8110)",
+      "skill": "hybrid-browser-crawler",
+      "description": "Crawler Rust dengan proteksi SSRF dan bridge ekstensi browser."
+    },
+    {
+      "id": "ui-verifier",
+      "kind": "rust-cli",
+      "service_path": "services/ui-verifier",
+      "binary": "target/release/ui-verifier",
+      "python_client": null,
+      "domain": "ui-verify",
+      "default_for": "Verifikasi antarmuka web",
+      "skill": "hybrid-browser-crawler",
+      "description": "Worker Rust untuk verifikasi UI web."
+    },
+    {
+      "id": "mcp-execution-engine",
+      "kind": "rust-cli",
+      "service_path": "services/mcp-execution-engine",
+      "binary": "target/release/mcp-execution-engine",
+      "python_client": null,
+      "domain": "execution",
+      "default_for": "Eksekusi kode terisolasi",
+      "skill": "rust-engineering",
+      "description": "Sandbox eksekusi kode Rust untuk mcp-execution-engine."
+    }
+  ]
+}
+

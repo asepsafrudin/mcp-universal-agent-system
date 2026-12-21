@@ -47,14 +47,15 @@ class GDriveOcrRefreshTool(BaseTool):
         return ToolDefinition(
             name="gdrive_ocr_refresh",
             description=(
-                "Menjalankan batch OCR lokal secara idempoten terhadap PDF hasil scan "
+                "Menjalankan batch OCR lokal secara idempoten (default Rust oar-ocr via "
+                "shared/ocr_worker.py dengan fallback tesseract) terhadap PDF hasil scan "
                 "di storage/admin_data/gdrive_index/files/ dan menyimpan teks per halaman."
             ),
             parameters=[
                 ToolParameter("file_id", "string", "Opsional: satu file_id GDrive tertentu", required=False),
                 ToolParameter("force", "boolean", "Paksa OCR ulang meski hash sama", required=False, default=False),
                 ToolParameter("limit", "integer", "Batas jumlah PDF yang diproses (1..500)", required=False),
-                ToolParameter("engine", "string", "Mesin OCR: tesseract atau doctr", required=False, default="tesseract"),
+                ToolParameter("engine", "string", "Mesin OCR: oar (default), tesseract, atau doctr", required=False, default="oar"),
                 ToolParameter("timeout_sec", "integer", "Batas waktu proses dalam detik (1..600)", required=False, default=600),
             ],
             returns="JSON ringkasan jumlah berkas diproses, dilewati, gagal, dan halaman OCR",
@@ -83,9 +84,9 @@ class GDriveOcrRefreshTool(BaseTool):
         if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500):
             return ToolResult.failure("ARGUMENT_NOT_ALLOWED: limit harus integer 1..500", "ARGUMENT_NOT_ALLOWED")
 
-        engine = payload.get("engine", "tesseract")
-        if engine not in ("tesseract", "doctr"):
-            return ToolResult.failure("ARGUMENT_NOT_ALLOWED: engine harus tesseract atau doctr", "ARGUMENT_NOT_ALLOWED")
+        engine = payload.get("engine", "oar")
+        if engine not in ("oar", "tesseract", "doctr"):
+            return ToolResult.failure("ARGUMENT_NOT_ALLOWED: engine harus oar, tesseract, atau doctr", "ARGUMENT_NOT_ALLOWED")
 
         timeout_sec = payload.get("timeout_sec", MAX_OCR_TIMEOUT)
         if isinstance(timeout_sec, bool) or not isinstance(timeout_sec, int) or not 1 <= timeout_sec <= MAX_OCR_TIMEOUT:

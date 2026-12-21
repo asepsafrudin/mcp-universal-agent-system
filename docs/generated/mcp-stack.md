@@ -66,3 +66,16 @@ Satu server harus didaftarkan **di setiap klien**; klien tidak saling membaca fi
 | Kimi / VS Code lokal | `.kimi-code/mcp.json`, `.vscode/mcp.json` | Kompatibilitas; `mcp-execution-engine` belum didaftarkan di sini. |
 
 > Setelah mengubah konfigurasi klien, reload IDE lalu buktikan dengan memanggil tool dari klien itu (bukan hanya melihat daftar). Pada 17 Desember 2026 `validate_syntax` dan `execute_code` terbukti jalan dari Antigravity.
+
+## 3. Worker & Engine Kanonik (`config/worker-registry.json`)
+
+Sebelum membangun pipeline pemrosesan baru (OCR, diagram, crawling, verifikasi UI, eksekusi terisolasi), periksa tabel di bawah dan gunakan klien Python kanonik di `shared/` bila tersedia:
+
+| Worker ID | Jenis | Lokasi Service | Klien Python | Default Untuk | Skill Rujukan |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **`ocr-worker`** | `rust-cli` | `services/ocr-worker` | `shared/ocr_worker.py` | Tier 2 local OCR (`text`, `layout`, `geometry`) | `vision-ocr-tiers` |
+| **`doctr-worker`** | `python-service` | `services/doctr-worker` | `servers/document/tools/ocr_client.py` | Fallback Tier 2 local OCR HTTP (`:8090`) | `vision-ocr-tiers` |
+| **`diagram-worker`** | `rust-cli` | `services/diagram-worker` | — | Rendering diagram dan artefak visual | `diagram-artifacts` |
+| **`rust-crawler`** | `rust-service` | `services/rust-crawler` | — | Web scraping & hybrid browser bridge (`:8110`) | `hybrid-browser-crawler` |
+| **`ui-verifier`** | `rust-cli` | `services/ui-verifier` | — | Verifikasi antarmuka web | `hybrid-browser-crawler` |
+| **`mcp-execution-engine`** | `rust-cli` | `services/mcp-execution-engine` | — | Eksekusi kode terisolasi | `rust-engineering` |

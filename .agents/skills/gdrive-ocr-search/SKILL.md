@@ -15,7 +15,7 @@ Gunakan skill ini saat mencari isi dokumen peraturan, Keputusan Menteri, SK Tim,
    - Jika mencari dokumen yang mungkin hanya mencantumkan jabatan *ex-officio* di lampiran (tanpa nama personel), cari juga menggunakan nama jabatannya (mis. `"Sekretaris Direktorat Jenderal Bina Pembangunan Daerah"`).
 
 2. **Perbarui OCR Lokal Jika Ada Berkas Scan Belum Terindeks (`gdrive_ocr_refresh`):**
-   - Bila ada PDF baru di `storage/admin_data/gdrive_index/files/` yang belum memiliki hasil OCR di `ocr_text/`, jalankan `gdrive_ocr_refresh` (default `engine="tesseract"` dengan bahasa `ind+eng`, idempoten berbasis SHA-256).
+   - Bila ada PDF baru di `storage/admin_data/gdrive_index/files/` yang belum memiliki hasil OCR di `ocr_text/`, jalankan `gdrive_ocr_refresh` (default `engine="oar"` memanggil `services/ocr-worker` melalui `shared/ocr_worker.py`, fallback otomatis ke `tesseract` `ind+eng`, idempoten berbasis SHA-256).
    - Mematuhi `vision-ocr-tiers`: Tier 0 digital PyMuPDF lebih dulu, hanya halaman non-teks (`< 50` karakter) yang di-OCR secara lokal — tidak memicu layanan GPU/API berbayar.
 
 3. **Verifikasi & Fallback:**
