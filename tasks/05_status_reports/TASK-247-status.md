@@ -1,12 +1,12 @@
 # TASK-247 Status
 
-**Task:** [Deskripsi Bagian Dokumen Sulsel](../01_active/TASK-247-deskripsi-dokumen-sulsel.md)
-**Last Updated:** 2026-10-21
+**Task:** [Deskripsi Bagian Dokumen Sulsel](../04_backlog/TASK-247-deskripsi-dokumen-sulsel.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Identifikasi 08-121/122/124/125 sebagai deskripsi bagian

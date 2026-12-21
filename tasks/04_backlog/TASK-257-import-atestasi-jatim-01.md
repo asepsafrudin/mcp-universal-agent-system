@@ -1,7 +1,7 @@
 # TASK-257: Impor Atestasi HITL Jatim 01 + KOSONGKAN 01-004
 
 **Dibuat:** 2026-10-21
-**Status:** WAITING_VERIFICATION 2026-11-26 — diterapkan & terbit; menunggu verifikasi owner.
+**Status:** BACKLOG — diterapkan & terbit (diparkir 2026-12-21)
 **Priority:** MEDIUM
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — HITL Field Review

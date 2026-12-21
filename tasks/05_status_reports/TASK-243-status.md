@@ -1,12 +1,12 @@
 # TASK-243 Status
 
-**Task:** [Koreksi Record OCR Rusak 08-066](../01_active/TASK-243-koreksi-ocr-sarm-daer-08-066.md)
-**Last Updated:** 2026-10-21
+**Task:** [Koreksi Record OCR Rusak 08-066](../04_backlog/TASK-243-koreksi-ocr-sarm-daer-08-066.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Verifikasi PDF asli (hlm. 73: "Tidak ada" tiga kolom)

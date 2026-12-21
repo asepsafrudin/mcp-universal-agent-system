@@ -1,12 +1,12 @@
 # TASK-254 Status
 
-**Task:** [Lokus Lampiran Lintas Bidang](../01_active/TASK-254-lokus-lampiran-lintas-bidang.md)
-**Last Updated:** 2026-10-21
+**Task:** [Lokus Lampiran Lintas Bidang](../04_backlog/TASK-254-lokus-lampiran-lintas-bidang.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Hitung cakupan urusan (20 urusan; 16 bidang baseline)

@@ -1,7 +1,7 @@
 # TASK-248: Lokus Lampiran Meta untuk SARM-DAERAH-14-034
 
 **Dibuat:** 2026-10-21
-**Status:** WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner.
+**Status:** BACKLOG — terbit 2026-10-21 (diparkir 2026-12-21)
 **Priority:** LOW
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Kualitas Lokus

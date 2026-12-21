@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-21T10:36:14+07:00",
+  "last_updated": "2026-12-21T10:40:53+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -43,126 +43,6 @@
       "title": "TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru",
       "file": "tasks/01_active/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md",
       "progress": ""
-    },
-    {
-      "id": "TASK-237",
-      "title": "TASK-237: Implementasi Rekonsiliasi Ekstraksi Jatim 02 (Batch Vision + Kanonik)",
-      "file": "tasks/01_active/TASK-237-implementasi-rekonsiliasi-jatim-02.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-238",
-      "title": "TASK-238: Renderer Matriks Strict UU 23/2014 (I/II + K1–K4)",
-      "file": "tasks/01_active/TASK-238-renderer-matriks-strict-uu23.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-239",
-      "title": "TASK-239: Rencana Renderer K1 Matriks 6 Kolom (Audit Tampilan K1)",
-      "file": "tasks/01_active/TASK-239-rencana-renderer-k1-matriks-6-kolom.md",
-      "progress": "F1–F4 selesai; K1 6 kolom terbit 2026-10-21 (revisi layout); menunggu verifikasi visual owner"
-    },
-    {
-      "id": "TASK-240",
-      "title": "TASK-240: Matriks K2 5 Kolom (Kajian Permasalahan)",
-      "file": "tasks/01_active/TASK-240-matriks-k2-5-kolom.md",
-      "progress": "Terbit 2026-10-21; 116 baris × 5 kolom; gate G1–G10 lulus; menunggu verifikasi visual owner"
-    },
-    {
-      "id": "TASK-241",
-      "title": "TASK-241: Judul & Komposisi K3 (Harmonisasi & Klarifikasi)",
-      "file": "tasks/01_active/TASK-241-judul-k3-harmonisasi-klarifikasi.md",
-      "progress": "Terbit 2026-10-21; judul + komposisi + format 5 kolom (99 baris); pytest 33; menunggu verifikasi visual owner"
-    },
-    {
-      "id": "TASK-242",
-      "title": "TASK-242: Matriks K4 5 Kolom (Status & Tindak Lanjut)",
-      "file": "tasks/01_active/TASK-242-matriks-k4-5-kolom.md",
-      "progress": "Terbit 2026-10-21; 124 baris × 5 kolom; K1–K4 seluruhnya datar; pytest 33; menunggu verifikasi visual owner"
-    },
-    {
-      "id": "TASK-243",
-      "title": "TASK-243: Koreksi Record OCR Rusak SARM-DAERAH-08-066",
-      "file": "tasks/01_active/TASK-243-koreksi-ocr-sarm-daer-08-066.md",
-      "progress": "Data dikoreksi di 5 lapisan; 0 fragmen OCR; K4 124 baris; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-244",
-      "title": "TASK-244: Preamble K4 + Audit Lokus Madiun/BPOM",
-      "file": "tasks/01_active/TASK-244-preamble-dan-audit-lokus.md",
-      "progress": "Preamble terbit; 25 lokus diterapkan (II 223 · K2 117 · K4 106); pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-245",
-      "title": "TASK-245: Koreksi Lokus SARM-KL-10-007 (Pertanahan / GTRA)",
-      "file": "tasks/01_active/TASK-245-lokus-atrbpn-kl10-007.md",
-      "progress": "Lokus dipulihkan; seksi tetap K4; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-246",
-      "title": "TASK-246: Front Matter Kalbar (SARM-DAERAH-06-001/002)",
-      "file": "tasks/01_active/TASK-246-frontmatter-kalbar-06.md",
-      "progress": "Front matter ditandai; placeholder dibuang; K4 106 · 778 ID; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-247",
-      "title": "TASK-247: Deskripsi Bagian Dokumen Sulsel (08-121/122/124/125)",
-      "file": "tasks/01_active/TASK-247-deskripsi-dokumen-sulsel.md",
-      "progress": "4 baris Dokumen ditandai; TANPA LOKUS 28 sel; K4 106 · 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-248",
-      "title": "TASK-248: Lokus Lampiran Meta untuk SARM-DAERAH-14-034",
-      "file": "tasks/01_active/TASK-248-lokus-lampiran-meta.md",
-      "progress": "14-034 → K2 lokus Lampiran meta; K2 118 · K4 105 · 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-249",
-      "title": "TASK-249: Lokus Badan Pangan Nasional (09-002 s.d. 09-005)",
-      "file": "tasks/01_active/TASK-249-lokus-bapanas.md",
-      "progress": "4 record Bapanas berlabel lokus Pangan/<sub-urusan>; K4 105 · 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-250",
-      "title": "TASK-250: Lokus SARM-DAERAH-19-012 (Tenaga Kerja / Pengawasan Ketenagakerjaan)",
-      "file": "tasks/01_active/TASK-250-lokus-natuna.md",
-      "progress": "Natuna → II lokus Tenaga Kerja; II 224 · K4 104 · 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-251",
-      "title": "TASK-251: Lokus Bappenas — SARM-KL-17-004 (Kesehatan / SDM)",
-      "file": "tasks/01_active/TASK-251-lokus-bappenas-kesehatan.md",
-      "progress": "17-004 → K2 lokus Kesehatan/SDM; K2 119 · K4 103 · 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-252",
-      "title": "TASK-252: Lokus Kemendukbangga/BKKBN (SARM-KL-35-001/002)",
-      "file": "tasks/01_active/TASK-252-lokus-kemendukbangga.md",
-      "progress": "35-001/002 lokus bidang N; K4 103 · 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-253",
-      "title": "TASK-253: Lokus Klaster \"Ekonomi Digital\" (Kemenko Perekonomian)",
-      "file": "tasks/01_active/TASK-253-lokus-ekonomi-digital.md",
-      "progress": "13-005/006/007 → lokus Kominfo (LOKUS_INFERENSI); K2 121 · K4 101 · 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-254",
-      "title": "TASK-254: Lokus Lampiran Lintas Bidang — SARM-KL-17-002",
-      "file": "tasks/01_active/TASK-254-lokus-lampiran-lintas-bidang.md",
-      "progress": "17-002 → K2 lokus Lampiran meta; K2 122 · K4 100 · 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-255",
-      "title": "TASK-255: Sembunyikan Jejak Pipeline dari Kanal Publik",
-      "file": "tasks/01_active/TASK-255-footer-internal-only.md",
-      "progress": "Footer internal-only; publik/arsip bersih; hitungan ID 778; pytest 33; menunggu verifikasi owner"
-    },
-    {
-      "id": "TASK-257",
-      "title": "TASK-257: Impor Atestasi HITL Jatim 01 + KOSONGKAN 01-004",
-      "file": "tasks/01_active/TASK-257-import-atestasi-jatim-01.md",
-      "progress": "32 atestasi (31 SETUJU · 1 KOSONGKAN); 01-004 → K2; I 134 · K2 146 · 778; pytest 33"
     },
     {
       "id": "TASK-267",
@@ -459,6 +339,126 @@
       "title": "TASK-221: Atomisasi Hulu Gap Lampiran UU 23/2014 (41 Sub Prioritas)",
       "file": "tasks/04_backlog/TASK-221-atomisasi-hulu-gap-lampiran-uu23.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-237",
+      "title": "TASK-237: Implementasi Rekonsiliasi Ekstraksi Jatim 02 (Batch Vision + Kanonik)",
+      "file": "tasks/04_backlog/TASK-237-implementasi-rekonsiliasi-jatim-02.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-238",
+      "title": "TASK-238: Renderer Matriks Strict UU 23/2014 (I/II + K1–K4)",
+      "file": "tasks/04_backlog/TASK-238-renderer-matriks-strict-uu23.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-239",
+      "title": "TASK-239: Rencana Renderer K1 Matriks 6 Kolom (Audit Tampilan K1)",
+      "file": "tasks/04_backlog/TASK-239-rencana-renderer-k1-matriks-6-kolom.md",
+      "progress": "F1–F4 selesai; K1 6 kolom terbit 2026-10-21 (revisi layout); menunggu verifikasi visual owner"
+    },
+    {
+      "id": "TASK-240",
+      "title": "TASK-240: Matriks K2 5 Kolom (Kajian Permasalahan)",
+      "file": "tasks/04_backlog/TASK-240-matriks-k2-5-kolom.md",
+      "progress": "Terbit 2026-10-21; 116 baris × 5 kolom; gate G1–G10 lulus; menunggu verifikasi visual owner"
+    },
+    {
+      "id": "TASK-241",
+      "title": "TASK-241: Judul & Komposisi K3 (Harmonisasi & Klarifikasi)",
+      "file": "tasks/04_backlog/TASK-241-judul-k3-harmonisasi-klarifikasi.md",
+      "progress": "Terbit 2026-10-21; judul + komposisi + format 5 kolom (99 baris); pytest 33; menunggu verifikasi visual owner"
+    },
+    {
+      "id": "TASK-242",
+      "title": "TASK-242: Matriks K4 5 Kolom (Status & Tindak Lanjut)",
+      "file": "tasks/04_backlog/TASK-242-matriks-k4-5-kolom.md",
+      "progress": "Terbit 2026-10-21; 124 baris × 5 kolom; K1–K4 seluruhnya datar; pytest 33; menunggu verifikasi visual owner"
+    },
+    {
+      "id": "TASK-243",
+      "title": "TASK-243: Koreksi Record OCR Rusak SARM-DAERAH-08-066",
+      "file": "tasks/04_backlog/TASK-243-koreksi-ocr-sarm-daer-08-066.md",
+      "progress": "Data dikoreksi di 5 lapisan; 0 fragmen OCR; K4 124 baris; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-244",
+      "title": "TASK-244: Preamble K4 + Audit Lokus Madiun/BPOM",
+      "file": "tasks/04_backlog/TASK-244-preamble-dan-audit-lokus.md",
+      "progress": "Preamble terbit; 25 lokus diterapkan (II 223 · K2 117 · K4 106); pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-245",
+      "title": "TASK-245: Koreksi Lokus SARM-KL-10-007 (Pertanahan / GTRA)",
+      "file": "tasks/04_backlog/TASK-245-lokus-atrbpn-kl10-007.md",
+      "progress": "Lokus dipulihkan; seksi tetap K4; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-246",
+      "title": "TASK-246: Front Matter Kalbar (SARM-DAERAH-06-001/002)",
+      "file": "tasks/04_backlog/TASK-246-frontmatter-kalbar-06.md",
+      "progress": "Front matter ditandai; placeholder dibuang; K4 106 · 778 ID; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-247",
+      "title": "TASK-247: Deskripsi Bagian Dokumen Sulsel (08-121/122/124/125)",
+      "file": "tasks/04_backlog/TASK-247-deskripsi-dokumen-sulsel.md",
+      "progress": "4 baris Dokumen ditandai; TANPA LOKUS 28 sel; K4 106 · 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-248",
+      "title": "TASK-248: Lokus Lampiran Meta untuk SARM-DAERAH-14-034",
+      "file": "tasks/04_backlog/TASK-248-lokus-lampiran-meta.md",
+      "progress": "14-034 → K2 lokus Lampiran meta; K2 118 · K4 105 · 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-249",
+      "title": "TASK-249: Lokus Badan Pangan Nasional (09-002 s.d. 09-005)",
+      "file": "tasks/04_backlog/TASK-249-lokus-bapanas.md",
+      "progress": "4 record Bapanas berlabel lokus Pangan/<sub-urusan>; K4 105 · 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-250",
+      "title": "TASK-250: Lokus SARM-DAERAH-19-012 (Tenaga Kerja / Pengawasan Ketenagakerjaan)",
+      "file": "tasks/04_backlog/TASK-250-lokus-natuna.md",
+      "progress": "Natuna → II lokus Tenaga Kerja; II 224 · K4 104 · 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-251",
+      "title": "TASK-251: Lokus Bappenas — SARM-KL-17-004 (Kesehatan / SDM)",
+      "file": "tasks/04_backlog/TASK-251-lokus-bappenas-kesehatan.md",
+      "progress": "17-004 → K2 lokus Kesehatan/SDM; K2 119 · K4 103 · 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-252",
+      "title": "TASK-252: Lokus Kemendukbangga/BKKBN (SARM-KL-35-001/002)",
+      "file": "tasks/04_backlog/TASK-252-lokus-kemendukbangga.md",
+      "progress": "35-001/002 lokus bidang N; K4 103 · 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-253",
+      "title": "TASK-253: Lokus Klaster \"Ekonomi Digital\" (Kemenko Perekonomian)",
+      "file": "tasks/04_backlog/TASK-253-lokus-ekonomi-digital.md",
+      "progress": "13-005/006/007 → lokus Kominfo (LOKUS_INFERENSI); K2 121 · K4 101 · 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-254",
+      "title": "TASK-254: Lokus Lampiran Lintas Bidang — SARM-KL-17-002",
+      "file": "tasks/04_backlog/TASK-254-lokus-lampiran-lintas-bidang.md",
+      "progress": "17-002 → K2 lokus Lampiran meta; K2 122 · K4 100 · 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-255",
+      "title": "TASK-255: Sembunyikan Jejak Pipeline dari Kanal Publik",
+      "file": "tasks/04_backlog/TASK-255-footer-internal-only.md",
+      "progress": "Footer internal-only; publik/arsip bersih; hitungan ID 778; pytest 33; menunggu verifikasi owner"
+    },
+    {
+      "id": "TASK-257",
+      "title": "TASK-257: Impor Atestasi HITL Jatim 01 + KOSONGKAN 01-004",
+      "file": "tasks/04_backlog/TASK-257-import-atestasi-jatim-01.md",
+      "progress": "32 atestasi (31 SETUJU · 1 KOSONGKAN); 01-004 → K2; I 134 · K2 146 · 778; pytest 33"
     },
     {
       "id": "TASK-303",
@@ -1450,12 +1450,6 @@
       "id": "TASK-285",
       "title": "TASK-285: PageModel v2 — Pengayaan Visual, Peran Kutipan, dan Pengalihan Pembaca (Fase P0.2)",
       "file": "tasks/02_completed/TASK-285-pagemodel-v2-pengayaan-dan-cutover.md",
-      "progress": "Selesai penuh F1–F5: densitas vektor 838 figur, 1.369 sel gabungan pulih, role kutipan sinkron, pembaca dialihkan ke PageModel v2 (311/311 pass), SAME naik ke 77"
-    },
-    {
-      "id": "TASK-285",
-      "title": "TASK-285: PageModel v2 Pengayaan Visual, Penyelarasan Peran & Pengalihan Pembaca (Fase P0.2)",
-      "file": "tasks/02_completed/TASK-285-pagemodel-v2-enrichment-and-cutover.md",
       "progress": "Selesai penuh F1–F5: densitas vektor 838 figur, 1.369 sel gabungan pulih, role kutipan sinkron, pembaca dialihkan ke PageModel v2 (311/311 pass), SAME naik ke 77"
     },
     {

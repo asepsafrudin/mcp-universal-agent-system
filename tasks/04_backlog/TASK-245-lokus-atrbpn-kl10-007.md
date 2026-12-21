@@ -1,7 +1,7 @@
 # TASK-245: Koreksi Lokus SARM-KL-10-007 (Pertanahan / GTRA)
 
 **Dibuat:** 2026-10-21
-**Status:** WAITING_VERIFICATION 2026-11-26 — terbit 2026-10-21; menunggu verifikasi owner.
+**Status:** BACKLOG — terbit 2026-10-21 (diparkir 2026-12-21)
 **Priority:** MEDIUM
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Kualitas Lokus Lampiran

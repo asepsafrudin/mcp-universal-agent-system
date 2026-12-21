@@ -1,7 +1,7 @@
 # TASK-243: Koreksi Record OCR Rusak SARM-DAERAH-08-066
 
 **Dibuat:** 2026-10-21
-**Status:** WAITING_VERIFICATION 2026-11-26 — data dikoreksi & terbit 2026-10-21; menunggu verifikasi owner.
+**Status:** BACKLOG — data dikoreksi & terbit 2026-10-21 (diparkir 2026-12-21)
 **Priority:** MEDIUM
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Kualitas Data K4

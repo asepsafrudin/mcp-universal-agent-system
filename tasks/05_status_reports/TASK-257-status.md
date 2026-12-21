@@ -1,12 +1,12 @@
 # TASK-257 Status
 
-**Task:** [Impor Atestasi Jatim 01](../01_active/TASK-257-import-atestasi-jatim-01.md)
-**Last Updated:** 2026-10-21
+**Task:** [Impor Atestasi Jatim 01](../04_backlog/TASK-257-import-atestasi-jatim-01.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — diterapkan & terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — diterapkan & terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Impor berkas dari Downloads ke storage/attestations

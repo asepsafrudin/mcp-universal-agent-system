@@ -1,12 +1,12 @@
 # TASK-244 Status
 
-**Task:** [Preamble K4 + Audit Lokus Madiun/BPOM](../01_active/TASK-244-preamble-dan-audit-lokus.md)
-**Last Updated:** 2026-10-21
+**Task:** [Preamble K4 + Audit Lokus Madiun/BPOM](../04_backlog/TASK-244-preamble-dan-audit-lokus.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — diterapkan & terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — diterapkan & terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Kenali jenis `preamble` dan tampilkan konsiderans

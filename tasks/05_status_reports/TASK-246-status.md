@@ -1,12 +1,12 @@
 # TASK-246 Status
 
-**Task:** [Front Matter Kalbar](../01_active/TASK-246-frontmatter-kalbar-06.md)
-**Last Updated:** 2026-10-21
+**Task:** [Front Matter Kalbar](../04_backlog/TASK-246-frontmatter-kalbar-06.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Identifikasi 06-001/002 sebagai bagian pembuka UU

@@ -1,12 +1,12 @@
 # TASK-239 Status
 
-**Task:** [Rencana Renderer K1 Matriks 6 Kolom](../01_active/TASK-239-rencana-renderer-k1-matriks-6-kolom.md)
-**Last Updated:** 2026-10-21
+**Task:** [Rencana Renderer K1 Matriks 6 Kolom](../04_backlog/TASK-239-rencana-renderer-k1-matriks-6-kolom.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — semua fase selesai, terbit; menunggu verifikasi visual owner
+## Current Status: BACKLOG — semua fase selesai, terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Audit tampilan K1 (75 kartu) + kuantifikasi field hilang

@@ -1,12 +1,12 @@
 # TASK-248 Status
 
-**Task:** [Lokus Lampiran Meta](../01_active/TASK-248-lokus-lampiran-meta.md)
-**Last Updated:** 2026-10-21
+**Task:** [Lokus Lampiran Meta](../04_backlog/TASK-248-lokus-lampiran-meta.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Tetapkan lokus tingkat Lampiran untuk 14-034

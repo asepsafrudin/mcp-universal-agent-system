@@ -1,12 +1,12 @@
 # TASK-253 Status
 
-**Task:** [Lokus Ekonomi Digital](../01_active/TASK-253-lokus-ekonomi-digital.md)
-**Last Updated:** 2026-10-21
+**Task:** [Lokus Ekonomi Digital](../04_backlog/TASK-253-lokus-ekonomi-digital.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Analisis semantik baseline (nomic-embed-text)

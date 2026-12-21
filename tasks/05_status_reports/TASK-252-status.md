@@ -1,12 +1,12 @@
 # TASK-252 Status
 
-**Task:** [Lokus Kemendukbangga](../01_active/TASK-252-lokus-kemendukbangga.md)
-**Last Updated:** 2026-10-21
+**Task:** [Lokus Kemendukbangga](../04_backlog/TASK-252-lokus-kemendukbangga.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Verifikasi bidang N dan 4 sub-urusan baseline

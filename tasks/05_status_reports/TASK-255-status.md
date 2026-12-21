@@ -1,12 +1,12 @@
 # TASK-255 Status
 
-**Task:** [Sembunyikan Jejak Pipeline dari Kanal Publik](../01_active/TASK-255-footer-internal-only.md)
-**Last Updated:** 2026-10-21
+**Task:** [Sembunyikan Jejak Pipeline dari Kanal Publik](../04_backlog/TASK-255-footer-internal-only.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Tandai footer sebagai INTERNAL-ONLY di renderer

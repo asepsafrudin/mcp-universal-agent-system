@@ -1,12 +1,12 @@
 # TASK-240 Status
 
-**Task:** [Matriks K2 5 Kolom](../01_active/TASK-240-matriks-k2-5-kolom.md)
-**Last Updated:** 2026-10-21
+**Task:** [Matriks K2 5 Kolom](../04_backlog/TASK-240-matriks-k2-5-kolom.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi visual owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] 240-A Studi kelayakan (profil data + pemetaan kolom)

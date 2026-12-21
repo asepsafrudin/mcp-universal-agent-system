@@ -1,12 +1,12 @@
 # TASK-249 Status
 
-**Task:** [Lokus Badan Pangan Nasional](../01_active/TASK-249-lokus-bapanas.md)
-**Last Updated:** 2026-10-21
+**Task:** [Lokus Badan Pangan Nasional](../04_backlog/TASK-249-lokus-bapanas.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Verifikasi 4 sub-urusan baseline bidang Pangan

@@ -1,12 +1,12 @@
 # TASK-250 Status
 
-**Task:** [Lokus Natuna](../01_active/TASK-250-lokus-natuna.md)
-**Last Updated:** 2026-10-21
+**Task:** [Lokus Natuna](../04_backlog/TASK-250-lokus-natuna.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Verifikasi baseline Tenaga Kerja / Pengawasan Ketenagakerjaan

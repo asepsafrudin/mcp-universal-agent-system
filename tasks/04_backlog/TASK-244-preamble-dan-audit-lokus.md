@@ -1,7 +1,7 @@
 # TASK-244: Preamble K4 + Audit Lokus Madiun/BPOM
 
 **Dibuat:** 2026-10-21
-**Status:** WAITING_VERIFICATION 2026-11-26 — Langkah 1 terbit; Langkah 2 diterapkan (reklasifikasi), menunggu verifikasi owner.
+**Status:** BACKLOG — Langkah 1 terbit; Langkah 2 diterapkan (reklasifikasi) (diparkir 2026-12-21)
 **Priority:** MEDIUM
 **Assignee:** TBD
 **Inisiatif:** Evaluasi UU 23/2014 — Kualitas Lokus K4

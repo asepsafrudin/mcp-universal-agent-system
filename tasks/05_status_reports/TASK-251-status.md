@@ -1,12 +1,12 @@
 # TASK-251 Status
 
-**Task:** [Lokus Bappenas Kesehatan](../01_active/TASK-251-lokus-bappenas-kesehatan.md)
-**Last Updated:** 2026-10-21
+**Task:** [Lokus Bappenas Kesehatan](../04_backlog/TASK-251-lokus-bappenas-kesehatan.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Verifikasi sub-urusan SDM Kesehatan + baseline kewenangan

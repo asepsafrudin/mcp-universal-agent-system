@@ -1,12 +1,12 @@
 # TASK-245 Status
 
-**Task:** [Koreksi Lokus KL-10-007](../01_active/TASK-245-lokus-atrbpn-kl10-007.md)
-**Last Updated:** 2026-10-21
+**Task:** [Koreksi Lokus KL-10-007](../04_backlog/TASK-245-lokus-atrbpn-kl10-007.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Verifikasi Lampiran Huruf J = Bidang Pertanahan

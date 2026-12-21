@@ -1,12 +1,12 @@
 # TASK-241 Status
 
-**Task:** [Judul & Komposisi K3](../01_active/TASK-241-judul-k3-harmonisasi-klarifikasi.md)
-**Last Updated:** 2026-10-21
+**Task:** [Judul & Komposisi K3](../04_backlog/TASK-241-judul-k3-harmonisasi-klarifikasi.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi visual owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Analisis gagasan & komposisi K3

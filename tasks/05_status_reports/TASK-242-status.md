@@ -1,12 +1,12 @@
 # TASK-242 Status
 
-**Task:** [Matriks K4 5 Kolom](../01_active/TASK-242-matriks-k4-5-kolom.md)
-**Last Updated:** 2026-10-21
+**Task:** [Matriks K4 5 Kolom](../04_backlog/TASK-242-matriks-k4-5-kolom.md)
+**Last Updated:** 2026-12-21
 **Updated By:** agent
 
 ---
 
-## Current Status: ACTIVE — terbit; menunggu verifikasi visual owner
+## Current Status: BACKLOG — terbit (diparkir 2026-12-21)
 
 ## Progress Checklist
 - [x] Profil data K4 (124 baris)
