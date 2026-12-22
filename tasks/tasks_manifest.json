@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-22T12:16:13+07:00",
+  "last_updated": "2026-12-22T14:04:58+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -209,54 +209,6 @@
       "progress": ""
     },
     {
-      "id": "TASK-156",
-      "title": "TASK-156: Aktivasi & Hardening Session Persistence + Memori Preferensi Lintas Sesi SATRIA",
-      "file": "tasks/04_backlog/TASK-156-satria-session-persistence-preferensi.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-157",
-      "title": "TASK-157: MCP Tool `read_activity_log` + Registrasi Hub & Kebijakan Retensi",
-      "file": "tasks/04_backlog/TASK-157-mcp-tool-read-activity-log.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-158",
-      "title": "TASK-158: Ekspansi Namespace RAG SATRIA + Citation Enforcement (Anti-Halusinasi)",
-      "file": "tasks/04_backlog/TASK-158-satria-rag-namespace-citation.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-159",
-      "title": "TASK-159: Optimasi Format Pesan WhatsApp (Chunking, Plain-Text, Tone-Switching, Executive Brief)",
-      "file": "tasks/04_backlog/TASK-159-satria-format-whatsapp-optimasi.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-160",
-      "title": "TASK-160: Optimasi Latensi — Parallel Tool Calling + Semantic Cache",
-      "file": "tasks/04_backlog/TASK-160-satria-latensi-parallel-cache.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-161",
-      "title": "TASK-161: Ekspansi Perkakas MCP — `generate_draft_naskah` & Hardening `search_web_realtime`",
-      "file": "tasks/04_backlog/TASK-161-satria-generate-draft-naskah-tool.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-162",
-      "title": "TASK-162: Dashboard Observabilitas & Feedback Loop SATRIA",
-      "file": "tasks/04_backlog/TASK-162-satria-dashboard-observabilitas-feedback.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-163",
-      "title": "TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot",
-      "file": "tasks/04_backlog/TASK-163-satria-tata-kelola-pdp-rbac.md",
-      "progress": ""
-    },
-    {
       "id": "TASK-189",
       "title": "TASK-189: Triage skill legacy `frontend-dev` & selaraskan penamaan skill (§14)",
       "file": "tasks/04_backlog/TASK-189-triage-skill-legacy-frontend-dev.md",
@@ -459,18 +411,6 @@
       "title": "TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page",
       "file": "tasks/04_backlog/TASK-298-integrasi-elegan-matriks-redline-landingpage.md",
       "progress": "Selesai: Executive Showcase Card & Redline Snippet terintegrasi, contextual deep-linking & topnav aktif, test passed"
-    },
-    {
-      "id": "TASK-303",
-      "title": "TASK-303: Adopsi Arsitektur Hybrid Web Chat vs WhatsApp Baileys Bot (UX Feedback, Smart Export & Canvas Bridge)",
-      "file": "tasks/04_backlog/TASK-303-adopsi-arsitektur-hybrid-webchat-baileys.md",
-      "progress": "Task dibuat di backlog berdasarkan telaah dokumen Batasan Web Chat vs Baileys Bot.pdf"
-    },
-    {
-      "id": "TASK-304",
-      "title": "TASK-304: Transformasi Komprehensif SATRIA WhatsApp — Personal AI Companion Humanis, Multi-Skill & Precision Retrieval",
-      "file": "tasks/04_backlog/TASK-304-transformasi-persona-satria-whatsapp-companion.md",
-      "progress": "Selesai 100%: Persona Companion Humanis, Modular Prompts, Anti-Slop HTML (Exit 0), HyDE pgvector, Smart NL2SQL Trigram, & Multi-Hop ReAct Loop lulus uji 6 benchmark skenario."
     }
   ],
   "completed_tasks": [
@@ -1839,6 +1779,54 @@
       "progress": ""
     },
     {
+      "id": "TASK-156",
+      "title": "TASK-156: Aktivasi & Hardening Session Persistence + Memori Preferensi Lintas Sesi SATRIA",
+      "file": "tasks/03_archive/TASK-156-satria-session-persistence-preferensi.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-157",
+      "title": "TASK-157: MCP Tool `read_activity_log` + Registrasi Hub & Kebijakan Retensi",
+      "file": "tasks/03_archive/TASK-157-mcp-tool-read-activity-log.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-158",
+      "title": "TASK-158: Ekspansi Namespace RAG SATRIA + Citation Enforcement (Anti-Halusinasi)",
+      "file": "tasks/03_archive/TASK-158-satria-rag-namespace-citation.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-159",
+      "title": "TASK-159: Optimasi Format Pesan WhatsApp (Chunking, Plain-Text, Tone-Switching, Executive Brief)",
+      "file": "tasks/03_archive/TASK-159-satria-format-whatsapp-optimasi.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-160",
+      "title": "TASK-160: Optimasi Latensi — Parallel Tool Calling + Semantic Cache",
+      "file": "tasks/03_archive/TASK-160-satria-latensi-parallel-cache.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-161",
+      "title": "TASK-161: Ekspansi Perkakas MCP — `generate_draft_naskah` & Hardening `search_web_realtime`",
+      "file": "tasks/03_archive/TASK-161-satria-generate-draft-naskah-tool.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-162",
+      "title": "TASK-162: Dashboard Observabilitas & Feedback Loop SATRIA",
+      "file": "tasks/03_archive/TASK-162-satria-dashboard-observabilitas-feedback.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-163",
+      "title": "TASK-163: Tata Kelola & Kepatuhan PDP — Audit Trail, RBAC, dan Batas Kewenangan Bot",
+      "file": "tasks/03_archive/TASK-163-satria-tata-kelola-pdp-rbac.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-179",
       "title": "TASK-179: Implementasi Hybrid Storage untuk Vision Results",
       "file": "tasks/03_archive/TASK-179-hybrid-vision-storage.md",
@@ -1849,6 +1837,18 @@
       "title": "TASK-180: Web Scraping Knowledge Bridge untuk Agent Legal",
       "file": "tasks/03_archive/TASK-180-web-scraping-knowledge-bridge.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-303",
+      "title": "TASK-303: Adopsi Arsitektur Hybrid Web Chat vs WhatsApp Baileys Bot (UX Feedback, Smart Export & Canvas Bridge)",
+      "file": "tasks/03_archive/TASK-303-adopsi-arsitektur-hybrid-webchat-baileys.md",
+      "progress": "Task dibuat di backlog berdasarkan telaah dokumen Batasan Web Chat vs Baileys Bot.pdf"
+    },
+    {
+      "id": "TASK-304",
+      "title": "TASK-304: Transformasi Komprehensif SATRIA WhatsApp — Personal AI Companion Humanis, Multi-Skill & Precision Retrieval",
+      "file": "tasks/03_archive/TASK-304-transformasi-persona-satria-whatsapp-companion.md",
+      "progress": "Selesai 100%: Persona Companion Humanis, Modular Prompts, Anti-Slop HTML (Exit 0), HyDE pgvector, Smart NL2SQL Trigram, & Multi-Hop ReAct Loop lulus uji 6 benchmark skenario."
     }
   ]
 }

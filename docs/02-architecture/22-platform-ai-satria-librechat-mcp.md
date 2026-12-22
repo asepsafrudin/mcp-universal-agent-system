@@ -342,7 +342,7 @@ Setiap tool di [`catalog.py`](../../services/satria-mcp/src/catalog.py) membawa 
 ## 13. Roadmap Implementasi Lanjutan (Fase 3B–4)
 
 - **Fase 3B — Hardening Beta Penuh**: Setelah Midtrans Production Step 3 (*Business review*) disetujui, lakukan 1 uji transaksi riil paket `hemat` (`Rp 35.000`) via QRIS untuk memverifikasi alur *settlement* webhook → saldo LibreChat & upgrade `satria-mcp` `pro`, aktifkan SMTP (`ALLOW_EMAIL_VERIFICATION=true`) & Cloudflare Turnstile, serta (opsional) bangun **Virtual API Key + LLM Gateway (`/v1/...`)** untuk penjualan API key CLI/IDE (mis. Command Code AI).
-- **Fase 4 — Kesiapan B2B / B2G (APBN & APBD)**: Integrasikan `mcp-ula`, *PII Redaction Gateway*, *Policy Routing* ke LLM lokal, SSO instansi (OIDC/Keycloak), dan paket deployment *on-premise*.
+- **Fase 4 — Kesiapan B2B / B2G (APBN & APBD) *(DITUNDA / DEFERRED — 22 Desember 2026)*:** Integrasikan `mcp-ula`, *PII Redaction Gateway*, *Policy Routing* ke LLM lokal, SSO instansi (OIDC/Keycloak), dan paket deployment *on-premise* (ditunda hingga ada pilot/kebutuhan B2G resmi).
 
 ---
 
