@@ -59,7 +59,10 @@ def test_build_report_aggregates_phase3_and_sse_logs(tmp_path: Path) -> None:
     assert "`gmail_list_messages`" in md
 
 
-def test_cli_check_window_returns_2_when_insufficient(tmp_path: Path, capsys) -> None:
+def test_cli_check_window_returns_2_when_insufficient(tmp_path: Path) -> None:
+    import contextlib
+    import io
+
     manifest = tmp_path / "modular-servers.json"
     _write_manifest(manifest)
     log_dir = tmp_path / "logs"
@@ -70,20 +73,22 @@ def test_cli_check_window_returns_2_when_insufficient(tmp_path: Path, capsys) ->
         encoding="utf-8",
     )
 
-    rc = main(
-        [
-            "--manifest",
-            str(manifest),
-            "--log",
-            str(jsonl),
-            "--log-dir",
-            str(log_dir),
-            "--min-days",
-            "14",
-            "--check-window",
-            "--json",
-        ]
-    )
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = main(
+            [
+                "--manifest",
+                str(manifest),
+                "--log",
+                str(jsonl),
+                "--log-dir",
+                str(log_dir),
+                "--min-days",
+                "14",
+                "--check-window",
+                "--json",
+            ]
+        )
     assert rc == 2
-    out = json.loads(capsys.readouterr().out)
+    out = json.loads(buf.getvalue())
     assert out["span_days"] == 0.0

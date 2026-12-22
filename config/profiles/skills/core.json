@@ -53,6 +53,11 @@
     "ula-operations",
     "universal-document-extractor",
     "vision-ocr-tiers",
-    "wa-gateway-operations"
+    "wa-gateway-operations",
+    "gdrive-ocr-search",
+    "gov-canvas-mcp",
+    "hybrid-browser-crawler",
+    "rekap-korespondensi-puu",
+    "rust-engineering"
   ]
 }

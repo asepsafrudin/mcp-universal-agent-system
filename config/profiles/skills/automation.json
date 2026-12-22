@@ -11,7 +11,8 @@
     "sikerja-automation",
     "srikandi-automation",
     "universal-document-extractor",
-    "vision-ocr-tiers"
+    "vision-ocr-tiers",
+    "hybrid-browser-crawler"
   ],
   "exclude": [
     "cloudflare-tunnel-manager",
@@ -53,6 +54,10 @@
     "ssh-connection-manager",
     "tool-implementer-standards",
     "ula-operations",
-    "wa-gateway-operations"
+    "wa-gateway-operations",
+    "gdrive-ocr-search",
+    "gov-canvas-mcp",
+    "rekap-korespondensi-puu",
+    "rust-engineering"
   ]
 }

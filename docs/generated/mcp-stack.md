@@ -13,7 +13,7 @@ Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` =
 
 | Identitas Server | Transport | Perintah / Endpoint | Fungsi & Kapabilitas Utama |
 | :--- | :---: | :--- | :--- |
-| **`mcp-core-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner core` | Filesystem, shell terjaga, harness indeks/pohon GDrive, system, web, dan dev tools (20 tools) |
+| **`mcp-core-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner core` | Filesystem, shell terjaga, harness indeks/pohon GDrive, system, web, dan dev tools (22 tools) |
 | **`mcp-memory-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner memory` | SQLite memory, pgvector LTM `shared_tech`, dan inspeksi baca-saja 74 tabel PostgreSQL (12 tools) |
 | **`mcp-knowledge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner knowledge` | Workspace RAG, indexing, dan hybrid retrieval (5 tools) |
 | **`mcp-skills-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner skills` | Registry procedural memory dan pencarian semantik (7 tools) |
@@ -21,7 +21,7 @@ Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` =
 | **`mcp-bridge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner bridge` | Integrasi Telegram, Gmail, Gemini, Vision OCR, dan Mikrotik (17 tools) |
 | **`mcp-decision-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner decision` | Routing tugas dan penilaian risiko/prioritas (6 tools) |
 | **`mcp-orchestrator-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner orchestrator` | Eksekusi tugas lintas-server dengan retry/fallback dan Agentic Task Manager (11 tools) |
-| **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office`; SSE `:8017` | Administrasi dokumen, generator naskah dinas, dan inspeksi format DOCX/PDF (30 tools) |
+| **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office`; SSE `:8017` | Administrasi dokumen, generator naskah dinas, dan inspeksi format DOCX/PDF (34 tools) |
 | **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula`; SSE `:8018` | Intake, SLA, validasi, arsip Supabase & SRIKANDI, dan rekap ULA (17 tools) |
 | **`mcp-legal-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner legal`; SSE `:8019` | Analisis hukum, verifikasi regulasi, audit DIM, dan riset (12 tools) |
 

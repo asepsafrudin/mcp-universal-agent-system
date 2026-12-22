@@ -10,7 +10,9 @@
     "mcp-handshake-diagnostics",
     "mcp-unified-operations",
     "memforge-memory",
-    "tool-implementer-standards"
+    "tool-implementer-standards",
+    "hybrid-browser-crawler",
+    "rust-engineering"
   ],
   "exclude": [
     "cloudflare-tunnel-manager",
@@ -53,6 +55,9 @@
     "ula-operations",
     "universal-document-extractor",
     "vision-ocr-tiers",
-    "wa-gateway-operations"
+    "wa-gateway-operations",
+    "gdrive-ocr-search",
+    "gov-canvas-mcp",
+    "rekap-korespondensi-puu"
   ]
 }

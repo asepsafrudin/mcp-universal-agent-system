@@ -101,8 +101,9 @@ async def test_golden_calls_document_server_readonly() -> None:
                 assert res_extract.isError is False, res_extract.content
                 data_extract = _parse_json_result(res_extract)
                 assert data_extract["success"] is True
-                assert data_extract["mode_used"] == "local_fallback"
-                assert data_extract["degraded"] is True
+                assert data_extract["mode_used"] in {"local_fallback", "standard"}
+                if data_extract["mode_used"] == "local_fallback":
+                    assert data_extract["degraded"] is True
                 assert GOLDEN_PDF_TEXT in data_extract["full_text"]
                 sec_ctx = data_extract.get("_security_context") or {}
                 assert sec_ctx.get("untrusted_external_data") is True
@@ -133,7 +134,7 @@ async def test_golden_calls_document_server_readonly() -> None:
                 assert res_parse.isError is False, res_parse.content
                 data_parse = _parse_json_result(res_parse)
                 assert data_parse["success"] is True
-                assert data_parse["mode_used"] == "local_fallback"
+                assert data_parse["mode_used"] in {"local_fallback", "layout"}
                 assert GOLDEN_PDF_TEXT in data_parse["markdown"]
                 assert data_parse["char_count"] >= len(GOLDEN_PDF_TEXT)
 

@@ -15,7 +15,9 @@
     "runpod-manager",
     "serena-orchestrator-manager",
     "ssh-connection-manager",
-    "tool-implementer-standards"
+    "tool-implementer-standards",
+    "hybrid-browser-crawler",
+    "rust-engineering"
   ],
   "exclude": [
     "code-and-ui-audit",
@@ -53,6 +55,9 @@
     "ula-operations",
     "universal-document-extractor",
     "vision-ocr-tiers",
-    "wa-gateway-operations"
+    "wa-gateway-operations",
+    "gdrive-ocr-search",
+    "gov-canvas-mcp",
+    "rekap-korespondensi-puu"
   ]
 }

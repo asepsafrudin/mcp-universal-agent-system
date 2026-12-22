@@ -17,7 +17,9 @@
     "nd-kaskade-pelaporan",
     "nd-laporan-generator",
     "universal-document-extractor",
-    "vision-ocr-tiers"
+    "vision-ocr-tiers",
+    "gdrive-ocr-search",
+    "rekap-korespondensi-puu"
   ],
   "exclude": [
     "cloudflare-tunnel-manager",
@@ -53,6 +55,9 @@
     "ssh-connection-manager",
     "tool-implementer-standards",
     "ula-operations",
-    "wa-gateway-operations"
+    "wa-gateway-operations",
+    "gov-canvas-mcp",
+    "hybrid-browser-crawler",
+    "rust-engineering"
   ]
 }
