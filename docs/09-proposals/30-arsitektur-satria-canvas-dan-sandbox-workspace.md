@@ -1,6 +1,6 @@
 # Proposal & Arsitektur: Perluasan Definisi Satria Canvas & Sandbox Workspace
 
-> **Status:** Draft Proposal (Tahap Dokumentasi & Desain)  
+> **Status:** ✅ Selesai Diimplementasikan (Fase 1–3 terpasang: playbook agent, `draft_naskah_canvas`, dan `services/satria-canvas-sandbox` `:8113`)  
 > **Tanggal:** 17 Desember 2026  
 > **Terkait:** [`22-platform-ai-satria-librechat-mcp.md`](../02-architecture/22-platform-ai-satria-librechat-mcp.md) · [`18-librechat-gemini-ux-audit-dan-rencana-implementasi.md`](./18-librechat-gemini-ux-audit-dan-rencana-implementasi.md)  
 > **Target Layanan:** `services/librechat` (`:3080`), `satria-mcp` (`:8107`), `mcp-office` (`:8017`), `mcp-ula` (`:8018`)

@@ -2,7 +2,7 @@
 
 > **Versi:** 1.1.0 (Penyempurnaan Hasil Verifikasi Source Aktual LibreChat `v0.8.9` & Topologi Satria)  
 > **Tanggal:** 21 Desember 2026  
-> **Status:** Disetujui (Approved) — Terdaftar di Backlog ([`TASK-361`](../../tasks/04_backlog/TASK-361-custom-interactive-form-librechat.md)), Tahap 0 Terverifikasi, Eksekusi Ditunda  
+> **Status:** ✅ Selesai Diimplementasikan ([`TASK-361`](../../tasks/02_completed/TASK-361-custom-interactive-form-librechat.md) — Tahap 0–4 selesai & aktif di `satria-librechat-web:v0.8.9-interactive-form`)  
 > **Target Platform:** LibreChat `v0.8.9` (`services/librechat` `:3080`) + Suite MCP (`satria-mcp` `:8107`, `mcp-office` `:8017`, `mcp-ula` `:8018`)  
 > **Strategi Integrasi:** Host–Slot / Extension First (`client/src` tanpa menyentuh `packages/chat` atau skema DB)  
 > **Dokumen Terkait:** [`18-librechat-gemini-ux-audit-dan-rencana-implementasi.md`](./18-librechat-gemini-ux-audit-dan-rencana-implementasi.md) · [`30-arsitektur-satria-canvas-dan-sandbox-workspace.md`](./30-arsitektur-satria-canvas-dan-sandbox-workspace.md) · [`22-platform-ai-satria-librechat-mcp.md`](../02-architecture/22-platform-ai-satria-librechat-mcp.md)

@@ -1,0 +1,28 @@
+# Multi-stage overlay build untuk LibreChat v0.8.9 + Custom Interactive Form
+# Base image terpin ke digest v0.8.9 agar patch frontend deterministik.
+ARG LIBRECHAT_BASE_IMAGE=ghcr.io/librechat-ai/librechat-dev@sha256:abced953dd4106ae308abf5cbb2996538f0b30fa4c232666ebde7ee35c89999c
+
+FROM ${LIBRECHAT_BASE_IMAGE} AS builder
+
+USER root
+WORKDIR /app
+
+# Pasang devDependencies untuk unit test, typecheck, dan Vite build
+RUN npm ci --include=dev --no-audit --no-fund
+
+# Salin modul Custom Interactive Form + 3 file integrasi slot tipis
+COPY custom-frontend/src/components/InteractiveForm /app/client/src/components/InteractiveForm
+COPY custom-frontend/src/components/Chat/Messages/Content/ContentParts.tsx /app/client/src/components/Chat/Messages/Content/ContentParts.tsx
+COPY custom-frontend/src/components/Chat/Messages/Content/register.tsx /app/client/src/components/Chat/Messages/Content/register.tsx
+COPY custom-frontend/src/components/Chat/Messages/Content/Part.tsx /app/client/src/components/Chat/Messages/Content/Part.tsx
+
+# Jalankan unit & component tests InteractiveForm
+RUN npx --workspace=@librechat/frontend jest src/components/InteractiveForm/__tests__/InteractiveForm.test.tsx --ci --no-coverage
+
+# Bangun bundle produksi client/dist
+RUN NODE_OPTIONS=--max-old-space-size=6144 npm run frontend
+
+FROM ${LIBRECHAT_BASE_IMAGE} AS runtime
+
+# Salin hanya hasil build /app/client/dist ke image runtime bersih
+COPY --from=builder /app/client/dist /app/client/dist

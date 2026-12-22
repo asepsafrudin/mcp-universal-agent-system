@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-21T14:57:34+07:00",
+  "last_updated": "2026-12-22T12:16:13+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -471,12 +471,6 @@
       "title": "TASK-304: Transformasi Komprehensif SATRIA WhatsApp — Personal AI Companion Humanis, Multi-Skill & Precision Retrieval",
       "file": "tasks/04_backlog/TASK-304-transformasi-persona-satria-whatsapp-companion.md",
       "progress": "Selesai 100%: Persona Companion Humanis, Modular Prompts, Anti-Slop HTML (Exit 0), HyDE pgvector, Smart NL2SQL Trigram, & Multi-Hop ReAct Loop lulus uji 6 benchmark skenario."
-    },
-    {
-      "id": "TASK-361",
-      "title": "TASK-361: Implementasi Custom Interactive Form untuk LibreChat v0.8.9",
-      "file": "tasks/04_backlog/TASK-361-custom-interactive-form-librechat.md",
-      "progress": ""
     }
   ],
   "completed_tasks": [
@@ -1816,6 +1810,12 @@
       "id": "TASK-360",
       "title": "TASK-360: Generator Indeks Surat Masuk Eksternal Hierarki Peraturan 2026",
       "file": "tasks/02_completed/TASK-360-indeks-surat-masuk-eksternal-2026.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-361",
+      "title": "TASK-361: Implementasi Custom Interactive Form untuk LibreChat v0.8.9",
+      "file": "tasks/02_completed/TASK-361-custom-interactive-form-librechat.md",
       "progress": ""
     }
   ],

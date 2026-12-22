@@ -33,7 +33,10 @@ services:
       - ../../config/env/.env.librechat
 
   librechat:
-    image: ghcr.io/librechat-ai/librechat-dev:latest
+    image: satria-librechat-web:v0.8.9-interactive-form
+    build:
+      context: .
+      dockerfile: Dockerfile.satria-librechat
     container_name: satria-librechat-web
     restart: unless-stopped
     network_mode: host

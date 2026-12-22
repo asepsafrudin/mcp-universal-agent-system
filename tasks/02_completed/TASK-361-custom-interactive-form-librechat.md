@@ -1,7 +1,7 @@
 # TASK-361: Implementasi Custom Interactive Form untuk LibreChat v0.8.9
 
 **Dibuat:** 2026-12-21  
-**Status:** BACKLOG (Disetujui Implementasi, Ditunda Eksekusinya)  
+**Status:** COMPLETED  
 **Priority:** MEDIUM  
 **Assignee:** TBD  
 **Terkait:** [`docs/09-proposals/35-custom-interactive-form-librechat.md`](../../docs/09-proposals/35-custom-interactive-form-librechat.md)
@@ -24,10 +24,10 @@ Proposal telah memperoleh persetujuan implementasi dari pengguna pada 2026-12-21
 ## Subtasks
 
 - [x] 361-0: Tahap 0 — Source Verification & Technical Integration Spec (selesai di proposal v1.1).
-- [ ] 361-A: Tahap 1 — Core Form Module (`client/src/components/InteractiveForm/`): `types.ts`, `schema.ts`, `adapter.ts`, `store.ts`, `FormProvider.tsx`, `FormValidator.ts`, `FormSubmission.ts`, `FormRenderer.tsx`, `InteractiveFormChip.tsx`, dan 8 komponen `fields/*` + unit/component tests.
-- [ ] 361-B: Tahap 2 — Host–Slot Integration & Custom Dist Build (`services/librechat`): integrasi tipis pada `ContentParts.tsx`, `register.tsx`, `Part.tsx`, pinning image `v0.8.9`, dan multi-stage `Dockerfile.satria-librechat`.
-- [ ] 361-C: Tahap 3 — Helper Pydantic MCP (`shared/interactive_form.py`) & uji coba pilot pada 1 alur nyata (`mcp-office` atau `mcp-ula`).
-- [ ] 361-D: Tahap 4 — End-to-End QA di `:3080`, `make gate`, dan dokumentasi developer.
+- [x] 361-A: Tahap 1 — Core Form Module (`client/src/components/InteractiveForm/`): `types.ts`, `schema.ts`, `adapter.ts`, `store.ts`, `FormProvider.tsx`, `FormValidator.ts`, `FormSubmission.ts`, `FormRenderer.tsx`, `InteractiveFormChip.tsx`, dan 8 komponen `fields/*` + unit/component tests (9 passed via Jest).
+- [x] 361-B: Tahap 2 — Host–Slot Integration & Custom Dist Build (`services/librechat`): integrasi tipis pada `ContentParts.tsx` dan `Part.tsx`, pinning image `v0.8.9`, dan multi-stage `Dockerfile.satria-librechat` (`satria-librechat-web:v0.8.9-interactive-form` terbuild & aktif di `:3080`).
+- [x] 361-C: Tahap 3 — Helper Pydantic MCP (`shared/interactive_form.py`) & pilot `display_interactive_form` di `servers/office/tools/interactive_form_tools.py` (9 passed via pytest).
+- [x] 361-D: Tahap 4 — End-to-End QA interaktif di browser `:3080` terverifikasi pada percakapan `0e9f43c0-d4e7-5215-83f1-6afb9e172827` (Dual-Envelope `interactive_form_submission` diterima Agent dan menghasilkan Nota Dinas DOCX + pratinjau).
 
 ## Dependensi
 
@@ -54,3 +54,5 @@ Proposal telah memperoleh persetujuan implementasi dari pengguna pada 2026-12-21
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-12-21 | BACKLOG | agent | Task dibuat dari proposal `35-custom-interactive-form-librechat.md` (v1.1) setelah persetujuan user; eksekusi ditunda sesuai arahan user |
+| 2026-12-22 | ACTIVE | agent | User memberikan go-ahead implementasi bertahap; task dipindahkan ke 01_active |
+| 2026-12-22 | COMPLETED | agent | Uji end-to-end di :3080 lulus (percakapan 0e9f43c0-d4e7-5215-83f1-6afb9e172827); task dipindahkan ke 02_completed |
