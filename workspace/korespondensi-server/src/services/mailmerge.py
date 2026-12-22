@@ -1,4 +1,7 @@
 import os
+import shutil
+import subprocess
+import tempfile
 from datetime import date, datetime
 from typing import Optional, Union, Dict, Any
 from docxtpl import DocxTemplate
@@ -174,17 +177,29 @@ def get_active_personnel_context() -> Dict[str, str]:
             and r.get("status_operasional") in ("AKTIF", "PLH_PLT", None)
             and r.get("tampil_di_disposisi_cetak") is not False
         ]
-        formatted_anggota = "\n".join(anggota_list) if anggota_list else defaults["list_anggota"]
+        resolved_anggota = [
+            name.strip().upper()
+            for name in (anggota_list if anggota_list else defaults["list_anggota"].splitlines())
+            if name and name.strip()
+        ]
+        formatted_anggota = "\n".join(resolved_anggota)
 
         return {
-            "ketua_puu": ketua_puu,
-            "ketua_dokinfo": ketua_dokinfo,
-            "ketua_advokasi": ketua_advokasi,
+            "ketua_puu": ketua_puu.upper(),
+            "ketua_dokinfo": ketua_dokinfo.upper(),
+            "ketua_advokasi": ketua_advokasi.upper(),
             "list_anggota": formatted_anggota,
-            "penanggung_jawab": pj,
+            "anggota_items": resolved_anggota,
+            "penanggung_jawab": pj.upper(),
         }
     except Exception as e:
         logger.warning("Error getting active personnel context, using defaults: %s", e)
+        defaults["anggota_items"] = [x.upper() for x in defaults["list_anggota"].splitlines()]
+        defaults["list_anggota"] = "\n".join(defaults["anggota_items"])
+        defaults["ketua_puu"] = defaults["ketua_puu"].upper()
+        defaults["ketua_dokinfo"] = defaults["ketua_dokinfo"].upper()
+        defaults["ketua_advokasi"] = defaults["ketua_advokasi"].upper()
+        defaults["penanggung_jawab"] = defaults["penanggung_jawab"].upper()
         return defaults
 
 def generate_disposisi_docx(identifier: Union[int, str]) -> str:
@@ -217,13 +232,12 @@ def generate_disposisi_docx(identifier: Union[int, str]) -> str:
         "ketua_dokinfo": personnel["ketua_dokinfo"],
         "ketua_advokasi": personnel["ketua_advokasi"],
         "list_anggota": personnel["list_anggota"],
+        "anggota_items": personnel["anggota_items"],
         "penanggung_jawab": personnel["penanggung_jawab"],
     }
     
     doc.render(context)
-    
-    # Save to temp file (caller cleans up after streaming)
-    import tempfile
+
     safe_agenda = str(data.get("agenda_puu") or data.get("no_agenda_ses") or identifier).replace("/", "_").replace(" ", "_")
     safe_agenda = "".join(ch for ch in safe_agenda if ch.isalnum() or ch in ("_", "-")) or "doc"
     with tempfile.NamedTemporaryFile(prefix=f"Disposisi_{safe_agenda}_", suffix=".docx", delete=False) as tmp:
@@ -231,4 +245,35 @@ def generate_disposisi_docx(identifier: Union[int, str]) -> str:
     doc.save(output_filename)
     logger.info("Generated dynamic disposisi DOCX: %s", output_filename)
     return output_filename
+
+
+def generate_disposisi_pdf(identifier: Union[int, str]) -> str:
+    """Render disposisi DOCX and convert it to an A5 PDF in /tmp for inline browser preview."""
+    soffice_bin = shutil.which("soffice") or "/usr/bin/soffice"
+    if not os.path.exists(soffice_bin):
+        raise RuntimeError("LibreOffice (soffice) tidak tersedia untuk konversi PDF")
+
+    docx_path = generate_disposisi_docx(identifier)
+    out_dir = tempfile.gettempdir()
+    base_name = os.path.splitext(os.path.basename(docx_path))[0]
+    pdf_path = os.path.join(out_dir, f"{base_name}.pdf")
+
+    try:
+        proc = subprocess.run(
+            [soffice_bin, "--headless", "--convert-to", "pdf", "--outdir", out_dir, docx_path],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        if proc.returncode != 0 or not os.path.exists(pdf_path):
+            raise RuntimeError(f"Konversi PDF gagal (exit={proc.returncode}): {proc.stderr or proc.stdout}")
+        logger.info("Generated dynamic disposisi PDF: %s", pdf_path)
+        return pdf_path
+    finally:
+        try:
+            if os.path.exists(docx_path):
+                os.unlink(docx_path)
+        except OSError:
+            pass
 

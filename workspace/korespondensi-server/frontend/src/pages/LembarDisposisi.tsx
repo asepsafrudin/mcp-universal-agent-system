@@ -4,6 +4,7 @@ import {
   Search,
   RefreshCw,
   Download,
+  Printer,
   Edit3,
   Calendar,
   User,
@@ -26,6 +27,7 @@ import {
 import { toast } from 'sonner';
 import { api } from '../lib/api';
 import { formatDateID, formatDateTimeID } from '../lib/utils';
+import { DisposisiPrintModal } from '../components/DisposisiPrintModal';
 
 interface LembarDisposisiData {
   id: number;
@@ -73,6 +75,13 @@ export default function LembarDisposisi() {
   const [selectedDisposisi, setSelectedDisposisi] = useState<LembarDisposisiData | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // Modal Print Preview State
+  const [printPreviewItem, setPrintPreviewItem] = useState<LembarDisposisiData | null>(null);
+
+  const openPrintPreview = (item: LembarDisposisiData) => {
+    setPrintPreviewItem(item);
+  };
 
   // Form Fields State
   const [formAgendaPUU, setFormAgendaPUU] = useState('');
@@ -669,14 +678,16 @@ export default function LembarDisposisi() {
                       {/* Aksi */}
                       <td className="py-3.5 px-4 align-top text-center">
                         <div className="flex items-center justify-center gap-1.5">
-                          <a
-                            href={`/api/disposisi/${item.id}/download`}
-                            className="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg transition-colors"
-                            title="Unduh / Cetak Lembar Disposisi (.docx)"
-                          >
-                            <Download size={15} />
-                          </a>
                           <button
+                            type="button"
+                            onClick={() => openPrintPreview(item)}
+                            className="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg transition-colors"
+                            title="Pratinjau & Cetak Lembar Disposisi (A5)"
+                          >
+                            <Printer size={15} />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => openEditModal(item)}
                             className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors flex items-center gap-1 text-[11px] font-medium"
                             title="Input Hasil Disposisi Manual"
@@ -963,12 +974,21 @@ export default function LembarDisposisi() {
 
             {/* Modal Footer */}
             <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
-              <a
-                href={`/api/disposisi/${selectedDisposisi.id}/download`}
-                className="px-4 py-2.5 bg-white hover:bg-slate-100 text-blue-700 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
-              >
-                <Download size={14} /> Cetak .docx
-              </a>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openPrintPreview(selectedDisposisi)}
+                  className="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                >
+                  <Printer size={14} /> Pratinjau & Cetak (A5)
+                </button>
+                <a
+                  href={`/api/disposisi/${selectedDisposisi.id}/download`}
+                  className="px-3.5 py-2.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors"
+                >
+                  <Download size={14} /> .docx
+                </a>
+              </div>
 
               <div className="flex items-center gap-2">
                 <button
@@ -1258,6 +1278,18 @@ export default function LembarDisposisi() {
           </div>
         </div>
       )}
+
+      {/* Modal Print Preview (A5 PDF Inline + Browser Printer Dialog) */}
+      <DisposisiPrintModal
+        previewUrl={printPreviewItem ? `/api/disposisi/${printPreviewItem.id}/preview-pdf` : null}
+        downloadUrl={printPreviewItem ? `/api/disposisi/${printPreviewItem.id}/download` : undefined}
+        subtitle={
+          printPreviewItem
+            ? `Agenda PUU: ${printPreviewItem.agenda_puu || '-'} • ${printPreviewItem.nomor_surat || '-'}`
+            : undefined
+        }
+        onClose={() => setPrintPreviewItem(null)}
+      />
     </div>
   );
 }

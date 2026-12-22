@@ -10,6 +10,7 @@ export interface SuratInternalData {
   agenda_puu?: string;
   is_puu?: boolean;
   tanggal_diterima_puu?: string;
+  tanggal_disposisi_puu?: string;
   pic_name?: string;
   pic_kontak?: string;
   ketua_tim?: string[];
@@ -31,9 +32,12 @@ export interface SuratEksternalData {
   surat_dari: string;
   perihal: string;
   tanggal_surat: string;
+  no_agenda_dispo?: string;
+  agenda_puu?: string;
   tgl_diterima_ula: string;
   tgl_disposisi_ses: string;
   tgl_diterima_puu: string;
+  tgl_disposisi_puu?: string;
   is_verified_puu: boolean;
   verified_at: string;
   diteruskan_kepada: string;

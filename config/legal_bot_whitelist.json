@@ -435,28 +435,28 @@
     {
       "user_id": "rendy_arief_rakhman",
       "phone_number": "+6288291774892",
+      "email": "rendy.arief@gmail.com",
       "phone_aliases": [
         "44933998239853@lid",
         "+6288291774892",
         "44933998239853",
         "6288291774892@s.whatsapp.net"
       ],
-      "full_name": "RENDY ARIEF RAKHMAN, S.SOS.",
-      "jabatan": "PENATA LAYANAN OPERASIONAL",
-      "unit_kerja": "SUPD_I",
-      "role": "REGIONAL_SUPPORT",
+      "full_name": "RENDY ARIEF RAKHMAN, S.Sos.",
+      "jabatan": "PENATA LAYANAN OPERASIONAL PADA DIREKTORAT SINKRONISASI URUSAN PEMERINTAHAN DAERAH IV DIREKTORAT JENDERAL BINA PEMBANGUNAN DAERAH KEMENTERIAN DALAM NEGERI",
+      "unit_kerja": "SUPD_IV",
+      "role": "OFFICE_STAFF",
       "permissions": [
-        "full_audit",
-        "view_precedents",
-        "spm_verification",
-        "regional_compliance",
         "correspondence_tracking",
         "disposisi_check",
+        "nd_laporan_generate",
+        "spm_verification",
+        "regional_compliance",
         "general_consultation"
       ],
       "nip": "198010052025211022",
-      "pangkat_golongan": "IX",
-      "tim_kerja": "Dit. SUPD IV - Anggota Tim Kerja (Anggota)"
+      "pangkat_golongan": "PPPK (IX)",
+      "tim_kerja": "Dit. SUPD IV - Anggota Tim Kerja Tata Usaha"
     },
     {
       "user_id": "bayu_picandra_skom",

@@ -359,11 +359,25 @@
           },
           "limit": {
             "default": 20,
-            "description": "Maksimum baris hasil (1-50, default 20).",
+            "description": "Maksimum baris hasil per halaman (1-50, default 20).",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Offset baris untuk paginasi (default 0).",
             "type": "integer"
           },
           "query": {
             "description": "Kata kunci bebas pada nomor surat/ND, perihal, pengirim, tujuan disposisi, posisi, atau nomor agenda.",
+            "type": "string"
+          },
+          "sort_by": {
+            "description": "Kolom pengurutan opsional: 'tanggal', 'tanggal_diterima_ula', 'tanggal_diterima_puu', 'tanggal_disposisi_ses', 'nomor_nd', 'dari', 'no_agenda', 'agenda_puu', 'owner_unit', atau 'id'.",
+            "type": "string"
+          },
+          "sort_order": {
+            "default": "desc",
+            "description": "Arah pengurutan: 'desc' (terbaru/Z-A, default) atau 'asc' (terlama/A-Z).",
             "type": "string"
           },
           "status": {
@@ -373,6 +387,14 @@
           "tahun": {
             "description": "Filter tahun surat opsional (mis. 2026).",
             "type": "integer"
+          },
+          "tanggal_dari": {
+            "description": "Filter batas awal tanggal surat/diterima (format YYYY-MM-DD).",
+            "type": "string"
+          },
+          "tanggal_sampai": {
+            "description": "Filter batas akhir tanggal surat/diterima (format YYYY-MM-DD).",
+            "type": "string"
           },
           "unit": {
             "description": "Filter unit/direktorat opsional (mis. 'SUPD', 'Set', 'KEUDA', 'PUU'). Kosongkan untuk semua unit.",

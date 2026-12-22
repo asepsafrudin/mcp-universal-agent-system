@@ -91,7 +91,10 @@ class UnifiedUserProfile:
             return False
         if not target_unit or self.unit_code in ("", "EXTERNAL"):
             return False
-        return self.unit_code.strip().upper() == target_unit.strip().upper()
+        return (
+            self.unit_code.strip().upper().replace("_", " ")
+            == target_unit.strip().upper().replace("_", " ")
+        )
 
 
 def _parse_role(raw_role: str | None, segment: str | None) -> FunctionalRole:

@@ -7,7 +7,8 @@ from fastapi import APIRouter, HTTPException, Query, Request, BackgroundTasks
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from src.database import execute_query
-from src.services.mailmerge import generate_disposisi_docx
+from src.services.mailmerge import generate_disposisi_docx, generate_disposisi_pdf
+from src.security import scrub_sensitive
 from src.logging_config import setup_logging
 
 logger = setup_logging("disposisi_router")
@@ -304,6 +305,27 @@ async def download_disposisi_docx(disposisi_id: int, background_tasks: Backgroun
     except Exception as e:
         logger.error("Failed to generate docx for disposisi %s: %s", disposisi_id, scrub_sensitive(e))
         raise HTTPException(status_code=500, detail="Gagal membuat dokumen disposisi")
+
+
+@router.get("/{disposisi_id}/preview-pdf")
+async def preview_disposisi_pdf(disposisi_id: int, background_tasks: BackgroundTasks):
+    """
+    Generate and stream inline A5 PDF for browser print preview & native printer dialog.
+    """
+    try:
+        pdf_path = await asyncio.to_thread(generate_disposisi_pdf, disposisi_id)
+        background_tasks.add_task(_cleanup_temp_file, pdf_path)
+        return FileResponse(
+            path=pdf_path,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'inline; filename="{os.path.basename(pdf_path)}"',
+                "Cache-Control": "no-store",
+            },
+        )
+    except Exception as e:
+        logger.error("Failed to generate pdf preview for disposisi %s: %s", disposisi_id, scrub_sensitive(e))
+        raise HTTPException(status_code=500, detail="Gagal membuat pratinjau cetak PDF disposisi")
 
 @router.post("/sync")
 async def sync_lembar_disposisi():

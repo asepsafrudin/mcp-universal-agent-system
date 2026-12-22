@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Request, BackgroundTasks
+from fastapi import APIRouter, Request, BackgroundTasks, HTTPException
 from typing import Optional
 from src.database import execute_query
 from src.services.sync_service import get_letter_timeline, sync_internal_from_pool
 from src.services.personnel import search_staff_pppk
-from src.services.mailmerge import generate_disposisi_docx
+from src.services.mailmerge import generate_disposisi_docx, generate_disposisi_pdf
 from src.services.sync_service import upload_to_gdrive
 import asyncio
 import os
@@ -28,36 +28,52 @@ class UpdateInternalSuratRequest(BaseModel):
     catatan: Optional[str] = None
 
 @router.get("/surat-eksternal")
-async def get_surat_eksternal(q: str = ""):
+async def get_surat_eksternal(q: str = "", year: str = "active"):
     sql = """
         SELECT 
-            id,
-            nomor_nd AS nomor_surat,
-            dari AS surat_dari,
-            hal AS perihal,
-            tanggal_surat,
-            tanggal_diterima_ula AS tgl_diterima_ula,
-            tanggal_disposisi_ses AS tgl_disposisi_ses,
-            tanggal_diterima_puu AS tgl_diterima_puu,
-            is_verified_puu,
-            verified_at,
-            drive_file_url,
-            diteruskan_kepada,
-            ai_summary_points,
-            extracted_metadata,
-            pdf_processed_at,
-            created_at
-        FROM surat_masuk_puu_eksternal 
+            e.id,
+            e.nomor_nd AS nomor_surat,
+            e.dari AS surat_dari,
+            e.hal AS perihal,
+            e.tanggal_surat,
+            e.no_agenda_dispo,
+            COALESCE(ld.agenda_puu, e.agenda_puu) AS agenda_puu,
+            e.tanggal_diterima_ula AS tgl_diterima_ula,
+            e.tanggal_disposisi_ses AS tgl_disposisi_ses,
+            e.tanggal_diterima_puu AS tgl_diterima_puu,
+            ld.tanggal_disposisi_puu AS tgl_disposisi_puu,
+            e.is_verified_puu,
+            e.verified_at,
+            e.drive_file_url,
+            e.diteruskan_kepada,
+            e.ai_summary_points,
+            e.extracted_metadata,
+            e.pdf_processed_at,
+            e.created_at
+        FROM surat_masuk_puu_eksternal e
+        LEFT JOIN LATERAL (
+            SELECT agenda_puu, tanggal_disposisi_puu
+            FROM lembar_disposisi
+            WHERE surat_id = e.id OR (e.unique_id IS NOT NULL AND unique_id = e.unique_id)
+            ORDER BY id DESC
+            LIMIT 1
+        ) ld ON TRUE
         WHERE 1=1
     """
     params = []
+
+    if year == "active":
+        sql += " AND (e.unique_id IS NULL OR (e.unique_id NOT LIKE 'supabase_ula:2024%%' AND e.unique_id NOT LIKE 'supabase_ula:2025%%'))"
+    elif year in ("2024", "2025", "2026"):
+        sql += " AND (e.unique_id LIKE %s OR EXTRACT(YEAR FROM COALESCE(e.tanggal_surat, e.tanggal_diterima_ula)) = %s)"
+        params.extend([f"supabase_ula:{year}%", int(year)])
     
     if q:
         robust_q = q.replace(".", "%").replace(" ", "%")
-        sql += " AND (nomor_nd ILIKE %s OR dari ILIKE %s OR hal ILIKE %s)"
+        sql += " AND (e.nomor_nd ILIKE %s OR e.dari ILIKE %s OR e.hal ILIKE %s)"
         params.extend([f"%{robust_q}%", f"%{robust_q}%", f"%{robust_q}%"])
         
-    sql += " ORDER BY COALESCE(tanggal_disposisi_ses, tanggal_diterima_ula) DESC NULLS LAST, tanggal_surat DESC NULLS LAST, id DESC LIMIT 100"
+    sql += " ORDER BY COALESCE(e.tanggal_disposisi_ses, e.tanggal_diterima_ula) DESC NULLS LAST, e.tanggal_surat DESC NULLS LAST, e.id DESC LIMIT 100"
     
     rows = execute_query(sql, params)
     return {"status": "success", "data": rows}
@@ -79,27 +95,29 @@ def _cleanup_file_silent(path: str) -> None:
         pass
 
 
+def _resolve_eksternal_disposisi_target_id(letter_id: int):
+    rows = execute_query(
+        """
+        SELECT ld.id AS disposisi_id, e.unique_id
+        FROM surat_masuk_puu_eksternal e
+        LEFT JOIN lembar_disposisi ld
+          ON (ld.surat_id = e.id OR (e.unique_id IS NOT NULL AND ld.unique_id = e.unique_id))
+        WHERE e.id = %s
+        ORDER BY ld.id DESC NULLS LAST
+        LIMIT 1
+        """,
+        [letter_id],
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail="Surat eksternal tidak ditemukan")
+    return rows[0].get("disposisi_id") or rows[0].get("unique_id") or letter_id
+
+
 @router.get("/surat-eksternal/{letter_id}/disposisi/download")
 async def download_disposisi_surat_eksternal(letter_id: int, background_tasks: BackgroundTasks):
     """Unduh lembar disposisi DOCX yang terikat ke surat_masuk_puu_eksternal.id tertentu."""
     try:
-        rows = execute_query(
-            """
-            SELECT ld.id AS disposisi_id, e.unique_id
-            FROM surat_masuk_puu_eksternal e
-            LEFT JOIN lembar_disposisi ld
-              ON (ld.surat_id = e.id OR (e.unique_id IS NOT NULL AND ld.unique_id = e.unique_id))
-            WHERE e.id = %s
-            ORDER BY ld.id DESC NULLS LAST
-            LIMIT 1
-            """,
-            [letter_id],
-        )
-        if not rows:
-            from fastapi import HTTPException
-            raise HTTPException(status_code=404, detail="Surat eksternal tidak ditemukan")
-
-        target_id = rows[0].get("disposisi_id") or rows[0].get("unique_id") or letter_id
+        target_id = _resolve_eksternal_disposisi_target_id(letter_id)
         file_path = await asyncio.to_thread(generate_disposisi_docx, target_id)
         background_tasks.add_task(_cleanup_file_silent, file_path)
         return FileResponse(
@@ -112,6 +130,28 @@ async def download_disposisi_surat_eksternal(letter_id: int, background_tasks: B
     except Exception as e:
         logger.error("Gagal mengunduh disposisi surat eksternal %s: %s", letter_id, scrub_sensitive(e))
         return {"status": "error", "message": "Gagal mengunduh lembar disposisi"}
+
+
+@router.get("/surat-eksternal/{letter_id}/disposisi/preview-pdf")
+async def preview_disposisi_surat_eksternal_pdf(letter_id: int, background_tasks: BackgroundTasks):
+    """Render pratinjau cetak A5 PDF untuk surat masuk eksternal/ULA."""
+    try:
+        target_id = _resolve_eksternal_disposisi_target_id(letter_id)
+        pdf_path = await asyncio.to_thread(generate_disposisi_pdf, target_id)
+        background_tasks.add_task(_cleanup_file_silent, pdf_path)
+        return FileResponse(
+            path=pdf_path,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'inline; filename="{os.path.basename(pdf_path)}"',
+                "Cache-Control": "no-store",
+            },
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Gagal membuat pratinjau PDF disposisi eksternal %s: %s", letter_id, scrub_sensitive(e))
+        raise HTTPException(status_code=500, detail="Gagal membuat pratinjau cetak PDF disposisi")
 
 @router.patch("/surat-eksternal/{letter_id}/terima-puu")
 async def update_terima_puu(letter_id: int, payload: TerimaPUURequest):
@@ -162,6 +202,7 @@ async def get_surat_internal(q: str = ""):
             COALESCE(ld.agenda_puu, s.agenda_puu) AS agenda_puu,
             s.is_puu,
             s.tanggal_diterima_puu,
+            ld.tanggal_disposisi_puu,
             COALESCE(
                 (
                     SELECT string_agg(x, ', ')
@@ -362,3 +403,22 @@ async def download_disposisi(unique_id: str, background_tasks: BackgroundTasks):
     except Exception as e:
         logger.error("Gagal mengunduh disposisi %s: %s", unique_id, scrub_sensitive(e))
         return {"status": "error", "message": "Gagal mengunduh lembar disposisi"}
+
+
+@router.get("/disposisi/preview-pdf/{unique_id}")
+async def preview_disposisi_pdf_by_uid(unique_id: str, background_tasks: BackgroundTasks):
+    """Render pratinjau cetak A5 PDF berdasarkan unique_id (surat internal/eksternal)."""
+    try:
+        pdf_path = await asyncio.to_thread(generate_disposisi_pdf, unique_id)
+        background_tasks.add_task(_cleanup_file_silent, pdf_path)
+        return FileResponse(
+            path=pdf_path,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'inline; filename="{os.path.basename(pdf_path)}"',
+                "Cache-Control": "no-store",
+            },
+        )
+    except Exception as e:
+        logger.error("Gagal membuat pratinjau PDF disposisi %s: %s", unique_id, scrub_sensitive(e))
+        raise HTTPException(status_code=500, detail="Gagal membuat pratinjau cetak PDF disposisi")

@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Mail, Search, RefreshCw, ExternalLink, Calendar, Eye, X, Copy, Check, Clock, CheckCircle2, AlertCircle, Edit3, ShieldCheck, Filter, RotateCcw, FileText, Sparkles } from 'lucide-react';
+import { Mail, Search, RefreshCw, ExternalLink, Calendar, Eye, X, Copy, Check, Clock, CheckCircle2, AlertCircle, Edit3, ShieldCheck, Filter, RotateCcw, FileText, Sparkles, Printer } from 'lucide-react';
 import { api } from '../lib/api';
 import { formatDateID, formatDateTimeID } from '../lib/utils';
 import { TableSkeleton } from '../components/TableSkeleton';
+import { DisposisiPrintModal } from '../components/DisposisiPrintModal';
+import { ScrollableTableCard } from '../components/ScrollableTableCard';
 import type { SuratEksternalData } from '../types/surat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -11,6 +13,7 @@ export default function SuratEksternal() {
   const [inputVal, setInputVal] = useState('');
   const [filterTab, setFilterTab] = useState<'all' | 'verified' | 'unverified'>('all');
   const [selectedSurat, setSelectedSurat] = useState<SuratEksternalData | null>(null);
+  const [printPreviewSurat, setPrintPreviewSurat] = useState<SuratEksternalData | null>(null);
   const [copied, setCopied] = useState(false);
 
   // Manual PUU date picker state
@@ -64,15 +67,15 @@ export default function SuratEksternal() {
     try {
       const payload = { tanggal_diterima_puu: targetTgl || null };
       const res = await api.patch(`/surat-eksternal/${selectedSurat.id}/terima-puu`, payload);
-      
+
       const isVerified = !!targetTgl;
-      const updatedSurat: SuratEksternalData = { 
-        ...selectedSurat, 
+      const updatedSurat: SuratEksternalData = {
+        ...selectedSurat,
         tgl_diterima_puu: targetTgl || '',
         is_verified_puu: isVerified,
         verified_at: isVerified ? new Date().toISOString() : ''
       };
-      
+
       setSelectedSurat(updatedSurat);
       queryClient.refetchQueries({ queryKey: ['surat-eksternal', ...(search ? [search] : [])] });
       setIsEditingTglPUU(false);
@@ -150,32 +153,29 @@ export default function SuratEksternal() {
         <div className="flex items-center gap-1 p-1 bg-slate-100/80 rounded-xl border border-slate-200 text-xs font-medium self-start md:self-auto">
           <button
             onClick={() => setFilterTab('all')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              filterTab === 'all'
-                ? 'bg-white text-slate-800 font-semibold shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
+            className={`px-3 py-1.5 rounded-lg transition-all ${filterTab === 'all'
+              ? 'bg-white text-slate-800 font-semibold shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
+              }`}
           >
             Semua ({suratList.length})
           </button>
           <button
             onClick={() => setFilterTab('verified')}
-            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-              filterTab === 'verified'
-                ? 'bg-emerald-600 text-white font-semibold shadow-xs'
-                : 'text-emerald-700 hover:bg-emerald-50'
-            }`}
+            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${filterTab === 'verified'
+              ? 'bg-emerald-600 text-white font-semibold shadow-xs'
+              : 'text-emerald-700 hover:bg-emerald-50'
+              }`}
           >
             <ShieldCheck size={14} />
             Terverifikasi ({verifiedCount})
           </button>
           <button
             onClick={() => setFilterTab('unverified')}
-            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-              filterTab === 'unverified'
-                ? 'bg-amber-500 text-white font-semibold shadow-xs'
-                : 'text-amber-700 hover:bg-amber-50'
-            }`}
+            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${filterTab === 'unverified'
+              ? 'bg-amber-500 text-white font-semibold shadow-xs'
+              : 'text-amber-700 hover:bg-amber-50'
+              }`}
           >
             <AlertCircle size={14} />
             Belum Diverifikasi ({unverifiedCount})
@@ -184,105 +184,112 @@ export default function SuratEksternal() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          {loading ? (
-            <TableSkeleton rows={6} cols={8} />
-          ) : (
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="p-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-8">#</th>
-                  <th className="p-3 text-xs font-semibold uppercase tracking-wide text-slate-500 min-w-[160px]">Nomor Surat</th>
-                  <th className="p-3 text-xs font-semibold uppercase tracking-wide text-slate-500 min-w-[190px]">Dari / Pengirim</th>
-                  <th className="p-3 text-xs font-semibold uppercase tracking-wide text-slate-500 min-w-[320px]">Hal / Perihal</th>
-                  <th className="p-3 text-xs font-semibold uppercase tracking-wide text-slate-500 w-28">Dispo Ses</th>
-                  <th className="p-3 text-xs font-semibold uppercase tracking-wide text-slate-500 min-w-[150px]">Verifikasi PUU</th>
-                  <th className="p-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-center w-16">Berkas</th>
-                  <th className="p-3 text-xs font-semibold uppercase tracking-wide text-slate-500 text-center w-12">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredData.map((row, i) => (
-                  <tr
-                    key={row.id}
-                    className="hover:bg-blue-50/40 transition-colors group cursor-pointer"
-                    onClick={() => handleOpenModal(row)}
-                  >
-                    <td className="p-3 text-xs font-mono text-slate-600">{i + 1}</td>
-                    <td className="p-3">
-                      <code className="text-sm font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 whitespace-nowrap">
-                        {row.nomor_surat || '-'}
-                      </code>
-                    </td>
-                    <td className="p-3">
-                      <span className="text-sm font-medium text-slate-800 line-clamp-2" title={row.surat_dari}>
-                        {row.surat_dari || '-'}
+      <ScrollableTableCard itemCount={filteredData.length}>
+        {loading ? (
+          <TableSkeleton rows={6} cols={8} />
+        ) : (
+          <table className="w-full text-left border-collapse">
+            <thead className="sticky top-0 z-10 bg-slate-50 shadow-2xs">
+              <tr className="bg-slate-50 border-b border-slate-200">
+                <th className="px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 w-8 text-center">#</th>
+                <th className="px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 min-w-[85px]">No. Agenda</th>
+                <th className="px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 min-w-[155px]">Tanggal & Nomor Surat</th>
+                <th className="px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 min-w-[240px]">Hal</th>
+                <th className="px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 min-w-[140px]">Asal Surat</th>
+                <th className="px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 min-w-[145px]">Disposisi</th>
+                <th className="px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 text-center w-16">Attachment</th>
+                <th className="px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 text-center w-10">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredData.map((row, i) => (
+                <tr
+                  key={row.id}
+                  className="hover:bg-blue-50/40 transition-colors group cursor-pointer"
+                  onClick={() => handleOpenModal(row)}
+                >
+                  <td className="px-2 py-2.5 text-xs font-mono text-slate-600 text-center">{i + 1}</td>
+                  <td className="px-2 py-2.5 align-top whitespace-nowrap">
+                    {row.no_agenda_dispo ? (
+                      <span className="inline-block px-1.5 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                        {row.no_agenda_dispo}
                       </span>
-                    </td>
-                    <td className="p-3">
-                      <div
-                        className="text-sm text-slate-800 leading-relaxed line-clamp-3"
-                        title={row.perihal}
+                    ) : (
+                      <span className="text-xs text-slate-300">-</span>
+                    )}
+                  </td>
+                  <td className="px-2 py-2.5 align-top">
+                    <code className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 whitespace-nowrap">
+                      {row.nomor_surat || '-'}
+                    </code>
+                    <div className="text-[11px] text-slate-500 mt-1 whitespace-nowrap">
+                      {formatDateID(row.tanggal_surat)}
+                    </div>
+                  </td>
+                  <td className="px-2 py-2.5 align-top">
+                    <div
+                      className="text-[13px] text-slate-800 leading-snug line-clamp-3"
+                      title={row.perihal}
+                    >
+                      {row.perihal || '-'}
+                    </div>
+                  </td>
+                  <td className="px-2 py-2.5 align-top">
+                    <span className="text-[13px] font-medium text-slate-800 line-clamp-2 leading-snug" title={row.surat_dari}>
+                      {row.surat_dari || '-'}
+                    </span>
+                  </td>
+                  <td className="px-2 py-2.5 align-top whitespace-nowrap">
+                    {row.is_verified_puu ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300 shadow-2xs">
+                        <ShieldCheck size={12} className="text-emerald-600" />
+                        <span>Terverifikasi PUU</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-300 animate-pulse">
+                        <AlertCircle size={12} className="text-amber-600" />
+                        <span>Belum Diverifikasi</span>
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-2 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                    {row.drive_file_url ? (
+                      <a
+                        href={row.drive_file_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center justify-center p-1.5 rounded-lg text-blue-600 hover:text-white hover:bg-blue-600 border border-blue-200 transition-colors"
+                        title="Buka Berkas Google Drive"
                       >
-                        {row.perihal || '-'}
-                      </div>
-                    </td>
-                    <td className="p-3 text-sm text-slate-700 font-medium whitespace-nowrap">
-                      {formatDateID(row.tgl_disposisi_ses || row.tgl_diterima_ula)}
-                    </td>
-                    <td className="p-3 whitespace-nowrap">
-                      {row.is_verified_puu ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300 shadow-2xs">
-                          <ShieldCheck size={13} className="text-emerald-600" />
-                          <span>Diterima: {formatDateID(row.tgl_diterima_puu)}</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-300 animate-pulse">
-                          <AlertCircle size={12} className="text-amber-600" />
-                          <span>Belum Diverifikasi</span>
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
-                      {row.drive_file_url ? (
-                        <a
-                          href={row.drive_file_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center justify-center p-1.5 rounded-lg text-blue-600 hover:text-white hover:bg-blue-600 border border-blue-200 transition-colors"
-                          title="Buka Berkas Google Drive"
-                        >
-                          <ExternalLink size={15} />
-                        </a>
-                      ) : (
-                        <span className="text-slate-300">-</span>
-                      )}
-                    </td>
-                    <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        onClick={() => handleOpenModal(row)}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                        title="Lihat Kronologi & Verifikasi Surat"
-                      >
-                        <Eye size={16} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {filteredData.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="py-16 text-center text-slate-500">
-                      <Mail size={32} className="mx-auto mb-2 opacity-30" />
-                      <p className="text-sm">Tidak ada surat eksternal yang cocok dengan filter saat ini.</p>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </div>
+                        <ExternalLink size={15} />
+                      </a>
+                    ) : (
+                      <span className="text-slate-300">-</span>
+                    )}
+                  </td>
+                  <td className="px-2 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      onClick={() => handleOpenModal(row)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                      title="Lihat Kronologi & Verifikasi Surat"
+                    >
+                      <Eye size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {filteredData.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="py-16 text-center text-slate-500">
+                    <Mail size={32} className="mx-auto mb-2 opacity-30" />
+                    <p className="text-sm">Tidak ada surat eksternal yang cocok dengan filter saat ini.</p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
+      </ScrollableTableCard>
 
       {/* Modal Detail Surat Eksternal & Kronologi Alur */}
       {selectedSurat && (
@@ -352,33 +359,37 @@ export default function SuratEksternal() {
                 </div>
               </div>
 
-              {/* Kronologi Distribusi Dokumen (Step Flow) */}
+              {/* Kronologi Distribusi Dokumen (4 Tanggal Terpisah) */}
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-2 flex items-center gap-1.5">
-                  <Clock size={14} className="text-blue-600" /> Kronologi Distribusi Surat
+                  <Clock size={14} className="text-blue-600" /> Kronologi Tanggal Surat & Disposisi
                 </span>
-                <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  {/* Step 1: Tanggal Surat */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                   <div className="p-2.5 rounded-lg bg-white border border-slate-200 shadow-2xs">
-                    <span className="text-[11px] text-slate-500 block font-medium">1. Surat Asal</span>
-                    <span className="text-xs font-bold text-slate-700 block mt-0.5">
+                    <span className="text-[11px] text-slate-500 block font-medium">1. Tanggal Surat</span>
+                    <span className="text-xs font-bold text-slate-800 block mt-0.5">
                       {formatDateID(selectedSurat.tanggal_surat)}
                     </span>
                   </div>
 
-                  {/* Step 2: Diterima ULA */}
-                  <div className="p-2.5 rounded-lg bg-white border border-slate-200 shadow-2xs">
-                    <span className="text-[11px] text-slate-500 block font-medium">2. Loket ULA</span>
-                    <span className="text-xs font-bold text-slate-700 block mt-0.5">
-                      {formatDateID(selectedSurat.tgl_diterima_ula)}
+                  <div className="p-2.5 rounded-lg bg-white border border-blue-200 bg-blue-50/30 shadow-2xs">
+                    <span className="text-[11px] text-blue-700 block font-medium">2. Tgl Disposisi (Ses)</span>
+                    <span className="text-xs font-bold text-blue-900 block mt-0.5">
+                      {formatDateID(selectedSurat.tgl_disposisi_ses)}
                     </span>
                   </div>
 
-                  {/* Step 3: Disposisi Ses */}
-                  <div className="p-2.5 rounded-lg bg-white border border-blue-200 bg-blue-50/30 shadow-2xs">
-                    <span className="text-[11px] text-blue-600 block font-medium">3. Dispo Ses</span>
-                    <span className="text-xs font-bold text-blue-900 block mt-0.5">
-                      {formatDateID(selectedSurat.tgl_disposisi_ses)}
+                  <div className="p-2.5 rounded-lg bg-white border border-emerald-200 bg-emerald-50/30 shadow-2xs">
+                    <span className="text-[11px] text-emerald-700 block font-medium">3. Tgl Diterima PUU</span>
+                    <span className="text-xs font-bold text-emerald-900 block mt-0.5">
+                      {selectedSurat.tgl_diterima_puu ? formatDateID(selectedSurat.tgl_diterima_puu) : '-'}
+                    </span>
+                  </div>
+
+                  <div className="p-2.5 rounded-lg bg-white border border-indigo-200 bg-indigo-50/30 shadow-2xs">
+                    <span className="text-[11px] text-indigo-700 block font-medium">4. Tgl Disposisi PIC PUU</span>
+                    <span className="text-xs font-bold text-indigo-900 block mt-0.5">
+                      {selectedSurat.tgl_disposisi_puu ? formatDateID(selectedSurat.tgl_disposisi_puu) : '-'}
                     </span>
                   </div>
                 </div>
@@ -426,13 +437,14 @@ export default function SuratEksternal() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <a
-                        href={`/api/surat-eksternal/${selectedSurat.id}/disposisi/download`}
+                      <button
+                        type="button"
+                        onClick={() => setPrintPreviewSurat(selectedSurat)}
                         className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
-                        title="Unduh / Cetak Lembar Disposisi (.docx)"
+                        title="Pratinjau & Cetak Lembar Disposisi (A5)"
                       >
-                        <FileText size={13} /> Cetak Disposisi
-                      </a>
+                        <Printer size={13} /> Cetak Disposisi
+                      </button>
                       <button
                         onClick={() => setIsEditingTglPUU(true)}
                         className="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors shadow-2xs"
@@ -493,27 +505,27 @@ export default function SuratEksternal() {
                 )}
               </div>
 
-                {/* Category 2: Substansi & Analisis Yuridis AI */}
-                <div className="space-y-1.5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <Sparkles size={14} className="text-emerald-600" />
-                    Substansi & Analisis Yuridis AI
-                  </span>
-                  <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200">
-                    {selectedSurat.ai_summary_points ? (
-                      <div className="text-sm leading-relaxed whitespace-pre-wrap">
-                        {selectedSurat.ai_summary_points}
-                      </div>
-                    ) : (
-                      <span className="text-slate-500 italic text-xs">
-                        Dokumen sedang dalam antrean pemrosesan AI / OCR...
-                      </span>
-                    )}
-                  </div>
+              {/* Category 2: Substansi & Analisis Yuridis AI */}
+              <div className="space-y-1.5">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <Sparkles size={14} className="text-emerald-600" />
+                  Substansi & Analisis Yuridis AI
+                </span>
+                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200">
+                  {selectedSurat.ai_summary_points ? (
+                    <div className="text-sm leading-relaxed whitespace-pre-wrap">
+                      {selectedSurat.ai_summary_points}
+                    </div>
+                  ) : (
+                    <span className="text-slate-500 italic text-xs">
+                      Dokumen sedang dalam antrean pemrosesan AI / OCR...
+                    </span>
+                  )}
                 </div>
+              </div>
 
-                {/* Tautan Berkas */}
-                {selectedSurat.drive_file_url && (
+              {/* Tautan Berkas */}
+              {selectedSurat.drive_file_url && (
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-1.5">
                     Berkas Digital
@@ -543,6 +555,25 @@ export default function SuratEksternal() {
           </div>
         </div>
       )}
+
+      <DisposisiPrintModal
+        previewUrl={
+          printPreviewSurat
+            ? `/api/surat-eksternal/${printPreviewSurat.id}/disposisi/preview-pdf`
+            : null
+        }
+        downloadUrl={
+          printPreviewSurat
+            ? `/api/surat-eksternal/${printPreviewSurat.id}/disposisi/download`
+            : undefined
+        }
+        subtitle={
+          printPreviewSurat
+            ? `${printPreviewSurat.nomor_surat || '-'} • ${printPreviewSurat.surat_dari || '-'}`
+            : undefined
+        }
+        onClose={() => setPrintPreviewSurat(null)}
+      />
     </div>
   );
 }

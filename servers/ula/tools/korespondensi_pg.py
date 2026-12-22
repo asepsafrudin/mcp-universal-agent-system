@@ -8,8 +8,10 @@ dengan pengayaan (enrichment) opsional ke ``surat_masuk_puu_internal``,
 """
 from __future__ import annotations
 
+import datetime
 import logging
 import os
+import re
 from typing import Any, Dict, List, Optional
 
 import psycopg2
@@ -18,6 +20,20 @@ from psycopg2.extras import RealDictCursor
 logger = logging.getLogger(__name__)
 
 _MAX_LIMIT = 50
+
+_SORT_COLUMN_MAP: Dict[str, str] = {
+    "default": "COALESCE(r.tanggal_diterima_ula, r.tanggal, r.ingested_at::date)",
+    "tanggal": "r.tanggal",
+    "tanggal_diterima_ula": "r.tanggal_diterima_ula",
+    "tanggal_diterima_puu": "si.tanggal_diterima_puu",
+    "tanggal_disposisi_ses": "r.tanggal_disposisi_ses",
+    "nomor_nd": "r.nomor_nd",
+    "dari": "r.dari",
+    "no_agenda": "r.no_agenda",
+    "agenda_puu": "COALESCE(ld.agenda_puu, si.agenda_puu)",
+    "owner_unit": "r.owner_unit",
+    "id": "r.id",
+}
 
 
 def _get_pg_connection():
@@ -47,24 +63,61 @@ def _serialize_row(row: Dict[str, Any]) -> Dict[str, Any]:
     return serialized
 
 
+def _parse_iso_date(value: Optional[str], param_name: str) -> Optional[datetime.date]:
+    """Validasi string tanggal ISO (YYYY-MM-DD)."""
+    if value is None or not str(value).strip():
+        return None
+    try:
+        return datetime.date.fromisoformat(str(value).strip())
+    except ValueError as exc:
+        raise ValueError(
+            f"Format '{param_name}' harus YYYY-MM-DD (diterima: {value!r})."
+        ) from exc
+
+
 def search_korespondensi_bangda(
     query: Optional[str] = None,
     unit: Optional[str] = None,
     jenis: Optional[str] = None,
     tahun: Optional[int] = None,
     status: Optional[str] = None,
+    tanggal_dari: Optional[str] = None,
+    tanggal_sampai: Optional[str] = None,
+    sort_by: Optional[str] = None,
+    sort_order: Optional[str] = None,
     limit: int = 20,
+    offset: int = 0,
 ) -> Dict[str, Any]:
-    """Mencari data korespondensi lintas unit Ditjen Bangda secara read-only.
+    """Mencari dan mengurutkan data korespondensi lintas unit Ditjen Bangda secara read-only.
 
     Tidak mengunci filter pada PUU/HUKUM: secara default mengembalikan surat
     dari seluruh unit kerja di ``korespondensi_raw_pool`` kecuali parameter
     ``unit`` diisi secara eksplisit.
     """
     safe_limit = max(1, min(int(limit or 20), _MAX_LIMIT))
+    safe_offset = max(0, int(offset or 0))
+
+    sort_key = (sort_by or "default").strip().lower()
+    if sort_key not in _SORT_COLUMN_MAP:
+        allowed = ", ".join(sorted(k for k in _SORT_COLUMN_MAP if k != "default"))
+        raise ValueError(
+            f"Parameter 'sort_by' tidak valid: {sort_by!r}. Pilihan: {allowed}."
+        )
+    sort_expr = _SORT_COLUMN_MAP[sort_key]
+
+    order_norm = (sort_order or "desc").strip().lower()
+    if order_norm not in {"asc", "desc"}:
+        raise ValueError(
+            f"Parameter 'sort_order' harus 'asc' atau 'desc' (diterima: {sort_order!r})."
+        )
+    order_sql = "ASC" if order_norm == "asc" else "DESC"
+
+    date_from = _parse_iso_date(tanggal_dari, "tanggal_dari")
+    date_to = _parse_iso_date(tanggal_sampai, "tanggal_sampai")
 
     sql = """
         SELECT
+            COUNT(*) OVER() AS total_count,
             r.id AS raw_pool_id,
             r.unique_id,
             r.no_agenda,
@@ -84,6 +137,8 @@ def search_korespondensi_bangda(
             r.tanggal_disposisi_ses,
             COALESCE(si.drive_file_url, r.link_file, u.source_url) AS link_berkas,
             si.id AS internal_id,
+            si.dari_full,
+            si.pic_name,
             si.agenda_puu,
             si.tanggal_diterima_puu,
             COALESCE(si.status_pengiriman, sk.status_pengiriman) AS status_pengiriman,
@@ -114,7 +169,9 @@ def search_korespondensi_bangda(
     params: List[Any] = []
 
     if query and query.strip():
-        pat = f"%{query.strip()}%"
+        q_clean = query.strip()
+        pat = f"%{q_clean}%"
+        robust_pat = f"%{re.sub(r'[.\s]+', '%', q_clean)}%"
         sql += """
             AND (
                 r.nomor_nd ILIKE %s OR
@@ -125,55 +182,85 @@ def search_korespondensi_bangda(
                 r.disposisi ILIKE %s OR
                 r.no_agenda ILIKE %s OR
                 r.no_agenda_ses ILIKE %s OR
-                COALESCE(ld.agenda_puu, si.agenda_puu, '') ILIKE %s
+                r.owner_unit ILIKE %s OR
+                COALESCE(ld.agenda_puu, si.agenda_puu, '') ILIKE %s OR
+                COALESCE(si.dari_full, '') ILIKE %s OR
+                COALESCE(si.pic_name, '') ILIKE %s OR
+                COALESCE(si.catatan, '') ILIKE %s OR
+                COALESCE(ld.ketua_tim::text, '') ILIKE %s OR
+                COALESCE(ld.anggota_tim::text, '') ILIKE %s
             )
         """
-        params.extend([pat] * 9)
+        params.extend([
+            robust_pat,
+            robust_pat,
+            robust_pat,
+            pat,
+            pat,
+            pat,
+            robust_pat,
+            robust_pat,
+            pat,
+            robust_pat,
+            robust_pat,
+            pat,
+            pat,
+            pat,
+            pat,
+        ])
 
     if unit and unit.strip():
-        unit_pat = f"%{unit.strip()}%"
+        unit_clean = unit.strip()
+        unit_regex = rf"\m{re.escape(unit_clean)}\M"
         sql += """
             AND (
-                r.owner_unit ILIKE %s OR
-                r.diteruskan_kepada ILIKE %s OR
-                r.dari ILIKE %s OR
-                r.posisi ILIKE %s OR
-                r.disposisi ILIKE %s
+                r.owner_unit ~* %s OR
+                r.diteruskan_kepada ~* %s OR
+                r.dari ~* %s OR
+                r.posisi ~* %s OR
+                r.disposisi ~* %s
             )
         """
-        params.extend([unit_pat] * 5)
+        params.extend([unit_regex] * 5)
 
     if jenis and jenis.strip():
         jenis_norm = jenis.strip().lower()
         if jenis_norm in {"internal", "nota_dinas", "nd"}:
             sql += """
                 AND (
-                    si.id IS NOT NULL
+                    UPPER(COALESCE(r.data_group, '')) = 'INTERNAL'
+                    OR si.id IS NOT NULL
                     OR r.source_sheet_name ILIKE '%%internal%%'
                     OR r.source_sheet_name ILIKE '%%nota%%'
-                    OR r.data_group ILIKE '%%internal%%'
                 )
             """
         elif jenis_norm in {"eksternal", "masuk"}:
             sql += """
                 AND (
-                    r.source_sheet_name ILIKE '%%surat masuk%%'
-                    OR r.data_group ILIKE '%%eksternal%%'
+                    UPPER(COALESCE(r.data_group, '')) = 'EXTERNAL'
+                    OR r.source_sheet_name ILIKE '%%surat masuk%%'
                 )
             """
         elif jenis_norm in {"keluar", "surat_keluar"}:
             sql += """
                 AND (
                     sk.id IS NOT NULL
-                    OR r.source_sheet_name ILIKE '%%sekretariat%%'
+                    OR UPPER(COALESCE(r.data_group, '')) = 'KELUAR'
                     OR r.source_sheet_name ILIKE '%%keluar%%'
-                    OR r.data_group ILIKE '%%keluar%%'
                 )
             """
 
     if tahun is not None:
         sql += " AND EXTRACT(YEAR FROM COALESCE(r.tanggal, r.tanggal_diterima_ula, r.ingested_at::date)) = %s"
         params.append(int(tahun))
+
+    if date_from is not None:
+        sql += " AND COALESCE(r.tanggal, r.tanggal_diterima_ula, r.ingested_at::date) >= %s"
+        params.append(date_from)
+
+    if date_to is not None:
+        sql += " AND COALESCE(r.tanggal, r.tanggal_diterima_ula, r.ingested_at::date) <= %s"
+        params.append(date_to)
 
     if status and status.strip():
         st_pat = f"%{status.strip()}%"
@@ -187,29 +274,43 @@ def search_korespondensi_bangda(
         """
         params.extend([st_pat] * 4)
 
-    sql += """
-        ORDER BY COALESCE(r.tanggal_diterima_ula, r.tanggal, r.ingested_at::date) DESC NULLS LAST, r.id DESC
-        LIMIT %s
+    sql += f"""
+        ORDER BY {sort_expr} {order_sql} NULLS LAST, r.id {order_sql}
+        LIMIT %s OFFSET %s
     """
-    params.append(safe_limit)
+    params.extend([safe_limit, safe_offset])
 
     conn = _get_pg_connection()
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(sql, tuple(params))
-            rows = [_serialize_row(dict(r)) for r in cur.fetchall()]
+            raw_rows = cur.fetchall()
+            total_count = int(raw_rows[0]["total_count"]) if raw_rows and "total_count" in raw_rows[0] else len(raw_rows)
+            rows = []
+            for r in raw_rows:
+                row_dict = dict(r)
+                row_dict.pop("total_count", None)
+                rows.append(_serialize_row(row_dict))
     finally:
         conn.close()
 
     return {
         "count": len(rows),
+        "total_count": total_count,
         "limit": safe_limit,
+        "offset": safe_offset,
+        "sort": {
+            "sort_by": sort_key,
+            "sort_order": order_norm,
+        },
         "filters": {
             "query": query,
             "unit": unit,
             "jenis": jenis,
             "tahun": tahun,
             "status": status,
+            "tanggal_dari": tanggal_dari,
+            "tanggal_sampai": tanggal_sampai,
         },
         "items": rows,
     }

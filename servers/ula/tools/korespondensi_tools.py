@@ -66,16 +66,56 @@ class UlaSearchKorespondensiBangdaTool(BaseTool):
                     default=None,
                 ),
                 ToolParameter(
+                    name="tanggal_dari",
+                    type="string",
+                    description="Filter batas awal tanggal surat/diterima (format YYYY-MM-DD).",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="tanggal_sampai",
+                    type="string",
+                    description="Filter batas akhir tanggal surat/diterima (format YYYY-MM-DD).",
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="sort_by",
+                    type="string",
+                    description=(
+                        "Kolom pengurutan opsional: 'tanggal', 'tanggal_diterima_ula', "
+                        "'tanggal_diterima_puu', 'tanggal_disposisi_ses', 'nomor_nd', "
+                        "'dari', 'no_agenda', 'agenda_puu', 'owner_unit', atau 'id'."
+                    ),
+                    required=False,
+                    default=None,
+                ),
+                ToolParameter(
+                    name="sort_order",
+                    type="string",
+                    description="Arah pengurutan: 'desc' (terbaru/Z-A, default) atau 'asc' (terlama/A-Z).",
+                    required=False,
+                    default="desc",
+                ),
+                ToolParameter(
                     name="limit",
                     type="integer",
-                    description="Maksimum baris hasil (1-50, default 20).",
+                    description="Maksimum baris hasil per halaman (1-50, default 20).",
                     required=False,
                     default=20,
                 ),
+                ToolParameter(
+                    name="offset",
+                    type="integer",
+                    description="Offset baris untuk paginasi (default 0).",
+                    required=False,
+                    default=0,
+                ),
             ],
             returns=(
-                "JSON berisikan count, limit, filters, dan daftar items korespondensi lintas unit "
-                "lengkap dengan nomor_nd, hal, dari, diteruskan_kepada, posisi, disposisi, dan link_berkas."
+                "JSON berisikan count, total_count, limit, offset, sort, filters, dan daftar items "
+                "korespondensi lintas unit lengkap dengan nomor_nd, hal, dari, owner_unit, "
+                "diteruskan_kepada, posisi, disposisi, dan link_berkas."
             ),
         )
 
@@ -87,9 +127,20 @@ class UlaSearchKorespondensiBangdaTool(BaseTool):
                 jenis=payload.get("jenis"),
                 tahun=payload.get("tahun"),
                 status=payload.get("status"),
+                tanggal_dari=payload.get("tanggal_dari"),
+                tanggal_sampai=payload.get("tanggal_sampai"),
+                sort_by=payload.get("sort_by"),
+                sort_order=payload.get("sort_order"),
                 limit=payload.get("limit", 20),
+                offset=payload.get("offset", 0),
             )
             return ToolResult(success=True, data=data)
+        except ValueError as exc:
+            return ToolResult(
+                success=False,
+                error=str(exc),
+                error_code="INVALID_PARAMETER",
+            )
         except Exception as exc:  # noqa: BLE001
             logger.exception("Gagal menjalankan ula_search_korespondensi_bangda")
             return ToolResult(

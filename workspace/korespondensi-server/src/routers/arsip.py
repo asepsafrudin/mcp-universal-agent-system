@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from typing import Optional, List, Dict, Any
 from src.database import execute_query
 from src.services.logic_service import CorrespondenceLogicService
@@ -205,6 +205,82 @@ async def get_surat_keluar_puu(q: Optional[str] = None):
         parsed_rows.append(r_dict)
 
     return {"status": "success", "data": parsed_rows, "total": len(parsed_rows)}
+
+
+@router.get("/korespondensi")
+async def get_arsip_korespondensi(
+    tahun: Optional[int] = Query(default=None, description="Filter tahun (2024 atau 2025)"),
+    q: str = "",
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+):
+    """
+    Mengambil arsip korespondensi surat tahun lama (2024–2025) yang dipetakan ke modul Arsip.
+    """
+    base_where = """
+        (
+            unique_id LIKE 'supabase_ula:2024%%'
+            OR unique_id LIKE 'supabase_ula:2025%%'
+            OR EXTRACT(YEAR FROM COALESCE(tanggal_surat, tanggal_diterima_ula)) < 2026
+        )
+    """
+    sql = f"""
+        SELECT
+            id,
+            unique_id,
+            CASE
+                WHEN unique_id LIKE 'supabase_ula:2024%%' THEN 2024
+                WHEN unique_id LIKE 'supabase_ula:2025%%' THEN 2025
+                ELSE EXTRACT(YEAR FROM COALESCE(tanggal_surat, tanggal_diterima_ula))::INT
+            END AS tahun,
+            no_agenda_dispo,
+            nomor_nd AS nomor_surat,
+            tanggal_surat,
+            tanggal_diterima_ula,
+            dari AS asal_surat,
+            hal,
+            diteruskan_kepada,
+            posisi AS arahan_lanjut,
+            catatan,
+            drive_file_url,
+            filter_reason,
+            created_at
+        FROM surat_masuk_puu_eksternal
+        WHERE {base_where}
+    """
+    params: List[Any] = []
+
+    if tahun in (2024, 2025):
+        sql += " AND (unique_id LIKE %s OR EXTRACT(YEAR FROM COALESCE(tanggal_surat, tanggal_diterima_ula)) = %s)"
+        params.extend([f"supabase_ula:{tahun}%", tahun])
+
+    if q:
+        robust_q = q.replace(".", "%").replace(" ", "%")
+        sql += " AND (nomor_nd ILIKE %s OR dari ILIKE %s OR hal ILIKE %s OR no_agenda_dispo ILIKE %s)"
+        p = f"%{robust_q}%"
+        params.extend([p, p, p, p])
+
+    sql += " ORDER BY COALESCE(tanggal_surat, tanggal_diterima_ula) DESC NULLS LAST, id DESC LIMIT %s OFFSET %s"
+    params.extend([limit, offset])
+
+    rows = execute_query(sql, params) or []
+
+    stats_rows = execute_query(f"""
+        SELECT
+            COUNT(*) AS total,
+            COUNT(*) FILTER (WHERE unique_id LIKE 'supabase_ula:2024%%' OR EXTRACT(YEAR FROM COALESCE(tanggal_surat, tanggal_diterima_ula)) = 2024) AS y2024,
+            COUNT(*) FILTER (WHERE unique_id LIKE 'supabase_ula:2025%%' OR EXTRACT(YEAR FROM COALESCE(tanggal_surat, tanggal_diterima_ula)) = 2025) AS y2025
+        FROM surat_masuk_puu_eksternal
+        WHERE {base_where}
+    """)
+    stats = stats_rows[0] if stats_rows else {"total": 0, "y2024": 0, "y2025": 0}
+
+    return {
+        "status": "success",
+        "data": rows,
+        "count": len(rows),
+        "stats": stats,
+    }
 
 
 @router.get("/{category}")
