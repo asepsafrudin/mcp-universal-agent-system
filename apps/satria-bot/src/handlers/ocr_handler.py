@@ -398,22 +398,22 @@ class SatriaOCRHandler:
                     try:
                         import httpx
 
-                    mime = mimetypes.guess_type(str(target_path))[0] or "image/png"
-                    async with httpx.AsyncClient(timeout=45.0) as client:
-                        with open(target_path, "rb") as fh:
-                            resp = await client.post(
-                                f"{self.doctr_url}/extract",
-                                files={"file": (target_path.name, fh, mime)},
-                                data={"mode": "layout"},
-                            )
-                    if resp.status_code == 200:
-                        payload_json = resp.json()
-                        candidate = payload_json.get("data", "") if isinstance(payload_json, dict) else ""
-                        if isinstance(candidate, str) and candidate.strip():
-                            raw_text = candidate.strip()
-                            engine_used = "tier2_doctr_local"
-                except Exception as exc:
-                    logger.warning("[OCR] Tier 2 docTR gambar gagal: %s", exc)
+                        mime = mimetypes.guess_type(str(target_path))[0] or "image/png"
+                        async with httpx.AsyncClient(timeout=45.0) as client:
+                            with open(target_path, "rb") as fh:
+                                resp = await client.post(
+                                    f"{self.doctr_url}/extract",
+                                    files={"file": (target_path.name, fh, mime)},
+                                    data={"mode": "layout"},
+                                )
+                        if resp.status_code == 200:
+                            payload_json = resp.json()
+                            candidate = payload_json.get("data", "") if isinstance(payload_json, dict) else ""
+                            if isinstance(candidate, str) and candidate.strip():
+                                raw_text = candidate.strip()
+                                engine_used = "tier2_doctr_local"
+                    except Exception as exc:
+                        logger.warning("[OCR] Tier 2 docTR gambar gagal: %s", exc)
 
                 # Tier 1 Fallback: Google Cloud Vision via servers.bridge.tools.vision
                 if not raw_text:
