@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -32,16 +33,33 @@ _SUPPORTED_UPLOAD_EXTS = frozenset(
 )
 
 
-def resolve_latest_upload_path(repo_root: Path, user_id: str | None = None) -> Path:
+def resolve_latest_upload_path(
+    repo_root: Path,
+    user_id: str | None = None,
+    canonical_user_id: str | None = None,
+) -> Path:
     """Cari berkas unggahan terbaru milik user di dalam sandbox folder upload."""
     search_dirs: list[Path] = []
+    has_user_scope = bool(
+        (user_id and user_id.strip()) or (canonical_user_id and canonical_user_id.strip())
+    )
+
     librechat_root = (repo_root / "storage/librechat/uploads").resolve()
     if user_id and user_id.strip():
         safe_uid = Path(user_id.strip()).name
         user_dir = (librechat_root / safe_uid).resolve()
         if user_dir.is_relative_to(librechat_root) and user_dir.is_dir():
             search_dirs.append(user_dir)
-    if not search_dirs:
+
+    if canonical_user_id and canonical_user_id.strip():
+        by_user_root = (repo_root / "storage/satria_uploads/by_user").resolve()
+        safe_cid = re.sub(r"[^A-Za-z0-9._-]+", "_", canonical_user_id.strip()).strip("._-")
+        if safe_cid:
+            wa_user_dir = (by_user_root / safe_cid).resolve()
+            if wa_user_dir.is_relative_to(by_user_root) and wa_user_dir.is_dir():
+                search_dirs.append(wa_user_dir)
+
+    if not has_user_scope and not search_dirs:
         for sub in _ALLOWED_UPLOAD_SUBDIRS:
             d = (repo_root / sub).resolve()
             if d.is_dir():
@@ -64,11 +82,16 @@ def resolve_safe_upload_path(
     raw_path: str,
     repo_root: Path,
     user_id: str | None = None,
+    canonical_user_id: str | None = None,
 ) -> Path:
     """Validasi path file agar tidak bisa keluar dari direktori upload yang diizinkan."""
     cleaned = (raw_path or "").strip()
     if cleaned.lower() in {"", "latest", "terbaru"}:
-        return resolve_latest_upload_path(repo_root, user_id=user_id)
+        return resolve_latest_upload_path(
+            repo_root,
+            user_id=user_id,
+            canonical_user_id=canonical_user_id,
+        )
     if cleaned.startswith("/"):
         raise ValueError("Path dokumen harus berupa path relatif di dalam folder upload atau 'latest'.")
     if ".." in Path(cleaned).parts:
@@ -577,6 +600,16 @@ class UpstreamBridge:
             )
         return self._wrap_untrusted(doctr_res)
 
-    def validate_upload_path(self, raw_path: str, user_id: str | None = None) -> Path:
+    def validate_upload_path(
+        self,
+        raw_path: str,
+        user_id: str | None = None,
+        canonical_user_id: str | None = None,
+    ) -> Path:
         """Ekspos validasi path upload agar dipakai dispatcher sebelum membuat job."""
-        return resolve_safe_upload_path(raw_path, self._repo_root, user_id=user_id)
+        return resolve_safe_upload_path(
+            raw_path,
+            self._repo_root,
+            user_id=user_id,
+            canonical_user_id=canonical_user_id,
+        )

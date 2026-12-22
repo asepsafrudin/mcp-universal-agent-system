@@ -460,11 +460,36 @@ class ToolDispatcher:
                 error=str(exc),
             )
 
-    def _inspect_ocr_target(self, raw_path: str, user_id: str | None = None) -> tuple[Any, int]:
+    def _resolve_canonical_user_id(self, ctx: UserContext) -> str | None:
+        """Resolve canonical_user_id dari email/user_id untuk jembatan berkas WA -> LibreChat."""
+        if not (ctx.email or ctx.user_id):
+            return None
+        try:
+            from servers.identity_rbac import resolve_canonical_profile
+
+            profile = resolve_canonical_profile(
+                email=ctx.email,
+                canonical_user_id=ctx.user_id if not ctx.email else None,
+            )
+            cid = (profile.canonical_user_id or "").strip()
+            return cid or None
+        except Exception:
+            return None
+
+    def _inspect_ocr_target(
+        self,
+        raw_path: str,
+        user_id: str | None = None,
+        canonical_user_id: str | None = None,
+    ) -> tuple[Any, int]:
         """Validasi path upload, batas ukuran 15MB, dan hitung jumlah halaman PDF (maks 30)."""
         try:
             try:
-                safe_path = self._upstream.validate_upload_path(raw_path, user_id=user_id)
+                safe_path = self._upstream.validate_upload_path(
+                    raw_path,
+                    user_id=user_id,
+                    canonical_user_id=canonical_user_id,
+                )
             except TypeError:
                 safe_path = self._upstream.validate_upload_path(raw_path)
         except ValueError as exc:
@@ -494,7 +519,11 @@ class ToolDispatcher:
                     return safe_path, 1
         return safe_path, 1
 
-    def _resolve_verified_or_latest_text(self, user_id: str | None = None) -> str:
+    def _resolve_verified_or_latest_text(
+        self,
+        user_id: str | None = None,
+        canonical_user_id: str | None = None,
+    ) -> str:
         """Ambil konten teks terverifikasi (verified_latest.md) atau naskah unggahan terbaru milik user."""
         from pathlib import Path
         repo_root = getattr(self._upstream, "_repo_root", None) or Path(__file__).resolve().parents[3]
@@ -505,7 +534,16 @@ class ToolDispatcher:
             user_dir = (librechat_root / safe_uid).resolve()
             if user_dir.is_relative_to(librechat_root) and user_dir.is_dir():
                 search_dirs.append(user_dir)
-        if not search_dirs:
+        if canonical_user_id and canonical_user_id.strip():
+            import re
+
+            by_user_root = (repo_root / "storage/satria_uploads/by_user").resolve()
+            safe_cid = re.sub(r"[^A-Za-z0-9._-]+", "_", canonical_user_id.strip()).strip("._-")
+            if safe_cid:
+                wa_dir = (by_user_root / safe_cid).resolve()
+                if wa_dir.is_relative_to(by_user_root) and wa_dir.is_dir():
+                    search_dirs.append(wa_dir)
+        if not (user_id and user_id.strip()) and not (canonical_user_id and canonical_user_id.strip()) and not search_dirs:
             for sub in ("storage/librechat/uploads", "storage/satria_uploads"):
                 d = (repo_root / sub).resolve()
                 if d.is_dir():
@@ -529,7 +567,14 @@ class ToolDispatcher:
 
         # 3. Fallback ambil berkas unggahan terbaru via validate_upload_path
         try:
-            latest_path = self._upstream.validate_upload_path("latest", user_id=user_id)
+            try:
+                latest_path = self._upstream.validate_upload_path(
+                    "latest",
+                    user_id=user_id,
+                    canonical_user_id=canonical_user_id,
+                )
+            except TypeError:
+                latest_path = self._upstream.validate_upload_path("latest", user_id=user_id)
             if latest_path.suffix.lower() in {".txt", ".md"}:
                 return latest_path.read_text(encoding="utf-8", errors="replace")
             if latest_path.suffix.lower() == ".docx":
@@ -625,11 +670,16 @@ class ToolDispatcher:
         if not allowed:
             raise ToolExecutionError(403, reason)
 
+        canonical_uid = self._resolve_canonical_user_id(ctx)
         safe_ocr_path = None
         effective_cost = meta.quota_cost
         if tool_name == "ekstrak_dokumen":
             raw_path = str(arguments.get("file_path", "latest")).strip() or "latest"
-            safe_ocr_path, page_count = self._inspect_ocr_target(raw_path, user_id=ctx.user_id)
+            safe_ocr_path, page_count = self._inspect_ocr_target(
+                raw_path,
+                user_id=ctx.user_id,
+                canonical_user_id=canonical_uid,
+            )
             effective_cost = max(meta.quota_cost, page_count)
 
         if (
@@ -759,7 +809,10 @@ class ToolDispatcher:
 
             # Resolusi otomatis jika caller mengirimkan indikator 'latest' / 'verified'
             if text.lower() in {"latest", "terbaru", "verified", "terverifikasi", "dokumen"}:
-                text = self._resolve_verified_or_latest_text(user_id=ctx.user_id)
+                text = self._resolve_verified_or_latest_text(
+                    user_id=ctx.user_id,
+                    canonical_user_id=canonical_uid,
+                )
 
             profile = await self._get_profile(ctx)
             triage = await self._upstream.triage_with_jev(text, profile)
@@ -832,6 +885,7 @@ class ToolDispatcher:
             safe_path = safe_ocr_path if safe_ocr_path is not None else self._inspect_ocr_target(
                 str(arguments.get("file_path", "latest")).strip() or "latest",
                 user_id=ctx.user_id,
+                canonical_user_id=canonical_uid,
             )[0]
 
             mode_val = str(arguments.get("mode", "auto")).strip().lower()

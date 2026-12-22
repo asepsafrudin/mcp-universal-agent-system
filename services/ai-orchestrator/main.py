@@ -191,6 +191,19 @@ async def _run_orchestrator_for_request(req: ChatRequest, forced_submodule: Opti
         )
     )
 
+    if req.media_path and not route_to_hasanah:
+        try:
+            from shared.wa_upload_bridge import mirror_wa_media_to_user_uploads
+
+            mirrored = mirror_wa_media_to_user_uploads(
+                req.media_path,
+                whatsapp_id=req.sender_id or req.user_id,
+            )
+            if mirrored is not None:
+                print(f"[WA-Bridge] 📎 Lampiran disalin ke ruang kerja user: {mirrored.name}")
+        except Exception as bridge_err:
+            print(f"[WA-Bridge] ⚠️ Gagal mirror lampiran WA (non-fatal): {bridge_err}")
+
     started_at = time.perf_counter()
     submodule = "hasanah" if route_to_hasanah else "satria"
     outcome = "ok"
