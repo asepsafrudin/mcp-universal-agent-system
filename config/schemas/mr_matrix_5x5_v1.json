@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "mr_matrix_5x5_v1",
+  "version": "1.0.0",
+  "description": "Tabel pemetaan Matriks Analisis Risiko 5x5 standar Kemendagri (MapRiskLevel), 8 kategori risiko, dan 5 respon risiko SPIP",
+  "levels": [
+    {
+      "level": "Sangat Rendah",
+      "min_score": 1,
+      "max_score": 5,
+      "warna": "Biru",
+      "hex": "#3B82F6"
+    },
+    {
+      "level": "Rendah",
+      "min_score": 6,
+      "max_score": 11,
+      "warna": "Hijau",
+      "hex": "#22C55E"
+    },
+    {
+      "level": "Sedang",
+      "min_score": 12,
+      "max_score": 15,
+      "warna": "Kuning",
+      "hex": "#EAB308"
+    },
+    {
+      "level": "Tinggi",
+      "min_score": 16,
+      "max_score": 19,
+      "warna": "Oranye",
+      "hex": "#F97316"
+    },
+    {
+      "level": "Sangat Tinggi",
+      "min_score": 20,
+      "max_score": 25,
+      "warna": "Merah",
+      "hex": "#EF4444"
+    }
+  ],
+  "matrix": [
+    {"lk": 1, "ld": 1, "lr": 1,  "level": "Sangat Rendah", "warna": "Biru"},
+    {"lk": 1, "ld": 2, "lr": 3,  "level": "Sangat Rendah", "warna": "Biru"},
+    {"lk": 1, "ld": 3, "lr": 5,  "level": "Sangat Rendah", "warna": "Biru"},
+    {"lk": 1, "ld": 4, "lr": 9,  "level": "Rendah",        "warna": "Hijau"},
+    {"lk": 1, "ld": 5, "lr": 20, "level": "Sangat Tinggi", "warna": "Merah"},
+
+    {"lk": 2, "ld": 1, "lr": 2,  "level": "Sangat Rendah", "warna": "Biru"},
+    {"lk": 2, "ld": 2, "lr": 6,  "level": "Rendah",        "warna": "Hijau"},
+    {"lk": 2, "ld": 3, "lr": 11, "level": "Rendah",        "warna": "Hijau"},
+    {"lk": 2, "ld": 4, "lr": 15, "level": "Sedang",        "warna": "Kuning"},
+    {"lk": 2, "ld": 5, "lr": 21, "level": "Sangat Tinggi", "warna": "Merah"},
+
+    {"lk": 3, "ld": 1, "lr": 4,  "level": "Sangat Rendah", "warna": "Biru"},
+    {"lk": 3, "ld": 2, "lr": 8,  "level": "Rendah",        "warna": "Hijau"},
+    {"lk": 3, "ld": 3, "lr": 13, "level": "Sedang",        "warna": "Kuning"},
+    {"lk": 3, "ld": 4, "lr": 16, "level": "Tinggi",        "warna": "Oranye"},
+    {"lk": 3, "ld": 5, "lr": 22, "level": "Sangat Tinggi", "warna": "Merah"},
+
+    {"lk": 4, "ld": 1, "lr": 7,  "level": "Rendah",        "warna": "Hijau"},
+    {"lk": 4, "ld": 2, "lr": 12, "level": "Sedang",        "warna": "Kuning"},
+    {"lk": 4, "ld": 3, "lr": 14, "level": "Sedang",        "warna": "Kuning"},
+    {"lk": 4, "ld": 4, "lr": 18, "level": "Tinggi",        "warna": "Oranye"},
+    {"lk": 4, "ld": 5, "lr": 24, "level": "Sangat Tinggi", "warna": "Merah"},
+
+    {"lk": 5, "ld": 1, "lr": 10, "level": "Rendah",        "warna": "Hijau"},
+    {"lk": 5, "ld": 2, "lr": 17, "level": "Tinggi",        "warna": "Oranye"},
+    {"lk": 5, "ld": 3, "lr": 19, "level": "Tinggi",        "warna": "Oranye"},
+    {"lk": 5, "ld": 4, "lr": 23, "level": "Sangat Tinggi", "warna": "Merah"},
+    {"lk": 5, "ld": 5, "lr": 25, "level": "Sangat Tinggi", "warna": "Merah"}
+  ],
+  "risk_categories": [
+    "Risiko Kebijakan",
+    "Risiko Kepatuhan",
+    "Risiko Operasional",
+    "Risiko Anggaran / Keuangan",
+    "Risiko Reputasi",
+    "Risiko Sumber Daya Manusia (SDM)",
+    "Risiko Teknologi Informasi / Sistem",
+    "Risiko Kecurangan (Fraud)"
+  ],
+  "risk_responses": [
+    "Menghindari Risiko (Avoid)",
+    "Mengurangi Risiko / Mitigasi (Mitigate)",
+    "Mengalihkan Risiko (Transfer)",
+    "Menerima Risiko (Accept)",
+    "Mengeksploitasi Risiko / Peluang (Exploit)"
+  ]
+}

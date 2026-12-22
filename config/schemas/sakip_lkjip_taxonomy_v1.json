@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "sakip_lkjip_taxonomy_v1",
+  "version": "1.0.0",
+  "description": "Taksonomi semantik audit kepatuhan SAKIP / LKjIP / LAPKIN Ditjen Bina Pembangunan Daerah",
+  "regulasi_acuan": [
+    "Peraturan Presiden Nomor 29 Tahun 2014 tentang Sistem Akuntabilitas Kinerja Instansi Pemerintah",
+    "PermenPANRB Nomor 53 Tahun 2014 tentang Petunjuk Teknis Perjanjian Kinerja, Pelaporan Kinerja dan Tata Cara Reviu atas Laporan Kinerja Instansi Pemerintah",
+    "PermenPANRB Nomor 88 Tahun 2021 tentang Evaluasi Akuntabilitas Kinerja Instansi Pemerintah"
+  ],
+  "negative_terms": [
+    {
+      "term": "LAKIP",
+      "case_sensitive": true,
+      "replacement": "LKjIP atau LAPKIN",
+      "severity": "error",
+      "alasan": "Istilah LAKIP merujuk pada regulasi lama (Inpres 7/1999); Perpres 29/2014 dan PermenPANRB 53/2014 menggunakan LKjIP / Laporan Kinerja (LAPKIN)."
+    },
+    {
+      "term": "Inpres 7/1999",
+      "case_sensitive": false,
+      "replacement": "Perpres 29/2014",
+      "severity": "error",
+      "alasan": "Inpres Nomor 7 Tahun 1999 telah dicabut/digantikan oleh Perpres Nomor 29 Tahun 2014 tentang SAKIP."
+    },
+    {
+      "term": "Inpres Nomor 7 Tahun 1999",
+      "case_sensitive": false,
+      "replacement": "Peraturan Presiden Nomor 29 Tahun 2014",
+      "severity": "error",
+      "alasan": "Inpres Nomor 7 Tahun 1999 telah digantikan oleh Perpres Nomor 29 Tahun 2014."
+    },
+    {
+      "term": "Instruksi Presiden Nomor 7 Tahun 1999",
+      "case_sensitive": false,
+      "replacement": "Peraturan Presiden Nomor 29 Tahun 2014",
+      "severity": "error",
+      "alasan": "Inpres Nomor 7 Tahun 1999 telah digantikan oleh Perpres Nomor 29 Tahun 2014."
+    },
+    {
+      "term": "SE MenPANRB 29/2010",
+      "case_sensitive": false,
+      "replacement": "PermenPANRB 53/2014 dan PermenPANRB 88/2021",
+      "severity": "error",
+      "alasan": "SE MenPANRB 29/2010 sudah kedaluwarsa dan digantikan oleh PermenPANRB 53/2014 serta PermenPANRB 88/2021."
+    },
+    {
+      "term": "SE MenPAN-RB 29/2010",
+      "case_sensitive": false,
+      "replacement": "PermenPANRB 53/2014 dan PermenPANRB 88/2021",
+      "severity": "error",
+      "alasan": "SE MenPANRB 29/2010 sudah kedaluwarsa."
+    },
+    {
+      "term": "Surat Edaran MenPANRB Nomor 29 Tahun 2010",
+      "case_sensitive": false,
+      "replacement": "PermenPANRB Nomor 53 Tahun 2014 dan PermenPANRB Nomor 88 Tahun 2021",
+      "severity": "error",
+      "alasan": "Regulasi pelaporan kinerja terbaru mengacu pada PermenPANRB 53/2014 dan 88/2021."
+    }
+  ],
+  "stale_period_patterns": [
+    {
+      "pattern": "\\bRenstra\\s+(?:Kemendagri\\s+)?2015\\s*[-–/]\\s*2019\\b",
+      "label": "Renstra 2015-2019 kedaluwarsa"
+    },
+    {
+      "pattern": "\\bRPJMN\\s+2015\\s*[-–/]\\s*2019\\b",
+      "label": "RPJMN 2015-2019 kedaluwarsa"
+    },
+    {
+      "pattern": "\\b2015\\s*[-–]\\s*2019\\b",
+      "label": "Periode 2015-2019 kedaluwarsa"
+    },
+    {
+      "pattern": "\\b2020\\s*/\\s*2021\\b",
+      "label": "Sisa periode 2020/2021"
+    }
+  ],
+  "placeholder_patterns": [
+    {
+      "pattern": "\\b[xX]{2,}(?:[.,][xX]+)?\\s*%",
+      "label": "Placeholder persentase (xx%)"
+    },
+    {
+      "pattern": "\\.{3,}",
+      "label": "Placeholder elipsis (...)"
+    },
+    {
+      "pattern": "\\[(?:diisi|isi|tambahkan|placeholder|TBD|TODO)[^\\]]*\\]",
+      "label": "Placeholder kurung siku"
+    },
+    {
+      "pattern": "(?:#N/A\\*?\\b|\\bTBD\\b)",
+      "label": "Penanda belum terisi (#N/A atau TBD)"
+    }
+  ],
+  "completeness_gates": [
+    {
+      "id": "GATE_EXECUTIVE_SUMMARY",
+      "nama": "Ringkasan Eksekutif / Ikhtisar Kinerja",
+      "keywords": [
+        "ringkasan eksekutif",
+        "ikhtisar eksekutif",
+        "ikhtisar capaian",
+        "kata pengantar"
+      ],
+      "deskripsi": "Dokumen memuat ringkasan eksekutif capaian kinerja organisasi."
+    },
+    {
+      "id": "GATE_CASCADING_ALIGNMENT",
+      "nama": "Keselarasan Cascading (IKP/IKK/Perjanjian Kinerja)",
+      "keywords": [
+        "perjanjian kinerja",
+        "sasaran strategis",
+        "sasaran program",
+        "sasaran kegiatan",
+        "indikator kinerja"
+      ],
+      "deskripsi": "Dokumen menjelaskan keselarasan sasaran dan indikator kinerja sesuai Perjanjian Kinerja."
+    },
+    {
+      "id": "GATE_PERFORMANCE_ANALYSIS",
+      "nama": "Analisis Capaian, Tren & Faktor Penghambat/Pendorong",
+      "keywords": [
+        "realisasi",
+        "capaian kinerja",
+        "faktor pendorong",
+        "faktor penghambat",
+        "analisis penyebab",
+        "perbandingan"
+      ],
+      "deskripsi": "Dokumen menyajikan analisis realisasi vs target, perbandingan antar-tahun, serta faktor pendorong/penghambat."
+    },
+    {
+      "id": "GATE_BUDGET_LINK",
+      "nama": "Keterkaitan Kinerja dengan Realisasi Anggaran",
+      "keywords": [
+        "realisasi anggaran",
+        "pagu anggaran",
+        "efisiensi anggaran",
+        "penyerapan anggaran",
+        "alokasi anggaran"
+      ],
+      "deskripsi": "Dokumen menautkan capaian indikator kinerja dengan realisasi/efisiensi anggaran."
+    },
+    {
+      "id": "GATE_FOLLOW_UP_PLAN",
+      "nama": "Rencana Tindak Lanjut / Langkah Strategis Perbaikan",
+      "keywords": [
+        "rencana tindak lanjut",
+        "langkah strategis",
+        "upaya perbaikan",
+        "tindak lanjut",
+        "rekomendasi perbaikan"
+      ],
+      "deskripsi": "Dokumen memuat langkah strategis atau rencana tindak lanjut perbaikan kinerja."
+    },
+    {
+      "id": "GATE_APIP",
+      "nama": "Pernyataan Reviu APIP / Inspektorat",
+      "keywords": [
+        "reviu apip",
+        "pernyataan reviu",
+        "inspektorat jenderal",
+        "aparat pengawasan intern pemerintah",
+        "telah direviu"
+      ],
+      "deskripsi": "Dokumen memuat pernyataan atau catatan hasil reviu APIP sesuai PermenPANRB 53/2014."
+    }
+  ]
+}

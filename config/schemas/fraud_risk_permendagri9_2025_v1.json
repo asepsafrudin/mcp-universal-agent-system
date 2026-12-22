@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "fraud_risk_permendagri9_2025_v1",
+  "version": "1.0.0",
+  "description": "Skema 21 kolom wajib Fraud Risk Assessment sesuai Permendagri Nomor 9 Tahun 2025 dan taksonomi proses bisnis DAGRI-01 s.d. DAGRI-14 (Kepmendagri 000.9.3.1-4451/2025)",
+  "required_columns": [
+    {"index": 1, "col": "A", "name": "No"},
+    {"index": 2, "col": "B", "name": "Unit Kerja / Subdit"},
+    {"index": 3, "col": "C", "name": "Kode Proses Bisnis"},
+    {"index": 4, "col": "D", "name": "Nama Proses Bisnis"},
+    {"index": 5, "col": "E", "name": "MapRiskLevel"},
+    {"index": 6, "col": "F", "name": "Sasaran / IKK"},
+    {"index": 7, "col": "G", "name": "Pernyataan Risiko Kecurangan"},
+    {"index": 8, "col": "H", "name": "Kategori / Skema Kecurangan"},
+    {"index": 9, "col": "I", "name": "Penyebab Kecurangan"},
+    {"index": 10, "col": "J", "name": "Dampak Kecurangan"},
+    {"index": 11, "col": "K", "name": "Pemilik Risiko"},
+    {"index": 12, "col": "L", "name": "Pengendalian Eksisting"},
+    {"index": 13, "col": "M", "name": "LK Inherent"},
+    {"index": 14, "col": "N", "name": "LD Inherent"},
+    {"index": 15, "col": "O", "name": "LR Inherent"},
+    {"index": 16, "col": "P", "name": "Level Risiko Inherent"},
+    {"index": 17, "col": "Q", "name": "Rencana Tindak Pengendalian (RTP)"},
+    {"index": 18, "col": "R", "name": "Penanggung Jawab RTP"},
+    {"index": 19, "col": "S", "name": "Target Waktu"},
+    {"index": 20, "col": "T", "name": "LK Residual"},
+    {"index": 21, "col": "U", "name": "LD Residual"}
+  ],
+  "business_process_code_regex": "^DAGRI-\\d{2}\\.\\d{2}\\.CFM\\.\\d{2}$",
+  "business_processes": [
+    {"code": "DAGRI-01", "nama": "Perumusan Kebijakan Urusan Pemerintahan Umum dan Otonomi Daerah"},
+    {"code": "DAGRI-02", "nama": "Pembinaan dan Pengawasan Penyelenggaraan Pemerintahan Daerah"},
+    {"code": "DAGRI-03", "nama": "Pengelolaan Administrasi Kependudukan dan Pencatatan Sipil"},
+    {"code": "DAGRI-04", "nama": "Pengelolaan Keuangan Daerah"},
+    {"code": "DAGRI-05", "nama": "Pembinaan Pembangunan Daerah dan Sinkronisasi Urusan"},
+    {"code": "DAGRI-06", "nama": "Pengelolaan Pemerintahan Desa"},
+    {"code": "DAGRI-07", "nama": "Pembinaan Politik Dalam Negeri dan Ketahanan Ekonomi, Sosial, Budaya"},
+    {"code": "DAGRI-08", "nama": "Pengelolaan Administrasi Wilayah dan Perbatasan"},
+    {"code": "DAGRI-09", "nama": "Pengelolaan Pendidikan dan Pelatihan Aparatur Pemerintahan Dalam Negeri"},
+    {"code": "DAGRI-10", "nama": "Perencanaan, Penganggaran, dan Pelaporan Kinerja Kementerian"},
+    {"code": "DAGRI-11", "nama": "Pengelolaan Sumber Daya Manusia Aparatur"},
+    {"code": "DAGRI-12", "nama": "Pengelolaan Barang Milik Negara, Pengadaan, dan Kerumahtanggaan"},
+    {"code": "DAGRI-13", "nama": "Pengelolaan Teknologi Informasi, Data, dan Transformasi Digital"},
+    {"code": "DAGRI-14", "nama": "Pengawasan Intern, Kepatuhan Hukum, dan Manajemen Risiko"}
+  ],
+  "incompatible_excel_functions": [
+    {
+      "function": "concat",
+      "replacement": "CONCATENATE(...) atau operator &",
+      "alasan": "Fungsi CONCAT (Excel 2019+/365) sering menghasilkan #NAME? pada parser lintas-engine dan LibreOffice versi lama."
+    },
+    {
+      "function": "xlookup",
+      "replacement": "INDEX/MATCH atau VLOOKUP",
+      "alasan": "Fungsi XLOOKUP (Excel 365) menghasilkan #NAME? pada parser lintas-engine dan Excel/LibreOffice lama."
+    }
+  ],
+  "error_cell_values": [
+    "#NAME?",
+    "#N/A",
+    "#N/A*",
+    "#VALUE!",
+    "#REF!",
+    "#DIV/0!",
+    "#NUM!",
+    "#NULL!"
+  ]
+}

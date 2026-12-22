@@ -1,7 +1,7 @@
 {
   "server_id": "office",
   "server_name": "mcp-office-server",
-  "tool_count": 30,
+  "tool_count": 34,
   "tools": [
     {
       "description": "Mengalokasikan nomor urut korespondensi resmi PUU Bangda (Blok Khusus 501+) dengan klasifikasi otomatis Permendagri 83/2022 dan pencegahan nomor ganda.",
@@ -48,6 +48,55 @@
         "type": "object"
       },
       "name": "allocate_nomor_puu"
+    },
+    {
+      "description": "Mengaudit workbook Excel (.xlsx) atau daftar baris JSON Fraud Risk Permendagri 9/2025: kelengkapan 21 kolom wajib, format kode DAGRI-xx.xx.CFM.xx, deteksi formula non-kompatibel (concat, xlookup), nilai error (#NAME?, #N/A*), unit/sheet kosong, dan coverage gap.",
+      "inputSchema": {
+        "properties": {
+          "expected_ikk_count": {
+            "description": "Jumlah minimal IKK unik yang diharapkan tercakup (opsional).",
+            "type": "integer"
+          },
+          "expected_units": {
+            "description": "Daftar nama unit/sheet yang wajib ada (opsional).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rows": {
+            "description": "JSON string atau array objek baris Fraud Risk (opsional jika xlsx_path diisi).",
+            "type": "string"
+          },
+          "xlsx_path": {
+            "description": "Jalur absolut berkas .xlsx Fraud Risk (opsional jika rows diisi).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "audit_fraud_risk_workbook"
+    },
+    {
+      "description": "Mengaudit konsistensi data Manajemen Risiko (Formulir 1–9 SPIP): validasi skor Matriks 5x5 (LK, LD -> LR), persentase surat pengantar, kontradiksi kejadian risiko Form 6, risiko mitigasi hilang di Form 3, Form 4/5 kosong saat klaim 100%, diff antar-semester, duplikasi Form 1, dan sel #N/A*. Dapat menerima 'payload' JSON atau langsung membaca file '.docx' via 'docx_path'.",
+      "inputSchema": {
+        "properties": {
+          "docx_path": {
+            "description": "Path absolut file DOCX MR (Form 1–3 atau Form 4–8) di workspace/storage untuk ekstraksi otomatis.",
+            "type": "string"
+          },
+          "laporan_docx_path": {
+            "description": "Path absolut opsional file DOCX Laporan Semesteran (Form 4–8 + Surat Pengantar) untuk digabung dengan docx_path.",
+            "type": "string"
+          },
+          "payload": {
+            "description": "JSON string atau objek berisi risiko_list, surat_pengantar (opsional), perbandingan_smt_sebelumnya (opsional), dan peraturan_terkait (opsional).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "audit_mr_consistency"
     },
     {
       "description": "Merakit struktur dek presentasi final v2.1. Menegakkan 9 aturan deterministik (E_TEMPLATE_REPEAT, E_SINGLE_COLUMN_QUOTA, E_SLOT_TYPE, E_CITATION_MISSING, E_PROVENANCE, E_DENSITY, E_UNVERIFIED_NUMBER, E_ALT_TEXT_MISSING, W_NEEDS_DATA), menyuntikkan grid_type, coordinates_pct, dan rect_pt (960x540 pt) dari katalog otoritatif, serta opsional menghasilkan baris perintah DeckCraft CLI dan Markdown Naskah Bicara.",
@@ -244,6 +293,23 @@
         "type": "object"
       },
       "name": "convert_to_pdf"
+    },
+    {
+      "description": "Menampilkan formulir interaktif terstruktur (Form Contract v1.0) kepada pengguna di LibreChat. Gunakan preset='nota_dinas' atau berikan kontrak JSON.",
+      "inputSchema": {
+        "properties": {
+          "contract": {
+            "description": "JSON string FormContract v1.0 kustom bila tidak memakai preset.",
+            "type": "string"
+          },
+          "preset": {
+            "description": "Nama preset formulir bawaan (contoh: 'nota_dinas').",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "display_interactive_form"
     },
     {
       "description": "Membandingkan dua berkas DOCX: teks, indentasi, numbering, perataan, tebal/garis bawah, dan font per paragraf. Berguna untuk membaca suntingan manual di Word tanpa menebak dari ukuran berkas.",
@@ -916,6 +982,31 @@
         "type": "object"
       },
       "name": "search_slide_assets"
+    },
+    {
+      "description": "Memvalidasi teks dokumen LKjIP/LAPKIN terhadap taksonomi SAKIP: mendeteksi istilah/regulasi usang (LAKIP, Inpres 7/1999, SE MenPANRB 29/2010), placeholder, tahun tertinggal, inkonsistensi angka vs terbilang, dan 6 completeness gates.",
+      "inputSchema": {
+        "properties": {
+          "check_gates": {
+            "default": true,
+            "description": "Aktifkan pengecekan 6 completeness gates (default: true).",
+            "type": "boolean"
+          },
+          "content": {
+            "description": "Teks atau markdown dokumen LKjIP yang akan diaudit.",
+            "type": "string"
+          },
+          "tahun_anggaran": {
+            "description": "Tahun anggaran laporan (opsional) untuk mendeteksi tahun tertinggal.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "validate_lkjip_document"
     },
     {
       "description": "Memeriksa pelanggaran redaksional dan duplikasi substansi antar-tier.",

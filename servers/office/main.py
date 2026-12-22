@@ -38,6 +38,8 @@ TOOL_MODULES = [
     "servers.office.tools.puu_register_tools",
     "servers.office.tools.slide_tools",
     "servers.office.tools.gov_canvas_tools",
+    "servers.office.tools.interactive_form_tools",
+    "servers.office.tools.sakip_mr_validators",
 ]
 
 # S1-3 (TASK-333): capability minimum per tool yang menyentuh aset internal.

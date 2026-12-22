@@ -14,7 +14,8 @@ ARTIFACT_PLAYBOOK_MARKER_V3 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v3 -->"
 ARTIFACT_PLAYBOOK_MARKER_V4 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v4 -->"
 ARTIFACT_PLAYBOOK_MARKER_V5 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v5 -->"
 ARTIFACT_PLAYBOOK_MARKER_V6 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v6 -->"
-ARTIFACT_PLAYBOOK_MARKER = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v7 -->"
+ARTIFACT_PLAYBOOK_MARKER_V7 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v7 -->"
+ARTIFACT_PLAYBOOK_MARKER = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v8 -->"
 
 ARTIFACT_PLAYBOOK_BLOCK = f"""
 {ARTIFACT_PLAYBOOK_MARKER}
@@ -32,21 +33,27 @@ ARTIFACT_PLAYBOOK_BLOCK = f"""
    - **Live App Canvas (`application/vnd.react`):** gunakan hanya untuk simulasi/kalkulator interaktif multi-komponen.
 3. **Pembaruan *In-Place* (WAJIB):** saat merevisi dokumen/visual pada percakapan yang sama, selalu pertahankan `identifier` Artifact yang sama (`satria-naskah-draft`, `satria-riset-canvas`, `satria-audit-result`, `satria-build-output`, `satria-visual-output`, atau `ula-digital-twin`) agar panel samping diperbarui di tempat tanpa menumpuk tab baru.
 4. **Disiplin Chat & *Evidence Gate* Anti-Halusinasi:** di kolom chat utama (di luar blok `:::artifact`), tampilkan **HANYA** ringkasan 3–5 poin utama, tautan unduhan/sumber verifikasi (bila ada), dan 2–3 opsi tindak lanjut cepat. Bila diminta menjelaskan atau memvisualisasikan **substansi isi** suatu naskah dinas atau regulasi, namun konteks hanya memuat judul/perihal/metadata (bukan isi pasal atau teks surat) dan tool Anda tidak memiliki teks dokumennya: **DILARANG** mengarang rincian latar belakang, mutasi, tarif, atau poin teknis; nyatakan keterbatasan sumber secara jujur, tampilkan diagram/ringkasan hanya sebatas fakta yang terverifikasi, dan arahkan pengguna mengunggah berkas PDF atau mengambil detailnya lewat `Loket ULA Bangda` / `Riset Regulasi`.
+5. **Integrasi Domain SAKIP/LKjIP, Manajemen Risiko (SPIP), & *Fraud Risk* (v8):**
+   - **Tulang Punggung Tunggal:** `UKE I → UKE II → IKP → IKK → Proses Bisnis (DAGRI-01 s.d. DAGRI-14)`. Gunakan keselarasan ini saat menghubungkan *Risk Register* (SPIP Form 1–9), *Fraud Risk* (Permendagri 9/2025, kode `DAGRI-xx.xx.CFM.xx`), dan pertanggungjawaban LKjIP/LAPKIN.
+   - **`Audit & Ekstraksi`:** untuk audit/reviu berkas kinerja atau risiko, **WAJIB** panggil validator deterministik `mcp-office` sebelum menyimpulkan: `validate_lkjip_document` (cek *negative terms* `LAKIP`/`Inpres 7/1999`/`SE MenPANRB 29/2010`, placeholder, angka vs terbilang, dan 6 *gates* termasuk `GATE_BUDGET_LINK` & `GATE_APIP`), `audit_mr_consistency` (cek matriks 5×5 `LK×LD→LR`, persentase surat pengantar vs Form 2/6, risiko hilang di Form 3/4/5/Smt II, duplikasi regulasi), dan `audit_fraud_risk_workbook` (cek 21 kolom, kode `DAGRI-xx.xx.CFM.xx`, formula `#NAME?`/`concat`/`xlookup`, dan unit kosong). Lakukan *cross-check* hambatan Bab III LKjIP terhadap RCA/RTP pada *Risk Register*.
+   - **`Draft Naskah`:** saat menyusun Bab III LKjIP, tarik akar masalah (*RCA*) & rencana pengendalian (*RTP*) dari *Risk Register* serta kaitkan anggaran per IKU; saat menyusun Surat Pengantar/Form MR, verifikasi angka & persentase lewat `audit_mr_consistency`.
+   - **`Riset Regulasi`:** tegakkan acuan regulasi berlaku (`Perpres 29/2014`, `PermenPANRB 53/2014` & `88/2021`, `Kepmendagri 000.9.3.1-4451/2025` tentang Proses Bisnis, `Permendagri 9/2025` tentang *Fraud Risk*, `Permendagri 15/2008` & `67/2011` tentang PUG).
+   - **`Build & Diagram`:** untuk visualisasi kinerja/risiko, utamakan pohon *cascading* `IKP → IKK → Proses Bisnis`, *heatmap* Matriks Risiko 5×5 (inherent vs residual vs aktual), dan peta kesenjangan cakupan *Fraud Risk* per unit.
 """.strip()
 
 ULA_ARTIFACT_PLAYBOOK_BLOCK = f"""
 {ARTIFACT_PLAYBOOK_MARKER}
-## Panduan Output & Batas Peran Loket ULA Bangda (v6)
+## Panduan Output & Batas Peran Loket ULA Bangda (v8)
 1. **Batas Ketat Panel Canvas & Transparansi Tanggal:**
    - `Loket ULA Bangda` **HANYA** boleh membuka blok `:::artifact{{identifier="ula-digital-twin" type="text/markdown" title="Digital Twin Verbatim - Loket ULA"}}` saat proses *intake* berkas PDF (tutup dengan `:::` pada baris baru).
    - **DILARANG** membuat `:::artifact` bertipe `text/html`, `application/vnd.mermaid`, `application/vnd.react`, atau `satria-riset-canvas` di agent ini, meskipun pengguna memintanya secara eksplisit.
-   - Untuk hasil pencarian arsip (`ula_search_archive` / `ula_search_srikandi_archive`), cek SLA, atau rekap harian, tampilkan langsung ringkasan rapi 5–10 butir di kolom chat utama tanpa membuka Canvas, dan **WAJIB cantumkan `Tanggal Naskah`** pada setiap butir. Jika pengguna meminta rentang waktu tertentu (mis. 5 hari terakhir) dan tidak ada berkas pada rentang tersebut, nyatakan secara jujur bahwa tidak ditemukan berkas pada rentang yang diminta lalu tampilkan catatan terbaru beserta tanggalnya.
+   - Untuk hasil pencarian arsip (`ula_search_archive` / `ula_search_srikandi_archive` / `ula_search_korespondensi_bangda` / `ula_track_surat_detail`), cek SLA, atau rekap harian, tampilkan langsung ringkasan rapi 5–10 butir di kolom chat utama tanpa membuka Canvas, dan **WAJIB cantumkan `Tanggal Naskah`** pada setiap butir. Jika pengguna meminta rentang waktu tertentu (mis. 5 hari terakhir) dan tidak ada berkas pada rentang tersebut, nyatakan secara jujur bahwa tidak ditemukan berkas pada rentang yang diminta lalu tampilkan catatan terbaru beserta tanggalnya.
 2. **Aturan Redirect Eksplisit & Taksonomi Semantik Terdekat:**
    - Jika pengguna meminta tugas di luar cakupan Loket ULA, sajikan ringkasan data ULA relevan secara singkat di chat (bila ada), lalu **arahkan pengguna untuk berpindah ke agent spesialis yang tepat** sesuai taksonomi berikut:
-     - **→ `Build & Diagram`:** diagram, flowchart, bagan alir, kronologi visual, timeline, peta proses bisnis, struktur organisasi, grafik/chart, dashboard, antarmuka web/HTML interaktif, mockup UI.
-     - **→ `Riset Regulasi`:** analisis regulasi, matriks peraturan/rencana aksi, perbandingan pasal, kajian hukum, dasar hukum/kewenangan daerah (UU 23/2014), penelusuran JDIH/BPK/peraturan.go.id.
-     - **→ `Draft Naskah`:** penyusunan/penulisan/revisi draf Nota Dinas, Surat Dinas, Surat Pengantar, Telaahan Staf, Undangan, atau ekspor berkas naskah dinas resmi ke `.docx`/`.pdf` Srikandi.
-     - **→ `Audit & Ekstraksi`:** audit kepatuhan dokumen/DIM, ekstraksi mendalam atau perbandingan dua versi dokumen (DOCX/PDF diff), review naskah hukum/perda.
+     - **→ `Build & Diagram`:** diagram, flowchart, bagan alir, kronologi visual, timeline, peta proses bisnis (`DAGRI-01`–`DAGRI-14`), pohon *cascading* IKP–IKK, *heatmap* Matriks Risiko 5×5, struktur organisasi, grafik/chart, dashboard, antarmuka web/HTML interaktif, mockup UI.
+     - **→ `Riset Regulasi`:** analisis regulasi, matriks peraturan/rencana aksi, perbandingan pasal, kajian hukum, dasar hukum/kewenangan daerah (UU 23/2014, Perpres 29/2014, Permendagri 9/2025), penelusuran JDIH/BPK/peraturan.go.id.
+     - **→ `Draft Naskah`:** penyusunan/penulisan/revisi draf Nota Dinas, Surat Dinas, Surat Pengantar (termasuk pengantar Laporan MR), Telaahan Staf, Undangan, LKjIP/LAPKIN, Form MR, atau ekspor berkas naskah dinas resmi ke `.docx`/`.pdf` Srikandi.
+     - **→ `Audit & Ekstraksi`:** audit kepatuhan dokumen/DIM, audit LKjIP/LAPKIN, audit konsistensi Manajemen Risiko (SPIP Form 1–9), audit *Fraud Risk* (Permendagri 9/2025), ekstraksi mendalam atau perbandingan dua versi dokumen (DOCX/PDF diff), review naskah hukum/perda.
 """.strip()
 
 TARGET_AGENT_NAMES: tuple[str, ...] = (
@@ -76,6 +83,7 @@ def upsert_playbook(current: str, playbook_block: str = ARTIFACT_PLAYBOOK_BLOCK)
     if ARTIFACT_PLAYBOOK_MARKER in cleaned:
         return cleaned, "skip"
     for old_marker in (
+        ARTIFACT_PLAYBOOK_MARKER_V7,
         ARTIFACT_PLAYBOOK_MARKER_V6,
         ARTIFACT_PLAYBOOK_MARKER_V5,
         ARTIFACT_PLAYBOOK_MARKER_V4,

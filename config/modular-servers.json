@@ -121,7 +121,7 @@
       "module": "servers.office.main",
       "path": "servers/office",
       "log": "logs/mcp-office-server.log",
-      "expected_tools": 30,
+      "expected_tools": 34,
       "depends_on": [],
       "start_order": 30,
       "description": "Office administration primitives (DOCX/XLSX/PDF), DOCX/PDF format inspection (docx_inspect, docx_diff, pdf_geometry), Bangda Naskah Dinas cascade generator, and Slide Guardrail Engine v2.1",

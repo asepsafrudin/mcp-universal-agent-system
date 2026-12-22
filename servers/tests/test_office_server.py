@@ -76,6 +76,10 @@ EXPECTED_OFFICE_TOOLS = {
     "render_visual_block",
     "compose_briefing_canvas",
     "mutate_visual_canvas",
+    "display_interactive_form",
+    "validate_lkjip_document",
+    "audit_mr_consistency",
+    "audit_fraud_risk_workbook",
 }
 
 
