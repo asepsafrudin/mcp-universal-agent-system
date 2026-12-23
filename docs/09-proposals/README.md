@@ -36,6 +36,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[34-adopsi-mermaid-svg-rust-renderer.md](./34-adopsi-mermaid-svg-rust-renderer.md)**: Evaluasi & proposal adopsi renderer Mermaid-ke-SVG berbasis Rust untuk pipeline visualisasi deterministik bebas headless browser.
 - **[35-custom-interactive-form-librechat.md](./35-custom-interactive-form-librechat.md)**: Proposal & PRD v1.1 **Custom Interactive Form** pada LibreChat `v0.8.9` (Native React Renderer 8 jenis field via pola Host–Slot `client/src`, Top-Level Row Hoisting anti-auto-collapse, rekonsiliasi state tahan scroll/reload tanpa ubah DB, serta strategi overlay build container `:3080`).
 - **[36-peningkatan-agentic-satria-sakip-mr-fraud-risk.md](./36-peningkatan-agentic-satria-sakip-mr-fraud-risk.md)**: Proposal peningkatan kemampuan agentic **Satria (LibreChat)** yang mengintegrasikan domain **SAKIP/LKjIP**, **Manajemen Risiko (SPIP Form 1–9)**, dan ***Fraud Risk* (Permendagri 9/2025)** melalui 3 validator deterministik di `servers/office/` serta penguatan *routing* 5 persona aktif.
+- **[37-workbench-verifikasi-visual-ocr-produk-hukum-bangda.md](./37-workbench-verifikasi-visual-ocr-produk-hukum-bangda.md)**: Proposal modal indeks `Produk Hukum Bangda` dan *Workbench* Verifikasi Visual Diff OCR pada `korespondensi-server` (FastAPI + React) dengan layer kurasi terpisah (`verified/<file_id>.json`) untuk mitigasi *noise* OCR dan gerbang HITL.
 
 ## 📖 Related Documentation
 

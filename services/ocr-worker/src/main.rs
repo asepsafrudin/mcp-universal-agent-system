@@ -1,3 +1,4 @@
+use oar_ocr::domain::tasks::TextDetectionConfig;
 use oar_ocr::oarocr::{OAROCRBuilder, OARStructureBuilder};
 use oar_ocr::utils::load_image;
 use serde::Serialize;
@@ -279,8 +280,31 @@ fn run(cfg: &CliArgs) -> Result<OcrOutput, String> {
         });
     }
 
+    let det_cfg = TextDetectionConfig {
+        score_threshold: std::env::var("OAR_DET_SCORE_THRESHOLD")
+            .ok()
+            .and_then(|v| v.parse::<f32>().ok())
+            .unwrap_or(0.25),
+        box_threshold: std::env::var("OAR_DET_BOX_THRESHOLD")
+            .ok()
+            .and_then(|v| v.parse::<f32>().ok())
+            .unwrap_or(0.50),
+        unclip_ratio: std::env::var("OAR_DET_UNCLIP_RATIO")
+            .ok()
+            .and_then(|v| v.parse::<f32>().ok())
+            .unwrap_or(1.6),
+        limit_side_len: Some(
+            std::env::var("OAR_DET_LIMIT_SIDE_LEN")
+                .ok()
+                .and_then(|v| v.parse::<u32>().ok())
+                .unwrap_or(1920),
+        ),
+        ..TextDetectionConfig::default()
+    };
+
     let t_init = Instant::now();
-    let mut builder = OAROCRBuilder::new(det_path, rec_path, dict_path);
+    let mut builder =
+        OAROCRBuilder::new(det_path, rec_path, dict_path).text_detection_config(det_cfg);
     if ori_path.is_file() {
         builder = builder.with_text_line_orientation_classification(ori_path);
     }
@@ -401,12 +425,20 @@ mod tests {
 
     #[test]
     fn parse_args_rejects_invalid_mode_and_zero_threads() {
-        let bad_mode: Vec<String> =
-            vec!["ocr-worker".into(), "a.png".into(), "--mode".into(), "bad".into()];
+        let bad_mode: Vec<String> = vec![
+            "ocr-worker".into(),
+            "a.png".into(),
+            "--mode".into(),
+            "bad".into(),
+        ];
         assert!(parse_args(&bad_mode).is_err());
 
-        let zero_threads: Vec<String> =
-            vec!["ocr-worker".into(), "a.png".into(), "--threads".into(), "0".into()];
+        let zero_threads: Vec<String> = vec![
+            "ocr-worker".into(),
+            "a.png".into(),
+            "--threads".into(),
+            "0".into(),
+        ];
         assert!(parse_args(&zero_threads).is_err());
     }
 
@@ -422,7 +454,8 @@ mod tests {
 
     #[test]
     fn preserves_html_table_with_colspan() {
-        let html = "<table><tr><td colspan=\"2\">Header</td></tr><tr><td>A</td><td>B</td></tr></table>";
+        let html =
+            "<table><tr><td colspan=\"2\">Header</td></tr><tr><td>A</td><td>B</td></tr></table>";
         let out = compact_markdown_for_llm(html);
         assert!(out.contains("<table"));
     }

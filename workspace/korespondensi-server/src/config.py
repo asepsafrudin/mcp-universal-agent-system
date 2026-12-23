@@ -20,3 +20,17 @@ POSISI_DICT_PATH = os.getenv(
     "POSISI_DICT_PATH",
     "/home/aseps/MCP/knowledge/korespondensi_posisi_dictionary_minimal_2026-04-09.json"
 )
+
+MCP_ROOT = Path(os.getenv("MCP_ROOT", BASE_DIR.parent.parent))
+GDRIVE_INDEX_DIR = Path(
+    os.getenv("GDRIVE_INDEX_DIR", str(MCP_ROOT / "storage" / "admin_data" / "gdrive_index"))
+)
+PRODUK_HUKUM_CORPUS_DIR = Path(
+    os.getenv("PRODUK_HUKUM_CORPUS_DIR", str(MCP_ROOT / "storage" / "datasets" / "produk_hukum_bangda"))
+)
+GDRIVE_README_PATH = Path(
+    os.getenv(
+        "GDRIVE_README_PATH",
+        str(MCP_ROOT / "workspace" / "Gdrive-sync" / "dokumentasi-produk-hukum-kebijakan" / "README.md"),
+    )
+)

@@ -29,6 +29,7 @@ from search_index_text import DEFAULT_README, load_readme_metadata  # noqa: E402
 
 STORAGE_DIR = Path(os.getenv("MCP_STORAGE_DIR", MCP_ROOT / "storage"))
 OCR_TEXT_DIR = STORAGE_DIR / "admin_data" / "gdrive_index" / "ocr_text"
+VERIFIED_DIR = STORAGE_DIR / "admin_data" / "gdrive_index" / "verified"
 CORPUS_DIR = STORAGE_DIR / "datasets" / "produk_hukum_bangda"
 MATRIX_REPORT_PATH = STORAGE_DIR / "reports" / "matriks_tim_jabatan_bangda.md"
 
@@ -84,11 +85,39 @@ def _detect_bangda_roles(pages: list[dict[str, Any]]) -> list[tuple[str, list[in
     return found
 
 
+def _load_verified_overrides(
+    verified_dir: Path,
+    fid: str,
+    sha256: str,
+) -> tuple[str, dict[str, str]]:
+    """Muat teks terverifikasi dari verified/<file_id>.json dengan deteksi stale SHA-256."""
+    vpath = verified_dir / f"{fid}.json"
+    if not vpath.is_file():
+        return "unverified", {}
+    try:
+        vdata = json.loads(vpath.read_text(encoding="utf-8"))
+    except Exception:
+        return "unverified", {}
+
+    recorded_sha = str(vdata.get("source_sha256") or "")
+    if sha256 and recorded_sha and recorded_sha != sha256:
+        return "stale", {}
+
+    overrides: dict[str, str] = {}
+    for pg_key, entry in (vdata.get("pages") or {}).items():
+        if isinstance(entry, dict) and "verified_text" in entry:
+            overrides[str(pg_key)] = str(entry["verified_text"])
+
+    status = str(vdata.get("status") or ("in_progress" if overrides else "unverified"))
+    return status, overrides
+
+
 def export_corpus(
     ocr_dir: Path = OCR_TEXT_DIR,
     corpus_dir: Path = CORPUS_DIR,
     matrix_path: Path = MATRIX_REPORT_PATH,
     readme_path: Path = DEFAULT_README,
+    verified_dir: Path = VERIFIED_DIR,
 ) -> dict[str, Any]:
     """Ekspor seluruh JSON OCR menjadi Markdown dan buat Matriks Tim/Jabatan."""
     if not ocr_dir.is_dir():
@@ -99,12 +128,35 @@ def export_corpus(
     metadata = load_readme_metadata(readme_path)
 
     exported = 0
+    verified_docs = 0
+    stale_docs = 0
     matrix_rows: list[dict[str, Any]] = []
 
     for json_path in sorted(ocr_dir.glob("*.json")):
         data = json.loads(json_path.read_text(encoding="utf-8"))
         fid = data.get("file_id") or json_path.stem
-        pages = data.get("pages", [])
+        raw_pages = data.get("pages", [])
+        sha256 = str(data.get("sha256") or "")
+        verif_status, overrides = _load_verified_overrides(verified_dir, fid, sha256)
+        if verif_status == "verified":
+            verified_docs += 1
+        elif verif_status == "stale":
+            stale_docs += 1
+
+        pages: list[dict[str, Any]] = []
+        for page_obj in raw_pages:
+            pg_num = page_obj.get("page", 1)
+            src = str(page_obj.get("source", "unknown"))
+            pg_key = str(pg_num)
+            if pg_key in overrides:
+                pages.append({
+                    "page": pg_num,
+                    "source": f"{src}-verified",
+                    "text": overrides[pg_key],
+                })
+            else:
+                pages.append(page_obj)
+
         meta = metadata.get(fid, {})
         filename = meta.get("filename") or f"{fid}.pdf"
         title = _infer_doc_label(pages, meta, fid)
@@ -117,6 +169,7 @@ def export_corpus(
             f"- **File ID:** `{fid}`",
             f"- **Nama Berkas:** `{filename}`",
             f"- **Nomor (terdeteksi):** `{number}`",
+            f"- **Status Verifikasi:** `{verif_status}`",
             f"- **Jumlah Halaman:** {len(pages)} ({data.get('ocr_page_count', 0)} OCR, engine `{data.get('engine', 'unknown')}`)",
             f"- **Tautan Google Drive:** {drive_url}",
             "",
@@ -140,6 +193,7 @@ def export_corpus(
                     "number": number,
                     "title": title,
                     "drive_url": drive_url,
+                    "verif_status": verif_status,
                     "roles": roles,
                 }
             )
@@ -152,8 +206,8 @@ def export_corpus(
         f"- **Sumber:** {exported} dokumen di `storage/admin_data/gdrive_index/ocr_text/`",
         f"- **Dokumen memuat peran/unit Bina Bangda:** {len(matrix_rows)}",
         "",
-        "| No | Berkas / Judul | Nomor | Peran / Jabatan Terdeteksi (Halaman) | Tautan |",
-        "|---:|---|---|---|---|",
+        "| No | Berkas / Judul | Nomor | Verifikasi | Peran / Jabatan Terdeteksi (Halaman) | Tautan |",
+        "|---:|---|---|---|---|---|",
     ]
     for idx, row in enumerate(matrix_rows, start=1):
         role_str = "; ".join(
@@ -163,7 +217,7 @@ def export_corpus(
         safe_title = row["title"].replace("|", "/")[:110]
         safe_fn = row["filename"].replace("|", "/")
         matrix_lines.append(
-            f"| {idx} | `{safe_fn}` — {safe_title} | `{row['number']}` | {role_str} | [Drive]({row['drive_url']}) |"
+            f"| {idx} | `{safe_fn}` — {safe_title} | `{row['number']}` | `{row['verif_status']}` | {role_str} | [Drive]({row['drive_url']}) |"
         )
 
     matrix_content = "\n".join(matrix_lines) + "\n"
@@ -173,6 +227,8 @@ def export_corpus(
     return {
         "success": True,
         "exported_docs": exported,
+        "verified_docs": verified_docs,
+        "stale_docs": stale_docs,
         "matrix_docs": len(matrix_rows),
         "corpus_dir": str(corpus_dir),
         "matrix_path": str(matrix_path),

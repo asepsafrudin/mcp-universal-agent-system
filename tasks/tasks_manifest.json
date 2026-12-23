@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-22T14:04:58+07:00",
+  "last_updated": "2026-12-23T15:22:21+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1756,6 +1756,18 @@
       "id": "TASK-361",
       "title": "TASK-361: Implementasi Custom Interactive Form untuk LibreChat v0.8.9",
       "file": "tasks/02_completed/TASK-361-custom-interactive-form-librechat.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-362",
+      "title": "TASK-362: Modal Indeks & Workbench Verifikasi Visual Diff OCR Produk Hukum Bangda (`korespondensi-server`)",
+      "file": "tasks/02_completed/TASK-362-workbench-verifikasi-visual-ocr-produk-hukum-bangda.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-363",
+      "title": "TASK-363: Perbaikan Deteksi Baris Lebar & Akurasi `oar-ocr` (`services/ocr-worker`)",
+      "file": "tasks/02_completed/TASK-363-perbaikan-deteksi-baris-lebar-oar-ocr.md",
       "progress": ""
     }
   ],

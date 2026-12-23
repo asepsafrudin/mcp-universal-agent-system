@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from .database import check_db_health
 from .logging_config import setup_logging
-from .routers import dashboard, surat, arsip, admin, webhook, master_istilah, disposisi, clusters, srikandi
+from .routers import dashboard, surat, arsip, admin, webhook, master_istilah, disposisi, clusters, srikandi, produk_hukum
 
 logger = setup_logging("web_app")
 app = FastAPI(title="PUU Universal Web Hub API")
@@ -45,6 +45,7 @@ app.include_router(webhook.router)
 app.include_router(master_istilah.router)
 app.include_router(clusters.router)
 app.include_router(srikandi.router)
+app.include_router(produk_hukum.router)
 
 @app.get("/api/health")
 async def api_health():

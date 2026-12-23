@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -40,6 +41,15 @@ OCR_TEXT_DIR = GDRIVE_CACHE_DIR / "ocr_text"
 DEFAULT_MIN_DIGITAL_CHARS = 50
 DEFAULT_DPI = 150
 DEFAULT_LANG = "ind+eng"
+
+_TRUNCATED_TENTANG_RE = re.compile(
+    r"(?im)^\s*TENTANG\s*\n\s*(?:MENTERI\s+DALAM\s+NEGERI\s*,|DENGAN\s+RAHMAT|Menimbang\b|Mengingat\b)",
+)
+
+
+def has_truncated_tentang_header(text: str) -> bool:
+    """Deteksi anomali baris judul setelah TENTANG yang terlewat oleh detektor OCR."""
+    return bool(_TRUNCATED_TENTANG_RE.search(text or ""))
 
 
 def compute_sha256(path: Path) -> str:
@@ -148,6 +158,16 @@ def extract_pdf_pages(
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for idx, text in pool.map(lambda i: _run_one_with_engine(i, effective_engine), scan_indices):
                 pages[idx]["text"] = text
+
+    # Guard 363-C: bila halaman 1 via oar-ocr melewatkan baris judul TENTANG, fallback ke tesseract
+    if effective_engine == "oar" and 0 in scan_indices and has_truncated_tentang_header(pages[0]["text"]):
+        try:
+            _, fb_text = _run_one_with_engine(0, "tesseract")
+            if fb_text and not has_truncated_tentang_header(fb_text):
+                pages[0]["text"] = fb_text
+                pages[0]["fallback_engine"] = "tesseract"
+        except Exception:
+            pass
 
     return pages
 

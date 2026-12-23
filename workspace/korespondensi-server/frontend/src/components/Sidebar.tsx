@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -11,9 +11,11 @@ import {
   Scale, 
   ShieldCheck, 
   PanelLeftClose,
-  PanelLeftOpen
+  PanelLeftOpen,
+  BookOpenCheck
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import ProdukHukumModal from './ProdukHukumModal';
 
 export interface SidebarProps {
   isCollapsed?: boolean;
@@ -21,6 +23,8 @@ export interface SidebarProps {
 }
 
 export default function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
+  const [showProdukHukum, setShowProdukHukum] = useState(false);
+
   const administrasiItems = [
     { icon: Mail, label: 'Surat Masuk (ULA)', path: '/surat-eksternal', hint: 'Penerimaan' },
     { icon: FileCheck2, label: 'Lembar Disposisi', path: '/disposisi', hint: 'Instruksi' },
@@ -143,6 +147,34 @@ export default function Sidebar({ isCollapsed = false, onToggle }: SidebarProps)
         </div>
       </div>
 
+      {/* SECTION: TOOLS REFERENSI */}
+      <div className={cn("pb-2", isCollapsed ? "px-2" : "px-3")}>
+        <div className="pt-2 border-t border-slate-800/70 space-y-1">
+          {!isCollapsed && (
+            <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Tools & Referensi
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowProdukHukum(true)}
+            title={isCollapsed ? "Produk Hukum Bangda (OCR & Verifikasi)" : undefined}
+            className={cn(
+              "w-full flex items-center rounded-xl text-xs font-medium transition-all group text-slate-300 hover:text-white hover:bg-slate-800/70 cursor-pointer",
+              isCollapsed ? "justify-center p-2" : "justify-between px-3 py-2"
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <BookOpenCheck size={15} className="text-blue-400 group-hover:scale-110 transition-transform shrink-0" />
+              {!isCollapsed && <span className="text-[12px]">Produk Hukum Bangda</span>}
+            </div>
+            {!isCollapsed && (
+              <span className="text-[10px] text-slate-500 group-hover:text-slate-300">OCR</span>
+            )}
+          </button>
+        </div>
+      </div>
+
       {/* FOOTER SETTINGS & TOGGLE */}
       <div className={cn(
         "p-2.5 border-t border-slate-800 bg-slate-950/40 flex items-center",
@@ -174,6 +206,10 @@ export default function Sidebar({ isCollapsed = false, onToggle }: SidebarProps)
           </button>
         )}
       </div>
+      <ProdukHukumModal
+        isOpen={showProdukHukum}
+        onClose={() => setShowProdukHukum(false)}
+      />
     </aside>
   );
 }
