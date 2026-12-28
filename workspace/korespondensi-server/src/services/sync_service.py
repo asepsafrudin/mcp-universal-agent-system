@@ -230,16 +230,19 @@ def trigger_etl_korespondensi() -> bool:
                 start_new_session=True,
             )
         
-        # 2. Trigger dedicated ULA Surat Luar ETL (tutup FD di parent setelah Popen)
-        with open(os.path.join(log_dir, 'etl_surat_luar_background.log'), 'w') as log_ula_file:
-            subprocess.Popen(
-                [PYTHON_BIN, script_ula_path],
-                stdout=log_ula_file,
-                stderr=subprocess.STDOUT,
-                cwd=BASE_DIR,
-                env=env,
-                start_new_session=True,
-            )
+        # 2. Trigger dedicated ULA Surat Luar ETL hanya jika skrip tersedia
+        if os.path.exists(script_ula_path):
+            with open(os.path.join(log_dir, 'etl_surat_luar_background.log'), 'w') as log_ula_file:
+                subprocess.Popen(
+                    [PYTHON_BIN, script_ula_path],
+                    stdout=log_ula_file,
+                    stderr=subprocess.STDOUT,
+                    cwd=BASE_DIR,
+                    env=env,
+                    start_new_session=True,
+                )
+        else:
+            logger.info("Skip ETL surat luar: %s tidak ditemukan", script_ula_path)
         
         return True
     except Exception as e:

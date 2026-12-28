@@ -12,7 +12,7 @@ export default function TabDatabase() {
     setSyncError(null);
     setSyncResult(null);
     try {
-      const response = await api.post('/admin/full-sync');
+      const response = await api.post('/surat/sync');
       setSyncResult(response.data);
     } catch (err: any) {
       setSyncError(err?.response?.data?.detail || err.message);

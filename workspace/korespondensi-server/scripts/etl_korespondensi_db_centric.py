@@ -41,7 +41,13 @@ if MCP_UNIFIED_ROOT not in sys.path:
 from src.services.legacy_korespondensi_integration.utils import extract_puu_received_date, determine_refined_status
 
 import dotenv
-dotenv.load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
+for _env_file in (
+    "/home/aseps/MCP/config/env/.env.core",
+    "/home/aseps/MCP/config/env/.env.workspace",
+    os.path.join(PROJECT_ROOT, ".env"),
+):
+    if os.path.isfile(_env_file):
+        dotenv.load_dotenv(_env_file, override=False)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("etl_korespondensi")

@@ -1,6 +1,6 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-12-22 06:00:01  
+**Generated:** 2026-12-28 06:00:01  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
@@ -17,13 +17,10 @@
 TASK-298: Missing status file
 TASK-267: Missing status file
 TASK-270: Missing status file
-TASK-303: Missing status file
 TASK-237: Missing status file
-TASK-304: Missing status file
 TASK-296: Missing status file
 TASK-269: Missing status file
 TASK-276: Missing status file
-TASK-361: Missing status file
 TASK-238: Missing status file
 TASK-297: Missing status file
 TASK-348: Missing status file
@@ -72,13 +69,16 @@ TASK-327: Missing status file
 TASK-329: Missing status file
 TASK-272: Missing status file
 TASK-301: Missing status file
+TASK-363: Missing status file
 TASK-349: Missing status file
 TASK-274: Missing status file
 TASK-328: Missing status file
+TASK-361: Missing status file
 TASK-300: Missing status file
 TASK-310: Missing status file
 TASK-332: Missing status file
 TASK-324: Missing status file
+TASK-362: Missing status file
 TASK-273: Missing status file
 TASK-353: Missing status file
 TASK-326: Missing status file
@@ -130,14 +130,6 @@ TASK LIST
   TASK-150: error rate limit circuit breaker
   TASK-151: docker compose observability
   TASK-152: production deployment hardening
-  TASK-156: satria session persistence preferensi
-  TASK-157: mcp tool read activity log
-  TASK-158: satria rag namespace citation
-  TASK-159: satria format whatsapp optimasi
-  TASK-160: satria latensi parallel cache
-  TASK-161: satria generate draft naskah tool
-  TASK-162: satria dashboard observabilitas feedback
-  TASK-163: satria tata kelola pdp rbac
   TASK-189: triage skill legacy frontend dev
   TASK-190: inventarisasi allowlist shell commandcode
   TASK-193: rotasi kredensial antigravity terekspos
@@ -172,9 +164,6 @@ TASK LIST
   TASK-296: sintesis semantik seluruh dokumen diff viewer
   TASK-297: kurasi taksonomi formal landingpage
   TASK-298: integrasi elegan matriks redline landingpage
-  TASK-303: adopsi arsitektur hybrid webchat baileys
-  TASK-304: transformasi persona satria whatsapp companion
-  TASK-361: custom interactive form librechat
 
 🔨 ACTIVE:
   TASK-109: audit dashtu supd ii
@@ -414,6 +403,9 @@ TASK LIST
   TASK-357: penguatan health agent hybrid maf dan alert wa
   TASK-359: agentic task manager layer
   TASK-360: indeks surat masuk eksternal 2026
+  TASK-361: custom interactive form librechat
+  TASK-362: workbench verifikasi visual ocr produk hukum bangda
+  TASK-363: perbaikan deteksi baris lebar oar ocr
 
 ```
 

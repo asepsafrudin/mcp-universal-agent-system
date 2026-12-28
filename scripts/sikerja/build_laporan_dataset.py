@@ -289,6 +289,7 @@ def buat_e(
         if unit:
             ekor += f" dari {unit}"
         e = e.rstrip(".") + ekor + "."
+    e = re.sub(r"\bjum'at\b", "Jumat", e, flags=re.IGNORECASE).replace("'", "")
     semesta = (
         token_fakta(perluas_eyd(uraian_a))
         | token_fakta(perluas_eyd(keterangan_d))
@@ -449,6 +450,7 @@ def acara_tambahan(daftar: list[dict]) -> list[dict]:
                 "catatan": aturan.get("catatan", ""),
                 "paksa_opsi": aturan.get("opsi"),
                 "peran": aturan.get("peran"),
+                "perbaikan": normalize_whitespace(aturan.get("perbaikan", "")),
             }
         )
     return keluar
@@ -464,6 +466,9 @@ def gabung(daftar_per_asal: list[list[dict]]) -> tuple[list[dict], list[dict]]:
 
     for isi in urutan:
         for item in isi:
+            if item["asal"] == "manual":
+                utama[f"manual|{item['sumber_id']}"] = item
+                continue
             kunci = (
                 f"{item['tanggal']}|{item['nomor'].lower()}"
                 if item["nomor"]
@@ -578,6 +583,7 @@ def susun(
             (e for e in isi if e["jam_mulai"]),
             key=lambda e: (
                 0 if _dipilih(e, dipilih) else 1,
+                0 if e.get("asal") == "manual" else 1,
                 e["jam_mulai"],
                 e["nomor"],
                 e["sumber_id"],
@@ -644,12 +650,14 @@ def main(argv: list[str] | None = None) -> int:
     dokumentasi_saja: list[dict] = []
     jam_per_hari: list[dict] = []
     tambahan_acara: list[dict] = []
+    perbaikan_kalimat: dict[str, str] = {}
     if args.pilihan:
         muatan_pilihan = json.loads(Path(args.pilihan).read_text(encoding="utf-8"))
         pilihan = muatan_pilihan.get("pilihan", muatan_pilihan)
         dokumentasi_saja = muatan_pilihan.get("dokumentasi_saja", [])
         jam_per_hari = muatan_pilihan.get("jam_per_hari", [])
         tambahan_acara = muatan_pilihan.get("tambahan_acara", [])
+        perbaikan_kalimat = muatan_pilihan.get("perbaikan_kalimat", {})
 
     berkas_sumber = [(Path(args.index), "folder")] + [(Path(p), "srikandi") for p in args.tambahan]
     per_asal: list[list[dict]] = []
@@ -690,14 +698,20 @@ def main(argv: list[str] | None = None) -> int:
             keterangan, item.get("substansi", "")
         ):
             keterangan = f"{keterangan}. {item['substansi']}".strip()
-        teks_e, catatan_e = buat_e(
-            nomor,
-            teks_a,
-            keterangan,
-            item.get("peran"),
-            item.get("nomor", ""),
-            item.get("penyelenggara", ""),
-        )
+        kunci_blok = f"{item['tanggal'].isoformat()}|{item['blok']['nama']}"
+        override_e = item.get("perbaikan") or perbaikan_kalimat.get(kunci_blok, "")
+        if override_e:
+            teks_e = re.sub(r"\bjum'at\b", "Jumat", override_e, flags=re.IGNORECASE).replace("'", "")
+            catatan_e = "disempurnakan pemilik data"
+        else:
+            teks_e, catatan_e = buat_e(
+                nomor,
+                teks_a,
+                keterangan,
+                item.get("peran"),
+                item.get("nomor", ""),
+                item.get("penyelenggara", ""),
+            )
         hitung_opsi[nomor] = hitung_opsi.get(nomor, 0) + 1
         baris.append(
             [

@@ -1,13 +1,14 @@
 from fastapi import APIRouter, Request, BackgroundTasks, HTTPException
 from typing import Optional
 from src.database import execute_query
-from src.services.sync_service import get_letter_timeline, sync_internal_from_pool
+from src.services.sync_service import get_letter_timeline, sync_internal_from_pool, trigger_etl_korespondensi, upload_to_gdrive
 from src.services.personnel import search_staff_pppk
 from src.services.mailmerge import generate_disposisi_docx, generate_disposisi_pdf
-from src.services.sync_service import upload_to_gdrive
 import asyncio
 import os
 import logging
+import threading
+import time
 from fastapi.responses import FileResponse, RedirectResponse
 from src.security import scrub_sensitive
 
@@ -422,3 +423,34 @@ async def preview_disposisi_pdf_by_uid(unique_id: str, background_tasks: Backgro
     except Exception as e:
         logger.error("Gagal membuat pratinjau PDF disposisi %s: %s", unique_id, scrub_sensitive(e))
         raise HTTPException(status_code=500, detail="Gagal membuat pratinjau cetak PDF disposisi")
+
+
+_SYNC_COOLDOWN_SECONDS = 60
+_sync_lock = threading.Lock()
+_last_sync_ts = 0.0
+
+
+@router.post("/surat/sync")
+async def trigger_surat_sync():
+    """Picu sinkronisasi ETL korespondensi dari UI dengan cooldown 60 detik."""
+    global _last_sync_ts
+    now = time.monotonic()
+    with _sync_lock:
+        elapsed = now - _last_sync_ts
+        if _last_sync_ts > 0 and elapsed < _SYNC_COOLDOWN_SECONDS:
+            sisa = int(_SYNC_COOLDOWN_SECONDS - elapsed) + 1
+            raise HTTPException(
+                status_code=429,
+                detail=f"Sinkronisasi baru saja dijalankan. Tunggu {sisa} detik lagi.",
+            )
+        _last_sync_ts = now
+
+    if not trigger_etl_korespondensi():
+        with _sync_lock:
+            _last_sync_ts = 0.0
+        raise HTTPException(status_code=500, detail="Gagal memulai proses sinkronisasi.")
+
+    return {
+        "status": "success",
+        "message": "Sinkronisasi data korespondensi dimulai di latar belakang.",
+    }

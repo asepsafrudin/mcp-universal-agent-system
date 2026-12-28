@@ -439,12 +439,13 @@ def _deteksi_jenis(berkas: Path) -> str:
     return ekstensi
 
 
-def baca_berkas(berkas: Path, pakai_ocr: bool, maks_halaman: int) -> Berkas:
+def baca_berkas(berkas: Path, pakai_ocr: bool, maks_halaman: int, root: Path | None = None) -> Berkas:
     """Baca satu berkas mentah sesuai jenisnya (dengan OCR bila perlu)."""
 
+    rel = str(berkas.relative_to(root)) if root is not None else berkas.name
     hasil = Berkas(
         path=berkas,
-        rel=berkas.name,
+        rel=rel,
         ukuran=berkas.stat().st_size,
         md5=md5_berkas(berkas),
         ekstensi=berkas.suffix.lower().lstrip("."),
@@ -1084,6 +1085,7 @@ def bangun_index(
     maks_halaman: int,
     min_score: float,
     peta: dict[str, str],
+    rekursif: bool = False,
 ) -> dict:
     """Rakit index kejadian lengkap dengan provenance, status, dan pembuangan."""
 
@@ -1094,8 +1096,17 @@ def bangun_index(
             raise SystemExit(f"peta SKP untuk {kategori!r} bukan opsi kanonik: {teks!r}")
 
     awal_bulan, akhir_bulan = rentang_bulan(periode)
-    daftar = sorted((item for item in folder.iterdir() if item.is_file()), key=lambda p: p.name.lower())
-    dibaca = [baca_berkas(item, pakai_ocr, maks_halaman) for item in daftar]
+    sumber_iter = folder.rglob("*") if rekursif else folder.iterdir()
+    daftar = sorted(
+        (
+            item
+            for item in sumber_iter
+            if item.is_file() and not item.name.startswith(".") and item.name.lower() != "desktop.ini"
+        ),
+        key=lambda p: str(p).lower(),
+    )
+    root_rel = folder if rekursif else None
+    dibaca = [baca_berkas(item, pakai_ocr, maks_halaman, root=root_rel) for item in daftar]
 
     per_ekstensi: dict[str, int] = {}
     for berkas in dibaca:
@@ -1292,6 +1303,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--skp-min-score", type=float, default=DEFAULT_MIN_SCORE, help="Ambang SKP (0-1)")
     parser.add_argument("--peta-skp", default="", help="JSON {'kategori': 'teks opsi kanonik'} yang sudah disetujui")
+    parser.add_argument("--rekursif", action="store_true", help="Telusuri subdirektori di dalam folder sumber")
     return parser
 
 
@@ -1319,6 +1331,7 @@ def main(argv: list[str] | None = None) -> int:
         maks_halaman=args.maks_halaman_ocr,
         min_score=args.skp_min_score,
         peta=peta,
+        rekursif=args.rekursif,
     )
 
     keluaran.parent.mkdir(parents=True, exist_ok=True)

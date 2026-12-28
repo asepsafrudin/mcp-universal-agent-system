@@ -1,7 +1,7 @@
 ---
 name: sikerja-automation
 description: Otomatisasi pengisian laporan kinerja harian SIKERJA Kemendagri via Playwright dan spreadsheet.
-version: 2.0.0
+version: 2.1.0
 ---
 # 📋 SIKERJA Kemendagri Automation & Reporting Pipeline
 
@@ -150,7 +150,7 @@ Rantai **berkas mentah → `data/<periode>.json`** dijalankan sebelum injeksi. E
 
 | # | Perintah | Keluaran |
 |---|---|---|
-| 1 | `build_raw_index.py --sumber <folder> --periode "November 2026"` | `storage/sikerja/source/<slug>-raw/index.json` (+ `tanpa-slot.json` saat generator dijalankan) |
+| 1 | `build_raw_index.py --sumber <folder> --periode "November 2026"` *(tambahkan `--rekursif` bila berkas tersebar di subfolder)* | `storage/sikerja/source/<slug>-raw/index.json` (+ `tanpa-slot.json` saat generator dijalankan) |
 | 2 | `import_srikandi_events.py --periode "November 2026"` | `<slug>-raw/srikandi-events.json` (DB dibuka `mode=ro`) |
 | 3 | `build_laporan_dataset.py --index … --tambahan … --pilihan … --keluaran data/<periode>.json` | `data/<periode>.json` + `<slug>-raw/penempatan.json` + `<slug>-raw/tanpa-slot.json` |
 | 4 | `export_dataset.py --data … --penempatan … --tanpa-slot … --keluaran <dir>` | `.xlsx` (3 sheet) · `.docx` · `.md` (+ PDF via LibreOffice) |
@@ -158,7 +158,9 @@ Rantai **berkas mentah → `data/<periode>.json`** dijalankan sebelum injeksi. E
 **Keputusan manusia** disimpan pada `<slug>-raw/pilihan-slot.json`: `pilihan` (blok yang
 diperebutkan), `dokumentasi_saja` (undangan yang tidak dihadiri), `jam_per_hari`
 (override jam dari lampiran jadwal), `tambahan_acara` (kegiatan berbasis keputusan
-pemilik data), `rembuk_rutin` (konvensi acara mingguan).
+pemilik data, mendukung field `perbaikan` untuk redaksi Kolom E), `perbaikan_kalimat`
+(override redaksi Kolom E per `YYYY-MM-DD|PAGI` atau `YYYY-MM-DD|SIANG`), dan
+`rembuk_rutin` (konvensi acara mingguan).
 
 **Invariant yang dijaga:**
 
@@ -169,3 +171,13 @@ pemilik data), `rembuk_rutin` (konvensi acara mingguan).
    dipotong pada batas kata (uji regresi `tests/test_sikerja_substansi.py`).
 5. Validasi wajib sesudahnya: `run_laporan.py --json data/<periode>.json --offline`
    (target 0 baris tanpa penjelasan).
+
+---
+
+## 7. Aturan Penyusunan Kolom E (`Perbaikan Keterangan Pekerjaan`)
+
+1. **Struktur kalimat korespondensi:** `[kata kerja kanonik Opsi SKP] + [jenis naskah] dari [penanda tangan/unit penerbit] perihal [perihal utuh] + [untuk pelaksanaan tanggal ... (jika ada)] + [sesuai surat Nomor ...]`. Dilarang membocorkan kalimat pembuka body surat (`(daftar terlampir)`, `sehubungan dengan...`, `pada: hari : ...`), singkatan informal, kata terpotong, atau apostrof (`'`).
+2. **Berkas `.docx` edit & naskah bernomor `/XXX/` atau `/XXXX/`:** Dipahami sebagai **rancangan yang sedang disusun**; **dilarang memakai Opsi 1**; wajib memakai **Opsi 7** (*Melaksanakan tugas kedinasan lain yang diberikan oleh atasan baik secara tertulis maupun lisan*).
+3. **Peran pada rancangan regulasi/kebijakan** (*Permendagri, Kepmendagri, SE Mendagri*, dsb.): Posisi pemilik data adalah **membantu** (bukan pemrakarsa/penyusun utama dari nol), sehingga redaksi Kolom E memakai *"membantu melakukan telaah legal drafting dan perbaikan/koreksi naskah rancangan..."*.
+4. **Foto surat di WhatsApp (`WhatsApp Image ...`):** Diperlakukan sebagai **laporan penyampaian/pengiriman fisik dokumen ke tujuan di luar Ditjen Bina Bangda** (**Opsi 7**), dengan tanggal dan blok (PAGI/SIANG) mengikuti *timestamp* foto.
+5. **Multi-berkas pada topik yang sama:** Boleh masuk ke lebih dari satu slot selama memakai **Uraian Tugas (Opsi SKP) yang berbeda**.

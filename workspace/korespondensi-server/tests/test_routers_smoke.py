@@ -78,6 +78,20 @@ def test_core_routers_smoke(monkeypatch):
     assert client.get("/api/dashboard/metrics").status_code == 200
     assert client.get("/api/surat-eksternal").status_code == 200
     assert client.get("/api/surat-internal").status_code == 200
+
+
+def test_surat_sync_cooldown(monkeypatch):
+    import src.routers.surat as surat_router
+
+    monkeypatch.setattr(surat_router, "_last_sync_ts", 0.0)
+    monkeypatch.setattr(surat_router, "trigger_etl_korespondensi", lambda: True)
+
+    resp_first = client.post("/api/surat/sync")
+    assert resp_first.status_code == 200
+    assert resp_first.json()["status"] == "success"
+
+    resp_second = client.post("/api/surat/sync")
+    assert resp_second.status_code == 429
     assert client.get("/api/disposisi/options").status_code == 200
     assert client.get("/api/arsip/surat-keluar-puu").status_code == 200
     assert client.get("/api/clusters/overview").status_code == 200
