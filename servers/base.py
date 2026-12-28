@@ -67,22 +67,22 @@ class ToolResult:
         self,
         success: bool,
         data: Any = None,
-        error: str = None,
-        error_code: str = None,
-        context: Dict = None
+        error: Optional[str] = None,
+        error_code: Optional[str] = None,
+        context: Optional[Dict[str, Any]] = None,
     ):
-        self.success = success
+        self.success = success  # type: ignore[method-assign]
         self.data = data
         self.error = error
         self.error_code = error_code
         self.context = context or {}
 
     @classmethod
-    def success(cls, data: Any = None, context: Dict = None):
+    def success(cls, data: Any = None, context: Optional[Dict[str, Any]] = None):
         return cls(success=True, data=data, context=context)
 
     @classmethod
-    def failure(cls, error: str, error_code: str = "TOOL_ERROR", context: Dict = None):
+    def failure(cls, error: str, error_code: str = "TOOL_ERROR", context: Optional[Dict[str, Any]] = None):
         return cls(success=False, error=error, error_code=error_code, context=context)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -148,7 +148,7 @@ class BaseTool(ABC):
         self._execution_count += 1
         try:
             result = await self.execute(payload)
-            if not result.success:
+            if not result.success:  # type: ignore[truthy-function]
                 self._error_count += 1
         except Exception as e:
             self._error_count += 1

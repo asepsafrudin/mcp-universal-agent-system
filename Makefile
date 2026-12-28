@@ -27,8 +27,8 @@ LINT_SRCS    = $(call EXISTING,shared servers apps/gdrive-index apps/bot service
 
 # Modul inti modular yang wajib bersih tipe (mypy) dan tercakup uji (TASK-345 Fase 5b).
 # Tambahkan modul baru di sini hanya setelah mypy hijau untuk modul tersebut.
-TYPECHECK_FILES = servers/security_primitives.py servers/capability_guard.py servers/identity_rbac.py servers/stdio_runner.py servers/core/tools/dev_tasks.py core/agent_framework/mcp_registry.py
-COVERAGE_TESTS = servers/tests/test_dev_tools.py servers/tests/test_dev_tools_contract.py servers/tests/test_capability_guard.py servers/tests/test_rbac_ltm_plan.py servers/tests/test_identity_rbac.py servers/tests/test_stdio_runner.py servers/tests/security/test_phase1_primitives.py servers/tests/security/test_phase1_core_boundary.py
+TYPECHECK_FILES = servers/security_primitives.py servers/capability_guard.py servers/identity_rbac.py servers/stdio_runner.py servers/core/tools/dev_tasks.py core/agent_framework/mcp_registry.py servers/core/tools/path_security.py servers/knowledge/namespace.py servers/core/tools/web.py servers/document/tools/path_guard.py
+COVERAGE_TESTS = servers/tests/test_dev_tools.py servers/tests/test_dev_tools_contract.py servers/tests/test_capability_guard.py servers/tests/test_rbac_ltm_plan.py servers/tests/test_identity_rbac.py servers/tests/test_stdio_runner.py servers/tests/security/test_phase1_primitives.py servers/tests/security/test_phase1_core_boundary.py servers/tests/test_knowledge_namespace.py servers/tests/security/test_phase1_web_ssrf.py servers/tests/security/test_ocr_pdf_hardening.py
 COVERAGE_MIN = 75
 BRANCH ?= main
 
@@ -129,7 +129,7 @@ typecheck:
 # Cakupan uji modul keamanan inti dengan ambang minimum
 coverage:
 	@echo "Measuring coverage of core security modules (min $(COVERAGE_MIN)%)..."
-	$(PYTHON) -m pytest $(COVERAGE_TESTS) --cov=servers.security_primitives --cov=servers.capability_guard --cov=servers.identity_rbac --cov=servers.core.tools.dev_tasks --cov-report=term --cov-fail-under=$(COVERAGE_MIN) -q
+	$(PYTHON) -m pytest $(COVERAGE_TESTS) --cov=servers.security_primitives --cov=servers.capability_guard --cov=servers.identity_rbac --cov=servers.core.tools.dev_tasks --cov=servers.core.tools.path_security --cov=servers.knowledge.namespace --cov=servers.core.tools.web --cov=servers.document.tools.path_guard --cov-report=term --cov-fail-under=$(COVERAGE_MIN) -q
 
 # Tes terkarantina: informatif, tidak memblokir (selalu exit 0 tanpa --strict)
 test-legacy:

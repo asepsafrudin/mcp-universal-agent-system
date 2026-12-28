@@ -88,7 +88,8 @@ def _paths(args: List[str], lo: int, hi: int) -> Tuple[bool, str, List[str]]:
 
 
 def _split_flags(args: List[str], allowed: set) -> Tuple[Optional[List[str]], List[str], str]:
-    flags, rest = [], []
+    flags: List[str] = []
+    rest: List[str] = []
     for a in args:
         if a.startswith("-") and len(a) > 1 and not rest:
             if a not in allowed:

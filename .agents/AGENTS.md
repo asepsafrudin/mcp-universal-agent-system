@@ -46,28 +46,27 @@ Alasan ditulis ringkas di tiap aturan supaya Anda dapat menalar kasus tepi (*edg
 
 9. **[DEFAULT] Kesadaran Git Graph & Branch:** Pada awal sesi atau tugas non-trivial, jalankan `git status -sb && git log -n 8 --oneline`. Baca `cline_config.json` dan `.clinerules` jika ada.
 10. **[DEFAULT] Alur Git & Commit:** Commit atomik, satu perubahan logis per commit, pesan commit dalam format Bahasa Indonesia `tipe(area): ringkasan`. Commit ke branch aktif (`main`) diizinkan jika sudah masuk dalam rencana kerja yang disetujui di percakapan. Eksperimen besar gunakan branch terpisah.
-11. **[DEFAULT] Gunakan Tools Ekosistem & Worker Kanonik Sebelum Menulis Skrip Ad-Hoc:** Cari dan manfaatkan tool MCP yang sudah ada (MemForge, Office, Legal, Vision/OCR, Browser/Srikandi) serta konsultasikan `config/worker-registry.json` (dan klien `shared/*`, misalnya `shared/ocr_worker.py` untuk `services/ocr-worker`) sebelum membangun pipeline OCR, crawling, diagram, atau eksekusi baru. Gunakan suite modular kanonik di `servers/` via `servers.stdio_runner` (`core`, `memory`, `knowledge`, `skills`, `office`, `bridge`, `legal`, `ula`) untuk eksekusi stdio agen, serta rujuk `config/modular-servers.json` sebagai manifest resmi. Backend monolitik `core/mcp-unified` telah di-retire dan digantikan penuh oleh suite modular. Jangan menduplikasi logika backend MCP.
+11. **[DEFAULT] Gunakan Tools Ekosistem & Worker Kanonik:** Manfaatkan tool MCP yang ada (MemForge, Office, Legal, Vision/OCR, Browser/Srikandi) dan rujuk `config/worker-registry.json` (`shared/ocr_worker.py` untuk `services/ocr-worker`) sebelum membuat pipeline baru. Gunakan suite modular `servers/` via `servers.stdio_runner` (`core`, `memory`, `knowledge`, `skills`, `office`, `bridge`, `legal`, `ula`) dan manifest `config/modular-servers.json`. Backend monolitik `core/mcp-unified` telah retired; jangan duplikasi logika backend MCP.
 12. **[DEFAULT] Skema Sebelum DML/Migrasi:** Panggil `describe_table` dan `get_table_constraints` sebelum menulis atau migrasi data tabel PostgreSQL. Jangan berasumsi nama kolom.
 13. **[DEFAULT] Kinerja Kueri:** Analisis kueri berat dengan `explain_query` untuk `JOIN` multi-tabel atau `ILIKE`. Cek `get_table_indexes` sebelum mengubah filter klausa `WHERE`. Batasi ukuran `execute_transaction` agar tidak mengunci tabel.
-14. **[DEFAULT] Storage Isolation ("Code is Code, Data is Storage"):** File keluaran data, dataset biner, laporan, dan file JSON persisten wajib disimpan di `storage/` (`storage/reports/`, `storage/admin_data/`), bukan di direktori kode sumber (`core/`, `scripts/`). Log cron di `logs/` atau `storage/`.
-15. **[DEFAULT] Port & Cron Terdaftar di Registry:** Konsultasi `config/port-registry.json` dan `config/cron-registry.json` sebelum membuka port baru (kisaran 8000–8999) atau menjadwalkan tugas cron. Daftarkan entri baru sebelum menjalankan service.
+14. **[DEFAULT] Storage Isolation ("Code is Code, Data is Storage"):** Keluaran data, dataset biner, laporan, dan JSON persisten wajib di `storage/` (`storage/reports/`, `storage/admin_data/`), bukan di direktori kode (`core/`, `scripts/`). Log cron di `logs/` atau `storage/`.
+15. **[DEFAULT] Port & Cron Terdaftar:** Konsultasi `config/port-registry.json` dan `config/cron-registry.json` sebelum membuka port baru (8000–8999) atau cron, lalu daftarkan entri baru sebelum menjalankan service.
 16. **[DEFAULT] Pecah Tugas Besar:** Jika tugas diperkirakan menyentuh >3 berkas atau >300 baris diff, bagi ke dalam sub-fase bernomor. Jika tes/gate gagal, periksa logika asersi tes lebih dulu sebelum mengubah kode produksi.
 17. **[DEFAULT] Bakukan Alur Berulang Menjadi Skill:** Terapkan standar terbuka `agentskills.io`. Panduan pembuatan: `docs/00-meta/08-agent-skill-authoring.md`.
 
 ## 4. Protokol Saat Terblokir
 
-18. **[DEFAULT] Berhenti dan laporkan ke pengguna** jika: menemukan kebutuhan `sudo`; tool/server MCP tidak merespons setelah 1x retry; gate gagal dan penyebabnya tidak jelas; atau instruksi bertentangan dengan invariant.
-    *Format laporan terblokir:*
-    > **Apa yang dicoba** → **Apa yang terjadi (pesan error lengkap)** → **Apa yang sudah diverifikasi** → **Opsi solusi yang diusulkan**.
+18. **[DEFAULT] Berhenti dan laporkan ke pengguna** jika: butuh `sudo`; tool/server MCP tidak merespons setelah 1x retry; gate gagal tanpa sebab jelas; atau instruksi melanggar invariant.
+    *Format:* **Apa yang dicoba** → **Error lengkap** → **Yang sudah diverifikasi** → **Opsi solusi**.
 
 ## 5. Definisi Selesai (Definition of Done)
 
 19. **[DEFAULT] Sebelum menyatakan pekerjaan selesai:**
     - Tes dan gate relevan telah dijalankan dan lulus (*hijau*).
-    - Tidak ada data/file keluaran yang tertinggal di luar folder `storage/`.
-    - Tidak ada hardcoded secret di dalam diff `git diff`.
-    - Perubahan penting dan hasil pembelajaran terekam di commit atau memori `agent_remember` (namespace Anda).
-    - Laporan akhir menyebutkan secara transparan apa yang berhasil dan apa yang TIDAK diverifikasi.
+    - Tidak ada file keluaran tertinggal di luar `storage/`.
+    - Tidak ada hardcoded secret pada `git diff`.
+    - Perubahan penting/pembelajaran terekam di commit atau memori `agent_remember`.
+    - Laporan akhir transparan menyebut apa yang berhasil dan apa yang TIDAK diverifikasi.
 
 ## 6. Peta Skill (Dimuat Dinamis Saat Tugas Relevan)
 

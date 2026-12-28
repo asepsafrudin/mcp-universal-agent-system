@@ -1,8 +1,8 @@
 {
   "exclude": [
     "cloudflare-tunnel-manager",
-    "code-and-ui-audit",
     "daerah-revision-extractor",
+    "deckcraft-paparan",
     "dual-track-legal-governance",
     "ecc-article-writing",
     "ecc-backend-patterns",
@@ -17,10 +17,10 @@
     "ecc-postgres-patterns",
     "ecc-security-review",
     "ecc-tdd-workflow",
-    "frontend-design",
     "frontend-dev",
     "gdrive-index",
     "kl-revision-extractor",
+    "laporan-rapat-harness",
     "legal-6-dimensions-evaluator",
     "legal-7-pillars",
     "legal-research-vane",
@@ -29,13 +29,20 @@
     "mcp-ltm-manager",
     "nd-kaskade-pelaporan",
     "nd-laporan-generator",
+    "notulensi-moderator",
+    "pdf-optimization",
     "port-registry-manager",
     "runpod-manager",
     "serena-orchestrator-manager",
     "sikerja-automation",
     "srikandi-automation",
     "ssh-connection-manager",
+    "ula-operations",
     "universal-document-extractor",
-    "vision-ocr-tiers"
+    "vision-ocr-tiers",
+    "wa-gateway-operations",
+    "gdrive-ocr-search",
+    "gov-canvas-mcp",
+    "rekap-korespondensi-puu"
   ]
 }
