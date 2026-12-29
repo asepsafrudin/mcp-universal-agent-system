@@ -4,8 +4,8 @@ use plotters::prelude::*;
 
 use crate::layout::{
     BLOCK_PADDING, ComposedLayout, MeasuredBlock, MeasuredFlowNetwork, MeasuredIsoLayer,
-    MeasuredMatrix, MeasuredPrimitive, MeasuredQuadrant, MeasuredStatChart, MeasuredTimelineEvent,
-    OUTER_PADDING,
+    MeasuredMatrix, MeasuredPrimitive, MeasuredQuadrant, MeasuredStatChart,
+    MeasuredStructuredGraph, MeasuredTimelineEvent, OUTER_PADDING,
 };
 use crate::schema::{OutputMode, OverflowInfo, WorkerResponse};
 
@@ -639,6 +639,134 @@ fn render_flow_network_block(out: &mut String, flow: &MeasuredFlowNetwork) {
     let _ = writeln!(out, "{nested}");
 }
 
+fn render_structured_graph_block(
+    out: &mut String,
+    block_width: u32,
+    sg: &MeasuredStructuredGraph,
+    base_font: u32,
+) {
+    let mut y_cursor = BLOCK_PADDING;
+    if let Some(t) = sg.title.as_deref().filter(|s| !s.trim().is_empty()) {
+        let _ = writeln!(
+            out,
+            r##"<text x="{}" y="{}" font-size="15" font-weight="700" fill="#0f172a">{}</text>"##,
+            BLOCK_PADDING,
+            y_cursor + 16,
+            escape_xml(t)
+        );
+        y_cursor += 30;
+    }
+
+    let inner_w = f64::from(block_width.saturating_sub(BLOCK_PADDING * 2));
+    let x_pad = f64::from(BLOCK_PADDING) + ((inner_w - f64::from(sg.render_w)).max(0.0) / 2.0);
+    let y_pad = f64::from(y_cursor);
+    let sc = sg.scale;
+
+    let tx = |vx: f64| -> f64 { x_pad + (vx + sg.offset_x) * sc };
+    let ty = |vy: f64| -> f64 { y_pad + (vy + sg.offset_y) * sc };
+
+    // 1. Render group containers terlebih dahulu (di belakang node)
+    for g in &sg.groups {
+        let (bg, border, fg) = tone_colors(g.tone.as_deref());
+        let gx = tx(g.x);
+        let gy = ty(g.y);
+        let gw = (g.width * sc).max(40.0);
+        let gh = (g.height * sc).max(32.0);
+        let _ = writeln!(
+            out,
+            r##"<rect x="{gx:.1}" y="{gy:.1}" width="{gw:.1}" height="{gh:.1}" rx="10" fill="{bg}" fill-opacity="0.45" stroke="{border}" stroke-width="1.5" stroke-dasharray="5 3"/>"##
+        );
+        let _ = writeln!(
+            out,
+            r##"<text x="{:.1}" y="{:.1}" font-size="12" font-weight="700" fill="{fg}">{}</text>"##,
+            gx + 10.0,
+            gy + 17.0,
+            escape_xml(&g.label)
+        );
+    }
+
+    // 2. Render edges (polyline + arrowhead deterministik)
+    for edge in &sg.edges {
+        if edge.points.len() >= 2 {
+            let pts: Vec<String> = edge
+                .points
+                .iter()
+                .map(|(px, py)| format!("{:.1},{:.1}", tx(*px), ty(*py)))
+                .collect();
+            let _ = writeln!(
+                out,
+                r##"<polyline points="{}" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round"/>"##,
+                pts.join(" ")
+            );
+            let (p0x, p0y) = edge.points[edge.points.len() - 2];
+            let (p1x, p1y) = edge.points[edge.points.len() - 1];
+            let ax = tx(p1x);
+            let ay = ty(p1y);
+            let dx = ax - tx(p0x);
+            let dy = ay - ty(p0y);
+            let len = (dx * dx + dy * dy).sqrt().max(1.0);
+            let ux = dx / len;
+            let uy = dy / len;
+            let back = 8.0;
+            let wing = 4.0;
+            let bx = ax - ux * back;
+            let by = ay - uy * back;
+            let lx = bx - uy * wing;
+            let ly = by + ux * wing;
+            let rx = bx + uy * wing;
+            let ry = by - ux * wing;
+            let _ = writeln!(
+                out,
+                r##"<polygon points="{ax:.1},{ay:.1} {lx:.1},{ly:.1} {rx:.1},{ry:.1}" fill="#475569"/>"##
+            );
+        }
+        if let (Some(lbl), Some((lx, ly))) = (edge.label.as_deref(), edge.label_anchor) {
+            let cx = tx(lx);
+            let cy = ty(ly);
+            let pill_w = ((lbl.chars().count() as f64) * 6.5 + 12.0).max(28.0);
+            let _ = writeln!(
+                out,
+                r##"<rect x="{:.1}" y="{:.1}" width="{pill_w:.1}" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>"##,
+                cx - pill_w / 2.0,
+                cy - 9.0
+            );
+            let _ = writeln!(
+                out,
+                r##"<text x="{cx:.1}" y="{:.1}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">{}</text>"##,
+                cy + 4.0,
+                escape_xml(lbl)
+            );
+        }
+    }
+
+    // 3. Render nodes
+    let font_sz = base_font.saturating_sub(1).max(11);
+    let line_h = f64::from(font_sz + 4) * sc.clamp(0.75, 1.05);
+    for node in &sg.nodes {
+        let (bg, border, fg) = tone_colors(node.tone.as_deref());
+        let nx = tx(node.x);
+        let ny = ty(node.y);
+        let nw = (node.width * sc).max(50.0);
+        let nh = (node.height * sc).max(28.0);
+        let _ = writeln!(
+            out,
+            r##"<rect x="{nx:.1}" y="{ny:.1}" width="{nw:.1}" height="{nh:.1}" rx="8" fill="{bg}" stroke="{border}" stroke-width="1.5"/>"##
+        );
+        let total_text_h = (node.label_lines.len() as f64) * line_h;
+        let start_y = ny + (nh - total_text_h) / 2.0 + line_h * 0.78;
+        let cx = nx + nw / 2.0;
+        let scaled_font = (f64::from(font_sz) * sc.clamp(0.78, 1.0)).round() as u32;
+        for (idx, line) in node.label_lines.iter().enumerate() {
+            let ly = start_y + (idx as f64) * line_h;
+            let _ = writeln!(
+                out,
+                r##"<text x="{cx:.1}" y="{ly:.1}" text-anchor="middle" font-size="{scaled_font}" font-weight="600" fill="{fg}">{}</text>"##,
+                escape_xml(line)
+            );
+        }
+    }
+}
+
 fn render_stat_chart_block(out: &mut String, chart: &MeasuredStatChart) -> Result<(), String> {
     let mut y_cursor = BLOCK_PADDING;
     if let Some(t) = chart.title.as_deref().filter(|s| !s.trim().is_empty()) {
@@ -894,6 +1022,9 @@ pub fn render_svg_response(layout: &ComposedLayout) -> WorkerResponse {
             MeasuredPrimitive::FlowNetwork(flow) => {
                 render_flow_network_block(&mut out, flow);
             }
+            MeasuredPrimitive::StructuredGraph(sg) => {
+                render_structured_graph_block(&mut out, block.width, sg, base_font);
+            }
             MeasuredPrimitive::StatChart(chart) => {
                 if let Err(err) = render_stat_chart_block(&mut out, chart) {
                     return WorkerResponse::error(format!("Gagal render stat_chart: {err}"));
@@ -925,39 +1056,6 @@ pub fn export_svg_to_png(svg: &str, mode: OutputMode, out_path: &str) -> Result<
         && !parent.as_os_str().is_empty()
     {
         std::fs::create_dir_all(parent).map_err(|e| format!("Gagal membuat direktori PNG: {e}"))?;
-    }
-
-    let mut opt = resvg::usvg::Options::default();
-    opt.fontdb_mut().load_system_fonts();
-    let tree = resvg::usvg::Tree::from_str(svg, &opt)
-        .map_err(|e| format!("Gagal parse SVG untuk PNG: {e}"))?;
-
-    let scale = match mode {
-        OutputMode::DocAttachment => 3.0_f32, // ~300 DPI untuk sisipan cetak
-        OutputMode::Presentation16x9 => 2.0_f32, // 2560x1440 @2x
-        OutputMode::ChatbotCanvas => 1.0_f32,
-    };
-
-    let size = tree.size();
-    let width = ((size.width() * scale).ceil() as u32).max(1);
-    let height = ((size.height() * scale).ceil() as u32).max(1);
-    let mut pixmap = resvg::tiny_skia::Pixmap::new(width, height)
-        .ok_or_else(|| "Gagal mengalokasikan buffer Pixmap PNG".to_string())?;
-    let transform = resvg::tiny_skia::Transform::from_scale(scale, scale);
-    resvg::render(&tree, transform, &mut pixmap.as_mut());
-    pixmap
-        .save_png(path)
-        .map_err(|e| format!("Gagal menyimpan berkas PNG: {e}"))?;
-    Ok(out_path.to_string())
-}
-
-pub fn export_svg_to_png(svg: &str, mode: OutputMode, out_path: &str) -> Result<String, String> {
-    let path = std::path::Path::new(out_path);
-    if let Some(parent) = path.parent()
-        && !parent.as_os_str().is_empty()
-    {
-        std::fs::create_dir_all(parent)
-            .map_err(|e| format!("Gagal membuat direktori PNG: {e}"))?;
     }
 
     let mut opt = resvg::usvg::Options::default();

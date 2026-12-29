@@ -47,14 +47,26 @@ JS_FILL_DATETIME = """(payload) => {
 }"""
 
 JS_SCRAPE_TABLE = """(tableId) => {
+    const headers = $('#' + tableId + ' thead th').map(function () {
+        return $(this).text().trim().toLowerCase();
+    }).get();
+    const findCol = (needle, fallback) => {
+        const idx = headers.findIndex((h) => h.includes(needle));
+        return idx >= 0 ? idx : fallback;
+    };
+    const idxTanggal = findCol('tanggal, jam mulai', 1);
+    const idxUraian = findCol('uraian tugas', 3);
+    const idxKet = findCol('keterangan pekerjaan', 4);
+    const minLen = Math.max(idxTanggal, idxUraian, idxKet) + 1;
+
     const rows = [];
     $('#' + tableId + ' tbody tr').each(function () {
         const tds = $(this).find('td');
-        if (tds.length >= 5) {
+        if (tds.length >= minLen) {
             rows.push({
-                tanggal: tds.eq(1).text(),
-                uraian_tugas: tds.eq(3).text(),
-                keterangan: tds.eq(4).text()
+                tanggal: tds.eq(idxTanggal).text(),
+                uraian_tugas: tds.eq(idxUraian).text(),
+                keterangan: tds.eq(idxKet).text()
             });
         }
     });

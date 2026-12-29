@@ -344,4 +344,67 @@ mod tests {
         assert!(bytes.starts_with(&[0x89, b'P', b'N', b'G']));
         let _ = std::fs::remove_file(&tmp_png);
     }
+
+    #[test]
+    fn test_structured_graph_with_groups_and_edges() {
+        let payload = r#"{
+            "mode": "chatbot_canvas",
+            "title": "Alur Harmonisasi Regulasi",
+            "blocks": [
+                {
+                    "block_id": "sg_1",
+                    "col_span": 12,
+                    "type": "structured_graph",
+                    "data": {
+                        "title": "Mekanisme Evaluasi Raperda",
+                        "direction": "LR",
+                        "groups": [
+                            {"id": "daerah", "label": "Pemerintah Daerah", "tone": "info"},
+                            {"id": "pusat", "label": "Kemendagri", "tone": "success"}
+                        ],
+                        "nodes": [
+                            {"id": "n1", "label": "Pengajuan Draf Raperda", "group_id": "daerah", "tone": "info"},
+                            {"id": "n2", "label": "Verifikasi Administrasi ULA", "group_id": "pusat", "tone": "warning"},
+                            {"id": "n3", "label": "Penerbitan Hasil Evaluasi", "group_id": "pusat", "tone": "success"}
+                        ],
+                        "edges": [
+                            {"from": "n1", "to": "n2", "label": "Kirim Berkas"},
+                            {"from": "n2", "to": "n3", "label": "Selesai"}
+                        ]
+                    }
+                }
+            ]
+        }"#;
+
+        let resp = process_json(payload);
+        assert!(resp.ok, "error: {:?}", resp.error);
+        let svg = resp.svg.expect("SVG harus ada");
+        assert!(svg.contains("Pemerintah Daerah"));
+        assert!(svg.contains("Verifikasi Administrasi"));
+        assert!(svg.contains("Kirim Berkas"));
+    }
+
+    #[test]
+    fn test_structured_graph_invalid_edge_returns_syntax_error() {
+        let payload = r#"{
+            "mode": "chatbot_canvas",
+            "title": "Tes Error Structured Graph",
+            "blocks": [
+                {
+                    "block_id": "bad_sg",
+                    "col_span": 12,
+                    "type": "structured_graph",
+                    "data": {
+                        "nodes": [{"id": "a", "label": "Node A"}],
+                        "edges": [{"from": "a", "to": "missing"}]
+                    }
+                }
+            ]
+        }"#;
+
+        let resp = process_json(payload);
+        assert!(!resp.ok);
+        assert_eq!(resp.status, "syntax_error");
+        assert!(resp.error.unwrap_or_default().contains("missing"));
+    }
 }

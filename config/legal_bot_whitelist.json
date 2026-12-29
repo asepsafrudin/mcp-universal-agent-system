@@ -509,6 +509,31 @@
       "nip": "198012072025211019",
       "pangkat_golongan": "IX",
       "tim_kerja": "Dit. SUPD IV - Anggota Tim Kerja (Anggota)"
+    },
+    {
+      "user_id": "edi_purwanto",
+      "phone_number": "+62881010115589",
+      "email": "t4juice@gmail.com",
+      "phone_aliases": [
+        "0881010115589",
+        "+62881010115589",
+        "62881010115589@s.whatsapp.net"
+      ],
+      "full_name": "Edi Purwanto",
+      "jabatan": "Pengadministrasi Perkantoran",
+      "unit_kerja": "TU_PEIPD",
+      "role": "OFFICE_STAFF",
+      "permissions": [
+        "correspondence_tracking",
+        "disposisi_check",
+        "nd_laporan_generate",
+        "spm_verification",
+        "regional_compliance",
+        "general_consultation"
+      ],
+      "nip": "198505052025211017",
+      "pangkat_golongan": "PPPK (V)",
+      "tim_kerja": "Dit. PEIPD - Anggota Tim Kerja (Anggota)"
     }
   ]
 }

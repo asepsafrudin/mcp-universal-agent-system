@@ -153,3 +153,12 @@ def test_archive_legacy_noop_when_clean(tmp_path):
     state = _state_with(tmp_path, {CURRENT_HASH: {"status": "SUCCESS", "slot": SLOT_A}})
     moved, _ = state.archive_legacy(apply=True)
     assert moved == 0
+
+
+def test_scrape_table_maps_columns_by_header():
+    from core.portal import JS_SCRAPE_TABLE
+
+    assert "thead th" in JS_SCRAPE_TABLE
+    assert "tanggal, jam mulai" in JS_SCRAPE_TABLE
+    assert "uraian tugas" in JS_SCRAPE_TABLE
+    assert "keterangan pekerjaan" in JS_SCRAPE_TABLE

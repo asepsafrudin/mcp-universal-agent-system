@@ -17,7 +17,18 @@ interface:
   bookmarks: true
   multiConvo: false
   parameters: false
+  webSearch: true
   temporaryChatRetention: 24
+
+# Pengaturan Global Web Search menggunakan self-hosted SearXNG (:8080) dan scraper keyless Keenable
+webSearch:
+  searchProvider: 'searxng'
+  searxngInstanceUrl: '${SEARXNG_INSTANCE_URL}'
+  scraperProvider: 'keenable'
+  rerankerType: 'none'
+  safeSearch: 1
+  allowedAddresses:
+    - '127.0.0.1:8080'
 
 # Batasan unggah dokumen yang aman untuk analisis naskah hukum & ekstraksi OCR (mendukung PDF digital maupun scan fisik)
 fileConfig:

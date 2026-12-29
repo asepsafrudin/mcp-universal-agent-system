@@ -32,6 +32,22 @@ services:
     env_file:
       - ../../config/env/.env.librechat
 
+  # SearXNG internal (:8080 bind 127.0.0.1) untuk Global Web Search LibreChat
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: satria-librechat-searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - ../../config/env/.env.librechat
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET_KEY}
+      SEARXNG_SETTINGS_PATH: /etc/searxng/settings.yml
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ../../storage/librechat/searxng:/var/cache/searxng
+
   librechat:
     image: satria-librechat-web:v0.8.9-interactive-form
     build:
@@ -43,6 +59,7 @@ services:
     depends_on:
       - mongodb
       - rag-api
+      - searxng
     env_file:
       - ../../config/env/.env.librechat
     environment:

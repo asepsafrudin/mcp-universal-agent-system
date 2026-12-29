@@ -15,6 +15,7 @@ Skill ini menjadi panduan *reasoning* bagi AI Agent (termasuk `Build & Diagram` 
 | Kebutuhan Pengguna | Tool Pilihan | Keterangan |
 |---|---|---|
 | Visualisasi tunggal (1 kronologi surat, 1 bagan SOP, 1 stack tupoksi, 1 grafik) | `render_visual_block` | Ringan, cocok untuk sisipan Nota Dinas (`doc_attachment`) |
+| Graf arsitektur/alur terstruktur JSON (`nodes`, `edges`, `groups`) | `render_visual_block` (`type: "structured_graph"`) | Tata letak Sugiyama deterministik (`graphlay`), bebas risiko *syntax error* Mermaid |
 | Gabungan 2–4 dimensi visual (KPI + Matriks + Alur/Grafik) dalam satu layar | `compose_briefing_canvas` | Grid 12-kolom otomatis (`Measure` → `Arrange`) |
 | Revisi sebagian (ubah angka, tambah blok, pecah slide) pada kanvas aktif | `mutate_visual_canvas` | Gunakan `canvas_id` + `block_id`; hemat token |
 | User butuh mengedit kode Mermaid langsung di tab *Code* LibreChat | `:::artifact{type="application/vnd.mermaid"}` | Wajib dibungkus ```` ```mermaid ... ``` ```` |

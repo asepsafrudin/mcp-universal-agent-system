@@ -1,6 +1,6 @@
 # 34 — Proposal Arsitektur `gov-canvas-mcp`: Composable Rust Visual Synthesis Engine (`mermaid-svg` + `svg`/`resvg`/`plotters`)
 
-> **Status:** Draft Proposal v2 (Terintegrasi PRD v3.0 — Menunggu Persetujuan Implementasi)  
+> **Status:** Diimplementasikan (Fase 1–4; lanjutan v2 di [`38-diagram-worker-v2-structured-graph-layout.md`](./38-diagram-worker-v2-structured-graph-layout.md))  
 > **Tanggal:** 18 Desember 2026  
 > **Konteks:** Evaluasi lanjutan pasca-insiden rendering `application/vnd.mermaid` di LibreChat (percakapan `9d679f6e-87c6-5cda-acd2-68698942eb5a`) serta kebutuhan sintesis visual lintas-kanal (LibreChat Canvas, sisipan Nota Dinas/DOCX `mcp-office-server`, slide paparan `16:9`, dan WhatsApp Bot) tanpa ketergantungan Node.js/Chromium.  
 > **Rujukan Regulasi Infrastruktur:** [`AGENTS.md`](../../AGENTS.md), [`.agents/AGENTS.md`](../../.agents/AGENTS.md), [`Cargo.toml`](../../Cargo.toml), [`config/port-registry.json`](../../config/port-registry.json), [`config/modular-servers.json`](../../config/modular-servers.json), skill `rust-engineering`, `tool-implementer-standards`, dan `deckcraft-paparan`.

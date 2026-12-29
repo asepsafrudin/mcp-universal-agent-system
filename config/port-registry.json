@@ -46,6 +46,14 @@
       "description": "System-reserved utility port"
     },
     {
+      "port": 3003,
+      "protocol": "tcp",
+      "service": "sipasbangda",
+      "owner": "aseps",
+      "path": "/home/aseps/projects/sipasbangda",
+      "description": "SIPAS-BANGDA Next.js 15 App (Sistem Informasi Pengelolaan Administrasi Surat)"
+    },
+    {
       "port": 3005,
       "protocol": "tcp",
       "service": "korespondensi-frontend",
@@ -501,6 +509,14 @@
       "owner": "aseps",
       "path": "/home/aseps/.vscode-server",
       "description": "VS Code Remote Server (tooling IDE, bukan layanan proyek)"
+    },
+    {
+      "port": 8080,
+      "protocol": "tcp",
+      "service": "satria-librechat-searxng",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/librechat",
+      "description": "Self-hosted SearXNG internal untuk Global Web Search LibreChat (bind 127.0.0.1:8080)"
     }
   ]
 }

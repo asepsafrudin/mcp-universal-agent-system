@@ -6,13 +6,15 @@ ENV_FILE="$REPO_ROOT/config/env/.env.librechat"
 YAML_FILE="$REPO_ROOT/services/librechat/librechat.yaml"
 MONGO_DATA="$REPO_ROOT/storage/librechat/mongo"
 PGVECTOR_DATA="$REPO_ROOT/storage/librechat/pgvector"
+SEARXNG_DATA="$REPO_ROOT/storage/librechat/searxng"
+SEARXNG_SETTINGS="$REPO_ROOT/services/librechat/searxng/settings.yml"
 
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "File environment tidak ditemukan: $ENV_FILE" >&2
   exit 1
 fi
 
-mkdir -p "$MONGO_DATA" "$PGVECTOR_DATA"
+mkdir -p "$MONGO_DATA" "$PGVECTOR_DATA" "$SEARXNG_DATA"
 
 set -a
 # shellcheck disable=SC1090
@@ -57,7 +59,26 @@ docker run -d \
   --env-file "$ENV_FILE" \
   ghcr.io/danny-avila/librechat-rag-api-dev-lite:latest >/dev/null
 
-# Jalankan LibreChat (:3080) terhubung ke MongoDB (:27017), Ollama (:11434), dan satria-mcp (:8107)
+# Jalankan SearXNG internal (:8080 bind 127.0.0.1) untuk Global Web Search LibreChat
+docker rm -f satria-librechat-searxng >/dev/null 2>&1 || true
+docker run -d \
+  --name satria-librechat-searxng \
+  --restart unless-stopped \
+  -p "127.0.0.1:8080:8080" \
+  -e "SEARXNG_SECRET=${SEARXNG_SECRET_KEY}" \
+  -e "SEARXNG_SETTINGS_PATH=/etc/searxng/settings.yml" \
+  -v "$SEARXNG_SETTINGS:/etc/searxng/settings.yml:ro" \
+  -v "$SEARXNG_DATA:/var/cache/searxng" \
+  docker.io/searxng/searxng:latest >/dev/null
+
+for _ in $(seq 1 30); do
+  if curl -fsS "http://127.0.0.1:8080/healthz" >/dev/null 2>&1 || curl -fsS "http://127.0.0.1:8080/search?q=test&format=json" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+
+# Jalankan LibreChat (:3080) terhubung ke MongoDB (:27017), Ollama (:11434), SearXNG (:8080), dan satria-mcp (:8107)
 docker rm -f satria-librechat-web >/dev/null 2>&1 || true
 docker run -d \
   --name satria-librechat-web \
@@ -86,4 +107,4 @@ docker run -d \
   -v "$REPO_ROOT/logs/librechat:/app/api/logs" \
   satria-librechat-web:v0.8.9-interactive-form >/dev/null
 
-echo "MongoDB (:27017), pgvector (:5434), RAG API (:8109), dan LibreChat (:3080) telah dijalankan."
+echo "MongoDB (:27017), pgvector (:5434), RAG API (:8109), SearXNG (:8080), dan LibreChat (:3080) telah dijalankan."

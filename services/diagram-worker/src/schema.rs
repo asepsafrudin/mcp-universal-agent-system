@@ -71,7 +71,48 @@ pub enum PrimitiveKind {
     ChronologicalTimeline(ChronologicalTimelineData),
     QuadrantMatrix(QuadrantMatrixData),
     FlowNetwork(FlowNetworkData),
+    StructuredGraph(StructuredGraphData),
     StatChart(StatChartData),
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct StructuredGraphData {
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub direction: Option<String>,
+    #[serde(default)]
+    pub groups: Vec<GraphGroup>,
+    #[serde(default)]
+    pub nodes: Vec<GraphNode>,
+    #[serde(default)]
+    pub edges: Vec<GraphEdge>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct GraphGroup {
+    pub id: String,
+    pub label: String,
+    #[serde(default)]
+    pub tone: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct GraphNode {
+    pub id: String,
+    pub label: String,
+    #[serde(default)]
+    pub group_id: Option<String>,
+    #[serde(default)]
+    pub tone: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct GraphEdge {
+    pub from: String,
+    pub to: String,
+    #[serde(default)]
+    pub label: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -15,7 +15,8 @@ ARTIFACT_PLAYBOOK_MARKER_V4 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v4 -->"
 ARTIFACT_PLAYBOOK_MARKER_V5 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v5 -->"
 ARTIFACT_PLAYBOOK_MARKER_V6 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v6 -->"
 ARTIFACT_PLAYBOOK_MARKER_V7 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v7 -->"
-ARTIFACT_PLAYBOOK_MARKER = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v8 -->"
+ARTIFACT_PLAYBOOK_MARKER_V8 = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v8 -->"
+ARTIFACT_PLAYBOOK_MARKER = "<!-- SATRIA-ARTIFACTS-PLAYBOOK v9 -->"
 
 ARTIFACT_PLAYBOOK_BLOCK = f"""
 {ARTIFACT_PLAYBOOK_MARKER}
@@ -27,7 +28,7 @@ ARTIFACT_PLAYBOOK_BLOCK = f"""
    - Khusus **`application/vnd.mermaid`**: **WAJIB** membungkus isi kode Mermaid dengan pagar kode ```` ```mermaid ```` dan ```` ``` ```` di dalam blok `:::artifact{{... type="application/vnd.mermaid" ...}}` (dan tetap hindari baris kosong berlebihan) agar parser Markdown LibreChat tidak menggabungkan baris menjadi satu baris yang memicu `Parse error`.
 2. **Pilih Mode Canvas Paling Tepat:**
    - **Document Canvas (`text/html` editorial bersih atau pratinjau A4):** untuk matriks regulasi/rencana aksi, perbandingan pasal, dan laporan audit agar tampil terstruktur (hindari `text/markdown` polos untuk matriks/tabel kompleks). Khusus `Draft Naskah`, gunakan `draft_naskah_canvas(action="create"|"patch"|"finalize")` bila tersedia untuk menyimpan state draf per *section* dan merender `html_preview` bergaya kertas A4 ke `:::artifact{{identifier="satria-naskah-draft" type="text/html" title="Pratinjau Naskah Dinas (A4)"}}`.
-   - **Visual & Analytics Canvas (`application/vnd.mermaid`, `text/html`, `image/svg+xml`):** tulis langsung di dalam blok `:::artifact` (jangan memanggil tool yang tidak ada di daftar tool aktif Anda).
+   - **Visual & Analytics Canvas (`render_visual_block` / `compose_briefing_canvas` / `mutate_visual_canvas` → `image/svg+xml`):** jika tool `mcp-office` tersedia di daftar tool aktif Anda, prioritaskan **`render_visual_block`** (gunakan `type: "structured_graph"` untuk graf arsitektur/alur ber-grup `nodes`+`edges`+`groups` via Rust `graphlay`, atau `chronological_timeline` / `structured_matrix` / `isometric_stack` / `stat_chart` / `quadrant_matrix`) dan **`compose_briefing_canvas`** untuk dasbor gabungan 2–4 blok. Sematkan field `svg` hasil tool langsung ke dalam `:::artifact{{identifier="satria-visual-output" type="image/svg+xml" title="..."}}` (tanpa pagar kode ```` ``` ````). Untuk revisi sebagian, panggil `mutate_visual_canvas` dengan `canvas_id` yang sama; bila `presentation_16x9` mengembalikan `status: "overflow_detected"`, pecah slide sesuai `recommended_splits`. Gunakan `application/vnd.mermaid` hanya jika pengguna butuh tab *Code* interaktif atau tool visual tidak tersedia.
    - **Keterbacaan Mobile & Rasio Kanvas (`application/vnd.mermaid`):** jaga label *edge* singkat (maksimal 4 kata), **DILARANG** memakai tag `<br>`/`<br/>` atau HTML mentah di label node, batasi maksimal 2 node sejajar per baris di dalam `subgraph`; untuk daftar > 4 item atau kronologi ≥ 4 fase, utamakan `flowchart LR` (kiri ke kanan sehingga item tersusun vertikal) atau `text/html` vertikal responsif agar terbaca di layar *mobile* tanpa zoom berlebih.
    - **Desain Editorial Bersih (Anti-AI Slop pada `text/html`):** hindari header gradien gelap generik, grid *stat-card* kosmetik, emoji dekoratif berlebihan, dan *boilerplate* CSS berulang; gunakan tata letak dokumen bersih, kontras tinggi, dan responsif (*mobile-first*).
    - **Live App Canvas (`application/vnd.react`):** gunakan hanya untuk simulasi/kalkulator interaktif multi-komponen.
@@ -38,7 +39,7 @@ ARTIFACT_PLAYBOOK_BLOCK = f"""
    - **`Audit & Ekstraksi`:** untuk audit/reviu berkas kinerja atau risiko, **WAJIB** panggil validator deterministik `mcp-office` sebelum menyimpulkan: `validate_lkjip_document` (cek *negative terms* `LAKIP`/`Inpres 7/1999`/`SE MenPANRB 29/2010`, placeholder, angka vs terbilang, dan 6 *gates* termasuk `GATE_BUDGET_LINK` & `GATE_APIP`), `audit_mr_consistency` (cek matriks 5×5 `LK×LD→LR`, persentase surat pengantar vs Form 2/6, risiko hilang di Form 3/4/5/Smt II, duplikasi regulasi), dan `audit_fraud_risk_workbook` (cek 21 kolom, kode `DAGRI-xx.xx.CFM.xx`, formula `#NAME?`/`concat`/`xlookup`, dan unit kosong). Lakukan *cross-check* hambatan Bab III LKjIP terhadap RCA/RTP pada *Risk Register*.
    - **`Draft Naskah`:** saat menyusun Bab III LKjIP, tarik akar masalah (*RCA*) & rencana pengendalian (*RTP*) dari *Risk Register* serta kaitkan anggaran per IKU; saat menyusun Surat Pengantar/Form MR, verifikasi angka & persentase lewat `audit_mr_consistency`.
    - **`Riset Regulasi`:** tegakkan acuan regulasi berlaku (`Perpres 29/2014`, `PermenPANRB 53/2014` & `88/2021`, `Kepmendagri 000.9.3.1-4451/2025` tentang Proses Bisnis, `Permendagri 9/2025` tentang *Fraud Risk*, `Permendagri 15/2008` & `67/2011` tentang PUG).
-   - **`Build & Diagram`:** untuk visualisasi kinerja/risiko, utamakan pohon *cascading* `IKP → IKK → Proses Bisnis`, *heatmap* Matriks Risiko 5×5 (inherent vs residual vs aktual), dan peta kesenjangan cakupan *Fraud Risk* per unit.
+   - **`Build & Diagram`:** untuk visualisasi kinerja/risiko/arsitektur, prioritaskan `render_visual_block` (`structured_graph` untuk pohon *cascading* `IKP → IKK → Proses Bisnis` dan arsitektur ber-grup, `stat_chart`/`quadrant_matrix`/`structured_matrix` untuk *heatmap* Matriks Risiko 5×5 & cakupan *Fraud Risk* per unit) lalu sematkan `svg` ke `:::artifact{{type="image/svg+xml"}}`; gunakan `application/vnd.mermaid` atau `text/html` sebagai fallback.
 """.strip()
 
 ULA_ARTIFACT_PLAYBOOK_BLOCK = f"""
@@ -83,6 +84,7 @@ def upsert_playbook(current: str, playbook_block: str = ARTIFACT_PLAYBOOK_BLOCK)
     if ARTIFACT_PLAYBOOK_MARKER in cleaned:
         return cleaned, "skip"
     for old_marker in (
+        ARTIFACT_PLAYBOOK_MARKER_V8,
         ARTIFACT_PLAYBOOK_MARKER_V7,
         ARTIFACT_PLAYBOOK_MARKER_V6,
         ARTIFACT_PLAYBOOK_MARKER_V5,

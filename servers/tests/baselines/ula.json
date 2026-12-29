@@ -1,8 +1,29 @@
 {
   "server_id": "ula",
   "server_name": "mcp-ula-server",
-  "tool_count": 17,
+  "tool_count": 18,
   "tools": [
+    {
+      "description": "Menampilkan formulir interaktif terstruktur (Form Contract v1.0) kepada operator Loket ULA di LibreChat. Gunakan preset='ula_intake' untuk input surat baru / verifikasi pratinjau OCR, atau preset='ula_koreksi' untuk koreksi metadata surat terdaftar. Sertakan prefill (objek/string JSON) untuk mengisi otomatis nilai awal dari hasil OCR atau database.",
+      "inputSchema": {
+        "properties": {
+          "contract": {
+            "description": "JSON string FormContract v1.0 kustom bila tidak memakai preset.",
+            "type": "string"
+          },
+          "prefill": {
+            "description": "JSON string objek nilai awal field (contoh: hasil OCR pengirim, perihal, sifat_surat, unit_tujuan, kategori_berkas, kanal_asal, atau intake_id).",
+            "type": "string"
+          },
+          "preset": {
+            "description": "Nama preset formulir ULA: 'ula_intake' atau 'ula_koreksi'.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "display_interactive_form"
+    },
     {
       "description": "Memverifikasi apakah sesi browser tersimpan untuk profile_id masih aktif.",
       "inputSchema": {

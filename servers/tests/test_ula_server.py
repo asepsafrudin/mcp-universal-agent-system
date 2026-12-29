@@ -80,6 +80,7 @@ EXPECTED_ULA_TOOLS = {
     "srikandi_list_profiles",
     "srikandi_check_session",
     "srikandi_purge_expired_sessions",
+    "display_interactive_form",
 }
 
 

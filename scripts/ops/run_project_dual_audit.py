@@ -149,7 +149,7 @@ def audit_ui(root: Path, url: str | None, shot_dir: Path) -> Dict[str, Any]:
     res: Dict[str, Any] = {"applicable": True, "exit_code": None, "findings": [],
                            "has_design_doc": (root / "DESIGN.md").exists(), "screenshots": [], "errors": []}
     try:
-        from tools.frontend import frontend_detect
+        from core.shared.frontend_detect import frontend_detect
         d = asyncio.run(frontend_detect(str(root)))
         res["exit_code"] = d.get("exit_code")
         res["findings"] = d.get("findings", [])

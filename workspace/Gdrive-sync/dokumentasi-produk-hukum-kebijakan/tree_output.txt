@@ -369,13 +369,17 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   │   └── SALINAN RPJMD PAPUA.pdf
 │   │   ├── RTRW
 │   │   │   └── SALINAN RTRW SULUT.pdf
+│   │   ├── 400.6-3666.A TAHUN 2026.pdf
 │   │   ├── Dokumen dari Asep Safrudin.pdf
 │   │   ├── Kemenkeu.pdf
+│   │   ├── PTLS.pdf
 │   │   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
 │   │   ├── SK SEKRETARIAT BERSAMA SPM_260714_095815.pdf
+│   │   ├── SK Tim Verifikasi LSDIP.pdf
 │   │   ├── Salinan Kepmendagri satgas pusat kawasan stadion olahraga.pdf
 │   │   ├── TOR TGM-BDYA_2027 -Ttd.pdf
 │   │   ├── kepmen pasca bencana.pdf
+│   │   ├── organisasi LSDP.pdf
 │   │   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
 │   │   ├── salinan Kepmendagri Satgas Stadion & Kawasan Stadion.pdf
 │   │   ├── salinan SK Pejabat PBJ 2026 UEA perubahan.pdf
@@ -670,6 +674,7 @@ Dokumentasi Produk Hukum dan Kebijakan
 │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
 │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
 │   │   ├── SE KESIAPSIAGAAN PEMDA PADA PERAYAAN HARI RAYA IDUL FITRI 1447 H_260302_123720.pdf
+│   │   ├── SE NATARU_261221_151900.pdf
 │   │   ├── SE inspeksi SPPG daerah.pdf
 │   │   ├── Salinan SE Pemda MBG.pdf
 │   │   ├── Salinan SE Pemda MBG.pdf

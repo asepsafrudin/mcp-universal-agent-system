@@ -43,6 +43,7 @@ TOOL_MODULES = [
     "servers.ula.tools.srikandi_tools",
     "servers.ula.tools.archive_tools",
     "servers.ula.tools.korespondensi_tools",
+    "servers.ula.tools.interactive_form_tools",
 ]
 
 
@@ -180,6 +181,7 @@ _ULA_TOOL_CAPABILITY: dict[str, str] = {
     "ula_search_srikandi_archive": "ula_read_unit",
     "ula_search_korespondensi_bangda": "ula_read_unit",
     "ula_track_surat_detail": "ula_read_unit",
+    "display_interactive_form": "ula_read_unit",
 }
 
 
@@ -358,8 +360,12 @@ async def mcp_messages_endpoint(
                     "1) Gunakan ula_check_klasifikasi_dan_pra_kirim untuk memvalidasi kode klasifikasi dan kelengkapan berkas pra-kirim. "
                     "2) Gunakan ula_register_intake untuk mengekstrak (Digital Native + Auto-OCR) dan meregistrasi berkas fisik scan PDF yang masuk ke loket ULA. "
                     "Bila pengguna mengunggah berkas PDF scan di LibreChat, panggil ula_register_intake dengan lampiran_path='latest', pengirim='-', perihal='-', "
-                    "dan preview_only=true terlebih dahulu untuk menampilkan preview hasil OCR kepada operator (kecuali jika operator langsung meminta registrasi final, set preview_only=false). "
-                    "Saat preview_only=false, sistem otomatis menerbitkan Nomor Resi, menyimpan ke SQLite & Tabel Supabase, serta meng-attach berkas PDF ke Supabase Storage Bucket. "
+                    "dan preview_only=true terlebih dahulu untuk menampilkan Digital Twin Canvas, lalu panggil display_interactive_form(preset='ula_intake', prefill=...) "
+                    "berisi hasil OCR agar operator dapat memverifikasi/mengoreksi metadata sebelum simpan final. "
+                    "Jika operator ingin input surat baru manual tanpa PDF, langsung panggil display_interactive_form(preset='ula_intake'). "
+                    "Setelah operator mengirim formulir (interactive_form_submission), panggil ula_register_intake dengan preview_only=false untuk menerbitkan Nomor Resi, "
+                    "menyimpan ke SQLite & Tabel Supabase, serta meng-attach berkas PDF ke Supabase Storage Bucket. "
+                    "Untuk koreksi metadata surat terdaftar, panggil display_interactive_form(preset='ula_koreksi', prefill=...) lalu terapkan via ula_update_intake_status. "
                     "3) Gunakan ula_search_intake untuk mencari tiket/surat masuk ULA, dan ula_update_intake_status untuk memperbarui nomor agenda/status sinkronisasi SRIKANDI. "
                     "4) Gunakan ula_track_disposisi_sla untuk memantau batas waktu disposisi 3 hari kerja dan ula_dispatch_sla_reminder (wajib HITL approved_by_operator) untuk pengingat. "
                     "5) Gunakan ula_generate_daily_rekap untuk menyusun laporan rekapitulasi harian layanan loket ULA."

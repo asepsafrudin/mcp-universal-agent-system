@@ -1,10 +1,11 @@
 # `services/librechat` — Konfigurasi Stack LibreChat (`:3080`)
 
-Direktori ini menyimpan konfigurasi stack **LibreChat** (`127.0.0.1:3080`) bersama **3 layanan pendukung Docker**:
+Direktori ini menyimpan konfigurasi stack **LibreChat** (`127.0.0.1:3080`) bersama **4 layanan pendukung Docker**:
 1. **`satria-librechat-mongo`** (`mongo:7`, `127.0.0.1:27017`) — store sesi, riwayat percakapan, saldo kredit (`balances`), dan transaksi internal LibreChat (data di `../../storage/librechat/mongo/`).
 2. **`satria-librechat-pgvector`** (`pgvector/pgvector:pg16`, `127.0.0.1:5434`) — basis data vektor khusus dokumen unggahan LibreChat (`librechat_rag`, data di `../../storage/librechat/pgvector/`).
 3. **`satria-librechat-rag`** (`librechat-rag-api-dev-lite`, `127.0.0.1:8109`) — layanan embedding/retrieval PDF & dokumen memakai Ollama (`nomic-embed-text`, `OLLAMA_BASE_URL=http://127.0.0.1:11434` tanpa akhiran `/v1`).
-4. **`satria-librechat-web`** (`librechat-dev:latest`, `127.0.0.1:3080`) — antarmuka web **Satria AI** yang diekspos ke `https://satria.supd2.net` via Cloudflare Tunnel (`satria-tunnel.service`).
+4. **`satria-librechat-searxng`** (`searxng/searxng:latest`, `127.0.0.1:8080`) — mesin pencari web internal untuk fitur **Global Web Search** LibreChat (`webSearch.searchProvider: searxng`, scraper `keenable`, reranker `none`).
+5. **`satria-librechat-web`** (`librechat-dev:latest`, `127.0.0.1:3080`) — antarmuka web **Satria AI** yang diekspos ke `https://satria.supd2.net` via Cloudflare Tunnel (`satria-tunnel.service`).
 
 ## Integrasi MCP, Agents, Model Providers & Keamanan
 - [`librechat.yaml`](./librechat.yaml) (`version: 1.3.17`) membatasi SSRF MCP secara ketat melalui `mcpSettings.allowedDomains`:

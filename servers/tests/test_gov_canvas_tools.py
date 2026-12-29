@@ -87,3 +87,37 @@ def test_mutate_rejects_path_traversal_canvas_id():
         )
         assert resp.status_code == 200
         assert resp.json()["success"] is False
+
+
+def test_render_structured_graph_via_mcp():
+    """Menguji primitif structured_graph (graphlay) melalui render_visual_block."""
+    with TestClient(app) as client:
+        resp = client.post(
+            "/tools/call",
+            json={
+                "tool": "render_visual_block",
+                "payload": {
+                    "mode": "chatbot_canvas",
+                    "title": "Uji Structured Graph",
+                    "block": {
+                        "block_id": "sg_mcp",
+                        "col_span": 12,
+                        "type": "structured_graph",
+                        "data": {
+                            "direction": "LR",
+                            "groups": [{"id": "g1", "label": "Tim Teknis", "tone": "info"}],
+                            "nodes": [
+                                {"id": "a", "label": "Input", "group_id": "g1"},
+                                {"id": "b", "label": "Validasi", "group_id": "g1", "tone": "success"},
+                            ],
+                            "edges": [{"from": "a", "to": "b", "label": "Proses"}],
+                        },
+                    },
+                },
+            },
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["success"] is True, body
+        assert "Tim Teknis" in body["data"]["svg"]
+        assert "Validasi" in body["data"]["svg"]

@@ -1,7 +1,17 @@
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+use ab_glyph::{Font, FontArc, PxScale, ScaleFont};
+use graphlay::{
+    Direction as GlDirection, Edge as GlEdge, GraphBuilder as GlGraphBuilder,
+    LayoutOptions as GlLayoutOptions, Node as GlNode, Point as GlPoint, Size as GlSize,
+    layout as graphlay_layout,
+};
+
 use crate::schema::{
     BlockSpec, CalloutSummaryData, CanvasRequest, ChronologicalTimelineData, FlowNetworkData,
     IsometricStackData, OutputMode, PrimitiveKind, QuadrantMatrixData, StatChartData,
-    StructuredMatrixData,
+    StructuredGraphData, StructuredMatrixData,
 };
 
 #[derive(Debug, Clone)]
@@ -75,6 +85,45 @@ pub struct MeasuredFlowNetwork {
 }
 
 #[derive(Debug, Clone)]
+pub struct MeasuredGraphGroup {
+    pub label: String,
+    pub tone: Option<String>,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct MeasuredGraphNode {
+    pub label_lines: Vec<String>,
+    pub tone: Option<String>,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct MeasuredGraphEdge {
+    pub points: Vec<(f64, f64)>,
+    pub label: Option<String>,
+    pub label_anchor: Option<(f64, f64)>,
+}
+
+#[derive(Debug, Clone)]
+pub struct MeasuredStructuredGraph {
+    pub title: Option<String>,
+    pub groups: Vec<MeasuredGraphGroup>,
+    pub nodes: Vec<MeasuredGraphNode>,
+    pub edges: Vec<MeasuredGraphEdge>,
+    pub offset_x: f64,
+    pub offset_y: f64,
+    pub scale: f64,
+    pub render_w: u32,
+}
+
+#[derive(Debug, Clone)]
 pub struct MeasuredStatChart {
     pub title: Option<String>,
     pub data: StatChartData,
@@ -102,6 +151,7 @@ pub enum MeasuredPrimitive {
     },
     Quadrant(Box<MeasuredQuadrant>),
     FlowNetwork(MeasuredFlowNetwork),
+    StructuredGraph(Box<MeasuredStructuredGraph>),
     StatChart(MeasuredStatChart),
 }
 
@@ -184,9 +234,56 @@ pub fn word_wrap(text: &str, max_chars: usize) -> Vec<String> {
     lines
 }
 
+static SYSTEM_FONT: OnceLock<Option<FontArc>> = OnceLock::new();
+
+fn load_system_font() -> Option<&'static FontArc> {
+    SYSTEM_FONT
+        .get_or_init(|| {
+            let candidates = [
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+                "/usr/share/fonts/TTF/DejaVuSans.ttf",
+            ];
+            for path in candidates {
+                if let Ok(bytes) = std::fs::read(path)
+                    && let Ok(font) = FontArc::try_from_vec(bytes)
+                {
+                    return Some(font);
+                }
+            }
+            None
+        })
+        .as_ref()
+}
+
+fn measure_text_width_px(text: &str, font_size: u32) -> f64 {
+    if let Some(font) = load_system_font() {
+        let scale = PxScale::from(f32::from(font_size as u16));
+        let scaled = font.as_scaled(scale);
+        let mut width = 0.0_f64;
+        let mut prev = None;
+        for ch in text.chars() {
+            let gid = scaled.glyph_id(ch);
+            if let Some(p) = prev {
+                width += f64::from(scaled.kern(p, gid));
+            }
+            width += f64::from(scaled.h_advance(gid));
+            prev = Some(gid);
+        }
+        return width.max(1.0);
+    }
+    (text.chars().count() as f64) * (f64::from(font_size) * 0.58)
+}
+
 fn estimate_chars_per_width(width_px: u32, font_size: u32) -> usize {
-    // Safety margin ~12% untuk perbedaan metrik font antar OS/viewer
-    let avg_char_px = (f64::from(font_size) * 0.58).max(5.0);
+    // Gunakan metrik glyph aktual (ab_glyph) jika font sistem tersedia, dengan margin 10%
+    let avg_char_px = if load_system_font().is_some() {
+        let sample = "AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz 0123456789";
+        (measure_text_width_px(sample, font_size) / (sample.chars().count() as f64)).max(5.0)
+    } else {
+        (f64::from(font_size) * 0.58).max(5.0)
+    };
     let usable = (f64::from(width_px) * 0.88).max(24.0);
     (usable / avg_char_px).floor().max(6.0) as usize
 }
@@ -560,6 +657,199 @@ fn measure_flow_network(
     ))
 }
 
+fn measure_structured_graph(
+    block_id: &str,
+    data: &StructuredGraphData,
+    block_width: u32,
+    base_font: u32,
+) -> Result<(MeasuredPrimitive, u32), LayoutError> {
+    if data.nodes.is_empty() {
+        return Err(LayoutError {
+            status: "syntax_error",
+            message: format!("Blok '{block_id}': structured_graph wajib memiliki minimal 1 node"),
+        });
+    }
+
+    let node_font = base_font.saturating_sub(1).max(11);
+    let line_h = f64::from(node_font + 5);
+    let mut builder = GlGraphBuilder::new();
+    let mut id_map = HashMap::with_capacity(data.nodes.len());
+    let mut node_meta: Vec<(Vec<String>, Option<String>, Option<String>)> =
+        Vec::with_capacity(data.nodes.len());
+
+    for n in &data.nodes {
+        if id_map.contains_key(&n.id) {
+            return Err(LayoutError {
+                status: "syntax_error",
+                message: format!("Blok '{block_id}': duplikat node id '{}'", n.id),
+            });
+        }
+        let wrapped = word_wrap(&n.label, 24);
+        let max_line_w = wrapped
+            .iter()
+            .map(|l| measure_text_width_px(l, node_font))
+            .fold(64.0_f64, f64::max);
+        let box_w = (max_line_w + 28.0).clamp(110.0, 260.0);
+        let box_h = ((wrapped.len() as f64) * line_h + 22.0).max(46.0);
+        let gid = builder.add_node(GlNode {
+            size: GlSize::new(box_w, box_h),
+            ..GlNode::default()
+        });
+        id_map.insert(n.id.clone(), gid);
+        node_meta.push((wrapped, n.group_id.clone(), n.tone.clone()));
+    }
+
+    let mut edge_labels: Vec<Option<String>> = Vec::with_capacity(data.edges.len());
+    for e in &data.edges {
+        let Some(&src) = id_map.get(&e.from) else {
+            return Err(LayoutError {
+                status: "syntax_error",
+                message: format!("Blok '{block_id}': edge from '{}' tidak ditemukan", e.from),
+            });
+        };
+        let Some(&dst) = id_map.get(&e.to) else {
+            return Err(LayoutError {
+                status: "syntax_error",
+                message: format!("Blok '{block_id}': edge to '{}' tidak ditemukan", e.to),
+            });
+        };
+        let label_size = e
+            .label
+            .as_deref()
+            .filter(|l| !l.trim().is_empty())
+            .map(|l| {
+                GlSize::new(
+                    (measure_text_width_px(l, node_font.saturating_sub(1)) + 12.0).max(36.0),
+                    20.0,
+                )
+            });
+        builder.add_edge(GlEdge {
+            label_size,
+            ..GlEdge::new(src, dst)
+        });
+        edge_labels.push(e.label.clone().filter(|l| !l.trim().is_empty()));
+    }
+
+    let graph = builder.build();
+    let direction = if data
+        .direction
+        .as_deref()
+        .is_some_and(|d| d.eq_ignore_ascii_case("LR"))
+    {
+        GlDirection::LeftRight
+    } else {
+        GlDirection::TopBottom
+    };
+    let opts = GlLayoutOptions {
+        direction,
+        ..GlLayoutOptions::layered_default()
+    };
+    let drawing = graphlay_layout(&graph, &opts).map_err(|err| LayoutError {
+        status: "syntax_error",
+        message: format!("Blok '{block_id}' gagal layout graphlay: {err}"),
+    })?;
+
+    let mut nodes = Vec::with_capacity(drawing.nodes.len());
+    let mut group_bounds: HashMap<String, (f64, f64, f64, f64)> = HashMap::new();
+    for (idx, placement) in drawing.nodes.iter().enumerate() {
+        let (lines, group_id, tone) = &node_meta[idx];
+        let x = placement.center.x - placement.size.width / 2.0;
+        let y = placement.center.y - placement.size.height / 2.0;
+        let w = placement.size.width;
+        let h = placement.size.height;
+        if let Some(gid) = group_id {
+            group_bounds
+                .entry(gid.clone())
+                .and_modify(|b| {
+                    b.0 = b.0.min(x);
+                    b.1 = b.1.min(y);
+                    b.2 = b.2.max(x + w);
+                    b.3 = b.3.max(y + h);
+                })
+                .or_insert((x, y, x + w, y + h));
+        }
+        nodes.push(MeasuredGraphNode {
+            label_lines: lines.clone(),
+            tone: tone.clone(),
+            x,
+            y,
+            width: w,
+            height: h,
+        });
+    }
+
+    let mut groups = Vec::new();
+    let mut min_x = drawing.bounds.min.x;
+    let mut min_y = drawing.bounds.min.y;
+    let mut max_x = drawing.bounds.max.x;
+    let mut max_y = drawing.bounds.max.y;
+
+    for g in &data.groups {
+        if let Some(&(gx0, gy0, gx1, gy1)) = group_bounds.get(&g.id) {
+            let pad = 16.0;
+            let top_pad = 30.0;
+            let rx = gx0 - pad;
+            let ry = gy0 - top_pad;
+            let rw = (gx1 - gx0) + pad * 2.0;
+            let rh = (gy1 - gy0) + top_pad + pad;
+            min_x = min_x.min(rx);
+            min_y = min_y.min(ry);
+            max_x = max_x.max(rx + rw);
+            max_y = max_y.max(ry + rh);
+            groups.push(MeasuredGraphGroup {
+                label: g.label.clone(),
+                tone: g.tone.clone(),
+                x: rx,
+                y: ry,
+                width: rw,
+                height: rh,
+            });
+        }
+    }
+
+    let edges = drawing
+        .edges
+        .iter()
+        .enumerate()
+        .map(|(idx, route)| MeasuredGraphEdge {
+            points: route
+                .points
+                .iter()
+                .map(|GlPoint { x, y }| (*x, *y))
+                .collect(),
+            label: edge_labels[idx].clone(),
+            label_anchor: route.label_anchor.map(|p| (p.x, p.y)),
+        })
+        .collect();
+
+    let nat_w = (max_x - min_x).max(120.0);
+    let nat_h = (max_y - min_y).max(80.0);
+    let avail_w = f64::from(block_width.saturating_sub(BLOCK_PADDING * 2).max(180));
+    let scale = (avail_w / nat_w).min(1.1);
+    let render_w = (nat_w * scale).round().max(180.0) as u32;
+    let render_h = (nat_h * scale).round().clamp(140.0, 560.0) as u32;
+    let title_h = if data.title.as_deref().is_some_and(|t| !t.trim().is_empty()) {
+        30
+    } else {
+        0
+    };
+    let total_h = BLOCK_PADDING * 2 + title_h + render_h;
+
+    Ok((
+        MeasuredPrimitive::StructuredGraph(Box::new(MeasuredStructuredGraph {
+            title: data.title.clone(),
+            groups,
+            nodes,
+            edges,
+            offset_x: -min_x,
+            offset_y: -min_y,
+            scale,
+            render_w,
+        })),
+        total_h,
+    ))
+}
+
 fn measure_stat_chart(data: &StatChartData, block_width: u32) -> (MeasuredPrimitive, u32) {
     let title_h = if data.title.as_deref().is_some_and(|t| !t.trim().is_empty()) {
         30
@@ -595,6 +885,9 @@ fn measure_block(
         }
         PrimitiveKind::QuadrantMatrix(data) => Ok(measure_quadrant(data, block_width, base_font)),
         PrimitiveKind::FlowNetwork(data) => measure_flow_network(&spec.block_id, data, block_width),
+        PrimitiveKind::StructuredGraph(data) => {
+            measure_structured_graph(&spec.block_id, data, block_width, base_font)
+        }
         PrimitiveKind::StatChart(data) => Ok(measure_stat_chart(data, block_width)),
     }
 }
