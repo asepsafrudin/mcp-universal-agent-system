@@ -1,0 +1,18 @@
+{
+  "mode": "APPLY",
+  "status": "COMMITTED",
+  "ingested": 134,
+  "deleted_existing": 0,
+  "verifikasi": {
+    "count_prefix": 134,
+    "distinct_id": 134,
+    "residual_pii": 0,
+    "namespace_counts": {
+      "puu:legal:analyst": 60,
+      "puu:regulasi:pencari": 74
+    }
+  },
+  "embedding_dims_tested": 768,
+  "model": "nomic-embed-text",
+  "package": "telaah-sikerja-baru-20261229"
+}

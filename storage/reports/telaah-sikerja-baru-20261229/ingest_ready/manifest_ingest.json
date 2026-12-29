@@ -1,0 +1,52 @@
+{
+  "paket": "telaah-sikerja-baru-20261229 ingest_ready",
+  "tanggal_dibuat": "2026-12-29",
+  "status": "SIAP REVIEW — BELUM DI-INGEST (gate: integritas + persetujuan pengguna)",
+  "sumber_folder": "/home/aseps/MCP/storage/reports/telaah-sikerja-baru-20261229/ingest_ready/sumber",
+  "max_chars_per_chunk": 2000,
+  "embedding_rencana": {
+    "model": "nomic-embed-text",
+    "dimensi": 768,
+    "tabel": "knowledge_documents",
+    "db": "mcp_knowledge"
+  },
+  "namespace": {
+    "puu:regulasi:pencari": 74,
+    "puu:legal:analyst": 60
+  },
+  "jumlah_chunk": 134,
+  "total_karakter": 117867,
+  "chunk_per_doc": {
+    "permdagri23_2026": 42,
+    "se_9857_sj_2026": 9,
+    "manual_cakra": 10,
+    "r2_sosialisasi_cakra": 13,
+    "laporan_telaah_cakra_sikerja": 37,
+    "matriks_substantif": 8,
+    "matriks_implementatif": 7,
+    "rencana_tindak_lanjut": 8
+  },
+  "pii_scan": {
+    "status": "PASSED",
+    "regex": "telepon/email/NIP18",
+    "hits": 0
+  },
+  "validasi": {
+    "chunk_id_unik": true,
+    "semua_<=_2000": true,
+    "namespace_sah": true
+  },
+  "clean_refresh": {
+    "prefix_id": "tbs_20261229_",
+    "catatan": "sebelum insert jalankan DELETE scoped WHERE id LIKE tbs_20261229_% (setelah approval)"
+  },
+  "catatan_ingest": "Belum ada penulisan ke DB. Jalankan ingest_dry_run.py untuk rencana; apply hanya setelah approval eksplisit.",
+  "sha256_sumber_6_berkas": {
+    "Permendagri No. 23 Tahun 2026.pdf": "3784a154b50f48f459772157f47b340793c38e7a04b268d05f0ea273c4a193f5",
+    "SE Tunjangan Kinerja_261202_114843.pdf": "bbcade994f099e1f7e64c69bb7c685eec0d8b038e285ff648f04661e2d253b4e",
+    "Manual_Book_Aplikasi_CAKRA.pdf": "5b39da7903a1598c76ce5c271c0e77300f333850194d8765924843cbb07c052c",
+    "160726 Bahan Coaching Clinic Aplikasi CAKRA_Bangda.pptx": "8b62dd8d1daf54bb605dc4e59b2b33412fa2b06c0f93c22498e07dff9ae6ef68",
+    "R2_bahan sosialisasi cakra bangda.pdf": "d1e8342eee9e72926d1419b4f2fd5432650ee69aab5bef3a6e3e1573dc4371ba",
+    "R2_bahan sosialisasi cakra bangda.pptx": "9e71d053da33db7e639765efed3febcc9b04674425a607b044597d6aee49422a"
+  }
+}

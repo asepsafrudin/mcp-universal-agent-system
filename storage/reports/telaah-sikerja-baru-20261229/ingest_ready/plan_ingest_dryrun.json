@@ -1,0 +1,44 @@
+{
+  "mode": "DRY-RUN (tidak ada perubahan DB)",
+  "jumlah_chunk_rencana": 134,
+  "total_karakter": 117867,
+  "per_namespace": {
+    "puu:regulasi:pencari": 74,
+    "puu:legal:analyst": 60
+  },
+  "per_doc": {
+    "permdagri23_2026": 42,
+    "se_9857_sj_2026": 9,
+    "manual_cakra": 10,
+    "r2_sosialisasi_cakra": 13,
+    "laporan_telaah_cakra_sikerja": 37,
+    "matriks_substantif": 8,
+    "matriks_implementatif": 7,
+    "rencana_tindak_lanjut": 8
+  },
+  "embedding_model": {
+    "model": "nomic-embed-text",
+    "dimensi": 768,
+    "tabel": "knowledge_documents",
+    "db": "mcp_knowledge"
+  },
+  "langkah_sql_rencana": [
+    "BEGIN;",
+    "DELETE FROM knowledge_documents WHERE id LIKE 'tbs_20261229_%';  -- clean refresh scoped",
+    "INSERT INTO knowledge_documents (id, namespace, content, metadata, embedding) VALUES (...);  -- 134 chunk, embedding 768-dim nomic-embed-text",
+    "COMMIT;",
+    "-- verifikasi: SELECT count(*) FROM knowledge_documents WHERE id LIKE tbs_20261229_%  -> harus = 134"
+  ],
+  "safeguards": {
+    "duplikasi": "tidak ada",
+    "max_chars": 2000,
+    "pii_check": "PASSED"
+  },
+  "errors": [],
+  "cek_db": {
+    "tabel_ada": true,
+    "existing_chunk_prefix_tbs": 0,
+    "embedding_dims_database": 768,
+    "embeddable_ok": true
+  }
+}

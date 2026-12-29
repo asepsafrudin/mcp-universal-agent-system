@@ -1,0 +1,436 @@
+{
+  "telaah": "telaah-sikerja-baru-cakra",
+  "tanggal_telaah": "2026-12-29",
+  "tujuan": "Telaah substantif + implementatif CAKRA / Permendagri 23/2026 / SE 9857/SJ",
+  "inventaris_sumber": {
+    "Permendagri No. 23 Tahun 2026.pdf": {
+      "size_bytes": 235300,
+      "sha256": "3784a154b50f48f459772157f47b340793c38e7a04b268d05f0ea273c4a193f5",
+      "sha256_expected_prompt": "3784a154b50f48f459772157f47b340793c38e7a04b268d05f0ea273c4a193f5",
+      "match": true,
+      "pages": 20,
+      "extraction": "pdftotext -layout + PyMuPDF (text layer)"
+    },
+    "SE Tunjangan Kinerja_261202_114843.pdf": {
+      "size_bytes": 137221,
+      "sha256": "bbcade994f099e1f7e64c69bb7c685eec0d8b038e285ff648f04661e2d253b4e",
+      "sha256_expected_prompt": "bbcade994f099e1f7e64c69bb7c685eec0d8b038e285ff648f04661e2d253b4e",
+      "match": true,
+      "pages": 3,
+      "extraction": "pindaian; OCR oar-ocr (mode standard, fallback) + verifikasi visual 170 dpi hlm. 1-3"
+    },
+    "Manual_Book_Aplikasi_CAKRA.pdf": {
+      "size_bytes": 4889813,
+      "sha256": "5b39da7903a1598c76ce5c271c0e77300f333850194d8765924843cbb07c052c",
+      "sha256_expected_prompt": "5b39da7903a1598c76ce5c271c0e77300f333850194d8765924843cbb07c052c",
+      "match": true,
+      "pages": 10,
+      "extraction": "pdftotext -layout (text layer)"
+    },
+    "160726 Bahan Coaching Clinic Aplikasi CAKRA_Bangda.pptx": {
+      "size_bytes": 12787694,
+      "sha256": "8b62dd8d1daf54bb605dc4e59b2b33412fa2b06c0f93c22498e07dff9ae6ef68",
+      "sha256_expected_prompt": "8b62dd8d1daf54bb605dc4e59b2b33412fa2b06c0f93c22498e07dff9ae6ef68",
+      "match": true,
+      "slides": 20,
+      "extraction": "python-pptx (teks, tabel, catatan)"
+    },
+    "R2_bahan sosialisasi cakra bangda.pdf": {
+      "size_bytes": 454044,
+      "sha256": "d1e8342eee9e72926d1419b4f2fd5432650ee69aab5bef3a6e3e1573dc4371ba",
+      "sha256_expected_prompt": "d1e8342eee9e72926d1419b4f2fd5432650ee69aab5bef3a6e3e1573dc4371ba",
+      "match": true,
+      "pages": 13,
+      "extraction": "pdftotext -layout + render visual hlm. 10"
+    },
+    "R2_bahan sosialisasi cakra bangda.pptx": {
+      "size_bytes": 164545,
+      "sha256": "9e71d053da33db7e639765efed3febcc9b04674425a607b044597d6aee49422a",
+      "sha256_expected_prompt": "9e71d053da33db7e639765efed3febcc9b04674425a607b044597d6aee49422a",
+      "match": true,
+      "slides": 13,
+      "extraction": "python-pptx (teks, tabel, catatan)"
+    }
+  },
+  "verifikasi_visual_anomali": [
+    {
+      "objek": "SE hlm. 1",
+      "hasil": "Nomor 100.4.4.1/9857/SJ; judul TATA CARA PEMBERIAN TUNJANGAN KINERJA KEMENTERIAN DALAM NEGERI",
+      "kesimpulan": "Nomor pada OCR (100.4.4.4.1/9857/SJ) salah baca; slide 11 R2 benar"
+    },
+    {
+      "objek": "SE hlm. 2",
+      "hasil": "Butir 7 merujuk \"Pasal 25 huruf f\" dan menyebut judul \"Tata Cara Pembayaran Tunjangan Kinerja...\"",
+      "kesimpulan": "OCR \"Pasal S7\" salah baca; ditemukan typo judul (Pembayaran vs Pemberian); besaran 2% ada di Pasal 27 ayat (3)"
+    },
+    {
+      "objek": "SE hlm. 3",
+      "hasil": "Ditetapkan di Jakarta pada tanggal 1 Desember 2026; a.n. Menteri Dalam Negeri, Sekretaris Jenderal; bermeterai",
+      "kesimpulan": "Tanggal & penandatangan terkonfirmasi"
+    },
+    {
+      "objek": "R2 PDF hlm. 10",
+      "hasil": "Tabel NKO: Ditjen Bina Bangda (UKE I), 6 UKE II, Tim Kerja = 0% SANGAT KURANG; sumber Aplikasi CAKRA per 21 Desember 2026 Pkl.08.30 WIB; baris bernomor 4",
+      "kesimpulan": "Snapshot interim terverifikasi; tabel kemungkinan cuplikan"
+    }
+  ],
+  "catatan_anomali_lain": [
+    "SE butir 3 tidak memuat Pasal 10 ayat (7) (50% tugas belajar melebihi jangka waktu)",
+    "R2 slide 8 memakai istilah di luar Permendagri (Kurang/misconduct, Butuh Perbaikan/Cukup) dan angka distribusi tanpa sumber",
+    "R2 slide 7 ambang PKO dan normalisasi 110% tidak diatur Permendagri 23/2026 dan tanpa sitasi sumber",
+    "Manual CAKRA kontradiksi menu Matriks Kinerja (hlm. 5 vs hlm. 9)",
+    "Coaching slide 18 menyebut \"Ditjen Bina Adwil\" pada deck Ditjen Bina Bangda (angka 60/80/20 konsisten)",
+    "Manual vs Coaching: ekspansi CAKRA tidak seragam (Terukur tidak disebut di Coaching slide 1)"
+  ],
+  "hasil_hitung_kode": {
+    "sha256_sumber": {
+      "Permendagri No. 23 Tahun 2026.pdf": {
+        "sha256": "3784a154b50f48f459772157f47b340793c38e7a04b268d05f0ea273c4a193f5",
+        "size": 235300,
+        "match_prompt": true
+      },
+      "SE Tunjangan Kinerja_261202_114843.pdf": {
+        "sha256": "bbcade994f099e1f7e64c69bb7c685eec0d8b038e285ff648f04661e2d253b4e",
+        "size": 137221,
+        "match_prompt": true
+      },
+      "Manual_Book_Aplikasi_CAKRA.pdf": {
+        "sha256": "5b39da7903a1598c76ce5c271c0e77300f333850194d8765924843cbb07c052c",
+        "size": 4889813,
+        "match_prompt": true
+      },
+      "160726 Bahan Coaching Clinic Aplikasi CAKRA_Bangda.pptx": {
+        "sha256": "8b62dd8d1daf54bb605dc4e59b2b33412fa2b06c0f93c22498e07dff9ae6ef68",
+        "size": 12787694,
+        "match_prompt": true
+      },
+      "R2_bahan sosialisasi cakra bangda.pdf": {
+        "sha256": "d1e8342eee9e72926d1419b4f2fd5432650ee69aab5bef3a6e3e1573dc4371ba",
+        "size": 454044,
+        "match_prompt": true
+      },
+      "R2_bahan sosialisasi cakra bangda.pptx": {
+        "sha256": "9e71d053da33db7e639765efed3febcc9b04674425a607b044597d6aee49422a",
+        "size": 164545,
+        "match_prompt": true
+      }
+    },
+    "tanggal": {
+      "ditetapkan": "2026-10-21",
+      "diundangkan_berlaku": "2026-11-05",
+      "enam_bulan_pasal33": "2027-05-05",
+      "selisih_hari": 181,
+      "tanggal_acuan_telaah": "2026-12-29",
+      "sisa_hari_ke_31des": 2,
+      "28_des_2026_hari": "Monday",
+      "16_jul_2026_hari": "Thursday",
+      "1_des_2026_hari": "Tuesday"
+    },
+    "jam_kerja": {
+      "senin_kamis_menit": 450,
+      "jumat_menit": 450,
+      "mingguan_menit": 2250,
+      "klaim_pasal19_menit": 2250,
+      "cocok": true
+    },
+    "menit_6600": {
+      "jam_per_bulan": 110.0,
+      "hari_kerja_7_5_jam": 14.67,
+      "menit_per_hari_jika_20_hari": 330.0,
+      "hari_kerja_des_2026": 23,
+      "menit_standar_des_2026": 10350,
+      "rasio_terhadap_standar_persen": 63.8
+    },
+    "potongan_efektif_persen_total": {
+      "EKP butuh perbaikan 5% dari komponen 60%": 3.0,
+      "EKP kurang 10% dari komponen 60%": 6.0,
+      "EKP sangat kurang 15% dari komponen 60%": 9.0,
+      "Disiplin apel/upacara 2% dari komponen 40%": 0.8,
+      "Disiplin tidak masuk/DHE 5%/hari dari komponen 40%": 2.0,
+      "Disiplin TL1/PSW1 0,5%/hari dari komponen 40%": 0.2,
+      "Disiplin TL2/PSW2 1%/hari dari komponen 40%": 0.4
+    },
+    "pko_uji_batas": {
+      "0": "SANGAT KURANG",
+      "20": "SANGAT KURANG",
+      "20.01": "KURANG",
+      "60": "KURANG",
+      "60.01": "BUTUH PERBAIKAN",
+      "80": "BUTUH PERBAIKAN",
+      "80.01": "BAIK",
+      "100": "BAIK",
+      "100.01": "ISTIMEWA"
+    },
+    "peta_halaman_pasal_permendagri": {
+      "1": [
+        2
+      ],
+      "2": [
+        3,
+        6
+      ],
+      "3": [
+        4
+      ],
+      "4": [
+        4
+      ],
+      "5": [
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "6": [
+        5
+      ],
+      "7": [
+        5
+      ],
+      "8": [
+        6
+      ],
+      "9": [
+        6
+      ],
+      "10": [
+        1,
+        6,
+        7,
+        9
+      ],
+      "11": [
+        7
+      ],
+      "12": [
+        7
+      ],
+      "13": [
+        7,
+        8,
+        9,
+        14
+      ],
+      "14": [
+        8,
+        11
+      ],
+      "15": [
+        8
+      ],
+      "16": [
+        9
+      ],
+      "17": [
+        1,
+        9
+      ],
+      "18": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "19": [
+        10
+      ],
+      "20": [
+        10
+      ],
+      "21": [
+        10
+      ],
+      "22": [
+        11
+      ],
+      "23": [
+        11
+      ],
+      "24": [
+        11
+      ],
+      "25": [
+        12
+      ],
+      "26": [
+        12
+      ],
+      "27": [
+        12,
+        13
+      ],
+      "28": [
+        13
+      ],
+      "29": [
+        13
+      ],
+      "30": [
+        13,
+        14
+      ],
+      "31": [
+        14
+      ],
+      "32": [
+        14
+      ],
+      "33": [
+        14
+      ],
+      "34": [
+        14
+      ],
+      "35": [
+        14
+      ]
+    },
+    "cek_frasa_permendagri": {
+      "Pasal 10 ayat (5) 60% EKP": true,
+      "Pasal 10 ayat (5) 40% Disiplin": true,
+      "Pasal 10 ayat (6) 100%": true,
+      "Pasal 10 ayat (6)b PNS tugas belajar 100%": true,
+      "Pasal 10 ayat (6)c calon PNS 80%": true,
+      "Pasal 10 ayat (7) 50%": true,
+      "Pasal 11 keberatan": true,
+      "Pasal 12 ayat (1) 5 hari kerja": true,
+      "Pasal 12 ayat (2) tgl 15": true,
+      "Pasal 14 ayat (6) predikat": false,
+      "Pasal 17 ayat (3) 3 hari kerja": true,
+      "Pasal 19 ayat (1) 37 jam 30 menit": true,
+      "Pasal 23 ayat (1) tgl 17": true,
+      "Pasal 24 ayat (3)a 5%": true,
+      "Pasal 24 ayat (3)b 10%": true,
+      "Pasal 24 ayat (3)c 15%": true,
+      "Pasal 24 ayat (5) triwulan I dari TW IV": true,
+      "Pasal 27 ayat (1) 5%/hari": true,
+      "Pasal 27 ayat (3) 2%": true,
+      "Pasal 28 batas 100%": true,
+      "Pasal 33 enam bulan": true,
+      "Pasal 34 mencabut 132/2018": true,
+      "Pasal 35 berlaku tanggal diundangkan": true,
+      "Lampiran TL1 0,5": true,
+      "Lampiran TL2 1": true,
+      "Pasal 1 angka 8 bulanan atau triwulanan": true
+    }
+  },
+  "temuan_master_data_tim_kerja": {
+    "tanggal_verifikasi": "2026-12-29",
+    "sumber_internal": [
+      "storage/admin_data/master_tim_kerja_bangda_2026.json",
+      "storage/admin_data/master_tim_kerja_bangda_2026.csv",
+      "workspace/korespondensi-server/configs/data/master_struktur_substansi_puu_2026.json",
+      "config/legal_bot_whitelist.json"
+    ],
+    "temuan": "Master data 381 baris (kompilasi 10 SK/Surat Tugas, 28 Agu 2026); PUU Sekretariat = 11 baris, 1 PJ + 3 tim kerja (Penyusunan PUU, Advokasi Hukum, Dokumentasi dan Informasi); master struktur mencatat Surat Tugas No. 800.1.3.1/2737/Bangda tanggal 1 April 2026 oleh Dirjen Bina Pembangunan Daerah",
+    "catatan_ketidaksesuaian": "JSON master datar melabeli seluruh 381 baris sk_nomor 800.1.3.1/2026/Bangda (berbeda dengan 800.1.3.1/2737/Bangda); berkas sumber SK Tim Kerja PUU Sekretariat.md tidak ditemukan di storage",
+    "status": "data internal [F]; dokumen asli bertanda tangan & unggah CAKRA [V]",
+    "verifikasi_db": {
+      "tanggal": "2026-12-29",
+      "tabel_master_tim_kerja_bangda_2026": {
+        "ada": true,
+        "rows": 381,
+        "PUU_Sekretariat_rows": 11,
+        "sk_nomor_distinct_seluruh_tabel": "800.1.3.1/2026/Bangda (2026-04-01) — seluruh 381 baris"
+      },
+      "knowledge_documents_organisasi_bangda": {
+        "chunks": 368,
+        "id_prefix": "tim_kerja_2026_",
+        "embedding_dims": 768,
+        "metadata_keys_berisi_PII": [
+          "nama_pegawai",
+          "nip"
+        ],
+        "catatan": "Ingest lama memuat nama & NIP dalam metadata dan konten (368/368 chunk mengandung NIP); embedding 768-dim nomic-embed-text"
+      },
+      "tabel_lain": [
+        "master_puu_tim_kerja"
+      ]
+    }
+  },
+  "keluaran": [
+    "Laporan_Telaah_CAKRA_SIKERJA.md",
+    "Matriks_Substantif_Permendagri23_SE_CAKRA.md",
+    "Matriks_Implementatif_Kesiapan_CAKRA.md",
+    "Rencana_Tindak_Lanjut.md",
+    "inventaris_verifikasi.json",
+    "verifikasi_logika.json"
+  ],
+  "lingkungan_kerja": "storage/tmp/telaah-sikerja-20261229/",
+  "batasan": "Desk review 6 berkas; tanpa akses live CAKRA/SIKERJA/DB; pokok di luar berkas ditandai perlu verifikasi",
+  "paket_ingest_ready": {
+    "folder": "storage/reports/telaah-sikerja-baru-20261229/ingest_ready/",
+    "status": "SUDAH DI-INGEST (COMMITTED) — 2026-12-29",
+    "jumlah_chunk": 134,
+    "total_karakter": 117867,
+    "max_chars": 1985,
+    "namespace": {
+      "puu:regulasi:pencari": 74,
+      "puu:legal:analyst": 60
+    },
+    "pii_scan": "PASSED",
+    "embedding": "nomic-embed-text 768 dim (DB terkonfirmasi 768)",
+    "cek_db_prefix_tbs_20261229": 0,
+    "berkas": [
+      "README.md",
+      "chunks.jsonl",
+      "manifest_ingest.json",
+      "plan_ingest_dryrun.json",
+      "build_chunks.py",
+      "ingest_dry_run.py",
+      "sumber/"
+    ],
+    "apply_log": "storage/reports/telaah-sikerja-baru-20261229/ingest_ready/apply_ingest_log.json",
+    "hasil_verifikasi": {
+      "rows_prefix_tbs_20261229": 134,
+      "distinct_id": 134,
+      "namespace_counts": {
+        "puu:regulasi:pencari": 74,
+        "puu:legal:analyst": 60
+      },
+      "residual_pii": 0,
+      "embedding_dims": 768,
+      "metadata_loc_unknown": 0,
+      "rag_sanity_top": [
+        "tbs_20261229_r2_sosialisasi_cakra_0070 (Slide 9)",
+        "tbs_20261229_permdagri23_2026_0028 (Pasal 24)"
+      ]
+    },
+    "metadata_fix": "40 chunk disinkronkan (perbaikan loc hlm. pasal/lampiran; konten & embedding tidak berubah)"
+  },
+  "remediasi_pii_organisasi_bangda": {
+    "rencana_md": "storage/reports/telaah-sikerja-baru-20261229/Rencana_Remediasi_PII_organisasi_bangda.md",
+    "dry_run_script": "storage/reports/telaah-sikerja-baru-20261229/remediate_organisasi_bangda_dryrun.py",
+    "plan_json": "storage/reports/telaah-sikerja-baru-20261229/remediasi_organisasi_bangda_plan.json",
+    "snapshot": {
+      "total_rows": 368,
+      "metadata_nama": 368,
+      "metadata_nip": 368,
+      "content_NIP_18digit": 361,
+      "distinct_nip": 367,
+      "telepon_email_true_positive": 0,
+      "embedding_dims": 768
+    },
+    "status": "SUDAH DITERAPKAN (Opsi A) — 2026-12-29",
+    "apply_log": "storage/reports/telaah-sikerja-baru-20261229/remediasi_organisasi_bangda_apply_log.json",
+    "backup": {
+      "file": "storage/backups/remediasi-organisasi_bangda-20261229.jsonl",
+      "rows": 368,
+      "sha256": "247b43a64b627b11b8b449621a47d3922a416e2b187c6190fdb52474d317b082",
+      "perm": 600
+    },
+    "hasil_verifikasi": {
+      "total_rows": 368,
+      "id_tjar_2026": 368,
+      "id_lama_tersisa": 0,
+      "metadata_pii": 0,
+      "content_nip18": 0,
+      "content_phone": 0,
+      "content_email": 0,
+      "embedding_dims": 768,
+      "cari_Penyusunan_PUU": 3
+    },
+    "pepper_disimpan_di": "config/env/.env.workspace (tidak ditulis di laporan)"
+  }
+}

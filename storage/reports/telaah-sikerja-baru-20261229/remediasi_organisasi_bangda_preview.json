@@ -1,0 +1,26 @@
+{
+  "mode": "PREVIEW",
+  "rows": 368,
+  "new_ids_unik": 368,
+  "residual_pii_hits": 0,
+  "pepper_sumber": "dummy-preview",
+  "backup": "/home/aseps/MCP/storage/backups/remediasi-organisasi_bangda-20261229.jsonl",
+  "contoh": {
+    "id_lama_pola": "tim_kerja_2026_<NIP>",
+    "id_baru": "tjar_2026_cc5dcfde455f47eb",
+    "content_redacted": "Personel Tim Kerja Bangda 2026: [NAMA] dengan NIP [NIP] dan pangkat/golongan Pembina (IV/a). Beliau menjabat sebagai Penelaah Teknis Kebijakan dan memiliki peran sebagai Ketua Tim dalam Ketua Tim Kerja Wilayah I di unit Dit. SUPD III - Dit. SUPD III. Status ASN: PNS. Referensi SK: 800.1.3.1/2026/Bangda (2026-04-01).",
+    "metadata_keys": [
+      "jabatan",
+      "pangkat_golongan",
+      "peran",
+      "sk_nomor",
+      "sk_tanggal",
+      "source_file",
+      "status_asn",
+      "sub_unit",
+      "tim_kerja",
+      "unit_kerja"
+    ]
+  },
+  "sample_new_id_not_final": "tjar_2026_cc5dcfde455f47eb"
+}

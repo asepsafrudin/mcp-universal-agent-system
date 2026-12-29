@@ -1,0 +1,11 @@
+{
+  "mode": "APPLY",
+  "status": "COMMITTED",
+  "rows_updated": 368,
+  "verifikasi": {
+    "count": 368,
+    "residual_pii": 0,
+    "metadata_pii": 0
+  },
+  "backup": "/home/aseps/MCP/storage/backups/remediasi-organisasi_bangda-20261229.jsonl"
+}
