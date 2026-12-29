@@ -418,7 +418,9 @@
       "file": "storage/backups/remediasi-organisasi_bangda-20261229.jsonl",
       "rows": 368,
       "sha256": "247b43a64b627b11b8b449621a47d3922a416e2b187c6190fdb52474d317b082",
-      "perm": 600
+      "perm": 600,
+      "sha256_file": "295b9a42059f3184bf1a9912d9f5887470ef8642890e6a305c451c740ba2eae5",
+      "sha256_canonical_lines": "247b43a64b627b11b8b449621a47d3922a416e2b187c6190fdb52474d317b082"
     },
     "hasil_verifikasi": {
       "total_rows": 368,
@@ -432,5 +434,20 @@
       "cari_Penyusunan_PUU": 3
     },
     "pepper_disimpan_di": "config/env/.env.workspace (tidak ditulis di laporan)"
+  },
+  "harness_sesi": {
+    "json": "storage/reports/telaah-sikerja-baru-20261229/harness_sesi_20261229.json",
+    "markdown": "storage/reports/telaah-sikerja-baru-20261229/HARNESS_SESI_20261229.md",
+    "runner": "storage/reports/telaah-sikerja-baru-20261229/harness_sesi.py",
+    "hasil": {
+      "gagal": false,
+      "tahap": [
+        "artefak_dan_git",
+        "verifikasi_db_readonly",
+        "kendala_wsl"
+      ],
+      "jumlah_kendala_tercatat": 7
+    },
+    "kendala_utama": "WSL down (Wsl/Service/0x8007274c) saat sesi; pengguna restart WSL; pulih & tervalidasi"
   }
 }

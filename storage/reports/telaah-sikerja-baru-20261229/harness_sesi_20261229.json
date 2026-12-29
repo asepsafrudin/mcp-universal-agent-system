@@ -1,0 +1,147 @@
+{
+  "waktu": "2026-12-29T13:11:21",
+  "sesi": "telaah-sikerja-baru-cakra-20261229",
+  "tahap": [
+    {
+      "nama": "artefak_dan_git",
+      "status": "selesai",
+      "durasi_detik": 0.038,
+      "ringkasan": {
+        "git": {
+          "branch": "main",
+          "head": "ecf17488 docs(puu): tambah telaah Sikerja Baru CAKRA + paket ingest pgvector terverifikasi",
+          "status": [
+            "## main...origin/main"
+          ]
+        },
+        "json": {
+          "inventaris_verifikasi.json": "valid",
+          "verifikasi_logika.json": "valid",
+          "ingest_ready/manifest_ingest.json": "valid",
+          "ingest_ready/plan_ingest_dryrun.json": "valid",
+          "remediasi_organisasi_bangda_plan.json": "valid",
+          "remediasi_organisasi_bangda_apply_log.json": "valid",
+          "ingest_ready/apply_ingest_log.json": "valid"
+        },
+        "chunk_count": 134,
+        "manifest_pii_scan": {
+          "status": "PASSED",
+          "regex": "telepon/email/NIP18",
+          "hits": 0
+        },
+        "backup_exists_dan_sha_cocok": true,
+        "backup_sha256_file": "295b9a42059f3184bf1a9912d9f5887470ef8642890e6a305c451c740ba2eae5",
+        "backup_sha256_canonical": "247b43a64b627b11b8b449621a47d3922a416e2b187c6190fdb52474d317b082",
+        "config_env_pepper_ada": true
+      },
+      "galat": null
+    },
+    {
+      "nama": "verifikasi_db_readonly",
+      "status": "selesai",
+      "durasi_detik": 0.142,
+      "ringkasan": {
+        "organisasi_bangda_rows": 368,
+        "organisasi_bangda_tjar": 368,
+        "organisasi_bangda_id_lama": 0,
+        "organisasi_bangda_metadata_pii": 0,
+        "organisasi_bangda_content_nip": 0,
+        "tbs_rows": 134,
+        "tbs_ns_counts": {
+          "puu:legal:analyst": 60,
+          "puu:regulasi:pencari": 74
+        },
+        "tbs_residual_pii": 0,
+        "tbs_embedding_dims": 768,
+        "rag_sanity_top": [
+          {
+            "id": "tbs_20261229_r2_sosialisasi_cakra_0070",
+            "section": "Slide 9"
+          },
+          {
+            "id": "tbs_20261229_permdagri23_2026_0028",
+            "section": "Pasal 24"
+          }
+        ]
+      },
+      "galat": null
+    },
+    {
+      "nama": "kendala_wsl",
+      "status": "selesai",
+      "durasi_detik": 0.0,
+      "ringkasan": {
+        "status_saat_harness": "WSL_HEALTHY (terminal OK pada saat harness dijalankan)",
+        "kendala_tercatat": {
+          "nama": "WSL down saat sesi",
+          "gejala": "Semua panggilan terminal gagal: A connection attempt failed ... Error code: Wsl/Service/0x8007274c",
+          "dampak": "Eksekusi shell terhenti; tool baca/grep berbasis jembatan Zed masih berfungsi",
+          "penanganan_pengguna": "Restart WSL dari Windows (wsl --shutdown / restart layanan WslService/LxssManager/vmcompute)",
+          "status": "pulih — terminal tervalidasi (WSL OK) lalu verifikasi JSON & DB dilanjutkan",
+          "pelajaran": "Saat WSL down: tetap gunakan read/grep untuk inspeksi, siapkan diagnostik PowerShell untuk pengguna, jangan retry berulang; setelah pulih jalankan verifikasi read-only sebelum menulis DB."
+        }
+      },
+      "galat": null
+    }
+  ],
+  "kendala": [
+    {
+      "id": "K-01",
+      "kategori": "infrastruktur",
+      "gejala": "Wsl/Service/0x8007274c — koneksi terminal ke WSL timeout",
+      "penyebab_dugaan": "layanan/VM WSL macet",
+      "mitigasi": "pengguna restart WSL; agent beralih ke read/grep + menyiapkan perintah PowerShell",
+      "status": "selesai"
+    },
+    {
+      "id": "K-02",
+      "kategori": "shell_quoting",
+      "gejala": "Heredoc menulis README dengan backtick dieksekusi shell (command not found)",
+      "penyebab_dugaan": "quoting/interpretasi backtick pada heredoc",
+      "mitigasi": "tulis berkas via Python write_text dengan placeholder; hindari backtick di shell",
+      "status": "selesai"
+    },
+    {
+      "id": "K-03",
+      "kategori": "shell_escaping",
+      "gejala": "Escape backslash pada heredoc python berubah menjadi newline (SyntaxError)",
+      "penyebab_dugaan": "lapisan escape JSON/shell",
+      "mitigasi": "gunakan token placeholder (chr(92)/@N@) atau line-based patch via python",
+      "status": "selesai"
+    },
+    {
+      "id": "K-04",
+      "kategori": "tool_call",
+      "gejala": "write_file/edit_file gagal karena argumen content/edits tidak tersertakan",
+      "penyebab_dugaan": "kesalahan penyusunan argumen tool",
+      "mitigasi": "tulis argumen lengkap; fallback heredoc python terverifikasi",
+      "status": "selesai"
+    },
+    {
+      "id": "K-05",
+      "kategori": "kualitas_data",
+      "gejala": "54 hit regex telepon di konten organisasi_bangda",
+      "penyebab_dugaan": "false positive potongan NIP 18 digit",
+      "mitigasi": "tambah batas digit (?<![0-9])...(?![0-9]); hasil akhir 0 telepon/email",
+      "status": "selesai"
+    },
+    {
+      "id": "K-06",
+      "kategori": "kualitas_metadata",
+      "gejala": "22 chunk Permendagri loc hlm. ?; Lampiran hlm. 17-20 (mulai 16)",
+      "penyebab_dugaan": "penanda halaman berada sebelum heading pasal",
+      "mitigasi": "peta halaman heading PyMuPDF + sinkronisasi metadata 40 chunk (konten/embedding tetap)",
+      "status": "selesai"
+    },
+    {
+      "id": "K-07",
+      "kategori": "kualitas_extract",
+      "gejala": "OCR SE: nomor 100.4.4.4.1, Pasal S7, judul Pembayaran",
+      "penyebab_dugaan": "salah baca OCR pindaian",
+      "mitigasi": "verifikasi visual 170 dpi; transkrip terverifikasi dipakai untuk ingest",
+      "status": "selesai"
+    }
+  ],
+  "gagal": false,
+  "catatan": "Harness read-only; tidak mengubah DB. Semua angka diverifikasi ulang dari artefak dan DB."
+}
