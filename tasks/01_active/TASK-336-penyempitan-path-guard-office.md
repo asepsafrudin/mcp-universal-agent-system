@@ -1,7 +1,7 @@
 # TASK-336: Penyempitan Path Guard Office per-Pengguna (residu S1-3)
 
 **Dibuat:** 2026-11-26
-**Status:** ACTIVE
+**Status:** ACTIVE (Observasi Log-Only 3–7 Hari — WP1 Python + Paritas Rust `mcp-rust-hub` + `config/office-path-scope.json` selesai `2026-12-30`; menunggu observasi sebelum flip `enforce: true`)
 **Priority:** MEDIUM
 **Assignee:** Cline (kode & verifikasi) + OWNER (keputusan kebijakan cakupan berkas per unit)
 **Terkait:** TASK-333 (residu temuan S1-3), `servers/office/tools/path_guard.py`, `servers/capability_guard.py`, `docs/02-architecture/27-rbac-dan-ltm-runbook.md` §1

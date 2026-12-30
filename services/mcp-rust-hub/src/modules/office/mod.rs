@@ -2,6 +2,7 @@
 //!
 //! Kontrak tool dibaca dari baseline beku `servers/tests/baselines/office.json`.
 
+pub mod path_scope;
 pub mod primitives;
 pub mod py_bridge;
 pub mod tools;

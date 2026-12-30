@@ -272,7 +272,8 @@ def test_from_profile_menyimpan_hash_bukan_email() -> None:
 def test_berkas_konfigurasi_repo_masih_log_only() -> None:
     raw = json.loads(REPO_CONFIG.read_text(encoding="utf-8"))
     assert raw["enforce"] is False
-    assert raw["shared_prefixes"] == []
+    assert set(raw["shared_prefixes"]) >= {"docs", "storage/naskah_dinas_output", "storage/templates"}
+    assert {"PUU", "SETDITJEN", "SUPD_II", "SUPD_III"} <= set(raw["units"])
     # TASK-349 Fase C: entri relatif pada config di-resolve terhadap root repo,
     # sehingga berkas ini portabel (tidak menyimpan /home/aseps/MCP).
     resolved = {

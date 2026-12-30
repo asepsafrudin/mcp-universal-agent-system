@@ -13,6 +13,7 @@ use crate::modules::core::exec::{DEFAULT_MAX_OUTPUT_BYTES, run_exec_guarded};
 use crate::modules::core::pathguard::{AccessMode, resolve_safe_path, scrub_sensitive_data};
 use crate::modules::core::shell_tools::find_in_path;
 use crate::modules::document::pdftext::extract_pdf_text;
+use crate::modules::office::path_scope;
 use crate::outcome::ToolOutcome;
 
 fn check_path_ext(
@@ -31,6 +32,12 @@ fn check_path_ext(
         ToolOutcome::failure(
             format!("Jalur berkas ditolak oleh path_guard ({code}): {trimmed}"),
             "unsafe_path",
+        )
+    })?;
+    path_scope::check_scope(&resolved).map_err(|code| {
+        ToolOutcome::failure(
+            format!("Jalur berkas ditolak oleh path_scope ({code}): {trimmed}"),
+            code,
         )
     })?;
     if !exts.is_empty() {
