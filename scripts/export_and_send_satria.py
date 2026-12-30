@@ -10,7 +10,12 @@ import httpx
 from pathlib import Path
 import markdown
 
-ROOT_DIR = Path("/home/aseps/MCP")
+ROOT_DIR = Path(__file__).resolve().parents[1]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+from scripts.load_env import load_env  # noqa: E402
+
+load_env(verbose=False)
 MD_PATH = ROOT_DIR / "workspace/nspk-registry/docs/evidence-packs/laporan_eksekutif_urusan_c_pupr.md"
 STORAGE_DIR = ROOT_DIR / "storage/reports"
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
@@ -24,7 +29,7 @@ HTML_NSPK_COPY = NSPK_STORAGE / "Laporan_Eksekutif_NSPK_Urusan_C_PUPR.html"
 TARGET_PHONE = "6285717223889"
 TARGET_JID = f"{TARGET_PHONE}@s.whatsapp.net"
 WEBHOOK_URL = "http://127.0.0.1:3001/webhook/whatsapp"
-WEBHOOK_SECRET = "mcp_unified_webhook_2026"
+WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET") or os.getenv("MCP_WEBHOOK_SECRET", "")
 
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="id">
