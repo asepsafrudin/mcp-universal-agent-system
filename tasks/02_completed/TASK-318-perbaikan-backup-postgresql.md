@@ -38,7 +38,7 @@ aplikasi `mcp` (`:5432`, 24 tabel termasuk `memories`, `ltm_memory`, `koresponde
 
 ## 3. Blocker yang menunggu manusia
 
-1. ~~**Unggah remote.**~~ **SELESAI** lewat backend `rclone` (remote `gdrive:` sehat, 4,8 TiB bebas) ke `gdrive:MCP-Backups/postgres`; `ok=true`, ukuran byte terverifikasi di remote. Google API tetap tersedia via `--upload-backend google` setelah OAuth diperbarui. Folder lama `2026` (`puu.bangda@gmail.com`) belum bisa ditulisi lagi (OAuth `invalid_grant`, SA tanpa kuota, Supabase key tidak sah) — arsipnya tidak dihapus.
+1. ~~**Unggah remote.**~~ **SELESAI** lewat backend `rclone` (remote `gdrive:` sehat, 4,8 TiB bebas) ke `gdrive:MCP-Backups/postgres`; `ok=true`, ukuran byte terverifikasi di remote. Google API tetap tersedia via `--upload-backend google` setelah OAuth diperbarui. Folder lama `2026` (`[REDACTED-EMAIL]`) belum bisa ditulisi lagi (OAuth `invalid_grant`, SA tanpa kuota, Supabase key tidak sah) — arsipnya tidak dihapus.
 2. **Uji restore penuh `:5433`.** `mcp_user` tidak punya `CREATEDB`; dump berasal dari PG 16.15 sedangkan container PG 15.16. Perlu grant `ALTER ROLE mcp_user CREATEDB` (keputusan DBA) atau instance verifikasi PG 16.
 3. **Arsip lama di folder `2026`** (pola `mcp_knowledge_backup_*`, ±100 objek) tidak termasuk tujuan remote baru sehingga tidak tersentuh oleh retensi otomatis 60 hari; tinjau manual bila kredensial OAuth pulih.
 
