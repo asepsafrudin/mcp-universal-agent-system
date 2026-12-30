@@ -38,6 +38,7 @@ Laporan verifikasi read-only: `storage/reports/hindsight-verification-2026-12-30
 - [x] **AC-D4:** Hook `fs` menambah `hindsight` (sukses & gagal); `disabled`/`skipped`/`read-only`/`error` sesuai D4; audit JSONL tetap ditulis; server Hindsight mati/timeout tidak menggagalkan edit/patch.
 - [x] **AC-D5:** Gate: `cargo fmt --check`, `cargo clippy --release --all-targets -D warnings`, `cargo test --lib` (50 passed), `cargo build --release` hijau; `pytest servers/tests/test_rust_fs_parity.py servers/tests/test_rust_memory_parity.py` 9 passed; `servers/tests/test_rust_hindsight.py` 3 passed; `mcp_servers.py status` 12/12 healthy.
 - [x] **AC-D6:** Rollback satu langkah: `FS_MCP_HINDSIGHT_ENABLED=false` → `{"status":"disabled"}`; tanpa URL → `{"status":"skipped"}`; hapus `storage/admin_data/hindsight_v2.db` (belum dibuat di produksi sampai hook diaktifkan).
+- [x] **AC-D7:** Retensi (Gate 0 D5): prune di `retain()` — `HINDSIGHT_MAX_ROWS` (default 2000) dan `HINDSIGHT_RETENTION_DAYS` (default 90), nilai `0` = nonaktif; baris `hindsight_fts` dibersihkan manual + learning via `ON DELETE CASCADE`.
 
 ## Subtasks
 
@@ -47,6 +48,7 @@ Laporan verifikasi read-only: `storage/reports/hindsight-verification-2026-12-30
 - [x] **369-D:** Modul `fs`: `modules/fs/hindsight.rs` (hook best-effort HTTP `reqwest::blocking`), env flag di `config.rs`, tempel di `octofs_edit`/`octofs_patch` (`tools.rs`) dengan snapshot sebelum `hindsight`, gerbang `read_only`.
 - [x] **369-E:** Tes: `servers/tests/test_rust_hindsight.py` (3 test: route retain/reflect 768-d, hook retain + audit + 404 route fs, best-effort mati/timeout/disabled/skipped/read-only); penyesuaian `test_rust_fs_parity.py` (field aditif `hindsight`).
 - [x] **369-F:** Build & restart `memory` + `fs`, verifikasi 12/12 healthy dan route live; dokumentasi (Proposal 42 Fase D, dok 17 §11) + sinkron manifest.
+- [x] **369-G:** Retensi D5 (`HINDSIGHT_MAX_ROWS`/`HINDSIGHT_RETENTION_DAYS`) + tes; aktivasi hook lewat `config/env/.env.core` (`FS_MCP_HINDSIGHT_URL`) + restart; isolasi tes dari fallback env file.
 
 ## Hasil (2026-12-30)
 
@@ -58,7 +60,8 @@ Laporan verifikasi read-only: `storage/reports/hindsight-verification-2026-12-30
 - **Gate:** `cargo fmt -p mcp-rust-hub -- --check` bersih; `cargo clippy -p mcp-rust-hub --release --all-targets -- -D warnings` bersih; `cargo build -p mcp-rust-hub --release` sukses.
 - **Layanan:** `mcp_servers.py restart memory fs` → `12/12 healthy, 12/12 ready`; probe `GET :8004/hindsight/experience` = **405** (route terpasang, hanya POST); `GET :8020/hindsight/experience` = **404** (tidak terpasang di modul `fs`).
 - **Prod DB belum dibuat:** `storage/admin_data/hindsight_v2.db` belum ada (route membuat skema secara lazy saat dipanggil; hook produksi belum diaktifkan).
-- **Aktivasi hook (operator):** tambahkan `FS_MCP_HINDSIGHT_URL=http://127.0.0.1:8004/hindsight/experience` ke `config/env/.env.core` (atau env proses `fs`), lalu `mcp_servers.py restart fs`. Tanpa itu hook mengembalikan `{"status":"skipped"}` (audit saja).
+- **Aktivasi hook (operator):** `FS_MCP_HINDSIGHT_URL=http://127.0.0.1:8004/hindsight/experience` sudah ditambahkan owner ke `config/env/.env.core`; hook HTTP `fs` (:8020) aktif dan smoke test `octofs_edit` → `hindsight: {"status":"retained",...}` + 1 baris `hindsight_experiences` (DB smoke dihapus kembali). Proses `fs` stdio Zed perlu **reload terakhir** agar memuat env + binary terbaru.
+- **Retensi (Gate 0 D5, pasca-review):** `prune()` di `retain()` — hapus experience lebih tua dari `HINDSIGHT_RETENTION_DAYS` (default 90) lalu sisakan `HINDSIGHT_MAX_ROWS` (default 2000) terbaru; `0` = nonaktif; FTS dibersihkan manual, learning ikut cascade FK. Unit test 52 passed (2 baru: prune umur/jumlah + prune via `retain_with_policy`); tes Python 13 passed (1 baru: `HINDSIGHT_MAX_ROWS=1`).
 
 ## Dependensi
 
@@ -91,3 +94,4 @@ Laporan verifikasi read-only: `storage/reports/hindsight-verification-2026-12-30
 |---------|--------|------|---------|
 | 2026-12-30 | BACKLOG | Zed Agent | Task dibuat dari Proposal 42 §6 Fase D setelah verifikasi read-only + Gate 0 D1–D6 disetujui owner |
 | 2026-12-30 | ✅ COMPLETED | Zed Agent | Route `POST /hindsight/experience` (modul memory), hook best-effort `octofs_edit`/`octofs_patch`, skema SQLite terpisah 768-d + FTS; gate Rust/Python hijau; restart memory+fs → 12/12 healthy; rollback flag & tanpa URL teruji |
+| 2026-12-30 | ✅ COMPLETED | Zed Agent | Retensi D5 ditambahkan (`HINDSIGHT_MAX_ROWS` 2000 / `HINDSIGHT_RETENTION_DAYS` 90, prune di `retain()`); hook diaktifkan via `config/env/.env.core`; smoke test HTTP fs `retained`; tes diisolasi dari fallback env file (`FS_MCP_HINDSIGHT_URL=""`) |

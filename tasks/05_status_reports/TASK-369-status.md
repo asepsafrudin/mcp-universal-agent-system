@@ -14,10 +14,12 @@
 - **Verifikasi runtime lokal:** Ollama `nomic-embed-text` = **768** dimensi; `storage/admin_data/memory_v2.db` 14 tabel (0 hindsight, integrity ok); PostgreSQL `public` 74 tabel (0 `%hindsight%`); route hindsight sebelumnya 404 di :8004 dan :8020; `storage/admin_data/hindsight*.db` belum ada.
 - **Gate 0 D1–D6 disetujui owner (2026-12-30, semua rekomendasi agent):** SQLite terpisah `hindsight_v2.db`; 768-d + `hindsight_experiences`/`hindsight_learnings`/`hindsight_fts`; route hanya modul memory; hook field `hindsight` + env flags; metadata saja; tanpa tool baca advice (internal).
 - **Implementasi Rust:** `modules/memory/hindsight.rs` (baru; skema, store, reflect + embed Ollama `/api/embed` fallback `/api/embeddings`, guidance kegagalan, `search_advice` FTS internal); `http.rs` route kondisional `Module::Memory` (invalid JSON/non-object → 400); `modules/fs/hindsight.rs` (baru; hook `reqwest::blocking` best-effort); `modules/fs/config.rs` (env flags); `modules/fs/tools.rs` (`octofs_edit`/`octofs_patch` mengisi `hindsight`, snapshot sebelum hook, gerbang read-only); `modules/fs/testutil.rs`.
-- **Tes Rust:** 50 passed (44 lama + 6 baru Hindsight).
-- **Tes Python:** `servers/tests/test_rust_hindsight.py` → **3 passed** (route retain/reflect 768-d + DB blob `768*4` + FTS + 400/405 + tabel memory utuh; hook retain + audit + 404 route fs; best-effort mati/timeout/disabled/skipped/read-only); `test_rust_fs_parity.py` + `test_rust_memory_parity.py` → **9 passed** (field aditif `hindsight` dinormalkan di parity).
+- **Tes Rust:** 52 passed (44 lama + 6 Hindsight + 2 retensi: prune umur/jumlah + prune via `retain_with_policy`).
+- **Tes Python:** `servers/tests/test_rust_hindsight.py` → **4 passed** (route retain/reflect 768-d + DB blob `768*4` + FTS + 400/405 + tabel memory utuh; retensi `HINDSIGHT_MAX_ROWS=1`; hook retain + audit + 404 route fs; best-effort mati/timeout/disabled/skipped/read-only); `test_rust_fs_parity.py` + `test_rust_memory_parity.py` → **9 passed** (field aditif `hindsight` dinormalkan di parity). Tes diisolasi dari fallback `config/env/.env.*` dengan `FS_MCP_HINDSIGHT_URL=""`.
 - **Gate:** `cargo fmt -p mcp-rust-hub -- --check` bersih; `cargo clippy -p mcp-rust-hub --release --all-targets -- -D warnings` bersih; `cargo build -p mcp-rust-hub --release` sukses.
 - **Layanan:** `mcp_servers.py restart memory fs` → **12/12 healthy, 12/12 ready**; `GET :8004/hindsight/experience` = **405** (route terpasang, hanya POST); `GET :8020/hindsight/experience` = **404** (tidak terpasang di modul `fs`).
+- **Retensi D5:** `prune()` di `retain()` — `HINDSIGHT_MAX_ROWS` (default 2000) + `HINDSIGHT_RETENTION_DAYS` (default 90), `0` = nonaktif; FTS dibersihkan manual + learning cascade FK.
+- **Aktivasi hook:** `FS_MCP_HINDSIGHT_URL=http://127.0.0.1:8004/hindsight/experience` ada di `config/env/.env.core` (owner); smoke `octofs_edit` via `:8020` → `hindsight: {"status":"retained",...}` + 1 baris `hindsight_experiences` (DB smoke dihapus kembali). Proses `fs` stdio Zed (PID 153415/153632, 15:00) belum memuat env/binary terbaru → perlu reload Zed.
 - **Prod DB belum dibuat** (skema lazy saat POST pertama; hook produksi belum diaktifkan).
 - **Rollback:** `FS_MCP_HINDSIGHT_ENABLED=false` → `{"status":"disabled"}`; tanpa URL → `{"status":"skipped"}`; hapus `storage/admin_data/hindsight_v2.db` tanpa migrasi balik.
 
@@ -28,20 +30,20 @@
 - [x] 369-D: Hook `fs` + env flag + read-only gate
 - [x] 369-E: Tes Rust/Python + parity disesuaikan
 - [x] 369-F: Build, restart, verifikasi layanan, dokumentasi, manifest
+- [x] 369-G: Retensi D5 + aktivasi hook (`config/env/.env.core`)
 
 ## Verification
 | Aspek | Status | Detail |
 |-------|--------|--------|
 | Code | ✅ | `services/mcp-rust-hub/src/modules/memory/hindsight.rs`, `modules/memory/mod.rs`, `src/http.rs`, `modules/fs/{hindsight,config,mod,tools,testutil}.rs` |
-| Tests | ✅ | `pytest servers/tests/test_rust_hindsight.py -q` → 3 passed; `pytest servers/tests/test_rust_fs_parity.py servers/tests/test_rust_memory_parity.py -q` → 9 passed; `cargo test -p mcp-rust-hub --lib` → 50 passed |
+| Tests | ✅ | `pytest servers/tests/test_rust_hindsight.py -q` → 4 passed; `pytest servers/tests/test_rust_fs_parity.py servers/tests/test_rust_memory_parity.py -q` → 9 passed; `cargo test -p mcp-rust-hub --lib` → 52 passed |
 | Lint | ✅ | `cargo fmt --check`, `cargo clippy -D warnings` bersih |
-| Runtime | ✅ | 12/12 healthy; route memory 405 (GET), route fs 404 |
+| Runtime | ✅ | 12/12 healthy; route memory 405 (GET), route fs 404; smoke HTTP fs `retained` |
 | Docs | ✅ | Laporan `storage/reports/hindsight-verification-2026-12-30.md`; TASK-369; Proposal 42 §6 Fase D; dok 17 §11 |
 
 ## Blockers
 None.
 
 ## Next Steps
-1. Opsional (aktivasi): tambah `FS_MCP_HINDSIGHT_URL=http://127.0.0.1:8004/hindsight/experience` ke `config/env/.env.core` lalu `mcp_servers.py restart fs` — hook akan menulis pengalaman edit/patch ke `storage/admin_data/hindsight_v2.db` (metadata saja).
-2. Opsional (evaluasi setelah data terkumpul): ekspos `hindsight_search_advice`/`hindsight_stats` (Gate 0 D6) dan aktifkan `--read-only` hook jika perlu.
-3. Opsional: pertimbangkan cap retensi (jumlah baris/umur) terjadwal di `hindsight_v2.db` (Gate 0 D5).
+1. Reload Zed satu kali agar proses `fs` stdio memuat `FS_MCP_HINDSIGHT_URL` + binary retensi (HTTP `:8020` sudah aktif).
+2. Opsional (evaluasi setelah data terkumpul): ekspos `hindsight_search_advice`/`hindsight_stats` (Gate 0 D6).

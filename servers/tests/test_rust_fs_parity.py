@@ -50,7 +50,8 @@ def _env(allowed: Path, mcp_root: Path, extra: Dict[str, str] | None = None) -> 
     env["FS_MCP_READ_ONLY"] = "0"
     env["FS_MODULE_READ_ONLY"] = "0"
     # Isolasi: matikan hook Hindsight agar field `hindsight` deterministik (`disabled`).
-    env.pop("FS_MCP_HINDSIGHT_URL", None)
+    # String kosong menutup fallback `config/env/.env.*` di envcfg.
+    env["FS_MCP_HINDSIGHT_URL"] = ""
     env["FS_MCP_HINDSIGHT_ENABLED"] = "0"
     if extra:
         env.update(extra)

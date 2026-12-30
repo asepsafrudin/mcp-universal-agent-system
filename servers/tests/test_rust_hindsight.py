@@ -11,6 +11,8 @@ Cakupan:
    `hindsight`; server Hindsight mati/timeout tidak menggagalkan edit/patch;
    `FS_MCP_HINDSIGHT_ENABLED=false` → `disabled`; tanpa URL → `skipped`;
    `--read-only` → `skipped`; audit JSONL tetap ditulis.
+4. Retensi (Gate 0 D5): `HINDSIGHT_MAX_ROWS=1` memangkas experience/learning/FTS
+   tersisa 1 baris setelah retain berikutnya.
 
 Test embedding di-skip bila Ollama (`nomic-embed-text`) tidak menjawab.
 """
@@ -275,6 +277,53 @@ def test_memory_hindsight_route_retain_reflect_768d(tmp_path):
         _stop_server(proc)
 
 
+def test_memory_hindsight_retention_env_caps_rows(tmp_path):
+    memory_db = tmp_path / "memory_v2.db"
+    hindsight_db = tmp_path / "hindsight_v2.db"
+    with sqlite3.connect(memory_db) as conn:
+        conn.execute(MEMORY_V2_SCHEMA)
+        conn.execute(MEMORY_FTS_SCHEMA)
+
+    port = _free_port()
+    env = dict(os.environ)
+    env.update(
+        {
+            "MEMORY_DB_PATH": str(memory_db),
+            "MEMORY_HINDSIGHT_DB_PATH": str(hindsight_db),
+            "MCP_WORKSPACE_ROOT": str(ROOT),
+            "MEMORY_ALLOW_LEGACY_NAMESPACE": "0",
+            "MEMORY_REQUIRE_PRINCIPAL": "0",
+            "HINDSIGHT_MAX_ROWS": "1",
+        }
+    )
+    proc = _start_server("memory", port, env)
+    try:
+        _wait_health(port)
+        base = f"http://127.0.0.1:{port}"
+        payload = {
+            "tool": "octofs_patch",
+            "path": "a.txt",
+            "result": {"status": "error", "error": "Context mismatch at line 2"},
+            "action_taken": "",
+        }
+        first = _http_json(f"{base}/hindsight/experience", payload)
+        assert first["status"] == "retained", first
+        time.sleep(0.01)
+        second = _http_json(f"{base}/hindsight/experience", payload)
+        assert second["status"] == "retained", second
+
+        conn = sqlite3.connect(hindsight_db)
+        try:
+            rows = conn.execute("SELECT id FROM hindsight_experiences").fetchall()
+            assert [row[0] for row in rows] == [second["experience_id"]]
+            assert conn.execute("SELECT COUNT(*) FROM hindsight_learnings").fetchone()[0] == 1
+            assert conn.execute("SELECT COUNT(*) FROM hindsight_fts").fetchone()[0] == 1
+        finally:
+            conn.close()
+    finally:
+        _stop_server(proc)
+
+
 def _prepare_workspace(path: Path) -> Path:
     path.mkdir(parents=True, exist_ok=True)
     (path / "a.txt").write_text("alpha\nbeta\ngamma\n", encoding="utf-8")
@@ -300,7 +349,8 @@ def _fs_env(workdir: Path, mcp_root: Path, extra: Dict[str, str]) -> Dict[str, s
         "OCTOFS_HINDSIGHT_ENABLED",
         "OCTOFS_HINDSIGHT_TIMEOUT_SECONDS",
     ):
-        env.pop(key, None)
+        # Kosong (bukan dihapus) menutup fallback `config/env/.env.*` di envcfg.
+        env[key] = ""
     env.update(extra)
     return env
 

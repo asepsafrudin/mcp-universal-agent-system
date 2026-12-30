@@ -34,6 +34,8 @@ const MAX_TASK_CHARS: usize = 300;
 const MAX_ACTION_CHARS: usize = 300;
 const MAX_OUTCOME_CHARS: usize = 400;
 const MAX_ERROR_CHARS: usize = 120;
+const DEFAULT_MAX_ROWS: usize = 2000;
+const DEFAULT_RETENTION_DAYS: i64 = 90;
 const OUTCOME_KEYS: [&str; 5] = [
     "replacements",
     "lines_before",
@@ -294,7 +296,91 @@ where
     Ok(learning_id)
 }
 
+/// Batas retensi Hindsight (Gate 0 D5): `HINDSIGHT_MAX_ROWS` (default 2000) dan
+/// `HINDSIGHT_RETENTION_DAYS` (default 90); nilai `0` menonaktifkan batas tsb.
+#[derive(Debug, Clone, Copy)]
+struct RetentionPolicy {
+    max_rows: usize,
+    max_age_days: i64,
+}
+
+impl RetentionPolicy {
+    fn from_env() -> Self {
+        let max_rows = envcfg::get("HINDSIGHT_MAX_ROWS")
+            .and_then(|value| value.trim().parse::<usize>().ok())
+            .unwrap_or(DEFAULT_MAX_ROWS);
+        let max_age_days = envcfg::get("HINDSIGHT_RETENTION_DAYS")
+            .and_then(|value| value.trim().parse::<i64>().ok())
+            .unwrap_or(DEFAULT_RETENTION_DAYS);
+        Self {
+            max_rows,
+            max_age_days,
+        }
+    }
+}
+
+/// Hapus experience lebih tua dari `max_age_days` lalu sisakan `max_rows`
+/// experience terbaru. Baris `hindsight_fts` dibersihkan manual; learning
+/// terhapus via `ON DELETE CASCADE`.
+fn prune(conn: &Connection, policy: RetentionPolicy) -> rusqlite::Result<usize> {
+    let mut removed = 0;
+    if policy.max_age_days > 0
+        && let Some(age) = chrono::TimeDelta::try_days(policy.max_age_days)
+    {
+        let cutoff = (Utc::now() - age).to_rfc3339_opts(SecondsFormat::Micros, true);
+        conn.execute(
+            "DELETE FROM hindsight_fts WHERE learning_id IN (
+                 SELECT l.id FROM hindsight_learnings l
+                 JOIN hindsight_experiences e ON e.id = l.experience_id
+                 WHERE e.created_at < ?1)",
+            params![cutoff],
+        )?;
+        removed += conn.execute(
+            "DELETE FROM hindsight_experiences WHERE created_at < ?1",
+            params![cutoff],
+        )?;
+    }
+    if policy.max_rows > 0 {
+        let total: i64 =
+            conn.query_row("SELECT COUNT(*) FROM hindsight_experiences", [], |row| {
+                row.get(0)
+            })?;
+        let excess = total - policy.max_rows as i64;
+        if excess > 0 {
+            conn.execute(
+                "DELETE FROM hindsight_fts WHERE learning_id IN (
+                     SELECT l.id FROM hindsight_learnings l
+                     WHERE l.experience_id IN (
+                         SELECT id FROM hindsight_experiences
+                         ORDER BY created_at ASC, id ASC
+                         LIMIT ?1))",
+                params![excess],
+            )?;
+            removed += conn.execute(
+                "DELETE FROM hindsight_experiences WHERE id IN (
+                     SELECT id FROM hindsight_experiences
+                     ORDER BY created_at ASC, id ASC
+                     LIMIT ?1)",
+                params![excess],
+            )?;
+        }
+    }
+    Ok(removed)
+}
+
 fn retain_with<F>(conn: &Connection, payload: &Value, embed: &F) -> Value
+where
+    F: Fn(&str) -> Result<Vec<f32>, String>,
+{
+    retain_with_policy(conn, payload, embed, RetentionPolicy::from_env())
+}
+
+fn retain_with_policy<F>(
+    conn: &Connection,
+    payload: &Value,
+    embed: &F,
+    policy: RetentionPolicy,
+) -> Value
 where
     F: Fn(&str) -> Result<Vec<f32>, String>,
 {
@@ -334,6 +420,9 @@ where
                 info["reflection"] = json!("failed");
             }
         }
+    }
+    if let Err(err) = prune(conn, policy) {
+        tracing::warn!(error = %err, "hindsight_prune_failed");
     }
     info
 }
@@ -624,6 +713,136 @@ mod tests {
         ensure_schema(&conn).unwrap();
         let error = reflect_and_learn(&conn, &fake_embedder(768), "nope", "l", "a").unwrap_err();
         assert!(error.contains("Experience nope not found"), "{error}");
+        cleanup(&path);
+    }
+
+    fn insert_experience(conn: &Connection, id: &str, created_at: &str) {
+        conn.execute(
+            "INSERT INTO hindsight_experiences (id, task_description, action_taken, outcome, success, created_at)
+             VALUES (?1, 'task', 'action', 'outcome', 1, ?2)",
+            params![id, created_at],
+        )
+        .unwrap();
+    }
+
+    fn insert_learning(conn: &Connection, id: &str, experience_id: &str) {
+        conn.execute(
+            "INSERT INTO hindsight_learnings (id, experience_id, lesson, advice_for_future, created_at)
+             VALUES (?1, ?2, 'lesson', 'advice', ?3)",
+            params![id, experience_id, now_iso()],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO hindsight_fts (learning_id, lesson, advice_for_future) VALUES (?1, 'lesson', 'advice')",
+            params![id],
+        )
+        .unwrap();
+    }
+
+    fn experience_ids(conn: &Connection) -> Vec<String> {
+        conn.prepare("SELECT id FROM hindsight_experiences ORDER BY id")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect()
+    }
+
+    fn count(conn: &Connection, table: &str) -> i64 {
+        conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| {
+            row.get(0)
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn prune_removes_old_and_excess_rows_with_fts_cleanup() {
+        let path = temp_db_path("prune");
+        let conn = connect(&path).unwrap();
+        ensure_schema(&conn).unwrap();
+
+        let old = (Utc::now() - chrono::TimeDelta::try_days(200).unwrap())
+            .to_rfc3339_opts(SecondsFormat::Micros, true);
+        let recent1 = (Utc::now() - chrono::TimeDelta::try_days(2).unwrap())
+            .to_rfc3339_opts(SecondsFormat::Micros, true);
+        let recent2 = (Utc::now() - chrono::TimeDelta::try_days(1).unwrap())
+            .to_rfc3339_opts(SecondsFormat::Micros, true);
+        insert_experience(&conn, "e-old", &old);
+        insert_learning(&conn, "l-old", "e-old");
+        insert_experience(&conn, "e-r1", &recent1);
+        insert_learning(&conn, "l-r1", "e-r1");
+        insert_experience(&conn, "e-r2", &recent2);
+        insert_learning(&conn, "l-r2", "e-r2");
+        insert_experience(&conn, "e-new", &now_iso());
+        insert_learning(&conn, "l-new", "e-new");
+
+        let removed = prune(
+            &conn,
+            RetentionPolicy {
+                max_rows: 0,
+                max_age_days: 90,
+            },
+        )
+        .unwrap();
+        assert_eq!(removed, 1);
+        assert_eq!(experience_ids(&conn), vec!["e-new", "e-r1", "e-r2"]);
+        assert_eq!(count(&conn, "hindsight_learnings"), 3);
+        assert_eq!(count(&conn, "hindsight_fts"), 3);
+
+        let removed = prune(
+            &conn,
+            RetentionPolicy {
+                max_rows: 2,
+                max_age_days: 0,
+            },
+        )
+        .unwrap();
+        assert_eq!(removed, 1);
+        assert_eq!(experience_ids(&conn), vec!["e-new", "e-r2"]);
+        assert_eq!(count(&conn, "hindsight_learnings"), 2);
+        assert_eq!(count(&conn, "hindsight_fts"), 2);
+
+        assert_eq!(
+            prune(
+                &conn,
+                RetentionPolicy {
+                    max_rows: 0,
+                    max_age_days: 0,
+                }
+            )
+            .unwrap(),
+            0
+        );
+        cleanup(&path);
+    }
+
+    #[test]
+    fn retain_with_policy_prunes_excess_rows_including_learnings() {
+        let path = temp_db_path("retain-prune");
+        let conn = connect(&path).unwrap();
+        ensure_schema(&conn).unwrap();
+        let policy = RetentionPolicy {
+            max_rows: 1,
+            max_age_days: 0,
+        };
+        let bad = json!({
+            "tool": "octofs_edit",
+            "path": "a.txt",
+            "result": {"status": "error", "error": "text not found"},
+            "action_taken": ""
+        });
+        let first = retain_with_policy(&conn, &bad, &fake_embedder(768), policy);
+        assert_eq!(first["reflection"], "learned");
+        std::thread::sleep(Duration::from_millis(2));
+        let second = retain_with_policy(&conn, &bad, &fake_embedder(768), policy);
+        assert_eq!(second["reflection"], "learned");
+
+        assert_eq!(
+            experience_ids(&conn),
+            vec![second["experience_id"].as_str().unwrap().to_string()]
+        );
+        assert_eq!(count(&conn, "hindsight_learnings"), 1);
+        assert_eq!(count(&conn, "hindsight_fts"), 1);
         cleanup(&path);
     }
 
