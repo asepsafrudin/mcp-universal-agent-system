@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CLI audit format DOCX naskah dinas (pembungkus tipis).
 
-Seluruh aturan berada di ``servers/office/tools/docx_audit.py`` agar CLI dan tool
+Seluruh aturan berada di ``shared/office/docx_audit.py`` agar CLI dan tool
 MCP memakai logika yang sama. Skrip ini hanya menangani argumen, format keluaran,
 dan kode keluar.
 
@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from servers.office.tools.docx_audit import periksa  # noqa: E402
+from shared.office.docx_audit import periksa  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:

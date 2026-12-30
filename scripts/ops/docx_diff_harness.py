@@ -39,7 +39,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from servers.office.tools.docx_audit import MEDAN_BANDING, detail_paragraf  # noqa: E402
+from shared.office.docx_audit import MEDAN_BANDING, detail_paragraf  # noqa: E402
 
 AUTHOR = "docx_diff_harness"
 REV_DATE = "2026-01-01T00:00:00Z"

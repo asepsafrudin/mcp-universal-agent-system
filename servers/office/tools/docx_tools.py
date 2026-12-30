@@ -1,6 +1,6 @@
 """Tool inspeksi format berkas DOCX naskah dinas (read-only).
 
-Logika audit berada di ``servers/office/tools/docx_audit.py`` dan dipakai bersama
+Logika audit berada di ``shared/office/docx_audit.py`` dan dipakai bersama
 oleh CLI ``scripts/ops/lint_naskah_docx.py``.
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from servers.base import BaseTool, ToolDefinition, ToolParameter, ToolResult, register_tool
-from servers.office.tools.docx_audit import (
+from shared.office.docx_audit import (
     PdfParseError,
     PdfTextMissingError,
     bandingkan,
