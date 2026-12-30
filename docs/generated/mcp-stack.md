@@ -61,7 +61,7 @@ Satu server harus didaftarkan **di setiap klien**; klien tidak saling membaca fi
 
 | Klien | File konfigurasi | Catatan |
 | :--- | :--- | :--- |
-| Copilot / Claude Code / klien `.mcp.json` | `.mcp.json` (root repo) | Di-commit; 15 entri (12 modular termasuk `mcp-fs-server` + 2 bridge + `mcp-execution-engine`). `mcp-fs-server` memakai binary Rust `mcp-rust-hub --module fs --transport stdio` (~6,4 MiB RSS) dengan fallback Python `servers.stdio_runner fs` (HTTP `:8020` / compose). |
+| Copilot / Claude Code / klien `.mcp.json` | `.mcp.json` (root repo) | Di-commit; 15 entri (12 modular termasuk `mcp-fs-server` + 2 bridge + `mcp-execution-engine`). `mcp-fs-server` dan `mcp-document-server` memakai binary Rust `mcp-rust-hub --module <id> --transport stdio` dengan fallback Python `servers.stdio_runner <id>` (document: HTTP `:8007` / `MCP_RUNTIME=python`). |
 | Antigravity / Gemini | `~/.gemini/config/mcp_config.json` | Di luar repo, izin `0600`. Folder tool otomatis muncul di `~/.gemini/antigravity/mcp/<server>/` setelah reload IDE. |
 | Cline | `…/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` | Terpasang di `~/.cursor-server/data/User/`; `autoApprove` kosong untuk `mcp-execution-engine`. |
 | Kimi / VS Code lokal | `.kimi-code/mcp.json`, `.vscode/mcp.json` | Kompatibilitas; `mcp-execution-engine` belum didaftarkan di sini. |

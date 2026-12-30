@@ -62,15 +62,16 @@
     },
     "mcp-document-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "document"
+        "--module",
+        "document",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP"
       }
     },
     "mcp-bridge-server": {
