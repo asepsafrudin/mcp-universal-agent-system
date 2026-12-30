@@ -214,3 +214,6 @@ htmlcov/
 # Artefak build Rust (Cargo workspace)
 target/
 **/*.rs.bk
+
+# Cache model embedding FastEmbed lokal
+.fastembed_cache/
