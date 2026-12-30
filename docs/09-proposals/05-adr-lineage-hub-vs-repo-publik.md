@@ -82,9 +82,22 @@ Hub `/home/aseps/MCP` dan repo publik `asepsafrudin/multiple-mcp-server-by-kimi`
 
 ---
 
+## 10. Review Ulang 2026-12-30 — Komit `d522be9` Repo Publik
+
+**Status keputusan:** ✅ Opsi A tetap berlaku; tidak ada perubahan arah.
+
+- **Pemicu:** komit `d522be9` (2026-12-29) di `asepsafrudin/multiple-mcp-server-by-kimi` menambah `rust/fs-mcp`, `rust/mcp-core`, `rust/cli-anything`, `servers/octofs`, dan Hindsight.
+- **Keputusan:** dituangkan di [Proposal 42](./42-adopsi-selektif-repo-kimi-fs-mcp-cli-anything.md) (K1–K4 disetujui 2026-12-30) dan ikhtisar di [dok 17 §11](../02-architecture/17-lineage-modular-mcp-vs-kimi.md).
+- **Adopsi dieksekusi:** toolset `octofs` (`rust/fs-mcp`) sebagai modul aditif `fs` di `services/mcp-rust-hub` (port 8020, `runtime: rust`, 8 tool) — [TASK-367](../../tasks/02_completed/TASK-367-fase-b-integrasi-octofs-fs-mcp-modul-fs.md) selesai. `servers/core` tidak diganti.
+- **Dihentikan/ditangguhkan:** `cli-anything` dihentikan karena Gerbang G1 tidak lulus ([TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md): klien aktif 3.431 token; proyeksi hemat ~15–21%); `mcp-core-rs` sebagai pengganti core ditolak; Hindsight ditangguhkan sampai verifikasi skema 768-d + migrasi tabel.
+- **Prosedur §6 tetap berlaku** (patch keamanan disinkronkan per sesi hardening; `shared/security.py` acuan).
+
+---
+
 ## Log Perubahan
 
 | Tanggal | Status | Oleh | Catatan |
 |---------|--------|------|---------|
 | 2026-10-13 | DRAFT | Command Code Agent | Draf ADR disusun untuk TASK-141; menunggu keputusan user (K1–K3). |
 | 2026-10-13 | ACCEPTED | user + Command Code Agent | Disetujui: **K1=Opsi A**, **K2=adopsi selektif + larangan stub**, **K3=prosedur §6 + review per sesi**. |
+| 2026-12-30 | REVIEWED | Zed Agent + user | Review ulang komit `d522be9`: `octofs` diadopsi sebagai modul `fs` (TASK-367); `cli-anything` dihentikan (G1 gagal, TASK-366); `mcp-core`/orchestrator/decision/document ditolak; Hindsight ditangguhkan. Opsi A tetap. |

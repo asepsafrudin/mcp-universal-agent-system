@@ -1,7 +1,8 @@
 # 17. Lineage Arsitektur: `services/modular-mcp` ↔ Repo Publik `multiple-mcp-server-by-kimi`
 
 > **Status:** ✅ Diunifikasi & Diarsipkan (TASK-310, 2026-11-16)  
-> **Catatan Pembaruan:** Dualitas `services/modular-mcp/` telah resmi dihentikan. Seluruh server modular kini dipusatkan ke `servers/` dengan dukungan transport ganda (FastAPI/SSE & Stdio via `servers/stdio_runner.py`). Direktori `services/modular-mcp/` telah dipindahkan ke `storage/archive/legacy_modular_mcp/`. Penyebutan `core/mcp-unified` dan `LangGraph` pada tabel perbandingan di bawah merupakan potret historis September 2026 (sebelum pensiun monolit TASK-314 dan migrasi `services/ai-orchestrator` ke MAF v1.19.0).
+> **Catatan Pembaruan:** Dualitas `services/modular-mcp/` telah resmi dihentikan. Seluruh server modular kini dipusatkan ke `servers/` dengan dukungan transport ganda (FastAPI/SSE & Stdio via `servers/stdio_runner.py`). Direktori `services/modular-mcp/` telah dipindahkan ke `storage/archive/legacy_modular_mcp/`. Penyebutan `core/mcp-unified` dan `LangGraph` pada tabel perbandingan di bawah merupakan potret historis September 2026 (sebelum pensiun monolit TASK-314 dan migrasi `services/ai-orchestrator` ke MAF v1.19.0).  
+> **Review ulang 2026-12-30:** komit repo publik `d522be9` (29 Des 2026) menambah komponen Rust baru (`rust/fs-mcp`, `rust/mcp-core`, `rust/cli-anything`, `servers/octofs`, Hindsight). Evaluasi & keputusan ada di [Proposal 42](../09-proposals/42-adopsi-selektif-repo-kimi-fs-mcp-cli-anything.md) dan §11 di bawah.
 
 **Status Awal:** ✅ Terverifikasi (dengan PoC)
 **Versi:** 1.0
@@ -158,4 +159,21 @@ Serena service **dihapus** dari ekosistem hub. Semua fungsi yang bernilai telah 
 - **Tidak ada breaking change** pada AI Orchestrator, WhatsApp bot, atau dashboard.
 - Document tools (`ocr_extract_text`, `ocr_parse_document`) kini berjalan in-process saat `initialize_all_components()` dipanggil, menghilangkan overhead network hop ke Serena instance.
 - Port 9121/24282 yang sebelumnya dialokasikan Serena kini bebas.
+
+---
+
+## 11. Review Ulang 2026-12-30 — Komponen Baru Repo Publik (`d522be9`)
+
+**Pemicu:** komit `d522be9` (2026-12-29) di repo publik menambah komponen yang belum ada di hub. Keputusan Opsi A ADR 05 tetap berlaku (hub = induk; repo publik = distribusi ringan); komponen baru dievaluasi di [Proposal 42](../09-proposals/42-adopsi-selektif-repo-kimi-fs-mcp-cli-anything.md).
+
+| Komponen baru | Keputusan | Bukti/tindak lanjut |
+|---|---|---|
+| `rust/fs-mcp` toolset `octofs` (8 tool) | ✅ **Diadopsi** sebagai modul aditif `fs` di `services/mcp-rust-hub` (`--module fs`, port 8020); `servers/core` tidak diganti | [TASK-367](../../tasks/02_completed/TASK-367-fase-b-integrasi-octofs-fs-mcp-modul-fs.md) (2026-12-30, selesai); fallback Python `servers/fs/`; baseline `servers/tests/baselines/fs.json` |
+| `rust/cli-anything` + facade | ⏸️ **Dihentikan (belum diadopsi)** — Gerbang G1 tidak lulus | [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md): klien aktif 34 tool = 3.431 token (<5.000); proyeksi hemat hanya ~15–21% (coverage gap) |
+| `rust/mcp-core` | ❌ Ditolak sebagai pengganti `servers/core` (22 tool hub lebih kaya) | Proposal 42 K3 |
+| Hindsight (`hindsight_engine.py`/`pg_hindsight_engine.py`) | ⏸️ Ditangguhkan | Menunggu verifikasi skema vektor 768-d & migrasi tabel; Proposal 42 K3 |
+| `servers/orchestrator`/`decision`/`document` repo | ❌ Ditolak (hub lebih matang) | Proposal 42 K3 |
+| Dokumen (`OCTOFS.md`, `docs/plan_rust_fs_mcp.md`, `docs/proposal_rmcp.md`) | 📘 Referensi | Dipakai saat porting `fs`; referensi Gelombang 2 PRD 41 |
+
+**Tidak ada perubahan** pada prosedur sinkronisasi ADR 05 §6; `shared/security.py` acuan tetap disinkronkan per sesi hardening.
 

@@ -2,7 +2,7 @@
 
 > Proposal lanjutan lineage: adopsi selektif komponen baru repo publik `multiple-mcp-server-by-kimi` (commit `d522be9`, 29 Des 2026) ke hub, selaras dengan PRD 41 (Gelombang 2) — tanpa mengganti server yang sudah lebih matang.
 
-> **Status:** 📝 DRAFT — menunggu keputusan user (K1–K4)
+> **Status:** ✅ Selesai — Fase A (G1 tidak lulus) & Fase B (diadopsi) dieksekusi; Fase C dihentikan; Fase D ditunda. K1–K4 diputuskan 2026-12-30. Status historis awal: 📝 DRAFT — menunggu keputusan user (K1–K4)
 > **Tanggal:** 2026-12-30
 > **Konteks:** Review ulang repo publik setelah commit besar `d522be9` ("cli-anything gateway, rust fs-mcp, policy, CI and contract tests") dan evolusi material di luar potret September 2026.
 > **Terkait:** [dok 17 — Lineage](../02-architecture/17-lineage-modular-mcp-vs-kimi.md) · [ADR 05 — Lineage Hub vs Repo Publik](./05-adr-lineage-hub-vs-repo-publik.md) · [PRD 41 — Migrasi ke Rust](./41-prd-migrasi-komponen-berat-ram-ke-rust.md) · [TASK-365](../../tasks/02_completed/TASK-365-eksekusi-fase-1-gelombang-1-server-mcp-rust.md)
@@ -190,6 +190,8 @@ flowchart LR
 
 ### Fase C — PoC `cli-anything` terbatas (opsional, hanya jika G1 lulus)
 
+> **Status: ❌ TIDAK DIJALANKAN (2026-12-30).** Gerbang G1 tidak lulus (klien aktif 3.431 token < 5.000; proyeksi hemat hanya ~15–21% karena coverage gap). Lihat [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md).
+
 - Kloning crate `rust/cli-anything` ke workspace, adaptasi integrasi:
   - Tidak menyalin `shared/cli_bridge.py` mentah; implementasikan adapter `POST /cli/call` (whitelist + argumen terstruktur, tanpa shell interpolation) di `mcp-rust-hub`.
   - Aktifkan hanya namespace yang tercakup: `fs`, `memory`, `knowledge`, `skill`, `bridge`, `doc`.
@@ -202,6 +204,8 @@ flowchart LR
 - **Rollback:** hapus entri CLI/facade; seluruh server MCP tetap sebagai fallback.
 
 ### Fase D — Perluasan namespace & Hindsight (opsional, fase lanjut)
+
+> **Status: ⏸️ DITUNDA (2026-12-30).** Prasyarat Fase C tidak terpenuhi; Hindsight juga menunggu verifikasi skema embedding 768-d dan migrasi tabel di hub (Proposal 42 K3).
 
 - Tambah namespace `office`, `ula`, `legal`, `decision`, `orchestrator`, `github`, `supabase` **hanya setelah** PoC Fase C membuktikan ROI.
 - Hindsight: verifikasi ulang dimensi embedding (768-d) dan migrasi skema di DB hub; tambahkan route `POST /hindsight/experience` di modul `memory`; aktifkan hook retain pada `octofs_edit`/`octofs_patch` sebagai best-effort (timeout pendek, tidak pernah menggagalkan operasi file).
@@ -234,7 +238,7 @@ flowchart LR
 - [x] **K1** — Setujui adopsi `octofs` (`rust/fs-mcp` toolset `octofs`) sebagai modul aditif `fs` di `services/mcp-rust-hub` (Fase B); `servers/core` Python tidak diganti. *(Disetujui 2026-12-30 → [TASK-367](../../tasks/02_completed/TASK-367-fase-b-integrasi-octofs-fs-mcp-modul-fs.md); ✅ selesai)*
 - [x] **K2** — Setujui Gerbang G1 (Fase A) sebagai prasyarat mutlak Fase C (`cli-anything`). *(Disetujui 2026-12-30 → [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md); hasil: G1 tidak lulus → Fase C dihentikan)*
 - [x] **K3** — Setujui penolakan `mcp-core-rs` sebagai pengganti core, komponen `orchestrator`/`decision`/`document` repo, dan penangguhan Hindsight sampai verifikasi skema. *(Disetujui 2026-12-30)*
-- [x] **K4** — Setujui pembaruan dok 17 & ADR 05 dengan catatan komit `d522be9` (29 Des 2026) sebagai pemicu review ulang. *(Disetujui 2026-12-30; eksekusi pembaruan dokumen menyusul)*
+- [x] **K4** — Setujui pembaruan dok 17 & ADR 05 dengan catatan komit `d522be9` (29 Des 2026) sebagai pemicu review ulang. *(Disetujui & dieksekusi 2026-12-30 → [dok 17 §11](../02-architecture/17-lineage-modular-mcp-vs-kimi.md) dan [ADR 05 §10](./05-adr-lineage-hub-vs-repo-publik.md))*
 
 Setelah K1–K4 diputuskan, pecah Fase A–B menjadi task terpisah di `tasks/` (satu task per fase, mengikuti pola TASK-365):
 
