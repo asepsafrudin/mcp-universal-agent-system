@@ -15,12 +15,16 @@ use serde_json::{Map, Value, json};
 
 use crate::modules::Module;
 use crate::modules::bridge::tools as bridge_tools;
+use crate::modules::core::tools as core_tools;
 use crate::modules::document::tools as document_tools;
 use crate::modules::fs::tools as fs_tools;
 use crate::modules::knowledge::tools as knowledge_tools;
+use crate::modules::legal::tools as legal_tools;
 use crate::modules::memory::tools as memory_tools;
+use crate::modules::office::tools as office_tools;
 use crate::modules::orchestrator::tools as orchestrator_tools;
 use crate::modules::skills::tools as skills_tools;
+use crate::modules::ula::tools as ula_tools;
 use crate::outcome::ToolOutcome;
 
 #[derive(Clone, Debug, Default)]
@@ -351,6 +355,10 @@ fn http_tool_definition(tool: &Value, module: Module) -> Value {
         Module::Orchestrator => orchestrator_tools::returns_text(name),
         Module::Fs => fs_tools::returns_text(name),
         Module::Document => document_tools::returns_text(name),
+        Module::Core => core_tools::returns_text(name),
+        Module::Legal => legal_tools::returns_text(name),
+        Module::Ula => ula_tools::returns_text(name),
+        Module::Office => office_tools::returns_text(name),
     };
     json!({
         "name": name,

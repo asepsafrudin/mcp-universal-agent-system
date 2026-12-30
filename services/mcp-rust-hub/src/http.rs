@@ -31,6 +31,7 @@ pub struct ToolCallRequest {
 pub fn router(hub: Hub) -> Router {
     let mut app = Router::new()
         .route("/health", get(health))
+        .route("/health/live", get(health))
         .route("/health/ready", get(ready))
         .route("/tools", get(list_tools))
         .route("/tools/call", post(call_tool))
@@ -223,6 +224,10 @@ async fn stats(
         Module::Orchestrator => orchestrator_tools::orchestrator_stats(namespace.as_deref()),
         Module::Fs => Ok(json!({"success": true, "module": "fs", "stateless": true})),
         Module::Document => Ok(json!({"success": true, "module": "document", "stateless": true})),
+        Module::Core => Ok(json!({"success": true, "module": "core", "stateless": true})),
+        Module::Legal => Ok(json!({"success": true, "module": "legal", "stateless": true})),
+        Module::Ula => Ok(json!({"success": true, "module": "ula", "stateless": true})),
+        Module::Office => Ok(json!({"success": true, "module": "office", "stateless": true})),
     })
     .await
     .unwrap_or_else(|err| Err(format!("task join error: {err}")));

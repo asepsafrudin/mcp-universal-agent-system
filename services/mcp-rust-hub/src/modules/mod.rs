@@ -2,12 +2,16 @@
 //! `memory`, `bridge`, `orchestrator`. Gelombang 2: `document` (pilot, TASK-370).
 
 pub mod bridge;
+pub mod core;
 pub mod document;
 pub mod fs;
 pub mod knowledge;
+pub mod legal;
 pub mod memory;
+pub mod office;
 pub mod orchestrator;
 pub mod skills;
+pub mod ula;
 
 use crate::outcome::ToolOutcome;
 use serde_json::Value;
@@ -21,6 +25,10 @@ pub enum Module {
     Orchestrator,
     Fs,
     Document,
+    Core,
+    Legal,
+    Ula,
+    Office,
 }
 
 impl Module {
@@ -33,6 +41,10 @@ impl Module {
             "orchestrator" => Some(Self::Orchestrator),
             "fs" => Some(Self::Fs),
             "document" => Some(Self::Document),
+            "core" => Some(Self::Core),
+            "legal" => Some(Self::Legal),
+            "ula" => Some(Self::Ula),
+            "office" => Some(Self::Office),
             _ => None,
         }
     }
@@ -46,6 +58,10 @@ impl Module {
             Self::Orchestrator => "orchestrator",
             Self::Fs => "fs",
             Self::Document => "document",
+            Self::Core => "core",
+            Self::Legal => "legal",
+            Self::Ula => "ula",
+            Self::Office => "office",
         }
     }
 
@@ -58,6 +74,10 @@ impl Module {
             Self::Orchestrator => "mcp-orchestrator-server",
             Self::Fs => "mcp-fs-server",
             Self::Document => "mcp-document-server",
+            Self::Core => "mcp-core-server",
+            Self::Legal => "mcp-legal-server",
+            Self::Ula => "mcp-ula-server",
+            Self::Office => "mcp-office-server",
         }
     }
 
@@ -76,6 +96,14 @@ impl Module {
                 "Sandboxed filesystem and read-only git tools (Octofs) for AI coding agents"
             }
             Self::Document => "OCR & PDF processing with structure-aware extraction",
+            Self::Core => "Core filesystem, shell, web, git, and Google Drive utilities",
+            Self::Legal => "Legal verification, DIM DOCX audit, BPHN 6D, and Vane research tools",
+            Self::Ula => {
+                "ULA loket intake, SLA tracking, register engine, archive, and SRIKANDI tools"
+            }
+            Self::Office => {
+                "Office primitives (DOCX/XLSX/PDF), naskah dinas, Sakip/MR validators, slides, and canvas"
+            }
         }
     }
 
@@ -89,6 +117,10 @@ impl Module {
             Self::Orchestrator => orchestrator::init(),
             Self::Fs => fs::init(),
             Self::Document => document::init(),
+            Self::Core => core::init(),
+            Self::Legal => legal::init(),
+            Self::Ula => ula::init(),
+            Self::Office => office::init(),
         }
     }
 
@@ -101,6 +133,10 @@ impl Module {
             Self::Orchestrator => orchestrator::tools::list_tools(),
             Self::Fs => fs::tools::list_tools(),
             Self::Document => document::tools::list_tools(),
+            Self::Core => core::tools::list_tools(),
+            Self::Legal => legal::tools::list_tools(),
+            Self::Ula => ula::tools::list_tools(),
+            Self::Office => office::tools::list_tools(),
         }
     }
 
@@ -113,6 +149,10 @@ impl Module {
             Self::Orchestrator => orchestrator::tools::dispatch(name, arguments),
             Self::Fs => fs::tools::dispatch(name, arguments),
             Self::Document => document::tools::dispatch(name, arguments),
+            Self::Core => core::tools::dispatch(name, arguments),
+            Self::Legal => legal::tools::dispatch(name, arguments),
+            Self::Ula => ula::tools::dispatch(name, arguments),
+            Self::Office => office::tools::dispatch(name, arguments),
         }
     }
 }
