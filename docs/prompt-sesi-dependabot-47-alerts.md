@@ -1,7 +1,8 @@
 # Prompt Sesi Baru — Triage 47 Alert Dependabot (13 high / 26 moderate / 8 low)
 
 > Berkas ini berisi prompt siap-paste untuk sesi baru. Tempel **hanya blok terfence di bawah** sebagai pesan pertama.
-> Status per 2026-12-30: **belum ada tindakan**; 47 alert masih `open` di `asepsafrudin/mcp-universal-agent-system` (default branch `main`). Tidak ada perubahan kode/alerts yang dilakukan saat prompt ini dibuat.
+>
+> **SUPERSEDED (2026-12-30):** 47 alert telah diselesaikan lewat [TASK-368](../tasks/02_completed/TASK-368-triage-dependabot-alerts.md) — upgrade `russh 0.54.5 → 0.67.1`, `jsonwebtoken 9.3.1 → 12.0.0`, `russh-cryptovec 0.66.2`, `pageant 0.2.5`, `rsa 0.10.0`; `.github/dependabot.yml` ditambahkan; verifikasi API: **alert open 0** (commit `07242f70`, merge `e2210f1e`). Prompt ini disimpan sebagai arsip histori dan **jangan dipakai ulang**.
 
 ```text
 BACA DULU (urut):
