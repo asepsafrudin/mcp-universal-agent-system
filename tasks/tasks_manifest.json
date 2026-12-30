@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30T13:14:43+07:00",
+  "last_updated": "2026-12-30T14:58:32+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -1798,6 +1798,12 @@
       "id": "TASK-368",
       "title": "TASK-368: Triage dan Remediasi 47 Alert Dependabot (russh/jsonwebtoken)",
       "file": "tasks/02_completed/TASK-368-triage-dependabot-alerts.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-369",
+      "title": "TASK-369: Fase D Proposal 42 — Integrasi Hindsight (`POST /hindsight/experience`) + Hook `octofs_edit`/`octofs_patch`",
+      "file": "tasks/02_completed/TASK-369-integrasi-hindsight-fase-d.md",
       "progress": ""
     }
   ],

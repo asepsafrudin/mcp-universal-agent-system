@@ -2,6 +2,7 @@
 //! PostgreSQL pgvector LTM & read-only db_*).
 
 pub mod db;
+pub mod hindsight;
 pub mod namespace;
 pub mod pg;
 pub mod tools;

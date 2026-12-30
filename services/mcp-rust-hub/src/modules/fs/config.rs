@@ -20,6 +20,10 @@ pub struct Config {
     pub max_file_size_bytes: u64,
     pub git_timeout_seconds: u64,
     pub read_only: bool,
+    /// Hook best-effort Hindsight (`FS_MCP_HINDSIGHT_URL` menuju route modul memory).
+    pub hindsight_url: Option<String>,
+    pub hindsight_enabled: bool,
+    pub hindsight_timeout_seconds: f64,
 }
 
 pub fn load() -> Config {
@@ -53,12 +57,33 @@ pub fn load() -> Config {
         || envcfg::truthy("FS_MODULE_READ_ONLY", &["1", "true", "yes", "on"])
         || envcfg::truthy("FS_MCP_READ_ONLY", &["1", "true", "yes", "on"]);
 
+    let hindsight_url = envcfg::get("FS_MCP_HINDSIGHT_URL")
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty());
+    let hindsight_enabled = envcfg::get("FS_MCP_HINDSIGHT_ENABLED")
+        .or_else(|| envcfg::get("OCTOFS_HINDSIGHT_ENABLED"))
+        .map(|value| {
+            !matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "0" | "false" | "no" | "off"
+            )
+        })
+        .unwrap_or(true);
+    let hindsight_timeout_seconds = envcfg::get("FS_MCP_HINDSIGHT_TIMEOUT_SECONDS")
+        .or_else(|| envcfg::get("OCTOFS_HINDSIGHT_TIMEOUT_SECONDS"))
+        .and_then(|value| value.trim().parse::<f64>().ok())
+        .filter(|value| value.is_finite() && *value > 0.0)
+        .unwrap_or(5.0);
+
     Config {
         mcp_root,
         allowed_directories: allowed_directories.into_iter().map(PathBuf::from).collect(),
         max_file_size_bytes: max_file_size_mb * 1024 * 1024,
         git_timeout_seconds,
         read_only,
+        hindsight_url,
+        hindsight_enabled,
+        hindsight_timeout_seconds,
     }
 }
 

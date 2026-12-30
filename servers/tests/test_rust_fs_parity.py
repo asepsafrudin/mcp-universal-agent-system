@@ -49,6 +49,9 @@ def _env(allowed: Path, mcp_root: Path, extra: Dict[str, str] | None = None) -> 
     env["ALLOWED_DIRECTORIES"] = json.dumps([str(allowed)])
     env["FS_MCP_READ_ONLY"] = "0"
     env["FS_MODULE_READ_ONLY"] = "0"
+    # Isolasi: matikan hook Hindsight agar field `hindsight` deterministik (`disabled`).
+    env.pop("FS_MCP_HINDSIGHT_URL", None)
+    env["FS_MCP_HINDSIGHT_ENABLED"] = "0"
     if extra:
         env.update(extra)
     return env
@@ -226,8 +229,14 @@ def test_tools_list_stdio_identik_baseline_dan_parity_engine(tmp_path):
     assert rust["server_name"] == "mcp-fs-server"
     assert rust["tools"] == sorted(BASELINE["tools"], key=lambda item: item["name"])
 
-    for key in ("tree", "read", "write", "edit", "patch", "search", "find"):
+    for key in ("tree", "read", "write", "search", "find"):
         assert rust[key] == py[key], f"parity {key} berbeda:\nrust={rust[key]}\npy={py[key]}"
+
+    # `octofs_edit`/`octofs_patch` menambah field aditif `hindsight` (Gate 0 D4).
+    for key in ("edit", "patch"):
+        payload = dict(rust[key])
+        assert payload.pop("hindsight") == {"status": "disabled"}, rust[key]
+        assert payload == py[key], f"parity {key} berbeda:\nrust={payload}\npy={py[key]}"
 
     assert rust["git"]["status"] == "ok"
     assert rust["git"]["command"] == "git status --short --branch"

@@ -79,7 +79,7 @@ Akar masalah yang pertama: `Path.startswith` berbasis string, sehingga `/data/al
 
 ## 6. Cacat yang TIDAK Diwarisi Hub (hanya ada di repo publik)
 
-- `hindsight_vec` dideklarasikan `FLOAT[1536]` sementara embedding `nomic-embed-text` 768-d → `hindsight_reflect_and_learn` selalu gagal.
+- `hindsight_vec` dideklarasikan `FLOAT[1536]` sementara embedding `nomic-embed-text` 768-d → `hindsight_reflect_and_learn` selalu gagal. *(Historis; sudah diperbaiki di commit `d522be9` — `_vec_schema_sql(dimension)` + rebuild/backfill di `ensure_db()`; lihat §11 dan TASK-369.)*
 - Tool tanpa sandbox: `document_extract_text`, `document_view_page`, `vision_ocr`, `skill_load_registry`.
 - `dashboard_api.py` tanpa autentikasi (`0.0.0.0:8090`, endpoint HITL terbuka) + CORS `allow_origins=["*"]` dengan `allow_credentials=True`.
 - `core/sandbox.py` me-mount `allowed_directories[0]` (root repo, termasuk `.env`) ke container `node:20-bullseye` lalu menjalankan `bash -c` bebas.
@@ -171,7 +171,7 @@ Serena service **dihapus** dari ekosistem hub. Semua fungsi yang bernilai telah 
 | `rust/fs-mcp` toolset `octofs` (8 tool) | ✅ **Diadopsi** sebagai modul aditif `fs` di `services/mcp-rust-hub` (`--module fs`, port 8020); `servers/core` tidak diganti | [TASK-367](../../tasks/02_completed/TASK-367-fase-b-integrasi-octofs-fs-mcp-modul-fs.md) (2026-12-30, selesai); fallback Python `servers/fs/`; baseline `servers/tests/baselines/fs.json` |
 | `rust/cli-anything` + facade | ⏸️ **Dihentikan (belum diadopsi)** — Gerbang G1 tidak lulus | [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md): klien aktif 34 tool = 3.431 token (<5.000; setelah `fs` 42 tool = 4.413 token, tetap <5.000); proyeksi hemat hanya ~18–25% (coverage gap) |
 | `rust/mcp-core` | ❌ Ditolak sebagai pengganti `servers/core` (22 tool hub lebih kaya) | Proposal 42 K3 |
-| Hindsight (`hindsight_engine.py`/`pg_hindsight_engine.py`) | ⏸️ Ditangguhkan | Menunggu verifikasi skema vektor 768-d & migrasi tabel; Proposal 42 K3 |
+| Hindsight (`hindsight_engine.py`/`pg_hindsight_engine.py`) | ✅ **Diadopsi ke modul `memory`** (verifikasi 2026-12-30: bug 1536→768 sudah diperbaiki di repo publik) | [TASK-369](../../tasks/02_completed/TASK-369-integrasi-hindsight-fase-d.md): route `POST /hindsight/experience`, hook best-effort `octofs_edit`/`octofs_patch`, SQLite terpisah `hindsight_v2.db` 768-d + FTS; laporan `storage/reports/hindsight-verification-2026-12-30.md` |
 | `servers/orchestrator`/`decision`/`document` repo | ❌ Ditolak (hub lebih matang) | Proposal 42 K3 |
 | Dokumen (`OCTOFS.md`, `docs/plan_rust_fs_mcp.md`, `docs/proposal_rmcp.md`) | 📘 Referensi | Dipakai saat porting `fs`; referensi Gelombang 2 PRD 41 |
 

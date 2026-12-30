@@ -6,6 +6,7 @@
 pub mod audit;
 pub mod config;
 pub mod engine;
+pub mod hindsight;
 pub mod sandbox;
 pub mod tools;
 

@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 
+use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -16,6 +17,7 @@ use crate::modules::Module;
 use crate::modules::bridge::tools as bridge_tools;
 use crate::modules::knowledge::db as knowledge_db;
 use crate::modules::memory::db as memory_db;
+use crate::modules::memory::hindsight as memory_hindsight;
 use crate::modules::orchestrator::tools as orchestrator_tools;
 use crate::modules::skills::db as skills_db;
 
@@ -27,7 +29,7 @@ pub struct ToolCallRequest {
 }
 
 pub fn router(hub: Hub) -> Router {
-    Router::new()
+    let mut app = Router::new()
         .route("/health", get(health))
         .route("/health/ready", get(ready))
         .route("/tools", get(list_tools))
@@ -35,8 +37,48 @@ pub fn router(hub: Hub) -> Router {
         .route("/tools/{tool_name}", get(get_tool))
         .route("/messages/", post(mcp_messages))
         .route("/registry", get(registry))
-        .route("/stats", get(stats))
-        .with_state(hub)
+        .route("/stats", get(stats));
+    // Route Hindsight hanya untuk modul `memory` (Gate 0 D3); modul lain → 404.
+    if hub.module() == Module::Memory {
+        app = app.route("/hindsight/experience", post(hindsight_experience));
+    }
+    app.with_state(hub)
+}
+
+/// `POST /hindsight/experience` — hook retain/reflect dari modul `fs`
+/// (paritas `servers/memory/server.py` repo publik).
+async fn hindsight_experience(body: Bytes) -> Response {
+    let payload: Value = match serde_json::from_slice(&body) {
+        Ok(value @ Value::Object(_)) => value,
+        Ok(_) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({
+                    "status": "error",
+                    "error": "invalid json: payload must be an object"
+                })),
+            )
+                .into_response();
+        }
+        Err(err) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({
+                    "status": "error",
+                    "error": format!("invalid json: {err}")
+                })),
+            )
+                .into_response();
+        }
+    };
+    match tokio::task::spawn_blocking(move || memory_hindsight::retain(&payload)).await {
+        Ok(value) => Json(value).into_response(),
+        Err(err) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"status": "error", "error": err.to_string()})),
+        )
+            .into_response(),
+    }
 }
 
 async fn health(State(hub): State<Hub>) -> Json<Value> {

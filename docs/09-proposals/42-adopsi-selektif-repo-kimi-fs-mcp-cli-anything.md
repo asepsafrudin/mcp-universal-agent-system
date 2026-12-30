@@ -208,7 +208,7 @@ flowchart LR
 
 ### Fase D — Perluasan namespace & Hindsight (opsional, fase lanjut)
 
-> **Status: ⏸️ DITUNDA (2026-12-30).** Prasyarat Fase C tidak terpenuhi; Hindsight juga menunggu verifikasi skema embedding 768-d dan migrasi tabel di hub (Proposal 42 K3).
+> **Status: 🟡 SEBAGIAN SELESAI (2026-12-30).** Perluasan namespace CLI **tidak dijalankan** (Fase C dihentikan, G1 gagal). **Hindsight selesai** — [TASK-369](../../tasks/02_completed/TASK-369-integrasi-hindsight-fase-d.md): verifikasi skema 768-d (bug 1536→768 sudah diperbaiki di repo publik), route `POST /hindsight/experience` (modul `memory`), hook best-effort `octofs_edit`/`octofs_patch`, SQLite terpisah `storage/admin_data/hindsight_v2.db`; Gate 0 D1–D6 disetujui owner; laporan `storage/reports/hindsight-verification-2026-12-30.md`.
 
 - Tambah namespace `office`, `ula`, `legal`, `decision`, `orchestrator`, `github`, `supabase` **hanya setelah** PoC Fase C membuktikan ROI.
 - Hindsight: verifikasi ulang dimensi embedding (768-d) dan migrasi skema di DB hub; tambahkan route `POST /hindsight/experience` di modul `memory`; aktifkan hook retain pada `octofs_edit`/`octofs_patch` sebagai best-effort (timeout pendek, tidak pernah menggagalkan operasi file).

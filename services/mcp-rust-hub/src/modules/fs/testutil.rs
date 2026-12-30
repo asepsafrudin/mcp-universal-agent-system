@@ -20,6 +20,9 @@ pub fn test_config(tag: &str) -> (PathBuf, Config) {
         max_file_size_bytes: 10 * 1024 * 1024,
         git_timeout_seconds: 10,
         read_only: false,
+        hindsight_url: None,
+        hindsight_enabled: true,
+        hindsight_timeout_seconds: 5.0,
     };
     (canonical, config)
 }

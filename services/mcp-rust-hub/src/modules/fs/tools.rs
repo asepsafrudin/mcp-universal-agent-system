@@ -3,7 +3,7 @@
 
 use serde_json::{Map, Value, json};
 
-use crate::modules::fs::{audit, config, engine};
+use crate::modules::fs::{audit, config, engine, hindsight};
 use crate::outcome::ToolOutcome;
 
 /// Baseline kontrak 8 tool octofs.
@@ -182,15 +182,26 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
             let old_text = required_string(map, "old_text")?;
             let new_text = required_string(map, "new_text")?;
             let root = optional_string(map, "root");
-            let value = engine_json(engine::edit::edit(
+            let replace_all = bool_arg(map, "replace_all", false);
+            let mut value = engine_json(engine::edit::edit(
                 &cfg,
                 &path,
                 &old_text,
                 &new_text,
                 root.as_deref(),
-                bool_arg(map, "replace_all", false),
+                replace_all,
             ));
-            audit_mutation("octofs_edit", &path, root.as_deref(), &value);
+            let snapshot = value.clone();
+            audit_mutation("octofs_edit", &path, root.as_deref(), &snapshot);
+            let action = format!(
+                "edit {}: replace {} chars with {} chars (replace_all={})",
+                path,
+                old_text.chars().count(),
+                new_text.chars().count(),
+                if replace_all { "True" } else { "False" }
+            );
+            value["hindsight"] =
+                hindsight::status("octofs_edit", &path, root.as_deref(), &snapshot, action);
             Ok(ToolOutcome::success(value))
         }
         "octofs_patch" => {
@@ -198,8 +209,16 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
             let path = required_string(map, "path")?;
             let patch = required_string(map, "patch")?;
             let root = optional_string(map, "root");
-            let value = engine_json(engine::patch::patch(&cfg, &path, &patch, root.as_deref()));
-            audit_mutation("octofs_patch", &path, root.as_deref(), &value);
+            let mut value = engine_json(engine::patch::patch(&cfg, &path, &patch, root.as_deref()));
+            let snapshot = value.clone();
+            audit_mutation("octofs_patch", &path, root.as_deref(), &snapshot);
+            let action = format!(
+                "patch {}: apply unified diff ({} chars)",
+                path,
+                patch.chars().count()
+            );
+            value["hindsight"] =
+                hindsight::status("octofs_patch", &path, root.as_deref(), &snapshot, action);
             Ok(ToolOutcome::success(value))
         }
         "octofs_search" => {
