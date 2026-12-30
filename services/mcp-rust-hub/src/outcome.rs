@@ -8,6 +8,8 @@ pub struct ToolOutcome {
     pub data: Option<Value>,
     pub error: Option<String>,
     pub error_code: Option<String>,
+    /// Paritas `ToolResult.context` Python (default kosong).
+    pub context: Option<Value>,
 }
 
 impl ToolOutcome {
@@ -17,6 +19,7 @@ impl ToolOutcome {
             data: Some(data),
             error: None,
             error_code: None,
+            context: None,
         }
     }
 
@@ -26,7 +29,13 @@ impl ToolOutcome {
             data: None,
             error: Some(error.into()),
             error_code: Some(error_code.into()),
+            context: None,
         }
+    }
+
+    pub fn with_context(mut self, context: Value) -> Self {
+        self.context = Some(context);
+        self
     }
 }
 

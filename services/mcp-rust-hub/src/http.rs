@@ -132,7 +132,7 @@ async fn call_tool(State(hub): State<Hub>, Json(request): Json<ToolCallRequest>)
         "data": outcome.data,
         "error": outcome.error,
         "error_code": outcome.error_code,
-        "context": {},
+        "context": outcome.context.unwrap_or_else(|| json!({})),
     }))
 }
 
@@ -222,6 +222,7 @@ async fn stats(
         Module::Memory => memory_db::get_memory_stats(namespace.as_deref(), None),
         Module::Orchestrator => orchestrator_tools::orchestrator_stats(namespace.as_deref()),
         Module::Fs => Ok(json!({"success": true, "module": "fs", "stateless": true})),
+        Module::Document => Ok(json!({"success": true, "module": "document", "stateless": true})),
     })
     .await
     .unwrap_or_else(|err| Err(format!("task join error: {err}")));

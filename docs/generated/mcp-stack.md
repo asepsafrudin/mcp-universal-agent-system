@@ -17,7 +17,7 @@ Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` =
 | **`mcp-memory-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner memory` | SQLite memory, pgvector LTM `shared_tech`, dan inspeksi baca-saja 74 tabel PostgreSQL (12 tools) |
 | **`mcp-knowledge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner knowledge` | Workspace RAG, indexing, dan hybrid retrieval (5 tools) |
 | **`mcp-skills-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner skills` | Registry procedural memory dan pencarian semantik (7 tools) |
-| **`mcp-document-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner document` | OCR dan pemrosesan PDF (2 tools) |
+| **`mcp-document-server`** | `stdio` / `http` | `target/release/mcp-rust-hub --module document --transport stdio` (stdio, Rust); HTTP `:8007`; fallback Python `.venv/bin/python -m servers.stdio_runner document` | OCR dan pemrosesan PDF: `ocr_extract_text`, `ocr_parse_document` dengan delegasi `oar-worker` + Ollama VLM (2 tools). Cutover Rust TASK-370 (2026-12-30); rollback `MCP_RUNTIME=python .venv/bin/python scripts/ops/mcp_servers.py restart document` |
 | **`mcp-bridge-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner bridge` | Integrasi Telegram, Gmail, Gemini, Vision OCR, dan Mikrotik (17 tools) |
 | **`mcp-decision-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner decision` | Routing tugas dan penilaian risiko/prioritas (6 tools) |
 | **`mcp-orchestrator-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner orchestrator` | Eksekusi tugas lintas-server dengan retry/fallback dan Agentic Task Manager (11 tools) |

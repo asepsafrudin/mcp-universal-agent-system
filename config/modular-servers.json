@@ -64,6 +64,7 @@
       "id": "document",
       "service": "mcp-document-server",
       "port": 8007,
+      "runtime": "rust",
       "module": "servers.document.main",
       "path": "servers/document",
       "log": "logs/mcp-document-server.log",

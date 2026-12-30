@@ -66,6 +66,7 @@ fn provider_result(
         data: None,
         error,
         error_code,
+        context: None,
     }
 }
 

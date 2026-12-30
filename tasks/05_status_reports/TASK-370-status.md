@@ -1,12 +1,12 @@
 # TASK-370 Status
 
-**Task:** [TASK-370: Modul Rust `document` — Gelombang 2 PRD 41 (Pilot)](../04_backlog/TASK-370-modul-rust-document-gelombang-2-prd-41.md)
+**Task:** [TASK-370: Modul Rust `document` — Gelombang 2 PRD 41 (Pilot)](../02_completed/TASK-370-modul-rust-document-gelombang-2-prd-41.md)
 **Last Updated:** 2026-12-30
 **Updated By:** Zed Agent
 
 ---
 
-## Current Status: 📋 BACKLOG (assessment selesai, implementasi belum dimulai)
+## Current Status: ✅ COMPLETED — cutover Rust live, rollback 1 langkah teruji, seluruh gate hijau
 
 ## Ringkasan Assessment Gelombang 2 (PRD 41 Fase 2)
 
@@ -49,16 +49,35 @@
 - [x] Gate 0 D1–D7 disetujui owner (2026-12-30)
 - [x] Laporan `storage/reports/prd41-wave2-assessment-2026-12-30.md`
 - [x] Task backlog TASK-370..374 dibuat & `tasks_manifest.json` disinkronkan
-- [ ] Implementasi modul `document` (sesi terpisah, dimulai dari 370-A)
+- [x] 370-A PoC crate PDF + skeleton modul `document` (tools/list baseline identik, `serverInfo.name=mcp-document-server`, HTTP route hub)
+- [x] GATE 1 — owner menjawab: (1) tanpa berkas LICENSE `pdf-extract` diterima; (2) delegasi PDF-render via `shared.ocr_worker` Python diterima (E1 pdf-extract+lopdf 0.42, E3 subprocess, E2/E4 rekomendasi)
+- [x] 370-B Implementasi modul `document` Rust (`config`, `pathguard`, `pdftext`, `ocr_worker`, `ocr_client`, `doctr`, `tempfile`, `pyutil`, `tools`)
+- [x] 370-C Parity test `servers/tests/test_rust_document_parity.py` (7 passed) + gate Rust & kontrak hijau
+- [x] 370-D Flip `runtime: "rust"`, restart/rollback 1 langkah, RSS/latensi live, commit — dikonfirmasi owner & dieksekusi 2026-12-30
 
 ## Verification
 
 | Aspek | Status | Detail |
 |-------|--------|--------|
-| Read-only | ✅ | Tidak ada kode Rust/Python, Cargo, manifest server, port, atau restart layanan diubah |
-| Status layanan | ✅ | `mcp_servers.py status` → 12/12 healthy, 12/12 ready (sebelum & sesudah assessment) |
+| Lisensi crate | ✅ | crates.io API + `Cargo.toml`: `pdf-extract 0.12.1` MIT (tanpa berkas LICENSE di paket/repo), `lopdf 0.48.0` MIT (+LICENSE), `xberg 1.5.5` MIT (ditolak: 156 paket, build RSS 1,83 GiB) |
+| PoC terpisah | ✅ | `storage/poc/task-370-{pdf-extract,lopdf,xberg}`; 17 fixture PDF: pdf-extract 16 ok/1 panic, lopdf 17 ok; RSS 4,0–4,8 MiB idle; build 29 s; vendor 46 MB |
+| Skeleton modul | ✅ | `services/mcp-rust-hub/src/modules/document/{mod,tools}.rs` + registrasi `Module::Document`, hub/http/main |
+| Implementasi 370-B | ✅ | Modul lengkap: `config`, `pathguard`, `pdftext` (pdf-extract+lopdf 0.42), `ocr_worker` (image CLI + PDF delegate `shared.ocr_worker`), `ocr_client` (OAR/VLM/fallback/markdown), `doctr` legacy, `tempfile`, `pyutil`, `tools`; dependency `pdf-extract 0.12.1` + `lopdf 0.42` (GATE 1 E1/E2) |
+| Gate Rust | ✅ | `cargo fmt --check` bersih; `clippy -D warnings` bersih; `test --lib` 65 passed; `build --release` 17.669.112 B (16,85 MiB ≤ 25 MB) |
+| Parity stdio | ✅ | `test_rust_document_parity.py` 7 passed: `tools/list` identik baseline (2 tool), `serverInfo.name=mcp-document-server`, 11 error path identik, OCR gambar/base64/PDF/parse+geometry identik, VLM vision/handwriting mock, vlm_failed/unavailable |
+| Fallback teks PDF | ✅ | Struktur payload & `degraded_reason` identik; token fixtur sintetis identik; `permenkum-no-5-tahun-2026.pdf` recall/precision ≥ 0,99 (pdf-extract vs pdfplumber) |
+| HTTP shape | ✅ | `/health`, `/health/ready`, `/tools`, `/tools/call` (termasuk `context`), `/messages/`; idle RSS ephemeral **7,75 MiB** ≤ 8 MiB; `/health` 1,05 ms, `/tools` 0,73 ms |
+| Kontrak | ✅ | `pytest ...test_contract_stdio_matrix.py -k document` 1 passed; `...test_contract_http_matrix.py -k document` 1 passed; `test_rust_fs_parity.py` 5 passed |
+| Dual-run ephemeral | ✅ | Output tool setara (manual & parity test); latensi setara; Python live 10,73 MiB / 1,79 ms / 1,30 ms |
+| Cutover 370-D | ✅ | `runtime: "rust"` di-flip; restart → Rust live `:8007` (pid 211530→212344, exe `mcp-rust-hub`); `/health`/`/tools`/tool call live sukses; 12/12 healthy sepanjang proses |
+| Rollback 1 langkah | ✅ | `MCP_RUNTIME=python .venv/bin/python scripts/ops/mcp_servers.py restart document` → Python uvicorn kembali (pid 211645), 12/12 healthy; restore Rust (pid 212344) terbukti |
+| RSS/latensi live Rust | ✅ | RSS idle 7.552–7.808 KB (7,37–7,63 MiB ≤ 8 MiB); `/health` p50 0,63 ms; `/tools` p50 0,68 ms; tool call `ocr_extract_text` fast 940 ms sukses |
+| Gate ulang pasca-cutover | ✅ | contract stdio/http `-k document` 1+1 passed; `test_rust_document_parity.py` 7 passed; `mcp_servers.py status` 12/12 |
+| Dokumentasi | ✅ | `docs/generated/mcp-stack.md` baris `mcp-document-server` diperbarui (Rust + fallback + rollback); laporan `storage/reports/task-370-dualrun-2026-12-30.md` §5 |
+| Read-only guardrail | ✅ | `servers/document`, `servers/decision`, `config/modular-servers.json`, baseline `document.json` utuh; tidak ada restart layanan; `outcome.rs`/`http.rs` + literal `context: None` di bridge/orchestrator hanya menambah field opsional perilaku-nol |
+| Status layanan | ✅ | `mcp_servers.py status` → 12/12 healthy, 12/12 ready (belum ada restart) |
 | Manifest tasks | ✅ | `scripts/maintenance/sync_tasks_manifest.py` + `pytest tests/test_tasks_manifest.py tests/test_docs_manifest_drift.py -q` |
-| Laporan | ✅ | `storage/reports/prd41-wave2-assessment-2026-12-30.md` |
+| Laporan | ✅ | `storage/reports/task-370-poc-2026-12-30.md` + `storage/reports/task-370-dualrun-2026-12-30.md` |
 
 ## Blockers
 
@@ -66,5 +85,6 @@ None.
 
 ## Next Steps
 
-1. Mulai sesi implementasi `TASK-370` (`document`) dari subtask 370-A: PoC crate `pdf-extract` + skeleton modul `document`.
-2. Jangan flip `runtime: "rust"` sebelum parity 2/2 tool dan gate Rust/kontrak hijau.
+1. TASK-370 selesai; task dipindah ke `tasks/02_completed/`.
+2. Opsional tindak lanjut (di luar TASK-370): pembaruan entri stdio klien IDE (`.mcp.json` masih memakai `servers.stdio_runner document` Python untuk stdio klien) bila ingin klien IDE memakai binary Rust seperti `mcp-fs-server`.
+3. Pola modul Gelombang 2 siap dipakai TASK-371 (`core`) dst.; temuan penting: fallback teks PDF Rust (`pdf-extract`) token-set identik dengan `pdfplumber` tetapi tidak identik per spasi/baris.

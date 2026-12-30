@@ -23,7 +23,7 @@ USAGE:
     mcp-rust-hub --module <skills> [--transport <stdio|http>] [--host <HOST>] [--port <PORT>] [--read-only]
 
 OPTIONS:
-    --module <ID>        Modul domain MCP [required] (bridge, skills, knowledge, memory, orchestrator, fs)
+    --module <ID>        Modul domain MCP [required] (bridge, skills, knowledge, memory, orchestrator, fs, document)
     --transport <MODE>   stdio | http [default: http]
     --host <HOST>        Bind host untuk HTTP [default: 127.0.0.1]
     --port <PORT>        Bind port untuk HTTP [default: 8006]
@@ -119,7 +119,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let module = Module::parse(&cli.module).ok_or_else(|| {
         format!(
-            "modul '{}' belum tersedia; modul aktif: bridge, skills, knowledge, memory, orchestrator, fs",
+            "modul '{}' belum tersedia; modul aktif: bridge, skills, knowledge, memory, orchestrator, fs, document",
             cli.module
         )
     })?;

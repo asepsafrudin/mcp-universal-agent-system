@@ -1,7 +1,8 @@
 //! Implementasi modul per server MCP. Gelombang 1: `skills` (pilot), lalu `knowledge`,
-//! `memory`, `bridge`, `orchestrator`.
+//! `memory`, `bridge`, `orchestrator`. Gelombang 2: `document` (pilot, TASK-370).
 
 pub mod bridge;
+pub mod document;
 pub mod fs;
 pub mod knowledge;
 pub mod memory;
@@ -19,6 +20,7 @@ pub enum Module {
     Memory,
     Orchestrator,
     Fs,
+    Document,
 }
 
 impl Module {
@@ -30,6 +32,7 @@ impl Module {
             "memory" => Some(Self::Memory),
             "orchestrator" => Some(Self::Orchestrator),
             "fs" => Some(Self::Fs),
+            "document" => Some(Self::Document),
             _ => None,
         }
     }
@@ -42,6 +45,7 @@ impl Module {
             Self::Memory => "memory",
             Self::Orchestrator => "orchestrator",
             Self::Fs => "fs",
+            Self::Document => "document",
         }
     }
 
@@ -53,6 +57,7 @@ impl Module {
             Self::Memory => "mcp-memory-server",
             Self::Orchestrator => "mcp-orchestrator-server",
             Self::Fs => "mcp-fs-server",
+            Self::Document => "mcp-document-server",
         }
     }
 
@@ -70,6 +75,7 @@ impl Module {
             Self::Fs => {
                 "Sandboxed filesystem and read-only git tools (Octofs) for AI coding agents"
             }
+            Self::Document => "OCR & PDF processing with structure-aware extraction",
         }
     }
 
@@ -82,6 +88,7 @@ impl Module {
             Self::Memory => memory::init(),
             Self::Orchestrator => orchestrator::init(),
             Self::Fs => fs::init(),
+            Self::Document => document::init(),
         }
     }
 
@@ -93,6 +100,7 @@ impl Module {
             Self::Memory => memory::tools::list_tools(),
             Self::Orchestrator => orchestrator::tools::list_tools(),
             Self::Fs => fs::tools::list_tools(),
+            Self::Document => document::tools::list_tools(),
         }
     }
 
@@ -104,6 +112,7 @@ impl Module {
             Self::Memory => memory::tools::dispatch(name, arguments),
             Self::Orchestrator => orchestrator::tools::dispatch(name, arguments),
             Self::Fs => fs::tools::dispatch(name, arguments),
+            Self::Document => document::tools::dispatch(name, arguments),
         }
     }
 }

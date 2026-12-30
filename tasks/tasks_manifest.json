@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30T15:20:48+07:00",
+  "last_updated": "2026-12-30T16:01:41+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -411,12 +411,6 @@
       "title": "TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page",
       "file": "tasks/04_backlog/TASK-298-integrasi-elegan-matriks-redline-landingpage.md",
       "progress": "Selesai: Executive Showcase Card & Redline Snippet terintegrasi, contextual deep-linking & topnav aktif, test passed"
-    },
-    {
-      "id": "TASK-370",
-      "title": "TASK-370: Modul Rust `document` — Gelombang 2 PRD 41 (Pilot)",
-      "file": "tasks/04_backlog/TASK-370-modul-rust-document-gelombang-2-prd-41.md",
-      "progress": ""
     },
     {
       "id": "TASK-371",
@@ -1834,6 +1828,12 @@
       "id": "TASK-369",
       "title": "TASK-369: Fase D Proposal 42 — Integrasi Hindsight (`POST /hindsight/experience`) + Hook `octofs_edit`/`octofs_patch`",
       "file": "tasks/02_completed/TASK-369-integrasi-hindsight-fase-d.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-370",
+      "title": "TASK-370: Modul Rust `document` — Gelombang 2 PRD 41 (Pilot)",
+      "file": "tasks/02_completed/TASK-370-modul-rust-document-gelombang-2-prd-41.md",
       "progress": ""
     }
   ],
