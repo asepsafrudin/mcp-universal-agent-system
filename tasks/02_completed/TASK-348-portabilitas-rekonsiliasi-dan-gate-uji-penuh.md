@@ -1,7 +1,7 @@
 # TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner
 
 **Dibuat:** 2026-12-04
-**Status:** BERJALAN — **D, A, C, B1–B5 SELESAI**; **E sebagian**: E-b (skipif compose) selesai & job `full-suite` sudah dijalankan, **tetapi belum hijau** (34 failed/1091 passed/19 skipped/25 errors) → PR #2 tetap DRAFT
+**Status:** COMPLETED (2026-12-30) — Seluruh fase D, A, C, B1–B5, & E selesai; PR #2 (`ci/task-347-validation`) **MERGED** (`2026-12-08`). Pada `main` (`43c21bb8`+): `make lint`, `make copilot-skills-check`, `make contract-check`, `make test-ci`, dan `make test` penuh (`hub` + `satria-mcp` + `satria-bot` + `ai-orchestrator`) semuanya **hijau (`exit 0`)** setelah perbaikan kebocoran `sys.stdout` modul [stdio_runner.py](file:///home/aseps/MCP/servers/stdio_runner.py), `config/pii-baseline.json`, `bridge` parity, dan sinkronisasi `.github/skills/`.
 **Priority:** HIGH (prasyarat menandai PR #2 *ready for review*)
 **Assignee:** TBD
 **Terkait:** TASK-347 (lingkup CI `make test-ci`), TASK-346 (isolasi uji), TASK-153 (gate validasi workflow), PR #2 (`ci/task-347-validation` → `main`)

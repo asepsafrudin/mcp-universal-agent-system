@@ -1,7 +1,7 @@
 # TASK-344: Fase 1 Knowledge Index — Kontrak Namespace Korpus
 
 **Dibuat:** 2026-12-03
-**Status:** BERJALAN — kontrak namespace SELESAI dan batch indeksasi 1–4 SELESAI (7.332 chunk, gate PASS semua); batch lanjutan menunggu keputusan
+**Status:** BERJALAN — kontrak namespace SELESAI, batch 1–4 SELESAI, dan perbaikan `puu:produk-hukum:ocr` SELESAI (`2026-12-30`: re-indeksasi `--force` selesai `berkas=84, chunk=6795, embedded=6795, error=0, gate=PASS`, laporan `storage/reports/knowledge-index-fase1-20261230-181951.json`); batch lanjutan terjadwal via cron malam `0 20 * * *`.
 **Priority:** HIGH (tata kelola RAG + isolasi domain)
 **Assignee:** Cline (implementasi) + aseps (keputusan korpus)
 **Terkait:** TASK-343, `docs/09-proposals/25-rencana-konsolidasi-repo-dan-single-source-of-truth.md`

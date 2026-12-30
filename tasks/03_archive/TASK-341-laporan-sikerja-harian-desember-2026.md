@@ -1,8 +1,7 @@
 # TASK-341: Laporan SIKERJA Harian 1 Desember 2026 (Jalur A — Dataset Lokal)
 
 **Dibuat:** 2026-12-01
-**Status:** OPEN — **MODE AKUMULASI** (injeksi live DITAHAN atas keputusan pemilik data,
-2026-12-01 11:31 WIB). Data dikumpulkan beberapa hari ke depan, tanpa `--dry-run`/live.
+**Status:** ARCHIVED (2026-12-30) — sesi laporan harian 1 Desember 2026 diarsipkan atas keputusan pemilik; pipeline SIKERJA eksisting tetap dikelola di `TASK-302`.
 **Priority:** HIGH
 **Assignee:** Cline (operator pipeline) + aseps (pemilik data SIKERJA)
 **Terkait:** TASK-302, `.agents/skills/sikerja-automation/SKILL.md`,

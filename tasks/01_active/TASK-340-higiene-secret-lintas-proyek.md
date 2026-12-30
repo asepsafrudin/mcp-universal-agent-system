@@ -1,7 +1,7 @@
 # TASK-340: Higiene Secret Lintas-Proyek (Baseline Pemindai Kredensial)
 
 **Dibuat:** 2026-11-29
-**Status:** IN PROGRESS — **baseline 9 → 4** (2026-12-08: 3 skrip MEDIUM + 2 tes LOW dibersihkan); sisa 1 CRITICAL + 3 HIGH **menunggu rotasi kredensial oleh pemilik**
+**Status:** IN PROGRESS — **baseline 9 → 4 → 3** (`2026-12-30`: `scripts/export_and_send_satria.py` dibersihkan ke `load_env`); sisa 1 CRITICAL (`start_puu_tunnel.sh` `TUNNEL_TOKEN` — ditunda rotasi Cloudflare) + 2 HIGH (`workspace/korespondensi-server/src/*`) **menunggu rotasi/penyesuaian pemilik**
 **Priority:** HIGH
 **Assignee:** manusia (rotasi kredensial) + agent (pembersihan source)
 **Terkait:** TASK-302, `.clinerules` §2.6, `config/secret-scan-baseline.json`,

@@ -1,30 +1,12 @@
 {
-  "last_updated": "2026-12-30T16:20:18+07:00",
+  "last_updated": "2026-12-30T18:54:09+07:00",
   "structure_version": "2.0",
   "active_tasks": [
-    {
-      "id": "TASK-109",
-      "title": "TASK-109: Audit Keamanan Komprehensif DASHTU-SUPD-II",
-      "file": "tasks/01_active/TASK-109-audit-dashtu-supd-ii.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-220",
-      "title": "TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru",
-      "file": "tasks/01_active/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md",
-      "progress": ""
-    },
     {
       "id": "TASK-302",
       "title": "TASK-302: Otomatisasi & Integrasi SIKERJA Kemendagri (AI Logbook Processor & Srikandi Bridge)",
       "file": "tasks/01_active/TASK-302-otomatisasi-integrasi-sikerja-kemendagri.md",
       "progress": "Task diinisiasi: Audit lingkungan lokal Groq, persiapan tab November 2026, dan perancangan Zero-Input Logbook Srikandi"
-    },
-    {
-      "id": "TASK-318",
-      "title": "TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`",
-      "file": "tasks/01_active/TASK-318-perbaikan-backup-postgresql.md",
-      "progress": ""
     },
     {
       "id": "TASK-336",
@@ -36,12 +18,6 @@
       "id": "TASK-340",
       "title": "TASK-340: Higiene Secret Lintas-Proyek (Baseline Pemindai Kredensial)",
       "file": "tasks/01_active/TASK-340-higiene-secret-lintas-proyek.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-341",
-      "title": "TASK-341: Laporan SIKERJA Harian 1 Desember 2026 (Jalur A — Dataset Lokal)",
-      "file": "tasks/01_active/TASK-341-laporan-sikerja-harian-desember-2026.md",
       "progress": ""
     },
     {
@@ -57,22 +33,10 @@
       "progress": ""
     },
     {
-      "id": "TASK-348",
-      "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
-      "file": "tasks/01_active/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
-      "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
-    },
-    {
       "id": "TASK-356",
       "title": "TASK-356: Lokal AI Router (Ollama) — Naikkan Porsi Lokal Tanpa Membebani PC",
       "file": "tasks/01_active/TASK-356-lokal-ai-router-ollama.md",
       "progress": ""
-    },
-    {
-      "id": "TASK-358",
-      "title": "TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)",
-      "file": "tasks/01_active/TASK-358-konsolidasi-bertahap-mcp-universal-agent-system.md",
-      "progress": "Fase 0-2 & 4.1-4.3 selesai penuh (:8105 PID 2132499 & :8106 PID 2126753 aktif dari apps/satria-bot, AC-4 terpenuhi); Fase 3 menunggu log >=2 minggu (target 2026-12-29)"
     }
   ],
   "backlog_tasks": [
@@ -152,6 +116,12 @@
       "id": "TASK-103",
       "title": "TASK-103: Chunking & Ingestion Improvements",
       "file": "tasks/04_backlog/TASK-103-chunking-ingestion-improvements.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-109",
+      "title": "TASK-109: Audit Keamanan Komprehensif DASHTU-SUPD-II",
+      "file": "tasks/04_backlog/TASK-109-audit-dashtu-supd-ii.md",
       "progress": ""
     },
     {
@@ -411,30 +381,6 @@
       "title": "TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page",
       "file": "tasks/04_backlog/TASK-298-integrasi-elegan-matriks-redline-landingpage.md",
       "progress": "Selesai: Executive Showcase Card & Redline Snippet terintegrasi, contextual deep-linking & topnav aktif, test passed"
-    },
-    {
-      "id": "TASK-371",
-      "title": "TASK-371: Modul Rust `core` — Gelombang 2 PRD 41",
-      "file": "tasks/04_backlog/TASK-371-modul-rust-core-gelombang-2-prd-41.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-372",
-      "title": "TASK-372: Modul Rust `legal` — Gelombang 2 PRD 41",
-      "file": "tasks/04_backlog/TASK-372-modul-rust-legal-gelombang-2-prd-41.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-373",
-      "title": "TASK-373: Modul Rust `ula` — Gelombang 2 PRD 41",
-      "file": "tasks/04_backlog/TASK-373-modul-rust-ula-gelombang-2-prd-41.md",
-      "progress": ""
-    },
-    {
-      "id": "TASK-374",
-      "title": "TASK-374: Modul Rust `office` — Gelombang 2 PRD 41",
-      "file": "tasks/04_backlog/TASK-374-modul-rust-office-gelombang-2-prd-41.md",
-      "progress": ""
     }
   ],
   "completed_tasks": [
@@ -1183,6 +1129,12 @@
       "progress": ""
     },
     {
+      "id": "TASK-220",
+      "title": "TASK-220: Analisis Gap Bidang/Sub-Urusan Lampiran UU 23/2014 & Katalog Usulan Urusan Baru",
+      "file": "tasks/02_completed/TASK-220-analisis-gap-bidang-urusan-lampiran-uu23.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-222",
       "title": "TASK-222: Remediasi 43 Record `SALAH_SEGMENTASI` Lampiran UU 23/2014",
       "file": "tasks/02_completed/TASK-222-remediasi-salah-segmentasi-lampiran-uu23.md",
@@ -1573,6 +1525,12 @@
       "progress": ""
     },
     {
+      "id": "TASK-318",
+      "title": "TASK-318: Perbaikan Cakupan Backup `mcp_knowledge` dan PostgreSQL `:5432`",
+      "file": "tasks/02_completed/TASK-318-perbaikan-backup-postgresql.md",
+      "progress": ""
+    },
+    {
       "id": "TASK-319",
       "title": "TASK-319: Guard Namespace `default` pada Skills Server",
       "file": "tasks/02_completed/TASK-319-guard-namespace-default-skills.md",
@@ -1717,6 +1675,12 @@
       "progress": "Fase A,B,D,E SELESAI: CI hijau run 47317850818 (85 dtk, branch ci/task-347-validation); Fase C dilewati; sisa utang working-tree & biner OCR dicatat"
     },
     {
+      "id": "TASK-348",
+      "title": "TASK-348: Portabilitas Sisa, Rekonsiliasi Working-Tree, dan Gate Uji Penuh di Runner",
+      "file": "tasks/02_completed/TASK-348-portabilitas-rekonsiliasi-dan-gate-uji-penuh.md",
+      "progress": "D, A, C, B1-B5 SELESAI. E: skipif compose selesai & job full-suite ada; hasil 34 failed/1091 passed/19 skipped/25 errors -> belum hijau, PR #2 tetap DRAFT"
+    },
+    {
       "id": "TASK-349",
       "title": "TASK-349: Penyediaan Data, Artefak, dan Biner Sistem untuk `full-suite` di Runner",
       "file": "tasks/02_completed/TASK-349-penyediaan-data-dan-biner-untuk-full-suite.md",
@@ -1763,6 +1727,12 @@
       "title": "TASK-357: Penguatan Health Agent Hybrid (MAF OpenRouter) & Konsolidasi Alert WhatsApp",
       "file": "tasks/02_completed/TASK-357-penguatan-health-agent-hybrid-maf-dan-alert-wa.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-358",
+      "title": "TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)",
+      "file": "tasks/02_completed/TASK-358-konsolidasi-bertahap-mcp-universal-agent-system.md",
+      "progress": "Fase 0-2 & 4.1-4.3 selesai penuh (:8105 PID 2132499 & :8106 PID 2126753 aktif dari apps/satria-bot, AC-4 terpenuhi); Fase 3 menunggu log >=2 minggu (target 2026-12-29)"
     },
     {
       "id": "TASK-359",
@@ -1834,6 +1804,30 @@
       "id": "TASK-370",
       "title": "TASK-370: Modul Rust `document` — Gelombang 2 PRD 41 (Pilot)",
       "file": "tasks/02_completed/TASK-370-modul-rust-document-gelombang-2-prd-41.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-371",
+      "title": "TASK-371: Modul Rust `core` — Gelombang 2 PRD 41",
+      "file": "tasks/02_completed/TASK-371-modul-rust-core-gelombang-2-prd-41.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-372",
+      "title": "TASK-372: Modul Rust `legal` — Gelombang 2 PRD 41",
+      "file": "tasks/02_completed/TASK-372-modul-rust-legal-gelombang-2-prd-41.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-373",
+      "title": "TASK-373: Modul Rust `ula` — Gelombang 2 PRD 41",
+      "file": "tasks/02_completed/TASK-373-modul-rust-ula-gelombang-2-prd-41.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-374",
+      "title": "TASK-374: Modul Rust `office` — Gelombang 2 PRD 41",
+      "file": "tasks/02_completed/TASK-374-modul-rust-office-gelombang-2-prd-41.md",
       "progress": ""
     }
   ],
@@ -1927,6 +1921,12 @@
       "title": "TASK-304: Transformasi Komprehensif SATRIA WhatsApp — Personal AI Companion Humanis, Multi-Skill & Precision Retrieval",
       "file": "tasks/03_archive/TASK-304-transformasi-persona-satria-whatsapp-companion.md",
       "progress": "Selesai 100%: Persona Companion Humanis, Modular Prompts, Anti-Slop HTML (Exit 0), HyDE pgvector, Smart NL2SQL Trigram, & Multi-Hop ReAct Loop lulus uji 6 benchmark skenario."
+    },
+    {
+      "id": "TASK-341",
+      "title": "TASK-341: Laporan SIKERJA Harian 1 Desember 2026 (Jalur A — Dataset Lokal)",
+      "file": "tasks/03_archive/TASK-341-laporan-sikerja-harian-desember-2026.md",
+      "progress": ""
     }
   ]
 }

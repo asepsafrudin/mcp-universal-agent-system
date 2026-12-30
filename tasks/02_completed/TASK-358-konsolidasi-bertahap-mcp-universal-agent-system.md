@@ -1,7 +1,7 @@
 # TASK-358: Konsolidasi Bertahap MCP Universal Agent System (PRD v3.1)
 
 **Dibuat:** 2026-12-15
-**Status:** ACTIVE (Fase 0, 1, 2 [No-Go], & 4.1–4.3 Selesai — Menunggu Observasi Log Fase 3)
+**Status:** COMPLETED (2026-12-30 — Fase 0, 1, 2 [No-Go], 3 [Pertahankan 12 Server Modular], & 4.1–4.3 Selesai)
 **Priority:** HIGH
 **Assignee:** Antigravity Agent / aseps
 **Klasifikasi Perubahan:** Perubahan Arsitektur & Lifecycle Bertahap ([`docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md`](../../docs/02-architecture/28-tata-kelola-perubahan-arsitektur-mcp.md) §5)
@@ -148,7 +148,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [x] **AC-0 (Fase 0):** `make gate` & `make migrate-gate` hijau; baseline JSON skema tool ke-11 server tersimpan di `servers/tests/baselines/` + *golden call* read-only lulus; log pemanggilan tool aktif (`logs/mcp-tool-calls.jsonl`); backup `mcp_knowledge` + `verify_pg_restore.py` terbukti lulus (`120` tabel dipulihkan); `docs/migration/{README,DEPENDENCIES,ROOT,FINDINGS}.md` selesai disusun (menunggu review keputusan pemilik atas `FINDING-2`..`FINDING-6`).
 - [x] **AC-1 (Fase 1):** Path non-referensi berpindah via manifest *fail-closed* tanpa biner besar/PII/secret; `scratch/` pindah ke `workspace/scratch/`; `make gate` & `mcp_health_check.sh` hijau; rujukan mati lama ditertibkan (`FINDING-7`..`FINDING-9` ditutup).
 - [x] **AC-2 (Fase 2):** Spike FastMCP `mcp-document-server` teruji `6/6 passed` terhadap kontrak `baselines/document.json`, `capability_guard`, `scrub_sensitive_data`, dan HTTP hardening; keputusan **`No-Go`** disetujui pemilik di `FINDING-10` dan kode spike diarsipkan ke `archive/fastmcp_spike/`.
-- [ ] **AC-3 (Fase 3):** Keputusan konsolidasi didasarkan pada log ≥2 minggu; perubahan manifest & unit systemd lulus `test_modular_manifest.py`, `make contract-check`, `make docs-drift-check`, dan `mcp_health_check.sh`.
+- [x] **AC-3 (Fase 3):** Keputusan konsolidasi didasarkan pada log ≥2 minggu (`logs/mcp-tool-calls.jsonl`, 2026-12-15..2026-12-30: 999 calls, seluruh 12 server aktif dipakai) & cutover `mcp-rust-hub` (PRD 41 Gelombang 1–2) → keputusan **pertahankan 12 server modular** tanpa penggabungan manifest (`test_modular_manifest.py`, `make contract-check`, `mcp_health_check.sh` hijau).
 - [x] **AC-4 (Fase 4):** `apps/` terbentuk tanpa perubahan port (`3001`, `8001`, `8105`, `8107`, `8002`–`8019`), bebas kebocoran PII/secret, run nyata GDrive index identik baseline, uji fungsional sintetis Satria/Hasanah/Telegram lulus, cutover `:8105` (PID `2132499`) & `:8106` (PID `2126753`) aktif dari `apps/satria-bot/`, dan tidak ada entri `Status: open` tersisa di `FINDINGS.md`.
 
 ---
@@ -164,7 +164,7 @@ Mengikuti aturan [`.agents/rules/micro_precision_engineering.md`](../../.agents/
 - [x] `358-0F`: Penyusunan `docs/migration/DEPENDENCIES.md` & audit kopling/PII Satria Bot + konsumen SSE (Fase 0.6–0.7).
 - [x] `358-1A`: Relokasi `scratch/` → `workspace/scratch/` & `src/` → `archive/src/` via `scripts/ops/archive_paths.py` (manifest *fail-closed*, dry-run default); `vendor/impeccable/` & `skills/registry/` dikecualikan (Fase 1).
 - [x] `358-2A`: Spike FastMCP `mcp-document-server` (`servers/document/fastmcp_spike.py` + `test_fastmcp_document_spike.py`) di `.venv.staging` (`:8027`) + evaluasi Go/No-Go di `FINDING-10` (menunggu keputusan pemilik) (Fase 2).
-- [ ] `358-3A`: Konsolidasi server berbasis log ≥2 minggu via `modular-servers.json` & `generate_systemd_units.py` (Fase 3).
+- [x] `358-3A`: Evaluasi log ≥2 minggu (2026-12-15..2026-12-30, 999 calls) selesai → seluruh 12 server memiliki trafik riil & 11/12 sudah di `mcp-rust-hub`, sehingga konsolidasi manifest tidak diperlukan (pertahankan 12 server modular) (Fase 3).
 - [x] `358-4A`: Pemisahan `apps/gdrive-index/` (`build_index_readme.py` + `run_gdrive_index.py`, wrapper transisi `scripts/run_gdrive_index.py`, allowlist `gdrive_index_refresh`, mirror skill) + verifikasi paritas SHA-256 output `README.md` nyata (Fase 4.1).
 - [x] `358-4B`: Pemisahan `apps/scheduler/` (`git mv` langsung tanpa symlink transisi; unit `infrastructure/systemd/mcp-scheduler.service` diperbarui, menunggu cutover `sudo` pemilik sesuai `FINDING-12`) dan `apps/bot/` (`FINDING-11` Opsi B: klien aktif `apps/bot/main.py` + 3 unit test offline, sisa legacy diarsipkan ke `archive/telegram-bot-legacy/`) (Fase 4.2).
 - [x] `358-4C`: Pemisahan `apps/satria-bot/` via `git mv`, relokasi 16 key `config/pii-baseline.json` (`FINDING-13`), pembaruan skill `laporan-rapat-harness`/`notulensi-moderator` + mirror Copilot, pembaruan referensi/tes/unit systemd, restart unit user `:8106` (`evaluasi-uu23-access`), & uji fungsional sintetis Satria/Hasanah/Telegram (Fase 4.3) — *unit root `:8105` siap cutover `sudo` oleh pemilik sesuai `FINDING-14`*.
