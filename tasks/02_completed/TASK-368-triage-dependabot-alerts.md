@@ -1,7 +1,7 @@
 # TASK-368: Triage dan Remediasi 47 Alert Dependabot (russh/jsonwebtoken)
 
 **Dibuat:** 2026-12-30
-**Status:** BACKLOG (implementasi lokal selesai — menunggu persetujuan commit/push)
+**Status:** COMPLETED (2026-12-30 — merge `07242f70` di `main`, alert open 47 → 0)
 **Priority:** HIGH
 **Assignee:** Agent / aseps
 
@@ -34,7 +34,7 @@ Raw alert API: `storage/reports/dependabot-alerts-open-2026-12-30.json`
 - [x] (Wajib) Gate Rust hijau: `cargo fmt --check`, `cargo build -p mcp-rust-hub --release`, `cargo clippy -p mcp-rust-hub --release --all-targets -- -D warnings`, `cargo test -p mcp-rust-hub --lib` (44 passed).
 - [x] (Wajib) Gate Python hijau: `test_rust_bridge_parity.py` + `test_rust_fs_parity.py` (8 passed); `test_contract_stdio_matrix.py -k bridge` (1 passed).
 - [x] (Wajib) `.github/dependabot.yml` ditambahkan untuk ecosystem cargo `/` dan `/services/mcp-rust-hub`.
-- [ ] Verifikasi alert `open` via `gh api` setelah lockfile baru ter-merge ke `main` (target: high = 0, total = 0; menunggu commit/push).
+- [x] Verifikasi alert `open` via `gh api` setelah lockfile baru ter-merge ke `main` — hasil: **open 0** (critical 0 / high 0 / medium 0 / low 0), commit `07242f70`.
 
 ## Subtasks
 
@@ -43,7 +43,7 @@ Raw alert API: `storage/reports/dependabot-alerts-open-2026-12-30.json`
 - [x] 368-C: Analisis eksposur nyata `mikrotik.rs` (SSH client), `vision.rs` (JWT encode), `pageant` (Windows-only), `rsa` (transitive).
 - [x] 368-D: Eksekusi upgrade `Cargo.toml`/`Cargo.lock` + adaptasi `Handler::check_server_key` (`PublicKeyOrCertificate`).
 - [x] 368-E: Jalankan seluruh gate Rust + Python dan simpan laporan triase.
-- [ ] 368-F: Commit/push dan verifikasi ulang alert Dependabot via API.
+- [x] 368-F: Commit/push dan verifikasi ulang alert Dependabot via API (open 47 → 0).
 
 ## Dependensi
 

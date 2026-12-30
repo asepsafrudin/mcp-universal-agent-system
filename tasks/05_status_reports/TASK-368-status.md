@@ -28,7 +28,12 @@ ke `main` untuk verifikasi penutupan alert Dependabot via API.
 - `pytest servers/tests/test_rust_bridge_parity.py servers/tests/test_rust_fs_parity.py -q` → 8 passed
 - `pytest servers/tests/test_contract_stdio_matrix.py -k bridge -q` → 1 passed
 
+## Verifikasi Alert (pasca-merge)
+
+- `gh api .../dependabot/alerts?state=open` → **0** (critical 0 / high 0 / medium 0 / low 0).
+- Bukti raw: `storage/reports/dependabot-alerts-open-2026-12-30-after.json`.
+- Commit: `07242f70` (`fix(deps): remediasi 47 alert Dependabot (russh 0.67.1, jsonwebtoken 12.0.0)`).
+
 ## Tindak Lanjut
 
-1. Owner menyetujui commit/push perubahan.
-2. Setelah lockfile masuk `main`, jalankan ulang `gh api repos/asepsafrudin/mcp-universal-agent-system/dependabot/alerts?state=open` untuk memverifikasi target `high = 0` / total `0`.
+- Tidak ada; seluruh acceptance criteria selesai.

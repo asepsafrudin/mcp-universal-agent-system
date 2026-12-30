@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30T12:57:48+07:00",
+  "last_updated": "2026-12-30T13:14:43+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -411,12 +411,6 @@
       "title": "TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page",
       "file": "tasks/04_backlog/TASK-298-integrasi-elegan-matriks-redline-landingpage.md",
       "progress": "Selesai: Executive Showcase Card & Redline Snippet terintegrasi, contextual deep-linking & topnav aktif, test passed"
-    },
-    {
-      "id": "TASK-368",
-      "title": "TASK-368: Triage dan Remediasi 47 Alert Dependabot (russh/jsonwebtoken)",
-      "file": "tasks/04_backlog/TASK-368-triage-dependabot-alerts.md",
-      "progress": ""
     }
   ],
   "completed_tasks": [
@@ -1798,6 +1792,12 @@
       "id": "TASK-367",
       "title": "TASK-367: Fase B Proposal 42 — Integrasi Toolset `octofs` (`rust/fs-mcp`) sebagai Modul `fs` di `mcp-rust-hub`",
       "file": "tasks/02_completed/TASK-367-fase-b-integrasi-octofs-fs-mcp-modul-fs.md",
+      "progress": ""
+    },
+    {
+      "id": "TASK-368",
+      "title": "TASK-368: Triage dan Remediasi 47 Alert Dependabot (russh/jsonwebtoken)",
+      "file": "tasks/02_completed/TASK-368-triage-dependabot-alerts.md",
       "progress": ""
     }
   ],
