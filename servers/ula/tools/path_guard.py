@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import pathlib
+import tempfile
 from typing import FrozenSet
 from servers.paths import REPO_ROOT_STR
 
@@ -18,7 +19,6 @@ ALLOWED_PATH_PREFIXES: FrozenSet[str] = frozenset((
     "/mnt/c/Users/aseps/OneDrive/PUU BANGDA",
     "/mnt/c/Users/aseps/Downloads",
     "/mnt/c/Users/aseps/Documents",
-    "/tmp",
 ))
 
 ALWAYS_REJECT_PREFIXES: FrozenSet[str] = frozenset((
@@ -58,7 +58,8 @@ def is_safe_path(path_arg: str) -> bool:
             logger.warning("sensitive_path_rejected: path=%s", resolved)
             return False
 
-    for allowed in ALLOWED_PATH_PREFIXES:
+    allowed_prefixes = (*ALLOWED_PATH_PREFIXES, str(pathlib.Path(tempfile.gettempdir()).resolve()))
+    for allowed in allowed_prefixes:
         if resolved == allowed or resolved.startswith(allowed + "/"):
             return True
 

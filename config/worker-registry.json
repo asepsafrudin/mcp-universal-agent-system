@@ -20,9 +20,10 @@
       "binary": null,
       "python_client": "servers/document/tools/ocr_client.py",
       "domain": "ocr",
-      "default_for": "Fallback Tier 2 local OCR HTTP (:8090)",
+      "default_for": "RETIRED 2026-12-29 (PRD 41 Fase 0 / TASK-364) — fallback opt-in via OCR_ALLOW_DOCTR_FALLBACK=true",
       "skill": "vision-ocr-tiers",
-      "description": "Layanan fallback OCR lokal berbasis DocTR pada port 8090."
+      "description": "Layanan fallback OCR lokal berbasis DocTR pada port 8090 — dinonaktifkan dari startup; gunakan Rust ocr-worker (oar-ocr).",
+      "deprecated": true
     },
     {
       "id": "diagram-worker",

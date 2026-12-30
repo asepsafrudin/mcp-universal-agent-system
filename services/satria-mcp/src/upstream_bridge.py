@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 from datetime import timedelta
 from pathlib import Path
@@ -433,7 +434,20 @@ class UpstreamBridge:
             return payload
 
     async def _call_doctr_raw(self, safe_path: Path) -> dict[str, Any]:
-        """Kirim berkas ke docTR lokal (:8090/extract)."""
+        """Kirim berkas ke docTR lokal (:8090/extract).
+
+        PRD 41 Fase 0: docTR dinonaktifkan kecuali `OCR_ALLOW_DOCTR_FALLBACK=true`.
+        """
+        if os.getenv("OCR_ALLOW_DOCTR_FALLBACK", "").strip().lower() not in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }:
+            return {
+                "ok": False,
+                "error": "docTR dinonaktifkan (OCR_ALLOW_DOCTR_FALLBACK=false); gunakan Tier VLM/oar-ocr.",
+            }
         url = f"{self._cfg.doctr_ocr_url.rstrip('/')}/extract"
         try:
             async with httpx.AsyncClient(timeout=60.0) as client:

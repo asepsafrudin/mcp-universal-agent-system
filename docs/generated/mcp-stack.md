@@ -22,8 +22,9 @@ Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` =
 | **`mcp-decision-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner decision` | Routing tugas dan penilaian risiko/prioritas (6 tools) |
 | **`mcp-orchestrator-server`** | `stdio` | `.venv/bin/python -m servers.stdio_runner orchestrator` | Eksekusi tugas lintas-server dengan retry/fallback dan Agentic Task Manager (11 tools) |
 | **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office`; SSE `:8017` | Administrasi dokumen, generator naskah dinas, dan inspeksi format DOCX/PDF (34 tools) |
-| **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula`; SSE `:8018` | Intake, SLA, validasi, arsip Supabase & SRIKANDI, dan rekap ULA (17 tools) |
+| **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula`; SSE `:8018` | Intake, SLA, validasi, arsip Supabase & SRIKANDI, dan rekap ULA (18 tools) |
 | **`mcp-legal-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner legal`; SSE `:8019` | Analisis hukum, verifikasi regulasi, audit DIM, dan riset (12 tools) |
+| **`mcp-fs-server`** | `stdio` / `http` | `.venv/bin/python -m servers.stdio_runner fs`; runtime Rust `mcp-rust-hub --module fs` (`:8020`) | Toolset Octofs untuk coding agent: tree, read ber-nomor baris, write atomik, edit substring unik, patch unified diff, search, find, git read-only (8 tools) |
 
 ### Kanal Operasi (`ops_mode`)
 
@@ -32,7 +33,7 @@ Setiap server memiliki `ops_mode` pada `config/modular-servers.json`: `runner` (
 | Server | `ops_mode` | Pengelola saat ini |
 | :--- | :---: | :--- |
 | core | `unit` | unit sistem `mcp-core-server.service` (root, dipasang manusia) |
-| memory, knowledge, skills, document, bridge, decision, office, ula, legal, orchestrator | `runner` | `scripts/ops/mcp_servers.py` (non-sudo) |
+| memory, knowledge, skills, document, bridge, decision, office, ula, legal, orchestrator, fs | `runner` | `scripts/ops/mcp_servers.py` (non-sudo) |
 
 > Kebijakan 1 Desember 2026: unit systemd **user** dibatalkan. Office, legal, dan ula yang sebelumnya berjalan sebagai unit user kini dikelola runner. Generator hanya memelihara unit untuk `core`; unit modul lain tidak lagi dihasilkan dan sudah dipangkas dengan `--prune`.
 
@@ -60,7 +61,7 @@ Satu server harus didaftarkan **di setiap klien**; klien tidak saling membaca fi
 
 | Klien | File konfigurasi | Catatan |
 | :--- | :--- | :--- |
-| Copilot / Claude Code / klien `.mcp.json` | `.mcp.json` (root repo) | Di-commit; 14 entri (11 modular + 2 bridge + `mcp-execution-engine`). |
+| Copilot / Claude Code / klien `.mcp.json` | `.mcp.json` (root repo) | Di-commit; 14 entri (11 modular di `.mcp.json` + 2 bridge + `mcp-execution-engine`). Server `fs` (octofs, `:8020`) terdaftar di manifest/runtime Rust tetapi belum ditambahkan ke `.mcp.json`; tambahkan entri `servers.stdio_runner fs` atau `mcp-rust-hub --module fs` bila toolset octofs ingin dimuat klien. |
 | Antigravity / Gemini | `~/.gemini/config/mcp_config.json` | Di luar repo, izin `0600`. Folder tool otomatis muncul di `~/.gemini/antigravity/mcp/<server>/` setelah reload IDE. |
 | Cline | `…/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` | Terpasang di `~/.cursor-server/data/User/`; `autoApprove` kosong untuk `mcp-execution-engine`. |
 | Kimi / VS Code lokal | `.kimi-code/mcp.json`, `.vscode/mcp.json` | Kompatibilitas; `mcp-execution-engine` belum didaftarkan di sini. |

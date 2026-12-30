@@ -119,6 +119,20 @@
       "ops_mode": "runner"
     },
     {
+      "id": "fs",
+      "service": "mcp-fs-server",
+      "port": 8020,
+      "runtime": "rust",
+      "module": "servers.fs.main",
+      "path": "servers/fs",
+      "log": "logs/mcp-fs-server.log",
+      "expected_tools": 8,
+      "depends_on": [],
+      "start_order": 40,
+      "description": "Sandboxed filesystem and read-only git tools (Octofs) for AI coding agents",
+      "ops_mode": "runner"
+    },
+    {
       "id": "office",
       "service": "mcp-office-server",
       "port": 8017,

@@ -1,0 +1,280 @@
+{
+  "server_id": "fs",
+  "server_name": "mcp-fs-server",
+  "tool_count": 8,
+  "tools": [
+    {
+      "description": "Replace an exact substring; fails when old_text is ambiguous or missing.",
+      "inputSchema": {
+        "properties": {
+          "new_text": {
+            "description": "Replacement text",
+            "type": "string"
+          },
+          "old_text": {
+            "description": "Exact substring to replace (must be unique)",
+            "type": "string"
+          },
+          "path": {
+            "description": "File path (absolute or relative to root)",
+            "type": "string"
+          },
+          "replace_all": {
+            "default": false,
+            "description": "Replace every occurrence when true",
+            "type": "boolean"
+          },
+          "root": {
+            "description": "Optional workspace root to resolve relative path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "old_text",
+          "new_text"
+        ],
+        "type": "object"
+      },
+      "name": "octofs_edit"
+    },
+    {
+      "description": "Find files whose relative path or filename matches a glob pattern.",
+      "inputSchema": {
+        "properties": {
+          "include_hidden": {
+            "default": false,
+            "description": "Include hidden files and directories",
+            "type": "boolean"
+          },
+          "max_results": {
+            "default": 500,
+            "description": "Cap on returned matches",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Directory path to search",
+            "type": "string"
+          },
+          "pattern": {
+            "description": "Glob pattern matched against relative path or filename",
+            "type": "string"
+          },
+          "root": {
+            "description": "Optional workspace root to resolve relative path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern",
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "octofs_find"
+    },
+    {
+      "description": "Run a read-only git subcommand: status, diff, log, show, or branch.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "description": "Maximum commits for log",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Optional path filter",
+            "type": "string"
+          },
+          "ref": {
+            "description": "Git ref (for diff/log/show)",
+            "type": "string"
+          },
+          "root": {
+            "description": "Repository root directory",
+            "type": "string"
+          },
+          "staged": {
+            "default": false,
+            "description": "Show staged changes for diff",
+            "type": "boolean"
+          },
+          "subcommand": {
+            "default": "status",
+            "description": "Read-only git subcommand (status, diff, log, show, branch)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "name": "octofs_git"
+    },
+    {
+      "description": "Apply a unified diff to a single file; validates context before writing.",
+      "inputSchema": {
+        "properties": {
+          "patch": {
+            "description": "Unified diff hunks to apply",
+            "type": "string"
+          },
+          "path": {
+            "description": "File path (absolute or relative to root)",
+            "type": "string"
+          },
+          "root": {
+            "description": "Optional workspace root to resolve relative path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "patch"
+        ],
+        "type": "object"
+      },
+      "name": "octofs_patch"
+    },
+    {
+      "description": "Read a UTF-8 text file with line numbers; supports line ranges and char cap.",
+      "inputSchema": {
+        "properties": {
+          "end_line": {
+            "description": "Last line to read (inclusive); omit for EOF",
+            "type": "integer"
+          },
+          "max_chars": {
+            "default": 50000,
+            "description": "Character cap for the rendered content",
+            "type": "integer"
+          },
+          "path": {
+            "description": "File path (absolute or relative to root)",
+            "type": "string"
+          },
+          "root": {
+            "description": "Optional workspace root to resolve relative path",
+            "type": "string"
+          },
+          "start_line": {
+            "default": 1,
+            "description": "First line to read (1-based)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "octofs_read"
+    },
+    {
+      "description": "Regex search over text files with glob filter and line numbers.",
+      "inputSchema": {
+        "properties": {
+          "case_sensitive": {
+            "default": false,
+            "description": "Case-sensitive matching",
+            "type": "boolean"
+          },
+          "glob": {
+            "default": "*",
+            "description": "Glob filter on relative path or filename",
+            "type": "string"
+          },
+          "include_hidden": {
+            "default": false,
+            "description": "Include hidden files and directories",
+            "type": "boolean"
+          },
+          "max_results": {
+            "default": 200,
+            "description": "Cap on returned matches",
+            "type": "integer"
+          },
+          "path": {
+            "description": "File or directory path to search",
+            "type": "string"
+          },
+          "pattern": {
+            "description": "Regular expression to search for",
+            "type": "string"
+          },
+          "root": {
+            "description": "Optional workspace root to resolve relative path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern",
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "octofs_search"
+    },
+    {
+      "description": "List a directory tree (sorted, compact), ignoring .git/node_modules/caches.",
+      "inputSchema": {
+        "properties": {
+          "include_hidden": {
+            "default": false,
+            "description": "Include hidden files and directories",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "default": 3,
+            "description": "Maximum directory depth",
+            "type": "integer"
+          },
+          "max_entries": {
+            "default": 2000,
+            "description": "Cap on returned entries",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Directory path (absolute or relative to root)",
+            "type": "string"
+          },
+          "root": {
+            "description": "Optional workspace root to resolve relative path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "octofs_tree"
+    },
+    {
+      "description": "Create or overwrite a file atomically (parent directories are created).",
+      "inputSchema": {
+        "properties": {
+          "content": {
+            "description": "Full file content to write",
+            "type": "string"
+          },
+          "path": {
+            "description": "File path (absolute or relative to root)",
+            "type": "string"
+          },
+          "root": {
+            "description": "Optional workspace root to resolve relative path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "octofs_write"
+    }
+  ]
+}

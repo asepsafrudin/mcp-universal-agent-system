@@ -179,6 +179,18 @@ def test_search_korespondensi_internal_sort_date_and_pagination(monkeypatch):
     assert params[-2:] == (10, 20)
 
 
+def test_search_korespondensi_dynamic_order_fragments_are_allowlisted(monkeypatch):
+    fake_conn = _FakeConnection([])
+    monkeypatch.setattr(korespondensi_pg, "_get_pg_connection", lambda: fake_conn)
+
+    with pytest.raises(ValueError):
+        korespondensi_pg.search_korespondensi_bangda(sort_by="tanggal; DROP TABLE x")
+    with pytest.raises(ValueError):
+        korespondensi_pg.search_korespondensi_bangda(sort_order="asc; DROP TABLE x")
+
+    assert "DROP TABLE" not in (fake_conn.cursor_obj.executed_sql or "")
+
+
 def test_search_korespondensi_keluar_excludes_internal_sekretariat(monkeypatch):
     """Filter jenis='keluar' tidak boleh salah menangkap sheet INTERNAL SEKRETARIAT."""
     fake_conn = _FakeConnection([])

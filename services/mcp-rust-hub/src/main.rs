@@ -20,13 +20,14 @@ const HELP: &str = "\
 mcp-rust-hub — hub MCP modular Rust (rmcp + axum), migrasi bertahap PRD 41
 
 USAGE:
-    mcp-rust-hub --module <skills> [--transport <stdio|http>] [--host <HOST>] [--port <PORT>]
+    mcp-rust-hub --module <skills> [--transport <stdio|http>] [--host <HOST>] [--port <PORT>] [--read-only]
 
 OPTIONS:
-    --module <ID>        Modul domain MCP [required] (saat ini: bridge, skills, knowledge, memory)
+    --module <ID>        Modul domain MCP [required] (bridge, skills, knowledge, memory, orchestrator, fs)
     --transport <MODE>   stdio | http [default: http]
     --host <HOST>        Bind host untuk HTTP [default: 127.0.0.1]
     --port <PORT>        Bind port untuk HTTP [default: 8006]
+    --read-only          Tolak mutasi (berlaku untuk modul fs)
     -h, --help           Tampilkan bantuan ini
     -V, --version        Tampilkan versi
 ";
@@ -36,6 +37,7 @@ struct Cli {
     transport: String,
     host: String,
     port: u16,
+    read_only: bool,
 }
 
 impl Cli {
@@ -45,6 +47,7 @@ impl Cli {
         let mut transport = "http".to_string();
         let mut host = "127.0.0.1".to_string();
         let mut port: u16 = 8006;
+        let mut read_only = false;
 
         while let Some(arg) = args.next() {
             match arg.as_str() {
@@ -62,6 +65,9 @@ impl Cli {
                     port = raw
                         .parse()
                         .map_err(|_| format!("nilai --port tidak valid: '{raw}'"))?;
+                }
+                "--read-only" => {
+                    read_only = true;
                 }
                 "-h" | "--help" => {
                     print!("{HELP}");
@@ -88,6 +94,7 @@ impl Cli {
             transport,
             host,
             port,
+            read_only,
         })
     }
 }
@@ -112,10 +119,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let module = Module::parse(&cli.module).ok_or_else(|| {
         format!(
-            "modul '{}' belum tersedia; modul Gelombang 1 yang aktif saat ini: bridge, skills, knowledge, memory",
+            "modul '{}' belum tersedia; modul aktif: bridge, skills, knowledge, memory, orchestrator, fs",
             cli.module
         )
     })?;
+    if cli.read_only {
+        mcp_rust_hub::modules::fs::config::set_read_only(true);
+    }
     let hub = Hub::new(module)?;
 
     match cli.transport.as_str() {

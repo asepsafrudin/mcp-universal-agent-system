@@ -1,5 +1,7 @@
 # 📘 Deployment Guide - OCR Implementations
 
+> **⚠️ RETIRED (2026-12-29, PRD 41 Fase 0 / TASK-364):** daemon `doctr-ocr.service` (`:8090`) sudah dinonaktifkan. Jalur OCR lokal default adalah worker Rust on-demand `services/ocr-worker` (`oar-ocr`, 0 MiB idle). Panduan docTR di bawah hanya berlaku untuk rollback/eksperimen dengan `OCR_ALLOW_DOCTR_FALLBACK=true`.
+
 ## ⚠️ Environment Compatibility Notice
 
 **Mindee docTR** tidak kompatibel dengan Python versi terbaru di MCP environment.  

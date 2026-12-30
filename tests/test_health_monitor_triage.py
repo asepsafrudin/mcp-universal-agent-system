@@ -1,7 +1,7 @@
 """Unit tests untuk Hybrid Health Agent (TASK-357):
 - Redaksi secret & caching triase MAF OpenRouter (`scripts/ops/health_triage_ai.py`)
 - Guard kebijakan anti-blokir Baileys K1-K7 & normalisasi JID (`scripts/ops/mcp_alert.py`)
-- Pemetaan dinamis 11 server modular + :8001 MAF & konsolidasi 1x digest (`scripts/mcp_health_monitor.py`)
+- Pemetaan dinamis 12 server modular + :8001 MAF & konsolidasi 1x digest (`scripts/mcp_health_monitor.py`)
 - Pemilihan runner non-sudo & circuit-breaker (`scripts/ops/mcp_self_heal.py`)
 """
 
@@ -144,14 +144,14 @@ def test_alert_jid_validation_and_policy_gates(tmp_path: Path, monkeypatch: pyte
     assert alert.check_wa_policy_gates(daytime, hold_file, blocked_file) == (False, "SKIPPED_BLOCKED")
 
 
-def test_monitor_loads_all_11_modular_servers_and_consolidates_digest(tmp_path: Path) -> None:
+def test_monitor_loads_all_12_modular_servers_and_consolidates_digest(tmp_path: Path) -> None:
     manifest_map = monitor.load_modular_manifest()
-    assert len(manifest_map) == 11
+    assert len(manifest_map) == 12
 
     crit, opt = monitor.build_service_targets(manifest_map)
     assert "mcp-ai-orchestrator" in crit
     assert crit["mcp-ai-orchestrator"]["port"] == 8001
-    # Seluruh 11 server modular harus berada di crit atau opt
+    # Seluruh 12 server modular harus berada di crit atau opt
     all_monitored = set(crit.keys()) | set(opt.keys())
     for svc_name in manifest_map:
         assert svc_name in all_monitored

@@ -179,6 +179,7 @@ async fn stats(
         }
         Module::Memory => memory_db::get_memory_stats(namespace.as_deref(), None),
         Module::Orchestrator => orchestrator_tools::orchestrator_stats(namespace.as_deref()),
+        Module::Fs => Ok(json!({"success": true, "module": "fs", "stateless": true})),
     })
     .await
     .unwrap_or_else(|err| Err(format!("task join error: {err}")));

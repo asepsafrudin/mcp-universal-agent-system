@@ -80,17 +80,25 @@ def _num_info(par) -> tuple[str | None, str | None]:
     )
 
 
-def detail_paragraf(dokumen) -> list[dict]:
-    """Ringkasan properti tiap paragraf untuk perbandingan format."""
+def detail_paragraf(dokumen, teks_maks: int | None = 200) -> list[dict]:
+    """Ringkasan properti tiap paragraf untuk perbandingan format.
+
+    ``teks_maks`` membatasi panjang teks (default 200 karakter untuk tampilan
+    inspeksi); ``teks_maks=None`` mempertahankan teks utuh agar ``docx_diff``
+    tidak melaporkan selisih yang terpotong.
+    """
     hasil = []
     for indeks, par in enumerate(dokumen.paragraphs):
         pf = par.paragraph_format
         num_id, ilvl = _num_info(par)
         isi = [r for r in par.runs if r.text.strip()]
         pertama = isi[0] if isi else None
+        teks = par.text.strip()
+        if teks_maks is not None:
+            teks = teks[:teks_maks]
         hasil.append({
             "indeks": indeks,
-            "teks": par.text.strip()[:200],
+            "teks": teks,
             "gaya": par.style.name if par.style is not None else None,
             "left_pt": round(pf.left_indent.pt, 1) if pf.left_indent is not None else None,
             "first_pt": (round(pf.first_line_indent.pt, 1)
@@ -125,7 +133,7 @@ MEDAN_BANDING = (
 )
 
 
-def _muat_detail(jalur: Path) -> list[dict]:
+def _muat_detail(jalur: Path, teks_maks: int | None = 200) -> list[dict]:
     jalur = Path(jalur)
     if not jalur.is_file():
         raise FileNotFoundError(f"berkas tidak ditemukan: {jalur}")
@@ -133,7 +141,7 @@ def _muat_detail(jalur: Path) -> list[dict]:
         dokumen = docx.Document(str(jalur))
     except Exception as exc:  # noqa: BLE001 - permukaan pesan asli ke pengguna
         raise ValueError(f"gagal membuka DOCX: {exc}") from exc
-    return detail_paragraf(dokumen)
+    return detail_paragraf(dokumen, teks_maks=teks_maks)
 
 
 def bandingkan(path_a: Path, path_b: Path, max_items: int = 50) -> dict:
@@ -143,8 +151,8 @@ def bandingkan(path_a: Path, path_b: Path, max_items: int = 50) -> dict:
     yang hanya ada di satu sisi dilaporkan sebagai ``ditambah``/``dihapus``.
     """
     batas = max(1, int(max_items))
-    da = _muat_detail(path_a)
-    db = _muat_detail(path_b)
+    da = _muat_detail(path_a, teks_maks=None)
+    db = _muat_detail(path_b, teks_maks=None)
 
     selisih: list[dict] = []
     paragraf_berbeda: set[int] = set()

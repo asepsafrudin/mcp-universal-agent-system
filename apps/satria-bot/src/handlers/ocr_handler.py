@@ -37,6 +37,19 @@ except ImportError:
 
 logger = logging.getLogger("satria_ocr_handler")
 
+
+def _doctr_fallback_enabled() -> bool:
+    """Return True only when legacy docTR fallback is explicitly enabled.
+
+    PRD 41 Fase 0: docTR is retired by default; Tier 2 uses Rust `oar-ocr`.
+    """
+    return os.getenv("OCR_ALLOW_DOCTR_FALLBACK", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
 # Direktori isolasi penyimpanan media masuk
 INBOX_DIR = MCP_ROOT / "storage" / "satria_data" / "inbox"
 OUTBOX_DIR = MCP_ROOT / "storage" / "satria_data" / "outbox"
@@ -99,7 +112,10 @@ class SatriaOCRHandler:
         load_runtime_secrets()
         self.doctr_url = os.getenv("DOCTR_OCR_URL", "http://127.0.0.1:8090").rstrip("/")
         self._initialized = True
-        logger.info("SatriaOCRHandler 4-Tier diinisialisasi (docTR=%s)", self.doctr_url)
+        logger.info(
+            "SatriaOCRHandler 4-Tier diinisialisasi (oar-ocr Rust on-demand; docTR fallback=%s)",
+            "enabled" if _doctr_fallback_enabled() else "disabled",
+        )
         return True
 
     def ensure_ready(self) -> bool:
@@ -107,20 +123,33 @@ class SatriaOCRHandler:
         return self._lazy_init()
 
     async def check_health(self) -> dict[str, Any]:
-        """Cek ketersediaan layanan docTR lokal (:8090) dan PyMuPDF."""
+        """Cek ketersediaan backend OCR lokal (oar-ocr) dan docTR bila diaktifkan."""
         self._lazy_init()
-        doctr_ok = False
+        oar_ok = False
         try:
-            import httpx
-            async with httpx.AsyncClient(timeout=3.0) as client:
-                resp = await client.get(f"{self.doctr_url}/docs")
-                doctr_ok = resp.status_code == 200
+            from shared.ocr_worker import is_oar_worker_available
+
+            oar_ok = bool(is_oar_worker_available())
         except Exception:
-            doctr_ok = False
+            oar_ok = False
+
+        doctr_enabled = _doctr_fallback_enabled()
+        doctr_ok = False
+        if doctr_enabled:
+            try:
+                import httpx
+                async with httpx.AsyncClient(timeout=3.0) as client:
+                    resp = await client.get(f"{self.doctr_url}/docs")
+                    doctr_ok = resp.status_code == 200
+            except Exception:
+                doctr_ok = False
 
         return {
-            "status": "ok" if doctr_ok else "degraded",
+            "status": "ok" if (oar_ok or doctr_ok) else "degraded",
+            "local_backend": "oar" if oar_ok else ("doctr" if doctr_ok else "none"),
+            "oar_worker_available": oar_ok,
             "doctr_url": self.doctr_url,
+            "doctr_enabled": doctr_enabled,
             "doctr_reachable": doctr_ok,
         }
 
@@ -321,7 +350,7 @@ class SatriaOCRHandler:
                     except Exception as exc:
                         logger.warning("[OCR] Tier 2 oar-ocr PDF gagal: %s", exc)
 
-                if not raw_text:
+                if not raw_text and _doctr_fallback_enabled():
                     try:
                         import httpx
 
@@ -394,7 +423,7 @@ class SatriaOCRHandler:
                 except Exception as exc:
                     logger.warning("[OCR] Tier 2 oar-ocr gambar gagal: %s", exc)
 
-                if not raw_text:
+                if not raw_text and _doctr_fallback_enabled():
                     try:
                         import httpx
 

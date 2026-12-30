@@ -238,6 +238,19 @@ def test_ula_track_disposisi_sla_real_db():
         assert data["total_tiket_aktif"] >= 1
 
 
+def test_sla_audit_sync_reports_missing_event_loop(monkeypatch, caplog):
+    from servers.ula.tools import sla_tools
+
+    def _raise_no_loop(_coro):
+        _coro.close()
+        raise RuntimeError("no loop")
+
+    monkeypatch.setattr(sla_tools.asyncio, "create_task", _raise_no_loop)
+    with caplog.at_level("WARNING", logger="servers.ula.tools.sla_tools"):
+        sla_tools._schedule_audit_sync({"audit_id": "audit-test"})
+    assert "tidak ada event loop aktif" in caplog.text.lower()
+
+
 def test_ula_dispatch_sla_reminder_hitl_and_audit():
     """Pengingat SLA wajib HITL dan mencatat audit log ke database."""
     with TestClient(app) as client:
@@ -337,6 +350,12 @@ def test_path_guard_security():
     assert is_safe_path("/etc/passwd") is False
     assert is_safe_path(_REPO + "/config/env/.env.workspace") is False
     assert is_safe_path(_REPO + "/.git/config") is False
+    from tempfile import gettempdir
+
+    temp_root = Path(gettempdir()).resolve()
+    assert is_safe_path(str(temp_root / "ula-intake.pdf")) is True
+    assert is_safe_path("/tmp_evil/intake.pdf") is False
+    assert is_safe_path("/tmp/other-user/intake.pdf") is (temp_root == Path("/tmp").resolve())
     assert is_safe_path("relative/path/test.pdf") is False
 
 

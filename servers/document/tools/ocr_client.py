@@ -1,14 +1,17 @@
 """
 OCR Client for Document Server
 
-Talks to the docTR universal HTTP OCR service (`POST /extract`) that fronts the
-heavyweight detection/recognition models, with:
+Default backend is the on-demand Rust `oar-ocr` worker (`services/ocr-worker`,
+PP-OCRv5 + OARStructure). The legacy docTR HTTP service (`POST /extract`,
+`:8090`) is retired by default (PRD 41 Fase 0) and only used when explicitly
+enabled via `OCR_ALLOW_DOCTR_FALLBACK=true` or `OCR_LOCAL_BACKEND=doctr`.
 
-- automatic page chunking for large PDFs (mirrors the core DoctrUniversalAdapter)
+Features:
+- automatic page chunking for large PDFs when docTR HTTP path is used
 - graceful fallback to local text extraction for digital PDFs / office docs
 - honest reporting when an optional VLM backend is unavailable
 
-The service contract (verified against the running service):
+The legacy HTTP contract:
     POST {DOCTR_OCR_URL}/extract   (multipart: file=<file>, mode=<mode>)
     -> {"status": "success", "data": <str | list>}
 
@@ -36,9 +39,19 @@ MAX_FILE_SIZE_MB = int(os.environ.get("OCR_MAX_FILE_MB", "25"))
 # PDFs with more pages than this are processed page-by-page
 LARGE_PDF_PAGE_THRESHOLD = int(os.environ.get("OCR_LARGE_PDF_PAGES", "5"))
 
-# Local OCR backend: "oar" (on-demand Rust oar-ocr with docTR fallback) or "doctr"
+def _env_flag(name: str, default: bool = False) -> bool:
+    """Parse a boolean environment flag (1/true/yes/on)."""
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+# Local OCR backend: "oar" (on-demand Rust oar-ocr) or legacy "doctr" HTTP.
 OCR_LOCAL_BACKEND = os.environ.get("OCR_LOCAL_BACKEND", "oar").strip().lower()
-_LAST_ENGINE_USED = f"doctr:{DOCTR_OCR_URL}"
+# docTR fallback is disabled by default (PRD 41 Fase 0: retire doctr-worker).
+DOCTR_FALLBACK_ENABLED = _env_flag("OCR_ALLOW_DOCTR_FALLBACK", default=False)
+_LAST_ENGINE_USED = "oar:pending"
 
 # High-level mode -> backend doctr mode
 MODE_MAP: Dict[str, str] = {
@@ -59,13 +72,33 @@ class OcrServiceError(RuntimeError):
 
 
 # --- Availability ------------------------------------------------------------
-def is_service_available(timeout: int = 3) -> bool:
-    """Check whether the docTR OCR HTTP service is reachable."""
+def _doctr_allowed() -> bool:
+    """Return True when the legacy docTR HTTP backend may be used."""
+    return OCR_LOCAL_BACKEND == "doctr" or DOCTR_FALLBACK_ENABLED
+
+
+def _is_doctr_http_available(timeout: int = 3) -> bool:
+    """Probe the legacy docTR HTTP service."""
     try:
         resp = requests.get(f"{DOCTR_OCR_URL}/openapi.json", timeout=timeout)
         return resp.status_code == 200
     except requests.RequestException:
         return False
+
+
+def is_service_available(timeout: int = 3) -> bool:
+    """Check whether the active OCR backend is available.
+
+    With `OCR_LOCAL_BACKEND=oar` (default) this checks the local Rust
+    `oar-ocr` worker installation. The legacy docTR HTTP probe is only used
+    when docTR is the primary backend or `OCR_ALLOW_DOCTR_FALLBACK=true`.
+    """
+    if OCR_LOCAL_BACKEND == "oar":
+        if is_oar_worker_available():
+            return True
+        if not _doctr_allowed():
+            return False
+    return _is_doctr_http_available(timeout=timeout)
 
 
 def vlm_available(timeout: int = 3) -> Tuple[bool, List[str]]:
@@ -175,17 +208,45 @@ def call_service(path: str, mode: str) -> Any:
     Run OCR using the configured local backend (`oar` on-demand or `doctr` HTTP).
 
     Returns the raw `data` payload (str for text/layout modes, list for geometry).
+    Raises `OcrServiceError` (structured failure) when the configured backend is
+    unavailable and docTR fallback is disabled.
     """
     global _LAST_ENGINE_USED
     is_pdf = path.lower().endswith(".pdf")
 
-    if OCR_LOCAL_BACKEND == "oar" and mode in {"text", "layout", "geometry"} and ocr_worker.is_oar_worker_available():
-        try:
-            data, engine_used = ocr_worker.extract_with_oar(path, mode=mode)
-            _LAST_ENGINE_USED = engine_used
-            return data
-        except ocr_worker.OarWorkerError as exc:
-            logger.warning("oar_worker_failed_falling_back_to_doctr: %s", str(exc))
+    if OCR_LOCAL_BACKEND == "oar":
+        if mode in {"text", "layout", "geometry"}:
+            if is_oar_worker_available():
+                try:
+                    data, engine_used = ocr_worker.extract_with_oar(path, mode=mode)
+                    _LAST_ENGINE_USED = engine_used
+                    return data
+                except ocr_worker.OarWorkerError as exc:
+                    if not _doctr_allowed():
+                        _LAST_ENGINE_USED = "oar:failed"
+                        raise OcrServiceError(
+                            f"Local OCR worker (oar-ocr) failed: {exc}. "
+                            "docTR fallback is disabled (OCR_ALLOW_DOCTR_FALLBACK=false)."
+                        ) from exc
+                    logger.warning("oar_worker_failed_falling_back_to_doctr: %s", str(exc))
+            elif not _doctr_allowed():
+                _LAST_ENGINE_USED = "oar:unavailable"
+                raise OcrServiceError(
+                    "Local OCR worker (oar-ocr) is unavailable and docTR fallback is disabled "
+                    "(OCR_ALLOW_DOCTR_FALLBACK=false)."
+                )
+        elif not _doctr_allowed():
+            _LAST_ENGINE_USED = "oar:unsupported_mode"
+            raise OcrServiceError(
+                f"Mode '{mode}' is not supported by the local oar-ocr worker and "
+                "docTR fallback is disabled (OCR_ALLOW_DOCTR_FALLBACK=false)."
+            )
+
+    if not _doctr_allowed():
+        _LAST_ENGINE_USED = "doctr:disabled"
+        raise OcrServiceError(
+            "Legacy docTR backend is disabled (set OCR_ALLOW_DOCTR_FALLBACK=true to enable)."
+        )
 
     _LAST_ENGINE_USED = f"doctr:{DOCTR_OCR_URL}"
     num_pages = count_pdf_pages(path) if is_pdf else 0
@@ -306,10 +367,16 @@ def resolve_input(
 def describe_backends() -> Dict[str, Any]:
     """Report backend availability for health/status endpoints."""
     vlm_ok, models = vlm_available()
+    doctr_enabled = _doctr_allowed()
     return {
+        "ocr_local_backend": OCR_LOCAL_BACKEND,
+        "oar_worker": {
+            "available": is_oar_worker_available(),
+        },
         "doctr_service": {
             "url": DOCTR_OCR_URL,
-            "available": is_service_available(),
+            "enabled": doctr_enabled,
+            "available": _is_doctr_http_available() if doctr_enabled else False,
         },
         "vlm": {
             "url": OLLAMA_URL,

@@ -222,6 +222,33 @@ def test_diff_menolak_path_luar(pasangan_docx: tuple[Path, Path]) -> None:
     assert hasil.error_code == "unsafe_path"
 
 
+def test_diff_melaporkan_teks_utuh_di_atas_200_karakter(tmp_path: Path) -> None:
+    isi_a = "klausul " * 30 + "lama."
+    isi_b = "klausul " * 30 + "baru."
+    doc_a, doc_b = docx.Document(), docx.Document()
+    doc_a.add_paragraph(isi_a)
+    doc_b.add_paragraph(isi_b)
+    jalur_a, jalur_b = tmp_path / "a.docx", tmp_path / "b.docx"
+    doc_a.save(jalur_a)
+    doc_b.save(jalur_b)
+
+    hasil = _jalankan_diff({"path_a": str(jalur_a), "path_b": str(jalur_b)}).data
+    selisih = next(s for s in hasil["selisih"] if s["medan"] == "teks")
+    assert selisih["nilai_a"] == isi_a
+    assert selisih["nilai_b"] == isi_b
+    assert len(selisih["nilai_a"]) > 200
+
+
+def test_inspect_teks_paragraf_tetap_dibatasi_200(tmp_path: Path) -> None:
+    dokumen = docx.Document()
+    dokumen.add_paragraph("x" * 300)
+    jalur = tmp_path / "panjang.docx"
+    dokumen.save(jalur)
+
+    hasil = _jalankan({"file_path": str(jalur), "include_paragraphs": True}).data
+    assert len(hasil["paragraf_detail"][0]["teks"]) == 200
+
+
 # ----------------------------------------------------------- pdf_geometry
 BBOX_CONTOH = """<html xmlns="http://www.w3.org/1999/xhtml"><body><doc>
 <page width="595.3" height="841.9">

@@ -19,6 +19,24 @@ from servers.ula.tools.supabase_client import push_audit_to_supabase
 logger = logging.getLogger(__name__)
 
 
+def _schedule_audit_sync(audit_payload: Dict[str, Any]) -> None:
+    """Jadwalkan sinkronisasi audit cloud, dengan fallback lokal yang teramati."""
+    try:
+        task = asyncio.create_task(push_audit_to_supabase(audit_payload))
+    except RuntimeError:
+        logger.warning("Tidak ada event loop aktif; audit SLA hanya tersimpan secara lokal.")
+        return
+
+    def _log_sync_result(completed: asyncio.Task) -> None:
+        try:
+            if not completed.result():
+                logger.warning("Sinkronisasi audit SLA ke Supabase gagal; audit lokal tetap tersedia.")
+        except Exception:
+            logger.exception("Sinkronisasi audit SLA ke Supabase gagal; audit lokal tetap tersedia.")
+
+    task.add_done_callback(_log_sync_result)
+
+
 @register_tool
 class ULATrackDisposisiSLATool(BaseTool):
     """Pemantauan surat/disposisi yang mendekati atau melewati batas SLA ULA."""
@@ -266,10 +284,7 @@ class ULADispatchSLAReminderTool(BaseTool):
         if not approved:
             await asyncio.to_thread(_log_audit, "DRAFT_REQUIRES_OPERATOR_APPROVAL")
             audit_payload["status"] = "DRAFT_REQUIRES_OPERATOR_APPROVAL"
-            try:
-                asyncio.create_task(push_audit_to_supabase(audit_payload))
-            except Exception:
-                pass
+            _schedule_audit_sync(audit_payload)
             return ToolResult.success({
                 "status": "DRAFT_REQUIRES_OPERATOR_APPROVAL",
                 "butuh_konfirmasi_operator": True,
@@ -283,10 +298,7 @@ class ULADispatchSLAReminderTool(BaseTool):
 
         await asyncio.to_thread(_log_audit, "DISPATCHED_TO_QUEUE")
         audit_payload["status"] = "DISPATCHED_TO_QUEUE"
-        try:
-            asyncio.create_task(push_audit_to_supabase(audit_payload))
-        except Exception:
-            pass
+        _schedule_audit_sync(audit_payload)
         return ToolResult.success({
             "status": "DISPATCHED_TO_QUEUE",
             "butuh_konfirmasi_operator": False,

@@ -43,6 +43,19 @@ except Exception as _ue_err:
     print(f"[DocIntel] UniversalDocumentExtractor tidak tersedia, fallback ke legacy: {_ue_err}")
 
 
+def _doctr_fallback_enabled() -> bool:
+    """Return True only when legacy docTR fallback is explicitly enabled.
+
+    PRD 41 Fase 0: docTR is retired by default; Tier 2 uses Rust `oar-ocr`.
+    """
+    return os.getenv("OCR_ALLOW_DOCTR_FALLBACK", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 def _clean_text(text: str) -> str:
     if not text:
         return ""
@@ -123,6 +136,8 @@ def extract_pdf(file_path: str) -> dict:
 
                 doctr_url = os.getenv("DOCTR_OCR_URL", "http://127.0.0.1:8090").rstrip("/") + "/extract"
                 try:
+                    if not _doctr_fallback_enabled():
+                        raise RuntimeError("docTR fallback disabled (OCR_ALLOW_DOCTR_FALLBACK=false)")
                     import httpx
                     with open(file_path, "rb") as fh:
                         resp = httpx.post(
@@ -246,8 +261,10 @@ def extract_image_ocr(file_path: str) -> dict:
     except Exception as oar_err:
         print(f"[DocIntel] Tier 2 oar-ocr notice untuk gambar {file_name}: {oar_err}")
 
-    # Tier 2 fallback: docTR lokal
+    # Tier 2 fallback: docTR lokal (hanya bila OCR_ALLOW_DOCTR_FALLBACK=true)
     try:
+        if not _doctr_fallback_enabled():
+            raise RuntimeError("docTR fallback disabled (OCR_ALLOW_DOCTR_FALLBACK=false)")
         import httpx
         with open(file_path, "rb") as fh:
             resp = httpx.post(

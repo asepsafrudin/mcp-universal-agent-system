@@ -41,6 +41,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[39-interactive-form-input-surat-ula-librechat.md](./39-interactive-form-input-surat-ula-librechat.md)**: Proposal penyempurnaan fitur input surat baru dan koreksi metadata ULA di LibreChat melalui tool `display_interactive_form` (`mcp-ula`) dengan preset `ula_intake`, `ula_koreksi`, dan dukungan `prefill` hasil OCR.
 - **[40-penelitian-migrasi-komponen-berat-ke-rust.md](./40-penelitian-migrasi-komponen-berat-ke-rust.md)**: Penelitian repo/crate Rust matang untuk migrasi komponen konsumsi RAM tinggi (`doctr-worker`, server MCP modular via `rmcp`, browser headless `obscura`/`moli`, `whatsapp-rust`, `fastembed`, `xberg`) beserta estimasi penghematan, prioritas, dan gate PoC.
 - **[41-prd-migrasi-komponen-berat-ram-ke-rust.md](./41-prd-migrasi-komponen-berat-ram-ke-rust.md)**: PRD v1.0 program migrasi komponen berat RAM ke Rust — ruang lingkup, user story, FR/NFR, arsitektur target, fase F0–F5, acceptance criteria, metrik keberhasilan, risiko, dan pertanyaan terbuka.
+- **[42-adopsi-selektif-repo-kimi-fs-mcp-cli-anything.md](./42-adopsi-selektif-repo-kimi-fs-mcp-cli-anything.md)**: Proposal adopsi selektif komponen baru repo publik `multiple-mcp-server-by-kimi` (commit `d522be9`, 29 Des 2026) — `rust/fs-mcp` toolset `octofs`, gerbang pengukuran token sebelum PoC `cli-anything`, penangguhan Hindsight, dan rencana Fase A–D selaras PRD 41 (K1–K4).
 
 ## 📖 Related Documentation
 

@@ -253,6 +253,14 @@
       "description": "Modular MCP Legal & Research Server (Vane AI Research & Analisis Regulasi 7 Pilar)"
     },
     {
+      "port": 8020,
+      "protocol": "tcp",
+      "service": "mcp-fs-server",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/servers/fs",
+      "description": "Modular MCP FS Server (Octofs 8 tool: tree/read/write/edit/patch/search/find/git read-only; runtime Rust mcp-rust-hub --module fs)"
+    },
+    {
       "port": 8022,
       "protocol": "tcp",
       "service": "antigravity-ssh",
@@ -283,7 +291,8 @@
       "service": "doctr-ocr-server",
       "owner": "aseps",
       "path": "/home/aseps/doctr-env/doctr_server.py",
-      "description": "Server docTR OCR Engine (systemd user: doctr-ocr.service)"
+      "description": "RETIRED 2026-12-29: doctr-ocr.service dinonaktifkan (PRD 41 Fase 0 / TASK-364); OCR lokal memakai Rust ocr-worker on-demand. Rollback: systemctl --user enable --now doctr-ocr.service + OCR_ALLOW_DOCTR_FALLBACK=true",
+      "deprecated": true
     },
     {
       "port": 8091,

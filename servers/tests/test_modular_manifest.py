@@ -35,6 +35,7 @@ EXPECTED_SERVERS = {
     "office": 8017,
     "ula": 8018,
     "legal": 8019,
+    "fs": 8020,
 }
 
 

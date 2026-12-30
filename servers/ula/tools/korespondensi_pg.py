@@ -398,15 +398,17 @@ def track_surat_detail(identifier: str) -> Dict[str, Any]:
             OR r.no_agenda = %s
             OR r.no_agenda_ses = %s
             OR COALESCE(ld.agenda_puu, si.agenda_puu, '') = %s
-            {id_clause}
+            {numeric_id_clause}
         )
         ORDER BY r.id DESC
         LIMIT 5
-    """.format(id_clause="OR r.id = %s" if is_numeric else "")
-
-    params: List[Any] = [ident, ident, ident, ident, ident]
+    """
     if is_numeric:
-        params.append(int(ident))
+        sql = sql.format(numeric_id_clause="OR r.id = %s")
+        params: List[Any] = [ident, ident, ident, ident, ident, int(ident)]
+    else:
+        sql = sql.format(numeric_id_clause="")
+        params = [ident, ident, ident, ident, ident]
 
     conn = _get_pg_connection()
     try:

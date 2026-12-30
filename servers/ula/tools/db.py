@@ -114,7 +114,7 @@ def query_intake_records(
     init_ula_db_schema()
     with get_ula_db() as conn:
         cur = conn.cursor()
-        conditions = []
+        conditions: List[str] = []
         params: List[Any] = []
 
         if status:
@@ -134,19 +134,19 @@ def query_intake_records(
             conditions.append("(pengirim LIKE ? OR perihal LIKE ? OR nomor_resi_sementara LIKE ? OR intake_id LIKE ?)")
             params.extend([term, term, term, term])
 
-        where_clause = f" WHERE {' AND '.join(conditions)}" if conditions else ""
-
-        # Hitung total
-        count_sql = f"SELECT COUNT(*) FROM ula_intake_records{where_clause}"
+        where_clause = " AND ".join(conditions)
+        base_count_sql = "SELECT COUNT(*) FROM ula_intake_records"
+        base_data_sql = (
+            "SELECT intake_id, nomor_resi_sementara, waktu_registrasi_utc, kanal_asal, "
+            "pengirim, perihal, sifat_surat, lampiran_path, catatan_loket, metadata_terekstrak_json, "
+            "status_sync_srikandi, unit_tujuan, nomor_agenda_srikandi, kategori_berkas, updated_at "
+            "FROM ula_intake_records"
+        )
+        count_sql = f"{base_count_sql} WHERE {where_clause}" if where_clause else base_count_sql
         total = cur.execute(count_sql, params).fetchone()[0]
 
-        # Ambil baris
-        data_sql = (
-            f"SELECT intake_id, nomor_resi_sementara, waktu_registrasi_utc, kanal_asal, "
-            f"pengirim, perihal, sifat_surat, lampiran_path, catatan_loket, metadata_terekstrak_json, "
-            f"status_sync_srikandi, unit_tujuan, nomor_agenda_srikandi, kategori_berkas, updated_at "
-            f"FROM ula_intake_records{where_clause} ORDER BY waktu_registrasi_utc DESC LIMIT ? OFFSET ?"
-        )
+        data_sql = f"{base_data_sql} WHERE {where_clause}" if where_clause else base_data_sql
+        data_sql += " ORDER BY waktu_registrasi_utc DESC LIMIT ? OFFSET ?"
         fetch_params = list(params) + [limit, offset]
         rows = cur.execute(data_sql, fetch_params).fetchall()
 
@@ -337,7 +337,33 @@ def update_intake_status(
             params.append(json.dumps(meta, ensure_ascii=False))
 
         params.append(target_intake_id)
-        cur.execute(f"UPDATE ula_intake_records SET {', '.join(updates)} WHERE intake_id = ?", params)
+        update_sql_by_columns = {
+            "updated_at = ?": "UPDATE ula_intake_records SET updated_at = ? WHERE intake_id = ?",
+            "status_sync_srikandi = ?": (
+                "UPDATE ula_intake_records SET updated_at = ?, status_sync_srikandi = ? WHERE intake_id = ?"
+            ),
+            "nomor_agenda_srikandi = ?": (
+                "UPDATE ula_intake_records SET updated_at = ?, nomor_agenda_srikandi = ? WHERE intake_id = ?"
+            ),
+            "catatan_loket = ?": (
+                "UPDATE ula_intake_records SET updated_at = ?, catatan_loket = ? WHERE intake_id = ?"
+            ),
+            "unit_tujuan = ?": (
+                "UPDATE ula_intake_records SET updated_at = ?, unit_tujuan = ? WHERE intake_id = ?"
+            ),
+            "pengirim = ?": "UPDATE ula_intake_records SET updated_at = ?, pengirim = ? WHERE intake_id = ?",
+            "perihal = ?": "UPDATE ula_intake_records SET updated_at = ?, perihal = ? WHERE intake_id = ?",
+            "sifat_surat = ?": "UPDATE ula_intake_records SET updated_at = ?, sifat_surat = ? WHERE intake_id = ?",
+            "metadata_terekstrak_json = ?": (
+                "UPDATE ula_intake_records SET updated_at = ?, metadata_terekstrak_json = ? WHERE intake_id = ?"
+            ),
+        }
+        if len(updates) == 1:
+            update_sql = update_sql_by_columns[updates[0]]
+            params = [params[0], params[-1]]
+        else:
+            update_sql = "UPDATE ula_intake_records SET updated_at = ?, " + ", ".join(updates[1:]) + " WHERE intake_id = ?"  # noqa: S608
+        cur.execute(update_sql, params)
 
     return get_single_intake(target_intake_id)
 

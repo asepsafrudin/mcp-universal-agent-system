@@ -167,7 +167,8 @@ def _search_srikandi_sync(
         )
         params.extend([like_q, like_q, like_q, like_q, like_q, like_q])
 
-    where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+    where_sql = " AND ".join(where_clauses)
+    where_fragment = " WHERE " + where_sql if where_sql else ""
 
     uri = f"file:{target_db}?mode=ro"
     with sqlite3.connect(uri, uri=True, timeout=5.0) as conn:
@@ -176,16 +177,14 @@ def _search_srikandi_sync(
 
         if cutoff_date is not None:
             all_rows = cur.execute(
-                f"""
+                """
                 SELECT id, profile_id, module_source, nomor_naskah, tanggal_naskah,
                        tanggal_diterima, tanggal_surat, pengirim, penerima, perihal,
                        sifat_naskah, status_disposisi, isi_ringkas, local_file_path,
                        detail_url, detail_metadata, verifikator_json, penandatangan_json,
                        linimasa_json, lampiran_urls, raw_text, scraped_at
                 FROM srikandi_surat
-                {where_sql}
-                ORDER BY id DESC
-                """,
+                """ + where_fragment + " ORDER BY id DESC",  # noqa: S608 -- WHERE clauses use only fixed SQL literals and bound values.
                 params,
             ).fetchall()
             filtered_rows = []
@@ -203,23 +202,20 @@ def _search_srikandi_sync(
         else:
             total = int(
                 cur.execute(
-                    f"SELECT COUNT(*) FROM srikandi_surat {where_sql}",
+                    "SELECT COUNT(*) FROM srikandi_surat" + where_fragment,  # noqa: S608 -- WHERE clauses use only fixed SQL literals and bound values.
                     params,
                 ).fetchone()[0]
             )
 
             rows = cur.execute(
-                f"""
+                """
                 SELECT id, profile_id, module_source, nomor_naskah, tanggal_naskah,
                        tanggal_diterima, tanggal_surat, pengirim, penerima, perihal,
                        sifat_naskah, status_disposisi, isi_ringkas, local_file_path,
                        detail_url, detail_metadata, verifikator_json, penandatangan_json,
                        linimasa_json, lampiran_urls, raw_text, scraped_at
                 FROM srikandi_surat
-                {where_sql}
-                ORDER BY id DESC
-                LIMIT ? OFFSET ?
-                """,
+                """ + where_fragment + " ORDER BY id DESC LIMIT ? OFFSET ?",  # noqa: S608 -- WHERE clauses use only fixed SQL literals and bound values.
                 [*params, safe_limit, safe_offset],
             ).fetchall()
 
@@ -230,15 +226,11 @@ def _search_srikandi_sync(
         lampiran_by_nomor: Dict[str, List[Dict[str, Any]]] = {}
         if nomors:
             placeholders = ",".join("?" for _ in nomors)
-            lamp_rows = cur.execute(
-                f"""
-                SELECT id, nomor_naskah, filename, file_type, file_size, local_path, download_url, downloaded_at
-                FROM srikandi_lampiran
-                WHERE nomor_naskah IN ({placeholders})
-                ORDER BY id ASC
-                """,
-                nomors,
-            ).fetchall()
+            lamp_sql = (
+                "SELECT id, nomor_naskah, filename, file_type, file_size, local_path, download_url, downloaded_at "
+                "FROM srikandi_lampiran WHERE nomor_naskah IN (" + placeholders + ") ORDER BY id ASC"
+            )
+            lamp_rows = cur.execute(lamp_sql, nomors).fetchall()
             for lr in lamp_rows:
                 num = (lr["nomor_naskah"] or "").strip()
                 lampiran_by_nomor.setdefault(num, []).append(

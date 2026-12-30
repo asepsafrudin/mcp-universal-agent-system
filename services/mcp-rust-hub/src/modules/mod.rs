@@ -2,6 +2,7 @@
 //! `memory`, `bridge`, `orchestrator`.
 
 pub mod bridge;
+pub mod fs;
 pub mod knowledge;
 pub mod memory;
 pub mod orchestrator;
@@ -17,6 +18,7 @@ pub enum Module {
     Knowledge,
     Memory,
     Orchestrator,
+    Fs,
 }
 
 impl Module {
@@ -27,6 +29,7 @@ impl Module {
             "knowledge" => Some(Self::Knowledge),
             "memory" => Some(Self::Memory),
             "orchestrator" => Some(Self::Orchestrator),
+            "fs" => Some(Self::Fs),
             _ => None,
         }
     }
@@ -38,6 +41,7 @@ impl Module {
             Self::Knowledge => "knowledge",
             Self::Memory => "memory",
             Self::Orchestrator => "orchestrator",
+            Self::Fs => "fs",
         }
     }
 
@@ -48,6 +52,7 @@ impl Module {
             Self::Knowledge => "mcp-knowledge-server",
             Self::Memory => "mcp-memory-server",
             Self::Orchestrator => "mcp-orchestrator-server",
+            Self::Fs => "mcp-fs-server",
         }
     }
 
@@ -62,6 +67,9 @@ impl Module {
                 "SQLite workspace memory, PostgreSQL pgvector LTM and read-only public table access"
             }
             Self::Orchestrator => "Multi-server task execution with planning, retry and fallback",
+            Self::Fs => {
+                "Sandboxed filesystem and read-only git tools (Octofs) for AI coding agents"
+            }
         }
     }
 
@@ -73,6 +81,7 @@ impl Module {
             Self::Knowledge => knowledge::init(),
             Self::Memory => memory::init(),
             Self::Orchestrator => orchestrator::init(),
+            Self::Fs => fs::init(),
         }
     }
 
@@ -83,6 +92,7 @@ impl Module {
             Self::Knowledge => knowledge::tools::list_tools(),
             Self::Memory => memory::tools::list_tools(),
             Self::Orchestrator => orchestrator::tools::list_tools(),
+            Self::Fs => fs::tools::list_tools(),
         }
     }
 
@@ -93,6 +103,7 @@ impl Module {
             Self::Knowledge => knowledge::tools::dispatch(name, arguments),
             Self::Memory => memory::tools::dispatch(name, arguments),
             Self::Orchestrator => orchestrator::tools::dispatch(name, arguments),
+            Self::Fs => fs::tools::dispatch(name, arguments),
         }
     }
 }

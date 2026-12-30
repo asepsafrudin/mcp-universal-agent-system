@@ -119,8 +119,12 @@ def _detect_orientation_osd(img_bytes: bytes) -> int:
 
     proc = None
     try:
-        proc = subprocess.Popen(
-            ["tesseract", "stdin", "stdout", "--psm", "0"],
+        tesseract_bin = shutil.which("tesseract")
+        if tesseract_bin is None:
+            logger.debug("Biner Tesseract tidak ditemukan; memakai orientasi 0.")
+            return 0
+        proc = subprocess.Popen(  # noqa: S603 -- executable resolved by shutil.which; argv is fixed, no shell or caller-controlled arguments.
+            [tesseract_bin, "stdin", "stdout", "--psm", "0"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -147,8 +151,8 @@ def _detect_orientation_osd(img_bytes: bytes) -> int:
                 except ProcessLookupError:
                     break
             proc.wait()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Deteksi orientasi OCR tidak tersedia; memakai orientasi 0: %s", exc)
     return 0
 
 

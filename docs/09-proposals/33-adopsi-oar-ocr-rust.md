@@ -1,6 +1,6 @@
 # 33 — Proposal Adopsi `oar-ocr` (Rust + ONNX Runtime) untuk Penguatan Tier 2 OCR Lokal
 
-> **Status:** Fase 1–4 Diimplementasikan (Opsi A: CLI On-Demand `services/ocr-worker`)  
+> **Status:** Fase 1–4 Diimplementasikan (Opsi A: CLI On-Demand `services/ocr-worker`); daemon `doctr-ocr.service` resmi di-retire 2026-12-29 via PRD 41 Fase 0 / [`TASK-364`](../../tasks/02_completed/TASK-364-retire-doctr-worker-fase-0-prd-41.md)  
 > **Tanggal:** 17 Desember 2026  
 > **Laporan Benchmark:** [`storage/reports/benchmark-oar-ocr-vs-doctr.md`](../../storage/reports/benchmark-oar-ocr-vs-doctr.md)
 > **Konteks:** Evaluasi pengganti/komplemen `doctr-ocr.service` (`http://127.0.0.1:8090/extract`) pada arsitektur OCR 4-Tier ([`vision-ocr-tiers`](../../.agents/skills/vision-ocr-tiers/SKILL.md)) di atas fondasi Cargo workspace ([`Cargo.toml`](../../Cargo.toml)).

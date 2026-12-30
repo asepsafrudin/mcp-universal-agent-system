@@ -24,6 +24,7 @@ _DEFAULTS: Dict[str, str] = {
     "office": "http://127.0.0.1:8017",
     "ula": "http://127.0.0.1:8018",
     "legal": "http://127.0.0.1:8019",
+    "fs": "http://127.0.0.1:8020",
 }
 
 # The orchestrator depends on the decision server for routing. It is a hard

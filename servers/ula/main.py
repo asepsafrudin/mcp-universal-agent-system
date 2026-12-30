@@ -76,7 +76,7 @@ _DEFAULT_CORS_ORIGINS = [
 install_http_hardening(
     app,
     server_id="ula",
-    token_env="ULA_MCP_TOKEN",
+    token_env="ULA_MCP_TOKEN",  # noqa: S106 -- nama env var, bukan token/credential literal.
     cors_origins_env="ULA_CORS_ORIGINS",
     default_cors_origins=_DEFAULT_CORS_ORIGINS,
 )
