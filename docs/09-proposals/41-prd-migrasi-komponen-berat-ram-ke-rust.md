@@ -218,6 +218,8 @@ Baseline **tidak boleh berubah** tanpa PR terpisah + update paritas test.
 
 ### Fase 3 — PoC Browser Headless (Prioritas P2)
 
+> **Status: ✅ PoC SELESAI — GO jalur `ui-verifier` (`2026-12-30`, `storage/reports/prd41-fase3-assessment-2026-12-30.md`).** `services/ui-verifier` (`chromiumoxide 0.9.1`) diperluas dengan `--pdf` (`Page.printToPDF`) dan `--cdp-url`; `cargo test --lib` 8/8, `clippy` bersih, uji live `8,25 MiB` driver RSS (`2,34 dtk`, PNG + PDF valid) vs Playwright Python `114,2 MiB`.
+
 **Deliverable:**
 - Crate `browser-rust` (atau nama final) berbasis `headless_chrome` / `fantoccini` + CDP.
 - Fitur: navigate, screenshot, PDF, DOM extract, console log, network intercept.
@@ -225,12 +227,16 @@ Baseline **tidak boleh berubah** tanpa PR terpisah + update paritas test.
 
 ### Fase 4 — PoC WhatsApp Rust (Prioritas P3, opsional)
 
+> **Status: ⏸️ NO-GO / DITUNDA (`2026-12-30`, `storage/reports/prd41-fase4-assessment-2026-12-30.md`).** RSS aktual `whatsapp-bot-ai` (`:3001`, Node/Baileys) hanya `54,6 MiB` (`CONNECTED`, `0` blokir) sehingga ROI migrasi (~20–30 MiB) tidak sebanding dengan risiko penulisan ulang `outbound_policy.js`/`ack_tracker.js` dan sesi produksi.
+
 **Deliverable:**
 - Crate `whatsapp-rust` berbasis `whatsmeow` (Go) via FFI atau `baileys` port ke Rust.
 - Fitur: link device, send/receive message, media download, group management.
 - Integrasi MCP: tool `whatsapp_send`, `whatsapp_receive`, `whatsapp_media`.
 
 ### Fase 5 — Embedding Rust (Prioritas P4, opsional)
+
+> **Status: ✅ PoC SELESAI — Parsial GO (`2026-12-30`, `storage/reports/prd41-fase5-assessment-2026-12-30.md`).** PoC `fastembed = "8.1.2"` (`rustls-tls`, `storage/poc/embedding-rust/`): `AllMiniLML6V2` (`384-d` untuk `memory`) **GO** (`cosine_similarity = 0,999999`, `500,5 chunks/s`, 3–4,5x lebih cepat, 0 *re-embed*); `NomicEmbedTextV15` (`768-d` untuk `knowledge`) **NO-GO** (`cosine_similarity = 0,829723`, `885,5 MiB` FP32 ONNX vs `379,5 MiB` Ollama GGUF).
 
 **Deliverable:**
 - Crate `embedding-rust` berbasis `candle` / `ort` (ONNX Runtime) untuk embedding lokal (BGE, E5, dll.).

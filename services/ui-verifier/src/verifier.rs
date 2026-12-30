@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use chromiumoxide::browser::{Browser, BrowserConfig};
-use chromiumoxide::cdp::browser_protocol::page::CaptureScreenshotParams;
+use chromiumoxide::cdp::browser_protocol::page::{CaptureScreenshotParams, PrintToPdfParams};
 use chromiumoxide::page::Page;
 use futures::StreamExt;
 use tokio::time::timeout;
@@ -38,6 +38,8 @@ pub struct VerifyOptions {
     pub scenario_steps: Vec<ScenarioStep>,
     pub read_only: bool,
     pub screenshot_path: Option<PathBuf>,
+    pub pdf_path: Option<PathBuf>,
+    pub cdp_url: Option<String>,
     pub timeout_secs: u64,
     pub wait_ms: u64,
     pub max_snippet_chars: usize,
@@ -58,6 +60,8 @@ impl VerifyOptions {
             scenario_steps: Vec::new(),
             read_only: false,
             screenshot_path: None,
+            pdf_path: None,
+            cdp_url: None,
             timeout_secs: DEFAULT_TIMEOUT_SECS,
             wait_ms: DEFAULT_WAIT_MS,
             max_snippet_chars: DEFAULT_MAX_SNIPPET_CHARS,
@@ -77,19 +81,25 @@ pub async fn verify_ui(opts: VerifyOptions) -> Result<UiVerificationReport, Veri
     let host = parsed_url.host_str().unwrap_or("unknown").to_string();
     let safe_timeout = opts.timeout_secs.clamp(3, 120);
 
-    let chrome_bin = resolve_chrome_binary(opts.chrome_path.as_deref())?;
-    let config = BrowserConfig::builder()
-        .chrome_executable(chrome_bin)
-        .no_sandbox()
-        .arg("--headless=new")
-        .arg("--disable-gpu")
-        .arg("--disable-dev-shm-usage")
-        .build()
-        .map_err(VerifierError::LaunchFailed)?;
+    let (mut browser, mut handler) = if let Some(cdp_url) = opts.cdp_url.as_deref() {
+        Browser::connect(cdp_url)
+            .await
+            .map_err(|e| VerifierError::LaunchFailed(format!("CDP connect gagal: {e}")))?
+    } else {
+        let chrome_bin = resolve_chrome_binary(opts.chrome_path.as_deref())?;
+        let config = BrowserConfig::builder()
+            .chrome_executable(chrome_bin)
+            .no_sandbox()
+            .arg("--headless=new")
+            .arg("--disable-gpu")
+            .arg("--disable-dev-shm-usage")
+            .build()
+            .map_err(VerifierError::LaunchFailed)?;
 
-    let (mut browser, mut handler) = Browser::launch(config)
-        .await
-        .map_err(|e| VerifierError::LaunchFailed(e.to_string()))?;
+        Browser::launch(config)
+            .await
+            .map_err(|e| VerifierError::LaunchFailed(e.to_string()))?
+    };
 
     let handler_task = tokio::spawn(async move {
         while let Some(event) = handler.next().await {
@@ -195,17 +205,21 @@ async fn inspect_page(
     }
 
     let screenshot_path = if let Some(path) = &opts.screenshot_path {
-        if let Some(parent) = path.parent()
-            && !parent.as_os_str().is_empty()
-        {
-            tokio::fs::create_dir_all(parent).await?;
-        }
         let png_bytes = page
             .screenshot(CaptureScreenshotParams::default())
             .await
             .map_err(|e| VerifierError::EvaluationFailed(e.to_string()))?;
-        tokio::fs::write(path, png_bytes).await?;
-        Some(path.display().to_string())
+        Some(write_page_artifact(path, &png_bytes).await?)
+    } else {
+        None
+    };
+
+    let pdf_path = if let Some(path) = &opts.pdf_path {
+        let pdf_bytes = page
+            .pdf(PrintToPdfParams::default())
+            .await
+            .map_err(|e| VerifierError::EvaluationFailed(e.to_string()))?;
+        Some(write_page_artifact(path, &pdf_bytes).await?)
     } else {
         None
     };
@@ -223,8 +237,19 @@ async fn inspect_page(
         elements,
         dom_snippet: truncate_utf8(body_text.trim(), opts.max_snippet_chars),
         screenshot_path,
+        pdf_path,
         duration_ms: 0,
     })
+}
+
+async fn write_page_artifact(path: &Path, bytes: &[u8]) -> Result<String, VerifierError> {
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        tokio::fs::create_dir_all(parent).await?;
+    }
+    tokio::fs::write(path, bytes).await?;
+    Ok(path.display().to_string())
 }
 
 async fn perform_login(

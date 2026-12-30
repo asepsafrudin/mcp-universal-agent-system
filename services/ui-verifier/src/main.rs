@@ -17,6 +17,8 @@ fn parse_args() -> Result<VerifyOptions, String> {
     let mut scenario_path: Option<PathBuf> = None;
     let mut read_only = false;
     let mut screenshot_path: Option<PathBuf> = None;
+    let mut pdf_path: Option<PathBuf> = None;
+    let mut cdp_url: Option<String> = None;
     let mut timeout_secs: u64 = 20;
     let mut max_elements: usize = 80;
     let mut chrome_path: Option<PathBuf> = None;
@@ -46,6 +48,14 @@ fn parse_args() -> Result<VerifyOptions, String> {
                 screenshot_path = Some(PathBuf::from(
                     args.next().ok_or("--screenshot membutuhkan path")?,
                 ));
+            }
+            "--pdf" => {
+                pdf_path = Some(PathBuf::from(
+                    args.next().ok_or("--pdf membutuhkan path")?,
+                ));
+            }
+            "--cdp-url" => {
+                cdp_url = Some(args.next().ok_or("--cdp-url membutuhkan WebSocket/HTTP URL")?);
             }
             "--timeout-secs" => {
                 let raw = args.next().ok_or("--timeout-secs membutuhkan angka")?;
@@ -78,7 +88,7 @@ fn parse_args() -> Result<VerifyOptions, String> {
             }
             "--help" | "-h" => {
                 return Err(
-                    "Pemakaian: ui-verifier --url <URL> [--scenario <JSON>] [--wait-for <SEL>] [--read-only] [--expect <TEKS>] [--screenshot <PATH>] [--allow-local] [--timeout-secs <N>] [--max-elements <N>] [--chrome-path <PATH>] [--login-email <EMAIL> --login-password-env <VAR>]"
+                    "Pemakaian: ui-verifier --url <URL> [--scenario <JSON>] [--wait-for <SEL>] [--read-only] [--expect <TEKS>] [--screenshot <PATH>] [--pdf <PATH>] [--cdp-url <URL>] [--allow-local] [--timeout-secs <N>] [--max-elements <N>] [--chrome-path <PATH>] [--login-email <EMAIL> --login-password-env <VAR>]"
                         .to_string(),
                 );
             }
@@ -93,6 +103,8 @@ fn parse_args() -> Result<VerifyOptions, String> {
     opts.wait_for = wait_for;
     opts.read_only = read_only;
     opts.screenshot_path = screenshot_path;
+    opts.pdf_path = pdf_path;
+    opts.cdp_url = cdp_url;
     opts.timeout_secs = timeout_secs;
     opts.max_elements = max_elements;
     opts.chrome_path = chrome_path;

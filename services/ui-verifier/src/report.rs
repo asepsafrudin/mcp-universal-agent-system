@@ -31,6 +31,8 @@ pub struct UiVerificationReport {
     pub elements: Vec<InteractiveElement>,
     pub dom_snippet: String,
     pub screenshot_path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pdf_path: Option<String>,
     pub duration_ms: u64,
 }
 
