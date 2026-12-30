@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import sqlite3
 
-import pytest
-
 from servers.ula.tools import db, korespondensi_pg, pdf_extractor, srikandi_archive
 
 

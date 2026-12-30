@@ -68,6 +68,17 @@
       "default_for": "Eksekusi kode terisolasi",
       "skill": "rust-engineering",
       "description": "Sandbox eksekusi kode Rust untuk mcp-execution-engine."
+    },
+    {
+      "id": "mcp-rust-hub",
+      "kind": "rust-service",
+      "service_path": "services/mcp-rust-hub",
+      "binary": "target/release/mcp-rust-hub",
+      "python_client": "scripts/ops/mcp_servers.py",
+      "domain": "mcp-hub",
+      "default_for": "Runtime Rust modular MCP server (11/12 modul: core, memory, knowledge, skills, bridge, document, office, legal, ula, fs, orchestrator)",
+      "skill": "rust-engineering",
+      "description": "Binary terpadu Rust (axum + rmcp) untuk layanan HTTP & stdio server MCP modular."
     }
   ]
 }

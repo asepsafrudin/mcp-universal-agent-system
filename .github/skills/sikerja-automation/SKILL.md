@@ -53,7 +53,13 @@ SOP otomatisasi laporan kinerja harian pada portal **SIKERJA Kemendagri**
 > 3. **SKP fail-closed** — uraian tanpa opsi dropdown yang cocok → `SKIP_UNMAPPED`
 >    (tidak pernah memilih opsi pertama secara diam-diam).
 > 4. **Idempotensi lintas status** — rekaman di tab Belum/Disetujui/Ditolak
->    dihitung "sudah ada".
+>    dihitung "sudah ada". Tabel `table_disetujui` tidak memiliki kolom
+>    `Aktivitas` di indeks 0 (kolom `Tanggal, Jam Mulai`, `Uraian Tugas`, dan
+>    `Keterangan Pekerjaan` bergeser ke indeks `0, 2, 3`), sehingga `core/portal.py`
+>    (`JS_SCRAPE_TABLE`) wajib memetakan kolom berdasarkan header `thead th` secara
+>    dinamis. Jika pratinjau `--dry-run` tetap melaporkan `Belum ada` padahal data
+>    sudah disetujui di portal, **hentikan sebelum injeksi live** dan periksa
+>    pemetaan kolom atau gunakan dataset khusus tanggal baru (mis. `desember-YYYY-MM-DD.json`).
 > 5. **Sukses = `VERIFIED`** — dibuktikan sapuan ulang; `INJECTED` bukan sukses.
 
 ---

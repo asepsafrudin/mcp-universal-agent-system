@@ -2,7 +2,7 @@
   "profile": "ops",
   "description": "Spesialis Sistem Ops & Daemon: network, cloudflare, tailscale, mikrotik, port/cron, dan ltm",
   "active_count": 12,
-  "excluded_count": 36,
+  "excluded_count": 40,
   "active_skills": [
     "cloudflare-tunnel-manager",
     "diagram-artifacts",
@@ -23,6 +23,7 @@
     "code-and-ui-audit",
     "daerah-revision-extractor",
     "deckcraft-paparan",
+    "docx-diff-harness",
     "dual-track-legal-governance",
     "ecc-article-writing",
     "ecc-backend-patterns",
@@ -40,6 +41,8 @@
     "frontend-design",
     "frontend-dev",
     "gdrive-index",
+    "gdrive-ocr-search",
+    "gov-canvas-mcp",
     "kl-revision-extractor",
     "laporan-rapat-harness",
     "legal-6-dimensions-evaluator",
@@ -50,14 +53,12 @@
     "nd-laporan-generator",
     "notulensi-moderator",
     "pdf-optimization",
+    "rekap-korespondensi-puu",
     "sikerja-automation",
     "srikandi-automation",
     "ula-operations",
     "universal-document-extractor",
     "vision-ocr-tiers",
-    "wa-gateway-operations",
-    "gdrive-ocr-search",
-    "gov-canvas-mcp",
-    "rekap-korespondensi-puu"
+    "wa-gateway-operations"
   ]
 }

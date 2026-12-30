@@ -95,12 +95,12 @@ def _normalize_error_msg(msg: str) -> str:
 
 class _FakeGeminiHandler(BaseHTTPRequestHandler):
     def do_POST(self):
-        if self.path == "/v1beta/models/gemini-2.5-flash:generateContent":
+        if self.path.startswith("/v1beta/models/") and self.path.endswith(":generateContent"):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             self.wfile.write(json.dumps({
-                "candidates": [{"content": {"parts": [{"text": "fake gemini response"}]}}]
+                "candidates": [{"content": {"parts": [{"text": "fake gemini response"}]}, "finishReason": "STOP"}]
             }).encode())
         else:
             self.send_response(404)
@@ -294,7 +294,6 @@ def test_bridge_tool_payloads_match_python_server():
         threading.Thread(target=gemini_server.serve_forever, daemon=True).start()
 
         telegram_server = HTTPServer(("127.0.0.1", 0), _FakeTelegramHandler)
-        telegram_port = telegram_server.server_port
         threading.Thread(target=telegram_server.serve_forever, daemon=True).start()
 
         vision_server = HTTPServer(("127.0.0.1", 0), _FakeVisionHandler)
@@ -308,7 +307,7 @@ def test_bridge_tool_payloads_match_python_server():
         try:
             env = _env()
             # Point to fake servers
-            env["BRIDGE_GEMINI_API_BASE"] = f"http://127.0.0.1:{gemini_port}"
+            env["BRIDGE_GEMINI_API_BASE"] = f"http://127.0.0.1:{gemini_port}/v1beta/models"
             env["GEMINI_API_KEY"] = "fake-gemini-key"
             env["TELEGRAM_BOT_TOKEN"] = "fake-token"
             env["TELEGRAM_CHAT_ID"] = "123"
@@ -400,8 +399,7 @@ def _http_json(url: str, payload: Dict[str, Any] | None = None) -> Any:
 
 
 def test_bridge_http_endpoints_shape():
-    with tempfile.TemporaryDirectory(prefix="rust_bridge_http_") as tmp:
-        tmp_path = Path(tmp)
+    with tempfile.TemporaryDirectory(prefix="rust_bridge_http_") as _tmp:
         port = _free_port()
         env = _env()
         env["GEMINI_API_KEY"] = "fake-key"

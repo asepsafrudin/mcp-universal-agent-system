@@ -15,6 +15,7 @@ Robustness:
   credential NAME worked (never the value).
 """
 import logging
+import os
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
@@ -26,6 +27,11 @@ logger = logging.getLogger(__name__)
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 DEFAULT_MODEL = "gemini-2.5-flash"
 REQUEST_TIMEOUT = 60.0
+
+
+def _api_base() -> str:
+    """Resolve Gemini REST base URL (supports BRIDGE_GEMINI_API_BASE override for tests)."""
+    return os.environ.get("BRIDGE_GEMINI_API_BASE") or GEMINI_API_BASE
 
 # Preference order for credential names
 KEY_CANDIDATES = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_VISION_API_KEY")
@@ -54,7 +60,7 @@ async def _generate_once(
     temperature: float,
 ) -> Tuple[bool, Dict[str, Any]]:
     """Single generation attempt. Returns (ok, payload)."""
-    url = f"{GEMINI_API_BASE}/{model}:generateContent"
+    url = f"{_api_base()}/{model}:generateContent"
     payload = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {

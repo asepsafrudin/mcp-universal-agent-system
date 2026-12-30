@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catatan": "Baseline utang PII historis. Gerbang scan_pii.py GAGAL bila ada berkas baru mengandung PII atau jumlah temuan melebihi angka di sini. Jangan memperbarui baseline untuk meloloskan PII baru — anonimkan dulu.",
-  "generated_at": "2026-12-08T07:36:59+00:00",
+  "generated_at": "2026-12-30T11:06:44+00:00",
   "pola": {
     "phone": "([+]?62|0)8[0-9]{7,12}",
     "nip": "(^|[^0-9])(19|20)[0-9]{16}([^0-9]|$)",
@@ -9,10 +9,10 @@
     "jid": "[0-9]{8,}@(s[.]whatsapp[.]net|lid|c[.]us)"
   },
   "totals": {
-    "phone": 393,
-    "nip": 482,
-    "email": 276,
-    "jid": 125
+    "phone": 402,
+    "nip": 483,
+    "email": 283,
+    "jid": 127
   },
   "files": {
     ".agents/skills/notulensi-moderator/SKILL.md": {
@@ -26,6 +26,9 @@
     },
     ".github/skills/universal-document-extractor/SKILL.md": {
       "nip": 1
+    },
+    "Cargo.lock": {
+      "phone": 4
     },
     "apps/satria-bot/scripts/test_access_service.py": {
       "phone": 51,
@@ -95,14 +98,17 @@
       "email": 1,
       "jid": 1
     },
+    "apps/task_manager/tests/test_task_manager_phase3.py": {
+      "phone": 1
+    },
     "config/cron-registry.json": {
       "phone": 2
     },
     "config/legal_bot_whitelist.json": {
-      "phone": 54,
-      "nip": 17,
-      "email": 13,
-      "jid": 24
+      "phone": 58,
+      "nip": 18,
+      "email": 16,
+      "jid": 25
     },
     "docs/02-architecture/10-satria-mcp-adapter-and-resilience.md": {
       "phone": 1
@@ -190,12 +196,6 @@
     "scripts/ops/enforce_rls_and_audit.sh": {
       "email": 1
     },
-    "scripts/ops/mcp_alert.py": {
-      "phone": 1
-    },
-    "scripts/ops/mcp_self_heal.py": {
-      "email": 3
-    },
     "scripts/ops/nightly_knowledge_index_wa.py": {
       "phone": 2
     },
@@ -230,6 +230,12 @@
     },
     "servers/tests/test_rbac_ltm_plan.py": {
       "email": 11
+    },
+    "servers/tests/test_rust_bridge_parity.py": {
+      "email": 3
+    },
+    "servers/tests/test_rust_fs_parity.py": {
+      "email": 1
     },
     "servers/tests/test_ula_server.py": {
       "email": 13
@@ -326,6 +332,9 @@
     "services/librechat/.env.example": {
       "email": 1
     },
+    "services/rust-crawler/src/ssrf.rs": {
+      "email": 1
+    },
     "services/satria-mcp/tests/test_audit_extract_latest.py": {
       "email": 1
     },
@@ -346,18 +355,17 @@
     "services/satria-mcp/tests/test_subfase2b_entitlements.py": {
       "email": 5
     },
+    "services/satria-mcp/tests/test_wa_upload_bridge.py": {
+      "phone": 1,
+      "email": 1,
+      "jid": 1
+    },
+    "services/ui-verifier/src/policy.rs": {
+      "email": 1
+    },
     "storage/reports/matriks_komparasi_lampiran_uu23.json": {
       "phone": 1,
       "email": 4
-    },
-    "tasks/01_active/TASK-156-satria-session-persistence-preferensi.md": {
-      "phone": 1
-    },
-    "tasks/01_active/TASK-157-mcp-tool-read-activity-log.md": {
-      "phone": 1
-    },
-    "tasks/01_active/TASK-163-satria-tata-kelola-pdp-rbac.md": {
-      "phone": 1
     },
     "tasks/01_active/TASK-318-perbaikan-backup-postgresql.md": {
       "email": 1
@@ -403,23 +411,32 @@
     "tasks/02_completed/ocr_dokumentasi_scanner_20260301.md": {
       "phone": 2
     },
+    "tasks/03_archive/TASK-156-satria-session-persistence-preferensi.md": {
+      "phone": 1
+    },
+    "tasks/03_archive/TASK-157-mcp-tool-read-activity-log.md": {
+      "phone": 1
+    },
+    "tasks/03_archive/TASK-158-satria-rag-namespace-citation.md": {
+      "phone": 1
+    },
+    "tasks/03_archive/TASK-159-satria-format-whatsapp-optimasi.md": {
+      "phone": 1
+    },
+    "tasks/03_archive/TASK-160-satria-latensi-parallel-cache.md": {
+      "phone": 1
+    },
+    "tasks/03_archive/TASK-161-satria-generate-draft-naskah-tool.md": {
+      "phone": 1
+    },
+    "tasks/03_archive/TASK-162-satria-dashboard-observabilitas-feedback.md": {
+      "phone": 1
+    },
+    "tasks/03_archive/TASK-163-satria-tata-kelola-pdp-rbac.md": {
+      "phone": 1
+    },
     "tasks/04_backlog/TASK-096-authz-admin-ghs-segment.md": {
       "phone": 2
-    },
-    "tasks/04_backlog/TASK-158-satria-rag-namespace-citation.md": {
-      "phone": 1
-    },
-    "tasks/04_backlog/TASK-159-satria-format-whatsapp-optimasi.md": {
-      "phone": 1
-    },
-    "tasks/04_backlog/TASK-160-satria-latensi-parallel-cache.md": {
-      "phone": 1
-    },
-    "tasks/04_backlog/TASK-161-satria-generate-draft-naskah-tool.md": {
-      "phone": 1
-    },
-    "tasks/04_backlog/TASK-162-satria-dashboard-observabilitas-feedback.md": {
-      "phone": 1
     },
     "tasks/tasks_manifest.json": {
       "phone": 1

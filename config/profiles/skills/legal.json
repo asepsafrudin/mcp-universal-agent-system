@@ -1,13 +1,15 @@
 {
   "profile": "legal",
   "description": "Spesialis PUU Bangda: regulasi, DIM, naskah dinas, riset hukum, dan ekstraksi dokumen",
-  "active_count": 14,
+  "active_count": 17,
   "excluded_count": 34,
   "active_skills": [
     "daerah-revision-extractor",
     "diagram-artifacts",
+    "docx-diff-harness",
     "dual-track-legal-governance",
     "gdrive-index",
+    "gdrive-ocr-search",
     "kl-revision-extractor",
     "legal-6-dimensions-evaluator",
     "legal-7-pillars",
@@ -16,10 +18,9 @@
     "memforge-memory",
     "nd-kaskade-pelaporan",
     "nd-laporan-generator",
+    "rekap-korespondensi-puu",
     "universal-document-extractor",
-    "vision-ocr-tiers",
-    "gdrive-ocr-search",
-    "rekap-korespondensi-puu"
+    "vision-ocr-tiers"
   ],
   "exclude": [
     "cloudflare-tunnel-manager",

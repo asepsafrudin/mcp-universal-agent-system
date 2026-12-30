@@ -2,7 +2,7 @@
   "profile": "automation",
   "description": "Spesialis Automasi Birokrasi: Srikandi, SIKERJA, ETL, dan OCR ekstraksi",
   "active_count": 8,
-  "excluded_count": 40,
+  "excluded_count": 41,
   "active_skills": [
     "diagram-artifacts",
     "mcp-etl-operator",
@@ -19,6 +19,7 @@
     "code-and-ui-audit",
     "daerah-revision-extractor",
     "deckcraft-paparan",
+    "docx-diff-harness",
     "dual-track-legal-governance",
     "ecc-article-writing",
     "ecc-backend-patterns",

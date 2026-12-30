@@ -1,7 +1,7 @@
 {
   "profile": "full",
   "description": "Semua 28 skill workspace aktif (tanpa skill ECC legacy)",
-  "active_count": 34,
+  "active_count": 40,
   "excluded_count": 14,
   "active_skills": [
     "cloudflare-tunnel-manager",
@@ -9,9 +9,13 @@
     "daerah-revision-extractor",
     "deckcraft-paparan",
     "diagram-artifacts",
+    "docx-diff-harness",
     "dual-track-legal-governance",
     "frontend-design",
     "gdrive-index",
+    "gdrive-ocr-search",
+    "gov-canvas-mcp",
+    "hybrid-browser-crawler",
     "kl-revision-extractor",
     "laporan-rapat-harness",
     "legal-6-dimensions-evaluator",
@@ -28,7 +32,9 @@
     "notulensi-moderator",
     "pdf-optimization",
     "port-registry-manager",
+    "rekap-korespondensi-puu",
     "runpod-manager",
+    "rust-engineering",
     "serena-orchestrator-manager",
     "sikerja-automation",
     "srikandi-automation",
@@ -37,12 +43,7 @@
     "ula-operations",
     "universal-document-extractor",
     "vision-ocr-tiers",
-    "wa-gateway-operations",
-    "gdrive-ocr-search",
-    "gov-canvas-mcp",
-    "hybrid-browser-crawler",
-    "rekap-korespondensi-puu",
-    "rust-engineering"
+    "wa-gateway-operations"
   ],
   "exclude": [
     "ecc-article-writing",

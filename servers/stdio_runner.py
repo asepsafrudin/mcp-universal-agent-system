@@ -23,11 +23,9 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-# 1. Alihkan stdout ke stderr segera agar stream stdout bersih dari log/print sebelum handshake MCP
+# 1. Helper pengalihan stdout ke stderr agar stream stdout bersih saat mode CLI stdio
 _original_stdout = sys.stdout
 _original_stdin = sys.stdin
-sys.stdout = sys.stderr
-
 _original_print = builtins.print
 
 
@@ -36,7 +34,14 @@ def _stderr_print(*args: Any, **kwargs: Any) -> Any:
     return _original_print(*args, **kwargs)
 
 
-builtins.print = _stderr_print
+def _redirect_stdio_to_stderr() -> None:
+    """Alihkan stdout/print ke stderr hanya saat dijalankan sebagai proses stdio CLI."""
+    global _original_stdout, _original_stdin, _original_print
+    _original_stdout = sys.stdout
+    _original_stdin = sys.stdin
+    _original_print = builtins.print
+    sys.stdout = sys.stderr
+    builtins.print = _stderr_print
 
 # 2. Setup path proyek ke root workspace
 ROOT = Path(__file__).resolve().parents[1]
@@ -276,6 +281,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    _redirect_stdio_to_stderr()
     try:
         asyncio.run(run_server(args.server_name))
     except (KeyboardInterrupt, asyncio.CancelledError):
@@ -283,6 +289,10 @@ def main() -> None:
     except Exception as exc:
         logger.exception("Fatal error pada stdio runner: %s", exc)
         sys.exit(1)
+    finally:
+        sys.stdout = _original_stdout
+        sys.stdin = _original_stdin
+        builtins.print = _original_print
 
 
 if __name__ == "__main__":

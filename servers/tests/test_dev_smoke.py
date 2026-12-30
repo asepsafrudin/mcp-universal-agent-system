@@ -26,7 +26,7 @@ def test_manifest_dimuat_sebagai_sumber_tunggal():
 
     manifest = smoke.load_manifest(ROOT)
 
-    assert len(manifest["servers"]) == 11
+    assert len(manifest["servers"]) == 12
     for spec in manifest["servers"]:
         assert spec["id"] and spec["module"] and int(spec["expected_tools"]) > 0
 
@@ -36,7 +36,7 @@ def test_plan_default_mencakup_semua_server():
 
     plan = smoke.build_plan(smoke.load_manifest(ROOT))
 
-    assert len(plan) == 11
+    assert len(plan) == 12
     assert {item["id"] for item in plan} >= {"core", "memory", "office"}
 
 

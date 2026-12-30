@@ -5,12 +5,12 @@ argument-hint: "<target_path> [--url URL] [--semantic]"
 ---
 # Code & UI Anti-Slop Audit
 
-Runner: `scripts/run_project_dual_audit.py` · Tool MCP: `run_project_audit` · Gate: `make dual-audit-check` · Test: `tests/test_run_project_dual_audit.py`.
+Runner: `scripts/ops/run_project_dual_audit.py` · Tool MCP: `run_project_audit` · Gate: `make dual-audit-check` · Test: `tests/test_run_project_dual_audit.py`.
 
 ## Menjalankan
 
 ```bash
-.venv/bin/python scripts/run_project_dual_audit.py <path_proyek> [--url http://127.0.0.1:<port>/] [--semantic] [--json] [--output FILE]
+.venv/bin/python scripts/ops/run_project_dual_audit.py <path_proyek> [--url http://127.0.0.1:<port>/] [--semantic] [--json] [--output FILE]
 ```
 
 - `--url`: aktifkan screenshot desktop (1440×900) + mobile (375×812) via Playwright. Pakai port dari
