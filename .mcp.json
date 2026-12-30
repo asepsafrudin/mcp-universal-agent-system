@@ -153,15 +153,17 @@
     },
     "mcp-fs-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "fs"
+        "--module",
+        "fs",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP",
+        "ALLOWED_DIRECTORIES": "[\"/home/aseps/MCP\",\"/home/aseps/Workspace\",\"/tmp\"]"
       }
     },
     "mcp-github-bridge": {

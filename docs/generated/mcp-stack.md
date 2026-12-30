@@ -24,7 +24,7 @@ Bukti retirement: `systemctl is-active mcp-unified` = `inactive`, `is-enabled` =
 | **`mcp-office-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner office`; SSE `:8017` | Administrasi dokumen, generator naskah dinas, dan inspeksi format DOCX/PDF (34 tools) |
 | **`mcp-ula-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner ula`; SSE `:8018` | Intake, SLA, validasi, arsip Supabase & SRIKANDI, dan rekap ULA (18 tools) |
 | **`mcp-legal-server`** | `stdio` / `sse` | `.venv/bin/python -m servers.stdio_runner legal`; SSE `:8019` | Analisis hukum, verifikasi regulasi, audit DIM, dan riset (12 tools) |
-| **`mcp-fs-server`** | `stdio` / `http` | `.venv/bin/python -m servers.stdio_runner fs`; runtime Rust `mcp-rust-hub --module fs` (`:8020`) | Toolset Octofs untuk coding agent: tree, read ber-nomor baris, write atomik, edit substring unik, patch unified diff, search, find, git read-only (8 tools) |
+| **`mcp-fs-server`** | `stdio` / `http` | `target/release/mcp-rust-hub --module fs --transport stdio` (stdio, Rust); HTTP `:8020`; fallback Python `.venv/bin/python -m servers.stdio_runner fs` | Toolset Octofs untuk coding agent: tree, read ber-nomor baris, write atomik, edit substring unik, patch unified diff, search, find, git read-only (8 tools) |
 
 ### Kanal Operasi (`ops_mode`)
 
@@ -61,7 +61,7 @@ Satu server harus didaftarkan **di setiap klien**; klien tidak saling membaca fi
 
 | Klien | File konfigurasi | Catatan |
 | :--- | :--- | :--- |
-| Copilot / Claude Code / klien `.mcp.json` | `.mcp.json` (root repo) | Di-commit; 15 entri (12 modular termasuk `mcp-fs-server` + 2 bridge + `mcp-execution-engine`). `mcp-fs-server` memakai `servers.stdio_runner fs` (fallback Python) dengan runtime produksi Rust `mcp-rust-hub --module fs` (`:8020`). |
+| Copilot / Claude Code / klien `.mcp.json` | `.mcp.json` (root repo) | Di-commit; 15 entri (12 modular termasuk `mcp-fs-server` + 2 bridge + `mcp-execution-engine`). `mcp-fs-server` memakai binary Rust `mcp-rust-hub --module fs --transport stdio` (~6,4 MiB RSS) dengan fallback Python `servers.stdio_runner fs` (HTTP `:8020` / compose). |
 | Antigravity / Gemini | `~/.gemini/config/mcp_config.json` | Di luar repo, izin `0600`. Folder tool otomatis muncul di `~/.gemini/antigravity/mcp/<server>/` setelah reload IDE. |
 | Cline | `…/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` | Terpasang di `~/.cursor-server/data/User/`; `autoApprove` kosong untuk `mcp-execution-engine`. |
 | Kimi / VS Code lokal | `.kimi-code/mcp.json`, `.vscode/mcp.json` | Kompatibilitas; `mcp-execution-engine` belum didaftarkan di sini. |
