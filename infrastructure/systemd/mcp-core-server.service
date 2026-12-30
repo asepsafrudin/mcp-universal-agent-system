@@ -1,5 +1,5 @@
 [Unit]
-Description=Filesystem, shell, system and web tools with path/command guards (modular MCP server, port 8002)
+Description=Filesystem, guarded shell, GDrive index/tree harness, system and web tools (modular MCP server, port 8002)
 Documentation=file:///home/aseps/MCP/servers/README.md
 After=network.target
 Wants=network.target
@@ -9,7 +9,7 @@ Type=simple
 User=aseps
 Group=aseps
 WorkingDirectory=/home/aseps/MCP
-ExecStart=/home/aseps/MCP/.venv/bin/python -m uvicorn servers.core.main:app --host 127.0.0.1 --port 8002
+ExecStart=/home/aseps/MCP/.venv/bin/python -m uvicorn servers.core.main:app --host 127.0.0.1 --port 8002 --log-level info
 # Fail loudly if the port never binds or the app dies on import: systemd would
 # otherwise report `active (running)` for a server that is not serving.
 ExecStartPost=/home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/ops/mcp_health_gate.py core

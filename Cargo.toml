@@ -6,6 +6,7 @@ members = [
     "services/mcp-execution-engine",
     "services/ocr-worker",
     "services/diagram-worker",
+    "services/mcp-rust-hub",
 ]
 
 [workspace.package]

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import shlex
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -41,7 +42,7 @@ Type=simple
 User=aseps
 Group=aseps
 WorkingDirectory={root}
-ExecStart={python} -m uvicorn {module}:app --host {host} --port {port}
+ExecStart={exec_start}
 # Fail loudly if the port never binds or the app dies on import: systemd would
 # otherwise report `active (running)` for a server that is not serving.
 ExecStartPost={python} {root}/scripts/ops/mcp_health_gate.py {id}
@@ -100,12 +101,16 @@ def render_unit(spec: Dict[str, Any], manifest: Dict[str, Any], root: str) -> st
     after = "".join(f" mcp-{d}-server.service" for d in deps)
     wants = "".join(f" mcp-{d}-server.service" for d in deps)
 
+    manager = _load_manager()
+    exec_start = shlex.join(
+            manager.build_server_command(
+                spec, manifest, root=root, honor_runtime_override=False,
+            )
+        )
     return UNIT_TEMPLATE.format(
         description=f"{spec.get('description', spec['id'])} (modular MCP server, port {spec['port']})",
         root=root,
-        module=spec["module"],
-        host=spec.get("bind_host", "127.0.0.1"),
-        port=spec["port"],
+        exec_start=exec_start,
         id=spec["id"],
         python=manifest.get("venv_python", sys.executable),
         restart_sec=spec.get("restart_sec", 5),
@@ -128,6 +133,18 @@ def validate_ops_modes(servers: List[Dict[str, Any]]) -> List[str]:
         mode = ops_mode_of(spec)
         if mode not in OPS_MODES:
             salah.append(f"{spec.get('id')}: ops_mode='{mode}' (harus {list(OPS_MODES)})")
+    return salah
+
+
+def validate_runtimes(servers: List[Dict[str, Any]]) -> List[str]:
+    """Kembalikan runtime manifest yang tidak didukung sebelum unit ditulis."""
+    manager = _load_manager()
+    salah = []
+    for spec in servers:
+        try:
+            manager.runtime_of(spec, honor_override=False)
+        except ValueError as exc:
+            salah.append(str(exc))
     return salah
 
 
@@ -161,10 +178,16 @@ def main(argv: List[str] | None = None) -> int:
     root = str(ROOT)
 
     salah = validate_ops_modes(manifest["servers"])
-    if salah:
-        print("ABORT: ops_mode tidak dikenal:", file=sys.stderr)
-        for baris in salah:
-            print(f"  - {baris}", file=sys.stderr)
+    runtime_salah = validate_runtimes(manifest["servers"])
+    if salah or runtime_salah:
+        if salah:
+            print("ABORT: ops_mode tidak dikenal:", file=sys.stderr)
+            for baris in salah:
+                print(f"  - {baris}", file=sys.stderr)
+        if runtime_salah:
+            print("ABORT: runtime tidak dikenal:", file=sys.stderr)
+            for baris in runtime_salah:
+                print(f"  - {baris}", file=sys.stderr)
         return 1
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

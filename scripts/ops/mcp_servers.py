@@ -76,6 +76,10 @@ def load_manifest() -> Dict[str, Any]:
             raise SystemExit(f"duplicate server id: {sid}")
         if port in seen_ports:
             raise SystemExit(f"duplicate port {port} (server {sid})")
+        try:
+            runtime_of(spec, honor_override=False)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
         seen_ids.add(sid)
         seen_ports.add(port)
     return data
@@ -242,9 +246,46 @@ def venv_python(manifest: Dict[str, Any]) -> str:
     return os.environ.get("MCP_VENV_PYTHON") or manifest.get("venv_python", sys.executable)
 
 
+def runtime_of(spec: Dict[str, Any], *, honor_override: bool = True) -> str:
+    """Resolve the configured runtime, with MCP_RUNTIME as a rollback override."""
+    configured = str(spec.get("runtime", "python")).strip().lower()
+    if configured not in {"python", "rust"}:
+        raise ValueError(f"{spec.get('id', 'server')}: invalid runtime '{configured}' (expected python or rust)")
+    override = os.environ.get("MCP_RUNTIME") if honor_override else None
+    runtime = str(override).strip().lower() if override else configured
+    if runtime not in {"python", "rust"}:
+        raise ValueError(f"MCP_RUNTIME has invalid value '{runtime}' (expected python or rust)")
+    return runtime
+
+
+def build_server_command(
+    spec: Dict[str, Any], manifest: Dict[str, Any], *, root: Path | str | None = None,
+    honor_runtime_override: bool = True,
+) -> List[str]:
+    """Build the foreground command for a Python server or Rust HTTP sidecar."""
+    project_root = Path(root) if root is not None else ROOT
+    host = os.environ.get("MCP_BIND_HOST") or spec.get("bind_host", "127.0.0.1")
+    if runtime_of(spec, honor_override=honor_runtime_override) == "rust":
+        binary = project_root / "target" / "release" / "mcp-rust-hub"
+        return [
+            str(binary), "--module", spec["id"], "--transport", "http",
+            "--host", host, "--port", str(spec["port"]),
+        ]
+    return [
+        venv_python(manifest), "-m", "uvicorn", f"{spec['module']}:app",
+        "--host", host, "--port", str(spec["port"]), "--log-level", "info",
+    ]
+
+
 def start_server(spec: Dict[str, Any], manifest: Dict[str, Any]) -> bool:
     """Start one server, verify it became healthy. Returns True on success."""
     sid, port = spec["id"], spec["port"]
+    try:
+        runtime = runtime_of(spec)
+        cmd = build_server_command(spec, manifest)
+    except (KeyError, ValueError) as exc:
+        print(red(f"  ✗ {sid}: invalid runtime configuration: {exc}"))
+        return False
 
     # 0) dependencies up?
     for dep in spec.get("depends_on", []):
@@ -274,26 +315,21 @@ def start_server(spec: Dict[str, Any], manifest: Dict[str, Any]) -> bool:
     log_path = ROOT / spec["log"]
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
-    cmd = [
-        venv_python(manifest),
-        "-m", "uvicorn",
-        f"{spec['module']}:app",
-        "--host", os.environ.get("MCP_BIND_HOST", "127.0.0.1"),
-        "--port", str(port),
-        "--log-level", "info",
-    ]
-
     with open(log_path, "a", encoding="utf-8") as log_file:
         log_file.write(f"\n===== start {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n")
-        proc = subprocess.Popen(
-            cmd,
-            cwd=str(ROOT),
-            stdout=log_file,
-            stderr=subprocess.STDOUT,
-            stdin=subprocess.DEVNULL,
-            start_new_session=True,
-            env={**os.environ, "PYTHONPATH": str(ROOT), "PYTHONUNBUFFERED": "1"},
-        )
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                cwd=str(ROOT),
+                stdout=log_file,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+                start_new_session=True,
+                env={**os.environ, "PYTHONPATH": str(ROOT), "PYTHONUNBUFFERED": "1"},
+            )
+        except OSError as exc:
+            print(red(f"  ✗ {sid}: could not launch {runtime} runtime: {exc}"))
+            return False
 
     write_pid(spec, proc.pid)
 
@@ -321,6 +357,16 @@ def start_server(spec: Dict[str, Any], manifest: Dict[str, Any]) -> bool:
         return False
 
     # 5) tool-count assertion — catches registry leaks / partial loads
+    if runtime == "rust" and (
+        health.get("tools_match") is not True or health.get("readiness") is not True
+    ):
+        print(red(
+            f"  ✗ {sid}: Rust health gate failed "
+            f"(tools_match={health.get('tools_match')}, readiness={health.get('readiness')})"
+        ))
+        stop_server(spec)
+        return False
+
     if health.get("tools_match") is False:
         print(yellow(
             f"  ! {sid}: started on {port} but exposes {health['tools_available']} tools "
@@ -498,7 +544,7 @@ def cmd_list(manifest: Dict[str, Any]) -> int:
         deps = ", ".join(spec.get("depends_on") or []) or "-"
         print(
             f"  {spec['id']:<13} {spec['service']:<26} port {spec['port']:<5} "
-            f"tools {spec.get('expected_tools'):<3} depends_on {deps}"
+            f"runtime {runtime_of(spec):<7} tools {spec.get('expected_tools'):<3} depends_on {deps}"
         )
     return 0
 

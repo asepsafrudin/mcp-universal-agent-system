@@ -55,6 +55,14 @@ def check(server_id: str, mgr, manifest) -> bool:
                     file=sys.stderr,
                 )
                 return False
+            if mgr.runtime_of(spec) == "rust":
+                if health.get("tools_match") is not True or health.get("readiness") is not True:
+                    print(
+                        f"health-gate: {server_id} Rust readiness/tool gate failed "
+                        f"(tools_match={health.get('tools_match')}, readiness={health.get('readiness')})",
+                        file=sys.stderr,
+                    )
+                    return False
             return True
         time.sleep(interval)
 

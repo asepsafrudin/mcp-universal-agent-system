@@ -207,3 +207,78 @@ def test_orchestrator_health_probe_timeout_is_bounded():
     )
 
     assert orchestrator["health_probe_timeout_seconds"] <= 10
+
+
+def test_python_runtime_remains_the_default():
+    manager = _load_manager()
+    spec = {"id": "skills", "port": 8006, "module": "servers.skills.main"}
+    manifest = {"venv_python": "/workspace/.venv/bin/python"}
+
+    assert manager.runtime_of(spec) == "python"
+    assert manager.build_server_command(spec, manifest) == [
+        "/workspace/.venv/bin/python",
+        "-m", "uvicorn", "servers.skills.main:app",
+        "--host", "127.0.0.1", "--port", "8006", "--log-level", "info",
+    ]
+
+
+def test_rust_runtime_command_uses_http_sidecar():
+    manager = _load_manager()
+    spec = {"id": "skills", "port": 8006, "runtime": "rust"}
+
+    assert manager.build_server_command(spec, {}) == [
+        str(ROOT / "target/release/mcp-rust-hub"),
+        "--module", "skills", "--transport", "http",
+        "--host", "127.0.0.1", "--port", "8006",
+    ]
+
+
+def test_runtime_environment_override_supports_python_rollback(monkeypatch):
+    manager = _load_manager()
+    monkeypatch.setenv("MCP_RUNTIME", "python")
+
+    assert manager.runtime_of({"id": "skills", "runtime": "rust"}) == "python"
+
+
+def test_unknown_runtime_is_rejected():
+    import pytest
+
+    manager = _load_manager()
+    with pytest.raises(ValueError, match="runtime"):
+        manager.runtime_of({"id": "skills", "runtime": "wasm"})
+
+
+def test_rust_health_gate_requires_ready_and_exact_tool_count():
+    gate_path = ROOT / "scripts" / "ops" / "mcp_health_gate.py"
+    gate_spec = importlib.util.spec_from_file_location("mcp_health_gate_test", gate_path)
+    assert gate_spec is not None and gate_spec.loader is not None
+    gate = importlib.util.module_from_spec(gate_spec)
+    gate_spec.loader.exec_module(gate)
+
+    class Manager:
+        def __init__(self, health):
+            self.health = health
+
+        def probe_health(self, spec):
+            return self.health
+
+        def runtime_of(self, spec):
+            return "rust"
+
+    server_spec = {"id": "skills", "port": 8006}
+    manifest = {"servers": [server_spec], "health_timeout_seconds": 1}
+    assert not gate.check(
+        "skills",
+        Manager({"reachable": True, "tools_match": True, "readiness": False}),
+        manifest,
+    )
+    assert gate.check(
+        "skills",
+        Manager({"reachable": True, "tools_match": True, "readiness": True}),
+        manifest,
+    )
+    assert not gate.check(
+        "skills",
+        Manager({"reachable": True, "tools_match": None, "readiness": True}),
+        manifest,
+    )

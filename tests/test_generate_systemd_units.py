@@ -67,3 +67,23 @@ def test_manifest_saat_ini_hanya_core_yang_unit() -> None:
     manifest = mgr.load_manifest()
     assert gen.validate_ops_modes(manifest["servers"]) == []
     assert [s["id"] for s in gen.unit_specs(manifest["servers"])] == ["core"]
+
+
+def test_rust_runtime_execstart_uses_mcp_rust_hub() -> None:
+    spec = {"id": "skills", "port": 8006, "module": "servers.skills.main", "runtime": "rust", "ops_mode": "unit"}
+    manifest = {"venv_python": "/workspace/.venv/bin/python"}
+
+    unit = gen.render_unit(spec, manifest, "/workspace")
+
+    assert "ExecStart=/workspace/target/release/mcp-rust-hub --module skills --transport http --host 127.0.0.1 --port 8006" in unit
+    assert "ExecStartPost=/workspace/.venv/bin/python /workspace/scripts/ops/mcp_health_gate.py skills" in unit
+
+
+def test_unit_generator_ignores_temporary_runtime_override(monkeypatch) -> None:
+    monkeypatch.setenv("MCP_RUNTIME", "rust")
+    spec = {"id": "core", "port": 8002, "module": "servers.core.main"}
+    manifest = {"venv_python": "/workspace/.venv/bin/python"}
+
+    unit = gen.render_unit(spec, manifest, "/workspace")
+
+    assert "ExecStart=/workspace/.venv/bin/python -m uvicorn servers.core.main:app" in unit

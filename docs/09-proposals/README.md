@@ -39,6 +39,8 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[37-workbench-verifikasi-visual-ocr-produk-hukum-bangda.md](./37-workbench-verifikasi-visual-ocr-produk-hukum-bangda.md)**: Proposal modal indeks `Produk Hukum Bangda` dan *Workbench* Verifikasi Visual Diff OCR pada `korespondensi-server` (FastAPI + React) dengan layer kurasi terpisah (`verified/<file_id>.json`) untuk mitigasi *noise* OCR dan gerbang HITL.
 - **[38-diagram-worker-v2-structured-graph-layout.md](./38-diagram-worker-v2-structured-graph-layout.md)**: Proposal peningkatan `services/diagram-worker` v2 dengan primitif `structured_graph` berbasis `graphlay` (Sugiyama DAG/tree dalam Rust murni) dan pengukuran teks presisi berbasis `ab_glyph`.
 - **[39-interactive-form-input-surat-ula-librechat.md](./39-interactive-form-input-surat-ula-librechat.md)**: Proposal penyempurnaan fitur input surat baru dan koreksi metadata ULA di LibreChat melalui tool `display_interactive_form` (`mcp-ula`) dengan preset `ula_intake`, `ula_koreksi`, dan dukungan `prefill` hasil OCR.
+- **[40-penelitian-migrasi-komponen-berat-ke-rust.md](./40-penelitian-migrasi-komponen-berat-ke-rust.md)**: Penelitian repo/crate Rust matang untuk migrasi komponen konsumsi RAM tinggi (`doctr-worker`, server MCP modular via `rmcp`, browser headless `obscura`/`moli`, `whatsapp-rust`, `fastembed`, `xberg`) beserta estimasi penghematan, prioritas, dan gate PoC.
+- **[41-prd-migrasi-komponen-berat-ram-ke-rust.md](./41-prd-migrasi-komponen-berat-ram-ke-rust.md)**: PRD v1.0 program migrasi komponen berat RAM ke Rust — ruang lingkup, user story, FR/NFR, arsitektur target, fase F0–F5, acceptance criteria, metrik keberhasilan, risiko, dan pertanyaan terbuka.
 
 ## 📖 Related Documentation
 
