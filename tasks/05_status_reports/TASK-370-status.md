@@ -71,7 +71,7 @@
 | Dual-run ephemeral | ✅ | Output tool setara (manual & parity test); latensi setara; Python live 10,73 MiB / 1,79 ms / 1,30 ms |
 | Cutover 370-D | ✅ | `runtime: "rust"` di-flip; restart → Rust live `:8007` (pid 211530→212344, exe `mcp-rust-hub`); `/health`/`/tools`/tool call live sukses; 12/12 healthy sepanjang proses |
 | Rollback 1 langkah | ✅ | `MCP_RUNTIME=python .venv/bin/python scripts/ops/mcp_servers.py restart document` → Python uvicorn kembali (pid 211645), 12/12 healthy; restore Rust (pid 212344) terbukti |
-| RSS/latensi live Rust | ✅ | RSS idle 7.552–7.808 KB (7,37–7,63 MiB ≤ 8 MiB); `/health` p50 0,63 ms; `/tools` p50 0,68 ms; tool call `ocr_extract_text` fast 940 ms sukses |
+| RSS/latensi live Rust | ✅* | Idle startup 7.552–8.064 KB (7,37–7,87 MiB); **steady-state pasca tool call OCR 9.424–9.664 KB (9,20–9,44 MiB) — diterima owner opsi (a) 2026-12-30** (retensi ~1,4 MiB sekali, stabil, bukan leak; Python steady-state 10,73–11,60 MiB; batas umum D2 ≤ 10–12 MiB terpenuhi); `/health` p50 0,63 ms; `/tools` p50 0,68 ms; tool call `ocr_extract_text` fast 940 ms sukses |
 | Gate ulang pasca-cutover | ✅ | contract stdio/http `-k document` 1+1 passed; `test_rust_document_parity.py` 7 passed; `mcp_servers.py status` 12/12 |
 | Dokumentasi | ✅ | `docs/generated/mcp-stack.md` baris `mcp-document-server` diperbarui (Rust + fallback + rollback); laporan `storage/reports/task-370-dualrun-2026-12-30.md` §5 |
 | Read-only guardrail | ✅ | `servers/document`, `servers/decision`, `config/modular-servers.json`, baseline `document.json` utuh; tidak ada restart layanan; `outcome.rs`/`http.rs` + literal `context: None` di bridge/orchestrator hanya menambah field opsional perilaku-nol |
@@ -82,6 +82,11 @@
 ## Blockers
 
 None.
+
+## Keputusan Owner Pasca-Cutover (2026-12-30)
+
+- **Opsi (a) diterima**: steady-state RSS modul `document` Rust 9,20–9,44 MiB (setelah tool call OCR pertama) diterima; target aspiratif ≤ 8 MiB berlaku pada kondisi idle startup (7,37–7,87 MiB terpenuhi). Mitigasi `malloc_trim(0)` telah diuji, tidak efektif, dan di-revert — kode/binary identik dengan commit `8b3eb282`.
+- Rincian pengukuran: `storage/reports/task-370-dualrun-2026-12-30.md` §5.6 (gitignored).
 
 ## Next Steps
 
