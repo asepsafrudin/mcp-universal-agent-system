@@ -409,17 +409,17 @@ impl russh::client::Handler for SshHandler {
 
     async fn check_server_key(
         &mut self,
-        server_public_key: &russh::keys::ssh_key::PublicKey,
+        server_public_key: &russh::keys::PublicKeyOrCertificate,
     ) -> Result<bool, Self::Error> {
         match &self.known_hosts {
             None => Ok(true),
-            Some(path) => Ok(russh::keys::check_known_hosts_path(
-                &self.host,
-                self.port,
-                server_public_key,
-                path,
-            )
-            .unwrap_or(false)),
+            Some(path) => {
+                let public_key = server_public_key.public_key();
+                Ok(
+                    russh::keys::check_known_hosts_path(&self.host, self.port, &public_key, path)
+                        .unwrap_or(false),
+                )
+            }
         }
     }
 }

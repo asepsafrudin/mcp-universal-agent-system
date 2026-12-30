@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30T12:40:45+07:00",
+  "last_updated": "2026-12-30T12:57:48+07:00",
   "structure_version": "2.0",
   "active_tasks": [
     {
@@ -411,6 +411,12 @@
       "title": "TASK-298: Integrasi Elegan Matriks Komparasi Redline UU 23/2014 pada Landing Page",
       "file": "tasks/04_backlog/TASK-298-integrasi-elegan-matriks-redline-landingpage.md",
       "progress": "Selesai: Executive Showcase Card & Redline Snippet terintegrasi, contextual deep-linking & topnav aktif, test passed"
+    },
+    {
+      "id": "TASK-368",
+      "title": "TASK-368: Triage dan Remediasi 47 Alert Dependabot (russh/jsonwebtoken)",
+      "file": "tasks/04_backlog/TASK-368-triage-dependabot-alerts.md",
+      "progress": ""
     }
   ],
   "completed_tasks": [
