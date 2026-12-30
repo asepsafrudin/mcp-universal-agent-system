@@ -261,7 +261,7 @@ def test_monitor_includes_korespondensi_and_ghs_web_targets() -> None:
     assert optional["rust-crawler"]["port"] == 8110
     assert optional["mcp-task-manager"]["port"] == 8112
     assert optional["satria-mcp"]["port"] == 8107
-    assert optional["doctr-ocr-server"]["port"] == 8090
+    assert "doctr-ocr-server" not in optional
     assert optional["librechat-web"]["port"] == 3080
     assert {
         key: optional["ghs-keuangan-api"][key]

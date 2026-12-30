@@ -72,11 +72,9 @@ BASE_OPTIONAL_SERVICES: Dict[str, Dict[str, Any]] = {
         "health_path": "/",
         "auto_restart": True,
     },
-    "dashtu-supd-ii-api": {"port": 8003, "type": "tcp"},
     "rust-crawler": {"port": 8110, "type": "http", "health_path": "/health"},
     "mcp-task-manager": {"port": 8112, "type": "http", "health_path": "/health"},
     "satria-mcp": {"port": 8107, "type": "http", "health_path": "/health"},
-    "doctr-ocr-server": {"port": 8090, "type": "tcp"},
     "librechat-web": {"port": 3080, "type": "http", "health_path": "/"},
     "satria-librechat-rag": {"port": 8109, "type": "http", "health_path": "/health"},
     "satria-librechat-pgvector": {"port": 5434, "type": "tcp"},
@@ -150,10 +148,6 @@ SERVICE_REMEDIATION_HINTS: Dict[str, Dict[str, str]] = {
         "unit": "whatsapp-bot-ai.service",
         "action": "Periksa storage/state/wa_gateway_hold.json & curl -s http://127.0.0.1:3001/health (rujuk skill wa-gateway-operations)",
     },
-    "dashtu-supd-ii-api": {
-        "ops_mode": "runner",
-        "action": "ss -tulpn | grep 8003",
-    },
     "rust-crawler": {
         "ops_mode": "user_unit",
         "unit": "rust-crawler.service",
@@ -161,16 +155,12 @@ SERVICE_REMEDIATION_HINTS: Dict[str, Dict[str, str]] = {
     },
     "mcp-task-manager": {
         "ops_mode": "runner",
-        "action": "ss -tulpn | grep 8112",
+        "log": "logs/task_manager.log",
+        "action": "nohup /home/aseps/MCP/.venv/bin/uvicorn apps.task_manager.api:app --host 127.0.0.1 --port 8112 >> logs/task_manager.log 2>&1 &",
     },
     "satria-mcp": {
         "ops_mode": "runner",
         "action": "ss -tulpn | grep 8107",
-    },
-    "doctr-ocr-server": {
-        "ops_mode": "user_unit",
-        "unit": "doctr-ocr.service",
-        "action": "systemctl --user restart doctr-ocr.service",
     },
     "librechat-web": {
         "ops_mode": "runner",
