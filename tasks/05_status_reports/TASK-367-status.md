@@ -16,6 +16,8 @@
 - Keamanan terverifikasi: sandbox (outside/prefix-sibling/`..`/symlink escape), `--read-only`/`FS_MCP_READ_ONLY` menolak semua mutasi, audit JSONL `<MCP_ROOT>/logs/audit.log`.
 - Registrasi: `config/modular-servers.json` (`fs`, port **8020**, `runtime: rust`, `expected_tools: 8`), `config/port-registry.json`, compose, `docs/generated/mcp-stack.md`; total 12 server modular.
 - RSS idle modul `fs` HTTP: **6,6 MiB** (target ≤ ~15 MiB).
+- Rollback live (2026-12-30): `mcp_servers.py stop fs` → 11/12 sehat (PID server lain tidak berubah); `start fs` → 12/12 sehat, 8/8 tool.
+- Entri Zed `mcp-fs-server` memakai binary Rust stdio (~7,7 MiB/proses vs ~84 MiB Python fallback).
 - `servers/core` tidak disentuh (git status bersih; kontrak stdio core 22 tool hijau).
 
 ## Progress Checklist

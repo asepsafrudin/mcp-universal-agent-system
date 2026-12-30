@@ -22,7 +22,7 @@ Latar belakang: hub belum punya toolset coding-agent (nomor baris, edit substrin
 - [x] **AC-B2:** Parity test hijau: 8 tool `octofs_*` vs golden Python (`servers/fs/engine.py` — port `servers/octofs/engine.py` repo); `servers/core` tidak disentuh (git status bersih, kontrak stdio core 22 tool tetap hijau).
 - [x] **AC-B3:** Contract test keamanan lulus: sandbox path (symlink escape, prefix-match `allowed-evil`, `..`), mode `--read-only` menolak semua mutasi, audit JSONL tercatat dengan format sama dengan `shared/security.py` + `rust/mcp-core`.
 - [x] **AC-B4:** `cargo fmt --check` + `cargo clippy -D warnings` bersih; RSS idle modul `fs` HTTP = **6,6 MiB** (target ≤ ~15 MiB).
-- [x] **AC-B5:** Rollback satu langkah terverifikasi statis: modul `fs` aditif (stateless, tanpa tabel/DB), `servers/core` tidak berubah, unit systemd tetap hanya `core`, manifest/test 12 server hijau. Menonaktifkan = hapus entri `fs` di manifest + jangan jalankan `--module fs`; tidak ada data yang perlu dimigrasi.
+- [x] **AC-B5:** Rollback satu langkah terverifikasi **dinamis** (2026-12-30): `mcp_servers.py stop fs` → **11/12 sehat**, PID 11 server lain tidak berubah, `core` tetap 22/22; `mcp_servers.py start fs` → PID baru, **8/8 tool**, **12/12 sehat**; proses Zed (Rust stdio) tidak tersentuh. Modul `fs` aditif (stateless, tanpa tabel/DB), unit systemd tetap hanya `core`, tidak ada data yang perlu dimigrasi.
 
 ## Subtasks
 
@@ -71,3 +71,4 @@ Latar belakang: hub belum punya toolset coding-agent (nomor baris, edit substrin
 |---------|--------|------|---------|
 | 2026-12-30 | BACKLOG | Zed Agent | Task dibuat dari Proposal 42 §6 Fase B (K1–K4 disetujui) |
 | 2026-12-30 | ✅ COMPLETED | Zed Agent | Modul `fs` (octofs 8 tool) terpasang di `mcp-rust-hub` + fallback Python `servers/fs`; baseline `fs.json`; parity test 5 passed + unit Rust 44 passed; fmt/clippy/ruff bersih; RSS idle 6,6 MiB; manifest 12 server (port 8020) |
+| 2026-12-30 | ✅ COMPLETED | Zed Agent | Rollback live terverifikasi: stop fs → 11/12 sehat (PID lain tetap), start fs → 12/12 sehat & 8/8 tool; Zed reload memakai Rust stdio (~7,7 MiB/proses, sebelumnya ~84 MiB) |
