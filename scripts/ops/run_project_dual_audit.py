@@ -33,7 +33,7 @@ for _p in (WORKSPACE_ROOT, MCP_UNIFIED_PATH):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from utils.process_guard import ProcessGuard  # noqa: E402
+from shared.process_guard import ProcessGuard  # noqa: E402
 
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".venv", "venv", "__pycache__", ".next"}
 CODE_EXT = {".sh", ".bash", ".ts", ".tsx", ".js", ".jsx", ".py"}
