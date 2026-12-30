@@ -56,7 +56,7 @@ BACKUP_DIR = BASE / "storage" / "backups" / "rbac-ltm"
 
 
 def _is_canonical(namespace: str) -> bool:
-    from servers.memory.namespace import is_canonical
+    from shared.memory_namespace import is_canonical
 
     return is_canonical(namespace)
 

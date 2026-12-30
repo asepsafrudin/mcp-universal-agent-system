@@ -28,7 +28,7 @@ from _bootstrap_path import MCP_ROOT, ensure_env, ensure_paths
 
 ensure_paths()
 
-from servers.memory.namespace import BOT_SATRIA  # noqa: E402
+from shared.memory_namespace import BOT_SATRIA  # noqa: E402
 
 try:
     from core.secrets import load_runtime_secrets  # noqa: E402

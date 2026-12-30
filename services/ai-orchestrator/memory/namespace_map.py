@@ -11,7 +11,7 @@ Konvensi namespace: puu:{domain}:{agent_name}
 from __future__ import annotations
 from typing import Dict, Optional
 
-from servers.memory.namespace import BOT_SATRIA
+from shared.memory_namespace import BOT_SATRIA
 
 
 # ─────────────────────────────────────────────────────────────────────────────
