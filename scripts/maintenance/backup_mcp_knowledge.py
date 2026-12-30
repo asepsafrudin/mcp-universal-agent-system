@@ -249,7 +249,9 @@ def load_environment() -> None:
     try:
         from scripts.load_env import load_env
 
-        load_env(verbose=False)
+        backup_env = PROJECT_ROOT / "config" / "env" / ".env.backup"
+        extra = [backup_env] if backup_env.is_file() else None
+        load_env(extra_files=extra, verbose=False)
     except Exception as exc:  # pragma: no cover - loader opsional saat diuji
         logger.warning("loader env resmi tidak tersedia: %s", type(exc).__name__)
 
