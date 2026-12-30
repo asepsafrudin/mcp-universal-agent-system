@@ -42,6 +42,7 @@ Folder ini berisi dokumen usulan teknis untuk pengembangan fitur baru atau perub
 - **[40-penelitian-migrasi-komponen-berat-ke-rust.md](./40-penelitian-migrasi-komponen-berat-ke-rust.md)**: Penelitian repo/crate Rust matang untuk migrasi komponen konsumsi RAM tinggi (`doctr-worker`, server MCP modular via `rmcp`, browser headless `obscura`/`moli`, `whatsapp-rust`, `fastembed`, `xberg`) beserta estimasi penghematan, prioritas, dan gate PoC.
 - **[41-prd-migrasi-komponen-berat-ram-ke-rust.md](./41-prd-migrasi-komponen-berat-ram-ke-rust.md)**: PRD v1.0 program migrasi komponen berat RAM ke Rust — ruang lingkup, user story, FR/NFR, arsitektur target, fase F0–F5, acceptance criteria, metrik keberhasilan, risiko, dan pertanyaan terbuka.
 - **[42-adopsi-selektif-repo-kimi-fs-mcp-cli-anything.md](./42-adopsi-selektif-repo-kimi-fs-mcp-cli-anything.md)**: Proposal adopsi selektif komponen baru repo publik `multiple-mcp-server-by-kimi` (commit `d522be9`, 29 Des 2026) — `rust/fs-mcp` toolset `octofs`, gerbang pengukuran token sebelum PoC `cli-anything`, penangguhan Hindsight, dan rencana Fase A–D selaras PRD 41 (K1–K4).
+- **[43-arsitektur-unified-embedding-reranker-rust-sidecar.md](./43-arsitektur-unified-embedding-reranker-rust-sidecar.md)**: Proposal arsitektur *Unified Embedding & Reranker* Rust Sidecar (lanjutan PRD 41 Fase 5) — endpoint `/api/embed` + `/v1/embeddings` + `/v1/rerank`, idle TTL auto-unload, model kuantisasi `INT8` & *multilingual* regulasi Indonesia, serta *embedding cache*.
 
 ## 📖 Related Documentation
 
