@@ -151,6 +151,19 @@
         "PYTHONPATH": "/home/aseps/MCP"
       }
     },
+    "mcp-fs-server": {
+      "type": "stdio",
+      "command": "/home/aseps/MCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "servers.stdio_runner",
+        "fs"
+      ],
+      "env": {
+        "MCP_ROOT": "/home/aseps/MCP",
+        "PYTHONPATH": "/home/aseps/MCP"
+      }
+    },
     "mcp-github-bridge": {
       "type": "stdio",
       "command": "/bin/bash",

@@ -39,7 +39,7 @@ Latar belakang: hub belum punya toolset coding-agent (nomor baris, edit substrin
 - **Baseline & test**: `servers/tests/baselines/fs.json`; `servers/tests/test_rust_fs_parity.py` (5 passed); unit Rust modul `fs` 44 passed; `cargo fmt --check` + `clippy -D warnings` bersih; `ruff` bersih.
 - **Registrasi**: `fs` port 8020 (`runtime: rust`, `expected_tools: 8`); 12 server modular; RSS idle **6,6 MiB**.
 - **OQ-1 diputuskan**: modul `fs` di dalam `mcp-rust-hub --module fs` (bukan binary terpisah).
-- **Batasan diketahui**: `octofs_search` Rust memakai crate `regex` (tanpa backreference/lookaround); `servers/fs` belum didaftarkan ke `.mcp.json` (klien dapat menambahkannya saat adopsi penuh).
+- **Batasan diketahui**: `octofs_search` Rust memakai crate `regex` (tanpa backreference/lookaround); `mcp-fs-server` kini terdaftar di `.mcp.json` dan `context_servers` Zed (Linux & WSL, 2026-12-30) sehingga 8 tool octofs dimuat klien.
 
 ## Dependensi
 
