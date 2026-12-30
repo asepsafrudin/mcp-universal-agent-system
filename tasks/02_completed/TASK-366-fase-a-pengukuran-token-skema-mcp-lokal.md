@@ -44,6 +44,8 @@ Latar belakang: klaim repo publik `multiple-mcp-server-by-kimi` (hemat 81–82%:
 - Proyeksi hemat bila seluruh server dimuat: CLI shell 15,1% (sesi 6 tugas) / 21,2% (per request); facade 14,8% / 20,9% — **di bawah target AC-C2 (≥30%)**.
 - **Keputusan G1: TIDAK LULUS.** Klien aktif = 3.431 token (< ambang stop 5.000) → **Fase C (`cli-anything`) tidak dijalankan**; fokus lanjut ke Fase B (`octofs` / TASK-367). Bila suatu saat klien memuat seluruh server (21.838 ≥ 10.000), PoC tetap perlu namespace tambahan agar hemat melampaui 30%.
 
+> **Snapshot ulang 2026-12-30 (setelah `fs`/TASK-367 terdaftar di manifest + Zed):** 12 server / **154 tool = 22.820 token**; Zed aktif (`core`+`memory`+`fs`) **42 tool = 4.413 token**; coverage `cli-anything` 64 tool / 5.844 token vs 90 tool / 17.094 token di luar cakupan; proyeksi facade 18,4% (sesi 6 tugas) / 24,3% (per request). **G1 tetap tidak lulus** (4.413 < 5.000). Angka di tabel atas adalah snapshot awal Fase A (sebelum `fs`).
+
 ## Dependensi
 
 - Depends on: TASK-365 (selesai — Gelombang 1 Rust), keputusan K1–K4 Proposal 42
@@ -72,3 +74,4 @@ Latar belakang: klaim repo publik `multiple-mcp-server-by-kimi` (hemat 81–82%:
 |---------|--------|------|---------|
 | 2026-12-30 | BACKLOG | Zed Agent | Task dibuat dari Proposal 42 §6 Fase A (K1–K4 disetujui) |
 | 2026-12-30 | ✅ COMPLETED | Zed Agent | Pengukuran selesai: 146 tool = 21.838 token; klien aktif 34 tool = 3.431 token; **G1 tidak lulus** → Fase C tidak dijalankan. Artefak: `scripts/ops/measure_mcp_schema_tokens.py`, `tests/test_measure_mcp_schema_tokens.py`, `storage/reports/mcp-schema-token-baseline-2026-12-30.{json,md}` |
+| 2026-12-30 | ✅ COMPLETED | Zed Agent | Snapshot ulang pasca-`fs`: 154 tool = 22.820 token; Zed aktif 42 tool = 4.413 token; G1 tetap tidak lulus; laporan & Proposal 42 diselaraskan |

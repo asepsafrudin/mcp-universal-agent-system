@@ -89,7 +89,7 @@ Hub `/home/aseps/MCP` dan repo publik `asepsafrudin/multiple-mcp-server-by-kimi`
 - **Pemicu:** komit `d522be9` (2026-12-29) di `asepsafrudin/multiple-mcp-server-by-kimi` menambah `rust/fs-mcp`, `rust/mcp-core`, `rust/cli-anything`, `servers/octofs`, dan Hindsight.
 - **Keputusan:** dituangkan di [Proposal 42](./42-adopsi-selektif-repo-kimi-fs-mcp-cli-anything.md) (K1–K4 disetujui 2026-12-30) dan ikhtisar di [dok 17 §11](../02-architecture/17-lineage-modular-mcp-vs-kimi.md).
 - **Adopsi dieksekusi:** toolset `octofs` (`rust/fs-mcp`) sebagai modul aditif `fs` di `services/mcp-rust-hub` (port 8020, `runtime: rust`, 8 tool) — [TASK-367](../../tasks/02_completed/TASK-367-fase-b-integrasi-octofs-fs-mcp-modul-fs.md) selesai. `servers/core` tidak diganti.
-- **Dihentikan/ditangguhkan:** `cli-anything` dihentikan karena Gerbang G1 tidak lulus ([TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md): klien aktif 3.431 token; proyeksi hemat ~15–21%); `mcp-core-rs` sebagai pengganti core ditolak; Hindsight ditangguhkan sampai verifikasi skema 768-d + migrasi tabel.
+- **Dihentikan/ditangguhkan:** `cli-anything` dihentikan karena Gerbang G1 tidak lulus ([TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md): klien aktif 3.431 token; setelah `fs` terdaftar menjadi 4.413 token, tetap <5.000; proyeksi hemat ~18–25%); `mcp-core-rs` sebagai pengganti core ditolak; Hindsight ditangguhkan sampai verifikasi skema 768-d + migrasi tabel.
 - **Prosedur §6 tetap berlaku** (patch keamanan disinkronkan per sesi hardening; `shared/security.py` acuan).
 
 ---

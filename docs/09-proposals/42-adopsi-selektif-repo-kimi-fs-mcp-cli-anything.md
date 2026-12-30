@@ -18,7 +18,7 @@ Repo `asepsafrudin/multiple-mcp-server-by-kimi` adalah **downstream distribusi r
 | Kode | Usulan keputusan | Alasan utama |
 |---|---|---|
 | **K1** | **Adopsi** `rust/fs-mcp` toolset `octofs` (8 tool) sebagai modul `fs`/coding-agent di `services/mcp-rust-hub` (selaras PRD 41 Gelombang 2 `core`), **tanpa** mengganti 22 tool `servers/core`. | Nilai tinggi (edit substring unik, unified diff tervalidasi, search ber-glob, git read-only, write atomik, symlink tidak ditelusuri); risiko rendah karena aditif dan sudah ada contract test. |
-| **K2** | **Gerbang G1 dulu**: ukur biaya skema MCP nyata di klien (`tools/list` dari `context_servers` aktif) sebelum memutuskan `cli-anything`. Jika < ~5.000 token, ROI CLI rendah dan PoC tidak dijalankan. | Klaim hemat 81–82% diukur pada 75 tool; hub mengekspos ≥146 tool modular dengan 6+ domain di luar cakupan namespace CLI. **Hasil 2026-12-30: klien aktif 3.431 token → G1 tidak lulus, Fase C dihentikan.** |
+| **K2** | **Gerbang G1 dulu**: ukur biaya skema MCP nyata di klien (`tools/list` dari `context_servers` aktif) sebelum memutuskan `cli-anything`. Jika < ~5.000 token, ROI CLI rendah dan PoC tidak dijalankan. | Klaim hemat 81–82% diukur pada 75 tool; hub mengekspos ≥146 tool modular dengan 6+ domain di luar cakupan namespace CLI. **Hasil 2026-12-30: klien aktif 3.431 token (4.413 setelah `fs`) → G1 tidak lulus, Fase C dihentikan.** |
 | **K3** | **Tolak**: `rust/mcp-core` sebagai pengganti `servers/core`; `servers/orchestrator`/`decision`/`document` repo; Hindsight **ditangguhkan** sampai skema vektor + route penyimpanan terverifikasi. | `servers/core` lokal lebih kaya (22 tool vs 16); orchestrator/decision lokal sudah MAF v1.19 + 6 tool; skema Hindsight sebelumnya rusak (1536-d vs 768-d). |
 | **K4** | **Perbarui** [dok 17](../02-architecture/17-lineage-modular-mcp-vs-kimi.md) dan [ADR 05](./05-adr-lineage-hub-vs-repo-publik.md): catat komit `d522be9` sebagai pemicu review ulang; prosedur sinkronisasi ADR §6 tetap berlaku. | Menjaga jejak keputusan dan mencegah drift dua repo. |
 
@@ -56,7 +56,7 @@ Bukti commit (GitHub API, 2026-12-30):
 ### 3.1 Kondisi aktual
 
 - `services/mcp-rust-hub` (rmcp 3.17.1 + axum 0.8) sudah memigrasikan **Gelombang 1**: `skills` 7, `knowledge` 5, `memory` 12, `bridge` 17, `orchestrator` 11 = **52 tool**, RSS idle gabungan **43.62 MiB** vs baseline Python ~186 MiB (TASK-365). Route HTTP: `/health`, `/health/ready`, `/tools`, `/tools/call`, `/tools/{tool_name}`, `/messages/`, `/registry`, `/stats`.
-- Manifest `config/modular-servers.json` mengekspos **146 tool modular**:
+- Manifest `config/modular-servers.json` mengekspos **154 tool modular** (12 server, termasuk `fs`/octofs dari TASK-367):
 
 | Server | Tool | Runtime | Domain |
 |---|---:|---|---|
@@ -71,7 +71,8 @@ Bukti commit (GitHub API, 2026-12-30):
 | `office` | 34 | Python | DOCX/XLSX/PPTX, validator naskah |
 | `ula` | 18 | Python | intake, SLA, registrasi |
 | `legal` | 12 | Python | regulasi, 7 Pilar DIM |
-| **Total** | **146** | | ditambah bridge `github` (~15), `supabase` (~10), `mcp-execution-engine` |
+| `fs` | 8 | Rust | toolset Octofs untuk coding agent (TASK-367) |
+| **Total** | **154** | | ditambah bridge `github` (~15), `supabase` (~10), `mcp-execution-engine` |
 
 ### 3.2 Yang belum dimiliki hub (dan ditawarkan repo)
 
@@ -87,21 +88,21 @@ Bukti commit (GitHub API, 2026-12-30):
 
 | Namespace `cli-anything` | Domain hub terkait | Tool hub yang tercakup |
 |---|---|---:|
-| `fs` (via `fs-mcp`) | `core` (filesystem & patch) | 22 (sebagian; core punya tool gdrive/web/shell/dev) |
+| `fs` (via `fs-mcp`) | `fs` (octofs) | 8 |
+| `fs`, `sys`, `net` | `core` (filesystem/system/web) | 13 dari 22 |
 | `memory` | `memory` | 12 |
 | `knowledge` | `knowledge` | 5 |
 | `skill` | `skills` | 7 |
 | `doc` | `document` | 2 |
 | `bridge` | `bridge` | 17 |
-| `sys`, `net` | `core` (system/web) | sudah dihitung di `core` |
 | `hindsight` | — (belum ada) | 0 |
-| **Tidak tercakup** | `office` 34, `ula` 18, `legal` 12, `decision` 6, `orchestrator` 11, `github` 15, `supabase` 10 | **≈81+ tool di luar CLI** |
+| **Tidak tercakup** | `office` 34, `ula` 18, `legal` 12, `decision` 6, `orchestrator` 11, 9 tool `core` non-FS, `github` 15, `supabase` 10 | **≈90+ tool di luar CLI** |
 
-Ca. 65 dari 146 tool modular (±45%) masuk cakupan namespace; **sisa ±55% tetap harus lewat MCP**.
+Ca. 64 dari 154 tool modular (±42%) masuk cakupan namespace; **sisa ±58% tetap harus lewat MCP**.
 
 ### 4.2 Estimasi & hasil pengukuran token skema
 
-Asumsi awal: rata-rata skema **≈ 124,5 token/tool** (9.337 token / 75 tool dari laporan repo). Semua angka estimasi di bawah sudah **digantikan hasil pengukuran Fase A** (2026-12-30).
+Asumsi awal: rata-rata skema **≈ 124,5 token/tool** (9.337 token / 75 tool dari laporan repo). Tabel estimasi di bawah adalah arsip; angka final memakai hasil pengukuran aktual (snapshot awal Fase A, lalu snapshot ulang pasca-TASK-367).
 
 | Skenario | Skema MCP | Skema CLI/facade | Hemat per sesi 6 tugas* |
 |---|---:|---:|---|
@@ -112,19 +113,21 @@ Asumsi awal: rata-rata skema **≈ 124,5 token/tool** (9.337 token / 75 tool dar
 
 \*Biaya discovery repo: 1.336 token untuk 6 tugas (~220 token/tugas); skema dibayar per request sehingga sesi panjang lebih menguntungkan.
 
-**Hasil pengukuran aktual (Fase A, `storage/reports/mcp-schema-token-baseline-2026-12-30.md`):**
+**Hasil pengukuran aktual (snapshot ulang 2026-12-30 setelah TASK-367 / `fs` terdaftar; `storage/reports/mcp-schema-token-baseline-2026-12-30.md`):**
 
 | Skenario | Server | Tool | Token skema |
 |---|---:|---:|---:|
-| Semua 11 server modular | 11 | 146 | **21.838** (149,6 token/tool) |
-| Klien aktif Zed (Linux & WSL): `core` + `memory` | 2 | 34 | **3.431** |
-| `.mcp.json` (11 terukur; github/supabase/execution belum punya baseline) | 11 | 146 | 21.838 |
+| Semua 12 server modular | 12 | 154 | **22.820** (148,2 token/tool) |
+| Klien aktif Zed (Linux & WSL): `core` + `memory` + `fs` | 3 | 42 | **4.413** |
+| `.mcp.json` (12 terukur; github/supabase/execution belum punya baseline) | 12 | 154 | 22.820 |
 
-- Cakupan `cli-anything`: **56 tool / 4.857 token** tercakup; **90 tool / 17.094 token** di luar cakupan (`office`, `ula`, `legal`, `decision`, `orchestrator`, tool core non-FS).
-- Proyeksi hemat bila semua server dimuat: CLI shell **15,1%** (sesi 6 tugas) / 21,2% (per request); facade **14,8%** / 20,9% — jauh di bawah 81–82% klaim repo dan di bawah target AC-C2 (≥30%).
-- **Keputusan G1: TIDAK LULUS** (klien aktif 3.431 < ambang stop 5.000) → Fase C (`cli-anything`) dihentikan; fokus ke Fase B (`octofs`).
+> Snapshot awal Fase A (sebelum `fs` terdaftar): 11 server / 146 tool = **21.838**; Zed `core`+`memory` = 34 tool / **3.431**.
 
-**Kesimpulan kuantitatif:** dengan profil klien aktif saat ini, ROI `cli-anything` negatif setelah biaya discovery; bahkan pada skenario seluruh server dimuat, coverage gap membuat hemat bersih hanya ~15–21%, bukan 82%. Faktor lain:
+- Cakupan `cli-anything`: **64 tool / 5.844 token** tercakup; **90 tool / 17.094 token** di luar cakupan (`office`, `ula`, `legal`, `decision`, `orchestrator`, 9 tool core non-FS).
+- Proyeksi hemat bila semua server dimuat: CLI shell **18,8%** (sesi 6 tugas) / 24,6% (per request); facade **18,4%** / 24,3% — jauh di bawah 81–82% klaim repo dan di bawah target AC-C2 (≥30%).
+- **Keputusan G1: TIDAK LULUS** (klien aktif 4.413 token < ambang stop 5.000; snapshot awal 3.431) → Fase C (`cli-anything`) dihentikan; fokus ke Fase B (`octofs`).
+
+**Kesimpulan kuantitatif:** dengan profil klien aktif saat ini, ROI `cli-anything` negatif setelah biaya discovery; bahkan pada skenario seluruh server dimuat, coverage gap membuat hemat bersih hanya ~18–25%, bukan 82%. Faktor lain:
 
 - **Prompt caching klien**: jika klien meng-cache skema `tools/list`, penghematan aktual lebih kecil dari estimasi.
 - **Discovery overhead**: setiap perintah butuh `describe` (~220 token/tugas); untuk sesi pendek keuntungan menyusut.
@@ -169,7 +172,7 @@ flowchart LR
 
 ### Fase A — Pengukuran baseline (Gerbang G1, wajib sebelum Fase C)
 
-> **Status: ✅ SELESAI (2026-12-30, [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md)) — G1 TIDAK LULUS.** Klien aktif 34 tool = 3.431 token (< 5.000) → Fase C dihentikan. Laporan: `storage/reports/mcp-schema-token-baseline-2026-12-30.{json,md}`; skrip: `scripts/ops/measure_mcp_schema_tokens.py`.
+> **Status: ✅ SELESAI (2026-12-30, [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md)) — G1 TIDAK LULUS.** Klien aktif 34 tool = 3.431 token (< 5.000) saat Fase A; setelah `fs` terdaftar (TASK-367) menjadi 42 tool = 4.413 token (tetap < 5.000) → Fase C dihentikan. Laporan: `storage/reports/mcp-schema-token-baseline-2026-12-30.{json,md}`; skrip: `scripts/ops/measure_mcp_schema_tokens.py`.
 
 - Hitung token `tools/list` aktual dari `context_servers`/`.mcp.json` yang benar-benar dimuat klien, terpisah per server dan total; simpan laporan di `storage/reports/` (bukan commit angka mentah ke `docs/`).
 - Catat apakah klien mengirim ulang skema per request (cek log/telemetry) untuk memperkirakan dampak prompt caching.
@@ -190,7 +193,7 @@ flowchart LR
 
 ### Fase C — PoC `cli-anything` terbatas (opsional, hanya jika G1 lulus)
 
-> **Status: ❌ TIDAK DIJALANKAN (2026-12-30).** Gerbang G1 tidak lulus (klien aktif 3.431 token < 5.000; proyeksi hemat hanya ~15–21% karena coverage gap). Lihat [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md).
+> **Status: ❌ TIDAK DIJALANKAN (2026-12-30).** Gerbang G1 tidak lulus (klien aktif 4.413 token pasca-`fs` / 3.431 snapshot awal, < 5.000; proyeksi hemat hanya ~18–25% karena coverage gap). Lihat [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md).
 
 - Kloning crate `rust/cli-anything` ke workspace, adaptasi integrasi:
   - Tidak menyalin `shared/cli_bridge.py` mentah; implementasikan adapter `POST /cli/call` (whitelist + argumen terstruktur, tanpa shell interpolation) di `mcp-rust-hub`.
@@ -217,15 +220,15 @@ flowchart LR
 
 | Gerbang | Kriteria lulus | Aksi bila gagal |
 |---|---|---|
-| **G1** (setelah Fase A) | Token skema total ≥ ~10.000 pada klien aktif | Stop; cukup Fase B saja<br/>**Hasil 2026-12-30: TIDAK LULUS** (klien aktif 3.431 token) → Fase C dihentikan |
+| **G1** (setelah Fase A) | Token skema total ≥ ~10.000 pada klien aktif | Stop; cukup Fase B saja<br/>**Hasil 2026-12-30: TIDAK LULUS** (klien aktif 3.431 token; 4.413 setelah `fs`) → Fase C dihentikan |
 | **G2** (akhir Fase B) | AC-B1..B4 hijau | Perbaiki sebelum merge; rollback modul<br/>**Hasil 2026-12-30: LULUS** (TASK-367 selesai) |
 | **G3** (akhir Fase C) | AC-C1..C4 hijau + hemat ≥ 30% | Kembalikan ke MCP penuh; arsipkan PoC |
 | **G4** (Fase D) | AC-D1 hijau + tidak ada regresi latensi | Tunda Hindsight |
 
 | Metrik | Baseline | Target |
 |---|---|---|
-| Token skema per sesi (semua server dimuat) | **21.838** (terukur Fase A: 146 tool) | turun ≥30% bila CLI diadopsi |
-| Token skema klien aktif (Zed: `core`+`memory`) | **3.431** (terukur Fase A: 34 tool) | — |
+| Token skema per sesi (semua server dimuat) | **22.820** (terukur: 154 tool, snapshot pasca-`fs`) | turun ≥30% bila CLI diadopsi |
+| Token skema klien aktif (Zed: `core`+`memory`+`fs`) | **4.413** (terukur: 42 tool) | — |
 | Task success rate evaluasi lokal | 100% | tetap 100% |
 | Latensi p50 per panggilan tool | diukur di Fase A | ≤2x baseline |
 | Mutation safety (read-only/sandbox/whitelist) | — | 100% lulus |

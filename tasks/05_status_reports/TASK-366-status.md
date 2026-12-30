@@ -19,6 +19,7 @@
 - Coverage `cli-anything`: 56 tool / 4.857 token tercakup; 90 tool / 17.094 token di luar cakupan.
 - Proyeksi hemat (semua server dimuat): CLI shell 15,1% / facade 14,8% per sesi 6 tugas (21,2% / 20,9% per request) — di bawah target ≥30%.
 - **G1 TIDAK LULUS** (klien aktif 3.431 token < ambang stop 5.000) → Fase C `cli-anything` dihentikan.
+- **Snapshot ulang 2026-12-30 pasca-`fs` (TASK-367):** 12 server / 154 tool = 22.820 token; Zed aktif 42 tool = 4.413 token; coverage 64 tool / 5.844 token vs 90 / 17.094; proyeksi facade 18,4% / 24,3%; G1 tetap tidak lulus.
 
 ## Progress Checklist
 - [x] 366-A: Inventaris konfigurasi klien aktif

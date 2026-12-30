@@ -35,6 +35,7 @@ ROOT = next(
 # Pemetaan cakupan namespace cli-anything (repo publik) terhadap tool hub.
 # "*" = seluruh tool server dianggap tercakup; list = hanya nama tool tertentu.
 COVERAGE: Dict[str, Any] = {
+    "fs": "*",
     "core": [
         "apply_patch",
         "copy_file",

@@ -169,7 +169,7 @@ Serena service **dihapus** dari ekosistem hub. Semua fungsi yang bernilai telah 
 | Komponen baru | Keputusan | Bukti/tindak lanjut |
 |---|---|---|
 | `rust/fs-mcp` toolset `octofs` (8 tool) | ✅ **Diadopsi** sebagai modul aditif `fs` di `services/mcp-rust-hub` (`--module fs`, port 8020); `servers/core` tidak diganti | [TASK-367](../../tasks/02_completed/TASK-367-fase-b-integrasi-octofs-fs-mcp-modul-fs.md) (2026-12-30, selesai); fallback Python `servers/fs/`; baseline `servers/tests/baselines/fs.json` |
-| `rust/cli-anything` + facade | ⏸️ **Dihentikan (belum diadopsi)** — Gerbang G1 tidak lulus | [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md): klien aktif 34 tool = 3.431 token (<5.000); proyeksi hemat hanya ~15–21% (coverage gap) |
+| `rust/cli-anything` + facade | ⏸️ **Dihentikan (belum diadopsi)** — Gerbang G1 tidak lulus | [TASK-366](../../tasks/02_completed/TASK-366-fase-a-pengukuran-token-skema-mcp-lokal.md): klien aktif 34 tool = 3.431 token (<5.000; setelah `fs` 42 tool = 4.413 token, tetap <5.000); proyeksi hemat hanya ~18–25% (coverage gap) |
 | `rust/mcp-core` | ❌ Ditolak sebagai pengganti `servers/core` (22 tool hub lebih kaya) | Proposal 42 K3 |
 | Hindsight (`hindsight_engine.py`/`pg_hindsight_engine.py`) | ⏸️ Ditangguhkan | Menunggu verifikasi skema vektor 768-d & migrasi tabel; Proposal 42 K3 |
 | `servers/orchestrator`/`decision`/`document` repo | ❌ Ditolak (hub lebih matang) | Proposal 42 K3 |
