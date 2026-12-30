@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate migrate-gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply pii-check privacy-check premerge rust-lint rust-test
+.PHONY: help setup test lint secret-scan sikerja-check format gate migrate-gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply pii-check privacy-check premerge rust-lint rust-test zed-mcp zed-mcp-check
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -82,6 +82,8 @@ help:
 	@echo "  make check-ports    - Verify manifest ports are free"
 	@echo ""
 	@echo "  make generate-units - Regenerate systemd units from the manifest"
+	@echo "  make zed-mcp        - Sinkronkan context_servers Zed (Windows/WSL) dari .mcp.json"
+	@echo "  make zed-mcp-check  - Exit 1 bila context_servers Zed tidak sinkron dengan .mcp.json"
 	@echo "  make clean          - Remove __pycache__ and .pytest_cache"
 
 # Install dependencies into project .venv (no sudo)
@@ -397,6 +399,23 @@ cron: check-cron
 
 generate-units:
 	@$(PYTHON) scripts/ops/generate_systemd_units.py
+
+# Sinkronkan context_servers Zed dengan .mcp.json (backup settings lama otomatis).
+# Default target = Zed di Windows + proyek via WSL (jembatan wsl.exe).
+#   make zed-mcp                  -> tulis semua server (Windows/WSL)
+#   make zed-mcp ZED_ONLY=core,memory   -> subset domain
+#   make zed-mcp ZED_WSL=         -> target Zed native Linux (tanpa wsl.exe)
+#   ZED_PATCH=--prune             -> sekaligus buang entri asing (mis. monolit lama)
+ZED_WSL ?= --wsl
+
+zed-mcp:
+	@$(PYTHON) scripts/ops/zed_mcp_snippet.py --apply $(ZED_WSL) $(ZED_PATCH) \
+		$(if $(ZED_ONLY),--only $(ZED_ONLY),)
+
+# Gerbang drift: exit 1 bila context_servers Zed tidak sinkron dengan .mcp.json
+zed-mcp-check:
+	@$(PYTHON) scripts/ops/zed_mcp_snippet.py --check $(ZED_WSL) \
+		$(if $(ZED_ONLY),--only $(ZED_ONLY),)
 
 # Clean cache directories
 clean:

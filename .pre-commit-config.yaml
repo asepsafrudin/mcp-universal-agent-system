@@ -11,3 +11,10 @@ repos:
         entry: python3 scripts/validate_workflows.py
         language: system
         files: ^\.github/workflows/.*\.ya?ml$
+      # Jaga context_servers Zed tetap sinkron dengan .mcp.json (setara make zed-mcp).
+      - id: zed-mcp-sync
+        name: sinkronkan context_servers Zed dari .mcp.json
+        entry: bash scripts/ops/zed_mcp_precommit.sh
+        language: system
+        pass_filenames: false
+        files: ^(\.mcp\.json|scripts/ops/zed_mcp_snippet\.py|scripts/ops/zed_mcp_precommit\.sh)$

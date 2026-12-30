@@ -34,6 +34,21 @@ Perintah ini membandingkan `/health`, readiness, port, dan jumlah tools dengan m
 
 Untuk Copilot workspace, definisi server berada di root `.mcp.json`. `.vscode/mcp.json` hanya kompatibilitas klien Local/legacy; `.agents/` berisi instruksi dan runbook, bukan konektor runtime.
 
+### Zed IDE
+
+Zed Agent tidak membaca `.mcp.json`; ia hanya memakai `context_servers` di settings Zed sendiri (bentuk flat `command`/`args`/`env`, tanpa pembungkus `settings`, tanpa `type`). Jangan tulis manual — generate dari `.mcp.json` agar selalu sinkron.
+
+Untuk Zed di **Windows yang membuka proyek via WSL** (kasus umum di workspace ini), settings aktif berada di `C:\Users\<user>\AppData\Roaming\Zed\settings.json`, bukan `~/.config/zed/settings.json`, dan command dijembatani lewat `wsl.exe` (mode `--wsl`). Ini penting: kalau `context_servers` hanya ditulis di settings WSL, panel MCP Servers tetap kosong.
+
+```bash
+make zed-mcp-check ZED_ONLY=core,memory   # exit 1 bila settings Windows drift
+make zed-mcp ZED_ONLY=core,memory         # tulis/merge ke settings Windows + backup otomatis
+make zed-mcp ZED_PATCH=--prune            # sekaligus buang entri asing (mis. monolit lama)
+make zed-mcp ZED_WSL=                     # (opsional) target Zed native Linux tanpa wsl.exe
+```
+
+Tanpa `ZED_ONLY`, seluruh isi `.mcp.json` (11 domain stdio + bridge + execution engine) ditulis ke Zed. Setelah apply, buka **Settings → AI → MCP Servers**; titik indikator harus hijau ("Server is active"). Bila belum, jalankan `zed: reload settings` atau restart Zed.
+
 Jangan menyimpulkan handshake berhasil hanya dari port yang listening atau respons `/health`; uji `initialize` dan `tools/list` pada transport yang dipakai klien.
 
 ### Orchestrator: liveness, readiness, dan preflight
