@@ -61,7 +61,7 @@ ACTIVE_NIGHTLY_STATUSES = frozenset({"aktif-kanonik", "aktif-terintegrasi-ekster
 def select_nightly_corpora() -> list[str]:
     """Ambil daftar korpus aktif dari SSOT config/knowledge-namespaces.json."""
     try:
-        from servers.knowledge import namespace as kb_namespace
+        from shared import knowledge_namespace as kb_namespace
 
         registered = kb_namespace.registry(force=True)
         selected = [

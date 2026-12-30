@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from servers.knowledge import namespace as kb_namespace
+from shared import knowledge_namespace as kb_namespace
 
 BASE = Path(__file__).resolve().parents[1]
 SCRIPT = BASE / "scripts" / "ops" / "index_knowledge_corpora.py"

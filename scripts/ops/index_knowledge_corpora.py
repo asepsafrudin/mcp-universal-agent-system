@@ -40,7 +40,7 @@ BASE = Path(__file__).resolve().parents[2]
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 
-from servers.knowledge import namespace as kb_namespace  # noqa: E402
+from shared import knowledge_namespace as kb_namespace  # noqa: E402
 from servers.knowledge.tools import knowledge_index  # noqa: E402
 from servers.knowledge.tools.database import (  # noqa: E402
     CHUNK_CONFIG_VERSION,
