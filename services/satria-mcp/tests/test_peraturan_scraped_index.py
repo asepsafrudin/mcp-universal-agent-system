@@ -134,3 +134,79 @@ def test_infer_jenis_prioritizes_slug_over_title_references() -> None:
     )
     assert _infer_jenis("inpres-no-2-tahun-2026", "Percepatan Swasembada Pangan") == "inpres"
     assert _infer_jenis("keppres-no-1-tahun-2026", "Satuan Tugas") == "keppres"
+
+
+def test_canonical_dedup_and_extracted_metadata(tmp_path: Path, monkeypatch) -> None:
+    bpk_pdf = tmp_path / "bpk_pdf"
+    goid_pdf = tmp_path / "goid_pdf"
+    bpk_pdf.mkdir()
+    goid_pdf.mkdir()
+    (bpk_pdf / "343427.pdf").write_bytes(b"%PDF-1.4")
+    monkeypatch.setenv("PERATURAN_BPK_PDF_DIR", str(bpk_pdf))
+    monkeypatch.setenv("PERATURAN_GOID_PDF_DIR", str(goid_pdf))
+
+    bpk_state = tmp_path / "peraturan_bpk_state.json"
+    bpk_state.write_text(
+        json.dumps(
+            {
+                "processed_urls": ["https://peraturan.bpk.go.id/Details/343427/perpres-no-1-tahun-2026"],
+                "history": [
+                    {
+                        "id": "343427",
+                        "title": "Peraturan Presiden (Perpres) Nomor 1 Tahun 2026",
+                        "year": 2026,
+                        "processed_at": "2026-10-01T10:00:00",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    goid_state = tmp_path / "peraturan_goid_state.json"
+    goid_state.write_text(
+        json.dumps(
+            {
+                "processed_urls": ["https://peraturan.go.id/id/perpres-no-1-tahun-2026"],
+                "history": [
+                    {
+                        "id": "perpres-no-1-tahun-2026",
+                        "title": "Perubahan atas Perpres Nomor 148 Tahun 2024 tentang Kementerian Sekretariat Negara",
+                        "year": 2026,
+                        "processed_at": "2026-10-02T10:00:00",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    meta_path = tmp_path / "metadata.json"
+    meta_path.write_text(
+        json.dumps(
+            {
+                "items": {
+                    "peraturan_bpk:343427": {
+                        "intisari": "untuk menata organisasi Kementerian Sekretariat Negara",
+                        "tanggal_penetapan": "2026-01-15",
+                        "tanggal_sumber": "pdf_penetapan",
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    req = StructuredQueryInput(domain="peraturan_scraped", agregasi="daftar", kata_kunci="perpres")
+    res = query_peraturan_scraped(
+        req,
+        bpk_state_path=bpk_state,
+        goid_state_path=goid_state,
+        extracted_meta_path=meta_path,
+    )
+    assert res["total"] == 1
+    item = res["items"][0]
+    assert item["canonical_key"] == "perpres:1:2026"
+    assert item["sources"] == ["peraturan_bpk", "peraturan_goid"]
+    assert "Kementerian Sekretariat Negara" in item["title"]
+    assert item["tanggal_penetapan"] == "2026-01-15"
+    assert item["triwulan"] == "TW I"
+    assert item["status_kelengkapan"] == "lengkap"
