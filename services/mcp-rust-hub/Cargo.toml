@@ -14,6 +14,7 @@ path = "src/main.rs"
 axum = "0.8"
 base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+futures-core = "0.3"
 jsonwebtoken = { version = "12.0.0", features = ["rust_crypto"] }
 lopdf = { version = "0.42", default-features = false }
 pdf-extract = "0.12.1"

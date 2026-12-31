@@ -96,6 +96,20 @@ impl Hub {
             .collect()
     }
 
+    /// Definisi `tools/list` standar MCP (`name`, `description`, `inputSchema`).
+    pub fn mcp_tool_definitions(&self) -> Vec<Value> {
+        self.tools
+            .iter()
+            .map(|tool| {
+                json!({
+                    "name": tool.name,
+                    "description": tool.description.as_deref().unwrap_or(""),
+                    "inputSchema": Value::Object((*tool.input_schema).clone()),
+                })
+            })
+            .collect()
+    }
+
     pub fn record(&self, name: &str, outcome: &ToolOutcome) {
         let mut counters = self
             .counters
