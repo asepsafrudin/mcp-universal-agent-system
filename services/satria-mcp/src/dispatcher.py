@@ -15,6 +15,7 @@ from correspondence_store import (
     CorrespondenceStatus,
 )
 from entitlement_store import EntitlementStoreProtocol, compute_effective_context
+from medsos_catalog import suggest_ig_accounts
 from peraturan_scraped_index import query_peraturan_scraped, search_peraturan_scraped
 from produk_hukum_index import query_produk_hukum
 from profile_store import (
@@ -28,7 +29,12 @@ from rbac import UserContext, can_access_tool
 from redis_backend import JobQueueProtocol, QuotaManagerProtocol
 from rust_crawler_client import SatriaRustCrawlerClient
 from semantic_cache import SemanticQueryCache
-from source_catalog import is_tos_restricted, lookup_site_by_url, suggest_sources
+from source_catalog import (
+    get_alternative_sources,
+    is_tos_restricted,
+    lookup_site_by_url,
+    suggest_sources,
+)
 from structured_query_cli import (
     StructuredQueryInput,
     query_correspondence_readonly,
@@ -757,10 +763,12 @@ class ToolDispatcher:
             )
         err_msg = str(crawl_res.get("error", "Gagal membaca URL."))
         diag = crawl_res.get("access_diagnostics")
+        catalog_alts = get_alternative_sources(clean_url)
         if isinstance(diag, dict):
+            diag_alts = diag.get("alt_sources") or catalog_alts
             alts = ", ".join(
                 f"{a.get('tag')} ({a.get('domain')})"
-                for a in (diag.get("alt_sources") or [])
+                for a in diag_alts
                 if isinstance(a, dict)
             )
             diag_summary = (
@@ -771,6 +779,9 @@ class ToolDispatcher:
                 diag_summary += f", alt={alts}"
             diag_summary += "]"
             err_msg = f"{err_msg}{diag_summary}"
+        elif catalog_alts:
+            alts = ", ".join(f"{a['tag']} ({a['domain']})" for a in catalog_alts)
+            err_msg = f"{err_msg} [alt={alts}]"
         raise ToolExecutionError(
             int(crawl_res.get("status_code", 400)),
             err_msg,
@@ -951,6 +962,9 @@ class ToolDispatcher:
                         hints = suggest_sources(query)
                         if hints:
                             result["catalog_hints"] = hints
+                        ig_hints = suggest_ig_accounts(query)
+                        if ig_hints:
+                            result["ig_account_hints"] = ig_hints
                         if result.get("ok") is True:
                             await asyncio.to_thread(
                                 self._semantic_cache.put, "riset_cepat", cache_key, result
@@ -1096,6 +1110,12 @@ class ToolDispatcher:
                 "global_kb_write_blocked": True,
                 "research": upstream_res,
             }
+            hints = suggest_sources(query)
+            if hints:
+                result["catalog_hints"] = hints
+            ig_hints = suggest_ig_accounts(query)
+            if ig_hints:
+                result["ig_account_hints"] = ig_hints
         elif tool_name == "ekstrak_dokumen":
             safe_path = safe_ocr_path if safe_ocr_path is not None else self._inspect_ocr_target(
                 str(arguments.get("file_path", "latest")).strip() or "latest",
