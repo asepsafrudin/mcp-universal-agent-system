@@ -186,7 +186,7 @@ pub fn ula_search_korespondensi_bangda(args: &Value) -> ToolOutcome {
     if let Some(q) = query {
         let idx = params_vec.len() + 1;
         conds.push(format!(
-            "(COALESCE(r.nomor_nd,'') ILIKE ${idx} OR COALESCE(r.perihal,'') ILIKE ${idx} OR COALESCE(r.dari,'') ILIKE ${idx})"
+            "(COALESCE(r.nomor_nd,'') ILIKE ${idx} OR COALESCE(r.hal,'') ILIKE ${idx} OR COALESCE(r.dari,'') ILIKE ${idx})"
         ));
         params_vec.push(format!("%{q}%"));
     }
@@ -201,7 +201,7 @@ pub fn ula_search_korespondensi_bangda(args: &Value) -> ToolOutcome {
         format!(" WHERE {}", conds.join(" AND "))
     };
     let sql = format!(
-        "SELECT r.id, r.nomor_nd, r.tanggal, r.perihal, r.dari, r.owner_unit, r.status_posisi
+        "SELECT r.id, r.nomor_nd, r.tanggal, r.hal, r.dari, r.owner_unit, r.posisi
          FROM public.korespondensi_raw_pool r{where_sql}
          ORDER BY COALESCE(r.tanggal, r.tanggal_diterima_ula) DESC NULLS LAST
          LIMIT {limit}"
@@ -257,7 +257,7 @@ pub fn ula_track_surat_detail(args: &Value) -> ToolOutcome {
         Err(e) => return ToolOutcome::failure(format!("PG_UNAVAILABLE: {e}"), "PG_UNAVAILABLE"),
     };
     let pat = format!("%{nomor}%");
-    let sql = "SELECT r.id, r.nomor_nd, r.tanggal, r.perihal, r.dari, r.owner_unit, r.status_posisi
+    let sql = "SELECT r.id, r.nomor_nd, r.tanggal, r.hal, r.dari, r.owner_unit, r.posisi
                FROM public.korespondensi_raw_pool r
                WHERE COALESCE(r.nomor_nd,'') ILIKE $1 OR COALESCE(r.no_agenda,'') ILIKE $1
                ORDER BY r.id DESC LIMIT 10";
