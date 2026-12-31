@@ -11,13 +11,12 @@ use postgres::{Client, NoTls};
 use rusqlite::{Connection, OpenFlags, params_from_iter};
 use serde_json::{Value, json};
 
+use crate::envcfg;
 use crate::modules::core::pathguard::{scrub_sensitive_data, workspace_root};
 use crate::outcome::ToolOutcome;
 
 fn srikandi_db_path() -> PathBuf {
-    if let Ok(p) = std::env::var("SRIKANDI_ARCHIVE_DB_PATH")
-        && !p.trim().is_empty()
-    {
+    if let Some(p) = envcfg::get("SRIKANDI_ARCHIVE_DB_PATH").filter(|s| !s.trim().is_empty()) {
         return PathBuf::from(p.trim());
     }
     workspace_root()
@@ -27,16 +26,21 @@ fn srikandi_db_path() -> PathBuf {
 }
 
 fn pg_connect() -> Result<Client, String> {
-    let host = std::env::var("PG_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
-    let port = std::env::var("PG_PORT").unwrap_or_else(|_| "5433".to_string());
-    let db = std::env::var("PG_DB")
-        .or_else(|_| std::env::var("POSTGRES_DB"))
-        .unwrap_or_else(|_| "mcp_memory".to_string());
-    let user = std::env::var("PG_USER")
-        .or_else(|_| std::env::var("POSTGRES_USER"))
-        .unwrap_or_else(|_| "mcp_user".to_string());
-    let pass = std::env::var("PG_PASSWORD")
-        .or_else(|_| std::env::var("POSTGRES_PASSWORD"))
+    let host = envcfg::get("PG_HOST")
+        .or_else(|| envcfg::get("POSTGRES_HOST"))
+        .unwrap_or_else(|| "127.0.0.1".to_string());
+    let port = envcfg::get("PG_PORT")
+        .or_else(|| envcfg::get("POSTGRES_PORT"))
+        .unwrap_or_else(|| "5433".to_string());
+    let db = envcfg::get("PG_DB")
+        .or_else(|| envcfg::get("PG_DATABASE"))
+        .or_else(|| envcfg::get("POSTGRES_DB"))
+        .unwrap_or_else(|| "mcp_knowledge".to_string());
+    let user = envcfg::get("PG_USER")
+        .or_else(|| envcfg::get("POSTGRES_USER"))
+        .unwrap_or_else(|| "mcp_user".to_string());
+    let pass = envcfg::get("PG_PASSWORD")
+        .or_else(|| envcfg::get("POSTGRES_PASSWORD"))
         .unwrap_or_default();
 
     let mut conn_str = format!("host={host} port={port} dbname={db} user={user} connect_timeout=5");
