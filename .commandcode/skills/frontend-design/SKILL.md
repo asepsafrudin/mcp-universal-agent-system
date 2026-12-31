@@ -64,3 +64,12 @@ Wiring router `ai-orchestrator` (`graph.py:get_llm`) agar auto-route frontend→
 - Persona: `frontend-designer`, `frontend-critic`.
 - Engine: `vendor/impeccable/bin/impeccable` (engine v4.0.0, Apache-2.0, telemetry off via `DO_NOT_TRACK=1`).
 - Task: `tasks/01_active/TASK-188-frontend-agent-impeccable.md`.
+
+## Laporan Resmi & Cetak PDF Pimpinan (Playwright A4)
+
+Saat merender laporan HTML → PDF untuk konsumsi pimpinan pemerintahan:
+
+- **Estetika Dokumen Resmi (Anti-AI Slop)**: Hindari kartu KPI bergaya dashboard SaaS, kotak judul beraksen warna tebal, *pill badge* status, kotak abu-abu dekoratif, dan *border* putus-putus (*dashed*) pada pengesahan. Gunakan kop resmi garis ganda (*double rule*), tipografi formal (serif untuk kop/judul, sans-serif untuk isi/tabel), serta tabel bergaris tegas dengan `thead` berulang.
+- **Kurasi Substansi Pimpinan**: Sembunyikan seluruh metadata teknis internal (`README.md`, `catalog_clean.json`, nama berkas `*.pdf`, catatan kualitas data/OCR, status draf), hapus keterangan dalam kurung yang redundan pada subjudul, dan gunakan tanggal terakhir periode laporan (mis. akhir triwulan) sebagai tanggal laporan/pengesahan.
+- **Tata Letak Compact & No Orphan Signature**: Atur margin A4 proporsional dan bungkus bagian penutup bersama blok pengesahan dalam `break-inside: avoid` agar blok pengesahan tidak pernah jatuh sendirian di halaman terakhir.
+- **Keterbacaan Tipografi Cetak**: Jaga ukuran font isi dan tabel tetap nyaman dibaca pimpinan; hindari mengecilkan font tabel secara ekstrem hanya demi memaksakan pengurangan halaman.

@@ -37,6 +37,12 @@
       "title": "TASK-356: Lokal AI Router (Ollama) — Naikkan Porsi Lokal Tanpa Membebani PC",
       "file": "tasks/01_active/TASK-356-lokal-ai-router-ollama.md",
       "progress": ""
+    },
+    {
+      "id": "TASK-375",
+      "title": "TASK-375: cli-anything v2 — Agent Harness Non-MCP untuk Webapps (SRIKANDI) & Android",
+      "file": "tasks/01_active/TASK-375-cli-anything-v2-harness-srikandi.md",
+      "progress": "Fase 0 & Fase 1 (SRIKANDI PoC) selesai: scripts/ops/cli_anything.py + 7 unit test lulus"
     }
   ],
   "backlog_tasks": [

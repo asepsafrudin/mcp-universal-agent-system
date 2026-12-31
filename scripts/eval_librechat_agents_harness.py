@@ -91,7 +91,7 @@ def check_endpoints(env_vals: dict[str, str]) -> dict[str, Any]:
                 headers=headers,
             )
             payload = resp.json() if resp.status_code == 200 else {}
-            matches = payload.get("data", {}).get("matches", [])
+            matches = (payload.get("data") or {}).get("matches", [])
             has_detail = bool(matches and matches[0].get("sub_unit_detail"))
             results["office_struktur_detail"] = {
                 "ok": resp.status_code == 200 and has_detail,

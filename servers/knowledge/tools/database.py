@@ -906,11 +906,46 @@ def _vector_candidates(
     return scored[: max(limit * 4, 1)], None
 
 
+def _rerank_candidates(
+    query: str,
+    candidates: List[Dict[str, Any]],
+    limit: int,
+) -> Tuple[List[Dict[str, Any]], bool]:
+    """Susun ulang kandidat Stage-1 memakai cross-encoder sidecar (bila aktif)."""
+    if limit <= 0 or len(candidates) <= 1:
+        return candidates[:limit], False
+    try:
+        from shared.embedding_client import SIDECAR_ENABLED, rerank_documents
+    except ImportError:
+        return candidates[:limit], False
+    if not SIDECAR_ENABLED:
+        return candidates[:limit], False
+
+    docs = [str(item.get("content") or "")[:2000] for item in candidates]
+    ranked = rerank_documents(query, docs, top_n=limit, fallback_on_error=True)
+    if not ranked:
+        return candidates[:limit], False
+
+    # Deteksi fallback (semua skor 0.0 dan urutan identik)
+    if all(float(r.get("relevance_score", 0.0)) == 0.0 for r in ranked):
+        return candidates[:limit], False
+
+    reordered: List[Dict[str, Any]] = []
+    for entry in ranked:
+        idx = entry.get("index")
+        if isinstance(idx, int) and 0 <= idx < len(candidates):
+            item = dict(candidates[idx])
+            item["rerank_score"] = round(float(entry.get("relevance_score", 0.0)), 6)
+            reordered.append(item)
+    return (reordered[:limit], True) if reordered else (candidates[:limit], False)
+
+
 def search_chunks(
     query: str,
     project: Optional[str] = None,
     limit: int = 5,
-    mode: str = "hybrid"
+    mode: str = "hybrid",
+    rerank: bool = True,
 ) -> Dict[str, Any]:
     """Cari chunk knowledge dengan mode yang dilaporkan secara jujur.
 
@@ -981,7 +1016,11 @@ def search_chunks(
         key=lambda item: (item["score"], -int(item.get("chunk_index") or 0)),
         reverse=True,
     )
-    trimmed = results[:limit]
+    candidate_pool = results[: max(limit * 4, 20)] if rerank else results[:limit]
+    if rerank:
+        trimmed, reranked = _rerank_candidates(query, candidate_pool, limit)
+    else:
+        trimmed, reranked = candidate_pool[:limit], False
 
     return {
         "success": True,
@@ -990,6 +1029,7 @@ def search_chunks(
         "limit": limit,
         "mode": requested,
         "mode_effective": effective,
+        "reranked": reranked,
         "degraded_reason": degraded_reason,
         "query": query,
     }

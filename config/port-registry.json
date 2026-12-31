@@ -526,6 +526,14 @@
       "owner": "aseps",
       "path": "/home/aseps/MCP/services/librechat",
       "description": "Self-hosted SearXNG internal untuk Global Web Search LibreChat (bind 127.0.0.1:8080)"
+    },
+    {
+      "port": 8114,
+      "protocol": "tcp",
+      "service": "embedding-worker",
+      "owner": "aseps",
+      "path": "/home/aseps/MCP/services/embedding-worker",
+      "description": "Unified Embedding & Reranker Rust Sidecar (axum + fastembed, /api/embed, /v1/embeddings, /v1/rerank, idle TTL auto-unload, bind 127.0.0.1:8114, Proposal #43)"
     }
   ]
 }

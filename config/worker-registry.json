@@ -79,6 +79,17 @@
       "default_for": "Runtime Rust modular MCP server (11/12 modul: core, memory, knowledge, skills, bridge, document, office, legal, ula, fs, orchestrator)",
       "skill": "rust-engineering",
       "description": "Binary terpadu Rust (axum + rmcp) untuk layanan HTTP & stdio server MCP modular."
+    },
+    {
+      "id": "embedding-worker",
+      "kind": "rust-service",
+      "service_path": "services/embedding-worker",
+      "binary": "target/release/embedding-worker",
+      "python_client": "shared/embedding_client.py",
+      "domain": "embedding",
+      "default_for": "Unified embedding (/api/embed, /v1/embeddings) & cross-encoder reranker (/v1/rerank) pada :8114 dengan idle TTL auto-unload",
+      "skill": "rust-engineering",
+      "description": "Sidecar inferensi semantik Rust (axum + fastembed) dengan dukungan AllMiniLML6V2, NomicEmbedTextV15Q (INT8), MultilingualE5, dan TextRerank."
     }
   ]
 }

@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0",
+  "proposal": "docs/09-proposals/44-cli-anything-v2-agent-harness-webapps-android-non-mcp.md",
+  "policy": {
+    "fail_closed": true,
+    "default_dry_run": true,
+    "require_hitl_for_mutating": true,
+    "prompt_injection_defense": "treat_ui_text_as_passive_data",
+    "audit_log_path": "logs/cli_anything_audit.jsonl",
+    "redact_keys": [
+      "password",
+      "token",
+      "cookie",
+      "authorization",
+      "secret",
+      "otp"
+    ]
+  },
+  "apps": {
+    "srikandi": {
+      "enabled": true,
+      "track": "W",
+      "description": "Aplikasi web SRIKANDI (Sistem Informasi Kearsipan Dinamis Terintegrasi)",
+      "allowed_origins": [
+        "https://srikandi.arsip.go.id"
+      ],
+      "session_provider": "core/shared/browser/srikandi/auth_manager.py",
+      "timeouts_seconds": {
+        "navigation": 30,
+        "action": 15
+      },
+      "actions": {
+        "status": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Memeriksa kesiapan profil dan status sesi login SRIKANDI"
+        },
+        "inspect_inbox": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Membaca daftar surat masuk/antrean secara pasif ke JSON"
+        },
+        "inspect_detail": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Membaca metadata dan ringkasan halaman detail surat secara pasif"
+        },
+        "draft_form": {
+          "mode": "mutating",
+          "requires_apply": true,
+          "description": "Mengisi draf form di SRIKANDI (default --dry-run, butuh HITL untuk --apply)"
+        },
+        "submit_action": {
+          "mode": "mutating",
+          "requires_apply": true,
+          "description": "Mengirim/menyetujui aksi di SRIKANDI (diblokir tanpa --apply eksplisit)"
+        }
+      }
+    },
+    "local_db_ro": {
+      "enabled": true,
+      "track": "D",
+      "description": "Pembacaan database SQLite lokal terstruktur (Zero Raw-SQL, mode=ro)",
+      "allowed_dbs": {
+        "knowledge_v2": "storage/admin_data/knowledge_v2.db",
+        "policy_inventory_master": "storage/admin_data/policy_inventory_master.db",
+        "surat_menteri": "storage/admin_data/surat_menteri.db",
+        "srikandi_korespondensi": "storage/admin_data/srikandi_korespondensi.db"
+      },
+      "blocked_columns": ["embedding", "password", "token", "cookie", "secret", "nip"],
+      "actions": {
+        "status": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Memeriksa daftar database lokal ter-whitelist dan ketersediaannya"
+        },
+        "inspect_schema": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Melihat daftar tabel dan kolom pada database lokal ter-whitelist"
+        },
+        "query_structured": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Menjalankan kueri terparameter read-only tanpa raw SQL"
+        },
+        "aggregate": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Menghitung agregasi COUNT/GROUP BY read-only pada tabel ter-whitelist"
+        }
+      }
+    },
+    "produk_hukum_pipeline": {
+      "enabled": true,
+      "track": "O",
+      "description": "Pipeline metadata produk hukum 2026 & OCR lokal (Tier 0 PyMuPDF -> Tier 2 docTR :8090)",
+      "allowed_origins": ["http://127.0.0.1:8090"],
+      "actions": {
+        "status": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Memeriksa ringkasan kelengkapan metadata 2026 dan status worker OCR lokal :8090"
+        },
+        "refresh_metadata": {
+          "mode": "mutating",
+          "requires_apply": true,
+          "description": "Membangun ulang snapshot metadata_index.json secara atomik (default --dry-run)"
+        },
+        "ocr_missing_dates": {
+          "mode": "mutating",
+          "requires_apply": true,
+          "description": "Melengkapi tanggal pengesahan dokumen perlu_ocr_tanggal via Tier 0/2 lokal (default --dry-run)"
+        }
+      }
+    },
+    "jdih": {
+      "enabled": true,
+      "track": "W",
+      "description": "Verifikasi silang produk hukum BPK/JDIHN via rust-crawler (:8110)",
+      "allowed_origins": [
+        "http://127.0.0.1:8110",
+        "https://peraturan.bpk.go.id",
+        "https://jdihn.go.id",
+        "https://jdih.jabarprov.go.id"
+      ],
+      "actions": {
+        "status": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Memeriksa kesehatan layanan rust-crawler (:8110)"
+        },
+        "search_regulasi": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Mencari metadata regulasi dari sumber otoritatif JDIH/BPK"
+        },
+        "inspect_doc": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Mengambil halaman/metadata dokumen dari origin ter-whitelist via rust-crawler"
+        },
+        "queue_browser_ingest": {
+          "mode": "mutating",
+          "requires_apply": true,
+          "description": "Mengantrekan URL terblokir ke hybrid browser bridge (default --dry-run)"
+        }
+      }
+    },
+    "satria_librechat": {
+      "enabled": true,
+      "track": "W",
+      "description": "Audit UI headless Satria LibreChat (:3080) via ui-verifier Rust",
+      "allowed_origins": ["http://127.0.0.1:3080", "http://localhost:3080"],
+      "actions": {
+        "status": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Memeriksa status HTTP Satria LibreChat (:3080) dan ketersediaan ui-verifier"
+        },
+        "inspect_ui": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Menjalankan probe DOM + screenshot read-only via ui-verifier headless"
+        },
+        "verify_scenario": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Menjalankan skenario verifikasi UI read-only JSON via ui-verifier"
+        }
+      }
+    },
+    "cakra": {
+      "enabled": true,
+      "track": "W",
+      "description": "Aplikasi web CAKRA Kemendagri (Capaian Akuntabilitas Kinerja Real-Time Akurat Terukur)",
+      "allowed_origins": [
+        "https://cakra.kemendagri.go.id"
+      ],
+      "session_dir": "storage/admin_data/cakra_sessions",
+      "timeouts_seconds": {
+        "navigation": 30,
+        "action": 15
+      },
+      "actions": {
+        "status": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Memeriksa kesiapan sesi Playwright storageState atau endpoint CDP untuk CAKRA"
+        },
+        "seed_session": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Menyimpan sesi login CAKRA (dari Chrome CDP aktif atau login manual browser) ke storageState"
+        },
+        "inspect_dashboard": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Membaca ringkasan status Manual Indikator, Pengukuran Kinerja, dan jumlah IKU/IKP/IKK/Tim Kerja secara pasif"
+        },
+        "inspect_cascading": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Membaca tabel Cascading Kinerja (iku, ikp, ikk, tim_kerja, indikator_ka_tim, matriks_kinerja) secara pasif"
+        },
+        "inspect_pengukuran": {
+          "mode": "read_only",
+          "requires_apply": false,
+          "description": "Membaca tabel Pengukuran Kinerja Organisasi secara pasif"
+        },
+        "upload_spt_tim": {
+          "mode": "mutating",
+          "requires_apply": true,
+          "description": "Mengunggah dokumen PDF SPT Tim Kerja (default --dry-run, butuh --apply --confirm-hitl)"
+        },
+        "draft_manual_indikator": {
+          "mode": "mutating",
+          "requires_apply": true,
+          "description": "Mengisi/menyimpan draf Manual Indikator (default --dry-run, butuh --apply --confirm-hitl)"
+        },
+        "draft_pengukuran_kinerja": {
+          "mode": "mutating",
+          "requires_apply": true,
+          "description": "Mengisi/menyimpan Pengukuran Kinerja setelah Manual Indikator terisi (default --dry-run, butuh --apply --confirm-hitl)"
+        }
+      }
+    }
+  }
+}

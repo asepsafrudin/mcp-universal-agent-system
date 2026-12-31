@@ -159,7 +159,8 @@ def _detect_orientation_osd(img_bytes: bytes) -> int:
 def _ocr_pdf_pages(pdf_path: Path, max_pages: int = 3) -> Tuple[List[str], str]:
     """
     Mentranskripsi secara verbatim berkas PDF hasil scan gambar murni (image-only)
-    menggunakan Auto-Deskew OSD + Tesseract OCR (ind+eng) dan fallback Google Cloud Vision.
+    menggunakan Auto-Deskew OSD + Rust `oar-ocr` (PP-OCRv5) sebagai jalur utama lokal,
+    dengan fallback Tesseract OCR (ind+eng) dan Google Cloud Vision.
     """
     try:
         import fitz
@@ -189,19 +190,39 @@ def _ocr_pdf_pages(pdf_path: Path, max_pages: int = 3) -> Tuple[List[str], str]:
     ocr_pages: List[str] = []
     method_used = "ocr_none"
 
-    # Tier 1A: Tesseract OCR lokal (ind+eng)
+    # Tier 2A: Rust oar-ocr (PP-OCRv5 on-demand, zero idle RAM)
     try:
-        import pytesseract
+        from shared import ocr_worker
 
-        for png_bytes in rendered_images:
-            pil_img = Image.open(io.BytesIO(png_bytes))
-            page_text = pytesseract.image_to_string(pil_img, lang="ind+eng")
-            if page_text and page_text.strip():
-                ocr_pages.append(page_text.strip())
-        if ocr_pages:
-            method_used = "ocr_tesseract_ind"
+        if ocr_worker.is_oar_worker_available():
+            for png_bytes in rendered_images:
+                with tempfile.NamedTemporaryFile(suffix=".png", delete=True) as tmp_img:
+                    tmp_img.write(png_bytes)
+                    tmp_img.flush()
+                    payload = ocr_worker.run_oar_worker_image(tmp_img.name, mode="text")
+                page_text = (payload.get("text") or "").strip()
+                if page_text:
+                    ocr_pages.append(page_text)
+            if ocr_pages:
+                method_used = "ocr_oar_ppocrv5"
     except Exception as exc:
-        logger.warning("Tesseract OCR lokal gagal: %s", exc)
+        logger.warning("Rust oar-ocr lokal gagal, beralih ke fallback Tesseract: %s", exc)
+        ocr_pages = []
+
+    # Tier 2B: Fallback Tesseract OCR lokal (ind+eng) bila oar-ocr belum tersedia/kosong
+    if not ocr_pages:
+        try:
+            import pytesseract
+
+            for png_bytes in rendered_images:
+                pil_img = Image.open(io.BytesIO(png_bytes))
+                page_text = pytesseract.image_to_string(pil_img, lang="ind+eng")
+                if page_text and page_text.strip():
+                    ocr_pages.append(page_text.strip())
+            if ocr_pages:
+                method_used = "ocr_tesseract_ind"
+        except Exception as exc:
+            logger.warning("Tesseract OCR lokal gagal: %s", exc)
 
     combined = "\n\n".join(ocr_pages).strip()
     heuristics = parse_letter_metadata_from_text(combined)

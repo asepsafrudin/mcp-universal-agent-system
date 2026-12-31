@@ -7,6 +7,7 @@ members = [
     "services/ocr-worker",
     "services/diagram-worker",
     "services/mcp-rust-hub",
+    "services/embedding-worker",
 ]
 
 [workspace.package]

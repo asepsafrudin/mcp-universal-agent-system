@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import logging
 import os
 import re
+import sys
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -156,12 +159,105 @@ def determine_legal_track(
     return "track_a"
 
 
+# Pemetaan prefix/nama tool -> modul suite modular `servers/`
+_MODULAR_SERVER_MODULES: dict[str, tuple[str, ...]] = {
+    "legal": (
+        "servers.legal.tools.research_tools",
+        "servers.legal.tools.verification_tools",
+        "servers.legal.tools.bphn_tools",
+        "servers.legal.tools.dim_audit_tools",
+    ),
+    "knowledge": (
+        "servers.knowledge.tools.knowledge_search",
+        "servers.knowledge.tools.knowledge_stats",
+    ),
+    "memory": (
+        "servers.memory.tools.memory_search",
+        "servers.memory.tools.memory_save",
+        "servers.memory.tools.memory_list",
+    ),
+    "decision": (
+        "servers.decision.tools.classify",
+    ),
+}
+
+
+def _resolve_server_group(tool_name: str) -> str | None:
+    if tool_name.startswith(("vane_", "legal_")):
+        return "legal"
+    if tool_name.startswith("knowledge_"):
+        return "knowledge"
+    if tool_name.startswith("memory_"):
+        return "memory"
+    if tool_name.startswith("decision_"):
+        return "decision"
+    return None
+
+
 class UpstreamBridge:
-    """Penghubung non-blocking menuju mcp-unified (:8000), JEV (:8009), dan docTR (:8090)."""
+    """Penghubung non-blocking menuju suite modular `servers/`, JEV (:8009), dan docTR (:8090)."""
 
     def __init__(self, settings: SatriaMcpSettings, repo_root: Path | None = None) -> None:
         self._cfg = settings
         self._repo_root = repo_root or Path(__file__).resolve().parents[3]
+
+    async def call_modular_server(
+        self,
+        tool_name: str,
+        arguments: dict[str, Any],
+        timeout_seconds: float = 30.0,
+    ) -> dict[str, Any] | None:
+        """Panggil tool langsung dari suite modular `servers/` (tanpa daemon legacy :8000)."""
+        group = _resolve_server_group(tool_name)
+        if group is None:
+            return None
+
+        repo_root_str = str(self._repo_root)
+        if repo_root_str not in sys.path:
+            sys.path.insert(0, repo_root_str)
+
+        try:
+            import importlib
+
+            from servers.base import tool_registry
+
+            for mod_path in _MODULAR_SERVER_MODULES.get(group, ()):
+                try:
+                    importlib.import_module(mod_path)
+                except Exception as imp_exc:  # noqa: BLE001
+                    logger.debug("Gagal impor modul '%s': %s", mod_path, imp_exc)
+
+            tool = tool_registry.get_tool(tool_name)
+            if tool is None:
+                return None
+
+            res = await asyncio.wait_for(tool.execute(arguments), timeout=timeout_seconds)
+            ok = bool(getattr(res, "success", False))
+            data = getattr(res, "data", None)
+            err = getattr(res, "error", None)
+            output_str = (
+                data
+                if isinstance(data, str)
+                else json.dumps(data if data is not None else {"error": err}, ensure_ascii=False, indent=2)
+            )
+            return {
+                "ok": ok,
+                "upstream_tool": tool_name,
+                "source": "servers_modular",
+                "output": output_str,
+                "raw_data": data,
+                **({"error": err} if not ok and err else {}),
+            }
+        except asyncio.TimeoutError:
+            return {
+                "ok": False,
+                "upstream_tool": tool_name,
+                "source": "servers_modular",
+                "error": f"Eksekusi modular '{tool_name}' melebihi batas {timeout_seconds:.0f}s.",
+            }
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Eksekusi modular '%s' gagal, coba fallback SSE/REST: %s", tool_name, exc)
+            return None
 
     async def call_mcp_unified(
         self,
@@ -169,7 +265,15 @@ class UpstreamBridge:
         arguments: dict[str, Any],
         timeout_seconds: float = 30.0,
     ) -> dict[str, Any]:
-        """Panggil tool spesifik di mcp server upstream via SSE (:8019/:8000) atau REST fallback."""
+        """Panggil tool spesifik via suite modular `servers/` terlebih dahulu, lalu fallback SSE/REST."""
+        modular_res = await self.call_modular_server(
+            tool_name,
+            arguments,
+            timeout_seconds=timeout_seconds,
+        )
+        if modular_res is not None:
+            return modular_res
+
         sse_url = f"{self._cfg.mcp_unified_url.rstrip('/')}/sse"
         try:
             async with sse_client(

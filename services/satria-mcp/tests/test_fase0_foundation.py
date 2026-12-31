@@ -95,7 +95,7 @@ def admin_identity(monkeypatch):
 def test_health_and_public_catalog_has_11_tools(client: TestClient) -> None:
     health_res = client.get("/health")
     assert health_res.status_code == 200
-    assert health_res.json()["tools_registered"] == 11
+    assert health_res.json()["tools_registered"] == 12
 
     cat_res = client.get("/catalog")
     assert cat_res.status_code == 200
@@ -103,7 +103,8 @@ def test_health_and_public_catalog_has_11_tools(client: TestClient) -> None:
     assert "lacak_korespondensi" in names
     assert "baca_halaman_web" in names
     assert "buat_visualisasi" in names
-    assert len(names) == 11
+    assert "kueri_korpus_terstruktur" in names
+    assert len(names) == 12
 
 
 def test_rbac_free_vs_pro_tools_filtering(client: TestClient) -> None:

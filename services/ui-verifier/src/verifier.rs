@@ -81,16 +81,25 @@ pub async fn verify_ui(opts: VerifyOptions) -> Result<UiVerificationReport, Veri
     let host = parsed_url.host_str().unwrap_or("unknown").to_string();
     let safe_timeout = opts.timeout_secs.clamp(3, 120);
 
+    let mut temp_profile_dir: Option<PathBuf> = None;
     let (mut browser, mut handler) = if let Some(cdp_url) = opts.cdp_url.as_deref() {
         Browser::connect(cdp_url)
             .await
             .map_err(|e| VerifierError::LaunchFailed(format!("CDP connect gagal: {e}")))?
     } else {
         let chrome_bin = resolve_chrome_binary(opts.chrome_path.as_deref())?;
+        let unique_dir = std::env::temp_dir().join(format!(
+            "ui-verifier-{}-{}",
+            std::process::id(),
+            started.elapsed().as_nanos()
+        ));
+        let _ = std::fs::create_dir_all(&unique_dir);
+        temp_profile_dir = Some(unique_dir.clone());
         let config = BrowserConfig::builder()
             .chrome_executable(chrome_bin)
+            .user_data_dir(unique_dir)
             .no_sandbox()
-            .arg("--headless=new")
+            .new_headless_mode()
             .arg("--disable-gpu")
             .arg("--disable-dev-shm-usage")
             .build()
@@ -120,6 +129,9 @@ pub async fn verify_ui(opts: VerifyOptions) -> Result<UiVerificationReport, Veri
         warn!(error = %err, "Gagal menutup browser cleanly");
     }
     handler_task.abort();
+    if let Some(dir) = temp_profile_dir {
+        let _ = std::fs::remove_dir_all(dir);
+    }
 
     let mut report = match exec_result {
         Ok(inner) => inner?,
@@ -590,6 +602,23 @@ pub fn resolve_chrome_binary(explicit: Option<&Path>) -> Result<PathBuf, Verifie
         let candidate = PathBuf::from(path);
         if candidate.is_file() {
             return Ok(candidate);
+        }
+    }
+
+    if let Ok(home) = std::env::var("HOME") {
+        let cache_roots = [
+            (PathBuf::from(&home).join(".cache/ms-playwright"), "chrome-linux64/chrome"),
+            (PathBuf::from(&home).join(".cache/puppeteer/chrome"), "chrome-linux64/chrome"),
+        ];
+        for (root, suffix) in cache_roots {
+            if let Ok(entries) = std::fs::read_dir(root) {
+                for entry in entries.flatten() {
+                    let candidate = entry.path().join(suffix);
+                    if candidate.is_file() {
+                        return Ok(candidate);
+                    }
+                }
+            }
         }
     }
 

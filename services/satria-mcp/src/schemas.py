@@ -329,5 +329,56 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         },
         "required": ["kind"],
     },
+    "kueri_korpus_terstruktur": {
+        "type": "object",
+        "properties": {
+            "domain": {
+                "type": "string",
+                "enum": ["knowledge", "korespondensi_privat", "produk_hukum", "struktur_tim"],
+                "default": "knowledge",
+                "description": (
+                    "Target korpus: 'produk_hukum' (indeks peraturan, produk kebijakan & Surat Menteri "
+                    "GDrive + teks OCR), 'struktur_tim' (master struktur organisasi & tim kerja Bangda "
+                    "tanpa NIP), 'knowledge' (basis pengetahuan umum), atau 'korespondensi_privat'."
+                ),
+            },
+            "agregasi": {
+                "type": "string",
+                "enum": ["daftar", "hitung_per_kategori", "ringkasan_periode"],
+                "default": "daftar",
+                "description": "Jenis keluaran: daftar item ter-rerank, hitungan per kategori, atau ringkasan per tanggal.",
+            },
+            "kata_kunci": {
+                "type": "string",
+                "default": "",
+                "description": "Kata kunci filter opsional.",
+            },
+            "filter": {
+                "type": "object",
+                "properties": {
+                    "project": {"type": "string"},
+                    "status": {"type": "string"},
+                    "arah": {"type": "string", "enum": ["masuk", "keluar"]},
+                    "tanggal_dari": {"type": "string", "description": "Format YYYY-MM-DD"},
+                    "tanggal_sampai": {"type": "string", "description": "Format YYYY-MM-DD"},
+                },
+                "additionalProperties": False,
+            },
+            "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20,
+                "default": 8,
+            },
+            "offset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5000,
+                "default": 0,
+                "description": "Offset paginasi untuk mengambil halaman berikutnya (mis. 0, 20, 40).",
+            },
+        },
+        "required": ["domain"],
+    },
 }
 

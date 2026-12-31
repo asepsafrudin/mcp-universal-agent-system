@@ -105,6 +105,8 @@ pub enum ScrapeError {
     RateLimited,
     #[error("Situs memblokir akses otomatis (proteksi anti-bot / WAF terdeteksi)")]
     BlockedBySite(Box<AccessDiagnostics>),
+    #[error("Gagal verifikasi sertifikat TLS host target (rantai sertifikat tidak lengkap atau tidak tepercaya)")]
+    TlsError(String),
     #[error("Gagal menghubungi host target")]
     Http(#[from] reqwest::Error),
     #[error(
@@ -131,6 +133,7 @@ impl ScrapeError {
             Self::Timeout(_) => "TIMEOUT",
             Self::RateLimited => "RATE_LIMITED",
             Self::BlockedBySite(_) => "BLOCKED_BY_SITE",
+            Self::TlsError(_) => "TLS_ERROR",
             Self::Http(_) => "UPSTREAM_ERROR",
             Self::UnsupportedContentType(_) => "UNSUPPORTED_MEDIA_TYPE",
             Self::PayloadTooLarge => "PAYLOAD_TOO_LARGE",
@@ -151,6 +154,7 @@ impl ScrapeError {
             Self::Ssrf(e) => e.internal_detail(),
             Self::DnsResolution { host, reason } => format!("host={host} reason={reason}"),
             Self::EmptyDns(host) => format!("host={host}"),
+            Self::TlsError(detail) => detail.clone(),
             Self::Http(e) => e.to_string(),
             other => other.to_string(),
         }
@@ -481,7 +485,32 @@ async fn fetch_raw_with_policy(
     tokio::time::timeout(timeout_duration, async {
         for _ in 0..=MAX_REDIRECTS {
             let (host, addrs) =
-                resolve_and_validate_addrs(&current_url, policy.enforce_ssrf).await?;
+                match resolve_and_validate_addrs(&current_url, policy.enforce_ssrf).await {
+                    Ok(res) => res,
+                    Err(err @ (ScrapeError::DnsResolution { .. } | ScrapeError::EmptyDns(_))) => {
+                        let fallback_host = current_url
+                            .host_str()
+                            .filter(|h| !h.starts_with("www.") && h.contains('.'))
+                            .map(|h| format!("www.{h}"));
+                        if let Some(www_host) = fallback_host {
+                            let mut alt_url = current_url.clone();
+                            if alt_url.set_host(Some(&www_host)).is_ok() {
+                                let validated = if policy.enforce_ssrf {
+                                    validate_public_url(alt_url.as_str())?
+                                } else {
+                                    alt_url
+                                };
+                                current_url = validated;
+                                resolve_and_validate_addrs(&current_url, policy.enforce_ssrf).await?
+                            } else {
+                                return Err(err);
+                            }
+                        } else {
+                            return Err(err);
+                        }
+                    }
+                    Err(err) => return Err(err),
+                };
 
             let client = reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
@@ -498,7 +527,21 @@ async fn fetch_raw_with_policy(
                     "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                 )
                 .send()
-                .await?;
+                .await
+                .map_err(|e| {
+                    let msg = e.to_string();
+                    let low = msg.to_ascii_lowercase();
+                    if low.contains("certificate")
+                        || low.contains("tls")
+                        || low.contains("ssl")
+                        || low.contains("unknownissuer")
+                        || low.contains("invalidpeer")
+                    {
+                        ScrapeError::TlsError(msg)
+                    } else {
+                        ScrapeError::Http(e)
+                    }
+                })?;
 
             if resp.status().is_redirection() {
                 let location = resp

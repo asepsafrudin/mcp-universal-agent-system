@@ -168,6 +168,24 @@ RETAIL_TOOL_CATALOG: tuple[ToolMetadata, ...] = (
         promo_summary="Buat grafik SVG/HTML interaktif, tabel sortable, dan diagram alur siap tampil.",
         backend_target="local_visualizer (deterministik, zero-external-cdn)",
     ),
+    ToolMetadata(
+        name="kueri_korpus_terstruktur",
+        slug="kueri-korpus-terstruktur",
+        title="Query Terparameter Korpus & Korespondensi (Read-Only)",
+        description=(
+            "Jalankan pencarian terfilter atau agregasi eksak (hitung per kategori, "
+            "ringkasan periode) atas indeks dokumentasi produk hukum & kebijakan GDrive "
+            "(domain='produk_hukum'), master struktur organisasi & tim kerja Bangda "
+            "(domain='struktur_tim'), korpus pengetahuan (domain='knowledge'), maupun "
+            "korespondensi privat menggunakan parameter terstruktur (Zero Raw-SQL)."
+        ),
+        zone=ToolZone.GREEN,
+        min_tier=RoleTier.FREE,
+        quota_unit="search_daily",
+        quota_cost=1,
+        promo_summary="Query analitik & agregasi eksak tanpa halusinasi hitungan.",
+        backend_target="structured_query_cli (read-only) + embedding-worker (:8114)",
+    ),
 )
 
 TOOL_BY_NAME: dict[str, ToolMetadata] = {t.name: t for t in RETAIL_TOOL_CATALOG}

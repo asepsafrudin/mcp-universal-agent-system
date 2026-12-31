@@ -474,6 +474,7 @@ def merge_metadata(document: dict, index: dict, overrides: dict, year: int) -> d
             "number": "",
             "title": "KERANGKA ACUAN KERJA (TOR)",
             "summary": "Dokumen non-regulasi (TOR), tidak dimasukkan ke indeks.",
+            "authenticator": "",
         }
         exclusion_reason = final["summary"]
     elif override:
@@ -483,6 +484,7 @@ def merge_metadata(document: dict, index: dict, overrides: dict, year: int) -> d
             "number": normalize_number(override.get("number", parsed_number)),
             "title": normalize_title(override.get("title", parsed_title)),
             "summary": override.get("summary", ""),
+            "authenticator": override.get("authenticator", "") or index_row.get("authenticator", ""),
         }
         exclusion_reason = override.get("exclusion_reason", "")
     elif index_row.get("number") and index_row.get("title"):
@@ -496,6 +498,7 @@ def merge_metadata(document: dict, index: dict, overrides: dict, year: int) -> d
             "number": normalize_number(index_row.get("number", "")),
             "title": normalize_title(index_row.get("title", "")),
             "summary": index_row.get("summary", ""),
+            "authenticator": index_row.get("authenticator", ""),
         }
     else:
         source = "parser"
@@ -504,6 +507,7 @@ def merge_metadata(document: dict, index: dict, overrides: dict, year: int) -> d
             "number": parsed_number,
             "title": parsed_title,
             "summary": "",
+            "authenticator": "",
         }
 
     reasons = []
@@ -598,16 +602,19 @@ def index_group(document: dict) -> str | None:
 
 def render_document_table(documents: list[dict]) -> list[str]:
     lines = [
-        "| No. | Nama Berkas | Judul Peraturan | Intisari/Pokok Substansi | Tautan Google Drive |",
-        "|-----|-------------|----------------|--------------------------|---------------------|",
+        "| No. | Nama Berkas | Jenis | Nomor | Judul Peraturan | Intisari/Pokok Substansi | Autentikasi (Jabatan; Nama Pejabat) | Tautan Google Drive |",
+        "|-----|-------------|-------|-------|----------------|--------------------------|----------------------------------------|---------------------|",
     ]
     for position, document in enumerate(documents, start=1):
         lines.append(
-            "| {no} | {name} | {title} | {summary} | [Buka berkas]({url}) |".format(
+            "| {no} | {name} | {doc_type} | {number} | {title} | {summary} | {authenticator} | [Buka berkas]({url}) |".format(
                 no=position,
                 name=markdown_escape(document["name"] or "-"),
+                doc_type=markdown_escape(document.get("doc_type") or "-"),
+                number=markdown_escape(document.get("number") or "-"),
                 title=markdown_escape(document["title"] or "-"),
                 summary=markdown_escape(document.get("summary") or "Belum tersedia"),
+                authenticator=markdown_escape(document.get("authenticator") or "-"),
                 url=document["url"],
             )
         )

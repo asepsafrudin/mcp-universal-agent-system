@@ -1,15 +1,15 @@
 # 🛡️ Daily Executive Summary — Supervisor Agent
 
-**Generated:** 2026-12-30 10:03:04  
+**Generated:** 2026-12-31 06:00:01  
 **Engine:** Microsoft Agent Framework (MAF Core Native Runner)  
 **Persona:** [`04-supervisor-agent-persona.md`](../../docs/00-meta/04-supervisor-agent-persona.md)
 
 ## 1. Audit Summary
 
-**Total Issues Found:** 87
+**Total Issues Found:** 93
 
-- 🔴 Status mismatch: 0
-- 🟠 Missing status file: 87
+- 🔴 Status mismatch: 2
+- 🟠 Missing status file: 91
 - ⚪ Lainnya: 0
 
 ### Detail Issues
@@ -23,28 +23,26 @@ TASK-269: Missing status file
 TASK-276: Missing status file
 TASK-238: Missing status file
 TASK-297: Missing status file
-TASK-348: Missing status file
-TASK-358: Missing status file
 TASK-336: Missing status file
-TASK-365: Missing status file
 TASK-342: Missing status file
 TASK-344: Missing status file
 TASK-340: Missing status file
-TASK-318: Missing status file
 TASK-302: Missing status file
-TASK-341: Missing status file
 TASK-356: Missing status file
+TASK-375: Missing status file
 TASK-330: Missing status file
 TASK-311: Missing status file
 TASK-343: Missing status file
 TASK-306: Missing status file
 TASK-339: Missing status file
 TASK-345: Missing status file
+TASK-348: Missing status file
 TASK-316: Missing status file
 TASK-352: Missing status file
 TASK-334: Missing status file
 TASK-351: Missing status file
 TASK-333: Missing status file
+TASK-358: Missing status file
 TASK-346: Missing status file
 TASK-317: Missing status file
 TASK-278: Missing status file
@@ -63,6 +61,7 @@ TASK-350: Missing status file
 TASK-307: Missing status file
 TASK-347: Missing status file
 TASK-263: Missing status file
+TASK-365: Missing status file
 TASK-338: Missing status file
 TASK-299: Missing status file
 TASK-314: Missing status file
@@ -76,13 +75,19 @@ TASK-349: Missing status file
 TASK-274: Missing status file
 TASK-328: Missing status file
 TASK-361: Missing status file
+TASK-220: Status mismatch (task: COMPLETED (2026-12-30 — Gate 4 disetujui owner; Fase 1–4 selesai), status: REVIEW OWNER)
+TASK-368: Status mismatch (task: COMPLETED (2026-12-30 — merge `07242f70` di `main`, alert open 47 → 0), status: BACKLOG)
 TASK-300: Missing status file
 TASK-310: Missing status file
 TASK-332: Missing status file
+TASK-318: Missing status file
 TASK-324: Missing status file
 TASK-362: Missing status file
 TASK-273: Missing status file
+TASK-374: Missing status file
+TASK-371: Missing status file
 TASK-353: Missing status file
+TASK-373: Missing status file
 TASK-326: Missing status file
 TASK-279: Missing status file
 TASK-359: Missing status file
@@ -93,6 +98,7 @@ TASK-268: Missing status file
 TASK-321: Missing status file
 TASK-315: Missing status file
 TASK-320: Missing status file
+TASK-372: Missing status file
 TASK-355: Missing status file
 TASK-293: Missing status file
 TASK-319: Missing status file
@@ -123,6 +129,7 @@ TASK LIST
   TASK-101: reranker golden set eval
   TASK-102: migrasi embedding multilingual
   TASK-103: chunking ingestion improvements
+  TASK-109: audit dashtu supd ii
   TASK-142: audit kimi action plan
   TASK-143: fix silent dummy mock orchestrator
   TASK-144: add license mit file
@@ -168,19 +175,13 @@ TASK LIST
   TASK-298: integrasi elegan matriks redline landingpage
 
 🔨 ACTIVE:
-  TASK-109: audit dashtu supd ii
-  TASK-220: analisis gap bidang urusan lampiran uu23
   TASK-302: otomatisasi integrasi sikerja kemendagri
-  TASK-318: perbaikan backup postgresql
   TASK-336: penyempitan path guard office
   TASK-340: higiene secret lintas proyek
-  TASK-341: laporan sikerja harian desember 2026
   TASK-342: registry hunian mutasi kependudukan proposal
   TASK-344: namespace korpus knowledge fase 1
-  TASK-348: portabilitas rekonsiliasi dan gate uji penuh
   TASK-356: lokal ai router ollama
-  TASK-358: konsolidasi bertahap mcp universal agent system
-  TASK-365: eksekusi fase 1 gelombang 1 server mcp rust
+  TASK-375: cli anything v2 harness srikandi
 
 ✅ COMPLETED:
   TASK-001: autonomous scheduler
@@ -307,6 +308,7 @@ TASK LIST
   TASK-217: audit re ekstraksi kl 28 perumahan
   TASK-218: analisis pemetaan residu bagian iii
   TASK-219: remediasi fragmen record master sarm
+  TASK-220: analisis gap bidang urusan lampiran uu23
   TASK-222: remediasi salah segmentasi lampiran uu23
   TASK-223: katalog usulan baru dan resolver uu23
   TASK-224: penerapan pdo dan publikasi matriks uu23
@@ -372,6 +374,7 @@ TASK LIST
   TASK-315: bersihkan symlink systemd dan klaim stale
   TASK-316: rekonsiliasi port registry
   TASK-317: fase4 kepemilikan siklus hidup data
+  TASK-318: perbaikan backup postgresql
   TASK-319: guard namespace default skills
   TASK-320: migrasi namespace memory v2
   TASK-321: konsolidasi indeks dokumen graph memory
@@ -396,6 +399,7 @@ TASK LIST
   TASK-345: audit kapabilitas ekosistem koding
   TASK-346: pensiun uji terkarantina dan cakupan
   TASK-347: kesiapan dependensi ci dan run pertama
+  TASK-348: portabilitas rekonsiliasi dan gate uji penuh
   TASK-349: penyediaan data dan biner untuk full suite
   TASK-350: gate wajib ci dan proteksi branch main
   TASK-351: remediasi vulnerabilitas dependabot
@@ -404,12 +408,23 @@ TASK LIST
   TASK-354: cakupan ekstensi frontend knowledge
   TASK-355: audit efektivitas maf dan harness mcp
   TASK-357: penguatan health agent hybrid maf dan alert wa
+  TASK-358: konsolidasi bertahap mcp universal agent system
   TASK-359: agentic task manager layer
   TASK-360: indeks surat masuk eksternal 2026
   TASK-361: custom interactive form librechat
   TASK-362: workbench verifikasi visual ocr produk hukum bangda
   TASK-363: perbaikan deteksi baris lebar oar ocr
   TASK-364: retire doctr worker fase 0 prd 41
+  TASK-365: eksekusi fase 1 gelombang 1 server mcp rust
+  TASK-366: fase a pengukuran token skema mcp lokal
+  TASK-367: fase b integrasi octofs fs mcp modul fs
+  TASK-368: triage dependabot alerts
+  TASK-369: integrasi hindsight fase d
+  TASK-370: modul rust document gelombang 2 prd 41
+  TASK-371: modul rust core gelombang 2 prd 41
+  TASK-372: modul rust legal gelombang 2 prd 41
+  TASK-373: modul rust ula gelombang 2 prd 41
+  TASK-374: modul rust office gelombang 2 prd 41
 
 ```
 

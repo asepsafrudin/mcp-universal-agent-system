@@ -15,23 +15,27 @@ pub fn invoke_office_tool(tool_name: &str, args: &Value) -> ToolOutcome {
     let ws = workspace_root();
     let script = r#"
 import asyncio, json, sys
-import servers.office.main  # noqa: F401 -- mendaftarkan seluruh tool office
-from servers.base import TOOL_REGISTRY
+from servers.base import discover_tools, tool_registry
+from servers.office.main import TOOL_MODULES
 
 name = sys.argv[1]
 payload = json.loads(sys.argv[2])
-tool = TOOL_REGISTRY.get(name)
-if tool is None:
-    print(json.dumps({"success": False, "error": f"Unknown tool: {name}", "error_code": "UNKNOWN_TOOL"}))
-    sys.exit(0)
-res = asyncio.run(tool.execute(payload))
-print(json.dumps({
-    "success": bool(res.success),
-    "data": res.data,
-    "error": res.error,
-    "error_code": res.error_code,
-    "context": res.context,
-}, default=str))
+
+async def _run():
+    await discover_tools(TOOL_MODULES)
+    tool = tool_registry.get_tool(name)
+    if tool is None:
+        return {"success": False, "error": f"Unknown tool: {name}", "error_code": "UNKNOWN_TOOL"}
+    res = await tool.execute(payload)
+    return {
+        "success": bool(res.success),
+        "data": res.data,
+        "error": res.error,
+        "error_code": res.error_code,
+        "context": res.context,
+    }
+
+print(json.dumps(asyncio.run(_run()), default=str))
 "#;
     let payload_str = args.to_string();
     let argv = vec![

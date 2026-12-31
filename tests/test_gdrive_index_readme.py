@@ -55,16 +55,16 @@ def test_render_block_lists_requested_fields_under_two_categories():
     assert "### Hirarki Peraturan Perundang-undangan" in block
     assert "### Produk Kebijakan" in block
     assert (
-        "| No. | Nama Berkas | Judul Peraturan | "
-        "Intisari/Pokok Substansi | Tautan Google Drive |"
+        "| No. | Nama Berkas | Jenis | Nomor | Judul Peraturan | "
+        "Intisari/Pokok Substansi | Autentikasi (Jabatan; Nama Pejabat) | Tautan Google Drive |"
     ) in block
     assert (
-        "| 1 | Permendagri.pdf | Pedoman Perencanaan Daerah | "
-        "Mengatur pedoman perencanaan. | [Buka berkas]"
+        "| 1 | Permendagri.pdf | Peraturan Menteri | 1 Tahun 2026 | Pedoman Perencanaan Daerah | "
+        "Mengatur pedoman perencanaan. | - | [Buka berkas]"
     ) in block
     assert (
-        "| 1 | Kepmendagri.pdf | Pembentukan Tim | "
-        "Membentuk tim koordinasi. | [Buka berkas]"
+        "| 1 | Kepmendagri.pdf | Keputusan Menteri | 1 Tahun 2026 | Pembentukan Tim | "
+        "Membentuk tim koordinasi. | - | [Buka berkas]"
     ) in block
     assert "https://drive.google.com/file/d/Permendagri.pdf/view" in block
 
@@ -79,8 +79,8 @@ def test_render_block_classifies_full_mendagri_decision_type_as_policy():
 
     block = GENERATOR.render_block([document], 2025, [], 0)
 
-    assert "### Produk Kebijakan\n\n| No. | Nama Berkas" in block
-    assert "| 1 | Kepmendagri.pdf | Evaluasi Raperda RPJMD |" in block
+    assert "### Produk Kebijakan\n\n| No. | Nama Berkas | Jenis | Nomor |" in block
+    assert "| 1 | Kepmendagri.pdf | Keputusan Menteri Dalam Negeri | 1 Tahun 2026 | Evaluasi Raperda RPJMD |" in block
     assert "### Belum Terklasifikasi" not in block
 
 
@@ -93,8 +93,8 @@ def test_render_block_classifies_mendagri_instruction_as_policy():
 
     block = GENERATOR.render_block([document], 2025, [], 0)
 
-    assert "### Produk Kebijakan\n\n| No. | Nama Berkas" in block
-    assert "| 1 | Inmendagri.pdf | Penganekaragaman Pangan" in block
+    assert "### Produk Kebijakan\n\n| No. | Nama Berkas | Jenis | Nomor |" in block
+    assert "| 1 | Inmendagri.pdf | Instruksi Menteri Dalam Negeri | 1 Tahun 2026 | Penganekaragaman Pangan" in block
     assert "### Belum Terklasifikasi" not in block
 
 
@@ -132,8 +132,8 @@ def test_render_block_keeps_unverified_and_unknown_documents_unclassified():
     assert "dokumen-lain.pdf" in block
     assert "nomor tidak terdeteksi" in block
     assert "jenis dokumen belum dikenali" in block
-    assert "| Surat Edaran |" not in block
-    assert "| Lainnya |" not in block
+    assert "### Surat Edaran" not in block
+    assert "### Lainnya" not in block
 
 
 def test_render_block_marks_missing_summary_and_escapes_table_delimiters():

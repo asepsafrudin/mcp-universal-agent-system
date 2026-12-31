@@ -708,12 +708,20 @@ def test_ula_register_intake_formats_external_and_internal():
         assert "/L/2026" in st_data["preview_berikutnya"]["format_berikutnya"]
 
 
-def _tesseract_ind_eng_ready() -> bool:
-    """Biner tesseract + data bahasa ind & eng tersedia (syarat auto-OCR ULA).
+def _local_ocr_ready() -> bool:
+    """Rust oar-ocr (PP-OCRv5) atau biner tesseract + data bahasa ind & eng tersedia.
 
-    Runner CI tidak memasang tesseract/tessdata `ind`, sehingga tes auto-OCR harus
-    dilaporkan SKIP beralasan alih-alih gagal (TASK-348 Fase C).
+    Runner CI tidak memasang model oar-ocr maupun tesseract/tessdata `ind`,
+    sehingga tes auto-OCR harus dilaporkan SKIP beralasan alih-alih gagal (TASK-348 Fase C).
     """
+    try:
+        from shared import ocr_worker
+
+        if ocr_worker.is_oar_worker_available():
+            return True
+    except Exception:  # noqa: BLE001
+        pass
+
     if not shutil.which("tesseract"):
         return False
     try:
@@ -727,8 +735,8 @@ def _tesseract_ind_eng_ready() -> bool:
 
 
 @pytest.mark.skipif(
-    not _tesseract_ind_eng_ready(),
-    reason="butuh tesseract + data bahasa ind & eng untuk auto-OCR (tidak tersedia di runner CI)",
+    not _local_ocr_ready(),
+    reason="butuh oar-ocr atau tesseract + data bahasa ind & eng untuk auto-OCR (tidak tersedia di runner CI)",
 )
 def test_scanned_pdf_auto_ocr_preview_and_archive():
     """
