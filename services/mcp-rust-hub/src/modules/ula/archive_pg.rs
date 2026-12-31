@@ -244,24 +244,37 @@ pub fn ula_search_korespondensi_bangda(args: &Value) -> ToolOutcome {
 
 pub fn ula_track_surat_detail(args: &Value) -> ToolOutcome {
     let nomor = args
-        .get("nomor_surat")
+        .get("identifier")
+        .or_else(|| args.get("nomor_surat"))
         .or_else(|| args.get("query"))
         .and_then(Value::as_str)
         .unwrap_or("")
         .trim();
     if nomor.is_empty() {
-        return ToolOutcome::failure("Parameter 'nomor_surat' wajib diisi.", "INVALID_PARAMETER");
+        return ToolOutcome::failure(
+            "Parameter 'identifier' atau 'nomor_surat' wajib diisi.",
+            "INVALID_PARAMETER",
+        );
     }
     let mut client = match pg_connect() {
         Ok(c) => c,
         Err(e) => return ToolOutcome::failure(format!("PG_UNAVAILABLE: {e}"), "PG_UNAVAILABLE"),
     };
     let pat = format!("%{nomor}%");
-    let sql = "SELECT r.id, r.nomor_nd, r.tanggal, r.hal, r.dari, r.owner_unit, r.posisi
-               FROM public.korespondensi_raw_pool r
-               WHERE COALESCE(r.nomor_nd,'') ILIKE $1 OR COALESCE(r.no_agenda,'') ILIKE $1
-               ORDER BY r.id DESC LIMIT 10";
-    let rows = match client.query(sql, &[&pat]) {
+    let rows = if let Ok(id_num) = nomor.parse::<i64>() {
+        let sql = "SELECT r.id, r.nomor_nd, r.tanggal, r.hal, r.dari, r.owner_unit, r.posisi
+                   FROM public.korespondensi_raw_pool r
+                   WHERE r.id = $1 OR COALESCE(r.nomor_nd,'') ILIKE $2 OR COALESCE(r.no_agenda,'') ILIKE $2
+                   ORDER BY r.id DESC LIMIT 10";
+        client.query(sql, &[&id_num, &pat])
+    } else {
+        let sql = "SELECT r.id, r.nomor_nd, r.tanggal, r.hal, r.dari, r.owner_unit, r.posisi
+                   FROM public.korespondensi_raw_pool r
+                   WHERE COALESCE(r.nomor_nd,'') ILIKE $1 OR COALESCE(r.no_agenda,'') ILIKE $1
+                   ORDER BY r.id DESC LIMIT 10";
+        client.query(sql, &[&pat])
+    };
+    let rows = match rows {
         Ok(r) => r,
         Err(e) => {
             return ToolOutcome::failure(
