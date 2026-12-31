@@ -59,19 +59,35 @@ class ScrapedRegulationEntry:
 def _infer_jenis(slug: str, title: str) -> str:
     s = slug.lower()
     t = title.lower()
-    if s.startswith("uu-") or "undang-undang" in t:
-        return "uu"
-    if s.startswith("perppu-") or "pengganti undang-undang" in t:
-        return "perppu"
-    if s.startswith("pp-") or "peraturan pemerintah" in t:
+    # Prioritaskan prefix slug resmi agar frasa "tentang Pelaksanaan Perpres/UU..." di judul tidak salah klasifikasi.
+    for prefix, jenis in (
+        ("uu-", "uu"),
+        ("perppu-", "perppu"),
+        ("pp-", "pp"),
+        ("perpres-", "perpres"),
+        ("inpres-", "inpres"),
+        ("keppres-", "keppres"),
+        ("permendagri-", "permendagri"),
+        ("permen", "permen"),
+        ("peraturan-", "peraturan_lembaga"),
+    ):
+        if s.startswith(prefix):
+            return jenis
+    if "undang-undang" in t:
+        return "perppu" if "pengganti undang-undang" in t else "uu"
+    if "peraturan pemerintah" in t:
         return "pp"
-    if s.startswith("perpres-") or "peraturan presiden" in t:
+    if "peraturan presiden" in t:
         return "perpres"
-    if s.startswith("permendagri-") or "menteri dalam negeri" in t:
+    if "instruksi presiden" in t:
+        return "inpres"
+    if "keputusan presiden" in t:
+        return "keppres"
+    if "menteri dalam negeri" in t:
         return "permendagri"
-    if s.startswith("permen") or "peraturan menteri" in t:
+    if "peraturan menteri" in t:
         return "permen"
-    if s.startswith("peraturan-") or "peraturan badan" in t or "peraturan lembaga" in t:
+    if "peraturan badan" in t or "peraturan lembaga" in t:
         return "peraturan_lembaga"
     return "lainnya"
 

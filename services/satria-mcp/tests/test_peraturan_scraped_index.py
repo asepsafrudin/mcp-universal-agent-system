@@ -10,7 +10,7 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from peraturan_scraped_index import query_peraturan_scraped, search_peraturan_scraped  # noqa: E402
+from peraturan_scraped_index import _infer_jenis, query_peraturan_scraped, search_peraturan_scraped  # noqa: E402
 from structured_query_cli import StructuredQueryFilter, StructuredQueryInput  # noqa: E402
 
 
@@ -122,3 +122,15 @@ def test_query_peraturan_scraped_daftar_and_aggregations(tmp_path: Path, monkeyp
     res_pp = query_peraturan_scraped(req_pp, bpk_state_path=bpk_state, goid_state_path=goid_state)
     assert res_pp["total"] == 1
     assert res_pp["items"][0]["jenis"] == "pp"
+
+
+def test_infer_jenis_prioritizes_slug_over_title_references() -> None:
+    assert (
+        _infer_jenis(
+            "permentan-no-03-tahun-2026",
+            "Perubahan atas Permentan 15/2025 tentang Pelaksanaan Peraturan Presiden Nomor 6 Tahun 2025",
+        )
+        == "permen"
+    )
+    assert _infer_jenis("inpres-no-2-tahun-2026", "Percepatan Swasembada Pangan") == "inpres"
+    assert _infer_jenis("keppres-no-1-tahun-2026", "Satuan Tugas") == "keppres"
