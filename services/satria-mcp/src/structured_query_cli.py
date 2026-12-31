@@ -569,7 +569,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CLI query terparameter read-only (--json).")
     parser.add_argument(
         "--domain",
-        choices=["knowledge", "korespondensi_privat", "produk_hukum", "struktur_tim"],
+        choices=[
+            "knowledge",
+            "korespondensi_privat",
+            "produk_hukum",
+            "struktur_tim",
+            "peraturan_scraped",
+        ],
         default="knowledge",
     )
     parser.add_argument("--agregasi", choices=["daftar", "hitung_per_kategori", "ringkasan_periode"], default="daftar")
