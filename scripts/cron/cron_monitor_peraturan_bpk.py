@@ -932,6 +932,13 @@ def main():
         monitor.repair_html_pdfs(limit=args.limit, dry_run=args.dry_run)
         return
     monitor.run()
+    try:
+        import subprocess
+        extractor = REPO_ROOT / "scripts" / "ops" / "extract_peraturan_scraped_metadata.py"
+        if extractor.is_file():
+            subprocess.run([sys.executable, str(extractor)], check=False, timeout=180)
+    except Exception as exc:
+        logger.warning(f"Sinkronisasi metadata Tier-0 peraturan_scraped gagal: {exc}")
 
 
 if __name__ == "__main__":

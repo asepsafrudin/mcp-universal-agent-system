@@ -822,6 +822,13 @@ def main():
 
     monitor = PeraturanGOIDMonitor(target_years=args.years, max_batch=args.limit, download_pdf=not args.no_pdf)
     monitor.run()
+    try:
+        import subprocess
+        extractor = REPO_ROOT / "scripts" / "ops" / "extract_peraturan_scraped_metadata.py"
+        if extractor.is_file():
+            subprocess.run([sys.executable, str(extractor)], check=False, timeout=180)
+    except Exception as exc:
+        logger.warning(f"Sinkronisasi metadata Tier-0 peraturan_scraped gagal: {exc}")
 
 
 if __name__ == "__main__":
