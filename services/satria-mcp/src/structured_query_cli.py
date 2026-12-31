@@ -52,7 +52,13 @@ class StructuredQueryInput(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    domain: Literal["knowledge", "korespondensi_privat", "produk_hukum", "struktur_tim"] = "knowledge"
+    domain: Literal[
+        "knowledge",
+        "korespondensi_privat",
+        "produk_hukum",
+        "struktur_tim",
+        "peraturan_scraped",
+    ] = "knowledge"
     agregasi: Literal["daftar", "hitung_per_kategori", "ringkasan_periode"] = "daftar"
     kata_kunci: str = Field(default="", max_length=200)
     filter: StructuredQueryFilter = Field(default_factory=StructuredQueryFilter)
@@ -590,6 +596,10 @@ def main(argv: list[str] | None = None) -> int:
         from struktur_tim_index import query_struktur_tim
 
         out = query_struktur_tim(req)
+    elif req.domain == "peraturan_scraped":
+        from peraturan_scraped_index import query_peraturan_scraped
+
+        out = query_peraturan_scraped(req)
     else:
         out = {"ok": False, "error": "korespondensi_privat memerlukan konteks tenant_id/user_id dari satria-mcp."}
     print(json.dumps(out, ensure_ascii=False))

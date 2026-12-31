@@ -334,10 +334,17 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         "properties": {
             "domain": {
                 "type": "string",
-                "enum": ["knowledge", "korespondensi_privat", "produk_hukum", "struktur_tim"],
+                "enum": [
+                    "knowledge",
+                    "korespondensi_privat",
+                    "produk_hukum",
+                    "struktur_tim",
+                    "peraturan_scraped",
+                ],
                 "default": "knowledge",
                 "description": (
-                    "Target korpus: 'produk_hukum' (indeks peraturan, produk kebijakan & Surat Menteri "
+                    "Target korpus: 'peraturan_scraped' (indeks 3.100+ peraturan BPK & peraturan.go.id hasil scraping cronjob), "
+                    "'produk_hukum' (indeks peraturan, produk kebijakan & Surat Menteri "
                     "GDrive + teks OCR), 'struktur_tim' (master struktur organisasi & tim kerja Bangda "
                     "tanpa NIP), 'knowledge' (basis pengetahuan umum), atau 'korespondensi_privat'."
                 ),

@@ -15,6 +15,7 @@ from correspondence_store import (
     CorrespondenceStatus,
 )
 from entitlement_store import EntitlementStoreProtocol, compute_effective_context
+from peraturan_scraped_index import query_peraturan_scraped, search_peraturan_scraped
 from produk_hukum_index import query_produk_hukum
 from profile_store import (
     JurisdictionLevel,
@@ -841,7 +842,7 @@ class ToolDispatcher:
                 req = StructuredQueryInput(**arguments)
             except Exception as exc:
                 raise ToolExecutionError(422, f"Parameter kueri_korpus_terstruktur tidak valid: {exc}") from exc
-            if req.domain in {"knowledge", "produk_hukum", "struktur_tim"}:
+            if req.domain in {"knowledge", "produk_hukum", "struktur_tim", "peraturan_scraped"}:
                 cache_key = req.model_dump_json()
                 cached = self._semantic_cache.get(
                     "kueri_korpus_terstruktur", cache_key, allow_semantic=False
@@ -853,6 +854,8 @@ class ToolDispatcher:
                         result = await asyncio.to_thread(query_knowledge_readonly, req)
                     elif req.domain == "produk_hukum":
                         result = await asyncio.to_thread(query_produk_hukum, req)
+                    elif req.domain == "peraturan_scraped":
+                        result = await asyncio.to_thread(query_peraturan_scraped, req)
                     else:
                         result = await asyncio.to_thread(query_struktur_tim, req)
                     if isinstance(result, dict) and result.get("ok") is not False:
@@ -902,6 +905,16 @@ class ToolDispatcher:
                     timeout_seconds=35.0,
                 )
                 result = self._rerank_and_compress_search_result(query, raw_res)
+                local_total, local_hits = await asyncio.to_thread(
+                    search_peraturan_scraped,
+                    f"{query} {reg_filter}".strip(),
+                    limit=min(int(arguments.get("top_k") or 5), 10),
+                )
+                if isinstance(result, dict) and local_hits:
+                    result["local_scraped_index"] = {
+                        "total": local_total,
+                        "items": local_hits,
+                    }
                 await asyncio.to_thread(
                     self._semantic_cache.put, "cari_regulasi", cache_key, result
                 )
