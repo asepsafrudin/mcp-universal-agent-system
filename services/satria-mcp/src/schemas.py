@@ -363,7 +363,13 @@ TOOL_INPUT_SCHEMAS: dict[str, dict[str, Any]] = {
             "filter": {
                 "type": "object",
                 "properties": {
-                    "project": {"type": "string"},
+                    "project": {
+                        "type": "string",
+                        "description": (
+                            "Filter project/sumber/jenis. Untuk domain='peraturan_scraped', isi jenis/sumber: "
+                            "'uu', 'pp', 'perpres', 'permendagri', 'permen', 'peraturan_bpk', atau 'peraturan_goid'."
+                        ),
+                    },
                     "status": {"type": "string"},
                     "arah": {"type": "string", "enum": ["masuk", "keluar"]},
                     "tanggal_dari": {"type": "string", "description": "Format YYYY-MM-DD"},

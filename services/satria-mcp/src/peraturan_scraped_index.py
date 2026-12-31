@@ -168,21 +168,86 @@ def load_peraturan_scraped_index(
     return entries
 
 
-def _score_entry(entry: ScrapedRegulationEntry, tokens: list[str], raw_query: str) -> int:
+_STOPWORDS = frozenset(
+    {
+        "peraturan",
+        "nomor",
+        "no",
+        "tahun",
+        "tentang",
+        "dan",
+        "atas",
+        "perubahan",
+        "yang",
+        "di",
+        "ke",
+        "dari",
+    }
+)
+
+
+def _tokenize_query(raw_q: str) -> list[str]:
+    tokens = [t for t in re.split(r"[\s/,_()\-]+", raw_q) if len(t) >= 2]
+    filtered = [t for t in tokens if t not in _STOPWORDS]
+    return filtered or tokens
+
+
+def _match_entry(
+    entry: ScrapedRegulationEntry,
+    tokens: list[str],
+    raw_query: str,
+) -> tuple[bool, int]:
+    """Kembalikan ``(all_tokens_matched, score)`` untuk satu entri peraturan."""
     if not tokens:
-        return 1
-    haystack = f"{entry.title} {entry.slug} {entry.jenis} {entry.id}".lower()
+        return True, 1
+    year_str = str(entry.year) if entry.year else ""
+    haystack = f"{entry.title} {entry.slug} {entry.jenis} {entry.id} {year_str}".lower()
     score = 0
+    matched_count = 0
     if raw_query and raw_query in haystack:
         score += 10
     for tok in tokens:
         if tok in entry.title.lower():
             score += 4
+            matched_count += 1
         elif tok in entry.slug.lower():
             score += 3
+            matched_count += 1
         elif tok in haystack:
-            score += 1
-    return score
+            score += 2
+            matched_count += 1
+    return matched_count == len(tokens), score
+
+
+def _filter_and_rank(
+    entries: list[ScrapedRegulationEntry],
+    *,
+    raw_q: str,
+    tahun_dari: int | None = None,
+    tahun_sampai: int | None = None,
+    jenis_filter: str = "",
+) -> list[tuple[int, ScrapedRegulationEntry]]:
+    """Filter entri dengan prioritas AND-matching token signifikan, fallback OR bila nihil."""
+    tokens = _tokenize_query(raw_q)
+    and_matches: list[tuple[int, ScrapedRegulationEntry]] = []
+    or_matches: list[tuple[int, ScrapedRegulationEntry]] = []
+
+    for entry in entries:
+        if tahun_dari is not None and (entry.year is None or entry.year < tahun_dari):
+            continue
+        if tahun_sampai is not None and (entry.year is None or entry.year > tahun_sampai):
+            continue
+        if jenis_filter and entry.jenis != jenis_filter and jenis_filter not in entry.source:
+            continue
+        all_matched, score = _match_entry(entry, tokens, raw_q)
+        if tokens and score == 0:
+            continue
+        if all_matched:
+            and_matches.append((score, entry))
+        else:
+            or_matches.append((score, entry))
+
+    return and_matches if and_matches else or_matches
 
 
 def search_peraturan_scraped(
@@ -197,24 +262,16 @@ def search_peraturan_scraped(
 ) -> tuple[int, list[dict[str, Any]]]:
     """Cari peraturan hasil scraping berdasarkan kata kunci, tahun, dan jenis."""
     entries = load_peraturan_scraped_index(bpk_state_path=bpk_state_path, goid_state_path=goid_state_path)
-    raw_q = query.strip().lower()
-    tokens = [t for t in re.split(r"[\s/,_-]+", raw_q) if len(t) >= 2]
-    jenis_norm = jenis.strip().lower()
-
-    scored: list[tuple[int, int, ScrapedRegulationEntry]] = []
-    for entry in entries:
-        if tahun is not None and entry.year != tahun:
-            continue
-        if jenis_norm and entry.jenis != jenis_norm and jenis_norm not in entry.source:
-            continue
-        s = _score_entry(entry, tokens, raw_q)
-        if tokens and s == 0:
-            continue
-        scored.append((s, entry.year or 0, entry))
-
-    scored.sort(key=lambda item: (item[0], item[1], item[2].processed_at), reverse=True)
-    total = len(scored)
-    sliced = [item[2].to_dict() for item in scored[offset : offset + limit]]
+    matched = _filter_and_rank(
+        entries,
+        raw_q=query.strip().lower(),
+        tahun_dari=tahun,
+        tahun_sampai=tahun,
+        jenis_filter=jenis.strip().lower(),
+    )
+    matched.sort(key=lambda item: (item[0], item[1].year or 0, item[1].processed_at), reverse=True)
+    total = len(matched)
+    sliced = [item[1].to_dict() for item in matched[offset : offset + limit]]
     return total, sliced
 
 
@@ -229,21 +286,13 @@ def query_peraturan_scraped(
     jenis_filter = (req.filter.project or "").strip().lower()
     tahun_dari = int(req.filter.tanggal_dari[:4]) if req.filter.tanggal_dari else None
     tahun_sampai = int(req.filter.tanggal_sampai[:4]) if req.filter.tanggal_sampai else None
-    raw_q = req.kata_kunci.strip().lower()
-    tokens = [t for t in re.split(r"[\s/,_-]+", raw_q) if len(t) >= 2]
-
-    matched: list[tuple[int, ScrapedRegulationEntry]] = []
-    for entry in entries:
-        if tahun_dari is not None and (entry.year is None or entry.year < tahun_dari):
-            continue
-        if tahun_sampai is not None and (entry.year is None or entry.year > tahun_sampai):
-            continue
-        if jenis_filter and entry.jenis != jenis_filter and jenis_filter not in entry.source:
-            continue
-        s = _score_entry(entry, tokens, raw_q)
-        if tokens and s == 0:
-            continue
-        matched.append((s, entry))
+    matched = _filter_and_rank(
+        entries,
+        raw_q=req.kata_kunci.strip().lower(),
+        tahun_dari=tahun_dari,
+        tahun_sampai=tahun_sampai,
+        jenis_filter=jenis_filter,
+    )
 
     if req.agregasi == "hitung_per_kategori":
         by_jenis = Counter(e.jenis for _, e in matched)

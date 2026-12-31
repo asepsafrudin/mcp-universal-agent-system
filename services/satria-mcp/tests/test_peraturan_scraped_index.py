@@ -112,3 +112,13 @@ def test_query_peraturan_scraped_daftar_and_aggregations(tmp_path: Path, monkeyp
     )
     assert total == 1
     assert hits[0]["pdf_available"] is True
+
+    # AND-first & stopword filtering: "pp tahun 2026" hanya cocok ke PP 2026, bukan UU 2026
+    req_pp = StructuredQueryInput(
+        domain="peraturan_scraped",
+        agregasi="daftar",
+        kata_kunci="pp tahun 2026",
+    )
+    res_pp = query_peraturan_scraped(req_pp, bpk_state_path=bpk_state, goid_state_path=goid_state)
+    assert res_pp["total"] == 1
+    assert res_pp["items"][0]["jenis"] == "pp"
