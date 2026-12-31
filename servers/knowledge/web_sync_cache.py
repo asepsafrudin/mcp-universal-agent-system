@@ -261,6 +261,7 @@ class WebSyncCache:
                 pg_updated = bool(upsert_res)
 
         sync_status = "updated" if existing else "created"
+        old_file = existing["local_file"] if existing else None
         with self._connect() as conn:
             conn.execute(
                 """
@@ -282,6 +283,16 @@ class WebSyncCache:
                 """,
                 (ns, canon, new_hash, title, str(local_path), now, now, int(pg_updated)),
             )
+            still_referenced = False
+            if old_file and old_file != str(local_path):
+                row = conn.execute(
+                    "SELECT 1 FROM web_cache_entries WHERE local_file = ? LIMIT 1",
+                    (old_file,),
+                ).fetchone()
+                still_referenced = row is not None
+
+        if old_file and old_file != str(local_path) and not still_referenced:
+            self._safe_unlink(Path(old_file))
 
         # Langkah 4: Kembalikan data lokal untuk operasi berikutnya
         return SyncResult(
@@ -294,3 +305,28 @@ class WebSyncCache:
             local_file=str(local_path),
             pgvector_updated=pg_updated,
         )
+
+    def _safe_unlink(self, path: Path) -> bool:
+        """Hapus berkas hanya jika berada di dalam `self.cache_dir`."""
+        try:
+            resolved = path.resolve()
+            resolved.relative_to(self.cache_dir)
+            if resolved.is_file():
+                resolved.unlink()
+                return True
+        except (ValueError, OSError):
+            return False
+        return False
+
+    def prune_orphans(self) -> int:
+        """Hapus berkas `.md` yatim di `cache_dir` yang tidak dirujuk di SQLite."""
+        with self._connect() as conn:
+            active_files = {
+                str(Path(row["local_file"]).resolve())
+                for row in conn.execute("SELECT local_file FROM web_cache_entries").fetchall()
+            }
+        removed = 0
+        for md_file in self.cache_dir.rglob("*.md"):
+            if str(md_file.resolve()) not in active_files and self._safe_unlink(md_file):
+                removed += 1
+        return removed

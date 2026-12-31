@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import re
 from typing import Any
 
 from catalog import TOOL_BY_NAME
@@ -13,16 +15,25 @@ from correspondence_store import (
     CorrespondenceStatus,
 )
 from entitlement_store import EntitlementStoreProtocol, compute_effective_context
+from produk_hukum_index import query_produk_hukum
 from profile_store import (
     JurisdictionLevel,
     LegalTrackPreference,
     ProfileUpdateInput,
     RecursiveUserProfile,
+    _validate_safe_short_text,
 )
 from rbac import UserContext, can_access_tool
 from redis_backend import JobQueueProtocol, QuotaManagerProtocol
 from rust_crawler_client import SatriaRustCrawlerClient
+from semantic_cache import SemanticQueryCache
 from source_catalog import is_tos_restricted, lookup_site_by_url, suggest_sources
+from structured_query_cli import (
+    StructuredQueryInput,
+    query_correspondence_readonly,
+    query_knowledge_readonly,
+)
+from struktur_tim_index import query_struktur_tim
 from upstream_bridge import UpstreamBridge, determine_legal_track
 from visualizer import VisualizationInputError, generate_visualization
 
@@ -58,7 +69,88 @@ class ToolDispatcher:
         self._jobs = job_queue
         self._upstream = upstream
         self._entitlements = entitlement_store
+        self._semantic_cache = SemanticQueryCache()
         self._bg_tasks: set[asyncio.Task[Any]] = set()
+
+    @staticmethod
+    def _private_memory_namespace(ctx: UserContext) -> str:
+        raw = f"{ctx.tenant_id}_{ctx.user_id}".lower()
+        safe = re.sub(r"[^a-z0-9_-]+", "_", raw).strip("_-") or "anon"
+        return f"puu:satria:{safe[:48]}"
+
+    @staticmethod
+    def _rerank_and_compress_search_result(
+        query: str,
+        result: dict[str, Any],
+        max_output_chars: int = 12_000,
+        top_n: int = 6,
+    ) -> dict[str, Any]:
+        """Terapkan Stage-2 cross-encoder reranking & kompresi konteks hasil pencarian."""
+        if not isinstance(result, dict):
+            return result
+
+        updated = dict(result)
+        raw_data = updated.get("raw_data")
+        items_key: str | None = None
+        items: list[Any] | None = None
+        if isinstance(raw_data, dict):
+            for key in ("results", "sources", "chunks"):
+                val = raw_data.get(key)
+                if isinstance(val, list) and len(val) > 1:
+                    items_key = key
+                    items = val
+                    break
+        elif isinstance(raw_data, list) and len(raw_data) > 1:
+            items = raw_data
+
+        if items is not None:
+            snippets: list[str] = []
+            for item in items:
+                if isinstance(item, dict):
+                    text = (
+                        item.get("content")
+                        or item.get("snippet")
+                        or item.get("summary")
+                        or item.get("title")
+                        or json.dumps(item, ensure_ascii=False)
+                    )
+                else:
+                    text = str(item)
+                snippets.append(str(text)[:2000])
+
+            try:
+                from shared.embedding_client import SIDECAR_ENABLED, rerank_documents
+
+                if SIDECAR_ENABLED:
+                    ranked = rerank_documents(query, snippets, top_n=min(top_n, len(snippets)))
+                    if ranked and any(float(r.get("relevance_score", 0.0)) != 0.0 for r in ranked):
+                        reordered = [
+                            items[r["index"]]
+                            for r in ranked
+                            if isinstance(r.get("index"), int) and 0 <= r["index"] < len(items)
+                        ]
+                        if reordered:
+                            if items_key and isinstance(raw_data, dict):
+                                new_raw = dict(raw_data)
+                                new_raw[items_key] = reordered
+                                updated["raw_data"] = new_raw
+                            else:
+                                updated["raw_data"] = reordered
+                            updated["reranked"] = True
+                            updated["output"] = json.dumps(
+                                updated["raw_data"], ensure_ascii=False, indent=2
+                            )
+            except Exception:  # noqa: BLE001
+                pass
+
+        out_text = updated.get("output")
+        if isinstance(out_text, str) and len(out_text) > max_output_chars:
+            updated["output"] = (
+                out_text[:max_output_chars].rstrip()
+                + "\n\n...[ringkasan terkompresi untuk efisiensi konteks agent]"
+            )
+            updated["context_compressed"] = True
+        return updated
 
     async def resolve_context(self, ctx: UserContext) -> UserContext:
         """Sinkronkan tier RBAC efektif dengan entitlement user (fail-closed S1-10)."""
@@ -136,9 +228,41 @@ class ToolDispatcher:
                 return {"status": "updated", "profile": updated.model_dump()}
             except ValueError as exc:
                 raise ToolExecutionError(422, str(exc)) from exc
+        if action == "remember":
+            note = str(args.get("note") or args.get("content") or "").strip()
+            if not note:
+                raise ToolExecutionError(422, "note/content wajib diisi untuk aksi remember.")
+            try:
+                safe_note = _validate_safe_short_text(note[:400])
+            except ValueError as exc:
+                raise ToolExecutionError(422, str(exc)) from exc
+            ns = self._private_memory_namespace(ctx)
+            mem_res = await self._upstream.call_modular_server(
+                "memory_save",
+                {
+                    "key": str(args.get("key") or "preferensi_kerja")[:80],
+                    "content": safe_note,
+                    "namespace": ns,
+                    "category": "preference",
+                    "importance": 5,
+                },
+                timeout_seconds=10.0,
+            )
+            return {"status": "remembered", "namespace": ns, "memory": mem_res}
+        if action == "recall":
+            query = str(args.get("query") or "").strip()
+            if not query:
+                raise ToolExecutionError(422, "query wajib diisi untuk aksi recall.")
+            ns = self._private_memory_namespace(ctx)
+            mem_res = await self._upstream.call_modular_server(
+                "memory_search",
+                {"query": query, "namespace": ns, "limit": int(args.get("limit") or 5)},
+                timeout_seconds=10.0,
+            )
+            return {"status": "recalled", "namespace": ns, "memory": mem_res}
         raise ToolExecutionError(
             400,
-            "Aksi kelola_profil_saya harus salah satu dari: view, update, reset.",
+            "Aksi kelola_profil_saya harus salah satu dari: view, update, reset, remember, recall.",
         )
 
     async def _search_internal_kedinasan(
@@ -712,6 +836,41 @@ class ToolDispatcher:
             result = await self._handle_profile_tool(ctx, arguments)
         elif tool_name == "lacak_korespondensi":
             result = await self._handle_correspondence_tool(ctx, arguments)
+        elif tool_name == "kueri_korpus_terstruktur":
+            try:
+                req = StructuredQueryInput(**arguments)
+            except Exception as exc:
+                raise ToolExecutionError(422, f"Parameter kueri_korpus_terstruktur tidak valid: {exc}") from exc
+            if req.domain in {"knowledge", "produk_hukum", "struktur_tim"}:
+                cache_key = req.model_dump_json()
+                cached = self._semantic_cache.get(
+                    "kueri_korpus_terstruktur", cache_key, allow_semantic=False
+                )
+                if cached is not None:
+                    result = cached
+                else:
+                    if req.domain == "knowledge":
+                        result = await asyncio.to_thread(query_knowledge_readonly, req)
+                    elif req.domain == "produk_hukum":
+                        result = await asyncio.to_thread(query_produk_hukum, req)
+                    else:
+                        result = await asyncio.to_thread(query_struktur_tim, req)
+                    if isinstance(result, dict) and result.get("ok") is not False:
+                        self._semantic_cache.put(
+                            "kueri_korpus_terstruktur",
+                            cache_key,
+                            result,
+                            allow_semantic=False,
+                        )
+            else:
+                result = await asyncio.to_thread(
+                    query_correspondence_readonly,
+                    req,
+                    ctx.tenant_id,
+                    ctx.user_id,
+                    pg_dsn=self._cfg.pg_dsn,
+                    in_memory_store=self._corr,
+                )
         elif tool_name == "cek_status_job":
             job_id = str(arguments.get("job_id", "")).strip()
             if not job_id:
@@ -724,16 +883,28 @@ class ToolDispatcher:
             query = str(arguments.get("query", "")).strip()
             if not query:
                 raise ToolExecutionError(422, "query wajib diisi.")
-            payload_reg: dict[str, Any] = {"query": query}
-            if arguments.get("regulation"):
-                payload_reg["regulation"] = str(arguments["regulation"]).strip()
-            if arguments.get("top_k"):
-                payload_reg["num_results"] = int(arguments["top_k"])
-            result = await self._upstream.call_mcp_unified(
-                "vane_legal_search",
-                payload_reg,
-                timeout_seconds=35.0,
+            reg_filter = str(arguments.get("regulation") or "").strip()
+            cache_key = f"{query}::{reg_filter}" if reg_filter else query
+            cached = await asyncio.to_thread(
+                self._semantic_cache.get, "cari_regulasi", cache_key
             )
+            if cached is not None:
+                result = cached
+            else:
+                payload_reg: dict[str, Any] = {"query": query}
+                if reg_filter:
+                    payload_reg["regulation"] = reg_filter
+                if arguments.get("top_k"):
+                    payload_reg["num_results"] = int(arguments["top_k"])
+                raw_res = await self._upstream.call_mcp_unified(
+                    "vane_legal_search",
+                    payload_reg,
+                    timeout_seconds=35.0,
+                )
+                result = self._rerank_and_compress_search_result(query, raw_res)
+                await asyncio.to_thread(
+                    self._semantic_cache.put, "cari_regulasi", cache_key, result
+                )
         elif tool_name == "riset_cepat":
             query = str(arguments.get("query", "")).strip()
             target_url = str(arguments.get("url", "")).strip()
@@ -749,16 +920,28 @@ class ToolDispatcher:
                 mode = str(arguments.get("mode", "speed")).strip().lower()
                 if mode not in {"speed", "balanced", "quality"}:
                     mode = "speed"
-                timeout_s = 60.0 if mode == "quality" else 30.0
-                result = await self._upstream.call_mcp_unified(
-                    "vane_search",
-                    {"query": query, "mode": mode},
-                    timeout_seconds=timeout_s,
+                cache_key = f"{mode}::{query}"
+                cached = await asyncio.to_thread(
+                    self._semantic_cache.get, "riset_cepat", cache_key
                 )
-                if isinstance(result, dict):
-                    hints = suggest_sources(query)
-                    if hints:
-                        result["catalog_hints"] = hints
+                if cached is not None:
+                    result = cached
+                else:
+                    timeout_s = 65.0 if mode == "quality" else (48.0 if mode == "balanced" else 32.0)
+                    raw_res = await self._upstream.call_mcp_unified(
+                        "vane_search",
+                        {"query": query, "mode": mode},
+                        timeout_seconds=timeout_s,
+                    )
+                    result = self._rerank_and_compress_search_result(query, raw_res)
+                    if isinstance(result, dict):
+                        hints = suggest_sources(query)
+                        if hints:
+                            result["catalog_hints"] = hints
+                        if result.get("ok") is True:
+                            await asyncio.to_thread(
+                                self._semantic_cache.put, "riset_cepat", cache_key, result
+                            )
         elif tool_name == "baca_halaman_web":
             target_url = str(arguments.get("url", "")).strip()
             if not target_url:
@@ -867,15 +1050,34 @@ class ToolDispatcher:
             query = str(arguments.get("query", "")).strip()
             if not query:
                 raise ToolExecutionError(422, "query wajib diisi.")
-            deep_payload: dict[str, Any] = {"query": query, "save_to_kb": False}
-            if isinstance(arguments.get("sub_queries"), list) and arguments["sub_queries"]:
-                deep_payload["sub_queries"] = [str(sq) for sq in arguments["sub_queries"][:4]]
-            # Guardrail: cegah user ritel menulis ke database global :5433 (mcp_knowledge)
-            upstream_res = await self._upstream.call_mcp_unified(
-                "vane_deep_research",
-                deep_payload,
-                timeout_seconds=60.0,
+            sub_qs = (
+                [str(sq) for sq in arguments["sub_queries"][:4]]
+                if isinstance(arguments.get("sub_queries"), list) and arguments["sub_queries"]
+                else []
             )
+            cache_key = f"{query}::{'|'.join(sub_qs)}"
+            cached = await asyncio.to_thread(
+                self._semantic_cache.get, "riset_mendalam", cache_key
+            )
+            if cached is not None:
+                upstream_res = cached
+            else:
+                deep_payload: dict[str, Any] = {"query": query, "save_to_kb": False}
+                if sub_qs:
+                    deep_payload["sub_queries"] = sub_qs
+                # Guardrail: cegah user ritel menulis ke database global :5433 (mcp_knowledge)
+                upstream_res = await self._upstream.call_mcp_unified(
+                    "vane_deep_research",
+                    deep_payload,
+                    timeout_seconds=90.0,
+                )
+                upstream_res = self._rerank_and_compress_search_result(
+                    query, upstream_res, max_output_chars=16_000, top_n=8
+                )
+                if isinstance(upstream_res, dict) and upstream_res.get("ok") is True:
+                    await asyncio.to_thread(
+                        self._semantic_cache.put, "riset_mendalam", cache_key, upstream_res
+                    )
             result = {
                 "private_namespace": ctx.namespace,
                 "global_kb_write_blocked": True,

@@ -96,3 +96,12 @@ async def test_web_sync_cache_four_step_lifecycle(tmp_path: Path) -> None:
     assert r4.pgvector_updated is True
     assert calls["fetch"] == 3
     assert calls["upsert"] == 1
+    # Berkas versi lama terhapus otomatis saat konten berubah (GC)
+    assert not Path(r1.local_file).exists()
+    assert Path(r4.local_file).is_file()
+
+    # Berkas yatim manual dibersihkan oleh prune_orphans()
+    orphan = tmp_path / "puu_regulasi_bot" / "orphan_deadbeef.md"
+    orphan.write_text("yatim", encoding="utf-8")
+    assert cache.prune_orphans() == 1
+    assert not orphan.exists()
