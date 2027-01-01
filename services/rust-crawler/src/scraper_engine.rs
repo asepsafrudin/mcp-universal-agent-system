@@ -105,7 +105,9 @@ pub enum ScrapeError {
     RateLimited,
     #[error("Situs memblokir akses otomatis (proteksi anti-bot / WAF terdeteksi)")]
     BlockedBySite(Box<AccessDiagnostics>),
-    #[error("Gagal verifikasi sertifikat TLS host target (rantai sertifikat tidak lengkap atau tidak tepercaya)")]
+    #[error(
+        "Gagal verifikasi sertifikat TLS host target (rantai sertifikat tidak lengkap atau tidak tepercaya)"
+    )]
     TlsError(String),
     #[error("Gagal menghubungi host target")]
     Http(#[from] reqwest::Error),
@@ -484,33 +486,34 @@ async fn fetch_raw_with_policy(
 
     tokio::time::timeout(timeout_duration, async {
         for _ in 0..=MAX_REDIRECTS {
-            let (host, addrs) =
-                match resolve_and_validate_addrs(&current_url, policy.enforce_ssrf).await {
-                    Ok(res) => res,
-                    Err(err @ (ScrapeError::DnsResolution { .. } | ScrapeError::EmptyDns(_))) => {
-                        let fallback_host = current_url
-                            .host_str()
-                            .filter(|h| !h.starts_with("www.") && h.contains('.'))
-                            .map(|h| format!("www.{h}"));
-                        if let Some(www_host) = fallback_host {
-                            let mut alt_url = current_url.clone();
-                            if alt_url.set_host(Some(&www_host)).is_ok() {
-                                let validated = if policy.enforce_ssrf {
-                                    validate_public_url(alt_url.as_str())?
-                                } else {
-                                    alt_url
-                                };
-                                current_url = validated;
-                                resolve_and_validate_addrs(&current_url, policy.enforce_ssrf).await?
+            let (host, addrs) = match resolve_and_validate_addrs(&current_url, policy.enforce_ssrf)
+                .await
+            {
+                Ok(res) => res,
+                Err(err @ (ScrapeError::DnsResolution { .. } | ScrapeError::EmptyDns(_))) => {
+                    let fallback_host = current_url
+                        .host_str()
+                        .filter(|h| !h.starts_with("www.") && h.contains('.'))
+                        .map(|h| format!("www.{h}"));
+                    if let Some(www_host) = fallback_host {
+                        let mut alt_url = current_url.clone();
+                        if alt_url.set_host(Some(&www_host)).is_ok() {
+                            let validated = if policy.enforce_ssrf {
+                                validate_public_url(alt_url.as_str())?
                             } else {
-                                return Err(err);
-                            }
+                                alt_url
+                            };
+                            current_url = validated;
+                            resolve_and_validate_addrs(&current_url, policy.enforce_ssrf).await?
                         } else {
                             return Err(err);
                         }
+                    } else {
+                        return Err(err);
                     }
-                    Err(err) => return Err(err),
-                };
+                }
+                Err(err) => return Err(err),
+            };
 
             let client = reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())

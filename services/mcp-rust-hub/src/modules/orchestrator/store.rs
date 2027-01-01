@@ -322,6 +322,18 @@ impl TaskStore {
         Utc::now()
     }
 
+    fn parse_rfc3339_utc(col_idx: usize, raw: &str) -> rusqlite::Result<DateTime<Utc>> {
+        DateTime::parse_from_rfc3339(raw)
+            .map(|dt| dt.with_timezone(&Utc))
+            .map_err(|err| {
+                rusqlite::Error::FromSqlConversionFailure(
+                    col_idx,
+                    rusqlite::types::Type::Text,
+                    Box::new(err),
+                )
+            })
+    }
+
     fn new_id() -> String {
         Uuid::new_v4().to_string()
     }
@@ -342,12 +354,8 @@ impl TaskStore {
             risk_level: row.get(8)?,
             grounding_summary: serde_json::from_str(&row.get::<_, String>(9)?).unwrap_or(json!({})),
             metadata: serde_json::from_str(&row.get::<_, String>(10)?).unwrap_or(json!({})),
-            created_at: DateTime::parse_from_rfc3339(&created_at_str)
-                .unwrap()
-                .with_timezone(&Utc),
-            updated_at: DateTime::parse_from_rfc3339(&updated_at_str)
-                .unwrap()
-                .with_timezone(&Utc),
+            created_at: Self::parse_rfc3339_utc(12, &created_at_str)?,
+            updated_at: Self::parse_rfc3339_utc(13, &updated_at_str)?,
         })
     }
 
@@ -377,12 +385,8 @@ impl TaskStore {
             result: row
                 .get::<_, Option<String>>(14)?
                 .and_then(|s| serde_json::from_str(&s).ok()),
-            created_at: DateTime::parse_from_rfc3339(&created_at_str)
-                .unwrap()
-                .with_timezone(&Utc),
-            updated_at: DateTime::parse_from_rfc3339(&updated_at_str)
-                .unwrap()
-                .with_timezone(&Utc),
+            created_at: Self::parse_rfc3339_utc(15, &created_at_str)?,
+            updated_at: Self::parse_rfc3339_utc(16, &updated_at_str)?,
         })
     }
 
@@ -399,9 +403,7 @@ impl TaskStore {
             decision: decision_str.and_then(|s| s.parse::<ApprovalDecision>().ok()),
             decided_by: row.get(6)?,
             notes: row.get(7)?,
-            created_at: DateTime::parse_from_rfc3339(&created_at_str)
-                .unwrap()
-                .with_timezone(&Utc),
+            created_at: Self::parse_rfc3339_utc(8, &created_at_str)?,
             decided_at: decided_at_str
                 .and_then(|s| DateTime::parse_from_rfc3339(&s).ok())
                 .map(|d| d.with_timezone(&Utc)),
@@ -417,9 +419,7 @@ impl TaskStore {
             event_type: row.get(3)?,
             actor: row.get(4)?,
             detail: serde_json::from_str(&row.get::<_, String>(5)?).unwrap_or(json!({})),
-            created_at: DateTime::parse_from_rfc3339(&created_at_str)
-                .unwrap()
-                .with_timezone(&Utc),
+            created_at: Self::parse_rfc3339_utc(6, &created_at_str)?,
         })
     }
 

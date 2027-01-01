@@ -171,12 +171,11 @@ pub fn apply_step_quality_gate(
     tool: Option<&str>,
     mut step_result: Value,
 ) -> Value {
-    let gate_cfg = step.get("quality_gate");
-    if gate_cfg.is_none() {
+    let Some(gate_cfg) = step.get("quality_gate") else {
         return step_result;
-    }
+    };
 
-    let cfg = gate_cfg.unwrap().as_object().cloned().unwrap_or_default();
+    let cfg = gate_cfg.as_object().cloned().unwrap_or_default();
     let min_score = cfg.get("min_score").and_then(Value::as_i64).unwrap_or(70);
     let strict_grounding = cfg
         .get("strict_grounding")

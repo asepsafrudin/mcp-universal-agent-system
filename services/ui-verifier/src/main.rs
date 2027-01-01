@@ -50,12 +50,13 @@ fn parse_args() -> Result<VerifyOptions, String> {
                 ));
             }
             "--pdf" => {
-                pdf_path = Some(PathBuf::from(
-                    args.next().ok_or("--pdf membutuhkan path")?,
-                ));
+                pdf_path = Some(PathBuf::from(args.next().ok_or("--pdf membutuhkan path")?));
             }
             "--cdp-url" => {
-                cdp_url = Some(args.next().ok_or("--cdp-url membutuhkan WebSocket/HTTP URL")?);
+                cdp_url = Some(
+                    args.next()
+                        .ok_or("--cdp-url membutuhkan WebSocket/HTTP URL")?,
+                );
             }
             "--timeout-secs" => {
                 let raw = args.next().ok_or("--timeout-secs membutuhkan angka")?;

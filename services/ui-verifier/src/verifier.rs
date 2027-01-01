@@ -607,8 +607,14 @@ pub fn resolve_chrome_binary(explicit: Option<&Path>) -> Result<PathBuf, Verifie
 
     if let Ok(home) = std::env::var("HOME") {
         let cache_roots = [
-            (PathBuf::from(&home).join(".cache/ms-playwright"), "chrome-linux64/chrome"),
-            (PathBuf::from(&home).join(".cache/puppeteer/chrome"), "chrome-linux64/chrome"),
+            (
+                PathBuf::from(&home).join(".cache/ms-playwright"),
+                "chrome-linux64/chrome",
+            ),
+            (
+                PathBuf::from(&home).join(".cache/puppeteer/chrome"),
+                "chrome-linux64/chrome",
+            ),
         ];
         for (root, suffix) in cache_roots {
             if let Ok(entries) = std::fs::read_dir(root) {

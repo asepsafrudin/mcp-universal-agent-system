@@ -99,9 +99,9 @@ impl TaskManagerService {
         )?;
 
         Ok(json!({
-            "goal": serde_json::to_value(&updated_goal).unwrap(),
-            "tasks": serde_json::to_value(&tasks).unwrap(),
-            "approval": serde_json::to_value(&approval).unwrap(),
+            "goal": serde_json::to_value(&updated_goal).map_err(|e| e.to_string())?,
+            "tasks": serde_json::to_value(&tasks).map_err(|e| e.to_string())?,
+            "approval": serde_json::to_value(&approval).map_err(|e| e.to_string())?,
         }))
     }
 
@@ -169,9 +169,9 @@ impl TaskManagerService {
         )?;
 
         Ok(json!({
-            "goal": serde_json::to_value(&updated_goal).unwrap(),
-            "tasks": serde_json::to_value(&updated_tasks).unwrap(),
-            "approval": serde_json::to_value(&approval).unwrap(),
+            "goal": serde_json::to_value(&updated_goal).map_err(|e| e.to_string())?,
+            "tasks": serde_json::to_value(&updated_tasks).map_err(|e| e.to_string())?,
+            "approval": serde_json::to_value(&approval).map_err(|e| e.to_string())?,
         }))
     }
 
@@ -190,15 +190,19 @@ impl TaskManagerService {
         if kind == "tasks" {
             let task_status = status.and_then(|s| s.parse::<TaskStatus>().ok());
             let tasks = self.store.list_tasks(goal_id, task_status, limit)?;
-            Ok(
-                json!({"kind": "tasks", "count": tasks.len(), "items": serde_json::to_value(&tasks).unwrap()}),
-            )
+            Ok(json!({
+                "kind": "tasks",
+                "count": tasks.len(),
+                "items": serde_json::to_value(&tasks).map_err(|e| e.to_string())?,
+            }))
         } else {
             let goal_status = status.and_then(|s| s.parse::<GoalStatus>().ok());
             let goals = self.store.list_goals(goal_status, owner_id, limit)?;
-            Ok(
-                json!({"kind": "goals", "count": goals.len(), "items": serde_json::to_value(&goals).unwrap()}),
-            )
+            Ok(json!({
+                "kind": "goals",
+                "count": goals.len(),
+                "items": serde_json::to_value(&goals).map_err(|e| e.to_string())?,
+            }))
         }
     }
 
@@ -290,11 +294,5 @@ impl TaskManagerService {
             "risk_level": "low",
             "priority_band": "medium",
         }))
-    }
-}
-
-impl Default for TaskManagerService {
-    fn default() -> Self {
-        Self::new().expect("Failed to create TaskManagerService")
     }
 }

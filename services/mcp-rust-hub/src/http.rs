@@ -26,6 +26,7 @@ use crate::modules::bridge::tools as bridge_tools;
 use crate::modules::knowledge::db as knowledge_db;
 use crate::modules::memory::db as memory_db;
 use crate::modules::memory::hindsight as memory_hindsight;
+use crate::modules::orchestrator::config as orchestrator_config;
 use crate::modules::orchestrator::tools as orchestrator_tools;
 use crate::modules::skills::db as skills_db;
 
@@ -40,6 +41,7 @@ pub struct ToolCallRequest {
 struct HttpState {
     hub: Hub,
     sse_sessions: Arc<Mutex<HashMap<String, mpsc::Sender<Event>>>>,
+    decision_url_override: Option<String>,
 }
 
 struct SseSessionStream {
@@ -71,10 +73,15 @@ impl Drop for SseSessionStream {
 }
 
 pub fn router(hub: Hub) -> Router {
+    router_with_decision_override(hub, None)
+}
+
+fn router_with_decision_override(hub: Hub, decision_url_override: Option<String>) -> Router {
     let module = hub.module();
     let state = HttpState {
         hub,
         sse_sessions: Arc::new(Mutex::new(HashMap::new())),
+        decision_url_override,
     };
     let mut app = Router::new()
         .route("/health", get(health))
@@ -140,8 +147,39 @@ async fn health(State(state): State<HttpState>) -> Json<Value> {
     }))
 }
 
-async fn ready() -> Json<Value> {
-    Json(json!({"status": "ready"}))
+fn probe_http_health(base_url: &str) -> bool {
+    let url = format!("{}/health", base_url.trim_end_matches('/'));
+    let timeout_secs = orchestrator_config::probe_timeout().clamp(0.2, 1.5);
+    let Ok(client) = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs_f64(timeout_secs))
+        .build()
+    else {
+        return false;
+    };
+    matches!(client.get(url).send(), Ok(resp) if resp.status().is_success())
+}
+
+async fn ready(State(state): State<HttpState>) -> Response {
+    if state.hub.module() == Module::Orchestrator {
+        let decision_url = state.decision_url_override.clone().unwrap_or_else(|| {
+            orchestrator_config::server_url(orchestrator_config::PLANNING_DEPENDENCY)
+        });
+        let reachable = tokio::task::spawn_blocking(move || probe_http_health(&decision_url))
+            .await
+            .unwrap_or(false);
+        if !reachable {
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({
+                    "status": "not_ready",
+                    "server": "orchestrator",
+                    "reason": "hard dependency 'decision' unreachable",
+                })),
+            )
+                .into_response();
+        }
+    }
+    Json(json!({"status": "ready"})).into_response()
 }
 
 async fn list_tools(State(state): State<HttpState>) -> Json<Value> {
@@ -169,7 +207,10 @@ async fn get_tool(
     }
 }
 
-async fn call_tool(State(state): State<HttpState>, Json(request): Json<ToolCallRequest>) -> Json<Value> {
+async fn call_tool(
+    State(state): State<HttpState>,
+    Json(request): Json<ToolCallRequest>,
+) -> Json<Value> {
     let arguments = if request.payload.is_null() {
         json!({})
     } else {
@@ -382,11 +423,7 @@ mod tests {
         addr
     }
 
-    async fn send_http_post(
-        addr: std::net::SocketAddr,
-        path: &str,
-        body: &Value,
-    ) -> (u16, String) {
+    async fn send_http_post(addr: std::net::SocketAddr, path: &str, body: &Value) -> (u16, String) {
         let mut stream = TcpStream::connect(addr).await.unwrap();
         let payload = serde_json::to_string(body).unwrap();
         let req = format!(
@@ -434,13 +471,17 @@ mod tests {
 
         // 1. Buka koneksi GET /sse dan baca event `endpoint`
         let mut sse_stream = TcpStream::connect(addr).await.unwrap();
-        let get_req = format!("GET /sse HTTP/1.1\r\nHost: {addr}\r\nAccept: text/event-stream\r\n\r\n");
+        let get_req =
+            format!("GET /sse HTTP/1.1\r\nHost: {addr}\r\nAccept: text/event-stream\r\n\r\n");
         sse_stream.write_all(get_req.as_bytes()).await.unwrap();
         let mut sse_reader = BufReader::new(sse_stream);
 
         let mut header_line = String::new();
         sse_reader.read_line(&mut header_line).await.unwrap();
-        assert!(header_line.contains("200"), "GET /sse harus 200: {header_line}");
+        assert!(
+            header_line.contains("200"),
+            "GET /sse harus 200: {header_line}"
+        );
         loop {
             header_line.clear();
             let n = sse_reader.read_line(&mut header_line).await.unwrap();
@@ -505,7 +546,11 @@ mod tests {
         assert_eq!(messages[0]["id"], 1);
         assert_eq!(messages[0]["result"]["protocolVersion"], "2024-11-05");
         assert_eq!(messages[1]["id"], 2);
-        assert!(messages[1]["result"]["tools"].as_array().is_some_and(|a| !a.is_empty()));
+        assert!(
+            messages[1]["result"]["tools"]
+                .as_array()
+                .is_some_and(|a| !a.is_empty())
+        );
 
         // 4. Session tidak dikenal → 404; POST langsung tanpa session_id → 200
         let (not_found_status, _) = send_http_post(
@@ -525,5 +570,83 @@ mod tests {
         assert_eq!(direct_status, 200);
         let direct_json: Value = serde_json::from_str(&direct_body).unwrap();
         assert_eq!(direct_json["id"], 4);
+    }
+
+    async fn send_http_get(addr: std::net::SocketAddr, path: &str) -> (u16, String) {
+        let mut stream = TcpStream::connect(addr).await.unwrap();
+        let req = format!("GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n");
+        stream.write_all(req.as_bytes()).await.unwrap();
+        let mut reader = BufReader::new(stream);
+        let mut status_line = String::new();
+        reader.read_line(&mut status_line).await.unwrap();
+        let status = status_line
+            .split_whitespace()
+            .nth(1)
+            .and_then(|s| s.parse::<u16>().ok())
+            .unwrap_or(0);
+        let mut line = String::new();
+        loop {
+            line.clear();
+            let n = reader.read_line(&mut line).await.unwrap();
+            if n == 0 || line == "\r\n" || line == "\n" {
+                break;
+            }
+        }
+        let mut resp_body = String::new();
+        tokio::io::AsyncReadExt::read_to_string(&mut reader, &mut resp_body)
+            .await
+            .unwrap();
+        (status, resp_body)
+    }
+
+    #[tokio::test]
+    async fn ready_endpoint_checks_orchestrator_decision_dependency() {
+        // Port tertutup → orchestrator harus mengembalikan 503 not_ready
+        let closed_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let closed_addr = closed_listener.local_addr().unwrap();
+        drop(closed_listener);
+
+        let orch_hub = Hub::new(Module::Orchestrator).expect("Hub::new(Module::Orchestrator)");
+        let orch_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let orch_addr = orch_listener.local_addr().unwrap();
+        let override_url = format!("http://{closed_addr}");
+        tokio::spawn(async move {
+            let _ = axum::serve(
+                orch_listener,
+                router_with_decision_override(orch_hub, Some(override_url)),
+            )
+            .await;
+        });
+
+        let (down_status, down_body) = send_http_get(orch_addr, "/health/ready").await;
+        assert_eq!(down_status, 503);
+        let down_json: Value = serde_json::from_str(&down_body).unwrap();
+        assert_eq!(down_json["status"], "not_ready");
+
+        // Mock decision /health 200 → orchestrator harus mengembalikan 200 ready
+        let mock_app =
+            Router::new().route("/health", get(|| async { Json(json!({"status": "ok"})) }));
+        let mock_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let mock_addr = mock_listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            let _ = axum::serve(mock_listener, mock_app).await;
+        });
+
+        let orch_hub_ok = Hub::new(Module::Orchestrator).expect("Hub::new(Module::Orchestrator)");
+        let orch_listener_ok = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let orch_addr_ok = orch_listener_ok.local_addr().unwrap();
+        let ok_url = format!("http://{mock_addr}");
+        tokio::spawn(async move {
+            let _ = axum::serve(
+                orch_listener_ok,
+                router_with_decision_override(orch_hub_ok, Some(ok_url)),
+            )
+            .await;
+        });
+
+        let (up_status, up_body) = send_http_get(orch_addr_ok, "/health/ready").await;
+        assert_eq!(up_status, 200);
+        let up_json: Value = serde_json::from_str(&up_body).unwrap();
+        assert_eq!(up_json, json!({"status": "ready"}));
     }
 }

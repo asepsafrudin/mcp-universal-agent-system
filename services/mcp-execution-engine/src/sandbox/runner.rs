@@ -195,8 +195,14 @@ pub async fn run(req: RunRequest) -> Result<RawRun, SandboxError> {
 
     // Drain both pipes concurrently with waiting, so a chatty program can
     // never dead-lock on a full pipe buffer.
-    let stdout_reader = child.stdout.take().expect("stdout is piped");
-    let stderr_reader = child.stderr.take().expect("stderr is piped");
+    let stdout_reader = child
+        .stdout
+        .take()
+        .ok_or_else(|| SandboxError::Internal("stdout pipe unavailable".to_string()))?;
+    let stderr_reader = child
+        .stderr
+        .take()
+        .ok_or_else(|| SandboxError::Internal("stderr pipe unavailable".to_string()))?;
     let stdout_task = tokio::spawn(read_capped(stdout_reader, req.max_output_bytes));
     let stderr_task = tokio::spawn(read_capped(stderr_reader, req.max_output_bytes));
 

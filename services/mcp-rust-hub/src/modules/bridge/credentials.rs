@@ -427,8 +427,7 @@ pub fn inventory() -> Value {
         };
         let placeholder: Vec<String> = checked
             .iter()
-            .filter(|key| resolve(key).is_some())
-            .filter(|key| looks_placeholder(&resolve(key).unwrap().0))
+            .filter(|key| resolve(key).is_some_and(|(val, _)| looks_placeholder(&val)))
             .map(|key| (*key).to_string())
             .collect();
         providers.insert(

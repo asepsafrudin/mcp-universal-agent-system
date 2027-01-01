@@ -199,7 +199,9 @@ fn split_by_subdit(text: &str) -> BTreeMap<String, String> {
         }
     }
     for (i, m) in matches.iter().enumerate() {
-        let caps = subdit_re().captures(&text[m.start()..m.end()]).unwrap();
+        let Some(caps) = subdit_re().captures(&text[m.start()..m.end()]) else {
+            continue;
+        };
         let mut tag = caps[1].to_ascii_uppercase();
         if tag == "PERHUBUGAN" {
             tag = "PERHUBUNGAN".to_string();
