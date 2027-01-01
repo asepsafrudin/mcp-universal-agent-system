@@ -154,3 +154,36 @@ def test_self_heal_resets_recovered_modular_runners() -> None:
     assert "first_failure_ts" not in heal_state["services"]["mcp-knowledge-server"]
     # Runner yang masih belum sehat tidak boleh di-reset
     assert heal_state["services"]["mcp-memory-server"]["consecutive_failures"] == 3
+
+
+def test_default_request_logs_auth_failure_without_token(monkeypatch, caplog) -> None:
+    """Regresi audit #3: 401/403 harus terbedakan dari jaringan mati dan token tidak bocor ke log."""
+    import logging
+    import urllib.error
+
+    secret = "rahasia-uji-123"
+    monkeypatch.setenv("TASK_MANAGER_ADMIN_TOKEN", secret)
+
+    def _raise_401(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, None)
+
+    monkeypatch.setattr(bridge.urllib.request, "urlopen", _raise_401)
+    with caplog.at_level(logging.WARNING, logger="health_task_bridge"):
+        assert bridge._default_request("POST", "http://127.0.0.1:8112/api/v1/goals/idea", {}) is None
+    records = [r for r in caplog.records if r.name == "health_task_bridge"]
+    assert records and records[-1].levelno == logging.ERROR
+    assert "HTTP 401" in records[-1].getMessage()
+    assert secret not in caplog.text
+
+
+def test_default_request_logs_unreachable(monkeypatch, caplog) -> None:
+    import logging
+    import urllib.error
+
+    def _raise_urlerror(req, timeout=None):
+        raise urllib.error.URLError("connection refused")
+
+    monkeypatch.setattr(bridge.urllib.request, "urlopen", _raise_urlerror)
+    with caplog.at_level(logging.WARNING, logger="health_task_bridge"):
+        assert bridge._default_request("GET", "http://127.0.0.1:8112/health") is None
+    assert "tak terjangkau" in caplog.text

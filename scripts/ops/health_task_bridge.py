@@ -10,6 +10,7 @@ Tanggung jawab:
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set
@@ -22,6 +23,8 @@ MCP_ROOT = next(
 )
 DEFAULT_HEAL_STATE_FILE = MCP_ROOT / "storage" / "state" / "health_self_heal_state.json"
 DEFAULT_MAX_CONSECUTIVE_FAILURES = 3
+
+logger = logging.getLogger("health_task_bridge")
 
 RequestFn = Callable[[str, str, Optional[Dict[str, Any]], float], Optional[Dict[str, Any]]]
 
@@ -53,7 +56,24 @@ def _default_request(
                 return None
             raw = resp.read().decode("utf-8", errors="replace").strip()
             return json.loads(raw) if raw else {}
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, json.JSONDecodeError):
+    except urllib.error.HTTPError as exc:  # subclass URLError -> harus ditangkap lebih dulu
+        auth_fail = exc.code in (401, 403)
+        logger.log(
+            logging.ERROR if auth_fail else logging.WARNING,
+            "Task Manager %s %s -> HTTP %s%s",
+            method.upper(),
+            url,
+            exc.code,
+            " (cek TASK_MANAGER_ADMIN_TOKEN)" if auth_fail else "",
+        )
+        return None
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        logger.warning(
+            "Task Manager tak terjangkau (%s %s): %s", method.upper(), url, type(exc).__name__
+        )
+        return None
+    except json.JSONDecodeError:
+        logger.warning("Respons Task Manager bukan JSON valid (%s %s)", method.upper(), url)
         return None
 
 
