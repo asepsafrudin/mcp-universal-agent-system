@@ -15,7 +15,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -198,16 +198,21 @@ def select_healable_user_units(
     return eligible, skipped
 
 
-def reset_recovered_user_units(
+def reset_recovered_services(
     health_data: Dict[str, Any],
     heal_state: Dict[str, Any],
+    runners: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> bool:
-    """Hapus hitungan gagal ketika unit user terpantau sehat kembali."""
+    """Hapus hitungan gagal ketika unit user atau runner modular terpantau sehat kembali."""
     changed = False
     per_service_state = heal_state.get("services", {})
+    allowed_services = set(USER_UNIT_ALLOWLIST)
+    if runners:
+        allowed_services.update(runners.keys())
+
     for section in ("critical", "optional"):
         for service_name, service_data in health_data.get(section, {}).items():
-            if service_name not in USER_UNIT_ALLOWLIST or not isinstance(service_data, dict):
+            if service_name not in allowed_services or not isinstance(service_data, dict):
                 continue
             if service_data.get("status") != "healthy":
                 continue
@@ -221,6 +226,14 @@ def reset_recovered_user_units(
             state.pop("last_error", None)
             changed = True
     return changed
+
+
+def reset_recovered_user_units(
+    health_data: Dict[str, Any],
+    heal_state: Dict[str, Any],
+) -> bool:
+    """Alias kompatibilitas untuk me-reset unit user yang telah sehat kembali."""
+    return reset_recovered_services(health_data, heal_state)
 
 
 def _user_systemd_environment() -> Dict[str, str]:
@@ -384,7 +397,7 @@ def main() -> None:
     heal_state = load_json_file(HEAL_STATE_FILE)
     heal_state.setdefault("services", {})
     now_ts = time.time()
-    recovered_state_changed = reset_recovered_user_units(health_data, heal_state)
+    recovered_state_changed = reset_recovered_services(health_data, heal_state, runners=runners)
 
     eligible_ids, skipped_notes = select_healable_runners(health_data, runners, heal_state, now_ts)
     eligible_user_units, user_skipped_notes = select_healable_user_units(

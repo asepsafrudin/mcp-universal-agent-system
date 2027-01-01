@@ -118,3 +118,39 @@ def test_self_heal_and_monitor_support_mcp_task_manager_user_unit() -> None:
     )
     assert eligible == [("mcp-task-manager", "mcp-task-manager.service")]
     assert skipped == []
+
+
+def test_self_heal_resets_recovered_modular_runners() -> None:
+    health_data = {
+        "critical": {},
+        "optional": {
+            "mcp-knowledge-server": {"port": 8005, "status": "healthy"},
+            "mcp-memory-server": {"port": 8004, "status": "warning"},
+        },
+    }
+    heal_state = {
+        "services": {
+            "mcp-knowledge-server": {
+                "consecutive_failures": 3,
+                "first_failure_ts": 1000.0,
+                "last_error": "timeout",
+            },
+            "mcp-memory-server": {
+                "consecutive_failures": 3,
+                "first_failure_ts": 1000.0,
+                "last_error": "timeout",
+            },
+        }
+    }
+    runners = {
+        "mcp-knowledge-server": {"id": "knowledge", "ops_mode": "runner"},
+        "mcp-memory-server": {"id": "memory", "ops_mode": "runner"},
+    }
+
+    changed = healer.reset_recovered_services(health_data, heal_state, runners=runners)
+    assert changed is True
+    assert heal_state["services"]["mcp-knowledge-server"]["consecutive_failures"] == 0
+    assert heal_state["services"]["mcp-knowledge-server"]["last_result"] == "healthy"
+    assert "first_failure_ts" not in heal_state["services"]["mcp-knowledge-server"]
+    # Runner yang masih belum sehat tidak boleh di-reset
+    assert heal_state["services"]["mcp-memory-server"]["consecutive_failures"] == 3
