@@ -40,7 +40,7 @@ class OrchestratorExecuteTool(BaseTool):
                 "Provide either `steps` (explicit) or `task` (planned via the Decision Server)."
             ),
             parameters=[
-                ToolParameter(name="steps", type="array", description="Explicit steps: [{server, tool, payload}]", required=False),
+                ToolParameter(name="steps", type="array", description="Explicit steps: [{server, tool, payload}]", required=False, items={"type": "object"}),
                 ToolParameter(name="task", type="string", description="Task to plan and execute", required=False),
                 ToolParameter(name="stop_on_failure", type="boolean", description="Abort remaining steps on first failure", required=False, default=True),
             ],

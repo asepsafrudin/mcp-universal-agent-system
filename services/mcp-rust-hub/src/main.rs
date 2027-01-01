@@ -138,6 +138,39 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "http" => {
             let addr: SocketAddr = format!("{}:{}", cli.host, cli.port).parse()?;
             let listener = tokio::net::TcpListener::bind(addr).await?;
+            if module == Module::Orchestrator {
+                let interval_secs =
+                    mcp_rust_hub::modules::orchestrator::config::auto_dispatch_interval_secs();
+                if interval_secs > 0 {
+                    tracing::info!(interval_secs, "autonomous goal_dispatch tick aktif");
+                    tokio::spawn(async move {
+                        let mut ticker = tokio::time::interval(std::time::Duration::from_secs(
+                            interval_secs.max(5),
+                        ));
+                        // Lewati tick pertama saat boot agar dependensi downstream sempat siap.
+                        ticker.tick().await;
+                        loop {
+                            ticker.tick().await;
+                            let res = tokio::task::spawn_blocking(|| {
+                                mcp_rust_hub::modules::orchestrator::service::TaskManagerService::new()
+                                    .and_then(|svc| svc.run_dispatch_cycle(None))
+                            })
+                            .await;
+                            match res {
+                                Ok(Ok(summary)) => {
+                                    tracing::debug!(?summary, "autonomous goal_dispatch tick");
+                                }
+                                Ok(Err(err)) => {
+                                    tracing::warn!(%err, "autonomous goal_dispatch gagal");
+                                }
+                                Err(err) => {
+                                    tracing::warn!(%err, "autonomous goal_dispatch join error");
+                                }
+                            }
+                        }
+                    });
+                }
+            }
             tracing::info!(module = module.id(), %addr, "mcp-rust-hub http siap");
             axum::serve(listener, http::router(hub)).await?;
             Ok(())

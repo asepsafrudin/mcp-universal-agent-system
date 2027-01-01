@@ -27,6 +27,7 @@ from servers.orchestrator.workflows.tool_bindings import (
     write_workspace_file,
     run_sandbox_command,
     run_tests,
+    validate_syntax,
 )
 
 load_env()
@@ -113,7 +114,7 @@ def create_backend_agent(model=None) -> CodeAgent:
         - Berikan output: Rangkuman file apa saja yang dibuat/diubah.
     """)
     return CodeAgent(
-        tools=[recall_skill, read_workspace_file, write_workspace_file],
+        tools=[recall_skill, read_workspace_file, write_workspace_file, validate_syntax],
         model=active_model,
         instructions=prompt,
         name="Backend_Agent",
@@ -139,7 +140,7 @@ def create_frontend_agent(model=None) -> CodeAgent:
         - Pastikan UI modern, bersih, dan menangani state loading/error.
     """)
     return CodeAgent(
-        tools=[recall_skill, read_workspace_file, write_workspace_file],
+        tools=[recall_skill, read_workspace_file, write_workspace_file, validate_syntax],
         model=active_model,
         instructions=prompt,
         name="Frontend_Agent",
@@ -167,7 +168,7 @@ def create_qa_agent(model=None) -> ToolCallingAgent:
         4. Jika SUKSES: Panggil `store_memory` untuk mencatat metrik keberhasilan, lalu tandai DONE.
     """)
     return ToolCallingAgent(
-        tools=[run_tests, run_sandbox_command, store_memory],
+        tools=[validate_syntax, run_tests, run_sandbox_command, store_memory],
         model=active_model,
         instructions=prompt,
         name="QA_Agent",

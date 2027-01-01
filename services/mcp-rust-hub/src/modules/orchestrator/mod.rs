@@ -10,7 +10,8 @@ pub mod store;
 pub mod tools;
 
 pub fn init() -> Result<(), String> {
-    // Initialize task store schema
-    let _ = store::TaskStore::new()?;
+    let store = store::TaskStore::new()?;
+    let svc = service::TaskManagerService::with_store(store);
+    let _ = svc.recover_interrupted("startup")?;
     Ok(())
 }

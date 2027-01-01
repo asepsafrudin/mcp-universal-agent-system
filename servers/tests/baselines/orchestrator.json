@@ -101,7 +101,7 @@
           "steps": {
             "description": "Explicit steps: [{server, tool, payload}]",
             "items": {
-              "type": "string"
+              "type": "object"
             },
             "type": "array"
           },

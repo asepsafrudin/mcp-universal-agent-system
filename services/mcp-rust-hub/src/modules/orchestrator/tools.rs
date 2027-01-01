@@ -37,39 +37,6 @@ pub fn returns_text(name: &str) -> &'static str {
     }
 }
 
-fn provider_result(
-    result: Value,
-    success_field: &str,
-    default_error: &str,
-    default_code: &str,
-) -> ToolOutcome {
-    let success = result
-        .get(success_field)
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    if success {
-        return ToolOutcome::success(result);
-    }
-    let error = match result.get("error") {
-        Some(Value::String(text)) => Some(text.clone()),
-        Some(Value::Null) => None,
-        Some(other) => Some(other.to_string()),
-        None => Some(default_error.to_string()),
-    };
-    let error_code = match result.get("error_code") {
-        Some(Value::String(code)) => Some(code.clone()),
-        Some(_) => None,
-        None => Some(default_code.to_string()),
-    };
-    ToolOutcome {
-        success: false,
-        data: None,
-        error,
-        error_code,
-        context: None,
-    }
-}
-
 fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, ToolOutcome> {
     match name {
         "goal_capture" => {
@@ -96,20 +63,21 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
             let metadata = map.get("metadata");
             let svc = service::TaskManagerService::new()
                 .map_err(|e| ToolOutcome::failure(e, "SERVICE_ERROR"))?;
-            let result = svc.capture_idea(
+            match svc.capture_idea(
                 title,
                 raw_idea,
                 owner_id,
                 namespace,
                 source_channel,
                 metadata,
-            );
-            Ok(provider_result(
-                serde_json::to_value(result).unwrap_or(json!({"error": "serialization failed"})),
-                "id",
-                "Goal capture failed",
-                "GOAL_CAPTURE_ERROR",
-            ))
+            ) {
+                Ok(goal) => {
+                    let val = serde_json::to_value(goal)
+                        .map_err(|e| ToolOutcome::failure(e.to_string(), "SERIALIZATION_ERROR"))?;
+                    Ok(ToolOutcome::success(val))
+                }
+                Err(err) => Ok(ToolOutcome::failure(err, "INVALID_PARAMETERS")),
+            }
         }
         "goal_plan" => {
             let goal_id = map
@@ -128,13 +96,13 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
                 .unwrap_or("task-manager");
             let svc = service::TaskManagerService::new()
                 .map_err(|e| ToolOutcome::failure(e, "SERVICE_ERROR"))?;
-            let result = svc.ground_and_plan(goal_id, actor);
-            Ok(provider_result(
-                result.unwrap_or_else(|e| json!({"error": e})),
-                "goal",
-                "Goal planning failed",
-                "GOAL_PLAN_ERROR",
-            ))
+            match svc.ground_and_plan(goal_id, actor) {
+                Ok(planned) => Ok(ToolOutcome::success(planned)),
+                Err(err) if err.starts_with("Goal tidak ditemukan") => {
+                    Ok(ToolOutcome::failure(err, "GOAL_NOT_FOUND"))
+                }
+                Err(err) => Ok(ToolOutcome::failure(err, "GOAL_PLAN_ERROR")),
+            }
         }
         "task_list" => {
             let goal_id = map.get("goal_id").and_then(Value::as_str);
@@ -144,13 +112,10 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
             let limit = map.get("limit").and_then(Value::as_u64).unwrap_or(50) as usize;
             let svc = service::TaskManagerService::new()
                 .map_err(|e| ToolOutcome::failure(e, "SERVICE_ERROR"))?;
-            let result = svc.list_items(goal_id, status, owner_id, kind, limit);
-            Ok(provider_result(
-                result.unwrap_or_else(|e| json!({"error": e})),
-                "items",
-                "Task list failed",
-                "TASK_LIST_ERROR",
-            ))
+            match svc.list_items(goal_id, status, owner_id, kind, limit) {
+                Ok(val) => Ok(ToolOutcome::success(val)),
+                Err(err) => Ok(ToolOutcome::failure(err, "INVALID_PARAMETERS")),
+            }
         }
         "task_approve" => {
             let goal_id = map
@@ -175,13 +140,16 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
             let notes = map.get("notes").and_then(Value::as_str);
             let svc = service::TaskManagerService::new()
                 .map_err(|e| ToolOutcome::failure(e, "SERVICE_ERROR"))?;
-            let result = svc.decide_goal(goal_id, decision, decided_by, notes);
-            Ok(provider_result(
-                result.unwrap_or_else(|e| json!({"error": e})),
-                "goal",
-                "Task approval failed",
-                "TASK_APPROVE_ERROR",
-            ))
+            match svc.decide_goal(goal_id, decision, decided_by, notes) {
+                Ok(val) => Ok(ToolOutcome::success(val)),
+                Err(err) if err.starts_with("Goal tidak ditemukan") => {
+                    Ok(ToolOutcome::failure(err, "GOAL_NOT_FOUND"))
+                }
+                Err(err) if err.starts_with("Keputusan tidak valid") => {
+                    Ok(ToolOutcome::failure(err, "INVALID_PARAMETERS"))
+                }
+                Err(err) => Ok(ToolOutcome::failure(err, "TASK_APPROVE_ERROR")),
+            }
         }
         "goal_dispatch" => {
             let max_dispatches = map
@@ -190,13 +158,10 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
                 .map(|v| v as usize);
             let svc = service::TaskManagerService::new()
                 .map_err(|e| ToolOutcome::failure(e, "SERVICE_ERROR"))?;
-            let result = svc.run_dispatch_cycle(max_dispatches);
-            Ok(provider_result(
-                result.unwrap_or_else(|e| json!({"error": e})),
-                "dispatched",
-                "Goal dispatch failed",
-                "GOAL_DISPATCH_ERROR",
-            ))
+            match svc.run_dispatch_cycle(max_dispatches) {
+                Ok(val) => Ok(ToolOutcome::success(val)),
+                Err(err) => Ok(ToolOutcome::failure(err, "GOAL_DISPATCH_ERROR")),
+            }
         }
         "task_resume" => {
             let event_type = map
@@ -218,31 +183,35 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
             let event_payload = map.get("event_payload");
             let svc = service::TaskManagerService::new()
                 .map_err(|e| ToolOutcome::failure(e, "SERVICE_ERROR"))?;
-            let result = svc.resume_event(event_type, goal_id, task_id, event_payload, actor);
-            Ok(provider_result(
-                result.unwrap_or_else(|e| json!({"error": e})),
-                "resumed",
-                "Task resume failed",
-                "TASK_RESUME_ERROR",
-            ))
+            match svc.resume_event(event_type, goal_id, task_id, event_payload, actor) {
+                Ok(resumed) => {
+                    let count = resumed.len();
+                    let items = serde_json::to_value(resumed)
+                        .map_err(|e| ToolOutcome::failure(e.to_string(), "SERIALIZATION_ERROR"))?;
+                    Ok(ToolOutcome::success(json!({
+                        "count": count,
+                        "resumed": items,
+                    })))
+                }
+                Err(err) => Ok(ToolOutcome::failure(err, "TASK_RESUME_ERROR")),
+            }
         }
-        "orchestrator_status" => {
-            let result = executor::preflight(); // preflight includes status
-            Ok(provider_result(
-                result,
-                "ok",
-                "Orchestrator status failed",
-                "ORCHESTRATOR_STATUS_ERROR",
-            ))
-        }
+        "orchestrator_status" => Ok(ToolOutcome::success(executor::status_report())),
         "orchestrator_preflight" => {
             let result = executor::preflight();
-            Ok(provider_result(
-                result,
-                "ok",
-                "Preflight failed",
-                "PREFLIGHT_FAILED",
-            ))
+            if result.get("ok").and_then(Value::as_bool).unwrap_or(false) {
+                Ok(ToolOutcome::success(result))
+            } else {
+                let dep = result
+                    .get("hard_dependency")
+                    .and_then(Value::as_str)
+                    .unwrap_or("decision");
+                Ok(ToolOutcome::failure(
+                    format!("hard dependency unreachable: {dep}"),
+                    "PREFLIGHT_FAILED",
+                )
+                .with_context(json!({"report": result})))
+            }
         }
         "orchestrator_plan" => {
             let task = map
@@ -257,40 +226,84 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
             };
             let tool = map.get("tool").and_then(Value::as_str);
             let payload = map.get("payload");
-            let result = executor::build_plan(task, tool, payload);
-            Ok(provider_result(
-                result.unwrap_or_else(
-                    |e| json!({"success": false, "error": e, "error_code": "PLANNING_FAILED"}),
-                ),
-                "steps",
-                "Orchestrator plan failed",
-                "ORCHESTRATOR_PLAN_ERROR",
-            ))
+            match executor::build_plan(task, tool, payload) {
+                Ok(plan) => Ok(ToolOutcome::success(plan)),
+                Err(err) => Ok(ToolOutcome::failure(
+                    err.message,
+                    if err.dependency_unavailable {
+                        "PLANNING_DEPENDENCY_UNAVAILABLE"
+                    } else {
+                        "PLANNING_FAILED"
+                    },
+                )),
+            }
         }
         "orchestrator_execute" => {
-            let steps = map
+            let raw_steps = map
                 .get("steps")
                 .and_then(Value::as_array)
                 .cloned()
                 .unwrap_or_default();
-            let task = map.get("task").and_then(Value::as_str);
+            let task = map
+                .get("task")
+                .and_then(Value::as_str)
+                .filter(|v| !v.trim().is_empty());
             let stop_on_failure = map
                 .get("stop_on_failure")
                 .and_then(Value::as_bool)
                 .unwrap_or(true);
-            let result = if !steps.is_empty() {
-                executor::execute_steps(&steps, stop_on_failure)
-            } else if let Some(task) = task {
-                executor::run_task(task, None, None)
+
+            if raw_steps.is_empty() && task.is_none() {
+                return Ok(ToolOutcome::failure(
+                    "Provide either `steps` or `task`",
+                    "MISSING_PARAMETERS",
+                ));
+            }
+
+            let steps = if !raw_steps.is_empty() {
+                executor::normalize_steps(&raw_steps)
             } else {
-                json!({"success": false, "error": "Provide either `steps` or `task`", "error_code": "MISSING_PARAMETERS"})
+                let task_str = task.unwrap_or_default();
+                let plan = match executor::build_plan(task_str, None, None) {
+                    Ok(p) => p,
+                    Err(err) => {
+                        return Ok(ToolOutcome::failure(
+                            err.message,
+                            if err.dependency_unavailable {
+                                "PLANNING_DEPENDENCY_UNAVAILABLE"
+                            } else {
+                                "PLANNING_FAILED"
+                            },
+                        ));
+                    }
+                };
+                let planned_steps = plan
+                    .get("steps")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
+                if planned_steps.is_empty() {
+                    return Ok(ToolOutcome::failure(
+                        "planning produced no executable step",
+                        "NO_STEP",
+                    ));
+                }
+                planned_steps
             };
-            Ok(provider_result(
-                result,
-                "success",
-                "Orchestrator execute failed",
-                "ORCHESTRATOR_EXECUTE_ERROR",
-            ))
+
+            let execution = executor::execute_steps(&steps, stop_on_failure);
+            if execution
+                .get("success")
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+            {
+                Ok(ToolOutcome::success(execution))
+            } else {
+                Ok(
+                    ToolOutcome::failure("one or more steps failed", "EXECUTION_FAILED")
+                        .with_context(json!({"execution": execution})),
+                )
+            }
         }
         "orchestrator_delegate" => {
             let task = map
@@ -306,12 +319,25 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
             let tool = map.get("tool").and_then(Value::as_str);
             let payload = map.get("payload");
             let result = executor::run_task(task, tool, payload);
-            Ok(provider_result(
-                result,
-                "success",
-                "Orchestrator delegate failed",
-                "ORCHESTRATOR_DELEGATE_ERROR",
-            ))
+            if result
+                .get("success")
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+            {
+                Ok(ToolOutcome::success(result))
+            } else {
+                let err_msg = result
+                    .get("error")
+                    .and_then(Value::as_str)
+                    .unwrap_or("delegated execution failed")
+                    .to_string();
+                let err_code = result
+                    .get("error_code")
+                    .and_then(Value::as_str)
+                    .unwrap_or("EXECUTION_FAILED")
+                    .to_string();
+                Ok(ToolOutcome::failure(err_msg, err_code).with_context(json!({"result": result})))
+            }
         }
         other => Ok(ToolOutcome::failure(
             format!("Tool '{other}' not found"),
@@ -321,7 +347,7 @@ fn dispatch_inner(name: &str, map: &Map<String, Value>) -> Result<ToolOutcome, T
 }
 
 pub fn orchestrator_stats(namespace: Option<&str>) -> Result<Value, String> {
-    let _ = namespace; // orchestrator tidak punya namespace seperti memory/knowledge
+    let _ = namespace;
     let result = executor::preflight();
     let total = result
         .get("reachable_servers")

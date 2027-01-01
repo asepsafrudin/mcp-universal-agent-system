@@ -5,17 +5,61 @@ use std::time::Instant;
 
 use serde_json::{Value, json};
 
-use crate::modules::orchestrator::client;
-use crate::modules::orchestrator::config;
+use crate::modules::orchestrator::{client, config, quality};
+
+/// Error planning dari Decision Server yang harus diekspos eksplisit ke pemanggil.
+#[derive(Debug)]
+pub struct PlanError {
+    pub message: String,
+    pub dependency_unavailable: bool,
+}
+
+/// Normalize hand-written steps (parity with Python `_normalise_steps`).
+pub fn normalize_steps(raw: &[Value]) -> Vec<Value> {
+    raw.iter()
+        .enumerate()
+        .map(|(idx, step)| {
+            let server = step
+                .get("server")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("core")
+                .to_string();
+            let id = step
+                .get("id")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .unwrap_or_else(|| format!("step-{}", idx + 1));
+            let fallback_chain = step
+                .get("fallback_chain")
+                .and_then(Value::as_array)
+                .cloned()
+                .filter(|arr| !arr.is_empty())
+                .unwrap_or_else(|| vec![Value::String(server.clone())]);
+
+            let mut out = step.as_object().cloned().unwrap_or_default();
+            out.insert("id".to_string(), Value::String(id));
+            out.insert("server".to_string(), Value::String(server));
+            out.entry("payload".to_string())
+                .or_insert_with(|| json!({}));
+            out.insert("fallback_chain".to_string(), Value::Array(fallback_chain));
+            Value::Object(out)
+        })
+        .collect()
+}
 
 /// Produce an execution plan for a task.
 pub fn build_plan(
     task: &str,
     tool: Option<&str>,
     payload: Option<&Value>,
-) -> Result<Value, String> {
+) -> Result<Value, PlanError> {
     let started = Instant::now();
-    let decision = client::route_task(task, None).map_err(|e| e.to_string())?;
+    let decision = client::route_task(task, None).map_err(|e| PlanError {
+        message: e.to_string(),
+        dependency_unavailable: true,
+    })?;
 
     let routing = decision
         .get("routing")
@@ -46,6 +90,7 @@ pub fn build_plan(
                 .filter_map(|c| c.get("server").and_then(Value::as_str).map(str::to_string))
                 .collect()
         })
+        .filter(|c: &Vec<String>| !c.is_empty())
         .unwrap_or_else(|| vec![target.clone()]);
 
     let step = json!({
@@ -84,16 +129,17 @@ pub fn build_plan(
     }))
 }
 
-/// Execute a single plan step with retries and server fallback.
-fn execute_step(step: &Value) -> Value {
+/// Execute a single plan step with retries, server fallback, and anti-slop quality gate.
+pub fn execute_step(step: &Value) -> Value {
     let server = step
         .get("server")
         .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
         .unwrap_or("core")
         .to_string();
     let tool = match step.get("tool").and_then(Value::as_str) {
-        Some(t) => t.to_string(),
-        None => {
+        Some(t) if !t.is_empty() => t.to_string(),
+        _ => {
             return json!({
                 "step_id": step.get("id"),
                 "ok": false,
@@ -103,7 +149,7 @@ fn execute_step(step: &Value) -> Value {
             });
         }
     };
-    let payload = step.get("payload").cloned().unwrap_or(json!({}));
+    let payload = step.get("payload").cloned().unwrap_or_else(|| json!({}));
     let chain: Vec<String> = step
         .get("fallback_chain")
         .and_then(Value::as_array)
@@ -112,6 +158,7 @@ fn execute_step(step: &Value) -> Value {
                 .filter_map(|c| c.as_str().map(str::to_string))
                 .collect()
         })
+        .filter(|c: &Vec<String>| !c.is_empty())
         .unwrap_or_else(|| vec![server.clone()]);
 
     let primary_idempotent = client::is_idempotent(&server, &tool, None);
@@ -126,7 +173,6 @@ fn execute_step(step: &Value) -> Value {
 
     // 1) Retry the primary only when its tool definition guarantees idempotency.
     for attempt in 1..=max_attempts {
-        let _attempt_started = Instant::now();
         let result = match client::call_tool(&server, &tool, Some(&payload), None) {
             Ok(r) => r,
             Err(e) => {
@@ -152,7 +198,7 @@ fn execute_step(step: &Value) -> Value {
                 "attempts": attempts,
                 "elapsed_ms": started.elapsed().as_millis(),
             });
-            return step_out;
+            return quality::apply_step_quality_gate(step, &server, Some(&tool), step_out);
         }
         if matches!(
             result.error_code.as_deref(),
@@ -168,7 +214,6 @@ fn execute_step(step: &Value) -> Value {
             if fallback == &server || !client::is_idempotent(fallback, &tool, None) {
                 continue;
             }
-            let _attempt_started = Instant::now();
             let result = match client::call_tool(fallback, &tool, Some(&payload), None) {
                 Ok(r) => r,
                 Err(e) => {
@@ -194,7 +239,7 @@ fn execute_step(step: &Value) -> Value {
                     "attempts": attempts,
                     "elapsed_ms": started.elapsed().as_millis(),
                 });
-                return step_out;
+                return quality::apply_step_quality_gate(step, fallback, Some(&tool), step_out);
             }
         }
     }
@@ -251,8 +296,12 @@ pub fn run_task(task: &str, tool: Option<&str>, payload: Option<&Value>) -> Valu
                 "success": false,
                 "task": task,
                 "plan": Value::Null,
-                "error": e,
-                "error_code": "PLANNING_FAILED",
+                "error": e.message,
+                "error_code": if e.dependency_unavailable {
+                    "PLANNING_DEPENDENCY_UNAVAILABLE"
+                } else {
+                    "PLANNING_FAILED"
+                },
             });
         }
     };
@@ -281,16 +330,40 @@ pub fn run_task(task: &str, tool: Option<&str>, payload: Option<&Value>) -> Valu
     })
 }
 
+/// Downstream status report (`orchestrator_status` parity with Python).
+pub fn status_report() -> Value {
+    let statuses = client::all_status(None);
+    let reachable: Vec<String> = statuses
+        .iter()
+        .filter(|s| s.get("reachable").and_then(Value::as_bool).unwrap_or(false))
+        .filter_map(|s| s.get("server").and_then(Value::as_str).map(str::to_string))
+        .collect();
+    let unreachable: Vec<String> = statuses
+        .iter()
+        .filter(|s| !s.get("reachable").and_then(Value::as_bool).unwrap_or(false))
+        .filter_map(|s| s.get("server").and_then(Value::as_str).map(str::to_string))
+        .collect();
+
+    json!({
+        "success": true,
+        "total": statuses.len(),
+        "reachable_count": reachable.len(),
+        "reachable": reachable,
+        "unreachable": unreachable,
+        "servers": statuses,
+    })
+}
+
 /// Startup dependency check (fail-fast reporting).
 pub fn preflight() -> Value {
     let statuses = client::all_status(None);
     let by_name: HashMap<String, Value> = statuses
-        .into_iter()
+        .iter()
         .filter_map(|s| {
             s.get("server")
                 .and_then(Value::as_str)
                 .map(str::to_string)
-                .map(|n| (n, s))
+                .map(|n| (n, s.clone()))
         })
         .collect();
 
@@ -300,23 +373,15 @@ pub fn preflight() -> Value {
         .and_then(|s| s.get("reachable").and_then(Value::as_bool))
         .unwrap_or(false);
 
-    let reachable: Vec<String> = by_name
+    let reachable: Vec<String> = statuses
         .iter()
-        .filter_map(|(name, s)| {
-            s.get("reachable")
-                .and_then(Value::as_bool)
-                .filter(|&b| b)
-                .map(|_| name.clone())
-        })
+        .filter(|s| s.get("reachable").and_then(Value::as_bool).unwrap_or(false))
+        .filter_map(|s| s.get("server").and_then(Value::as_str).map(str::to_string))
         .collect();
-    let unreachable: Vec<String> = by_name
+    let unreachable: Vec<String> = statuses
         .iter()
-        .filter_map(|(name, s)| {
-            s.get("reachable")
-                .and_then(Value::as_bool)
-                .filter(|&b| !b)
-                .map(|_| name.clone())
-        })
+        .filter(|s| !s.get("reachable").and_then(Value::as_bool).unwrap_or(false))
+        .filter_map(|s| s.get("server").and_then(Value::as_str).map(str::to_string))
         .collect();
 
     json!({
@@ -325,7 +390,7 @@ pub fn preflight() -> Value {
         "hard_dependency_reachable": planning_ok,
         "reachable_servers": reachable,
         "unreachable_servers": unreachable,
-        "details": by_name.values().cloned().collect::<Vec<_>>(),
+        "details": statuses,
         "note": "Planning requires the Decision Server. Without it, build_plan raises rather than inventing a route.",
     })
 }
