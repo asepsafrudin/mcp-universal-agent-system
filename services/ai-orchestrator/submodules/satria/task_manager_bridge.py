@@ -2,18 +2,23 @@
 
 Menghubungkan kanal chat (WhatsApp/Telegram) ke `mcp-orchestrator-server` (`:8010`)
 dengan penegakan RBAC:
-- `kantor` & `superadmin`: `tm_capture_goal`, `tm_list_goals`, `tm_resume_task`
-- `superadmin` saja: `tm_approve_goal`
+- `superadmin` saja: `tm_capture_goal`, `tm_list_goals`, `tm_resume_task`, `tm_approve_goal`
+- Segmen lain (termasuk `kantor`) tidak mendapat tool Task Manager.
+- Fail-closed: tanpa `effective_user_id` tool tidak diberikan (tidak ada owner
+  bersama/fallback) agar jejak audit HITL selalu terikat ke identitas nyata.
 """
 from __future__ import annotations
 
 import json
+import logging
 import os
 from typing import Any, Dict, List
 
 import httpx
 
 from shared.tool_adapter import hybrid_tool as tool
+
+logger = logging.getLogger("satria.task_manager_bridge")
 
 _TASK_KEYWORDS = (
     "task manager",
@@ -58,12 +63,17 @@ def get_task_manager_tools(
     effective_user_id: str = "",
 ) -> List[Any]:
     """Kembalikan daftar tool Task Manager sesuai RBAC `user_segment`."""
-    if user_segment not in ("superadmin", "kantor"):
+    if user_segment != "superadmin":
         return []
     if not detect_task_manager_keywords(last_user_msg):
         return []
 
-    owner_default = effective_user_id or "satria_user"
+    owner_default = (effective_user_id or "").strip()
+    if not owner_default:
+        logger.warning(
+            "Tool Task Manager ditahan: segmen superadmin tanpa effective_user_id (fail-closed)"
+        )
+        return []
 
     @tool
     def tm_capture_goal(
