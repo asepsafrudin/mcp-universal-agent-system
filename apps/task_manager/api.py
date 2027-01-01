@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 import hmac
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -18,6 +19,8 @@ from apps.task_manager.config import settings
 from apps.task_manager.health_awareness import read_fleet_health_snapshot
 from apps.task_manager.models import ApprovalDecision
 from apps.task_manager.service import TaskManagerService
+
+logger = logging.getLogger("task_manager.api")
 
 BOARD_HTML_PATH = Path(__file__).resolve().parent / "board.html"
 CRON_REGISTRY_PATH = Path(__file__).resolve().parents[2] / "config" / "cron-registry.json"
@@ -99,7 +102,8 @@ async def _lifespan(_app: FastAPI):
     try:
         get_task_manager_service().recover_interrupted("startup")
     except Exception:  # noqa: BLE001
-        pass
+        # Tetap fail-soft (service harus start), tetapi kegagalan wajib terlihat di log.
+        logger.exception("Pemulihan task 'running' saat startup gagal")
     yield
 
 
@@ -325,8 +329,10 @@ async def meta_overview() -> Dict[str, Any]:
                     "status": h.get("status", "ok"),
                     "tools_available": h.get("tools_available"),
                 }
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as exc:  # noqa: BLE001
+        # Endpoint di-poll berkala: cukup level debug; status sudah tercermin di `reachable`.
+        logger.debug("Probe ULA %s gagal", ula_url, exc_info=True)
+        ula_status["error"] = type(exc).__name__
 
     fleet_health = read_fleet_health_snapshot()
     return {

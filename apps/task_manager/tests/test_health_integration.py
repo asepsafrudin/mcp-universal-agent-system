@@ -191,3 +191,20 @@ def test_meta_overview_exposes_fleet_health(tmp_path: Path, monkeypatch: pytest.
         )
     finally:
         tm_api.set_task_manager_service(prev)
+
+
+def test_lifespan_logs_recovery_failure_but_still_starts(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Regresi audit #1: kegagalan recovery saat startup tetap fail-soft namun tercatat di log."""
+    import logging
+
+    class _BrokenService:
+        def recover_interrupted(self, _reason: str) -> None:
+            raise RuntimeError("db terkunci")
+
+    monkeypatch.setattr(tm_api, "get_task_manager_service", lambda: _BrokenService())
+    with caplog.at_level(logging.ERROR, logger="task_manager.api"):
+        with TestClient(tm_api.app):
+            pass
+    assert "Pemulihan task 'running' saat startup gagal" in caplog.text
