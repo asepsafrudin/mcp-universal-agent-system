@@ -145,7 +145,12 @@ def main() -> int:
         try:
             sys.path.insert(0, str(REPO_ROOT))
             from scripts.satria_notifier import send_satria_message
-            send_satria_message(summary)
+
+            sent = send_satria_message(summary)
+            if sent:
+                log.info("Notifikasi WhatsApp terkirim/terjadwal.")
+            else:
+                log.warning("Notifikasi WhatsApp tidak terkirim (send_satria_message=False).")
         except Exception as exc:  # noqa: BLE001 - notifikasi tidak boleh menggagalkan perawatan
             log.warning("Notifikasi WhatsApp gagal: %s", exc)
 

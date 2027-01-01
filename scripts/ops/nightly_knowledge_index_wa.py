@@ -58,19 +58,38 @@ EXCLUDED_NIGHTLY_CORPORA = frozenset({"shared_config_contracts", "shared_archive
 ACTIVE_NIGHTLY_STATUSES = frozenset({"aktif-kanonik", "aktif-terintegrasi-eksternal"})
 
 
+def _corpus_root_exists(item: dict) -> bool:
+    """True bila root korpus tidak disetel atau direktorinya benar-benar ada di disk."""
+    root = str(item.get("root") or "").strip()
+    if not root:
+        return True
+    root_path = Path(root)
+    if not root_path.is_absolute():
+        root_path = BASE / root_path
+    return root_path.is_dir()
+
+
 def select_nightly_corpora() -> list[str]:
     """Ambil daftar korpus aktif dari SSOT config/knowledge-namespaces.json."""
     try:
         from shared import knowledge_namespace as kb_namespace
 
         registered = kb_namespace.registry(force=True)
-        selected = [
-            name
-            for name, item in registered.items()
-            if name not in EXCLUDED_NIGHTLY_CORPORA
-            and item.get("scope") != "archive"
-            and item.get("status") in ACTIVE_NIGHTLY_STATUSES
-        ]
+        selected: list[str] = []
+        for name, item in registered.items():
+            if (
+                name in EXCLUDED_NIGHTLY_CORPORA
+                or item.get("scope") == "archive"
+                or item.get("status") not in ACTIVE_NIGHTLY_STATUSES
+            ):
+                continue
+            if not _corpus_root_exists(item):
+                _log(
+                    f"lewati korpus {name}: direktori root tidak ditemukan "
+                    f"({item.get('root')})"
+                )
+                continue
+            selected.append(name)
         if selected:
             return selected
     except Exception as exc:  # noqa: BLE001 - fallback aman ke DEFAULT_CORPORA

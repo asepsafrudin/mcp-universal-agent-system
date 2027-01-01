@@ -29,6 +29,15 @@ LOG_DIR = REPO_ROOT / "logs"
 REPORT_DIR = REPO_ROOT / "storage" / "reports"
 STATE_FILE = REPO_ROOT / "storage" / "admin_data" / "wa_notify_verify_state.json"
 JOBS = {"bpk": "cron_monitor_peraturan_bpk", "goid": "cron_monitor_peraturan_goid"}
+AUX_WA_CRON_LOGS = (
+    "knowledge-index-nightly",
+    "storage_maintenance",
+    "cron_polling_mingguan",
+    "cron_ucapan_ulang_tahun",
+    "cron_pengingat_ronda",
+    "cron_pengingat_kerja_bakti",
+    "wa_ack_reconcile",
+)
 
 log = logging.getLogger("verify_wa_notification_policy")
 log.setLevel(logging.INFO)
@@ -94,6 +103,60 @@ def audit_job(stem: str, target: str) -> dict:
     }
 
 
+def _line_matches_date(line: str, target: str) -> bool:
+    return (
+        line.startswith(target)
+        or f"[{target}" in line
+        or f"{target} " in line
+        or f"{target}T" in line
+    )
+
+
+def audit_aux_wa_cron(stem: str, target: str) -> dict:
+    """Ringkas aktivitas & anomali harian cron WA lain tanpa mematahkan audit bpk/goid."""
+    matched_lines = 0
+    sent_markers = 0
+    issue_markers = 0
+    issue_tokens = (
+        "[error]",
+        "[warning]",
+        "traceback",
+        "root_not_found",
+        "tidak terkirim",
+        "no_poll_active",
+        "send_satria_message=false",
+    )
+    for line in iter_log_lines(stem):
+        if not _line_matches_date(line, target):
+            continue
+        matched_lines += 1
+        low = line.lower()
+        if any(tok in low for tok in issue_tokens):
+            issue_markers += 1
+        elif (
+            "terkirim" in low
+            or "dikirim" in low
+            or "berhasil" in low
+            or '"status": "pass"' in low
+        ):
+            sent_markers += 1
+
+    if matched_lines == 0:
+        status = "NO_ACTIVITY"
+    elif issue_markers > 0:
+        status = "WARN"
+    else:
+        status = "OK"
+
+    return {
+        "job": stem,
+        "matched_lines": matched_lines,
+        "sent_markers": sent_markers,
+        "issue_markers": issue_markers,
+        "status": status,
+    }
+
+
 def _already_reported(key: str) -> bool:
     try:
         state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
@@ -120,6 +183,7 @@ def main() -> int:
     args = parser.parse_args()
 
     results = [audit_job(stem, args.date) for stem in JOBS.values()]
+    aux_results = [audit_aux_wa_cron(stem, args.date) for stem in AUX_WA_CRON_LOGS]
     failures = [r for r in results if r["status"].startswith("FAIL")]
     cycles = [r for r in results if r["status"] != "NO_CYCLE"]
     overall = "FAIL" if failures else ("PASS" if cycles else "NO_CYCLE")
@@ -129,6 +193,7 @@ def main() -> int:
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "overall": overall,
         "results": results,
+        "aux_wa_crons": aux_results,
     }
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
@@ -144,7 +209,18 @@ def main() -> int:
             f"| {r['job']} | {r['cycle_started']} | {r['cycle_finished']} | {r['per_regulation_alerts']} "
             f"| {r['finish_sent']} | {r['finish_skipped']} | {r['status']} |"
         )
-    lines += ["", f"Log sumber: `logs/cron_monitor_peraturan_*.log*` (termasuk rotasi .gz) — filter `[{args.date}`."]
+    lines += [
+        "",
+        "## Ringkasan Log Cron WhatsApp Lainnya",
+        "",
+        "| Job | Baris log | Penanda terkirim | Peringatan/error | Status |",
+        "|---|---|---|---|---|",
+    ]
+    for a in aux_results:
+        lines.append(
+            f"| {a['job']} | {a['matched_lines']} | {a['sent_markers']} | {a['issue_markers']} | {a['status']} |"
+        )
+    lines += ["", f"Log sumber: `logs/cron_monitor_peraturan_*.log*` & `logs/<job>.log*` — filter `{args.date}`."]
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     log.info("Verifikasi %s: %s (%s)", args.date, overall, ", ".join(f"{r['job']}={r['status']}" for r in results))
@@ -155,6 +231,11 @@ def main() -> int:
         for r in results:
             print(f"  {r['job']}: {r['status']} (alerts={r['per_regulation_alerts']}, "
                   f"finish_sent={r['finish_sent']}, finish_skipped={r['finish_skipped']})")
+        for a in aux_results:
+            print(
+                f"  [aux] {a['job']}: {a['status']} "
+                f"(lines={a['matched_lines']}, sent={a['sent_markers']}, issues={a['issue_markers']})"
+            )
         print(f"  laporan: {md_path.relative_to(REPO_ROOT)}")
 
     # Kirim SATU ringkasan hanya bila memang ada siklus dan belum pernah dilaporkan.

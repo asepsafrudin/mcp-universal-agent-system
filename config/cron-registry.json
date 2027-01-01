@@ -165,13 +165,6 @@
       "cwd": "/home/aseps/MCP",
       "log_path": "/home/aseps/MCP/logs/prune_cache_retention.log",
       "description": "Retensi bulanan cache disk (tanggal 1 pukul 04:00 WIB): memangkas berkas kedaluwarsa di storage/cache/* (7-30 hari), storage/admin_data/ocr_cache & gdrive_kk_cache (30 hari), serta berkas yatim storage/web_cache/ secara fail-closed."
-    },
-    {
-      "schedule": "30 20 31 12 *",
-      "command": "cd /home/aseps/MCP && /home/aseps/MCP/.venv/bin/python /home/aseps/MCP/scripts/cron/cron_discover_ig_oneshot.py",
-      "cwd": "/home/aseps/MCP",
-      "log_path": "/home/aseps/MCP/logs/cron_discover_ig_oneshot.log",
-      "description": "One-shot (31 Des 2026 pukul 20:30 WIB): pemetaan akun resmi Instagram K/L, BUMN, dan sumber terpercaya ke storage/reports/medsos/ig_official_accounts.json lalu lapor via WhatsApp dan hapus baris cron sendiri."
     }
   ]
 }

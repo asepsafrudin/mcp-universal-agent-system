@@ -198,6 +198,24 @@ def test_select_nightly_corpora_mengikuti_manifest_ssot(job):
     assert "shared_deploy_platform" not in corpora
 
 
+def test_select_nightly_corpora_lewati_root_yang_tidak_ada_di_disk(job, tmp_path, monkeypatch):
+    from shared import knowledge_namespace as kb_namespace
+
+    existing_dir = tmp_path / "ada"
+    existing_dir.mkdir()
+    missing_dir = tmp_path / "tidak_ada"
+
+    fake_registry = {
+        "korpus_ada": {"root": str(existing_dir), "scope": "shared", "status": "aktif-kanonik"},
+        "korpus_hilang": {"root": str(missing_dir), "scope": "app", "status": "aktif-terintegrasi-eksternal"},
+        "korpus_arsip": {"root": str(existing_dir), "scope": "archive", "status": "aktif-kanonik"},
+    }
+    monkeypatch.setattr(kb_namespace, "registry", lambda force=False: fake_registry)
+
+    corpora = job.select_nightly_corpora()
+    assert corpora == ["korpus_ada"]
+
+
 def test_build_message_menampilkan_files_deleted(job):
     msg = job.build_message(
         {

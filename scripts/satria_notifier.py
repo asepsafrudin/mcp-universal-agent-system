@@ -47,13 +47,25 @@ def _format_time(dt: Optional[datetime] = None) -> str:
     return now.strftime("%A, %d %b %Y pukul %H:%M WIB")
 
 
-async def send_satria_message_async(text: str, recipient_jid: str = DEFAULT_RECIPIENT_JID) -> bool:
-    """Mengirimkan pesan melalui Baileys Webhook SATRIA (port 3001)."""
+async def send_satria_message_async(
+    text: str,
+    recipient_jid: str = DEFAULT_RECIPIENT_JID,
+    message_type: str = "notification",
+) -> bool:
+    """Mengirimkan pesan melalui Baileys Webhook SATRIA (port 3001).
+
+    Default ``message_type="notification"`` agar notifikasi cron tunduk pada
+    jendela jam dan kuota anti-spam gateway (bukan ``service``).
+    """
     try:
         from whatsapp_client import SatriaWhatsAppClient
         wa_client = SatriaWhatsAppClient()
         try:
-            res = await wa_client.send_message(user_id=recipient_jid, message=text)
+            res = await wa_client.send_message(
+                user_id=recipient_jid,
+                message=text,
+                message_type=message_type,
+            )
             return bool(res and res.get("success", False))
         finally:
             await wa_client.close()
@@ -62,18 +74,23 @@ async def send_satria_message_async(text: str, recipient_jid: str = DEFAULT_RECI
         return False
 
 
-def send_satria_message(text: str, recipient_jid: str = DEFAULT_RECIPIENT_JID) -> bool:
+def send_satria_message(
+    text: str,
+    recipient_jid: str = DEFAULT_RECIPIENT_JID,
+    message_type: str = "notification",
+) -> bool:
     """Versi sinkron untuk send_satria_message_async."""
     try:
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            # Jika sedang di dalam event loop aktif, buat task background
-            asyncio.create_task(send_satria_message_async(text, recipient_jid))
-            return True
-        else:
-            return loop.run_until_complete(send_satria_message_async(text, recipient_jid))
+        asyncio.get_running_loop()
     except RuntimeError:
-        return asyncio.run(send_satria_message_async(text, recipient_jid))
+        return asyncio.run(
+            send_satria_message_async(text, recipient_jid, message_type=message_type)
+        )
+    # Jika sedang di dalam event loop aktif, buat task background
+    asyncio.create_task(
+        send_satria_message_async(text, recipient_jid, message_type=message_type)
+    )
+    return True
 
 
 def notify_cron_start(service_name: str, target_info: str = "", extra_notes: str = "") -> bool:
