@@ -5,7 +5,7 @@
 # config/modular-servers.json (single source of truth) and verifies /health
 # before reporting success.
 
-.PHONY: help setup test lint secret-scan sikerja-check format gate migrate-gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply pii-check privacy-check premerge rust-lint rust-test zed-mcp zed-mcp-check
+.PHONY: help setup test lint secret-scan sikerja-check format gate migrate-gate hooks-check tasks-check global-rules-check dual-audit-check antigravity-verify start stop restart status health logs clean generate-units check-ports check-cron cron test-uu23-parity test-pgvector-retrieval test-bagian-i legal-registry-check reference-check agents-rules-check copilot-skills-check notulensi-check laporan-rapat-check wa-web-check wa-ops-check naskah-check contract-check docs-drift-check storage-audit dev-smoke naskah-fit test-ci typecheck coverage test-legacy requirements-check ci-lint pr-gate protection-status protection-apply pii-check privacy-check premerge rust-lint rust-test rust-build rust-build-embedding zed-mcp zed-mcp-check
 
 # Interpreter and tooling. Override for CI or another machine:
 #     make test PYTHON=python
@@ -435,3 +435,15 @@ rust-lint:
 rust-test:
 	@echo "Running Rust workspace tests..."
 	PATH="$(HOME)/.cargo/bin:$$PATH" $(CARGO) test --workspace
+
+# embedding-worker harus di-build terpisah dari --workspace agar fitur
+# `ort/load-dynamic` milik ocr-worker tidak ikut menyatu dan membuang
+# static ONNX Runtime dari binary embedding-worker.
+rust-build-embedding:
+	@echo "Building release binary (embedding-worker, static ort)..."
+	PATH="$(HOME)/.cargo/bin:$$PATH" $(CARGO) build --release -p embedding-worker
+
+rust-build:
+	@echo "Building release binaries (workspace excluding embedding-worker)..."
+	PATH="$(HOME)/.cargo/bin:$$PATH" $(CARGO) build --release --workspace --exclude embedding-worker
+	$(MAKE) rust-build-embedding

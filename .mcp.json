@@ -2,62 +2,66 @@
   "mcpServers": {
     "mcp-core-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "core"
+        "--module",
+        "core",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "LOG_LEVEL": "INFO",
         "MCP_ROOT": "/home/aseps/MCP",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP"
       }
     },
     "mcp-memory-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "memory"
+        "--module",
+        "memory",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP",
         "MEMORY_DB_PATH": "/home/aseps/MCP/storage/admin_data/memory_v2.db",
         "MCP_MEMORY_POSTGRES_ENABLED": "true",
-        "OLLAMA_URL": "http://localhost:11434",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "OLLAMA_URL": "http://localhost:11434"
       }
     },
     "mcp-knowledge-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "knowledge"
+        "--module",
+        "knowledge",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "KNOWLEDGE_DB_PATH": "/home/aseps/MCP/storage/admin_data/knowledge_v2.db",
         "MCP_ROOT": "/home/aseps/MCP",
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP",
         "OLLAMA_URL": "http://localhost:11434",
-        "PYTHONPATH": "/home/aseps/MCP",
         "WORKSPACE_ROOT": "/home/aseps/MCP/workspace"
       }
     },
     "mcp-skills-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "skills"
+        "--module",
+        "skills",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
-        "OLLAMA_URL": "http://localhost:11434",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP",
+        "OLLAMA_URL": "http://localhost:11434"
       }
     },
     "mcp-document-server": {
@@ -76,15 +80,16 @@
     },
     "mcp-bridge-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "bridge"
+        "--module",
+        "bridge",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP"
       }
     },
     "mcp-decision-server": {
@@ -102,54 +107,58 @@
     },
     "mcp-orchestrator-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "orchestrator"
+        "--module",
+        "orchestrator",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP"
       }
     },
     "mcp-office-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "office"
+        "--module",
+        "office",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP"
       }
     },
     "mcp-ula-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "ula"
+        "--module",
+        "ula",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP"
       }
     },
     "mcp-legal-server": {
       "type": "stdio",
-      "command": "/home/aseps/MCP/.venv/bin/python",
+      "command": "/home/aseps/MCP/target/release/mcp-rust-hub",
       "args": [
-        "-m",
-        "servers.stdio_runner",
-        "legal"
+        "--module",
+        "legal",
+        "--transport",
+        "stdio"
       ],
       "env": {
         "MCP_ROOT": "/home/aseps/MCP",
-        "PYTHONPATH": "/home/aseps/MCP"
+        "MCP_WORKSPACE_ROOT": "/home/aseps/MCP"
       }
     },
     "mcp-fs-server": {

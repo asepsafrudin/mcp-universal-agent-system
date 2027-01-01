@@ -245,7 +245,12 @@ class TestSystemdUnits:
         for s in self._unit_servers(servers):
             text = (UNITS_DIR / f"mcp-{s['id']}-server.service").read_text(encoding="utf-8")
             assert f"--port {s['port']}" in text, f"{s['id']} unit port mismatch"
-            assert s["module"] in text, f"{s['id']} unit module mismatch"
+            if s.get("runtime", "python") == "rust":
+                assert "mcp-rust-hub" in text and f"--module {s['id']}" in text, (
+                    f"{s['id']} rust unit mismatch"
+                )
+            else:
+                assert s["module"] in text, f"{s['id']} unit module mismatch"
 
     def test_unit_has_health_gate(self, servers):
         """Without a gate systemd reports 'running' for a server that never bound."""
