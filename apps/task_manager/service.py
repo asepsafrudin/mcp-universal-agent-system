@@ -11,7 +11,11 @@ from apps.task_manager.controller import (
     ConcurrencyLimits,
     TaskDispatcher,
 )
-from apps.task_manager.grounding import decompose_goal, gather_grounding_context
+from apps.task_manager.grounding import (
+    decompose_goal,
+    find_related_active_goals,
+    gather_grounding_context,
+)
 from apps.task_manager.models import (
     ApprovalDecision,
     GoalRecord,
@@ -85,8 +89,18 @@ class TaskManagerService:
             raise KeyError(f"Goal tidak ditemukan: {goal_id}")
 
         self.store.update_goal(goal_id, status=GoalStatus.GROUNDING)
+        existing_goals = self.store.list_goals(limit=50)
+        related = find_related_active_goals(
+            goal.raw_idea,
+            goal.title,
+            existing_goals,
+            exclude_goal_id=goal_id,
+        )
         grounding = await gather_grounding_context(
-            goal.raw_idea, goal.namespace, http_client=http_client
+            goal.raw_idea,
+            goal.namespace,
+            http_client=http_client,
+            related_active_goals=related,
         )
         plan = decompose_goal(goal.title, goal.raw_idea, grounding)
 
@@ -357,3 +371,26 @@ class TaskManagerService:
         """Pulihkan task 'running' yang terhenti akibat crash/restart."""
         recovered = self.controller.recover_interrupted(actor=actor)
         return [t.model_dump(mode="json") for t in recovered]
+
+    def retry_task(self, task_id: str, actor: str = "user") -> Dict[str, Any]:
+        """Reset task FAILED kembali ke READY agar dapat dieksekusi ulang."""
+        tasks = self.store.list_tasks(limit=500)
+        target = next((t for t in tasks if t.id == task_id), None)
+        if target is None:
+            raise KeyError(f"Task tidak ditemukan: {task_id}")
+        updated = self.store.update_task_state(
+            task_id,
+            status=TaskStatus.READY,
+            clear_resume_trigger=True,
+        )
+        self.store.record_event(
+            goal_id=updated.goal_id,
+            task_id=updated.id,
+            event_type="task_manual_retry",
+            actor=actor,
+        )
+        goal = self.controller._sync_goal_status(updated.goal_id)
+        return {
+            "task": updated.model_dump(mode="json"),
+            "goal": goal.model_dump(mode="json"),
+        }

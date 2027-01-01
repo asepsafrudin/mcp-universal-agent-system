@@ -4,12 +4,15 @@ from __future__ import annotations
 import asyncio
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import httpx
 
 from apps.task_manager.config import settings
+from apps.task_manager.health_awareness import find_unhealthy_dependency
 from apps.task_manager.models import GoalRecord, GoalStatus, TaskRecord, TaskStatus
 from apps.task_manager.store import TaskStore
 
@@ -119,6 +122,36 @@ class OrchestratorHTTPDispatcher(TaskDispatcher):
                 await client.aclose()
 
 
+_EXTERNAL_UNTRUSTED_SERVERS = frozenset({"legal", "bridge", "document"})
+_TRANSIENT_ERROR_MARKERS = (
+    "timeout",
+    "timed out",
+    "network_error",
+    "connection",
+    "unreachable",
+    "http 5",
+    "service unavailable",
+    "temporarily",
+)
+
+
+def _is_transient_error(error_msg: str) -> bool:
+    lowered = (error_msg or "").lower()
+    return any(marker in lowered for marker in _TRANSIENT_ERROR_MARKERS)
+
+
+def _truncate_json_for_chain(value: Any, max_chars: int = 4000) -> Any:
+    if value is None:
+        return None
+    try:
+        serialized = json.dumps(value, ensure_ascii=False)
+    except (TypeError, ValueError):
+        serialized = str(value)
+    if len(serialized) <= max_chars:
+        return value
+    return {"truncated": True, "preview": serialized[:max_chars]}
+
+
 class ClosedLoopController:
     """Pengendali siklus hidup otonom & multi-tasking terkontrol."""
 
@@ -127,10 +160,18 @@ class ClosedLoopController:
         store: TaskStore,
         dispatcher: Optional[TaskDispatcher] = None,
         limits: Optional[ConcurrencyLimits] = None,
+        health_check_enabled: Optional[bool] = None,
+        health_status_path: Optional[Path] = None,
     ) -> None:
         self.store = store
         self.dispatcher = dispatcher or OrchestratorHTTPDispatcher()
         self.limits = limits or ConcurrencyLimits()
+        self.health_check_enabled = (
+            isinstance(self.dispatcher, OrchestratorHTTPDispatcher)
+            if health_check_enabled is None
+            else bool(health_check_enabled)
+        )
+        self.health_status_path = health_status_path
 
     def recover_interrupted(self, actor: str = "controller") -> List[TaskRecord]:
         """Pulihkan task yang tertinggal di status 'running' akibat crash/restart."""
@@ -219,6 +260,11 @@ class ClosedLoopController:
             trigger = task.resume_trigger or {}
             if trigger.get("type") != event_type:
                 continue
+            if event_type == "service_recovered":
+                expected_service = trigger.get("service")
+                payload_service = (event_payload or {}).get("service")
+                if payload_service and expected_service and payload_service != expected_service:
+                    continue
 
             if event_type == "human_approval" and task.category == "hitl":
                 updated = self.store.update_task_state(
@@ -344,15 +390,115 @@ class ClosedLoopController:
             return self.store.update_goal(goal_id, status=next_status)
         return goal
 
+    def _build_enriched_task(self, goal: GoalRecord, task: TaskRecord) -> TaskRecord:
+        """Sisipkan ringkasan hasil task dependensi (`_upstream_results`) secara aman."""
+        if not task.depends_on:
+            return task
+        all_tasks = {t.id: t for t in self.store.list_tasks(goal_id=goal.id, limit=200)}
+        upstream: Dict[str, Any] = {}
+        for dep_id in task.depends_on:
+            dep_task = all_tasks.get(dep_id)
+            if dep_task is None or dep_task.result is None:
+                continue
+            trust = (
+                "untrusted_external"
+                if dep_task.target_server in _EXTERNAL_UNTRUSTED_SERVERS
+                else "internal_tool"
+            )
+            upstream[dep_id] = {
+                "step_order": dep_task.step_order,
+                "title": dep_task.title,
+                "target_server": dep_task.target_server,
+                "trust": trust,
+                "data": _truncate_json_for_chain(dep_task.result),
+            }
+        if not upstream:
+            return task
+        enriched_payload = dict(task.payload or {})
+        enriched_payload["_upstream_results"] = upstream
+        return task.model_copy(update={"payload": enriched_payload})
+
+    def _check_budget_guard(self, goal: GoalRecord, task: TaskRecord) -> Optional[str]:
+        """Periksa batas anggaran eksekusi (budget guard) pada goal.metadata['budget']."""
+        budget = (goal.metadata or {}).get("budget") or {}
+        if not isinstance(budget, dict):
+            return None
+        max_dispatches = int(budget.get("max_dispatches", 20))
+        max_llm_tasks = int(budget.get("max_llm_tasks", 5))
+        events = self.store.list_events(goal.id, limit=200)
+        dispatch_count = sum(1 for e in events if e.event_type == "task_dispatched")
+        if dispatch_count >= max_dispatches:
+            return f"Batas dispatch goal tercapai ({dispatch_count}/{max_dispatches})"
+        if task.category == "llm":
+            llm_count = sum(
+                1
+                for e in events
+                if e.event_type == "task_dispatched"
+                and (e.detail or {}).get("category") == "llm"
+            )
+            if llm_count >= max_llm_tasks:
+                return f"Batas task LLM tercapai ({llm_count}/{max_llm_tasks})"
+        return None
+
     async def _execute_one(self, goal: GoalRecord, task: TaskRecord) -> Dict[str, Any]:
+        if self.health_check_enabled:
+            unhealthy = find_unhealthy_dependency(
+                task,
+                status_path=self.health_status_path,
+                check_dispatcher=isinstance(self.dispatcher, OrchestratorHTTPDispatcher),
+            )
+            if unhealthy is not None:
+                svc = str(unhealthy["service"])
+                updated = self.store.update_task_state(
+                    task.id,
+                    status=TaskStatus.SUSPENDED,
+                    result={
+                        "suspended_reason": f"Menunggu pemulihan layanan {svc} ({unhealthy.get('status')})",
+                        "unhealthy_service": svc,
+                        "root_cause": unhealthy.get("root_cause"),
+                    },
+                    resume_trigger={"type": "service_recovered", "service": svc},
+                )
+                self.store.record_event(
+                    goal_id=goal.id,
+                    task_id=task.id,
+                    event_type="task_suspended_service_unhealthy",
+                    actor="controller",
+                    detail={"service": svc, "status": unhealthy.get("status")},
+                )
+                return {"task_id": updated.id, "goal_id": goal.id, "status": updated.status.value}
+
+        budget_reason = self._check_budget_guard(goal, task)
+        if budget_reason is not None:
+            updated = self.store.update_task_state(
+                task.id,
+                status=TaskStatus.WAITING_HUMAN,
+                result={"reason": budget_reason, "budget_exceeded": True},
+                resume_trigger={
+                    "type": "human_approval",
+                    "reason": "budget_exceeded",
+                    "task_id": task.id,
+                },
+            )
+            self.store.record_event(
+                goal_id=goal.id,
+                task_id=task.id,
+                event_type="task_budget_exceeded",
+                actor="controller",
+                detail={"reason": budget_reason},
+            )
+            return {"task_id": updated.id, "goal_id": goal.id, "status": updated.status.value}
+
         self.store.update_task_state(task.id, status=TaskStatus.RUNNING)
         self.store.record_event(
             goal_id=goal.id,
             task_id=task.id,
             event_type="task_dispatched",
             actor="controller",
+            detail={"category": task.category},
         )
-        outcome_payload = await self.dispatcher.dispatch(goal, task)
+        enriched_task = self._build_enriched_task(goal, task)
+        outcome_payload = await self.dispatcher.dispatch(goal, enriched_task)
         outcome = outcome_payload.get("outcome", "failed")
 
         if outcome == "done":
@@ -397,18 +543,53 @@ class ClosedLoopController:
                 actor="controller",
             )
         else:
-            updated = self.store.update_task_state(
-                task.id,
-                status=TaskStatus.FAILED,
-                result={"error": outcome_payload.get("error") or "unknown error"},
-            )
-            self.store.record_event(
-                goal_id=goal.id,
-                task_id=task.id,
-                event_type="task_failed",
-                actor="controller",
-                detail={"error": outcome_payload.get("error")},
-            )
+            err_text = str(outcome_payload.get("error") or "unknown error")
+            meta_cfg = (task.payload or {}).get("_meta") or {}
+            max_retries = int(meta_cfg.get("max_retries", 2))
+            prev_retries = int((task.result or {}).get("retry_count", 0))
+            if _is_transient_error(err_text) and prev_retries < max_retries:
+                backoff_secs = 30 * (2**prev_retries)
+                resume_at = (
+                    datetime.now(timezone.utc) + timedelta(seconds=backoff_secs)
+                ).isoformat()
+                updated = self.store.update_task_state(
+                    task.id,
+                    status=TaskStatus.SUSPENDED,
+                    result={
+                        "retrying": True,
+                        "retry_count": prev_retries + 1,
+                        "last_error": err_text,
+                    },
+                    resume_trigger={
+                        "type": "timer",
+                        "resume_at": resume_at,
+                        "reason": "transient_retry",
+                    },
+                )
+                self.store.record_event(
+                    goal_id=goal.id,
+                    task_id=task.id,
+                    event_type="task_retry_scheduled",
+                    actor="controller",
+                    detail={
+                        "retry_count": prev_retries + 1,
+                        "backoff_seconds": backoff_secs,
+                        "error": err_text,
+                    },
+                )
+            else:
+                updated = self.store.update_task_state(
+                    task.id,
+                    status=TaskStatus.FAILED,
+                    result={"error": err_text, "retry_count": prev_retries},
+                )
+                self.store.record_event(
+                    goal_id=goal.id,
+                    task_id=task.id,
+                    event_type="task_failed",
+                    actor="controller",
+                    detail={"error": err_text},
+                )
 
         return {"task_id": updated.id, "goal_id": goal.id, "status": updated.status.value}
 

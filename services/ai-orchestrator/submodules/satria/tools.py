@@ -58,6 +58,7 @@ from .prompts import (
     detect_email_keywords,
 )
 from .specialist_runner import get_specialist_tools
+from .task_manager_bridge import get_task_manager_tools
 
 try:
     from mcp_tools import legal_evaluate_doctrine_tool, legal_analyze_dependencies_tool
@@ -195,6 +196,13 @@ def get_satria_tools(
         if url_detected:
             tools.append(read_web_url)
         tools.extend(get_specialist_tools(user_segment=user_segment, effective_user_id=effective_user_id))
+        tools.extend(
+            get_task_manager_tools(
+                user_segment=user_segment,
+                last_user_msg=last_user_msg,
+                effective_user_id=effective_user_id,
+            )
+        )
     elif user_segment == "kantor":
         user_unit = ""
         functional_role = ""
@@ -232,6 +240,13 @@ def get_satria_tools(
             tools.append(send_email_via_mcp)
         if url_detected:
             tools.append(read_web_url)
+        tools.extend(
+            get_task_manager_tools(
+                user_segment=user_segment,
+                last_user_msg=last_user_msg,
+                effective_user_id=effective_user_id,
+            )
+        )
     elif user_segment == "keluarga":
         tools.extend([
             search_whatsapp_memory, get_group_members, find_contact_by_name, get_recent_messages,

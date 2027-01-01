@@ -98,6 +98,31 @@
     .tasks { font-size: 0.8rem; margin: 6px 0 8px 0; padding-left: 16px; }
     .actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .actions button, .actions select { padding: 4px 8px; font-size: 0.78rem; }
+    .meta-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      max-width: 780px; width: 100%; max-height: 85vh; overflow: auto; padding: 16px;
+    }
+    pre {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px; font-size: 0.78rem; overflow-x: auto; white-space: pre-wrap;
+    }
   </style>
 </head>
 <body>
@@ -112,6 +137,7 @@
     </div>
   </header>
 
+  <section class="meta-bar" id="metaBar">Memuat Meta-Tracker (Cron &amp; ULA)...</section>
   <section class="summary" id="summary"></section>
 
   <section class="capture">
@@ -129,6 +155,16 @@
   </section>
 
   <section class="board" id="board"></section>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="detailTitle">Detail Goal</strong>
+        <button onclick="closeDetail()">Tutup</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
 
   <script>
     function esc(s) {
@@ -165,8 +201,47 @@
     }
 
     async function decideGoal(id, decision) {
-      await api('/api/v1/goals/' + encodeURIComponent(id) + '/decide', 'POST', { decision, decided_by: 'asep' });
+      let notes = '';
+      if (decision === 'revise' || decision === 'reject') {
+        notes = prompt('Catatan keputusan (' + decision + '):', '') || '';
+      }
+      await api('/api/v1/goals/' + encodeURIComponent(id) + '/decide', 'POST', { decision, decided_by: 'asep', notes });
       await loadBoard();
+    }
+
+    async function resumeTask(goalId, taskId, triggerType) {
+      const eventType = triggerType || 'human_approval';
+      await api('/api/v1/events/resume', 'POST', { event_type: eventType, goal_id: goalId, task_id: taskId, actor: 'asep' });
+      await loadBoard();
+    }
+
+    async function retryTask(taskId) {
+      await api('/api/v1/tasks/' + encodeURIComponent(taskId) + '/retry', 'POST', { actor: 'asep' });
+      await loadBoard();
+    }
+
+    function closeDetail() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    async function openDetail(goalId) {
+      const d = await api('/api/v1/goals/' + encodeURIComponent(goalId));
+      const g = d.goal || {};
+      document.getElementById('detailTitle').textContent = (g.title || goalId) + ' (' + (g.status || '') + ')';
+      const tasks = (d.tasks || []).map(t =>
+        '<li><strong>' + esc(t.title) + '</strong> [' + esc(t.status) + '] '
+        + (t.result ? '<pre>' + esc(JSON.stringify(t.result, null, 2)) + '</pre>' : '')
+        + '</li>'
+      ).join('');
+      const events = (d.events || []).slice(0, 12).map(e =>
+        '<li>' + esc(e.created_at) + ' &bull; ' + esc(e.event_type) + ' (' + esc(e.actor) + ')</li>'
+      ).join('');
+      document.getElementById('detailBody').innerHTML =
+        '<div class="meta">Namespace: ' + esc(g.namespace) + ' &bull; Owner: ' + esc(g.owner_id) + '</div>'
+        + '<strong>Grounding Summary</strong><pre>' + esc(JSON.stringify(g.grounding_summary || {}, null, 2)) + '</pre>'
+        + '<strong>Sub-Tugas (' + (d.tasks || []).length + ')</strong><ul>' + tasks + '</ul>'
+        + '<strong>Riwayat Event</strong><ul>' + events + '</ul>';
+      document.getElementById('detailModal').classList.add('open');
     }
 
     async function planGoal(id) {
@@ -195,9 +270,16 @@
     }
 
     function renderCard(g, colKey) {
-      const tasksHtml = (g.tasks || []).map(t =>
-        '<li>[' + esc(t.status) + '] ' + esc(t.title) + ' (' + esc(t.target_server) + ')</li>'
-      ).join('');
+      const tasksHtml = (g.tasks || []).map(t => {
+        let extra = '';
+        if (t.status === 'waiting_human' || t.status === 'suspended') {
+          const trig = (t.resume_trigger && t.resume_trigger.type) ? t.resume_trigger.type : 'human_approval';
+          extra += ' <button class="ok" onclick="resumeTask(\'' + esc(g.id) + '\',\'' + esc(t.id) + '\',\'' + esc(trig) + '\')">Resume</button>';
+        } else if (t.status === 'failed') {
+          extra += ' <button class="warn" onclick="retryTask(\'' + esc(t.id) + '\')">Retry</button>';
+        }
+        return '<li>[' + esc(t.status) + '] ' + esc(t.title) + ' (' + esc(t.target_server) + ')' + extra + '</li>';
+      }).join('');
       const prioOpts = ['critical', 'high', 'medium', 'low'].map(p =>
         '<option value="' + p + '"' + (g.priority_band === p ? ' selected' : '') + '>' + p + '</option>'
       ).join('');
@@ -208,12 +290,14 @@
       }
       if (colKey === 'approval_queue') {
         btns += '<button class="ok" onclick="decideGoal(\'' + esc(g.id) + '\', \'approve\')">Approve</button>';
+        btns += '<button onclick="decideGoal(\'' + esc(g.id) + '\', \'revise\')">Revise</button>';
         btns += '<button class="warn" onclick="decideGoal(\'' + esc(g.id) + '\', \'park\')">Park</button>';
         btns += '<button class="danger" onclick="decideGoal(\'' + esc(g.id) + '\', \'reject\')">Reject</button>';
       }
       if (colKey === 'active_goals') {
         btns += '<button class="warn" onclick="pauseGoal(\'' + esc(g.id) + '\')">Pause</button>';
       }
+      btns += '<button onclick="openDetail(\'' + esc(g.id) + '\')">Detail</button>';
       if (colKey !== 'completed_goals') {
         btns += '<select onchange="changePriority(\'' + esc(g.id) + '\', this.value)">' + prioOpts + '</select>';
         btns += '<button class="danger" onclick="cancelGoal(\'' + esc(g.id) + '\')">Cancel</button>';
@@ -229,6 +313,22 @@
     }
 
     async function loadBoard() {
+      try {
+        const meta = await api('/api/v1/meta/overview');
+        const ula = meta.ula_server || {};
+        const fh = meta.fleet_health || {};
+        const fhSum = fh.summary || {};
+        const fhLabel = !fh.available
+          ? 'tidak tersedia'
+          : (fh.overall || 'unknown')
+            + ' (' + (fhSum.healthy || 0) + 'H/' + (fhSum.warning || 0) + 'W/' + (fhSum.critical || 0) + 'C'
+            + (fh.stale ? ', stale' : '') + ')';
+        const cbCount = (fh.circuit_breakers_open || []).length;
+        document.getElementById('metaBar').innerHTML =
+          '<span><strong>Meta-Tracker:</strong> Cron terdaftar: ' + esc(meta.cron_jobs_registered || 0) + '</span>'
+          + '<span>ULA Server (:8018): ' + (ula.reachable ? 'online (' + esc(ula.tools_available || 0) + ' tools)' : 'offline') + '</span>'
+          + '<span>Fleet Health: ' + esc(fhLabel) + (cbCount ? ' &bull; CB open: ' + esc(cbCount) : '') + '</span>';
+      } catch (e) {}
       const data = await api('/api/v1/board');
       const s = data.summary || {};
       const stats = [

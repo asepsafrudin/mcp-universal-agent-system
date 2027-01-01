@@ -1,20 +1,26 @@
 """FastAPI Control Plane & Web Task Board untuk Agentic Task Manager (:8112)."""
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import hmac
+import json
+import os
 from pathlib import Path
 from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
+import httpx
 from pydantic import BaseModel
 
 from apps.task_manager.config import settings
+from apps.task_manager.health_awareness import read_fleet_health_snapshot
 from apps.task_manager.models import ApprovalDecision
 from apps.task_manager.service import TaskManagerService
 
 BOARD_HTML_PATH = Path(__file__).resolve().parent / "board.html"
+CRON_REGISTRY_PATH = Path(__file__).resolve().parents[2] / "config" / "cron-registry.json"
 
 _service: Optional[TaskManagerService] = None
 
@@ -87,10 +93,21 @@ class ResumeEventRequest(BaseModel):
     event_payload: Optional[Dict[str, Any]] = None
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    """Pulihkan task yang tertinggal di status `running` saat Control Plane start."""
+    try:
+        get_task_manager_service().recover_interrupted("startup")
+    except Exception:  # noqa: BLE001
+        pass
+    yield
+
+
 app = FastAPI(
     title="MCP Agentic Task Manager Control Plane",
     description="Dashboard Visibilitas, HITL Approval Queue, & Closed-Loop Control (Proposal #29)",
-    version="1.0.0",
+    version="1.1.0",
+    lifespan=_lifespan,
 )
 
 app.add_middleware(
@@ -261,3 +278,67 @@ async def trigger_resume(
         actor=req.actor,
     )
     return {"count": len(resumed), "resumed": resumed}
+
+
+@app.get("/api/v1/goals/{goal_id}")
+async def get_goal_detail(goal_id: str) -> Dict[str, Any]:
+    detail = get_task_manager_service().get_goal_detail(goal_id)
+    if detail is None:
+        raise HTTPException(status_code=404, detail=f"Goal tidak ditemukan: {goal_id}")
+    return detail
+
+
+@app.post("/api/v1/tasks/{task_id}/retry")
+async def retry_task(
+    task_id: str,
+    req: GoalActionRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    _require_admin_if_configured(authorization, x_admin_token)
+    try:
+        return get_task_manager_service().retry_task(task_id, actor=req.actor)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/meta/overview")
+async def meta_overview() -> Dict[str, Any]:
+    """Read-only meta-tracker status ULA SLA & Cron Registry (Proposal #29 §4)."""
+    cron_count = 0
+    if CRON_REGISTRY_PATH.is_file():
+        try:
+            cron_data = json.loads(CRON_REGISTRY_PATH.read_text(encoding="utf-8"))
+            cron_count = len(cron_data.get("cron_jobs") or [])
+        except Exception:  # noqa: BLE001
+            cron_count = 0
+
+    ula_status: Dict[str, Any] = {"reachable": False}
+    ula_url = os.getenv("MCP_ULA_URL", "http://127.0.0.1:8018").rstrip("/")
+    try:
+        async with httpx.AsyncClient(timeout=1.5) as client:
+            r = await client.get(f"{ula_url}/health")
+            if r.status_code == 200:
+                h = r.json()
+                ula_status = {
+                    "reachable": True,
+                    "status": h.get("status", "ok"),
+                    "tools_available": h.get("tools_available"),
+                }
+    except Exception:  # noqa: BLE001
+        pass
+
+    fleet_health = read_fleet_health_snapshot()
+    return {
+        "cron_jobs_registered": cron_count,
+        "ula_server": ula_status,
+        "fleet_health": {
+            "available": fleet_health["available"],
+            "stale": fleet_health["stale"],
+            "overall": fleet_health["overall"],
+            "timestamp": fleet_health["timestamp"],
+            "summary": fleet_health["summary"],
+            "unhealthy_services": fleet_health["unhealthy_services"],
+            "circuit_breakers_open": fleet_health["circuit_breakers_open"],
+        },
+    }
