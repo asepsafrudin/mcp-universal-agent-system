@@ -8,6 +8,7 @@ laporan START dan FINISH secara real-time ke admin.
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import logging
 import os
 import sys
@@ -31,6 +32,9 @@ except Exception:
     pass
 
 logger = logging.getLogger("satria_notifier")
+
+# Batas tunggu pengiriman saat send_satria_message dipanggil dari event loop aktif.
+_SYNC_SEND_TIMEOUT_S = 30.0
 
 # Target Admin JID
 ADMIN_PHONE = os.getenv("MCP_ALERT_PHONE", "+6285717223889")
@@ -79,18 +83,34 @@ def send_satria_message(
     recipient_jid: str = DEFAULT_RECIPIENT_JID,
     message_type: str = "notification",
 ) -> bool:
-    """Versi sinkron untuk send_satria_message_async."""
-    try:
-        asyncio.get_running_loop()
-    except RuntimeError:
+    """Versi sinkron untuk send_satria_message_async.
+
+    Selalu mengembalikan status kirim yang sebenarnya. Bila dipanggil dari dalam
+    event loop aktif, pengiriman dijalankan di thread pekerja dengan loop sendiri
+    dan ditunggu maksimal `_SYNC_SEND_TIMEOUT_S` detik (timeout dianggap gagal).
+    """
+
+    def _run() -> bool:
         return asyncio.run(
             send_satria_message_async(text, recipient_jid, message_type=message_type)
         )
-    # Jika sedang di dalam event loop aktif, buat task background
-    asyncio.create_task(
-        send_satria_message_async(text, recipient_jid, message_type=message_type)
-    )
-    return True
+
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return _run()
+
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="satria-send")
+    try:
+        return bool(pool.submit(_run).result(timeout=_SYNC_SEND_TIMEOUT_S))
+    except Exception as exc:  # noqa: BLE001 - termasuk TimeoutError
+        logger.warning(
+            "Pengiriman SATRIA gagal/timeout di jalur event-loop: %s", type(exc).__name__
+        )
+        return False
+    finally:
+        # Jangan ikut menunggu thread yang macet setelah timeout.
+        pool.shutdown(wait=False)
 
 
 def notify_cron_start(service_name: str, target_info: str = "", extra_notes: str = "") -> bool:

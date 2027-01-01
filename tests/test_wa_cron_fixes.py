@@ -88,3 +88,43 @@ def test_storage_maintenance_logs_false_wa_send(tmp_path, monkeypatch, caplog):
 
     assert rc == 0
     assert any("send_satria_message=False" in rec.getMessage() for rec in caplog.records)
+
+
+def _install_fake_wa_client(monkeypatch, success: bool) -> None:
+    class _Client:
+        async def send_message(self, user_id: str, message: str, message_type: str = "service"):
+            return {"success": success}
+
+        async def close(self):
+            return None
+
+    fake_mod = types.ModuleType("whatsapp_client")
+    fake_mod.SatriaWhatsAppClient = _Client
+    monkeypatch.setitem(sys.modules, "whatsapp_client", fake_mod)
+
+
+def test_send_satria_message_in_running_loop_reports_real_failure(monkeypatch):
+    """Regresi audit #2: di dalam event loop aktif, kegagalan kirim tidak boleh dilaporkan True."""
+    import asyncio
+
+    from scripts import satria_notifier
+
+    _install_fake_wa_client(monkeypatch, success=False)
+
+    async def _caller() -> bool:
+        return satria_notifier.send_satria_message("uji", recipient_jid="jid-uji")
+
+    assert asyncio.run(_caller()) is False
+
+
+def test_send_satria_message_in_running_loop_reports_success(monkeypatch):
+    import asyncio
+
+    from scripts import satria_notifier
+
+    _install_fake_wa_client(monkeypatch, success=True)
+
+    async def _caller() -> bool:
+        return satria_notifier.send_satria_message("uji", recipient_jid="jid-uji")
+
+    assert asyncio.run(_caller()) is True
