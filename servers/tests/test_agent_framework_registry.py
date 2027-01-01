@@ -45,6 +45,8 @@ class _DummyStdioTool:
 class TestDynamicMcpRegistryModular:
     def test_modular_stdio_tool_menunjuk_stdio_runner(self, monkeypatch) -> None:
         monkeypatch.setattr(reg_mod, "MCPStdioTool", _DummyStdioTool)
+        # Jalur fallback Python dipaksa agar tes tidak bergantung pada ada/tidaknya binary Rust.
+        monkeypatch.setenv("MAF_MCP_RUNTIME", "python")
         registry = reg_mod.DynamicMCPRegistry(ROOT)
 
         tool = registry.get_modular_stdio_tool("core", allowed_tools=["read_file"])
@@ -58,6 +60,8 @@ class TestDynamicMcpRegistryModular:
 
     def test_shim_unified_tetap_kompatibel_tanpa_path_mati(self, monkeypatch) -> None:
         monkeypatch.setattr(reg_mod, "MCPStdioTool", _DummyStdioTool)
+        # Jalur fallback Python dipaksa agar tes tidak bergantung pada ada/tidaknya binary Rust.
+        monkeypatch.setenv("MAF_MCP_RUNTIME", "python")
         registry = reg_mod.DynamicMCPRegistry(ROOT)
 
         shim = registry.get_unified_stdio_tool(allowed_tools=["read_file"])
@@ -69,6 +73,8 @@ class TestDynamicMcpRegistryModular:
 
     def test_profil_coding_memuat_primitif_file_shell_dan_test(self, monkeypatch) -> None:
         monkeypatch.setattr(reg_mod, "MCPStdioTool", _DummyStdioTool)
+        # Jalur fallback Python dipaksa agar tes tidak bergantung pada ada/tidaknya binary Rust.
+        monkeypatch.setenv("MAF_MCP_RUNTIME", "python")
         registry = reg_mod.DynamicMCPRegistry(ROOT)
 
         tools: List[_DummyStdioTool] = registry.get_tools_for_profile("coding")
@@ -77,7 +83,25 @@ class TestDynamicMcpRegistryModular:
         wajib = {"read_file", "write_file", "grep_files", "list_dir", "run_shell", "run_tests", "run_lint", "memory_search", "memory_save"}
         assert wajib.issubset(gabungan_allow), f"tool wajib hilang: {wajib - gabungan_allow}"
         for t in tools:
+            # Sandbox Rust mcp-execution-engine (opsional, bila binary ada) bukan tool modular stdio_runner.
+            if t.name == "mcp-execution-engine":
+                assert t.args[0] == "--workspace"
+                continue
             assert t.args[:2] == ["-m", "servers.stdio_runner"]
+
+    def test_modular_stdio_tool_memakai_rust_hub_bila_tersedia(self, monkeypatch, tmp_path) -> None:
+        """Pasca-cutover: domain di RUST_HUB_DOMAINS diarahkan ke binary mcp-rust-hub."""
+        monkeypatch.setattr(reg_mod, "MCPStdioTool", _DummyStdioTool)
+        monkeypatch.delenv("MAF_MCP_RUNTIME", raising=False)
+        fake_bin = tmp_path / "mcp-rust-hub"
+        fake_bin.write_text("")
+        monkeypatch.setattr(reg_mod.DynamicMCPRegistry, "_rust_hub_bin", lambda self: fake_bin)
+        registry = reg_mod.DynamicMCPRegistry(ROOT)
+
+        tool = registry.get_modular_stdio_tool("core", allowed_tools=["read_file"])
+        assert "core" in reg_mod.RUST_HUB_DOMAINS
+        assert tool.command == str(fake_bin)
+        assert tool.args == ["--module", "core", "--transport", "stdio"]
 
     def test_profil_gdrive_index_mengekspos_harness_tanpa_shell(self, monkeypatch) -> None:
         monkeypatch.setattr(reg_mod, "MCPStdioTool", _DummyStdioTool)

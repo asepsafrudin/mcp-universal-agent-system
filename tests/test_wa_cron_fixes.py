@@ -33,11 +33,11 @@ def test_satria_notifier_default_message_type_notification(monkeypatch):
     fake_mod.SatriaWhatsAppClient = _DummyClient
     monkeypatch.setitem(sys.modules, "whatsapp_client", fake_mod)
 
-    ok = satria_notifier.send_satria_message("Uji notifikasi cron", recipient_jid="628111@s.whatsapp.net")
+    ok = satria_notifier.send_satria_message("Uji notifikasi cron", recipient_jid="jid-uji-628111")
     assert ok is True
     assert captured == [
         {
-            "user_id": "628111@s.whatsapp.net",
+            "user_id": "jid-uji-628111",
             "message": "Uji notifikasi cron",
             "message_type": "notification",
         }
