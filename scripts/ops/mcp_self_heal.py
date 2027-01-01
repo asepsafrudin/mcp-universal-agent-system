@@ -42,10 +42,12 @@ USER_UNIT_ALLOWLIST = {
     "ghs-keuangan-api": "ghs-keuangan-backend.service",
     "ghs-keuangan-frontend": "ghs-keuangan-frontend.service",
     "ghs-keuangan-tunnel": "ghs-keuangan-tunnel.service",
+    "mcp-task-manager": "mcp-task-manager.service",
 }
 USER_UNIT_HEALTH_TARGETS = {
     "ghs-keuangan-api": (8088, "/health"),
     "ghs-keuangan-frontend": (3008, "/"),
+    "mcp-task-manager": (8112, "/health"),
 }
 
 

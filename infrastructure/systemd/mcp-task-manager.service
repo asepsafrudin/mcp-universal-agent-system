@@ -1,0 +1,18 @@
+[Unit]
+Description=MCP Agentic Task Manager Control Plane (port 8112)
+Documentation=file:///home/aseps/MCP/apps/task_manager/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/aseps/MCP
+ExecStart=/home/aseps/MCP/.venv/bin/uvicorn apps.task_manager.api:app --host 127.0.0.1 --port 8112
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=append:/home/aseps/MCP/logs/task_manager.log
+StandardError=append:/home/aseps/MCP/logs/task_manager.log
+
+[Install]
+WantedBy=default.target

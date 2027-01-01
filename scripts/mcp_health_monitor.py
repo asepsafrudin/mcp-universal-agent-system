@@ -73,7 +73,12 @@ BASE_OPTIONAL_SERVICES: Dict[str, Dict[str, Any]] = {
         "auto_restart": True,
     },
     "rust-crawler": {"port": 8110, "type": "http", "health_path": "/health"},
-    "mcp-task-manager": {"port": 8112, "type": "http", "health_path": "/health"},
+    "mcp-task-manager": {
+        "port": 8112,
+        "type": "http",
+        "health_path": "/health",
+        "auto_restart": True,
+    },
     "satria-mcp": {"port": 8107, "type": "http", "health_path": "/health"},
     "librechat-web": {"port": 3080, "type": "http", "health_path": "/"},
     "satria-librechat-rag": {"port": 8109, "type": "http", "health_path": "/health"},
@@ -154,9 +159,15 @@ SERVICE_REMEDIATION_HINTS: Dict[str, Dict[str, str]] = {
         "action": "systemctl --user restart rust-crawler.service",
     },
     "mcp-task-manager": {
-        "ops_mode": "runner",
+        "ops_mode": "user_unit",
+        "unit": "mcp-task-manager.service",
         "log": "logs/task_manager.log",
-        "action": "nohup /home/aseps/MCP/.venv/bin/uvicorn apps.task_manager.api:app --host 127.0.0.1 --port 8112 >> logs/task_manager.log 2>&1 &",
+        "action": "systemctl --user restart mcp-task-manager.service",
+        "install_action": (
+            "Pasang infrastructure/systemd/mcp-task-manager.service ke "
+            "~/.config/systemd/user/, lalu jalankan systemctl --user daemon-reload "
+            "dan systemctl --user enable --now mcp-task-manager.service."
+        ),
     },
     "satria-mcp": {
         "ops_mode": "runner",
@@ -905,6 +916,7 @@ def main() -> None:
     parser.add_argument("--no-alert", action="store_true", help="Lewati pengiriman digest alert WA/Telegram")
     parser.add_argument("--no-triage", action="store_true", help="Lewati triase AI Tier 2 OpenRouter")
     parser.add_argument("--force-triage", action="store_true", help="Paksa triase AI pada service tidak sehat yang punya log")
+    parser.add_argument("--no-task-bridge", action="store_true", help="Lewati sinkronisasi ke Task Manager (:8112)")
     args = parser.parse_args()
 
     log_message("=" * 60)
@@ -920,6 +932,18 @@ def main() -> None:
     log_message(f"Health Check Summary: {results['summary']}")
     save_status(results)
     write_incident_report(results)
+
+    if not args.no_task_bridge:
+        try:
+            from scripts.ops.health_task_bridge import sync_health_to_task_manager
+
+            bridge_res = sync_health_to_task_manager(prev_results, results)
+            if bridge_res.get("created_goals") or any(
+                ev.get("ok") for ev in bridge_res.get("recovered_events") or []
+            ):
+                log_message(f"Task Manager bridge sync: {json.dumps(bridge_res)}", "INFO")
+        except Exception as exc:
+            log_message(f"Task Manager bridge failed safely: {exc}", "WARNING")
 
     for service, data in results["critical"].items():
         if data["status"] == "critical":
